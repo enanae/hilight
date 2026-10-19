@@ -1,6 +1,7 @@
 /**
- * Regressions: the definition popup can always be closed, and a level
- * change keeps the word's other classes (the review focus ring).
+ * Regressions: the definition popup can always be closed and survives the
+ * end of the press that opened it, and a level change keeps the word's
+ * other classes (the review focus ring) and repaints the page in one pass.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -17,6 +18,7 @@ vi.mock('../../src/dictionary.js', () => ({
 }));
 
 import { showWordDefinition, isPopupActive, setWordLevel, dismissPopup, followLevelChanges } from '../../src/highlighter.js';
+import { vocabulary } from '../../src/vocabulary.js';
 
 followLevelChanges(() => document);
 
@@ -58,6 +60,21 @@ describe('definition popup', () => {
     expect(document.querySelector('.hl-popup')).toBeNull();
     expect(isPopupActive()).toBe(false);
   });
+
+  it('stays open when a long press that opened it ends late', async () => {
+    const span = wordSpan();
+    showWordDefinition(span);
+    await later(450);
+    span.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    span.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await later(0);
+    expect(document.querySelector('.hl-popup')).not.toBeNull();
+
+    await later(450);
+    for (const type of ['mousedown', 'mouseup', 'click']) document.body.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+    await later(0);
+    expect(document.querySelector('.hl-popup')).toBeNull();
+  });
 });
 
 describe('level change', () => {
@@ -68,5 +85,18 @@ describe('level change', () => {
     expect(span.classList.contains('hl-focused')).toBe(true);
     expect(span.classList.contains('hl-learning')).toBe(true);
     expect(span.classList.contains('hl-unknown')).toBe(false);
+  });
+
+  it('repaints many words in one pass over the page', async () => {
+    const words = Array.from({ length: 50 }, (_, i) => `w${i}`);
+    document.body.innerHTML = words
+      .map(w => `<span class="hl-word hl-unknown" data-word="${w}" data-level="0" data-language="en">${w}</span>`)
+      .join(' ');
+    const scans = vi.spyOn(document, 'querySelectorAll');
+    await vocabulary.setMany('en', words.map(word => ({ word, level: 2 })));
+    const scanCount = scans.mock.calls.length;
+    scans.mockRestore();
+    expect(scanCount).toBe(1);
+    expect(document.querySelectorAll('.hl-word.hl-known')).toHaveLength(50);
   });
 });

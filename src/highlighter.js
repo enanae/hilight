@@ -22,13 +22,13 @@ export function followLevelChanges(getDocument) {
 }
 
 function paintWords(doc, language, entries) {
-  for (const { word, level } of entries) {
-    doc.querySelectorAll(`.hl-word[data-word="${CSS.escape(word)}"][data-language="${CSS.escape(language)}"]`)
-      .forEach(el => {
-        el.dataset.level = level;
-        el.classList.remove(...LEVEL_CLASSES);
-        el.classList.add(LEVEL_CLASSES[level]);
-      });
+  const levels = new Map(entries.map(e => [e.word, e.level]));
+  for (const el of doc.querySelectorAll(`.hl-word[data-language="${CSS.escape(language)}"]`)) {
+    const level = levels.get(el.dataset.word);
+    if (level === undefined) continue;
+    el.dataset.level = level;
+    el.classList.remove(...LEVEL_CLASSES);
+    el.classList.add(LEVEL_CLASSES[level]);
   }
 }
 
@@ -182,6 +182,7 @@ export function showWordDefinition(span) {
 
 const CLOSE_BUTTON = '<button class="hl-popup-close" aria-label="Close">\u2715</button>';
 const DISMISS_GUARD_MS = 400;
+const DISMISS_EVENTS = ['mousedown', 'mouseup', 'touchstart', 'touchend', 'click'];
 
 async function showDefinition(anchor, language, word) {
   const doc = anchor.ownerDocument;
@@ -194,24 +195,30 @@ async function showDefinition(anchor, language, word) {
   doc.body.appendChild(popup);
   positionPopup(popup, anchor, doc);
 
-  // The synthetic click of the gesture that opened the popup arrives within
-  // the guard window and must not close it. The popup stays active until the
-  // end of the event that closes it, so a word tap in that event is ignored.
-  const shownAt = Date.now();
+  // The press that opened the popup may end after the popup appears; the
+  // click it makes then arrives within the guard window and must not close
+  // it. The popup stays active until the end of the event that closes it,
+  // so a word tap in that event is ignored.
+  let guardFrom = Date.now();
+  let pressedSinceShown = false;
   const closePopup = () => {
     popup.remove();
-    doc.removeEventListener('click', dismiss, true);
-    doc.removeEventListener('touchstart', dismiss, true);
+    for (const type of DISMISS_EVENTS) doc.removeEventListener(type, onEvent, true);
     setTimeout(() => { state.popupActive = false; }, 0);
   };
-  const dismiss = (e) => {
+  const onEvent = (e) => {
+    if (e.type === 'mouseup' || e.type === 'touchend') {
+      if (!pressedSinceShown) guardFrom = Date.now();
+      return;
+    }
+    pressedSinceShown ||= e.type === 'mousedown' || e.type === 'touchstart';
+    if (e.type === 'mousedown') return;
     if (e.target.closest?.('.hl-popup-close')) { closePopup(); return; }
-    if (Date.now() - shownAt < DISMISS_GUARD_MS) return;
+    if (Date.now() - guardFrom < DISMISS_GUARD_MS) return;
     if (popup.contains(e.target)) return;
     closePopup();
   };
-  doc.addEventListener('click', dismiss, true);
-  doc.addEventListener('touchstart', dismiss, true);
+  for (const type of DISMISS_EVENTS) doc.addEventListener(type, onEvent, true);
 
   const result = await lookupWord(language, word);
   if (!popup.isConnected) return;
