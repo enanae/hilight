@@ -65,6 +65,21 @@ describe('lookup that never answers', () => {
     const result = await pending;
     expect(result.error).toBe('offline');
   });
+
+  it('gives up when the answer starts but its body never arrives', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, options) => ({
+      ok: true,
+      status: 200,
+      json: () => new Promise((_resolve, reject) => {
+        options?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+      }),
+    }));
+    let result;
+    lookupWord('en', 'hello').then(r => { result = r; });
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(result?.error).toBe('offline');
+  });
 });
 
 describe('definition cache', () => {

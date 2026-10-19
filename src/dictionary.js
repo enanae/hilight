@@ -15,13 +15,22 @@ import { getCachedDefinition, cacheDefinition } from './vocab-store.js';
 const SETTINGS_KEY = 'hilight-dict-settings';
 const LOOKUP_TIMEOUT_MS = 8000;
 
-/** fetch that gives up after LOOKUP_TIMEOUT_MS; a timeout counts as offline. */
-function fetchWithTimeout(url) {
+/**
+ * The JSON answer for a URL, or null when the service answers with an error
+ * status. The whole answer must arrive within LOOKUP_TIMEOUT_MS; a timeout
+ * throws a TypeError, as being offline does.
+ */
+async function fetchJson(url) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), LOOKUP_TIMEOUT_MS);
-  return fetch(url, { signal: controller.signal })
-    .catch((err) => { throw err.name === 'AbortError' ? new TypeError('lookup timed out') : err; })
-    .finally(() => clearTimeout(timer));
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    return res.ok ? await res.json() : null;
+  } catch (err) {
+    throw err.name === 'AbortError' ? new TypeError('lookup timed out') : err;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // ─── Providers ────────────────────────────────────────────────────────
@@ -272,9 +281,8 @@ export async function lookupWord(language, word, { fresh = false } = {}) {
 async function fetchFromProvider(provider, language, word) {
   if (!provider) return { error: 'not-found' };
   try {
-    const res = await fetchWithTimeout(provider.buildUrl(language, word));
-    if (!res.ok) return { error: 'not-found' };
-    const result = provider.parse(await res.json(), language);
+    const data = await fetchJson(provider.buildUrl(language, word));
+    const result = data && provider.parse(data, language);
     if (!result) return { error: 'not-found' };
     if (!result.word) result.word = word;
 
@@ -282,12 +290,10 @@ async function fetchFromProvider(provider, language, word) {
     // also fetch the definitions of its lemma.
     if (result.lemma && result.lemma !== word) {
       try {
-        const lemmaRes = await fetchWithTimeout(provider.buildUrl(language, result.lemma));
-        if (lemmaRes.ok) {
-          const lemmaResult = provider.parse(await lemmaRes.json(), language);
-          if (lemmaResult?.definitions?.length > 0) {
-            result.lemmaDefinitions = lemmaResult.definitions;
-          }
+        const lemmaData = await fetchJson(provider.buildUrl(language, result.lemma));
+        const lemmaResult = lemmaData && provider.parse(lemmaData, language);
+        if (lemmaResult?.definitions?.length > 0) {
+          result.lemmaDefinitions = lemmaResult.definitions;
         }
       } catch { /* the lemma lookup is best-effort */ }
     }
@@ -305,10 +311,8 @@ async function fetchCustom(urlTemplate, language, word) {
     .replace('{lang}', language);
 
   try {
-    const res = await fetchWithTimeout(url);
-    if (!res.ok) return { error: 'not-found' };
-    const data = await res.json();
-    return parseGeneric(word, data) || { error: 'not-found' };
+    const data = await fetchJson(url);
+    return (data && parseGeneric(word, data)) || { error: 'not-found' };
   } catch (err) {
     if (err instanceof TypeError) return { error: 'offline' };
     return { error: 'not-found' };
