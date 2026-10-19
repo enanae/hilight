@@ -1,8 +1,18 @@
 /**
- * Word tokenizer with non-Latin alphabet support.
- * Uses Intl.Segmenter where available (modern browsers), falls back to
- * regex-based splitting that handles CJK, Arabic, Hangul, etc.
+ * The one rule for what a word and a sentence are, and how a word is
+ * normalised. Uses Intl.Segmenter where available; the regex fallback
+ * splits on letters and spaces, so it cannot split scripts written
+ * without spaces (Chinese, Japanese, Thai) into words.
  */
+
+const segmenters = new Map();
+
+/** One Intl.Segmenter per locale and granularity, built on first use. */
+function segmenterFor(locale, granularity) {
+  const key = `${locale}:${granularity}`;
+  if (!segmenters.has(key)) segmenters.set(key, new Intl.Segmenter(locale, { granularity }));
+  return segmenters.get(key);
+}
 
 /**
  * Tokenize text into an array of segments.
@@ -17,9 +27,8 @@ export function tokenize(text, locale = 'en') {
 }
 
 function tokenizeWithSegmenter(text, locale) {
-  const segmenter = new Intl.Segmenter(locale, { granularity: 'word' });
   const segments = [];
-  for (const seg of segmenter.segment(text)) {
+  for (const seg of segmenterFor(locale, 'word').segment(text)) {
     segments.push({
       text: seg.segment,
       isWord: seg.isWordLike === true,
@@ -29,9 +38,8 @@ function tokenizeWithSegmenter(text, locale) {
 }
 
 /**
- * Regex fallback: splits on word boundaries.
- * Handles Latin, Cyrillic, Greek, Arabic, Hebrew, Hangul, CJK, Thai, Devanagari, etc.
- * Includes apostrophes (' and \u2019) within words so French/Italian contractions
+ * Regex fallback: splits on word boundaries. Works for scripts that
+ * separate words with spaces. Includes apostrophes (' and \u2019) within words so French/Italian contractions
  * like "l'homme" and "dell'arte" are kept as single tokens.
  */
 function tokenizeFallback(text) {
@@ -69,4 +77,17 @@ export function normalizeWord(word, locale) {
   return locale
     ? normalized.toLocaleLowerCase(locale).trim()
     : normalized.toLowerCase().trim();
+}
+
+/** Split text into trimmed, non-empty sentences. */
+export function splitSentences(text, locale = 'en') {
+  const sentences = typeof Intl !== 'undefined' && Intl.Segmenter
+    ? [...segmenterFor(locale, 'sentence').segment(text)].map(s => s.segment)
+    : text.split(/(?<=[.!?\u3002\uff01\uff1f])\s*/u);
+  return sentences.map(s => s.trim()).filter(Boolean);
+}
+
+/** True when text contains the normalised word as a whole word. */
+export function containsWord(text, normalizedWord, locale) {
+  return tokenize(text, locale).some(seg => seg.isWord && normalizeWord(seg.text, locale) === normalizedWord);
 }

@@ -8,7 +8,7 @@
  */
 import ePub from 'epubjs';
 import { highlightContainer, handleWordTap, showWordDefinition, isPopupActive, resetPopupState } from './highlighter.js';
-import { tokenize, normalizeWord } from './tokenizer.js';
+import { tokenize, normalizeWord, splitSentences, containsWord } from './tokenizer.js';
 import { state } from './app-state.js';
 import { loadSectionForScan, createEventScope, addManagedScrollListener, getActiveDocument } from './epub-adapter.js';
 import { resumeIfPending, rememberInteraction } from './review-mode.js';
@@ -554,47 +554,30 @@ export async function getAllBookWords(onProgress) {
 export async function findWordContexts(word, max = 5, { signal } = {}) {
   if (!state.currentBook) return [];
   const locale = state.currentLanguage;
-  const normalized = normalizeWord(word, locale).toLowerCase();
+  const normalized = normalizeWord(word, locale);
   if (!normalized) return [];
 
   const contexts = [];
   const items = state.currentBook.spine.items;
-  // Word boundary regex — matches the word as a whole token, not as a substring.
-  // Uses Unicode word boundary awareness: non-letter chars on either side.
-  const wordRe = new RegExp(`(?<![\\p{L}\\p{N}])${normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu');
-
   for (let i = 0; i < items.length && contexts.length < max; i++) {
     if (signal?.aborted) break;
     try {
       const { body, unload } = await loadSectionForScan(state.currentBook, items[i].index);
       if (!body) { unload(); continue; }
-
-      const paras = body.querySelectorAll('p, li, blockquote, dd');
-      for (const para of paras) {
+      for (const para of body.querySelectorAll('p, li, blockquote, dd')) {
         if (contexts.length >= max) break;
         const text = para.textContent?.trim();
-        if (!text || text.length < 10) continue;
-
-        // Check if this paragraph contains the word as a whole token
-        if (!wordRe.test(text)) continue;
-
-        // Extract a sentence containing the word (split on sentence boundaries)
-        const sentences = text.split(/(?<=[.!?])\s+/);
-        for (const sent of sentences) {
+        if (!text || !containsWord(text, normalized, locale)) continue;
+        for (const sentence of splitSentences(text, locale)) {
           if (contexts.length >= max) break;
-          if (wordRe.test(sent)) {
-            // Avoid duplicates
-            const trimmed = sent.trim();
-            if (trimmed.length > 10 && !contexts.some(c => c.text === trimmed)) {
-              contexts.push({ text: trimmed });
-            }
+          if (containsWord(sentence, normalized, locale) && !contexts.some(c => c.text === sentence)) {
+            contexts.push({ text: sentence });
           }
         }
       }
       unload();
     } catch { /* skip failed sections */ }
   }
-
   return contexts;
 }
 

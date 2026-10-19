@@ -84,6 +84,7 @@ import { fetchLemmas } from './lemma-fetcher.js';
 import { LEVEL_PARTIAL, LEVEL_KNOWN, markAllKnown, restoreWordLevels } from './highlighter.js';
 import { state } from './app-state.js';
 import { escapeHtml, showUndoToast } from './ui-utils.js';
+import { tokenize, normalizeWord } from './tokenizer.js';
 
 const LEVEL_CLASSES = ['vb-unknown', 'vb-partial', 'vb-known'];
 
@@ -191,7 +192,7 @@ function ensurePanel() {
 
   const searchInput = state.vocab.panelEl.querySelector('.vocab-search');
   searchInput.addEventListener('input', () => {
-    state.vocab.searchQuery = searchInput.value.toLowerCase().trim();
+    state.vocab.searchQuery = normalizeWord(searchInput.value, state.currentLanguage);
     renderList();
   });
 
@@ -753,10 +754,8 @@ async function toggleWordDetail(row) {
       const sentEl = detail.querySelector('.vb-detail-sentences');
       if (sentEl) {
         if (contexts.length > 0) {
-          // Highlight the word in each sentence
-          const wordRe = new RegExp(`(${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
           sentEl.innerHTML = contexts.map(c =>
-            `<div class="vb-sentence">\u201C${escapeHtml(c.text).replace(wordRe, '<strong>$1</strong>')}\u201D</div>`
+            `<div class="vb-sentence">\u201C${sentenceHtml(c.text, word)}\u201D</div>`
           ).join('');
         } else {
           sentEl.innerHTML = '<div class="vb-detail-empty">No examples found in this book</div>';
@@ -794,6 +793,16 @@ async function toggleWordDetail(row) {
   if (needsRegroup) {
     setTimeout(() => renderList(), 100);
   }
+}
+
+/** The sentence as HTML, with each occurrence of the word in bold. */
+function sentenceHtml(sentence, word) {
+  const locale = state.currentLanguage;
+  return tokenize(sentence, locale)
+    .map(seg => (seg.isWord && normalizeWord(seg.text, locale) === word
+      ? `<strong>${escapeHtml(seg.text)}</strong>`
+      : escapeHtml(seg.text)))
+    .join('');
 }
 
 /**
