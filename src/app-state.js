@@ -1,23 +1,17 @@
 /**
- * Centralized application state.
- *
- * All mutable state that was previously scattered across module-level
- * `let` variables is now in this single object. This eliminates the
- * three independent copies of `currentLanguage` that could drift out
- * of sync across main.js, epub-reader.js, and vocab-browser.js.
+ * Application state shared between the reader, the review mode, the
+ * reference pane and the vocabulary panel.
  */
 export const state = {
-  // Language — previously duplicated in main.js, epub-reader.js, vocab-browser.js
   currentLanguage: localStorage.getItem('hilight-lang') || 'en',
   defLanguage: localStorage.getItem('hilight-def-lang') || 'en',
 
   // Reading preferences
   fontSize: parseInt(typeof localStorage !== 'undefined' ? localStorage.getItem('hilight-font-size') || '16' : '16', 10),
 
-  // Book lifecycle — previously in epub-reader.js + main.js
+  // Book lifecycle
   currentBook: null,
   currentRendition: null,
-  currentBookId: null,
   currentOnStatsUpdate: null,
 
   // Language switch guard — epub-reader.js
@@ -51,9 +45,7 @@ export const state = {
     book: null,           // epubjs Book instance (null for PDF)
     rendition: null,      // epubjs Rendition instance (null for PDF)
     fileType: null,       // 'epub' | 'pdf' | null
-    fileName: null,       // display name
     pdfUrl: null,         // blob URL for PDF iframe (revoked on destroy)
-    eventScope: null,     // managed event listeners
     scrollCleanup: null,  // scroll listener disposer
   },
   refPaneOpen: false,
@@ -84,7 +76,6 @@ export function resetState() {
   state.defLanguage = 'en';
   state.currentBook = null;
   state.currentRendition = null;
-  state.currentBookId = null;
   state.currentOnStatsUpdate = null;
   state.languageVersion = 0;
   state.eventScope = null;
@@ -101,8 +92,8 @@ export function resetState() {
   state.lastInteractedWord = null;
   state.popupActive = false;
   Object.assign(state.reference, {
-    book: null, rendition: null, fileType: null, fileName: null,
-    pdfUrl: null, eventScope: null, scrollCleanup: null,
+    book: null, rendition: null, fileType: null,
+    pdfUrl: null, scrollCleanup: null,
   });
   state.refPaneOpen = false;
   state.refSplitRatio = 0.5;

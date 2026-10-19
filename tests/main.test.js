@@ -18,6 +18,7 @@ vi.mock('../src/epub-reader.js', () => ({
   getIframeDocument: vi.fn(() => null),
   destroyEpub: vi.fn(),
   setLanguage: vi.fn(async () => {}),
+  getBookId: vi.fn(() => null),
 }));
 
 vi.mock('../src/vocab-store.js', () => ({
@@ -98,12 +99,10 @@ describe('App Rendering', () => {
     expect(defLangSelect.tagName).toBe('SELECT');
   });
 
-  it('renders the stats bar with all four stat elements', () => {
-    expect(document.getElementById('stats-bar')).not.toBeNull();
-    expect(document.getElementById('stat-unknown')).not.toBeNull();
-    expect(document.getElementById('stat-partial')).not.toBeNull();
-    expect(document.getElementById('stat-known')).not.toBeNull();
-    expect(document.getElementById('stat-saved')).not.toBeNull();
+  it('renders the page counts and the saved-word count in the bottom bar', () => {
+    for (const id of ['bar-stat-unknown', 'bar-stat-partial', 'bar-stat-known', 'bar-stat-saved']) {
+      expect(document.getElementById(id)).not.toBeNull();
+    }
   });
 
   it('renders the upload area with a hidden file input', () => {
@@ -212,9 +211,9 @@ describe('Language Configuration', () => {
 
 describe('Stats Display', () => {
   it('shows initial zero counts after init', () => {
-    expect(document.getElementById('stat-unknown').textContent).toContain('0');
-    expect(document.getElementById('stat-partial').textContent).toContain('0');
-    expect(document.getElementById('stat-known').textContent).toContain('0');
+    expect(document.getElementById('bar-stat-unknown').textContent).toContain('0');
+    expect(document.getElementById('bar-stat-partial').textContent).toContain('0');
+    expect(document.getElementById('bar-stat-known').textContent).toContain('0');
   });
 
   it('updates stats from iframe DOM word counts', async () => {
@@ -238,10 +237,10 @@ describe('Stats Display', () => {
     langSelect.dispatchEvent(new Event('change', { bubbles: true }));
 
     await vi.waitFor(() => {
-      expect(document.getElementById('stat-unknown').textContent).toBe('? 3 unknown');
-      expect(document.getElementById('stat-partial').textContent).toBe('~ 1 learning');
-      expect(document.getElementById('stat-known').textContent).toBe('\u2713 2 known');
-      expect(document.getElementById('stat-saved').textContent).toContain('15 saved');
+      expect(document.getElementById('bar-stat-unknown').textContent).toBe('? 3');
+      expect(document.getElementById('bar-stat-partial').textContent).toBe('~ 1');
+      expect(document.getElementById('bar-stat-known').textContent).toBe('\u2713 2');
+      expect(document.getElementById('bar-stat-saved').textContent).toBe('15 saved');
     });
   });
 
@@ -254,9 +253,9 @@ describe('Stats Display', () => {
     langSelect.dispatchEvent(new Event('change', { bubbles: true }));
 
     await vi.waitFor(() => {
-      expect(document.getElementById('stat-unknown').textContent).toBe('? 0 unknown');
-      expect(document.getElementById('stat-partial').textContent).toBe('~ 0 learning');
-      expect(document.getElementById('stat-known').textContent).toBe('\u2713 0 known');
+      expect(document.getElementById('bar-stat-unknown').textContent).toBe('? 0');
+      expect(document.getElementById('bar-stat-partial').textContent).toBe('~ 0');
+      expect(document.getElementById('bar-stat-known').textContent).toBe('\u2713 0');
     });
   });
 });

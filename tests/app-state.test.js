@@ -20,7 +20,6 @@ describe('initial state', () => {
   it('has null book lifecycle fields', () => {
     expect(state.currentBook).toBeNull();
     expect(state.currentRendition).toBeNull();
-    expect(state.currentBookId).toBeNull();
     expect(state.currentOnStatsUpdate).toBeNull();
   });
 
@@ -61,7 +60,6 @@ describe('resetState', () => {
     state.defLanguage = 'de';
     state.currentBook = { fake: true };
     state.currentRendition = { fake: true };
-    state.currentBookId = 'book-123';
     state.currentOnStatsUpdate = () => {};
     state.languageVersion = 42;
     state.cachedBookWords = new Set(['word']);
@@ -88,7 +86,6 @@ describe('resetState', () => {
     expect(state.defLanguage).toBe('en');
     expect(state.currentBook).toBeNull();
     expect(state.currentRendition).toBeNull();
-    expect(state.currentBookId).toBeNull();
     expect(state.currentOnStatsUpdate).toBeNull();
     expect(state.languageVersion).toBe(0);
     expect(state.cachedBookWords).toBeNull();

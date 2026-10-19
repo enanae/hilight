@@ -1,13 +1,13 @@
 import './style.css';
-import { loadEpub, nextPage, prevPage, getToc, goToHref, getIframeDocument, destroyEpub, setLanguage } from './epub-reader.js';
-import { getStats, exportVocab, importVocab } from './vocab-store.js';
-import { saveDictSettings, loadDictSettings, hasDictionary, getActiveProviderId, getProviderChoices } from './dictionary.js';
+import { loadEpub, nextPage, prevPage, getToc, goToHref, getIframeDocument, destroyEpub, setLanguage, getBookId } from './epub-reader.js';
+import { getStats } from './vocab-store.js';
+import { saveDictSettings, loadDictSettings, getActiveProviderId, getProviderChoices } from './dictionary.js';
 import { isPopupActive, dismissPopup, markAllKnown, restoreWordLevels, setWordLevel, showWordDefinition } from './highlighter.js';
 import { togglePanel as toggleVocabPanel, closePanel as closeVocabPanel, resetBookState as resetVocabBookState } from './vocab-browser.js';
 import { state } from './app-state.js';
-import { isReviewMode, enterReviewMode, exitReviewMode, focusNextWord, focusPrevWord, focusWordAbove, focusWordBelow, getFocusedWord, toggleFilter, isShowingAll } from './review-mode.js';
+import { isReviewMode, enterReviewMode, exitReviewMode, focusNextWord, focusPrevWord, focusWordAbove, focusWordBelow, getFocusedWord, toggleFilter } from './review-mode.js';
 import { escapeHtml, showUndoToast, showError } from './ui-utils.js';
-import { loadReference, destroyReference, isReferenceLoaded } from './reference-reader.js';
+import { loadReference, destroyReference } from './reference-reader.js';
 
 const LANGUAGES = [
   { code: 'en', name: 'English' },
@@ -33,8 +33,6 @@ const LANGUAGES = [
   { code: 'fi', name: 'Finnish' },
 ];
 
-// State is centralized in app-state.js — state.currentLanguage, state.defLanguage, state.currentBookId
-
 /** Initialize the app. */
 async function init() {
   renderApp();
@@ -46,7 +44,7 @@ function renderApp() {
   document.querySelector('#app').innerHTML = `
     <header class="app-header">
       <div class="header-left">
-        <h1 class="logo">hilight<span class="version">v1.2.0</span></h1>
+        <h1 class="logo">hilight<span class="version">v${__APP_VERSION__}</span></h1>
         <span class="tagline">free epub vocabulary builder</span>
       </div>
       <div class="header-right">
@@ -67,13 +65,6 @@ function renderApp() {
         <button id="btn-settings" class="icon-btn" title="Dictionary settings" aria-label="Dictionary settings">&#9881;</button>
       </div>
     </header>
-
-    <div class="stats-bar hidden" id="stats-bar" style="display:none !important">
-      <span id="stat-unknown" class="stat stat-unknown">? 0 <span class="stat-label">unknown</span></span>
-      <span id="stat-partial" class="stat stat-partial">~ 0 <span class="stat-label">learning</span></span>
-      <span id="stat-known" class="stat stat-known">&#10003; 0 <span class="stat-label">known</span></span>
-      <span id="stat-saved" class="stat stat-saved">&#128218; 0 saved</span>
-    </div>
 
     <main class="main-area">
       <div id="upload-area" class="upload-area">
@@ -132,6 +123,7 @@ function renderApp() {
                 <span id="bar-stat-unknown" class="stat stat-unknown">? 0</span>
                 <span id="bar-stat-partial" class="stat stat-partial">~ 0</span>
                 <span id="bar-stat-known" class="stat stat-known">&#10003; 0</span>
+                <span id="bar-stat-saved" class="stat stat-saved" title="Words saved for this language">0 saved</span>
               </div>
               <div id="bottom-bar-reading" class="bottom-bar-hints">
                 <kbd>Tab</kbd> review &middot; <kbd>k</kbd> mark known &middot; <kbd>r</kbd> reference &middot; <kbd>?</kbd> help
@@ -543,7 +535,6 @@ function bindEvents() {
           break;
         case 'a':
           toggleFilter(iframeDoc);
-          updateReviewBarFilter();
           break;
         case 'Escape':
           e.preventDefault();
@@ -615,7 +606,7 @@ function bindEvents() {
       case 'v':
       case 'V':
         if (!e.ctrlKey && !e.metaKey) {
-          toggleVocabPanel(state.currentLanguage, { bookId: state.currentBookId, onStatsUpdate: updateStats, getIframeDocument });
+          toggleVocabPanel(state.currentLanguage, { bookId: getBookId(), onStatsUpdate: updateStats, getIframeDocument });
         }
         break;
       case '?':
@@ -680,12 +671,12 @@ function bindEvents() {
   }));
   document.getElementById('btn-exit-focus').addEventListener('click', safeHandler(exitFocusMode));
   document.getElementById('btn-focus-vocab').addEventListener('click', safeHandler(() => {
-    return toggleVocabPanel(state.currentLanguage, { bookId: state.currentBookId, onStatsUpdate: updateStats, getIframeDocument });
+    return toggleVocabPanel(state.currentLanguage, { bookId: getBookId(), onStatsUpdate: updateStats, getIframeDocument });
   }));
 
   // Vocab browser
   document.getElementById('btn-vocab').addEventListener('click', safeHandler(() => {
-    return toggleVocabPanel(state.currentLanguage, { bookId: state.currentBookId, onStatsUpdate: updateStats, getIframeDocument });
+    return toggleVocabPanel(state.currentLanguage, { bookId: getBookId(), onStatsUpdate: updateStats, getIframeDocument });
   }));
 
   // Mark known button (surfaces the K shortcut as a visible button)
@@ -836,15 +827,12 @@ async function openBook(file) {
       },
     });
 
-    state.currentBookId = `${file.name}:${file.size}`;
-
     const toc = await getToc();
     document.getElementById('toc-list').innerHTML = renderTocItems(toc, 0);
 
     // Show reader ONLY after successful load
     document.getElementById('upload-area').classList.add('hidden');
     document.getElementById('reader-area').classList.add('open');
-    document.getElementById('stats-bar').classList.remove('hidden');
     showReadingHint();
 
     // On mobile, auto-enter focus mode for maximum reading area
@@ -855,7 +843,6 @@ async function openBook(file) {
     console.error('Failed to open epub:', err);
     // Clean up partial state without touching UI (upload area stays visible)
     try { destroyEpub(); } catch (_) { /* ignore */ }
-    state.currentBookId = null;
     showError('Could not open this file. Make sure it is a valid .epub file.');
   }
 }
@@ -896,10 +883,9 @@ function renderTocItems(items, depth) {
 }
 
 function closeBook() {
-  state.currentBookId = null;
   // Cleanup may throw (e.g. partial init) — catch each so UI reset ALWAYS runs
   try { closeReference(); } catch (err) { console.error('[hilight] closeReference failed:', err); }
-  try { exitReviewMode(); hideReviewBar(); hideReadingHint(); } catch (_) { /* ignore */ }
+  try { exitReviewMode(); hideReviewBar(); } catch (_) { /* ignore */ }
   try { destroyEpub(); } catch (err) { console.error('[hilight] destroyEpub failed:', err); }
   try { closeVocabPanel(); } catch (err) { console.error('[hilight] closeVocabPanel failed:', err); }
   try { resetVocabBookState(); } catch (err) { console.error('[hilight] resetVocabBookState failed:', err); }
@@ -907,7 +893,6 @@ function closeBook() {
   document.getElementById('app').classList.remove('focus-mode');
   document.getElementById('reader-area').classList.remove('open');
   document.getElementById('upload-area').classList.remove('hidden');
-  document.getElementById('stats-bar').classList.add('hidden');
   document.getElementById('toc-panel').classList.remove('open');
   document.getElementById('toc-list').innerHTML = '';
 }
@@ -942,10 +927,6 @@ async function updateStats() {
   const unknownOnPage = iframeDoc ? iframeDoc.querySelectorAll('.hl-word.hl-unknown').length : 0;
   const partialOnPage = iframeDoc ? iframeDoc.querySelectorAll('.hl-word.hl-partial').length : 0;
   const knownOnPage = iframeDoc ? iframeDoc.querySelectorAll('.hl-word.hl-known').length : 0;
-  document.getElementById('stat-unknown').innerHTML = `? ${unknownOnPage} <span class="stat-label">unknown</span>`;
-  document.getElementById('stat-partial').innerHTML = `~ ${partialOnPage} <span class="stat-label">learning</span>`;
-  document.getElementById('stat-known').innerHTML = `\u2713 ${knownOnPage} <span class="stat-label">known</span>`;
-  // Update bottom bar stats too
   const barUnknown = document.getElementById('bar-stat-unknown');
   const barPartial = document.getElementById('bar-stat-partial');
   const barKnown = document.getElementById('bar-stat-known');
@@ -954,7 +935,7 @@ async function updateStats() {
   if (barKnown) barKnown.textContent = `\u2713 ${knownOnPage}`;
   // DB total: how many words the user has saved across all pages
   const stats = await getStats(state.currentLanguage);
-  document.getElementById('stat-saved').textContent = `\uD83D\uDCDA ${stats.total} saved`;
+  document.getElementById('bar-stat-saved').textContent = `${stats.total} saved`;
 }
 
 function openSettings() {
@@ -1100,7 +1081,6 @@ function showReviewBar() {
   if (reading) reading.style.display = 'none';
   if (review) review.style.display = '';
   if (bar) bar.classList.add('review-active');
-  updateReviewBarFilter();
 }
 
 function hideReviewBar() {
@@ -1117,15 +1097,6 @@ function showReadingHint() {
   if (bar) bar.classList.add('visible');
 }
 
-function hideReadingHint() {
-  // Bottom bar stays visible — it shows stats. Only called during cleanup.
-}
-
-function updateReviewBarFilter() {
-  // Filter toggle (a key) hint was removed from the simplified review bar
-  // to reduce visual clutter. The feature still works via keyboard.
-}
-
 // --- Help modal ---
 
 function toggleHelp() {
@@ -1135,32 +1106,6 @@ function toggleHelp() {
 
 function closeHelp() {
   document.getElementById('help-modal').classList.remove('open');
-}
-
-async function doExport() {
-  const data = await exportVocab(state.currentLanguage);
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `hilight-vocab-${state.currentLanguage}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
-async function doImport(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  try {
-    const text = await file.text();
-    const data = JSON.parse(text);
-    await importVocab(data);
-    await updateStats();
-  } catch (err) {
-    console.error('Import failed:', err);
-    showError('Import failed. Make sure the file is valid JSON exported from hilight.');
-  }
-  e.target.value = '';
 }
 
 // Surface async errors that would otherwise vanish silently

@@ -1,6 +1,6 @@
 {
   "name": "hilight",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "Upload an epub, highlight unknown words, build your vocabulary — per-language, with dictionary integration.",
   "type": "module",
   "scripts": {

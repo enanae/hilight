@@ -152,7 +152,6 @@ vi.mock('../src/tokenizer.js', () => ({
       }));
   }),
   normalizeWord: vi.fn((word) => word.toLowerCase()),
-  langToLocale:  vi.fn((lang) => lang),
 }));
 
 // ---------------------------------------------------------------------------
@@ -172,7 +171,7 @@ import {
 } from '../src/epub-reader.js';
 
 import { highlightContainer, resetPopupState, isPopupActive, handleWordTap } from '../src/highlighter.js';
-import { tokenize, normalizeWord, langToLocale } from '../src/tokenizer.js';
+import { tokenize, normalizeWord } from '../src/tokenizer.js';
 import ePub from 'epubjs';
 import { resetState } from '../src/app-state.js';
 
@@ -688,7 +687,6 @@ describe('getAllBookWords', () => {
 
     await getAllBookWords();
 
-    expect(langToLocale).toHaveBeenCalledWith('en');
     expect(tokenize).toHaveBeenCalled();
     expect(normalizeWord).toHaveBeenCalled();
   });

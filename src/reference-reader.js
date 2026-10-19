@@ -9,7 +9,7 @@
  */
 import ePub from 'epubjs';
 import { state } from './app-state.js';
-import { createEventScope, addManagedScrollListener } from './epub-adapter.js';
+import { addManagedScrollListener } from './epub-adapter.js';
 
 /** Clean up the current reference file. */
 export function destroyReference() {
@@ -19,10 +19,6 @@ export function destroyReference() {
     ref.scrollCleanup = null;
   }
   if (ref.rendition) {
-    if (ref.eventScope) {
-      ref.eventScope.dispose();
-      ref.eventScope = null;
-    }
     ref.rendition.destroy();
     ref.rendition = null;
   }
@@ -35,7 +31,6 @@ export function destroyReference() {
     ref.pdfUrl = null;
   }
   ref.fileType = null;
-  ref.fileName = null;
 }
 
 /**
@@ -48,7 +43,6 @@ export async function loadReference(file, viewerEl) {
   viewerEl.innerHTML = '';
 
   const ext = file.name.split('.').pop().toLowerCase();
-  state.reference.fileName = file.name;
 
   if (ext === 'pdf') {
     await loadReferencePdf(file, viewerEl);
@@ -174,33 +168,6 @@ function setupRefBanners(container, viewerEl) {
   };
   state.reference.scrollCleanup = addManagedScrollListener(container, onScroll);
   onScroll();
-}
-
-/** Navigate reference EPUB to next page. */
-export function refNextPage() {
-  if (!state.reference.rendition) return;
-  const container = state.reference.rendition.manager?.container;
-  if (container) {
-    const atBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 5;
-    if (!atBottom) {
-      container.scrollBy({ top: container.clientHeight - 40, behavior: 'smooth' });
-      return;
-    }
-  }
-  state.reference.rendition.next();
-}
-
-/** Navigate reference EPUB to previous page. */
-export function refPrevPage() {
-  if (!state.reference.rendition) return;
-  const container = state.reference.rendition.manager?.container;
-  if (container) {
-    if (container.scrollTop > 5) {
-      container.scrollBy({ top: -(container.clientHeight - 40), behavior: 'smooth' });
-      return;
-    }
-  }
-  state.reference.rendition.prev();
 }
 
 /** Whether a reference file is currently loaded. */

@@ -206,13 +206,6 @@ export async function putLemmas(entries) {
   await Promise.all(entries.map(e => idbReq(store.put(e))));
 }
 
-/** Clear all cached lemmas for a language. */
-export async function clearLemmaCache(language) {
-  const store = await tx('readwrite', LEMMA_STORE);
-  const all = await idbReq(store.index('by_language').getAllKeys(language));
-  await Promise.all(all.map(k => idbReq(store.delete(k))));
-}
-
 // ─── Definition Cache ────────────────────────────────────────────────
 
 /**

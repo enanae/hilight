@@ -8,7 +8,7 @@
  */
 import ePub from 'epubjs';
 import { highlightContainer, handleWordTap, showWordDefinition, isPopupActive, resetPopupState } from './highlighter.js';
-import { tokenize, normalizeWord, langToLocale } from './tokenizer.js';
+import { tokenize, normalizeWord } from './tokenizer.js';
 import { state } from './app-state.js';
 import { loadSectionForScan, createEventScope, addManagedScrollListener, getActiveDocument } from './epub-adapter.js';
 import { enterReviewMode } from './review-mode.js';
@@ -485,7 +485,7 @@ export async function getAllBookWords(onProgress) {
   if (state.cachedBookId === bookId && state.cachedBookLang === state.currentLanguage && state.cachedBookWords && state.cachedBookWords.size > 0) return state.cachedBookWords;
 
   const startLanguage = state.currentLanguage;
-  const locale = langToLocale(startLanguage);
+  const locale = startLanguage;
   const words = new Set();
   const items = state.currentBook.spine.items;
   let loadedCount = 0;
@@ -547,7 +547,7 @@ export async function getAllBookWords(onProgress) {
  */
 export async function findWordContexts(word, max = 5, { signal } = {}) {
   if (!state.currentBook) return [];
-  const locale = langToLocale(state.currentLanguage);
+  const locale = state.currentLanguage;
   const normalized = normalizeWord(word, locale).toLowerCase();
   if (!normalized) return [];
 

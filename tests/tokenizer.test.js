@@ -3,7 +3,7 @@
  * Subdomain: Tokenization, Normalization, Locale Mapping
  */
 import { describe, it, expect } from 'vitest';
-import { tokenize, normalizeWord, langToLocale } from '../src/tokenizer.js';
+import { tokenize, normalizeWord } from '../src/tokenizer.js';
 
 // ── Subdomain: tokenize() ────────────────────────────────────────────
 
@@ -111,22 +111,3 @@ describe('normalizeWord', () => {
   });
 });
 
-// ── Subdomain: langToLocale() ────────────────────────────────────────
-
-describe('langToLocale', () => {
-  it('maps known language codes to locale strings', () => {
-    expect(langToLocale('en')).toBe('en');
-    expect(langToLocale('es')).toBe('es');
-    expect(langToLocale('fr')).toBe('fr');
-    expect(langToLocale('de')).toBe('de');
-    expect(langToLocale('ja')).toBe('ja');
-    expect(langToLocale('zh')).toBe('zh');
-    expect(langToLocale('ko')).toBe('ko');
-    expect(langToLocale('ar')).toBe('ar');
-  });
-
-  it('passes through unknown language codes unchanged', () => {
-    expect(langToLocale('xx')).toBe('xx');
-    expect(langToLocale('tlh')).toBe('tlh');
-  });
-});

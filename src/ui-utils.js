@@ -1,10 +1,5 @@
 /**
- * Shared UI utilities used across modules.
- *
- * Consolidates functions that were previously duplicated:
- * - escapeHtml: was in highlighter.js (as escapeHtml) and vocab-browser.js (as esc)
- * - showUndoToast: was identical in main.js and vocab-browser.js
- * - showError: was in main.js only but needed by other modules
+ * Shared UI utilities: HTML escaping and the undo and error toasts.
  */
 
 /** Escape a string for safe insertion into HTML. */

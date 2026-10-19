@@ -689,12 +689,9 @@ async function toggleWordDetail(row) {
   detail.innerHTML = '<div class="vb-detail-loading">Loading...</div>';
   row.after(detail);
 
-  // 1. Show lemma relation immediately (from cache)
-  const lemma = state.vocab.lemmaMap?.get(word);
   let html = '';
 
-  // 2. Fetch definition — always re-fetch on expand to get fresh data
-  // (cached definitions may be from wrong language due to earlier bug)
+  // Fetch the definition again on expand, so the detail view is current
   let defResult = null;
   try {
     defResult = await lookupWord(state.currentLanguage, word);

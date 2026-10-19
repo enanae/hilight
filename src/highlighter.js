@@ -5,14 +5,12 @@
  * This module is PURELY about DOM manipulation — no event handlers.
  * Event handling is done in epub-reader.js via epubjs's rendition events.
  */
-import { tokenize, normalizeWord, langToLocale } from './tokenizer.js';
-import { getLevel, setLevel, getLevels, cacheDefinition } from './vocab-store.js';
+import { tokenize, normalizeWord } from './tokenizer.js';
+import { setLevel, getLevels, cacheDefinition } from './vocab-store.js';
 import { lookupWord, hasDictionary } from './dictionary.js';
 import { state } from './app-state.js';
 import { escapeHtml } from './ui-utils.js';
 
-/** Level constants */
-export const LEVEL_UNKNOWN = 0;
 export const LEVEL_PARTIAL = 1;
 export const LEVEL_KNOWN = 2;
 
@@ -43,7 +41,7 @@ export function dismissPopup(iframeDoc) {
  * Walks the DOM, finds text nodes, replaces them with word spans.
  */
 export async function highlightContainer(container, language, { onStatsUpdate } = {}) {
-  const locale = langToLocale(language);
+  const locale = language;
   const doc = container.ownerDocument;
 
   // Collect all text nodes

@@ -168,17 +168,7 @@ html, body {
   box-shadow: 0 0 0 2px var(--accent-dim);
 }
 
-/* === Stats Bar === */
-.stats-bar {
-  display: flex;
-  gap: 12px;
-  padding: 6px 20px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  font-size: 13px;
-  flex-shrink: 0;
-}
-
+/* === Stats === */
 .stat {
   display: flex;
   align-items: center;
@@ -188,19 +178,10 @@ html, body {
   font-weight: 600;
 }
 
-.stats-bar.hidden { display: none; }
-
-.stat-label {
-  font-weight: 400;
-  font-size: 11px;
-  color: inherit;
-  opacity: 0.8;
-}
-
 .stat-unknown { color: var(--unknown); background: var(--unknown-bg); }
 .stat-partial { color: var(--partial); background: var(--partial-bg); }
 .stat-known { color: var(--known); background: var(--known-bg); }
-.stat-saved { color: var(--text-muted); background: rgba(255,255,255,0.05); margin-left: auto; }
+.stat-saved { color: var(--text-muted); background: rgba(255,255,255,0.05); }
 
 /* === Main Area === */
 .main-area {
@@ -315,11 +296,8 @@ html, body {
   color: #c084fc;
 }
 
-/* Hide header and stats bar when reading — progressive disclosure.
-   Session-setup controls (language, export/import) aren't needed while reading.
-   Uses :has() to only hide when a book is actually open. */
-#app:has(.reader-area.open) .app-header,
-#app:has(.reader-area.open) .stats-bar {
+/* Hide the header while a book is open; its controls set up a session. */
+#app:has(.reader-area.open) .app-header {
   display: none;
 }
 
@@ -1614,7 +1592,6 @@ body.ref-resizing iframe {
 
 /* === Focus Mode === */
 #app.focus-mode .app-header,
-#app.focus-mode .stats-bar,
 #app.focus-mode .reader-toolbar,
 #app.focus-mode .bottom-bar {
   max-height: 0 !important;
