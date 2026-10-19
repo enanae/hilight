@@ -7,7 +7,7 @@
  */
 
 const DB_NAME = 'hilight-vocab';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const STORE_NAME = 'words';
 const LEMMA_STORE = 'lemma-cache';
 const DICT_CACHE_STORE = 'definition-cache';
@@ -18,7 +18,7 @@ function openDB() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = () => {
+    req.onupgradeneeded = (event) => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         const store = db.createObjectStore(STORE_NAME, { keyPath: ['language', 'word'] });
@@ -32,6 +32,9 @@ function openDB() {
       if (!db.objectStoreNames.contains(DICT_CACHE_STORE)) {
         db.createObjectStore(DICT_CACHE_STORE, { keyPath: ['language', 'word'] });
       }
+      // Before version 4 a failed fetch was cached as "not in Wiktionary",
+      // and a lemma could come from another language's entry.
+      if (event.oldVersion < 4) req.transaction.objectStore(LEMMA_STORE).clear();
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => {
