@@ -1,7 +1,8 @@
 /**
  * Regressions in the app shell: the dictionary provider is saved under the
- * language it was chosen for, focus mode keeps the reference file, an epub
- * file name in capitals opens, and the help lists every shortcut.
+ * language it was chosen for, focus mode and a failed open keep the
+ * reference file, an epub file name in capitals opens, and the help lists
+ * every shortcut.
  */
 import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
 
@@ -109,6 +110,16 @@ describe('opening a book', () => {
     input.dispatchEvent(new Event('change'));
     await flush();
     expect(loadEpub).toHaveBeenCalled();
+  });
+
+  it('keeps the loaded reference file when the book fails to open', async () => {
+    loadEpub.mockRejectedValueOnce(new Error('openFailed'));
+    const input = document.getElementById('file-input');
+    const file = new File(['x'], 'broken.epub', { type: 'application/epub+zip' });
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await flush();
+    expect(destroyReference).not.toHaveBeenCalled();
   });
 });
 

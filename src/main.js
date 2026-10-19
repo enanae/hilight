@@ -687,7 +687,7 @@ async function openBook(file) {
     }
   } catch (err) {
     console.error('Failed to open epub:', err);
-    closeBook();
+    closeReader();
     showError('Could not open this file. Make sure it is a valid .epub file.');
   }
 }
@@ -721,8 +721,13 @@ function renderTocItems(items, depth) {
 }
 
 function closeBook() {
-  // Cleanup may throw (e.g. partial init) — catch each so UI reset ALWAYS runs
   try { closeReference(); } catch (err) { console.error('[hilight] closeReference failed:', err); }
+  closeReader();
+}
+
+/** Close the book and show the upload area; a loaded reference file stays. */
+function closeReader() {
+  // Cleanup may throw (e.g. partial init) — catch each so UI reset ALWAYS runs
   try { exitReviewMode(); hideReviewBar(); } catch (_) { /* ignore */ }
   try { destroyEpub(); } catch (err) { console.error('[hilight] destroyEpub failed:', err); }
   try { closeVocabPanel(); } catch (err) { console.error('[hilight] closeVocabPanel failed:', err); }
