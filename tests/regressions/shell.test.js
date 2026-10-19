@@ -52,7 +52,6 @@ vi.mock('../../src/vocab-browser.js', () => ({
 vi.mock('../../src/reference-reader.js', () => ({
   loadReference: vi.fn(async () => {}),
   destroyReference: vi.fn(),
-  isReferenceLoaded: vi.fn(() => true),
 }));
 
 vi.mock('../../src/style.css', () => ({}));

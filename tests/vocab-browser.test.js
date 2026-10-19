@@ -32,7 +32,10 @@ vi.mock('../src/vocab-store.js', () => ({
   setLevel: vi.fn(async () => {}),
   deleteAllWords: vi.fn(async () => []),
   deleteWordsList: vi.fn(async () => []),
-  importVocab: vi.fn(async () => {}),
+  importVocab: vi.fn(async (rows) => rows),
+  getLemmaCache: vi.fn(async () => new Map()),
+  putLemmas: vi.fn(async () => {}),
+  deleteLemma: vi.fn(async () => {}),
 }));
 
 vi.mock('../src/epub-reader.js', () => ({

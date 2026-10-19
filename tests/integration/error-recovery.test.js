@@ -19,10 +19,12 @@ vi.mock('../../src/vocab-store.js', () => ({
   getStats: vi.fn(async () => ({ total: 0 })),
   deleteAllWords: vi.fn(async () => []),
   deleteWordsList: vi.fn(async () => []),
-  importVocab: vi.fn(async () => {}),
+  importVocab: vi.fn(async (rows) => rows),
   exportVocab: vi.fn(async () => []),
-  getLevel: vi.fn(async () => 0),
   getLevels: vi.fn(async (_lang, words) => new Map()),
+  getLemmaCache: vi.fn(async () => new Map()),
+  putLemmas: vi.fn(async () => {}),
+  deleteLemma: vi.fn(async () => {}),
 }));
 
 vi.mock('../../src/epub-reader.js', () => ({

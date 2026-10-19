@@ -96,8 +96,3 @@ async function loadReferenceEpub(file, viewerEl) {
 export function resizeReference() {
   reference.rendition?.resize();
 }
-
-/** Whether a reference file is currently loaded. */
-export function isReferenceLoaded() {
-  return reference.fileType !== null;
-}

@@ -7,7 +7,7 @@ import { vocabulary } from './vocabulary.js';
 import { togglePanel as toggleVocabPanel, closePanel as closeVocabPanel, resetBookState as resetVocabBookState, isOpen as isVocabPanelOpen } from './vocab-browser.js';
 import { state } from './app-state.js';
 import { isReviewMode, enterReviewMode, exitReviewMode, getFocusedWord, toggleFilter, moveFocus, resumeOnNextSection, lastGrade, setLastGrade } from './review-mode.js';
-import { escapeHtml, showUndoToast, showError } from './ui-utils.js';
+import { escapeHtml, showError } from './ui-utils.js';
 import { loadReference, destroyReference, resizeReference } from './reference-reader.js';
 import { setSectionFontSize } from './book-view.js';
 
