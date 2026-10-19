@@ -17,7 +17,7 @@ vi.mock('../../src/epub-reader.js', () => ({
 }));
 
 vi.mock('../../src/vocab-store.js', () => ({
-  getStats: vi.fn(async () => ({ partial: 0, known: 0, total: 0 })),
+  getStats: vi.fn(async () => ({ learning: 0, known: 0, total: 0 })),
   exportVocab: vi.fn(async () => []),
   importVocab: vi.fn(async () => {}),
 }));
@@ -117,6 +117,6 @@ describe('help', () => {
   it('lists the review-mode arrow keys that the key handler accepts', () => {
     const help = document.getElementById('help-modal').textContent;
     expect(help).toContain('Previous, next, above, below');
-    expect(help).toContain('Mark page as known');
+    expect(help).toContain('Mark chapter as known');
   });
 });

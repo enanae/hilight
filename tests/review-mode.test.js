@@ -45,7 +45,7 @@ function makeIframeDoc(words) {
   for (const { text, level } of words) {
     const span = doc.createElement('span');
     span.textContent = text;
-    span.className = `hl-word hl-${['unknown', 'partial', 'known'][level]}`;
+    span.className = `hl-word hl-${['unknown', 'learning', 'known'][level]}`;
     span.dataset.word = text.toLowerCase();
     span.dataset.level = level;
     span.dataset.language = 'en';
@@ -360,7 +360,7 @@ describe('focusWord', () => {
 // ── Filtering ─────────────────────────────────────────────────────────
 
 describe('toggleFilter', () => {
-  it('toggles between all words and unknown+partial only', () => {
+  it('toggles between all words and unknown and learning words only', () => {
     const doc = makeIframeDoc([
       { text: 'hello', level: 0 },
       { text: 'the', level: 2 },

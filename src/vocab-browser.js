@@ -25,8 +25,9 @@
  *
  *   true  × true    BOOK_SCANNING Transient: scan in progress.
  *     (panel.bookWordSet                Shows "Scanning…" / percentage.
- *      is null)                   Falls back to DB-only display until
- *                                 scan completes.
+ *      is null)                   Shows no words until the scan
+ *                                 completes; a failed scan shows a
+ *                                 message to uncheck "In this book".
  *
  * ── State Lifecycle ────────────────────────────────────────────
  *
@@ -52,7 +53,7 @@
  *   Symbol  Level  CSS class    Meaning (user-facing)
  *   ───────────────────────────────────────────────────
  *   ?       0      vb-unknown   Unknown — haven't learned yet
- *   ~       1      vb-partial   Learning — recognized but not solid
+ *   ~       1      vb-learning   Learning — recognized but not solid
  *   ✓       2      vb-known     Known — confident in this word
  *
  * These symbols appear in: filter buttons, word row badges, and
@@ -82,12 +83,12 @@ import { lookupWord } from './dictionary.js';
 import { stem } from './stemmer.js';
 import { fetchLemmas } from './lemma-fetcher.js';
 import { markPageKnown } from './highlighter.js';
-import { vocabulary, LEVEL_PARTIAL, LEVEL_KNOWN } from './vocabulary.js';
+import { vocabulary, LEVEL_LEARNING, LEVEL_KNOWN } from './vocabulary.js';
 import { state } from './app-state.js';
 import { escapeHtml, showUndoToast, showError } from './ui-utils.js';
 import { tokenize, normalizeWord } from './tokenizer.js';
 
-const LEVEL_CLASSES = ['vb-unknown', 'vb-partial', 'vb-known'];
+const LEVEL_CLASSES = ['vb-unknown', 'vb-learning', 'vb-known'];
 
 const panel = {
   panelEl: null,
@@ -177,7 +178,7 @@ function ensurePanel() {
       <div class="vocab-level-btns">
         <button class="vocab-lvl-btn active" data-filter="all" title="Show all saved words">All</button>
         <button class="vocab-lvl-btn vb-unknown" data-filter="0" title="Unknown words (book mode only)">?</button>
-        <button class="vocab-lvl-btn vb-partial" data-filter="1" title="Words you are learning">~</button>
+        <button class="vocab-lvl-btn vb-learning" data-filter="1" title="Words you are learning">~</button>
         <button class="vocab-lvl-btn vb-known" data-filter="2" title="Words you know">\u2713</button>
       </div>
       <label class="vocab-book-toggle">
@@ -189,7 +190,7 @@ function ensurePanel() {
     <div class="vocab-list"></div>
     <div class="vocab-summary"></div>
     <div class="vocab-actions">
-      <button class="vocab-mark-page-btn" title="Mark every word on the current page as known (K)">Mark all words on this page as known</button>
+      <button class="vocab-mark-page-btn" title="Mark every word in the current chapter as known (K)">Mark all words in this chapter as known</button>
       <button class="vocab-forget-btn" data-scope="book" disabled title="Forget saved words that appear in the current book">Forget in book</button>
       <button class="vocab-forget-btn" data-scope="all" title="Forget all saved words for this language">Forget all</button>
     </div>
@@ -318,8 +319,7 @@ function ensurePanel() {
  * UX state on open:
  * - Search is cleared.
  * - Book toggle is enabled/disabled based on whether a book is loaded.
- * - If the book changed since last open, cached panel.bookWordSet is invalidated
- *   and panel.inBookOnly resets to false so the user starts fresh.
+ * - If the book changed since last open, the cached panel.bookWordSet is invalidated.
  * - If the same book is still open, previous in-book state is preserved
  *   so re-opening the panel feels seamless.
  * - When a book IS loaded, auto-enables "In this book" mode and scans
@@ -520,11 +520,11 @@ async function scanBook() {
     panel.bookWordSet = result;
     statusEl.textContent = `${panel.bookWordSet.size} unique`;
   } else {
-    // Scan failed or found no words — keep panel.bookWordSet null so
-    // rebuildDisplayWords falls back to DB words instead of showing empty.
+    // Scan failed or found no words: the list shows a message that asks the
+    // user to uncheck "In this book" to see the saved words.
     panel.bookWordSet = null;
     statusEl.textContent = result === null ? '' : 'Scan found no words';
-    console.warn('[vocab] scan returned', result === null ? 'null' : `empty (${result.size})`, '— falling back to saved words');
+    console.warn('[vocab] scan returned', result === null ? 'null' : `empty (${result.size})`);
   }
 }
 
@@ -609,7 +609,7 @@ function renderList() {
           <span class="vb-group-stem">${escapeHtml(stemKey)}</span>
           <span class="vb-group-count">${words.length}</span>
           <span class="vb-group-actions">
-            <button class="vb-group-mark vb-partial" data-level="${LEVEL_PARTIAL}" title="Mark group as learning">~</button>
+            <button class="vb-group-mark vb-learning" data-level="${LEVEL_LEARNING}" title="Mark group as learning">~</button>
             <button class="vb-group-mark vb-known" data-level="${LEVEL_KNOWN}" title="Mark group as known">\u2713</button>
           </span>
         </div>

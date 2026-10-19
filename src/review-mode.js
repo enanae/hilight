@@ -200,7 +200,7 @@ export function getFocusedWord() {
 }
 
 /**
- * Toggle between reviewing all words vs only unknown+partial.
+ * Toggle between reviewing all words and only unknown and learning words.
  * Re-focuses the nearest eligible word after toggling.
  * @param {Document} iframeDoc
  */
@@ -226,7 +226,7 @@ export function toggleFilter(iframeDoc) {
   focusWord(words[0]);
 }
 
-/** @returns {boolean} true if showing all words, false if filtering to unknown+partial */
+/** @returns {boolean} true if showing all words, false if filtering to unknown and learning words */
 export function isShowingAll() {
   return session.showAll;
 }

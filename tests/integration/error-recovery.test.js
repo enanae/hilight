@@ -47,7 +47,7 @@ vi.mock('../../src/highlighter.js', () => ({
   resetPopupState: vi.fn(),
   markAllKnown: vi.fn(async () => []),
   restoreWordLevels: vi.fn(async () => {}),
-  LEVEL_PARTIAL: 1,
+  LEVEL_LEARNING: 1,
   LEVEL_KNOWN: 2,
 }));
 

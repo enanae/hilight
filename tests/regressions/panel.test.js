@@ -25,7 +25,7 @@ vi.mock('../../src/epub-reader.js', () => ({
 }));
 
 vi.mock('../../src/highlighter.js', () => ({
-  LEVEL_PARTIAL: 1,
+  LEVEL_LEARNING: 1,
   LEVEL_KNOWN: 2,
   markAllKnown: vi.fn(async () => []),
   restoreWordLevels: vi.fn(async () => {}),

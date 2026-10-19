@@ -40,7 +40,7 @@ vi.mock('../src/epub-reader.js', () => ({
 }));
 
 vi.mock('../src/highlighter.js', () => ({
-  LEVEL_PARTIAL: 1,
+  LEVEL_LEARNING: 1,
   LEVEL_KNOWN: 2,
 }));
 
@@ -301,7 +301,7 @@ describe('Rendering word list', () => {
       { word: 'beta', level: 2 },
     ]);
     await openPanel('en');
-    expect(badgeClasses('alpha')).toContain('vb-partial');
+    expect(badgeClasses('alpha')).toContain('vb-learning');
     expect(badgeClasses('beta')).toContain('vb-known');
   });
 
@@ -340,7 +340,7 @@ describe('Filtering by level', () => {
     expect(wordRows().length).toBe(3);
   });
 
-  it('level 1 filter shows only partial words', () => {
+  it('level 1 filter shows only learning words', () => {
     clickFilter('1');
     const rows = wordRows();
     expect(rows.length).toBe(2);
@@ -553,7 +553,7 @@ describe('Word cycling', () => {
     getAllWords.mockResolvedValueOnce([{ word: 'cat', level: 1 }]);
     await openPanel('en');
     expect(badgeText('cat')).toBe('~');
-    expect(badgeClasses('cat')).toContain('vb-partial');
+    expect(badgeClasses('cat')).toContain('vb-learning');
 
     clickWordRow('cat');
     await flush();
@@ -625,8 +625,8 @@ describe('Group marking', () => {
     ]);
     await openPanel('en');
 
-    expect(badgeClasses('tested')).toContain('vb-partial');
-    expect(badgeClasses('testing')).toContain('vb-partial');
+    expect(badgeClasses('tested')).toContain('vb-learning');
+    expect(badgeClasses('testing')).toContain('vb-learning');
 
     // Stem key is "tes"
     clickGroupMark('tes', 2);
@@ -700,8 +700,8 @@ describe('Group marking', () => {
     undoBtn.click();
     await flush();
 
-    expect(badgeClasses('tested')).toContain('vb-partial');
-    expect(badgeClasses('testing')).toContain('vb-partial');
+    expect(badgeClasses('tested')).toContain('vb-learning');
+    expect(badgeClasses('testing')).toContain('vb-learning');
   });
 
   it('sends one change event when a group is marked', async () => {
@@ -715,7 +715,7 @@ describe('Group marking', () => {
     expect(changes[0].entries.map(e => e.word).sort()).toEqual(['tested', 'testing']);
   });
 
-  it('group has both partial and known mark buttons', async () => {
+  it('group has both learning and known mark buttons', async () => {
     getAllWords.mockResolvedValueOnce([
       { word: 'tested', level: 1 },
       { word: 'testing', level: 1 },
@@ -775,7 +775,7 @@ describe('Event delegation', () => {
     await flush();
 
     expect(badgeClasses('tested')).toContain('vb-known');
-    expect(badgeClasses('testing')).toContain('vb-partial');
+    expect(badgeClasses('testing')).toContain('vb-learning');
   });
 });
 

@@ -66,7 +66,7 @@ describe('level change', () => {
     span.classList.add('hl-focused');
     await setWordLevel(span, 1);
     expect(span.classList.contains('hl-focused')).toBe(true);
-    expect(span.classList.contains('hl-partial')).toBe(true);
+    expect(span.classList.contains('hl-learning')).toBe(true);
     expect(span.classList.contains('hl-unknown')).toBe(false);
   });
 });

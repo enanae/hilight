@@ -11,7 +11,7 @@ import { vocabulary, LEVEL_KNOWN } from './vocabulary.js';
 import { state } from './app-state.js';
 import { escapeHtml, showUndoToast } from './ui-utils.js';
 
-const LEVEL_CLASSES = ['hl-unknown', 'hl-partial', 'hl-known'];
+const LEVEL_CLASSES = ['hl-unknown', 'hl-learning', 'hl-known'];
 
 /** Repaint the page returned by getDocument whenever a level changes. */
 export function followLevelChanges(getDocument) {
@@ -151,7 +151,7 @@ function groupByLanguage(rows) {
   return groups;
 }
 
-/** Mark the section in the document as known, with an undo toast. */
+/** Mark every word of the chapter in the document as known, with an undo toast. */
 export async function markPageKnown(doc) {
   const previous = await markAllKnown(doc);
   if (previous.length === 0) return;

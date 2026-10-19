@@ -200,7 +200,7 @@ describe('handleWordTap', () => {
 
     await handleWordTap(span);
     expect(span.dataset.level).toBe('1');
-    expect(span.classList.contains('hl-partial')).toBe(true);
+    expect(span.classList.contains('hl-learning')).toBe(true);
 
     await handleWordTap(span);
     expect(span.dataset.level).toBe('2');

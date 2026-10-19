@@ -85,7 +85,7 @@ vi.mock('../../src/highlighter.js', () => ({
   showWordDefinition: vi.fn(),
   isPopupActive: vi.fn(() => false),
   resetPopupState: vi.fn(),
-  LEVEL_PARTIAL: 1,
+  LEVEL_LEARNING: 1,
   LEVEL_KNOWN: 2,
 }));
 

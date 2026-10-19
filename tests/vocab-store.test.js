@@ -102,19 +102,19 @@ describe('getAllWords', () => {
 // ── Subdomain: Statistics ────────────────────────────────────────────
 
 describe('getStats', () => {
-  it('returns correct partial/known/total counts', async () => {
+  it('returns correct learning/known/total counts', async () => {
     await setLevel('en', 'cat', 1);
     await setLevel('en', 'dog', 1);
     await setLevel('en', 'bird', 2);
     const stats = await getStats('en');
-    expect(stats.partial).toBe(2);
+    expect(stats.learning).toBe(2);
     expect(stats.known).toBe(1);
     expect(stats.total).toBe(3);
   });
 
   it('returns zeros for empty language', async () => {
     const stats = await getStats('xx');
-    expect(stats).toEqual({ partial: 0, known: 0, total: 0 });
+    expect(stats).toEqual({ learning: 0, known: 0, total: 0 });
   });
 });
 

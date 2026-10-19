@@ -22,7 +22,7 @@ vi.mock('../src/epub-reader.js', () => ({
 }));
 
 vi.mock('../src/vocab-store.js', () => ({
-  getStats: vi.fn(async () => ({ partial: 0, known: 0, total: 0 })),
+  getStats: vi.fn(async () => ({ learning: 0, known: 0, total: 0 })),
   exportVocab: vi.fn(async () => []),
   importVocab: vi.fn(async () => {}),
 }));
@@ -99,7 +99,7 @@ describe('App Rendering', () => {
   });
 
   it('renders the page counts and the saved-word count in the bottom bar', () => {
-    for (const id of ['bar-stat-unknown', 'bar-stat-partial', 'bar-stat-known', 'bar-stat-saved']) {
+    for (const id of ['bar-stat-unknown', 'bar-stat-learning', 'bar-stat-known', 'bar-stat-saved']) {
       expect(document.getElementById(id)).not.toBeNull();
     }
   });
@@ -190,7 +190,7 @@ describe('Language Configuration', () => {
 describe('Stats Display', () => {
   it('shows initial zero counts after init', () => {
     expect(document.getElementById('bar-stat-unknown').textContent).toContain('0');
-    expect(document.getElementById('bar-stat-partial').textContent).toContain('0');
+    expect(document.getElementById('bar-stat-learning').textContent).toContain('0');
     expect(document.getElementById('bar-stat-known').textContent).toContain('0');
   });
 
@@ -201,13 +201,13 @@ describe('Stats Display', () => {
       <span class="hl-word hl-unknown">a</span>
       <span class="hl-word hl-unknown">b</span>
       <span class="hl-word hl-unknown">c</span>
-      <span class="hl-word hl-partial">d</span>
+      <span class="hl-word hl-learning">d</span>
       <span class="hl-word hl-known">e</span>
       <span class="hl-word hl-known">f</span>
     `;
     // Give the fake doc a querySelectorAll that works
     getIframeDocument.mockReturnValue(fakeDoc);
-    getStats.mockResolvedValue({ partial: 5, known: 10, total: 15 });
+    getStats.mockResolvedValue({ learning: 5, known: 10, total: 15 });
 
     // Trigger stats update by changing language
     const langSelect = document.getElementById('lang-select');
@@ -216,7 +216,7 @@ describe('Stats Display', () => {
 
     await vi.waitFor(() => {
       expect(document.getElementById('bar-stat-unknown').textContent).toBe('? 3');
-      expect(document.getElementById('bar-stat-partial').textContent).toBe('~ 1');
+      expect(document.getElementById('bar-stat-learning').textContent).toBe('~ 1');
       expect(document.getElementById('bar-stat-known').textContent).toBe('\u2713 2');
       expect(document.getElementById('bar-stat-saved').textContent).toBe('15 saved');
     });
@@ -224,7 +224,7 @@ describe('Stats Display', () => {
 
   it('shows zero counts when no iframe document is available', async () => {
     getIframeDocument.mockReturnValue(null);
-    getStats.mockResolvedValue({ partial: 0, known: 0, total: 0 });
+    getStats.mockResolvedValue({ learning: 0, known: 0, total: 0 });
 
     const langSelect = document.getElementById('lang-select');
     langSelect.value = 'en';
@@ -232,7 +232,7 @@ describe('Stats Display', () => {
 
     await vi.waitFor(() => {
       expect(document.getElementById('bar-stat-unknown').textContent).toBe('? 0');
-      expect(document.getElementById('bar-stat-partial').textContent).toBe('~ 0');
+      expect(document.getElementById('bar-stat-learning').textContent).toBe('~ 0');
       expect(document.getElementById('bar-stat-known').textContent).toBe('\u2713 0');
     });
   });

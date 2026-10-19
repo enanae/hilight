@@ -2,7 +2,7 @@
  * Vocabulary storage backed by IndexedDB.
  * Each word entry is keyed by (language, word) and stores a knowledge level:
  *   0 = unknown (default, not stored)
- *   1 = partially known
+ *   1 = learning
  *   2 = known
  */
 
@@ -94,7 +94,7 @@ export async function getStats(language) {
   const store = await tx('readonly');
   const all = await idbReq(store.index('by_language').getAll(language));
   return {
-    partial: all.filter(r => r.level === 1).length,
+    learning: all.filter(r => r.level === 1).length,
     known: all.filter(r => r.level === 2).length,
     total: all.length,
   };

@@ -161,7 +161,7 @@ html, body {
 }
 
 .stat-unknown { color: var(--unknown); background: var(--unknown-bg); }
-.stat-partial { color: var(--partial); background: var(--partial-bg); }
+.stat-learning { color: var(--learning); background: var(--learning-bg); }
 .stat-known { color: var(--known); background: var(--known-bg); }
 .stat-saved { color: var(--text-muted); background: rgba(255,255,255,0.05); }
 
@@ -241,10 +241,10 @@ html, body {
   color: var(--unknown);
 }
 
-.demo-partial {
-  background: var(--partial-bg);
-  border-bottom: 2px solid var(--partial);
-  color: var(--partial);
+.demo-learning {
+  background: var(--learning-bg);
+  border-bottom: 2px solid var(--learning);
+  color: var(--learning);
 }
 
 .demo-known {
@@ -839,10 +839,10 @@ body.ref-resizing iframe {
 }
 
 .vocab-lvl-btn.vb-unknown { color: var(--unknown); }
-.vocab-lvl-btn.vb-partial { color: var(--partial); }
+.vocab-lvl-btn.vb-learning { color: var(--learning); }
 .vocab-lvl-btn.vb-known { color: var(--known); }
 .vocab-lvl-btn.vb-unknown.active { background: var(--unknown-bg); border-color: var(--unknown); }
-.vocab-lvl-btn.vb-partial.active { background: var(--partial-bg); border-color: var(--partial); }
+.vocab-lvl-btn.vb-learning.active { background: var(--learning-bg); border-color: var(--learning); }
 .vocab-lvl-btn.vb-known.active { background: var(--known-bg); border-color: var(--known); }
 
 .vocab-book-toggle {
@@ -1056,8 +1056,8 @@ body.ref-resizing iframe {
   transition: all 0.15s;
 }
 
-.vb-group-mark.vb-partial {
-  color: var(--partial);
+.vb-group-mark.vb-learning {
+  color: var(--learning);
 }
 
 .vb-group-mark.vb-known {
@@ -1068,9 +1068,9 @@ body.ref-resizing iframe {
   transform: scale(1.1);
 }
 
-.vb-group-mark.vb-partial:hover {
-  background: var(--partial-bg);
-  border-color: var(--partial);
+.vb-group-mark.vb-learning:hover {
+  background: var(--learning-bg);
+  border-color: var(--learning);
 }
 
 .vb-group-mark.vb-known:hover {
@@ -1127,9 +1127,9 @@ body.ref-resizing iframe {
   color: var(--unknown);
 }
 
-.vb-badge.vb-partial {
-  background: var(--partial-bg);
-  color: var(--partial);
+.vb-badge.vb-learning {
+  background: var(--learning-bg);
+  color: var(--learning);
 }
 
 .vb-badge.vb-known {

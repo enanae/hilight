@@ -6,7 +6,7 @@
 import { setLevel, deleteAllWords, deleteWordsList, importVocab } from './vocab-store.js';
 
 export const LEVEL_UNKNOWN = 0;
-export const LEVEL_PARTIAL = 1;
+export const LEVEL_LEARNING = 1;
 export const LEVEL_KNOWN = 2;
 
 class Vocabulary extends EventTarget {

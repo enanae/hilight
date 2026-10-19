@@ -30,8 +30,8 @@ body {
   border-bottom: 2px solid rgba(192, 132, 252, 0.6);
   color: var(--text) !important;
 }
-.hl-word.hl-partial {
-  background-color: var(--partial-bg);
+.hl-word.hl-learning {
+  background-color: var(--learning-bg);
   border-bottom: 2px solid rgba(96, 165, 250, 0.5);
   color: var(--text) !important;
 }

@@ -74,11 +74,11 @@ function renderApp() {
             <p>Every word starts highlighted. <strong>Tap</strong> a word to cycle:</p>
             <span class="demo-word demo-unknown">unknown</span>
             &#8594;
-            <span class="demo-word demo-partial">learning</span>
+            <span class="demo-word demo-learning">learning</span>
             &#8594;
             <span class="demo-word demo-known">known</span>
             &#8594; ...
-            <p class="hint-secondary"><strong>Long-press</strong> or <strong>double-tap</strong> any word for a dictionary definition.</p>
+            <p class="hint-secondary"><strong>Long-press</strong> any word, or <strong>double-click</strong> it, for a dictionary definition.</p>
           </div>
           <p class="upload-gutenberg">Need an epub? Browse free books at <a href="https://www.gutenberg.org/browse/languages/" target="_blank" rel="noopener">Project Gutenberg</a></p>
         </div>
@@ -96,7 +96,7 @@ function renderApp() {
             <span id="book-title" class="book-title"></span>
           </div>
           <div class="toolbar-group toolbar-actions">
-            <button id="btn-mark-known" class="toolbar-btn" title="Mark all words on this page as known (K)">&#10003;<span class="btn-label">Mark known</span></button>
+            <button id="btn-mark-known" class="toolbar-btn" title="Mark all words in this chapter as known (K)">&#10003;<span class="btn-label">Mark known</span></button>
             <button id="btn-review" class="toolbar-btn" title="Enter review mode (Tab)">&#9654;<span class="btn-label">Review</span></button>
             <button id="btn-vocab" class="toolbar-btn" title="Browse and manage your vocabulary list (V)">&#128218;<span class="btn-label">Vocab</span></button>
           </div>
@@ -118,7 +118,7 @@ function renderApp() {
             <div id="bottom-bar" class="bottom-bar">
               <div class="bottom-bar-stats">
                 <span id="bar-stat-unknown" class="stat stat-unknown">? 0</span>
-                <span id="bar-stat-partial" class="stat stat-partial">~ 0</span>
+                <span id="bar-stat-learning" class="stat stat-learning">~ 0</span>
                 <span id="bar-stat-known" class="stat stat-known">&#10003; 0</span>
                 <span id="bar-stat-saved" class="stat stat-saved" title="Words saved for this language">0 saved</span>
               </div>
@@ -231,13 +231,13 @@ function renderApp() {
             <dl class="help-keys">
               <dt>Tap a word</dt><dd>Cycle: unknown &#8594; learning &#8594; known</dd>
               <dt>Long-press</dt><dd>Show dictionary definition</dd>
-              <dt>Double-tap</dt><dd>Show dictionary definition</dd>
+              <dt>Double-click</dt><dd>Show dictionary definition (desktop)</dd>
               <dt>Scroll</dt><dd>Read through the chapter</dd>
             </dl>
             <h3>Toolbar</h3>
             <dl class="help-keys">
               <dt>&#9776; Contents</dt><dd>Open table of contents</dd>
-              <dt>&#128218; Vocab</dt><dd>Browse and manage vocabulary (includes mark page as known)</dd>
+              <dt>&#128218; Vocab</dt><dd>Browse and manage vocabulary (includes mark chapter as known)</dd>
               <dt>&#9673; Focus</dt><dd>Hide menus for distraction-free reading</dd>
               <dt>&#8617; Close book</dt><dd>Close the current book</dd>
             </dl>
@@ -408,7 +408,7 @@ const SHORTCUTS = [
     run: (e) => { e.preventDefault(); dismissPopup(getIframeDocument()); exitReviewMode(); hideReviewBar(); } },
   { mode: 'reading', section: 'General', keys: ['t', 'T'], label: 'T', help: 'Table of contents', letter: true,
     run: () => toggleToc() },
-  { mode: 'reading', section: 'General', keys: ['k', 'K'], label: 'K', help: 'Mark page as known', letter: true, needsClosedPanels: true,
+  { mode: 'reading', section: 'General', keys: ['k', 'K'], label: 'K', help: 'Mark chapter as known', letter: true, needsClosedPanels: true,
     run: () => doMarkAllKnown() },
   { mode: 'reading', section: 'General', keys: ['v', 'V'], label: 'V', help: 'Vocabulary panel', letter: true,
     run: () => toggleVocabPanel(state.currentLanguage, { bookId: getBookId(), getIframeDocument }) },
@@ -763,13 +763,13 @@ async function updateStats() {
   const iframeDoc = getIframeDocument();
   // Page-scoped counts: all three from the current page's DOM
   const unknownOnPage = iframeDoc ? iframeDoc.querySelectorAll('.hl-word.hl-unknown').length : 0;
-  const partialOnPage = iframeDoc ? iframeDoc.querySelectorAll('.hl-word.hl-partial').length : 0;
+  const learningOnPage = iframeDoc ? iframeDoc.querySelectorAll('.hl-word.hl-learning').length : 0;
   const knownOnPage = iframeDoc ? iframeDoc.querySelectorAll('.hl-word.hl-known').length : 0;
   const barUnknown = document.getElementById('bar-stat-unknown');
-  const barPartial = document.getElementById('bar-stat-partial');
+  const barLearning = document.getElementById('bar-stat-learning');
   const barKnown = document.getElementById('bar-stat-known');
   if (barUnknown) barUnknown.textContent = `? ${unknownOnPage}`;
-  if (barPartial) barPartial.textContent = `~ ${partialOnPage}`;
+  if (barLearning) barLearning.textContent = `~ ${learningOnPage}`;
   if (barKnown) barKnown.textContent = `\u2713 ${knownOnPage}`;
   // DB total: how many words the user has saved across all pages
   const stats = await getStats(state.currentLanguage);
