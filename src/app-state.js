@@ -4,7 +4,6 @@
  */
 export const state = {
   currentLanguage: localStorage.getItem('hilight-lang') || 'en',
-  defLanguage: localStorage.getItem('hilight-def-lang') || 'en',
 
   // Reading preferences
   fontSize: parseInt(typeof localStorage !== 'undefined' ? localStorage.getItem('hilight-font-size') || '16' : '16', 10),
@@ -62,7 +61,6 @@ export const state = {
 /** Reset all state to initial values (for tests). */
 export function resetState() {
   state.currentLanguage = 'en';
-  state.defLanguage = 'en';
   state.currentBook = null;
   state.currentRendition = null;
   state.currentOnStatsUpdate = null;

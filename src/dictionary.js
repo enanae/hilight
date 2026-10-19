@@ -68,103 +68,73 @@ function stripHtml(html) {
   return html.replace(/<[^>]*>/g, '').trim();
 }
 
+/** Wiktionary names of the languages whose entries come under "other". */
+const OTHER_LANGUAGE_NAMES = {
+  nb: 'Norwegian Bokmål',
+  nn: 'Norwegian Nynorsk',
+  da: 'Danish',
+  sv: 'Swedish',
+  fi: 'Finnish',
+};
+
 /**
- * Extract a stem/lemma word from a Wiktionary "form-of" definition.
- * These definitions look like: "third-person plural future indicative of <a>desaparecer</a>"
- * Returns the stem word if found, null otherwise.
+ * The sections of a Wiktionary definition response that belong to one
+ * language. The response groups entries by the language of the headword
+ * (all definitions are in English); a few languages come under "other"
+ * with a language name. Returns [] when the language has no entry, never
+ * another language's entry.
  */
-export function extractStemWord(definitionHtml) {
+export function wiktionarySections(data, lang) {
+  if (Array.isArray(data?.[lang]) && data[lang].length > 0) return data[lang];
+  const name = OTHER_LANGUAGE_NAMES[lang];
+  if (name && Array.isArray(data?.other)) return data.other.filter(s => s.language === name);
+  return [];
+}
+
+/**
+ * The lemma named by a "form-of" definition, for example "desaparecer" in
+ * "third-person plural future indicative of <a>desaparecer</a>"; null when
+ * the definition is not a form-of reference.
+ */
+export function extractLemma(definitionHtml) {
   if (!definitionHtml) return null;
-  // Look for the pattern: form-of-definition-link containing an <a> tag with the stem word
   const match = definitionHtml.match(/form-of-definition-link[^>]*>.*?<a[^>]*>([^<]+)<\/a>/);
   return match ? match[1].trim() : null;
 }
 
-/**
- * Check if the primary definition is a "form-of" reference (inflected form).
- * Looks at the first definition across all sections — if it references a
- * stem/lemma word, returns that word. This handles conjugated verbs
- * ("third-person plural future of desaparecer"), plural nouns
- * ("plural of libro"), and other inflections.
- */
-function findStemWord(sections) {
-  if (!sections || sections.length === 0) return null;
+/** The first definition of the sections, or null when there is none. */
+export function firstDefinition(sections) {
   for (const section of sections) {
     for (const d of (section.definitions || [])) {
-      if (!d.definition) continue;
-      return extractStemWord(d.definition);
+      if (d.definition) return d.definition;
     }
   }
   return null;
 }
 
 /**
- * Parse Wiktionary REST API response.
- * Response shape: { "<lang>": [ { partOfSpeech, language, definitions: [{ definition }] } ] }
- * Definitions contain HTML which we strip.
- *
- * If all definitions are "form-of" references (e.g. "plural of X",
- * "third-person future of Y"), sets result.stemWord so the caller
- * can auto-fetch the stem word's definition too.
+ * Parse a Wiktionary definition response for the book language.
+ * When the first definition is a form-of reference ("plural of libro"),
+ * result.lemma names the dictionary form, so the caller can fetch it too.
  */
-function parseWiktionary(data, lang, defLang) {
+function parseWiktionary(data, lang) {
   if (!data || typeof data !== 'object') return null;
-
-  // The response is keyed by language code. Priority:
-  // 1. Try the definition language (user's native language) for bilingual use
-  // 2. Try the book language
-  // 3. Try "other" (filtered to the book language — Wiktionary groups
-  //    Norwegian, Danish, etc. under this key with mixed languages)
-  // 4. Fall back to any available key
-  let sections = null;
-  for (const tryLang of [defLang, lang]) {
-    if (tryLang && Array.isArray(data[tryLang]) && data[tryLang].length > 0) {
-      sections = data[tryLang];
-      break;
-    }
-  }
-  if (!sections && Array.isArray(data['other']) && data['other'].length > 0) {
-    // Filter "other" to the book language to avoid cross-language contamination
-    const langNames = { nb: 'Norwegian Bokmål', nn: 'Norwegian Nynorsk', da: 'Danish', sv: 'Swedish', fi: 'Finnish' };
-    const targetName = langNames[lang];
-    if (targetName) {
-      const filtered = data['other'].filter(s => s.language === targetName);
-      if (filtered.length > 0) sections = filtered;
-    }
-    if (!sections) sections = data['other'];
-  }
-  if (!sections) {
-    const keys = Object.keys(data);
-    for (const k of keys) {
-      if (Array.isArray(data[k]) && data[k].length > 0) {
-        sections = data[k];
-        break;
-      }
-    }
-  }
-  if (!sections || sections.length === 0) return null;
-
-  // Check if this is a "form-of" entry before stripping HTML
-  const stemWord = findStemWord(sections);
+  const sections = wiktionarySections(data, lang);
+  if (sections.length === 0) return null;
 
   const defs = [];
   for (const section of sections) {
     const pos = section.partOfSpeech || '';
     for (const d of (section.definitions || []).slice(0, 3)) {
       const text = stripHtml(d.definition);
-      if (text) {
-        defs.push({ partOfSpeech: pos, definition: text });
-      }
+      if (text) defs.push({ partOfSpeech: pos, definition: text });
     }
   }
   if (defs.length === 0) return null;
 
-  const result = {
-    word: '', // filled in by caller from the lookup word
-    phonetic: '',
-    definitions: defs.slice(0, 6),
-  };
-  if (stemWord) result.stemWord = stemWord;
+  const result = { word: '', phonetic: '', definitions: defs.slice(0, 6) };
+  const lemma = extractLemma(firstDefinition(sections));
+  if (lemma) result.lemma = lemma;
   return result;
 }
 
@@ -271,20 +241,10 @@ export function getProviderChoices() {
 }
 
 /**
- * Get the user's chosen definition language (for bilingual lookup).
- * Falls back to the book language if not set.
- */
-function getDefLanguage(bookLanguage) {
-  return localStorage.getItem('hilight-def-lang') || bookLanguage;
-}
-
-/**
- * Look up a word.
- * Returns { word, phonetic, definitions } on success,
+ * Look up a word in the book language.
+ * Returns { word, phonetic, definitions } on success, with lemma and
+ * lemmaDefinitions when the word is an inflected form,
  * or { error: 'offline' | 'not-found' } on failure.
- *
- * Uses the user's "definition language" preference to select which
- * language's entries to return from multilingual providers like Wiktionary.
  */
 export async function lookupWord(language, word) {
   const settings = loadDictSettings();
@@ -306,26 +266,23 @@ export async function lookupWord(language, word) {
     const res = await fetchWithTimeout(url);
     if (!res.ok) return { error: 'not-found' };
     const data = await res.json();
-    const dl = getDefLanguage(language);
-    const result = provider.parse(data, language, dl);
+    const result = provider.parse(data, language);
     // Fill in word if parser didn't
     if (result && !result.word) result.word = word;
     if (!result) return { error: 'not-found' };
 
-    // Auto-fetch stem word definition when the result is a "form-of" entry
-    // (e.g. "third-person plural future of desaparecer" → also fetch "desaparecer")
-    if (result.stemWord && result.stemWord !== word) {
+    // An inflected form ("third-person plural future of desaparecer"):
+    // also fetch the definitions of its lemma.
+    if (result.lemma && result.lemma !== word) {
       try {
-        const stemUrl = provider.buildUrl(language, result.stemWord);
-        const stemRes = await fetchWithTimeout(stemUrl);
-        if (stemRes.ok) {
-          const stemData = await stemRes.json();
-          const stemResult = provider.parse(stemData, language, dl);
-          if (stemResult && stemResult.definitions?.length > 0) {
-            result.stemDefinitions = stemResult.definitions;
+        const lemmaRes = await fetchWithTimeout(provider.buildUrl(language, result.lemma));
+        if (lemmaRes.ok) {
+          const lemmaResult = provider.parse(await lemmaRes.json(), language);
+          if (lemmaResult?.definitions?.length > 0) {
+            result.lemmaDefinitions = lemmaResult.definitions;
           }
         }
-      } catch { /* stem lookup is best-effort */ }
+      } catch { /* the lemma lookup is best-effort */ }
     }
 
     return result;

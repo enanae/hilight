@@ -237,8 +237,8 @@ function definitionHtml(result, word) {
       : `<div class="hl-popup-empty">No definition found for "<strong>${escapeHtml(word)}</strong>"</div>`;
   }
   let html = entryHtml(result.word, result.phonetic, result.definitions);
-  if (result.stemWord && result.stemDefinitions?.length > 0) {
-    html += `<div class="hl-popup-related">${entryHtml(result.stemWord, '', result.stemDefinitions)}</div>`;
+  if (result.lemma && result.lemmaDefinitions?.length > 0) {
+    html += `<div class="hl-popup-related">${entryHtml(result.lemma, '', result.lemmaDefinitions)}</div>`;
   }
   return html;
 }

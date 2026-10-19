@@ -723,9 +723,9 @@ async function toggleWordDetail(row) {
       html += `<div class="vb-detail-lemma">${escapeHtml(formOf)}</div>`;
     }
     // Show stem definitions (more useful than inflected form's definition)
-    const defs = defResult.stemDefinitions || defResult.definitions || [];
+    const defs = defResult.lemmaDefinitions || defResult.definitions || [];
     if (defs.length > 0) {
-      const defWord = defResult.stemWord || defResult.word || word;
+      const defWord = defResult.lemma || defResult.word || word;
       html += `<div class="vb-detail-defs">`;
       html += `<span class="vb-detail-headword">${escapeHtml(defWord)}</span>`;
       for (const d of defs.slice(0, 3)) {

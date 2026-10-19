@@ -14,7 +14,6 @@ beforeEach(() => {
 describe('initial state', () => {
   it('has default language set to en', () => {
     expect(state.currentLanguage).toBe('en');
-    expect(state.defLanguage).toBe('en');
   });
 
   it('has null book lifecycle fields', () => {
@@ -57,7 +56,6 @@ describe('resetState', () => {
   it('restores all fields after mutation', () => {
     // Mutate everything
     state.currentLanguage = 'fr';
-    state.defLanguage = 'de';
     state.currentBook = { fake: true };
     state.currentRendition = { fake: true };
     state.currentOnStatsUpdate = () => {};
@@ -83,7 +81,6 @@ describe('resetState', () => {
 
     // Verify all restored
     expect(state.currentLanguage).toBe('en');
-    expect(state.defLanguage).toBe('en');
     expect(state.currentBook).toBeNull();
     expect(state.currentRendition).toBeNull();
     expect(state.currentOnStatsUpdate).toBeNull();

@@ -90,13 +90,11 @@ describe('App Rendering', () => {
     expect(header.querySelector('.tagline').textContent).toContain('free epub vocabulary builder');
   });
 
-  it('renders both language select dropdowns', () => {
+  it('renders the book language dropdown and no definition-language dropdown', () => {
     const langSelect = document.getElementById('lang-select');
-    const defLangSelect = document.getElementById('def-lang-select');
     expect(langSelect).not.toBeNull();
-    expect(defLangSelect).not.toBeNull();
     expect(langSelect.tagName).toBe('SELECT');
-    expect(defLangSelect.tagName).toBe('SELECT');
+    expect(document.getElementById('def-lang-select')).toBeNull();
   });
 
   it('renders the page counts and the saved-word count in the bottom bar', () => {
@@ -169,20 +167,9 @@ describe('Language Configuration', () => {
     expect(codes).toContain('sv');
   });
 
-  it('contains all expected languages in the definition language dropdown', () => {
-    const defLangSelect = document.getElementById('def-lang-select');
-    const options = defLangSelect.querySelectorAll('option');
-    expect(options.length).toBeGreaterThanOrEqual(18);
-  });
-
   it('defaults the book language to English', () => {
     const langSelect = document.getElementById('lang-select');
     expect(langSelect.value).toBe('en');
-  });
-
-  it('defaults the definition language to English', () => {
-    const defLangSelect = document.getElementById('def-lang-select');
-    expect(defLangSelect.value).toBe('en');
   });
 
   it('calls setLanguage and updateStats when book language changes', async () => {
@@ -194,16 +181,6 @@ describe('Language Configuration', () => {
     await vi.waitFor(() => {
       expect(setLanguage).toHaveBeenCalledWith('fr');
     });
-  });
-
-  it('stores definition language in localStorage on change', () => {
-    const spy = vi.spyOn(Storage.prototype, 'setItem');
-    const defLangSelect = document.getElementById('def-lang-select');
-    defLangSelect.value = 'es';
-    defLangSelect.dispatchEvent(new Event('change', { bubbles: true }));
-
-    expect(spy).toHaveBeenCalledWith('hilight-def-lang', 'es');
-    spy.mockRestore();
   });
 });
 

@@ -222,7 +222,7 @@ export async function getCachedDefinition(language, word) {
  * Cache a dictionary definition result.
  * @param {string} language
  * @param {string} word
- * @param {object} definition - the result from lookupWord() (word, phonetic, definitions, stemWord, stemDefinitions)
+ * @param {object} definition - the result from lookupWord() (word, phonetic, definitions, lemma, lemmaDefinitions)
  */
 export async function cacheDefinition(language, word, definition) {
   const store = await tx('readwrite', DICT_CACHE_STORE);

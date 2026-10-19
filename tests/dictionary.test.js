@@ -24,7 +24,7 @@ describe('parseWiktionary', () => {
         ],
       }],
     };
-    const result = parse(data, 'en', 'en');
+    const result = parse(data, 'en');
     expect(result).not.toBeNull();
     expect(result.definitions).toHaveLength(1);
     expect(result.definitions[0].partOfSpeech).toBe('Noun');
@@ -40,30 +40,46 @@ describe('parseWiktionary', () => {
         ],
       }],
     };
-    const result = parse(data, 'en', 'en');
+    const result = parse(data, 'en');
     expect(result.definitions[0].definition).toBe('To perform an action.');
   });
 
-  it('prefers defLang over bookLang', () => {
+  it('takes the entry of the book language, whose definitions are in English', () => {
     const data = {
-      en: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'English def' }] }],
-      es: [{ partOfSpeech: 'Sustantivo', definitions: [{ definition: 'Spanish def' }] }],
+      en: [{ partOfSpeech: 'Adverb', definitions: [{ definition: 'One and only one time.' }] }],
+      es: [{ partOfSpeech: 'Numeral', definitions: [{ definition: 'eleven' }] }],
     };
-    const result = parse(data, 'en', 'es');
-    expect(result.definitions[0].definition).toBe('Spanish def');
+    expect(parse(data, 'es').definitions[0].definition).toBe('eleven');
+    expect(parse(data, 'en').definitions[0].definition).toBe('One and only one time.');
   });
 
-  it('falls back to bookLang if defLang not available', () => {
+  it('returns null when the book language has no entry', () => {
     const data = {
       en: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'English def' }] }],
     };
-    const result = parse(data, 'en', 'es');
-    expect(result.definitions[0].definition).toBe('English def');
+    expect(parse(data, 'es')).toBeNull();
+  });
+
+  it('takes Bokmål entries from "other" by their language name', () => {
+    const data = {
+      other: [
+        { partOfSpeech: 'Noun', language: 'Danish', definitions: [{ definition: 'Danish def' }] },
+        { partOfSpeech: 'Noun', language: 'Norwegian Bokmål', definitions: [{ definition: 'house' }] },
+      ],
+    };
+    expect(parse(data, 'nb').definitions[0].definition).toBe('house');
+  });
+
+  it('names the lemma of an inflected form', () => {
+    const data = {
+      es: [{ partOfSpeech: 'Verb', definitions: [{ definition: 'third-person plural future of <span class="form-of-definition-link"><a href="#">desaparecer</a></span>' }] }],
+    };
+    expect(parse(data, 'es').lemma).toBe('desaparecer');
   });
 
   it('returns null for empty data', () => {
-    expect(parse(null, 'en', 'en')).toBeNull();
-    expect(parse({}, 'en', 'en')).toBeNull();
+    expect(parse(null, 'en')).toBeNull();
+    expect(parse({}, 'en')).toBeNull();
   });
 
   it('returns null when all definitions are empty HTML', () => {
@@ -74,7 +90,7 @@ describe('parseWiktionary', () => {
       }],
     };
     // stripHtml('<br/>') returns '', so this definition is skipped
-    const result = parse(data, 'en', 'en');
+    const result = parse(data, 'en');
     expect(result).toBeNull();
   });
 
@@ -87,7 +103,7 @@ describe('parseWiktionary', () => {
         })),
       }],
     };
-    const result = parse(data, 'en', 'en');
+    const result = parse(data, 'en');
     expect(result.definitions.length).toBeLessThanOrEqual(6);
   });
 });

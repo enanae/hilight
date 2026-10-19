@@ -55,13 +55,6 @@ function renderApp() {
             ).join('')}
           </select>
         </label>
-        <label class="header-label" for="def-lang-select">Defs:
-          <select id="def-lang-select" aria-label="Definition language">
-            ${LANGUAGES.map(l =>
-              `<option value="${l.code}" ${l.code === state.defLanguage ? 'selected' : ''}>${l.name}</option>`
-            ).join('')}
-          </select>
-        </label>
         <button id="btn-settings" class="icon-btn" title="Dictionary settings" aria-label="Dictionary settings">&#9881;</button>
       </div>
     </header>
@@ -178,13 +171,6 @@ function renderApp() {
               <select id="settings-book-lang" class="input-full">
                 ${LANGUAGES.map(l =>
                   `<option value="${l.code}" ${l.code === state.currentLanguage ? 'selected' : ''}>${l.name}</option>`
-                ).join('')}
-              </select>
-            </label>
-            <label class="settings-label">Definition language:
-              <select id="settings-def-lang" class="input-full">
-                ${LANGUAGES.map(l =>
-                  `<option value="${l.code}" ${l.code === state.defLanguage ? 'selected' : ''}>${l.name}</option>`
                 ).join('')}
               </select>
             </label>
@@ -458,12 +444,6 @@ function bindEvents() {
     await updateStats();
   }));
 
-  // Definition language — controls which language definitions are fetched in
-  document.getElementById('def-lang-select').addEventListener('change', (e) => {
-    state.defLanguage = e.target.value;
-    localStorage.setItem('hilight-def-lang', state.defLanguage);
-  });
-
   // Keyboard shortcuts — dismiss popup on any key, then continue
   document.addEventListener('keydown', safeHandler(async (e) => {
     if (isPopupActive()) {
@@ -679,12 +659,6 @@ function bindEvents() {
     const langName = LANGUAGES.find(l => l.code === state.currentLanguage)?.name || state.currentLanguage;
     document.getElementById('settings-lang-name').textContent = langName;
   });
-  document.getElementById('settings-def-lang')?.addEventListener('change', (e) => {
-    state.defLanguage = e.target.value;
-    localStorage.setItem('hilight-def-lang', state.defLanguage);
-    // Sync header selector
-    document.getElementById('def-lang-select').value = state.defLanguage;
-  });
 
   // Font size slider
   document.getElementById('settings-font-size')?.addEventListener('input', (e) => {
@@ -883,9 +857,7 @@ function openSettings() {
 
   // Sync language selectors with current state
   const bookLangSelect = document.getElementById('settings-book-lang');
-  const defLangSelect = document.getElementById('settings-def-lang');
   if (bookLangSelect) bookLangSelect.value = state.currentLanguage;
-  if (defLangSelect) defLangSelect.value = state.defLanguage;
 
   // Sync font size slider and preview
   const fontSlider = document.getElementById('settings-font-size');
