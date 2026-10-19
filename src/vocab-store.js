@@ -210,16 +210,22 @@ export async function putLemmas(entries) {
   await Promise.all(entries.map(e => idbReq(store.put(e))));
 }
 
+/** Remove one cached lemma, so the next lookup asks Wiktionary again. */
+export async function deleteLemma(language, word) {
+  const store = await tx('readwrite', LEMMA_STORE);
+  await idbReq(store.delete([language, word]));
+}
+
 // ─── Definition Cache ────────────────────────────────────────────────
 
 /**
- * Get a cached dictionary definition.
- * Returns the definition object or null if not cached.
+ * Get a cached dictionary definition made by the given source (a provider
+ * id, or "custom:" and the URL template). Returns null when none is cached.
  */
-export async function getCachedDefinition(language, word) {
+export async function getCachedDefinition(language, word, source) {
   const store = await tx('readonly', DICT_CACHE_STORE);
   const result = await idbReq(store.get([language, word]));
-  return result ? result.definition : null;
+  return result && result.source === source ? result.definition : null;
 }
 
 /**
@@ -227,8 +233,9 @@ export async function getCachedDefinition(language, word) {
  * @param {string} language
  * @param {string} word
  * @param {object} definition - the result from lookupWord() (word, phonetic, definitions, lemma, lemmaDefinitions)
+ * @param {string} source - the provider id, or "custom:" and the URL template
  */
-export async function cacheDefinition(language, word, definition) {
+export async function cacheDefinition(language, word, definition, source) {
   const store = await tx('readwrite', DICT_CACHE_STORE);
-  await idbReq(store.put({ language, word, definition }));
+  await idbReq(store.put({ language, word, definition, source }));
 }

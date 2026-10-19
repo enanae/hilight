@@ -8,7 +8,8 @@
  * Results:
  * - string lemma → the canonical form (e.g., "go" for "went")
  * - word itself → the word IS the lemma (no form-of link found)
- * - null → word not in Wiktionary (prevents re-fetch on next open)
+ * - null → Wiktionary has no entry for the word in this language
+ * A word whose fetch failed is left out, so the caller tries it again.
  */
 import { PROVIDERS, wiktionarySections, extractLemma, firstDefinition } from './dictionary.js';
 
@@ -53,9 +54,7 @@ export async function fetchLemmas(language, words, { signal, onProgress } = {}) 
           .then((lemma) => {
             results.set(word, lemma);
           })
-          .catch(() => {
-            results.set(word, null);
-          })
+          .catch(() => { /* failed: leave the word out so it is tried again */ })
           .finally(() => {
             active--;
             completed++;
@@ -76,7 +75,8 @@ async function fetchOneLemma(language, word, signal) {
   const url = PROVIDERS.wiktionary.buildUrl(language, word);
 
   const res = await fetch(url, { signal });
-  if (!res.ok) return null;
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Wiktionary answered ${res.status}`);
 
   const sections = wiktionarySections(await res.json(), language);
   if (sections.length === 0) return null;

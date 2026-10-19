@@ -76,7 +76,7 @@
  * "In this book" mode: scans the full epub spine and builds a word list
  *   from the BOOK, then looks up each word's level from the DB (default 0).
  */
-import { getAllWords, exportVocab, getLemmaCache, putLemmas, getCachedDefinition, cacheDefinition } from './vocab-store.js';
+import { getAllWords, exportVocab, getLemmaCache, putLemmas, deleteLemma } from './vocab-store.js';
 import { getAllBookWords, findWordContexts, isBookLoaded } from './epub-reader.js';
 import { lookupWord } from './dictionary.js';
 import { stem } from './stemmer.js';
@@ -419,11 +419,8 @@ export async function openPanel(language, { bookId = null, getIframeDocument: ge
   // (typically 10-200 words instead of thousands).
   cancelLemmaFetch();
   const savedWords = panel.dbWords.map(w => w.word);
-  // Re-fetch words that are uncached OR previously failed (null value)
-  const uncached = savedWords.filter(w => {
-    const v = panel.lemmaMap.get(w);
-    return v === undefined || v === null;
-  });
+  // Words never looked up; null means Wiktionary has no entry, so it stays.
+  const uncached = savedWords.filter(w => !panel.lemmaMap.has(w));
 
   if (uncached.length > 0 && typeof navigator !== 'undefined' && navigator.onLine) {
     const controller = new AbortController();
@@ -645,7 +642,7 @@ async function cycleWord(word) {
 
 let activeDetailController = null; // AbortController for sentence fetch
 
-async function toggleWordDetail(row) {
+async function toggleWordDetail(row, { fresh = false } = {}) {
   const word = row.dataset.word;
   const existingDetail = row.nextElementSibling;
 
@@ -675,29 +672,20 @@ async function toggleWordDetail(row) {
 
   let html = '';
 
-  // Fetch the definition again on expand, so the detail view is current
-  let defResult = null;
-  try {
-    defResult = await lookupWord(state.currentLanguage, word);
-    if (defResult && !defResult.error) {
-      await cacheDefinition(state.currentLanguage, word, defResult).catch(() => {});
-    }
-  } catch { defResult = await getCachedDefinition(state.currentLanguage, word); }
+  const defResult = await lookupWord(state.currentLanguage, word, { fresh });
 
-  // 2b. Always resolve lemma on expand — user clicked explicitly, so
-  // re-fetch even if cached (the cache may have stale wrong-language data).
+  // Look the lemma up when it is not cached, or when the user asked to re-fetch.
   let needsRegroup = false;
   if (!panel.lemmaMap) panel.lemmaMap = new Map();
-  try {
+  if (fresh || !panel.lemmaMap.has(word)) {
     const lemmaResult = await fetchLemmas(state.currentLanguage, [word]);
-    const resolvedLemma = lemmaResult.get(word);
-    if (resolvedLemma != null) {
-      const previousLemma = panel.lemmaMap.get(word);
+    if (lemmaResult.has(word)) {
+      const resolvedLemma = lemmaResult.get(word);
+      needsRegroup = resolvedLemma !== panel.lemmaMap.get(word);
       panel.lemmaMap.set(word, resolvedLemma);
       await putLemmas([{ language: state.currentLanguage, word, lemma: resolvedLemma }]).catch(() => {});
-      if (resolvedLemma !== previousLemma) needsRegroup = true;
     }
-  } catch { /* network error — leave as is */ }
+  }
 
   if (defResult && !defResult.error) {
     // Show lemma relation
@@ -761,13 +749,11 @@ async function toggleWordDetail(row) {
   refetchBtn.title = 'Clear cached data and re-fetch from Wiktionary';
   refetchBtn.addEventListener('click', async (e) => {
     e.stopPropagation();
-    // Clear caches for this word
     panel.lemmaMap?.delete(word);
-    await putLemmas([{ language: state.currentLanguage, word, lemma: null }]).catch(() => {});
-    // Re-expand (will re-fetch)
+    await deleteLemma(state.currentLanguage, word).catch(() => {});
     detail.remove();
     row.querySelector('.vb-expand-btn').textContent = '\u25B8';
-    await toggleWordDetail(row);
+    await toggleWordDetail(row, { fresh: true });
   });
   detail.appendChild(refetchBtn);
 

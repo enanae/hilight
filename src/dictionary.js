@@ -10,6 +10,8 @@
  * via the settings modal (choose a provider or supply a custom URL).
  */
 
+import { getCachedDefinition, cacheDefinition } from './vocab-store.js';
+
 const SETTINGS_KEY = 'hilight-dict-settings';
 const LOOKUP_TIMEOUT_MS = 8000;
 
@@ -245,31 +247,36 @@ export function getProviderChoices() {
  * Returns { word, phonetic, definitions } on success, with lemma and
  * lemmaDefinitions when the word is an inflected form,
  * or { error: 'offline' | 'not-found' } on failure.
+ * A definition cached from the same source is returned without a network
+ * call, unless fresh is set.
  */
-export async function lookupWord(language, word) {
-  const settings = loadDictSettings();
-  const saved = settings[language];
+export async function lookupWord(language, word, { fresh = false } = {}) {
+  const saved = loadDictSettings()[language];
+  const custom = saved?.urlTemplate && (saved.provider === 'custom' || !saved.provider);
+  const providerId = custom ? null : (saved?.provider || getDefaultProviderId(language));
+  const source = custom ? `custom:${saved.urlTemplate}` : providerId;
 
-  // Custom URL override (also handles old settings format with urlTemplate but no provider)
-  if (saved?.urlTemplate && (saved.provider === 'custom' || !saved.provider)) {
-    return fetchCustom(saved.urlTemplate, language, word);
+  if (!fresh) {
+    const cached = await getCachedDefinition(language, word, source).catch(() => null);
+    if (cached) return cached;
   }
+  const result = custom
+    ? await fetchCustom(saved.urlTemplate, language, word)
+    : await fetchFromProvider(PROVIDERS[providerId], language, word);
+  if (!result.error && result.definitions?.length > 0) {
+    cacheDefinition(language, word, result, source).catch(() => {});
+  }
+  return result;
+}
 
-  // Built-in provider
-  const providerId = saved?.provider || getDefaultProviderId(language);
-  const provider = PROVIDERS[providerId];
+async function fetchFromProvider(provider, language, word) {
   if (!provider) return { error: 'not-found' };
-
-  const url = provider.buildUrl(language, word);
-
   try {
-    const res = await fetchWithTimeout(url);
+    const res = await fetchWithTimeout(provider.buildUrl(language, word));
     if (!res.ok) return { error: 'not-found' };
-    const data = await res.json();
-    const result = provider.parse(data, language);
-    // Fill in word if parser didn't
-    if (result && !result.word) result.word = word;
+    const result = provider.parse(await res.json(), language);
     if (!result) return { error: 'not-found' };
+    if (!result.word) result.word = word;
 
     // An inflected form ("third-person plural future of desaparecer"):
     // also fetch the definitions of its lemma.
@@ -284,7 +291,6 @@ export async function lookupWord(language, word) {
         }
       } catch { /* the lemma lookup is best-effort */ }
     }
-
     return result;
   } catch (err) {
     // Network errors (offline, DNS failure, CORS, timeout)

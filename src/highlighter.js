@@ -5,7 +5,7 @@
  * live in epub-reader.js.
  */
 import { tokenize, normalizeWord } from './tokenizer.js';
-import { getLevels, cacheDefinition } from './vocab-store.js';
+import { getLevels } from './vocab-store.js';
 import { lookupWord, hasDictionary } from './dictionary.js';
 import { vocabulary, LEVEL_KNOWN } from './vocabulary.js';
 import { state } from './app-state.js';
@@ -215,10 +215,6 @@ async function showDefinition(anchor, language, word) {
 
   const result = await lookupWord(language, word);
   if (!popup.isConnected) return;
-
-  if (result && !result.error && result.definitions?.length > 0) {
-    cacheDefinition(language, word, result).catch(() => {});
-  }
   popup.innerHTML = CLOSE_BUTTON + definitionHtml(result, word);
   positionPopup(popup, anchor, doc);
 }

@@ -6,6 +6,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   getLevel, setLevel, getLevels, getAllWords, getStats,
   deleteAllWords, deleteWordsList, exportVocab, importVocab,
+  getCachedDefinition, cacheDefinition,
 } from '../src/vocab-store.js';
 
 // Each test gets a fresh DB state by clearing all words
@@ -211,5 +212,14 @@ describe('exportVocab / importVocab', () => {
     await importVocab(exported);
     expect(await getLevel('en', 'cat')).toBe(1);
     expect(await getLevel('en', 'dog')).toBe(2);
+  });
+});
+
+describe('definition cache', () => {
+  it('returns a cached definition only to the source that made it', async () => {
+    const definition = { word: 'gato', phonetic: '', definitions: [{ partOfSpeech: 'noun', definition: 'cat' }] };
+    await cacheDefinition('es', 'gato', definition, 'wiktionary');
+    expect(await getCachedDefinition('es', 'gato', 'wiktionary')).toEqual(definition);
+    expect(await getCachedDefinition('es', 'gato', 'custom:https://example.com/{word}')).toBeNull();
   });
 });
