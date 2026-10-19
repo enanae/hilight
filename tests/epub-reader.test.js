@@ -168,6 +168,7 @@ import {
   setLanguage,
   getIframeDocument,
   getAllBookWords,
+  getBookId,
 } from '../src/epub-reader.js';
 
 import { highlightContainer, resetPopupState, isPopupActive, handleWordTap } from '../src/highlighter.js';
@@ -792,6 +793,15 @@ describe('getIframeDocument', () => {
 // ===========================================================================
 
 describe('loadEpub', () => {
+  it('gives each opened book its own identity, even when the books share a key', async () => {
+    const viewer = document.createElement('div');
+    await loadEpub(new ArrayBuffer(8), viewer, 'en');
+    const first = getBookId();
+    mockBook = createMockBook();
+    await loadEpub(new ArrayBuffer(8), viewer, 'en');
+    expect(getBookId()).not.toBe(first);
+  });
+
   it('clears the viewer element', async () => {
     const viewer = document.createElement('div');
     viewer.innerHTML = '<p>old content</p>';

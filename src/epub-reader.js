@@ -15,6 +15,10 @@ import { styleSection, addChapterBanners, pageForward, pageBack } from './book-v
 import wordsCss from './book-words.css?raw';
 import { resumeIfPending, rememberInteraction } from './review-mode.js';
 
+// Counts every book opened, so each open gets its own identity: epub.js
+// gives the same key to books that share an identifier or have none.
+let booksOpened = 0;
+
 /** Clean up the current book and rendition. */
 export function destroyEpub() {
   resetPopupState();
@@ -58,6 +62,7 @@ export async function loadEpub(source, viewerEl, language, options = {}) {
   const data = source instanceof File ? await source.arrayBuffer() : source;
   const book = ePub(data);
   state.currentBook = book;
+  booksOpened += 1;
 
   // epub.js reports an unreadable file through openFailed, not through ready.
   await Promise.race([book.ready, new Promise((_, reject) => book.on?.('openFailed', reject))]);
@@ -449,9 +454,9 @@ export function isBookLoaded() {
   return state.currentBook !== null;
 }
 
-/** Stable identifier for the current book (null when no book loaded). */
+/** Identity of the open book, new for every open (null when no book is open). */
 export function getBookId() {
-  return state.currentBook ? state.currentBook.key() : null;
+  return state.currentBook ? booksOpened : null;
 }
 
 /** Get the active iframe document (for querying highlighted words). */
@@ -466,7 +471,7 @@ export function getIframeDocument() {
  */
 export async function getAllBookWords(onProgress) {
   if (!state.currentBook) return null;
-  const bookId = state.currentBook.key();
+  const bookId = getBookId();
   if (state.cachedBookId === bookId && state.cachedBookLang === state.currentLanguage && state.cachedBookWords && state.cachedBookWords.size > 0) return state.cachedBookWords;
 
   const startLanguage = state.currentLanguage;
