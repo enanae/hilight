@@ -10,7 +10,9 @@ import ePub from 'epubjs';
 import { highlightContainer, handleWordTap, showWordDefinition, isPopupActive, resetPopupState } from './highlighter.js';
 import { tokenize, normalizeWord, splitSentences, containsWord } from './tokenizer.js';
 import { state } from './app-state.js';
-import { loadSectionForScan, createEventScope, addManagedScrollListener, getActiveDocument } from './epub-adapter.js';
+import { loadSectionForScan, createEventScope, getActiveDocument } from './epub-adapter.js';
+import { styleSection, addChapterBanners, pageForward, pageBack } from './book-view.js';
+import wordsCss from './book-words.css?raw';
 import { resumeIfPending, rememberInteraction } from './review-mode.js';
 
 /** Clean up the current book and rendition. */
@@ -90,7 +92,7 @@ export async function loadEpub(source, viewerEl, language, options = {}) {
     // If a popup was showing in the old section, reset the flag
     resetPopupState();
 
-    injectStyles(doc);
+    styleSection(doc, state.fontSize, wordsCss);
 
     // Show loading overlay while highlighting (can be slow on large chapters)
     showLoadingOverlay(viewerEl);
@@ -127,13 +129,10 @@ export async function loadEpub(source, viewerEl, language, options = {}) {
 
   await rendition.display();
 
-  // After display, fix the epub-container for iOS momentum scrolling
-  // and add chapter navigation banners.
-  const container = getScrollContainer();
-  if (container) {
-    container.style.webkitOverflowScrolling = 'touch';
-    setupChapterBanners(container, viewerEl);
-  }
+  state.scrollCleanup = addChapterBanners(rendition, viewerEl, {
+    onPrevious: () => { state.lastNavDirection = 'backward'; rendition.prev(); },
+    onNext: () => { state.lastNavDirection = 'forward'; rendition.next(); },
+  });
 
   return { book, rendition };
 }
@@ -350,37 +349,16 @@ function findWordSpan(target) {
  * next section when scrolled to the bottom.
  */
 export function nextPage() {
-  if (!state.currentRendition) return;
+  if (!state.currentRendition) return undefined;
   state.lastNavDirection = 'forward';
-  const container = getScrollContainer();
-  if (container) {
-    const atBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 5;
-    if (!atBottom) {
-      container.scrollBy({ top: container.clientHeight - 40, behavior: 'smooth' });
-      return;
-    }
-  }
-  return state.currentRendition.next();
+  return pageForward(state.currentRendition);
 }
 
-/** Navigate to previous page/section. Scrolls up first, then prev section. */
+/** Navigate to the previous page, or the previous section at the top. */
 export function prevPage() {
-  if (!state.currentRendition) return;
+  if (!state.currentRendition) return undefined;
   state.lastNavDirection = 'backward';
-  const container = getScrollContainer();
-  if (container) {
-    if (container.scrollTop > 5) {
-      container.scrollBy({ top: -(container.clientHeight - 40), behavior: 'smooth' });
-      return;
-    }
-  }
-  return state.currentRendition.prev();
-}
-
-/** Find the epubjs scrollable container div. */
-function getScrollContainer() {
-  if (!state.currentRendition?.manager?.container) return null;
-  return state.currentRendition.manager.container;
+  return pageBack(state.currentRendition);
 }
 
 /** Get table of contents. */
@@ -596,231 +574,4 @@ function showLoadingOverlay(viewerEl) {
 function hideLoadingOverlay(viewerEl) {
   const overlay = viewerEl.querySelector('.hl-loading-overlay');
   if (overlay) overlay.classList.remove('visible');
-}
-
-/**
- * Show chapter navigation banners at the top and bottom of each section.
- * "← Previous chapter" appears when scrolled near the top.
- * "Next chapter →" appears when scrolled near the bottom.
- * Replaces the side nav buttons — natural chapter transitions via scroll position.
- */
-function setupChapterBanners(container, viewerEl) {
-  viewerEl.style.position = 'relative';
-
-  // --- Bottom banner: "Next chapter →" ---
-  let endBanner = viewerEl.querySelector('.hl-end-banner');
-  if (!endBanner) {
-    endBanner = document.createElement('div');
-    endBanner.className = 'hl-end-banner';
-    endBanner.innerHTML = 'Next chapter &#8594;';
-    endBanner.addEventListener('click', () => {
-      if (state.currentRendition) state.currentRendition.next();
-    });
-    viewerEl.appendChild(endBanner);
-  }
-
-  // --- Top banner: "← Previous chapter" ---
-  let startBanner = viewerEl.querySelector('.hl-start-banner');
-  if (!startBanner) {
-    startBanner = document.createElement('div');
-    startBanner.className = 'hl-start-banner';
-    startBanner.innerHTML = '&#8592; Previous chapter';
-    startBanner.addEventListener('click', () => {
-      if (state.currentRendition) state.currentRendition.prev();
-    });
-    viewerEl.appendChild(startBanner);
-  }
-
-  // Always reserve space so banners don't overlap content.
-  // The banners are position:absolute on the viewerEl, overlaying the container.
-  // Adding padding to the container pushes the iframe content below/above them.
-  container.style.paddingTop = '36px';
-  container.style.paddingBottom = '36px';
-
-  const onScroll = () => {
-    const atBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 20;
-    endBanner.classList.toggle('visible', atBottom);
-    const atTop = container.scrollTop <= 5;
-    startBanner.classList.toggle('visible', atTop);
-  };
-  // Use managed listener so it's cleaned up in destroyEpub()
-  state.scrollCleanup = addManagedScrollListener(container, onScroll);
-  // Check initial position (e.g. short chapters that fit in one viewport)
-  onScroll();
-}
-
-/** Inject highlight CSS into the epub's iframe document. */
-function injectStyles(doc) {
-  // Add ID to body for high-specificity dark theme overrides
-  doc.body.id = 'hilight-dark-theme';
-  const fontSize = state.fontSize || 16;
-
-  const style = doc.createElement('style');
-  style.textContent = `
-    body {
-      background: #12121a !important;
-      color: #e0dfe6 !important;
-      -webkit-tap-highlight-color: rgba(168, 85, 247, 0.2);
-      -webkit-touch-callout: none;
-      -webkit-user-select: none;
-      user-select: none;
-      /* Prevent iframe body from creating a competing scroll context —
-         the epubjs container div handles scrolling in scrolled-doc mode. */
-      overflow: hidden !important;
-    }
-    /* Force dark theme — overrides epub stylesheets including Bootstrap.
-       Uses #hilight-dark-theme ID on body for maximum specificity to beat
-       any !important rules from epub CSS (id > class > element). */
-    html {
-      font-size: ${fontSize}px !important;
-      background: #12121a !important;
-    }
-    #hilight-dark-theme,
-    #hilight-dark-theme *:not(.hl-word) {
-      background: transparent !important;
-      background-color: transparent !important;
-      background-image: none !important;
-      color: #e0dfe6 !important;
-      border-color: #2a2a3a !important;
-    }
-    /* Restore popup background — override the transparent rule above */
-    #hilight-dark-theme .hl-popup {
-      background: #1a1a26 !important;
-      background-color: #1a1a26 !important;
-      border-color: #2a2a3a !important;
-    }
-    #hilight-dark-theme .hl-popup * {
-      background: transparent !important;
-      color: #e0dfe6 !important;
-    }
-    #hilight-dark-theme .hl-popup-word {
-      color: #a855f7 !important;
-    }
-    #hilight-dark-theme {
-      background: #12121a !important;
-      background-color: #12121a !important;
-      font-size: ${fontSize}px !important;
-      line-height: 1.6 !important;
-    }
-    /* Override epub font-size on all elements — some EPUBs use rem/em
-       values that compound with their own html font-size setting. */
-    #hilight-dark-theme p,
-    #hilight-dark-theme li,
-    #hilight-dark-theme td,
-    #hilight-dark-theme th,
-    #hilight-dark-theme blockquote,
-    #hilight-dark-theme span:not(.hl-word) {
-      font-size: inherit !important;
-    }
-    #hilight-dark-theme a,
-    #hilight-dark-theme a:link,
-    #hilight-dark-theme a:visited,
-    #hilight-dark-theme a:active {
-      color: #a78bfa !important;
-      text-decoration: underline;
-    }
-    img, svg, video, canvas {
-      max-width: 100%;
-    }
-    .hl-word {
-      cursor: pointer;
-      border-radius: 2px;
-      transition: background-color 0.15s ease;
-      padding: 1px 2px;
-    }
-    .hl-word.hl-unknown {
-      background-color: rgba(192, 132, 252, 0.18);
-      border-bottom: 2px solid rgba(192, 132, 252, 0.6);
-      color: #e0dfe6 !important;
-    }
-    .hl-word.hl-partial {
-      background-color: rgba(96, 165, 250, 0.15);
-      border-bottom: 2px solid rgba(96, 165, 250, 0.5);
-      color: #e0dfe6 !important;
-    }
-    .hl-word.hl-known {
-      background-color: transparent;
-      border-bottom: 1px dotted rgba(52, 211, 153, 0.25);
-      color: #e0dfe6 !important;
-    }
-    .hl-word:hover {
-      filter: brightness(1.2);
-    }
-    .hl-word:active {
-      transform: scale(0.97);
-    }
-    .hl-word.hl-focused {
-      outline: 2px solid #a855f7;
-      outline-offset: 2px;
-      box-shadow: 0 0 8px rgba(168, 85, 247, 0.4);
-    }
-    .hl-popup {
-      position: fixed;
-      z-index: 10000;
-      background: #1a1a26;
-      border: 1px solid #2a2a3a;
-      border-radius: 8px;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.5), 0 0 20px rgba(168,85,247,0.1);
-      padding: 12px 30px 12px 16px;
-      max-width: min(340px, calc(100vw - 20px));
-      min-width: 200px;
-      font-size: 14px;
-      line-height: 1.5;
-      font-family: system-ui, sans-serif;
-      color: #e0dfe6;
-    }
-    .hl-popup-close {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 28px;
-      height: 28px;
-      border: none;
-      border-radius: 4px;
-      background: transparent;
-      color: #6b6a7a;
-      font-size: 14px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s;
-    }
-    .hl-popup-close:hover {
-      background: rgba(255,255,255,0.1);
-      color: #e0dfe6;
-    }
-    .hl-popup-word {
-      font-weight: 700;
-      font-size: 16px;
-      margin-bottom: 6px;
-      color: #a855f7;
-    }
-    .hl-popup-phonetic {
-      font-weight: 400;
-      color: #6b6a7a;
-      font-size: 13px;
-    }
-    .hl-popup-defs {
-      margin: 0;
-      padding-left: 18px;
-    }
-    .hl-popup-defs li {
-      margin-bottom: 4px;
-    }
-    .hl-popup-defs em {
-      color: #6b6a7a;
-      font-style: italic;
-    }
-    .hl-popup-related {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid #2a2a3a;
-    }
-    .hl-popup-loading, .hl-popup-empty {
-      color: #6b6a7a;
-      font-style: italic;
-    }
-  `;
-  doc.head.appendChild(style);
 }

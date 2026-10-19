@@ -1,0 +1,21 @@
+/* Colour tokens shared by the app and the book's iframe. */
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --surface-raised: #1a1a26;
+  --text: #e0dfe6;
+  --text-muted: #6b6a7a;
+  --border: #2a2a3a;
+  --accent: #a855f7;
+  --link: #a78bfa;
+  --accent-dim: rgba(168, 85, 247, 0.15);
+  --accent-glow: rgba(168, 85, 247, 0.3);
+  --unknown: #c084fc;
+  --unknown-bg: rgba(192, 132, 252, 0.18);
+  --partial: #60a5fa;
+  --partial-bg: rgba(96, 165, 250, 0.15);
+  --known: #34d399;
+  --known-bg: rgba(52, 211, 153, 0.12);
+  --danger: #dc2626;
+  --radius: 8px;
+}

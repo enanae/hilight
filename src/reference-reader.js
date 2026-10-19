@@ -9,7 +9,7 @@
  */
 import ePub from 'epubjs';
 import { state } from './app-state.js';
-import { addManagedScrollListener } from './epub-adapter.js';
+import { styleSection, addChapterBanners } from './book-view.js';
 
 /** Clean up the current reference file. */
 export function destroyReference() {
@@ -64,110 +64,24 @@ async function loadReferencePdf(file, viewerEl) {
 
 async function loadReferenceEpub(file, viewerEl) {
   state.reference.fileType = 'epub';
-  const data = await file.arrayBuffer();
-  const book = ePub(data);
+  const book = ePub(await file.arrayBuffer());
   state.reference.book = book;
-
   await book.ready;
 
+  // The reference pane has no word taps, so the book's scripts stay off.
   const rendition = book.renderTo(viewerEl, {
     width: '100%',
     height: '100%',
     spread: 'none',
     flow: 'scrolled-doc',
-    allowScriptedContent: true,
   });
-
   state.reference.rendition = rendition;
-
-  // Inject dark-mode styles (read-only, no word highlighting)
-  rendition.hooks.content.register((contents) => {
-    const doc = contents.document;
-    doc.body.id = 'hilight-dark-theme';
-    const style = doc.createElement('style');
-    style.textContent = `
-      html {
-        font-size: ${state.fontSize || 16}px !important;
-        background: #12121a !important;
-      }
-      #hilight-dark-theme,
-      #hilight-dark-theme * {
-        background: transparent !important;
-        background-color: transparent !important;
-        background-image: none !important;
-        color: #e0dfe6 !important;
-        border-color: #2a2a3a !important;
-      }
-      #hilight-dark-theme {
-        background: #12121a !important;
-        background-color: #12121a !important;
-        font-size: 16px !important;
-        line-height: 1.6 !important;
-        -webkit-user-select: text;
-        user-select: text;
-        padding-top: 16px !important;
-        padding-bottom: 16px !important;
-      }
-      #hilight-dark-theme a,
-      #hilight-dark-theme a:link,
-      #hilight-dark-theme a:visited,
-      #hilight-dark-theme a:active {
-        color: #a78bfa !important;
-        text-decoration: underline;
-      }
-      img, svg, video, canvas {
-        max-width: 100%;
-      }
-    `;
-    doc.head.appendChild(style);
-  });
-
+  rendition.hooks.content.register((contents) => styleSection(contents.document, state.fontSize));
   await rendition.display();
-
-  // Chapter navigation banners for the reference pane
-  const container = rendition.manager?.container;
-  if (container) {
-    container.style.webkitOverflowScrolling = 'touch';
-    setupRefBanners(container, viewerEl);
-  }
-}
-
-function setupRefBanners(container, viewerEl) {
-  viewerEl.style.position = 'relative';
-
-  let endBanner = viewerEl.querySelector('.ref-end-banner');
-  if (!endBanner) {
-    endBanner = document.createElement('div');
-    endBanner.className = 'hl-end-banner ref-end-banner';
-    endBanner.innerHTML = 'Next chapter &#8594;';
-    endBanner.addEventListener('click', () => {
-      if (state.reference.rendition) state.reference.rendition.next();
-    });
-    viewerEl.appendChild(endBanner);
-  }
-
-  let startBanner = viewerEl.querySelector('.ref-start-banner');
-  if (!startBanner) {
-    startBanner = document.createElement('div');
-    startBanner.className = 'hl-start-banner ref-start-banner';
-    startBanner.innerHTML = '&#8592; Previous chapter';
-    startBanner.addEventListener('click', () => {
-      if (state.reference.rendition) state.reference.rendition.prev();
-    });
-    viewerEl.appendChild(startBanner);
-  }
-
-  container.style.paddingTop = '36px';
-  container.style.paddingBottom = '36px';
-
-  const onScroll = () => {
-    const atBottom = container.scrollTop + container.clientHeight >= container.scrollHeight - 20;
-    endBanner.classList.toggle('visible', atBottom);
-    const atTop = container.scrollTop <= 5;
-    startBanner.classList.toggle('visible', atTop);
-  };
-  state.reference.scrollCleanup = addManagedScrollListener(container, onScroll);
-  onScroll();
+  state.reference.scrollCleanup = addChapterBanners(rendition, viewerEl, {
+    onPrevious: () => rendition.prev(),
+    onNext: () => rendition.next(),
+  });
 }
 
 /** Whether a reference file is currently loaded. */

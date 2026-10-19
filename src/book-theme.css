@@ -1,0 +1,39 @@
+/* Dark theme and font size for a book's iframe, in the reader and the
+   reference pane. The ID on body outranks the book's own !important rules. */
+html {
+  font-size: var(--hl-font-size, 16px) !important;
+  background: var(--surface) !important;
+}
+#hilight-dark-theme,
+#hilight-dark-theme *:not(.hl-word) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+#hilight-dark-theme {
+  background: var(--surface) !important;
+  background-color: var(--surface) !important;
+  font-size: var(--hl-font-size, 16px) !important;
+  line-height: 1.6 !important;
+}
+/* Some books use rem or em sizes that compound with their own html size. */
+#hilight-dark-theme p,
+#hilight-dark-theme li,
+#hilight-dark-theme td,
+#hilight-dark-theme th,
+#hilight-dark-theme blockquote,
+#hilight-dark-theme span:not(.hl-word) {
+  font-size: inherit !important;
+}
+#hilight-dark-theme a,
+#hilight-dark-theme a:link,
+#hilight-dark-theme a:visited,
+#hilight-dark-theme a:active {
+  color: var(--link) !important;
+  text-decoration: underline;
+}
+img, svg, video, canvas {
+  max-width: 100%;
+}

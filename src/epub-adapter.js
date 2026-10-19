@@ -86,6 +86,11 @@ export function addManagedScrollListener(container, handler) {
   return () => container.removeEventListener('scroll', handler);
 }
 
+/** The element epub.js scrolls in scrolled-doc mode, or null. */
+export function getScrollContainer(rendition) {
+  return rendition?.manager?.container || null;
+}
+
 /**
  * Get the active iframe document from a rendition.
  *

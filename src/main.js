@@ -9,6 +9,7 @@ import { state } from './app-state.js';
 import { isReviewMode, enterReviewMode, exitReviewMode, getFocusedWord, toggleFilter, moveFocus, resumeOnNextSection, lastGrade, setLastGrade } from './review-mode.js';
 import { escapeHtml, showUndoToast, showError } from './ui-utils.js';
 import { loadReference, destroyReference } from './reference-reader.js';
+import { setSectionFontSize } from './book-view.js';
 
 const LANGUAGES = [
   { code: 'en', name: 'English' },
@@ -885,21 +886,8 @@ function closeSettings() {
 }
 
 function applyFontSize() {
-  // Apply to main epub iframe
-  const iframe = document.querySelector('#epub-viewer iframe');
-  if (iframe?.contentDocument) {
-    const html = iframe.contentDocument.documentElement;
-    const body = iframe.contentDocument.body;
-    if (html) html.style.setProperty('font-size', `${state.fontSize}px`, 'important');
-    if (body) body.style.setProperty('font-size', `${state.fontSize}px`, 'important');
-  }
-  // Apply to reference iframe
-  const refIframe = document.querySelector('#ref-viewer iframe');
-  if (refIframe?.contentDocument) {
-    const html = refIframe.contentDocument.documentElement;
-    const body = refIframe.contentDocument.body;
-    if (html) html.style.setProperty('font-size', `${state.fontSize}px`, 'important');
-    if (body) body.style.setProperty('font-size', `${state.fontSize}px`, 'important');
+  for (const iframe of document.querySelectorAll('#epub-viewer iframe, #ref-viewer iframe')) {
+    if (iframe.contentDocument?.documentElement) setSectionFontSize(iframe.contentDocument, state.fontSize);
   }
 }
 
