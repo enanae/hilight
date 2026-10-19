@@ -5,7 +5,7 @@ import { saveDictSettings, loadDictSettings, getActiveProviderId, getProviderCho
 import { isPopupActive, dismissPopup, markAllKnown, restoreWordLevels, setWordLevel, showWordDefinition } from './highlighter.js';
 import { togglePanel as toggleVocabPanel, closePanel as closeVocabPanel, resetBookState as resetVocabBookState } from './vocab-browser.js';
 import { state } from './app-state.js';
-import { isReviewMode, enterReviewMode, exitReviewMode, focusNextWord, focusPrevWord, focusWordAbove, focusWordBelow, getFocusedWord, toggleFilter } from './review-mode.js';
+import { isReviewMode, enterReviewMode, exitReviewMode, getFocusedWord, toggleFilter, moveFocus, resumeOnNextSection, lastGrade, setLastGrade } from './review-mode.js';
 import { escapeHtml, showUndoToast, showError } from './ui-utils.js';
 import { loadReference, destroyReference } from './reference-reader.js';
 
@@ -493,35 +493,13 @@ function bindEvents() {
     // --- Review mode active ---
     if (isReviewMode()) {
       const iframeDoc = getIframeDocument();
+      const move = e.key === 'Tab' ? (e.shiftKey ? 'prev' : 'next') : REVIEW_MOVES[e.key];
+      if (move) {
+        if (e.key !== 'n' && e.key !== 'N') e.preventDefault();
+        await reviewMove(iframeDoc, move);
+        return;
+      }
       switch (e.key) {
-        case 'n': {
-          const result = focusNextWord(iframeDoc);
-          if (result === 'end') {
-            state.reviewPendingResume = true;
-            state.reviewResumeDirection = 'forward';
-            await nextPage();
-          }
-          break;
-        }
-        case 'N': {
-          const result = focusPrevWord(iframeDoc);
-          if (result === 'start') {
-            state.reviewPendingResume = true;
-            state.reviewResumeDirection = 'backward';
-            await prevPage();
-          }
-          break;
-        }
-        case 'Tab':
-          e.preventDefault();
-          if (e.shiftKey) {
-            const result = focusPrevWord(iframeDoc);
-            if (result === 'start') { state.reviewPendingResume = true; state.reviewResumeDirection = 'backward'; await prevPage(); }
-          } else {
-            const result = focusNextWord(iframeDoc);
-            if (result === 'end') { state.reviewPendingResume = true; state.reviewResumeDirection = 'forward'; await nextPage(); }
-          }
-          break;
         case '1': await gradeAndUpdate(0); break;
         case '2': await gradeAndUpdate(1); break;
         case '3': await gradeAndUpdate(2); break;
@@ -542,46 +520,6 @@ function bindEvents() {
           exitReviewMode();
           hideReviewBar();
           break;
-        case 'ArrowRight': {
-          e.preventDefault();
-          const result = focusNextWord(iframeDoc);
-          if (result === 'end') {
-            state.reviewPendingResume = true;
-            state.reviewResumeDirection = 'forward';
-            await nextPage();
-          }
-          break;
-        }
-        case 'ArrowLeft': {
-          e.preventDefault();
-          const result = focusPrevWord(iframeDoc);
-          if (result === 'start') {
-            state.reviewPendingResume = true;
-            state.reviewResumeDirection = 'backward';
-            await prevPage();
-          }
-          break;
-        }
-        case 'ArrowDown': {
-          e.preventDefault();
-          const result = focusWordBelow(iframeDoc);
-          if (result === 'end') {
-            state.reviewPendingResume = true;
-            state.reviewResumeDirection = 'forward';
-            await nextPage();
-          }
-          break;
-        }
-        case 'ArrowUp': {
-          e.preventDefault();
-          const result = focusWordAbove(iframeDoc);
-          if (result === 'start') {
-            state.reviewPendingResume = true;
-            state.reviewResumeDirection = 'backward';
-            await prevPage();
-          }
-          break;
-        }
         default: return; // don't preventDefault for unhandled keys
       }
       return;
@@ -1049,24 +987,32 @@ function resetDict() {
 
 // --- Review mode helpers ---
 
+const REVIEW_MOVES = { n: 'next', N: 'prev', ArrowRight: 'next', ArrowLeft: 'prev', ArrowDown: 'down', ArrowUp: 'up' };
+
+/** Move the review focus; at the end of the page, turn it and resume there. */
+async function reviewMove(iframeDoc, move) {
+  const result = moveFocus(iframeDoc, move);
+  if (result === 'end') {
+    resumeOnNextSection('forward');
+    await nextPage();
+  } else if (result === 'start') {
+    resumeOnNextSection('backward');
+    await prevPage();
+  }
+}
+
 async function gradeAndUpdate(level) {
   const span = getFocusedWord();
   if (!span) return;
   await setWordLevel(span, level, updateStats);
-  state.reviewLastGrade = level;
+  setLastGrade(level);
 }
 
 async function quickAdvance() {
-  if (state.reviewLastGrade !== null) {
-    await gradeAndUpdate(state.reviewLastGrade);
+  if (lastGrade() !== null) {
+    await gradeAndUpdate(lastGrade());
   }
-  const iframeDoc = getIframeDocument();
-  const result = focusNextWord(iframeDoc);
-  if (result === 'end') {
-    state.reviewPendingResume = true;
-    state.reviewResumeDirection = 'forward';
-    await nextPage();
-  }
+  await reviewMove(getIframeDocument(), 'next');
 }
 
 function showDefForFocused() {

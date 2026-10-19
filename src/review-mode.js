@@ -1,21 +1,73 @@
 /**
  * Review Mode: keyboard-driven word navigation and grading.
  *
- * Two modes exist in the app:
- * - Reading mode (default): arrow keys page, Space pages forward
- * - Review mode: n/N navigate words, 1/2/3 grade, d defines, Escape exits
- *
- * This module manages the review mode lifecycle and word focus state.
- * The keyboard bindings themselves live in main.js.
+ * The module owns the review session: whether it is active, the focused
+ * word, the filter, the last grade, and a pending resume after a section
+ * change. Leaving review mode ends all of it. The key bindings live in
+ * main.js.
  */
-import { state } from './app-state.js';
 import { LEVEL_KNOWN } from './highlighter.js';
 
 const FOCUSED_CLASS = 'hl-focused';
 
+const session = {
+  active: false,
+  focused: null,
+  showAll: false,
+  lastGrade: null,
+  resume: null,          // 'forward' | 'backward' while a section change is pending
+  lastInteracted: null,  // the word last tapped or clicked, where review starts
+};
+
+/** Reset the session to its initial values (for tests). */
+export function resetReviewSession() {
+  exitReviewMode();
+  session.showAll = false;
+  session.lastInteracted = null;
+}
+
+/** Remember the word the reader last tapped or clicked. */
+export function rememberInteraction(span) {
+  session.lastInteracted = span;
+}
+
+/** Ask for review mode to continue in the next rendered section. */
+export function resumeOnNextSection(direction) {
+  session.resume = direction;
+}
+
+/** Continue review mode in a newly rendered section if a resume is pending. */
+export function resumeIfPending(iframeDoc) {
+  if (!session.resume) return;
+  const direction = session.resume;
+  session.resume = null;
+  session.lastInteracted = null;
+  session.focused = null;
+  enterReviewMode(iframeDoc, { direction });
+}
+
+export function lastGrade() {
+  return session.lastGrade;
+}
+
+export function setLastGrade(level) {
+  session.lastGrade = level;
+}
+
+/**
+ * Move the focus one step: 'next', 'prev', 'up' or 'down'.
+ * @returns {'moved'|'end'|'start'} 'end' or 'start' when the page has no word further on
+ */
+export function moveFocus(iframeDoc, move) {
+  if (move === 'next') return focusNextWord(iframeDoc);
+  if (move === 'prev') return focusPrevWord(iframeDoc);
+  if (move === 'up') return focusWordAbove(iframeDoc);
+  return focusWordBelow(iframeDoc);
+}
+
 /** Whether review mode is currently active. */
 export function isReviewMode() {
-  return state.reviewMode;
+  return session.active;
 }
 
 /**
@@ -28,17 +80,17 @@ export function isReviewMode() {
  */
 export function enterReviewMode(iframeDoc, { direction = 'forward' } = {}) {
   if (!iframeDoc) return;
-  state.reviewMode = true;
+  session.active = true;
 
   const words = getFilteredWordList(iframeDoc);
   if (words.length === 0) {
     // No words to review on this page
-    state.reviewMode = false;
+    session.active = false;
     return;
   }
 
   // Start from the last word the user interacted with, if it's on this page
-  const lastWord = state.lastInteractedWord;
+  const lastWord = session.lastInteracted;
   if (lastWord) {
     const idx = words.indexOf(lastWord);
     if (idx >= 0) {
@@ -58,13 +110,15 @@ export function enterReviewMode(iframeDoc, { direction = 'forward' } = {}) {
   focusWord(direction === 'backward' ? words[words.length - 1] : words[0]);
 }
 
-/** Exit review mode. Removes focus ring and resets state. */
+/** Exit review mode: remove the focus ring and end the session. */
 export function exitReviewMode() {
-  if (state.reviewFocusedWord) {
-    state.reviewFocusedWord.classList.remove(FOCUSED_CLASS);
+  if (session.focused) {
+    session.focused.classList.remove(FOCUSED_CLASS);
   }
-  state.reviewMode = false;
-  state.reviewFocusedWord = null;
+  session.active = false;
+  session.focused = null;
+  session.lastGrade = null;
+  session.resume = null;
 }
 
 /**
@@ -88,8 +142,8 @@ export function focusNextWord(iframeDoc) {
 
   // Focused word was filtered out (e.g. just graded as known) —
   // find the nearest eligible word forward by DOM position
-  if (state.reviewFocusedWord) {
-    const nearest = findNearestByPosition(iframeDoc, state.reviewFocusedWord, words, 'forward');
+  if (session.focused) {
+    const nearest = findNearestByPosition(iframeDoc, session.focused, words, 'forward');
     if (nearest) {
       focusWord(nearest);
       return 'moved';
@@ -116,8 +170,8 @@ export function focusPrevWord(iframeDoc) {
   if (currentIdx === 0) return 'start';
 
   // Focused word was filtered out — find the nearest eligible word backward
-  if (state.reviewFocusedWord) {
-    const nearest = findNearestByPosition(iframeDoc, state.reviewFocusedWord, words, 'backward');
+  if (session.focused) {
+    const nearest = findNearestByPosition(iframeDoc, session.focused, words, 'backward');
     if (nearest) {
       focusWord(nearest);
       return 'moved';
@@ -132,17 +186,17 @@ export function focusPrevWord(iframeDoc) {
  */
 export function focusWord(span) {
   // Remove previous focus
-  if (state.reviewFocusedWord) {
-    state.reviewFocusedWord.classList.remove(FOCUSED_CLASS);
+  if (session.focused) {
+    session.focused.classList.remove(FOCUSED_CLASS);
   }
   span.classList.add(FOCUSED_CLASS);
-  state.reviewFocusedWord = span;
+  session.focused = span;
   scrollWordIntoView(span);
 }
 
 /** Get the currently focused word span (or null). */
 export function getFocusedWord() {
-  return state.reviewFocusedWord;
+  return session.focused;
 }
 
 /**
@@ -151,7 +205,7 @@ export function getFocusedWord() {
  * @param {Document} iframeDoc
  */
 export function toggleFilter(iframeDoc) {
-  state.reviewShowAll = !state.reviewShowAll;
+  session.showAll = !session.showAll;
   if (!iframeDoc) return;
 
   const words = getFilteredWordList(iframeDoc);
@@ -161,7 +215,7 @@ export function toggleFilter(iframeDoc) {
   }
 
   // Try to keep the current focused word if it's still eligible
-  const current = state.reviewFocusedWord;
+  const current = session.focused;
   if (current && words.includes(current)) return;
 
   // Focused word filtered out — find nearest by DOM position
@@ -174,7 +228,7 @@ export function toggleFilter(iframeDoc) {
 
 /** @returns {boolean} true if showing all words, false if filtering to unknown+partial */
 export function isShowingAll() {
-  return state.reviewShowAll;
+  return session.showAll;
 }
 
 /**
@@ -205,7 +259,7 @@ function focusWordSpatial(iframeDoc, direction) {
   const words = getFilteredWordList(iframeDoc);
   if (words.length === 0) return direction === 'up' ? 'start' : 'end';
 
-  const current = state.reviewFocusedWord;
+  const current = session.focused;
   if (!current) {
     focusWord(direction === 'up' ? words[words.length - 1] : words[0]);
     return 'moved';
@@ -264,7 +318,7 @@ function focusWordSpatial(iframeDoc, direction) {
  */
 function getFilteredWordList(iframeDoc) {
   const all = [...iframeDoc.querySelectorAll('.hl-word')];
-  if (state.reviewShowAll) return all;
+  if (session.showAll) return all;
   // Default: skip known words (level 2)
   return all.filter(span => parseInt(span.dataset.level, 10) !== LEVEL_KNOWN);
 }
@@ -274,8 +328,8 @@ function getFilteredWordList(iframeDoc) {
  * Returns -1 if not found (focused word is null or was filtered out).
  */
 function findCurrentIndex(words) {
-  if (!state.reviewFocusedWord) return -1;
-  const idx = words.indexOf(state.reviewFocusedWord);
+  if (!session.focused) return -1;
+  const idx = words.indexOf(session.focused);
   return idx >= 0 ? idx : -1;
 }
 

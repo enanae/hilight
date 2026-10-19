@@ -11,7 +11,7 @@ import { highlightContainer, handleWordTap, showWordDefinition, isPopupActive, r
 import { tokenize, normalizeWord } from './tokenizer.js';
 import { state } from './app-state.js';
 import { loadSectionForScan, createEventScope, addManagedScrollListener, getActiveDocument } from './epub-adapter.js';
-import { enterReviewMode } from './review-mode.js';
+import { resumeIfPending, rememberInteraction } from './review-mode.js';
 
 /** Clean up the current book and rendition. */
 export function destroyEpub() {
@@ -117,16 +117,7 @@ export async function loadEpub(source, viewerEl, language, options = {}) {
     }
 
 
-    // Resume review mode after section change if pending
-    if (state.reviewPendingResume) {
-      state.reviewPendingResume = false;
-      const direction = state.reviewResumeDirection || 'forward';
-      state.reviewResumeDirection = null;
-      // Clear stale DOM references from previous chapter
-      state.lastInteractedWord = null;
-      state.reviewFocusedWord = null;
-      enterReviewMode(doc, { direction });
-    }
+    resumeIfPending(doc);
   });
 
   // Word tap handling via epubjs's event passthrough system.
@@ -227,7 +218,7 @@ function setupWordTapHandler(eventScope, onStatsUpdate) {
       const now = Date.now();
       if (now - lastActionTime < DEBOUNCE_MS) return;
       lastActionTime = now;
-      state.lastInteractedWord = span;
+      rememberInteraction(span);
       handleWordTap(span, onStatsUpdate);
       window.focus();
     }
@@ -269,7 +260,7 @@ function setupWordTapHandler(eventScope, onStatsUpdate) {
       clickTimer = null;
       lastClickSpan = null;
       lastActionTime = now;
-      state.lastInteractedWord = span;
+      rememberInteraction(span);
       showWordDefinition(span);
       window.focus();
       return;
@@ -282,7 +273,7 @@ function setupWordTapHandler(eventScope, onStatsUpdate) {
       clickTimer = null;
       lastClickSpan = null;
       lastActionTime = Date.now();
-      state.lastInteractedWord = span;
+      rememberInteraction(span);
       handleWordTap(span, onStatsUpdate);
       window.focus();
     }, 400);

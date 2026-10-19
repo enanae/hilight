@@ -6,7 +6,6 @@
  * Mocks vocab-store to avoid IndexedDB.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { state, resetState } from '../src/app-state.js';
 
 // Mock vocab-store (imported indirectly via highlighter)
 vi.mock('../src/vocab-store.js', () => ({
@@ -35,6 +34,8 @@ import {
   getFocusedWord,
   toggleFilter,
   isShowingAll,
+  rememberInteraction,
+  resetReviewSession,
 } from '../src/review-mode.js';
 
 /** Create a mock iframe document with word spans. */
@@ -57,7 +58,7 @@ function makeIframeDoc(words) {
 }
 
 beforeEach(() => {
-  resetState();
+  resetReviewSession();
 });
 
 // ── Enter / Exit ──────────────────────────────────────────────────────
@@ -106,7 +107,7 @@ describe('enterReviewMode', () => {
     ]);
     // Simulate user clicking "world"
     const spans = doc.querySelectorAll('.hl-word');
-    state.lastInteractedWord = spans[1]; // "world"
+    rememberInteraction(spans[1]); // "world"
     enterReviewMode(doc);
     expect(getFocusedWord().textContent).toBe('world');
     exitReviewMode();
@@ -120,7 +121,7 @@ describe('enterReviewMode', () => {
     ]);
     // User clicked "the" (known word, filtered out in default mode)
     const spans = doc.querySelectorAll('.hl-word');
-    state.lastInteractedWord = spans[1]; // "the"
+    rememberInteraction(spans[1]); // "the"
     enterReviewMode(doc);
     // Should focus "world" — the nearest eligible word after "the"
     expect(getFocusedWord().textContent).toBe('world');
@@ -134,7 +135,7 @@ describe('enterReviewMode', () => {
     ]);
     // Set a span from a different document
     const otherDoc = makeIframeDoc([{ text: 'other', level: 0 }]);
-    state.lastInteractedWord = otherDoc.querySelector('.hl-word');
+    rememberInteraction(otherDoc.querySelector('.hl-word'));
     enterReviewMode(doc);
     expect(getFocusedWord().textContent).toBe('hello'); // falls back to first
     exitReviewMode();
@@ -168,7 +169,7 @@ describe('enterReviewMode', () => {
       { text: 'foo', level: 0 },
     ]);
     const spans = doc.querySelectorAll('.hl-word');
-    state.lastInteractedWord = spans[1]; // "world"
+    rememberInteraction(spans[1]); // "world"
     // direction=backward should be overridden by lastInteractedWord
     enterReviewMode(doc, { direction: 'backward' });
     expect(getFocusedWord().textContent).toBe('world');
