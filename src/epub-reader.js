@@ -19,6 +19,9 @@ import { resumeIfPending, rememberInteraction } from './review-mode.js';
 // gives the same key to books that share an identifier or have none.
 let booksOpened = 0;
 
+// A one-word "sentence" such as "Once." is a fragment, not an example.
+const MIN_EXAMPLE_WORDS = 2;
+
 /** Clean up the current book and rendition. */
 export function destroyEpub() {
   resetPopupState();
@@ -554,7 +557,8 @@ export async function findWordContexts(word, max = 5, { signal } = {}) {
         if (!text || !containsWord(text, normalized, locale)) continue;
         for (const sentence of splitSentences(text, locale)) {
           if (contexts.length >= max) break;
-          if (containsWord(sentence, normalized, locale) && !contexts.some(c => c.text === sentence)) {
+          const words = tokenize(sentence, locale).filter(seg => seg.isWord).map(seg => normalizeWord(seg.text, locale));
+          if (words.length >= MIN_EXAMPLE_WORDS && words.includes(normalized) && !contexts.some(c => c.text === sentence)) {
             contexts.push({ text: sentence });
           }
         }

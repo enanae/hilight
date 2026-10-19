@@ -1,6 +1,7 @@
 /**
  * Regressions: leaving review mode ends the session, and example
- * sentences are found in scripts without spaces.
+ * sentences are found in scripts without spaces and are not one-word
+ * fragments.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { state, resetState } from '../../src/app-state.js';
@@ -65,5 +66,12 @@ describe('example sentences', () => {
     state.currentBook = bookWithParagraphs('Once upon a time there was a word. The word was on the page.');
     const contexts = await findWordContexts('on');
     expect(contexts.map(c => c.text)).toEqual(['The word was on the page.']);
+  });
+
+  it('skips a one-word fragment', async () => {
+    state.currentLanguage = 'en';
+    state.currentBook = bookWithParagraphs('Once. Once upon a time there was a word.');
+    const contexts = await findWordContexts('once');
+    expect(contexts.map(c => c.text)).toEqual(['Once upon a time there was a word.']);
   });
 });
