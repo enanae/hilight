@@ -11,6 +11,16 @@
  */
 
 const SETTINGS_KEY = 'hilight-dict-settings';
+const LOOKUP_TIMEOUT_MS = 8000;
+
+/** fetch that gives up after LOOKUP_TIMEOUT_MS; a timeout counts as offline. */
+function fetchWithTimeout(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), LOOKUP_TIMEOUT_MS);
+  return fetch(url, { signal: controller.signal })
+    .catch((err) => { throw err.name === 'AbortError' ? new TypeError('lookup timed out') : err; })
+    .finally(() => clearTimeout(timer));
+}
 
 // ─── Providers ────────────────────────────────────────────────────────
 
@@ -293,7 +303,7 @@ export async function lookupWord(language, word) {
   const url = provider.buildUrl(language, word);
 
   try {
-    const res = await fetch(url);
+    const res = await fetchWithTimeout(url);
     if (!res.ok) return { error: 'not-found' };
     const data = await res.json();
     const dl = getDefLanguage(language);
@@ -307,7 +317,7 @@ export async function lookupWord(language, word) {
     if (result.stemWord && result.stemWord !== word) {
       try {
         const stemUrl = provider.buildUrl(language, result.stemWord);
-        const stemRes = await fetch(stemUrl);
+        const stemRes = await fetchWithTimeout(stemUrl);
         if (stemRes.ok) {
           const stemData = await stemRes.json();
           const stemResult = provider.parse(stemData, language, dl);
@@ -332,7 +342,7 @@ async function fetchCustom(urlTemplate, language, word) {
     .replace('{lang}', language);
 
   try {
-    const res = await fetch(url);
+    const res = await fetchWithTimeout(url);
     if (!res.ok) return { error: 'not-found' };
     const data = await res.json();
     return parseGeneric(word, data) || { error: 'not-found' };

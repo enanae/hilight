@@ -100,12 +100,6 @@ export async function loadEpub(source, viewerEl, language, options = {}) {
       hideLoadingOverlay(viewerEl);
     }
 
-    // Touch page navigation: invisible tap zones at left/right edges.
-    // These provide page-turn targets for mobile users who can't use
-    // keyboard arrows. The zones are narrow (15%) and only trigger on
-    // quick taps (not drags/scrolls).
-    injectTapZones(doc);
-
     // Auto-skip sections with no highlightable words (cover pages, blank
     // separators, image-only pages). Continues in the current navigation
     // direction, with a cap to avoid infinite loops in all-empty books.
@@ -198,6 +192,7 @@ function setupWordTapHandler(eventScope, onStatsUpdate) {
       longPressTimer = setTimeout(() => {
         longPressFired = true;
         showWordDefinition(span);
+        window.focus();
       }, LONG_PRESS_MS);
     }
   });
@@ -218,12 +213,14 @@ function setupWordTapHandler(eventScope, onStatsUpdate) {
     if (isPopupActive() || longPressFired) return;
 
     if (!e.changedTouches || !e.changedTouches[0]) return;
-    const span = findWordSpan(e.target);
-    if (!span) return;
-
     const t = e.changedTouches[0];
     const dx = Math.abs(t.clientX - touchStartX);
     const dy = Math.abs(t.clientY - touchStartY);
+    const span = findWordSpan(e.target);
+    if (!span) {
+      if (dx < TAP_THRESHOLD && dy < TAP_THRESHOLD) turnPageFromEdge(t.clientX, e.view);
+      return;
+    }
 
     // Short tap: cycle state
     if (dx < TAP_THRESHOLD && dy < TAP_THRESHOLD) {
@@ -258,7 +255,10 @@ function setupWordTapHandler(eventScope, onStatsUpdate) {
     }
     if (isPopupActive()) return;
     const span = findWordSpan(e.target);
-    if (!span) return;
+    if (!span) {
+      turnPageFromEdge(e.clientX, e.view);
+      return;
+    }
 
     const now = Date.now();
     if (now - lastActionTime < 100) return; // prevent rapid re-entry
@@ -271,6 +271,7 @@ function setupWordTapHandler(eventScope, onStatsUpdate) {
       lastActionTime = now;
       state.lastInteractedWord = span;
       showWordDefinition(span);
+      window.focus();
       return;
     }
 
@@ -303,6 +304,7 @@ function setupWordTapHandler(eventScope, onStatsUpdate) {
       mouseDownTimer = null;
       mouseLongPressFired = true;
       showWordDefinition(span);
+      window.focus();
     }, LONG_PRESS_MS);
   });
 
@@ -325,6 +327,19 @@ function setupWordTapHandler(eventScope, onStatsUpdate) {
     }
   });
 }
+
+/**
+ * Turn the page when a tap that hit no word lands in the outer 15 % of the
+ * page: right edge forward, left edge back.
+ */
+function turnPageFromEdge(x, view) {
+  const width = view?.innerWidth;
+  if (!width) return;
+  if (x > width * (1 - EDGE_FRACTION)) nextPage();
+  else if (x < width * EDGE_FRACTION) prevPage();
+}
+
+const EDGE_FRACTION = 0.15;
 
 /**
  * Walk up from event target to find a .hl-word span.
@@ -660,59 +675,6 @@ function setupChapterBanners(container, viewerEl) {
   onScroll();
 }
 
-/**
- * Add invisible tap zones at left/right edges for touch page navigation.
- * Zones cover 15% of the viewport width and the full height.
- * Only fires on quick taps (< 300ms, < 10px movement) to avoid
- * interfering with scrolling or word taps.
- */
-function injectTapZones(doc) {
-  // Don't duplicate on re-render
-  if (doc.querySelector('.hl-tap-zone')) return;
-
-  const createZone = (side) => {
-    const zone = doc.createElement('div');
-    zone.className = `hl-tap-zone hl-tap-${side}`;
-    zone.style.cssText = `
-      position: fixed; top: 0; ${side}: 0;
-      width: 15%; height: 100%;
-      z-index: 5; cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    `;
-
-    let touchStart = null;
-    zone.addEventListener('touchstart', (e) => {
-      touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: Date.now() };
-    }, { passive: true });
-
-    zone.addEventListener('touchend', (e) => {
-      if (!touchStart) return;
-      const dt = Date.now() - touchStart.time;
-      const dx = Math.abs(e.changedTouches[0].clientX - touchStart.x);
-      const dy = Math.abs(e.changedTouches[0].clientY - touchStart.y);
-      touchStart = null;
-      if (dt < 300 && dx < 10 && dy < 10) {
-        e.preventDefault();
-        if (side === 'right') nextPage();
-        else prevPage();
-      }
-    });
-
-    // Desktop: simple click
-    zone.addEventListener('click', (e) => {
-      // Only trigger if not a word span
-      if (e.target.closest('.hl-word')) return;
-      if (side === 'right') nextPage();
-      else prevPage();
-    });
-
-    doc.body.appendChild(zone);
-  };
-
-  createZone('left');
-  createZone('right');
-}
-
 /** Inject highlight CSS into the epub's iframe document. */
 function injectStyles(doc) {
   // Add ID to body for high-specificity dark theme overrides
@@ -875,6 +837,11 @@ function injectStyles(doc) {
     .hl-popup-defs em {
       color: #6b6a7a;
       font-style: italic;
+    }
+    .hl-popup-related {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #2a2a3a;
     }
     .hl-popup-loading, .hl-popup-empty {
       color: #6b6a7a;

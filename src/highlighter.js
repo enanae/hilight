@@ -187,72 +187,24 @@ export function showWordDefinition(span) {
   }
 }
 
+const CLOSE_BUTTON = '<button class="hl-popup-close" aria-label="Close">\u2715</button>';
+const DISMISS_GUARD_MS = 400;
+
 async function showDefinition(anchor, language, word) {
   const doc = anchor.ownerDocument;
-
-  // Remove any existing popup
   doc.querySelectorAll('.hl-popup').forEach(el => el.remove());
 
   const popup = doc.createElement('div');
   popup.className = 'hl-popup';
-  popup.innerHTML = '<button class="hl-popup-close" aria-label="Close">\u2715</button><div class="hl-popup-loading">Looking up...</div>';
-
+  popup.innerHTML = `${CLOSE_BUTTON}<div class="hl-popup-loading">Looking up...</div>`;
   state.popupActive = true;
-
   doc.body.appendChild(popup);
   positionPopup(popup, anchor, doc);
 
-  const result = await lookupWord(language, word);
-
-  // Opportunistically cache the definition for the vocab panel detail view
-  if (result && !result.error && result.definitions?.length > 0) {
-    cacheDefinition(language, word, result).catch(() => {});
-  }
-
-  if (!result || result.error || !result.definitions || result.definitions.length === 0) {
-    const isOffline = result?.error === 'offline';
-    const msg = isOffline
-      ? `Could not connect. Check your internet connection.`
-      : `No definition found for "<strong>${escapeHtml(word)}</strong>"`;
-    popup.innerHTML = `<div class="hl-popup-empty">${msg}</div>`;
-  } else {
-    let html = `<div class="hl-popup-word">${escapeHtml(result.word)}`;
-    if (result.phonetic) html += ` <span class="hl-popup-phonetic">${escapeHtml(result.phonetic)}</span>`;
-    html += '</div><ul class="hl-popup-defs">';
-    for (const d of result.definitions) {
-      html += '<li>';
-      if (d.partOfSpeech) html += `<em>${escapeHtml(d.partOfSpeech)}</em> `;
-      html += escapeHtml(d.definition);
-      html += '</li>';
-    }
-    html += '</ul>';
-    // Show stem word definitions when this is an inflected form
-    if (result.stemWord && result.stemDefinitions?.length > 0) {
-      html += `<div class="hl-popup-word" style="margin-top:8px;padding-top:8px;border-top:1px solid #2a2a3a">${escapeHtml(result.stemWord)}`;
-      html += '</div><ul class="hl-popup-defs">';
-      for (const d of result.stemDefinitions) {
-        html += '<li>';
-        if (d.partOfSpeech) html += `<em>${escapeHtml(d.partOfSpeech)}</em> `;
-        html += escapeHtml(d.definition);
-        html += '</li>';
-      }
-      html += '</ul>';
-    }
-    popup.innerHTML = html;
-  }
-
-  positionPopup(popup, anchor, doc);
-
-  // Dismiss popup on any NEW interaction. We gate on a timestamp so that
-  // the synthetic click/touchstart from the same long-press gesture that
-  // opened the popup doesn't immediately close it (~400ms window).
-  //
-  // IMPORTANT: Do NOT call preventDefault/stopPropagation here — that
-  // blocks all touch event propagation including scroll gestures.
-  // Instead, defer setting state.popupActive=false so word-tap handlers
-  // (which check state.popupActive) ignore this same event cycle.
-  const showTime = Date.now();
-  const DISMISS_GUARD_MS = 400;
+  // The synthetic click of the gesture that opened the popup arrives within
+  // the guard window and must not close it. The popup stays active until the
+  // end of the event that closes it, so a word tap in that event is ignored.
+  const shownAt = Date.now();
   const closePopup = () => {
     popup.remove();
     doc.removeEventListener('click', dismiss, true);
@@ -260,18 +212,47 @@ async function showDefinition(anchor, language, word) {
     setTimeout(() => { state.popupActive = false; }, 0);
   };
   const dismiss = (e) => {
-    if (Date.now() - showTime < DISMISS_GUARD_MS) return;
-    // Close button always works
-    if (e.target.closest('.hl-popup-close')) {
-      closePopup();
-      return;
-    }
-    // If the tap is inside the popup itself, ignore it (allow link clicks etc.)
+    if (e.target.closest?.('.hl-popup-close')) { closePopup(); return; }
+    if (Date.now() - shownAt < DISMISS_GUARD_MS) return;
     if (popup.contains(e.target)) return;
     closePopup();
   };
   doc.addEventListener('click', dismiss, true);
   doc.addEventListener('touchstart', dismiss, true);
+
+  const result = await lookupWord(language, word);
+  if (!popup.isConnected) return;
+
+  if (result && !result.error && result.definitions?.length > 0) {
+    cacheDefinition(language, word, result).catch(() => {});
+  }
+  popup.innerHTML = CLOSE_BUTTON + definitionHtml(result, word);
+  positionPopup(popup, anchor, doc);
+}
+
+function definitionHtml(result, word) {
+  if (!result || result.error || !result.definitions?.length) {
+    return result?.error === 'offline'
+      ? '<div class="hl-popup-empty">Could not connect. Check your internet connection.</div>'
+      : `<div class="hl-popup-empty">No definition found for "<strong>${escapeHtml(word)}</strong>"</div>`;
+  }
+  let html = entryHtml(result.word, result.phonetic, result.definitions);
+  if (result.stemWord && result.stemDefinitions?.length > 0) {
+    html += `<div class="hl-popup-related">${entryHtml(result.stemWord, '', result.stemDefinitions)}</div>`;
+  }
+  return html;
+}
+
+function entryHtml(headword, phonetic, definitions) {
+  let html = `<div class="hl-popup-word">${escapeHtml(headword)}`;
+  if (phonetic) html += ` <span class="hl-popup-phonetic">${escapeHtml(phonetic)}</span>`;
+  html += '</div><ul class="hl-popup-defs">';
+  for (const d of definitions) {
+    html += '<li>';
+    if (d.partOfSpeech) html += `<em>${escapeHtml(d.partOfSpeech)}</em> `;
+    html += `${escapeHtml(d.definition)}</li>`;
+  }
+  return `${html}</ul>`;
 }
 
 function positionPopup(popup, anchor, doc) {
