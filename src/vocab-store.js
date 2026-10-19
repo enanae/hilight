@@ -7,7 +7,7 @@
  */
 
 const DB_NAME = 'hilight-vocab';
-const DB_VERSION = 4;
+const DB_VERSION = 3;
 const STORE_NAME = 'words';
 const LEMMA_STORE = 'lemma-cache';
 const DICT_CACHE_STORE = 'definition-cache';
@@ -18,7 +18,7 @@ function openDB() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
-    req.onupgradeneeded = (event) => {
+    req.onupgradeneeded = () => {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         const store = db.createObjectStore(STORE_NAME, { keyPath: ['language', 'word'] });
@@ -32,9 +32,6 @@ function openDB() {
       if (!db.objectStoreNames.contains(DICT_CACHE_STORE)) {
         db.createObjectStore(DICT_CACHE_STORE, { keyPath: ['language', 'word'] });
       }
-      // Before version 4 a failed fetch was cached as "not in Wiktionary",
-      // and a lemma could come from another language's entry.
-      if (event.oldVersion < 4) req.transaction.objectStore(LEMMA_STORE).clear();
     };
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => {
@@ -191,6 +188,10 @@ export async function importVocab(entries) {
 
 // ─── Lemma Cache ─────────────────────────────────────────────────────
 
+// Entries stored before this tag existed may record a failed fetch as "not
+// in Wiktionary", or hold another language's lemma; they are ignored.
+const LEMMA_RULES = 2;
+
 /**
  * Get all cached lemmas for a language.
  * Returns Map<word, lemma|null>. null means "checked, not in Wiktionary".
@@ -199,7 +200,7 @@ export async function getLemmaCache(language) {
   const store = await tx('readonly', LEMMA_STORE);
   const all = await idbReq(store.index('by_language').getAll(language));
   const map = new Map();
-  for (const r of all) map.set(r.word, r.lemma);
+  for (const r of all) if (r.rules === LEMMA_RULES) map.set(r.word, r.lemma);
   return map;
 }
 
@@ -210,7 +211,7 @@ export async function getLemmaCache(language) {
 export async function putLemmas(entries) {
   if (entries.length === 0) return;
   const store = await tx('readwrite', LEMMA_STORE);
-  await Promise.all(entries.map(e => idbReq(store.put(e))));
+  await Promise.all(entries.map(e => idbReq(store.put({ ...e, rules: LEMMA_RULES }))));
 }
 
 /** Remove one cached lemma, so the next lookup asks Wiktionary again. */
