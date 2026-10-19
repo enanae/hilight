@@ -1,6 +1,7 @@
 /**
- * Application state shared between the reader, the review mode, the
- * reference pane and the vocabulary panel.
+ * State of the open book and its reader, and the settings every module
+ * reads (book language, font size). The review session, the vocabulary
+ * panel and the reference pane keep their own state.
  */
 export const state = {
   currentLanguage: localStorage.getItem('hilight-lang') || 'en',
@@ -16,6 +17,10 @@ export const state = {
   // Language switch guard — epub-reader.js
   languageVersion: 0,
 
+  // Navigation — epub-reader.js skips empty sections in the last direction
+  lastNavDirection: 'forward',
+  emptySkipCount: 0,
+
   // Book scan cache — epub-reader.js
   cachedBookWords: null,
   cachedBookId: null,
@@ -27,34 +32,6 @@ export const state = {
 
   // Popup — highlighter.js
   popupActive: false,
-
-  // Reference pane — side-by-side reading
-  reference: {
-    book: null,           // epubjs Book instance (null for PDF)
-    rendition: null,      // epubjs Rendition instance (null for PDF)
-    fileType: null,       // 'epub' | 'pdf' | null
-    pdfUrl: null,         // blob URL for PDF iframe (revoked on destroy)
-    scrollCleanup: null,  // scroll listener disposer
-  },
-  refPaneOpen: false,
-  refSplitRatio: parseFloat(typeof localStorage !== 'undefined' ? localStorage.getItem('hilight-ref-split') || '0.5' : '0.5'),
-
-  // Vocab panel — vocab-browser.js
-  vocab: {
-    panelEl: null,
-    displayWords: [],
-    dbWords: [],
-    bookWordSet: null,
-    bookScanInProgress: false,
-    activeFilter: 'all',
-    inBookOnly: false,
-    lastBookId: null,
-    searchQuery: '',
-    iframeDocGetter: null,
-    openInProgress: false,
-    lemmaMap: null,              // Map<word, lemma|null> from cache
-    lemmaFetchController: null,  // AbortController for background fetch
-  },
 };
 
 /** Reset all state to initial values (for tests). */
@@ -64,33 +41,15 @@ export function resetState() {
   state.currentRendition = null;
   state.currentOnStatsUpdate = null;
   state.languageVersion = 0;
+  state.lastNavDirection = 'forward';
+  state.emptySkipCount = 0;
   state.eventScope = null;
   state.scrollCleanup = null;
   state.cachedBookWords = null;
   state.cachedBookId = null;
   state.cachedBookLang = null;
   state.popupActive = false;
-  Object.assign(state.reference, {
-    book: null, rendition: null, fileType: null,
-    pdfUrl: null, scrollCleanup: null,
-  });
-  state.refPaneOpen = false;
-  state.refSplitRatio = 0.5;
-  Object.assign(state.vocab, {
-    panelEl: null,
-    displayWords: [],
-    dbWords: [],
-    bookWordSet: null,
-    bookScanInProgress: false,
-    activeFilter: 'all',
-    inBookOnly: false,
-    lastBookId: null,
-    searchQuery: '',
-    iframeDocGetter: null,
-    openInProgress: false,
-    lemmaMap: null,
-    lemmaFetchController: null,
-  });
+  state.fontSize = 16;
 }
 
 // Expose for dev tools debugging

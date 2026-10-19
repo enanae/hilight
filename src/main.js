@@ -4,11 +4,11 @@ import { getStats } from './vocab-store.js';
 import { saveDictSettings, loadDictSettings, getActiveProviderId, getProviderChoices } from './dictionary.js';
 import { isPopupActive, dismissPopup, markPageKnown, setWordLevel, showWordDefinition, followLevelChanges } from './highlighter.js';
 import { vocabulary } from './vocabulary.js';
-import { togglePanel as toggleVocabPanel, closePanel as closeVocabPanel, resetBookState as resetVocabBookState } from './vocab-browser.js';
+import { togglePanel as toggleVocabPanel, closePanel as closeVocabPanel, resetBookState as resetVocabBookState, isOpen as isVocabPanelOpen } from './vocab-browser.js';
 import { state } from './app-state.js';
 import { isReviewMode, enterReviewMode, exitReviewMode, getFocusedWord, toggleFilter, moveFocus, resumeOnNextSection, lastGrade, setLastGrade } from './review-mode.js';
 import { escapeHtml, showUndoToast, showError } from './ui-utils.js';
-import { loadReference, destroyReference } from './reference-reader.js';
+import { loadReference, destroyReference, resizeReference } from './reference-reader.js';
 import { setSectionFontSize } from './book-view.js';
 
 const LANGUAGES = [
@@ -243,42 +243,9 @@ function renderApp() {
             </dl>
           </div>
           <div class="help-keyboard">
-            <div class="help-columns">
-              <div class="help-section">
-                <h3>Reading</h3>
-                <dl class="help-keys">
-                  <dt>&#8592; &#8594;</dt><dd>Previous / next page</dd>
-                  <dt>Space</dt><dd>Next page</dd>
-                  <dt>Shift+Space</dt><dd>Previous page</dd>
-                  <dt>Tab / Enter</dt><dd>Enter review mode</dd>
-                </dl>
-              </div>
-              <div class="help-section">
-                <h3>Review Mode</h3>
-                <dl class="help-keys">
-                  <dt>n / N</dt><dd>Next / previous word</dd>
-                  <dt>1 / 2 / 3</dt><dd>Unknown / partial / known</dd>
-                  <dt>d / Enter</dt><dd>Show definition</dd>
-                  <dt>Space</dt><dd>Apply last grade + next</dd>
-                  <dt>a</dt><dd>Toggle all / unlearned</dd>
-                  <dt>Esc</dt><dd>Exit review mode</dd>
-                </dl>
-              </div>
-              <div class="help-section">
-                <h3>General</h3>
-                <dl class="help-keys">
-                  <dt>T</dt><dd>Table of contents</dd>
-                  <dt>K</dt><dd>Mark page as known</dd>
-                  <dt>V</dt><dd>Vocabulary panel</dd>
-                  <dt>F</dt><dd>Focus mode</dd>
-                  <dt>R</dt><dd>Reference pane</dd>
-                  <dt>W</dt><dd>Close book</dd>
-                  <dt>?</dt><dd>This help</dd>
-                </dl>
-              </div>
-            </div>
+            <div class="help-columns">${helpColumnsHtml()}</div>
           </div>
-          <p class="help-hint">Click a word to cycle its level. Long-press or double-tap for definition.</p>
+          <p class="help-hint">Click a word to cycle its level. Long-press or double-click for a definition.</p>
         </div>
       </div>
     </div>
@@ -286,14 +253,19 @@ function renderApp() {
   `;
 }
 
-// --- Reference pane functions (before bindEvents for hoisting safety) ---
+// --- Reference pane layout ---
+
+const layout = {
+  refPaneOpen: false,
+  refSplitRatio: parseFloat(localStorage.getItem('hilight-ref-split') || '0.5'),
+};
 
 function toggleRefPane() {
   const contentArea = document.getElementById('reader-content-area');
   if (!contentArea) return;
-  state.refPaneOpen = !state.refPaneOpen;
-  contentArea.classList.toggle('ref-open', state.refPaneOpen);
-  if (state.refPaneOpen) {
+  layout.refPaneOpen = !layout.refPaneOpen;
+  contentArea.classList.toggle('ref-open', layout.refPaneOpen);
+  if (layout.refPaneOpen) {
     applyRefSplitRatio();
   } else {
     // Reset inline flex styles so main pane returns to full width
@@ -310,7 +282,7 @@ function toggleRefPane() {
 
 function closeReference() {
   try { destroyReference(); } catch (err) { console.error('[hilight] destroyReference failed:', err); }
-  state.refPaneOpen = false;
+  layout.refPaneOpen = false;
   const contentArea = document.getElementById('reader-content-area');
   if (contentArea) contentArea.classList.remove('ref-open');
   const mainPane = document.querySelector('.main-reader-pane');
@@ -344,7 +316,7 @@ async function openReferenceFile(file) {
     showError('Reference pane supports EPUB and PDF files only.');
     return;
   }
-  if (!state.refPaneOpen) toggleRefPane();
+  if (!layout.refPaneOpen) toggleRefPane();
   const viewer = document.getElementById('ref-viewer');
   viewer.innerHTML = '';
   document.getElementById('ref-file-name').textContent = file.name;
@@ -360,7 +332,7 @@ function applyRefSplitRatio() {
   const mainPane = document.querySelector('.main-reader-pane');
   const refPane = document.getElementById('ref-pane');
   if (!mainPane || !refPane) return;
-  const ratio = state.refSplitRatio;
+  const ratio = layout.refSplitRatio;
   mainPane.style.flex = `0 0 ${ratio * 100}%`;
   refPane.style.flex = `0 0 ${(1 - ratio) * 100}%`;
 }
@@ -397,17 +369,81 @@ function setupRefDragHandle() {
     document.body.classList.remove('ref-resizing');
     const totalWidth = contentArea.getBoundingClientRect().width - handle.offsetWidth;
     const ratio = Math.max(0.25, Math.min(0.75, mainPane.getBoundingClientRect().width / totalWidth));
-    state.refSplitRatio = ratio;
+    layout.refSplitRatio = ratio;
     localStorage.setItem('hilight-ref-split', ratio.toFixed(3));
     // Reflow epub content to fit the new pane width
     if (state.currentRendition) state.currentRendition.resize();
-    if (state.reference.rendition) state.reference.rendition.resize();
+    resizeReference();
   });
 
   // Reset split ratio on window resize to prevent layout breaks (e.g. rotation)
   window.addEventListener('resize', () => {
-    if (state.refPaneOpen) applyRefSplitRatio();
+    if (layout.refPaneOpen) applyRefSplitRatio();
   });
+}
+
+// One table drives the keyboard and the help dialog. A shortcut runs in
+// review mode or in reading mode; needsClosedPanels keeps it from running
+// while the table of contents or the vocabulary panel is open.
+const SHORTCUTS = [
+  { mode: 'reading', section: 'Reading', keys: ['ArrowLeft', 'ArrowRight'], label: '\u2190 \u2192', help: 'Previous / next page', needsClosedPanels: true,
+    run: (e) => (e.key === 'ArrowLeft' ? prevPage() : nextPage()) },
+  { mode: 'reading', section: 'Reading', keys: [' '], label: 'Space', help: 'Next page (Shift+Space: previous)', needsClosedPanels: true,
+    run: (e) => { e.preventDefault(); return e.shiftKey ? prevPage() : nextPage(); } },
+  { mode: 'reading', section: 'Reading', keys: ['Tab', 'Enter'], label: 'Tab / Enter', help: 'Enter review mode', needsClosedPanels: true,
+    run: (e) => startReview(e) },
+  { mode: 'review', section: 'Review Mode', keys: ['n', 'N'], label: 'n / N', help: 'Next / previous word',
+    run: (e) => reviewMove(getIframeDocument(), e.key === 'n' ? 'next' : 'prev') },
+  { mode: 'review', section: 'Review Mode', keys: ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab'], label: '\u2190 \u2192 \u2191 \u2193 / Tab', help: 'Previous, next, above, below / next (Shift+Tab: previous)',
+    run: (e) => { e.preventDefault(); return reviewMove(getIframeDocument(), e.key === 'Tab' ? (e.shiftKey ? 'prev' : 'next') : REVIEW_MOVES[e.key]); } },
+  { mode: 'review', section: 'Review Mode', keys: ['1', '2', '3'], label: '1 / 2 / 3', help: 'Unknown / learning / known',
+    run: (e) => gradeAndUpdate(Number(e.key) - 1) },
+  { mode: 'review', section: 'Review Mode', keys: ['d', 'Enter'], label: 'd / Enter', help: 'Show definition',
+    run: () => showDefForFocused() },
+  { mode: 'review', section: 'Review Mode', keys: [' '], label: 'Space', help: 'Apply last grade + next',
+    run: (e) => { e.preventDefault(); return quickAdvance(); } },
+  { mode: 'review', section: 'Review Mode', keys: ['a'], label: 'a', help: 'Toggle all / not yet known',
+    run: () => toggleFilter(getIframeDocument()) },
+  { mode: 'review', section: 'Review Mode', keys: ['Escape'], label: 'Esc', help: 'Exit review mode',
+    run: (e) => { e.preventDefault(); dismissPopup(getIframeDocument()); exitReviewMode(); hideReviewBar(); } },
+  { mode: 'reading', section: 'General', keys: ['t', 'T'], label: 'T', help: 'Table of contents', letter: true,
+    run: () => toggleToc() },
+  { mode: 'reading', section: 'General', keys: ['k', 'K'], label: 'K', help: 'Mark page as known', letter: true, needsClosedPanels: true,
+    run: () => doMarkAllKnown() },
+  { mode: 'reading', section: 'General', keys: ['v', 'V'], label: 'V', help: 'Vocabulary panel', letter: true,
+    run: () => toggleVocabPanel(state.currentLanguage, { bookId: getBookId(), getIframeDocument }) },
+  { mode: 'reading', section: 'General', keys: ['f', 'F'], label: 'F', help: 'Focus mode', letter: true,
+    run: () => toggleFocusMode() },
+  { mode: 'reading', section: 'General', keys: ['r', 'R'], label: 'R', help: 'Reference pane', letter: true,
+    run: () => toggleRefPane() },
+  { mode: 'reading', section: 'General', keys: ['w', 'W'], label: 'W', help: 'Close book', letter: true, needsClosedPanels: true,
+    run: () => { if (document.getElementById('reader-area')?.classList.contains('open')) closeBook(); } },
+  { mode: 'reading', section: 'General', keys: ['?'], label: '?', help: 'This help',
+    run: () => toggleHelp() },
+  { mode: 'reading', section: 'General', keys: ['Escape'], label: 'Esc', help: 'Close panels and dialogs',
+    run: () => { closeSettings(); closeHelp(); closeVocabPanel(); document.getElementById('toc-panel').classList.remove('open'); } },
+];
+
+/** True when the key event triggers the shortcut; letters ignore Ctrl and Cmd combinations. */
+function matches(shortcut, e) {
+  return shortcut.keys.includes(e.key) && !(shortcut.letter && (e.ctrlKey || e.metaKey));
+}
+
+function helpColumnsHtml() {
+  return ['Reading', 'Review Mode', 'General'].map(section => `
+    <div class="help-section">
+      <h3>${section}</h3>
+      <dl class="help-keys">${SHORTCUTS.filter(sc => sc.section === section)
+        .map(sc => `<dt>${escapeHtml(sc.label)}</dt><dd>${escapeHtml(sc.help)}</dd>`).join('')}</dl>
+    </div>`).join('');
+}
+
+function startReview(e) {
+  const iframeDoc = getIframeDocument();
+  if (!iframeDoc) return;
+  e.preventDefault();
+  enterReviewMode(iframeDoc);
+  if (isReviewMode()) showReviewBar();
 }
 
 function bindEvents() {
@@ -431,22 +467,14 @@ function bindEvents() {
   uploadArea.addEventListener('drop', safeHandler(async (e) => {
     e.preventDefault();
     uploadArea.classList.remove('drag-over');
-    const file = e.dataTransfer.files[0];
-    if (file && file.name.endsWith('.epub')) await openBook(file);
+    await openBookFile(e.dataTransfer.files[0]);
   }));
   fileInput.addEventListener('change', safeHandler(async () => {
-    const file = fileInput.files[0];
-    if (file && file.name.endsWith('.epub')) await openBook(file);
+    await openBookFile(fileInput.files[0]);
     fileInput.value = '';
   }));
 
-  // Book language — re-highlights the current section with the new language
-  document.getElementById('lang-select').addEventListener('change', safeHandler(async (e) => {
-    state.currentLanguage = e.target.value;
-    localStorage.setItem('hilight-lang', state.currentLanguage);
-    await setLanguage(state.currentLanguage);
-    await updateStats();
-  }));
+  document.getElementById('lang-select').addEventListener('change', safeHandler((e) => changeBookLanguage(e.target.value)));
 
   // Keyboard shortcuts — dismiss popup on any key, then continue
   document.addEventListener('keydown', safeHandler(async (e) => {
@@ -474,104 +502,10 @@ function bindEvents() {
       return;
     }
 
-    // --- Review mode active ---
-    if (isReviewMode()) {
-      const iframeDoc = getIframeDocument();
-      const move = e.key === 'Tab' ? (e.shiftKey ? 'prev' : 'next') : REVIEW_MOVES[e.key];
-      if (move) {
-        if (e.key !== 'n' && e.key !== 'N') e.preventDefault();
-        await reviewMove(iframeDoc, move);
-        return;
-      }
-      switch (e.key) {
-        case '1': await gradeAndUpdate(0); break;
-        case '2': await gradeAndUpdate(1); break;
-        case '3': await gradeAndUpdate(2); break;
-        case 'd':
-        case 'Enter':
-          showDefForFocused();
-          break;
-        case ' ':
-          e.preventDefault();
-          await quickAdvance();
-          break;
-        case 'a':
-          toggleFilter(iframeDoc);
-          break;
-        case 'Escape':
-          e.preventDefault();
-          dismissPopup(iframeDoc);
-          exitReviewMode();
-          hideReviewBar();
-          break;
-        default: return; // don't preventDefault for unhandled keys
-      }
-      return;
-    }
-
-    // --- Reading mode ---
-    // Panels/modals: only Escape and the panel's own toggle key should work
-    const tocOpen = document.getElementById('toc-panel').classList.contains('open');
-    const vocabOpen = state.vocab.panelEl?.classList.contains('open');
-
-    switch (e.key) {
-      case 'Escape':
-        closeSettings();
-        closeHelp();
-        closeVocabPanel();
-        document.getElementById('toc-panel').classList.remove('open');
-        break;
-      case 't':
-      case 'T':
-        if (!e.ctrlKey && !e.metaKey) toggleToc();
-        break;
-      case 'v':
-      case 'V':
-        if (!e.ctrlKey && !e.metaKey) {
-          toggleVocabPanel(state.currentLanguage, { bookId: getBookId(), getIframeDocument });
-        }
-        break;
-      case '?':
-        toggleHelp();
-        break;
-      case 'f':
-      case 'F':
-        if (!e.ctrlKey && !e.metaKey) toggleFocusMode();
-        break;
-      case 'r':
-      case 'R':
-        if (!e.ctrlKey && !e.metaKey) toggleRefPane();
-        break;
-      default:
-        // All other shortcuts are blocked when a panel is open
-        if (tocOpen || vocabOpen) return;
-        switch (e.key) {
-          case 'ArrowLeft': prevPage(); break;
-          case 'ArrowRight': nextPage(); break;
-          case ' ':
-            e.preventDefault();
-            if (e.shiftKey) prevPage(); else nextPage();
-            break;
-          case 'Tab':
-          case 'Enter':
-            if (getIframeDocument()) {
-              e.preventDefault();
-              enterReviewMode(getIframeDocument());
-              if (isReviewMode()) showReviewBar();
-            }
-            break;
-          case 'k':
-          case 'K':
-            if (!e.ctrlKey && !e.metaKey) doMarkAllKnown();
-            break;
-          case 'w':
-          case 'W':
-            if (!e.ctrlKey && !e.metaKey) {
-              if (document.getElementById('reader-area')?.classList.contains('open')) closeBook();
-            }
-            break;
-        }
-    }
+    const mode = isReviewMode() ? 'review' : 'reading';
+    const panelOpen = document.getElementById('toc-panel').classList.contains('open') || isVocabPanelOpen();
+    const shortcut = SHORTCUTS.find(sc => sc.mode === mode && matches(sc, e) && !(sc.needsClosedPanels && panelOpen));
+    if (shortcut) await shortcut.run(e);
   }));
 
   // TOC — single delegated handler so it doesn't accumulate on repeated book loads
@@ -648,21 +582,7 @@ function bindEvents() {
   document.getElementById('btn-reset-dict').addEventListener('click', safeHandler(resetDict));
   document.getElementById('dict-provider').addEventListener('change', safeHandler(onProviderChange));
 
-  // Settings modal language selectors
-  document.getElementById('settings-book-lang')?.addEventListener('change', async (e) => {
-    state.currentLanguage = e.target.value;
-    localStorage.setItem('hilight-lang', state.currentLanguage);
-    // Sync header selector
-    document.getElementById('lang-select').value = state.currentLanguage;
-    // Re-highlight if book is open
-    if (getIframeDocument()) {
-      await setLanguage(state.currentLanguage);
-      await updateStats();
-    }
-    // Update settings modal context
-    const langName = LANGUAGES.find(l => l.code === state.currentLanguage)?.name || state.currentLanguage;
-    document.getElementById('settings-lang-name').textContent = langName;
-  });
+  document.getElementById('settings-book-lang').addEventListener('change', safeHandler((e) => changeBookLanguage(e.target.value)));
 
   // Font size slider
   document.getElementById('settings-font-size')?.addEventListener('input', (e) => {
@@ -724,6 +644,16 @@ function bindEvents() {
 
 }
 
+/** Open a file chosen or dropped by the user, if it is an epub. */
+async function openBookFile(file) {
+  if (!file) return;
+  if (!file.name.toLowerCase().endsWith('.epub')) {
+    showError('That file is not an epub. Choose a file ending in .epub.');
+    return;
+  }
+  await openBook(file);
+}
+
 async function openBook(file) {
   const viewer = document.getElementById('epub-viewer');
 
@@ -757,8 +687,7 @@ async function openBook(file) {
     }
   } catch (err) {
     console.error('Failed to open epub:', err);
-    // Clean up partial state without touching UI (upload area stays visible)
-    try { destroyEpub(); } catch (_) { /* ignore */ }
+    closeBook();
     showError('Could not open this file. Make sure it is a valid .epub file.');
   }
 }
@@ -819,7 +748,7 @@ function toggleFocusMode() {
     // Close panels/modals/reference before entering focus mode
     document.getElementById('toc-panel').classList.remove('open');
     closeVocabPanel();
-    closeReference();
+    if (layout.refPaneOpen) toggleRefPane();
     closeSettings();
     closeHelp();
   }
@@ -847,14 +776,23 @@ async function updateStats() {
   document.getElementById('bar-stat-saved').textContent = `${stats.total} saved`;
 }
 
+/**
+ * Change the book language from either selector: store it, show it in both
+ * selectors and the dictionary settings, and re-highlight the open page.
+ */
+async function changeBookLanguage(language) {
+  state.currentLanguage = language;
+  localStorage.setItem('hilight-lang', language);
+  document.getElementById('lang-select').value = language;
+  document.getElementById('settings-book-lang').value = language;
+  showDictionarySettings();
+  await setLanguage(language);
+  await updateStats();
+}
+
 function openSettings() {
   const modal = document.getElementById('settings-modal');
-  const langName = LANGUAGES.find(l => l.code === state.currentLanguage)?.name || state.currentLanguage;
-  document.getElementById('settings-lang-name').textContent = langName;
-
-  // Sync language selectors with current state
-  const bookLangSelect = document.getElementById('settings-book-lang');
-  if (bookLangSelect) bookLangSelect.value = state.currentLanguage;
+  document.getElementById('settings-book-lang').value = state.currentLanguage;
 
   // Sync font size slider and preview
   const fontSlider = document.getElementById('settings-font-size');
@@ -864,21 +802,20 @@ function openSettings() {
   if (fontValue) fontValue.textContent = `${state.fontSize}px`;
   if (fontPreview) fontPreview.style.fontSize = `${state.fontSize}px`;
 
-  // Set the dropdown to the currently active provider
-  const settings = loadDictSettings();
-  const saved = settings[state.currentLanguage];
-  // Handle old settings format: urlTemplate without provider means custom
-  const activeId = (saved?.urlTemplate && !saved?.provider) ? 'custom' : getActiveProviderId(state.currentLanguage);
-  const providerSelect = document.getElementById('dict-provider');
-  providerSelect.value = activeId;
-
-  // Load custom URL if saved
-  document.getElementById('dict-url').value = saved?.urlTemplate || '';
-
-  // Show/hide custom URL fields
-  toggleCustomFields(activeId === 'custom');
-
+  showDictionarySettings();
   modal.classList.add('open');
+}
+
+/** Show the dictionary provider and custom URL saved for the book language. */
+function showDictionarySettings() {
+  const langName = LANGUAGES.find(l => l.code === state.currentLanguage)?.name || state.currentLanguage;
+  document.getElementById('settings-lang-name').textContent = langName;
+  const saved = loadDictSettings()[state.currentLanguage];
+  // Old settings stored a urlTemplate without a provider; that means custom.
+  const activeId = (saved?.urlTemplate && !saved?.provider) ? 'custom' : getActiveProviderId(state.currentLanguage);
+  document.getElementById('dict-provider').value = activeId;
+  document.getElementById('dict-url').value = saved?.urlTemplate || '';
+  toggleCustomFields(activeId === 'custom');
 }
 
 function closeSettings() {

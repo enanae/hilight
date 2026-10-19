@@ -59,7 +59,8 @@ export async function loadEpub(source, viewerEl, language, options = {}) {
   const book = ePub(data);
   state.currentBook = book;
 
-  await book.ready;
+  // epub.js reports an unreadable file through openFailed, not through ready.
+  await Promise.race([book.ready, new Promise((_, reject) => book.on?.('openFailed', reject))]);
 
   if (options.onBookLoaded) {
     const meta = book.packaging.metadata;

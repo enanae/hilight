@@ -9,11 +9,19 @@
  */
 import ePub from 'epubjs';
 import { state } from './app-state.js';
+
+const reference = {
+  book: null,           // epub.js Book (null for a PDF)
+  rendition: null,
+  fileType: null,       // 'epub' | 'pdf' | null
+  pdfUrl: null,         // blob URL of a PDF, revoked on destroy
+  scrollCleanup: null,
+};
 import { styleSection, addChapterBanners } from './book-view.js';
 
 /** Clean up the current reference file. */
 export function destroyReference() {
-  const ref = state.reference;
+  const ref = reference;
   if (ref.scrollCleanup) {
     ref.scrollCleanup();
     ref.scrollCleanup = null;
@@ -52,9 +60,9 @@ export async function loadReference(file, viewerEl) {
 }
 
 async function loadReferencePdf(file, viewerEl) {
-  state.reference.fileType = 'pdf';
+  reference.fileType = 'pdf';
   const url = URL.createObjectURL(file);
-  state.reference.pdfUrl = url;
+  reference.pdfUrl = url;
 
   const iframe = document.createElement('iframe');
   iframe.src = url;
@@ -63,9 +71,9 @@ async function loadReferencePdf(file, viewerEl) {
 }
 
 async function loadReferenceEpub(file, viewerEl) {
-  state.reference.fileType = 'epub';
+  reference.fileType = 'epub';
   const book = ePub(await file.arrayBuffer());
-  state.reference.book = book;
+  reference.book = book;
   await book.ready;
 
   // The reference pane has no word taps, so the book's scripts stay off.
@@ -75,16 +83,21 @@ async function loadReferenceEpub(file, viewerEl) {
     spread: 'none',
     flow: 'scrolled-doc',
   });
-  state.reference.rendition = rendition;
+  reference.rendition = rendition;
   rendition.hooks.content.register((contents) => styleSection(contents.document, state.fontSize));
   await rendition.display();
-  state.reference.scrollCleanup = addChapterBanners(rendition, viewerEl, {
+  reference.scrollCleanup = addChapterBanners(rendition, viewerEl, {
     onPrevious: () => rendition.prev(),
     onNext: () => rendition.next(),
   });
 }
 
+/** Lay the reference epub out again after its pane changed size. */
+export function resizeReference() {
+  reference.rendition?.resize();
+}
+
 /** Whether a reference file is currently loaded. */
 export function isReferenceLoaded() {
-  return state.reference.fileType !== null;
+  return reference.fileType !== null;
 }

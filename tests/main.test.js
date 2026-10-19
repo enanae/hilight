@@ -48,6 +48,7 @@ vi.mock('../src/vocab-browser.js', () => ({
   togglePanel: vi.fn(),
   closePanel: vi.fn(),
   resetBookState: vi.fn(),
+  isOpen: vi.fn(() => false),
 }));
 
 vi.mock('../src/style.css', () => ({}));

@@ -35,20 +35,6 @@ describe('initial state', () => {
   it('has popupActive set to false', () => {
     expect(state.popupActive).toBe(false);
   });
-
-  it('has empty vocab sub-state', () => {
-    expect(state.vocab.panelEl).toBeNull();
-    expect(state.vocab.displayWords).toEqual([]);
-    expect(state.vocab.dbWords).toEqual([]);
-    expect(state.vocab.bookWordSet).toBeNull();
-    expect(state.vocab.bookScanInProgress).toBe(false);
-    expect(state.vocab.activeFilter).toBe('all');
-    expect(state.vocab.inBookOnly).toBe(false);
-    expect(state.vocab.lastBookId).toBeNull();
-    expect(state.vocab.searchQuery).toBe('');
-    expect(state.vocab.iframeDocGetter).toBeNull();
-    expect(state.vocab.openInProgress).toBe(false);
-  });
 });
 
 describe('resetState', () => {
@@ -63,17 +49,6 @@ describe('resetState', () => {
     state.cachedBookId = 'cached-id';
     state.cachedBookLang = 'es';
     state.popupActive = true;
-    state.vocab.panelEl = document.createElement('div');
-    state.vocab.displayWords = [{ word: 'test', level: 1 }];
-    state.vocab.dbWords = [{ word: 'test', level: 1 }];
-    state.vocab.bookWordSet = new Set(['test']);
-    state.vocab.bookScanInProgress = true;
-    state.vocab.activeFilter = 2;
-    state.vocab.inBookOnly = true;
-    state.vocab.lastBookId = 'last-book';
-    state.vocab.searchQuery = 'hello';
-    state.vocab.iframeDocGetter = () => null;
-    state.vocab.openInProgress = true;
 
     resetState();
 
@@ -87,16 +62,5 @@ describe('resetState', () => {
     expect(state.cachedBookId).toBeNull();
     expect(state.cachedBookLang).toBeNull();
     expect(state.popupActive).toBe(false);
-    expect(state.vocab.panelEl).toBeNull();
-    expect(state.vocab.displayWords).toEqual([]);
-    expect(state.vocab.dbWords).toEqual([]);
-    expect(state.vocab.bookWordSet).toBeNull();
-    expect(state.vocab.bookScanInProgress).toBe(false);
-    expect(state.vocab.activeFilter).toBe('all');
-    expect(state.vocab.inBookOnly).toBe(false);
-    expect(state.vocab.lastBookId).toBeNull();
-    expect(state.vocab.searchQuery).toBe('');
-    expect(state.vocab.iframeDocGetter).toBeNull();
-    expect(state.vocab.openInProgress).toBe(false);
   });
 });

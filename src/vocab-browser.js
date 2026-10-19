@@ -7,7 +7,7 @@
  *
  * The panel has four main states, determined by two booleans:
  *
- *   isBookLoaded()  ×  state.vocab.inBookOnly
+ *   isBookLoaded()  ×  panel.inBookOnly
  *   ───────────────────────────────────────────────────────────
  *   false × false   NO_BOOK       Book toggle disabled, "No book open".
  *                                 Shows saved words (level 1+2) from DB.
@@ -19,26 +19,26 @@
  *                                 available for the user to activate.
  *
  *   true  × true    BOOK_ACTIVE   Book toggle checked. Scans the epub
- *     (state.vocab.bookWordSet                spine and shows ALL book words with
+ *     (panel.bookWordSet                spine and shows ALL book words with
  *      is non-null)               their DB levels (default 0 = unknown).
  *                                 All filters including "?" work.
  *
  *   true  × true    BOOK_SCANNING Transient: scan in progress.
- *     (state.vocab.bookWordSet                Shows "Scanning…" / percentage.
+ *     (panel.bookWordSet                Shows "Scanning…" / percentage.
  *      is null)                   Falls back to DB-only display until
  *                                 scan completes.
  *
  * ── State Lifecycle ────────────────────────────────────────────
  *
  * openPanel():
- *   ALWAYS resets:  state.vocab.searchQuery
- *   RESETS on book change (bookId !== state.vocab.lastBookId):
- *     state.vocab.bookWordSet, state.vocab.bookScanInProgress, state.vocab.inBookOnly
+ *   ALWAYS resets:  panel.searchQuery
+ *   RESETS on book change (bookId !== panel.lastBookId):
+ *     panel.bookWordSet, panel.bookScanInProgress, panel.inBookOnly
  *   AUTO-ENABLES when book loaded:
- *     state.vocab.inBookOnly = true, triggers scan if state.vocab.bookWordSet is null.
+ *     panel.inBookOnly = true, triggers scan if panel.bookWordSet is null.
  *     User sees book words immediately without manual checkbox toggle.
  *   PRESERVES across re-opens of same book:
- *     state.vocab.bookWordSet (scan cache), state.vocab.activeFilter
+ *     panel.bookWordSet (scan cache), panel.activeFilter
  *   RECEIVES from caller (main.js):
  *     bookId — passed explicitly, not queried from epub-reader.
  *     getIframeDocument — callback for accessing reader iframe DOM.
@@ -71,7 +71,7 @@
  *
  * ── Data Model ─────────────────────────────────────────────────
  *
- * DB-only mode: state.vocab.displayWords = state.vocab.dbWords (level 1+2 only from IndexedDB).
+ * DB-only mode: panel.displayWords = panel.dbWords (level 1+2 only from IndexedDB).
  *   Level 0 words are not stored in the DB.
  * "In this book" mode: scans the full epub spine and builds a word list
  *   from the BOOK, then looks up each word's level from the DB (default 0).
@@ -89,12 +89,28 @@ import { tokenize, normalizeWord } from './tokenizer.js';
 
 const LEVEL_CLASSES = ['vb-unknown', 'vb-partial', 'vb-known'];
 
+const panel = {
+  panelEl: null,
+  displayWords: [],      // the words the list shows: saved words, or every book word
+  dbWords: [],           // saved words (levels 1 and 2) of the current language
+  bookWordSet: null,     // every normalised word of the open book, once scanned
+  bookScanInProgress: false,
+  activeFilter: 'all',
+  inBookOnly: false,
+  lastBookId: null,
+  searchQuery: '',
+  iframeDocGetter: null,
+  openInProgress: false,
+  lemmaMap: null,              // Map<word, lemma|null> from the cache
+  lemmaFetchController: null,  // AbortController for the background fetch
+};
+
 /**
  * Get the grouping key for a word: use Wiktionary lemma if cached,
  * otherwise fall back to the suffix-stripping stemmer.
  */
 function getGroupKey(word) {
-  const lemma = state.vocab.lemmaMap?.get(word);
+  const lemma = panel.lemmaMap?.get(word);
   return (lemma != null) ? lemma : stem(word, state.currentLanguage);
 }
 const LEVEL_SYMBOLS = ['?', '~', '\u2713'];
@@ -102,19 +118,19 @@ const LEVEL_SYMBOLS = ['?', '~', '\u2713'];
 // ── Helpers ──────────────────────────────────────────────────────────
 
 /**
- * Keep state.vocab.dbWords array in sync after a word level change.
- * state.vocab.dbWords only holds level 1+2 entries (level 0 = not stored).
+ * Keep panel.dbWords array in sync after a word level change.
+ * panel.dbWords only holds level 1+2 entries (level 0 = not stored).
  */
 function adjustDbEntry(word, level) {
-  const idx = state.vocab.dbWords.findIndex(w => w.word === word);
+  const idx = panel.dbWords.findIndex(w => w.word === word);
   if (idx !== -1) {
     if (level === 0) {
-      state.vocab.dbWords.splice(idx, 1);
+      panel.dbWords.splice(idx, 1);
     } else {
-      state.vocab.dbWords[idx].level = level;
+      panel.dbWords[idx].level = level;
     }
   } else if (level !== 0) {
-    state.vocab.dbWords.push({ word, level });
+    panel.dbWords.push({ word, level });
   }
 }
 
@@ -127,12 +143,12 @@ async function onLevelsChanged({ detail: { language, entries } }) {
   let missing = false;
   for (const { word, level } of entries) {
     adjustDbEntry(word, level);
-    const entry = state.vocab.displayWords.find(w => w.word === word);
+    const entry = panel.displayWords.find(w => w.word === word);
     if (entry) entry.level = level;
     else missing = true;
   }
   if (!isOpen()) return;
-  if (missing && !state.vocab.inBookOnly) {
+  if (missing && !panel.inBookOnly) {
     await rebuildDisplayWords();
     renderList();
     return;
@@ -146,12 +162,12 @@ async function onLevelsChanged({ detail: { language, entries } }) {
  * Create the panel DOM (once). Appended inside .main-area.
  */
 function ensurePanel() {
-  if (state.vocab.panelEl) return state.vocab.panelEl;
+  if (panel.panelEl) return panel.panelEl;
 
-  state.vocab.panelEl = document.createElement('div');
-  state.vocab.panelEl.id = 'vocab-panel';
-  state.vocab.panelEl.className = 'vocab-panel';
-  state.vocab.panelEl.innerHTML = `
+  panel.panelEl = document.createElement('div');
+  panel.panelEl.id = 'vocab-panel';
+  panel.panelEl.className = 'vocab-panel';
+  panel.panelEl.innerHTML = `
     <div class="vocab-header">
       <strong>Vocabulary</strong>
       <button class="toolbar-btn vocab-close-btn" aria-label="Close">\u2715</button>
@@ -184,28 +200,28 @@ function ensurePanel() {
     </div>
   `;
 
-  state.vocab.panelEl.querySelector('.vocab-close-btn').addEventListener('click', closePanel);
+  panel.panelEl.querySelector('.vocab-close-btn').addEventListener('click', closePanel);
 
-  const searchInput = state.vocab.panelEl.querySelector('.vocab-search');
+  const searchInput = panel.panelEl.querySelector('.vocab-search');
   searchInput.addEventListener('input', () => {
-    state.vocab.searchQuery = normalizeWord(searchInput.value, state.currentLanguage);
+    panel.searchQuery = normalizeWord(searchInput.value, state.currentLanguage);
     renderList();
   });
 
-  state.vocab.panelEl.querySelector('.vocab-level-btns').addEventListener('click', (e) => {
+  panel.panelEl.querySelector('.vocab-level-btns').addEventListener('click', (e) => {
     const btn = e.target.closest('.vocab-lvl-btn');
     if (!btn) return;
     const f = btn.dataset.filter;
-    state.vocab.activeFilter = f === 'all' ? 'all' : parseInt(f, 10);
-    state.vocab.panelEl.querySelectorAll('.vocab-lvl-btn').forEach(b => b.classList.remove('active'));
+    panel.activeFilter = f === 'all' ? 'all' : parseInt(f, 10);
+    panel.panelEl.querySelectorAll('.vocab-lvl-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     renderList();
   });
 
-  const bookCb = state.vocab.panelEl.querySelector('.vocab-book-cb');
+  const bookCb = panel.panelEl.querySelector('.vocab-book-cb');
   bookCb.addEventListener('change', async () => {
-    state.vocab.inBookOnly = bookCb.checked;
-    if (state.vocab.inBookOnly && !state.vocab.bookWordSet && !state.vocab.bookScanInProgress) {
+    panel.inBookOnly = bookCb.checked;
+    if (panel.inBookOnly && !panel.bookWordSet && !panel.bookScanInProgress) {
       await scanBook();
     }
     updateForgetBookBtn();
@@ -213,7 +229,7 @@ function ensurePanel() {
     renderList();
   });
 
-  state.vocab.panelEl.querySelector('.vocab-list').addEventListener('click', (e) => {
+  panel.panelEl.querySelector('.vocab-list').addEventListener('click', (e) => {
     // Check mark buttons BEFORE header — they're nested inside the header,
     // so checking header first would swallow the click with an early return.
     const markBtn = e.target.closest('.vb-group-mark');
@@ -245,12 +261,12 @@ function ensurePanel() {
     }
   });
 
-  state.vocab.panelEl.querySelector('.vocab-mark-page-btn').addEventListener('click', async () => {
-    const iframeDoc = state.vocab.iframeDocGetter ? state.vocab.iframeDocGetter() : null;
+  panel.panelEl.querySelector('.vocab-mark-page-btn').addEventListener('click', async () => {
+    const iframeDoc = panel.iframeDocGetter ? panel.iframeDocGetter() : null;
     if (iframeDoc) await markPageKnown(iframeDoc);
   });
 
-  state.vocab.panelEl.querySelector('.vocab-actions').addEventListener('click', (e) => {
+  panel.panelEl.querySelector('.vocab-actions').addEventListener('click', (e) => {
     const btn = e.target.closest('.vocab-forget-btn');
     if (!btn || btn.disabled) return;
     const scope = btn.dataset.scope;
@@ -259,7 +275,7 @@ function ensurePanel() {
   });
 
   // Export/Import buttons
-  state.vocab.panelEl.querySelector('.vocab-export-btn').addEventListener('click', async () => {
+  panel.panelEl.querySelector('.vocab-export-btn').addEventListener('click', async () => {
     try {
       const data = await exportVocab(state.currentLanguage);
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -275,8 +291,8 @@ function ensurePanel() {
     }
   });
 
-  const importBtn = state.vocab.panelEl.querySelector('.vocab-import-btn');
-  const importInput = state.vocab.panelEl.querySelector('.vocab-import-input');
+  const importBtn = panel.panelEl.querySelector('.vocab-import-btn');
+  const importInput = panel.panelEl.querySelector('.vocab-import-input');
   importBtn.addEventListener('click', () => importInput.click());
   importInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
@@ -291,9 +307,9 @@ function ensurePanel() {
     e.target.value = '';
   });
 
-  document.querySelector('.main-area').appendChild(state.vocab.panelEl);
+  document.querySelector('.main-area').appendChild(panel.panelEl);
   vocabulary.addEventListener('change', onLevelsChanged);
-  return state.vocab.panelEl;
+  return panel.panelEl;
 }
 
 /**
@@ -302,8 +318,8 @@ function ensurePanel() {
  * UX state on open:
  * - Search is cleared.
  * - Book toggle is enabled/disabled based on whether a book is loaded.
- * - If the book changed since last open, cached state.vocab.bookWordSet is invalidated
- *   and state.vocab.inBookOnly resets to false so the user starts fresh.
+ * - If the book changed since last open, cached panel.bookWordSet is invalidated
+ *   and panel.inBookOnly resets to false so the user starts fresh.
  * - If the same book is still open, previous in-book state is preserved
  *   so re-opening the panel feels seamless.
  * - When a book IS loaded, auto-enables "In this book" mode and scans
@@ -316,37 +332,37 @@ function ensurePanel() {
  */
 export async function openPanel(language, { bookId = null, getIframeDocument: getIframeDocFn = null } = {}) {
   state.currentLanguage = language;
-  state.vocab.iframeDocGetter = getIframeDocFn || null;
+  panel.iframeDocGetter = getIframeDocFn || null;
   ensurePanel();
 
   document.getElementById('toc-panel')?.classList.remove('open');
 
-  state.vocab.searchQuery = '';
-  const searchInput = state.vocab.panelEl.querySelector('.vocab-search');
+  panel.searchQuery = '';
+  const searchInput = panel.panelEl.querySelector('.vocab-search');
   if (searchInput) searchInput.value = '';
 
   // ── Book state from caller ──
   // bookId is passed explicitly by main.js, which KNOWS the book is loaded
   // because it called loadEpub(). No cross-module state query needed.
   const bookLoaded = bookId != null;
-  const bookCb = state.vocab.panelEl.querySelector('.vocab-book-cb');
-  const statusEl = state.vocab.panelEl.querySelector('.vocab-scan-status');
+  const bookCb = panel.panelEl.querySelector('.vocab-book-cb');
+  const statusEl = panel.panelEl.querySelector('.vocab-scan-status');
 
   // If the book changed (or was closed), invalidate the cached scan
-  if (bookId !== state.vocab.lastBookId) {
-    state.vocab.bookWordSet = null;
-    state.vocab.bookScanInProgress = false;
-    state.vocab.inBookOnly = false;
-    state.vocab.lastBookId = bookId;
+  if (bookId !== panel.lastBookId) {
+    panel.bookWordSet = null;
+    panel.bookScanInProgress = false;
+    panel.inBookOnly = false;
+    panel.lastBookId = bookId;
   }
 
   // Enable/disable mark-page button based on whether we have an iframe
-  const markPageBtn = state.vocab.panelEl.querySelector('.vocab-mark-page-btn');
+  const markPageBtn = panel.panelEl.querySelector('.vocab-mark-page-btn');
   if (markPageBtn) markPageBtn.disabled = !bookLoaded;
 
   // Sync the checkbox and status with current book state
   if (!bookLoaded) {
-    state.vocab.inBookOnly = false;
+    panel.inBookOnly = false;
     bookCb.checked = false;
     bookCb.disabled = true;
     statusEl.textContent = 'No book open';
@@ -355,10 +371,10 @@ export async function openPanel(language, { bookId = null, getIframeDocument: ge
     // Auto-enable book mode when a book is loaded — the user opened the
     // vocab panel from within a book, so "words in this book" is the
     // natural expectation. They can uncheck to see DB-only if they want.
-    state.vocab.inBookOnly = true;
+    panel.inBookOnly = true;
     bookCb.checked = true;
-    if (state.vocab.bookWordSet) {
-      statusEl.textContent = `${state.vocab.bookWordSet.size} unique`;
+    if (panel.bookWordSet) {
+      statusEl.textContent = `${panel.bookWordSet.size} unique`;
     } else {
       statusEl.textContent = '';
     }
@@ -366,14 +382,14 @@ export async function openPanel(language, { bookId = null, getIframeDocument: ge
 
   // Load saved words from DB
   try {
-    state.vocab.dbWords = await getAllWords(state.currentLanguage);
+    panel.dbWords = await getAllWords(state.currentLanguage);
   } catch (err) {
     console.error('[vocab] getAllWords failed:', err);
-    state.vocab.dbWords = [];
+    panel.dbWords = [];
   }
 
   // If book mode is active but we haven't scanned yet, scan now
-  if (state.vocab.inBookOnly && !state.vocab.bookWordSet && !state.vocab.bookScanInProgress) {
+  if (panel.inBookOnly && !panel.bookWordSet && !panel.bookScanInProgress) {
     try {
       await scanBook();
     } catch (err) {
@@ -381,20 +397,20 @@ export async function openPanel(language, { bookId = null, getIframeDocument: ge
     }
   }
 
-  // Update forget button AFTER scan (state.vocab.bookWordSet is now set)
+  // Update forget button AFTER scan (panel.bookWordSet is now set)
   updateForgetBookBtn();
 
   await rebuildDisplayWords();
 
   // Load cached lemmas for grouping
   try {
-    state.vocab.lemmaMap = await getLemmaCache(state.currentLanguage);
+    panel.lemmaMap = await getLemmaCache(state.currentLanguage);
   } catch (err) {
     console.warn('[vocab] getLemmaCache failed:', err);
-    state.vocab.lemmaMap = new Map();
+    panel.lemmaMap = new Map();
   }
 
-  state.vocab.panelEl.classList.add('open');
+  panel.panelEl.classList.add('open');
   renderList();
 
   // Background-fetch lemmas for SAVED words (level 1+2) not yet cached.
@@ -402,16 +418,16 @@ export async function openPanel(language, { bookId = null, getIframeDocument: ge
   // actually interacted with. This keeps the fetch count manageable
   // (typically 10-200 words instead of thousands).
   cancelLemmaFetch();
-  const savedWords = state.vocab.dbWords.map(w => w.word);
+  const savedWords = panel.dbWords.map(w => w.word);
   // Re-fetch words that are uncached OR previously failed (null value)
   const uncached = savedWords.filter(w => {
-    const v = state.vocab.lemmaMap.get(w);
+    const v = panel.lemmaMap.get(w);
     return v === undefined || v === null;
   });
 
   if (uncached.length > 0 && typeof navigator !== 'undefined' && navigator.onLine) {
     const controller = new AbortController();
-    state.vocab.lemmaFetchController = controller;
+    panel.lemmaFetchController = controller;
 
     fetchLemmas(state.currentLanguage, uncached, { signal: controller.signal })
       .then(async (newLemmas) => {
@@ -420,7 +436,7 @@ export async function openPanel(language, { bookId = null, getIframeDocument: ge
         const entries = [];
         for (const [word, lemma] of newLemmas) {
           entries.push({ language: state.currentLanguage, word, lemma });
-          state.vocab.lemmaMap.set(word, lemma);
+          panel.lemmaMap.set(word, lemma);
         }
         if (entries.length > 0) {
           await putLemmas(entries).catch(() => {}); // best-effort persist
@@ -432,59 +448,59 @@ export async function openPanel(language, { bookId = null, getIframeDocument: ge
 }
 
 /**
- * Build the state.vocab.displayWords array based on current mode.
+ * Build the panel.displayWords array based on current mode.
  *
- * DB-only mode (state.vocab.inBookOnly=false): state.vocab.displayWords = state.vocab.dbWords (level 1 + 2 only).
- * In-book mode with successful scan: state.vocab.displayWords = every word in the book, with DB levels.
- * In-book mode with failed/empty scan: state.vocab.displayWords = [] (empty — NOT cross-book state.vocab.dbWords).
+ * DB-only mode (panel.inBookOnly=false): panel.displayWords = panel.dbWords (level 1 + 2 only).
+ * In-book mode with successful scan: panel.displayWords = every word in the book, with DB levels.
+ * In-book mode with failed/empty scan: panel.displayWords = [] (empty — NOT cross-book panel.dbWords).
  */
 async function rebuildDisplayWords() {
-  if (state.vocab.inBookOnly && state.vocab.bookWordSet && state.vocab.bookWordSet.size > 0) {
+  if (panel.inBookOnly && panel.bookWordSet && panel.bookWordSet.size > 0) {
     // Build a level map from DB words for fast lookup
     const levelMap = new Map();
-    for (const w of state.vocab.dbWords) levelMap.set(w.word, w.level);
+    for (const w of panel.dbWords) levelMap.set(w.word, w.level);
 
     // Show every book word with its DB level (default 0 = unknown)
-    state.vocab.displayWords = [];
-    for (const word of state.vocab.bookWordSet) {
-      state.vocab.displayWords.push({ word, level: levelMap.get(word) || 0 });
+    panel.displayWords = [];
+    for (const word of panel.bookWordSet) {
+      panel.displayWords.push({ word, level: levelMap.get(word) || 0 });
     }
-  } else if (state.vocab.inBookOnly) {
+  } else if (panel.inBookOnly) {
     // Scan failed or returned empty — show NOTHING rather than cross-book words.
     // The empty state message in renderList() tells the user to uncheck "In this book".
-    state.vocab.displayWords = [];
+    panel.displayWords = [];
   } else {
     // DB-only mode (checkbox unchecked) — show all saved words for this language
-    state.vocab.displayWords = [...state.vocab.dbWords];
+    panel.displayWords = [...panel.dbWords];
   }
 }
 
 export function closePanel() {
   cancelLemmaFetch();
-  if (state.vocab.panelEl) state.vocab.panelEl.classList.remove('open');
+  if (panel.panelEl) panel.panelEl.classList.remove('open');
 }
 
 function cancelLemmaFetch() {
-  if (state.vocab.lemmaFetchController) {
-    state.vocab.lemmaFetchController.abort();
-    state.vocab.lemmaFetchController = null;
+  if (panel.lemmaFetchController) {
+    panel.lemmaFetchController.abort();
+    panel.lemmaFetchController = null;
   }
 }
 
 export function isOpen() {
-  return state.vocab.panelEl?.classList.contains('open') ?? false;
+  return panel.panelEl?.classList.contains('open') ?? false;
 }
 
 export async function togglePanel(language, options) {
   if (isOpen()) {
     closePanel();
   } else {
-    if (state.vocab.openInProgress) return;
-    state.vocab.openInProgress = true;
+    if (panel.openInProgress) return;
+    panel.openInProgress = true;
     try {
       await openPanel(language, options);
     } finally {
-      state.vocab.openInProgress = false;
+      panel.openInProgress = false;
     }
   }
 }
@@ -493,23 +509,23 @@ export async function togglePanel(language, options) {
  * Scan the full book spine for all words. Shows progress in the panel.
  */
 async function scanBook() {
-  state.vocab.bookScanInProgress = true;
-  const statusEl = state.vocab.panelEl.querySelector('.vocab-scan-status');
+  panel.bookScanInProgress = true;
+  const statusEl = panel.panelEl.querySelector('.vocab-scan-status');
   statusEl.textContent = 'Scanning\u2026';
 
   const result = await getAllBookWords((frac) => {
     statusEl.textContent = `${Math.round(frac * 100)}%`;
   });
 
-  state.vocab.bookScanInProgress = false;
+  panel.bookScanInProgress = false;
 
   if (result && result.size > 0) {
-    state.vocab.bookWordSet = result;
-    statusEl.textContent = `${state.vocab.bookWordSet.size} unique`;
+    panel.bookWordSet = result;
+    statusEl.textContent = `${panel.bookWordSet.size} unique`;
   } else {
-    // Scan failed or found no words — keep state.vocab.bookWordSet null so
+    // Scan failed or found no words — keep panel.bookWordSet null so
     // rebuildDisplayWords falls back to DB words instead of showing empty.
-    state.vocab.bookWordSet = null;
+    panel.bookWordSet = null;
     statusEl.textContent = result === null ? '' : 'Scan found no words';
     console.warn('[vocab] scan returned', result === null ? 'null' : `empty (${result.size})`, '— falling back to saved words');
   }
@@ -517,31 +533,31 @@ async function scanBook() {
 
 /** The display words that pass the level filter and the search. */
 function visibleWords() {
-  return state.vocab.displayWords.filter(w =>
-    (state.vocab.activeFilter === 'all' || w.level === state.vocab.activeFilter) &&
-    (!state.vocab.searchQuery || w.word.includes(state.vocab.searchQuery)));
+  return panel.displayWords.filter(w =>
+    (panel.activeFilter === 'all' || w.level === panel.activeFilter) &&
+    (!panel.searchQuery || w.word.includes(panel.searchQuery)));
 }
 
 /**
  * Build grouped data and render the list.
  */
 function renderList() {
-  const listEl = state.vocab.panelEl.querySelector('.vocab-list');
-  const summaryEl = state.vocab.panelEl.querySelector('.vocab-summary');
+  const listEl = panel.panelEl.querySelector('.vocab-list');
+  const summaryEl = panel.panelEl.querySelector('.vocab-summary');
 
   const filtered = visibleWords();
 
   // 3. Empty state
   if (filtered.length === 0) {
     let msg;
-    if (state.vocab.inBookOnly && (!state.vocab.bookWordSet || state.vocab.bookWordSet.size === 0)) {
+    if (panel.inBookOnly && (!panel.bookWordSet || panel.bookWordSet.size === 0)) {
       msg = 'Book scan could not complete.<br>Uncheck \u201CIn this book\u201D to see all saved words.';
-    } else if (state.vocab.displayWords.length === 0) {
+    } else if (panel.displayWords.length === 0) {
       msg = 'No vocabulary saved yet.<br>Tap words while reading to build your list.';
-    } else if (state.vocab.activeFilter === 0 && !(state.vocab.bookWordSet && state.vocab.bookWordSet.size > 0)) {
+    } else if (panel.activeFilter === 0 && !(panel.bookWordSet && panel.bookWordSet.size > 0)) {
       msg = 'Unknown words are only visible when the<br>book scan completes successfully.';
-    } else if (state.vocab.searchQuery) {
-      msg = `No words matching \u201C${escapeHtml(state.vocab.searchQuery)}\u201D in the current filter.`;
+    } else if (panel.searchQuery) {
+      msg = `No words matching \u201C${escapeHtml(panel.searchQuery)}\u201D in the current filter.`;
     } else {
       msg = 'No words match the current filters.';
     }
@@ -576,7 +592,7 @@ function renderList() {
     // Check if this group is lemma-verified or stemmer-fallback
     // Verified = at least one word has a non-null lemma in the cache
     const isLemmaVerified = words.some(w => {
-      const l = state.vocab.lemmaMap?.get(w.word);
+      const l = panel.lemmaMap?.get(w.word);
       return l != null; // string = verified, null/undefined = not
     });
 
@@ -620,7 +636,7 @@ function renderList() {
  * Cycle a single word's level (same as tapping in-reader).
  */
 async function cycleWord(word) {
-  const entry = state.vocab.displayWords.find(w => w.word === word);
+  const entry = panel.displayWords.find(w => w.word === word);
   if (!entry) return;
   await vocabulary.set(state.currentLanguage, word, (entry.level + 1) % 3);
 }
@@ -645,7 +661,7 @@ async function toggleWordDetail(row) {
   if (activeDetailController) { activeDetailController.abort(); activeDetailController = null; }
 
   // Collapse any other open detail
-  state.vocab.panelEl.querySelectorAll('.vb-word-detail').forEach(el => {
+  panel.panelEl.querySelectorAll('.vb-word-detail').forEach(el => {
     el.previousElementSibling?.querySelector('.vb-expand-btn')?.replaceChildren(document.createTextNode('\u25B8'));
     el.remove();
   });
@@ -671,13 +687,13 @@ async function toggleWordDetail(row) {
   // 2b. Always resolve lemma on expand — user clicked explicitly, so
   // re-fetch even if cached (the cache may have stale wrong-language data).
   let needsRegroup = false;
-  if (!state.vocab.lemmaMap) state.vocab.lemmaMap = new Map();
+  if (!panel.lemmaMap) panel.lemmaMap = new Map();
   try {
     const lemmaResult = await fetchLemmas(state.currentLanguage, [word]);
     const resolvedLemma = lemmaResult.get(word);
     if (resolvedLemma != null) {
-      const previousLemma = state.vocab.lemmaMap.get(word);
-      state.vocab.lemmaMap.set(word, resolvedLemma);
+      const previousLemma = panel.lemmaMap.get(word);
+      panel.lemmaMap.set(word, resolvedLemma);
       await putLemmas([{ language: state.currentLanguage, word, lemma: resolvedLemma }]).catch(() => {});
       if (resolvedLemma !== previousLemma) needsRegroup = true;
     }
@@ -685,7 +701,7 @@ async function toggleWordDetail(row) {
 
   if (defResult && !defResult.error) {
     // Show lemma relation
-    const resolvedLemma = state.vocab.lemmaMap?.get(word);
+    const resolvedLemma = panel.lemmaMap?.get(word);
     if (resolvedLemma && resolvedLemma !== word) {
       const formOf = defResult.definitions?.[0]?.definition || '';
       html += `<div class="vb-detail-lemma">${escapeHtml(formOf)}</div>`;
@@ -746,7 +762,7 @@ async function toggleWordDetail(row) {
   refetchBtn.addEventListener('click', async (e) => {
     e.stopPropagation();
     // Clear caches for this word
-    state.vocab.lemmaMap?.delete(word);
+    panel.lemmaMap?.delete(word);
     await putLemmas([{ language: state.currentLanguage, word, lemma: null }]).catch(() => {});
     // Re-expand (will re-fetch)
     detail.remove();
@@ -786,7 +802,7 @@ async function markGroup(stemKey, targetLevel) {
 }
 
 function updateRowBadge(word, level) {
-  const row = state.vocab.panelEl.querySelector(`.vb-word-row[data-word="${CSS.escape(word)}"]`);
+  const row = panel.panelEl.querySelector(`.vb-word-row[data-word="${CSS.escape(word)}"]`);
   if (!row) return;
   const badge = row.querySelector('.vb-badge');
   badge.className = `vb-badge ${LEVEL_CLASSES[level]}`;
@@ -794,8 +810,8 @@ function updateRowBadge(word, level) {
 }
 
 function updateForgetBookBtn() {
-  const btn = state.vocab.panelEl?.querySelector('.vocab-forget-btn[data-scope="book"]');
-  if (btn) btn.disabled = !(state.vocab.inBookOnly && state.vocab.bookWordSet && state.vocab.bookWordSet.size > 0);
+  const btn = panel.panelEl?.querySelector('.vocab-forget-btn[data-scope="book"]');
+  if (btn) btn.disabled = !(panel.inBookOnly && panel.bookWordSet && panel.bookWordSet.size > 0);
 }
 
 // ── Forget operations ────────────────────────────────────────────────
@@ -811,8 +827,8 @@ async function forgetAllWords() {
 
 /** Forget the saved words that appear in the current book, with undo. */
 async function forgetBookWords() {
-  if (!state.vocab.bookWordSet) return;
-  const deleted = await vocabulary.forget(state.currentLanguage, [...state.vocab.bookWordSet]);
+  if (!panel.bookWordSet) return;
+  const deleted = await vocabulary.forget(state.currentLanguage, [...panel.bookWordSet]);
   if (deleted.length === 0) return;
   await rebuildDisplayWords();
   renderList();
@@ -824,10 +840,10 @@ async function forgetBookWords() {
  * so the next openPanel starts with a clean slate.
  */
 export function resetBookState() {
-  state.vocab.bookWordSet = null;
-  state.vocab.bookScanInProgress = false;
-  state.vocab.lastBookId = null;
-  state.vocab.inBookOnly = false;
+  panel.bookWordSet = null;
+  panel.bookScanInProgress = false;
+  panel.lastBookId = null;
+  panel.inBookOnly = false;
 }
 
 // ── Utilities ────────────────────────────────────────────────────────
