@@ -1,20 +1,36 @@
 /**
- * Highlighter: processes text content inside a container element,
- * wrapping each word in a clickable span with vocab-level styling.
- *
- * This module is PURELY about DOM manipulation — no event handlers.
- * Event handling is done in epub-reader.js via epubjs's rendition events.
+ * The words on the page: wrapping every word in a span coloured by its
+ * level, painting level changes, the word-level commands (cycle, grade,
+ * mark the page), and the definition popup. The gestures that call these
+ * live in epub-reader.js.
  */
 import { tokenize, normalizeWord } from './tokenizer.js';
-import { setLevel, getLevels, cacheDefinition } from './vocab-store.js';
+import { getLevels, cacheDefinition } from './vocab-store.js';
 import { lookupWord, hasDictionary } from './dictionary.js';
+import { vocabulary, LEVEL_KNOWN } from './vocabulary.js';
 import { state } from './app-state.js';
-import { escapeHtml } from './ui-utils.js';
-
-export const LEVEL_PARTIAL = 1;
-export const LEVEL_KNOWN = 2;
+import { escapeHtml, showUndoToast } from './ui-utils.js';
 
 const LEVEL_CLASSES = ['hl-unknown', 'hl-partial', 'hl-known'];
+
+/** Repaint the page returned by getDocument whenever a level changes. */
+export function followLevelChanges(getDocument) {
+  vocabulary.addEventListener('change', ({ detail }) => {
+    const doc = getDocument();
+    if (doc) paintWords(doc, detail.language, detail.entries);
+  });
+}
+
+function paintWords(doc, language, entries) {
+  for (const { word, level } of entries) {
+    doc.querySelectorAll(`.hl-word[data-word="${CSS.escape(word)}"][data-language="${CSS.escape(language)}"]`)
+      .forEach(el => {
+        el.dataset.level = level;
+        el.classList.remove(...LEVEL_CLASSES);
+        el.classList.add(LEVEL_CLASSES[level]);
+      });
+  }
+}
 
 /** Getter for popup state — called by epub-reader and main to suppress interactions. */
 export function isPopupActive() {
@@ -101,78 +117,55 @@ export async function highlightContainer(container, language, { onStatsUpdate } 
 }
 
 /**
- * Mark all unknown/partial words on the page as known (level 2).
- * Used by the "Mark page as known" toolbar button.
- * Returns previous state for undo: [{language, word, level}, ...]
+ * Mark every word in the document that is not known as known.
+ * Returns the previous levels for undo: [{language, word, level}, ...]
  */
 export async function markAllKnown(doc) {
-  const spans = doc.querySelectorAll('.hl-word:not(.hl-known)');
-  const updates = [];
-  const seen = new Set();
-  const previousState = [];
-  for (const span of spans) {
-    const word = span.dataset.word;
-    const language = span.dataset.language;
-    const prevLevel = parseInt(span.dataset.level, 10);
-    const key = `${language}:${word}`;
-    if (!seen.has(key)) {
-      seen.add(key);
-      previousState.push({ language, word, level: prevLevel });
-      updates.push(setLevel(language, word, LEVEL_KNOWN));
+  const previous = new Map();
+  for (const span of doc.querySelectorAll('.hl-word:not(.hl-known)')) {
+    const key = `${span.dataset.language}:${span.dataset.word}`;
+    if (!previous.has(key)) {
+      previous.set(key, { language: span.dataset.language, word: span.dataset.word, level: parseInt(span.dataset.level, 10) });
     }
-    span.dataset.level = LEVEL_KNOWN;
-    span.className = `hl-word ${LEVEL_CLASSES[LEVEL_KNOWN]}`;
   }
-  await Promise.all(updates);
+  const previousState = [...previous.values()];
+  for (const [language, rows] of groupByLanguage(previousState)) {
+    await vocabulary.setMany(language, rows.map(r => ({ word: r.word, level: LEVEL_KNOWN })));
+  }
   return previousState;
 }
 
-/**
- * Restore word levels from a previous state snapshot.
- * Used by undo after markAllKnown.
- */
-export async function restoreWordLevels(doc, previousState) {
-  const updates = [];
-  for (const { language, word, level } of previousState) {
-    updates.push(setLevel(language, word, level));
-    doc.querySelectorAll(`.hl-word[data-word="${CSS.escape(word)}"][data-language="${CSS.escape(language)}"]`)
-      .forEach(el => {
-        el.dataset.level = level;
-        el.className = `hl-word ${LEVEL_CLASSES[level]}`;
-      });
+/** Put back the levels that markAllKnown returned. */
+export async function restoreWordLevels(previousState) {
+  for (const [language, rows] of groupByLanguage(previousState)) {
+    await vocabulary.setMany(language, rows.map(r => ({ word: r.word, level: r.level })));
   }
-  await Promise.all(updates);
 }
 
-/**
- * Handle a short tap on a word span — just cycle the knowledge state.
- * Called from epub-reader.js via rendition events.
- */
-export async function handleWordTap(span, onStatsUpdate) {
-  const level = (parseInt(span.dataset.level, 10) + 1) % 3;
-  await setWordLevel(span, level, onStatsUpdate);
+function groupByLanguage(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    if (!groups.has(row.language)) groups.set(row.language, []);
+    groups.get(row.language).push(row);
+  }
+  return groups;
 }
 
-/**
- * Set a specific knowledge level on a word span.
- * Updates the DB and ALL matching spans in the document.
- * Used by review mode (direct grading) and handleWordTap (cycling).
- */
-export async function setWordLevel(span, level, onStatsUpdate) {
-  const doc = span.ownerDocument;
-  const word = span.dataset.word;
-  const language = span.dataset.language;
+/** Mark the section in the document as known, with an undo toast. */
+export async function markPageKnown(doc) {
+  const previous = await markAllKnown(doc);
+  if (previous.length === 0) return;
+  showUndoToast(`Marked ${previous.length} words as known`, () => restoreWordLevels(previous));
+}
 
-  await setLevel(language, word, level);
+/** Cycle a word's level: unknown, learning, known, unknown. */
+export async function handleWordTap(span) {
+  await setWordLevel(span, (parseInt(span.dataset.level, 10) + 1) % 3);
+}
 
-  // Update ALL spans for this word in the document
-  doc.querySelectorAll(`.hl-word[data-word="${CSS.escape(word)}"][data-language="${CSS.escape(language)}"]`)
-    .forEach(el => {
-      el.dataset.level = level;
-      el.className = `hl-word ${LEVEL_CLASSES[level]}`;
-    });
-
-  if (onStatsUpdate) onStatsUpdate();
+/** Set a word's level; the change event repaints every view of it. */
+export async function setWordLevel(span, level) {
+  await vocabulary.set(span.dataset.language, span.dataset.word, level);
 }
 
 /**

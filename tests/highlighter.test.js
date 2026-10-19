@@ -9,8 +9,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock vocab-store so highlighter doesn't hit real IndexedDB
 vi.mock('../src/vocab-store.js', () => ({
-  getLevel: vi.fn(async () => 0),
   setLevel: vi.fn(async () => {}),
+  deleteAllWords: vi.fn(async (language) => [{ language, word: 'cat', level: 1 }]),
   getLevels: vi.fn(async (_lang, words) => {
     const map = new Map();
     for (const w of words) map.set(w, 0);
@@ -24,17 +24,23 @@ vi.mock('../src/dictionary.js', () => ({
   hasDictionary: vi.fn(() => false),
 }));
 
-import { highlightContainer, markAllKnown, restoreWordLevels, handleWordTap } from '../src/highlighter.js';
+import { highlightContainer, markAllKnown, restoreWordLevels, handleWordTap, followLevelChanges } from '../src/highlighter.js';
 import { setLevel, getLevels } from '../src/vocab-store.js';
+import { vocabulary } from '../src/vocabulary.js';
+
+// Level changes reach the page through the Vocabulary's change event.
+followLevelChanges(() => document);
 
 function makeDoc(html) {
   const container = document.createElement('div');
   container.innerHTML = html;
+  document.body.appendChild(container);
   return container;
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
+  document.body.innerHTML = '';
 });
 
 // ── Subdomain: highlightContainer ────────────────────────────────────
@@ -160,7 +166,7 @@ describe('restoreWordLevels', () => {
     const prev = await markAllKnown(container);
 
     vi.clearAllMocks();
-    await restoreWordLevels(container, prev);
+    await restoreWordLevels(prev);
 
     const spans = container.querySelectorAll('.hl-word');
     for (const span of spans) {
@@ -176,7 +182,7 @@ describe('restoreWordLevels', () => {
     vi.clearAllMocks();
 
     const prev = [{ language: 'en', word: 'hello', level: 0 }];
-    await restoreWordLevels(container, prev);
+    await restoreWordLevels(prev);
     expect(setLevel).toHaveBeenCalledWith('en', 'hello', 0);
   });
 });
@@ -228,5 +234,29 @@ describe('handleWordTap', () => {
     await handleWordTap(span);
     expect(setLevel).toHaveBeenCalledWith('en', 'cat', 1);
     container.remove();
+  });
+});
+
+// ── Subdomain: repainting on level changes made elsewhere ────────────
+
+describe('level changes from other views', () => {
+  it('repaints every span of a word set from the vocabulary panel', async () => {
+    const container = makeDoc('cat and cat');
+    await highlightContainer(container, 'en');
+    await vocabulary.set('en', 'cat', 2);
+    for (const span of container.querySelectorAll('.hl-word[data-word="cat"]')) {
+      expect(span.dataset.level).toBe('2');
+      expect(span.classList.contains('hl-known')).toBe(true);
+    }
+  });
+
+  it('repaints forgotten words as unknown', async () => {
+    getLevels.mockResolvedValueOnce(new Map([['cat', 1]]));
+    const container = makeDoc('cat');
+    await highlightContainer(container, 'en');
+    await vocabulary.forgetAll('en');
+    const span = container.querySelector('.hl-word');
+    expect(span.dataset.level).toBe('0');
+    expect(span.classList.contains('hl-unknown')).toBe(true);
   });
 });

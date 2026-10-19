@@ -46,6 +46,16 @@ vi.mock('../src/highlighter.js', () => ({
 
 import { openPanel, closePanel, isOpen, togglePanel, resetBookState } from '../src/vocab-browser.js';
 import { getAllWords, setLevel, deleteAllWords, deleteWordsList, importVocab } from '../src/vocab-store.js';
+import { vocabulary } from '../src/vocabulary.js';
+
+/** Collect the Vocabulary's change events while fn runs. */
+async function changesDuring(fn) {
+  const seen = [];
+  const listener = (e) => seen.push(e.detail);
+  vocabulary.addEventListener('change', listener);
+  try { await fn(); } finally { vocabulary.removeEventListener('change', listener); }
+  return seen;
+}
 import { getAllBookWords } from '../src/epub-reader.js';
 
 // ── Helpers ──────────────────────────────────────────────────────────
@@ -575,16 +585,11 @@ describe('Word cycling', () => {
     expect(setLevel).toHaveBeenCalledWith('fr', 'chat', 2);
   });
 
-  it('invokes statsCallback when a word is cycled', async () => {
-    const statsCallback = vi.fn();
+  it('sends one change event when a word is cycled', async () => {
     getAllWords.mockResolvedValueOnce([{ word: 'cat', level: 1 }]);
-    await openPanel('en', { onStatsUpdate: statsCallback });
-    vi.clearAllMocks();
-
-    clickWordRow('cat');
-    await flush();
-
-    expect(statsCallback).toHaveBeenCalled();
+    await openPanel('en');
+    const changes = await changesDuring(async () => { clickWordRow('cat'); await flush(); });
+    expect(changes).toEqual([{ language: 'en', entries: [{ word: 'cat', level: 2 }] }]);
   });
 
   it('full cycle: 1 -> 2 -> 0 -> 1', async () => {
@@ -699,19 +704,15 @@ describe('Group marking', () => {
     expect(badgeClasses('testing')).toContain('vb-partial');
   });
 
-  it('invokes statsCallback when a group is marked', async () => {
-    const statsCallback = vi.fn();
+  it('sends one change event when a group is marked', async () => {
     getAllWords.mockResolvedValueOnce([
       { word: 'tested', level: 1 },
       { word: 'testing', level: 1 },
     ]);
-    await openPanel('en', { onStatsUpdate: statsCallback });
-    vi.clearAllMocks();
-
-    clickGroupMark('tes', 2);
-    await flush();
-
-    expect(statsCallback).toHaveBeenCalled();
+    await openPanel('en');
+    const changes = await changesDuring(async () => { clickGroupMark('tes', 2); await flush(); });
+    expect(changes).toHaveLength(1);
+    expect(changes[0].entries.map(e => e.word).sort()).toEqual(['tested', 'testing']);
   });
 
   it('group has both partial and known mark buttons', async () => {
@@ -873,20 +874,17 @@ describe('Forget all words', () => {
     expect(toast).toBeNull();
   });
 
-  it('invokes statsCallback after forget-all', async () => {
-    const statsCallback = vi.fn();
+  it('sends a change event to level 0 after forget-all', async () => {
     getAllWords.mockResolvedValueOnce([{ word: 'cat', level: 1 }]);
     deleteAllWords.mockResolvedValueOnce([
       { language: 'en', word: 'cat', level: 1 },
     ]);
-    await openPanel('en', { onStatsUpdate: statsCallback });
-    vi.clearAllMocks();
-
-    const forgetBtn = panel().querySelector('.vocab-forget-btn[data-scope="all"]');
-    forgetBtn.click();
-    await flush();
-
-    expect(statsCallback).toHaveBeenCalled();
+    await openPanel('en');
+    const changes = await changesDuring(async () => {
+      panel().querySelector('.vocab-forget-btn[data-scope="all"]').click();
+      await flush();
+    });
+    expect(changes).toEqual([{ language: 'en', entries: [{ word: 'cat', level: 0 }] }]);
   });
 });
 
@@ -1195,49 +1193,13 @@ describe('Undo toast', () => {
 
 // ── Subdomain: Reader span syncing ───────────────────────────────────
 
-describe('Reader span syncing', () => {
-  it('syncs iframe spans when a word is cycled', async () => {
-    const iframeDoc = document.implementation.createHTMLDocument();
-    const span = iframeDoc.createElement('span');
-    span.className = 'hl-word hl-partial';
-    span.dataset.word = 'cat';
-    span.dataset.language = 'en';
-    span.dataset.level = '1';
-    iframeDoc.body.appendChild(span);
-
-    const mockGetIframeDoc = () => iframeDoc;
+describe('Levels changed elsewhere', () => {
+  it('updates the badge when the reader changes a level', async () => {
     getAllWords.mockResolvedValueOnce([{ word: 'cat', level: 1 }]);
-    await openPanel('en', { getIframeDocument: mockGetIframeDoc });
-
-    clickWordRow('cat');
+    await openPanel('en');
+    await vocabulary.set('en', 'cat', 2);
     await flush();
-
-    expect(span.dataset.level).toBe('2');
-    expect(span.classList.contains('hl-known')).toBe(true);
-  });
-
-  it('syncs all iframe spans when forget-all is used', async () => {
-    const iframeDoc = document.implementation.createHTMLDocument();
-    const span = iframeDoc.createElement('span');
-    span.className = 'hl-word hl-partial';
-    span.dataset.word = 'cat';
-    span.dataset.language = 'en';
-    span.dataset.level = '1';
-    iframeDoc.body.appendChild(span);
-
-    const mockGetIframeDoc = () => iframeDoc;
-    getAllWords.mockResolvedValueOnce([{ word: 'cat', level: 1 }]);
-    deleteAllWords.mockResolvedValueOnce([
-      { language: 'en', word: 'cat', level: 1 },
-    ]);
-    await openPanel('en', { getIframeDocument: mockGetIframeDoc });
-
-    const forgetBtn = panel().querySelector('.vocab-forget-btn[data-scope="all"]');
-    forgetBtn.click();
-    await flush();
-
-    expect(span.dataset.level).toBe('0');
-    expect(span.classList.contains('hl-unknown')).toBe(true);
+    expect(badgeText('cat')).toBe('\u2713');
   });
 });
 

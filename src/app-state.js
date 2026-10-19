@@ -50,7 +50,6 @@ export const state = {
     inBookOnly: false,
     lastBookId: null,
     searchQuery: '',
-    onStatsUpdate: null,
     iframeDocGetter: null,
     openInProgress: false,
     lemmaMap: null,              // Map<word, lemma|null> from cache
@@ -87,7 +86,6 @@ export function resetState() {
     inBookOnly: false,
     lastBookId: null,
     searchQuery: '',
-    onStatsUpdate: null,
     iframeDocGetter: null,
     openInProgress: false,
     lemmaMap: null,

@@ -6,7 +6,7 @@
  * change. Leaving review mode ends all of it. The key bindings live in
  * main.js.
  */
-import { LEVEL_KNOWN } from './highlighter.js';
+import { LEVEL_KNOWN } from './vocabulary.js';
 
 const FOCUSED_CLASS = 'hl-focused';
 

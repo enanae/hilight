@@ -123,7 +123,7 @@ export async function loadEpub(source, viewerEl, language, options = {}) {
   // Word tap handling via epubjs's event passthrough system.
   // Use a managed event scope so destroyEpub() can cleanly remove all listeners.
   state.eventScope = createEventScope(rendition);
-  setupWordTapHandler(state.eventScope, state.currentOnStatsUpdate);
+  setupWordTapHandler(state.eventScope);
 
   await rendition.display();
 
@@ -148,7 +148,7 @@ export async function loadEpub(source, viewerEl, language, options = {}) {
  * used for definition, but we keep it simple: click cycles, and the
  * long-press logic handles touch.
  */
-function setupWordTapHandler(eventScope, onStatsUpdate) {
+function setupWordTapHandler(eventScope) {
   let touchStartX = 0;
   let touchStartY = 0;
   let longPressTimer = null;
@@ -219,7 +219,7 @@ function setupWordTapHandler(eventScope, onStatsUpdate) {
       if (now - lastActionTime < DEBOUNCE_MS) return;
       lastActionTime = now;
       rememberInteraction(span);
-      handleWordTap(span, onStatsUpdate);
+      handleWordTap(span);
       window.focus();
     }
   });
@@ -274,7 +274,7 @@ function setupWordTapHandler(eventScope, onStatsUpdate) {
       lastClickSpan = null;
       lastActionTime = Date.now();
       rememberInteraction(span);
-      handleWordTap(span, onStatsUpdate);
+      handleWordTap(span);
       window.focus();
     }, 400);
   });

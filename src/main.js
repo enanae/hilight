@@ -2,7 +2,8 @@ import './style.css';
 import { loadEpub, nextPage, prevPage, getToc, goToHref, getIframeDocument, destroyEpub, setLanguage, getBookId } from './epub-reader.js';
 import { getStats } from './vocab-store.js';
 import { saveDictSettings, loadDictSettings, getActiveProviderId, getProviderChoices } from './dictionary.js';
-import { isPopupActive, dismissPopup, markAllKnown, restoreWordLevels, setWordLevel, showWordDefinition } from './highlighter.js';
+import { isPopupActive, dismissPopup, markPageKnown, setWordLevel, showWordDefinition, followLevelChanges } from './highlighter.js';
+import { vocabulary } from './vocabulary.js';
 import { togglePanel as toggleVocabPanel, closePanel as closeVocabPanel, resetBookState as resetVocabBookState } from './vocab-browser.js';
 import { state } from './app-state.js';
 import { isReviewMode, enterReviewMode, exitReviewMode, getFocusedWord, toggleFilter, moveFocus, resumeOnNextSection, lastGrade, setLastGrade } from './review-mode.js';
@@ -37,6 +38,8 @@ const LANGUAGES = [
 async function init() {
   renderApp();
   bindEvents();
+  followLevelChanges(getIframeDocument);
+  vocabulary.addEventListener('change', () => updateStats());
   await updateStats();
 }
 
@@ -524,7 +527,7 @@ function bindEvents() {
       case 'v':
       case 'V':
         if (!e.ctrlKey && !e.metaKey) {
-          toggleVocabPanel(state.currentLanguage, { bookId: getBookId(), onStatsUpdate: updateStats, getIframeDocument });
+          toggleVocabPanel(state.currentLanguage, { bookId: getBookId(), getIframeDocument });
         }
         break;
       case '?':
@@ -589,12 +592,12 @@ function bindEvents() {
   }));
   document.getElementById('btn-exit-focus').addEventListener('click', safeHandler(exitFocusMode));
   document.getElementById('btn-focus-vocab').addEventListener('click', safeHandler(() => {
-    return toggleVocabPanel(state.currentLanguage, { bookId: getBookId(), onStatsUpdate: updateStats, getIframeDocument });
+    return toggleVocabPanel(state.currentLanguage, { bookId: getBookId(), getIframeDocument });
   }));
 
   // Vocab browser
   document.getElementById('btn-vocab').addEventListener('click', safeHandler(() => {
-    return toggleVocabPanel(state.currentLanguage, { bookId: getBookId(), onStatsUpdate: updateStats, getIframeDocument });
+    return toggleVocabPanel(state.currentLanguage, { bookId: getBookId(), getIframeDocument });
   }));
 
   // Mark known button (surfaces the K shortcut as a visible button)
@@ -773,14 +776,7 @@ function safeHandler(fn) {
 
 async function doMarkAllKnown() {
   const iframeDoc = getIframeDocument();
-  if (!iframeDoc) return;
-  const prev = await markAllKnown(iframeDoc);
-  await updateStats();
-  if (prev.length === 0) return;
-  showUndoToast(`Marked ${prev.length} words as known`, async () => {
-    await restoreWordLevels(iframeDoc, prev);
-    await updateStats();
-  });
+  if (iframeDoc) await markPageKnown(iframeDoc);
 }
 
 function renderTocItems(items, depth) {
@@ -976,7 +972,7 @@ async function reviewMove(iframeDoc, move) {
 async function gradeAndUpdate(level) {
   const span = getFocusedWord();
   if (!span) return;
-  await setWordLevel(span, level, updateStats);
+  await setWordLevel(span, level);
   setLastGrade(level);
 }
 

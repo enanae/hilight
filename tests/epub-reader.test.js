@@ -905,7 +905,7 @@ describe('loadEpub', () => {
     clickHandler({ target: span });
     // Click is delayed 400ms to allow double-click detection
     await vi.waitFor(() => {
-      expect(handleWordTap).toHaveBeenCalledWith(span, onStats);
+      expect(handleWordTap).toHaveBeenCalledWith(span);
     });
   });
 

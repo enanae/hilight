@@ -170,16 +170,20 @@ export async function exportVocab(language) {
   return idbReq(store.index('by_language').getAll(language));
 }
 
-/** Import vocab entries (array of {language, word, level}). Validates each entry. */
+/**
+ * Import vocab entries (array of {language, word, level}). Keeps only valid
+ * rows of level 1 or 2, since level 0 is not stored; returns the stored rows.
+ */
 export async function importVocab(entries) {
   if (!Array.isArray(entries)) throw new Error('Expected an array');
   const valid = entries.filter(e =>
     e && typeof e.language === 'string' && typeof e.word === 'string' &&
-    typeof e.level === 'number' && e.level >= 0 && e.level <= 2
-  );
-  if (valid.length === 0) return;
+    (e.level === 1 || e.level === 2)
+  ).map(e => ({ language: e.language, word: e.word, level: e.level }));
+  if (valid.length === 0) return [];
   const store = await tx('readwrite');
   await Promise.all(valid.map(e => idbReq(store.put(e))));
+  return valid;
 }
 
 // ─── Lemma Cache ─────────────────────────────────────────────────────

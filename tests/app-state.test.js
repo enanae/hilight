@@ -46,7 +46,6 @@ describe('initial state', () => {
     expect(state.vocab.inBookOnly).toBe(false);
     expect(state.vocab.lastBookId).toBeNull();
     expect(state.vocab.searchQuery).toBe('');
-    expect(state.vocab.onStatsUpdate).toBeNull();
     expect(state.vocab.iframeDocGetter).toBeNull();
     expect(state.vocab.openInProgress).toBe(false);
   });
@@ -73,7 +72,6 @@ describe('resetState', () => {
     state.vocab.inBookOnly = true;
     state.vocab.lastBookId = 'last-book';
     state.vocab.searchQuery = 'hello';
-    state.vocab.onStatsUpdate = () => {};
     state.vocab.iframeDocGetter = () => null;
     state.vocab.openInProgress = true;
 
@@ -98,7 +96,6 @@ describe('resetState', () => {
     expect(state.vocab.inBookOnly).toBe(false);
     expect(state.vocab.lastBookId).toBeNull();
     expect(state.vocab.searchQuery).toBe('');
-    expect(state.vocab.onStatsUpdate).toBeNull();
     expect(state.vocab.iframeDocGetter).toBeNull();
     expect(state.vocab.openInProgress).toBe(false);
   });

@@ -76,14 +76,15 @@
  * "In this book" mode: scans the full epub spine and builds a word list
  *   from the BOOK, then looks up each word's level from the DB (default 0).
  */
-import { getAllWords, setLevel, deleteAllWords, deleteWordsList, importVocab, exportVocab, getLemmaCache, putLemmas, getCachedDefinition, cacheDefinition } from './vocab-store.js';
+import { getAllWords, exportVocab, getLemmaCache, putLemmas, getCachedDefinition, cacheDefinition } from './vocab-store.js';
 import { getAllBookWords, findWordContexts, isBookLoaded } from './epub-reader.js';
 import { lookupWord } from './dictionary.js';
 import { stem } from './stemmer.js';
 import { fetchLemmas } from './lemma-fetcher.js';
-import { LEVEL_PARTIAL, LEVEL_KNOWN, markAllKnown, restoreWordLevels } from './highlighter.js';
+import { markPageKnown } from './highlighter.js';
+import { vocabulary, LEVEL_PARTIAL, LEVEL_KNOWN } from './vocabulary.js';
 import { state } from './app-state.js';
-import { escapeHtml, showUndoToast } from './ui-utils.js';
+import { escapeHtml, showUndoToast, showError } from './ui-utils.js';
 import { tokenize, normalizeWord } from './tokenizer.js';
 
 const LEVEL_CLASSES = ['vb-unknown', 'vb-partial', 'vb-known'];
@@ -99,8 +100,6 @@ function getGroupKey(word) {
 const LEVEL_SYMBOLS = ['?', '~', '\u2713'];
 
 // ── Helpers ──────────────────────────────────────────────────────────
-
-const HL_CLASSES = ['hl-unknown', 'hl-partial', 'hl-known'];
 
 /**
  * Keep state.vocab.dbWords array in sync after a word level change.
@@ -119,29 +118,26 @@ function adjustDbEntry(word, level) {
   }
 }
 
-/** Update a single word's spans in the reader iframe. */
-function syncReaderSpans(word, level) {
-  const iframeDoc = state.vocab.iframeDocGetter ? state.vocab.iframeDocGetter() : null;
-  if (!iframeDoc) return;
-  iframeDoc.querySelectorAll(`.hl-word[data-word="${CSS.escape(word)}"][data-language="${CSS.escape(state.currentLanguage)}"]`)
-    .forEach(el => {
-      el.dataset.level = level;
-      el.className = `hl-word ${HL_CLASSES[level]}`;
-    });
-}
-
-/** Bulk-update all reader spans to reflect current state.vocab.dbWords state. */
-function syncAllReaderSpans() {
-  const iframeDoc = state.vocab.iframeDocGetter ? state.vocab.iframeDocGetter() : null;
-  if (!iframeDoc) return;
-  const levelMap = new Map();
-  for (const w of state.vocab.dbWords) levelMap.set(w.word, w.level);
-  iframeDoc.querySelectorAll(`.hl-word[data-language="${CSS.escape(state.currentLanguage)}"]`)
-    .forEach(el => {
-      const level = levelMap.get(el.dataset.word) || 0;
-      el.dataset.level = level;
-      el.className = `hl-word ${HL_CLASSES[level]}`;
-    });
+/**
+ * Apply level changes from the Vocabulary to the panel's lists and badges.
+ * A change to a word the list does not hold re-renders the saved-word list.
+ */
+async function onLevelsChanged({ detail: { language, entries } }) {
+  if (language !== state.currentLanguage) return;
+  let missing = false;
+  for (const { word, level } of entries) {
+    adjustDbEntry(word, level);
+    const entry = state.vocab.displayWords.find(w => w.word === word);
+    if (entry) entry.level = level;
+    else missing = true;
+  }
+  if (!isOpen()) return;
+  if (missing && !state.vocab.inBookOnly) {
+    await rebuildDisplayWords();
+    renderList();
+    return;
+  }
+  for (const { word, level } of entries) updateRowBadge(word, level);
 }
 
 // ── Panel DOM ────────────────────────────────────────────────────────
@@ -251,21 +247,7 @@ function ensurePanel() {
 
   state.vocab.panelEl.querySelector('.vocab-mark-page-btn').addEventListener('click', async () => {
     const iframeDoc = state.vocab.iframeDocGetter ? state.vocab.iframeDocGetter() : null;
-    if (!iframeDoc) return;
-    const prev = await markAllKnown(iframeDoc);
-    if (state.vocab.onStatsUpdate) state.vocab.onStatsUpdate();
-    if (prev.length === 0) return;
-    // Refresh the vocab list to reflect new levels
-    state.vocab.dbWords = await getAllWords(state.currentLanguage);
-    await rebuildDisplayWords();
-    renderList();
-    showUndoToast(`Marked ${prev.length} words as known`, async () => {
-      await restoreWordLevels(iframeDoc, prev);
-      if (state.vocab.onStatsUpdate) state.vocab.onStatsUpdate();
-      state.vocab.dbWords = await getAllWords(state.currentLanguage);
-      await rebuildDisplayWords();
-      renderList();
-    });
+    if (iframeDoc) await markPageKnown(iframeDoc);
   });
 
   state.vocab.panelEl.querySelector('.vocab-actions').addEventListener('click', (e) => {
@@ -289,7 +271,7 @@ function ensurePanel() {
       URL.revokeObjectURL(url);
     } catch (err) {
       console.error('Export failed:', err);
-      showUndoToast('Export failed. Check the console for details.');
+      showError('Export failed. Check the console for details.');
     }
   });
 
@@ -301,20 +283,16 @@ function ensurePanel() {
     if (!file) return;
     try {
       const text = await file.text();
-      const data = JSON.parse(text);
-      await importVocab(data);
-      state.vocab.dbWords = await getAllWords(state.currentLanguage);
-      await rebuildDisplayWords();
-      renderList();
-      if (state.vocab.onStatsUpdate) state.vocab.onStatsUpdate();
+      await vocabulary.import(JSON.parse(text));
     } catch (err) {
       console.error('Import failed:', err);
-      showUndoToast('Import failed. Make sure the file is valid JSON.');
+      showError('Import failed. Make sure the file is valid JSON.');
     }
     e.target.value = '';
   });
 
   document.querySelector('.main-area').appendChild(state.vocab.panelEl);
+  vocabulary.addEventListener('change', onLevelsChanged);
   return state.vocab.panelEl;
 }
 
@@ -336,9 +314,8 @@ function ensurePanel() {
  * options.bookId parameter. This avoids cross-module state queries
  * that are invisible to tests and hard to debug at runtime.
  */
-export async function openPanel(language, { bookId = null, onStatsUpdate: statsCallback = null, getIframeDocument: getIframeDocFn = null } = {}) {
+export async function openPanel(language, { bookId = null, getIframeDocument: getIframeDocFn = null } = {}) {
   state.currentLanguage = language;
-  state.vocab.onStatsUpdate = statsCallback || null;
   state.vocab.iframeDocGetter = getIframeDocFn || null;
   ensurePanel();
 
@@ -538,6 +515,13 @@ async function scanBook() {
   }
 }
 
+/** The display words that pass the level filter and the search. */
+function visibleWords() {
+  return state.vocab.displayWords.filter(w =>
+    (state.vocab.activeFilter === 'all' || w.level === state.vocab.activeFilter) &&
+    (!state.vocab.searchQuery || w.word.includes(state.vocab.searchQuery)));
+}
+
 /**
  * Build grouped data and render the list.
  */
@@ -545,16 +529,7 @@ function renderList() {
   const listEl = state.vocab.panelEl.querySelector('.vocab-list');
   const summaryEl = state.vocab.panelEl.querySelector('.vocab-summary');
 
-  // 1. Filter by level
-  let filtered = state.vocab.displayWords;
-  if (state.vocab.activeFilter !== 'all') {
-    filtered = filtered.filter(w => w.level === state.vocab.activeFilter);
-  }
-
-  // 2. Filter by search
-  if (state.vocab.searchQuery) {
-    filtered = filtered.filter(w => w.word.includes(state.vocab.searchQuery));
-  }
+  const filtered = visibleWords();
 
   // 3. Empty state
   if (filtered.length === 0) {
@@ -647,15 +622,7 @@ function renderList() {
 async function cycleWord(word) {
   const entry = state.vocab.displayWords.find(w => w.word === word);
   if (!entry) return;
-
-  const newLevel = (entry.level + 1) % 3;
-  entry.level = newLevel;
-  await setLevel(state.currentLanguage, word, newLevel);
-  adjustDbEntry(word, newLevel);
-
-  updateRowBadge(word, newLevel);
-  syncReaderSpans(word, newLevel);
-  if (state.vocab.onStatsUpdate) state.vocab.onStatsUpdate();
+  await vocabulary.set(state.currentLanguage, word, (entry.level + 1) % 3);
 }
 
 // ── Expandable Word Detail ────────────────────────────────────────────
@@ -806,54 +773,16 @@ function sentenceHtml(sentence, word) {
 }
 
 /**
- * Mark all words in a stem group to a target level (with undo).
+ * Set every word shown in a group to a level, with undo. Words of the group
+ * that the current filter or search hides are left alone.
  */
 async function markGroup(stemKey, targetLevel) {
-  const previousState = [];
-  const updates = [];
-  for (const entry of state.vocab.displayWords) {
-    if (getGroupKey(entry.word) === stemKey && entry.level !== targetLevel) {
-      previousState.push({ word: entry.word, level: entry.level });
-      entry.level = targetLevel;
-      updates.push(setLevel(state.currentLanguage, entry.word, targetLevel));
-      adjustDbEntry(entry.word, targetLevel);
-      syncReaderSpans(entry.word, targetLevel);
-    }
-  }
-  await Promise.all(updates);
-  updateGroupRows(stemKey);
-  if (state.vocab.onStatsUpdate) state.vocab.onStatsUpdate();
-
-  if (previousState.length > 0) {
-    showUndoToast(`Marked ${previousState.length} words`, async () => {
-      const restoreUpdates = [];
-      for (const { word, level } of previousState) {
-        const entry = state.vocab.displayWords.find(e => e.word === word);
-        if (entry) entry.level = level;
-        restoreUpdates.push(setLevel(state.currentLanguage, word, level));
-        adjustDbEntry(word, level);
-        syncReaderSpans(word, level);
-      }
-      await Promise.all(restoreUpdates);
-      updateGroupRows(stemKey);
-      if (state.vocab.onStatsUpdate) state.vocab.onStatsUpdate();
-    });
-  }
-}
-
-function updateGroupRows(stemKey) {
-  const groupEl = state.vocab.panelEl.querySelector(`.vb-group[data-stem="${CSS.escape(stemKey)}"]`);
-  if (groupEl) {
-    groupEl.querySelectorAll('.vb-word-row').forEach(row => {
-      const w = row.dataset.word;
-      const entry = state.vocab.displayWords.find(e => e.word === w);
-      if (entry) {
-        const badge = row.querySelector('.vb-badge');
-        badge.className = `vb-badge ${LEVEL_CLASSES[entry.level]}`;
-        badge.textContent = LEVEL_SYMBOLS[entry.level];
-      }
-    });
-  }
+  const changed = visibleWords().filter(w => getGroupKey(w.word) === stemKey && w.level !== targetLevel);
+  if (changed.length === 0) return;
+  const previous = changed.map(w => ({ word: w.word, level: w.level }));
+  await vocabulary.setMany(state.currentLanguage, changed.map(w => ({ word: w.word, level: targetLevel })));
+  const language = state.currentLanguage;
+  showUndoToast(`Marked ${previous.length} words`, () => vocabulary.setMany(language, previous));
 }
 
 function updateRowBadge(word, level) {
@@ -871,56 +800,23 @@ function updateForgetBookBtn() {
 
 // ── Forget operations ────────────────────────────────────────────────
 
-/**
- * Forget all saved words for the current language.
- * Deletes from IndexedDB, resets panel state, updates reader.
- */
+/** Forget every saved word of the current language, with undo. */
 async function forgetAllWords() {
-  const deleted = await deleteAllWords(state.currentLanguage);
+  const deleted = await vocabulary.forgetAll(state.currentLanguage);
   if (deleted.length === 0) return;
-
-  state.vocab.dbWords = [];
   await rebuildDisplayWords();
   renderList();
-  syncAllReaderSpans();
-  if (state.vocab.onStatsUpdate) state.vocab.onStatsUpdate();
-
-  showUndoToast(`Forgot ${deleted.length} words`, async () => {
-    await importVocab(deleted);
-    state.vocab.dbWords = deleted.map(e => ({ word: e.word, level: e.level }));
-    await rebuildDisplayWords();
-    renderList();
-    syncAllReaderSpans();
-    if (state.vocab.onStatsUpdate) state.vocab.onStatsUpdate();
-  });
+  showUndoToast(`Forgot ${deleted.length} words`, () => vocabulary.import(deleted));
 }
 
-/**
- * Forget saved words that appear in the current book.
- * Only available when "In this book" is enabled and state.vocab.bookWordSet exists.
- */
+/** Forget the saved words that appear in the current book, with undo. */
 async function forgetBookWords() {
   if (!state.vocab.bookWordSet) return;
-  const bookWordsArray = [...state.vocab.bookWordSet];
-  const deleted = await deleteWordsList(state.currentLanguage, bookWordsArray);
+  const deleted = await vocabulary.forget(state.currentLanguage, [...state.vocab.bookWordSet]);
   if (deleted.length === 0) return;
-
-  // Remove deleted words from state.vocab.dbWords
-  const deletedSet = new Set(deleted.map(e => e.word));
-  state.vocab.dbWords = state.vocab.dbWords.filter(w => !deletedSet.has(w.word));
   await rebuildDisplayWords();
   renderList();
-  syncAllReaderSpans();
-  if (state.vocab.onStatsUpdate) state.vocab.onStatsUpdate();
-
-  showUndoToast(`Forgot ${deleted.length} words in book`, async () => {
-    await importVocab(deleted);
-    for (const e of deleted) state.vocab.dbWords.push({ word: e.word, level: e.level });
-    await rebuildDisplayWords();
-    renderList();
-    syncAllReaderSpans();
-    if (state.vocab.onStatsUpdate) state.vocab.onStatsUpdate();
-  });
+  showUndoToast(`Forgot ${deleted.length} words in book`, () => vocabulary.import(deleted));
 }
 
 /**

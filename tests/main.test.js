@@ -40,8 +40,8 @@ vi.mock('../src/dictionary.js', () => ({
 
 vi.mock('../src/highlighter.js', () => ({
   isPopupActive: vi.fn(() => false),
-  markAllKnown: vi.fn(async () => []),
-  restoreWordLevels: vi.fn(async () => {}),
+  markPageKnown: vi.fn(async () => {}),
+  followLevelChanges: vi.fn(),
 }));
 
 vi.mock('../src/vocab-browser.js', () => ({
@@ -57,7 +57,7 @@ vi.mock('../src/style.css', () => ({}));
 import { nextPage, prevPage, setLanguage, getIframeDocument, destroyEpub, goToHref } from '../src/epub-reader.js';
 import { getStats, exportVocab, importVocab } from '../src/vocab-store.js';
 import { saveDictSettings, loadDictSettings, getActiveProviderId } from '../src/dictionary.js';
-import { isPopupActive, markAllKnown, restoreWordLevels } from '../src/highlighter.js';
+import { isPopupActive, markPageKnown } from '../src/highlighter.js';
 import { togglePanel as toggleVocabPanel, closePanel as closeVocabPanel, resetBookState as resetVocabBookState } from '../src/vocab-browser.js';
 
 // ── Bootstrap: create #app then dynamically import main.js ──────────────
@@ -288,11 +288,11 @@ describe('Keyboard Shortcuts', () => {
     expect(toggleVocabPanel).toHaveBeenCalled();
   });
 
-  it('k calls doMarkAllKnown (via markAllKnown)', () => {
+  it('k marks the page as known', () => {
     const fakeDoc = document.createElement('div');
     getIframeDocument.mockReturnValue(fakeDoc);
     pressKey('k');
-    expect(markAllKnown).toHaveBeenCalledWith(fakeDoc);
+    expect(markPageKnown).toHaveBeenCalledWith(fakeDoc);
   });
 
   it('w closes the book when reader is open', () => {
@@ -340,7 +340,7 @@ describe('Keyboard Shortcuts', () => {
   it('does not trigger k shortcut when metaKey is held', () => {
     getIframeDocument.mockReturnValue(document.createElement('div'));
     pressKey('k', { metaKey: true });
-    expect(markAllKnown).not.toHaveBeenCalled();
+    expect(markPageKnown).not.toHaveBeenCalled();
   });
 });
 
@@ -624,13 +624,10 @@ describe('Vocab Panel', () => {
     expect(toggleVocabPanel).toHaveBeenCalled();
   });
 
-  it('passes bookId, onStatsUpdate, and getIframeDocument options to togglePanel', () => {
+  it('passes bookId and getIframeDocument options to togglePanel', () => {
     document.getElementById('btn-vocab').click();
     const args = toggleVocabPanel.mock.calls[0];
     expect(args[1]).toHaveProperty('bookId');
-    expect(args[1]).toHaveProperty('onStatsUpdate');
-    expect(args[1]).toHaveProperty('getIframeDocument');
-    expect(typeof args[1].onStatsUpdate).toBe('function');
     expect(typeof args[1].getIframeDocument).toBe('function');
   });
 });
