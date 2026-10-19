@@ -9,6 +9,10 @@
  */
 import ePub from 'epubjs';
 import { state } from './app-state.js';
+import { styleSection, addChapterBanners } from './book-view.js';
+
+// Space above and below the text, which the reader gets from its banners.
+const REFERENCE_CSS = '#hilight-dark-theme { padding-top: 16px !important; padding-bottom: 16px !important; }';
 
 const reference = {
   book: null,           // epub.js Book (null for a PDF)
@@ -17,7 +21,6 @@ const reference = {
   pdfUrl: null,         // blob URL of a PDF, revoked on destroy
   scrollCleanup: null,
 };
-import { styleSection, addChapterBanners } from './book-view.js';
 
 /** Clean up the current reference file. */
 export function destroyReference() {
@@ -84,7 +87,7 @@ async function loadReferenceEpub(file, viewerEl) {
     flow: 'scrolled-doc',
   });
   reference.rendition = rendition;
-  rendition.hooks.content.register((contents) => styleSection(contents.document, state.fontSize));
+  rendition.hooks.content.register((contents) => styleSection(contents.document, state.fontSize, REFERENCE_CSS));
   await rendition.display();
   reference.scrollCleanup = addChapterBanners(rendition, viewerEl, {
     onPrevious: () => rendition.prev(),
