@@ -59,7 +59,7 @@ vi.mock('../../src/style.css', () => ({}));
 
 import { saveDictSettings } from '../../src/dictionary.js';
 import { loadEpub } from '../../src/epub-reader.js';
-import { destroyReference } from '../../src/reference-reader.js';
+import { destroyReference, loadReference } from '../../src/reference-reader.js';
 import { state } from '../../src/app-state.js';
 
 beforeAll(async () => {
@@ -120,6 +120,17 @@ describe('opening a book', () => {
     input.dispatchEvent(new Event('change'));
     await flush();
     expect(destroyReference).not.toHaveBeenCalled();
+  });
+});
+
+describe('reference drop zone', () => {
+  it('opens a dropped file after the reference pane was closed', async () => {
+    document.getElementById('btn-ref-close').click();
+    const drop = new Event('drop', { bubbles: true, cancelable: true });
+    Object.defineProperty(drop, 'dataTransfer', { value: { files: [new File(['x'], 'other.epub')] } });
+    document.getElementById('ref-drop-zone').dispatchEvent(drop);
+    await flush();
+    expect(loadReference).toHaveBeenCalled();
   });
 });
 

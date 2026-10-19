@@ -141,11 +141,7 @@ function renderApp() {
               <button id="btn-ref-open" class="toolbar-btn" title="Open reference file">&#128214; Open</button>
               <button id="btn-ref-close" class="toolbar-btn btn-close-book" title="Close reference">&#10005;</button>
             </div>
-            <div id="ref-viewer" class="ref-viewer">
-              <div id="ref-drop-zone" class="ref-drop-zone">
-                Drop an EPUB or PDF here<br>or click Open above
-              </div>
-            </div>
+            <div id="ref-viewer" class="ref-viewer">${REF_DROP_ZONE_HTML}</div>
             <input type="file" id="ref-file-input" accept=".epub,.pdf,application/epub+zip,application/pdf" hidden />
           </div>
         </div>
@@ -280,6 +276,22 @@ function toggleRefPane() {
   });
 }
 
+const REF_DROP_ZONE_HTML = '<div id="ref-drop-zone" class="ref-drop-zone">Drop an EPUB or PDF here<br>or click Open above</div>';
+
+function bindRefDropZone() {
+  const zone = document.getElementById('ref-drop-zone');
+  if (!zone) return;
+  zone.addEventListener('click', () => document.getElementById('ref-file-input').click());
+  zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', safeHandler(async (e) => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const file = e.dataTransfer?.files?.[0];
+    if (file) await openReferenceFile(file);
+  }));
+}
+
 function closeReference() {
   try { destroyReference(); } catch (err) { console.error('[hilight] destroyReference failed:', err); }
   layout.refPaneOpen = false;
@@ -291,17 +303,8 @@ function closeReference() {
   if (refPane) refPane.style.flex = '';
   const viewer = document.getElementById('ref-viewer');
   if (viewer) {
-    viewer.innerHTML = '<div id="ref-drop-zone" class="ref-drop-zone">Drop an EPUB or PDF here<br>or click Open above</div>';
-    const dz = document.getElementById('ref-drop-zone');
-    dz.addEventListener('click', () => document.getElementById('ref-file-input').click());
-    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag-over'); });
-    dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
-    dz.addEventListener('drop', safeHandler(async (e) => {
-      e.preventDefault();
-      dz.classList.remove('drag-over');
-      const file = e.dataTransfer?.files?.[0];
-      if (file) await openReferenceFile(file);
-    }));
+    viewer.innerHTML = REF_DROP_ZONE_HTML;
+    bindRefDropZone();
   }
   document.getElementById('ref-file-name').textContent = 'No file open';
   // Reflow main epub back to full width
@@ -539,13 +542,7 @@ function bindEvents() {
   document.getElementById('btn-mark-known').addEventListener('click', safeHandler(doMarkAllKnown));
 
   // Review button (surfaces the Tab shortcut as a visible button)
-  document.getElementById('btn-review').addEventListener('click', safeHandler(() => {
-    const iframeDoc = getIframeDocument();
-    if (iframeDoc) {
-      enterReviewMode(iframeDoc);
-      if (isReviewMode()) showReviewBar();
-    }
-  }));
+  document.getElementById('btn-review').addEventListener('click', safeHandler(startReview));
 
   // Exit review button (tappable alternative to Escape key)
   document.getElementById('btn-exit-review').addEventListener('click', safeHandler(() => {
@@ -611,26 +608,7 @@ function bindEvents() {
     fi.value = '';
   }));
 
-  // Reference drop zone
-  const refDropZone = document.getElementById('ref-drop-zone');
-  if (refDropZone) {
-    refDropZone.addEventListener('click', () => {
-      document.getElementById('ref-file-input').click();
-    });
-    refDropZone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      refDropZone.classList.add('drag-over');
-    });
-    refDropZone.addEventListener('dragleave', () => {
-      refDropZone.classList.remove('drag-over');
-    });
-    refDropZone.addEventListener('drop', safeHandler(async (e) => {
-      e.preventDefault();
-      refDropZone.classList.remove('drag-over');
-      const file = e.dataTransfer?.files?.[0];
-      if (file) await openReferenceFile(file);
-    }));
-  }
+  bindRefDropZone();
 
   // Drag handle for resizing
   setupRefDragHandle();
