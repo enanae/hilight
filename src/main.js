@@ -733,6 +733,7 @@ function closeBook() {
   document.getElementById('upload-area').classList.remove('hidden');
   document.getElementById('toc-panel').classList.remove('open');
   document.getElementById('toc-list').innerHTML = '';
+  document.getElementById('book-title').textContent = '';
 }
 
 
