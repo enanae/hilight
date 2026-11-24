@@ -1,0 +1,135 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as actions from '../src/app/actions';
+import { handleKeydown } from '../src/app/shortcuts';
+import { definition, modal, panel } from '../src/app/state';
+import type { Book } from '../src/types';
+
+vi.mock('../src/app/actions', async () => {
+  const { signal } = await import('@preact/signals');
+  return {
+    reader: {
+      book: signal(null),
+      review: { active: signal(false), toggleFilter: vi.fn() },
+      pageForward: vi.fn(async () => {}),
+      pageBack: vi.fn(async () => {}),
+      startReview: vi.fn(() => true),
+      reviewMove: vi.fn(async () => {}),
+    },
+    closeBook: vi.fn(),
+    defineFocused: vi.fn(),
+    exitReview: vi.fn(),
+    gradeFocused: vi.fn(async () => {}),
+    markChapterKnown: vi.fn(async () => {}),
+    repeatGradeAndAdvance: vi.fn(async () => {}),
+    toggleFocusMode: vi.fn(),
+  };
+});
+
+// The mock's signals are writable; the real reader exposes them read-only.
+const reader = actions.reader as unknown as {
+  book: { value: Book | null };
+  review: { active: { value: boolean }; toggleFilter(): void };
+  pageForward(): Promise<void>;
+  startReview(): boolean;
+  reviewMove(move: string): Promise<void>;
+};
+
+function press(key: string, init: KeyboardEventInit = {}, target: EventTarget = document.body): KeyboardEvent {
+  const event = new KeyboardEvent('keydown', { key, cancelable: true, ...init });
+  Object.defineProperty(event, 'target', { value: target });
+  handleKeydown(event);
+  return event;
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  reader.book.value = {} as Book;
+  reader.review.active.value = false;
+  definition.value = null;
+  modal.value = null;
+  panel.value = null;
+});
+
+describe('handleKeydown', () => {
+  it('runs the reading shortcut for a key', () => {
+    press('ArrowRight');
+    expect(reader.pageForward).toHaveBeenCalledOnce();
+    press('k');
+    expect(actions.markChapterKnown).toHaveBeenCalledOnce();
+  });
+
+  it('ignores keys typed into form fields', () => {
+    press('k', {}, document.createElement('input'));
+    press('k', {}, document.createElement('select'));
+    expect(actions.markChapterKnown).not.toHaveBeenCalled();
+  });
+
+  it('closes an open definition popup and does nothing else with the key', () => {
+    definition.value = { word: 'casa', anchor: new DOMRect(), result: null };
+    press('ArrowRight');
+    expect(definition.value).toBeNull();
+    expect(reader.pageForward).not.toHaveBeenCalled();
+  });
+
+  it('lets an open dialog react only to Escape, and the help dialog to ?', () => {
+    modal.value = 'settings';
+    press('k');
+    press('?');
+    expect(actions.markChapterKnown).not.toHaveBeenCalled();
+    expect(modal.value).toBe('settings');
+    press('Escape');
+    expect(modal.value).toBeNull();
+
+    modal.value = 'help';
+    press('?');
+    expect(modal.value).toBeNull();
+  });
+
+  it('skips shortcuts that need closed panels while a panel is open', () => {
+    panel.value = 'vocab';
+    press('k');
+    press(' ');
+    expect(actions.markChapterKnown).not.toHaveBeenCalled();
+    expect(reader.pageForward).not.toHaveBeenCalled();
+    press('t');
+    expect(panel.value).toBe('toc');
+  });
+
+  it('ignores letter shortcuts combined with Ctrl or Cmd', () => {
+    press('w', { ctrlKey: true });
+    press('w', { metaKey: true });
+    expect(actions.closeBook).not.toHaveBeenCalled();
+    press('w');
+    expect(actions.closeBook).toHaveBeenCalledOnce();
+  });
+
+  it('uses the review shortcuts while reviewing', () => {
+    reader.review.active.value = true;
+    const tab = press('Tab', { shiftKey: true });
+    expect(reader.reviewMove).toHaveBeenCalledWith('prev');
+    expect(tab.defaultPrevented).toBe(true);
+    press('2');
+    expect(actions.gradeFocused).toHaveBeenCalledWith(1);
+    press('Enter');
+    expect(actions.defineFocused).toHaveBeenCalledOnce();
+    expect(reader.startReview).not.toHaveBeenCalled();
+    press('Escape');
+    expect(actions.exitReview).toHaveBeenCalledOnce();
+  });
+
+  it('closes panels and dialogs on Escape in reading mode', () => {
+    panel.value = 'toc';
+    press('Escape');
+    expect(panel.value).toBeNull();
+  });
+
+  it('leaves book shortcuts alone while no book is open, but still opens help', () => {
+    reader.book.value = null;
+    press('Tab');
+    press('ArrowRight');
+    expect(reader.startReview).not.toHaveBeenCalled();
+    expect(reader.pageForward).not.toHaveBeenCalled();
+    press('?');
+    expect(modal.value).toBe('help');
+  });
+});

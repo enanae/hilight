@@ -1,0 +1,194 @@
+/**
+ * The keyboard shortcuts. One table drives both the keyboard and the help
+ * dialog: a shortcut runs in reading mode or in review mode, and
+ * needsClosedPanels keeps it from running while a side panel is open.
+ */
+import type { ReviewMove } from '../reader/review';
+import {
+  closeBook,
+  defineFocused,
+  exitReview,
+  gradeFocused,
+  markChapterKnown,
+  reader,
+  repeatGradeAndAdvance,
+  toggleFocusMode,
+} from './actions';
+import { definition, modal, panel, referenceOpen, togglePanel } from './state';
+
+export type ShortcutSection = 'Reading' | 'Review Mode' | 'General';
+
+export interface Shortcut {
+  mode: 'reading' | 'review';
+  section: ShortcutSection;
+  /** KeyboardEvent.key values that trigger it. */
+  keys: string[];
+  /** How the help dialog writes the keys. */
+  label: string;
+  help: string;
+  /** A letter key: ignored with Ctrl or Cmd, so browser shortcuts keep working. */
+  letter?: boolean;
+  needsClosedPanels?: boolean;
+  /** Does nothing while no book is open. */
+  needsBook?: boolean;
+  run(event: KeyboardEvent): unknown;
+}
+
+export const SHORTCUT_SECTIONS: ShortcutSection[] = ['Reading', 'Review Mode', 'General'];
+
+const REVIEW_MOVES: Record<string, ReviewMove> = {
+  ArrowRight: 'next',
+  ArrowLeft: 'prev',
+  ArrowDown: 'down',
+  ArrowUp: 'up',
+};
+
+export const SHORTCUTS: Shortcut[] = [
+  {
+    mode: 'reading', section: 'Reading', keys: ['ArrowLeft', 'ArrowRight'], label: '← →',
+    help: 'Previous / next page', needsClosedPanels: true, needsBook: true,
+    run: (e) => (e.key === 'ArrowLeft' ? reader.pageBack() : reader.pageForward()),
+  },
+  {
+    mode: 'reading', section: 'Reading', keys: [' '], label: 'Space',
+    help: 'Next page (Shift+Space: previous)', needsClosedPanels: true, needsBook: true,
+    run: (e) => {
+      e.preventDefault();
+      return e.shiftKey ? reader.pageBack() : reader.pageForward();
+    },
+  },
+  {
+    mode: 'reading', section: 'Reading', keys: ['Tab', 'Enter'], label: 'Tab / Enter',
+    help: 'Enter review mode', needsClosedPanels: true, needsBook: true,
+    run: (e) => {
+      e.preventDefault();
+      reader.startReview();
+    },
+  },
+  {
+    mode: 'review', section: 'Review Mode', keys: ['n', 'N'], label: 'n / N',
+    help: 'Next / previous word',
+    run: (e) => reader.reviewMove(e.key === 'n' ? 'next' : 'prev'),
+  },
+  {
+    mode: 'review', section: 'Review Mode', keys: ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab'],
+    label: '← → ↑ ↓ / Tab', help: 'Previous, next, above, below / next (Shift+Tab: previous)',
+    run: (e) => {
+      e.preventDefault();
+      const move = e.key === 'Tab' ? (e.shiftKey ? 'prev' : 'next') : REVIEW_MOVES[e.key];
+      return move && reader.reviewMove(move);
+    },
+  },
+  {
+    mode: 'review', section: 'Review Mode', keys: ['1', '2', '3'], label: '1 / 2 / 3',
+    help: 'Unknown / learning / known',
+    run: (e) => gradeFocused(e.key === '1' ? 0 : e.key === '2' ? 1 : 2),
+  },
+  {
+    mode: 'review', section: 'Review Mode', keys: ['d', 'Enter'], label: 'd / Enter',
+    help: 'Show definition',
+    run: () => defineFocused(),
+  },
+  {
+    mode: 'review', section: 'Review Mode', keys: [' '], label: 'Space',
+    help: 'Apply last grade + next',
+    run: (e) => {
+      e.preventDefault();
+      return repeatGradeAndAdvance();
+    },
+  },
+  {
+    mode: 'review', section: 'Review Mode', keys: ['a'], label: 'a',
+    help: 'Toggle all / not yet known',
+    run: () => reader.review.toggleFilter(),
+  },
+  {
+    mode: 'review', section: 'Review Mode', keys: ['Escape'], label: 'Esc',
+    help: 'Exit review mode',
+    run: (e) => {
+      e.preventDefault();
+      exitReview();
+    },
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['t', 'T'], label: 'T',
+    help: 'Table of contents', letter: true, needsBook: true,
+    run: () => togglePanel('toc'),
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['k', 'K'], label: 'K',
+    help: 'Mark chapter as known', letter: true, needsClosedPanels: true, needsBook: true,
+    run: () => markChapterKnown(),
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['v', 'V'], label: 'V',
+    help: 'Vocabulary panel', letter: true,
+    run: () => togglePanel('vocab'),
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['f', 'F'], label: 'F',
+    help: 'Focus mode', letter: true, needsBook: true,
+    run: () => toggleFocusMode(),
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['r', 'R'], label: 'R',
+    help: 'Reference pane', letter: true, needsBook: true,
+    run: () => {
+      referenceOpen.value = !referenceOpen.value;
+    },
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['w', 'W'], label: 'W',
+    help: 'Close book', letter: true, needsClosedPanels: true, needsBook: true,
+    run: () => closeBook(),
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['?'], label: '?',
+    help: 'This help',
+    run: () => {
+      modal.value = modal.value === 'help' ? null : 'help';
+    },
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['Escape'], label: 'Esc',
+    help: 'Close panels and dialogs',
+    run: () => {
+      panel.value = null;
+      modal.value = null;
+    },
+  },
+];
+
+function isTextEntry(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable;
+}
+
+function matches(shortcut: Shortcut, event: KeyboardEvent): boolean {
+  return shortcut.keys.includes(event.key) && !(shortcut.letter && (event.ctrlKey || event.metaKey));
+}
+
+/**
+ * Apply a key press, in order: keys typed into a form field are left alone;
+ * an open definition popup is closed and the key does nothing else; an open
+ * dialog only reacts to Escape (and ? for help); otherwise the shortcut of
+ * the current mode runs.
+ */
+export function handleKeydown(event: KeyboardEvent): void {
+  if (isTextEntry(event.target)) return;
+  if (definition.value) {
+    definition.value = null;
+    return;
+  }
+  if (modal.value) {
+    if (event.key === 'Escape' || (event.key === '?' && modal.value === 'help')) modal.value = null;
+    return;
+  }
+  const mode = reader.review.active.value ? 'review' : 'reading';
+  const panelOpen = panel.value !== null;
+  const hasBook = reader.book.value !== null;
+  const shortcut = SHORTCUTS.find(
+    (s) => s.mode === mode && matches(s, event) && !(s.needsClosedPanels && panelOpen) && !(s.needsBook && !hasBook),
+  );
+  shortcut?.run(event);
+}

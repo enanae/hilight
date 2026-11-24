@@ -1,0 +1,111 @@
+import type { Definition, DictionaryEntry } from '../types';
+
+const MAX_PER_PART_OF_SPEECH = 3;
+const MAX_TOTAL = 6;
+
+/** Wiktionary names of the languages whose entries come under "other". */
+const OTHER_LANGUAGE_NAMES: Record<string, string> = {
+  nb: 'Norwegian Bokmål',
+  nn: 'Norwegian Nynorsk',
+  da: 'Danish',
+  sv: 'Swedish',
+  fi: 'Finnish',
+};
+
+interface Section {
+  partOfSpeech: string;
+  /** Definitions as HTML. */
+  definitions: string[];
+}
+
+/** The URL of the English Wiktionary definition endpoint; it answers for words of every language. */
+export function wiktionaryUrl(word: string): string {
+  return `https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word)}`;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function toSection(value: unknown): Section | null {
+  if (!isRecord(value)) return null;
+  const definitions = Array.isArray(value.definitions)
+    ? value.definitions.flatMap((d) =>
+        isRecord(d) && typeof d.definition === 'string' && d.definition ? [d.definition] : [],
+      )
+    : [];
+  const partOfSpeech = typeof value.partOfSpeech === 'string' ? value.partOfSpeech : '';
+  return { partOfSpeech, definitions };
+}
+
+/**
+ * The sections of a response that belong to one language. The response groups
+ * entries by the language of the headword (the definitions are in English); a
+ * few languages come under "other" with a language name. Never returns
+ * another language's entry.
+ */
+function sectionsFor(data: unknown, language: string): Section[] {
+  if (!isRecord(data)) return [];
+  const own = data[language];
+  if (Array.isArray(own) && own.length > 0) {
+    return own.flatMap((s) => toSection(s) ?? []);
+  }
+  const name = OTHER_LANGUAGE_NAMES[language];
+  const other = data.other;
+  if (name && Array.isArray(other)) {
+    return other.flatMap((s) => (isRecord(s) && s.language === name ? (toSection(s) ?? []) : []));
+  }
+  return [];
+}
+
+function parseHtml(html: string): Document {
+  return new DOMParser().parseFromString(html, 'text/html');
+}
+
+/** The text of a definition. Wiktionary embeds <style> elements in definitions; their CSS is not text. */
+function stripHtml(html: string): string {
+  const { body } = parseHtml(html);
+  for (const el of body.querySelectorAll('style, script')) el.remove();
+  return (body.textContent ?? '').replace(/\s+/g, ' ').trim();
+}
+
+/** The word named by a form-of definition, such as "desaparecer" in "third-person plural future of desaparecer". */
+function extractLemma(definitionHtml: string): string | null {
+  const link = parseHtml(definitionHtml).querySelector('.form-of-definition-link a');
+  return link?.textContent?.trim() || null;
+}
+
+function firstDefinition(sections: Section[]): string | null {
+  for (const section of sections) {
+    const first = section.definitions[0];
+    if (first) return first;
+  }
+  return null;
+}
+
+/** The entry for the word in the given language, or null when the response has none for that language. Sets `lemma` when the first definition is a form-of reference. */
+export function parseWiktionary(data: unknown, language: string, word: string): DictionaryEntry | null {
+  const sections = sectionsFor(data, language);
+  const definitions: Definition[] = [];
+  for (const section of sections) {
+    for (const html of section.definitions.slice(0, MAX_PER_PART_OF_SPEECH)) {
+      const text = stripHtml(html);
+      if (text) definitions.push({ partOfSpeech: section.partOfSpeech, text });
+    }
+  }
+  if (definitions.length === 0) return null;
+
+  const entry: DictionaryEntry = { word, phonetic: '', definitions: definitions.slice(0, MAX_TOTAL) };
+  const first = firstDefinition(sections);
+  const lemma = first && extractLemma(first);
+  if (lemma) entry.lemma = lemma;
+  return entry;
+}
+
+/** The dictionary form named by a response: the lemma of a form-of definition, the word itself when it has an entry that is not a form-of, null when the language has no entry. */
+export function lemmaFrom(data: unknown, language: string, word: string): string | null {
+  const sections = sectionsFor(data, language);
+  if (sections.length === 0) return null;
+  const first = firstDefinition(sections);
+  return (first && extractLemma(first)) || word;
+}

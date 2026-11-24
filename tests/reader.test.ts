@@ -1,0 +1,309 @@
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createReader, type Reader } from '../src/reader/reader';
+import { wordSpans } from '../src/reader/highlighter';
+import type { Book, BookLocation, Level, Section, VocabChange, WordLevel } from '../src/types';
+import type { Vocabulary } from '../src/vocab/vocabulary';
+
+beforeAll(() => {
+  // jsdom has no CSS.escape.
+  globalThis.CSS ??= { escape: (value: string) => value } as typeof CSS;
+});
+
+const SECTIONS: Array<{ html: string; blocks: string[] }> = [
+  { html: '<p>Hello world today</p><p><a href="ch3.xhtml">Onward</a> <a href="https://example.org">site</a></p>', blocks: ['Hello world today', 'Onward site'] },
+  { html: '<img src="cover.png">', blocks: [] },
+  { html: '<p id="last">Hello again</p>', blocks: ['Hello again'] },
+];
+
+function fakeBook(sections = SECTIONS) {
+  const held = new Map<number, Promise<void>>();
+  const book = {
+    title: 'T',
+    author: 'A',
+    language: 'en',
+    toc: [],
+    sectionCount: sections.length,
+    section: vi.fn(async (index: number): Promise<Section> => {
+      await held.get(index);
+      return { index, html: sections[index]!.html, css: 'p { color: red }' };
+    }),
+    textBlocks: vi.fn(async (index: number) => sections[index]!.blocks),
+    resolve: vi.fn((href: string): BookLocation | null => (href === 'ch3.xhtml' ? { sectionIndex: 2, fragment: 'last' } : null)),
+    close: vi.fn(),
+  } satisfies Book;
+  /** Make section(index) wait until the returned function is called. */
+  const hold = (index: number) => {
+    let release!: () => void;
+    held.set(index, new Promise<void>((resolve) => (release = resolve)));
+    return release;
+  };
+  return { book, hold };
+}
+
+function fakeVocabulary(initial: Record<string, Level> = {}) {
+  // Levels are kept for English only.
+  const levels = new Map(Object.entries(initial));
+  const listeners = new Set<(change: VocabChange) => void>();
+  const vocabulary = {
+    load: async () => {},
+    level: (language: string, word: string) => (language === 'en' ? (levels.get(word) ?? 0) : 0),
+    saved: () => [],
+    set: vi.fn(async (language: string, entries: WordLevel[]) => {
+      const previous = entries.map(({ word }) => ({ word, level: levels.get(word) ?? 0 }) as WordLevel);
+      if (language === 'en') for (const { word, level } of entries) levels.set(word, level);
+      for (const listener of listeners) listener({ language, entries });
+      return previous;
+    }),
+    importRows: async () => 0,
+    exportRows: () => [],
+    subscribe: (listener: (change: VocabChange) => void) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  } satisfies Vocabulary;
+  return vocabulary;
+}
+
+let vocabulary: ReturnType<typeof fakeVocabulary>;
+let onDefine: ReturnType<typeof vi.fn<(span: HTMLElement) => void>>;
+let reader: Reader;
+let host: HTMLElement;
+let scroller: HTMLElement;
+let detach: () => void;
+
+const content = () => host.shadowRoot!.querySelector<HTMLElement>('.book-content')!;
+const words = () => wordSpans(content()).map((s) => s.textContent);
+const span = (text: string) => wordSpans(content()).find((s) => s.textContent === text)!;
+const fire = (target: Element, type: string, init: MouseEventInit = {}) =>
+  target.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, ...init }));
+
+beforeEach(() => {
+  vocabulary = fakeVocabulary({ hello: 2 });
+  onDefine = vi.fn();
+  reader = createReader({ vocabulary, onDefine });
+  scroller = document.createElement('div');
+  host = document.createElement('div');
+  scroller.append(host);
+  document.body.append(scroller);
+  detach = reader.mount({ scroller, host });
+});
+
+afterEach(() => {
+  detach();
+  scroller.remove();
+  vi.useRealTimers();
+});
+
+describe('opening and showing sections', () => {
+  it('shows the first section with its words highlighted and counted', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    expect(reader.book.value).toBe(book);
+    expect(reader.sectionIndex.value).toBe(0);
+    expect(words()).toEqual(['Hello', 'world', 'today', 'Onward', 'site']);
+    expect(reader.counts.value).toEqual({ unknown: 4, learning: 0, known: 1 });
+    expect(host.shadowRoot!.querySelector('style')!.textContent).toBe('p { color: red }');
+    expect(reader.busy.value).toBe(false);
+  });
+
+  it('starts at the first section with words', async () => {
+    const { book } = fakeBook([SECTIONS[1]!, SECTIONS[0]!]);
+    await reader.open(book, 'en');
+    expect(reader.sectionIndex.value).toBe(1);
+  });
+
+  it('opens at a saved position', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en', { sectionIndex: 2, scrollFraction: 0.5 });
+    expect(reader.position()).toEqual({ sectionIndex: 2, scrollFraction: 0 });
+    expect(words()).toEqual(['Hello', 'again']);
+  });
+
+  it('renders a book opened before mount once mounted, and again after a remount', async () => {
+    detach();
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    expect(reader.sectionIndex.value).toBe(0);
+    detach = reader.mount({ scroller, host });
+    expect(words()).toHaveLength(5);
+    detach();
+    detach = reader.mount({ scroller, host });
+    expect(words()).toHaveLength(5);
+    expect(reader.counts.value.known).toBe(1);
+  });
+
+  it('shows the chapter buttons only where a section with words lies', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    const start = host.shadowRoot!.querySelector<HTMLElement>('.hl-start-banner')!;
+    const end = host.shadowRoot!.querySelector<HTMLElement>('.hl-end-banner')!;
+    await vi.waitFor(() => expect(end.hidden).toBe(false));
+    expect(start.hidden).toBe(true);
+    end.click();
+    await vi.waitFor(() => expect(reader.sectionIndex.value).toBe(2));
+    await vi.waitFor(() => expect(start.hidden).toBe(false));
+    expect(end.hidden).toBe(true);
+  });
+
+  it('close ends review, closes the book and empties the view', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    reader.startReview();
+    reader.close();
+    expect(book.close).toHaveBeenCalled();
+    expect(reader.review.active.value).toBe(false);
+    expect(reader.book.value).toBeNull();
+    expect(content().childNodes).toHaveLength(0);
+    expect(reader.counts.value).toEqual({ unknown: 0, learning: 0, known: 0 });
+  });
+
+  it('setLanguage re-highlights the shown section', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    reader.setLanguage('de');
+    expect(words()).toHaveLength(5);
+    expect(reader.counts.value).toEqual({ unknown: 5, learning: 0, known: 0 });
+  });
+});
+
+describe('navigation', () => {
+  it('pageForward at the end of a section skips the wordless section', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    await reader.pageForward();
+    expect(reader.sectionIndex.value).toBe(2);
+    await reader.pageForward();
+    expect(reader.sectionIndex.value).toBe(2);
+    await reader.pageBack();
+    expect(reader.sectionIndex.value).toBe(0);
+  });
+
+  it('goTo shows exactly the section asked for, wordless or not', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    await reader.goTo({ sectionIndex: 1, fragment: null });
+    expect(reader.sectionIndex.value).toBe(1);
+    expect(content().querySelector('img')).not.toBeNull();
+  });
+
+  it('drops a section that finishes loading after a newer navigation', async () => {
+    const { book, hold } = fakeBook();
+    await reader.open(book, 'en');
+    const release = hold(2);
+    const stale = reader.goTo({ sectionIndex: 2, fragment: null });
+    expect(reader.busy.value).toBe(true);
+    await reader.goTo({ sectionIndex: 1, fragment: null });
+    release();
+    await stale;
+    expect(reader.sectionIndex.value).toBe(1);
+    expect(words()).toEqual([]);
+    expect(reader.busy.value).toBe(false);
+  });
+
+  it('a link inside the book goes where it resolves; a web link opens a window', async () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    fire(content().querySelector('a[href^="https"]')!, 'click');
+    expect(open).toHaveBeenCalledWith('https://example.org', '_blank', 'noopener');
+    fire(span('Onward'), 'click');
+    expect(book.resolve).toHaveBeenCalledWith('ch3.xhtml', 0);
+    await vi.waitFor(() => expect(reader.sectionIndex.value).toBe(2));
+    expect(vocabulary.set).not.toHaveBeenCalled();
+    open.mockRestore();
+  });
+});
+
+describe('words and levels', () => {
+  it('a tap cycles the word and the vocabulary change repaints and recounts', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    fire(span('world'), 'click');
+    await vi.waitFor(() => expect(span('world').dataset.level).toBe('1'));
+    expect(vocabulary.set).toHaveBeenCalledWith('en', [{ word: 'world', level: 1 }]);
+    expect(reader.counts.value).toEqual({ unknown: 3, learning: 1, known: 1 });
+  });
+
+  it('ignores vocabulary changes in another language', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    await vocabulary.set('fr', [{ word: 'world', level: 2 }]);
+    expect(span('world').dataset.level).toBe('0');
+  });
+
+  it('a long press defines the word and swallows the click and context menu that follow', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    vi.useFakeTimers();
+    const word = span('world');
+    fire(word, 'pointerdown');
+    vi.advanceTimersByTime(500);
+    fire(word, 'contextmenu');
+    fire(word, 'pointerup');
+    fire(word, 'click');
+    expect(onDefine).toHaveBeenCalledTimes(1);
+    expect(onDefine).toHaveBeenCalledWith(word);
+    expect(vocabulary.set).not.toHaveBeenCalled();
+  });
+
+  it('moving during a press cancels the long press; a right-click defines', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    vi.useFakeTimers();
+    const word = span('world');
+    fire(word, 'pointerdown', { clientX: 0, clientY: 0 });
+    fire(word, 'pointermove', { clientX: 20, clientY: 0 });
+    vi.advanceTimersByTime(600);
+    expect(onDefine).not.toHaveBeenCalled();
+    const menu = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
+    word.dispatchEvent(menu);
+    expect(menu.defaultPrevented).toBe(true);
+    expect(onDefine).toHaveBeenCalledTimes(1);
+  });
+
+  it('markSectionKnown sets the words that are not known and returns their previous levels', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    const undo = await reader.markSectionKnown();
+    expect(undo).toEqual([
+      { word: 'world', level: 0 },
+      { word: 'today', level: 0 },
+      { word: 'onward', level: 0 },
+      { word: 'site', level: 0 },
+    ]);
+    expect(reader.counts.value).toEqual({ unknown: 0, learning: 0, known: 5 });
+  });
+
+  it('grade sets the level and remembers it as the last grade', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    await reader.grade(span('site'), 1);
+    expect(reader.review.lastGrade).toBe(1);
+    expect(span('site').dataset.level).toBe('1');
+  });
+});
+
+describe('review across sections', () => {
+  it('starts at the word last tapped', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    fire(span('today'), 'click');
+    expect(reader.startReview()).toBe(true);
+    expect(reader.review.focused()?.textContent).toBe('today');
+  });
+
+  it('continues into the next section with words, and back into the previous one', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    reader.startReview();
+    expect(reader.review.focused()?.textContent).toBe('world');
+    for (let i = 0; i < 3; i++) await reader.reviewMove('next');
+    expect(reader.review.focused()?.textContent).toBe('site');
+    await reader.reviewMove('next');
+    expect(reader.sectionIndex.value).toBe(2);
+    expect(reader.review.focused()?.textContent).toBe('again');
+    await reader.reviewMove('prev');
+    expect(reader.sectionIndex.value).toBe(0);
+    expect(reader.review.focused()?.textContent).toBe('site');
+  });
+});

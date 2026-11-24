@@ -1,0 +1,228 @@
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import type { ReadonlySignal, Signal } from '@preact/signals';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { reader } from '../src/app/actions';
+import { VocabPanel } from '../src/app/components/VocabPanel';
+import { language, panel, toasts } from '../src/app/state';
+import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
+import type { Book, WordLevel } from '../src/types';
+import { vocabulary } from '../src/vocab/vocabulary';
+
+vi.mock('../src/dictionary/lookup', () => ({
+  lookupWord: vi.fn(),
+  fetchLemmas: vi.fn(),
+}));
+
+vi.mock('../src/app/actions', async () => {
+  const { signal } = await import('@preact/signals');
+  return { reader: { book: signal(null) }, markChapterKnown: vi.fn() };
+});
+
+const bookSignal = reader.book as ReadonlySignal<Book | null> as Signal<Book | null>;
+
+const fakeBook: Book = {
+  title: 'Test',
+  author: 'Someone',
+  language: 'es',
+  toc: [],
+  sectionCount: 1,
+  section: async (index) => ({ index, html: '', css: '' }),
+  textBlocks: async () => ['La casa es grande. Las casas son rojas.', 'El perro come.'],
+  resolve: () => null,
+  close: () => {},
+};
+
+async function saveWords(entries: WordLevel[]): Promise<void> {
+  await vocabulary.set('es', entries);
+}
+
+/** The level button of a listed word. */
+function row(word: string): HTMLElement {
+  const text = screen.getByText(word, { selector: '.vb-word-text' });
+  return text.closest('button') as HTMLElement;
+}
+
+function filterButton(label: string): HTMLElement {
+  return screen.getByText(label, { selector: '.vocab-lvl-btn' });
+}
+
+function listedWords(): string[] {
+  return Array.from(document.querySelectorAll('.vb-word-text'), (el) => el.textContent ?? '');
+}
+
+/** Render the panel and open it, running the effects of opening. */
+async function openPanel(): Promise<void> {
+  render(<VocabPanel />);
+  await act(() => {
+    panel.value = 'vocab';
+  });
+}
+
+beforeEach(async () => {
+  language.value = 'es';
+  await vocabulary.set('es', vocabulary.saved('es').map((w) => ({ word: w.word, level: 0 })));
+  bookSignal.value = null;
+  toasts.value = [];
+  panel.value = null;
+  vi.mocked(fetchLemmas).mockResolvedValue(new Map());
+  vi.mocked(lookupWord).mockResolvedValue({ ok: false, reason: 'not-found' });
+});
+
+afterEach(cleanup);
+
+describe('VocabPanel with saved words', () => {
+  beforeEach(() => saveWords([{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }]));
+
+  it('lists the saved words when open', async () => {
+    render(<VocabPanel />);
+    expect(document.getElementById('vocab-panel')?.classList.contains('open')).toBe(false);
+    panel.value = 'vocab';
+    await waitFor(() => expect(listedWords()).toEqual(['casa', 'perro']));
+    expect(document.getElementById('vocab-panel')?.classList.contains('open')).toBe(true);
+    expect(screen.getByText('No book open')).toBeTruthy();
+    expect(screen.getByText('2 words')).toBeTruthy();
+    expect((screen.getByRole('checkbox') as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it('filters by level', async () => {
+    await openPanel();
+    fireEvent.click(filterButton('~'));
+    await waitFor(() => expect(listedWords()).toEqual(['casa']));
+    fireEvent.click(filterButton('?'));
+    await waitFor(() => expect(screen.getByText(/only listed with/)).toBeTruthy());
+  });
+
+  it('filters by search', async () => {
+    await openPanel();
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'PER' } });
+    await waitFor(() => expect(listedWords()).toEqual(['perro']));
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'xyz' } });
+    await waitFor(() => expect(screen.getByText(/No words matching “xyz”/)).toBeTruthy());
+  });
+
+  it('cycles the level when a row is clicked', async () => {
+    await openPanel();
+    await waitFor(() => row('perro'));
+    fireEvent.click(row('casa'));
+    await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(2));
+    await waitFor(() => expect(row('casa').querySelector('.vb-badge')?.textContent).toBe('✓'));
+    fireEvent.click(row('perro'));
+    await waitFor(() => expect(vocabulary.level('es', 'perro')).toBe(0));
+    await waitFor(() => expect(listedWords()).toEqual(['casa']));
+  });
+
+  it('forgets all words, with undo', async () => {
+    await openPanel();
+    expect((screen.getByText('Forget in book') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByText('Forget all'));
+    await waitFor(() => expect(vocabulary.saved('es')).toEqual([]));
+    await waitFor(() => expect(screen.getByText(/No vocabulary saved yet/)).toBeTruthy());
+    const toast = toasts.value.find((t) => t.kind === 'undo');
+    expect(toast?.message).toBe('Forgot 2 words');
+    await toast?.undo?.();
+    expect(vocabulary.level('es', 'casa')).toBe(1);
+    expect(vocabulary.level('es', 'perro')).toBe(2);
+  });
+
+  it('shows the first 300 groups and more on request', async () => {
+    await saveWords(Array.from({ length: 650 }, (_, i) => ({ word: `w${String(i).padStart(3, '0')}`, level: 1 })));
+    await openPanel();
+    await waitFor(() => expect(listedWords()).toHaveLength(300));
+    fireEvent.click(screen.getByText(/Show more/));
+    await waitFor(() => expect(listedWords()).toHaveLength(600));
+  });
+
+  it('reports a failed import', async () => {
+    await openPanel();
+    const input = document.querySelector('.vocab-import-input') as HTMLInputElement;
+    const file = new File(['not json'], 'vocab.json', { type: 'application/json' });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fireEvent.change(input, { target: { files: [file] } });
+    await waitFor(() =>
+      expect(toasts.value.find((t) => t.kind === 'error')?.message).toBe('Import failed. Make sure the file is valid JSON.'),
+    );
+  });
+});
+
+describe('VocabPanel grouping', () => {
+  beforeEach(async () => {
+    await saveWords([{ word: 'casa', level: 1 }, { word: 'casas', level: 1 }, { word: 'perro', level: 2 }]);
+    vi.mocked(fetchLemmas).mockResolvedValue(new Map([['casa', 'casa'], ['casas', 'casa'], ['perro', 'perro']]));
+  });
+
+  it('groups words by the fetched dictionary forms', async () => {
+    await openPanel();
+    await waitFor(() => expect(document.querySelector('.vb-group-stem')?.textContent).toBe('casa'));
+    expect(document.querySelector('.vb-group-count')?.textContent).toBe('2');
+    expect(screen.getByText('3 words · 1 group')).toBeTruthy();
+  });
+
+  it('marks the visible words of a group, with undo', async () => {
+    await openPanel();
+    await waitFor(() => screen.getByTitle('Mark group as known'));
+    fireEvent.click(screen.getByTitle('Mark group as known'));
+    await waitFor(() => expect(vocabulary.level('es', 'casas')).toBe(2));
+    expect(vocabulary.level('es', 'casa')).toBe(2);
+    const toast = toasts.value.find((t) => t.kind === 'undo');
+    expect(toast?.message).toBe('Marked 2 words');
+    await toast?.undo?.();
+    expect(vocabulary.level('es', 'casas')).toBe(1);
+  });
+});
+
+describe('VocabPanel with a book open', () => {
+  beforeEach(async () => {
+    await saveWords([{ word: 'casa', level: 1 }, { word: 'lejos', level: 2 }]);
+    bookSignal.value = fakeBook;
+  });
+
+  it('lists every word of the book with its level', async () => {
+    await openPanel();
+    await waitFor(() => expect(screen.getByText('11 unique')).toBeTruthy());
+    expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(true);
+    expect(listedWords()).toContain('grande');
+    expect(listedWords()).not.toContain('lejos');
+    expect(row('grande').querySelector('.vb-badge')?.textContent).toBe('?');
+    fireEvent.click(filterButton('?'));
+    await waitFor(() => expect(listedWords()).not.toContain('casa'));
+  });
+
+  it('shows the saved words again when "In this book" is unchecked', async () => {
+    await openPanel();
+    await waitFor(() => screen.getByText('11 unique'));
+    fireEvent.click(screen.getByRole('checkbox'));
+    await waitFor(() => expect(listedWords()).toEqual(['casa', 'lejos']));
+  });
+
+  it('forgets the saved words of the book', async () => {
+    await openPanel();
+    await waitFor(() => screen.getByText('11 unique'));
+    fireEvent.click(screen.getByText('Forget in book'));
+    await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(0));
+    expect(vocabulary.level('es', 'lejos')).toBe(2);
+  });
+
+  it('shows the definition and examples of an expanded word, and re-fetches it', async () => {
+    vi.mocked(lookupWord).mockResolvedValue({
+      ok: true,
+      entry: {
+        word: 'casas',
+        phonetic: '',
+        definitions: [{ partOfSpeech: 'noun', text: 'plural of casa' }],
+        lemma: 'casa',
+        lemmaDefinitions: [{ partOfSpeech: 'noun', text: 'house' }],
+      },
+    });
+    await openPanel();
+    await waitFor(() => row('casas'));
+    const expand = row('casas').parentElement?.querySelector('.vb-expand-btn') as HTMLElement;
+    fireEvent.click(expand);
+    await waitFor(() => expect(screen.getByText('plural of casa')).toBeTruthy());
+    expect(screen.getByText('house')).toBeTruthy();
+    const bold = await screen.findByText('casas', { selector: 'strong' });
+    expect(bold.closest('.vb-sentence')?.textContent).toBe('“Las casas son rojas.”');
+    expect(lookupWord).toHaveBeenLastCalledWith('es', 'casas', { fresh: false });
+    fireEvent.click(screen.getByText(/Re-fetch/));
+    await waitFor(() => expect(lookupWord).toHaveBeenLastCalledWith('es', 'casas', { fresh: true }));
+  });
+});

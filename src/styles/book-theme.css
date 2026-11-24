@@ -1,0 +1,72 @@
+/* The app's theme for a book section inside a shadow root, in the reader and
+   the reference pane. Books ship their own colours: the ID selector and
+   !important outrank the book's rules, even its !important ones. The colour
+   tokens and --hl-font-size inherit from the app's page. */
+:host {
+  display: block;
+}
+.book-content {
+  box-sizing: border-box;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 2rem;
+  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  font-size: var(--hl-font-size, 16px);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+#hilight-dark-theme,
+#hilight-dark-theme *:not(.hl-word) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+/* Books size text in rem or em, which would compound or ignore the reader's size. */
+#hilight-dark-theme p,
+#hilight-dark-theme li,
+#hilight-dark-theme td,
+#hilight-dark-theme th,
+#hilight-dark-theme blockquote,
+#hilight-dark-theme span:not(.hl-word) {
+  font-size: inherit !important;
+}
+#hilight-dark-theme a,
+#hilight-dark-theme a:link,
+#hilight-dark-theme a:visited,
+#hilight-dark-theme a:active {
+  color: var(--link) !important;
+  text-decoration: underline;
+}
+.book-content img,
+.book-content svg,
+.book-content video,
+.book-content canvas {
+  max-width: 100%;
+  height: auto;
+}
+
+/* "Previous chapter" / "Next chapter" buttons above and below the text. */
+.hl-start-banner,
+.hl-end-banner {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 12px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: 600 14px system-ui, sans-serif;
+  cursor: pointer;
+}
+.hl-start-banner[hidden],
+.hl-end-banner[hidden] {
+  display: none;
+}
+.hl-start-banner:hover,
+.hl-end-banner:hover {
+  color: var(--unknown);
+}

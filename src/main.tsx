@@ -1,0 +1,31 @@
+import './styles/style.css';
+import './styles/vocab-panel.css';
+import { effect, untracked } from '@preact/signals';
+import { render } from 'preact';
+import { App } from './app/App';
+import { loadVocabulary, reader, restoreLastBook, saveReadingPosition } from './app/actions';
+import { showError } from './app/state';
+
+// The one place that reports failed async work; handlers do not catch their own errors.
+window.addEventListener('unhandledrejection', (event) => {
+  console.error('[hilight] unhandled async error:', event.reason);
+  showError('Something went wrong. Check the console for details.');
+});
+
+// Keep the reading position, so that a reload reopens the book where it was left.
+window.addEventListener('pagehide', saveReadingPosition);
+window.addEventListener('visibilitychange', saveReadingPosition);
+effect(() => {
+  void reader.sectionIndex.value;
+  untracked(saveReadingPosition);
+});
+
+async function start(): Promise<void> {
+  const root = document.querySelector('#app');
+  if (!root) throw new Error('index.html has no #app element');
+  render(<App />, root);
+  await loadVocabulary();
+  await restoreLastBook();
+}
+
+void start();

@@ -1,10 +1,18 @@
 #!/usr/bin/env node
 /**
  * Generates a test epub with sample text in multiple languages:
- * English, Spanish, Korean, Arabic, and Chinese.
+ * English, Spanish, Korean, Arabic, and Chinese. The English chapter also
+ * holds an image and a link into the Spanish chapter.
+ * Run from the repository root: node scripts/make-test-epub.js
  */
-import JSZip from 'jszip';
+import { strToU8, zipSync } from 'fflate';
 import { writeFileSync, mkdirSync } from 'fs';
+
+/** A 1x1 PNG. */
+const DOT_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
 
 const chapters = [
   {
@@ -13,12 +21,14 @@ const chapters = [
     body: `<h2>The Garden</h2>
 <p>The old woman walked slowly through her garden every morning. She loved the way the sunlight filtered through the tall oak trees and made patterns on the ground. Her roses were blooming beautifully this year, filling the air with a sweet fragrance that reminded her of childhood summers.</p>
 <p>She picked a handful of ripe tomatoes from the vine and placed them carefully in her basket. The neighbors often stopped by to admire her flowers and vegetables. She always sent them home with something fresh from the garden.</p>
-<p>"There is nothing quite like growing your own food," she would say with a warm smile. "It teaches you patience and rewards you with flavor that no store can match."</p>`,
+<p>"There is nothing quite like growing your own food," she would say with a warm smile. "It teaches you patience and rewards you with flavor that no store can match."</p>
+<p><img src="images/dot.png" alt="A small dot"/></p>
+<p>Next: <a href="spanish.xhtml#market">the market</a>.</p>`,
   },
   {
     id: 'spanish',
     title: 'Spanish (Español)',
-    body: `<h2>El Mercado</h2>
+    body: `<h2 id="market">El Mercado</h2>
 <p>Cada domingo por la mañana, María caminaba hasta el mercado del pueblo. Las calles estaban llenas de colores y olores maravillosos. Los vendedores gritaban los precios de sus frutas y verduras frescas mientras la gente pasaba entre los puestos.</p>
 <p>A ella le gustaba comprar naranjas de Valencia y aceitunas negras del sur. También buscaba queso fresco de cabra y pan recién horneado. El panadero siempre le guardaba una barra especial porque sabía que era su cliente más fiel.</p>
 <p>"Buenos días, María. Aquí tienes tu pan favorito," decía él con una sonrisa amable. Ella le agradecía y continuaba su recorrido por el mercado, disfrutando de cada momento.</p>`,
@@ -49,14 +59,13 @@ const chapters = [
   },
 ];
 
-async function build() {
-  const zip = new JSZip();
-
-  // mimetype must be first and uncompressed
-  zip.file('mimetype', 'application/epub+zip', { compression: 'STORE' });
+function build() {
+  // mimetype must be first and uncompressed; object order is zip order.
+  const files = { mimetype: [strToU8('application/epub+zip'), { level: 0 }] };
+  const file = (path, text) => { files[path] = strToU8(text); };
 
   // Container
-  zip.file('META-INF/container.xml', `<?xml version="1.0" encoding="UTF-8"?>
+  file('META-INF/container.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
   <rootfiles>
     <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
@@ -69,7 +78,7 @@ async function build() {
   ).join('\n');
   const spine = chapters.map(c => `    <itemref idref="${c.id}"/>`).join('\n');
 
-  zip.file('OEBPS/content.opf', `<?xml version="1.0" encoding="UTF-8"?>
+  file('OEBPS/content.opf', `<?xml version="1.0" encoding="UTF-8"?>
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
     <dc:identifier id="uid">hilight-test-multilingual</dc:identifier>
@@ -80,6 +89,7 @@ async function build() {
   </metadata>
   <manifest>
     <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+    <item id="dot" href="images/dot.png" media-type="image/png"/>
 ${manifest}
   </manifest>
   <spine>
@@ -92,7 +102,7 @@ ${spine}
     `      <li><a href="${c.id}.xhtml">${c.title}</a></li>`
   ).join('\n');
 
-  zip.file('OEBPS/nav.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
+  file('OEBPS/nav.xhtml', `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
 <head><title>Table of Contents</title></head>
@@ -108,7 +118,7 @@ ${navItems}
 
   // Chapter files
   for (const ch of chapters) {
-    zip.file(`OEBPS/${ch.id}.xhtml`, `<?xml version="1.0" encoding="UTF-8"?>
+    file(`OEBPS/${ch.id}.xhtml`, `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -125,10 +135,12 @@ ${ch.body}
 </html>`);
   }
 
-  const buf = await zip.generateAsync({ type: 'nodebuffer', mimeType: 'application/epub+zip' });
+  files['OEBPS/images/dot.png'] = DOT_PNG;
+
+  const buf = zipSync(files);
   mkdirSync('public', { recursive: true });
   writeFileSync('public/test-multilingual.epub', buf);
   console.log('Created public/test-multilingual.epub');
 }
 
-build().catch(console.error);
+build();

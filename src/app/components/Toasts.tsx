@@ -1,0 +1,32 @@
+import { dismissToast, showError, toasts } from '../state';
+import type { Toast } from '../state';
+
+function undo(toast: Toast): void {
+  dismissToast(toast);
+  toast.undo?.().catch((error: unknown) => {
+    console.error('[hilight] undo failed:', error);
+    showError('Undo failed. Check the console for details.');
+  });
+}
+
+/** The error toast and the undo toast. */
+export function Toasts() {
+  return (
+    <>
+      {toasts.value.map((toast) =>
+        toast.kind === 'error' ? (
+          <div key={toast} class="error-toast" role="alert">
+            {toast.message}
+          </div>
+        ) : (
+          <div key={toast} class="undo-toast" role="status">
+            <span>{toast.message}</span>
+            <button type="button" class="undo-btn" onClick={() => undo(toast)}>
+              Undo
+            </button>
+          </div>
+        ),
+      )}
+    </>
+  );
+}

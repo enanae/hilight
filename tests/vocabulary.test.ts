@@ -1,0 +1,256 @@
+import { IDBFactory } from 'fake-indexeddb';
+import { openDB } from 'idb';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  clearBook,
+  closeDatabases,
+  deleteLemma,
+  getDefinition,
+  getLemmas,
+  loadBook,
+  putDefinition,
+  putLemmas,
+  saveBook,
+  saveBookPosition,
+} from '../src/vocab/db';
+import { createVocabulary } from '../src/vocab/vocabulary';
+import type { DictionaryEntry } from '../src/types';
+
+beforeEach(async () => {
+  await closeDatabases();
+  indexedDB = new IDBFactory();
+});
+
+describe('vocabulary', () => {
+  it('reports level 0 for unsaved words and unloaded languages', async () => {
+    const vocab = createVocabulary();
+    expect(vocab.level('es', 'hola')).toBe(0);
+    await vocab.load('es');
+    expect(vocab.level('es', 'hola')).toBe(0);
+    expect(vocab.saved('es')).toEqual([]);
+  });
+
+  it('sets levels and reads them synchronously', async () => {
+    const vocab = createVocabulary();
+    await vocab.set('es', [{ word: 'hola', level: 1 }, { word: 'adios', level: 2 }]);
+    expect(vocab.level('es', 'hola')).toBe(1);
+    expect(vocab.level('es', 'adios')).toBe(2);
+    expect(vocab.level('fr', 'hola')).toBe(0);
+    expect(vocab.saved('es')).toEqual([{ word: 'hola', level: 1 }, { word: 'adios', level: 2 }]);
+  });
+
+  it('returns previous levels that undo the call', async () => {
+    const vocab = createVocabulary();
+    await vocab.set('es', [{ word: 'hola', level: 1 }]);
+    const undo = await vocab.set('es', [{ word: 'hola', level: 2 }, { word: 'gato', level: 1 }]);
+    expect(undo).toEqual([{ word: 'hola', level: 1 }, { word: 'gato', level: 0 }]);
+    await vocab.set('es', undo);
+    expect(vocab.saved('es')).toEqual([{ word: 'hola', level: 1 }]);
+  });
+
+  it('forgets a word at level 0', async () => {
+    const vocab = createVocabulary();
+    await vocab.set('es', [{ word: 'hola', level: 2 }]);
+    await vocab.set('es', [{ word: 'hola', level: 0 }]);
+    expect(vocab.level('es', 'hola')).toBe(0);
+    expect(vocab.exportRows('es')).toEqual([]);
+
+    const fresh = createVocabulary();
+    await fresh.load('es');
+    expect(fresh.saved('es')).toEqual([]);
+  });
+
+  it('persists across instances', async () => {
+    await createVocabulary().set('es', [{ word: 'hola', level: 2 }]);
+    const fresh = createVocabulary();
+    await fresh.load('es');
+    expect(fresh.level('es', 'hola')).toBe(2);
+  });
+
+  it('shares one read between concurrent loads', async () => {
+    const vocab = createVocabulary();
+    await Promise.all([vocab.load('es'), vocab.load('es')]);
+    await vocab.load('es');
+    expect(vocab.saved('es')).toEqual([]);
+  });
+
+  it('notifies once per call, only with what changed', async () => {
+    const vocab = createVocabulary();
+    const listener = vi.fn();
+    vocab.subscribe(listener);
+    await vocab.set('es', [{ word: 'a', level: 1 }, { word: 'b', level: 2 }]);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledWith({ language: 'es', entries: [{ word: 'a', level: 1 }, { word: 'b', level: 2 }] });
+  });
+
+  it('skips unchanged entries and does not notify when nothing changed', async () => {
+    const vocab = createVocabulary();
+    await vocab.set('es', [{ word: 'a', level: 1 }]);
+    const listener = vi.fn();
+    vocab.subscribe(listener);
+    expect(await vocab.set('es', [{ word: 'a', level: 1 }, { word: 'zzz', level: 0 }])).toEqual([]);
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('stops notifying after unsubscribe', async () => {
+    const vocab = createVocabulary();
+    const listener = vi.fn();
+    const unsubscribe = vocab.subscribe(listener);
+    unsubscribe();
+    await vocab.set('es', [{ word: 'a', level: 1 }]);
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it('stores rows in the shape the old app used', async () => {
+    await createVocabulary().set('es', [{ word: 'hola', level: 2 }]);
+    const db = await openDB('hilight-vocab', 3);
+    expect(db.version).toBe(3);
+    expect(Array.from(db.objectStoreNames).sort()).toEqual(['definition-cache', 'lemma-cache', 'words']);
+    expect(await db.getAll('words')).toEqual([{ language: 'es', word: 'hola', level: 2 }]);
+    expect(await db.getAllFromIndex('words', 'by_level', ['es', 2])).toHaveLength(1);
+    db.close();
+  });
+
+  it('reads rows written by the old app', async () => {
+    const old = await openDB('hilight-vocab', 3, {
+      upgrade(db) {
+        const words = db.createObjectStore('words', { keyPath: ['language', 'word'] });
+        words.createIndex('by_language', 'language');
+        words.createIndex('by_level', ['language', 'level']);
+        db.createObjectStore('lemma-cache', { keyPath: ['language', 'word'] }).createIndex('by_language', 'language');
+        db.createObjectStore('definition-cache', { keyPath: ['language', 'word'] });
+      },
+    });
+    await old.put('words', { language: 'es', word: 'hola', level: 1 });
+    old.close();
+
+    const vocab = createVocabulary();
+    await vocab.load('es');
+    expect(vocab.level('es', 'hola')).toBe(1);
+  });
+});
+
+describe('importRows', () => {
+  it('rejects a value that is not an array', async () => {
+    await expect(createVocabulary().importRows({ language: 'es' })).rejects.toThrow();
+  });
+
+  it('stores valid rows, skips invalid ones, and counts what it stored', async () => {
+    const vocab = createVocabulary();
+    const stored = await vocab.importRows([
+      { language: 'es', word: 'hola', level: 1 },
+      { language: 'es', word: 'gato', level: 0 },
+      { language: 'es', word: 'perro', level: 3 },
+      { language: 'es', level: 1 },
+      { language: 5, word: 'x', level: 1 },
+      null,
+      'text',
+      { language: 'fr', word: 'chat', level: 2, extra: true },
+    ]);
+    expect(stored).toBe(2);
+
+    const fresh = createVocabulary();
+    await fresh.load('es');
+    await fresh.load('fr');
+    expect(fresh.saved('es')).toEqual([{ word: 'hola', level: 1 }]);
+    expect(fresh.exportRows('fr')).toEqual([{ language: 'fr', word: 'chat', level: 2 }]);
+  });
+
+  it('updates a loaded language in memory and leaves others to the database', async () => {
+    const vocab = createVocabulary();
+    await vocab.load('es');
+    await vocab.importRows([
+      { language: 'es', word: 'hola', level: 2 },
+      { language: 'fr', word: 'chat', level: 1 },
+    ]);
+    expect(vocab.level('es', 'hola')).toBe(2);
+    expect(vocab.level('fr', 'chat')).toBe(0);
+    await vocab.load('fr');
+    expect(vocab.level('fr', 'chat')).toBe(1);
+  });
+
+  it('notifies once per language', async () => {
+    const vocab = createVocabulary();
+    const listener = vi.fn();
+    vocab.subscribe(listener);
+    await vocab.importRows([
+      { language: 'es', word: 'a', level: 1 },
+      { language: 'fr', word: 'b', level: 1 },
+      { language: 'es', word: 'c', level: 2 },
+    ]);
+    expect(listener).toHaveBeenCalledTimes(2);
+    expect(listener).toHaveBeenCalledWith({
+      language: 'es',
+      entries: [{ word: 'a', level: 1 }, { word: 'c', level: 2 }],
+    });
+  });
+});
+
+describe('caches', () => {
+  it('stores lemmas, including "no entry" as null, and deletes one', async () => {
+    await putLemmas('es', new Map([['corriendo', 'correr'], ['xyz', null]]));
+    expect(await getLemmas('es')).toEqual(new Map([['corriendo', 'correr'], ['xyz', null]]));
+    await deleteLemma('es', 'xyz');
+    expect(Array.from(await getLemmas('es'))).toEqual([['corriendo', 'correr']]);
+    expect((await getLemmas('fr')).size).toBe(0);
+  });
+
+  it('ignores lemma rows written without the rules tag', async () => {
+    const old = await openDB('hilight-vocab', 3, {
+      upgrade(db) {
+        db.createObjectStore('words', { keyPath: ['language', 'word'] });
+        db.createObjectStore('lemma-cache', { keyPath: ['language', 'word'] }).createIndex('by_language', 'language');
+        db.createObjectStore('definition-cache', { keyPath: ['language', 'word'] });
+      },
+    });
+    await old.put('lemma-cache', { language: 'es', word: 'viejo', lemma: null });
+    old.close();
+    expect((await getLemmas('es')).size).toBe(0);
+  });
+
+  it('returns a definition only for the source that cached it', async () => {
+    const entry: DictionaryEntry = { word: 'hola', phonetic: '', definitions: [{ partOfSpeech: 'intj', text: 'hello' }] };
+    await putDefinition('es', 'hola', 'wiktionary', entry);
+    expect(await getDefinition('es', 'hola', 'wiktionary')).toEqual(entry);
+    expect(await getDefinition('es', 'hola', 'custom:x')).toBeNull();
+    expect(await getDefinition('es', 'adios', 'wiktionary')).toBeNull();
+  });
+
+  it('does not return a definition cached in the old shape', async () => {
+    const old = await openDB('hilight-vocab', 3, {
+      upgrade(db) {
+        db.createObjectStore('words', { keyPath: ['language', 'word'] });
+        db.createObjectStore('lemma-cache', { keyPath: ['language', 'word'] }).createIndex('by_language', 'language');
+        db.createObjectStore('definition-cache', { keyPath: ['language', 'word'] });
+      },
+    });
+    await old.put('definition-cache', {
+      language: 'es',
+      word: 'hola',
+      source: 'wiktionary',
+      definition: { word: 'hola', phonetic: '', definitions: [{ partOfSpeech: 'intj', definition: 'hello' }] },
+    });
+    old.close();
+    expect(await getDefinition('es', 'hola', 'wiktionary')).toBeNull();
+  });
+});
+
+describe('saved book', () => {
+  it('returns null before anything is saved', async () => {
+    expect(await loadBook()).toBeNull();
+  });
+
+  it('saves, updates the position, and clears', async () => {
+    await saveBook({ file: new Blob(['epub']), name: 'a.epub', sectionIndex: 0, scrollFraction: 0 });
+    await saveBookPosition(3, 0.5);
+    const book = await loadBook();
+    expect(book).toMatchObject({ name: 'a.epub', sectionIndex: 3, scrollFraction: 0.5 });
+    await clearBook();
+    expect(await loadBook()).toBeNull();
+  });
+
+  it('ignores a position update when no book is saved', async () => {
+    await saveBookPosition(2, 0.1);
+    expect(await loadBook()).toBeNull();
+  });
+});

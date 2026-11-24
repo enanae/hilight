@@ -1,0 +1,98 @@
+/**
+ * The types that cross module boundaries. Each module's own file documents
+ * its behaviour; this file fixes the shapes they exchange.
+ */
+
+/** How well a word is known. Level 0 is the default and is never stored. */
+export type Level = 0 | 1 | 2;
+export const UNKNOWN = 0 satisfies Level;
+export const LEARNING = 1 satisfies Level;
+export const KNOWN = 2 satisfies Level;
+
+/** A normalised word and its level, within one language. */
+export interface WordLevel {
+  word: string;
+  level: Level;
+}
+
+/** A stored word: one row of the "words" store and of an export file. */
+export interface VocabRow {
+  language: string;
+  word: string;
+  level: 1 | 2;
+}
+
+/** Sent to subscribers after levels changed in one language. */
+export interface VocabChange {
+  language: string;
+  entries: WordLevel[];
+}
+
+// ─── Books ───────────────────────────────────────────────────────────
+
+/** A place in a book: a spine section and optionally an element id in it. */
+export interface BookLocation {
+  sectionIndex: number;
+  fragment: string | null;
+}
+
+export interface TocItem {
+  label: string;
+  /** Null when the entry points at a file that is not in the spine. */
+  location: BookLocation | null;
+  children: TocItem[];
+}
+
+/** One spine section, sanitised and ready to insert into the page. */
+export interface Section {
+  index: number;
+  /** Inner HTML of the section's body: no scripts, no event handlers, images as blob URLs. */
+  html: string;
+  /** The section's own stylesheets, concatenated, without @import and url(). */
+  css: string;
+}
+
+export interface Book {
+  title: string;
+  author: string;
+  /** Primary language subtag from the metadata ("es" for "es-MX"), or null. */
+  language: string | null;
+  toc: TocItem[];
+  sectionCount: number;
+  section(index: number): Promise<Section>;
+  /**
+   * The section's text, one string per block of text (paragraph, heading,
+   * list item, table cell ...), in document order, whitespace collapsed,
+   * empty blocks dropped.
+   */
+  textBlocks(index: number): Promise<string[]>;
+  /** Where a link found in a section leads, or null for an external or dead link. */
+  resolve(href: string, fromSection: number): BookLocation | null;
+  /** Release the blob URLs made for the book's images. */
+  close(): void;
+}
+
+// ─── Dictionary ──────────────────────────────────────────────────────
+
+export interface Definition {
+  partOfSpeech: string;
+  text: string;
+}
+
+export interface DictionaryEntry {
+  word: string;
+  phonetic: string;
+  definitions: Definition[];
+  /** Set when the word is an inflected form: its dictionary form and that form's definitions. */
+  lemma?: string;
+  lemmaDefinitions?: Definition[];
+}
+
+export type LookupResult =
+  | { ok: true; entry: DictionaryEntry }
+  | { ok: false; reason: 'offline' | 'not-found' };
+
+/** Per-language dictionary choice; absent means Wiktionary. */
+export interface DictionarySetting {
+  customUrl: string;
+}

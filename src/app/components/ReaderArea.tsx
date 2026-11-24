@@ -1,0 +1,61 @@
+import { useLayoutEffect, useRef } from 'preact/hooks';
+import { reader, toggleFocusMode } from '../actions';
+import { focusMode, fontSize, modal, referenceOpen, referenceSplit, togglePanel } from '../state';
+import { BottomBar } from './BottomBar';
+import { ReferencePane } from './ReferencePane';
+import { Toolbar } from './Toolbar';
+
+/**
+ * The reading screen. It stays mounted while no book is open (hidden), so
+ * the reader has its elements before a book is restored.
+ */
+export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): void }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+
+  // A layout effect runs during render(), before main.tsx restores the last book.
+  useLayoutEffect(() => reader.mount({ scroller: scroller.current!, host: host.current! }), []);
+
+  const split = referenceOpen.value && !focusMode.value ? referenceSplit.value : null;
+
+  return (
+    <div id="reader-area" class={open ? 'reader-area open' : 'reader-area'}>
+      <div id="focus-bar" class="focus-bar">
+        <button type="button" id="btn-exit-focus" class="toolbar-btn" title="Show menus (F)" onClick={toggleFocusMode}>
+          ←<span class="btn-label">Back</span>
+        </button>
+        <button type="button" id="btn-focus-vocab" class="toolbar-btn" title="Vocabulary (V)" onClick={() => togglePanel('vocab')}>
+          📚<span class="btn-label">Vocab</span>
+        </button>
+        <button
+          type="button"
+          id="btn-focus-help"
+          class="toolbar-btn"
+          title="Help (?)"
+          onClick={() => (modal.value = modal.value === 'help' ? null : 'help')}
+        >
+          ?<span class="btn-label">Help</span>
+        </button>
+      </div>
+      <Toolbar onOpenBook={onOpenBook} />
+      <div
+        id="reader-content-area"
+        class={referenceOpen.value ? 'reader-content-area ref-open' : 'reader-content-area'}
+        style={{ '--hl-font-size': `${fontSize.value}px` }}
+      >
+        <div class="main-reader-pane" style={split === null ? undefined : { flex: `0 0 ${split * 100}%` }}>
+          <div class="epub-viewer">
+            <div ref={scroller} class="epub-scroller">
+              <div ref={host} />
+            </div>
+            <div class={reader.busy.value ? 'hl-loading-overlay visible' : 'hl-loading-overlay'} aria-hidden="true">
+              <div class="hl-loading-spinner" />
+            </div>
+          </div>
+          <BottomBar />
+        </div>
+        {referenceOpen.value && <ReferencePane />}
+      </div>
+    </div>
+  );
+}

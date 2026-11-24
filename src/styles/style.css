@@ -1,0 +1,1333 @@
+@import './theme-tokens.css';
+
+/* === Reset & Base === */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh; /* dynamic viewport height — respects mobile browser chrome */
+  overflow: hidden;
+}
+
+/* The app's root element; its children lay out as #app's own. */
+.app {
+  display: contents;
+}
+
+/* === Header === */
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--accent);
+  text-shadow: 0 0 12px var(--accent-glow);
+  line-height: 1.1;
+}
+
+.version {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  color: var(--text-muted);
+  text-shadow: none;
+  line-height: 1;
+}
+
+.tagline {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.header-label select {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.header-label select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-dim);
+}
+
+#lang-select {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#lang-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-dim);
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.icon-btn:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* === Focus-visible for keyboard navigation === */
+.toolbar-btn:focus-visible,
+.icon-btn:focus-visible,
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.toc-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.header-label select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-dim);
+}
+
+/* === Stats === */
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.stat-unknown { color: var(--unknown); background: var(--unknown-bg); }
+.stat-learning { color: var(--learning); background: var(--learning-bg); }
+.stat-known { color: var(--known); background: var(--known-bg); }
+.stat-saved { color: var(--text-muted); background: rgba(255,255,255,0.05); }
+
+/* === Main Area === */
+.main-area {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+/* === Upload Area === */
+.upload-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.upload-browse {
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.upload-area.hidden {
+  display: none;
+}
+
+.upload-area:hover, .upload-area.drag-over {
+  background: var(--accent-dim);
+}
+
+.upload-content {
+  text-align: center;
+  padding: 40px;
+  max-width: 520px;
+}
+
+.upload-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  filter: grayscale(0.3);
+}
+
+.upload-content h2 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  color: var(--text);
+}
+
+.upload-content p {
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.upload-hint {
+  margin-top: 24px;
+  padding: 16px 24px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14px;
+}
+
+.upload-hint p {
+  margin-bottom: 10px;
+}
+
+.demo-word {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.demo-unknown {
+  background: var(--unknown-bg);
+  border-bottom: 2px solid var(--unknown);
+  color: var(--unknown);
+}
+
+.demo-learning {
+  background: var(--learning-bg);
+  border-bottom: 2px solid var(--learning);
+  color: var(--learning);
+}
+
+.demo-known {
+  color: var(--text-muted);
+}
+
+.hint-secondary {
+  margin-top: 10px;
+  margin-bottom: 0 !important;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.hint-secondary strong {
+  color: var(--accent);
+}
+
+.upload-gutenberg {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.upload-gutenberg a {
+  color: var(--accent);
+  text-decoration: underline;
+  transition: color 0.15s;
+}
+
+.upload-gutenberg a:hover {
+  color: #c084fc;
+}
+
+/* Hide the header while a book is open; its controls set up a session. */
+.app:has(.reader-area.open) .app-header {
+  display: none;
+}
+
+/* === Reader === */
+.reader-area {
+  display: none;
+  flex-direction: column;
+  height: 100%;
+}
+
+.reader-area.open {
+  display: flex;
+}
+
+.reader-toolbar {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolbar-nav {
+  flex: 1;
+  min-width: 0;
+}
+
+.toolbar-actions {
+  flex-shrink: 0;
+}
+
+.toolbar-overflow-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.overflow-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  margin-top: 4px;
+  min-width: 180px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  z-index: 200;
+  padding: 4px 0;
+}
+
+.overflow-menu.open {
+  display: block;
+}
+
+.overflow-item {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.overflow-item:hover {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.overflow-danger:hover {
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--danger);
+}
+
+.toolbar-btn {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.toolbar-btn:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-close-book {
+  color: var(--text-muted);
+  margin-left: 4px;
+}
+
+.btn-close-book:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: rgba(220, 38, 38, 0.1);
+}
+
+.book-title {
+  flex: 1;
+  min-width: 120px;
+  font-weight: 600;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  color: var(--text);
+}
+
+.epub-viewer {
+  position: relative;
+  flex: 1;
+  min-height: 0; /* allow flex child to shrink below content size */
+  overflow: hidden;
+  background: var(--surface-raised);
+}
+
+/* The element that scrolls the book; the reader renders into it. */
+.epub-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* === Split Layout (Reference Pane) === */
+.reader-content-area {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.main-reader-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 250px;
+  min-height: 0;
+}
+
+.ref-drag-handle {
+  display: none;
+  width: 6px;
+  cursor: col-resize;
+  background: var(--border);
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.ref-drag-handle:hover,
+.ref-drag-handle.dragging {
+  background: var(--accent);
+}
+
+.ref-pane {
+  display: none;
+  flex-direction: column;
+  min-width: 200px;
+  min-height: 0;
+  background: var(--surface-raised);
+}
+
+.reader-content-area.ref-open .ref-drag-handle {
+  display: block;
+}
+
+.reader-content-area.ref-open .ref-pane {
+  display: flex;
+}
+
+.ref-toolbar {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  gap: 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.ref-file-name {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ref-viewer {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.ref-drop-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: center;
+  line-height: 1.8;
+  transition: background 0.2s;
+}
+
+.ref-drop-zone:hover,
+.ref-drop-zone.drag-over {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+.ref-pdf {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.ref-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* "Previous chapter" / "Next chapter" above and below a reference section. */
+.ref-chapter-btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: 600 14px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.ref-chapter-btn:hover {
+  color: var(--unknown);
+}
+
+/* Prevent the PDF viewer from eating pointer events during resize */
+.ref-pane.resizing iframe {
+  pointer-events: none;
+}
+
+/* Focus mode: hide reference */
+.app.focus-mode .ref-drag-handle,
+.app.focus-mode .ref-pane {
+  display: none !important;
+}
+.app.focus-mode .main-reader-pane {
+  flex: 1 !important;
+}
+
+/* === TOC Panel === */
+.toc-panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 100%;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  box-shadow: 4px 0 24px rgba(0,0,0,0.4);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+  pointer-events: none;
+}
+
+.toc-panel.open {
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.toc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.toc-list {
+  list-style: none;
+  overflow-y: auto;
+  flex: 1;
+  padding: 8px 0;
+}
+
+.toc-list ul {
+  list-style: none;
+}
+
+.toc-link {
+  display: block;
+  width: 100%;
+  padding: 8px 16px;
+  border: none;
+  background: none;
+  text-align: left;
+  font-family: inherit;
+  color: var(--text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.toc-link:hover:enabled {
+  background: var(--accent-dim);
+  color: var(--accent);
+}
+
+/* An entry that points outside the book's reading order. */
+.toc-link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* === Modal === */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal.open {
+  display: flex;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  position: relative;
+  z-index: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  width: 90%;
+  max-width: 480px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 40px var(--accent-dim);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h2 {
+  font-size: 18px;
+  color: var(--text);
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.modal-body p {
+  color: var(--text-muted);
+}
+
+.modal-body strong {
+  color: var(--accent);
+}
+
+.modal-body label {
+  display: block;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.input-full {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14px;
+  background: var(--surface-raised);
+  color: var(--text);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input-full:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-dim);
+}
+
+.input-full::placeholder {
+  color: var(--text-muted);
+}
+
+.settings-section {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-section:last-of-type {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.settings-section h3 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.settings-label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.font-preview {
+  padding: 12px 16px;
+  margin-top: 8px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  line-height: 1.6;
+  transition: font-size 0.15s ease;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.btn-primary {
+  padding: 8px 20px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.15s;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+
+.btn-primary:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.btn-secondary {
+  padding: 8px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.15s;
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.hint {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+.hint code {
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+/* === Combined Bottom Bar (stats + hints/review) === */
+.bottom-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  max-height: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: max-height 0.2s ease, padding 0.2s ease;
+}
+
+.bottom-bar.visible {
+  max-height: 40px;
+  padding: 6px 20px;
+}
+
+.bottom-bar-stats {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.bottom-bar-stats .stat {
+  padding: 2px 6px;
+  font-size: 11px;
+}
+
+.bottom-bar-hints {
+  flex: 1;
+  text-align: center;
+}
+
+.bottom-bar-hints kbd,
+.bottom-bar-review kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.bottom-bar-review {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.review-bar-label {
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+  font-size: 11px;
+}
+
+.review-bar-keys {
+  white-space: nowrap;
+}
+
+.review-exit-btn {
+  padding: 2px 10px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.review-exit-btn:hover {
+  background: var(--accent-dim);
+}
+
+/* Visual indicator when review mode is active */
+.bottom-bar.review-active {
+  border-top-color: var(--accent);
+}
+
+/* === Help Modal === */
+.help-content {
+  max-width: 600px;
+}
+
+.help-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.help-section h3 {
+  color: var(--accent);
+  font-size: 14px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.help-keys {
+  margin: 0;
+}
+
+.help-keys dt {
+  display: inline-block;
+  min-width: 90px;
+  font-family: monospace;
+  color: var(--text);
+  font-weight: 600;
+  padding: 2px 6px;
+  background: var(--surface-raised);
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.help-keys dd {
+  display: inline;
+  margin: 0 0 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.help-keys dd::after {
+  content: '';
+  display: block;
+  margin-bottom: 6px;
+}
+
+/* Touch help section — hidden on desktop, shown on mobile */
+.help-touch {
+  display: none;
+}
+
+.help-touch h3 {
+  color: var(--accent);
+  font-size: 14px;
+  margin-bottom: 8px;
+  margin-top: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.help-touch h3:first-child {
+  margin-top: 0;
+}
+
+.help-hint {
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* === Loading Overlay === */
+.hl-loading-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 10, 15, 0.5);
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.hl-loading-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hl-loading-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* === Error Toast === */
+.error-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #dc2626;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 2000;
+  box-shadow: 0 4px 20px rgba(220, 38, 38, 0.4);
+  animation: toast-in 0.25s ease-out;
+  max-width: 90%;
+  text-align: center;
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* === Undo Toast === */
+.undo-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: var(--radius);
+  font-size: 14px;
+  z-index: 2000;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: toast-in 0.25s ease-out;
+  max-width: 90%;
+}
+
+.undo-btn {
+  padding: 4px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent-dim);
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.undo-btn:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* === Definition Popup === */
+.hl-popup {
+  position: fixed;
+  z-index: 10000;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5), 0 0 20px rgba(168, 85, 247, 0.1);
+  padding: 12px 30px 12px 16px;
+  max-width: min(340px, calc(100vw - 20px));
+  min-width: 200px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+}
+.hl-popup-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+.hl-popup-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+.hl-popup-word {
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 6px;
+  color: var(--accent);
+}
+.hl-popup-phonetic {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.hl-popup-defs {
+  margin: 0;
+  padding-left: 18px;
+}
+.hl-popup-defs li {
+  margin-bottom: 4px;
+}
+.hl-popup-defs em {
+  color: var(--text-muted);
+  font-style: italic;
+}
+.hl-popup-related {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.hl-popup-loading, .hl-popup-empty {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* === Scrollbar === */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) var(--bg);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* === Focus Mode === */
+.app.focus-mode .app-header,
+.app.focus-mode .reader-toolbar,
+.app.focus-mode .bottom-bar {
+  max-height: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+}
+
+.focus-bar {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.app.focus-mode .focus-bar {
+  display: flex;
+}
+
+/* === Responsive === */
+@media (max-width: 600px) {
+  .app-header {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .header-right {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .header-label {
+    font-size: 11px;
+  }
+
+  .header-label select {
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .tagline {
+    display: none;
+  }
+
+  .toc-panel {
+    width: 100%;
+  }
+
+  .vocab-panel {
+    width: 100%;
+  }
+
+  /* Larger touch targets for group mark buttons on mobile */
+  .vb-group-mark {
+    width: 36px;
+    height: 34px;
+    font-size: 14px;
+  }
+
+  .upload-content {
+    padding: 20px;
+  }
+
+  .upload-icon {
+    font-size: 48px;
+  }
+
+  /* Reader toolbar: tighter on mobile, labels visible */
+  .reader-toolbar {
+    padding: 6px 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-btn {
+    padding: 4px 8px;
+    font-size: 12px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Keyboard hints are useless on touch devices — hide hint/review text, keep stats */
+  .bottom-bar-hints,
+  .bottom-bar-review {
+    display: none !important;
+  }
+  .bottom-bar-stats {
+    flex: 1;
+    justify-content: center;
+  }
+
+
+  /* Hide low-frequency actions on mobile toolbar */
+  .book-title,
+  #btn-open-book,
+  #btn-ref {
+    display: none;
+  }
+
+  /* Hide reference pane on mobile */
+  .ref-drag-handle, .ref-pane {
+    display: none !important;
+  }
+
+  /* Undo toast: avoid overlap with phone gesture bars */
+  .undo-toast, .error-toast {
+    bottom: 40px;
+  }
+
+  .help-columns {
+    grid-template-columns: 1fr;
+  }
+
+  /* On mobile: show touch instructions, hide keyboard shortcuts */
+  .help-touch {
+    display: block;
+  }
+
+  .help-keyboard,
+  .help-hint {
+    display: none;
+  }
+
+  .focus-bar {
+    padding: 4px 6px;
+    gap: 6px;
+  }
+
+  /* Ensure 44px minimum touch target for focus bar buttons on mobile */
+  .focus-bar .toolbar-btn {
+    min-height: 44px;
+    min-width: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

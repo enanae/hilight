@@ -1,0 +1,319 @@
+/** The slide-in vocabulary panel: saved words or every word of the open book, grouped by dictionary form. */
+import type { JSX } from 'preact';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { fetchLemmas } from '../../dictionary/lookup';
+import { normalizeWord } from '../../text/tokenizer';
+import type { Book, Level, WordLevel } from '../../types';
+import { scanBookWords } from '../../vocab/book-scan';
+import { getLemmas, putLemmas } from '../../vocab/db';
+import { groupWords, type WordGroup } from '../../vocab/groups';
+import { vocabulary } from '../../vocab/vocabulary';
+import { markChapterKnown, reader } from '../actions';
+import { language, panel, showError, showUndo, vocabularyVersion } from '../state';
+import { WordDetail } from './vocab/WordDetail';
+import { WordList } from './vocab/WordList';
+
+/** Groups rendered at first and added by each "Show more". */
+const PAGE = 300;
+
+type Filter = 'all' | Level;
+
+const FILTERS: { value: Filter; label: string; class: string; title: string }[] = [
+  { value: 'all', label: 'All', class: '', title: 'Show all words' },
+  { value: 0, label: '?', class: ' vb-unknown', title: 'Unknown words (only with “In this book”)' },
+  { value: 1, label: '~', class: ' vb-learning', title: 'Words you are learning' },
+  { value: 2, label: '✓', class: ' vb-known', title: 'Words you know' },
+];
+
+/** A scan of one book in one language; `words` is null while it runs. */
+interface Scan {
+  book: Book;
+  language: string;
+  progress: number;
+  words: Set<string> | null;
+}
+
+/** The slide-in vocabulary panel. Always mounted; visible while `panel.value === 'vocab'`. */
+export function VocabPanel(): JSX.Element {
+  const open = panel.value === 'vocab';
+  const lang = language.value;
+  const book = reader.book.value;
+  const version = vocabularyVersion.value;
+
+  const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [inBook, setInBook] = useState(false);
+  const [limit, setLimit] = useState(PAGE);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [lemmas, setLemmas] = useState<ReadonlyMap<string, string | null>>(new Map());
+  const [scanState, setScan] = useState<Scan | null>(null);
+  const importInput = useRef<HTMLInputElement>(null);
+
+  // A scan of another book or language is stale.
+  const scan = scanState?.book === book && scanState.language === lang ? scanState : null;
+  const bookWords = scan?.words ?? null;
+  // Stays off while no book is open, whatever the checkbox last said.
+  const bookMode = inBook && book !== null;
+
+  function startScan(target: Book): void {
+    const isCurrent = (s: Scan | null): s is Scan => s?.book === target && s.language === lang;
+    setScan({ book: target, language: lang, progress: 0, words: null });
+    scanBookWords(target, lang, (progress) => setScan((s) => (isCurrent(s) ? { ...s, progress } : s)))
+      .catch(() => new Set<string>())
+      .then((words) => setScan((s) => (isCurrent(s) ? { ...s, words } : s)));
+  }
+
+  // On opening, and when the book or language changes while open: clear the search and show the book's words.
+  useEffect(() => {
+    if (!open) return;
+    setSearch('');
+    setLimit(PAGE);
+    setExpanded(null);
+    setInBook(book !== null);
+    if (book && !scan) startScan(book);
+  }, [open, book, lang]);
+
+  // Load the cached dictionary forms, then fetch the missing ones of the saved words in the background.
+  useEffect(() => {
+    if (!open) return;
+    const controller = new AbortController();
+    setLemmas(new Map());
+    getLemmas(lang)
+      .catch(() => new Map<string, string | null>())
+      .then((cached) => {
+        if (controller.signal.aborted) return;
+        setLemmas(cached);
+        const missing = vocabulary.saved(lang).map((w) => w.word).filter((word) => !cached.has(word));
+        if (missing.length === 0 || !navigator.onLine) return;
+        return fetchLemmas(lang, missing, { signal: controller.signal }).then((found) => {
+          if (controller.signal.aborted || found.size === 0) return;
+          putLemmas(lang, found).catch(() => {});
+          setLemmas((current) => new Map([...current, ...found]));
+        });
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [open, lang]);
+
+  const words = useMemo<WordLevel[]>(() => {
+    if (!bookMode) return vocabulary.saved(lang);
+    return bookWords ? Array.from(bookWords, (word) => ({ word, level: vocabulary.level(lang, word) })) : [];
+  }, [bookMode, bookWords, lang, version]);
+
+  const query = normalizeWord(search, lang);
+  const visible = useMemo(
+    () => words.filter((w) => (filter === 'all' || w.level === filter) && (!query || w.word.includes(query))),
+    [words, filter, query],
+  );
+  const groups = useMemo(() => groupWords(visible, lemmas), [visible, lemmas]);
+  const groupCount = useMemo(() => groups.filter((g) => g.words.length > 1).length, [groups]);
+
+  /** Apply level changes; returns the previous levels, or [] when saving failed. */
+  async function save(entries: WordLevel[]): Promise<WordLevel[]> {
+    try {
+      return await vocabulary.set(lang, entries);
+    } catch (error) {
+      console.error('[vocab] saving levels failed:', error);
+      showError('Could not save the change.');
+      return [];
+    }
+  }
+
+  async function setLevels(entries: WordLevel[], message: (n: number) => string): Promise<void> {
+    const previous = await save(entries);
+    if (previous.length > 0) showUndo(message(previous.length), () => vocabulary.set(lang, previous));
+  }
+
+  function markGroup(group: WordGroup, level: Level): void {
+    const entries = group.words.filter((w) => w.level !== level).map((w) => ({ word: w.word, level }));
+    if (entries.length > 0) setLevels(entries, (n) => `Marked ${n} words`);
+  }
+
+  function forget(inBookOnly: boolean): void {
+    const saved = vocabulary.saved(lang).filter((w) => !inBookOnly || bookWords?.has(w.word));
+    const entries = saved.map((w) => ({ word: w.word, level: 0 as const }));
+    setLevels(entries, (n) => (inBookOnly ? `Forgot ${n} words in book` : `Forgot ${n} words`));
+  }
+
+  function rememberLemma(word: string, lemma: string | null): void {
+    if (lemmas.get(word) === lemma && lemmas.has(word)) return;
+    setLemmas((current) => new Map(current).set(word, lemma));
+    putLemmas(lang, new Map([[word, lemma]])).catch(() => {});
+  }
+
+  function exportWords(): void {
+    const rows = vocabulary.exportRows(lang);
+    const url = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `hilight-vocab-${lang}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function importWords(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      await vocabulary.importRows(JSON.parse(await file.text()));
+    } catch (error) {
+      console.error('[vocab] import failed:', error);
+      showError('Import failed. Make sure the file is valid JSON.');
+    }
+    input.value = '';
+  }
+
+  /** Change a filter and go back to the first page. */
+  function refilter(change: () => void): void {
+    change();
+    setLimit(PAGE);
+  }
+
+  let status = '';
+  if (!book) status = 'No book open';
+  else if (scan && !scan.words) status = scan.progress > 0 ? `${Math.round(scan.progress * 100)}%` : 'Scanning…';
+  else if (scan?.words) status = scan.words.size > 0 ? `${scan.words.size} unique` : 'Scan found no words';
+
+  return (
+    <div id="vocab-panel" class={'vocab-panel' + (open ? ' open' : '')}>
+      <div class="vocab-header">
+        <strong>Vocabulary</strong>
+        <button type="button" class="toolbar-btn vocab-close-btn" aria-label="Close" onClick={() => (panel.value = null)}>
+          ✕
+        </button>
+      </div>
+      <div class="vocab-filters">
+        <input
+          type="search"
+          class="vocab-search input-full"
+          placeholder="Search words…"
+          aria-label="Search words"
+          value={search}
+          onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
+        />
+        <div class="vocab-level-btns">
+          {FILTERS.map((f) => (
+            <button
+              type="button"
+              key={f.value}
+              class={'vocab-lvl-btn' + f.class + (filter === f.value ? ' active' : '')}
+              title={f.title}
+              aria-pressed={filter === f.value}
+              onClick={() => refilter(() => setFilter(f.value))}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <label class="vocab-book-toggle">
+          <input
+            type="checkbox"
+            class="vocab-book-cb"
+            disabled={!book}
+            checked={bookMode}
+            onChange={(e) => {
+              const checked = e.currentTarget.checked;
+              refilter(() => setInBook(checked));
+              if (checked && book && !scan) startScan(book);
+            }}
+          />
+          <span class="vocab-book-label">In this book</span>
+          <span class="vocab-scan-status">{status}</span>
+        </label>
+      </div>
+      <div class="vocab-list">
+        {visible.length === 0 ? (
+          <div class="vb-empty">{emptyMessage(bookMode, scan, words.length, filter, query)}</div>
+        ) : (
+          <>
+            <WordList
+              groups={groups.slice(0, limit)}
+              expanded={expanded}
+              onExpand={(word) => setExpanded(expanded === word ? null : word)}
+              onCycle={(w) => save([{ word: w.word, level: ((w.level + 1) % 3) as Level }])}
+              onMark={markGroup}
+              detail={(word) => (
+                <WordDetail language={lang} word={word} book={book} hasLemma={lemmas.has(word)} onLemma={rememberLemma} />
+              )}
+            />
+            {groups.length > limit && (
+              <button type="button" class="vb-show-more" onClick={() => setLimit(limit + PAGE)}>
+                Show more ({groups.length - limit} left)
+              </button>
+            )}
+          </>
+        )}
+      </div>
+      <div class="vocab-summary">
+        {visible.length > 0 &&
+          `${visible.length} word${visible.length === 1 ? '' : 's'}` +
+            (groupCount > 0 ? ` · ${groupCount} group${groupCount === 1 ? '' : 's'}` : '')}
+      </div>
+      <div class="vocab-actions">
+        <button
+          type="button"
+          class="vocab-mark-page-btn"
+          title="Mark every word in the current chapter as known (K)"
+          disabled={!book}
+          onClick={() => markChapterKnown()}
+        >
+          Mark all words in this chapter as known
+        </button>
+        <button
+          type="button"
+          class="vocab-forget-btn"
+          title="Forget saved words that appear in the current book"
+          disabled={!bookWords || bookWords.size === 0}
+          onClick={() => forget(true)}
+        >
+          Forget in book
+        </button>
+        <button type="button" class="vocab-forget-btn" title="Forget all saved words for this language" onClick={() => forget(false)}>
+          Forget all
+        </button>
+      </div>
+      <div class="vocab-io">
+        <button type="button" class="vocab-export-btn" title="Export vocabulary as JSON" onClick={exportWords}>
+          💾 Export
+        </button>
+        <button type="button" class="vocab-import-btn" title="Import vocabulary from JSON" onClick={() => importInput.current?.click()}>
+          📂 Import
+        </button>
+        <input
+          ref={importInput}
+          type="file"
+          class="vocab-import-input"
+          accept=".json"
+          hidden
+          onChange={(e) => importWords(e.currentTarget)}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Why the list is empty. */
+function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter: Filter, query: string): JSX.Element | string {
+  if (inBook && scan && !scan.words) return 'Scanning the book…';
+  if (inBook && total === 0) {
+    return (
+      <>
+        The book scan found no words.
+        <br />
+        Uncheck “In this book” to see all saved words.
+      </>
+    );
+  }
+  if (total === 0) {
+    return (
+      <>
+        No vocabulary saved yet.
+        <br />
+        Tap words while reading to build your list.
+      </>
+    );
+  }
+  if (filter === 0 && !inBook) return 'Unknown words are only listed with “In this book” checked.';
+  if (query) return `No words matching “${query}” in the current filter.`;
+  return 'No words match the current filters.';
+}
