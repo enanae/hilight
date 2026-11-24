@@ -90,7 +90,8 @@ export interface DictionaryEntry {
 
 export type LookupResult =
   | { ok: true; entry: DictionaryEntry }
-  | { ok: false; reason: 'offline' | 'not-found' };
+  /** `timeout`: the dictionary did not answer within the time limit; `offline`: it could not be reached. */
+  | { ok: false; reason: 'offline' | 'timeout' | 'not-found' };
 
 /** Per-language dictionary choice; absent means Wiktionary. */
 export interface DictionarySetting {

@@ -1,17 +1,33 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { getDictionarySetting, setDictionarySetting } from '../../dictionary/settings';
-import { FONT_SIZE, fontSize, LANGUAGES, language, modal } from '../state';
+import { analyserFor } from '../../text/analysers/index';
+import { reader } from '../actions';
+import { analyserAnswer, analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../analysers';
+import { FONT_SIZE, LANGUAGES, analyserDownloaded, fontSize, language, languageName, modal, type AnalyserState } from '../state';
+import { LanguageSelect } from './Header';
 import { Modal } from './Modal';
 
 const SAVED_FLASH_MS = 600;
 
-/** Font size, and the dictionary used for the current language. */
+/** The book's language, font size, the word analysers, and the dictionary used for the current language. */
 export function SettingsModal() {
   const close = () => (modal.value = null);
-  const languageName = LANGUAGES.find((l) => l.code === language.value)?.name ?? language.value;
+  const book = reader.book.value;
 
   return (
     <Modal title="Settings" onClose={close}>
+      <div class="settings-section">
+        <h3>Language</h3>
+        <label class="settings-label" for="settings-lang">
+          Read this book as:
+        </label>
+        <LanguageSelect id="settings-lang" class="input-full" />
+        <p class="hint">
+          {book
+            ? 'Words, word splitting and the dictionary follow this language. Your choice is kept for this book.'
+            : 'Words, word splitting and the dictionary follow this language.'}
+        </p>
+      </div>
       <div class="settings-section">
         <h3>Reading</h3>
         <label class="settings-label">
@@ -30,8 +46,65 @@ export function SettingsModal() {
           The quick brown fox jumps over the lazy dog.
         </div>
       </div>
-      <DictionarySettings key={language.value} languageCode={language.value} languageName={languageName} onSaved={close} />
+      <AnalyserSettings />
+      <DictionarySettings key={language.value} languageCode={language.value} languageName={languageName(language.value)} onSaved={close} />
     </Modal>
+  );
+}
+
+const ANALYSER_STATES: Record<AnalyserState['kind'], string> = {
+  off: 'Not in use',
+  loading: 'Downloading',
+  on: 'In use',
+  failed: 'Could not be loaded',
+};
+
+function analyserStateText(state: AnalyserState): string {
+  return state.kind === 'loading' ? `Downloading ${Math.round(state.progress * 100)}%` : ANALYSER_STATES[state.kind];
+}
+
+/** Each language that has a word analyser: a switch, its state, its size, whether its data is on this device, and a way to remove the data. */
+function AnalyserSettings() {
+  const analysers = LANGUAGES.flatMap((l) => analyserFor(l.code) ?? []);
+  useEffect(() => {
+    for (const info of analysers) void refreshAnalyserDownloaded(info.language);
+  }, []);
+  if (analysers.length === 0) return null;
+  return (
+    <div class="settings-section">
+      <h3>Word analysis</h3>
+      {analysers.map((info) => {
+        const state = analyserState(info.language);
+        const name = languageName(info.language);
+        return (
+          <div class="analyser-row" key={info.language}>
+            <label class="analyser-switch">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={analyserAnswer(info.language) === 'yes'}
+                onChange={(e) => setAnalyserEnabled(info.language, e.currentTarget.checked)}
+              />
+              {name}
+            </label>
+            <span class={`analyser-state analyser-${state.kind}`}>{analyserStateText(state)}</span>
+            {state.kind === 'failed' && (
+              <button type="button" class="btn-secondary" onClick={() => setAnalyserEnabled(info.language, true)}>
+                Try again
+              </button>
+            )}
+            {state.kind !== 'loading' && analyserDownloaded.value[info.language] === true && (
+              <button type="button" class="btn-secondary" onClick={() => void removeAnalyserFile(info.language)}>
+                Remove data
+              </button>
+            )}
+            <p class="hint">
+              {info.benefit} {info.sizeMb} MB{analyserDownloaded.value[info.language] === true ? ', on this device.' : ' download.'}
+            </p>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 

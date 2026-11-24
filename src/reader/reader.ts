@@ -5,7 +5,7 @@
  */
 import { batch, signal, type ReadonlySignal } from '@preact/signals-core';
 import { tokenize } from '../text/tokenizer';
-import { KNOWN, type Book, type BookLocation, type Level, type Section, type WordLevel } from '../types';
+import { KNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
 import { listenForWordGestures } from './gestures';
 import { highlightWords, paintLevels, unwrapWords, wordSpans } from './highlighter';
@@ -36,6 +36,10 @@ export interface Reader {
   readonly busy: ReadonlySignal<boolean>;
   /** Word spans in the shown section, by level. */
   readonly counts: ReadonlySignal<WordCounts>;
+  /** How far through the book the reader is, 0..1: section index plus scroll position, every section weighted equally. */
+  readonly progress: ReadonlySignal<number>;
+  /** The shown section runs right to left (the computed direction of its content's first element). */
+  readonly rtl: ReadonlySignal<boolean>;
   readonly review: ReviewSession;
 
   /** Attach to the page; call once the elements exist. Returns a detach function. */
@@ -72,11 +76,26 @@ const SCREEN_OVERLAP_PX = 40;
 const END_SLACK_PX = 5;
 const NO_COUNTS: WordCounts = { unknown: 0, learning: 0, known: 0 };
 
+function tocSize(items: TocItem[]): number {
+  return items.reduce((n, item) => n + 1 + tocSize(item.children), 0);
+}
+
+/**
+ * What to call a spine section in the interface. A table of contents with
+ * fewer entries than a fifth of the sections means the sections are not
+ * chapters (a scanned book with one section per printed page, for example).
+ */
+export function sectionNoun(book: Book | null): 'chapter' | 'section' {
+  return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
+}
+
 export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
   const busy = signal(false);
   const counts = signal<WordCounts>(NO_COUNTS);
+  const progress = signal(0);
+  const rtl = signal(false);
   const review = createReviewSession();
 
   let language = '';
@@ -84,27 +103,31 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
   let mounted: { scroller: HTMLElement; view: SectionView; start: HTMLElement; end: HTMLElement } | null = null;
   /** Bumped by every navigation, so a section that finishes loading late is dropped. */
   let navigation = 0;
-  /** Per section of the open book: whether it has any word, in the current language. */
-  let hasWordsCache = new Map<number, Promise<boolean>>();
+  /** Per section of the open book: whether it has anything to read or look at. */
+  let hasContentCache = new Map<number, Promise<boolean>>();
   /** The word last tapped, where review starts. */
   let lastTapped: HTMLElement | null = null;
 
-  function hasWords(b: Book, index: number): Promise<boolean> {
-    let result = hasWordsCache.get(index);
+  function hasContent(b: Book, index: number): Promise<boolean> {
+    let result = hasContentCache.get(index);
     if (!result) {
       const locale = language;
-      result = b.textBlocks(index).then((blocks) => blocks.some((block) => tokenize(block, locale).some((t) => t.isWord)));
-      hasWordsCache.set(index, result);
+      result = b.textBlocks(index).then(async (blocks) => {
+        if (blocks.some((block) => tokenize(block, locale).some((t) => t.isWord))) return true;
+        // A page that is only a picture (a cover, a photo, a map) is worth stopping at.
+        return /<(img|image|svg)\b/i.test((await b.section(index)).html);
+      });
+      hasContentCache.set(index, result);
     }
     return result;
   }
 
-  /** The first section with words from index `from` on, in direction dir, or null. */
+  /** The first section with words or pictures from index `from` on, in direction dir, or null. */
   async function sectionWithWords(from: number, dir: 1 | -1): Promise<number | null> {
     const b = book.value;
     if (!b) return null;
     for (let i = from; i >= 0 && i < b.sectionCount; i += dir) {
-      if (await hasWords(b, i)) return i;
+      if (await hasContent(b, i)) return i;
     }
     return null;
   }
@@ -130,13 +153,22 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
   }
 
   function render(): void {
-    if (!mounted || !shown) return;
-    const { view } = mounted;
-    view.show(shown.section);
-    highlightWords(view.content, language, (word) => vocabulary.level(language, word));
-    countWords();
-    scrollTo(shown.arrival);
-    void showBanners();
+    if (mounted && shown) {
+      const { view } = mounted;
+      view.show(shown.section);
+      highlightWords(view.content, language, (word) => vocabulary.level(language, word));
+      const first = view.content.firstElementChild;
+      rtl.value = first !== null && getComputedStyle(first).direction === 'rtl';
+      countWords();
+      scrollTo(shown.arrival);
+      void showBanners();
+    }
+    updateProgress();
+  }
+
+  function updateProgress(): void {
+    const count = book.value?.sectionCount ?? 0;
+    progress.value = count > 0 ? Math.min(1, (sectionIndex.value + scrollFraction()) / count) : 0;
   }
 
   function countWords(): void {
@@ -164,13 +196,16 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
     }
   }
 
-  /** Show the chapter buttons when a section with words lies in their direction. */
+  /** Show the previous / next buttons when a section with words lies in their direction. */
   async function showBanners(): Promise<void> {
     if (!mounted) return;
     const { start, end } = mounted;
     start.hidden = end.hidden = true;
     const index = sectionIndex.value;
     const b = book.value;
+    const noun = sectionNoun(b);
+    start.textContent = `← Previous ${noun}`;
+    end.textContent = `Next ${noun} →`;
     const [previous, next] = await Promise.all([sectionWithWords(index - 1, -1), sectionWithWords(index + 1, 1)]);
     if (mounted?.start !== start || book.value !== b || sectionIndex.value !== index) return;
     start.hidden = previous === null;
@@ -197,11 +232,10 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
     else if (/^https?:/i.test(href)) window.open(href, '_blank', 'noopener');
   }
 
-  function banner(doc: Document, className: string, label: string, onClick: () => void): HTMLElement {
+  function banner(doc: Document, className: string, onClick: () => void): HTMLElement {
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = className;
-    button.textContent = label;
     button.hidden = true;
     button.addEventListener('click', onClick);
     return button;
@@ -212,13 +246,15 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
     sectionIndex,
     busy,
     counts,
+    progress,
+    rtl,
     review,
 
     mount({ scroller, host }) {
       const view = createSectionView(host);
       const doc = host.ownerDocument;
-      const start = banner(doc, 'hl-start-banner', '← Previous chapter', () => void reader.previousSection());
-      const end = banner(doc, 'hl-end-banner', 'Next chapter →', () => void reader.nextSection());
+      const start = banner(doc, 'hl-start-banner', () => void reader.previousSection());
+      const end = banner(doc, 'hl-end-banner', () => void reader.nextSection());
       view.content.before(start);
       view.content.after(end);
       mounted = { scroller, view, start, end };
@@ -229,9 +265,19 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
           void reader.cycle(span);
         },
         onDefine,
-        onEdgeTap: (direction) => void (direction === 'forward' ? reader.pageForward() : reader.pageBack()),
+        // The edge the text runs towards pages forward.
+        onEdgeTap: (edge) => void (edge === (rtl.value ? 'left' : 'right') ? reader.pageForward() : reader.pageBack()),
         onLink: followLink,
       });
+      // Progress follows scrolling at most once per frame.
+      let frame = 0;
+      const onScroll = () => {
+        frame ||= requestAnimationFrame(() => {
+          frame = 0;
+          updateProgress();
+        });
+      };
+      scroller.addEventListener('scroll', onScroll, { passive: true });
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
         paintLevels(mounted.view.content, change.entries);
@@ -241,6 +287,8 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
 
       return () => {
         if (shown) shown.arrival = { fraction: scrollFraction() };
+        scroller.removeEventListener('scroll', onScroll);
+        cancelAnimationFrame(frame);
         stopGestures();
         unsubscribe();
         review.exit();
@@ -259,7 +307,7 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
         sectionIndex.value = 0;
       });
       language = newLanguage;
-      hasWordsCache = new Map();
+      hasContentCache = new Map();
       lastTapped = null;
       if (at) await show(at.sectionIndex, { fraction: at.scrollFraction });
       else await show(sectionWithWords(0, 1).then((index) => index ?? 0), 'top');
@@ -278,12 +326,14 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
         sectionIndex.value = 0;
         busy.value = false;
         counts.value = NO_COUNTS;
+        progress.value = 0;
+        rtl.value = false;
       });
     },
 
     setLanguage(newLanguage) {
       language = newLanguage;
-      hasWordsCache = new Map();
+      hasContentCache = new Map();
       if (!mounted || !shown) return;
       // The spans are replaced, so a focused word or a remembered tap would point at nothing.
       review.exit();

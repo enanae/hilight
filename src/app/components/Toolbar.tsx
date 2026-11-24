@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { sectionNoun } from '../../reader/reader';
 import { closeBook, markChapterKnown, reader, toggleFocusMode } from '../actions';
 import { modal, referenceOpen, togglePanel } from '../state';
+import { LanguageSelect } from './Header';
 
-/** The reader's toolbar: contents, title, chapter actions and the overflow menu. */
+/**
+ * The reader's toolbar: contents, title, section actions and the overflow
+ * menu. On a narrow screen the buttons show only their icon, so each one
+ * carries its label as aria-label.
+ */
 export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuWrap = useRef<HTMLDivElement>(null);
+  const noun = sectionNoun(reader.book.value);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -35,10 +42,10 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
   return (
     <div class="reader-toolbar">
       <div class="toolbar-group toolbar-nav">
-        <button type="button" id="btn-toc" class="toolbar-btn" title="Table of contents (T)" onClick={() => togglePanel('toc')}>
+        <button type="button" id="btn-toc" class="toolbar-btn" title="Table of contents (T)" aria-label="Contents" onClick={() => togglePanel('toc')}>
           ☰<span class="btn-label">Contents</span>
         </button>
-        <span id="book-title" class="book-title">
+        <span id="book-title" class="book-title" title={reader.book.value?.title}>
           {reader.book.value?.title}
         </span>
       </div>
@@ -47,12 +54,13 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           type="button"
           id="btn-mark-known"
           class="toolbar-btn"
-          title="Mark all words in this chapter as known (K)"
+          title={`Mark all words in this ${noun} as known (K)`}
+          aria-label="Mark known"
           onClick={() => markChapterKnown()}
         >
           ✓<span class="btn-label">Mark known</span>
         </button>
-        <button type="button" id="btn-review" class="toolbar-btn" title="Enter review mode (Tab)" onClick={() => reader.startReview()}>
+        <button type="button" id="btn-review" class="toolbar-btn" title="Enter review mode (Tab)" aria-label="Review" onClick={() => reader.startReview()}>
           ▶<span class="btn-label">Review</span>
         </button>
         <button
@@ -60,6 +68,7 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           id="btn-vocab"
           class="toolbar-btn"
           title="Browse and manage your vocabulary list (V)"
+          aria-label="Vocab"
           onClick={() => togglePanel('vocab')}
         >
           📚<span class="btn-label">Vocab</span>
@@ -78,6 +87,10 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           ⋯
         </button>
         <div id="overflow-menu" class={menuOpen ? 'overflow-menu open' : 'overflow-menu'}>
+          <label class="overflow-item overflow-language" title="The book's language">
+            🌐
+            <LanguageSelect id="overflow-lang" />
+          </label>
           <button type="button" id="btn-help" class="overflow-item" title="Keyboard shortcuts (?)" onClick={item(() => (modal.value = 'help'))}>
             ? Help
           </button>

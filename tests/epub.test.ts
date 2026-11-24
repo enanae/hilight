@@ -1,6 +1,13 @@
-import { strToU8, zipSync } from 'fflate';
+import { inflateSync, strToU8, Zip as StreamingZip, ZipDeflate, zipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openEpub } from '../src/epub/epub';
+import { openZip } from '../src/epub/zip';
+
+// inflateSync is wrapped so that tests can see which files were unpacked.
+vi.mock('fflate', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('fflate')>();
+  return { ...actual, inflateSync: vi.fn(actual.inflateSync) };
+});
 
 // Typed by hand: the project has no @types/node.
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
@@ -67,19 +74,20 @@ describe('the fixture', () => {
     expect(book.title).toBe('Hilight Test — Multilingual Samples');
     expect(book.author).toBe('hilight');
     expect(book.language).toBe('en');
-    expect(book.sectionCount).toBe(5);
+    expect(book.sectionCount).toBe(8);
   });
 
   it('accepts a Blob and an ArrayBuffer', async () => {
     const bytes = fixture();
-    expect((await openEpub(new Blob([bytes]))).sectionCount).toBe(5);
-    expect((await openEpub(bytes.slice().buffer)).sectionCount).toBe(5);
+    expect((await openEpub(new Blob([bytes]))).sectionCount).toBe(8);
+    expect((await openEpub(bytes.slice().buffer)).sectionCount).toBe(8);
   });
 
   it('reads the nav document as the table of contents', async () => {
     const book = await openEpub(fixture());
     expect(book.toc.map((item) => item.label)).toEqual([
       'English', 'Spanish (Español)', 'Korean (한국어)', 'Arabic (العربية)', 'Chinese (中文)',
+      'French (Français)', 'Japanese (日本語)', 'Plate',
     ]);
     expect(book.toc[2]).toEqual({ label: 'Korean (한국어)', location: { sectionIndex: 2, fragment: null }, children: [] });
   });
@@ -122,7 +130,7 @@ describe('the fixture', () => {
 
   it('rejects an index outside the spine', async () => {
     const book = await openEpub(fixture());
-    await expect(book.section(5)).rejects.toThrow(RangeError);
+    await expect(book.section(8)).rejects.toThrow(RangeError);
     await expect(book.textBlocks(-1)).rejects.toThrow(RangeError);
   });
 });
@@ -156,6 +164,19 @@ describe('metadata and spine', () => {
     }));
     expect(book.sectionCount).toBe(2);
     expect(await book.textBlocks(1)).toEqual(['B']);
+  });
+});
+
+describe('text of the fixture', () => {
+  it('leaves furigana out of the text', async () => {
+    const book = await openEpub(fixture());
+    expect((await book.textBlocks(6))[0]).toBe('学校の朝');
+  });
+
+  it('has no text in the picture-only section, and an image in its HTML', async () => {
+    const book = await openEpub(fixture());
+    expect(await book.textBlocks(7)).toEqual([]);
+    expect((await book.section(7)).html).toContain('<img');
   });
 });
 
@@ -316,6 +337,28 @@ describe('resolve', () => {
     expect(book.resolve('missing.xhtml', 0)).toBeNull();
     expect(book.resolve('#x', 9)).toBeNull();
   });
+
+  it('drops a fragment that names the section body or html element', async () => {
+    const nav = xhtml(`<nav epub:type="toc"><ol>
+      <li><a href="../Text/a.xhtml#start">Start</a></li><li><a href="../Text/a.xhtml#p">Paragraph</a></li>
+    </ol></nav>`);
+    const book = await openEpub(zip({
+      'OEBPS/content.opf': opf({
+        manifest: `<item id="nav" href="Nav/nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+          <item id="a" href="Text/a.xhtml" media-type="application/xhtml+xml"/>`,
+        spine: '<itemref idref="a"/>',
+      }),
+      'OEBPS/Nav/nav.xhtml': nav,
+      'OEBPS/Text/a.xhtml': `<?xml version="1.0"?>
+<html xmlns="http://www.w3.org/1999/xhtml" id='doc'><head><title>t</title></head><body class="x" id="start"><p id="p">A</p></body></html>`,
+    }));
+    expect(book.toc.map((item) => item.location)).toEqual([
+      { sectionIndex: 0, fragment: null },
+      { sectionIndex: 0, fragment: 'p' },
+    ]);
+    expect(book.resolve('#doc', 0)).toEqual({ sectionIndex: 0, fragment: null });
+    expect(book.resolve('#start', 0)).toEqual({ sectionIndex: 0, fragment: null });
+  });
 });
 
 describe('errors', () => {
@@ -333,5 +376,210 @@ describe('errors', () => {
 
   it('rejects an empty spine', async () => {
     await expect(openEpub(zip({ 'OEBPS/content.opf': opf({}) }))).rejects.toThrow(/spine/);
+  });
+});
+
+/** Offsets of the central directory record and the local header of the entry `name`. */
+function headersOf(bytes: Uint8Array, name: string): { central: number; local: number } {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  for (let at = 0; at + 46 <= bytes.length; at++) {
+    if (view.getUint32(at, true) !== 0x02014b50) continue;
+    const length = view.getUint16(at + 28, true);
+    if (new TextDecoder().decode(bytes.subarray(at + 46, at + 46 + length)) === name) {
+      return { central: at, local: view.getUint32(at + 42, true) };
+    }
+  }
+  throw new Error(`no entry ${name}`);
+}
+
+/** Set the compression method of the entry `name` in both of its headers. */
+function setMethod(bytes: Uint8Array, name: string, method: number): Uint8Array {
+  const copy = bytes.slice();
+  const view = new DataView(copy.buffer);
+  const { central, local } = headersOf(copy, name);
+  view.setUint16(central + 10, method, true);
+  view.setUint16(local + 8, method, true);
+  return copy;
+}
+
+/** Text that deflate cannot shrink much: pseudo-random words. */
+function noise(words: number): string {
+  let seed = 1;
+  return Array.from({ length: words }, () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed.toString(36);
+  }).join(' ');
+}
+
+describe('the zip reader', () => {
+  it('reads a stored and a deflated entry', async () => {
+    const text = 'hello '.repeat(100);
+    const bytes = zipSync({ stored: [strToU8(text), { level: 0 }], deflated: [strToU8(text), { level: 9 }] });
+    const view = new DataView(bytes.buffer);
+    expect(view.getUint16(headersOf(bytes, 'stored').central + 10, true)).toBe(0);
+    expect(view.getUint16(headersOf(bytes, 'deflated').central + 10, true)).toBe(8);
+    const zip = await openZip(bytes);
+    expect(await zip.text('stored')).toBe(text);
+    expect(await zip.text('deflated')).toBe(text);
+    expect(await zip.text('missing')).toBeUndefined();
+    expect(zip.key('DEFLATED')).toBe('deflated');
+  });
+
+  it('finds the end record behind an archive comment', async () => {
+    const bytes = zipSync({ 'a.txt': strToU8('A') });
+    const comment = strToU8('a comment with PK\x05\x06 in it');
+    const withComment = new Uint8Array(bytes.length + comment.length);
+    withComment.set(bytes);
+    withComment.set(comment, bytes.length);
+    new DataView(withComment.buffer).setUint16(bytes.length - 2, comment.length, true);
+    expect(await (await openZip(withComment)).text('a.txt')).toBe('A');
+  });
+
+  it('reads entries written with data descriptors', async () => {
+    const chunks: Uint8Array[] = [];
+    const archive = new StreamingZip((error, chunk) => {
+      if (error) throw error;
+      chunks.push(chunk);
+    });
+    const file = new ZipDeflate('a.txt');
+    archive.add(file);
+    file.push(strToU8('streamed '.repeat(50)), true);
+    archive.end();
+    const bytes = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
+    let at = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, at);
+      at += chunk.length;
+    }
+    // Bit 3 of the flags: sizes follow the data instead of being in the local header.
+    expect(new DataView(bytes.buffer).getUint16(6, true) & 8).toBe(8);
+    expect(await (await openZip(bytes)).text('a.txt')).toBe('streamed '.repeat(50));
+  });
+
+  it('fails for an unsupported compression method only when that file is read', async () => {
+    const bytes = setMethod(zipSync({ good: strToU8('ok'), bad: strToU8('no') }), 'bad', 12);
+    const zip = await openZip(bytes);
+    expect(await zip.text('good')).toBe('ok');
+    await expect(zip.bytes('bad')).rejects.toThrow(/bad uses compression method 12/);
+  });
+
+  it('gives the same book for a Blob and a Uint8Array', async () => {
+    const bytes = fixture();
+    const [fromBytes, fromBlob] = await Promise.all([openEpub(bytes), openEpub(new Blob([bytes]))]);
+    expect(fromBlob.toc).toEqual(fromBytes.toc);
+    expect([fromBlob.title, fromBlob.language, fromBlob.sectionCount])
+      .toEqual([fromBytes.title, fromBytes.language, fromBytes.sectionCount]);
+    // Each book numbers its own blob URLs; the pictures behind them must match.
+    const withoutUrls = async (book: typeof fromBlob) => (await book.section(0)).html.replace(/blob:test\/\d+/g, 'blob');
+    expect(await withoutUrls(fromBlob)).toEqual(await withoutUrls(fromBytes));
+    expect(created).toHaveLength(2);
+    const [first, second] = await Promise.all(created.map(async (blob) => new Uint8Array(await blob.arrayBuffer())));
+    expect(first).toEqual(second);
+    expect(await fromBlob.textBlocks(4)).toEqual(await fromBytes.textBlocks(4));
+  });
+
+  it('does not unpack images when the book is opened', async () => {
+    const picture = strToU8(noise(500));
+    const book = oneSection(xhtml('<img src="pic.png" alt=""/>'), { 'OEBPS/pic.png': picture });
+    const inflate = vi.mocked(inflateSync);
+    inflate.mockClear();
+    const opened = await openEpub(book);
+    const isPicture = (result: { value: unknown }) => (result.value as Uint8Array).length === picture.length;
+    expect(inflate.mock.results.some(isPicture)).toBe(false);
+    await opened.section(0);
+    expect(inflate.mock.results.some(isPicture)).toBe(true);
+  });
+
+  it('opens a book whose section uses an unsupported method and fails only that section', async () => {
+    const bytes = setMethod(zip({
+      'OEBPS/content.opf': opf({
+        manifest: `<item id="a" href="a.xhtml" media-type="application/xhtml+xml"/>
+          <item id="b" href="b.xhtml" media-type="application/xhtml+xml"/>`,
+        spine: '<itemref idref="a"/><itemref idref="b"/>',
+      }),
+      'OEBPS/a.xhtml': xhtml('<p>A</p>'),
+      'OEBPS/b.xhtml': xhtml('<p>B</p>'),
+    }), 'OEBPS/b.xhtml', 14);
+    const book = await openEpub(bytes);
+    expect(await book.textBlocks(0)).toEqual(['A']);
+    await expect(book.textBlocks(1)).rejects.toThrow(/compression method 14/);
+  });
+});
+
+describe('a damaged NCX', () => {
+  const NCX_POINTS = `<navPoint id="p1"><navLabel><text>One LABEL</text></navLabel><content src="a.xhtml"/>
+      <navPoint id="p2"><navLabel><text>Two</text></navLabel><content src="a.xhtml#two"/></navPoint>
+      <navPoint id="p3"><navLabel><text>Three</text></navLabel><content src="a.xhtml#three"/></navPoint>
+    </navPoint>
+    <navPoint id="p4"><navLabel><text>Four</text></navLabel><content src="b.xhtml"/></navPoint>`;
+  const EXPECTED = (one: string) => [
+    {
+      label: one,
+      location: { sectionIndex: 0, fragment: null },
+      children: [
+        { label: 'Two', location: { sectionIndex: 0, fragment: 'two' }, children: [] },
+        { label: 'Three', location: { sectionIndex: 0, fragment: 'three' }, children: [] },
+      ],
+    },
+    { label: 'Four', location: { sectionIndex: 1, fragment: null }, children: [] },
+  ];
+
+  const bookWithNcx = (ncx: string) => openEpub(zip({
+    'OEBPS/content.opf': opf({
+      manifest: `<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+        <item id="a" href="a.xhtml" media-type="application/xhtml+xml"/>
+        <item id="b" href="b.xhtml" media-type="application/xhtml+xml"/>`,
+      spine: '<itemref idref="a"/><itemref idref="b"/>',
+      spineAttrs: 'toc="ncx"',
+    }),
+    'OEBPS/toc.ncx': ncx,
+    'OEBPS/a.xhtml': xhtml('<p id="two">A</p><p id="three">A</p>'),
+    'OEBPS/b.xhtml': xhtml('<p>B</p>'),
+  }));
+
+  it('is read when stray text and a byte-order mark come before the XML declaration', async () => {
+    const ncx = `﻿This book is about categories.
+
+It has 110 sections & a long description.
+<?xml version="1.0" encoding="utf-8"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><navMap>${NCX_POINTS}</navMap></ncx>`;
+    expect((await bookWithNcx(ncx)).toc).toEqual(EXPECTED('One LABEL'));
+  });
+
+  it('is read when a label holds an unescaped "&"', async () => {
+    const ncx = `<?xml version="1.0"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/"><navMap>${NCX_POINTS.replace('One LABEL', 'Cats & Dogs')}</navMap></ncx>`;
+    expect((await bookWithNcx(ncx)).toc).toEqual(EXPECTED('Cats & Dogs'));
+  });
+
+  it('is read, without lost or doubled entries, when it only parses as HTML', async () => {
+    const ncx = `<?xml version="1.0"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/"><head><meta name="dtb:uid" content="x"/></head>
+<docTitle><text>Book</text></docTitle><navMap>${NCX_POINTS.replace('One LABEL', 'One&nbsp;<br>LABEL')}</navMap></ncx>`;
+    expect((await bookWithNcx(ncx)).toc).toEqual(EXPECTED('One LABEL'));
+  });
+});
+
+describe('fragments on a section root', () => {
+  it('are found at the start of a long section without unpacking all of it', async () => {
+    const section = `<?xml version="1.0"?>
+<html xmlns="http://www.w3.org/1999/xhtml"><head><title>t</title></head><body id="top"><p id="p">${noise(20000)}</p></body></html>`;
+    const book = await openEpub(zip({
+      'OEBPS/content.opf': opf({
+        manifest: `<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+          <item id="a" href="a.xhtml" media-type="application/xhtml+xml"/>`,
+        spine: '<itemref idref="a"/>',
+      }),
+      'OEBPS/nav.xhtml': xhtml('<nav epub:type="toc"><ol><li><a href="a.xhtml#top">Top</a></li><li><a href="a.xhtml#p">P</a></li></ol></nav>'),
+      'OEBPS/a.xhtml': section,
+    }));
+    expect(book.toc.map((item) => item.location)).toEqual([
+      { sectionIndex: 0, fragment: null },
+      { sectionIndex: 0, fragment: 'p' },
+    ]);
+    const unpackedWhole = vi.mocked(inflateSync).mock.results.some(
+      (result) => (result.value as Uint8Array).length === strToU8(section).length,
+    );
+    expect(unpackedWhole).toBe(false);
   });
 });

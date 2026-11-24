@@ -11,7 +11,7 @@ beforeAll(() => {
 
 const SECTIONS: Array<{ html: string; blocks: string[] }> = [
   { html: '<p>Hello world today</p><p><a href="ch3.xhtml">Onward</a> <a href="https://example.org">site</a></p>', blocks: ['Hello world today', 'Onward site'] },
-  { html: '<img src="cover.png">', blocks: [] },
+  { html: '<div class="blank"></div>', blocks: [] },
   { html: '<p id="last">Hello again</p>', blocks: ['Hello again'] },
 ];
 
@@ -139,6 +139,8 @@ describe('opening and showing sections', () => {
     const end = host.shadowRoot!.querySelector<HTMLElement>('.hl-end-banner')!;
     await vi.waitFor(() => expect(end.hidden).toBe(false));
     expect(start.hidden).toBe(true);
+    // The fake book has no table of contents, so its sections are not called chapters.
+    expect(end.textContent).toBe('Next section →');
     end.click();
     await vi.waitFor(() => expect(reader.sectionIndex.value).toBe(2));
     await vi.waitFor(() => expect(start.hidden).toBe(false));
@@ -183,7 +185,16 @@ describe('navigation', () => {
     await reader.open(book, 'en');
     await reader.goTo({ sectionIndex: 1, fragment: null });
     expect(reader.sectionIndex.value).toBe(1);
-    expect(content().querySelector('img')).not.toBeNull();
+    expect(content().querySelector('.blank')).not.toBeNull();
+  });
+
+  it('stops at a section that holds only a picture', async () => {
+    const { book } = fakeBook([SECTIONS[0]!, { html: '<img src="photo.png">', blocks: [] }, SECTIONS[2]!]);
+    await reader.open(book, 'en');
+    await reader.pageForward();
+    expect(reader.sectionIndex.value).toBe(1);
+    await reader.pageForward();
+    expect(reader.sectionIndex.value).toBe(2);
   });
 
   it('drops a section that finishes loading after a newer navigation', async () => {
@@ -211,6 +222,70 @@ describe('navigation', () => {
     await vi.waitFor(() => expect(reader.sectionIndex.value).toBe(2));
     expect(vocabulary.set).not.toHaveBeenCalled();
     open.mockRestore();
+  });
+});
+
+describe('progress', () => {
+  it('follows the section index and the scroll position', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    expect(reader.progress.value).toBe(0);
+    await reader.pageForward();
+    expect(reader.progress.value).toBeCloseTo(2 / 3);
+
+    Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 1100 });
+    Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 100 });
+    scroller.scrollTop = 500;
+    scroller.dispatchEvent(new Event('scroll'));
+    await vi.waitFor(() => expect(reader.progress.value).toBeCloseTo((2 + 0.5) / 3));
+  });
+
+  it('starts at a saved position, and is 0 after close', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en', { sectionIndex: 2, scrollFraction: 0 });
+    expect(reader.progress.value).toBeCloseTo(2 / 3);
+    reader.close();
+    expect(reader.progress.value).toBe(0);
+  });
+});
+
+describe('right-to-left sections', () => {
+  const RTL = [
+    { html: '<div dir="rtl"><p>كلمة أخرى</p></div>', blocks: ['كلمة أخرى'] },
+    { html: '<p>Hello</p>', blocks: ['Hello'] },
+  ];
+
+  beforeEach(() => {
+    // jsdom does not compute direction from the dir attribute.
+    vi.spyOn(window, 'getComputedStyle').mockImplementation(
+      (el) => ({ direction: el.getAttribute('dir') === 'rtl' ? 'rtl' : 'ltr' }) as CSSStyleDeclaration,
+    );
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('rtl is true for a section whose content starts with a right-to-left element', async () => {
+    const { book } = fakeBook(RTL);
+    await reader.open(book, 'en');
+    expect(reader.rtl.value).toBe(true);
+    await reader.goTo({ sectionIndex: 1, fragment: null });
+    expect(reader.rtl.value).toBe(false);
+  });
+
+  it('mirrors the edge taps', async () => {
+    const { book } = fakeBook(RTL);
+    await reader.open(book, 'en');
+    vi.spyOn(content(), 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100));
+    const forward = vi.spyOn(reader, 'pageForward').mockResolvedValue();
+    const back = vi.spyOn(reader, 'pageBack').mockResolvedValue();
+    const block = content().firstElementChild!;
+    fire(block, 'click', { clientX: 5 });
+    expect(forward).toHaveBeenCalledOnce();
+    fire(block, 'click', { clientX: 95 });
+    expect(back).toHaveBeenCalledOnce();
+
+    await reader.goTo({ sectionIndex: 1, fragment: null });
+    fire(content().firstElementChild!, 'click', { clientX: 95 });
+    expect(forward).toHaveBeenCalledTimes(2);
   });
 });
 

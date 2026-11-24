@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { openBookFile, reader } from './actions';
+import { AnalyserQuestion } from './components/AnalyserQuestion';
 import { DefinitionPopup } from './components/DefinitionPopup';
 import { Header } from './components/Header';
 import { HelpModal } from './components/HelpModal';
@@ -50,6 +51,7 @@ export function App() {
       />
       {modal.value === 'settings' && <SettingsModal />}
       {modal.value === 'help' && <HelpModal />}
+      {modal.value === 'analyser' && <AnalyserQuestion />}
       <DefinitionPopup />
       <Toasts />
     </div>

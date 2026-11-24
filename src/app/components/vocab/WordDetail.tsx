@@ -2,9 +2,10 @@
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { fetchLemmas, lookupWord } from '../../../dictionary/lookup';
-import { tokenize, normalizeWord } from '../../../text/tokenizer';
+import { tokenize, wordKey } from '../../../text/tokenizer';
 import type { Book, DictionaryEntry, LookupResult } from '../../../types';
 import { findExamples } from '../../../vocab/book-scan';
+import { wordSplitting } from '../../state';
 
 const MAX_DEFINITIONS = 3;
 const MAX_EXAMPLES = 5;
@@ -24,6 +25,7 @@ export function WordDetail({ language, word, book, hasLemma, onLemma }: Props): 
   const [examples, setExamples] = useState<string[] | null>(null);
   // Each Re-fetch increments this; a positive value bypasses the caches.
   const [attempt, setAttempt] = useState(0);
+  const splitting = wordSplitting.value.count;
 
   useEffect(() => {
     let current = true;
@@ -48,7 +50,7 @@ export function WordDetail({ language, word, book, hasLemma, onLemma }: Props): 
       .then((found) => controller.signal.aborted || setExamples(found))
       .catch(() => setExamples([]));
     return () => controller.abort();
-  }, [book, language, word]);
+  }, [book, language, word, splitting]);
 
   return (
     <div class="vb-word-detail">
@@ -114,7 +116,7 @@ function Sentence({ text, word, language }: { text: string; word: string; langua
   return (
     <>
       {tokenize(text, language).map((token, i) =>
-        token.isWord && normalizeWord(token.text, language) === word ? <strong key={i}>{token.text}</strong> : token.text,
+        token.isWord && wordKey(token, language) === word ? <strong key={i}>{token.text}</strong> : token.text,
       )}
     </>
   );

@@ -1,0 +1,159 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { changeLanguage, openBookFile } from '../src/app/actions';
+import {
+  bookKey,
+  chooseBookLanguage,
+  language,
+  rememberBookLanguage,
+  rememberedLanguage,
+  toasts,
+} from '../src/app/state';
+import { openEpub } from '../src/epub/epub';
+import { languageOfScript } from '../src/text/script';
+import type { Book } from '../src/types';
+
+const openBook = await vi.hoisted(async () => {
+  const { signal } = await import('@preact/signals');
+  return signal<Book | null>(null);
+});
+
+vi.mock('../src/epub/epub', () => ({ openEpub: vi.fn() }));
+vi.mock('../src/reader/reader', () => ({
+  createReader: () => ({
+    book: openBook,
+    open: vi.fn(async (book: Book) => void (openBook.value = book)),
+    setLanguage: vi.fn(),
+  }),
+}));
+
+const HANGUL = '옛날 옛적에 호랑이가 살았습니다. 어느 날 호랑이는 배가 고팠어요.';
+const JAPANESE = '昔々、ある村におじいさんとおばあさんが住んでいました。';
+const CHINESE = '很久以前，在一个小村庄里住着一位老人和他的孙子。';
+const ARABIC = 'كان يا ما كان في قديم الزمان رجل يعيش في قرية صغيرة';
+const RUSSIAN = 'Жили-были старик со старухой у самого синего моря';
+const ENGLISH = 'Once upon a time there lived an old man in a small village';
+
+function fakeBook(fields: Partial<Book> & { sections: string[][] }): Book {
+  const { sections, ...rest } = fields;
+  return {
+    title: 'Stories',
+    author: 'Someone',
+    language: null,
+    toc: [],
+    sectionCount: sections.length,
+    textBlocks: async (i: number) => sections[i] ?? [],
+    section: async () => ({ index: 0, html: '', css: '' }),
+    resolve: () => null,
+    close: () => {},
+    ...rest,
+  };
+}
+
+const epubFile = () => new File(['x'], 'book.epub');
+
+beforeEach(() => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  localStorage.clear();
+  toasts.value = [];
+  openBook.value = null;
+  language.value = 'en';
+});
+
+describe('languageOfScript', () => {
+  it('names the language of a non-Latin script', () => {
+    expect(languageOfScript(HANGUL)).toBe('ko');
+    expect(languageOfScript(ARABIC)).toBe('ar');
+    expect(languageOfScript(RUSSIAN)).toBe('ru');
+    expect(languageOfScript('กาลครั้งหนึ่งนานมาแล้ว')).toBe('th');
+    expect(languageOfScript('एक समय की बात है')).toBe('hi');
+  });
+
+  it('tells Japanese from Chinese by kana, even where Han characters outnumber it', () => {
+    expect(languageOfScript(CHINESE)).toBe('zh');
+    expect(languageOfScript(JAPANESE)).toBe('ja');
+    expect(languageOfScript('日本国憲法第九条は戦争の放棄を定めている。')).toBe('ja');
+  });
+
+  it('gives null for Latin script and for a mix without a clear majority', () => {
+    expect(languageOfScript(ENGLISH)).toBeNull();
+    expect(languageOfScript('abcdefghij 가나다라마바사아자차')).toBeNull();
+    expect(languageOfScript('')).toBeNull();
+  });
+});
+
+describe('chooseBookLanguage', () => {
+  const choose = (input: Partial<Parameters<typeof chooseBookLanguage>[0]>) =>
+    chooseBookLanguage({ remembered: null, tag: null, sample: '', current: 'fr', ...input });
+
+  it('prefers the remembered choice over everything else', () => {
+    expect(choose({ remembered: 'ko', tag: 'en', sample: CHINESE })).toEqual({ language: 'ko', source: 'remembered' });
+  });
+
+  it('takes the script language when the tag names another language or none', () => {
+    expect(choose({ tag: 'en', sample: HANGUL })).toEqual({ language: 'ko', source: 'script' });
+    expect(choose({ tag: 'und', sample: CHINESE })).toEqual({ language: 'zh', source: 'script' });
+    expect(choose({ tag: null, sample: RUSSIAN })).toEqual({ language: 'ru', source: 'script' });
+  });
+
+  it('takes the tag when the script agrees with it or names no language', () => {
+    expect(choose({ tag: 'ko', sample: HANGUL })).toEqual({ language: 'ko', source: 'tag' });
+    expect(choose({ tag: 'es', sample: ENGLISH })).toEqual({ language: 'es', source: 'tag' });
+    expect(choose({ tag: 'no', sample: ENGLISH })).toEqual({ language: 'nb', source: 'tag' });
+  });
+
+  it('keeps the current language when neither tag nor script names one', () => {
+    expect(choose({ tag: 'und', sample: ENGLISH })).toEqual({ language: 'fr', source: 'current' });
+  });
+});
+
+describe('remembered book languages', () => {
+  it('keeps a language per title and author', () => {
+    const key = bookKey({ title: 'Stories', author: 'Someone' })!;
+    rememberBookLanguage(key, 'ko');
+    expect(rememberedLanguage(key)).toBe('ko');
+    expect(rememberedLanguage(bookKey({ title: 'Stories', author: 'Someone else' })!)).toBeNull();
+    expect(bookKey({ title: ' ', author: 'Someone' })).toBeNull();
+  });
+
+  it('keeps only the 200 most recently used books', () => {
+    for (let i = 0; i < 201; i++) rememberBookLanguage(`book ${i}`, 'ko');
+    expect(rememberedLanguage('book 0')).toBeNull();
+    expect(rememberedLanguage('book 1')).toBe('ko');
+    rememberBookLanguage('book 1', 'ja');
+    rememberBookLanguage('book 201', 'ko');
+    expect(rememberedLanguage('book 1')).toBe('ja');
+    expect(rememberedLanguage('book 2')).toBeNull();
+  });
+});
+
+describe('opening a book', () => {
+  it('reads a book tagged English but written in Hangul as Korean, and says so', async () => {
+    const sections = [[], ['Introduction'], [HANGUL], [HANGUL, HANGUL], [HANGUL], [HANGUL]];
+    vi.mocked(openEpub).mockResolvedValue(fakeBook({ language: 'en', sections }));
+    await openBookFile(epubFile());
+    expect(language.value).toBe('ko');
+    expect(toasts.value).toEqual([
+      expect.objectContaining({
+        kind: 'notice',
+        message: 'This book is tagged English but is written in Korean. Reading it as Korean; change this under Settings.',
+      }),
+    ]);
+  });
+
+  it('remembers a language chosen while the book is open, and uses it when the book is opened again', async () => {
+    vi.mocked(openEpub).mockResolvedValue(fakeBook({ language: 'en', sections: [[ENGLISH]] }));
+    await openBookFile(epubFile());
+    expect(language.value).toBe('en');
+    await changeLanguage('ko');
+
+    language.value = 'fr';
+    await openBookFile(epubFile());
+    expect(language.value).toBe('ko');
+    expect(toasts.value).toEqual([]);
+  });
+
+  it('does not remember a language changed while no book is open', async () => {
+    await changeLanguage('ko');
+    expect(localStorage.getItem('hilight-book-languages')).toBeNull();
+  });
+});

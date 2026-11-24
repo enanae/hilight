@@ -1,0 +1,44 @@
+/** Guessing a text's language from its writing system. */
+
+/** Scripts that point to a single language in LANGUAGES. Kana and Han are counted together and split afterwards. */
+const SCRIPTS: { pattern: RegExp; language: string }[] = [
+  { pattern: /\p{Script=Hangul}/u, language: 'ko' },
+  { pattern: /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u, language: 'zh' },
+  { pattern: /\p{Script=Arabic}/u, language: 'ar' },
+  { pattern: /\p{Script=Cyrillic}/u, language: 'ru' },
+  { pattern: /\p{Script=Thai}/u, language: 'th' },
+  { pattern: /\p{Script=Devanagari}/u, language: 'hi' },
+];
+
+/** Share of the letters one script needs to name the text's language. */
+const MAJORITY = 0.6;
+/** Share of kana among kana and Han from which a text counts as Japanese. */
+const KANA_SHARE = 0.1;
+
+const LETTER = /\p{L}/u;
+const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
+
+/**
+ * The language a text's writing system points to, or null when it is
+ * Latin-script or mixed without a clear majority: 'ko' for Hangul, 'ja' when
+ * kana is present, 'zh' for Han without kana, 'ar' Arabic, 'ru' Cyrillic,
+ * 'th' Thai, 'hi' Devanagari. Letters are counted one per character, so a
+ * Hangul syllable or a Han character weighs as much as one Latin letter.
+ */
+export function languageOfScript(sample: string): string | null {
+  const counts = new Map<string, number>();
+  let letters = 0;
+  let kana = 0;
+  for (const char of sample) {
+    if (!LETTER.test(char)) continue;
+    letters++;
+    if (KANA.test(char)) kana++;
+    const script = SCRIPTS.find((s) => s.pattern.test(char));
+    if (script) counts.set(script.language, (counts.get(script.language) ?? 0) + 1);
+  }
+  for (const [language, count] of counts) {
+    if (count < letters * MAJORITY) continue;
+    return language === 'zh' && kana >= count * KANA_SHARE ? 'ja' : language;
+  }
+  return null;
+}

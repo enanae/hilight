@@ -3,6 +3,7 @@
  * dialog: a shortcut runs in reading mode or in review mode, and
  * needsClosedPanels keeps it from running while a side panel is open.
  */
+import { sectionNoun } from '../reader/reader';
 import type { ReviewMove } from '../reader/review';
 import {
   closeBook,
@@ -36,18 +37,23 @@ export interface Shortcut {
 
 export const SHORTCUT_SECTIONS: ShortcutSection[] = ['Reading', 'Review Mode', 'General'];
 
-const REVIEW_MOVES: Record<string, ReviewMove> = {
-  ArrowRight: 'next',
-  ArrowLeft: 'prev',
-  ArrowDown: 'down',
-  ArrowUp: 'up',
-};
+/** The arrow that points the way the text runs: left in a right-to-left section. */
+function forwardArrow(): string {
+  return reader.rtl.value ? 'ArrowLeft' : 'ArrowRight';
+}
+
+function reviewMove(e: KeyboardEvent): ReviewMove {
+  if (e.key === 'Tab') return e.shiftKey ? 'prev' : 'next';
+  if (e.key === 'ArrowUp') return 'up';
+  if (e.key === 'ArrowDown') return 'down';
+  return e.key === forwardArrow() ? 'next' : 'prev';
+}
 
 export const SHORTCUTS: Shortcut[] = [
   {
     mode: 'reading', section: 'Reading', keys: ['ArrowLeft', 'ArrowRight'], label: '← →',
     help: 'Previous / next page', needsClosedPanels: true, needsBook: true,
-    run: (e) => (e.key === 'ArrowLeft' ? reader.pageBack() : reader.pageForward()),
+    run: (e) => (e.key === forwardArrow() ? reader.pageForward() : reader.pageBack()),
   },
   {
     mode: 'reading', section: 'Reading', keys: [' '], label: 'Space',
@@ -75,8 +81,7 @@ export const SHORTCUTS: Shortcut[] = [
     label: '← → ↑ ↓ / Tab', help: 'Previous, next, above, below / next (Shift+Tab: previous)',
     run: (e) => {
       e.preventDefault();
-      const move = e.key === 'Tab' ? (e.shiftKey ? 'prev' : 'next') : REVIEW_MOVES[e.key];
-      return move && reader.reviewMove(move);
+      return reader.reviewMove(reviewMove(e));
     },
   },
   {
@@ -117,7 +122,10 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'General', keys: ['k', 'K'], label: 'K',
-    help: 'Mark chapter as known', letter: true, needsClosedPanels: true, needsBook: true,
+    get help() {
+      return `Mark ${sectionNoun(reader.book.value)} as known`;
+    },
+    letter: true, needsClosedPanels: true, needsBook: true,
     run: () => markChapterKnown(),
   },
   {

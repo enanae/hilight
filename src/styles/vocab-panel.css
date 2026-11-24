@@ -83,6 +83,12 @@
 .vocab-lvl-btn.vb-learning.active { background: var(--learning-bg); border-color: var(--learning); }
 .vocab-lvl-btn.vb-known.active { background: var(--known-bg); border-color: var(--known); }
 
+.vocab-book-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .vocab-book-toggle {
   display: flex;
   align-items: center;
@@ -104,6 +110,15 @@
 .vocab-book-toggle:has(input:disabled) {
   opacity: 0.5;
   cursor: default;
+}
+
+.vocab-order {
+  padding: 2px 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 12px;
 }
 
 .vocab-scan-status {
@@ -167,7 +182,7 @@
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--surface-raised);
-  color: var(--text-muted);
+  color: var(--text);
   cursor: pointer;
   font-size: 12px;
   font-weight: 600;
@@ -175,13 +190,14 @@
 }
 
 .vocab-forget-btn:hover:not(:disabled) {
-  border-color: #dc2626;
-  color: #dc2626;
+  border-color: var(--danger);
+  color: var(--danger);
   background: rgba(220, 38, 38, 0.1);
 }
 
 .vocab-forget-btn:disabled {
-  opacity: 0.35;
+  color: var(--text-muted);
+  opacity: 0.5;
   cursor: default;
 }
 
@@ -200,7 +216,7 @@
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--surface-raised);
-  color: var(--text-muted);
+  color: var(--text);
   cursor: pointer;
   font-size: 12px;
   font-weight: 600;
@@ -369,6 +385,14 @@
   flex: 1;
   font-size: 14px;
   color: var(--text);
+}
+
+.vb-occurrences {
+  margin: 0 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .vb-badge {

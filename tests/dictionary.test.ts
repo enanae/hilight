@@ -2,7 +2,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { customUrl, parseCustom } from '../src/dictionary/custom';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';
-import { lemmaFrom, parseWiktionary, wiktionaryUrl } from '../src/dictionary/wiktionary';
+import { fallbackForms } from '../src/dictionary/fallback-forms';
+import { entryFrom, lemmaOf, sectionsFor, wiktionaryUrl } from '../src/dictionary/wiktionary';
+import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
+import { seeTarget } from '../src/dictionary/wiktionary-see';
+import { limiter } from '../src/dictionary/limit';
+import {
+  isSplitPage,
+  languageSectionIndex,
+  pageSectionsUrl,
+  sectionsFromPageHtml,
+  sectionTextUrl,
+  subpageFor,
+  subpagesUrl,
+} from '../src/dictionary/wiktionary-page';
 import { getDefinition, putDefinition } from '../src/vocab/db';
 
 vi.mock('../src/vocab/db', () => ({
@@ -30,6 +43,94 @@ const formOfResponse = {
   ],
 };
 
+const parseWiktionary = (data: unknown, language: string, word: string) => entryFrom(sectionsFor(data, language), word);
+const lemmaFrom = (data: unknown, language: string, word: string) => lemmaOf(sectionsFor(data, language), word);
+
+const MISSING_PAGE = { error: { code: 'missingtitle', info: "The page you specified doesn't exist." } };
+
+/** A sections answer listing level-2 headings; an empty index marks the generated footer of a split page. */
+function sectionsAnswer(page: string, lines: [index: string, line: string][]) {
+  return {
+    parse: {
+      title: page,
+      pageid: 1,
+      sections: lines.map(([index, line]) => ({ toclevel: 1, level: '2', line, number: '1', index, anchor: line })),
+    },
+  };
+}
+
+function textAnswer(html: string) {
+  return { parse: { title: 'a', pageid: 1, text: { '*': `<div class="mw-content-ltr mw-parser-output" lang="en" dir="ltr">${html}</div>` } } };
+}
+
+const heading = (level: number, text: string) =>
+  `<div class="mw-heading mw-heading${level}"><h${level} id="${text.replace(/ /g, '_')}">${text}</h${level}><span class="mw-editsection">[<a href="#">edit</a>]</span></div>`;
+
+/** Modelled on the Spanish section of the live "a/languages M to Z" page. */
+const SPANISH_A_HTML = [
+  heading(2, 'Spanish'),
+  heading(3, 'Pronunciation'),
+  '<ul><li>IPA: <span class="IPA">/a/</span></li></ul>',
+  heading(3, 'Etymology 1'),
+  heading(4, 'Letter'),
+  '<p><span class="headword-line"><strong class="Latn headword" lang="es">a</strong></span></p>',
+  '<ol><li><span class="use-with-mention">The first letter of the Spanish alphabet.</span></li></ol>',
+  heading(3, 'Etymology 2'),
+  heading(4, 'Preposition'),
+  '<p><span class="headword-line"><strong class="Latn headword" lang="es">a</strong></span></p>',
+  '<ol>',
+  '<li><a href="/wiki/to">to</a>',
+  '<dl><dd><div class="h-usage-example"><i class="e-example">Ven <b>a</b> la casa.</i><dl><dd><span class="e-translation">Come home.</span></dd></dl></div></dd></dl>',
+  '<ul><li><div class="citation-whole"><span class="cited-source">1605, Cervantes</span><dl><dd>Tenia en su casa vna ama</dd></dl></div></li></ul></li>',
+  '<li><a href="/wiki/by">by</a></li>',
+  '<li><style data-mw-deduplicate="TemplateStyles:r1">.mw-parser-output .x{color:red}</style><a href="/wiki/at">at</a></li>',
+  '<li>personal a</li>',
+  '</ol>',
+  heading(5, 'Derived terms'),
+  '<ul><li><a href="/wiki/a_la">a la</a></li></ul>',
+  heading(3, 'Etymology 3'),
+  heading(4, 'Verb'),
+  '<p><span class="headword-line"><strong class="Latn headword" lang="es">a</strong></span></p>',
+  '<ol><li><span class="form-of-definition use-with-mention">third-person singular present indicative of <span class="form-of-definition-link"><i class="Latn mention" lang="es"><a href="/wiki/haber#Spanish">haber</a></i></span></span></li></ol>',
+].join('\n');
+
+const SPANISH_A_DEFINITIONS = [
+  { partOfSpeech: 'Preposition', text: 'to' },
+  { partOfSpeech: 'Preposition', text: 'by' },
+  { partOfSpeech: 'Preposition', text: 'at' },
+  { partOfSpeech: 'Verb', text: 'third-person singular present indicative of haber' },
+];
+
+interface Routes {
+  rest?: (word: string) => Response;
+  sections?: (page: string) => Response;
+  text?: (page: string, index: string) => Response;
+  subpages?: (prefix: string) => Response;
+}
+
+/** Answer each kind of Wiktionary request with its handler; a request without one fails as offline. */
+function routeFetch(routes: Routes): void {
+  fetchMock.mockReset().mockImplementation(async (input) => {
+    const url = new URL(String(input));
+    const p = url.searchParams;
+    let res: Response | undefined;
+    if (url.pathname.startsWith('/api/rest_v1/page/definition/')) {
+      res = routes.rest?.(decodeURIComponent(url.pathname.split('/').pop() ?? ''));
+    } else if (p.get('list') === 'allpages') {
+      res = routes.subpages?.(p.get('apprefix') ?? '');
+    } else if (p.get('prop') === 'sections') {
+      res = routes.sections?.(p.get('page') ?? '');
+    } else if (p.get('prop') === 'text') {
+      res = routes.text?.(p.get('page') ?? '', p.get('section') ?? '');
+    }
+    if (!res) throw new TypeError('Failed to fetch');
+    return res;
+  });
+}
+
+const requested = (kind: 'rest' | 'api') =>
+  fetchMock.mock.calls.map(([input]) => String(input)).filter((u) => u.includes(kind === 'rest' ? '/rest_v1/' : '/w/api.php'));
+
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status });
 }
@@ -42,6 +143,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock);
   vi.mocked(getDefinition).mockReset().mockResolvedValue(null);
   vi.mocked(putDefinition).mockReset().mockResolvedValue();
+  forgetMisses();
 });
 
 describe('wiktionary parsing', () => {
@@ -107,6 +209,162 @@ describe('wiktionary parsing', () => {
     expect(lemmaFrom(formOfResponse, 'es', 'desaparecerán')).toBe('desaparecer');
     expect(lemmaFrom(libroResponse, 'es', 'libro')).toBe('libro');
     expect(lemmaFrom(libroResponse, 'fr', 'libro')).toBeNull();
+  });
+});
+
+describe('wiktionary page parsing', () => {
+  it('builds MediaWiki API URLs that allow cross-origin requests', () => {
+    expect(pageSectionsUrl('año')).toBe(
+      'https://en.wiktionary.org/w/api.php?action=parse&page=a%C3%B1o&prop=sections&redirects=1&format=json&origin=*',
+    );
+    expect(sectionTextUrl('a/languages M to Z', '664')).toContain('page=a%2Flanguages+M+to+Z&section=664&prop=text');
+    expect(subpagesUrl('a')).toContain('list=allpages&apnamespace=0&apprefix=a%2Flanguages+');
+  });
+
+  it('finds the level-2 section of a language by its English name', () => {
+    const data = sectionsAnswer('casas', [['1', 'English'], ['22', 'Portuguese'], ['28', 'Spanish']]);
+    expect(languageSectionIndex(data, 'Spanish')).toBe('28');
+    expect(languageSectionIndex(data, 'French')).toBeNull();
+    expect(languageSectionIndex(MISSING_PAGE, 'Spanish')).toBeNull();
+  });
+
+  it('only counts level-2 headings', () => {
+    const data = sectionsAnswer('x', [['1', 'English']]);
+    data.parse.sections.push({ toclevel: 2, level: '3', line: 'Spanish', number: '1.1', index: '2', anchor: 'Spanish' });
+    expect(languageSectionIndex(data, 'Spanish')).toBeNull();
+  });
+
+  it('recognises a split page and picks the subpage whose range covers the language', () => {
+    const split = sectionsAnswer('a', [['1', 'Translingual'], ['19', 'English'], ['', 'More languages']]);
+    expect(isSplitPage(split)).toBe(true);
+    expect(isSplitPage(sectionsAnswer('casas', [['1', 'English']]))).toBe(false);
+    const subpages = {
+      query: {
+        allpages: [
+          { ns: 0, title: 'a/languages A to L' },
+          { ns: 0, title: 'a/languages M to Z' },
+        ],
+      },
+    };
+    expect(subpageFor(subpages, 'a', 'Spanish')).toBe('a/languages M to Z');
+    expect(subpageFor(subpages, 'a', 'Norwegian Bokmål')).toBe('a/languages M to Z');
+    expect(subpageFor(subpages, 'a', 'Danish')).toBe('a/languages A to L');
+    expect(subpageFor(subpages, 'a', 'Latin')).toBe('a/languages A to L');
+    expect(subpageFor({ query: { allpages: [] } }, 'a', 'Spanish')).toBeNull();
+  });
+
+  it('reads definitions under part-of-speech headings, without quotations, examples, CSS or the Letter heading', () => {
+    const sections = sectionsFromPageHtml(textAnswer(SPANISH_A_HTML));
+    expect(sections.map((s) => s.partOfSpeech)).toEqual(['Preposition', 'Verb']);
+    const entry = entryFrom(sections, 'a');
+    expect(entry?.definitions).toEqual(SPANISH_A_DEFINITIONS);
+    expect(entry?.lemma).toBeUndefined();
+  });
+
+  it('sets the lemma when the first definition is a form-of reference', () => {
+    const html = `${heading(2, 'Spanish')}${heading(4, 'Noun')}<p><strong class="headword">casas</strong></p><ol><li><span class="form-of-definition use-with-mention">plural of <span class="form-of-definition-link"><i class="Latn mention" lang="es"><a href="/wiki/casa#Spanish">casa</a></i></span></span></li></ol>`;
+    const entry = entryFrom(sectionsFromPageHtml(textAnswer(html)), 'casas');
+    expect(entry).toEqual({ word: 'casas', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'plural of casa' }], lemma: 'casa' });
+  });
+
+  it('takes at most 3 definitions per part of speech and 6 in all', () => {
+    const list = (n: number) => `<ol>${Array.from({ length: n }, (_, i) => `<li>d${i}</li>`).join('')}</ol>`;
+    const html = ['Noun', 'Verb', 'Adjective'].map((pos) => heading(4, pos) + list(5)).join('');
+    const entry = entryFrom(sectionsFromPageHtml(textAnswer(html)), 'x');
+    expect(entry?.definitions).toHaveLength(6);
+    expect(entry?.definitions.filter((d) => d.partOfSpeech === 'Noun')).toHaveLength(3);
+  });
+
+  it('reads nothing from an error answer', () => {
+    expect(sectionsFromPageHtml(MISSING_PAGE)).toEqual([]);
+    expect(sectionsFromPageHtml('nonsense')).toEqual([]);
+  });
+});
+
+describe('fallback forms', () => {
+  it('has no rules for most languages', () => {
+    expect(fallbackForms('es', 'libro')).toEqual([]);
+  });
+
+  it('strips Arabic vowel marks, then a conjunction, then the article', () => {
+    expect(fallbackForms('ar', 'وَالْكِتَابُ')).toEqual(['والكتاب', 'الكتاب', 'كتاب']);
+    expect(fallbackForms('ar', 'فالكتاب')).toEqual(['الكتاب', 'كتاب']);
+    expect(fallbackForms('ar', 'كـتاب')).toEqual(['كتاب']);
+  });
+
+  it('strips the article after a particle', () => {
+    expect(fallbackForms('ar', 'بالكتاب')).toEqual(['كتاب']);
+    expect(fallbackForms('ar', 'كالبيت')).toEqual(['بيت']);
+    expect(fallbackForms('ar', 'للبيت')).toEqual(['بيت']);
+  });
+
+  it('never leaves fewer than 2 letters', () => {
+    expect(fallbackForms('ar', 'وب')).toEqual([]);
+    expect(fallbackForms('ar', 'الم')).toEqual([]);
+    expect(fallbackForms('ar', 'والد')).toEqual(['الد']);
+  });
+
+  it('capitalises a German word, since German nouns are written with a capital', () => {
+    expect(fallbackForms('de', 'fortschritte')).toEqual(['Fortschritte']);
+    expect(fallbackForms('de', 'überlegung')).toEqual(['Überlegung']);
+    expect(fallbackForms('de', 'Welt')).toEqual([]);
+  });
+
+  it.each([
+    ['해리는', ['해리']],
+    ['돈을', ['돈']],
+    ['호그와트에', ['호그와트']],
+    ['이모부가', ['이모부']],
+    ['마법사의', ['마법사']],
+    ['사람들은', ['사람들']],
+    ['아이들이', ['아이들']],
+    ['친구에게', ['친구']],
+    ['학교에서', ['학교']],
+    ['서울로', ['서울']],
+    ['집으로', ['집', '집으']],
+    ['책이나', ['책', '책이']],
+    ['아이나', ['아이']],
+    ['친구을', []],
+    ['돈', []],
+    ['가', []],
+    ['TV를', ['TV']],
+  ])('removes one Korean particle that fits the syllable before it: %s', (word, forms) => {
+    expect(fallbackForms('ko', word)).toEqual(forms);
+  });
+});
+
+/** Modelled on the Chinese section of the live page 电话. */
+const ZH_SEE_HTML = [
+  heading(2, 'Chinese'),
+  '<table class="wikitable zh-see mw-collapsible mw-collapsed"><tbody><tr><td><b>For pronunciation and definitions of </b>',
+  '<span class="Hans" lang="zh"><a href="/wiki/%E7%94%B5#Chinese" title="电">电</a><a href="/wiki/%E8%AF%9D#Chinese" title="话">话</a></span>',
+  '<b> – see <span class="Hant" lang="zh"><a href="/wiki/%E9%9B%BB%E8%A9%B1#Chinese" title="電話">電話</a></span> (“<a href="/wiki/telephone" title="telephone">telephone</a>; etc.”).</b>',
+  '<br>(<i>This term is the simplified form of</i> <span class="Hant" lang="zh"><a href="/wiki/%E9%9B%BB%E8%A9%B1#Chinese" title="電話">電話</a></span>).</td></tr>',
+  '<tr><td class="mw-collapsible-content"><b>Notes:</b><ul><li><a href="https://en.wikipedia.org/wiki/Simplified_Chinese" class="extiw" title="w:Simplified Chinese">Simplified Chinese</a> is mainly used in Mainland China.</li></ul></td></tr></tbody></table>',
+].join('');
+
+/** Modelled on the Japanese section of the live page まだ; ja-see-kango renders with the same class. */
+const JA_SEE_HTML = [
+  heading(2, 'Japanese'),
+  '<table class="wikitable ja-see"><tbody><tr><td><b>For pronunciation and definitions of <span lang="ja" class="Jpan">まだ</span> – see the following entries.</b></td></tr>',
+  '<tr><td><table><tbody><tr><td><span lang="ja" class="Jpan">【<a href="/wiki/%E6%9C%AA%E3%81%A0#Japanese" title="未だ">未だ</a>】</span></td>',
+  '<td><dl><dd><span>[adverb]</span> <a href="/wiki/yet" title="yet">yet</a>, <a href="/wiki/still" title="still">still</a></dd></dl></td></tr></tbody></table></td></tr></tbody></table>',
+  '<p><small>(The following entries do not have a page created for them yet: <a href="/w/index.php?title=%E3%83%9E%E3%83%80&amp;action=edit&amp;redlink=1" class="new" title="マダ (page does not exist)">マダ</a>.)</small></p>',
+].join('');
+
+describe('"see" pointers', () => {
+  it('reads the target of a Chinese box from the bold "see" text, past the links to the word\'s own characters', () => {
+    expect(seeTarget(textAnswer(ZH_SEE_HTML))).toBe('電話');
+    expect(sectionsFromPageHtml(textAnswer(ZH_SEE_HTML))).toEqual([]);
+  });
+
+  it('reads the first target of a Japanese box', () => {
+    expect(seeTarget(textAnswer(JA_SEE_HTML))).toBe('未だ');
+  });
+
+  it('finds none in a section that defines the word, or in an error answer', () => {
+    expect(seeTarget(textAnswer(SPANISH_A_HTML))).toBeNull();
+    expect(seeTarget(MISSING_PAGE)).toBeNull();
   });
 });
 
@@ -258,7 +516,7 @@ describe('lookupWord', () => {
     expect(await lookupWord('es', 'libro')).toEqual({ ok: false, reason: 'offline' });
   });
 
-  it('reports offline when the request times out', async () => {
+  it('reports a timeout when the answer takes longer than 8 seconds', async () => {
     vi.useFakeTimers();
     try {
       fetchMock.mockImplementation(
@@ -269,26 +527,331 @@ describe('lookupWord', () => {
       );
       const pending = lookupWord('es', 'libro');
       await vi.advanceTimersByTimeAsync(8000);
-      expect(await pending).toEqual({ ok: false, reason: 'offline' });
+      expect(await pending).toEqual({ ok: false, reason: 'timeout' });
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it('reports not-found for an error status, an empty answer and a bad body', async () => {
-    fetchMock.mockResolvedValueOnce(jsonResponse({ title: 'Not found' }, 404));
+  it('reports not-found for a missing page, an answer without the language, an error status and a bad body', async () => {
+    routeFetch({ rest: () => jsonResponse({ title: 'Not found' }, 404), sections: () => jsonResponse(MISSING_PAGE) });
     expect(await lookupWord('es', 'zzz')).toEqual({ ok: false, reason: 'not-found' });
-    fetchMock.mockResolvedValueOnce(jsonResponse({ fr: [] }));
+    routeFetch({ rest: () => jsonResponse({ fr: [] }), sections: () => jsonResponse(MISSING_PAGE) });
     expect(await lookupWord('es', 'zzz')).toEqual({ ok: false, reason: 'not-found' });
-    fetchMock.mockResolvedValueOnce(new Response('<html>', { status: 200 }));
+    routeFetch({ rest: () => jsonResponse({}, 403) });
+    expect(await lookupWord('es', 'zzz')).toEqual({ ok: false, reason: 'not-found' });
+    routeFetch({ rest: () => new Response('<html>', { status: 200 }) });
     expect(await lookupWord('es', 'zzz')).toEqual({ ok: false, reason: 'not-found' });
     expect(putDefinition).not.toHaveBeenCalled();
+  });
+});
+
+describe('a busy dictionary', () => {
+  it('reports rate limiting and server errors as a slow answer, without trying other forms', async () => {
+    for (const status of [429, 503]) {
+      routeFetch({ rest: () => jsonResponse({}, status) });
+      expect(await lookupWord('ar', 'والكتاب')).toEqual({ ok: false, reason: 'timeout' });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    }
+  });
+});
+
+describe('lookupWord on the whole page', () => {
+  const englishOnly = { en: [{ partOfSpeech: 'Article', definitions: [{ definition: 'the indefinite article' }] }] };
+
+  it('reads the page when the definition answer lacks the language', async () => {
+    routeFetch({
+      rest: () => jsonResponse(englishOnly),
+      sections: (page) => jsonResponse(sectionsAnswer(page, [['1', 'English'], ['7', 'Spanish']])),
+      text: (page, index) => (page === 'a' && index === '7' ? jsonResponse(textAnswer(SPANISH_A_HTML)) : jsonResponse(MISSING_PAGE)),
+    });
+    const result = await lookupWord('es', 'a');
+    expect(result).toMatchObject({ ok: true, entry: { word: 'a', definitions: SPANISH_A_DEFINITIONS } });
+    expect(putDefinition).toHaveBeenCalledWith('es', 'a', 'wiktionary', expect.objectContaining({ word: 'a' }));
+  });
+
+  it('does not read the page when the definition answer has the language', async () => {
+    routeFetch({ rest: () => jsonResponse(libroResponse) });
+    expect((await lookupWord('es', 'libro')).ok).toBe(true);
+    expect(requested('api')).toEqual([]);
+  });
+
+  it('reads the page when the definition endpoint answers 404 for a page that exists', async () => {
+    routeFetch({
+      rest: () => jsonResponse({ title: 'Not found' }, 404),
+      sections: (page) => jsonResponse(sectionsAnswer(page, [['1', 'Translingual'], ['5', 'Chinese'], ['11', 'Japanese']])),
+      text: (_page, index) =>
+        jsonResponse(textAnswer(index === '11' ? `${heading(3, 'Kanji')}<ol><li>hard; to harden</li></ol>${heading(4, 'Readings')}<ul><li>ko</li></ul>` : '')),
+    });
+    expect(await lookupWord('ja', '固')).toMatchObject({
+      ok: true,
+      entry: { word: '固', definitions: [{ partOfSpeech: 'Kanji', text: 'hard; to harden' }] },
+    });
+  });
+
+  it('follows a split page to the subpage that holds the language', async () => {
+    routeFetch({
+      rest: () => jsonResponse(englishOnly),
+      sections: (page) =>
+        jsonResponse(
+          page === 'a'
+            ? sectionsAnswer('a', [['1', 'Translingual'], ['19', 'English'], ['', 'More languages']])
+            : sectionsAnswer(page, [['1', 'Malay'], ['664', 'Spanish']]),
+        ),
+      subpages: () => jsonResponse({ query: { allpages: [{ title: 'a/languages A to L' }, { title: 'a/languages M to Z' }] } }),
+      text: (page, index) =>
+        page === 'a/languages M to Z' && index === '664' ? jsonResponse(textAnswer(SPANISH_A_HTML)) : jsonResponse(MISSING_PAGE),
+    });
+    expect(await lookupWord('es', 'a')).toMatchObject({ ok: true, entry: { definitions: SPANISH_A_DEFINITIONS } });
+  });
+
+  it('asks for no section text when the page has no section for the language', async () => {
+    routeFetch({
+      rest: () => jsonResponse(englishOnly),
+      sections: (page) => jsonResponse(sectionsAnswer(page, [['1', 'English'], ['4', 'French']])),
+    });
+    expect(await lookupWord('es', 'a')).toEqual({ ok: false, reason: 'not-found' });
+    expect(requested('api')).toHaveLength(1);
+  });
+
+  it('reports not-found when the page does not exist', async () => {
+    routeFetch({ rest: () => jsonResponse({ title: 'Not found' }, 404), sections: () => jsonResponse(MISSING_PAGE) });
+    expect(await lookupWord('ja', 'zzz')).toEqual({ ok: false, reason: 'not-found' });
+    expect(requested('api')).toHaveLength(1);
+  });
+
+  it('reports offline when the page request fails', async () => {
+    routeFetch({ rest: () => jsonResponse(englishOnly) });
+    expect(await lookupWord('es', 'a')).toEqual({ ok: false, reason: 'offline' });
+  });
+});
+
+describe('lookupWord with fallback forms', () => {
+  const book = { ar: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'book' }] }] };
+
+  it('tries the Arabic forms in order and caches what it found under the word asked for', async () => {
+    routeFetch({
+      rest: (word) => (word === 'كتاب' ? jsonResponse(book) : jsonResponse({ title: 'Not found' }, 404)),
+      sections: () => jsonResponse(MISSING_PAGE),
+    });
+    const result = await lookupWord('ar', 'وَالْكِتَابُ');
+    expect(result).toMatchObject({ ok: true, entry: { word: 'كتاب', definitions: [{ text: 'book' }] } });
+    expect(requested('rest').map((u) => decodeURIComponent(u.split('/').pop() ?? ''))).toEqual([
+      'وَالْكِتَابُ',
+      'والكتاب',
+      'الكتاب',
+      'كتاب',
+    ]);
+    expect(putDefinition).toHaveBeenCalledWith('ar', 'وَالْكِتَابُ', 'wiktionary', expect.objectContaining({ word: 'كتاب' }));
+  });
+
+  it('asks for the other forms at once and keeps the likeliest found, even when a later one answers first', async () => {
+    const answers: Record<string, () => Promise<Response>> = {
+      الكتاب: () => new Promise((resolve) => setTimeout(() => resolve(jsonResponse({ ar: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'the book' }] }] })), 20)),
+      كتاب: async () => jsonResponse(book),
+    };
+    fetchMock.mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes('/w/api.php')) return jsonResponse(MISSING_PAGE);
+      const answer = answers[decodeURIComponent(url.split('/').pop() ?? '')];
+      return answer ? answer() : jsonResponse({}, 404);
+    });
+    const result = await lookupWord('ar', 'والكتاب');
+    expect(result).toMatchObject({ ok: true, entry: { word: 'الكتاب', definitions: [{ text: 'the book' }] } });
+    expect(requested('rest')).toHaveLength(3);
+  });
+
+  it('asks for no other form while the word itself is being looked up', async () => {
+    let restRequests = 0;
+    fetchMock.mockImplementation(async (input) => {
+      if (String(input).includes('/w/api.php')) return jsonResponse(MISSING_PAGE);
+      restRequests++;
+      return jsonResponse(restRequests === 1 ? book : {}, restRequests === 1 ? 200 : 404);
+    });
+    expect((await lookupWord('ar', 'وَالْكِتَابُ')).ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('tries at most 3 other forms and reports not-found', async () => {
+    routeFetch({ rest: () => jsonResponse({}, 404), sections: () => jsonResponse(MISSING_PAGE) });
+    expect(await lookupWord('ar', 'وَالْكِتَابُ')).toEqual({ ok: false, reason: 'not-found' });
+    expect(requested('rest')).toHaveLength(4);
+    expect(putDefinition).not.toHaveBeenCalled();
+  });
+
+  it('tries no other form when the dictionary cannot be reached', async () => {
+    routeFetch({});
+    expect(await lookupWord('ar', 'والكتاب')).toEqual({ ok: false, reason: 'offline' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns a cached fallback entry for the word asked for', async () => {
+    const entry = { word: 'كتاب', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'book' }] };
+    vi.mocked(getDefinition).mockResolvedValue(entry);
+    expect(await lookupWord('ar', 'والكتاب')).toEqual({ ok: true, entry });
+    expect(getDefinition).toHaveBeenCalledWith('ar', 'والكتاب', 'wiktionary');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('lookupWord in German and Korean', () => {
+  it('finds a German noun under its capitalised page name', async () => {
+    routeFetch({
+      rest: (word) =>
+        word === 'Fortschritte'
+          ? jsonResponse({ de: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'nominative plural of Fortschritt' }] }] })
+          : jsonResponse({ title: 'Not found' }, 404),
+      sections: () => jsonResponse(MISSING_PAGE),
+    });
+    expect(await lookupWord('de', 'fortschritte')).toMatchObject({ ok: true, entry: { word: 'Fortschritte' } });
+  });
+
+  it('finds a Korean noun without its particle', async () => {
+    routeFetch({
+      rest: (word) =>
+        word === '돈' ? jsonResponse({ ko: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'money' }] }] }) : jsonResponse({}, 404),
+      sections: () => jsonResponse(MISSING_PAGE),
+    });
+    expect(await lookupWord('ko', '돈을')).toMatchObject({ ok: true, entry: { word: '돈', definitions: [{ text: 'money' }] } });
+    expect(putDefinition).toHaveBeenCalledWith('ko', '돈을', 'wiktionary', expect.objectContaining({ word: '돈' }));
+  });
+});
+
+describe('lookupWord through a "see" pointer', () => {
+  const telephone = { zh: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'telephone' }] }] };
+
+  it('returns the entry of the traditional form a simplified Chinese page points to', async () => {
+    routeFetch({
+      rest: (word) => (word === '電話' ? jsonResponse(telephone) : jsonResponse({}, 404)),
+      sections: (page) => jsonResponse(page === '电话' ? sectionsAnswer(page, [['1', 'Chinese']]) : MISSING_PAGE),
+      text: (page) => jsonResponse(page === '电话' ? textAnswer(ZH_SEE_HTML) : MISSING_PAGE),
+    });
+    const result = await lookupWord('zh', '电话');
+    expect(result).toMatchObject({ ok: true, entry: { word: '電話', definitions: [{ partOfSpeech: 'Noun', text: 'telephone' }] } });
+    expect(putDefinition).toHaveBeenCalledWith('zh', '电话', 'wiktionary', expect.objectContaining({ word: '電話' }));
+  });
+
+  it('returns the entry of the kanji spelling a kana page points to, read from its page', async () => {
+    routeFetch({
+      rest: () => jsonResponse({}, 404),
+      sections: (page) => jsonResponse(sectionsAnswer(page, [['1', 'Japanese']])),
+      text: (page) =>
+        jsonResponse(textAnswer(page === 'まだ' ? JA_SEE_HTML : `${heading(3, 'Adverb')}<p>headword</p><ol><li>yet, still</li></ol>`)),
+    });
+    expect(await lookupWord('ja', 'まだ')).toMatchObject({
+      ok: true,
+      entry: { word: '未だ', definitions: [{ partOfSpeech: 'Adverb', text: 'yet, still' }] },
+    });
+  });
+
+  it('follows one pointer and no further', async () => {
+    routeFetch({
+      rest: () => jsonResponse({}, 404),
+      sections: (page) => jsonResponse(sectionsAnswer(page, [['1', 'Chinese']])),
+      text: (page) => jsonResponse(textAnswer(page === '电话' ? ZH_SEE_HTML : ZH_SEE_HTML.replaceAll('title="電話"', 'title="電话"'))),
+    });
+    expect(await lookupWord('zh', '电话')).toEqual({ ok: false, reason: 'not-found' });
+    const pages = fetchMock.mock.calls.map(([input]) => new URL(String(input)).searchParams.get('page')).filter(Boolean);
+    expect(new Set(pages)).toEqual(new Set(['电话', '電話']));
+    expect(requested('rest').map((u) => decodeURIComponent(u.split('/').pop() ?? ''))).toEqual(['电话', '電話']);
+  });
+
+  it('counts a pointing word as its own dictionary form', async () => {
+    routeFetch({
+      rest: (word) => (word === '電話' ? jsonResponse(telephone) : jsonResponse({}, 404)),
+      sections: (page) => jsonResponse(sectionsAnswer(page, [['1', 'Chinese']])),
+      text: () => jsonResponse(textAnswer(ZH_SEE_HTML)),
+    });
+    expect(await fetchLemmas('zh', ['电话'])).toEqual(new Map([['电话', '电话']]));
+  });
+});
+
+describe('request order and count', () => {
+  it('asks the definition endpoint and the page at once for Chinese, and stops reading the page when the endpoint has the entry', async () => {
+    let restAsked = () => {};
+    const restWasAsked = new Promise<void>((resolve) => {
+      restAsked = resolve;
+    });
+    fetchMock.mockImplementation(async (input) => {
+      const url = new URL(String(input));
+      if (url.pathname.startsWith('/api/')) {
+        restAsked();
+        return jsonResponse({ zh: [{ partOfSpeech: 'Noun', definitions: [{ definition: 'we' }] }] });
+      }
+      if (url.searchParams.get('prop') === 'sections') {
+        await restWasAsked;
+        await new Promise((r) => setTimeout(r, 10));
+        return jsonResponse(sectionsAnswer('我们', [['1', 'Chinese']]));
+      }
+      return jsonResponse(textAnswer(''));
+    });
+    expect(await lookupWord('zh', '我们')).toMatchObject({ ok: true, entry: { word: '我们' } });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(requested('api')).toHaveLength(1);
+    expect(requested('api')[0]).toContain('prop=sections');
+  });
+
+  it('asks a REST-first language\'s page only after the endpoint misses', async () => {
+    routeFetch({ rest: () => jsonResponse(libroResponse) });
+    expect((await lookupWord('es', 'libro')).ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('remembers a missing word for the session, also across lookups and lemma scans', async () => {
+    routeFetch({ rest: () => jsonResponse({}, 404), sections: () => jsonResponse(MISSING_PAGE) });
+    expect(await lookupWord('es', 'zzz')).toEqual({ ok: false, reason: 'not-found' });
+    const calls = fetchMock.mock.calls.length;
+    expect(await lookupWord('es', 'zzz')).toEqual({ ok: false, reason: 'not-found' });
+    expect(await fetchLemmas('es', ['zzz'])).toEqual(new Map([['zzz', null]]));
+    expect(fetchMock).toHaveBeenCalledTimes(calls);
+  });
+
+  it('does not remember a failed request as a miss', async () => {
+    routeFetch({});
+    expect(await lookupWord('es', 'zzz')).toEqual({ ok: false, reason: 'offline' });
+    routeFetch({ rest: () => jsonResponse(libroResponse) });
+    expect((await lookupWord('es', 'zzz')).ok).toBe(true);
+  });
+
+  it('keeps at most 5 requests open in a lemma scan where each word costs two at once', async () => {
+    let active = 0;
+    let peak = 0;
+    fetchMock.mockImplementation(async (input) => {
+      active++;
+      peak = Math.max(peak, active);
+      await new Promise((r) => setTimeout(r, 5));
+      active--;
+      return String(input).includes('/w/api.php') ? jsonResponse(MISSING_PAGE) : jsonResponse({}, 404);
+    });
+    const words = Array.from({ length: 12 }, (_, i) => `단어${i}`);
+    expect((await fetchLemmas('ko', words)).size).toBe(12);
+    expect(peak).toBe(5);
+  });
+
+  it('starts tasks beyond the limit in the order they came, as slots free up', async () => {
+    const limit = limiter(2);
+    const started: number[] = [];
+    const finishers: (() => void)[] = [];
+    const tasks = [0, 1, 2, 3].map((i) =>
+      limit(() => {
+        started.push(i);
+        return new Promise<void>((resolve) => finishers.push(resolve));
+      }),
+    );
+    expect(started).toEqual([0, 1]);
+    finishers[1]?.();
+    await vi.waitFor(() => expect(started).toEqual([0, 1, 2]));
+    finishers[0]?.();
+    await vi.waitFor(() => expect(started).toEqual([0, 1, 2, 3]));
+    for (const finish of finishers) finish();
+    await Promise.all(tasks);
   });
 });
 
 describe('fetchLemmas', () => {
   it('maps lemmas, the word itself and missing entries, and leaves failed words out', async () => {
     fetchMock.mockImplementation(async (url) => {
+      if (String(url).includes('/w/api.php')) return jsonResponse(MISSING_PAGE);
       const word = decodeURIComponent(String(url).split('/').pop() ?? '');
       if (word === 'desaparecerán') return jsonResponse(formOfResponse);
       if (word === 'libro') return jsonResponse(libroResponse);
@@ -304,6 +867,28 @@ describe('fetchLemmas', () => {
         ['zzz', null],
       ]),
     );
+  });
+
+  it('reads the page for a word the definition endpoint answers 404 for, and leaves out a timed-out word', async () => {
+    vi.useFakeTimers();
+    try {
+      fetchMock.mockImplementation(async (input, init) => {
+        const url = new URL(String(input));
+        if (url.pathname.endsWith('/%E9%96%89') || url.searchParams.get('page') === '閉') {
+          return new Promise((_resolve, reject) => {
+            init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+          });
+        }
+        if (url.pathname.startsWith('/api/')) return jsonResponse({}, 404);
+        if (url.searchParams.get('prop') === 'sections') return jsonResponse(sectionsAnswer('固', [['11', 'Japanese']]));
+        return jsonResponse(textAnswer(`${heading(3, 'Kanji')}<ol><li>hard</li></ol>`));
+      });
+      const pending = fetchLemmas('ja', ['固', '閉']);
+      await vi.advanceTimersByTimeAsync(8000);
+      expect(await pending).toEqual(new Map([['固', '固']]));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('runs at most 5 requests at a time', async () => {

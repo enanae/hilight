@@ -1,5 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { normalizeWord, splitSentences, tokenize, wordsOf } from '../src/text/tokenizer';
+import { afterEach, describe, expect, it } from 'vitest';
+import {
+  hasAnalyser,
+  normalizeWord,
+  setAnalyser,
+  splitSentences,
+  tokenize,
+  wordKey,
+  wordsOf,
+  type Analyser,
+} from '../src/text/tokenizer';
 
 describe('tokenize', () => {
   it('separates words from spaces and punctuation', () => {
@@ -17,9 +26,20 @@ describe('tokenize', () => {
     expect(tokenize(text, 'fr').map((t) => t.text).join('')).toBe(text);
   });
 
-  it('keeps a French contraction with its apostrophe as one word', () => {
-    expect(wordsOf("l'homme", 'fr')).toEqual(["l'homme"]);
-    expect(wordsOf('l’homme', 'fr')).toEqual(['l’homme']);
+  it('splits an elided article or pronoun from a French, Italian or Catalan word', () => {
+    expect(wordsOf("l'homme qu'il n'aime", 'fr')).toEqual(['homme', 'il', 'aime']);
+    expect(wordsOf('l’homme', 'fr')).toEqual(['homme']);
+    expect(wordsOf("dell'arte", 'it')).toEqual(['arte']);
+    expect(tokenize("L'eau", 'fr').map((t) => t.text)).toEqual(["L'", 'eau']);
+  });
+
+  it('keeps words whose apostrophe is not an elision, and other languages, whole', () => {
+    expect(wordsOf("aujourd'hui quelqu'un", 'fr')).toEqual(["aujourd'hui", "quelqu'un"]);
+    expect(wordsOf("don't", 'en')).toEqual(["don't"]);
+  });
+
+  it('does not count numbers as words', () => {
+    expect(wordsOf('In 1996, 4.2 km and the 3rd of 12', 'en')).toEqual(['in', 'km', 'and', 'the', '3rd', 'of']);
   });
 
   it('finds words in text written without spaces', () => {
@@ -71,5 +91,64 @@ describe('splitSentences', () => {
 
   it('drops empty results', () => {
     expect(splitSentences('   ', 'en')).toEqual([]);
+  });
+});
+
+describe('analysers', () => {
+  // Splits on spaces; the word "went" has the dictionary form "go".
+  const fake: Analyser = {
+    tokenize: (text) =>
+      text.split(/(\s+)/).filter(Boolean).map((part) =>
+        /\s/.test(part)
+          ? { text: part, isWord: false }
+          : { text: part, isWord: true, lemma: part === 'went' ? 'go' : part.toLowerCase(), reading: 'r' },
+      ),
+  };
+  afterEach(() => {
+    setAnalyser('ja', null);
+  });
+
+  it('registers and removes an analyser per primary language subtag', () => {
+    expect(hasAnalyser('ja')).toBe(false);
+    setAnalyser('ja', fake);
+    expect(hasAnalyser('ja')).toBe(true);
+    expect(hasAnalyser('ja-JP')).toBe(true);
+    expect(hasAnalyser('en')).toBe(false);
+    setAnalyser('ja', null);
+    expect(hasAnalyser('ja')).toBe(false);
+  });
+
+  it('is used only for its own language', () => {
+    setAnalyser('ja', fake);
+    expect(tokenize('Went home', 'ja-JP')).toEqual([
+      { text: 'Went', isWord: true, lemma: 'went', reading: 'r' },
+      { text: ' ', isWord: false },
+      { text: 'home', isWord: true, lemma: 'home', reading: 'r' },
+    ]);
+    expect(tokenize('Went home', 'en')).toEqual([
+      { text: 'Went', isWord: true },
+      { text: ' ', isWord: false },
+      { text: 'home', isWord: true },
+    ]);
+  });
+
+  it('makes wordsOf return dictionary forms', () => {
+    setAnalyser('ja', fake);
+    expect(wordsOf('she went home', 'ja')).toEqual(['she', 'go', 'home']);
+    expect(wordsOf('she went home', 'en')).toEqual(['she', 'went', 'home']);
+  });
+
+  it('goes back to the browser splitter when removed', () => {
+    setAnalyser('ja', fake);
+    setAnalyser('ja', null);
+    expect(tokenize('今日は', 'ja').every((t) => t.lemma === undefined)).toBe(true);
+  });
+});
+
+describe('wordKey', () => {
+  it('is the lemma when there is one, else the normalised text', () => {
+    expect(wordKey({ text: 'Went', isWord: true, lemma: 'go' }, 'en')).toBe('go');
+    expect(wordKey({ text: ' Went', isWord: true }, 'en')).toBe('went');
+    expect(wordKey({ text: 'I', isWord: true }, 'tr')).toBe('ı');
   });
 });

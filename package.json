@@ -17,6 +17,9 @@
     "dompurify": "^3.4.18",
     "fflate": "^0.8.3",
     "idb": "^8.0.4",
+    "lindera-wasm-cc-cedict-web": "^2.3.4",
+    "lindera-wasm-ipadic-web": "^2.3.4",
+    "lindera-wasm-ko-dic-web": "^2.3.4",
     "preact": "^11.2.0"
   },
   "devDependencies": {
@@ -24,6 +27,9 @@
     "@testing-library/preact": "^3.2.6",
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^29.1.1",
+    "lindera-wasm-cc-cedict-nodejs": "^2.3.4",
+    "lindera-wasm-ipadic-nodejs": "^2.3.4",
+    "lindera-wasm-ko-dic-nodejs": "^2.3.4",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.1"

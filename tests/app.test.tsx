@@ -1,8 +1,9 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { changeLanguage, retryDefinition } from '../src/app/actions';
 import { App } from '../src/app/App';
 import { SHORTCUTS } from '../src/app/shortcuts';
-import { definition, fontSize, modal, showUndo, toasts } from '../src/app/state';
+import { definition, fontSize, language, modal, showNotice, showUndo, toasts } from '../src/app/state';
 import { getDictionarySetting } from '../src/dictionary/settings';
 
 vi.mock('../src/app/actions', async () => {
@@ -22,6 +23,7 @@ vi.mock('../src/app/actions', async () => {
     closeBook: vi.fn(),
     markChapterKnown: vi.fn(async () => {}),
     toggleFocusMode: vi.fn(),
+    retryDefinition: vi.fn(),
   };
 });
 
@@ -37,6 +39,7 @@ beforeEach(() => {
   modal.value = null;
   definition.value = null;
   toasts.value = [];
+  language.value = 'en';
   localStorage.clear();
 });
 
@@ -59,6 +62,23 @@ describe('App', () => {
     fireEvent.input(slider, { target: { value: '20' } });
     expect(fontSize.value).toBe(20);
     expect(dialog.querySelector<HTMLElement>('.font-preview')?.style.fontSize).toBe('20px');
+  });
+
+  it('shows the book language first in the settings dialog, and changing it calls changeLanguage', async () => {
+    render(<App />);
+    act(() => void (modal.value = 'settings'));
+    const dialog = await screen.findByRole('dialog', { name: 'Settings' });
+    expect(dialog.querySelector('.settings-section h3')?.textContent).toBe('Language');
+    const select = within(dialog).getByRole<HTMLSelectElement>('combobox', { name: 'Book language' });
+    expect(select.value).toBe('en');
+    fireEvent.change(select, { target: { value: 'ko' } });
+    expect(changeLanguage).toHaveBeenCalledWith('ko');
+  });
+
+  it('shows a notice toast', async () => {
+    render(<App />);
+    act(() => showNotice('Reading it as Korean'));
+    expect((await screen.findByRole('status')).textContent).toBe('Reading it as Korean');
   });
 
   it('saves a custom dictionary URL for the current language', async () => {
@@ -132,6 +152,19 @@ describe('App', () => {
       definition.value = { word: 'xyz', anchor, result: { ok: false, reason: 'offline' } };
     });
     expect(await screen.findByText('Could not connect. Check your internet connection.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
+  it('says when the dictionary is slow, and Try again looks the word up again', async () => {
+    render(<App />);
+    act(() => {
+      definition.value = { word: 'casas', anchor: new DOMRect(10, 10, 40, 16), result: { ok: false, reason: 'timeout' } };
+    });
+    expect(await screen.findByText('The dictionary is slow to answer.')).toBeTruthy();
+    vi.mocked(retryDefinition).mockClear();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(retryDefinition).toHaveBeenCalledOnce();
+    expect(definition.value).not.toBeNull();
   });
 
   it('closes the definition on its close button and on a press outside it', async () => {

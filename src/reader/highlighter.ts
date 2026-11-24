@@ -3,47 +3,76 @@
  * normalised form and its level. The stylesheet colours a span by its
  * data-level attribute alone.
  */
-import { normalizeWord, tokenize } from '../text/tokenizer';
+import { NOT_TEXT, textRuns } from '../text/blocks';
+import { tokenize, wordKey } from '../text/tokenizer';
 import type { Level, WordLevel } from '../types';
 
-const SKIPPED = 'script, style, .hl-word';
+// Besides what is never text, words that are already wrapped are left alone.
+const SKIPPED = `${NOT_TEXT}, .hl-word`;
 
-/** Wrap every word under root in <span class="hl-word" data-word="<normalised>" data-level="0|1|2">. Text inside script/style and inside existing .hl-word spans is skipped. */
+/**
+ * Wrap every word under root in <span class="hl-word" data-word="<key>" data-level="0|1|2">,
+ * where the key is the word's dictionary form or normalised printed form
+ * (see wordKey). Words are found per block of text. A word that the markup
+ * cuts in pieces (a drop cap, a kanji compound with furigana) gets one span
+ * per piece, all with the same data-word; the pieces after the first carry
+ * data-cont. When the analyser gave a reading, a short definition or a form
+ * to look the word up under, the first piece carries it in data-reading,
+ * data-gloss or data-lookup.
+ */
 export function highlightWords(root: ParentNode, language: string, levelOf: (word: string) => Level): void {
-  const node = root as Node;
-  const doc = node.ownerDocument ?? (node as Document);
-  const walker = doc.createTreeWalker(node, NodeFilter.SHOW_TEXT, {
-    acceptNode: (text) =>
-      text.parentElement?.closest(SKIPPED) || !text.textContent?.trim()
-        ? NodeFilter.FILTER_REJECT
-        : NodeFilter.FILTER_ACCEPT,
-  });
-  const texts: Text[] = [];
-  while (walker.nextNode()) texts.push(walker.currentNode as Text);
-
-  for (const text of texts) {
-    const fragment = doc.createDocumentFragment();
-    for (const token of tokenize(text.data, language)) {
-      const word = token.isWord ? normalizeWord(token.text, language) : '';
-      if (!word) {
-        fragment.append(token.text);
-        continue;
+  const doc = (root as Node).ownerDocument ?? (root as Document);
+  for (const run of textRuns(root as Node, SKIPPED)) {
+    // What each text node becomes: plain strings and word spans, in order.
+    const pieces: (string | HTMLElement)[][] = run.nodes.map(() => []);
+    let position = 0;
+    let n = 0;
+    for (const token of tokenize(run.text, language)) {
+      const word = token.isWord ? wordKey(token, language) : '';
+      const end = position + token.text.length;
+      let first = true;
+      while (position < end) {
+        while (n < run.nodes.length && run.offsets[n]! + run.nodes[n]!.data.length <= position) n++;
+        const nodeStart = run.offsets[n];
+        if (nodeStart === undefined) break;
+        if (nodeStart > position) {
+          // A space that stands for a <br> or a piece of code: it belongs to no node.
+          position = Math.min(end, nodeStart);
+          continue;
+        }
+        const sliceEnd = Math.min(end, nodeStart + run.nodes[n]!.data.length);
+        const text = run.text.slice(position, sliceEnd);
+        if (word) {
+          const span = doc.createElement('span');
+          span.className = 'hl-word';
+          span.dataset.word = word;
+          span.dataset.level = String(levelOf(word));
+          if (!first) span.dataset.cont = '';
+          else {
+            if (token.reading) span.dataset.reading = token.reading;
+            if (token.gloss) span.dataset.gloss = token.gloss;
+            if (token.lookup) span.dataset.lookup = token.lookup;
+          }
+          span.textContent = text;
+          pieces[n]!.push(span);
+          first = false;
+        } else {
+          pieces[n]!.push(text);
+        }
+        position = sliceEnd;
       }
-      const span = doc.createElement('span');
-      span.className = 'hl-word';
-      span.dataset.word = word;
-      span.dataset.level = String(levelOf(word));
-      span.textContent = token.text;
-      fragment.append(span);
+      position = end;
     }
-    text.replaceWith(fragment);
+    run.nodes.forEach((node, i) => {
+      if (pieces[i]!.some((piece) => typeof piece !== 'string')) node.replaceWith(...pieces[i]!);
+    });
   }
 }
 
 /** Undo highlightWords: unwrap the spans and merge the text nodes. */
 export function unwrapWords(root: ParentNode): void {
   const parents = new Set<ParentNode>();
-  for (const span of wordSpans(root)) {
+  for (const span of root.querySelectorAll<HTMLElement>('.hl-word')) {
     if (span.parentNode) parents.add(span.parentNode);
     span.replaceWith(...span.childNodes);
   }
@@ -53,13 +82,13 @@ export function unwrapWords(root: ParentNode): void {
 /** Set data-level on the spans of the given words. */
 export function paintLevels(root: ParentNode, entries: WordLevel[]): void {
   const levels = new Map(entries.map((entry) => [entry.word, entry.level]));
-  for (const span of wordSpans(root)) {
+  for (const span of root.querySelectorAll<HTMLElement>('.hl-word')) {
     const level = levels.get(span.dataset.word ?? '');
     if (level !== undefined) span.dataset.level = String(level);
   }
 }
 
-/** All word spans under root, in document order. */
+/** The words under root, in document order: one span per word, the first piece of a word cut by markup. */
 export function wordSpans(root: ParentNode): HTMLElement[] {
-  return [...root.querySelectorAll<HTMLElement>('.hl-word')];
+  return [...root.querySelectorAll<HTMLElement>('.hl-word:not([data-cont])')];
 }

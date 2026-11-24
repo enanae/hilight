@@ -1,4 +1,4 @@
-/** The slide-in vocabulary panel: saved words or every word of the open book, grouped by dictionary form. */
+/** The slide-in vocabulary panel: saved words or every word of the open book with its count, grouped by dictionary form. */
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fetchLemmas } from '../../dictionary/lookup';
@@ -6,10 +6,11 @@ import { normalizeWord } from '../../text/tokenizer';
 import type { Book, Level, WordLevel } from '../../types';
 import { scanBookWords } from '../../vocab/book-scan';
 import { getLemmas, putLemmas } from '../../vocab/db';
-import { groupWords, type WordGroup } from '../../vocab/groups';
+import { groupWords, type CountOrder, type WordGroup } from '../../vocab/groups';
+import { sectionNoun } from '../../reader/reader';
 import { vocabulary } from '../../vocab/vocabulary';
 import { markChapterKnown, reader } from '../actions';
-import { language, panel, showError, showUndo, vocabularyVersion } from '../state';
+import { language, panel, showError, showUndo, vocabularyVersion, wordSplitting } from '../state';
 import { WordDetail } from './vocab/WordDetail';
 import { WordList } from './vocab/WordList';
 
@@ -25,12 +26,13 @@ const FILTERS: { value: Filter; label: string; class: string; title: string }[] 
   { value: 2, label: '✓', class: ' vb-known', title: 'Words you know' },
 ];
 
-/** A scan of one book in one language; `words` is null while it runs. */
+/** A scan of one book in one language with one word splitting: each word's occurrences; `words` is null while it runs. */
 interface Scan {
   book: Book;
   language: string;
+  splitting: number;
   progress: number;
-  words: Set<string> | null;
+  words: Map<string, number> | null;
 }
 
 /** The slide-in vocabulary panel. Always mounted; visible while `panel.value === 'vocab'`. */
@@ -38,28 +40,33 @@ export function VocabPanel(): JSX.Element {
   const open = panel.value === 'vocab';
   const lang = language.value;
   const book = reader.book.value;
+  const noun = sectionNoun(book);
   const version = vocabularyVersion.value;
+  const splitting = wordSplitting.value.count;
 
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [inBook, setInBook] = useState(false);
+  // Kept across closing and reopening: the panel stays mounted.
+  const [order, setOrder] = useState<CountOrder>('frequency');
   const [limit, setLimit] = useState(PAGE);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [lemmas, setLemmas] = useState<ReadonlyMap<string, string | null>>(new Map());
   const [scanState, setScan] = useState<Scan | null>(null);
   const importInput = useRef<HTMLInputElement>(null);
 
-  // A scan of another book or language is stale.
-  const scan = scanState?.book === book && scanState.language === lang ? scanState : null;
+  // A scan of another book or language, or made before an analyser was loaded or unloaded, is stale.
+  const scan =
+    scanState?.book === book && scanState.language === lang && scanState.splitting === splitting ? scanState : null;
   const bookWords = scan?.words ?? null;
   // Stays off while no book is open, whatever the checkbox last said.
   const bookMode = inBook && book !== null;
 
   function startScan(target: Book): void {
-    const isCurrent = (s: Scan | null): s is Scan => s?.book === target && s.language === lang;
-    setScan({ book: target, language: lang, progress: 0, words: null });
+    const isCurrent = (s: Scan | null): s is Scan => s?.book === target && s.language === lang && s.splitting === splitting;
+    setScan({ book: target, language: lang, splitting, progress: 0, words: null });
     scanBookWords(target, lang, (progress) => setScan((s) => (isCurrent(s) ? { ...s, progress } : s)))
-      .catch(() => new Set<string>())
+      .catch(() => new Map<string, number>())
       .then((words) => setScan((s) => (isCurrent(s) ? { ...s, words } : s)));
   }
 
@@ -70,8 +77,11 @@ export function VocabPanel(): JSX.Element {
     setLimit(PAGE);
     setExpanded(null);
     setInBook(book !== null);
-    if (book && !scan) startScan(book);
   }, [open, book, lang]);
+
+  useEffect(() => {
+    if (open && book && !scan) startScan(book);
+  }, [open, book, lang, splitting]);
 
   // Load the cached dictionary forms, then fetch the missing ones of the saved words in the background.
   useEffect(() => {
@@ -97,7 +107,7 @@ export function VocabPanel(): JSX.Element {
 
   const words = useMemo<WordLevel[]>(() => {
     if (!bookMode) return vocabulary.saved(lang);
-    return bookWords ? Array.from(bookWords, (word) => ({ word, level: vocabulary.level(lang, word) })) : [];
+    return bookWords ? Array.from(bookWords.keys(), (word) => ({ word, level: vocabulary.level(lang, word) })) : [];
   }, [bookMode, bookWords, lang, version]);
 
   const query = normalizeWord(search, lang);
@@ -105,7 +115,11 @@ export function VocabPanel(): JSX.Element {
     () => words.filter((w) => (filter === 'all' || w.level === filter) && (!query || w.word.includes(query))),
     [words, filter, query],
   );
-  const groups = useMemo(() => groupWords(visible, lemmas), [visible, lemmas]);
+  const counts = bookMode ? bookWords : null;
+  const groups = useMemo(
+    () => groupWords(visible, lemmas, counts ? { counts, order } : undefined),
+    [visible, lemmas, counts, order],
+  );
   const groupCount = useMemo(() => groups.filter((g) => g.words.length > 1).length, [groups]);
 
   /** Apply level changes; returns the previous levels, or [] when saving failed. */
@@ -205,21 +219,37 @@ export function VocabPanel(): JSX.Element {
             </button>
           ))}
         </div>
-        <label class="vocab-book-toggle">
-          <input
-            type="checkbox"
-            class="vocab-book-cb"
-            disabled={!book}
-            checked={bookMode}
-            onChange={(e) => {
-              const checked = e.currentTarget.checked;
-              refilter(() => setInBook(checked));
-              if (checked && book && !scan) startScan(book);
-            }}
-          />
-          <span class="vocab-book-label">In this book</span>
+        <div class="vocab-book-row">
+          <label class="vocab-book-toggle">
+            <input
+              type="checkbox"
+              class="vocab-book-cb"
+              disabled={!book}
+              checked={bookMode}
+              onChange={(e) => {
+                const checked = e.currentTarget.checked;
+                refilter(() => setInBook(checked));
+                if (checked && book && !scan) startScan(book);
+              }}
+            />
+            <span class="vocab-book-label">In this book</span>
+          </label>
+          {bookMode && (
+            <select
+              class="vocab-order"
+              aria-label="Order"
+              value={order}
+              onChange={(e) => {
+                const value = e.currentTarget.value === 'alphabetical' ? 'alphabetical' : 'frequency';
+                refilter(() => setOrder(value));
+              }}
+            >
+              <option value="frequency">Most frequent</option>
+              <option value="alphabetical">A to Z</option>
+            </select>
+          )}
           <span class="vocab-scan-status">{status}</span>
-        </label>
+        </div>
       </div>
       <div class="vocab-list">
         {visible.length === 0 ? (
@@ -228,6 +258,7 @@ export function VocabPanel(): JSX.Element {
           <>
             <WordList
               groups={groups.slice(0, limit)}
+              counts={counts}
               expanded={expanded}
               onExpand={(word) => setExpanded(expanded === word ? null : word)}
               onCycle={(w) => save([{ word: w.word, level: ((w.level + 1) % 3) as Level }])}
@@ -253,11 +284,11 @@ export function VocabPanel(): JSX.Element {
         <button
           type="button"
           class="vocab-mark-page-btn"
-          title="Mark every word in the current chapter as known (K)"
+          title={`Mark every word in the current ${noun} as known (K)`}
           disabled={!book}
           onClick={() => markChapterKnown()}
         >
-          Mark all words in this chapter as known
+          Mark all words in this {noun} as known
         </button>
         <button
           type="button"

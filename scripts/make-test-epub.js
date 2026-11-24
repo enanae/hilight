@@ -57,6 +57,27 @@ const chapters = [
 <p>李阿姨每天早上都会在胡同口的小摊上买豆浆和油条。她认识这里的每一个邻居，大家见面都会互相问好。孩子们在巷子里追逐玩耍，老人们坐在门前下棋聊天。</p>
 <p>"这条胡同已经有三百多年的历史了，"李阿姨对来参观的游客说。"虽然城市在不断变化，但这里的生活方式一直没有改变。"</p>`,
   },
+  {
+    // Elided articles, a drop cap that cuts a word, and numbers.
+    id: 'french',
+    title: 'French (Français)',
+    body: `<h2>L'île</h2>
+<p><span class="dropcap">A</span>ujourd'hui, l'homme qu'elle n'attendait plus arrive à l'île. Il s'assoit près de l'eau et regarde l'horizon jusqu'au soir.</p>
+<p>En 1862, il avait écrit 3 lettres et parcouru 4,5 kilomètres pour les poster. Quelqu'un d'autre les avait lues.</p>`,
+  },
+  {
+    // Furigana: the readings in <rt> are not text, and 学校 is one word.
+    id: 'japanese',
+    title: 'Japanese (日本語)',
+    body: `<h2><ruby>学<rt>がっ</rt></ruby><ruby>校<rt>こう</rt></ruby>の<ruby>朝<rt>あさ</rt></ruby></h2>
+<p><ruby>翌<rt>よく</rt></ruby><ruby>朝<rt>あさ</rt></ruby>、ハリーは<ruby>早<rt>はや</rt></ruby>く<ruby>目<rt>め</rt></ruby>を<ruby>覚<rt>さ</rt></ruby>ました。<ruby>学<rt>がっ</rt></ruby><ruby>校<rt>こう</rt></ruby>へ<ruby>行<rt>い</rt></ruby>く<ruby>時<rt>じ</rt></ruby><ruby>間<rt>かん</rt></ruby>です。</p>`,
+  },
+  {
+    // A page that holds only a picture; paging must stop here.
+    id: 'plate',
+    title: 'Plate',
+    body: `<p><img src="images/dot.png" alt=""/></p>`,
+  },
 ];
 
 function build() {

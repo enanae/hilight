@@ -1,12 +1,54 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { sectionNoun } from '../../reader/reader';
 import { reader } from '../actions';
 import { panel } from '../state';
-import type { TocItem } from '../../types';
+import type { Book, TocItem } from '../../types';
 
-/** The book's table of contents as a side panel; choosing an entry goes there and closes the panel. */
+/** A table of contents with at most this many entries, nested ones included, opens fully expanded. */
+const SMALL_TOC = 60;
+
+/**
+ * The book's table of contents as a side panel, with a slider that jumps to
+ * any section. Choosing an entry goes there and closes the panel; the slider
+ * leaves it open. An entry's children are rendered only while it is expanded;
+ * opening the panel expands the branch that holds the current section.
+ */
 export function TocPanel() {
   const open = panel.value === 'toc';
-  const toc = reader.book.value?.toc ?? [];
+  const book = reader.book.value;
+  const toc = book?.toc ?? [];
+  const currentPath = pathTo(toc, reader.sectionIndex.value);
+  const currentKey = currentPath?.join('/') ?? null;
 
+  // Keyed by the toc, so another book starts from its own initial state.
+  const [tree, setTree] = useState<{ toc: TocItem[]; expanded: ReadonlySet<string> }>({ toc: [], expanded: new Set() });
+  const expanded = tree.toc === toc ? tree.expanded : initiallyExpanded(toc);
+  const list = useRef<HTMLUListElement>(null);
+  const scrollPending = useRef(false);
+
+  useLayoutEffect(() => {
+    if (!open || !currentPath) return;
+    const branch = currentPath.slice(0, -1).map((_, i) => currentPath.slice(0, i + 1).join('/'));
+    setTree({ toc, expanded: new Set([...expanded, ...branch]) });
+    scrollPending.current = true;
+  }, [open, currentKey, toc]);
+
+  // Waits for the render that shows the expanded branch.
+  useEffect(() => {
+    if (!scrollPending.current) return;
+    const entry = list.current?.querySelector('[aria-current="true"]');
+    if (!entry) return;
+    scrollPending.current = false;
+    entry.scrollIntoView({ block: 'nearest' });
+  });
+
+  const toggle = (key: string) => {
+    const next = new Set(expanded);
+    if (!next.delete(key)) next.add(key);
+    setTree({ toc, expanded: next });
+  };
+
+  const nested = toc.some((item) => item.children.length > 0);
   return (
     <div id="toc-panel" class={open ? 'toc-panel open' : 'toc-panel'} inert={!open}>
       <div class="toc-header">
@@ -15,35 +57,148 @@ export function TocPanel() {
           ✕
         </button>
       </div>
-      <TocList items={toc} depth={0} />
+      {book && <SectionSlider book={book} />}
+      <ul ref={list} class={nested ? 'toc-list nested' : 'toc-list'}>
+        <TocEntries items={toc} path="" depth={0} nested={nested} currentKey={currentKey} expanded={expanded} toggle={toggle} />
+      </ul>
     </div>
   );
 }
 
-function TocList({ items, depth }: { items: TocItem[]; depth: number }) {
+/** Jumps on release (change), not while dragging (input), and shows the target meanwhile. */
+function SectionSlider({ book }: { book: Book }) {
+  const [target, setTarget] = useState<number | null>(null);
+  const shown = target ?? reader.sectionIndex.value + 1;
+
   return (
-    <ul class={depth === 0 ? 'toc-list' : undefined}>
+    <label class="toc-slider">
+      <span class="toc-slider-label">
+        Go to a {sectionNoun(book)}
+        <output>
+          {shown} / {book.sectionCount}
+        </output>
+      </span>
+      <input
+        type="range"
+        min={1}
+        max={book.sectionCount}
+        step={1}
+        value={shown}
+        onInput={(event) => setTarget(Number(event.currentTarget.value))}
+        onChange={(event) => {
+          const number = Number(event.currentTarget.value);
+          setTarget(number);
+          // Held until the section is shown, so the thumb does not jump back meanwhile.
+          void reader.goTo({ sectionIndex: number - 1, fragment: null }).then(() => setTarget((t) => (t === number ? null : t)));
+        }}
+      />
+    </label>
+  );
+}
+
+/** The path (child indices from the top) of the last entry, in reading order, whose section is at or before the shown one. */
+function pathTo(items: TocItem[], sectionIndex: number): number[] | null {
+  let best: number[] | null = null;
+  let bestAt = -1;
+  const visit = (list: TocItem[], path: number[]) => {
+    list.forEach((item, i) => {
+      const here = [...path, i];
+      const at = item.location?.sectionIndex;
+      if (at !== undefined && at <= sectionIndex && bestAt <= at) {
+        best = here;
+        bestAt = at;
+      }
+      visit(item.children, here);
+    });
+  };
+  visit(items, []);
+  return best;
+}
+
+/** Every entry with children when the toc is small, none otherwise. */
+function initiallyExpanded(toc: TocItem[]): Set<string> {
+  const parents: string[] = [];
+  let count = 0;
+  const visit = (list: TocItem[], path: string) => {
+    list.forEach((item, i) => {
+      count++;
+      const key = path + i;
+      if (item.children.length > 0) parents.push(key);
+      visit(item.children, `${key}/`);
+    });
+  };
+  visit(toc, '');
+  return new Set(count <= SMALL_TOC ? parents : []);
+}
+
+interface EntriesProps {
+  items: TocItem[];
+  /** The parent's key followed by "/", or "" at the top. */
+  path: string;
+  depth: number;
+  /** Whether any entry has children: then every row keeps room for a disclosure button. */
+  nested: boolean;
+  currentKey: string | null;
+  expanded: ReadonlySet<string>;
+  toggle: (key: string) => void;
+}
+
+function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle }: EntriesProps) {
+  return (
+    <>
       {items.map((item, i) => {
+        const key = path + i;
         const { location } = item;
+        const label = item.label.trim();
+        const isCurrent = key === currentKey;
+        const hasChildren = item.children.length > 0;
+        const isOpen = hasChildren && expanded.has(key);
         return (
           <li key={i}>
-            <button
-              type="button"
-              class="toc-link"
-              style={depth > 0 ? { paddingLeft: `${16 + depth * 16}px` } : undefined}
-              disabled={!location}
-              onClick={() => {
-                if (!location) return;
-                panel.value = null;
-                void reader.goTo(location);
-              }}
-            >
-              {item.label.trim()}
-            </button>
-            {item.children.length > 0 && <TocList items={item.children} depth={depth + 1} />}
+            <div class="toc-row" style={nested ? { paddingLeft: `${4 + depth * 16}px` } : undefined}>
+              {hasChildren ? (
+                <button
+                  type="button"
+                  class="toc-toggle"
+                  aria-expanded={isOpen}
+                  aria-label={`Entries under ${label}`}
+                  onClick={() => toggle(key)}
+                >
+                  ▸
+                </button>
+              ) : (
+                nested && <span class="toc-toggle" aria-hidden="true" />
+              )}
+              <button
+                type="button"
+                class={isCurrent ? 'toc-link current' : 'toc-link'}
+                aria-current={isCurrent ? 'true' : undefined}
+                disabled={!location}
+                onClick={() => {
+                  if (!location) return;
+                  panel.value = null;
+                  void reader.goTo(location);
+                }}
+              >
+                {label}
+              </button>
+            </div>
+            {isOpen && (
+              <ul>
+                <TocEntries
+                  items={item.children}
+                  path={`${key}/`}
+                  depth={depth + 1}
+                  nested={nested}
+                  currentKey={currentKey}
+                  expanded={expanded}
+                  toggle={toggle}
+                />
+              </ul>
+            )}
           </li>
         );
       })}
-    </ul>
+    </>
   );
 }

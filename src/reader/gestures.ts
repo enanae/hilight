@@ -8,8 +8,8 @@ export interface WordGestureHandlers {
   onTap(span: HTMLElement): void;
   /** Long press (any pointer) or right-click on a word. */
   onDefine(span: HTMLElement): void;
-  /** Tap on no word and no link, in the outer 15 % of the content's width. */
-  onEdgeTap(direction: 'forward' | 'back'): void;
+  /** Tap on no word and no link, in the outer 15 % of the content's width on that side. */
+  onEdgeTap(edge: 'left' | 'right'): void;
   /** Click on a link inside the content; its default navigation is prevented. */
   onLink(href: string): void;
 }
@@ -70,8 +70,8 @@ export function listenForWordGestures(content: HTMLElement, handlers: WordGestur
     }
     const rect = content.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width;
-    if (x < EDGE_FRACTION) handlers.onEdgeTap('back');
-    else if (x > 1 - EDGE_FRACTION) handlers.onEdgeTap('forward');
+    if (x < EDGE_FRACTION) handlers.onEdgeTap('left');
+    else if (x > 1 - EDGE_FRACTION) handlers.onEdgeTap('right');
   }
 
   function onContextMenu(event: MouseEvent): void {

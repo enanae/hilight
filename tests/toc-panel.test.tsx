@@ -1,0 +1,142 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as actions from '../src/app/actions';
+import { TocPanel } from '../src/app/components/TocPanel';
+import { panel } from '../src/app/state';
+import type { Book, TocItem } from '../src/types';
+
+vi.mock('../src/app/actions', async () => {
+  const { signal } = await import('@preact/signals');
+  return {
+    reader: {
+      book: signal(null),
+      sectionIndex: signal(0),
+      goTo: vi.fn(async () => {}),
+    },
+  };
+});
+
+// The mock's signals are writable; the real reader exposes them read-only.
+const reader = actions.reader as unknown as {
+  book: { value: Book | null };
+  sectionIndex: { value: number };
+  goTo: ReturnType<typeof vi.fn>;
+};
+
+const entry = (label: string, sectionIndex: number | null, children: TocItem[] = []): TocItem => ({
+  label,
+  location: sectionIndex === null ? null : { sectionIndex, fragment: null },
+  children,
+});
+
+function book(toc: TocItem[], sectionCount = 2000): Book {
+  return { title: 'T', author: '', language: 'en', toc, sectionCount } as Partial<Book> as Book;
+}
+
+/** 15 chapters of 10 sections of 9 subsections: 1,515 entries, one section each, in reading order. */
+function textbook(): TocItem[] {
+  let section = 0;
+  return Array.from({ length: 15 }, (_, c) =>
+    entry(`Chapter ${c + 1}`, section++, Array.from({ length: 10 }, (_, s) =>
+      entry(`${c + 1}.${s + 1}`, section++, Array.from({ length: 9 }, (_, u) => entry(`${c + 1}.${s + 1}.${u + 1}`, section++))),
+    )),
+  );
+}
+
+const linkButtons = () => [...document.querySelectorAll<HTMLButtonElement>('.toc-link')];
+const current = () => linkButtons().filter((b) => b.getAttribute('aria-current') === 'true');
+const toggleFor = (label: string) => screen.getByRole('button', { name: `Entries under ${label}` });
+
+const scrollIntoView = vi.fn();
+beforeEach(() => {
+  vi.clearAllMocks();
+  Element.prototype.scrollIntoView = scrollIntoView;
+  reader.book.value = null;
+  reader.sectionIndex.value = 0;
+  panel.value = null;
+});
+
+afterEach(cleanup);
+
+describe('a long nested table of contents', () => {
+  it('opens with the top level and the branch of the current section only, the current entry scrolled into view', () => {
+    reader.book.value = book(textbook());
+    // Chapter 3 starts at 2 * 101 = 202; its section 3.2 at 213, and 3.2.4 at 217.
+    reader.sectionIndex.value = 217;
+    panel.value = 'toc';
+    render(<TocPanel />);
+    expect(screen.getAllByRole('button').length).toBeLessThan(100);
+    expect(current().map((b) => b.textContent)).toEqual(['3.2.4']);
+    expect(toggleFor('Chapter 3').getAttribute('aria-expanded')).toBe('true');
+    expect(toggleFor('3.2').getAttribute('aria-expanded')).toBe('true');
+    expect(toggleFor('Chapter 2').getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByText('2.1')).toBeNull();
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toBe(current()[0]);
+  });
+
+  it('expands and collapses a branch', () => {
+    reader.book.value = book(textbook());
+    panel.value = 'toc';
+    render(<TocPanel />);
+    expect(screen.queryByText('2.1')).toBeNull();
+    fireEvent.click(toggleFor('Chapter 2'));
+    expect(toggleFor('Chapter 2').getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('2.10')).toBeTruthy();
+    expect(screen.queryByText('2.1.1')).toBeNull();
+    fireEvent.click(toggleFor('Chapter 2'));
+    expect(screen.queryByText('2.1')).toBeNull();
+  });
+
+  it('expands the branch of the section shown when the panel opens again', () => {
+    reader.book.value = book(textbook());
+    render(<TocPanel />);
+    expect(screen.queryByText('Chapter 1')).toBeTruthy();
+    expect(screen.queryByText('1.1')).toBeNull();
+    reader.sectionIndex.value = 1514;
+    act(() => void (panel.value = 'toc'));
+    expect(current().map((b) => b.textContent)).toEqual(['15.10.9']);
+  });
+
+  it('starts over when another book is opened', () => {
+    reader.book.value = book(textbook());
+    panel.value = 'toc';
+    render(<TocPanel />);
+    fireEvent.click(toggleFor('Chapter 2'));
+    act(() => void (reader.book.value = book(textbook())));
+    expect(screen.queryByText('2.1')).toBeNull();
+  });
+
+  it('goes to an entry and closes the panel', () => {
+    reader.book.value = book(textbook());
+    panel.value = 'toc';
+    render(<TocPanel />);
+    fireEvent.click(toggleFor('Chapter 2'));
+    fireEvent.click(screen.getByRole('button', { name: '2.3' }));
+    expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 122, fragment: null });
+    expect(panel.value).toBeNull();
+  });
+});
+
+describe('a short or flat table of contents', () => {
+  it('is fully expanded when it has at most 60 entries', () => {
+    reader.book.value = book([
+      entry('One', 0, [entry('One A', 1, [entry('One A i', 2)]), entry('One B', 3)]),
+      ...Array.from({ length: 16 }, (_, i) => entry(`Chapter ${i + 2}`, i + 4)),
+    ]);
+    render(<TocPanel />);
+    expect(linkButtons()).toHaveLength(20);
+    expect(toggleFor('One').getAttribute('aria-expanded')).toBe('true');
+    expect(toggleFor('One A').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('renders every entry of a flat list, with no disclosure buttons', () => {
+    reader.book.value = book(Array.from({ length: 2000 }, (_, i) => entry(`Chapter ${i + 1}`, i)));
+    reader.sectionIndex.value = 1999;
+    panel.value = 'toc';
+    render(<TocPanel />);
+    expect(linkButtons()).toHaveLength(2000);
+    expect(document.querySelector('.toc-toggle')).toBeNull();
+    expect(current().map((b) => b.textContent)).toEqual(['Chapter 2000']);
+  });
+});

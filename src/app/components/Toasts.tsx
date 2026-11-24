@@ -9,13 +9,17 @@ function undo(toast: Toast): void {
   });
 }
 
-/** The error toast and the undo toast. */
+/** The error toast, the notice and the undo toast. */
 export function Toasts() {
   return (
     <>
       {toasts.value.map((toast) =>
         toast.kind === 'error' ? (
           <div key={toast} class="error-toast" role="alert">
+            {toast.message}
+          </div>
+        ) : toast.kind === 'notice' ? (
+          <div key={toast} class="notice-toast" role="status">
             {toast.message}
           </div>
         ) : (

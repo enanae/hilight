@@ -1,38 +1,16 @@
 import type { DictionaryEntry, LookupResult } from '../types';
 import { getDefinition, putDefinition } from '../vocab/db';
 import { customUrl, parseCustom } from './custom';
+import { fallbackForms } from './fallback-forms';
+import { fetchJson } from './fetch-json';
+import { type Limit, limiter } from './limit';
 import { getDictionarySetting } from './settings';
-import { lemmaFrom, parseWiktionary, wiktionaryUrl } from './wiktionary';
+import { entryFrom, lemmaOf } from './wiktionary';
+import { fetchWiktionary } from './wiktionary-lookup';
 
-const TIMEOUT_MS = 8000;
+/** The most requests one lookup, or one fetchLemmas call, has open at once. */
 const MAX_CONCURRENT = 5;
-
-type Fetched =
-  | { kind: 'data'; data: unknown }
-  | { kind: 'status'; status: number }
-  | { kind: 'invalid' }
-  | { kind: 'offline' };
-
-/**
- * The JSON answer for a URL. The whole answer must arrive within the timeout;
- * a timeout, a failed connection and an abort all count as offline.
- */
-async function fetchJson(url: string, signal?: AbortSignal): Promise<Fetched> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  const abort = () => controller.abort();
-  signal?.addEventListener('abort', abort);
-  try {
-    const res = await fetch(url, { signal: controller.signal });
-    if (!res.ok) return { kind: 'status', status: res.status };
-    return { kind: 'data', data: await res.json() };
-  } catch (err) {
-    return err instanceof SyntaxError ? { kind: 'invalid' } : { kind: 'offline' };
-  } finally {
-    clearTimeout(timer);
-    signal?.removeEventListener('abort', abort);
-  }
-}
+const MAX_FALLBACKS = 3;
 
 async function cached(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
   try {
@@ -43,15 +21,58 @@ async function cached(language: string, word: string, source: string): Promise<D
 }
 
 /** Definitions of an inflected form's lemma; best effort, so a failure leaves the entry as it is. */
-async function addLemmaDefinitions(language: string, entry: DictionaryEntry): Promise<void> {
+async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit): Promise<void> {
   if (!entry.lemma || entry.lemma === entry.word) return;
-  const fetched = await fetchJson(wiktionaryUrl(entry.lemma));
-  if (fetched.kind !== 'data') return;
-  const lemmaEntry = parseWiktionary(fetched.data, language, entry.lemma);
+  const answer = await fetchWiktionary(language, entry.lemma, { limit });
+  if (answer.kind !== 'found') return;
+  const lemmaEntry = entryFrom(answer.sections, entry.lemma);
   if (lemmaEntry) entry.lemmaDefinitions = lemmaEntry.definitions;
 }
 
-/** Look a word up in the language's dictionary. A cached entry from the same source is returned without a request unless `fresh` is set. For an inflected form found on Wiktionary, the lemma's definitions are fetched too (best effort). */
+type FormLookup = (signal: AbortSignal) => Promise<LookupResult>;
+
+/** One form looked up in a custom dictionary or on Wiktionary, without cache, fallbacks and lemma definitions. */
+function formLookup(language: string, word: string, template: string | null, limit: Limit): FormLookup {
+  return async (signal) => {
+    if (template) {
+      const fetched = await limit(() => fetchJson(customUrl(template, language, word), signal));
+      if (fetched.kind === 'offline' || fetched.kind === 'timeout') return { ok: false, reason: fetched.kind };
+      const entry = fetched.kind === 'data' ? parseCustom(fetched.data, word) : null;
+      return entry ? { ok: true, entry } : { ok: false, reason: 'not-found' };
+    }
+    const answer = await fetchWiktionary(language, word, { signal, limit });
+    if (answer.kind === 'failed' && answer.reason !== 'unreadable') return { ok: false, reason: answer.reason };
+    const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word) : null;
+    return entry ? { ok: true, entry } : { ok: false, reason: 'not-found' };
+  };
+}
+
+/**
+ * Start every lookup at once and return the result of the first one, in the
+ * given order, that is not a not-found; the lookups after it are cancelled.
+ */
+async function firstSettled(lookups: FormLookup[]): Promise<LookupResult> {
+  const controller = new AbortController();
+  const pending = lookups.map((lookup) => lookup(controller.signal));
+  let result: LookupResult = { ok: false, reason: 'not-found' };
+  for (const next of pending) {
+    result = await next;
+    if (result.ok || result.reason !== 'not-found') break;
+  }
+  controller.abort();
+  return result;
+}
+
+/**
+ * Look a word up in the language's dictionary. A cached entry from the same
+ * source is returned without a request unless `fresh` is set. When the word
+ * is not found, up to 3 other forms of it are tried at once (see
+ * fallback-forms.ts) and the likeliest form found wins; an entry found that
+ * way, or through a "see" pointer, has the form it was found under as its
+ * `word` and is cached under the word asked for. For an inflected form found
+ * on Wiktionary, the lemma's definitions are fetched too (best effort). At
+ * most 5 requests are open at once.
+ */
 export async function lookupWord(
   language: string,
   word: string,
@@ -65,15 +86,17 @@ export async function lookupWord(
     if (hit) return { ok: true, entry: hit };
   }
 
-  const fetched = await fetchJson(custom ? customUrl(custom.customUrl, language, word) : wiktionaryUrl(word));
-  if (fetched.kind === 'offline') return { ok: false, reason: 'offline' };
-  if (fetched.kind !== 'data') return { ok: false, reason: 'not-found' };
-
-  const entry = custom ? parseCustom(fetched.data, word) : parseWiktionary(fetched.data, language, word);
-  if (!entry) return { ok: false, reason: 'not-found' };
-  if (!custom) await addLemmaDefinitions(language, entry);
-  putDefinition(language, word, source, entry).catch(() => {});
-  return { ok: true, entry };
+  const template = custom?.customUrl ?? null;
+  const limit = limiter(MAX_CONCURRENT);
+  let result = await firstSettled([formLookup(language, word, template, limit)]);
+  if (!result.ok && result.reason === 'not-found') {
+    const forms = fallbackForms(language, word).slice(0, MAX_FALLBACKS);
+    result = await firstSettled(forms.map((form) => formLookup(language, form, template, limit)));
+  }
+  if (!result.ok) return result;
+  await addLemmaDefinitions(language, result.entry, limit);
+  putDefinition(language, word, source, result.entry).catch(() => {});
+  return result;
 }
 
 /** Run `task` over the items with at most `limit` running at once; stops starting new ones when the signal aborts. */
@@ -93,20 +116,21 @@ async function forEachLimited<T>(
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
 }
 
-/** Dictionary forms of words, from Wiktionary, at most 5 requests at a time. A word whose request failed is left out of the result so it is tried again later; null means Wiktionary has no entry. Stops early when the signal aborts, returning what it has. */
+/** Dictionary forms of words, from Wiktionary, at most 5 words and 5 requests at a time. A word whose requests failed (offline, timed out, error status, unreadable answer) is left out of the result so it is tried again later; null means Wiktionary has no entry. A word that points to another spelling ("see 電話") is its own dictionary form. Stops early when the signal aborts, returning what it has. */
 export async function fetchLemmas(
   language: string,
   words: string[],
   options: { signal?: AbortSignal } = {},
 ): Promise<Map<string, string | null>> {
   const lemmas = new Map<string, string | null>();
+  const limit = limiter(MAX_CONCURRENT);
   await forEachLimited(
     words,
     MAX_CONCURRENT,
     async (word) => {
-      const fetched = await fetchJson(wiktionaryUrl(word), options.signal);
-      if (fetched.kind === 'data') lemmas.set(word, lemmaFrom(fetched.data, language, word));
-      else if (fetched.kind === 'status' && fetched.status === 404) lemmas.set(word, null);
+      const answer = await fetchWiktionary(language, word, { signal: options.signal, limit });
+      if (answer.kind === 'found') lemmas.set(word, answer.word === word ? lemmaOf(answer.sections, word) : word);
+      else if (answer.kind === 'missing') lemmas.set(word, null);
     },
     options.signal,
   );

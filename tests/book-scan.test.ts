@@ -1,0 +1,54 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { setAnalyser } from '../src/text/tokenizer';
+import type { Book } from '../src/types';
+import { findExamples, scanBookWords } from '../src/vocab/book-scan';
+
+/** A book whose sections hold the given blocks; a null section fails to load. */
+function fakeBook(sections: (string[] | null)[]): Book {
+  return {
+    title: 'Test',
+    author: 'Someone',
+    language: 'en',
+    toc: [],
+    sectionCount: sections.length,
+    section: async (index) => ({ index, html: '', css: '' }),
+    textBlocks: async (index) => sections[index] ?? Promise.reject(new Error('broken section')),
+    resolve: () => null,
+    close: () => {},
+  };
+}
+
+describe('scanBookWords', () => {
+  it('counts each normalised word across sections', async () => {
+    const words = await scanBookWords(fakeBook([['The cat sat.', 'The dog.'], ['the CAT ran']]), 'en');
+    expect(words).toEqual(new Map([['the', 3], ['cat', 2], ['sat', 1], ['dog', 1], ['ran', 1]]));
+  });
+
+  it('skips a section that fails to load', async () => {
+    const words = await scanBookWords(fakeBook([['one two'], null, ['two']]), 'en');
+    expect(words).toEqual(new Map([['one', 1], ['two', 2]]));
+  });
+
+  it('reports progress after each section', async () => {
+    const progress: number[] = [];
+    await scanBookWords(fakeBook([['a'], null, ['b'], ['c']]), 'en', (fraction) => progress.push(fraction));
+    expect(progress).toEqual([0.25, 0.5, 0.75, 1]);
+  });
+});
+
+describe('with an analyser', () => {
+  afterEach(() => setAnalyser('en', null));
+
+  it('counts and finds words by their dictionary form', async () => {
+    // Every word is saved under its first letter, so "cat" and "cats" are one word.
+    setAnalyser('en', {
+      tokenize: (text) =>
+        text.split(/(\W+)/).filter(Boolean).map((part) =>
+          /\w/.test(part) ? { text: part, isWord: true, lemma: part[0]!.toLowerCase() } : { text: part, isWord: false },
+        ),
+    });
+    const book = fakeBook([['cat cats.', 'Cows moo.']]);
+    expect(await scanBookWords(book, 'en')).toEqual(new Map([['c', 3], ['m', 1]]));
+    expect(await findExamples(book, 'en', 'm', 5)).toEqual(['Cows moo.']);
+  });
+});

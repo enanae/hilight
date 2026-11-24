@@ -1,0 +1,147 @@
+import { type Fetched, fetchJson } from './fetch-json';
+import type { Limit } from './limit';
+import { type Section, sectionsFor, WIKTIONARY_LANGUAGE_NAMES, wiktionaryUrl } from './wiktionary';
+import {
+  isSplitPage,
+  languageSectionIndex,
+  pageSectionsUrl,
+  sectionsFromPageHtml,
+  sectionTextUrl,
+  subpageFor,
+  subpagesUrl,
+} from './wiktionary-page';
+import { seeTarget } from './wiktionary-see';
+
+export type WiktionaryAnswer =
+  /** `word`: the page the sections come from, which differs from the word asked for after a "see" pointer. */
+  | { kind: 'found'; word: string; sections: Section[] }
+  | { kind: 'missing' }
+  /** `unreadable`: an error status other than 404, or a body that is not JSON. */
+  | { kind: 'failed'; reason: 'offline' | 'timeout' | 'unreadable' };
+
+/** One page's answer, before a "see" pointer is followed. */
+type PageAnswer = WiktionaryAnswer | { kind: 'see'; target: string };
+
+export interface RequestOptions {
+  signal?: AbortSignal | undefined;
+  /** Caps how many requests run at once. */
+  limit?: Limit | undefined;
+}
+
+const MISSING = { kind: 'missing' } as const;
+
+/**
+ * Languages whose words in running text the definition endpoint seldom has,
+ * so the page is asked for at the same time instead of after the endpoint's
+ * 404. Measured on 16-word samples (2026-11): Chinese 1 of 16, Korean 5;
+ * German 7 and Spanish 16 stay endpoint-first.
+ */
+const PAGE_ALONGSIDE = new Set(['zh', 'ko']);
+
+/** Words known to have no entry in a language, for the session; the key is language and word. */
+const misses = new Set<string>();
+
+/** Forget the words remembered as missing. */
+export function forgetMisses(): void {
+  misses.clear();
+}
+
+function notData(fetched: Exclude<Fetched, { kind: 'data' }>): WiktionaryAnswer {
+  if (fetched.kind === 'offline' || fetched.kind === 'timeout') return { kind: 'failed', reason: fetched.kind };
+  // "Too many requests" and server errors pass; they are reported like a slow answer, which offers a retry.
+  const busy = fetched.kind === 'status' && (fetched.status === 429 || fetched.status >= 500);
+  return { kind: 'failed', reason: busy ? 'timeout' : 'unreadable' };
+}
+
+function get(url: string, options: RequestOptions): Promise<Fetched> {
+  const request = () => fetchJson(url, options.signal);
+  return options.limit ? options.limit(request) : request();
+}
+
+/**
+ * A language's section of a word's page, read through the MediaWiki API: the
+ * page's section list, then the section's HTML. On a split page the language
+ * is looked for on the subpage whose range covers its name.
+ */
+async function fetchFromPage(languageName: string, word: string, options: RequestOptions): Promise<PageAnswer> {
+  let page = word;
+  let fetched = await get(pageSectionsUrl(page), options);
+  if (fetched.kind !== 'data') return notData(fetched);
+  let index = languageSectionIndex(fetched.data, languageName);
+
+  if (index === null && isSplitPage(fetched.data)) {
+    const subpages = await get(subpagesUrl(word), options);
+    if (subpages.kind !== 'data') return notData(subpages);
+    const subpage = subpageFor(subpages.data, word, languageName);
+    if (!subpage) return MISSING;
+    page = subpage;
+    fetched = await get(pageSectionsUrl(page), options);
+    if (fetched.kind !== 'data') return notData(fetched);
+    index = languageSectionIndex(fetched.data, languageName);
+  }
+  if (index === null) return MISSING;
+
+  const text = await get(sectionTextUrl(page, index), options);
+  if (text.kind !== 'data') return notData(text);
+  const sections = sectionsFromPageHtml(text.data);
+  if (sections.length > 0) return { kind: 'found', word, sections };
+  const target = seeTarget(text.data);
+  return target ? { kind: 'see', target } : MISSING;
+}
+
+/** The definition endpoint's answer; `missing` covers a 404 and an answer without the language. */
+async function fetchDefinition(language: string, word: string, options: RequestOptions): Promise<WiktionaryAnswer> {
+  const fetched = await get(wiktionaryUrl(word), options);
+  if (fetched.kind === 'data') {
+    const sections = sectionsFor(fetched.data, language);
+    return sections.length > 0 ? { kind: 'found', word, sections } : MISSING;
+  }
+  return fetched.kind === 'status' && fetched.status === 404 ? MISSING : notData(fetched);
+}
+
+/**
+ * One page's entry in a language. The definition endpoint is asked first; when
+ * it answers 404 (it does so for some existing pages) or answers without the
+ * language (it gives only English for pages with very many languages), the
+ * page itself is read. For the languages in PAGE_ALONGSIDE both are asked at
+ * once, and the page request is cancelled when the endpoint has the entry.
+ */
+async function fetchPage(language: string, word: string, options: RequestOptions): Promise<PageAnswer> {
+  const name = WIKTIONARY_LANGUAGE_NAMES[language];
+  if (!name) return fetchDefinition(language, word, options);
+  if (!PAGE_ALONGSIDE.has(language)) {
+    const answer = await fetchDefinition(language, word, options);
+    return answer.kind === 'missing' ? fetchFromPage(name, word, options) : answer;
+  }
+  const controller = new AbortController();
+  const cancel = () => controller.abort();
+  if (options.signal?.aborted) cancel();
+  options.signal?.addEventListener('abort', cancel);
+  try {
+    const fromPage = fetchFromPage(name, word, { ...options, signal: controller.signal });
+    const answer = await fetchDefinition(language, word, options);
+    if (answer.kind === 'found') {
+      controller.abort();
+      return answer;
+    }
+    return await fromPage;
+  } finally {
+    options.signal?.removeEventListener('abort', cancel);
+  }
+}
+
+/**
+ * A word's entry in a language on the English Wiktionary. When the language's
+ * section only points to another page ("see 電話"), that page is read
+ * instead, one hop and no further. A word without an entry is remembered for
+ * the session and costs no request the next time.
+ */
+export async function fetchWiktionary(language: string, word: string, options: RequestOptions = {}): Promise<WiktionaryAnswer> {
+  const key = `${language}\n${word}`;
+  if (misses.has(key)) return MISSING;
+  let answer = await fetchPage(language, word, options);
+  if (answer.kind === 'see') answer = await fetchPage(language, answer.target, options);
+  if (answer.kind === 'see') answer = MISSING;
+  if (answer.kind === 'missing') misses.add(key);
+  return answer;
+}

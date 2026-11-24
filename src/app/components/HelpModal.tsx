@@ -1,4 +1,6 @@
 import { Fragment } from 'preact';
+import { LANGUAGES } from '../state';
+import { analyserFor } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
 import { modal } from '../state';
 import { Modal } from './Modal';
@@ -47,6 +49,17 @@ export function HelpModal() {
             </div>
           ))}
         </div>
+      </div>
+      <div class="help-credits">
+        <h3>Credits</h3>
+        <ul>
+          <li>Definitions: Wiktionary (CC BY-SA)</li>
+          {LANGUAGES.flatMap((l) => analyserFor(l.code) ?? []).map((info) => (
+            <li key={info.language}>
+              {info.name} word analysis: {info.credit}
+            </li>
+          ))}
+        </ul>
       </div>
       <p class="help-hint">Click a word to cycle its level. Long-press or right-click it for a definition.</p>
     </Modal>

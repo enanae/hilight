@@ -1,0 +1,36 @@
+const TIMEOUT_MS = 8000;
+
+export type Fetched =
+  | { kind: 'data'; data: unknown }
+  | { kind: 'status'; status: number }
+  | { kind: 'invalid' }
+  | { kind: 'offline' }
+  | { kind: 'timeout' };
+
+/**
+ * The JSON answer for a URL. The whole answer must arrive within 8 seconds,
+ * or the result is a timeout; a failed connection and an abort through the
+ * signal count as offline.
+ */
+export async function fetchJson(url: string, signal?: AbortSignal): Promise<Fetched> {
+  if (signal?.aborted) return { kind: 'offline' };
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, TIMEOUT_MS);
+  const abort = () => controller.abort();
+  signal?.addEventListener('abort', abort);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) return { kind: 'status', status: res.status };
+    return { kind: 'data', data: await res.json() };
+  } catch (err) {
+    if (timedOut) return { kind: 'timeout' };
+    return err instanceof SyntaxError ? { kind: 'invalid' } : { kind: 'offline' };
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', abort);
+  }
+}

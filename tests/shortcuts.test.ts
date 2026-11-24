@@ -9,6 +9,7 @@ vi.mock('../src/app/actions', async () => {
   return {
     reader: {
       book: signal(null),
+      rtl: signal(false),
       review: { active: signal(false), toggleFilter: vi.fn() },
       pageForward: vi.fn(async () => {}),
       pageBack: vi.fn(async () => {}),
@@ -28,8 +29,10 @@ vi.mock('../src/app/actions', async () => {
 // The mock's signals are writable; the real reader exposes them read-only.
 const reader = actions.reader as unknown as {
   book: { value: Book | null };
+  rtl: { value: boolean };
   review: { active: { value: boolean }; toggleFilter(): void };
   pageForward(): Promise<void>;
+  pageBack(): Promise<void>;
   startReview(): boolean;
   reviewMove(move: string): Promise<void>;
 };
@@ -45,6 +48,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   reader.book.value = {} as Book;
   reader.review.active.value = false;
+  reader.rtl.value = false;
   definition.value = null;
   modal.value = null;
   panel.value = null;
@@ -131,5 +135,29 @@ describe('handleKeydown', () => {
     expect(reader.pageForward).not.toHaveBeenCalled();
     press('?');
     expect(modal.value).toBe('help');
+  });
+
+  it('mirrors the left and right arrows in a right-to-left section', () => {
+    press('ArrowLeft');
+    expect(reader.pageBack).toHaveBeenCalledOnce();
+    reader.rtl.value = true;
+    press('ArrowLeft');
+    expect(reader.pageForward).toHaveBeenCalledOnce();
+    press('ArrowRight');
+    expect(reader.pageBack).toHaveBeenCalledTimes(2);
+    press(' ');
+    expect(reader.pageForward).toHaveBeenCalledTimes(2);
+  });
+
+  it('mirrors the left and right arrows in review mode in a right-to-left section', () => {
+    reader.review.active.value = true;
+    const moves = () => {
+      vi.mocked(reader.reviewMove).mockClear();
+      for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'n']) press(key);
+      return vi.mocked(reader.reviewMove).mock.calls.map(([move]) => move);
+    };
+    expect(moves()).toEqual(['prev', 'next', 'up', 'down', 'next']);
+    reader.rtl.value = true;
+    expect(moves()).toEqual(['next', 'prev', 'up', 'down', 'next']);
   });
 });

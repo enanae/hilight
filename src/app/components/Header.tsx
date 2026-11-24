@@ -1,6 +1,28 @@
 import { changeLanguage } from '../actions';
 import { LANGUAGES, language, modal } from '../state';
 
+/**
+ * The book-language selector. The header, the settings dialog and the
+ * toolbar's menu each show one.
+ */
+export function LanguageSelect(props: { id: string; class?: string }) {
+  return (
+    <select
+      id={props.id}
+      class={props.class}
+      aria-label="Book language"
+      value={language.value}
+      onChange={(e) => changeLanguage(e.currentTarget.value)}
+    >
+      {LANGUAGES.map((l) => (
+        <option key={l.code} value={l.code}>
+          {l.name}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 /** Logo, the book-language selector and the settings button. */
 export function Header() {
   return (
@@ -14,18 +36,7 @@ export function Header() {
       <div class="header-right">
         <label class="header-label" for="lang-select">
           Book:
-          <select
-            id="lang-select"
-            aria-label="Book language"
-            value={language.value}
-            onChange={(e) => changeLanguage(e.currentTarget.value)}
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.name}
-              </option>
-            ))}
-          </select>
+          <LanguageSelect id="lang-select" />
         </label>
         <button
           type="button"

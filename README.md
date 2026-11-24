@@ -33,6 +33,20 @@ npm run build     # typecheck, then build into dist/
 
 `node scripts/make-test-epub.js` rebuilds the test epub.
 
+## Word analysis
+
+For Japanese, Korean and Chinese, hilight can download a word analyser: a dictionary that runs in your browser (WebAssembly) and splits text into words. In Japanese it joins a verb or adjective with its endings (食べなかった is one word, saved as 食べる). In Korean it joins a word with the particles and endings attached to it. In Chinese it splits text by dictionary words and shows pinyin and a short definition without a network request. Without an analyser, text is split by the browser's `Intl.Segmenter`.
+
+The downloads are 17.8 MB for Japanese, 37.6 MB for Korean and 12.4 MB for Chinese. Nothing is downloaded until you agree: the app asks the first time you open a book in one of these languages. The file is kept in the browser's cache storage, and **Settings > Word analysis** shows whether it is on your device and has a **Remove data** button that deletes it.
+
+Credits and licences:
+
+- [lindera](https://github.com/lindera/lindera), the analyser engine (MIT)
+- IPADIC, the Japanese dictionary (Nara Institute of Science and Technology, IPADIC licence)
+- mecab-ko-dic, the Korean dictionary (Apache 2.0)
+- [CC-CEDICT](https://cc-cedict.org/), the Chinese dictionary (MDBG, CC BY-SA 4.0)
+- Definitions come from Wiktionary (CC BY-SA)
+
 ## Deploy to GitHub Pages
 
 Push to `main` and the GitHub Actions workflow tests, builds and deploys the site. Set GitHub Pages to deploy from **GitHub Actions** in the repository settings.
@@ -61,6 +75,8 @@ TypeScript, [Preact](https://preactjs.com/) with signals for the interface, Vite
 | `src/dictionary/` | Lookups on Wiktionary or a custom URL, with a cache, and the dictionary forms of words. |
 | `src/reader/` | The book on screen, without any framework: a chapter is inserted into a shadow root (so the book's CSS and the app's cannot affect each other), every word is wrapped in a span, and `reader.ts` handles navigation, taps and review mode. It exposes its state as signals. |
 | `src/app/` | The interface. `state.ts` holds what is open and the settings, `actions.ts` the operations behind buttons and shortcuts, `shortcuts.ts` the one table that drives both the keyboard and the help dialog, `components/` the Preact components. |
+
+Two reading rules follow from showing a chapter as one scrolling page. A book's own page layout is not applied, so Japanese books set vertically are shown in horizontal lines. And a word is whatever `Intl.Segmenter` finds in a block of text that contains a letter: numbers are not words, furigana is not text, and in French, Italian and Catalan an elided article or pronoun ("l'", "qu'", "dell'") is split from its word.
 
 Book content is untrusted: chapters go through [DOMPurify](https://github.com/cure53/DOMPurify), scripts and inline styles are removed, and the book's stylesheets lose every `url()` and `@import`, so opening a book makes no network requests.
 

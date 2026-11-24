@@ -1,7 +1,8 @@
-import { unzipSync } from 'fflate';
 import type { Book, BookLocation, Section, TocItem } from '../types';
 import { hasScheme, resolvePath, splitHref } from './paths';
-import { blockTexts, cleanCss, sanitizeBody } from './sanitize';
+import { blockTexts } from '../text/blocks';
+import { cleanCss, sanitizeBody } from './sanitize';
+import { openZip, type Zip } from './zip';
 
 const XLINK = 'http://www.w3.org/1999/xlink';
 const OPS = 'http://www.idpf.org/2007/ops';
@@ -11,56 +12,35 @@ const IMAGE_TYPES: Record<string, string> = {
   svg: 'image/svg+xml', webp: 'image/webp', avif: 'image/avif',
 };
 
+/** An opening <html> or <body> tag, with or without a namespace prefix. */
+const ROOT_TAG = /<(?:[\w.-]+:)?(?:html|body)\b[^>]*>/gi;
+const ID_ATTR = /\sid\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
+/** How much of a section's stored data is unpacked to find the ids on its <html> and <body> tags. */
+const HEAD_BYTES = 8192;
+/** An "&" that does not start an entity or character reference. */
+const BARE_AMP = /&(?![a-zA-Z][\w.-]*;|#\d+;|#x[\da-fA-F]+;)/g;
+
 interface ManifestItem {
   path: string;
   mediaType: string;
   properties: string[];
 }
 
-/** The zip's entries, found by exact name or, failing that, case-insensitively. */
-class Archive {
-  private readonly files: Map<string, Uint8Array>;
-  private readonly lowerCase = new Map<string, string>();
-
-  constructor(files: Record<string, Uint8Array>) {
-    this.files = new Map(Object.entries(files));
-    for (const name of this.files.keys()) {
-      if (!this.lowerCase.has(name.toLowerCase())) this.lowerCase.set(name.toLowerCase(), name);
-    }
-  }
-
-  /** The entry name that `path` refers to, or undefined. */
-  key(path: string): string | undefined {
-    return this.files.has(path) ? path : this.lowerCase.get(path.toLowerCase());
-  }
-
-  bytes(path: string): Uint8Array | undefined {
-    const key = this.key(path);
-    return key === undefined ? undefined : this.files.get(key);
-  }
-
-  text(path: string): string | undefined {
-    const bytes = this.bytes(path);
-    return bytes && new TextDecoder().decode(bytes);
-  }
-}
-
 /** Open an epub. Rejects with an Error when the data is not a readable epub. */
 export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<Book> {
-  const bytes = data instanceof Blob ? new Uint8Array(await data.arrayBuffer()) : new Uint8Array(data);
-  let zip: Archive;
+  let zip: Zip;
   try {
-    zip = new Archive(unzipSync(bytes));
+    zip = await openZip(data);
   } catch {
     throw new Error('Not an epub: the file is not a zip archive');
   }
 
-  const container = zip.text('META-INF/container.xml');
+  const container = await zip.text('META-INF/container.xml');
   if (container === undefined) throw new Error('Not an epub: META-INF/container.xml is missing');
   const rootfile = first(parseXml(container, 'container.xml'), 'rootfile')?.getAttribute('full-path');
   const opfPath = rootfile ? zip.key(resolvePath('', rootfile)) : undefined;
   if (opfPath === undefined) throw new Error('Not an epub: the package (OPF) file is missing');
-  const opf = parseXml(zip.text(opfPath) ?? '', opfPath);
+  const opf = parseXml((await zip.text(opfPath)) ?? '', opfPath);
 
   const manifest = new Map<string, ManifestItem>();
   for (const item of all(first(opf, 'manifest') ?? opf, 'item')) {
@@ -84,51 +64,70 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
   if (sectionPaths.length === 0) throw new Error('Not an epub: the spine lists no readable sections');
   const sectionIndexes = new Map(sectionPaths.map((path, index) => [path, index]));
 
+  /** The ids on the <html> and <body> tags of the section files whose text has been read. */
+  const rootIdsByPath = new Map<string, Set<string>>();
+
+  /**
+   * The location with a null fragment when the fragment names its section's
+   * <html> or <body>: those elements are not carried into the page, and the
+   * place they mark is the section's top. For a section whose text has not
+   * been read the fragment is kept; the reader, not finding it in the page,
+   * also shows the top.
+   */
+  const atRoot = (location: BookLocation): BookLocation => {
+    const { sectionIndex, fragment } = location;
+    const isRoot = fragment !== null && rootIdsByPath.get(sectionPaths[sectionIndex] ?? '')?.has(fragment) === true;
+    return isRoot ? { sectionIndex, fragment: null } : location;
+  };
+
   /** Where `href`, found in the file `base`, leads in the spine. */
   const locate = (base: string, href: string): BookLocation | null => {
     if (hasScheme(href)) return null;
     const { path, fragment } = splitHref(href);
     const target = path ? zip.key(resolvePath(base, path)) : base;
     const sectionIndex = target === undefined ? undefined : sectionIndexes.get(target);
-    return sectionIndex === undefined ? null : { sectionIndex, fragment };
+    return sectionIndex === undefined ? null : atRoot({ sectionIndex, fragment });
   };
 
   const items = [...manifest.values()];
   const nav = items.find((item) => item.properties.includes('nav'));
   const ncx = manifest.get(spine?.getAttribute('toc') ?? '')
     ?? items.find((item) => item.mediaType === 'application/x-dtbncx+xml');
-  const navText = nav && zip.text(nav.path);
-  const ncxText = ncx && zip.text(ncx.path);
-  let toc = nav && navText !== undefined
-    ? navToc(parseMarkup(navText), (href) => locate(nav.path, href))
-    : [];
-  if (toc.length === 0 && ncx && ncxText !== undefined) {
-    toc = ncxToc(parseMarkup(ncxText), (href) => locate(ncx.path, href));
-  }
+  const navDoc = nav && (await markupFile(zip, nav.path));
+  let toc = nav && navDoc ? navToc(navDoc, (href) => locate(nav.path, href)) : [];
+  const ncxDoc = ncx && toc.length === 0 ? await markupFile(zip, ncx.path) : undefined;
+  if (ncx && ncxDoc) toc = ncxToc(ncxDoc, (href) => locate(ncx.path, href));
+  // Learn the root ids of the sections the contents point into with a fragment, from the start of each file.
+  const targets = new Set(fragmentSections(toc).flatMap((index) => sectionPaths[index] ?? []));
+  await Promise.all([...targets].map(async (path) => {
+    rootIdsByPath.set(path, rootIds((await zip.head(path, HEAD_BYTES).catch(() => undefined)) ?? ''));
+  }));
+  toc = mapLocations(toc, atRoot);
 
   const metadata = first(opf, 'metadata') ?? opf;
   const language = first(metadata, 'language')?.textContent?.trim().split(/[-_]/)[0]?.toLowerCase();
 
   const blobUrls = new Map<string, string>();
-  /** A blob URL for the image `href` found in `base`, or undefined when it is not in the zip. */
-  const imageUrl = (base: string, href: string): string | undefined => {
+  /** A blob URL for the image `href` found in `base`, or undefined when it is not in the zip or cannot be read. */
+  const imageUrl = async (base: string, href: string): Promise<string | undefined> => {
     if (hasScheme(href)) return undefined;
     const key = zip.key(resolvePath(base, splitHref(href).path));
-    const bytes = key === undefined ? undefined : zip.bytes(key);
-    if (key === undefined || bytes === undefined) return undefined;
-    let url = blobUrls.get(key);
-    if (url === undefined) {
-      const type = mediaTypes.get(key) || IMAGE_TYPES[key.split('.').pop()?.toLowerCase() ?? ''] || '';
-      url = URL.createObjectURL(new Blob([bytes.slice()], { type }));
-      blobUrls.set(key, url);
-    }
+    if (key === undefined || blobUrls.has(key)) return key && blobUrls.get(key);
+    const bytes = await zip.bytes(key).catch(() => undefined);
+    // Another section may have made the URL while this one waited.
+    if (bytes === undefined || blobUrls.has(key)) return blobUrls.get(key);
+    const type = mediaTypes.get(key) || IMAGE_TYPES[key.split('.').pop()?.toLowerCase() ?? ''] || '';
+    const url = URL.createObjectURL(new Blob([bytes.slice()], { type }));
+    blobUrls.set(key, url);
     return url;
   };
 
-  const load = (index: number): { path: string; doc: Document } => {
+  const load = async (index: number): Promise<{ path: string; doc: Document }> => {
     const path = sectionPaths[index];
     if (path === undefined) throw new RangeError(`No section ${index}`);
-    return { path, doc: parseMarkup(zip.text(path) ?? '') };
+    const text = (await zip.text(path)) ?? '';
+    rootIdsByPath.set(path, rootIds(text));
+    return { path, doc: parseMarkup(text) };
   };
 
   return {
@@ -139,12 +138,12 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     sectionCount: sectionPaths.length,
 
     async section(index: number): Promise<Section> {
-      const { path, doc } = load(index);
+      const { path, doc } = await load(index);
       for (const el of Array.from(doc.querySelectorAll('[srcset]'))) el.removeAttribute('srcset');
       for (const img of all(doc, 'img')) {
         const src = img.getAttribute('src');
         if (src === null || /^data:/i.test(src)) continue;
-        const url = imageUrl(path, src);
+        const url = await imageUrl(path, src);
         if (url) img.setAttribute('src', url);
         else img.removeAttribute('src');
       }
@@ -152,7 +151,7 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
         const href = image.getAttributeNS(XLINK, 'href') ?? image.getAttribute('href');
         image.removeAttributeNS(XLINK, 'href');
         image.removeAttribute('href');
-        const url = href === null ? undefined : imageUrl(path, href);
+        const url = href === null ? undefined : await imageUrl(path, href);
         if (url) image.setAttribute('href', url);
       }
 
@@ -162,7 +161,7 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
         const href = el.getAttribute('href');
         if (el.localName === 'style') css.push(el.textContent ?? '');
         else if (el.localName === 'link' && rel.includes('stylesheet') && href && !hasScheme(href)) {
-          css.push(zip.text(resolvePath(path, splitHref(href).path)) ?? '');
+          css.push((await zip.text(resolvePath(path, splitHref(href).path))) ?? '');
         }
       }
 
@@ -178,7 +177,7 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     },
 
     async textBlocks(index: number): Promise<string[]> {
-      const { doc } = load(index);
+      const { doc } = await load(index);
       return blockTexts(first(doc, 'body') ?? doc.documentElement);
     },
 
@@ -202,24 +201,66 @@ function first(root: Document | Element, localName: string): Element | undefined
   return root.getElementsByTagNameNS('*', localName)[0];
 }
 
+/** Whether the element is named `localName`, ignoring case: the HTML parser lower-cases names like navMap. */
+function named(el: Element, localName: string): boolean {
+  return el.localName.toLowerCase() === localName.toLowerCase();
+}
+
 function childrenNamed(parent: Element, localName: string): Element[] {
-  return Array.from(parent.children).filter((child) => child.localName === localName);
+  return Array.from(parent.children).filter((child) => named(child, localName));
+}
+
+/** The `localName` elements below `parent` that are not inside another one below `parent`. */
+function nearest(parent: Element, localName: string): Element[] {
+  return Array.from(parent.children).flatMap((child) => (named(child, localName) ? [child] : nearest(child, localName)));
+}
+
+/** The ids on a file's <html> and <body> tags, found by a text search so the file is not parsed. */
+function rootIds(text: string): Set<string> {
+  const ids = new Set<string>();
+  for (const [tag] of text.matchAll(ROOT_TAG)) {
+    const match = ID_ATTR.exec(tag);
+    const id = match?.[1] ?? match?.[2] ?? match?.[3];
+    if (id) ids.add(id);
+  }
+  return ids;
+}
+
+/** The text from its first "<" on, which drops a byte-order mark and any stray text before the markup. */
+function fromFirstTag(text: string): string {
+  const start = text.indexOf('<');
+  return start < 0 ? '' : text.slice(start);
 }
 
 function hasParserError(doc: Document): boolean {
   return doc.getElementsByTagNameNS('*', 'parsererror').length > 0;
 }
 
+/** Parse as XML, then once more with each bare "&" escaped; null when neither is well-formed. */
+function tryXml(text: string, type: 'application/xml' | 'application/xhtml+xml'): Document | null {
+  const doc = new DOMParser().parseFromString(text, type);
+  if (!hasParserError(doc)) return doc;
+  const repaired = text.replace(BARE_AMP, '&amp;');
+  if (repaired === text) return null;
+  const again = new DOMParser().parseFromString(repaired, type);
+  return hasParserError(again) ? null : again;
+}
+
 function parseXml(text: string, name: string): Document {
-  const doc = new DOMParser().parseFromString(text, 'application/xml');
-  if (hasParserError(doc)) throw new Error(`Not an epub: ${name} is not well-formed XML`);
+  const doc = tryXml(fromFirstTag(text), 'application/xml');
+  if (!doc) throw new Error(`Not an epub: ${name} is not well-formed XML`);
   return doc;
 }
 
 /** Parse as XHTML, or as HTML when the file is not well-formed. */
 function parseMarkup(text: string): Document {
-  const doc = new DOMParser().parseFromString(text, 'application/xhtml+xml');
-  return hasParserError(doc) ? new DOMParser().parseFromString(text, 'text/html') : doc;
+  const markup = fromFirstTag(text);
+  return tryXml(markup, 'application/xhtml+xml') ?? new DOMParser().parseFromString(markup, 'text/html');
+}
+
+async function markupFile(zip: Zip, path: string): Promise<Document | undefined> {
+  const text = await zip.text(path);
+  return text === undefined ? undefined : parseMarkup(text);
 }
 
 function label(el: Element | undefined): string {
@@ -250,14 +291,34 @@ function navList(list: Element, locate: Locate): TocItem[] {
   });
 }
 
-/** The EPUB 2 NCX navMap. */
+/** The sections that table-of-contents entries point into with a fragment. */
+function fragmentSections(items: TocItem[]): number[] {
+  return items.flatMap((item) => [
+    ...(item.location?.fragment ? [item.location.sectionIndex] : []),
+    ...fragmentSections(item.children),
+  ]);
+}
+
+function mapLocations(items: TocItem[], change: (location: BookLocation) => BookLocation): TocItem[] {
+  return items.map((item) => ({
+    label: item.label,
+    location: item.location && change(item.location),
+    children: mapLocations(item.children, change),
+  }));
+}
+
+/**
+ * The EPUB 2 NCX navMap. Names are matched in any case and child navPoints
+ * are looked for at any depth, because an NCX that only parsed as HTML has
+ * lower-case names and later navPoints nested inside the unclosed <content>.
+ */
 function ncxToc(doc: Document, locate: Locate): TocItem[] {
-  const navMap = first(doc, 'navMap');
+  const navMap = Array.from(doc.getElementsByTagName('*')).find((el) => named(el, 'navMap'));
   return navMap ? navPoints(navMap, locate) : [];
 }
 
 function navPoints(parent: Element, locate: Locate): TocItem[] {
-  return childrenNamed(parent, 'navPoint').map((point) => {
+  return nearest(parent, 'navPoint').map((point) => {
     const navLabel = childrenNamed(point, 'navLabel')[0];
     const src = childrenNamed(point, 'content')[0]?.getAttribute('src');
     return {

@@ -1,0 +1,164 @@
+/**
+ * The optional word analysers: the reader's answer per language, loading an
+ * analyser in the background, and moving saved words to their dictionary
+ * forms the first time one is in use. The page follows through wordSplitting
+ * (see actions.ts).
+ */
+import { analyserFor, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../text/analysers/index';
+import { conversionEntries, planConversion } from '../vocab/convert';
+import { vocabulary } from '../vocab/vocabulary';
+import {
+  analyserDownloaded,
+  analyserQuestion,
+  analyserStates,
+  languageName,
+  modal,
+  showError,
+  showNotice,
+  showUndo,
+  wordSplitting,
+  type AnalyserState,
+} from './state';
+
+const ANSWERS_KEY = 'hilight-analysers';
+const CONVERTED_KEY = 'hilight-analysers-converted';
+
+type Answer = 'yes' | 'no';
+
+function storedAnswers(): Record<string, Answer> {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(ANSWERS_KEY) ?? '{}');
+    if (typeof parsed !== 'object' || parsed === null) return {};
+    return Object.fromEntries(Object.entries(parsed).filter((e): e is [string, Answer] => e[1] === 'yes' || e[1] === 'no'));
+  } catch {
+    return {};
+  }
+}
+
+/** The reader's answer to whether to use the language's analyser; null when never asked. */
+export function analyserAnswer(language: string): Answer | null {
+  return storedAnswers()[language] ?? null;
+}
+
+function setState(language: string, state: AnalyserState): void {
+  analyserStates.value = { ...analyserStates.value, [language]: state };
+}
+
+/** Check whether the language's analyser file is stored on this device and record the answer. */
+export async function refreshAnalyserDownloaded(language: string): Promise<void> {
+  const stored = await isAnalyserDownloaded(language);
+  analyserDownloaded.value = { ...analyserDownloaded.value, [language]: stored };
+}
+
+/** Turn the analyser off, as the switch does, and delete its stored file. */
+export async function removeAnalyserFile(language: string): Promise<void> {
+  setAnalyserEnabled(language, false);
+  await removeAnalyserData(language);
+  await refreshAnalyserDownloaded(language);
+}
+
+/** What the language's analyser is doing. */
+export function analyserState(language: string): AnalyserState {
+  return analyserStates.value[language] ?? { kind: 'off' };
+}
+
+/**
+ * For a book shown in this language: load the analyser if the reader said
+ * yes, ask if they were never asked, else nothing. Does not wait for the load.
+ */
+export function offerAnalyser(language: string): void {
+  if (!analyserFor(language) || isAnalyserLoaded(language)) return;
+  const answer = analyserAnswer(language);
+  void refreshAnalyserDownloaded(language);
+  if (answer === 'yes') void startAnalyser(language);
+  else if (answer === null) {
+    analyserQuestion.value = language;
+    modal.value = 'analyser';
+  }
+}
+
+/** Keep the reader's answer, then load or unload the analyser to match it. */
+export function setAnalyserEnabled(language: string, enabled: boolean): void {
+  localStorage.setItem(ANSWERS_KEY, JSON.stringify({ ...storedAnswers(), [language]: enabled ? 'yes' : 'no' }));
+  if (enabled) {
+    void startAnalyser(language);
+  } else {
+    const wasLoaded = isAnalyserLoaded(language);
+    // Also cancels a load in progress, which then rejects.
+    unloadAnalyser(language);
+    attempts.delete(language);
+    setState(language, { kind: 'off' });
+    if (wasLoaded) splittingChanged(language);
+  }
+}
+
+function splittingChanged(language: string): void {
+  wordSplitting.value = { count: wordSplitting.value.count + 1, language };
+}
+
+/** The load in progress per language; a load that is no longer listed was cancelled and reports nothing. */
+const attempts = new Map<string, object>();
+
+/** Download and start the analyser; on success convert saved words once and re-split the text, on failure say so once. */
+async function startAnalyser(language: string): Promise<void> {
+  if (isAnalyserLoaded(language)) {
+    setState(language, { kind: 'on' });
+    return;
+  }
+  if (attempts.has(language)) return;
+  const attempt = {};
+  attempts.set(language, attempt);
+  const current = () => attempts.get(language) === attempt;
+  setState(language, { kind: 'loading', progress: 0 });
+  try {
+    await loadAnalyser(language, (progress) => {
+      if (current()) setState(language, { kind: 'loading', progress });
+    });
+  } catch (error) {
+    if (!current()) return;
+    attempts.delete(language);
+    console.error('[hilight] could not load the word analyser:', error);
+    setState(language, { kind: 'failed' });
+    showNotice(
+      `Could not load the ${languageName(language)} word data. Reading continues with basic word splitting. You can try again under Settings.`,
+    );
+    return;
+  }
+  if (!current()) return;
+  attempts.delete(language);
+  setState(language, { kind: 'on' });
+  void refreshAnalyserDownloaded(language);
+  await convertSavedWords(language);
+  splittingChanged(language);
+}
+
+function convertedLanguages(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(CONVERTED_KEY) ?? '[]');
+    return Array.isArray(parsed) ? parsed.filter((l): l is string => typeof l === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Once per language: move words saved under the browser's splitting to the keys the analyser gives, with undo. */
+async function convertSavedWords(language: string): Promise<void> {
+  const done = convertedLanguages();
+  if (done.includes(language)) return;
+  try {
+    await vocabulary.load(language);
+    const saved = vocabulary.saved(language);
+    const plan = planConversion(saved, language);
+    const previous = plan.length > 0 ? await vocabulary.set(language, conversionEntries(plan, saved)) : [];
+    localStorage.setItem(CONVERTED_KEY, JSON.stringify([...done, language]));
+    if (previous.length > 0) {
+      const words = plan.length === 1 ? 'word' : 'words';
+      showUndo(`Updated ${plan.length} saved ${languageName(language)} ${words} to ${plan.length === 1 ? 'its dictionary form' : 'their dictionary forms'}`, () =>
+        vocabulary.set(language, previous),
+      );
+    }
+  } catch (error) {
+    console.error('[hilight] converting saved words failed:', error);
+    showError('Could not update your saved words to their dictionary forms.');
+  }
+}

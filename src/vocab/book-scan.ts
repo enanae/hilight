@@ -1,28 +1,32 @@
-/** Whole-book reads for the vocabulary panel: every word, and example sentences. */
+/** Whole-book reads for the vocabulary panel: every word with its count, and example sentences. */
 import { normalizeWord, splitSentences, wordsOf } from '../text/tokenizer';
 import type { Book } from '../types';
 
 // A one-word "sentence" such as "Once." is a fragment, not an example.
 const MIN_EXAMPLE_WORDS = 2;
 
-/** Every distinct normalised word of the book. Sections that fail to load are skipped. */
+/**
+ * Every distinct word of the book, by its key (dictionary form when the
+ * language has an analyser, else normalised printed form), and how often it
+ * occurs. Sections that fail to load are skipped.
+ */
 export async function scanBookWords(
   book: Book,
   language: string,
   onProgress?: (fraction: number) => void,
-): Promise<Set<string>> {
-  const words = new Set<string>();
+): Promise<Map<string, number>> {
+  const words = new Map<string, number>();
   for (let i = 0; i < book.sectionCount; i++) {
     const blocks = await book.textBlocks(i).catch(() => []);
     for (const block of blocks) {
-      for (const word of wordsOf(block, language)) words.add(word);
+      for (const word of wordsOf(block, language)) words.set(word, (words.get(word) ?? 0) + 1);
     }
     onProgress?.((i + 1) / book.sectionCount);
   }
   return words;
 }
 
-/** Up to `max` distinct sentences of the book that contain the word. */
+/** Up to `max` distinct sentences of the book that contain the word (a word key, as scanBookWords returns). */
 export async function findExamples(
   book: Book,
   language: string,

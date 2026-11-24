@@ -3,8 +3,9 @@ import type { ReadonlySignal, Signal } from '@preact/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reader } from '../src/app/actions';
 import { VocabPanel } from '../src/app/components/VocabPanel';
-import { language, panel, toasts } from '../src/app/state';
+import { language, panel, toasts, wordSplitting } from '../src/app/state';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
+import { setAnalyser } from '../src/text/tokenizer';
 import type { Book, WordLevel } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
 
@@ -27,7 +28,7 @@ const fakeBook: Book = {
   toc: [],
   sectionCount: 1,
   section: async (index) => ({ index, html: '', css: '' }),
-  textBlocks: async () => ['La casa es grande. Las casas son rojas.', 'El perro come.'],
+  textBlocks: async () => ['La casa es grande. Las casas son rojas.', 'El perro come.', 'La la la.'],
   resolve: () => null,
   close: () => {},
 };
@@ -82,6 +83,8 @@ describe('VocabPanel with saved words', () => {
     expect(screen.getByText('No book open')).toBeTruthy();
     expect(screen.getByText('2 words')).toBeTruthy();
     expect((screen.getByRole('checkbox') as HTMLInputElement).disabled).toBe(true);
+    expect(screen.queryByRole('combobox', { name: 'Order' })).toBeNull();
+    expect(document.querySelector('.vb-occurrences')).toBeNull();
   });
 
   it('filters by level', async () => {
@@ -187,11 +190,60 @@ describe('VocabPanel with a book open', () => {
     await waitFor(() => expect(listedWords()).not.toContain('casa'));
   });
 
+  it('scans the book again when the word splitting changes', async () => {
+    await openPanel();
+    await waitFor(() => screen.getByText('11 unique'));
+    // An analyser that gives "casas" the dictionary form "casa".
+    setAnalyser('es', {
+      tokenize: (text) =>
+        text
+          .split(/(\p{L}+)/u)
+          .filter(Boolean)
+          .map((part) => ({ text: part, isWord: /\p{L}/u.test(part), ...(part === 'casas' && { lemma: 'casa' }) })),
+    });
+    try {
+      act(() => void (wordSplitting.value = { count: wordSplitting.value.count + 1, language: 'es' }));
+      await waitFor(() => screen.getByText('10 unique'));
+      expect(listedWords()).not.toContain('casas');
+      expect(row('casa').querySelector('.vb-occurrences')?.textContent).toBe('×2');
+    } finally {
+      setAnalyser('es', null);
+    }
+  });
+
+  it('lists the most frequent word first with its count, and switches to A to Z', async () => {
+    await openPanel();
+    await waitFor(() => screen.getByText('11 unique'));
+    expect(listedWords().slice(0, 2)).toEqual(['la', 'casa']);
+    expect(row('la').querySelector('.vb-occurrences')?.textContent).toBe('×4');
+    const order = screen.getByRole('combobox', { name: 'Order' }) as HTMLSelectElement;
+    expect(order.value).toBe('frequency');
+    fireEvent.change(order, { target: { value: 'alphabetical' } });
+    await waitFor(() => expect(listedWords().slice(0, 3)).toEqual(['casa', 'casas', 'come']));
+    expect(row('la').querySelector('.vb-occurrences')?.textContent).toBe('×4');
+  });
+
+  it('keeps the chosen order after closing and reopening', async () => {
+    await openPanel();
+    await waitFor(() => screen.getByText('11 unique'));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Order' }), { target: { value: 'alphabetical' } });
+    await act(() => {
+      panel.value = null;
+    });
+    await act(() => {
+      panel.value = 'vocab';
+    });
+    expect((screen.getByRole('combobox', { name: 'Order' }) as HTMLSelectElement).value).toBe('alphabetical');
+    expect(listedWords()[0]).toBe('casa');
+  });
+
   it('shows the saved words again when "In this book" is unchecked', async () => {
     await openPanel();
     await waitFor(() => screen.getByText('11 unique'));
     fireEvent.click(screen.getByRole('checkbox'));
     await waitFor(() => expect(listedWords()).toEqual(['casa', 'lejos']));
+    expect(screen.queryByRole('combobox', { name: 'Order' })).toBeNull();
+    expect(document.querySelector('.vb-occurrences')).toBeNull();
   });
 
   it('forgets the saved words of the book', async () => {

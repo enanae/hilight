@@ -1,0 +1,463 @@
+# Test report: 11 real epubs, and the plan that follows from it
+
+Date: 2026-11-24. Branch: `rewrite` at `3ed512f`. Browser: the Chromium pane of the Claude desktop app, dev server.
+
+## What was tested
+
+Eleven books from `~/Documents/Personal/Reading` (the iCloud Books folder could not be read; macOS denies the app access to iCloud Drive).
+
+| Book | Language | Sections | Notes on the file |
+|---|---|---|---|
+| Harry Potter 1 (Seizansha) | Japanese | 43 | furigana on most kanji, vertical-writing CSS |
+| Harry Potter 1 (Futabasha) | Japanese | 25 | no furigana, Calibre conversion |
+| Harry Potter 1 | Arabic | 24 | right-to-left |
+| Ficciones, Borges | Spanish | 99 | scanned book, one section per print page, table of contents with one entry |
+| Les Misérables IV | French | 7 | very long sections (up to 29,600 words) |
+| Fjerde ving | Norwegian | 51 | |
+| Why We Sleep, The Science of Trust, The Hiking Book From Hell, Expecting Better, Cribsheet | English | 38 to 49 each | many images, footnote links, URLs |
+
+Three kinds of test:
+
+1. **Parser sweep.** Every section of every book was loaded, sanitised and its text extracted (449 sections).
+2. **Scripted functional tests in the running app, per book.** Open the book, page through every section, follow table-of-contents entries, cycle a word, mark a section known and undo, scan the whole book for the vocabulary panel. Plus dictionary lookups for 20 real words per language.
+3. **Hands-on session.** Reading the Spanish book with mouse and keyboard (clicks, right-click definitions, vocabulary panel), then the Norwegian and one English book at phone width (375 px).
+
+## What works
+
+- All 11 books open. All 449 sections load with no errors. Opening takes 25 to 300 ms.
+- The language is read correctly from every book (ja, ar, es, fr, nb, en).
+- Every table-of-contents entry points at a section that exists (424 entries, none dead).
+- No image is broken (363 images).
+- Speed holds on the largest section (29,600 word spans): showing it takes 0.2 to 0.4 s, cycling a word that occurs 653 times takes 22 ms, marking the section known 130 ms, a review step 3 ms. Scanning a whole book for its 7,000 to 15,500 distinct words takes 30 to 130 ms.
+- Arabic is laid out right to left (23 of 24 sections carry the direction).
+- Cycling, undo, mark-known, definitions with dictionary forms ("provocaron" shows "provocar"), grouping by dictionary form ("lluvia" + "lluvias"), resume after reload, phone layout: all behave as intended.
+- In Latin-script books the words highlighted on the page and the words the vocabulary panel lists for the same section are identical (checked on three chapters).
+
+## Discrepancies
+
+Severity: **high** = wrong data for a whole language or content the reader cannot reach; **medium** = visible daily, with a workaround; **low** = cosmetic or rare.
+
+### Words
+
+| # | Finding | Evidence | Severity |
+|---|---|---|---|
+| W1 | **Furigana is treated as text.** The small reading aids above kanji (`<rt>` inside `<ruby>`) are highlighted as words of their own, and they split the kanji word they sit on: 翌朝 becomes 翌 and 朝, with よく, あ, さ as three more "words". | Seizansha edition: 11,239 ruby elements. In one chapter 20 words exist only on the page and 93 only in the panel's scan, so the page and the panel disagree. | high (Japanese) |
+| W2 | **A word is cut wherever the book's markup changes inside it**, because each text node is split into words separately. W1 is the common case; a drop cap (`<span>O</span>nce`) would be another. | Cause read from `highlighter.ts`. Not seen in the Latin-script books tested. | medium |
+| W3 | **Numbers count as words.** "1", "1001", "4.2", "2023" are highlighted, can be saved, and fill the top of the vocabulary panel's list. | 71 to 638 number-only "words" per book. | medium |
+| W4 | **French elisions are one word with their article or pronoun.** "l'insurrection", "d'un", "s'empare" are stored separately from "insurrection", "un", "empare", and none of the three has a Wiktionary entry. | 3 of 4 elided forms tried: not found. | medium (French, Italian, Catalan) |
+
+### Dictionary
+
+| # | Finding | Evidence | Severity |
+|---|---|---|---|
+| D1 | **The most common short words have no definition outside English.** For pages with entries in very many languages, Wiktionary's definition service returns the English entry only. | Spanish "a" and Norwegian "i": the response contains the key `en` and nothing else. | medium |
+| D2 | **Arabic lookups mostly fail.** Words carry the article ال or the conjunction و as a prefix, and Wiktionary lists the bare word. | 6 of 20 found (French 19, Spanish 19, Norwegian 18, English 17 of 20). | medium (Arabic) |
+| D3 | **Japanese inflected forms are not found.** 聞かせた and きっぱりと fail; dictionary forms (起きる, 学校) succeed. The browser's word splitter decides the pieces. | 6 of 8 found. | low, needs a spike |
+| D4 | **A slow lookup is reported as "Could not connect".** A first lookup takes 0.4 to 4 s; under several parallel lookups some pass the 8 s limit. | 4 of 60 lookups in one run. | low |
+
+### Navigation and reading
+
+| # | Finding | Evidence | Severity |
+|---|---|---|---|
+| N1 | **Picture-only pages are skipped** when paging with Space, the arrows or the chapter buttons, because a section without words counts as empty. They can only be reached from the table of contents. | The Hiking Book: 10 sections, each holding one photo or the cover. Seizansha Harry Potter: 22 of 43 sections. | high |
+| N2 | **Nothing shows where you are in the book**, and there is no way to jump except the table of contents. | Ficciones has 99 sections and a table of contents with one entry. | medium |
+| N3 | **Right-to-left books page the wrong way round.** The right edge and the right arrow mean "forward" and "next word"; in Arabic the next word is to the left. | Read from `gestures.ts` and `shortcuts.ts`; touch not tested. | medium (Arabic, Hebrew) |
+| N4 | **The vocabulary panel lists a book's 7,000 to 15,500 words alphabetically.** A learner looking for what to study next gets digits first (W3), then "a…". There is no order by frequency. | Hands-on session. | medium |
+| N5 | A table-of-contents entry that points at an id on `<body>` scrolls to the top of the section. This is the right place, reached by accident. | Futabasha edition, all 17 entries. | low |
+| N6 | "Next chapter" and "Mark chapter known" say "chapter" where the book's sections are print pages. | Ficciones. | low |
+| N7 | Japanese books that ask for vertical writing are shown horizontally. This suits a scrolling page; it is a choice that was never made on purpose. | Both Japanese editions. | decision needed |
+
+### Appearance
+
+| # | Finding | Severity |
+|---|---|---|
+| A1 | At 375 px outside focus mode the toolbar clips "Contents" and hides the book title. | low |
+| A2 | "Forget in book" and "Forget all" look disabled while they are enabled. | low |
+| A3 | Unknown (purple) and learning (blue) are hard to tell apart at a glance on the dark background. | low, subjective |
+
+### Not covered
+
+Real touch input, a PDF in the reference pane, export and import, books in languages whose code is not in the app's list (a Norwegian book tagged `no` rather than `nb` would not select Norwegian), and the iCloud Books folder. Key presses sent by the test tool were sometimes dropped; presses that arrived behaved correctly, so this is recorded as a limit of the tool.
+
+## Plan
+
+Two one-week sprints. Points are relative size (1 = an hour or two, 3 = about a day, 5 = two to three days). Every story ends with unit tests for the new behaviour, and the fixture `public/test-multilingual.epub` gains the markup that exposed the problem (ruby, a drop cap, a picture-only section, an elision).
+
+### Sprint 1: the page shows the right words, and all of the book
+
+Goal: for every tested language, the spans on the page are the words a reader would name, and paging reaches every section.
+
+| Story | Fixes | Points | Done when |
+|---|---|---|---|
+| 1.1 Split text into words per block of text, then map the pieces back onto the text nodes; ignore `<rt>` and `<rp>`. The book scan uses the same function. | W1, W2 | 5 | 翌朝 with furigana is one span group with one `data-word`; furigana has no span; page words and scanned words are equal on the Seizansha chapter that now differs by 113. |
+| 1.2 A token made only of digits and separators is not a word. | W3 | 1 | No number-only entry in any of the 11 books' scans. |
+| 1.3 Paging skips a section only when it has neither words nor images. | N1 | 2 | Paging forward through The Hiking Book visits 44 of 44 sections. |
+| 1.4 French, Italian and Catalan: split a leading elided article or pronoun (l', d', s', n', qu', j', m', t', c') from the word. | W4 | 3 | "l'insurrection" yields "l'" and "insurrection"; lookup of the latter succeeds. |
+| 1.5 Decide vertical writing (N7): keep horizontal and record it in the README, or honour `writing-mode` with a sideways-scrolling page. | N7 | 1 for the decision | Written down. |
+
+Sprint total: 12 points.
+
+### Sprint 2: lookups succeed more often, and the reader can find their way
+
+Goal: definition coverage of at least 15 of 20 in every tested language, and a reader always knows where they are.
+
+| Story | Fixes | Points | Done when |
+|---|---|---|---|
+| 2.1 When the definition response lacks the book's language, fetch the page through the MediaWiki parse API and read that language's section. | D1 | 5 | Spanish "a" and Norwegian "i" return definitions. |
+| 2.2 Lookup fallbacks per language: Arabic without ال, و, ف, ب, ل prefixes and without vowel marks; tried only after the exact form fails. | D2 | 3 | Arabic sample reaches 15 of 20. |
+| 2.3 Spike: Japanese inflected forms. Options are a lookup fallback through Wiktionary's search, or a morphological splitter in place of `Intl.Segmenter`. | D3 | 2 (time-boxed) | A written recommendation with bundle-size cost. |
+| 2.4 A timed-out lookup says "The dictionary is slow to answer" and offers a retry. | D4 | 1 | Message and button present; test with a delayed fetch. |
+| 2.5 Progress in the bottom bar ("section 50 of 99, 48 %") and a slider in the contents panel to jump to any section. | N2 | 3 | Works on Ficciones. |
+| 2.6 Vocabulary panel, book mode: order by how often the word occurs in the book, with a toggle back to A to Z. | N4 | 3 | The scan returns counts; the first rows of the Spanish book are common words, not digits. |
+| 2.7 Right-to-left sections mirror edge taps and the left and right arrows. | N3 | 2 | In the Arabic book the left arrow moves to the next word in review mode. |
+| 2.8 Small fixes: toolbar at 375 px, enabled-button contrast, "section" wording when the table of contents has fewer entries than a fifth of the sections, body-id fragments resolved on purpose. | A1, A2, N5, N6 | 2 | Screenshots at 375 px; unit test for the body id. |
+
+Sprint total: 21 points. If that is too much for a week, 2.6 and 2.8 move to a third sprint.
+
+### Later
+
+- A colour pass on unknown versus learning (A3), with a light theme.
+- Language codes outside the list: map `no` to `nb`, and offer the book's language even when the app has no entry for it.
+- A test session on a phone, and the checks listed under "Not covered".
+
+## Sprint 1 result (2026-11-24)
+
+All five stories are done. Checked against the books that exposed each problem:
+
+| Story | Check | Before | After |
+|---|---|---|---|
+| 1.1 Words per block, furigana ignored | Seizansha Harry Potter, one chapter: words on the page that the scan lacks, plus the reverse | 113 | 0 |
+| | Furigana spans in that chapter | several thousand | 0 |
+| | 翌朝, 叩く, 分厚い | split at each furigana | one word each |
+| 1.2 Numbers | Number-only "words" in four books | 71 to 638 per book | 0 |
+| 1.3 Picture pages | Sections reached by paging: The Hiking Book / Seizansha Harry Potter | 34 of 44 / 21 of 43 | 44 of 44 / 43 of 43 |
+| 1.4 Elisions | "l'…", "d'…", "qu'…" forms among Les Misérables' words | present | none; "aujourd'hui", "quelqu'un", "prud'homme" stay whole |
+| | Lookup of "insurrection" | "l'insurrection" not found | found |
+| 1.5 Vertical writing | Decision | open | horizontal, recorded in the README |
+
+Speed is unchanged: the 27,700-word section is wrapped in 64 ms.
+
+Two things changed that the plan did not name:
+
+- A book now opens on its cover when the first section is a picture. Before, it opened on the first section with text.
+- A footnote mark stays apart from the word before it ("primer" and "21", where joining text across markup would have produced "primer21").
+
+The checks ran against the app's modules in the browser. The browser pane was hidden during this run, which stalls on-screen rendering, so the on-screen look of the changes (in particular a Japanese page) was not looked at.
+
+## Spike 2.3: Japanese inflected forms (2026-11-24)
+
+**Question.** Lookups of forms such as 聞かせた fail. Is the cure a lookup fallback, or a different way of splitting Japanese into words?
+
+**What was measured.** A ten-sentence passage from the Harry Potter chapter, split by the browser's `Intl.Segmenter`, and each distinct piece looked up on Wiktionary.
+
+**Findings.**
+
+1. The splitter cuts every inflected verb into pieces that are not words. 言い聞かせた ("told himself") becomes 言 | い | 聞 | か | せ | た. 覚ました becomes 覚 | ま | した. 開けなかった becomes 開 | け | なか | っ | た. Nouns, names and particles come out whole (翌朝, 魔法使い, 学校, ハリー, は, を).
+2. 59 of the 71 distinct pieces have a Wiktionary page, but that number says little: the pages found for か, せ, た and ま describe single syllables, which is no help to someone who wanted "told himself".
+3. A lookup fallback cannot repair this, because the click lands on a fragment and the app never sees the whole verb. Wiktionary's search does map きっぱりと to きっぱり, which helps adverbs with a trailing particle and nothing else.
+4. Separate from splitting: Wiktionary's definition service answers "not found" (HTTP 404) for pages that exist, among them 固, 閉, 開, まだ and 大きな. Story 2.1's fallback now covers this case too.
+
+**Options.**
+
+| Option | What it gives | Cost |
+|---|---|---|
+| A. A morphological analyser for Japanese (lindera-wasm with the IPADIC dictionary, maintained, last release September 2026; or kuromoji.js, last release 2022) | Verbs and adjectives as one word each, plus each word's dictionary form and reading. The dictionary form serves lookup and grouping directly, with no Wiktionary request. | About 18 MB of dictionary data (size of the npm package unpacked; smaller over the wire once compressed), downloaded the first time a Japanese book is opened and then cached. The tokenizer becomes "prepare a language, then split", because loading is asynchronous. Roughly 5 to 8 points. |
+| B. Glue a kanji piece to the hiragana pieces after it, except known particles | Whole verbs most of the time, with no download. | Wrong joins wherever a particle list is not enough, and the result is still an inflected form with no dictionary form, so lookups keep failing. Roughly 3 points for a partial result. |
+| C. Leave it | Nouns and names work; verbs do not. | None. |
+
+**Recommendation: option A, loaded only for Japanese.** It is the only option that gives both whole words and dictionary forms, and the 18 MB is paid by Japanese readers alone, once. The same "prepare a language" hook would later take a Chinese or Korean analyser. If the download size is not acceptable, choose C over B: B costs about half as much work and leaves lookups broken.
+
+This is a product decision (a large download for one language), so it is not scheduled.
+
+## Sprint 2 result (2026-11-24)
+
+All stories are done except 2.3, which was a spike (written up above). 221 tests pass.
+
+| Story | Check | Before | After |
+|---|---|---|---|
+| 2.1 Read the page when the definition service leaves the language out or answers 404 | Spanish "a", Norwegian "i", Japanese 固 | not found | found |
+| 2.2 Arabic fallback forms | 20 words from one chapter | 6 found | 13 found (8 of them through a fallback form; 2 of the 7 misses are the names Harry and Hagrid) |
+| 2.4 Slow answers | Timeout, rate limit (429) and server errors | "Could not connect" or "No definition found" | "The dictionary is slow to answer." with a Try again button |
+| 2.5 Position and jumping | Ficciones, section 50 | nothing shown | "50 / 99 · 49%" in the bottom bar; a slider in the contents panel; the current contents entry is marked |
+| 2.6 Frequency order | Ficciones, vocabulary panel | digits, then A to Z | "de ×2544, la ×1607, el ×1478 …", switchable to A to Z |
+| 2.7 Right to left | Arabic book, review mode, left arrow | previous word | next word (which lies to the left) |
+| 2.8 Small fixes | Phone toolbar, button contrast, "section" wording, body-id links, Norwegian tagged `no` | see findings | fixed; unit tests for each |
+
+Short of target: Arabic reached 13 of 20, and the goal was 15. Inflected forms with attached pronouns (ساقها, "her leg") and plurals (العملات) are still missed.
+
+What the live Wiktionary check added to the plan:
+
+- Pages such as "a" and "i" are split over subpages ("a/languages A to L"), so finding Spanish "a" takes five requests. An ordinary fallback takes three.
+- Japanese まだ is still not found: its entry is only a pointer to 未だ.
+
+Found during the on-screen check and fixed: the bottom bar's key hints wrapped onto a second line next to the new position indicator, and the vocabulary panel still said "chapter" in a book of sections.
+
+# Test round 2: 21 books, three new languages (2026-11-24)
+
+State under test: the working tree after sprints 1 and 2. Books from the iCloud Books folder, now readable.
+
+| Books | Language | What they add |
+|---|---|---|
+| 해리 포터와 마법사의 돌, 아몬드, 코스모스, 달빛조각사 01 | Korean | a new script; words carry particles and endings |
+| Korean Stories for Language Learners | Korean and English | two languages in one book, tagged English; 66 tables |
+| 默读 (three editions) | Chinese | 187 and 205 sections; one edition tagged `und` |
+| Der Sinn des Denkens | German | capitalised nouns, long compounds |
+| Harry Potter y la Piedra Filosofal, Maskiner som tenker | Spanish, Norwegian | regression checks |
+| Moby-Dick, The Chronicles of Narnia (40 MB), Principles of Neural Science (129 MB, 1,331 contents entries) | English | size |
+| Getting Clojure, NLP with Transformers, Category Theory for the Sciences | English | code listings, 700 `pre` blocks, 405 formula images, no readable table of contents |
+| Book.epub | English | a publisher's template with dead links |
+
+Method as in round 1: a parser sweep over every section (1,900 sections), scripted functional tests in the running app, 16 dictionary lookups per new language, and a look at the screen for the unusual books. Testing ran in a second dev server on its own port so that it could not touch the storage of a tab the app was being used in.
+
+## What works
+
+- All 21 books open; no section fails to load; no image is broken (1,400 images).
+- Paging reaches every section in every book tested this way (30/30, 14/14, 187/187, 20/20).
+- The sprint 1 and 2 changes hold on new material: Korean, Chinese and German pages are split into words and highlighted, cycling works, scans take 70 to 380 ms, the position indicator and the "section" wording appear where they should (달빛조각사 has 14 sections and one contents entry).
+- The 129 MB book opens, is kept for resume (129 MB in IndexedDB), and comes back after a reload at the right section, 4.9 s after the page starts loading.
+
+## Discrepancies
+
+### Language
+
+| # | Finding | Evidence | Severity |
+|---|---|---|---|
+| L1 | **The book's language cannot be changed while a book is open.** The header that holds the selector is hidden during reading, and the settings dialog has no selector (removed in the rewrite). Reopening the book applies its tagged language again. | Korean Stories is tagged English: its Korean text can never be read as Korean. 默读 Anthology is tagged `und`, so it is read in whatever language was last used. | high |
+| L2 | One language per book. A bilingual reader has its English half counted as vocabulary of the other language, or the reverse. | Korean Stories for Language Learners. | low, noted |
+
+### Dictionary
+
+| # | Finding | Evidence | Severity |
+|---|---|---|---|
+| D5 | **German nouns are not found.** Words are looked up in lower case, and Wiktionary's page names are case-sensitive. | 12 of 16 found; "fortschritte" and "szenarien" fail, "Fortschritte" exists. | high (German) |
+| D6 | **Chinese words written in simplified characters are mostly not found.** Their pages hold only a pointer to the traditional form ("see 電話"). Japanese まだ → 未だ is the same case. | 7 of 16 found; 电话, 听见, 两 fail. | high (Chinese) |
+| D7 | **Korean lookups almost never succeed.** A word in running text carries a particle (해리는, 돈을, 호그와트에) or a verb ending (들으셨잖아요). | 2 of 16 found. The vocabulary shows the same thing: 18,266 distinct "words" in one novel, 11,543 of them occurring once. | high (Korean) |
+| D8 | **Lookups are slow.** The fallback added in sprint 2 means a word the first service does not have costs two or three requests in a row. | 16 lookups took 9 s (Korean), 26 s (German), 43 s (Chinese). | medium |
+
+### Books that are not plain prose
+
+| # | Finding | Evidence | Severity |
+|---|---|---|---|
+| P1 | **Code listings are highlighted as words and lose their fixed-width font.** | Getting Clojure: `true`, `"four"` inside listings are vocabulary; NLP with Transformers has 700 `pre` blocks. | medium |
+| P2 | **A drawing with dark lines on a transparent background disappears on the dark page.** | Category Theory: one of the first diagrams on the page is barely visible; those with a white background are fine. | medium |
+| P3 | **A table of contents with stray text before its XML declaration is read as empty.** | Category Theory: 110 sections, contents panel empty (the slider still works). | medium |
+
+### Size
+
+| # | Finding | Evidence | Severity |
+|---|---|---|---|
+| S1 | **Opening a large book freezes the page**, because the whole archive, pictures included, is unpacked at once. | 129 MB book: 2 to 3 s frozen, 223 MB of memory. 40 MB book: 0.9 s. | medium |
+| S2 | **A very long table of contents is slow to open.** | 1,331 entries: 2.7 s. | medium |
+
+### Noted, not planned
+
+- Chinese personal names are split into single characters (骆 | 闻 | 舟). Like the Japanese verbs of spike 2.3 and the Korean endings of D7, this needs a real morphological analyser per language; the decision from spike 2.3 is still open.
+- Single letters in formulas ("S", "T") count as words.
+
+### Still not covered
+
+Touch input on a real phone, vocabulary export and import through the buttons, a PDF in the reference pane (the test PDF was still downloading from iCloud).
+
+## Plan
+
+### Sprint 3: lookups work in the new languages, and the reader controls the language
+
+| Story | Fixes | Points | Done when |
+|---|---|---|---|
+| 3.1 A language selector that is reachable while reading; the choice is remembered per book and wins over the book's tag; a book whose tag is missing or contradicted by its script (Hangul, kana, Han, Arabic, Cyrillic, Thai) gets the language its text points to. | L1 | 5 | Korean Stories can be read as Korean and stays Korean after reopening; 默读 Anthology opens as Chinese. |
+| 3.2 Fallback forms for German: the word with a capital first letter. | D5 | 1 | German sample reaches 15 of 16. |
+| 3.3 Follow "see …" pointers: simplified to traditional Chinese, kana to kanji. | D6 | 3 | 电话 and まだ return definitions; Chinese sample reaches 13 of 16. |
+| 3.4 Fallback forms for Korean: the word without a trailing particle. | D7 | 2 | 해리는, 돈을, 호그와트에 resolve to their nouns. Verbs stay unsolved. |
+| 3.5 Faster lookups: measure which request answers for which language, ask in that order or in parallel, and remember misses for the session. | D8 | 3 | The three 16-word samples take under a third of today's time. |
+
+Sprint total: 14 points.
+
+### Sprint 4: technical books and big books
+
+| Story | Fixes | Points | Done when |
+|---|---|---|---|
+| 4.1 Text in `pre` and `code` is not split into words and keeps a fixed-width font. | P1 | 2 | No word span inside a listing in Getting Clojure; the scan agrees. |
+| 4.2 Pictures get a light backing. | P2 | 1 | The Category Theory diagram is readable; photos look unchanged. |
+| 4.3 The contents file is read even with text before its XML declaration, and when it only parses as HTML. | P3 | 2 | Category Theory shows its table of contents. |
+| 4.4 Unpack a book's files on demand. | S1 | 5 | The 129 MB book opens in under 0.5 s and memory after opening stays under 80 MB. |
+| 4.5 A long table of contents opens collapsed to its top level, with the branch holding the current section open. | S2 | 3 | 1,331 entries: the panel opens in under 0.3 s. |
+
+Sprint total: 13 points.
+
+## Sprint 3 result (2026-11-24)
+
+292 tests pass. Each story was checked in the browser against the book that exposed the problem.
+
+| Story | Check | Before | After |
+|---|---|---|---|
+| 3.1 Language control | Korean Stories: switch to Korean, close, reopen | impossible | Korean, and still Korean after reopening |
+| | Where the selector is | header only, hidden while reading | settings dialog and the "⋯" menu as well |
+| 3.2 German capital forms | 16 words from Der Sinn des Denkens | 12 found, 26 s | 14 found, 2.2 s (the two misses are the English words "science" and "fiction") |
+| 3.3 "see …" pointers | 16 words from 默读 | 7 found | 15 found (7 through the traditional form: 电话 → 電話, 听见 → 聽見) |
+| | Japanese まだ | not found | 未だ |
+| 3.4 Korean particles | 16 words from 해리 포터 | 2 found | 7 found (5 through the bare noun: 돈을 → 돈, 이모부가 → 이모부) |
+| 3.5 Speed | Time for the 16-word samples | de 26 s, zh 43 s, ko 9 s | de 2.2 s, zh 36 s, ko 9 s |
+
+Not met:
+
+- **Speed for Chinese and Korean.** The target was a third of the earlier time; only German reached it. The time goes into one kind of request, the one that fetches a language's section of a page (median 1.0 s, up to 4 s, against 0.07 s for the definition service). A simplified Chinese word needs two of them, one for its own page and one for the traditional page. Korean now sends more requests than before (the particle forms) and finds more in the same time.
+- **Korean** reached 7 of 16; the misses are verbs and adjectives with endings (들으셨잖아요, 가서, 배울), which the plan left out, and two names.
+- **Detection by script** did not change the result for Korean Stories: about 77 % of its letters are Latin, so English is its majority language and the tag is right. The reader's choice is what makes it Korean. The edition of 默读 tagged `und` turned out to be an English translation.
+
+One side effect to know: 해리는 ("Harry", with a particle) now finds 해리, which Wiktionary defines as "nautical mile". A fallback form can land on a different word with the same spelling.
+
+## Sprint 4 result (2026-11-24)
+
+| Story | Check | Before | After |
+|---|---|---|---|
+| 4.1 Code is not prose | Getting Clojure, one section | 122 "words", listings in the reading font | 114 words, none inside a listing, listings in a fixed-width font |
+| 4.2 Picture backing | Category Theory diagrams | dark lines on the dark page | off-white backing; drawings readable |
+| 4.3 Tolerant contents file | Category Theory | 0 entries | 109 entries |
+| 4.4 Unpack on demand | Principles of Neural Science (129 MB): time to open | 3.1 s, page frozen | 0.06 s |
+| | Memory after opening | 223 MB | 76 MB |
+| 4.5 Long table of contents | Same book, 1,331 entries: time to open the panel | 2.7 s | 0.02 s, 30 entries shown, the current branch open |
+
+Added during the check: Getting Clojure marks its listing lines with a class on table cells (`codeline`), so that class and two other common ones count as code.
+
+Also checked now: a 41 MB PDF opens in the reference pane beside a book.
+
+## Open after four sprints
+
+- **A morphological analyser for Japanese, Korean and Chinese** (spike 2.3). It is the one change that would fix Japanese verbs split into syllables, Korean verb endings and Chinese names split into single characters. It costs a download of roughly 18 MB per language for readers of that language. This is the largest remaining quality gap and it needs a decision.
+- **Lookup speed for Chinese**, about 2 s per word. Asking the definition service for the traditional form directly, once the pointer is known, may avoid the second slow request; not tried.
+- **Arabic** at 13 of 20.
+- **Bilingual books**: one language per book.
+- **Not tested**: touch input on a real phone; vocabulary export and import through the buttons.
+- **No visual check on a phone** of the sprint 3 and 4 changes.
+
+# Plan: morphological analysers for Japanese, Korean and Chinese (2026-11-24)
+
+## What was tried
+
+The lindera analyser (Rust compiled to WebAssembly, MIT licence, releases through 2026) ships one package per dictionary. I ran the three dictionaries in Node on sentences from the test rounds.
+
+| Language | Dictionary | File to download | Start-up | Speed |
+|---|---|---|---|---|
+| Japanese | IPADIC | 17.8 MB | 0.14 s | 11,000 characters in 6 ms |
+| Korean | ko-dic | 37.6 MB | 0.31 s | 17,000 characters in 11 ms |
+| Chinese | CC-CEDICT | 12.4 MB | 0.10 s | 7,600 characters in 5 ms |
+
+The files hardly compress (the Japanese one is 16.6 MB gzipped), so these are the sizes a reader downloads, once per language. Korean is twice what I estimated before the test.
+
+What each returns for a sentence that fails today:
+
+- **Japanese.** 言い聞かせた comes back as 言い聞かせ (verb, dictionary form 言い聞かせる) + た (auxiliary). 開けなかった as 開け (開ける) + なかっ + た. Each piece carries its part of speech, dictionary form and reading. The verb is whole and its dictionary form is known; the auxiliaries still have to be joined to it.
+- **Korean.** 돈을 comes back as 돈 (noun) + 을 (particle); 가서 as 가 (verb) + 서 (ending); 배울 as one piece with the note "배우 + ㄹ"; 들으셨잖아요 as 들으 + 셨잖아요 with its stem 듣. The pieces are smaller than a reader's word, so they have to be joined back into the word as printed, keeping the first piece as the dictionary form (verbs get 다: 가다, 배우다, 듣다).
+- **Chinese.** 说话, 听见, 电话, 传来, 一阵 come out as words, each with its pinyin, its traditional form and an English definition from the dictionary itself. The name 骆闻舟 is still split into three characters, because a name is in no dictionary. This corrects what I wrote earlier: the analyser does not fix names.
+
+## What changes for the reader
+
+| | Today | With the analyser |
+|---|---|---|
+| Japanese verbs and adjectives | one highlight per syllable or two | one highlight per word |
+| Korean | 해리는, 해리가, 해리의 are three vocabulary words | one word, 해리 |
+| What is saved and looked up | the form as printed | the dictionary form (言い聞かせる, 돈, 가다) |
+| Chinese definitions | Wiktionary, about 2 s per word | from the downloaded dictionary, instant and offline; Wiktionary stays as a second source |
+| First time a book in the language is opened | nothing to wait for | a one-time download of 12 to 38 MB, with the option to decline |
+
+## Design
+
+- **One interface, three adapters.** `src/text/tokenizer.ts` keeps its `tokenize(text, language)` call. A token gains optional fields: `lemma` (dictionary form), `reading`, `gloss`. A new `prepareLanguage(language)` loads the analyser for a language if there is one and the reader has agreed; `tokenize` uses it when loaded and falls back to the browser's splitter when not. The highlighter and the whole-book scan call `tokenize` as they do now, so the page and the vocabulary panel keep agreeing.
+- **The saved word becomes the dictionary form** for languages with an analyser: `data-word` on a span is the token's lemma. Lookups and grouping then need no Wiktionary request to find the dictionary form.
+- **Each adapter owns its joining rule.** Japanese: a verb or adjective takes the auxiliaries that follow it. Korean: the pieces between two spaces form one word. Chinese: tokens as given.
+- **Loading.** Each adapter is a separate lazy chunk, and the dictionary file is a static asset next to the app (GitHub Pages allows files up to 100 MB). The browser's cache keeps it; the Cache Storage API can keep it for offline use.
+- **Consent.** The first time a Japanese, Korean or Chinese book is opened, the app asks once: "Better word splitting for Japanese needs a 17.8 MB download." The answer is stored per language and can be changed under Settings, where the downloaded data can also be removed.
+- **Licences.** The dictionaries need attribution: IPADIC (its own permissive licence), mecab-ko-dic (Apache 2.0), CC-CEDICT (CC BY-SA 4.0). A credits section in the README and the Help dialog covers it.
+
+## Risks
+
+- **Vocabulary already saved in these languages** is keyed by printed form. After the change, a saved 돈을 no longer matches a page that now says 돈. Story 5.5 converts saved words once by running them through the analyser.
+- **Memory on phones.** A 38 MB dictionary held in memory on a phone has not been measured.
+- **Joining rules are judgement calls.** How much to attach to a Japanese verb (聞かせた as one word, but 聞かせてくれなかった?) needs examples from the books and a reader's eye.
+- **The Korean download is large.** If 38 MB is too much, Korean can ship later or stay opt-in only.
+
+## Sprint 5: the hook, and Japanese
+
+| Story | Points | Done when |
+|---|---|---|
+| 5.1 `prepareLanguage` and the analyser interface; tokens carry a dictionary form; spans, vocabulary and lookups use it | 5 | With a fake analyser in a unit test, the page, the scan and a lookup all use the dictionary form; without one, nothing changes for any language. |
+| 5.2 Loading: lazy chunk, dictionary as a static asset, progress shown, consent asked once and kept, fallback when declined, offline or failed | 3 | Opening a Japanese book asks once; declining reads the book as today; the production build's main bundle does not grow. |
+| 5.3 Japanese adapter: map the analyser's pieces onto the text (furigana already left out), join auxiliaries to their verb or adjective | 5 | In the Harry Potter chapter, 言い聞かせた, 覚ました and 開けなかった are one highlight each with dictionary forms 言い聞かせる, 覚ます, 開ける. |
+| 5.4 Popup shows the reading and the dictionary form | 1 | The popup for 言い聞かせた shows いいきかせる. |
+| 5.5 Convert vocabulary saved before the change, once per language, with undo | 2 | A saved 開け becomes 開ける; nothing is lost when the analyser is declined. |
+| 5.6 Measure: lookups for 16 Japanese words from the chapter | 1 | At least 13 of 16 found. |
+
+17 points.
+
+## Sprint 6: Korean and Chinese
+
+| Story | Points | Done when |
+|---|---|---|
+| 6.1 Korean adapter: join pieces into the printed word, dictionary form from the first piece, 다 added to verb and adjective stems | 5 | 해리는, 해리가 and 해리의 are one vocabulary word; 가서 looks up 가다; the 16-word sample reaches 12 found. |
+| 6.2 Chinese adapter: words from the dictionary; definition, pinyin and traditional form from the dictionary shown at once, Wiktionary as a second source asked with the traditional form | 3 | 电话 shows its definition with no network request; the 16-word sample takes under 2 s. |
+| 6.3 Settings: per language, whether the data is downloaded, its size, a button to remove it | 2 | Removing the data returns the language to today's behaviour. |
+| 6.4 Credits for the three dictionaries | 1 | README and Help dialog name them with their licences. |
+| 6.5 Phone check: memory and start-up with the Korean dictionary on a real phone | 1 | Numbers recorded; a decision on whether Korean stays opt-in. |
+| 6.6 Re-run both test rounds' Japanese, Korean and Chinese books | 2 | Results appended here. |
+
+14 points.
+
+## Sprint 5 result (2026-11-24)
+
+340 tests pass, among them tests that run the real analyser on sentences from the books. Checked in the browser on the Seizansha Harry Potter chapter.
+
+| Story | Check | Before | After |
+|---|---|---|---|
+| 5.1 The hook | A language without an analyser | | unchanged; every earlier test passes untouched |
+| 5.2 Ask once, download, fall back | Opening the Japanese book | | the book appears at once; a dialog offers the 17.8 MB download; after "Download" the page is re-split in place within about 3 s |
+| | Main bundle | 142 kB | 150 kB (analyser code is in its own 28 kB chunk, the dictionary a separate 17.8 MB file) |
+| 5.3 Japanese words | 言い聞かせた, 覚ました, わかった, やってきて | 2 to 6 highlights each | one highlight each, saved as 言い聞かせる, 覚ます, わかる, やってくる |
+| | Words on the chapter's page | 9,567 | 7,786 |
+| 5.4 Popup | 言い聞かせた | looked up a syllable | "言い聞かせた · いいきかせた → 言い聞かせる", then "persuade, instruct" |
+| 5.5 Saved words | A saved 開け | stops matching | becomes 開ける, with an Undo |
+| 5.6 Lookups | 16 words from the chapter | pieces of words | 13 found (misses: 舞い降りる, 突っつく, and the name ハグリッド) |
+
+The joining rule, with examples, is in the comment at the top of `src/text/analysers/japanese.ts`. In short: a verb or adjective takes the auxiliaries, dependent verbs and the particles て, で, ば that follow it; a noun is never joined to する; a run holds at most one dependent verb, so a very long chain is cut in two.
+
+Known limits:
+
+- The reading shown is that of the printed form (いいきかせた), where story 5.4 asked for the dictionary form's reading. The analyser does not give the latter.
+- The dictionary is sometimes wrong: in 彼は行って it reads 行って as a form of 行う.
+- The download shows a percentage only when the server states the file's size and does not compress it. Whether GitHub Pages does is unchecked.
+- Turning the analyser off stops using it but does not free its memory until the page is reloaded.
+- Not checked on a phone.
+
+## Sprint 6 result (2026-11-24)
+
+377 tests pass, among them tests that run the real Korean and Chinese analysers on sentences from the books. Checked in the browser on 해리 포터와 마법사의 돌, Korean Stories for Language Learners, both editions of 默读 and both Japanese Harry Potter editions.
+
+| Story | Check | Before | After |
+|---|---|---|---|
+| 6.1 Korean | 해리는, 해리가, 해리의, 해리에게, 해리한테는 (12 forms in the chapter) | 12 vocabulary words | one word, 해리 |
+| | 가서, 들으셨잖아요, 배울, 행동했다 | not found | saved and looked up as 가다, 듣다, 배우다, 행동하다 |
+| | Distinct words in the first chapter (3,636 printed words) | 2,147 | 1,232 |
+| | Lookups, 16 words from the chapter | 7 found, 9 s | 14 found, 0.8 s (misses: 아무짝, 이웃사람) |
+| | Names the dictionary lacks: 해그리드, 덤블도어, 더즐리, 맥고나걸 | | saved whole, under one entry per name |
+| 6.2 Chinese | 电话 and 15 other two-character words | definition after 2 to 4 requests; 36 s for 16 | pinyin and definition shown at once from the downloaded dictionary, no request; Wiktionary's entry follows below it |
+| | Wiktionary lookups for simplified words | page, "see" pointer, second page | asked with the traditional form directly (电话 asks for 電話) |
+| | Words on the chapter's page | 2,531 | 2,491 |
+| 6.3 Settings | Per language | a switch | a switch, "12.4 MB, on this device" or "12.4 MB download", and "Remove data" |
+| | Remove data for Chinese | | file deleted from the browser's cache, page back to 2,531 words |
+| 6.4 Credits | | IPADIC in Settings | Help dialog and README name IPADIC, mecab-ko-dic (Apache 2.0), CC-CEDICT (CC BY-SA 4.0), lindera (MIT) and Wiktionary |
+| 6.5 Phone check | | | not done: needs a real phone |
+| 6.6 Re-run | Both Japanese editions | | as in sprint 5 |
+| | Main bundle | 150 kB | 153 kB; each language's adapter is a 2 to 3 kB file of its own |
+
+The downloaded dictionaries are now kept in the browser's Cache storage (`hilight-word-data`), which is what lets the app say whether a file is on the device, remove it, and start without a network.
+
+The Korean rule, with examples, is in the comment at the top of `src/text/analysers/korean.ts`; the Chinese one in `src/text/analysers/chinese.ts`.
+
+Known limits:
+
+- **Chinese single characters get no pinyin or definition from the downloaded dictionary.** It holds one entry per word, and for characters with several readings it is often the wrong one (了 as liào, 着 as zhuó, 好 as hào). Single characters are 1,498 of the 2,491 words on the test page; they are looked up on Wiktionary as before, which is slow.
+- **Chinese names are still split into single characters** (骆闻舟 is 骆, 闻, 舟).
+- **The Korean dictionary makes errors the adapter cannot see.** 팔을 ("arm") is read as the verb 팔다; 다시는 is saved as 다시다; 아들이 as 들; 대학생이 as 대학생이 (대학생은 and 대학생을 are right).
+- **Korean compounds written as one word are saved whole** (학교생활, 이웃사람), because the dictionary's output does not tell a compound from a name it cut apart. Some of these have no Wiktionary entry.
+- **Memory is not freed when an analyser is switched off or its data removed**, until the page is reloaded.
+- **Not checked on a phone.** The 37.6 MB Korean dictionary is the one to measure first.
+- Download progress on GitHub Pages is still unchecked.

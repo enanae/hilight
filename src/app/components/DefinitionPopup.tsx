@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Definition, LookupResult } from '../../types';
-import { definition } from '../state';
+import { retryDefinition } from '../actions';
+import { definition, type DefinitionPopup as DefinitionPopupState } from '../state';
 
 const MARGIN = 10;
 const GAP = 4;
@@ -73,31 +74,89 @@ export function DefinitionPopup() {
 
   if (!popup) return null;
   const { left, top } = position ?? { left: popup.anchor.left, top: popup.anchor.bottom + GAP };
+  const heading = popup.printed !== undefined || popup.reading !== undefined || popup.lookup !== undefined;
 
   return (
-    <div ref={element} class="hl-popup" role="dialog" aria-label={`Definition of ${popup.word}`} style={{ left: `${left}px`, top: `${top}px` }}>
+    <div
+      ref={element}
+      class="hl-popup"
+      role="dialog"
+      aria-label={`Definition of ${popup.printed ?? popup.word}`}
+      style={{ left: `${left}px`, top: `${top}px` }}
+    >
       <button type="button" class="hl-popup-close" aria-label="Close definition" onClick={close}>
         ✕
       </button>
-      {popup.result ? <Result result={popup.result} word={popup.word} /> : <div class="hl-popup-loading">Looking up...</div>}
+      {heading && <Heading popup={popup} />}
+      {popup.gloss && (
+        <ul class="hl-popup-defs">
+          <li>{popup.gloss}</li>
+        </ul>
+      )}
+      {popup.gloss && popup.glossSource && <div class="hl-popup-phonetic hl-popup-source">{popup.glossSource}</div>}
+      {popup.result ? (
+        <Result result={popup.result} word={popup.lookup ?? popup.word} headword={!heading} glossShown={popup.gloss !== undefined} />
+      ) : (
+        <div class="hl-popup-loading">Looking up...</div>
+      )}
     </div>
   );
 }
 
-function Result({ result, word }: { result: LookupResult; word: string }) {
+/**
+ * "言い聞かせた · いいきかせた → 言い聞かせる": the printed form, its reading, and
+ * the dictionary form that is looked up. A separate lookup form follows the
+ * word in brackets: "电话 (電話) · diànhuà".
+ */
+function Heading({ popup }: { popup: DefinitionPopupState }) {
+  return (
+    <div class="hl-popup-word">
+      {popup.printed ?? popup.word}
+      {popup.lookup && <> ({popup.lookup})</>}
+      {popup.reading && <> <span class="hl-popup-phonetic">· {popup.reading}</span></>}
+      {popup.printed !== undefined && (
+        <>
+          {' '}
+          <span class="hl-popup-lemma">→ {popup.word}</span>
+        </>
+      )}
+    </div>
+  );
+}
+
+const FAILURE_MESSAGES = {
+  offline: 'Could not connect. Check your internet connection.',
+  timeout: 'The dictionary is slow to answer.',
+};
+
+/**
+ * `headword`: whether to name the entry's word; false when the heading above already does.
+ * `glossShown`: a gloss from the analyser is already on screen, so a miss says nothing.
+ */
+function Result({ result, word, headword, glossShown }: { result: LookupResult; word: string; headword: boolean; glossShown: boolean }) {
   if (!result.ok) {
-    return result.reason === 'offline' ? (
-      <div class="hl-popup-empty">Could not connect. Check your internet connection.</div>
-    ) : (
-      <div class="hl-popup-empty">
-        No definition found for "<strong>{word}</strong>"
-      </div>
+    if (result.reason === 'not-found') {
+      if (glossShown) return null;
+      return (
+        <div class="hl-popup-empty">
+          No definition found for "<strong>{word}</strong>"
+        </div>
+      );
+    }
+    return (
+      <>
+        <div class="hl-popup-empty">{FAILURE_MESSAGES[result.reason]}</div>
+        <button type="button" class="hl-popup-retry" onClick={retryDefinition}>
+          Try again
+        </button>
+      </>
     );
   }
   const { entry } = result;
+  const showHeadword = headword || entry.word !== word || entry.phonetic !== '';
   return (
     <>
-      <Entry headword={entry.word} phonetic={entry.phonetic} definitions={entry.definitions} />
+      <Entry headword={showHeadword ? entry.word : null} phonetic={entry.phonetic} definitions={entry.definitions} />
       {entry.lemma && entry.lemmaDefinitions && entry.lemmaDefinitions.length > 0 && (
         <div class="hl-popup-related">
           <Entry headword={entry.lemma} phonetic="" definitions={entry.lemmaDefinitions} />
@@ -107,13 +166,15 @@ function Result({ result, word }: { result: LookupResult; word: string }) {
   );
 }
 
-function Entry({ headword, phonetic, definitions }: { headword: string; phonetic: string; definitions: Definition[] }) {
+function Entry({ headword, phonetic, definitions }: { headword: string | null; phonetic: string; definitions: Definition[] }) {
   return (
     <>
-      <div class="hl-popup-word">
-        {headword}
-        {phonetic && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
-      </div>
+      {headword !== null && (
+        <div class="hl-popup-word">
+          {headword}
+          {phonetic && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
+        </div>
+      )}
       <ul class="hl-popup-defs">
         {definitions.map((d, i) => (
           <li key={i}>

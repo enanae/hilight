@@ -10,6 +10,8 @@ const LEVEL_NAMES = ['unknown', 'learning', 'known'] as const;
 
 interface Props {
   groups: WordGroup[];
+  /** Each word's occurrences in the book, shown next to its badge; null hides them. */
+  counts: ReadonlyMap<string, number> | null;
   /** The word whose detail is open, if any. */
   expanded: string | null;
   onExpand: (word: string) => void;
@@ -47,6 +49,7 @@ function GroupView({ group, onMark, ...rowProps }: Omit<Props, 'groups'> & { gro
           <span class="vb-group-chevron" />
           <span class="vb-group-stem">{group.key}</span>
           <span class="vb-group-count">{group.words.length}</span>
+          {group.count !== undefined && <span class="vb-occurrences">×{group.count}</span>}
         </button>
         <span class="vb-group-actions">
           <button type="button" class="vb-group-mark vb-learning" title="Mark group as learning" onClick={() => onMark(group, LEARNING)}>
@@ -70,8 +73,9 @@ function GroupView({ group, onMark, ...rowProps }: Omit<Props, 'groups'> & { gro
 
 type RowProps = Omit<Props, 'groups' | 'onMark'> & { entry: WordLevel; flat?: boolean };
 
-function WordRow({ entry, flat, expanded, onExpand, onCycle, detail }: RowProps): JSX.Element {
+function WordRow({ entry, flat, counts, expanded, onExpand, onCycle, detail }: RowProps): JSX.Element {
   const open = expanded === entry.word;
+  const count = counts?.get(entry.word);
   return (
     <>
       <div class={'vb-word-row' + (flat ? ' vb-flat-row' : '')}>
@@ -91,6 +95,7 @@ function WordRow({ entry, flat, expanded, onExpand, onCycle, detail }: RowProps)
           onClick={() => onCycle(entry)}
         >
           <span class="vb-word-text">{entry.word}</span>
+          {count !== undefined && <span class="vb-occurrences">×{count}</span>}
           <span class={'vb-badge ' + LEVEL_CLASSES[entry.level]}>{LEVEL_SYMBOLS[entry.level]}</span>
         </button>
       </div>

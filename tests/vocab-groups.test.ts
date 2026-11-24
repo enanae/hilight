@@ -39,4 +39,38 @@ describe('groupWords', () => {
   it('returns no groups for no words', () => {
     expect(groupWords([], new Map())).toEqual([]);
   });
+
+  describe('with counts', () => {
+    const lemmas = new Map([['casas', 'casa'], ['casa', 'casa']]);
+    const counts = new Map([['casa', 2], ['casas', 5], ['perro', 6], ['gato', 1], ['sol', 6]]);
+    const words = ['casa', 'casas', 'perro', 'gato', 'sol'].map((x) => w(x));
+
+    it('ranks groups by the sum of their counts and lists their words by count, ties alphabetical', () => {
+      const groups = groupWords(words, lemmas, { counts, order: 'frequency' });
+      expect(groups.map((g) => [g.key, g.count])).toEqual([['casa', 7], ['perro', 6], ['sol', 6], ['gato', 1]]);
+      expect(groups[0]?.words.map((x) => x.word)).toEqual(['casas', 'casa']);
+    });
+
+    it('breaks a tie between words of a group alphabetically', () => {
+      const groups = groupWords([w('casas'), w('casa')], lemmas, { counts: new Map([['casa', 3], ['casas', 3]]), order: 'frequency' });
+      expect(groups[0]?.words.map((x) => x.word)).toEqual(['casa', 'casas']);
+    });
+
+    it('counts a word missing from the map as 0', () => {
+      const groups = groupWords([w('nuevo'), w('gato')], new Map(), { counts, order: 'frequency' });
+      expect(groups.map((g) => [g.key, g.count])).toEqual([['gato', 1], ['nuevo', 0]]);
+    });
+
+    it('sorts groups and words alphabetically in A to Z order, keeping the sums', () => {
+      const groups = groupWords(words, lemmas, { counts, order: 'alphabetical' });
+      expect(groups.map((g) => [g.key, g.count])).toEqual([['casa', 7], ['gato', 1], ['perro', 6], ['sol', 6]]);
+      expect(groups[0]?.words.map((x) => x.word)).toEqual(['casa', 'casas']);
+    });
+
+    it('leaves the order without counts unchanged and sets no sums', () => {
+      const groups = groupWords(words, lemmas);
+      expect(groups.map((g) => g.key)).toEqual(['casa', 'gato', 'perro', 'sol']);
+      expect(groups.every((g) => g.count === undefined)).toBe(true);
+    });
+  });
 });

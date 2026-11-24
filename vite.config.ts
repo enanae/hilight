@@ -6,7 +6,9 @@ export default defineConfig({
   base: '/hilight/',
   plugins: [preact()],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
-  build: { sourcemap: true },
+  // The only lazy chunks are the word analysers, which have nothing to
+  // preload, so the 0.5 kB modulepreload polyfill is left out.
+  build: { sourcemap: true, modulePreload: false },
   test: {
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],

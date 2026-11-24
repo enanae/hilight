@@ -1,12 +1,49 @@
 /**
  * The one rule for what a word and a sentence are, and how a word is
  * normalised. Segmentation uses Intl.Segmenter, so scripts written without
- * spaces (Chinese, Japanese, Thai) split into words too.
+ * spaces (Chinese, Japanese, Thai) split into words too. A language can have
+ * an analyser registered instead (see analysers/), which also supplies each
+ * word's dictionary form.
  */
 
 export interface Token {
   text: string;
   isWord: boolean;
+  /** The word's dictionary form, already normalised. Absent when no analyser supplied one. */
+  lemma?: string;
+  /** How the printed form is read (Japanese: hiragana). */
+  reading?: string;
+  /** A short definition that came with the analyser's dictionary. */
+  gloss?: string;
+  /** The form to ask the online dictionary for, when it differs from the saved key (Chinese: the traditional form). */
+  lookup?: string;
+}
+
+/** Splits one language's text into tokens. Tokens must cover the text exactly: their `text` values joined give the input. */
+export interface Analyser {
+  tokenize(text: string): Token[];
+}
+
+const analysers = new Map<string, Analyser>();
+
+function primaryTag(locale: string): string {
+  return locale.toLowerCase().split('-')[0] ?? '';
+}
+
+/** Use this analyser for a language (primary subtag, e.g. 'ja') from now on; null goes back to the browser's splitter. */
+export function setAnalyser(language: string, analyser: Analyser | null): void {
+  const key = primaryTag(language);
+  if (analyser) analysers.set(key, analyser);
+  else analysers.delete(key);
+}
+
+export function hasAnalyser(language: string): boolean {
+  return analysers.has(primaryTag(language));
+}
+
+/** The key a word is saved and looked up under: its dictionary form when the analyser gave one, else the normalised printed form. */
+export function wordKey(token: Token, locale: string): string {
+  return token.lemma ?? normalizeWord(token.text, locale);
 }
 
 const segmenters = new Map<string, Intl.Segmenter>();
@@ -26,11 +63,48 @@ function segmenterFor(locale: string, granularity: 'word' | 'sentence'): Intl.Se
   return segmenter;
 }
 
-/** Split text into words and the gaps between them (spaces, punctuation). */
+/**
+ * Articles and pronouns that attach to the next word with an apostrophe
+ * ("l'eau", "dell'arte"). They are split off so the word itself is what gets
+ * saved and looked up. Words such as "aujourd'hui" have no listed prefix and
+ * stay whole.
+ */
+const ELIDED_PREFIXES: Record<string, string> = {
+  fr: 'l|d|j|m|t|s|n|c|qu|jusqu|lorsqu|puisqu|quoiqu',
+  it: 'l|un|d|c|m|t|s|v|n|gl|dell|nell|all|dall|sull|coll|quell|quest|bell|sant|dov|com|anch|tutt|senz',
+  ca: 'l|d|m|t|s|n',
+};
+const elisions = new Map<string, RegExp | null>();
+
+function elisionFor(locale: string): RegExp | null {
+  const language = primaryTag(locale);
+  let pattern = elisions.get(language);
+  if (pattern === undefined) {
+    const prefixes = ELIDED_PREFIXES[language];
+    pattern = prefixes ? new RegExp(`^((?:${prefixes})['\u2019])(\\p{L}.*)$`, 'iu') : null;
+    elisions.set(language, pattern);
+  }
+  return pattern;
+}
+
+/**
+ * Split text into words and the gaps between them (spaces, punctuation),
+ * with the language's analyser when one is registered. A word contains at
+ * least one letter, so numbers are gaps.
+ */
 export function tokenize(text: string, locale: string): Token[] {
+  const analyser = analysers.get(primaryTag(locale));
+  if (analyser) return analyser.tokenize(text);
+  const elision = elisionFor(locale);
   const tokens: Token[] = [];
   for (const part of segmenterFor(locale, 'word').segment(text)) {
-    tokens.push({ text: part.segment, isWord: part.isWordLike === true });
+    const isWord = part.isWordLike === true && /\p{L}/u.test(part.segment);
+    const elided = isWord ? elision?.exec(part.segment) : null;
+    if (elided?.[1] && elided[2]) {
+      tokens.push({ text: elided[1], isWord: false }, { text: elided[2], isWord: true });
+    } else {
+      tokens.push({ text: part.segment, isWord });
+    }
   }
   return tokens;
 }
@@ -40,11 +114,11 @@ export function normalizeWord(word: string, locale: string): string {
   return word.normalize('NFC').toLocaleLowerCase(locale).trim();
 }
 
-/** The normalised words of a text, in order, with repeats. */
+/** The keys (see wordKey) of a text's words, in order, with repeats. */
 export function wordsOf(text: string, locale: string): string[] {
   return tokenize(text, locale)
     .filter((token) => token.isWord)
-    .map((token) => normalizeWord(token.text, locale));
+    .map((token) => wordKey(token, locale));
 }
 
 /** Trimmed, non-empty sentences. */

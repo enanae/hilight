@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { reader, toggleFocusMode } from '../actions';
 import { focusMode, fontSize, modal, referenceOpen, referenceSplit, togglePanel } from '../state';
-import { BottomBar } from './BottomBar';
+import { AnalyserProgress, BottomBar } from './BottomBar';
 import { ReferencePane } from './ReferencePane';
 import { Toolbar } from './Toolbar';
 
@@ -36,6 +36,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
         >
           ?<span class="btn-label">Help</span>
         </button>
+        <AnalyserProgress />
       </div>
       <Toolbar onOpenBook={onOpenBook} />
       <div
