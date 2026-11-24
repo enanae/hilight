@@ -461,3 +461,42 @@ Known limits:
 - **Memory is not freed when an analyser is switched off or its data removed**, until the page is reloaded.
 - **Not checked on a phone.** The 37.6 MB Korean dictionary is the one to measure first.
 - Download progress on GitHub Pages is still unchecked.
+
+## Plan for sprints 7 and 8
+
+What is open after six sprints, grouped by what it blocks:
+
+- Nothing has been deployed or tried on a phone since the rewrite. Sprints 3 to 6 added a language selector, a new table of contents, a download dialog and Settings rows that have only been seen in a desktop browser.
+- Chinese: single characters (about 60 % of the words on a page) have no instant definition, and names are split into characters.
+- Korean and Japanese: the dictionaries make errors the adapters cannot see, and a reader has no way to correct a wrong split.
+
+Sprint 7 gets the app released and checked where it is used. Sprint 8 improves accuracy. Points as before (1 = an hour or two, 3 = about a day, 5 = two to three days).
+
+### Sprint 7: release and phone
+
+| Story | Points | Done when |
+|---|---|---|
+| 7.1 Phone pass in the iOS Simulator (Safari) over everything added in sprints 3 to 6: language selector, table of contents tree and slider, download dialog, Settings rows, definition popup with pinyin, tap and swipe paging | 3 | Each screen checked at phone size in light and dark; defects fixed or listed here. |
+| 7.2 Pull request from `rewrite` to `main`, run the Pages workflow, open the deployed app | 2 | The deployed app opens a book; the three dictionary files download from Pages, show progress, and are served from the cache on the second visit. |
+| 7.3 Measure on a real phone: time and memory to start the Korean, Japanese and Chinese analysers. Settings shows the last start-up time so the number can be read off the phone. | 2 | Numbers recorded here; a decision on whether Korean stays an optional download or gets a warning on phones. |
+| 7.4 Free the memory when an analyser is switched off or its data removed. First measure what is held; if it is the full dictionary, offer "Reload to free memory" after removal. | 2 | After removal and reload, memory is back to the level without an analyser. |
+| 7.5 Vocabulary export and import through the buttons, including words converted to dictionary forms | 1 | A round trip in the browser leaves the vocabulary identical. |
+| 7.6 Korean compounds: when a word saved whole (학교생활, 이웃사람) has no entry, look up its parts and show them | 2 | 이웃사람 shows 이웃 and 사람. |
+| 7.7 Download failure paths on a slow or interrupted connection | 1 | An interrupted download leaves nothing half-stored and can be retried. |
+
+13 points. Story 7.3 needs your phone: I prepare the page and the steps, you read off three numbers.
+
+### Sprint 8: accuracy
+
+| Story | Points | Done when |
+|---|---|---|
+| 8.1 Chinese single characters: a small table built from CC-CEDICT with every reading of each character, shown as a list (了: le, liǎo, liào with a definition each) | 3 | 了, 着, 好, 给 show all their readings at once with no network request; the table adds under 1 MB. |
+| 8.2 Reader corrections: select neighbouring words and "join as one word", or split a word; stored per language and applied after the analyser | 5 | 骆闻舟 joined once is one word everywhere in the book and in the vocabulary; a correction can be undone under Settings. |
+| 8.3 Spike: recognise Chinese names automatically (a surname list followed by one or two unattached characters) | 2 (time-boxed) | A written recommendation with the error rate on one chapter of 默读. |
+| 8.4 Japanese popup shows the dictionary form's reading (obtained by running the dictionary form through the analyser) | 1 | 言い聞かせた shows いいきかせる next to 言い聞かせる. |
+| 8.5 Vertical writing for Japanese books that ask for it: a decision, and a Settings switch if the answer is yes | 2 | Decision recorded; if yes, the Seizansha edition reads top to bottom, right to left. |
+| 8.6 Re-run the Japanese, Korean and Chinese books | 1 | Results appended here. |
+
+14 points.
+
+Left out on purpose: the Korean dictionary's own tagging errors (팔을 read as 팔다) need sentence-level disambiguation that this dictionary does not offer, and story 8.2 gives the reader a way around them; bilingual books (one language per book) stay as they are; Arabic lookups (13 of 20) would need an Arabic analyser, which is a sprint of its own.
