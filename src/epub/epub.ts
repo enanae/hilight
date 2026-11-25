@@ -103,8 +103,9 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     rootIdsByPath.set(path, rootIds((await zip.head(path, HEAD_BYTES).catch(() => undefined)) ?? ''));
   }));
   toc = mapLocations(toc, atRoot);
+  // A file that cannot be read counts as a picture: neither title-only nor running text.
   toc = await skipTitlePages(toc, async (index) =>
-    isTitleOnly((await zip.head(sectionPaths[index] ?? '', HEAD_BYTES).catch(() => undefined)) ?? '<img>'));
+    (await zip.head(sectionPaths[index] ?? '', HEAD_BYTES).catch(() => undefined)) ?? '<img>');
 
   const metadata = first(opf, 'metadata') ?? opf;
   const language = first(metadata, 'language')?.textContent?.trim().split(/[-_]/)[0]?.toLowerCase();
@@ -334,17 +335,36 @@ const TITLE_ONLY_CHARS = 100;
 const TITLE_PAGE_REACH = 30;
 const PICTURE_TAG = /<(?:[\w.-]+:)?(?:img|image|svg|video|object)\b/i;
 
+/** A file's markup from its <body> tag on (all of it when there is none), without scripts and styles. */
+function bodyMarkup(markup: string): string {
+  const bodyAt = markup.search(/<(?:[\w.-]+:)?body\b/i);
+  return (bodyAt < 0 ? markup : markup.slice(bodyAt)).replace(/<(script|style|head)\b[\s\S]*?<\/\1\s*>/gi, '');
+}
+
+/** The characters of text in a piece of markup, not counting spaces; an entity counts as one. */
+function textLength(markup: string): number {
+  return markup.replace(/<[^>]*>?/g, '').replace(/&[^;\s]{1,10};/g, '.').replace(/\s+/gu, '').length;
+}
+
 /**
  * Whether the start of a section file, as markup, holds only a title: little
  * text and no picture. A file longer than the part read has more text than that.
  */
 function isTitleOnly(markup: string): boolean {
-  const bodyAt = markup.search(/<(?:[\w.-]+:)?body\b/i);
-  const body = (bodyAt < 0 ? markup : markup.slice(bodyAt))
-    .replace(/<(script|style|head)\b[\s\S]*?<\/\1\s*>/gi, '');
-  if (PICTURE_TAG.test(body)) return false;
-  const text = body.replace(/<[^>]*>?/g, '').replace(/&[^;\s]{1,10};/g, '.').replace(/\s+/gu, '');
-  return text.length <= TITLE_ONLY_CHARS;
+  const body = bodyMarkup(markup);
+  return !PICTURE_TAG.test(body) && textLength(body) <= TITLE_ONLY_CHARS;
+}
+
+/**
+ * Whether the start of a section file has running text before the element
+ * with the given id: more than TITLE_ONLY_CHARS characters, so more than a
+ * heading. When the id is not in the part read, everything read comes before it.
+ */
+function hasTextBefore(markup: string, id: string): boolean {
+  const body = bodyMarkup(markup);
+  const escaped = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const at = body.search(new RegExp(`<[^>]*\\sid\\s*=\\s*["']?${escaped}["'\\s/>]`));
+  return textLength(at < 0 ? body : body.slice(0, at)) > TITLE_ONLY_CHARS;
 }
 
 /**
@@ -356,12 +376,16 @@ function isTitleOnly(markup: string): boolean {
  * fragment, so that section's top is not claimed by another entry and holds
  * text that comes before the next entry's place; that section is at most
  * TITLE_PAGE_REACH sections on; the entry's section and every section between
- * are title-only (see isTitleOnly); and no entry points into a section
- * between. The entry then leads to the top of the next entry's section.
+ * are title-only (see isTitleOnly); no entry points into a section between;
+ * and that section has running text before the next entry's element (see
+ * hasTextBefore), so its top is the rest of a chapter, not the next entry's
+ * own heading. The entry then leads to the top of the next entry's section.
  * Some converters (calibre splitting a Kindle book, for example) leave a
- * title page for chapter 1 and run chapters 1 to 5 together in one file.
+ * title page for chapter 1 and run chapters 1 to 5 together in one file;
+ * a "Part One" divider page followed by a chapter whose id is on its
+ * heading stays where it is. `head` gives the start of a section's file.
  */
-async function skipTitlePages(toc: TocItem[], isTitleOnlySection: (index: number) => Promise<boolean>): Promise<TocItem[]> {
+async function skipTitlePages(toc: TocItem[], head: (index: number) => Promise<string>): Promise<TocItem[]> {
   const entries = flatten(toc).filter((item) => item.location !== null);
   const targeted = new Set(entries.map((item) => item.location!.sectionIndex));
   const moved = new Map<TocItem, BookLocation>();
@@ -375,8 +399,9 @@ async function skipTitlePages(toc: TocItem[], isTitleOnlySection: (index: number
     if (between.some((index) => targeted.has(index))) continue;
     const landingTopClaimed = entries.some((other) => other.location!.sectionIndex === next.sectionIndex && other.location!.fragment === null);
     if (landingTopClaimed) continue;
-    const titleOnly = await Promise.all([at.sectionIndex, ...between].map(isTitleOnlySection));
-    if (titleOnly.every(Boolean)) moved.set(item, { sectionIndex: next.sectionIndex, fragment: null });
+    const titleOnly = await Promise.all([at.sectionIndex, ...between].map(async (index) => isTitleOnly(await head(index))));
+    if (!titleOnly.every(Boolean) || !hasTextBefore(await head(next.sectionIndex), next.fragment)) continue;
+    moved.set(item, { sectionIndex: next.sectionIndex, fragment: null });
   }
   if (moved.size === 0) return toc;
   const rebuild = (items: TocItem[]): TocItem[] =>

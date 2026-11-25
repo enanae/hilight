@@ -15,8 +15,11 @@ export interface ReviewSession {
   readonly includeKnown: ReadonlySignal<boolean>;
   /** The focused word span, or null. */
   focused(): HTMLElement | null;
-  /** Start reviewing the words under root. Returns false (and stays inactive) when there is no eligible word. */
-  enter(root: ParentNode, options?: { from?: 'start' | 'end'; near?: HTMLElement | null }): boolean;
+  /**
+   * Start reviewing the words under root, or the words a function gives (a
+   * part of a section). Returns false (and stays inactive) when there is no eligible word.
+   */
+  enter(root: ParentNode | (() => HTMLElement[]), options?: { from?: 'start' | 'end'; near?: HTMLElement | null }): boolean;
   exit(): void;
   /** 'start' / 'end' when there is no further word in that direction. */
   move(move: ReviewMove): 'moved' | 'start' | 'end';
@@ -33,7 +36,7 @@ const LINE_TOLERANCE_PX = 5;
 export function createReviewSession(vertical: () => boolean = () => false): ReviewSession {
   const active = signal(false);
   const includeKnown = signal(false);
-  let root: ParentNode | null = null;
+  let words: (() => HTMLElement[]) | null = null;
   let current: HTMLElement | null = null;
 
   const eligible = (span: HTMLElement) => includeKnown.value || span.dataset.level !== String(KNOWN);
@@ -84,9 +87,9 @@ export function createReviewSession(vertical: () => boolean = () => false): Revi
 
     focused: () => (active.value ? current : null),
 
-    enter(newRoot, { from = 'start', near = null } = {}) {
-      root = newRoot;
-      const spans = wordSpans(newRoot);
+    enter(root, { from = 'start', near = null } = {}) {
+      words = typeof root === 'function' ? root : () => wordSpans(root);
+      const spans = words();
       const at = near ? spans.indexOf(near) : -1;
       let start: HTMLElement | null = null;
       if (near && at >= 0) start = eligible(near) ? near : nearest(spans, at, 1);
@@ -98,7 +101,7 @@ export function createReviewSession(vertical: () => boolean = () => false): Revi
 
     exit() {
       focus(null);
-      root = null;
+      words = null;
       active.value = false;
       session.lastGrade = null;
     },
@@ -106,8 +109,8 @@ export function createReviewSession(vertical: () => boolean = () => false): Revi
     move(move) {
       const dir = move === 'next' || move === 'down' ? 1 : -1;
       const boundary = dir === 1 ? 'end' : 'start';
-      if (!active.value || !root) return boundary;
-      const spans = wordSpans(root);
+      if (!active.value || !words) return boundary;
+      const spans = words();
       let target: HTMLElement | null;
       if (move === 'up' || move === 'down') {
         target = adjacentLine(spans, dir);
@@ -123,8 +126,8 @@ export function createReviewSession(vertical: () => boolean = () => false): Revi
 
     toggleFilter() {
       includeKnown.value = !includeKnown.value;
-      if (!active.value || !root || !current || eligible(current)) return;
-      const spans = wordSpans(root);
+      if (!active.value || !words || !current || eligible(current)) return;
+      const spans = words();
       const at = spans.indexOf(current);
       const target = nearest(spans, at, 1) ?? nearest(spans, at, -1);
       if (target) focus(target);

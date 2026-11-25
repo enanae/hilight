@@ -299,6 +299,30 @@ describe('a contents entry that points at a title page', () => {
     const [first] = await chapters(splitBook({ ch2: 'more.xhtml#c3' }));
     expect(first).toEqual({ sectionIndex: 0, fragment: null });
   });
+
+  it('stays on a part title when the next entry is on the heading at the top of its file', async () => {
+    const ncx = `<?xml version="1.0"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><navMap>
+  <navPoint id="p1"><navLabel><text>Part One</text></navLabel><content src="part1.xhtml"/></navPoint>
+  <navPoint id="c1"><navLabel><text>Chapter 1</text></navLabel><content src="ch01.xhtml#ch01"/></navPoint>
+</navMap></ncx>`;
+    const book = await openEpub(zip({
+      'OEBPS/content.opf': opf({
+        manifest: `<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+          <item id="p" href="part1.xhtml" media-type="application/xhtml+xml"/>
+          <item id="c" href="ch01.xhtml" media-type="application/xhtml+xml"/>`,
+        spine: '<itemref idref="p"/><itemref idref="c"/>',
+        spineAttrs: 'toc="ncx"',
+      }),
+      'OEBPS/toc.ncx': ncx,
+      'OEBPS/part1.xhtml': xhtml('<h1>Part One</h1><p>The Philosopher</p>'),
+      'OEBPS/ch01.xhtml': xhtml(`<div class="head"><h1 id="ch01">Chapter 1</h1><p class="sub">The Boy Who Lived</p></div>${STORY}${STORY}`),
+    }));
+    expect(book.toc.map((item) => item.location)).toEqual([
+      { sectionIndex: 0, fragment: null },
+      { sectionIndex: 1, fragment: 'ch01' },
+    ]);
+  });
 });
 
 describe('sections', () => {

@@ -10,6 +10,7 @@ import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, scrollAxis } from './axis';
 import { listenForWordGestures } from './gestures';
 import { highlightWords, paintLevels, unwrapWords, wordSpans } from './highlighter';
+import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { createReviewSession, type ReviewMove, type ReviewSession } from './review';
 import { createSectionView, type SectionView } from './section-view';
 
@@ -37,8 +38,16 @@ export interface Reader {
   readonly sectionIndex: ReadonlySignal<number>;
   /** A section is being loaded. */
   readonly busy: ReadonlySignal<boolean>;
-  /** Word spans in the shown section, by level. */
+  /** Word spans in the part of the shown section on screen (see partLabel), by level. */
   readonly counts: ReadonlySignal<WordCounts>;
+  /**
+   * The label of the contents entry for the chapter on screen, or null when
+   * no entry points into the shown section. When a section holds several
+   * chapters (two or more contents entries point into it), it is divided at
+   * their elements into parts, and the part on screen is the one that holds
+   * the first word on screen; "Mark known", review and the counts work on that part.
+   */
+  readonly partLabel: ReadonlySignal<string | null>;
   /** How far through the book the reader is, 0..1: section index plus scroll position, every section weighted equally. */
   readonly progress: ReadonlySignal<number>;
   /** The shown section runs right to left (the computed direction of its content's first element). */
@@ -64,7 +73,7 @@ export interface Reader {
   pageBack(): Promise<void>;
   /** Where the reader is, for saving: section and scroll position as a fraction 0..1. */
   position(): { sectionIndex: number; scrollFraction: number };
-  /** Set every unknown word of the shown section to known; learning words stay. Returns the previous levels (for undo) and how many learning words were left alone. */
+  /** Set every unknown word of the part on screen to known; learning words stay. Returns the previous levels (for undo) and how many learning words were left alone. */
   markSectionKnown(): Promise<{ previous: WordLevel[]; kept: number }>;
   /** Cycle a word span's level: 0, 1, 2, 0. */
   cycle(span: HTMLElement): Promise<void>;
@@ -83,6 +92,8 @@ const SCREEN_OVERLAP_PX = 40;
 const WHEEL_LINE_PX = 40;
 /** Scroll positions this close to an end count as at the end. */
 const END_SLACK_PX = 5;
+/** How many words after the binary search's result firstVisibleWord tries, to find one on screen. */
+const FIRST_WORD_STEPS = 200;
 const NO_COUNTS: WordCounts = { unknown: 0, learning: 0, known: 0 };
 
 function tocSize(items: TocItem[]): number {
@@ -103,6 +114,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
   const sectionIndex = signal(0);
   const busy = signal(false);
   const counts = signal<WordCounts>(NO_COUNTS);
+  const partLabel = signal<string | null>(null);
   const progress = signal(0);
   const rtl = signal(false);
   const vertical = signal(false);
@@ -119,6 +131,11 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
   let hasContentCache = new Map<number, Promise<boolean>>();
   /** The word last tapped, where review starts. */
   let lastTapped: HTMLElement | null = null;
+  /** The shown section's word spans in document order, and its parts as ranges of them; rebuilt with the spans. */
+  let words: { spans: HTMLElement[]; parts: Part[] } = { spans: [], parts: [] };
+  /** The part on screen, and the part review walks. */
+  let partIndex = 0;
+  let reviewPart = 0;
 
   function hasContent(b: Book, index: number): Promise<boolean> {
     let result = hasContentCache.get(index);
@@ -185,8 +202,8 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       highlightWords(view.content, language, (word) => vocabulary.level(language, word));
       const first = view.content.firstElementChild;
       rtl.value = first !== null && getComputedStyle(first).direction === 'rtl';
-      countWords();
       scrollTo(shown.arrival);
+      divide();
       void showBanners();
     }
     updateProgress();
@@ -197,10 +214,50 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     progress.value = count > 0 ? Math.min(1, (sectionIndex.value + scrollFraction()) / count) : 0;
   }
 
+  /** Find the shown section's words and parts, then the part on screen. */
+  function divide(): void {
+    const spans = mounted ? wordSpans(mounted.view.content) : [];
+    const entries = mounted && book.value ? entriesIn(book.value.toc, sectionIndex.value) : [];
+    words = { spans, parts: mounted ? sectionParts(mounted.view.content, spans, entries) : [] };
+    partIndex = -1;
+    updatePart();
+  }
+
+  /** The words of a part; all of the section's when it has no such part. */
+  function partSpans(index: number): HTMLElement[] {
+    const part = words.parts[index];
+    return part ? words.spans.slice(part.from, part.to) : words.spans;
+  }
+
+  function partOf(span: HTMLElement | null): number {
+    return span && words.parts.length > 1 ? partAt(words.parts, words.spans.indexOf(span)) : 0;
+  }
+
+  /** Follow the first word on screen into its part; relabel and recount only when the part changed. */
+  function updatePart(): void {
+    const index = words.parts.length > 1 ? partOf(firstVisibleWord(words.spans)) : 0;
+    if (index === partIndex) return;
+    partIndex = index;
+    partLabel.value = words.parts[index]?.label ?? null;
+    countWords();
+  }
+
+  const eligible = (span: HTMLElement) => review.includeKnown.value || span.dataset.level !== String(KNOWN);
+
+  /** Review the first part from index `first` on, in direction dir, that has a word to review; false when none has. */
+  function reviewFrom(first: number, dir: 1 | -1): boolean {
+    for (let i = first; i >= 0 && i < Math.max(1, words.parts.length); i += dir) {
+      if (!partSpans(i).some(eligible)) continue;
+      reviewPart = i;
+      return review.enter(() => partSpans(reviewPart), { from: dir === 1 ? 'start' : 'end' });
+    }
+    return false;
+  }
+
   function countWords(): void {
     const next = { ...NO_COUNTS };
     if (mounted) {
-      for (const span of wordSpans(mounted.view.content)) {
+      for (const span of partSpans(partIndex)) {
         if (span.dataset.level === '1') next.learning++;
         else if (span.dataset.level === String(KNOWN)) next.known++;
         else next.unknown++;
@@ -249,17 +306,22 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     // Nothing is laid out (a hidden page): every word counts as on screen.
     if (box.width === 0 && box.height === 0) return true;
     const rect = span.getBoundingClientRect();
+    // A word with no box (display: none) is nowhere.
+    if (rect.width === 0 && rect.height === 0) return false;
     return rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right;
   }
 
   /**
-   * The first word that is not wholly before the visible part of the section,
-   * or null when there is none. Words follow each other along the scroll
-   * axis, so a binary search finds it without measuring every word.
+   * The first word on screen, or null when there is none. Words mostly
+   * follow each other along the scroll axis, so a binary search finds the
+   * first word not wholly before the visible part without measuring every
+   * word. Columns, floats and tables can put a later word higher up, so the
+   * search may land on a word off screen: from there the first word on
+   * screen is looked for, at most FIRST_WORD_STEPS words on; failing that
+   * the search's word is taken.
    */
-  function firstVisibleWord(): HTMLElement | null {
+  function firstVisibleWord(spans = mounted ? wordSpans(mounted.view.content) : []): HTMLElement | null {
     if (!mounted) return null;
-    const spans = wordSpans(mounted.view.content);
     const box = mounted.scroller.getBoundingClientRect();
     const before = (span: HTMLElement) => {
       const rect = span.getBoundingClientRect();
@@ -271,6 +333,9 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       const middle = (low + high) >> 1;
       if (before(spans[middle]!)) low = middle + 1;
       else high = middle;
+    }
+    for (let i = low; i < Math.min(spans.length, low + FIRST_WORD_STEPS); i++) {
+      if (onScreen(spans[i]!)) return spans[i]!;
     }
     return spans[low] ?? null;
   }
@@ -309,6 +374,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     sectionIndex,
     busy,
     counts,
+    partLabel,
     progress,
     rtl,
     vertical,
@@ -354,6 +420,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
         frame ||= requestAnimationFrame(() => {
           frame = 0;
           updateProgress();
+          updatePart();
         });
       };
       scroller.addEventListener('scroll', onScroll, { passive: true });
@@ -388,6 +455,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
         view.clear();
         mounted = null;
         lastTapped = null;
+        words = { spans: [], parts: [] };
       };
     },
 
@@ -412,11 +480,14 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       lastTapped = null;
       mounted?.view.clear();
       if (mounted) mounted.start.hidden = mounted.end.hidden = true;
+      words = { spans: [], parts: [] };
+      partIndex = 0;
       batch(() => {
         book.value = null;
         sectionIndex.value = 0;
         busy.value = false;
         counts.value = NO_COUNTS;
+        partLabel.value = null;
         progress.value = 0;
         rtl.value = false;
         applyLayout();
@@ -433,12 +504,17 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       const { content } = mounted.view;
       unwrapWords(content);
       highlightWords(content, language, (word) => vocabulary.level(language, word));
-      countWords();
+      divide();
       void showBanners();
     },
 
     setVerticalText(on) {
       if (on === verticalText) return;
+      // A book that does not ask for vertical text keeps its layout and its place.
+      if ((on && book.value?.vertical === true) === vertical.value) {
+        verticalText = on;
+        return;
+      }
       const fraction = scrollFraction();
       // The same fraction of a chapter is a different place once the lines run the other way, so the first word on screen is kept in view.
       const anchor = firstVisibleWord();
@@ -449,6 +525,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       else scrollTo({ fraction });
       void showBanners();
       updateProgress();
+      updatePart();
     },
 
     async goTo({ sectionIndex: index, fragment }) {
@@ -493,9 +570,10 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
 
     async markSectionKnown() {
       if (!mounted) return { previous: [], kept: 0 };
+      updatePart();
       const unknown = new Set<string>();
       const learning = new Set<string>();
-      for (const span of wordSpans(mounted.view.content)) {
+      for (const span of partSpans(partIndex)) {
         const word = span.dataset.word;
         if (!word) continue;
         if (span.dataset.level === '1') learning.add(word);
@@ -518,18 +596,24 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       if (!review.active.value) return;
       const result = review.move(move);
       if (result === 'moved') return;
+      // On to the next part of this section with a word to review, then into the neighbouring section.
+      const dir = result === 'end' ? 1 : -1;
+      if (reviewFrom(reviewPart + dir, dir)) return;
       const shownNow =
-        result === 'end'
+        dir === 1
           ? await show(sectionWithWords(sectionIndex.value + 1, 1), 'top')
           : await show(sectionWithWords(sectionIndex.value - 1, -1), 'bottom');
-      if (shownNow && mounted) review.enter(mounted.view.content, { from: result === 'end' ? 'start' : 'end' });
+      if (shownNow && mounted && !reviewFrom(dir === 1 ? 0 : words.parts.length - 1, dir)) review.exit();
     },
 
     startReview() {
       if (!mounted) return false;
       // Start where the reader is: at the word they last tapped if it is still on screen, else at the first word on screen.
+      // Review stays in the part (chapter) that holds that word, then goes on to the next (see reviewMove).
       const tapped = lastTapped && onScreen(lastTapped) ? lastTapped : null;
-      return review.enter(mounted.view.content, { near: tapped ?? firstVisibleWord() });
+      const near = tapped ?? firstVisibleWord(words.spans);
+      reviewPart = partOf(near);
+      return review.enter(() => partSpans(reviewPart), { near });
     },
   };
   if (verticalSetting) {

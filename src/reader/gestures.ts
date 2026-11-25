@@ -2,13 +2,14 @@
  * Taps, long presses, right-clicks and link clicks on a section's content,
  * turned into word-level calls.
  */
+import { blockOf } from '../text/blocks';
 
 export interface WordGestureHandlers {
   /** Click or short touch on a word. */
   onTap(span: HTMLElement): void;
   /** Long press (any pointer) or right-click on a word. */
   onDefine(span: HTMLElement): void;
-  /** Tap on no word and no link, in the outer 15 % of the content's width on that side. */
+  /** Tap on no word and no link, in the outer 15 % of the content's width on that side, and not on a line of text. */
   onEdgeTap(edge: 'left' | 'right'): void;
   /** Click on a link inside the content; its default navigation is prevented. */
   onLink(href: string): void;
@@ -20,6 +21,37 @@ const EDGE_FRACTION = 0.15;
 
 function wordAt(target: EventTarget | null): HTMLElement | null {
   return target instanceof Element ? target.closest<HTMLElement>('.hl-word') : null;
+}
+
+/**
+ * Whether the point is on or next to a line of text: within the target's
+ * font size of a box of its own text or inline elements (a tap between two
+ * words lands on the element that holds them, on the space between). A tap
+ * there is aimed at a word, not at the margin.
+ */
+function nearText(target: EventTarget | null, x: number, y: number): boolean {
+  if (!(target instanceof Element)) return false;
+  const doc = target.ownerDocument;
+  const range = doc.createRange();
+  // jsdom lays nothing out.
+  if (typeof range.getClientRects !== 'function') return false;
+  const reach = parseFloat(doc.defaultView?.getComputedStyle(target).fontSize ?? '') || 16;
+  for (const child of target.childNodes) {
+    let rects: Iterable<DOMRect>;
+    if (child.nodeType === Node.TEXT_NODE) {
+      range.selectNodeContents(child);
+      rects = range.getClientRects();
+    } else if (child instanceof Element && blockOf(child, target) !== child) {
+      rects = child.getClientRects();
+    } else {
+      // A block's box spans the whole width; its text is the target of taps on it.
+      continue;
+    }
+    for (const r of rects) {
+      if (x > r.left - reach && x < r.right + reach && y > r.top - reach && y < r.bottom + reach) return true;
+    }
+  }
+  return false;
 }
 
 /** Returns a function that removes the listeners. */
@@ -70,8 +102,8 @@ export function listenForWordGestures(content: HTMLElement, handlers: WordGestur
     }
     const rect = content.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width;
-    if (x < EDGE_FRACTION) handlers.onEdgeTap('left');
-    else if (x > 1 - EDGE_FRACTION) handlers.onEdgeTap('right');
+    const edge = x < EDGE_FRACTION ? 'left' : x > 1 - EDGE_FRACTION ? 'right' : null;
+    if (edge && !nearText(event.target, event.clientX, event.clientY)) handlers.onEdgeTap(edge);
   }
 
   function onContextMenu(event: MouseEvent): void {

@@ -207,6 +207,26 @@ describe('the reader with vertical text', () => {
     expect(scroller.scrollTop).toBe(500);
   });
 
+  it('switching the setting leaves a horizontal book where it is', async () => {
+    setting.value = false;
+    await reader.open(book(false), 'en');
+    scroller.scrollTop = 700;
+    // Laid out, with the first word on screen, so there is a word the switch could scroll to.
+    vi.spyOn(scroller, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 100, 100));
+    for (const s of wordSpans(host.shadowRoot!)) vi.spyOn(s, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 20, 30, 10));
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      setting.value = true;
+      setting.value = false;
+    } finally {
+      delete (Element.prototype as Partial<Element>).scrollIntoView;
+    }
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(scroller.scrollTop).toBe(700);
+    expect(scroller.style.writingMode).toBe('');
+  });
+
   it('turns the mouse wheel into sideways scrolling', async () => {
     await reader.open(book(true), 'en');
     const wheel = new WheelEvent('wheel', { deltaY: 30, cancelable: true });
