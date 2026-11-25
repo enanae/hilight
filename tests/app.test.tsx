@@ -168,17 +168,17 @@ describe('App', () => {
     expect(screen.queryByText('Marked 3 words as known')).toBeNull();
   });
 
-  it('keeps an undo toast until it is dismissed, used or replaced by another', async () => {
+  it('keeps an undo toast for 20 s, until it is dismissed, used or replaced by another', async () => {
     vi.useFakeTimers();
     try {
       render(<App />);
       act(() => showUndo('Marked 3 words as known', async () => {}));
-      act(() => void vi.advanceTimersByTime(10 * 60 * 1000));
+      act(() => void vi.advanceTimersByTime(15 * 1000));
       expect(screen.getByText('Marked 3 words as known')).toBeTruthy();
       // A newer toast of the same kind replaces it; the older one's timer cannot touch the new one.
       act(() => showUndo('Marked 5 words', async () => {}));
       expect(screen.queryByText('Marked 3 words as known')).toBeNull();
-      act(() => void vi.advanceTimersByTime(60 * 1000));
+      act(() => void vi.advanceTimersByTime(15 * 1000));
       expect(screen.getByText('Marked 5 words')).toBeTruthy();
       fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
       expect(screen.queryByText('Marked 5 words')).toBeNull();

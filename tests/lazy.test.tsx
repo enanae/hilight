@@ -35,6 +35,20 @@ describe('lazyComponent', () => {
     expect(await screen.findByText('Hello B')).toBeTruthy();
   });
 
+  it('calls onFail when the code cannot be fetched, and tries again when wanted again while mounted', async () => {
+    const load = vi.fn<() => Promise<typeof Hello>>().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(Hello);
+    const Lazy = lazyComponent(load);
+    const onFail = vi.fn();
+    const { rerender } = render(<Lazy when name="A" onFail={onFail} />);
+    await waitFor(() => expect(onFail).toHaveBeenCalledOnce());
+    // The caller resets what asked for the part; a later request fetches again.
+    rerender(<Lazy when={false} name="A" onFail={onFail} />);
+    expect(screen.queryByText('Hello A')).toBeNull();
+    rerender(<Lazy when name="A" onFail={onFail} />);
+    expect(await screen.findByText('Hello A')).toBeTruthy();
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
   it('preloads the code of every lazy part when the browser is idle', async () => {
     const load = vi.fn(async () => Hello);
     lazyComponent(load);

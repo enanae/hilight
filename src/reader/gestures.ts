@@ -7,7 +7,7 @@ import { blockOf } from '../text/blocks';
 export interface WordGestureHandlers {
   /** Click or short touch on a word. */
   onTap(span: HTMLElement): void;
-  /** Long press (any pointer) or right-click on a word. */
+  /** Long press (any pointer) or right-click on a word, or in the gap beside one (see wordNear). */
   onDefine(span: HTMLElement): void;
   /** Tap on no word and no link, in the outer 15 % of the content's width on that side, and not on a line of text. */
   onEdgeTap(edge: 'left' | 'right'): void;
@@ -21,6 +21,37 @@ const EDGE_FRACTION = 0.15;
 
 function wordAt(target: EventTarget | null): HTMLElement | null {
   return target instanceof Element ? target.closest<HTMLElement>('.hl-word') : null;
+}
+
+/**
+ * Where to look for a word around a press that missed one, nearest first:
+ * along the line (left and right), then across it (up and down, which is
+ * along the line in vertical text). Up to 12 px away: in justified text the
+ * gap between two words is about 8 px.
+ */
+const NEAR_STEPS = [2, 4, 6, 8, 10, 12];
+const NEAR_OFFSETS = [
+  ...NEAR_STEPS.flatMap((d) => [[-d, 0], [d, 0]] as const),
+  ...NEAR_STEPS.flatMap((d) => [[0, -d], [0, d]] as const),
+];
+
+/**
+ * The word span under a long press or right-click, or the nearest one when
+ * it landed in the gap between words. A tap does not use this: a tap that
+ * missed would change a word the reader did not touch.
+ */
+function wordNear(content: HTMLElement, target: EventTarget | null, x: number, y: number): HTMLElement | null {
+  const hit = wordAt(target);
+  if (hit) return hit;
+  // The content's shadow root, or the document; it sees only its own tree's elements.
+  const root = content.getRootNode() as Document | ShadowRoot;
+  if (typeof root.elementFromPoint !== 'function') return null;
+  for (const [dx, dy] of NEAR_OFFSETS) {
+    const element = root.elementFromPoint(x + dx, y + dy);
+    const span = element && content.contains(element) ? wordAt(element) : null;
+    if (span) return span;
+  }
+  return null;
 }
 
 /**
@@ -75,9 +106,15 @@ export function listenForWordGestures(content: HTMLElement, handlers: WordGestur
   function onPointerDown(event: PointerEvent): void {
     cancelPress();
     longPressed = false;
-    const span = wordAt(event.target);
-    if (!span || event.button !== 0) return;
-    press = { x: event.clientX, y: event.clientY, timer: setTimeout(() => define(span), LONG_PRESS_MS) };
+    if (event.button !== 0) return;
+    const { target, clientX: x, clientY: y } = event;
+    // The word is looked for when the press has lasted, so a tap costs nothing.
+    const timer = setTimeout(() => {
+      const span = wordNear(content, target, x, y);
+      if (span) define(span);
+      else cancelPress();
+    }, LONG_PRESS_MS);
+    press = { x, y, timer };
   }
 
   function onPointerMove(event: PointerEvent): void {
@@ -107,7 +144,7 @@ export function listenForWordGestures(content: HTMLElement, handlers: WordGestur
   }
 
   function onContextMenu(event: MouseEvent): void {
-    const span = wordAt(event.target);
+    const span = wordNear(content, event.target, event.clientX, event.clientY);
     if (!span) return;
     event.preventDefault();
     if (!longPressed) define(span);

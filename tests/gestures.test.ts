@@ -59,3 +59,58 @@ describe('edge taps', () => {
     expect(onEdgeTap.mock.calls).toEqual([['left'], ['left'], ['right']]);
   });
 });
+
+describe('a long press or right-click between words', () => {
+  let onDefine: ReturnType<typeof vi.fn<(span: HTMLElement) => void>>;
+  let onTap: ReturnType<typeof vi.fn<(span: HTMLElement) => void>>;
+  let p: HTMLElement;
+  let first: HTMLElement;
+  let second: HTMLElement;
+
+  beforeEach(() => {
+    stop();
+    onDefine = vi.fn();
+    onTap = vi.fn();
+    stop = listenForWordGestures(content, { onTap, onDefine, onEdgeTap, onLink: vi.fn() });
+    p = content.querySelector('p')!;
+    [first, second] = [...p.querySelectorAll<HTMLElement>('span')] as [HTMLElement, HTMLElement];
+    // The second word covers x 0 to 55, the gap 55 to 60, the first word 60 to 99, all at y 0 to 20.
+    Object.defineProperty(document, 'elementFromPoint', {
+      configurable: true,
+      value: (x: number, y: number) => (y < 0 || y >= 20 ? content : x < 55 ? second : x < 60 ? p : x < 99 ? first : p),
+    });
+  });
+
+  afterEach(() => {
+    delete (document as unknown as { elementFromPoint?: unknown }).elementFromPoint;
+  });
+
+  function rightClick(target: Element, clientX: number, clientY: number): void {
+    target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2, clientX, clientY }));
+    target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX, clientY }));
+  }
+
+  it('defines the nearest word on that line', () => {
+    rightClick(p, 58, 10);
+    expect(onDefine).toHaveBeenCalledWith(first);
+    rightClick(p, 56, 10);
+    expect(onDefine).toHaveBeenLastCalledWith(second);
+  });
+
+  it('defines the nearest word after a long press in the gap, and swallows the click that ends it', () => {
+    vi.useFakeTimers();
+    p.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: 57, clientY: 10 }));
+    vi.advanceTimersByTime(600);
+    vi.useRealTimers();
+    expect(onDefine).toHaveBeenCalledWith(second);
+    tap(p, 57, 10);
+    expect(onTap).not.toHaveBeenCalled();
+  });
+
+  it('does nothing farther than 12 px from any word, and a tap in the gap changes no word', () => {
+    rightClick(content, 50, 40);
+    expect(onDefine).not.toHaveBeenCalled();
+    tap(p, 57, 10);
+    expect(onTap).not.toHaveBeenCalled();
+  });
+});

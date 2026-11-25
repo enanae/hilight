@@ -11,7 +11,7 @@ import { forwardEdge, scrollAxis, smoothScroll } from './axis';
 import { listenForWordGestures } from './gestures';
 import { highlightWords, paintLevels, unwrapWords, wordSpans } from './highlighter';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
-import { createReviewSession, type ReviewMove, type ReviewSession } from './review';
+import { createReviewSession, reviewable, type ReviewMove, type ReviewSession } from './review';
 import { createSectionView, type SectionView } from './section-view';
 
 export interface ReaderElements {
@@ -25,6 +25,12 @@ export interface ReaderOptions {
   onDefine(span: HTMLElement): void;
   /** The reader's setting to show books that ask for vertical text that way; the reader follows it (see setVerticalText). */
   verticalText?: ReadonlySignal<boolean>;
+  /**
+   * Called when review moves on into another contents entry or section, with
+   * the label of the part it is now in (null when no entry names it) and the
+   * direction: 1 forward, -1 back.
+   */
+  onReviewCrossed?(label: string | null, dir: 1 | -1): void;
 }
 
 export interface WordCounts {
@@ -109,7 +115,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, verticalText: verticalSetting }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, verticalText: verticalSetting, onReviewCrossed }: ReaderOptions): Reader {
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
   const busy = signal(false);
@@ -235,22 +241,27 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     return span && words.parts.length > 1 ? partAt(words.parts, words.spans.indexOf(span)) : 0;
   }
 
+  /** The part that holds the first word on screen. With no word on screen (a full-page picture) the part stays, or is the last one when every word is above the screen. */
+  function partOnScreen(): number {
+    if (words.parts.length <= 1) return 0;
+    const first = firstVisibleWord(words.spans);
+    if (first) return partOf(first);
+    return words.spans.length > 0 ? words.parts.length - 1 : Math.max(0, partIndex);
+  }
+
   /** Follow the first word on screen into its part; relabel and recount only when the part changed. */
   function updatePart(): void {
-    const index = words.parts.length > 1 ? partOf(firstVisibleWord(words.spans)) : 0;
+    const index = partOnScreen();
     if (index === partIndex) return;
     partIndex = index;
     partLabel.value = words.parts[index]?.label ?? null;
     countWords();
   }
 
-  const eligible = (span: HTMLElement) =>
-    span.dataset.name === undefined && (review.includeKnown.value || span.dataset.level !== String(KNOWN));
-
   /** Review the first part from index `first` on, in direction dir, that has a word to review; false when none has. */
   function reviewFrom(first: number, dir: 1 | -1): boolean {
     for (let i = first; i >= 0 && i < Math.max(1, words.parts.length); i += dir) {
-      if (!partSpans(i).some(eligible)) continue;
+      if (!partSpans(i).some((span) => reviewable(span, review.includeKnown.value))) continue;
       reviewPart = i;
       return review.enter(() => partSpans(reviewPart), { from: dir === 1 ? 'start' : 'end' });
     }
@@ -327,6 +338,8 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
   function firstVisibleWord(spans = mounted ? wordSpans(mounted.view.content) : []): HTMLElement | null {
     if (!mounted) return null;
     const box = mounted.scroller.getBoundingClientRect();
+    // Nothing is laid out (a hidden page): every word counts as on screen, as in onScreen.
+    if (box.width === 0 && box.height === 0) return spans[0] ?? null;
     const before = (span: HTMLElement) => {
       const rect = span.getBoundingClientRect();
       return vertical.value ? rect.left >= box.right : rect.bottom <= box.top;
@@ -369,6 +382,8 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     button.type = 'button';
     button.className = className;
     button.hidden = true;
+    // Out of the Tab order: Shift+Tab from the text would jump to the chapter's end. Paging and the arrows reach the next chapter.
+    button.tabIndex = -1;
     button.addEventListener('click', onClick);
     return button;
   }
@@ -470,6 +485,8 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       batch(() => {
         book.value = newBook;
         sectionIndex.value = 0;
+        // Loading already: the scroll position is not this book's yet.
+        busy.value = true;
       });
       language = newLanguage;
       hasContentCache = new Map();
@@ -605,12 +622,15 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       if (result === 'moved') return;
       // On to the next part of this section with a word to review, then into the neighbouring section.
       const dir = result === 'end' ? 1 : -1;
-      if (reviewFrom(reviewPart + dir, dir)) return;
+      const crossed = () => onReviewCrossed?.(words.parts[reviewPart]?.label ?? null, dir);
+      if (reviewFrom(reviewPart + dir, dir)) return crossed();
       const shownNow =
         dir === 1
           ? await show(sectionWithWords(sectionIndex.value + 1, 1), 'top')
           : await show(sectionWithWords(sectionIndex.value - 1, -1), 'bottom');
-      if (shownNow && mounted && !reviewFrom(dir === 1 ? 0 : words.parts.length - 1, dir)) review.exit();
+      if (!shownNow || !mounted) return;
+      if (reviewFrom(dir === 1 ? 0 : words.parts.length - 1, dir)) crossed();
+      else review.exit();
     },
 
     startReview() {

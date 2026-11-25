@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { partOfSpeechLabel } from '../../dictionary/wiktionary';
 import type { Definition, DictionaryEntry, LookupResult } from '../../types';
 import { pressedWordRect, retryDefinition } from '../actions';
+import { lastInput } from '../input-modality';
 import { definition, language, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { WordFix } from './WordFix';
 
@@ -61,11 +62,6 @@ function focusedElement(): HTMLElement | null {
   while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
   return active instanceof HTMLElement && active !== document.body ? active : null;
 }
-
-/** Whether the reader last used the keyboard or a pointer: the popup takes focus only when opened from the keyboard. */
-let lastInput: 'keyboard' | 'pointer' = 'pointer';
-const onInputKey = () => (lastInput = 'keyboard');
-const onInputPointer = () => (lastInput = 'pointer');
 
 /** Stop the click that ends a press, so that tapping a word to close the popup does not also change its level. */
 function swallowNextClick(): void {
@@ -148,8 +144,6 @@ export function DefinitionPopup() {
     const onFocusIn = (event: FocusEvent) => {
       focusInside.current = element.current !== null && event.composedPath().includes(element.current);
     };
-    window.addEventListener('keydown', onInputKey, true);
-    window.addEventListener('pointerdown', onInputPointer, true);
     window.addEventListener('focusin', onFocusIn, true);
     // Runs as soon as the popup opens, moves or closes, before it is drawn or removed.
     let shown: DOMRect | null = null;
@@ -164,14 +158,13 @@ export function DefinitionPopup() {
         focusInside.current = false;
       } else {
         if (!hadFocus) opener.current = active;
-        takeFocus.current = hadFocus || lastInput === 'keyboard';
+        // The popup takes focus only when opened from the keyboard.
+        takeFocus.current = hadFocus || lastInput() === 'keyboard';
       }
       shown = anchor;
     });
     return () => {
       stop();
-      window.removeEventListener('keydown', onInputKey, true);
-      window.removeEventListener('pointerdown', onInputPointer, true);
       window.removeEventListener('focusin', onFocusIn, true);
     };
   }, []);

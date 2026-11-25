@@ -65,7 +65,7 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
         </button>
         <button type="button" id="btn-review" class="toolbar-btn" title="Enter review mode (Tab)" aria-label="Review"
           onClick={(event) => {
-            // Review moves a ring over the words; Tab and the arrows then move it, which they cannot while a button has focus.
+            // Review moves a ring over the words with Tab. Pressed from the keyboard, the button would keep Tab for itself.
             event.currentTarget.blur();
             reader.startReview();
           }}

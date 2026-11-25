@@ -23,6 +23,8 @@ import {
   referenceOpen,
   rememberBookLanguage,
   rememberedLanguage,
+  rememberedPosition,
+  rememberPosition,
   showError,
   showNotice,
   showUndo,
@@ -37,6 +39,8 @@ export const reader = createReader({
   vocabulary,
   onDefine: defineWord,
   verticalText: computed(() => verticalText.value === 'book'),
+  // Review goes on into the next chapter by itself; the reader is told where it is now.
+  onReviewCrossed: (label, dir) => showNotice(label ? `Now in ${label}` : `Now in the ${dir === 1 ? 'next' : 'previous'} section`),
 });
 
 // When the shown language's analyser is loaded or unloaded, split the shown section again in place.
@@ -81,10 +85,16 @@ export async function openBookFile(file: File): Promise<void> {
   }
   const book = await readEpub(file);
   if (!book) return;
+  // The book open now is left where the reader is.
+  saveReadingPosition();
   await switchLanguage(await bookLanguage(book));
-  await showBook(book);
+  // A book read before opens where it was left.
+  const key = bookKey(book);
+  const remembered = key === null ? null : rememberedPosition(key);
+  const at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : undefined;
+  await showBook(book, at);
   // Kept so that a reload can resume the book; failing to keep it is harmless.
-  saveBook({ file, name: file.name, sectionIndex: 0, scrollFraction: 0 }).catch(() => {});
+  saveBook({ file, name: file.name, sectionIndex: at?.sectionIndex ?? 0, scrollFraction: at?.scrollFraction ?? 0 }).catch(() => {});
 }
 
 /** The language to open a book in (see chooseBookLanguage); says so when the text overrides the book's tag. */
@@ -152,13 +162,12 @@ async function showBook(book: Book, at?: { sectionIndex: number; scrollFraction:
   await reader.open(book, language.value, at);
   // The panel may have been opened while the book was loading.
   panel.value = null;
-  // A phone has no room for the toolbars.
-  if (window.matchMedia('(max-width: 600px)').matches) focusMode.value = true;
   // The book is shown with the browser's splitting until the analyser, if any, has loaded.
   offerAnalyser(language.value);
 }
 
 export function closeBook(): void {
+  saveReadingPosition();
   reader.close();
   panel.value = null;
   modal.value = null;
@@ -179,11 +188,23 @@ export function toggleFocusMode(): void {
   focusMode.value = !focusMode.value;
 }
 
-/** Remember where the reader is, for restoreLastBook(). */
+/** Remember where the reader is, for restoreLastBook() and, per book, for opening it again (see openBookFile). */
 export function saveReadingPosition(): void {
-  if (!reader.book.value) return;
-  const { sectionIndex, scrollFraction } = reader.position();
-  saveBookPosition(sectionIndex, scrollFraction).catch(() => {});
+  const book = reader.book.value;
+  if (!book) return;
+  // While a section loads, the scroll position is the previous section's: saved once it is shown.
+  if (reader.busy.value) {
+    const stop = reader.busy.subscribe((busy) => {
+      if (busy) return;
+      stop();
+      if (reader.book.value === book) saveReadingPosition();
+    });
+    return;
+  }
+  const position = reader.position();
+  saveBookPosition(position.sectionIndex, position.scrollFraction).catch(() => {});
+  const key = bookKey(book);
+  if (key) rememberPosition(key, position);
 }
 
 // ─── Words ───────────────────────────────────────────────────────────
@@ -203,9 +224,15 @@ function markPressed(next: typeof pressed): void {
   for (const piece of next?.pieces ?? []) piece.classList.add(PRESSED_CLASS);
 }
 
-// The mark goes when the popup closes.
+/** Cancels the lookup of the open popup's word, which nothing needs once the popup closes or shows another word. */
+let lookupController: AbortController | null = null;
+
+// The mark goes when the popup closes, and its lookup is cancelled.
 effect(() => {
-  if (!definition.value) untracked(() => markPressed(null));
+  if (definition.value) return;
+  untracked(() => markPressed(null));
+  lookupController?.abort();
+  lookupController = null;
 });
 
 /** Where the word of the open popup is on screen now, or null when it is not on the page any more. */
@@ -321,12 +348,17 @@ export function retryDefinition(): void {
 function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, fresh: boolean): void {
   const popup: DefinitionPopup = { ...shown, result: null };
   const lang = language.value;
+  // The word shown before is not needed any more; its requests would compete with this one's.
+  lookupController?.abort();
+  const controller = new AbortController();
+  lookupController = controller;
+  const { signal } = controller;
   definition.value = popup;
-  lookupWord(lang, popup.lookup ?? popup.word, { fresh }).then(async (result) => {
+  lookupWord(lang, popup.lookup ?? popup.word, { fresh, signal }).then(async (result) => {
     if (definition.value !== popup) return;
     // A compound without an entry of its own: its parts usually have one.
     if (!result.ok && result.reason === 'not-found' && popup.parts) {
-      const looked = await Promise.all(popup.parts.map((part) => lookupWord(lang, part, { fresh })));
+      const looked = await Promise.all(popup.parts.map((part) => lookupWord(lang, part, { fresh, signal })));
       if (definition.value !== popup) return;
       const partEntries = looked.flatMap((part) => (part.ok ? [part.entry] : []));
       definition.value = { ...popup, result, partEntries };

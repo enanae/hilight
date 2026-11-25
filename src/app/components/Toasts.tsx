@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { dismissToast, showError, toasts } from '../state';
-import type { Toast } from '../state';
+import { actionToast, dismissToast, holdToast, releaseToast, showError, toasts } from '../state';
+import type { ActionToast, Toast } from '../state';
 
 function undo(toast: Toast): void {
   dismissToast(toast);
@@ -10,12 +10,39 @@ function undo(toast: Toast): void {
   });
 }
 
-/** The error toast, the notice and the undo toast, in one stack above the bottom bar. */
+/** Undo toasts with a pointer over them. */
+const hovered = new WeakSet<Toast>();
+
+/** Handlers that stop a toast's timer while the pointer is over it or focus is inside it, and start it again after both have left. */
+function holdWhileUsed(toast: Toast) {
+  return {
+    onPointerEnter: () => {
+      hovered.add(toast);
+      holdToast(toast);
+    },
+    onPointerLeave: (event: PointerEvent) => {
+      hovered.delete(toast);
+      if (!(event.currentTarget as Element).contains(document.activeElement)) releaseToast(toast);
+    },
+    onFocusIn: () => holdToast(toast),
+    onFocusOut: (event: FocusEvent) => {
+      if (!hovered.has(toast) && !(event.currentTarget as Element).contains(event.relatedTarget as Node | null)) releaseToast(toast);
+    },
+  };
+}
+
+function act(toast: ActionToast): void {
+  actionToast.value = null;
+  toast.run();
+}
+
+/** The error toast, the notice, the undo toast and a message with a button (see actionToast), in one stack above the bottom bar. */
 export function Toasts() {
   const area = useRef<HTMLDivElement>(null);
-  const shown = toasts.value.length;
+  const action = actionToast.value;
 
   // The bottom bar grows with the review buttons and appears with a book; the stack keeps above it.
+  // The bar is rendered before the stack (see App) and stays mounted.
   useEffect(() => {
     const bar = document.getElementById('bottom-bar');
     if (!bar || typeof ResizeObserver === 'undefined') return;
@@ -24,7 +51,7 @@ export function Toasts() {
     observer.observe(bar);
     lift();
     return () => observer.disconnect();
-  }, [shown]);
+  }, []);
 
   return (
     <div ref={area} class="toast-area">
@@ -39,7 +66,7 @@ export function Toasts() {
           </div>
         ) : (
           // The message alone is announced, without the names of the buttons beside it.
-          <div key={toast} class="undo-toast">
+          <div key={toast} class="undo-toast" {...holdWhileUsed(toast)}>
             <span class="toast-message" role="status" title={toast.message}>
               {toast.message}
             </span>
@@ -51,6 +78,20 @@ export function Toasts() {
             </button>
           </div>
         ),
+      )}
+      {action && (
+        // Styled as the undo toast: a message, a button and a close button.
+        <div class="undo-toast action-toast">
+          <span class="toast-message" role="status" title={action.message}>
+            {action.message}
+          </span>
+          <button type="button" class="undo-btn" onClick={() => act(action)}>
+            {action.label}
+          </button>
+          <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => (actionToast.value = null)}>
+            ✕
+          </button>
+        </div>
       )}
     </div>
   );

@@ -21,14 +21,17 @@ export function HelpModal() {
           <dt>Scroll</dt>
           <dd>Read through the chapter</dd>
           <dt>Fix this word</dt>
-          <dd>At the bottom of a definition: join words, split a word, change its dictionary form, or mark it as a name</dd>
+          <dd>
+            At the bottom of a definition: join words, split a word, change its dictionary form, or mark it as a name. For Chinese books,
+            Settings can find the book's names for you.
+          </dd>
           <dt>This is a name</dt>
           <dd>Under Fix this word: the word is not highlighted, not counted as unknown and listed apart in the vocabulary panel</dd>
         </dl>
         <h3>Toolbar</h3>
         <dl class="help-keys">
           <dt>☰ Menu</dt>
-          <dd>On a phone, show the toolbar again after the book opens without it</dd>
+          <dd>In focus mode, show the toolbar again</dd>
           <dt>☰ Contents</dt>
           <dd>Jump to a chapter</dd>
           <dt>✓ Mark known</dt>

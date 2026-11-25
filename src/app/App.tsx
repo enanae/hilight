@@ -17,6 +17,14 @@ const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuesti
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel));
 const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel));
 
+// A part whose code could not be fetched shows nothing: what asked for it is reset, unless something else was opened meanwhile.
+function closePanel(which: 'toc' | 'vocab'): void {
+  if (panel.value === which) panel.value = null;
+}
+function closeModal(which: 'settings' | 'help' | 'analyser'): void {
+  if (modal.value === which) modal.value = null;
+}
+
 /** The whole interface: the start screen or the reader, plus panels, dialogs, popup and toasts. */
 export function App() {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -43,8 +51,8 @@ export function App() {
       <main class="main-area">
         <UploadArea hidden={hasBook} onBrowse={chooseBook} />
         <ReaderArea open={hasBook} onOpenBook={chooseBook} />
-        <TocPanel when={panel.value === 'toc'} />
-        <VocabPanel when={panel.value === 'vocab'} />
+        <TocPanel when={panel.value === 'toc'} onFail={() => closePanel('toc')} />
+        <VocabPanel when={panel.value === 'vocab'} onFail={() => closePanel('vocab')} />
       </main>
       <input
         ref={fileInput}
@@ -53,9 +61,9 @@ export function App() {
         hidden
         onChange={onFileChosen}
       />
-      {modal.value === 'settings' && <SettingsModal />}
-      {modal.value === 'help' && <HelpModal />}
-      {modal.value === 'analyser' && <AnalyserQuestion />}
+      {modal.value === 'settings' && <SettingsModal onFail={() => closeModal('settings')} />}
+      {modal.value === 'help' && <HelpModal onFail={() => closeModal('help')} />}
+      {modal.value === 'analyser' && <AnalyserQuestion onFail={() => closeModal('analyser')} />}
       <DefinitionPopup />
       <Toasts />
     </div>

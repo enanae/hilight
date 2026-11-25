@@ -34,7 +34,7 @@ export function BottomBar() {
           <kbd>Tab</kbd> review · <kbd>k</kbd> mark known · <kbd>r</kbd> reference · <kbd>?</kbd> help
         </div>
       )}
-      {book && <Position sectionCount={book.sectionCount} noun={noun} />}
+      {book && <Position sectionCount={book.sectionCount} />}
     </div>
   );
 }
@@ -51,13 +51,24 @@ export function AnalyserProgress() {
   );
 }
 
-/** "50 / 99 · 51%": the shown section's number, the section count, and how far through the book. */
-function Position({ sectionCount, noun }: { sectionCount: number; noun: string }) {
+/**
+ * "第二章 消えたガラス · 51%": the contents entry on screen, cut short to fit,
+ * and how far through the book. The file number is only in the tooltip: front
+ * matter can make chapter 1 the book's 22nd file.
+ */
+function Position({ sectionCount }: { sectionCount: number }) {
   const number = reader.sectionIndex.value + 1;
   const percent = Math.round(reader.progress.value * 100);
+  const label = reader.partLabel.value;
   return (
-    <span class="bottom-bar-position" title={`${noun} ${number} of ${sectionCount}, ${percent}% through the book`}>
-      {number} / {sectionCount} · {percent}%
+    <span class="bottom-bar-position" title={`${label ? `${label}. ` : ''}Section ${number} of ${sectionCount}, ${percent}% through the book`}>
+      {label && (
+        <>
+          <span class="position-label">{label}</span>
+          <span class="position-separator"> · </span>
+        </>
+      )}
+      <span class="position-percent">{percent}%</span>
     </span>
   );
 }

@@ -29,18 +29,18 @@ export function WordDetail({ language, word, book, hasLemma, onLemma }: Props): 
   const splitting = wordSplitting.value.count;
 
   useEffect(() => {
-    let current = true;
+    // Cancelled when the detail closes or shows another word.
+    const controller = new AbortController();
+    const { signal } = controller;
     setResult(null);
-    lookupWord(language, word, { fresh: attempt > 0 }).then((found) => current && setResult(found));
+    lookupWord(language, word, { fresh: attempt > 0, signal }).then((found) => signal.aborted || setResult(found));
     if (attempt > 0 || !hasLemma) {
-      fetchLemmas(language, [word]).then((lemmas) => {
+      fetchLemmas(language, [word], { signal }).then((lemmas) => {
         const lemma = lemmas.get(word);
-        if (current && lemma !== undefined) onLemma(word, lemma);
+        if (!signal.aborted && lemma !== undefined) onLemma(word, lemma);
       });
     }
-    return () => {
-      current = false;
-    };
+    return () => controller.abort();
   }, [language, word, attempt]);
 
   useEffect(() => {

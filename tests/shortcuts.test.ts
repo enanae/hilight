@@ -217,13 +217,42 @@ describe('handleKeydown', () => {
 });
 
 describe('handleKeydown with a focused control', () => {
-  it('leaves Tab, Enter and Space to a focused button, and still runs letter shortcuts from it', () => {
+  /** A button in the page, focused after a key press or after a pointer press. */
+  function focusedButton(by: 'keyboard' | 'pointer'): HTMLButtonElement {
     const button = document.createElement('button');
+    document.body.replaceChildren(button);
+    window.dispatchEvent(by === 'keyboard' ? new KeyboardEvent('keydown', { key: 'Tab' }) : new Event('pointerdown'));
+    button.focus();
+    return button;
+  }
+
+  it('leaves Tab, Enter and Space to a button focused from the keyboard, and still runs letter shortcuts from it', () => {
+    const button = focusedButton('keyboard');
     for (const key of ['Tab', 'Enter', ' ']) expect(press(key, {}, button).defaultPrevented).toBe(false);
     expect(reader.startReview).not.toHaveBeenCalled();
     expect(reader.pageForward).not.toHaveBeenCalled();
     press('k', {}, button);
     expect(actions.markChapterKnown).toHaveBeenCalledOnce();
+  });
+
+  it('runs Space, Tab and Enter as shortcuts on a button that was clicked, which keeps focus', () => {
+    const button = focusedButton('pointer');
+    expect(press(' ', {}, button).defaultPrevented).toBe(true);
+    expect(reader.pageForward).toHaveBeenCalledOnce();
+    press('Tab', {}, button);
+    expect(reader.startReview).toHaveBeenCalledOnce();
+    reader.review.active.value = true;
+    press(' ', {}, button);
+    expect(actions.repeatGradeAndAdvance).toHaveBeenCalledOnce();
+    press('Enter', {}, button);
+    expect(actions.defineFocused).toHaveBeenCalledOnce();
+  });
+
+  it('lets Tab move focus when there is no word to review, as on a cover', () => {
+    vi.mocked(reader.startReview).mockReturnValueOnce(false);
+    expect(press('Tab').defaultPrevented).toBe(false);
+    expect(reader.startReview).toHaveBeenCalledOnce();
+    expect(press('Tab').defaultPrevented).toBe(true);
   });
 
   it('leaves Shift+Tab from the page to the browser in reading mode, so the buttons can be reached', () => {

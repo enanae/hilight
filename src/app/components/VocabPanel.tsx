@@ -13,6 +13,7 @@ import { markChapterKnown, reader } from '../actions';
 import { correctionsOf, openCorrectionSettings } from '../corrections';
 import { BackupError, describeRestore, makeBackup, NOT_A_BACKUP, restoreBackup } from '../backup';
 import { useFocusReturn } from '../focus';
+import { suggestsNames } from '../names';
 import { language, panel, showError, showNotice, showUndo, vocabularyVersion, wordSplitting } from '../state';
 import { WordDetail } from './vocab/WordDetail';
 import { WordList } from './vocab/WordList';
@@ -127,6 +128,8 @@ export function VocabPanel(): JSX.Element {
 
   // Names are not vocabulary: the book scan leaves them out, and saved words that are names are not listed.
   const names = correctionsOf(lang).names;
+  // As in CorrectionSettings, which offers the search.
+  const findNames = book !== null && suggestsNames(lang);
   const words = useMemo<WordLevel[]>(() => {
     if (!bookMode) {
       // A pinned word set back to unknown is no longer saved, but stays listed.
@@ -346,10 +349,24 @@ export function VocabPanel(): JSX.Element {
           `${visible.length} word${visible.length === 1 ? '' : 's'}` +
             (groupCount > 0 ? ` · ${groupCount} group${groupCount === 1 ? '' : 's'}` : '')}
       </div>
-      {names.length > 0 && (
-        <button type="button" class="vb-show-more vocab-names-btn" title="Show the names in Settings, under Word corrections" onClick={openCorrectionSettings}>
-          {names.length.toLocaleString('en-US')} {names.length === 1 ? 'name' : 'names'} set aside
-        </button>
+      {(names.length > 0 || findNames) && (
+        <div class="vocab-names-row">
+          {names.length > 0 && (
+            <button type="button" class="vb-show-more vocab-names-btn" title="Show the names in Settings, under Word corrections" onClick={openCorrectionSettings}>
+              {names.length.toLocaleString('en-US')} {names.length === 1 ? 'name' : 'names'} set aside
+            </button>
+          )}
+          {findNames && (
+            <button
+              type="button"
+              class="vb-show-more vocab-find-names-btn"
+              title="Open Settings at Word corrections, where the book's likely names can be listed and confirmed"
+              onClick={openCorrectionSettings}
+            >
+              Find names in this book
+            </button>
+          )}
+        </div>
       )}
       <div class="vocab-actions">
         <button

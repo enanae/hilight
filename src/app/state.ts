@@ -162,6 +162,52 @@ export function rememberBookLanguage(key: string, language: string): void {
   localStorage.setItem(BOOK_LANGUAGES_KEY, JSON.stringify(entries));
 }
 
+// ─── Where each book was left, kept in localStorage ─────────────────
+
+const BOOK_POSITIONS_KEY = 'hilight-book-positions';
+const BOOK_POSITIONS_MAX = 200;
+
+export interface ReadingPosition {
+  sectionIndex: number;
+  scrollFraction: number;
+}
+
+interface BookPosition extends ReadingPosition {
+  book: string;
+}
+
+/** Most recently read first. */
+function storedBookPositions(): BookPosition[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(BOOK_POSITIONS_KEY) ?? '[]');
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (e): e is BookPosition =>
+            typeof e?.book === 'string' && Number.isInteger(e?.sectionIndex) && e.sectionIndex >= 0 && Number.isFinite(e?.scrollFraction),
+        )
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Where the reader left a book (see bookKey), or null. */
+export function rememberedPosition(key: string): ReadingPosition | null {
+  const entry = storedBookPositions().find((e) => e.book === key);
+  return entry ? { sectionIndex: entry.sectionIndex, scrollFraction: Math.min(1, Math.max(0, entry.scrollFraction)) } : null;
+}
+
+/** Remember where a book was left; the books read longest ago beyond 200 are dropped. */
+export function rememberPosition(key: string, { sectionIndex, scrollFraction }: ReadingPosition): void {
+  const rest = storedBookPositions().filter((e) => e.book !== key);
+  const entries = [{ book: key, sectionIndex, scrollFraction }, ...rest].slice(0, BOOK_POSITIONS_MAX);
+  try {
+    localStorage.setItem(BOOK_POSITIONS_KEY, JSON.stringify(entries));
+  } catch {
+    // Not kept (no space): the book opens at its start next time.
+  }
+}
+
 // ─── What is open ────────────────────────────────────────────────────
 
 /** The side panels exclude each other. */
@@ -239,16 +285,35 @@ export interface Toast {
 /** At most one toast of each kind is shown. */
 export const toasts = signal<Toast[]>([]);
 
-/** How long each kind stays. An undo toast has no timer: it fades only when the reader acts on it, so it cannot vanish under a tap. */
-const TOAST_MS: Record<Toast['kind'], number | null> = { error: 5000, undo: null, notice: 8000 };
+/**
+ * How long each kind stays. An undo toast stays long enough to be read and
+ * reached, and its timer stops while the pointer or focus is on it (see
+ * holdToast), so it does not vanish under a finger.
+ */
+const TOAST_MS: Record<Toast['kind'], number> = { error: 5000, undo: 20_000, notice: 8000 };
 const toastTimers = new Map<Toast, ReturnType<typeof setTimeout>>();
+
+function startTimer(toast: Toast): void {
+  clearTimeout(toastTimers.get(toast));
+  toastTimers.set(toast, setTimeout(() => dismissToast(toast), TOAST_MS[toast.kind]));
+}
 
 function showToast(toast: Toast): void {
   // A toast replaced by a newer one of its kind loses its timer too.
   for (const old of toasts.value) if (old.kind === toast.kind) dismissToast(old);
   toasts.value = [...toasts.value, toast];
-  const ms = TOAST_MS[toast.kind];
-  if (ms !== null) toastTimers.set(toast, setTimeout(() => dismissToast(toast), ms));
+  startTimer(toast);
+}
+
+/** Stop a toast's timer while the pointer is over it or focus is inside it. */
+export function holdToast(toast: Toast): void {
+  clearTimeout(toastTimers.get(toast));
+  toastTimers.delete(toast);
+}
+
+/** Start a held toast's timer again, from the beginning; nothing for a toast already gone. */
+export function releaseToast(toast: Toast): void {
+  if (toasts.value.includes(toast)) startTimer(toast);
 }
 
 export function dismissToast(toast: Toast): void {
@@ -274,6 +339,14 @@ export function showUndo(message: string, undo: () => Promise<unknown>): void {
 export function dismissUndo(): void {
   for (const toast of toasts.value) if (toast.kind === 'undo') dismissToast(toast);
 }
+
+/** A message with a button, shown beside the toasts until the reader uses the button or dismisses it; no timer. */
+export interface ActionToast {
+  message: string;
+  label: string;
+  run: () => void;
+}
+export const actionToast = signal<ActionToast | null>(null);
 
 // ─── Word analysers (see analysers.ts) ───────────────────────────────
 

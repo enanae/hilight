@@ -68,7 +68,8 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
       >
         <div class="main-reader-pane" style={split === null ? undefined : { flex: `0 0 ${split * 100}%` }}>
           <div class="epub-viewer">
-            <div ref={scroller} class="epub-scroller">
+            {/* Focused by a click in the text, so that Shift+Tab goes from there to the toolbar; not a Tab stop of its own. */}
+            <div ref={scroller} class="epub-scroller" tabIndex={-1}>
               <div ref={host} />
             </div>
             <div class={reader.busy.value ? 'hl-loading-overlay visible' : 'hl-loading-overlay'} aria-hidden="true">

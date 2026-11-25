@@ -35,6 +35,7 @@ const reader = actions.reader as unknown as {
   book: { value: Book | null };
   sectionIndex: { value: number };
   progress: { value: number };
+  partLabel: { value: string | null };
   goTo: ReturnType<typeof vi.fn>;
 };
 
@@ -53,20 +54,28 @@ beforeEach(() => {
   reader.book.value = null;
   reader.sectionIndex.value = 0;
   reader.progress.value = 0;
+  reader.partLabel.value = null;
   panel.value = null;
 });
 
 afterEach(cleanup);
 
 describe('position in the book', () => {
-  it('the bottom bar shows the section number, the count and the percentage', () => {
-    reader.book.value = book(99, []);
-    reader.sectionIndex.value = 49;
+  it('the bottom bar shows the contents entry on screen and the percentage, and the section number in its tooltip', () => {
+    reader.book.value = book(25, []);
+    reader.sectionIndex.value = 21;
     reader.progress.value = 0.508;
+    reader.partLabel.value = '第二章 消えたガラス';
     const { container } = render(<BottomBar />);
-    expect(container.querySelector('.bottom-bar-position')?.textContent).toBe('50 / 99 · 51%');
-    act(() => void (reader.progress.value = 0.52));
-    expect(container.querySelector('.bottom-bar-position')?.textContent).toBe('50 / 99 · 52%');
+    const position = container.querySelector<HTMLElement>('.bottom-bar-position')!;
+    expect(position.textContent).toBe('第二章 消えたガラス · 51%');
+    expect(position.title).toBe('第二章 消えたガラス. Section 22 of 25, 51% through the book');
+    act(() => {
+      reader.progress.value = 0.52;
+      reader.partLabel.value = null;
+    });
+    expect(position.textContent).toBe('52%');
+    expect(position.title).toBe('Section 22 of 25, 52% through the book');
   });
 
   it('the bottom bar shows no position while no book is open', () => {

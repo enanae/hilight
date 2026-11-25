@@ -6,6 +6,9 @@ const GRADES = [
   { level: 2, symbol: '✓', name: 'Known', key: '3', cls: 'stat-known' },
 ] as const;
 
+/** Set from a grade button's tap until its grade is saved; reviewMove then sets reader.busy if it loads a section. */
+let grading = false;
+
 /**
  * The review controls: they work by touch at any width, and the key hints sit
  * beside them on a wide screen. A grade button grades and moves to the next
@@ -29,7 +32,14 @@ export function ReviewBar() {
             class={`review-btn review-grade ${g.cls}`}
             title={`Mark as ${g.name.toLowerCase()} and go to the next word (${g.key} marks without moving)`}
             onClick={async () => {
-              await gradeFocused(g.level);
+              // A second quick tap would grade the same word again: ignored while the grade is saved and the next section loads.
+              if (grading || reader.busy.value) return;
+              grading = true;
+              try {
+                await gradeFocused(g.level);
+              } finally {
+                grading = false;
+              }
               await reader.reviewMove('next');
             }}
           >

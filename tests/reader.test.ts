@@ -66,6 +66,7 @@ function fakeVocabulary(initial: Record<string, Level> = {}) {
 
 let vocabulary: ReturnType<typeof fakeVocabulary>;
 let onDefine: ReturnType<typeof vi.fn<(span: HTMLElement) => void>>;
+let onReviewCrossed: ReturnType<typeof vi.fn<(label: string | null, dir: 1 | -1) => void>>;
 let reader: Reader;
 let host: HTMLElement;
 let scroller: HTMLElement;
@@ -80,7 +81,8 @@ const fire = (target: Element, type: string, init: MouseEventInit = {}) =>
 beforeEach(() => {
   vocabulary = fakeVocabulary({ hello: 2 });
   onDefine = vi.fn();
-  reader = createReader({ vocabulary, onDefine });
+  onReviewCrossed = vi.fn();
+  reader = createReader({ vocabulary, onDefine, onReviewCrossed });
   scroller = document.createElement('div');
   host = document.createElement('div');
   scroller.append(host);
@@ -137,6 +139,8 @@ describe('opening and showing sections', () => {
     await reader.open(book, 'en');
     const start = host.shadowRoot!.querySelector<HTMLElement>('.hl-start-banner')!;
     const end = host.shadowRoot!.querySelector<HTMLElement>('.hl-end-banner')!;
+    // Out of the Tab order, so that Shift+Tab from the text does not jump to the chapter's end.
+    expect([start.tabIndex, end.tabIndex]).toEqual([-1, -1]);
     await vi.waitFor(() => expect(end.hidden).toBe(false));
     expect(start.hidden).toBe(true);
     // The fake book has no table of contents, so its sections are not called chapters.
@@ -480,6 +484,36 @@ describe('a section that holds two chapters', () => {
     await reader.reviewMove('prev');
     expect(reader.sectionIndex.value).toBe(0);
     expect(reader.review.focused()?.textContent).toBe('delta');
+  });
+
+  it('says when review moves on into another chapter or section, and not for moves within one', async () => {
+    await open();
+    screenFrom('alpha');
+    reader.startReview();
+    await reader.reviewMove('next');
+    expect(onReviewCrossed).not.toHaveBeenCalled();
+    await reader.reviewMove('next');
+    expect(onReviewCrossed).toHaveBeenLastCalledWith('Chapter 2', 1);
+    await reader.reviewMove('prev');
+    expect(onReviewCrossed).toHaveBeenLastCalledWith('Chapter 1', -1);
+    for (let i = 0; i < 4; i++) await reader.reviewMove('next');
+    expect(reader.sectionIndex.value).toBe(1);
+    expect(onReviewCrossed).toHaveBeenLastCalledWith('Chapter 3', 1);
+    // Into Chapter 2, back, into Chapter 2 again, into Chapter 3.
+    expect(onReviewCrossed).toHaveBeenCalledTimes(4);
+  });
+
+  it('keeps the last chapter when no word is on screen below it (a picture at the end), so Mark known marks that one', async () => {
+    await open();
+    screenFrom('gamma');
+    await vi.waitFor(() => expect(reader.partLabel.value).toBe('Chapter 2'));
+    // Every word above the screen.
+    for (const s of wordSpans(content())) vi.spyOn(s, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, -50, 30, 10));
+    scroller.dispatchEvent(new Event('scroll'));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(reader.partLabel.value).toBe('Chapter 2');
+    const { previous } = await reader.markSectionKnown();
+    expect(previous.map((p) => p.word)).toEqual(['two', 'gamma', 'delta']);
   });
 
   it('skips a chapter with nothing to review', async () => {

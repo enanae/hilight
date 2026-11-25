@@ -15,6 +15,7 @@ import {
   repeatGradeAndAdvance,
   toggleFocusMode,
 } from './actions';
+import { focusedByKeyboard } from './input-modality';
 import { definition, modal, panel, referenceOpen, togglePanel } from './state';
 
 export type ShortcutSection = 'Reading' | 'Review Mode' | 'General';
@@ -77,8 +78,8 @@ export const SHORTCUTS: Shortcut[] = [
     run: (e) => {
       // Shift+Tab is left to the browser, so the buttons can be reached from the text.
       if (e.key === 'Tab' && e.shiftKey) return;
-      e.preventDefault();
-      reader.startReview();
+      // With no word to review (a cover), Tab moves focus as usual.
+      if (reader.startReview() || e.key !== 'Tab') e.preventDefault();
     },
   },
   {
@@ -185,8 +186,13 @@ function isTextEntry(target: EventTarget | null): boolean {
 /** Keys a focused button or link uses itself: Tab moves focus on, Enter and Space press it. */
 const CONTROL_KEYS = new Set(['Tab', 'Enter', ' ']);
 
-function isControl(target: EventTarget | null): boolean {
-  return target instanceof Element && target.closest('button, a[href], summary, [tabindex]:not([tabindex="-1"])') !== null;
+/**
+ * A button or link focused from the keyboard. One focused by a click keeps
+ * focus too, but the reader is not working it with keys: Space still pages.
+ */
+function isKeyboardControl(target: EventTarget | null): boolean {
+  if (!(target instanceof Element) || !focusedByKeyboard(target)) return false;
+  return target.closest('button, a[href], summary, [tabindex]:not([tabindex="-1"])') !== null;
 }
 
 function matches(shortcut: Shortcut, event: KeyboardEvent): boolean {
@@ -230,7 +236,7 @@ function tabInsidePopup(event: KeyboardEvent, popup: HTMLElement): void {
  * While the popup is open, Tab and Shift+Tab move into it; any other key
  * closes it and does nothing else. An open dialog only reacts to Escape (and
  * ? for help). Escape in a side panel's field closes the panel. Tab, Enter
- * and Space on a focused button or link are left to it. Otherwise the
+ * and Space on a button or link focused from the keyboard are left to it. Otherwise the
  * shortcut of the current mode runs.
  */
 export function handleKeydown(event: KeyboardEvent): void {
@@ -262,7 +268,7 @@ export function handleKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' || (event.key === '?' && modal.value === 'help')) modal.value = null;
     return;
   }
-  if (CONTROL_KEYS.has(event.key) && isControl(event.target)) return;
+  if (CONTROL_KEYS.has(event.key) && isKeyboardControl(event.target)) return;
   const mode = reader.review.active.value ? 'review' : 'reading';
   const panelOpen = panel.value !== null;
   const hasBook = reader.book.value !== null;

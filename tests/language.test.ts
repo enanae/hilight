@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeLanguage, openBookFile } from '../src/app/actions';
+import { changeLanguage, closeBook, openBookFile } from '../src/app/actions';
 import {
   bookKey,
   chooseBookLanguage,
@@ -7,25 +7,43 @@ import {
   panel,
   rememberBookLanguage,
   rememberedLanguage,
+  rememberedPosition,
+  rememberPosition,
   toasts,
 } from '../src/app/state';
 import { openEpub } from '../src/epub/epub';
 import { languageOfScript } from '../src/text/script';
 import type { Book } from '../src/types';
 
-const openBook = await vi.hoisted(async () => {
+const { openBook, openedAt, position } = await vi.hoisted(async () => {
   const { signal } = await import('@preact/signals');
-  return signal<Book | null>(null);
+  return {
+    openBook: signal<Book | null>(null),
+    /** Where the last book was opened (open's third argument). */
+    openedAt: { value: undefined as unknown },
+    /** Where the reader is, as reader.position() gives it. */
+    position: { value: { sectionIndex: 0, scrollFraction: 0 } },
+  };
 });
 
 vi.mock('../src/epub/epub', () => ({ openEpub: vi.fn() }));
-vi.mock('../src/reader/reader', () => ({
-  createReader: () => ({
-    book: openBook,
-    open: vi.fn(async (book: Book) => void (openBook.value = book)),
-    setLanguage: vi.fn(),
-  }),
-}));
+vi.mock('../src/reader/reader', async () => {
+  const { signal } = await import('@preact/signals');
+  return {
+    createReader: () => ({
+      book: openBook,
+      busy: signal(false),
+      open: vi.fn(async (book: Book, _language: string, at?: unknown) => {
+        openBook.value = book;
+        openedAt.value = at;
+      }),
+      position: () => position.value,
+      close: () => void (openBook.value = null),
+      review: { exit: () => {} },
+      setLanguage: vi.fn(),
+    }),
+  };
+});
 
 const HANGUL = '옛날 옛적에 호랑이가 살았습니다. 어느 날 호랑이는 배가 고팠어요.';
 const JAPANESE = '昔々、ある村におじいさんとおばあさんが住んでいました。';
@@ -57,6 +75,8 @@ beforeEach(() => {
   localStorage.clear();
   toasts.value = [];
   openBook.value = null;
+  openedAt.value = undefined;
+  position.value = { sectionIndex: 0, scrollFraction: 0 };
   language.value = 'en';
 });
 
@@ -156,6 +176,48 @@ describe('opening a book', () => {
   it('does not remember a language changed while no book is open', async () => {
     await changeLanguage('ko');
     expect(localStorage.getItem('hilight-book-languages')).toBeNull();
+  });
+});
+
+describe('the place in each book', () => {
+  it('opens a book read before where it was left, and a book without a title at its start', async () => {
+    vi.mocked(openEpub).mockResolvedValue(fakeBook({ language: 'en', sections: [[ENGLISH], [ENGLISH], [ENGLISH]] }));
+    await openBookFile(epubFile());
+    expect(openedAt.value).toBeUndefined();
+    position.value = { sectionIndex: 2, scrollFraction: 0.4 };
+    // Opening another book keeps the place in this one.
+    vi.mocked(openEpub).mockResolvedValue(fakeBook({ title: 'Other', language: 'en', sections: [[ENGLISH]] }));
+    await openBookFile(epubFile());
+    position.value = { sectionIndex: 0, scrollFraction: 0 };
+    vi.mocked(openEpub).mockResolvedValue(fakeBook({ language: 'en', sections: [[ENGLISH], [ENGLISH], [ENGLISH]] }));
+    await openBookFile(epubFile());
+    expect(openedAt.value).toEqual({ sectionIndex: 2, scrollFraction: 0.4 });
+
+    vi.mocked(openEpub).mockResolvedValue(fakeBook({ title: '', language: 'en', sections: [[ENGLISH], [ENGLISH], [ENGLISH]] }));
+    position.value = { sectionIndex: 1, scrollFraction: 0.5 };
+    closeBook();
+    await openBookFile(epubFile());
+    expect(openedAt.value).toBeUndefined();
+    expect(localStorage.getItem('hilight-book-positions')).not.toContain('"book":""');
+  });
+
+  it('keeps the place on closing, and ignores a place beyond the end of the book', async () => {
+    vi.mocked(openEpub).mockResolvedValue(fakeBook({ language: 'en', sections: [[ENGLISH], [ENGLISH]] }));
+    await openBookFile(epubFile());
+    position.value = { sectionIndex: 1, scrollFraction: 0.25 };
+    closeBook();
+    await openBookFile(epubFile());
+    expect(openedAt.value).toEqual({ sectionIndex: 1, scrollFraction: 0.25 });
+    closeBook();
+    vi.mocked(openEpub).mockResolvedValue(fakeBook({ language: 'en', sections: [[ENGLISH]] }));
+    await openBookFile(epubFile());
+    expect(openedAt.value).toBeUndefined();
+  });
+
+  it('keeps only the 200 books read most recently', () => {
+    for (let i = 0; i < 201; i++) rememberPosition(`book ${i}`, { sectionIndex: i, scrollFraction: 0 });
+    expect(rememberedPosition('book 0')).toBeNull();
+    expect(rememberedPosition('book 200')).toEqual({ sectionIndex: 200, scrollFraction: 0 });
   });
 });
 

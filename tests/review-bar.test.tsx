@@ -10,6 +10,8 @@ vi.mock('../src/app/actions', async () => {
       book: signal(null),
       sectionIndex: signal(0),
       progress: signal(0),
+      busy: signal(false),
+      partLabel: signal(null),
       counts: signal({ unknown: 1, learning: 0, known: 0 }),
       review: { active: signal(false) },
       reviewMove: vi.fn(async () => {}),
@@ -42,9 +44,10 @@ describe('the review bar', () => {
     expect(reader.reviewMove).toHaveBeenNthCalledWith(1, 'prev');
     expect(reader.reviewMove).toHaveBeenNthCalledWith(2, 'next');
 
-    fireEvent.click(bar.getByRole('button', { name: 'Unknown' }));
-    fireEvent.click(bar.getByRole('button', { name: 'Learning' }));
-    fireEvent.click(bar.getByRole('button', { name: 'Known' }));
+    for (const name of ['Unknown', 'Learning', 'Known']) {
+      fireEvent.click(bar.getByRole('button', { name }));
+      await act(async () => {});
+    }
     expect(vi.mocked(gradeFocused).mock.calls).toEqual([[0], [1], [2]]);
     // A grade button also moves on to the next word.
     await vi.waitFor(() => expect(vi.mocked(reader.reviewMove).mock.calls).toEqual([['prev'], ['next'], ['next'], ['next'], ['next']]));
@@ -54,6 +57,23 @@ describe('the review bar', () => {
     expect(defineFocused).toHaveBeenCalledOnce();
     fireEvent.click(bar.getByRole('button', { name: 'Exit' }));
     expect(exitReview).toHaveBeenCalledOnce();
+  });
+
+  it('ignores a second quick grade tap, and grade taps while the next section loads', async () => {
+    (reader.review.active as { value: boolean }).value = true;
+    render(<BottomBar />);
+    let save!: () => void;
+    vi.mocked(gradeFocused).mockImplementationOnce(() => new Promise<void>((resolve) => (save = resolve)));
+    fireEvent.click(screen.getByRole('button', { name: 'Known' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Unknown' }));
+    await act(async () => save());
+    expect(vi.mocked(gradeFocused).mock.calls).toEqual([[2]]);
+    expect(vi.mocked(reader.reviewMove).mock.calls).toEqual([['next']]);
+    (reader.busy as { value: boolean }).value = true;
+    fireEvent.click(screen.getByRole('button', { name: 'Known' }));
+    await act(async () => {});
+    expect(gradeFocused).toHaveBeenCalledOnce();
+    (reader.busy as { value: boolean }).value = false;
   });
 
   it('colours the grades like the statuses', () => {

@@ -21,13 +21,18 @@ const openBook = await vi.hoisted(async () => {
 
 vi.mock('../src/epub/epub', () => ({ openEpub: vi.fn() }));
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn() }));
-vi.mock('../src/reader/reader', () => ({
-  createReader: () => ({
-    book: openBook,
-    open: vi.fn(async (book: Book) => void (openBook.value = book)),
-    setLanguage: vi.fn(),
-  }),
-}));
+vi.mock('../src/reader/reader', async () => {
+  const { signal } = await import('@preact/signals');
+  return {
+    createReader: () => ({
+      book: openBook,
+      busy: signal(false),
+      open: vi.fn(async (book: Book) => void (openBook.value = book)),
+      position: () => ({ sectionIndex: 0, scrollFraction: 0 }),
+      setLanguage: vi.fn(),
+    }),
+  };
+});
 vi.mock('../src/text/analysers/index', () => ({
   analyserFor: vi.fn((language: string) =>
     language === 'ja' ? { language: 'ja', name: 'Japanese', sizeMb: 17.8, memoryMb: 115, credit: 'IPADIC dictionary', benefit: 'Verbs become whole words.' }
@@ -369,7 +374,7 @@ describe('the definition popup with an analyser', () => {
     render(<DefinitionPopup />);
     act(() => defineWord(host.querySelector<HTMLElement>('[data-cont]')!));
     expect(definition.value).toMatchObject({ word: '言い聞かせる', printed: '言い聞かせた', reading: 'いいきかせた' });
-    expect(lookupWord).toHaveBeenCalledWith('ja', '言い聞かせる', { fresh: false });
+    expect(lookupWord).toHaveBeenCalledWith('ja', '言い聞かせる', { fresh: false, signal: expect.any(AbortSignal) });
     const popup = await screen.findByRole('dialog');
     expect(popup.querySelector('.hl-popup-word')?.textContent).toBe('言い聞かせた · いいきかせた → 言い聞かせる');
     host.remove();
@@ -397,7 +402,7 @@ describe('the definition popup with an analyser', () => {
     render(<DefinitionPopup />);
     act(() => defineWord(host.querySelector<HTMLElement>('.hl-word')!));
     expect(definition.value).toMatchObject({ word: '电话', lookup: '電話', glossSource: 'CC-CEDICT' });
-    expect(lookupWord).toHaveBeenCalledWith('zh', '電話', { fresh: false });
+    expect(lookupWord).toHaveBeenCalledWith('zh', '電話', { fresh: false, signal: expect.any(AbortSignal) });
     const popup = await screen.findByRole('dialog');
     expect(popup.querySelector('.hl-popup-word')?.textContent).toBe('电话 (電話) · diànhuà');
     expect(popup.querySelector('.hl-popup-defs')?.textContent).toBe('telephone; phone call');
@@ -410,7 +415,7 @@ describe('the definition popup with an analyser', () => {
 
     vi.mocked(lookupWord).mockResolvedValue({ ok: false, reason: 'not-found' });
     await act(async () => retryDefinition());
-    expect(lookupWord).toHaveBeenLastCalledWith('zh', '電話', { fresh: true });
+    expect(lookupWord).toHaveBeenLastCalledWith('zh', '電話', { fresh: true, signal: expect.any(AbortSignal) });
     host.remove();
   });
 

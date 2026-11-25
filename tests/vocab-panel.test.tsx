@@ -428,9 +428,9 @@ describe('VocabPanel with a book open', () => {
     expect(screen.getByText('house')).toBeTruthy();
     const bold = await screen.findByText('casas', { selector: 'strong' });
     expect(bold.closest('.vb-sentence')?.textContent).toBe('“Las casas son rojas.”');
-    expect(lookupWord).toHaveBeenLastCalledWith('es', 'casas', { fresh: false });
+    expect(lookupWord).toHaveBeenLastCalledWith('es', 'casas', { fresh: false, signal: expect.any(AbortSignal) });
     fireEvent.click(screen.getByText(/Re-fetch/));
-    await waitFor(() => expect(lookupWord).toHaveBeenLastCalledWith('es', 'casas', { fresh: true }));
+    await waitFor(() => expect(lookupWord).toHaveBeenLastCalledWith('es', 'casas', { fresh: true, signal: expect.any(AbortSignal) }));
   });
 });
 
@@ -471,5 +471,21 @@ describe('VocabPanel with names', () => {
     removeName('es', 'perro', 'perro');
     await openPanel();
     expect(screen.queryByRole('button', { name: /set aside/ })).toBeNull();
+  });
+});
+
+describe('finding names from the vocabulary panel', () => {
+  it('offers "Find names in this book" for an open Chinese book, opening Settings, and not for another language', async () => {
+    language.value = 'zh';
+    bookSignal.value = { ...fakeBook, language: 'zh', textBlocks: async () => [] };
+    modal.value = null;
+    await openPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
+    expect(modal.value).toBe('settings');
+    modal.value = null;
+    await act(() => {
+      language.value = 'es';
+    });
+    expect(screen.queryByRole('button', { name: 'Find names in this book' })).toBeNull();
   });
 });

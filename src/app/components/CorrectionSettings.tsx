@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { NameCandidate } from '../../text/names';
 import type { Book } from '../../types';
 import { reader } from '../actions';
-import { correctionList, correctionsOf, describeCorrection, joinName, removeCorrection, takeShowCorrections } from '../corrections';
+import {
+  correctionList,
+  correctionsOf,
+  describeCorrection,
+  joinName,
+  removeCorrection,
+  takeShowCorrections,
+  type Correction,
+} from '../corrections';
 import { canSuggestNames, suggestNames, suggestsNames } from '../names';
 import { language } from '../state';
 
@@ -26,17 +34,21 @@ export function CorrectionSettings() {
       <h3>Word corrections</h3>
       {list.length > 0 && (
         <ul class="correction-list">
-          {list.map((correction) => {
-            const text = describeCorrection(correction);
-            return (
-              <li class="correction-row" key={`${correction.kind}:${text}`}>
-                <span class="correction-text">{text}</span>
-                <button type="button" class="btn-secondary" aria-label={`Remove: ${text}`} onClick={() => removeCorrection(lang, correction)}>
-                  Remove
-                </button>
-              </li>
-            );
-          })}
+          {correctionRows(list).map(({ text, corrections }) => (
+            <li class="correction-row" key={text}>
+              <span class="correction-text">{text}</span>
+              <button
+                type="button"
+                class="btn-secondary"
+                aria-label={`Remove: ${text}`}
+                onClick={() => {
+                  for (const correction of corrections) removeCorrection(lang, correction);
+                }}
+              >
+                Remove
+              </button>
+            </li>
+          ))}
         </ul>
       )}
       <p class="hint">To add one, open a word's definition and choose Fix this word.</p>
@@ -45,8 +57,26 @@ export function CorrectionSettings() {
   );
 }
 
+/**
+ * The list's rows. A name that is also stored as one word (a confirmed name
+ * suggestion) is one row, "骆闻舟 is a name (one word)", whose Remove takes
+ * out both: the name first, so that the undo offered brings back the join.
+ */
+function correctionRows(list: Correction[]): { text: string; corrections: Correction[] }[] {
+  const joins = new Map(list.flatMap((c) => (c.kind === 'join' ? [[c.text, c] as const] : [])));
+  const joinedNames = new Set(list.flatMap((c) => (c.kind === 'name' && joins.has(c.text) ? [c.text] : [])));
+  return list.flatMap((c) => {
+    if (c.kind === 'join' && joinedNames.has(c.text)) return [];
+    const join = c.kind === 'name' ? joins.get(c.text) : undefined;
+    if (join) return [{ text: `${join.text} is a name (one word)`, corrections: [c, join] }];
+    return [{ text: describeCorrection(c), corrections: [c] }];
+  });
+}
+
 /** At most this many suggestions are listed at a time; the next ones show as these are answered. */
 const SHOWN = 30;
+/** How long the list's buttons stay disabled after an answer. */
+const ANSWER_REST_MS = 400;
 
 /** The last search's result and the names the reader said are not names, kept for the session so closing Settings loses neither. */
 let lastSearch: { book: Book; lang: string; names: NameCandidate[]; rejected: Set<string> } | null = null;
@@ -58,8 +88,15 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
   const kept = lastSearch?.book === book && lastSearch.lang === lang ? lastSearch : null;
   const [search, setSearch] = useState<Search>(kept ? { kind: 'done', names: kept.names, rejected: kept.rejected } : { kind: 'idle' });
   const controller = useRef<AbortController | null>(null);
+  // Set for a moment after an answer: the next row moves up under the finger, and a second tap must not answer it.
+  const [resting, setResting] = useState(false);
 
   useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => {
+    if (!resting) return;
+    const timer = setTimeout(() => setResting(false), ANSWER_REST_MS);
+    return () => clearTimeout(timer);
+  }, [resting]);
 
   if (!canSuggestNames(lang)) {
     return <p class="hint">Turn on the Chinese word analyser above to find the names in this book.</p>;
@@ -103,9 +140,17 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
   if (open.length === 0) return <p class="hint">No more names to check.</p>;
 
   function reject(text: string): void {
+    if (resting) return;
     const next = new Set(rejected).add(text);
     if (lastSearch?.rejected === rejected) lastSearch.rejected = next;
     setSearch({ kind: 'done', names, rejected: next });
+    setResting(true);
+  }
+
+  function confirm(text: string): void {
+    if (resting) return;
+    joinName(lang, text);
+    setResting(true);
   }
 
   return (
@@ -124,10 +169,10 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
               </span>
             </div>
             <div class="names-actions">
-              <button type="button" class="btn-secondary" aria-label={`Name: ${name.text}`} onClick={() => joinName(lang, name.text)}>
+              <button type="button" class="btn-secondary" aria-label={`Name: ${name.text}`} disabled={resting} onClick={() => confirm(name.text)}>
                 Name
               </button>
-              <button type="button" class="btn-secondary" aria-label={`Not a name: ${name.text}`} onClick={() => reject(name.text)}>
+              <button type="button" class="btn-secondary" aria-label={`Not a name: ${name.text}`} disabled={resting} onClick={() => reject(name.text)}>
                 Not a name
               </button>
             </div>

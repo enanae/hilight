@@ -95,9 +95,29 @@ describe('name suggestions in Settings', () => {
     expect(corrections.value.zh?.names).toEqual(['骆闻舟']);
     expect(toasts.value).toEqual([]);
     expect(screen.queryByRole('button', { name: 'Name: 骆闻舟' })).toBeNull();
-    expect(screen.getByText('骆闻舟 is one word')).toBeTruthy();
-    expect(screen.getByText('骆闻舟 is a name')).toBeTruthy();
+    // The join and the name are one row, and its Remove takes out both.
+    expect(screen.getByText('骆闻舟 is a name (one word)')).toBeTruthy();
+    expect(screen.queryByText('骆闻舟 is one word')).toBeNull();
     expect(screen.getByRole('button', { name: 'Name: 费渡' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove: 骆闻舟 is a name (one word)' }));
+    expect(corrections.value.zh).toBeUndefined();
+  });
+
+  it('disables the list for a moment after an answer, so that a double tap does not answer the next row', async () => {
+    await search(NAMES);
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Name: 骆闻舟' }));
+      // The next row has moved up under the finger.
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Name: 费渡' }).disabled).toBe(true);
+      fireEvent.click(screen.getByRole('button', { name: 'Name: 费渡' }));
+      expect(corrections.value.zh?.names).toEqual(['骆闻舟']);
+      act(() => void vi.advanceTimersByTime(400));
+      fireEvent.click(screen.getByRole('button', { name: 'Not a name: 费渡' }));
+      expect(screen.queryByText('费渡')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('still offers a suggestion that is joined but not yet a name, and keeps the join when it is confirmed', async () => {

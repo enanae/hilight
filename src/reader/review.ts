@@ -32,6 +32,11 @@ const FOCUSED_CLASS = 'hl-focused';
 /** Word centres closer than this across the lines are on the same line. */
 const LINE_TOLERANCE_PX = 5;
 
+/** Whether review stops at a word span: names never, known words only when they are included. */
+export function reviewable(span: HTMLElement, includeKnown: boolean): boolean {
+  return span.dataset.name === undefined && (includeKnown || span.dataset.level !== String(KNOWN));
+}
+
 /** `vertical` says whether the text is set top to bottom, so that a line is a column. */
 export function createReviewSession(vertical: () => boolean = () => false): ReviewSession {
   const active = signal(false);
@@ -39,9 +44,7 @@ export function createReviewSession(vertical: () => boolean = () => false): Revi
   let words: (() => HTMLElement[]) | null = null;
   let current: HTMLElement | null = null;
 
-  // Names are never reviewed.
-  const eligible = (span: HTMLElement) =>
-    span.dataset.name === undefined && (includeKnown.value || span.dataset.level !== String(KNOWN));
+  const eligible = (span: HTMLElement) => reviewable(span, includeKnown.value);
 
   /** The first eligible span after (dir 1) or before (dir -1) index `from` of `spans`. */
   function nearest(spans: HTMLElement[], from: number, dir: 1 | -1): HTMLElement | null {

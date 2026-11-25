@@ -47,13 +47,13 @@ export function SettingsModal() {
         <div class="font-preview" lang={sample.lang} dir={sample.dir} style={{ fontSize: `${fontSize.value}px` }}>
           {sample.text}
         </div>
-        <label class="settings-label">
+        <label class="settings-label settings-check">
           <input
             type="checkbox"
             role="switch"
             checked={verticalText.value === 'book'}
             onChange={(e) => (verticalText.value = e.currentTarget.checked ? 'book' : 'off')}
-          />{' '}
+          />
           Show books set top to bottom that way
         </label>
         <p class="hint">
