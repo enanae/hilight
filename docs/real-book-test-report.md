@@ -500,3 +500,192 @@ Sprint 7 gets the app released and checked where it is used. Sprint 8 improves a
 14 points.
 
 Left out on purpose: the Korean dictionary's own tagging errors (팔을 read as 팔다) need sentence-level disambiguation that this dictionary does not offer, and story 8.2 gives the reader a way around them; bilingual books (one language per book) stay as they are; Arabic lookups (13 of 20) would need an Arabic analyser, which is a sprint of its own.
+
+## Sprint 7 result (2026-11-24)
+
+392 tests pass. Checked in the built-in browser at phone size (375 by 812) on 해리 포터와 마법사의 돌.
+
+| Story | Result |
+|---|---|
+| 7.1 Phone pass | Done at an emulated phone size, not in the iOS Simulator: this Mac has no full Xcode install. Two defects found and fixed. In focus mode (the default on a phone) the hidden toolbar's buttons were still painted behind the top bar. The Settings dialog was taller than the screen and could not be scrolled, so its title, close button and Save button were out of reach; dialogs now keep their title in view and scroll their body. Table of contents, Help, the download question and the definition popup fit. The app has one colour scheme (dark), so there was no light pass to make. Left open: the vocabulary panel leaves a 30-pixel strip of the book visible beside it. |
+| 7.2 Pull request and deploy | Not done: it publishes outside this machine and waits for a yes. |
+| 7.3 Start-up time | Settings shows the last start per language: "Last start: 0.5 s (0.0 s to read the file from this device, 0.5 s to start)". On this Mac: Korean 0.5 s, from the browser's cache. The phone numbers are still to be read off a phone (steps below). |
+| 7.4 Memory | Measured by starting each analyser in Node: Korean holds about 300 MB, Japanese 115 MB, Chinese 75 MB, and releasing the tokenizer gives none of it back, because a WebAssembly module's memory cannot shrink. Only a reload frees it. Settings now says so after an analyser is switched off or removed ("Not in use. Its memory is freed when the page reloads.") with a Reload button, and both Settings and the download question state each analyser's memory use. The Korean question adds that 300 MB can be too much for an older phone. |
+| 7.5 Export and import | Through the buttons at phone size: 40 Korean words in dictionary form exported, vocabulary emptied, file imported, result identical. Import shows no confirmation. |
+| 7.6 Korean compounds | A word saved whole whose pieces are all dictionary nouns of two or more syllables carries its parts. When Wiktionary has no entry for the word, the parts are looked up and shown: 황갈색올빼미 shows 올빼미 "owl". Names cut into a one-syllable piece get no parts (해그리드). 덤블도어 does (덤블 "thicket", 도어 "door"), since the dictionary's output for it looks the same as for a real compound. |
+| 7.7 Interrupted downloads | A download that ends early, or arrives shorter than the size the server stated, is rejected and nothing is stored; the next attempt starts clean. Covered by tests with a stream that fails after one chunk. |
+
+Also changed: a switch that is on for a language with no book open now reads "Starts when you open a Japanese book" where it said "Not in use".
+
+To measure on a phone (story 7.3): open the deployed app, open a Korean book, answer "Download", wait for the progress in the top bar to finish, open Settings and read the "Last start" line under Korean. Repeat with a Japanese and a Chinese book. Reload and open the Korean book again for the second number (file already on the device).
+
+## Spike 8.3: recognising Chinese names (2026-11-24)
+
+Rule tried: a character from a surname list, followed directly by one or two characters the analyser left single, is a name. Measured on chapter 20 of 默读 (about 4,600 characters), where a hand count gives 11 names with 116 occurrences (骆闻舟 41, 费渡 42, nine others between 1 and 7).
+
+| Variant | Names found | Occurrences found (of 116) | Wrong joins | Precision | Recall |
+|---|---|---|---|---|---|
+| 1. The plain rule | 8 of 11 | 85 | 74 | 0.53 | 0.73 |
+| 2. And the candidate occurs at least twice | 7 | 86 | 8 | 0.91 | 0.74 |
+| 3. And the following character is not a function character (的 了 是 在 ...) | 8 | 101 | 2 | 0.98 | 0.87 |
+| 4. And one or two following characters is decided by which form is more frequent | 8 | 107 | 3 | 0.97 | 0.92 |
+| 5. And a surname may be followed by one two-character dictionary word (何 + 忠义) | 10 | 115 | 3 | 0.97 | 0.99 |
+
+The plain rule fails because it swallows the character after a name (费渡这, 费渡却) and fires on ordinary words that begin with a surname character (那车上, 车开得). The list of function characters in variant 3 was extended after looking at this chapter's errors, so its numbers flatter it.
+
+Over 20 chapters (57,000 characters) variant 5 with a threshold of five occurrences gives 61 candidates, about half of them not people: common words whose first character is also a surname (那辆, 和他, 车里), place names (燕城, 东区), and half-cut names (闻舟). With about 30 ambiguous surname characters removed, 36 candidates remain, about 25 of them people. The main characters come out right and are frequent: 骆闻舟 about 520 times, 费渡 280, 陶然 190.
+
+Recommendation: do not join automatically. A wrong join hides the single characters from the reader, and rare candidates are mostly noise. Offer suggestions the reader confirms, from the whole book: "骆闻舟 appears 520 times and looks like a name. Treat it as one word?", only for candidates above a frequency threshold, with a restricted surname list. The confirmed name is then stored as a join correction (story 8.2). Planned as a story for sprint 9.
+
+## Sprint 8 result (2026-11-24)
+
+441 tests pass. Checked in the browser on 默读 (chapter 20), the Seizansha Japanese edition and 해리 포터와 마법사의 돌.
+
+| Story | Check | Before | After |
+|---|---|---|---|
+| 8.1 Chinese single characters | 了 | no entry until Wiktionary answers | "le (completed action marker)" and "liǎo to finish", shown at once |
+| | 好, 给, 着, 行 | | every reading listed, the common one first: hǎo then hào; gěi then jǐ; zhe, zhuó, zháo, zhāo; xíng, háng, héng |
+| | Single characters on the test page with an instant entry | 0 of 1,762 | 1,761 |
+| | Size | | 14,390 characters, a separate file of 657 kB (261 kB compressed) that loads only with the Chinese analyser |
+| 8.2 Reader corrections | 骆, 闻, 舟 | three words | "Fix this word" in the popup, "Join with next" twice: 骆闻舟 is one word in all 41 places in the chapter, in the vocabulary, and after a reload |
+| | A wrong dictionary form (팔을 saved as 팔다) | no way to change it | "Dictionary form" field in the same place |
+| | A word cut too long | | "Split": tap between the characters |
+| | Undo | | from the toast, from the popup of the corrected word, and under Settings, "Word corrections" |
+| 8.3 Names automatically | | | investigated, see the spike above: suggestions yes, automatic joining no |
+| 8.4 Japanese dictionary form | 会って | 会って · あって → 会う | 会って · あって → 会う · あう |
+| 8.5 Vertical text | Both Japanese editions | always horizontal | Settings, Reading, "Show books set top to bottom that way" (off by default). On: lines run top to bottom and right to left, the chapter starts at the right edge, paging and the saved position follow, furigana sits right of its column |
+| 8.6 Re-run | Main bundle | 153 kB | 169 kB (corrections, vertical text) |
+
+How readings are ordered (the dictionary has no frequencies): a neutral-tone reading first (le, zhe, de), then by how many dictionary words use the character with that reading; readings that are only a surname or a variant last. Seven characters where this gave the wrong order (都, 还, 将, 应 and others) are fixed by hand in `scripts/build-hanzi-table.mjs`. Probably still wrong for some characters: 着 lists zhuó before zháo, 干 leads with "to have to do with" where "dry" is commoner.
+
+Known limits:
+
+- Joining a three-character name takes two rounds (join, open the popup again, join). Name suggestions (spike 8.3) would replace this for the common case.
+- A dictionary form set equal to the printed word removes the correction, so for Korean the printed form itself cannot be chosen as the key when the analyser gives another.
+- Vertical text was checked on one book in a desktop browser. Not checked: a phone, pictures, review mode.
+- The download question and Settings state memory figures measured in Node, not in a phone browser.
+
+## Test round after sprint 8 (2026-11-24)
+
+Two kinds of test. A functional pass ran the same script over 21 books: open, detect the language, show the longest early section, look up 12 words spread over that section, tap a word three times. A first-time-user walkthrough had a tester with no knowledge of the code use the interface in three sessions (Spanish on a narrow desktop window, Japanese at phone size, Chinese and Arabic), with tasks such as "find chapter 1", "mark the words you know", "make 骆闻舟 one word".
+
+### Functional pass
+
+| Language | Book | Words found | Misses |
+|---|---|---|---|
+| English, Spanish, French | Moby-Dick, Harry Potter, Les Misérables | 12 of 12 each | |
+| German | Der Sinn des Denkens | 11 | Modalkategorie |
+| Norwegian | Fourth Wing | 6 | definite and plural forms (tuppene), compounds (krigsakademiet, førsteåring, ormesjeler), a name |
+| Arabic | Harry Potter | 10 | وبداخله, مازلت |
+| Korean | 고양이 손님 | 9 | 멋스럽다, 목덜미, and 출창出窓 (the Chinese characters printed after the word are saved as part of it) |
+| Russian, Hindi | short test texts | 11 each | one inflected form each (маленьком, किनारे) |
+| Turkish | short test text | 9 | suffixed forms (nehrin, kıyısındaki, yaşıyordu) |
+| Thai, Vietnamese, Polish, Finnish, Swedish, Dutch, Italian, Portuguese, Danish | short test texts | 12 each | |
+
+Every book opened in under 0.3 s and showed a section in under 0.6 s, the largest being 29,544 words. Tapping a word cycled its status in every book. Arabic paragraphs run right to left. The short test texts are a few sentences I wrote per language, so they show that splitting and lookups work, not how well they work on a real book.
+
+### Walkthrough
+
+| # | Finding | Severity |
+|---|---|---|
+| 1 | Japanese (Futabasha): the contents entry 第1章 leads to a page with only the chapter title; the story text sits in four large sections at the end of the book | blocker |
+| 2 | Arabic verbs: the popup fills with inflection details, grows past the bottom of the screen and cannot be scrolled, so the meaning is never seen | blocker |
+| 3 | "Mark all as known" also turns words set to "learning" into "known" | major |
+| 4 | The Undo message is gone after a few seconds, and a click where it was changes the word underneath | major |
+| 5 | In the vocabulary list a click on a word changes its status; only the small arrow opens it | major |
+| 6 | On a narrow screen a book opens with the menus hidden and a button "Back" that shows them; "Back" reads as "leave the book" | major |
+| 7 | The vocabulary list shows printed forms (esperaría, esperar, espero as three entries) and lower-cased names | major |
+| 8 | Review mode shows no instructions at phone size | major |
+| 9 | Help has no list of keyboard shortcuts and does not explain the ✓ and ▶ buttons | minor |
+| 10 | Joining 骆闻舟 takes two rounds, and the result of the first (骆闻) looks wrong | minor |
+| 11 | The popup jumps when the definition arrives; a part of speech sometimes reads "Definitions" | minor |
+| 12 | Counts in the bottom bar lag one action behind; "unique" ignores the filter | minor |
+| 13 | Arabic: the arrows on "Previous chapter" and "Next chapter" point the wrong way; Settings previews the font with an English sentence | cosmetic |
+
+Worked without trouble: the first screen, Spanish contents and lookups by dictionary form, Japanese dictionary forms and readings, the download question, vertical text, font size, restoring the book and position after a reload, instant Chinese entries, Arabic right-to-left text.
+
+## Plan for sprints 9 and 10
+
+Sprint 9 fixes what stopped or misled the tester. Sprint 10 goes back to languages.
+
+### Sprint 9: what the walkthrough found
+
+| Story | Points | Done when |
+|---|---|---|
+| 9.1 Popup: a maximum height with scrolling; for an inflected form the dictionary form's meaning first and the inflection details after; no jump when the definition arrives | 3 | يفخر shows a meaning without scrolling; the popup never leaves the screen. |
+| 9.2 Contents entries that lead to a title-only page (Futabasha) | 2 | 第1章 opens where the chapter's text starts. |
+| 9.3 "Mark all as known" leaves "learning" words alone; Undo stays until dismissed or the next action | 2 | The walkthrough's steps no longer lose a learning word. |
+| 9.4 Vocabulary list: a click on a word opens it; the status button changes the status. Counts are right under filters and after each action | 2 | |
+| 9.5 The focus bar's button is named for what it does | 1 | |
+| 9.6 Help lists the shortcuts and explains ✓ and ▶; review mode has on-screen buttons at phone size | 3 | A phone user can grade words in review without a keyboard. |
+| 9.7 Small: import confirms; the vocabulary panel covers the phone screen; chapter arrows follow the reading direction; the font preview uses the book's language | 2 | |
+
+15 points.
+
+### Sprint 10: languages
+
+| Story | Points | Done when |
+|---|---|---|
+| 10.1 Name suggestions for Chinese, as recommended by spike 8.3: candidates from the whole book above a frequency threshold, each confirmed by the reader and stored as a join | 3 | 骆闻舟, 费渡 and 陶然 are offered for 默读; 那辆 and 和他 are not. |
+| 10.2 Joining offers the longer results at once ("骆闻", "骆闻舟") | 1 | 骆闻舟 in one step. |
+| 10.3 Norwegian, Danish and Swedish: look up the word without its definite or plural ending when the printed form has no entry | 2 | Norwegian sample goes from 6 of 12 to at least 9. |
+| 10.4 Korean: Chinese characters printed after a word are not part of the word | 1 | 출창出窓 is saved as 출창. |
+| 10.5 Vertical text at phone size and in review mode | 1 | Checked; defects fixed. |
+| 10.6 Run both tests again | 2 | Results appended here. |
+
+10 points.
+
+Left out: finding 7 (the vocabulary list for languages without an analyser groups forms only after it has asked Wiktionary for each word's dictionary form, and names would need a fourth word status); Turkish, Russian and Hindi inflected forms, which need analysers of their own.
+
+## Sprint 9 result (2026-11-25)
+
+Checked at phone size (375 by 812) in the built-in browser.
+
+| Story | Before | After |
+|---|---|---|
+| 9.1 Popup | يعمل: inflection details ran past the bottom of the screen, no meaning visible | The dictionary form's meanings first ("to work, to perform", "to do"), then at most two short "inflection of ..." lines and a "1 more form" button. The popup has a maximum height and scrolls inside; it is placed once, below or above the word, and no longer jumps when the answer arrives. "Definitions" is no longer shown as a part of speech. Entries cached in the old shape are fetched again. |
+| | Cause of the missing meaning | Wiktionary names the dictionary form with vowel marks (فَخَرَ); its page is فخر. The page title is now used. |
+| 9.2 Contents | Futabasha: 第１章 opened a title-only page | Opens the start of the chapter's text. Rule: an entry that points at a title-only page (under 100 characters, no picture), followed by an entry pointing into a later file, leads to the top of that file. Of 26 test books only this one entry changed. The contents panel marks the chosen entry when several share a file, and names the entry under the slider. |
+| 9.3 Mark all as known | Learning words became known | Only unknown words change: "Marked 1,336 words as known, 3 learning words kept". Undo stays until it is used, dismissed or replaced. |
+| 9.4 Vocabulary list | A click on a word changed its status | A click opens the word; the status badge changes the status. The top figure reads "8210 unique in book". The bottom bar counts every occurrence in the chapter, the list counts different words; their tooltips say so. |
+| 9.5 Focus bar | "← Back" | "☰ Menu", and a "Contents" button |
+| 9.6 Help and review | No shortcut list; review unusable without a keyboard | Help lists every toolbar button, explains review, and lists the shortcuts from the same table the app uses. Review has buttons: Unknown, Learning, Known, Prev, Next, Definition, Exit. They were hidden by the rule that hides the bottom bar in focus mode; fixed. |
+| 9.7 Small | | Import says "Imported 40 words". The vocabulary panel covers the phone screen. Chapter arrows follow the reading direction. The font preview is in the book's language. |
+
+## Sprint 10 result (2026-11-25)
+
+566 tests pass. Main bundle 186 kB (69 kB compressed); the surname list for name suggestions is in it and could be loaded on demand.
+
+| Story | Result |
+|---|---|
+| 10.1 Name suggestions | Settings, "Word corrections", "Find names in this book" (Chinese, analyser on). 默读, 808,000 characters: 3.6 s in the browser, 101 candidates. The first 40 are all personal names (骆闻舟 4,031 times, 费渡 3,646, 陶然 1,199, 肖海洋 717, 郎乔 633 ...). About 20 non-names remain, all under 15 occurrences (任何人, 石子, 白猫). 那辆, 和他, 车里 are not offered. Each row has "One word" and "Not a name"; a confirmed name is a stored join and is not offered again. The surname exclusions and filters were tuned on chapters 1 to 30 and then adjusted on the whole book, so these numbers are not an independent test; another novel will show how well they carry over. |
+| 10.2 Joining | "Join with next two" makes 骆闻舟 in one step. |
+| 10.3 Scandinavian endings | Norwegian, Danish and Swedish words are looked up without their definite or plural ending when the printed form has no entry (57 of 60 test words reach their base form; bøkene → bok and other vowel changes do not). On Fourth Wing a 30-word sample finds 25. Of the six words missed in the first pass only tuppene is now found: krigsakademiet, ormesjeler and førsteåring are compounds Wiktionary does not have, so the target of 9 of 12 was not met (7 of 12). |
+| 10.4 Korean with Chinese characters | 출창出窓을 → 출창, 결정決定했다 → 결정하다; a word written only in Chinese characters is unchanged. |
+| 10.5 Vertical text | At phone size and in review. Two defects fixed: starting review scrolled thousands of pixels away from the word in focus (the review buttons shrink the reading area, the columns reflow, and the browser keeps the distance from the left edge while the text is measured from the right), and switching vertical text on lost the reader's place (the first word on screen is now kept in view). |
+| 10.6 Second walkthrough | Below. |
+
+### Second walkthrough (a new tester, phone size, six languages)
+
+Confirmed fixed: reaching chapter 1 and 第１章 in two taps; "Mark known" keeps learning words and Undo still works after eight seconds; the vocabulary detail; joining 骆闻舟 by hand; the complete shortcut list in Help.
+
+Fixed after this walkthrough: review started at the first word of the file, not at the chapter on screen (Futabasha keeps five chapters in one file); vertical text lost the place.
+
+Open:
+
+| Finding | Severity | Note |
+|---|---|---|
+| A long-press on some words showed nothing at all (يفخر, يعمل, 자랑스러워, trasker, two tries each) | reported as blocker | Not reproduced: the same words at the same screen size open "Looking up..." and then a result here. Possible causes not yet excluded: the press landing between words, or the popup closing on the tester's next action. Needs a check on a real phone. |
+| The toolbar after "Menu" is icons only (✓ ▶ 📚 ⋯); ▶ reads as "play" | major | Labels fit only on a wide screen. |
+| Norwegian compounds (innskrivingsdagen, lerretsryggsekken) | major | Needs compound splitting, as done for Korean. |
+| "Mark known" and review work on a file, which in some books is several chapters | major | Review now starts at the right place; "Mark known" still covers the whole file. |
+| Unknown and learning look alike at phone size | minor | |
+| Grading in review does not move to the next word | minor | Space repeats the grade and moves on, but only on a keyboard. |
+| The undo message is narrow and covers text; it stays over Settings | minor | A result of making it stay. |
+| The status filter of the vocabulary list carries over to the next book | minor | |
+| A word changed in a filtered list vanishes without a message | minor | |
+| Name suggestions are at the bottom of Settings, one tap per name | minor | |
+| A tap near the screen edge in an Arabic book turned the page when aimed at a word | minor | |
+| Arabic contents are left-aligned; an English chapter subtitle in a Japanese book is highlighted | cosmetic | |
+
+Also open from earlier sprints: the pull request and deploy (7.2), start-up time on a real phone (7.3), and Turkish, Russian and Hindi inflected forms.
