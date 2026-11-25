@@ -1,0 +1,340 @@
+/**
+ * Reading on a phone (375 × 812): opening a book, taps, long presses,
+ * mark known, review, contents, paging and names, with the Spanish book.
+ */
+import assert from 'node:assert/strict';
+import { ONLY_IN_CHAPTER_THREE, ONLY_IN_CHAPTER_TWO } from './fixtures/books.mjs';
+
+/** A fresh phone-size tab with the app loaded and the Spanish book open. */
+async function spanishBook(ctx, size = {}) {
+  const page = await ctx.newPage(size);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  return page;
+}
+
+/** Choose a contents entry by its label, through the Contents button. */
+async function chooseChapter(page, label) {
+  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel open' });
+  await page.clickButton(label, { within: '#toc-panel' });
+  await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'the contents panel closed' });
+}
+
+export const knownDefects = {};
+
+const popupLabel = (page) => page.evaluate(() => window.__e2e.popup()?.getAttribute('aria-label') ?? null);
+
+export async function uploadScreenThenBook(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  const upload = await page.waitFor(() => {
+    const area = document.querySelector('#upload-area');
+    return area && !area.classList.contains('hidden') && window.__e2e.button('Open an epub file') !== null;
+  }, { message: 'the upload screen with its "Open an epub file" button' });
+  assert.ok(upload);
+  await page.openBook(ctx.books.spanish);
+  const shown = await page.evaluate(() => ({
+    upload: window.__e2e.visible(document.querySelector('#upload-area')),
+    words: window.__e2e.words().length,
+    text: window.__e2e.content().textContent.includes('Marta vivía en una casa pequeña'),
+    toolbar: ['Contents', 'Mark known', 'Review', 'Vocab'].every((name) => window.__e2e.button(name, '.reader-toolbar') !== null),
+    bar: window.__e2e.visible(document.querySelector('#bottom-bar')),
+    counts: window.__e2e.counts(),
+  }));
+  assert.equal(shown.upload, false, 'the upload screen is hidden once a book is open');
+  assert.ok(shown.words > 100, `chapter 1 has word spans (${shown.words})`);
+  assert.ok(shown.text, 'chapter 1 text is shown');
+  assert.ok(shown.toolbar, 'the toolbar buttons are visible');
+  assert.ok(shown.bar, 'the count bar is visible');
+  assert.ok(shown.counts.unknown > 100, `the unknown count is set (${shown.counts.unknown})`);
+}
+
+export async function tapCyclesAWord(ctx) {
+  const page = await spanishBook(ctx);
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  assert.ok(rect, 'a span for "casa"');
+  const occurrences = await page.evaluate((w) => window.__e2e.levelsOf(w).length, rect.word);
+  assert.ok(occurrences >= 3, `"casa" occurs several times (${occurrences})`);
+  const before = await page.counts();
+
+  const states = [];
+  for (let i = 0; i < 3; i++) {
+    await page.click(rect.x, rect.y);
+    const expected = String((i + 1) % 3);
+    await page.waitFor((w, l) => window.__e2e.levelsOf(w).every((x) => x === l), { message: `every "casa" at level ${expected}` }, rect.word, expected);
+    states.push(await page.counts());
+  }
+  assert.deepEqual(states[0], { unknown: before.unknown - occurrences, learning: before.learning + occurrences, known: before.known }, 'one tap: unknown → learning for every occurrence');
+  assert.deepEqual(states[1], { unknown: before.unknown - occurrences, learning: before.learning, known: before.known + occurrences }, 'two taps: learning → known');
+  assert.deepEqual(states[2], before, 'three taps: back to unknown');
+}
+
+export async function longPressShowsDefinition(ctx) {
+  const page = await spanishBook(ctx);
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  const levelBefore = rect.level;
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the popup with the canned definition "house"' });
+  const state = await page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    const r = popup.getBoundingClientRect();
+    const pressed = window.__e2e.root().querySelectorAll('.hl-word.hl-pressed');
+    return {
+      label: popup.getAttribute('aria-label'),
+      inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+      rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
+      pressed: [...pressed].map((s) => s.textContent),
+      outline: pressed[0] ? getComputedStyle(pressed[0]).outlineStyle : null,
+    };
+  });
+  assert.equal(state.label, 'Definition of casa');
+  assert.ok(state.inside, `the popup is inside the 375 × 812 viewport: ${JSON.stringify(state.rect)}`);
+  assert.deepEqual(state.pressed, ['casa'], 'the pressed word is marked');
+  assert.notEqual(state.outline, 'none', 'the pressed word is outlined');
+  assert.equal((await page.wordRect('casa', 0)).level, levelBefore, 'a long press does not change the level');
+
+  // A press outside the popup closes it; landing on a word, it does not change that word.
+  const outside = await page.tapOutsidePopup();
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 200)));
+  assert.equal(await page.evaluate((i) => window.__e2e.words()[i].dataset.level, outside.index), outside.level, 'the tap that closed the popup did not change the word under it');
+  assert.equal(await page.evaluate(() => document.querySelector('#toc-panel.open')), null);
+  assert.equal(await page.evaluate(() => window.__e2e.root().querySelectorAll('.hl-pressed').length), 0, 'the outline is gone');
+}
+
+/** Two neighbouring words on one line of chapter 1 with the space between them, in the middle of the screen. */
+function findGap() {
+  const h = window.__e2e;
+  const box = h.scroller().getBoundingClientRect();
+  const words = h.words().filter((s) => h.inView(s));
+  for (let i = 0; i + 1 < words.length; i++) {
+    const a = words[i].getBoundingClientRect();
+    const b = words[i + 1].getBoundingClientRect();
+    const sameLine = Math.abs(a.top - b.top) < 2;
+    const gap = b.left - a.right;
+    if (!sameLine || gap < 3 || a.top < box.top + 100 || a.bottom > box.bottom - 100) continue;
+    if (words[i].dataset.word === words[i + 1].dataset.word) continue;
+    // A point one pixel right of the first word: nearer to it than to the second.
+    const x = a.right + 1;
+    const y = (a.top + a.bottom) / 2;
+    const hit = h.root().elementFromPoint(x, y);
+    if (hit?.closest('.hl-word')) continue;
+    return { x, y, middle: a.right + gap / 2, gap, near: words[i].textContent, far: words[i + 1].textContent, nearWord: words[i].dataset.word };
+  }
+  return null;
+}
+
+export async function longPressInAGap(ctx) {
+  const page = await spanishBook(ctx);
+  const gap = await page.evaluate(findGap);
+  assert.ok(gap, 'a gap between two words on one line');
+  await page.longPress(gap.x, gap.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: `a popup after a long press in a ${gap.gap.toFixed(1)} px gap` });
+  assert.equal(await popupLabel(page), `Definition of ${gap.nearWord}`, `the popup is for the nearer word "${gap.near}", not "${gap.far}"`);
+}
+
+/** A finger tap in the middle of the gap between two words (no word is under that point: elementFromPoint says so). */
+async function tapInGap(ctx, pointer) {
+  const page = await spanishBook(ctx);
+  const gap = await page.evaluate(findGap);
+  assert.ok(gap, 'a gap between two words on one line');
+  const levels = () => page.evaluate(() => window.__e2e.words().map((s) => s.dataset.level).join(''));
+  const before = { counts: await page.counts(), levels: await levels() };
+  await page.click(gap.middle, gap.y, { pointer });
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+  const changed = await page.evaluate(() => [...new Set(window.__e2e.words().filter((s) => s.dataset.level !== '0').map((s) => s.textContent))]);
+  assert.equal(await popupLabel(page), null, 'a tap in the gap opens nothing');
+  assert.deepEqual(await page.counts(), before.counts, `a ${pointer} tap in the middle of the ${gap.gap.toFixed(1)} px gap between "${gap.near}" and "${gap.far}" changes no count (changed: ${changed.join(', ')})`);
+  assert.equal(await levels(), before.levels, 'a tap in the gap changes no word');
+}
+
+export async function mouseClickInAGapChangesNothing(ctx) {
+  await tapInGap(ctx, 'mouse');
+}
+
+export async function fingerTapInAGapChangesNothing(ctx) {
+  await tapInGap(ctx, 'touch');
+}
+
+export async function markKnownMarksOnlyTheChapterOnScreen(ctx) {
+  const page = await spanishBook(ctx);
+  await chooseChapter(page, 'El puente');
+  // One word of chapter 2 set to learning first.
+  const learning = await page.wordRect('sombrero', 0, { scroll: true });
+  await page.click(learning.x, learning.y);
+  await page.waitFor(() => window.__e2e.levelsOf('sombrero').every((l) => l === '1'), { message: '"sombrero" learning' });
+  const snapshot = () =>
+    page.evaluate((two, three) => {
+      const h = window.__e2e;
+      const level = (w) => h.levelsOf(w)[0];
+      return {
+        two: Object.fromEntries(two.map((w) => [w, level(w)])),
+        three: Object.fromEntries(three.map((w) => [w, level(w)])),
+        puente: level('puente'),
+      };
+    }, ONLY_IN_CHAPTER_TWO, ONLY_IN_CHAPTER_THREE);
+  const before = await snapshot();
+
+  await page.clickButton('Mark known', { within: '.reader-toolbar' });
+  const toast = await page.waitFor(() => document.querySelector('.undo-toast .toast-message')?.textContent ?? null, { message: 'the undo toast' });
+  const after = await snapshot();
+  assert.match(toast, /in El puente as known/, `the toast names the chapter: "${toast}"`);
+  assert.match(toast, /1 learning word kept/, `the toast says the learning word was kept: "${toast}"`);
+  assert.deepEqual(after.two, { sombrero: '1', abrigo: '2', bronce: '2' }, 'chapter 2: unknown words known, the learning word kept');
+  assert.deepEqual(after.three, Object.fromEntries(ONLY_IN_CHAPTER_THREE.map((w) => [w, '0'])), 'chapter 3, in the same file, untouched');
+
+  await page.clickButton('Undo', { within: '.toast-area' });
+  await page.waitFor(() => window.__e2e.levelsOf('abrigo')[0] === '0', { message: 'Undo applied' });
+  assert.deepEqual(await snapshot(), before, 'Undo restores every level');
+}
+
+export async function reviewKeepsTheFocusedWordInView(ctx) {
+  const page = await spanishBook(ctx);
+  await page.clickButton('Review', { within: '.reader-toolbar' });
+  const first = await page.waitFor(() => {
+    const f = window.__e2e.root().querySelector('.hl-focused');
+    return f ? { text: f.textContent, inView: window.__e2e.inView(f) } : null;
+  }, { message: 'a focused word' });
+  assert.ok(first.inView, 'review starts at a word on screen');
+  const firstVisible = await page.evaluate(() => window.__e2e.firstVisible().textContent);
+  assert.equal(first.text, firstVisible, 'review starts at the first word on screen');
+
+  const focused = () =>
+    page.evaluate(() => {
+      const h = window.__e2e;
+      const f = h.root().querySelector('.hl-focused');
+      return f ? { index: h.words().indexOf(f), level: f.dataset.level, inView: h.inView(f), text: f.textContent } : null;
+    });
+  // A grade button grades and moves on.
+  let current = await focused();
+  await page.clickButton('Known', { within: '.review-controls', partial: true });
+  await page.waitFor((i) => {
+    const f = window.__e2e.root().querySelector('.hl-focused');
+    return f && window.__e2e.words().indexOf(f) !== i;
+  }, { message: 'the focus moved after grading' }, current.index);
+  const graded = await page.evaluate((i) => window.__e2e.words()[i].dataset.level, current.index);
+  assert.equal(graded, '2', 'the grade button set the word to known');
+
+  // Through the next screens: the focused word stays inside the reader after each move.
+  const outside = [];
+  let scrolled = false;
+  const startTop = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+  for (let i = 0; i < 70; i++) {
+    current = await focused();
+    if (!current.inView) outside.push(`${current.text} (#${current.index}) after ${i} moves`);
+    await page.clickButton(i % 5 === 0 ? 'Learning' : 'Next', { within: '.review-controls', partial: true, timeout: 2000 });
+    await page.waitFor((j) => {
+      const f = window.__e2e.root().querySelector('.hl-focused');
+      return f && window.__e2e.words().indexOf(f) !== j;
+    }, { message: 'the focus moved' }, current.index);
+  }
+  scrolled = (await page.evaluate(() => window.__e2e.scroller().scrollTop)) > startTop;
+  assert.deepEqual(outside, [], 'the focused word is inside the reader after every move');
+  assert.ok(scrolled, 'review scrolled the text along');
+
+  await page.clickButton('Exit', { within: '.review-controls', partial: true });
+  const bar = await page.waitFor(() => {
+    const b = document.querySelector('#bottom-bar');
+    return !b.classList.contains('review-active') && document.querySelector('.review-controls') === null
+      ? { hints: window.__e2e.visible(b.querySelector('.bottom-bar-hints')), focused: window.__e2e.root().querySelectorAll('.hl-focused').length }
+      : null;
+  }, { message: 'the review bar gone' });
+  assert.equal(bar.focused, 0, 'no word is focused after leaving');
+}
+
+export async function contentsGoesToTheSecondChapterOfAFile(ctx) {
+  const page = await spanishBook(ctx);
+  await chooseChapter(page, 'La montaña');
+  const state = await page.waitFor(() => {
+    const h = window.__e2e;
+    const heading = h.root().querySelector('#cap3');
+    const box = h.scroller().getBoundingClientRect();
+    const top = heading.getBoundingClientRect().top - box.top;
+    const bar = document.querySelector('#bottom-bar').textContent;
+    return Math.abs(top) < 40 && bar.includes('La montaña') ? { top, bar } : null;
+  }, { message: 'chapter 3 heading at the top and named in the bottom bar' }).catch(async (error) => {
+    const seen = await page.evaluate(() => ({
+      top: window.__e2e.root().querySelector('#cap3').getBoundingClientRect().top - window.__e2e.scroller().getBoundingClientRect().top,
+      bar: document.querySelector('#bottom-bar').textContent,
+    }));
+    throw new Error(`${error.message}\nseen: ${JSON.stringify(seen)}`);
+  });
+  assert.ok(state);
+}
+
+export async function pagingByMarginTaps(ctx) {
+  const page = await spanishBook(ctx);
+  const scrollTop = () => page.evaluate(() => window.__e2e.scroller().scrollTop);
+  const geometry = await page.evaluate(() => {
+    const h = window.__e2e;
+    return { content: h.rect(h.content()), box: h.rect(h.scroller()) };
+  });
+  // Next to a line: the end of a line that stops short of the paragraph's right edge, inside the right 15 % of the text's width.
+  const nearLine = await page.evaluate(() => {
+    const h = window.__e2e;
+    const content = h.content().getBoundingClientRect();
+    const edge = content.left + content.width * 0.85;
+    const words = h.words().filter((s) => h.inView(s));
+    for (let i = 0; i < words.length; i++) {
+      const r = words[i].getBoundingClientRect();
+      const next = words[i + 1]?.getBoundingClientRect();
+      const lastOnLine = !next || next.top > r.bottom - 2;
+      const block = words[i].closest('p')?.getBoundingClientRect();
+      const x = r.right + 6;
+      if (!block || !lastOnLine || x < edge || x > block.right - 2) continue;
+      const hit = h.root().elementFromPoint(x, r.top + r.height / 2);
+      if (hit?.closest('.hl-word')) continue;
+      return { x, y: r.top + r.height / 2, word: words[i].textContent };
+    }
+    return null;
+  });
+  assert.ok(nearLine, 'a line ending inside the right margin zone');
+  const start = await scrollTop();
+  await page.click(nearLine.x, nearLine.y);
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+  assert.equal(await scrollTop(), start, `a tap just after "${nearLine.word}" at the end of a line does not page`);
+
+  // In the margin, away from text: the right edge of the screen, mid-height.
+  const x = Math.min(page.width, geometry.content.right) - 4;
+  const y = (geometry.box.top + geometry.box.bottom) / 2;
+  await page.click(x, y);
+  const after = await page.waitFor((s) => window.__e2e.scroller().scrollTop > s + 100 && window.__e2e.scroller().scrollTop, { message: 'the page moved forward' }, start);
+  const screen = await page.evaluate(() => window.__e2e.scroller().clientHeight);
+  assert.ok(Math.abs(after - start - (screen - 40)) < 5, `paged one screen less 40 px overlap (moved ${after - start}, screen ${screen})`);
+}
+
+export async function nameIsSetAside(ctx) {
+  const page = await spanishBook(ctx);
+  const rect = await page.wordRect('Tomás', 0, { scroll: true });
+  assert.ok(rect, 'a span for "Tomás"');
+  const info = await page.evaluate((w) => {
+    const spans = window.__e2e.words().filter((s) => s.dataset.word === w);
+    return { count: spans.length, names: spans.filter((s) => s.dataset.name !== undefined).length };
+  }, rect.word);
+  assert.equal(info.names, 0, '"Tomás" is not a name before');
+  const before = await page.counts();
+
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the popup' });
+  // "This is a name" is in the popup itself, or behind "Fix this word".
+  const direct = await page.buttonCenter('This is a name', { within: '.hl-popup' });
+  if (!direct) await page.clickButton('Fix this word', { within: '.hl-popup' });
+  await page.clickButton('This is a name', { within: '.hl-popup' });
+  await page.waitFor((w) => {
+    const spans = window.__e2e.words().filter((s) => s.dataset.word === w || s.textContent === 'Tomás');
+    return spans.length > 0 && spans.every((s) => s.dataset.name !== undefined);
+  }, { message: 'every "Tomás" marked as a name' }, rect.word);
+  const style = await page.evaluate(() => {
+    const name = window.__e2e.words('Tomás')[0];
+    const plain = window.__e2e.words('casa')[0];
+    return { name: getComputedStyle(name).backgroundColor, unknown: getComputedStyle(plain).backgroundColor };
+  });
+  assert.notEqual(style.name, style.unknown, `a name is not painted as an unknown word (${style.name})`);
+  const after = await page.counts();
+  assert.equal(after.unknown, before.unknown - info.count, `the unknown count drops by the ${info.count} occurrences`);
+
+  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  const text = await page.waitFor(() => document.querySelector('#vocab-panel.open .vocab-names-row')?.textContent ?? null, { message: 'the names row in the vocabulary panel' });
+  assert.match(text, /1 name set aside/);
+}

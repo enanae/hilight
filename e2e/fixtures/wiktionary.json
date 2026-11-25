@@ -1,0 +1,51 @@
+{
+  "comment": "Canned answers for en.wiktionary.org (see e2e/lib/network.mjs). A word under definitions gets that answer from /api/rest_v1/page/definition/<word>; any other word gets notFound with status 404; /w/api.php gets missingPage.",
+  "definitions": {
+    "casa": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [
+            { "definition": "<a rel=\"mw:WikiLink\" href=\"/wiki/house\" title=\"house\">house</a>, home", "examples": [] },
+            { "definition": "household, family", "examples": [] }
+          ]
+        }
+      ]
+    },
+    "hablaba": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "<span class=\"form-of-definition use-with-mention\">first/third-person singular imperfect indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/hablar#Spanish\" title=\"hablar\">hablar</a></i></span></span>"
+            }
+          ]
+        }
+      ]
+    },
+    "hablar": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            { "definition": "to <a rel=\"mw:WikiLink\" href=\"/wiki/speak\" title=\"speak\">speak</a>", "examples": [] },
+            { "definition": "to talk", "examples": [] }
+          ]
+        }
+      ]
+    }
+  },
+  "notFound": {
+    "type": "https://mediawiki.org/wiki/HyperSwitch/errors/not_found",
+    "title": "Not found.",
+    "method": "get",
+    "detail": "Page or revision not found."
+  },
+  "missingPage": {
+    "error": { "code": "missingtitle", "info": "The page you specified doesn't exist." }
+  }
+}

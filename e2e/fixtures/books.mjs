@@ -1,0 +1,242 @@
+/**
+ * The test books, written into a folder at run time (no binaries in the
+ * repository). The texts were written for these tests.
+ *
+ * - spanish.epub: three chapters; chapters 2 and 3 share one file, and the
+ *   contents point at them with fragments. Names (Marta, Tomás), inflected
+ *   verbs (hablaba → hablar).
+ * - arabic.epub: one right-to-left chapter (dir="rtl" on <html>, spine rtl).
+ * - japanese.epub: vertical-rl in its stylesheet, spine rtl, ruby.
+ * - large.epub: a short first section, then one of about 30,000 words.
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { zipStored } from './zip.mjs';
+
+const CONTAINER = `<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+  <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
+</container>`;
+
+const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function xhtml({ title, lang, body, dir = null, css = null }) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${lang}" lang="${lang}"${dir ? ` dir="${dir}"` : ''}>
+<head><meta charset="UTF-8"/><title>${escape(title)}</title>${css ? `<link rel="stylesheet" type="text/css" href="${css}"/>` : ''}</head>
+<body>
+${body}
+</body>
+</html>`;
+}
+
+const paragraphs = (list) => list.map((p) => `<p>${p}</p>`).join('\n');
+
+/**
+ * An epub 3 file.
+ * @param {{ id: string, title: string, author: string, lang: string, sections: { file: string, title: string, body: string, dir?: string }[],
+ *   toc: { label: string, href: string }[], spineDir?: string, css?: string, dir?: string }} book
+ */
+function epub(book) {
+  const manifest = [
+    '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>',
+    ...book.sections.map((s, i) => `<item id="s${i}" href="${s.file}" media-type="application/xhtml+xml"/>`),
+    ...(book.css ? ['<item id="css" href="style.css" media-type="text/css"/>'] : []),
+  ].join('\n    ');
+  const spine = book.sections.map((_, i) => `<itemref idref="s${i}"/>`).join('');
+  const opf = `<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="${book.lang}">
+  <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <dc:identifier id="uid">urn:uuid:${book.id}</dc:identifier>
+    <dc:title>${escape(book.title)}</dc:title>
+    <dc:creator>${escape(book.author)}</dc:creator>
+    <dc:language>${book.lang}</dc:language>
+    <meta property="dcterms:modified">2026-11-25T00:00:00Z</meta>
+  </metadata>
+  <manifest>
+    ${manifest}
+  </manifest>
+  <spine${book.spineDir ? ` page-progression-direction="${book.spineDir}"` : ''}>${spine}</spine>
+</package>`;
+  const nav = xhtml({
+    title: 'Contents',
+    lang: book.lang,
+    dir: book.dir ?? null,
+    body: `<nav epub:type="toc" id="toc"><h1>Contents</h1><ol>
+${book.toc.map((t) => `  <li><a href="${t.href}">${escape(t.label)}</a></li>`).join('\n')}
+</ol></nav>`,
+  });
+  const files = [
+    ['mimetype', 'application/epub+zip'],
+    ['META-INF/container.xml', CONTAINER],
+    ['OEBPS/content.opf', opf],
+    ['OEBPS/nav.xhtml', nav],
+    ...book.sections.map((s) => [
+      `OEBPS/${s.file}`,
+      xhtml({ title: s.title, lang: book.lang, dir: s.dir ?? book.dir ?? null, css: book.css ? 'style.css' : null, body: s.body }),
+    ]),
+    ...(book.css ? [['OEBPS/style.css', book.css]] : []),
+  ];
+  return zipStored(files);
+}
+
+// ─── Spanish ─────────────────────────────────────────────────────────
+
+export const SPANISH_CHAPTER_ONE = [
+  'Marta vivía en una casa pequeña junto al río. Cada mañana abría la ventana y miraba el agua, que corría despacio entre las piedras. La casa tenía un jardín con flores amarillas y un árbol viejo que daba sombra en verano.',
+  'Su hermano Tomás hablaba poco. Pasaba las tardes en el taller, donde arreglaba relojes antiguos para los vecinos del pueblo. Cuando Marta le preguntaba por su trabajo, él sonreía y le enseñaba una rueda diminuta o un muelle brillante.',
+  'Un día de otoño llegó una carta sin remitente. Marta la encontró en la puerta de la casa, debajo de una piedra blanca. El sobre estaba húmedo y la letra era elegante, casi demasiado cuidadosa.',
+  'Tomás leyó la carta dos veces en silencio. Después la dobló, la guardó en el bolsillo de su chaqueta y salió al jardín sin decir nada. Marta lo siguió con la mirada desde la cocina.',
+  'Aquella noche cenaron sopa de verduras y pan caliente. Fuera soplaba el viento y las ramas del árbol golpeaban el tejado. Tomás hablaba de cosas sin importancia: del precio de la harina, de un perro que había visto en la plaza, de la lluvia que vendría.',
+  'Marta no preguntó por la carta. Sabía que su hermano necesitaba tiempo, como los relojes que arreglaba, que solo funcionaban cuando cada pieza estaba en su sitio.',
+  'A medianoche oyó pasos en la escalera. Se levantó, encendió una vela y bajó despacio. La puerta de la casa estaba abierta y el jardín brillaba bajo la luna.',
+  'En el camino que bajaba hacia el río vio una figura con una linterna. Era Tomás, y caminaba deprisa, como si alguien lo esperara al otro lado del puente.',
+];
+
+const SPANISH_CHAPTER_TWO = [
+  'Marta se puso el abrigo y salió detrás de él. El aire olía a tierra mojada y a leña quemada. Las calles del pueblo dormían con las ventanas cerradas.',
+  'Cuando llegó al puente, Tomás ya estaba en la otra orilla, hablando con un hombre alto que llevaba un sombrero gris. Los dos miraban un papel a la luz de la linterna.',
+  'Ella se escondió detrás de un muro de piedra. No entendía las palabras, pero el tono era serio, y el hombre del sombrero hablaba más que su hermano.',
+  'Al cabo de un rato el hombre le dio a Tomás una caja de madera. Tomás la abrió, miró dentro y asintió. Luego se despidieron con un apretón de manos.',
+  'Marta volvió corriendo antes que él. Se metió en la cama con el corazón acelerado y fingió dormir cuando oyó la puerta.',
+  'Por la mañana la caja estaba sobre la mesa del taller, cerrada con una pequeña llave de bronce. Tomás desayunó deprisa y no dijo nada del puente.',
+  'Durante tres días Marta esperó una explicación. Su hermano trabajaba hasta tarde, comía poco y miraba a menudo por la ventana, como quien espera una visita.',
+];
+
+const SPANISH_CHAPTER_THREE = [
+  'Una semana después partieron hacia la montaña. Tomás cargaba la caja en una mochila y Marta llevaba el mapa que el desconocido había dibujado.',
+  'Subieron por un sendero estrecho entre pinos. Arriba la nieve cubría las rocas y un lobo aullaba a lo lejos.',
+  'En la cima encontraron una cabaña abandonada. Dentro había un reloj enorme, parado a las tres y cuarto.',
+  'Tomás sacó de la caja una llave dorada y la metió en el reloj. Las agujas temblaron, avanzaron un minuto y se detuvieron otra vez.',
+  'Afuera empezó a nevar con fuerza. Los hermanos encendieron un fuego con ramas secas y esperaron, sentados en el suelo de madera, a que el reloj volviera a moverse.',
+  'Al amanecer el reloj dio cuatro campanadas. Una puerta escondida en la pared se abrió despacio y dejó ver una escalera que bajaba hacia la oscuridad.',
+  'Marta tomó la linterna y Tomás la caja vacía. Bajaron juntos, contando los escalones en voz baja, hasta que dejaron de oír el viento.',
+];
+
+function spanish() {
+  return epub({
+    id: 'e2e-es-0001',
+    title: 'El reloj de la montaña',
+    author: 'Prueba E2E',
+    lang: 'es',
+    sections: [
+      {
+        file: 'c1.xhtml',
+        title: 'Capítulo uno',
+        body: `<h2 id="cap1">Capítulo uno: La casa del río</h2>\n${paragraphs(SPANISH_CHAPTER_ONE)}`,
+      },
+      {
+        file: 'c2.xhtml',
+        title: 'Capítulos dos y tres',
+        body: `<h2 id="cap2">Capítulo dos: El puente</h2>\n${paragraphs(SPANISH_CHAPTER_TWO)}\n<h2 id="cap3">Capítulo tres: La montaña</h2>\n${paragraphs(SPANISH_CHAPTER_THREE)}`,
+      },
+    ],
+    toc: [
+      { label: 'La casa del río', href: 'c1.xhtml' },
+      { label: 'El puente', href: 'c2.xhtml#cap2' },
+      { label: 'La montaña', href: 'c2.xhtml#cap3' },
+    ],
+  });
+}
+
+/** Words that occur only in chapter 3 of the Spanish book, and only in chapter 2. */
+export const ONLY_IN_CHAPTER_THREE = ['nieve', 'lobo', 'pinos', 'cabaña'];
+export const ONLY_IN_CHAPTER_TWO = ['sombrero', 'abrigo', 'bronce'];
+
+// ─── Arabic ──────────────────────────────────────────────────────────
+
+const ARABIC = [
+  'كان الولد يجلس في الحديقة كل صباح. ينظر إلى الأشجار ويستمع إلى الطيور. في يده كتاب قديم، وعلى الطاولة فنجان من الشاي.',
+  'قالت أمه إن الكتاب كان لجده. كان الجد يقرأ فيه كل مساء قبل النوم، ويكتب ملاحظات صغيرة على الهوامش.',
+  'في يوم من الأيام وجد الولد ورقة بين الصفحات. كانت الورقة صفراء ومطوية مرتين، وعليها خريطة لمدينة بعيدة.',
+  'سأل الولد أمه عن المدينة، فقالت إنها لا تعرفها. لكنها تذكرت أن الجد سافر مرة إلى الجنوب عندما كان شابا.',
+  'في المساء جلس الولد قرب النافذة وفتح الخريطة على ركبتيه. رأى نهرا طويلا وجبلين وطريقا يمر بين القرى.',
+  'قرر أن يسأل جاره العجوز، فهو يعرف كل المدن القديمة. ابتسم الجار حين رأى الخريطة وقال إنه زار تلك المدينة منذ زمن بعيد.',
+];
+
+function arabic() {
+  const body = `<h2>الفصل الأول: الخريطة</h2>\n${paragraphs([...ARABIC, ...ARABIC, ...ARABIC])}`;
+  return epub({
+    id: 'e2e-ar-0001',
+    title: 'الخريطة القديمة',
+    author: 'اختبار',
+    lang: 'ar',
+    dir: 'rtl',
+    spineDir: 'rtl',
+    sections: [{ file: 'c1.xhtml', title: 'الفصل الأول', body }],
+    toc: [{ label: 'الفصل الأول', href: 'c1.xhtml' }],
+  });
+}
+
+// ─── Japanese, vertical ──────────────────────────────────────────────
+
+const JAPANESE = [
+  '朝の駅はいつも静かだった。私は毎日同じ電車に乗って、町の図書館へ通っていた。窓の外には川が流れ、遠くに山が見えた。',
+  'ある日、隣の席に<ruby>老人<rt>ろうじん</rt></ruby>が座った。彼は古い<ruby>地図<rt>ちず</rt></ruby>を広げて、小さな声で駅の名前を読んでいた。',
+  '電車が橋を渡るとき、老人は地図の上の一点を指さした。そこには知らない村の名前が書いてあった。',
+  '私は思わず、その村はどこにあるのですかと尋ねた。老人は笑って、昔はこの線の終点だったと答えた。',
+  '次の駅で老人は降りた。地図は座席の上に残されていた。私はそれを拾い、次の日に返そうと思った。',
+  'けれども、それから老人を見ることはなかった。地図は今も私の机の<ruby>引出<rt>ひきだ</rt></ruby>しの中にある。',
+];
+
+function japanese() {
+  const body = `<h2>第一章　朝の駅</h2>\n${paragraphs(Array.from({ length: 8 }, () => JAPANESE).flat())}`;
+  return epub({
+    id: 'e2e-ja-0001',
+    title: '駅の地図',
+    author: 'テスト',
+    lang: 'ja',
+    spineDir: 'rtl',
+    css: 'html { writing-mode: vertical-rl; -epub-writing-mode: vertical-rl; }\nbody { margin: 0; }\n',
+    sections: [{ file: 'c1.xhtml', title: '第一章', body }],
+    toc: [{ label: '第一章　朝の駅', href: 'c1.xhtml' }],
+  });
+}
+
+// ─── Large ───────────────────────────────────────────────────────────
+
+/** Paragraphs repeated until the section has about `words` words. */
+function largeBody(words) {
+  const source = [...SPANISH_CHAPTER_ONE, ...SPANISH_CHAPTER_TWO, ...SPANISH_CHAPTER_THREE];
+  const out = [];
+  let count = 0;
+  for (let i = 0; count < words; i++) {
+    const p = source[i % source.length];
+    out.push(p);
+    count += p.split(/\s+/).length;
+  }
+  return { html: paragraphs(out), count };
+}
+
+export const LARGE_WORDS = 30_000;
+
+function large() {
+  const big = largeBody(LARGE_WORDS);
+  return epub({
+    id: 'e2e-es-large',
+    title: 'El libro largo',
+    author: 'Prueba E2E',
+    lang: 'es',
+    sections: [
+      { file: 'intro.xhtml', title: 'Introducción', body: `<h2>Introducción</h2>\n${paragraphs(SPANISH_CHAPTER_ONE.slice(0, 2))}` },
+      { file: 'big.xhtml', title: 'La parte larga', body: `<h2 id="larga">La parte larga</h2>\n${big.html}` },
+    ],
+    toc: [
+      { label: 'Introducción', href: 'intro.xhtml' },
+      { label: 'La parte larga', href: 'big.xhtml' },
+    ],
+  });
+}
+
+/** Write the books into dir; returns their paths. */
+export function writeBooks(dir) {
+  mkdirSync(dir, { recursive: true });
+  const books = { spanish: spanish(), arabic: arabic(), japanese: japanese(), large: large() };
+  const paths = {};
+  for (const [name, bytes] of Object.entries(books)) {
+    paths[name] = join(dir, `${name}.epub`);
+    writeFileSync(paths[name], bytes);
+  }
+  return paths;
+}

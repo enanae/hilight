@@ -1,0 +1,408 @@
+/**
+ * One browser tab, driven over the DevTools protocol, with the helpers the
+ * tests use. Input goes through Input.dispatchMouseEvent / dispatchTouchEvent,
+ * so the browser hit-tests, fires pointer and click events and runs its own
+ * gesture handling as it does for a person.
+ */
+import { writeFileSync } from 'node:fs';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { answerRequest } from './network.mjs';
+
+/** Helpers installed in every document of the tab, as window.__e2e. Kept small: tests do their own reading. */
+const PAGE_HELPERS = `(() => {
+  const h = {
+    host: () => document.querySelector('.epub-scroller > div'),
+    root: () => h.host()?.shadowRoot ?? null,
+    content: () => h.root()?.querySelector('.book-content') ?? null,
+    scroller: () => document.querySelector('.epub-scroller'),
+    /** Word spans (first pieces), optionally only those whose text is exactly text. */
+    words: (text) => {
+      const all = [...(h.root()?.querySelectorAll('.hl-word:not([data-cont])') ?? [])];
+      return text === undefined ? all : all.filter((s) => s.textContent === text);
+    },
+    rect: (el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height, x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    },
+    /** Whether the element's box is inside the scroller's box (wholly, or partly with partly = true). */
+    inView: (el, partly = false) => {
+      const b = h.scroller().getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) return false;
+      return partly
+        ? r.bottom > b.top && r.top < b.bottom && r.right > b.left && r.left < b.right
+        : r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && r.left >= b.left - 1 && r.right <= b.right + 1;
+    },
+    firstVisible: () => h.words().find((s) => h.inView(s, true)) ?? null,
+    /** The numbers of the count bar: unknown, learning, known. */
+    counts: () => {
+      const n = (sel) => Number((document.querySelector(sel)?.textContent ?? '').replace(/[^0-9]/g, ''));
+      return { unknown: n('#bottom-bar .stat-unknown'), learning: n('#bottom-bar .stat-learning'), known: n('#bottom-bar .stat-known') };
+    },
+    levelsOf: (word) => h.words().filter((s) => s.dataset.word === word).map((s) => s.dataset.level),
+    visible: (el) => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return r.width > 0 && r.height > 0 && style.visibility !== 'hidden' && style.display !== 'none';
+    },
+    /** A visible button whose accessible name (aria-label, else text) is name, or contains it with partial = true. */
+    button: (name, within = document, partial = false) => {
+      const scope = typeof within === 'string' ? document.querySelector(within) : within;
+      const label = (b) => (b.getAttribute('aria-label') ?? b.textContent ?? '').replace(/\\s+/g, ' ').trim();
+      const buttons = [...(scope?.querySelectorAll('button, [role="button"], [role="switch"]') ?? [])].filter(h.visible);
+      return buttons.find((b) => label(b) === name) ?? (partial ? buttons.find((b) => label(b).includes(name)) : null) ?? null;
+    },
+    popup: () => document.querySelector('.hl-popup[role="dialog"]'),
+    busy: () => document.querySelector('.hl-loading-overlay.visible') !== null,
+  };
+  Object.defineProperty(window, '__e2e', { value: h, configurable: true });
+})();`;
+
+const KEYS = {
+  Tab: { code: 'Tab', keyCode: 9 },
+  Enter: { code: 'Enter', keyCode: 13, text: '\r' },
+  Escape: { code: 'Escape', keyCode: 27 },
+  ' ': { code: 'Space', keyCode: 32, text: ' ' },
+  Space: { key: ' ', code: 'Space', keyCode: 32, text: ' ' },
+  ArrowLeft: { code: 'ArrowLeft', keyCode: 37 },
+  ArrowUp: { code: 'ArrowUp', keyCode: 38 },
+  ArrowRight: { code: 'ArrowRight', keyCode: 39 },
+  ArrowDown: { code: 'ArrowDown', keyCode: 40 },
+  Backspace: { code: 'Backspace', keyCode: 8 },
+};
+
+function keyInfo(name) {
+  if (KEYS[name]) return { key: KEYS[name].key ?? name, ...KEYS[name] };
+  if (name.length === 1) {
+    const upper = name.toUpperCase();
+    const isLetter = /[A-Z]/.test(upper);
+    const isDigit = /[0-9]/.test(name);
+    return {
+      key: name,
+      code: isLetter ? `Key${upper}` : isDigit ? `Digit${name}` : '',
+      keyCode: isLetter || isDigit ? upper.charCodeAt(0) : 0,
+      text: name,
+    };
+  }
+  throw new Error(`key(): unknown key ${name}`);
+}
+
+export class Page {
+  /**
+   * @param {import('./cdp.mjs').Connection} connection
+   * @param {{ targetId: string, sessionId: string, mobile: boolean, width: number, height: number, origin: string, fixtures: object }} options
+   */
+  constructor(connection, { targetId, sessionId, mobile, width, height, origin, fixtures }) {
+    this.connection = connection;
+    this.targetId = targetId;
+    this.session = connection.session(sessionId);
+    this.mobile = mobile;
+    this.width = width;
+    this.height = height;
+    this.origin = origin;
+    this.fixtures = fixtures;
+    /** Console errors, uncaught exceptions and error log entries, in order. */
+    this.errors = [];
+    /** External requests that no canned answer covered; they were failed. */
+    this.unexpectedRequests = [];
+    /** Every intercepted request URL, for debugging. */
+    this.requests = [];
+  }
+
+  /** Set up emulation, interception and logging. Called by the runner. */
+  async init() {
+    const { session } = this;
+    session.on('Runtime.consoleAPICalled', (event) => {
+      if (event.type !== 'error' && event.type !== 'assert') return;
+      const text = event.args.map((arg) => arg.value ?? arg.description ?? arg.type).join(' ');
+      this.errors.push(`console.${event.type}: ${text}`);
+    });
+    session.on('Runtime.exceptionThrown', ({ exceptionDetails: d }) => {
+      this.errors.push(`uncaught: ${d.exception?.description ?? d.text} (${d.url ?? ''}:${d.lineNumber})`);
+    });
+    session.on('Log.entryAdded', ({ entry }) => {
+      if (entry.level === 'error') this.errors.push(`log: ${entry.text} ${entry.url ?? ''}`.trim());
+    });
+    session.on('Fetch.requestPaused', (event) => {
+      this.requests.push(event.request.url);
+      answerRequest(session, event, { origin: this.origin, fixtures: this.fixtures, unexpected: this.unexpectedRequests }).catch((error) => {
+        // The tab may have closed meanwhile.
+        if (!String(error).includes('closed')) this.errors.push(`interception: ${error.message}`);
+      });
+    });
+    await Promise.all([
+      session.send('Page.enable'),
+      session.send('Runtime.enable'),
+      session.send('Log.enable'),
+      session.send('Network.enable'),
+      session.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] }),
+      session.send('Page.addScriptToEvaluateOnNewDocument', { source: PAGE_HELPERS }),
+      session.send('Emulation.setDeviceMetricsOverride', {
+        width: this.width,
+        height: this.height,
+        deviceScaleFactor: this.mobile ? 2 : 1,
+        mobile: this.mobile,
+      }),
+      // The tab behaves as focused, as the one a person is using does (focus events, :focus-visible, key input).
+      session.send('Emulation.setFocusEmulationEnabled', { enabled: true }),
+      session.send('Emulation.setTouchEmulationEnabled', { enabled: this.mobile, maxTouchPoints: this.mobile ? 5 : 1 }),
+      // Paging and review scroll instantly, so a test reads positions once the scroll is done.
+      session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }),
+    ]);
+  }
+
+  // ─── Navigation and evaluation ─────────────────────────────────────
+
+  /** Load a URL and wait for its load event. */
+  async goto(url, { timeout = 15_000 } = {}) {
+    const loaded = this.session.once('Page.loadEventFired', { timeout });
+    const result = await this.session.send('Page.navigate', { url });
+    if (result.errorText) throw new Error(`goto ${url}: ${result.errorText}`);
+    await loaded;
+  }
+
+  async reload({ timeout = 15_000 } = {}) {
+    const loaded = this.session.once('Page.loadEventFired', { timeout });
+    await this.session.send('Page.reload', { ignoreCache: false });
+    await loaded;
+  }
+
+  /**
+   * Run code in the page and return its (JSON) value; promises are awaited.
+   * A function is called with the extra arguments, which must be JSON.
+   */
+  async evaluate(fnOrString, ...args) {
+    const expression =
+      typeof fnOrString === 'function' ? `(${fnOrString})(...${JSON.stringify(args)})` : String(fnOrString);
+    const { result, exceptionDetails } = await this.session.send('Runtime.evaluate', {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+    });
+    if (exceptionDetails) {
+      throw new Error(`evaluate failed: ${exceptionDetails.exception?.description ?? exceptionDetails.text}`);
+    }
+    return result.value;
+  }
+
+  /** Poll fnOrString in the page until it returns a truthy value, which is returned. */
+  async waitFor(fnOrString, { timeout = 5000, interval = 50, message = '' } = {}, ...args) {
+    const deadline = Date.now() + timeout;
+    let last;
+    for (;;) {
+      try {
+        last = await this.evaluate(fnOrString, ...args);
+        if (last) return last;
+      } catch (error) {
+        // The document may be between two loads.
+        last = error.message;
+      }
+      if (Date.now() > deadline) {
+        const what = message || (typeof fnOrString === 'function' ? fnOrString.toString().slice(0, 160) : fnOrString);
+        throw new Error(`waitFor timed out after ${timeout} ms: ${what} (last value: ${JSON.stringify(last)})`);
+      }
+      await sleep(interval);
+    }
+  }
+
+  // ─── Input ─────────────────────────────────────────────────────────
+
+  async mouse(type, x, y, extra = {}) {
+    await this.session.send('Input.dispatchMouseEvent', { type, x, y, ...extra });
+  }
+
+  async touch(type, points) {
+    // Without focus emulation (see init), Chrome stopped acknowledging touch events after a key event: fail clearly if that comes back.
+    let timer;
+    const stuck = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`Chrome did not acknowledge ${type} within 5 s (is the tab's focus emulation on?)`)), 5000);
+    });
+    try {
+      await Promise.race([this.session.send('Input.dispatchTouchEvent', { type, touchPoints: points }), stuck]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** A click: a finger tap on a phone-size page, a left mouse click otherwise. */
+  async click(x, y, { pointer = this.mobile ? 'touch' : 'mouse' } = {}) {
+    if (pointer === 'touch') {
+      await this.touch('touchStart', [{ x, y }]);
+      await sleep(30);
+      await this.touch('touchEnd', []);
+    } else {
+      await this.mouse('mouseMoved', x, y);
+      await this.mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 });
+      await this.mouse('mouseReleased', x, y, { button: 'left', buttons: 0, clickCount: 1 });
+    }
+    // Let the click's handlers run.
+    await sleep(60);
+  }
+
+  /** Hold a finger (phone size) or the left button (desktop) still for ms. */
+  async longPress(x, y, { ms = 700, pointer = this.mobile ? 'touch' : 'mouse' } = {}) {
+    if (pointer === 'touch') {
+      await this.touch('touchStart', [{ x, y }]);
+      await sleep(ms);
+      await this.touch('touchEnd', []);
+    } else {
+      await this.mouse('mouseMoved', x, y);
+      await this.mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 });
+      await sleep(ms);
+      await this.mouse('mouseReleased', x, y, { button: 'left', buttons: 0, clickCount: 1 });
+    }
+    await sleep(60);
+  }
+
+  async rightClick(x, y) {
+    await this.mouse('mouseMoved', x, y);
+    await this.mouse('mousePressed', x, y, { button: 'right', buttons: 2, clickCount: 1 });
+    await this.mouse('mouseReleased', x, y, { button: 'right', buttons: 0, clickCount: 1 });
+    await sleep(60);
+  }
+
+  /** Press and release a key: "Tab", "Enter", "Escape", "ArrowLeft", " " or a single character. */
+  async key(name, { shift = false } = {}) {
+    const info = keyInfo(name);
+    const modifiers = shift ? 8 : 0;
+    const common = { key: info.key, code: info.code, windowsVirtualKeyCode: info.keyCode, nativeVirtualKeyCode: info.keyCode, modifiers };
+    await this.session.send('Input.dispatchKeyEvent', { type: info.text ? 'keyDown' : 'rawKeyDown', ...common, text: info.text, unmodifiedText: info.text });
+    await this.session.send('Input.dispatchKeyEvent', { type: 'keyUp', ...common });
+    await sleep(40);
+  }
+
+  /** The centre of the first visible button with this accessible name (see PAGE_HELPERS.button), or null. */
+  async buttonCenter(name, { within = null, partial = false } = {}) {
+    return this.evaluate(
+      (n, w, p) => {
+        const b = window.__e2e.button(n, w ?? document, p);
+        return b ? window.__e2e.rect(b) : null;
+      },
+      name,
+      within,
+      partial,
+    );
+  }
+
+  /** Click the button with this accessible name; fails when there is none on screen. */
+  async clickButton(name, options = {}) {
+    const rect = await this.waitFor(
+      (n, w, p) => {
+        const b = window.__e2e.button(n, w ?? document, p);
+        return b ? window.__e2e.rect(b) : null;
+      },
+      { timeout: options.timeout ?? 5000, message: `a visible button named "${name}"` },
+      name,
+      options.within ?? null,
+      options.partial ?? false,
+    );
+    await this.click(rect.x, rect.y, options);
+  }
+
+  // ─── The reader ────────────────────────────────────────────────────
+
+  /**
+   * The on-screen rectangle of the nth (0-based) word span whose text is
+   * `text`, inside the reader's shadow root; null when there is none.
+   * With scroll = true it is first scrolled into the middle of the reader.
+   */
+  async wordRect(text, nth = 0, { scroll = false } = {}) {
+    return this.evaluate(
+      (t, n, s) => {
+        const span = window.__e2e.words(t)[n];
+        if (!span) return null;
+        if (s && !window.__e2e.inView(span)) span.scrollIntoView({ block: 'center' });
+        return { ...window.__e2e.rect(span), word: span.dataset.word, level: span.dataset.level };
+      },
+      text,
+      nth,
+      scroll,
+    );
+  }
+
+  /** Give a file input files from disk, as choosing them in the file dialog does (input and change events fire). */
+  async setInputFiles(selector, files) {
+    const { result } = await this.session.send('Runtime.evaluate', { expression: `document.querySelector(${JSON.stringify(selector)})` });
+    if (!result.objectId) throw new Error(`setInputFiles: no element matches ${selector}`);
+    await this.session.send('DOM.setFileInputFiles', { files, objectId: result.objectId });
+    await this.session.send('Runtime.releaseObject', { objectId: result.objectId });
+  }
+
+  /** Open an epub through the app's own file input and wait for its words to be shown. */
+  async openBook(path, { timeout = 15_000 } = {}) {
+    await this.setInputFiles('input[type="file"][accept*=".epub"]', [path]);
+    await this.waitForBook({ timeout });
+  }
+
+  /** Wait until the reader shows a section with words and is not loading. */
+  async waitForBook({ timeout = 15_000 } = {}) {
+    await this.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout, message: 'the book shown with word spans' });
+  }
+
+  /**
+   * Close the definition popup by a tap outside it, on a word on screen away
+   * from it. Returns that word; the app swallows the tap's click, so its level
+   * should not change (checked by the caller if it matters).
+   */
+  async tapOutsidePopup() {
+    const target = await this.evaluate(() => {
+      const h = window.__e2e;
+      const p = h.popup().getBoundingClientRect();
+      const span = h.words().find((s) => {
+        if (!h.inView(s)) return false;
+        const r = s.getBoundingClientRect();
+        return r.bottom < p.top - 20 || r.top > p.bottom + 20;
+      });
+      return span ? { ...h.rect(span), index: h.words().indexOf(span), level: span.dataset.level } : null;
+    });
+    if (!target) throw new Error('tapOutsidePopup: no word on screen outside the popup');
+    await this.click(target.x, target.y);
+    await this.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed by a tap outside it' });
+    return target;
+  }
+
+  async counts() {
+    return this.evaluate(() => window.__e2e.counts());
+  }
+
+  // ─── Browser state ─────────────────────────────────────────────────
+
+  async setOffline(offline) {
+    await this.session.send('Network.emulateNetworkConditions', {
+      offline,
+      latency: 0,
+      downloadThroughput: -1,
+      uploadThroughput: -1,
+    });
+  }
+
+  /** Clear everything the origin stored: IndexedDB, localStorage, caches, service workers, cookies. */
+  async clearStorage() {
+    await this.session.send('Storage.clearDataForOrigin', { origin: this.origin, storageTypes: 'all' });
+  }
+
+  /** Let downloads go into dir without asking. */
+  async allowDownloads(dir) {
+    await this.connection.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir, eventsEnabled: true });
+  }
+
+  async screenshot(path) {
+    const { data } = await this.session.send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(path, Buffer.from(data, 'base64'));
+  }
+
+  /** The JS heap in use, after a garbage collection, in bytes; and the DOM node count. */
+  async memory() {
+    await this.session.send('HeapProfiler.collectGarbage').catch(() => {});
+    const { usedSize, totalSize } = await this.session.send('Runtime.getHeapUsage');
+    await this.session.send('Performance.enable');
+    const { metrics } = await this.session.send('Performance.getMetrics');
+    const metric = (name) => metrics.find((m) => m.name === name)?.value;
+    return { usedSize, totalSize, nodes: metric('Nodes'), jsHeapUsed: metric('JSHeapUsedSize') };
+  }
+
+  async close() {
+    await this.connection.send('Target.closeTarget', { targetId: this.targetId }).catch(() => {});
+  }
+}

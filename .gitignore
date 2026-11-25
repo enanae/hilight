@@ -102,3 +102,6 @@ dist
 
 # TernJS port file
 .tern-port
+
+# End-to-end test builds, screenshots and logs
+e2e/.artifacts/
