@@ -17,7 +17,9 @@ export function TocPanel() {
   const open = panel.value === 'toc';
   const book = reader.book.value;
   const toc = book?.toc ?? [];
-  const currentPath = pathTo(toc, reader.sectionIndex.value);
+  // The entry last chosen here: several entries can share a section, and this tells them apart.
+  const chosen = useRef<{ toc: TocItem[]; path: number[] } | null>(null);
+  const currentPath = pathTo(toc, reader.sectionIndex.value, chosen.current?.toc === toc ? chosen.current.path : null);
   const currentKey = currentPath?.join('/') ?? null;
 
   // Keyed by the toc, so another book starts from its own initial state.
@@ -59,7 +61,16 @@ export function TocPanel() {
       </div>
       {book && <SectionSlider book={book} />}
       <ul ref={list} class={nested ? 'toc-list nested' : 'toc-list'}>
-        <TocEntries items={toc} path="" depth={0} nested={nested} currentKey={currentKey} expanded={expanded} toggle={toggle} />
+        <TocEntries
+          items={toc}
+          path=""
+          depth={0}
+          nested={nested}
+          currentKey={currentKey}
+          expanded={expanded}
+          toggle={toggle}
+          choose={(key) => (chosen.current = { toc, path: key.split('/').map(Number) })}
+        />
       </ul>
     </div>
   );
@@ -69,6 +80,9 @@ export function TocPanel() {
 function SectionSlider({ book }: { book: Book }) {
   const [target, setTarget] = useState<number | null>(null);
   const shown = target ?? reader.sectionIndex.value + 1;
+  // The slider counts spine sections, which front matter and split files keep from matching the book's chapter numbers.
+  const entryPath = pathTo(book.toc, shown - 1, null);
+  const entryLabel = entryPath && entryAt(book.toc, entryPath)?.label.trim();
 
   return (
     <label class="toc-slider">
@@ -92,26 +106,48 @@ function SectionSlider({ book }: { book: Book }) {
           void reader.goTo({ sectionIndex: number - 1, fragment: null }).then(() => setTarget((t) => (t === number ? null : t)));
         }}
       />
+      {entryLabel && <span class="toc-slider-entry">{entryLabel}</span>}
     </label>
   );
 }
 
-/** The path (child indices from the top) of the last entry, in reading order, whose section is at or before the shown one. */
-function pathTo(items: TocItem[], sectionIndex: number): number[] | null {
-  let best: number[] | null = null;
-  let bestAt = -1;
+function entryAt(items: TocItem[], path: number[]): TocItem | undefined {
+  const [i, ...rest] = path;
+  const item = i === undefined ? undefined : items[i];
+  return item && rest.length > 0 ? entryAt(item.children, rest) : item;
+}
+
+/**
+ * The path (child indices from the top) of the entry for the shown section.
+ * The entry last chosen, while its section is shown. Otherwise, when entries
+ * point into the shown section, the first of them in reading order (the
+ * section's top is nearest to it); of entries at that same place the last,
+ * which is the most deeply nested. Otherwise the last entry in reading order
+ * whose section is the nearest before the shown one.
+ */
+function pathTo(items: TocItem[], sectionIndex: number, chosen: number[] | null): number[] | null {
+  const entries: { path: number[]; at: number; fragment: string | null }[] = [];
   const visit = (list: TocItem[], path: number[]) => {
     list.forEach((item, i) => {
       const here = [...path, i];
-      const at = item.location?.sectionIndex;
-      if (at !== undefined && at <= sectionIndex && bestAt <= at) {
-        best = here;
-        bestAt = at;
-      }
+      if (item.location) entries.push({ path: here, at: item.location.sectionIndex, fragment: item.location.fragment });
       visit(item.children, here);
     });
   };
   visit(items, []);
+
+  const key = chosen?.join('/');
+  if (entries.some((e) => e.at === sectionIndex && e.path.join('/') === key)) return chosen;
+  const here = entries.filter((e) => e.at === sectionIndex);
+  if (here.length > 0) return here.filter((e) => e.fragment === here[0]!.fragment).at(-1)!.path;
+  let best: number[] | null = null;
+  let bestAt = -1;
+  for (const { path, at } of entries) {
+    if (at < sectionIndex && bestAt <= at) {
+      best = path;
+      bestAt = at;
+    }
+  }
   return best;
 }
 
@@ -141,9 +177,11 @@ interface EntriesProps {
   currentKey: string | null;
   expanded: ReadonlySet<string>;
   toggle: (key: string) => void;
+  /** Called with an entry's key when the reader goes there from the panel. */
+  choose: (key: string) => void;
 }
 
-function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle }: EntriesProps) {
+function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle, choose }: EntriesProps) {
   return (
     <>
       {items.map((item, i) => {
@@ -176,6 +214,7 @@ function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle }
                 disabled={!location}
                 onClick={() => {
                   if (!location) return;
+                  choose(key);
                   panel.value = null;
                   void reader.goTo(location);
                 }}
@@ -193,6 +232,7 @@ function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle }
                   currentKey={currentKey}
                   expanded={expanded}
                   toggle={toggle}
+                  choose={choose}
                 />
               </ul>
             )}

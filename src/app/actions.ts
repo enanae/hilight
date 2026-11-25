@@ -1,9 +1,10 @@
 /** The operations behind the buttons and shortcuts. */
-import { effect, untracked } from '@preact/signals';
+import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
 import { createReader } from '../reader/reader';
-import { normalizeWord } from '../text/tokenizer';
+import { textRuns } from '../text/blocks';
+import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import type { Book, Level } from '../types';
 import { clearBook, loadBook, saveBook, saveBookPosition } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
@@ -24,12 +25,18 @@ import {
   showError,
   showNotice,
   showUndo,
+  verticalText,
   vocabularyVersion,
   wordSplitting,
   type DefinitionPopup,
+  type WordContext,
 } from './state';
 
-export const reader = createReader({ vocabulary, onDefine: defineWord });
+export const reader = createReader({
+  vocabulary,
+  onDefine: defineWord,
+  verticalText: computed(() => verticalText.value === 'book'),
+});
 
 // When the shown language's analyser is loaded or unloaded, split the shown section again in place.
 effect(() => {
@@ -140,6 +147,8 @@ async function showBook(book: Book, at?: { sectionIndex: number; scrollFraction:
   panel.value = null;
   definition.value = null;
   await reader.open(book, language.value, at);
+  // The panel may have been opened while the book was loading.
+  panel.value = null;
   // A phone has no room for the toolbars.
   if (window.matchMedia('(max-width: 600px)').matches) focusMode.value = true;
   // The book is shown with the browser's splitting until the analyser, if any, has loaded.
@@ -190,13 +199,75 @@ export function defineWord(span: HTMLElement): void {
   const popup: Omit<DefinitionPopup, 'result'> = { word, anchor: span.getBoundingClientRect() };
   if (normalizeWord(printed, language.value) !== word) popup.printed = printed;
   if (reading) popup.reading = reading;
+  if (popup.printed !== undefined && reading) {
+    const wordReading = readingOf(word);
+    if (wordReading && wordReading !== word) popup.wordReading = wordReading;
+  }
   if (gloss) {
     popup.gloss = gloss;
     const source = GLOSS_SOURCES[language.value.toLowerCase().split('-')[0] ?? ''];
     if (source) popup.glossSource = source;
   }
   if (lookup && lookup !== word) popup.lookup = lookup;
+  const parts = pieces.find((piece) => piece.dataset.parts)?.dataset.parts?.split(' ');
+  if (parts && parts.length > 1) popup.parts = parts;
+  const context = wordContext(pieces);
+  if (context) popup.context = context;
   showDefinition(popup, false);
+}
+
+/** How much of the block's text around a word WordContext keeps. */
+const CONTEXT_CHARS = 40;
+
+/**
+ * The word's place in its block of text (see textRuns): the text around it
+ * and the words before and after it. Null when its text is not found there.
+ */
+function wordContext(pieces: HTMLElement[]): WordContext | null {
+  const firstNode = pieces[0]?.firstChild;
+  if (!(firstNode instanceof Text)) return null;
+  const run = textRuns(firstNode.getRootNode()).find((r) => r.nodes.includes(firstNode));
+  if (!run) return null;
+  // The words of the block, each with its pieces' text nodes and where it starts and ends in run.text.
+  const words: { printed: string; start: number; end: number; nodes: Text[] }[] = [];
+  let lastSpan: HTMLElement | null = null;
+  run.nodes.forEach((node, i) => {
+    const span = node.parentElement;
+    if (!span?.classList.contains('hl-word')) return;
+    const start = run.offsets[i]!;
+    const last = words.at(-1);
+    const continues = span.dataset.cont !== undefined && lastSpan?.dataset.word === span.dataset.word;
+    lastSpan = span;
+    if (last && continues) {
+      last.printed += node.data;
+      last.end = start + node.data.length;
+      last.nodes.push(node);
+    } else {
+      words.push({ printed: node.data, start, end: start + node.data.length, nodes: [node] });
+    }
+  });
+  const index = words.findIndex((word) => word.nodes.includes(firstNode));
+  const word = words[index];
+  if (!word) return null;
+  const context: WordContext = {
+    printed: word.printed,
+    before: run.text.slice(Math.max(0, word.start - CONTEXT_CHARS), word.start),
+    after: run.text.slice(word.end, word.end + CONTEXT_CHARS),
+  };
+  const previous = words[index - 1];
+  const next = words[index + 1];
+  if (previous) context.previous = { printed: previous.printed, between: run.text.slice(previous.end, word.start) };
+  if (next) context.next = { printed: next.printed, between: run.text.slice(word.end, next.start) };
+  const afterNext = words[index + 2];
+  if (next && afterNext) context.afterNext = { printed: afterNext.printed, between: run.text.slice(next.end, afterNext.start) };
+  return context;
+}
+
+/** How a dictionary form is read, from the language's analyser; undefined when it gives no reading for some part of it. */
+function readingOf(word: string): string | undefined {
+  if (!hasAnalyser(language.value)) return undefined;
+  const readings = tokenize(word, language.value).map((token) => (token.isWord ? token.reading : token.text));
+  return readings.every((reading) => reading !== undefined) ? readings.join('') : undefined;
 }
 
 /** The spans of the word the span is a piece of (see highlightWords), in order. */
@@ -214,22 +285,37 @@ function wordPieces(span: HTMLElement): HTMLElement[] {
 /** Look the word of the open definition popup up again, skipping the cache. */
 export function retryDefinition(): void {
   const popup = definition.value;
-  if (popup) showDefinition(popup, true);
+  if (!popup) return;
+  const { result: _result, partEntries: _parts, ...shown } = popup;
+  showDefinition(shown, true);
 }
 
-function showDefinition(shown: Omit<DefinitionPopup, 'result'>, fresh: boolean): void {
+function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, fresh: boolean): void {
   const popup: DefinitionPopup = { ...shown, result: null };
+  const lang = language.value;
   definition.value = popup;
-  lookupWord(language.value, popup.lookup ?? popup.word, { fresh }).then((result) => {
-    if (definition.value === popup) definition.value = { ...popup, result };
+  lookupWord(lang, popup.lookup ?? popup.word, { fresh }).then(async (result) => {
+    if (definition.value !== popup) return;
+    // A compound without an entry of its own: its parts usually have one.
+    if (!result.ok && result.reason === 'not-found' && popup.parts) {
+      const looked = await Promise.all(popup.parts.map((part) => lookupWord(lang, part, { fresh })));
+      if (definition.value !== popup) return;
+      const partEntries = looked.flatMap((part) => (part.ok ? [part.entry] : []));
+      definition.value = { ...popup, result, partEntries };
+      return;
+    }
+    definition.value = { ...popup, result };
   });
 }
 
+/** Only unknown words become known; words set to learning stay, so "tap what I do not know, then mark the rest" works. */
 export async function markChapterKnown(): Promise<void> {
   const lang = language.value;
-  const previous = await reader.markSectionKnown();
+  const { previous, kept } = await reader.markSectionKnown();
   if (previous.length === 0) return;
-  showUndo(`Marked ${previous.length} words as known`, () => vocabulary.set(lang, previous));
+  const words = previous.length === 1 ? '1 word' : `${previous.length.toLocaleString('en-US')} words`;
+  const keptNote = kept === 0 ? '' : `, ${kept === 1 ? '1 learning word' : `${kept.toLocaleString('en-US')} learning words`} kept`;
+  showUndo(`Marked ${words} as known${keptNote}`, () => vocabulary.set(lang, previous));
 }
 
 // ─── Review mode ─────────────────────────────────────────────────────

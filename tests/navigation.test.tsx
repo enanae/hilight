@@ -119,7 +119,7 @@ describe('chapter or section', () => {
     render(<Toolbar onOpenBook={() => {}} />);
     render(<BottomBar />);
     expect(screen.getByRole('button', { name: 'Mark known' }).title).toBe('Mark all words in this section as known (K)');
-    expect(screen.getByTitle('Unknown words in this section')).toBeTruthy();
+    expect(screen.getByTitle(/^Unknown words in this section/)).toBeTruthy();
     const markKnown = SHORTCUTS.find((s) => s.keys.includes('k'))!;
     expect(markKnown.help).toBe('Mark section as known');
     reader.book.value = chapters;

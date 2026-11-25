@@ -37,10 +37,15 @@ async function saveWords(entries: WordLevel[]): Promise<void> {
   await vocabulary.set('es', entries);
 }
 
-/** The level button of a listed word. */
+/** The button that opens a listed word. */
 function row(word: string): HTMLElement {
   const text = screen.getByText(word, { selector: '.vb-word-text' });
   return text.closest('button') as HTMLElement;
+}
+
+/** The status badge button of a listed word. */
+function statusButton(word: string): HTMLElement {
+  return screen.getByRole('button', { name: new RegExp(`^Status of ${word}: `) });
 }
 
 function filterButton(label: string): HTMLElement {
@@ -103,15 +108,30 @@ describe('VocabPanel with saved words', () => {
     await waitFor(() => expect(screen.getByText(/No words matching “xyz”/)).toBeTruthy());
   });
 
-  it('cycles the level when a row is clicked', async () => {
+  it('cycles the level when the status badge is clicked', async () => {
     await openPanel();
     await waitFor(() => row('perro'));
-    fireEvent.click(row('casa'));
+    expect(statusButton('casa').getAttribute('aria-label')).toBe('Status of casa: learning. Change');
+    fireEvent.click(statusButton('casa'));
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(2));
-    await waitFor(() => expect(row('casa').querySelector('.vb-badge')?.textContent).toBe('✓'));
-    fireEvent.click(row('perro'));
+    await waitFor(() => expect(statusButton('casa').querySelector('.vb-badge')?.textContent).toBe('✓'));
+    expect(statusButton('casa').getAttribute('aria-label')).toBe('Status of casa: known. Change');
+    fireEvent.click(statusButton('perro'));
     await waitFor(() => expect(vocabulary.level('es', 'perro')).toBe(0));
     await waitFor(() => expect(listedWords()).toEqual(['casa']));
+  });
+
+  it('opens and closes a row when its word is clicked, without changing the level', async () => {
+    await openPanel();
+    await waitFor(() => row('casa'));
+    expect(row('casa').getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(row('casa'));
+    await waitFor(() => expect(row('casa').getAttribute('aria-expanded')).toBe('true'));
+    expect(document.querySelector('.vb-word-detail')).toBeTruthy();
+    expect(vocabulary.level('es', 'casa')).toBe(1);
+    fireEvent.click(row('casa'));
+    await waitFor(() => expect(row('casa').getAttribute('aria-expanded')).toBe('false'));
+    expect(document.querySelector('.vb-word-detail')).toBeNull();
   });
 
   it('forgets all words, with undo', async () => {
@@ -133,6 +153,16 @@ describe('VocabPanel with saved words', () => {
     await waitFor(() => expect(listedWords()).toHaveLength(300));
     fireEvent.click(screen.getByText(/Show more/));
     await waitFor(() => expect(listedWords()).toHaveLength(600));
+  });
+
+  it('says how many words an import stored', async () => {
+    await openPanel();
+    const input = document.querySelector('.vocab-import-input') as HTMLInputElement;
+    const rows = [{ language: 'es', word: 'gato', level: 2 }, { language: 'es', word: 'luna', level: 1 }, { nope: true }];
+    fireEvent.change(input, { target: { files: [new File([JSON.stringify(rows)], 'v.json')] } });
+    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('Imported 2 words'));
+    fireEvent.change(input, { target: { files: [new File(['[]'], 'v.json')] } });
+    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('No words were imported'));
   });
 
   it('reports a failed import', async () => {
@@ -181,18 +211,18 @@ describe('VocabPanel with a book open', () => {
 
   it('lists every word of the book with its level', async () => {
     await openPanel();
-    await waitFor(() => expect(screen.getByText('11 unique')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('11 unique in book')).toBeTruthy());
     expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(true);
     expect(listedWords()).toContain('grande');
     expect(listedWords()).not.toContain('lejos');
-    expect(row('grande').querySelector('.vb-badge')?.textContent).toBe('?');
+    expect(statusButton('grande').querySelector('.vb-badge')?.textContent).toBe('?');
     fireEvent.click(filterButton('?'));
     await waitFor(() => expect(listedWords()).not.toContain('casa'));
   });
 
   it('scans the book again when the word splitting changes', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique'));
+    await waitFor(() => screen.getByText('11 unique in book'));
     // An analyser that gives "casas" the dictionary form "casa".
     setAnalyser('es', {
       tokenize: (text) =>
@@ -203,7 +233,7 @@ describe('VocabPanel with a book open', () => {
     });
     try {
       act(() => void (wordSplitting.value = { count: wordSplitting.value.count + 1, language: 'es' }));
-      await waitFor(() => screen.getByText('10 unique'));
+      await waitFor(() => screen.getByText('10 unique in book'));
       expect(listedWords()).not.toContain('casas');
       expect(row('casa').querySelector('.vb-occurrences')?.textContent).toBe('×2');
     } finally {
@@ -213,7 +243,7 @@ describe('VocabPanel with a book open', () => {
 
   it('lists the most frequent word first with its count, and switches to A to Z', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique'));
+    await waitFor(() => screen.getByText('11 unique in book'));
     expect(listedWords().slice(0, 2)).toEqual(['la', 'casa']);
     expect(row('la').querySelector('.vb-occurrences')?.textContent).toBe('×4');
     const order = screen.getByRole('combobox', { name: 'Order' }) as HTMLSelectElement;
@@ -225,7 +255,7 @@ describe('VocabPanel with a book open', () => {
 
   it('keeps the chosen order after closing and reopening', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique'));
+    await waitFor(() => screen.getByText('11 unique in book'));
     fireEvent.change(screen.getByRole('combobox', { name: 'Order' }), { target: { value: 'alphabetical' } });
     await act(() => {
       panel.value = null;
@@ -239,7 +269,7 @@ describe('VocabPanel with a book open', () => {
 
   it('shows the saved words again when "In this book" is unchecked', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique'));
+    await waitFor(() => screen.getByText('11 unique in book'));
     fireEvent.click(screen.getByRole('checkbox'));
     await waitFor(() => expect(listedWords()).toEqual(['casa', 'lejos']));
     expect(screen.queryByRole('combobox', { name: 'Order' })).toBeNull();
@@ -248,7 +278,7 @@ describe('VocabPanel with a book open', () => {
 
   it('forgets the saved words of the book', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique'));
+    await waitFor(() => screen.getByText('11 unique in book'));
     fireEvent.click(screen.getByText('Forget in book'));
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(0));
     expect(vocabulary.level('es', 'lejos')).toBe(2);
@@ -267,8 +297,7 @@ describe('VocabPanel with a book open', () => {
     });
     await openPanel();
     await waitFor(() => row('casas'));
-    const expand = row('casas').parentElement?.querySelector('.vb-expand-btn') as HTMLElement;
-    fireEvent.click(expand);
+    fireEvent.click(row('casas'));
     await waitFor(() => expect(screen.getByText('plural of casa')).toBeTruthy());
     expect(screen.getByText('house')).toBeTruthy();
     const bold = await screen.findByText('casas', { selector: 'strong' });

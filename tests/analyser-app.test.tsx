@@ -6,10 +6,10 @@ import { AnalyserQuestion } from '../src/app/components/AnalyserQuestion';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
 import { SettingsModal } from '../src/app/components/SettingsModal';
 import { Toasts } from '../src/app/components/Toasts';
-import { analyserDownloaded, analyserStates, definition, language, modal, toasts } from '../src/app/state';
+import { analyserDownloaded, analyserHeld, analyserStates, analyserTimes, definition, language, modal, toasts } from '../src/app/state';
 import { lookupWord } from '../src/dictionary/lookup';
 import { openEpub } from '../src/epub/epub';
-import { isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../src/text/analysers/index';
+import { analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../src/text/analysers/index';
 import { setAnalyser, type Token } from '../src/text/tokenizer';
 import type { Book, LookupResult } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
@@ -30,10 +30,12 @@ vi.mock('../src/reader/reader', () => ({
 }));
 vi.mock('../src/text/analysers/index', () => ({
   analyserFor: vi.fn((language: string) =>
-    language === 'ja' ? { language: 'ja', name: 'Japanese', sizeMb: 17.8, credit: 'IPADIC dictionary', benefit: 'Verbs become whole words.' }
+    language === 'ja' ? { language: 'ja', name: 'Japanese', sizeMb: 17.8, memoryMb: 115, credit: 'IPADIC dictionary', benefit: 'Verbs become whole words.' }
       : null,
   ),
   isAnalyserDownloaded: vi.fn(),
+  analyserTimings: vi.fn(),
+  analyserWasStarted: vi.fn(),
   removeAnalyserData: vi.fn(),
   isAnalyserLoaded: vi.fn(),
   loadAnalyser: vi.fn(),
@@ -46,6 +48,8 @@ const fakeAnalyser = {
 };
 
 const loaded = new Set<string>();
+/** Languages the fake analyser was started for, kept after unloading like the real one. */
+const started = new Set<string>();
 /** Whether the fake analyser file is on the device. */
 let stored = false;
 
@@ -93,6 +97,8 @@ beforeEach(async () => {
   definition.value = null;
   analyserStates.value = {};
   analyserDownloaded.value = {};
+  analyserHeld.value = {};
+  analyserTimes.value = {};
   openBook.value = null;
   language.value = 'en';
   loaded.clear();
@@ -109,8 +115,12 @@ beforeEach(async () => {
     .mockImplementation(async (code, onProgress) => {
       onProgress?.(0.5);
       loaded.add(code);
+      started.add(code);
       setAnalyser(code, fakeAnalyser);
     });
+  vi.mocked(analyserTimings).mockReset().mockReturnValue(null);
+  vi.mocked(analyserWasStarted).mockReset().mockImplementation((code) => started.has(code));
+  started.clear();
   stored = false;
   vi.mocked(isAnalyserDownloaded).mockReset().mockImplementation(async () => stored);
   vi.mocked(removeAnalyserData)
@@ -220,14 +230,14 @@ describe('the Word analysis settings', () => {
     const toggle = screen.getByRole<HTMLInputElement>('switch', { name: 'Japanese' });
     expect(toggle.checked).toBe(true);
     expect(screen.getByText('In use')).toBeTruthy();
-    expect(document.body.textContent).toContain('Verbs become whole words. 17.8 MB download.');
+    expect(document.body.textContent).toContain('Verbs become whole words. 17.8 MB download. It takes about 115 MB of memory while in use.');
     expect(screen.queryByRole('button', { name: 'Remove data' })).toBeNull();
 
     fireEvent.click(toggle);
     expect(unloadAnalyser).toHaveBeenCalledWith('ja');
     expect(reader.setLanguage).toHaveBeenCalledWith('ja');
     expect(answers()).toEqual({ ja: 'no' });
-    expect(await screen.findByText('Not in use')).toBeTruthy();
+    expect(await screen.findByText('Not in use. Its memory is freed when the page reloads.')).toBeTruthy();
   });
 
   it('shows that the data is on this device, and Remove data turns the analyser off and deletes it', async () => {
@@ -257,6 +267,53 @@ describe('the Word analysis settings', () => {
     expect(screen.getByText('Could not be loaded')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
+  });
+});
+
+describe('start timings and held memory in Settings', () => {
+  it('shows the last start, saves it, and words a first download and a cached start differently', async () => {
+    language.value = 'ja';
+    vi.mocked(analyserTimings).mockReturnValue({ downloadMs: 7700, startMs: 2100, cached: false });
+    setAnalyserEnabled('ja', true);
+    await waitFor(() => expect(analyserStates.value.ja).toEqual({ kind: 'on' }));
+    expect(JSON.parse(localStorage.getItem('hilight-analyser-timings') ?? '{}')).toEqual({ ja: { downloadMs: 7700, startMs: 2100, cached: false } });
+
+    render(<SettingsModal />);
+    expect(screen.getByText('Last start: 9.8 s (7.7 s to download, 2.1 s to start).')).toBeTruthy();
+    act(() => void (analyserTimes.value = { ja: { downloadMs: 300, startMs: 2100, cached: true } }));
+    expect(screen.getByText('Last start: 2.4 s (0.3 s to read the file from this device, 2.1 s to start).')).toBeTruthy();
+  });
+
+  it('shows nothing about timings before a start', () => {
+    render(<SettingsModal />);
+    expect(document.body.textContent).not.toContain('Last start');
+  });
+
+  it('says the memory is held after switching off, with a Reload button, until it is switched on again', async () => {
+    language.value = 'ja';
+    setAnalyserEnabled('ja', true);
+    await waitFor(() => expect(analyserStates.value.ja).toEqual({ kind: 'on' }));
+    render(<SettingsModal />);
+    expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Japanese' }));
+    expect(await screen.findByText('Not in use. Its memory is freed when the page reloads.')).toBeTruthy();
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
+    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+    expect(reload).toHaveBeenCalledOnce();
+    vi.unstubAllGlobals();
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Japanese' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull());
+    expect(screen.queryByText(/freed when the page reloads/)).toBeNull();
+  });
+
+  it('shows plain "Not in use" when the analyser was never started', async () => {
+    render(<SettingsModal />);
+    expect(screen.getByText('Not in use')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
   });
 });
 
@@ -340,7 +397,7 @@ describe('the definition popup with an analyser', () => {
     language.value = 'es';
     const host = page('<span class="hl-word" data-word="casa">Casa</span>');
     defineWord(host.querySelector<HTMLElement>('.hl-word')!);
-    expect(definition.value).toEqual({ word: 'casa', anchor: expect.anything(), result: null });
+    expect(definition.value).toEqual({ word: 'casa', anchor: expect.anything(), context: expect.anything(), result: null });
     host.remove();
   });
 });

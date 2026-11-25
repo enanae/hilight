@@ -759,10 +759,16 @@ button.toc-toggle:hover {
   border-radius: 12px;
   width: 90%;
   max-width: 480px;
+  /* A dialog taller than the screen keeps its title and close button in view and scrolls its body. */
+  max-height: calc(100vh - 24px);
+  max-height: calc(100dvh - 24px);
+  display: flex;
+  flex-direction: column;
   box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 40px var(--accent-dim);
 }
 
 .modal-header {
+  flex-shrink: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -777,6 +783,8 @@ button.toc-toggle:hover {
 
 .modal-body {
   padding: 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .modal-body p {
@@ -1056,6 +1064,61 @@ button.toc-toggle:hover {
   border-top-color: var(--accent);
 }
 
+/* The review controls are taller than the stats, and sit in the flow below the text, so the focused word is never covered. */
+.bottom-bar.visible.review-active {
+  max-height: none;
+  flex-wrap: wrap;
+  transition: none;
+}
+
+.review-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.review-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.review-btn:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+}
+
+.review-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.review-btn.review-exit-btn {
+  margin-left: 0;
+  padding: 4px 10px;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.review-key-hints {
+  color: var(--text-muted);
+}
+
+@media (pointer: coarse) {
+  .review-key-hints {
+    display: none;
+  }
+}
+
 /* === Help Modal === */
 .help-content {
   max-width: 600px;
@@ -1105,12 +1168,9 @@ button.toc-toggle:hover {
   margin-bottom: 6px;
 }
 
-/* Touch help section — hidden on desktop, shown on mobile */
-.help-touch {
-  display: none;
-}
-
-.help-touch h3 {
+/* The how-to sections above the keyboard shortcuts. */
+.help-touch h3,
+.help-keyboard > h3 {
   color: var(--accent);
   font-size: 14px;
   margin-bottom: 8px;
@@ -1123,6 +1183,25 @@ button.toc-toggle:hover {
   margin-top: 0;
 }
 
+.help-keyboard {
+  margin-top: 16px;
+}
+
+.help-keyboard .help-section h3 {
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.help-credits {
+  margin-top: 16px;
+}
+
+.help-review p {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
 .help-credits {
   font-size: 13px;
   color: var(--text-muted);
@@ -1133,12 +1212,6 @@ button.toc-toggle:hover {
   padding-left: 18px;
 }
 
-.help-hint {
-  margin-top: 16px;
-  font-size: 13px;
-  color: var(--text-muted);
-  text-align: center;
-}
 
 /* === Loading Overlay === */
 .hl-loading-overlay {
@@ -1236,6 +1309,19 @@ button.toc-toggle:hover {
   color: #fff;
 }
 
+.toast-close {
+  padding: 4px 6px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.toast-close:hover {
+  color: var(--text);
+}
+
 /* === Definition Popup === */
 .hl-popup {
   position: fixed;
@@ -1251,6 +1337,28 @@ button.toc-toggle:hover {
   line-height: 1.5;
   font-family: system-ui, sans-serif;
   color: var(--text);
+  /* The heading stays; the body scrolls when the inline max-height is reached. */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+.hl-popup > .hl-popup-word {
+  flex: none;
+}
+.hl-popup-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+/* Without a heading above the body, the entry's headword stays in view. */
+.hl-popup-body > .hl-popup-word:first-child {
+  position: sticky;
+  top: 0;
+  margin-bottom: 0;
+  padding-bottom: 6px;
+  background: var(--surface-raised);
 }
 .hl-popup-close {
   position: absolute;
@@ -1326,6 +1434,23 @@ button.toc-toggle:hover {
   border-color: var(--accent);
   color: var(--accent);
 }
+.hl-popup-forms {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.hl-popup-more {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.hl-popup-more:hover {
+  text-decoration: underline;
+}
 
 /* === Scrollbar === */
 * {
@@ -1353,10 +1478,12 @@ button.toc-toggle:hover {
 /* === Focus Mode === */
 .app.focus-mode .app-header,
 .app.focus-mode .reader-toolbar,
-.app.focus-mode .bottom-bar {
+.app.focus-mode .bottom-bar:not(.review-active) {
   max-height: 0 !important;
   padding: 0 !important;
   border: none !important;
+  /* The toolbar lets its menu overflow, so without this its buttons stay painted. */
+  overflow: hidden !important;
 }
 
 .focus-bar {
@@ -1457,14 +1584,38 @@ button.toc-toggle:hover {
     text-align: left;
   }
 
-  /* Keyboard hints are useless on touch devices — hide hint/review text, keep stats */
+  /* Keyboard hints are useless on touch devices. The review controls stay, on their own rows. */
   .bottom-bar-hints,
-  .bottom-bar-review {
+  .review-key-hints {
     display: none !important;
   }
   .bottom-bar-stats {
     flex: 1;
     justify-content: center;
+  }
+  .bottom-bar-review {
+    order: 3;
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .review-bar-label {
+    display: none;
+  }
+  .review-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .review-btn {
+    padding: 4px 2px;
+  }
+  .review-grade {
+    order: -1;
+  }
+  .review-controls .review-exit-btn {
+    grid-column: 1 / -1;
   }
 
   /* Room for the counts and the position at 320 px. */
@@ -1493,16 +1644,6 @@ button.toc-toggle:hover {
     grid-template-columns: 1fr;
   }
 
-  /* On mobile: show touch instructions, hide keyboard shortcuts */
-  .help-touch {
-    display: block;
-  }
-
-  .help-keyboard,
-  .help-hint {
-    display: none;
-  }
-
   .focus-bar {
     padding: 4px 6px;
     gap: 6px;
@@ -1512,8 +1653,190 @@ button.toc-toggle:hover {
   .focus-bar .toolbar-btn {
     min-height: 44px;
     min-width: 44px;
+    padding: 6px 8px;
+    gap: 4px;
+    font-size: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  .focus-bar .btn-label {
+    font-size: 12px;
+  }
+}
+
+/* Four focus-bar buttons with labels need about 330 px: below that, icons only. */
+@media (max-width: 359px) {
+  .focus-bar .btn-label {
+    display: none;
+  }
+}
+
+/* === Word corrections === */
+/* "Fix this word" at the bottom of the definition popup, and its list under Settings. */
+.word-fix-toggle {
+  display: block;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.word-fix-toggle:hover,
+.word-fix-toggle:focus-visible {
+  color: var(--accent);
+}
+.word-fix {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.word-fix-action,
+.word-fix-save {
+  min-height: 44px;
+  padding: 6px 12px;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.word-fix-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.word-fix-part {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.word-fix-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.word-fix-hint {
+  margin-top: 0;
+}
+.word-fix-chars {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 20px;
+}
+.word-fix-gap {
+  position: relative;
+  width: 28px;
+  height: 44px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+/* The gap's mark: faint until pressed, then a solid cut. */
+.word-fix-gap::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--border);
+}
+.word-fix-gap:hover,
+.word-fix-gap:focus-visible {
+  background: var(--accent-dim);
+}
+.word-fix-gap[aria-pressed='true']::after {
+  background: var(--accent);
+  width: 3px;
+}
+.word-fix-form {
+  display: flex;
+  gap: 6px;
+}
+.word-fix-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* 16px keeps iOS from zooming in on focus */
+}
+.word-fix-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.correction-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.correction-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.correction-text {
+  overflow-wrap: anywhere;
+}
+.correction-row > .btn-secondary {
+  padding: 2px 10px;
+  flex-shrink: 0;
+}
+
+/* === Name suggestions === */
+.names-find {
+  margin-top: 10px;
+}
+.names-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+.names-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.names-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.names-sample {
+  font-size: 13px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.names-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.names-actions > .btn-secondary {
+  padding: 2px 10px;
+}
+@media (max-width: 480px) {
+  .names-row {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

@@ -10,7 +10,7 @@ import { groupWords, type CountOrder, type WordGroup } from '../../vocab/groups'
 import { sectionNoun } from '../../reader/reader';
 import { vocabulary } from '../../vocab/vocabulary';
 import { markChapterKnown, reader } from '../actions';
-import { language, panel, showError, showUndo, vocabularyVersion, wordSplitting } from '../state';
+import { language, panel, showError, showNotice, showUndo, vocabularyVersion, wordSplitting } from '../state';
 import { WordDetail } from './vocab/WordDetail';
 import { WordList } from './vocab/WordList';
 
@@ -169,7 +169,8 @@ export function VocabPanel(): JSX.Element {
     const file = input.files?.[0];
     if (!file) return;
     try {
-      await vocabulary.importRows(JSON.parse(await file.text()));
+      const stored = await vocabulary.importRows(JSON.parse(await file.text()));
+      showNotice(stored === 0 ? 'No words were imported' : `Imported ${stored.toLocaleString('en-US')} ${stored === 1 ? 'word' : 'words'}`);
     } catch (error) {
       console.error('[vocab] import failed:', error);
       showError('Import failed. Make sure the file is valid JSON.');
@@ -186,7 +187,7 @@ export function VocabPanel(): JSX.Element {
   let status = '';
   if (!book) status = 'No book open';
   else if (scan && !scan.words) status = scan.progress > 0 ? `${Math.round(scan.progress * 100)}%` : 'Scanning…';
-  else if (scan?.words) status = scan.words.size > 0 ? `${scan.words.size} unique` : 'Scan found no words';
+  else if (scan?.words) status = scan.words.size > 0 ? `${scan.words.size} unique in book` : 'Scan found no words';
 
   return (
     <div id="vocab-panel" class={'vocab-panel' + (open ? ' open' : '')}>
@@ -248,7 +249,9 @@ export function VocabPanel(): JSX.Element {
               <option value="alphabetical">A to Z</option>
             </select>
           )}
-          <span class="vocab-scan-status">{status}</span>
+          <span class="vocab-scan-status" title="Different words in the whole book, whatever the filters">
+            {status}
+          </span>
         </div>
       </div>
       <div class="vocab-list">
@@ -275,7 +278,7 @@ export function VocabPanel(): JSX.Element {
           </>
         )}
       </div>
-      <div class="vocab-summary">
+      <div class="vocab-summary" title="Words listed with the current filters">
         {visible.length > 0 &&
           `${visible.length} word${visible.length === 1 ? '' : 's'}` +
             (groupCount > 0 ? ` · ${groupCount} group${groupCount === 1 ? '' : 's'}` : '')}
@@ -284,7 +287,7 @@ export function VocabPanel(): JSX.Element {
         <button
           type="button"
           class="vocab-mark-page-btn"
-          title={`Mark every word in the current ${noun} as known (K)`}
+          title={`Mark every unknown word in the current ${noun} as known; words you are learning stay (K)`}
           disabled={!book}
           onClick={() => markChapterKnown()}
         >

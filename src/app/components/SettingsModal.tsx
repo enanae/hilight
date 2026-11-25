@@ -3,7 +3,8 @@ import { getDictionarySetting, setDictionarySetting } from '../../dictionary/set
 import { analyserFor } from '../../text/analysers/index';
 import { reader } from '../actions';
 import { analyserAnswer, analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../analysers';
-import { FONT_SIZE, LANGUAGES, analyserDownloaded, fontSize, language, languageName, modal, type AnalyserState } from '../state';
+import { FONT_SIZE, LANGUAGES, analyserDownloaded, analyserHeld, analyserTimes, fontSize, fontSample, language, languageName, modal, verticalText, type AnalyserState, type AnalyserTiming } from '../state';
+import { CorrectionSettings } from './CorrectionSettings';
 import { LanguageSelect } from './Header';
 import { Modal } from './Modal';
 
@@ -13,6 +14,7 @@ const SAVED_FLASH_MS = 600;
 export function SettingsModal() {
   const close = () => (modal.value = null);
   const book = reader.book.value;
+  const sample = fontSample(language.value);
 
   return (
     <Modal title="Settings" onClose={close}>
@@ -42,11 +44,24 @@ export function SettingsModal() {
             onInput={(e) => (fontSize.value = Number(e.currentTarget.value))}
           />
         </label>
-        <div class="font-preview" style={{ fontSize: `${fontSize.value}px` }}>
-          The quick brown fox jumps over the lazy dog.
+        <div class="font-preview" lang={sample.lang} dir={sample.dir} style={{ fontSize: `${fontSize.value}px` }}>
+          {sample.text}
         </div>
+        <label class="settings-label">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={verticalText.value === 'book'}
+            onChange={(e) => (verticalText.value = e.currentTarget.checked ? 'book' : 'off')}
+          />{' '}
+          Show books set top to bottom that way
+        </label>
+        <p class="hint">
+          For Japanese and Chinese books whose publisher set the text in vertical lines. The page then scrolls sideways, from right to left.
+        </p>
       </div>
       <AnalyserSettings />
+      <CorrectionSettings />
       <DictionarySettings key={language.value} languageCode={language.value} languageName={languageName(language.value)} onSaved={close} />
     </Modal>
   );
@@ -63,6 +78,14 @@ function analyserStateText(state: AnalyserState): string {
   return state.kind === 'loading' ? `Downloading ${Math.round(state.progress * 100)}%` : ANALYSER_STATES[state.kind];
 }
 
+const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+
+/** One line on how long the last start took, split into getting the file and starting it. */
+function timingText(t: AnalyserTiming): string {
+  const first = t.cached ? 'to read the file from this device' : 'to download';
+  return `Last start: ${seconds(t.downloadMs + t.startMs)} (${seconds(t.downloadMs)} ${first}, ${seconds(t.startMs)} to start).`;
+}
+
 /** Each language that has a word analyser: a switch, its state, its size, whether its data is on this device, and a way to remove the data. */
 function AnalyserSettings() {
   const analysers = LANGUAGES.flatMap((l) => analyserFor(l.code) ?? []);
@@ -76,6 +99,10 @@ function AnalyserSettings() {
       {analysers.map((info) => {
         const state = analyserState(info.language);
         const name = languageName(info.language);
+        const held = state.kind === 'off' && analyserHeld.value[info.language] === true;
+        const timing = analyserTimes.value[info.language];
+        // Switched on, and not started in this page yet: an analyser starts with the first book in its language.
+        const waiting = state.kind === 'off' && analyserAnswer(info.language) === 'yes';
         return (
           <div class="analyser-row" key={info.language}>
             <label class="analyser-switch">
@@ -87,7 +114,18 @@ function AnalyserSettings() {
               />
               {name}
             </label>
-            <span class={`analyser-state analyser-${state.kind}`}>{analyserStateText(state)}</span>
+            <span class={`analyser-state analyser-${state.kind}`}>
+              {held
+                ? 'Not in use. Its memory is freed when the page reloads.'
+                : waiting
+                  ? `Starts when you open a ${name} book`
+                  : analyserStateText(state)}
+            </span>
+            {held && (
+              <button type="button" class="btn-secondary" onClick={() => location.reload()}>
+                Reload
+              </button>
+            )}
             {state.kind === 'failed' && (
               <button type="button" class="btn-secondary" onClick={() => setAnalyserEnabled(info.language, true)}>
                 Try again
@@ -99,8 +137,10 @@ function AnalyserSettings() {
               </button>
             )}
             <p class="hint">
-              {info.benefit} {info.sizeMb} MB{analyserDownloaded.value[info.language] === true ? ', on this device.' : ' download.'}
+              {info.benefit} {info.sizeMb} MB{analyserDownloaded.value[info.language] === true ? ', on this device.' : ' download.'} It takes about{' '}
+              {info.memoryMb} MB of memory while in use.
             </p>
+            {timing && <p class="hint">{timingText(timing)}</p>}
           </div>
         );
       })}

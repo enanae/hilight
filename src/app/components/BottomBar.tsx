@@ -1,6 +1,7 @@
 import { sectionNoun } from '../../reader/reader';
-import { exitReview, reader } from '../actions';
+import { reader } from '../actions';
 import { analyserStates, language, languageName, savedCount } from '../state';
+import { ReviewBar } from './ReviewBar';
 
 /** Word counts of the shown section, the number of saved words, the key hints or the review bar, and the position in the book. */
 export function BottomBar() {
@@ -12,13 +13,13 @@ export function BottomBar() {
   return (
     <div id="bottom-bar" class={reviewing ? 'bottom-bar visible review-active' : 'bottom-bar visible'}>
       <div class="bottom-bar-stats">
-        <span class="stat stat-unknown" title={`Unknown words in this ${noun}`}>
+        <span class="stat stat-unknown" title={`Unknown words in this ${noun}, every occurrence counted`}>
           ? {unknown}
         </span>
-        <span class="stat stat-learning" title={`Words you are learning in this ${noun}`}>
+        <span class="stat stat-learning" title={`Words you are learning in this ${noun}, every occurrence counted`}>
           ~ {learning}
         </span>
-        <span class="stat stat-known" title={`Known words in this ${noun}`}>
+        <span class="stat stat-known" title={`Known words in this ${noun}, every occurrence counted`}>
           ✓ {known}
         </span>
         <span class="stat stat-saved" title="Words saved for this language">
@@ -27,26 +28,7 @@ export function BottomBar() {
         <AnalyserProgress />
       </div>
       {reviewing ? (
-        <div class="bottom-bar-review">
-          <span class="review-bar-label">REVIEW</span>
-          <span class="review-bar-keys">
-            <kbd>←</kbd>
-            <kbd>→</kbd>
-            <kbd>↑</kbd>
-            <kbd>↓</kbd> navigate
-          </span>
-          <span class="review-bar-keys">
-            <kbd>1</kbd>
-            <kbd>2</kbd>
-            <kbd>3</kbd> grade
-          </span>
-          <span class="review-bar-keys">
-            <kbd>Space</kbd> next
-          </span>
-          <button type="button" class="review-exit-btn" title="Exit review mode" onClick={exitReview}>
-            ✕ Exit
-          </button>
-        </div>
+        <ReviewBar />
       ) : (
         <div class="bottom-bar-hints">
           <kbd>Tab</kbd> review · <kbd>k</kbd> mark known · <kbd>r</kbd> reference · <kbd>?</kbd> help

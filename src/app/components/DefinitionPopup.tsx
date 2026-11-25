@@ -1,22 +1,49 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { Definition, LookupResult } from '../../types';
+import { partOfSpeechLabel } from '../../dictionary/wiktionary';
+import type { Definition, DictionaryEntry, LookupResult } from '../../types';
 import { retryDefinition } from '../actions';
 import { definition, type DefinitionPopup as DefinitionPopupState } from '../state';
+import { WordFix } from './WordFix';
 
 const MARGIN = 10;
 const GAP = 4;
+/** The share of the viewport's height the popup may always take, covering the word if it must. */
+const MIN_HEIGHT_SHARE = 0.6;
+/** How many definitions of each part of a compound are shown. */
+const PART_DEFINITIONS = 3;
+/** How many form-of lines ("plural of casa") are shown before "N more forms". */
+const SHOWN_FORMS = 2;
 
 interface Size {
   width: number;
   height: number;
 }
 
-/** Where the popup goes: below the word, or above it when there is no room below, inside the viewport. */
-export function placePopup(anchor: DOMRect, popup: Size, viewport: Size): { left: number; top: number } {
+export interface Placement {
+  left: number;
+  top: number;
+  /** Beyond this height the popup's body scrolls. */
+  maxHeight: number;
+}
+
+/**
+ * Where the popup goes and how tall it may be, inside the viewport. The side
+ * follows from the word alone, so the popup stays put while its content
+ * arrives: below the word, unless the room below is less than 60 % of the
+ * viewport and the room above is larger. Below, the top edge stays under the
+ * word; above, the bottom edge stays over it. Content taller than the room
+ * on its side may cover the word to reach 60 % of the viewport, and scrolls.
+ */
+export function placePopup(anchor: Pick<DOMRect, 'left' | 'top' | 'bottom'>, popup: Size, viewport: Size): Placement {
   const left = Math.max(MARGIN, Math.min(anchor.left, viewport.width - popup.width - MARGIN));
+  const least = Math.min(MIN_HEIGHT_SHARE * viewport.height, viewport.height - 2 * MARGIN);
   const below = anchor.bottom + GAP;
-  const top = below + popup.height > viewport.height - MARGIN ? Math.max(GAP, anchor.top - popup.height - GAP) : below;
-  return { left, top };
+  const roomBelow = viewport.height - MARGIN - below;
+  const roomAbove = anchor.top - GAP - MARGIN;
+  const above = roomBelow < least && roomAbove > roomBelow;
+  const height = Math.min(popup.height, Math.max(above ? roomAbove : roomBelow, least));
+  const top = Math.max(MARGIN, above ? anchor.top - GAP - height : Math.min(below, viewport.height - MARGIN - height));
+  return { left, top, maxHeight: Math.max(0, viewport.height - MARGIN - top) };
 }
 
 const close = () => (definition.value = null);
@@ -38,19 +65,25 @@ function swallowNextClick(): void {
 
 /**
  * The dictionary entry of a word, next to the word. It closes on its close
- * button, a press outside it, a scroll, or a key press (see shortcuts.ts).
+ * button, a press outside it, a scroll outside it, or a key press (see
+ * shortcuts.ts). Its body scrolls when the entry is taller than the room.
  */
 export function DefinitionPopup() {
   const popup = definition.value;
   const element = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState<{ left: number; top: number } | null>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const [placement, setPlacement] = useState<Placement | null>(null);
 
-  useLayoutEffect(() => {
+  const place = () => {
     const el = element.current;
-    if (!popup || !el) return;
+    const inner = body.current;
+    if (!popup || !el || !inner) return;
     const { width, height } = el.getBoundingClientRect();
-    setPosition(placePopup(popup.anchor, { width, height }, { width: window.innerWidth, height: window.innerHeight }));
-  }, [popup]);
+    // The height the content needs, also while the body scrolls.
+    const needed = height + inner.scrollHeight - inner.clientHeight;
+    setPlacement(placePopup(popup.anchor, { width, height: needed }, { width: window.innerWidth, height: window.innerHeight }));
+  };
+  useLayoutEffect(place, [popup]);
 
   useEffect(() => {
     if (!popup) return;
@@ -62,7 +95,8 @@ export function DefinitionPopup() {
       close();
     };
     const onScroll = (event: Event) => {
-      if (!inside(event)) close();
+      // A phone scrolls the page to show a focused field above its keyboard; that is no reason to close.
+      if (!inside(event) && !element.current?.contains(document.activeElement)) close();
     };
     window.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('scroll', onScroll, true);
@@ -73,7 +107,7 @@ export function DefinitionPopup() {
   }, [popup !== null]);
 
   if (!popup) return null;
-  const { left, top } = position ?? { left: popup.anchor.left, top: popup.anchor.bottom + GAP };
+  const { left, top, maxHeight } = placement ?? { left: popup.anchor.left, top: popup.anchor.bottom + GAP, maxHeight: null };
   const heading = popup.printed !== undefined || popup.reading !== undefined || popup.lookup !== undefined;
 
   return (
@@ -82,30 +116,48 @@ export function DefinitionPopup() {
       class="hl-popup"
       role="dialog"
       aria-label={`Definition of ${popup.printed ?? popup.word}`}
-      style={{ left: `${left}px`, top: `${top}px` }}
+      style={{ left: `${left}px`, top: `${top}px`, maxHeight: maxHeight === null ? '' : `${maxHeight}px` }}
     >
       <button type="button" class="hl-popup-close" aria-label="Close definition" onClick={close}>
         ✕
       </button>
       {heading && <Heading popup={popup} />}
-      {popup.gloss && (
-        <ul class="hl-popup-defs">
-          <li>{popup.gloss}</li>
-        </ul>
-      )}
-      {popup.gloss && popup.glossSource && <div class="hl-popup-phonetic hl-popup-source">{popup.glossSource}</div>}
-      {popup.result ? (
-        <Result result={popup.result} word={popup.lookup ?? popup.word} headword={!heading} glossShown={popup.gloss !== undefined} />
-      ) : (
-        <div class="hl-popup-loading">Looking up...</div>
-      )}
+      <div ref={body} class="hl-popup-body">
+        {popup.gloss && (
+          <ul class="hl-popup-defs">
+            {popup.gloss.split('\n').map((line, i) => {
+              const tab = line.indexOf('\t');
+              return (
+                <li key={i}>
+                  {tab >= 0 && <><span class="hl-popup-phonetic">{line.slice(0, tab)}</span> </>}
+                  {line.slice(tab + 1)}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {popup.gloss && popup.glossSource && <div class="hl-popup-phonetic hl-popup-source">{popup.glossSource}</div>}
+        {popup.result ? (
+          <Result
+            result={popup.result}
+            word={popup.lookup ?? popup.word}
+            headword={!heading}
+            glossShown={popup.gloss !== undefined}
+            partEntries={popup.partEntries ?? []}
+            onResize={place}
+          />
+        ) : (
+          <div class="hl-popup-loading">Looking up...</div>
+        )}
+        <WordFix popup={popup} onResize={place} />
+      </div>
     </div>
   );
 }
 
 /**
- * "言い聞かせた · いいきかせた → 言い聞かせる": the printed form, its reading, and
- * the dictionary form that is looked up. A separate lookup form follows the
+ * "言い聞かせた · いいきかせた → 言い聞かせる · いいきかせる": the printed form,
+ * its reading, and the dictionary form that is looked up, with its reading. A separate lookup form follows the
  * word in brackets: "电话 (電話) · diànhuà".
  */
 function Heading({ popup }: { popup: DefinitionPopupState }) {
@@ -118,6 +170,7 @@ function Heading({ popup }: { popup: DefinitionPopupState }) {
         <>
           {' '}
           <span class="hl-popup-lemma">→ {popup.word}</span>
+          {popup.wordReading && <> <span class="hl-popup-phonetic">· {popup.wordReading}</span></>}
         </>
       )}
     </div>
@@ -132,11 +185,33 @@ const FAILURE_MESSAGES = {
 /**
  * `headword`: whether to name the entry's word; false when the heading above already does.
  * `glossShown`: a gloss from the analyser is already on screen, so a miss says nothing.
+ * `partEntries`: the entries of a compound's parts, shown when the compound itself was not found.
+ * `onResize`: re-places the popup when more form-of lines are shown.
  */
-function Result({ result, word, headword, glossShown }: { result: LookupResult; word: string; headword: boolean; glossShown: boolean }) {
+function Result(props: {
+  result: LookupResult;
+  word: string;
+  headword: boolean;
+  glossShown: boolean;
+  partEntries: DictionaryEntry[];
+  onResize(): void;
+}) {
+  const { result, word, headword, glossShown, partEntries, onResize } = props;
   if (!result.ok) {
     if (result.reason === 'not-found') {
       if (glossShown) return null;
+      if (partEntries.length > 0) {
+        return (
+          <>
+            <div class="hl-popup-empty">
+              No definition found for "<strong>{word}</strong>". Its parts:
+            </div>
+            {partEntries.map((entry) => (
+              <Entry key={entry.word} headword={entry.word} phonetic={entry.phonetic} definitions={entry.definitions.slice(0, PART_DEFINITIONS)} />
+            ))}
+          </>
+        );
+      }
       return (
         <div class="hl-popup-empty">
           No definition found for "<strong>{word}</strong>"
@@ -152,15 +227,38 @@ function Result({ result, word, headword, glossShown }: { result: LookupResult; 
       </>
     );
   }
+  // An inflected form: its own meanings, if any, then the dictionary form's meanings, then the forms it is.
   const { entry } = result;
   const showHeadword = headword || entry.word !== word || entry.phonetic !== '';
+  const senses = entry.definitions.filter((d) => !d.formOf);
+  const forms = entry.definitions.filter((d) => d.formOf);
+  const lemmaDefinitions = entry.lemma && entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []) : [];
   return (
     <>
-      <Entry headword={showHeadword ? entry.word : null} phonetic={entry.phonetic} definitions={entry.definitions} />
-      {entry.lemma && entry.lemmaDefinitions && entry.lemmaDefinitions.length > 0 && (
-        <div class="hl-popup-related">
-          <Entry headword={entry.lemma} phonetic="" definitions={entry.lemmaDefinitions} />
+      <Entry headword={showHeadword ? entry.word : null} phonetic={entry.phonetic} definitions={senses} />
+      {entry.lemma && lemmaDefinitions.length > 0 && (
+        <div class={senses.length > 0 ? 'hl-popup-related' : undefined}>
+          <Entry headword={entry.lemma} phonetic="" definitions={lemmaDefinitions} />
         </div>
+      )}
+      {forms.length > 0 && <Forms key={entry.word} forms={forms} onResize={onResize} />}
+    </>
+  );
+}
+
+/** The form-of lines of an entry, the first two at once and the rest on request. */
+function Forms({ forms, onResize }: { forms: Definition[]; onResize(): void }) {
+  const [all, setAll] = useState(false);
+  useLayoutEffect(onResize, [all]);
+  const shown = all ? forms : forms.slice(0, SHOWN_FORMS);
+  const hidden = forms.length - shown.length;
+  return (
+    <>
+      <Definitions class="hl-popup-defs hl-popup-forms" definitions={shown} />
+      {hidden > 0 && (
+        <button type="button" class="hl-popup-more" onClick={() => setAll(true)}>
+          {hidden} more {hidden === 1 ? 'form' : 'forms'}
+        </button>
       )}
     </>
   );
@@ -175,14 +273,24 @@ function Entry({ headword, phonetic, definitions }: { headword: string | null; p
           {phonetic && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
         </div>
       )}
-      <ul class="hl-popup-defs">
-        {definitions.map((d, i) => (
+      {definitions.length > 0 && <Definitions class="hl-popup-defs" definitions={definitions} />}
+    </>
+  );
+}
+
+function Definitions(props: { class: string; definitions: Definition[] }) {
+  return (
+    <ul class={props.class}>
+      {props.definitions.map((d, i) => {
+        // Entries cached before section titles such as "Definitions" were left out may still carry them.
+        const label = partOfSpeechLabel(d.partOfSpeech);
+        return (
           <li key={i}>
-            {d.partOfSpeech && <><em>{d.partOfSpeech}</em> </>}
+            {label && <><em>{label}</em> </>}
             {d.text}
           </li>
-        ))}
-      </ul>
-    </>
+        );
+      })}
+    </ul>
   );
 }

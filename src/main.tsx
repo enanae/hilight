@@ -4,6 +4,8 @@ import { effect, untracked } from '@preact/signals';
 import { render } from 'preact';
 import { App } from './app/App';
 import { loadVocabulary, reader, restoreLastBook, saveReadingPosition } from './app/actions';
+// Registers the reader's word corrections before any text is split.
+import './app/corrections';
 import { showError } from './app/state';
 
 // The one place that reports failed async work; handlers do not catch their own errors.

@@ -1,4 +1,5 @@
 /** The detail under a word row: definition, examples from the book, and a re-fetch button. */
+import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { fetchLemmas, lookupWord } from '../../../dictionary/lookup';
@@ -102,7 +103,7 @@ function Definition({ entry }: { entry: DictionaryEntry }): JSX.Element {
           <span class="vb-detail-headword">{inflected ? entry.lemma : entry.word}</span>
           {definitions.slice(0, MAX_DEFINITIONS).map((d, i) => (
             <div class="vb-detail-def" key={i}>
-              {d.partOfSpeech && <em>{d.partOfSpeech}</em>} {d.text}
+              {partOfSpeechLabel(d.partOfSpeech) && <em>{partOfSpeechLabel(d.partOfSpeech)}</em>} {d.text}
             </div>
           ))}
         </div>

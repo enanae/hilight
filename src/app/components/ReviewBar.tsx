@@ -1,0 +1,49 @@
+import { defineFocused, exitReview, gradeFocused, reader } from '../actions';
+
+const GRADES = [
+  { level: 0, symbol: '?', name: 'Unknown', key: '1', cls: 'stat-unknown' },
+  { level: 1, symbol: '~', name: 'Learning', key: '2', cls: 'stat-learning' },
+  { level: 2, symbol: '✓', name: 'Known', key: '3', cls: 'stat-known' },
+] as const;
+
+/** The review controls: they work by touch at any width, and the key hints sit beside them on a wide screen. */
+export function ReviewBar() {
+  return (
+    <div class="bottom-bar-review">
+      <span class="review-bar-label">REVIEW</span>
+      <div class="review-controls" role="group" aria-label="Review controls">
+        <button type="button" class="review-btn" id="review-prev" title="Previous word (Shift+Tab)" onClick={() => void reader.reviewMove('prev')}>
+          ‹ Prev
+        </button>
+        <button type="button" class="review-btn" id="review-next" title="Next word (Tab)" onClick={() => void reader.reviewMove('next')}>
+          Next ›
+        </button>
+        {GRADES.map((g) => (
+          <button
+            key={g.level}
+            type="button"
+            class={`review-btn review-grade ${g.cls}`}
+            title={`Mark as ${g.name.toLowerCase()} (${g.key})`}
+            onClick={() => void gradeFocused(g.level)}
+          >
+            {g.symbol} {g.name}
+          </button>
+        ))}
+        <button type="button" class="review-btn" id="review-define" title="Show definition (d)" onClick={defineFocused}>
+          Definition
+        </button>
+        <button type="button" class="review-btn review-exit-btn" id="review-exit" title="Exit review mode (Esc)" onClick={exitReview}>
+          ✕ Exit
+        </button>
+      </div>
+      <span class="review-bar-keys review-key-hints">
+        <kbd>←</kbd>
+        <kbd>→</kbd>
+        <kbd>↑</kbd>
+        <kbd>↓</kbd> move · <kbd>1</kbd>
+        <kbd>2</kbd>
+        <kbd>3</kbd> grade · <kbd>Space</kbd> repeat grade
+      </span>
+    </div>
+  );
+}

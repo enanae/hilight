@@ -4,7 +4,7 @@
  */
 import { computed, effect, signal } from '@preact/signals';
 import { languageOfScript } from '../text/script';
-import type { Book, LookupResult } from '../types';
+import type { Book, DictionaryEntry, LookupResult } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
 
 export const LANGUAGES = [
@@ -30,6 +30,38 @@ export const LANGUAGES = [
   { code: 'da', name: 'Danish' },
   { code: 'fi', name: 'Finnish' },
 ] as const;
+
+/** A short neutral sentence per language for the font preview in Settings. */
+const SAMPLE_SENTENCES: Record<string, string> = {
+  en: 'The quick brown fox jumps over the lazy dog.',
+  es: 'El veloz zorro marrón salta sobre el perro perezoso.',
+  fr: 'Le renard brun rapide saute par-dessus le chien paresseux.',
+  de: 'Der schnelle braune Fuchs springt über den faulen Hund.',
+  it: 'La rapida volpe marrone salta sopra il cane pigro.',
+  pt: 'A rápida raposa marrom salta sobre o cão preguiçoso.',
+  ko: '빠른 갈색 여우가 게으른 개를 뛰어넘습니다.',
+  ja: '素早い茶色の狐がのろまな犬を飛び越える。',
+  zh: '敏捷的棕色狐狸跳过了懒惰的狗。',
+  ar: 'الثعلب البني السريع يقفز فوق الكلب الكسول.',
+  ru: 'Быстрая коричневая лиса перепрыгивает через ленивую собаку.',
+  hi: 'तेज़ भूरी लोमड़ी आलसी कुत्ते के ऊपर से कूदती है।',
+  th: 'สุนัขจิ้งจอกสีน้ำตาลกระโดดข้ามสุนัขขี้เกียจ',
+  vi: 'Con cáo nâu nhanh nhẹn nhảy qua con chó lười.',
+  tr: 'Hızlı kahverengi tilki tembel köpeğin üzerinden atlar.',
+  pl: 'Szybki brązowy lis przeskakuje nad leniwym psem.',
+  nl: 'De snelle bruine vos springt over de luie hond.',
+  sv: 'Den snabba bruna räven hoppar över den lata hunden.',
+  nb: 'Den raske brune reven hopper over den late hunden.',
+  da: 'Den hurtige brune ræv springer over den dovne hund.',
+  fi: 'Nopea ruskea kettu hyppää laiskan koiran yli.',
+};
+
+/** The font preview's sentence in a language (English when the language has none), with the text direction to set. */
+export function fontSample(code: string): { text: string; lang: string; dir: 'ltr' | 'rtl' } {
+  const text = SAMPLE_SENTENCES[code];
+  if (text === undefined) return { text: SAMPLE_SENTENCES.en!, lang: 'en', dir: 'ltr' };
+  return { text, lang: code, dir: code === 'ar' ? 'rtl' : 'ltr' };
+}
 
 /** Codes books use for a language that LANGUAGES lists under another code. */
 const LANGUAGE_ALIASES: Record<string, string> = { no: 'nb', nn: 'nb' };
@@ -82,8 +114,11 @@ export const language = signal(localStorage.getItem('hilight-lang') ?? 'en');
 export const fontSize = signal(storedNumber('hilight-font-size', FONT_SIZE.default, FONT_SIZE.min, FONT_SIZE.max));
 /** Share of the width the book gets while the reference pane is open. */
 export const referenceSplit = signal(storedNumber('hilight-ref-split', 0.5, 0.25, 0.75));
+/** 'book': show a book set top to bottom that way (see Book.vertical); 'off': always in horizontal lines. */
+export const verticalText = signal<'book' | 'off'>(localStorage.getItem('hilight-vertical') === 'book' ? 'book' : 'off');
 
 effect(() => localStorage.setItem('hilight-lang', language.value));
+effect(() => localStorage.setItem('hilight-vertical', verticalText.value));
 effect(() => localStorage.setItem('hilight-font-size', String(fontSize.value)));
 effect(() => localStorage.setItem('hilight-ref-split', referenceSplit.value.toFixed(3)));
 
@@ -150,7 +185,13 @@ export interface DefinitionPopup {
   printed?: string;
   /** The printed form's reading, from the analyser. */
   reading?: string;
-  /** A short definition from the analyser's dictionary, shown before the lookup returns. */
+  /** The reading of `word`, when it is a dictionary form that differs from the printed form (Japanese). */
+  wordReading?: string;
+  /**
+   * A short definition from the analyser's dictionary, shown before the lookup
+   * returns. Several lines mean several entries; a line can start with that
+   * entry's reading and a tab ("le\t(completed action marker)").
+   */
   gloss?: string;
   /** The dictionary the gloss comes from, shown as its source ("CC-CEDICT"). */
   glossSource?: string;
@@ -158,10 +199,35 @@ export interface DefinitionPopup {
   lookup?: string;
   /** Where the word is on screen; the popup is placed next to it. */
   anchor: DOMRect;
+  /** The words a compound is made of, from the analyser; looked up when the compound itself has no entry. */
+  parts?: string[];
+  /** The parts that have an entry, once the compound was not found and its parts were looked up. */
+  partEntries?: DictionaryEntry[];
+  /** Where the word stands in its block of text, for the controls that correct its splitting (see WordFix). */
+  context?: WordContext;
   /** Null while the lookup is running. */
   result: LookupResult | null;
 }
 export const definition = signal<DefinitionPopup | null>(null);
+
+/** A word next to the defined one in the same block of text. */
+export interface NeighbourWord {
+  printed: string;
+  /** The text between it and the defined word. */
+  between: string;
+}
+
+export interface WordContext {
+  /** The word as printed, all its pieces. */
+  printed: string;
+  /** The block's text right before and right after the word, up to 40 characters each. */
+  before: string;
+  after: string;
+  previous?: NeighbourWord;
+  next?: NeighbourWord;
+  /** The word after `next`; its `between` is the text between `next` and it. */
+  afterNext?: NeighbourWord;
+}
 
 // ─── Toasts ──────────────────────────────────────────────────────────
 
@@ -173,14 +239,21 @@ export interface Toast {
 /** At most one toast of each kind is shown. */
 export const toasts = signal<Toast[]>([]);
 
-const TOAST_MS = { error: 5000, undo: 6000, notice: 8000 };
+/** How long each kind stays. An undo toast has no timer: it fades only when the reader acts on it, so it cannot vanish under a tap. */
+const TOAST_MS: Record<Toast['kind'], number | null> = { error: 5000, undo: null, notice: 8000 };
+const toastTimers = new Map<Toast, ReturnType<typeof setTimeout>>();
 
 function showToast(toast: Toast): void {
-  toasts.value = [...toasts.value.filter((t) => t.kind !== toast.kind), toast];
-  setTimeout(() => dismissToast(toast), TOAST_MS[toast.kind]);
+  // A toast replaced by a newer one of its kind loses its timer too.
+  for (const old of toasts.value) if (old.kind === toast.kind) dismissToast(old);
+  toasts.value = [...toasts.value, toast];
+  const ms = TOAST_MS[toast.kind];
+  if (ms !== null) toastTimers.set(toast, setTimeout(() => dismissToast(toast), ms));
 }
 
 export function dismissToast(toast: Toast): void {
+  clearTimeout(toastTimers.get(toast));
+  toastTimers.delete(toast);
   toasts.value = toasts.value.filter((t) => t !== toast);
 }
 
@@ -204,6 +277,38 @@ export type AnalyserState = { kind: 'off' } | { kind: 'loading'; progress: numbe
 export const analyserStates = signal<Readonly<Record<string, AnalyserState>>>({});
 /** Whether each language's analyser file is stored on this device; a language not listed is not, or not known yet. */
 export const analyserDownloaded = signal<Readonly<Record<string, boolean>>>({});
+/** How long an analyser's last start took: reading or downloading the file, then starting it, in ms. */
+export interface AnalyserTiming {
+  downloadMs: number;
+  startMs: number;
+  /** the file was already on the device */
+  cached: boolean;
+}
+export const ANALYSER_TIMINGS_KEY = 'hilight-analyser-timings';
+
+function storedTimings(): Record<string, AnalyserTiming> {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(ANALYSER_TIMINGS_KEY) ?? '{}');
+    if (typeof parsed !== 'object' || parsed === null) return {};
+    const result: Record<string, AnalyserTiming> = {};
+    for (const [code, value] of Object.entries(parsed)) {
+      const t = value as Partial<AnalyserTiming> | null;
+      if (t && Number.isFinite(t.downloadMs) && Number.isFinite(t.startMs) && typeof t.cached === 'boolean') {
+        result[code] = { downloadMs: t.downloadMs as number, startMs: t.startMs as number, cached: t.cached };
+      }
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+/** The last start of each language's analyser, kept across reloads. */
+export const analyserTimes = signal<Readonly<Record<string, AnalyserTiming>>>(storedTimings());
+/**
+ * Languages whose analyser is switched off but whose memory the page still
+ * holds, since only a reload frees it.
+ */
+export const analyserHeld = signal<Readonly<Record<string, boolean>>>({});
 /** The language the analyser question is about, while modal.value is 'analyser'. */
 export const analyserQuestion = signal<string | null>(null);
 /**

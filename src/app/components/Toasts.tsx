@@ -28,6 +28,9 @@ export function Toasts() {
             <button type="button" class="undo-btn" onClick={() => undo(toast)}>
               Undo
             </button>
+            <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => dismissToast(toast)}>
+              ✕
+            </button>
           </div>
         ),
       )}

@@ -4,6 +4,7 @@ import {
   bookKey,
   chooseBookLanguage,
   language,
+  panel,
   rememberBookLanguage,
   rememberedLanguage,
   toasts,
@@ -155,5 +156,14 @@ describe('opening a book', () => {
   it('does not remember a language changed while no book is open', async () => {
     await changeLanguage('ko');
     expect(localStorage.getItem('hilight-book-languages')).toBeNull();
+  });
+});
+
+describe('opening a book with the vocabulary panel open', () => {
+  it('closes the panel', async () => {
+    vi.mocked(openEpub).mockResolvedValue(fakeBook({ language: 'en', sections: [[ENGLISH]] }));
+    panel.value = 'vocab';
+    await openBookFile(epubFile());
+    expect(panel.value).toBeNull();
   });
 });

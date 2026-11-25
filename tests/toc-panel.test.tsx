@@ -91,7 +91,7 @@ describe('a long nested table of contents', () => {
   it('expands the branch of the section shown when the panel opens again', () => {
     reader.book.value = book(textbook());
     render(<TocPanel />);
-    expect(screen.queryByText('Chapter 1')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Chapter 1' })).toBeTruthy();
     expect(screen.queryByText('1.1')).toBeNull();
     reader.sectionIndex.value = 1514;
     act(() => void (panel.value = 'toc'));
@@ -115,6 +115,46 @@ describe('a long nested table of contents', () => {
     fireEvent.click(screen.getByRole('button', { name: '2.3' }));
     expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 122, fragment: null });
     expect(panel.value).toBeNull();
+  });
+});
+
+describe('entries that share a section', () => {
+  const at = (label: string, sectionIndex: number, fragment: string | null): TocItem => ({
+    label,
+    location: { sectionIndex, fragment },
+    children: [],
+  });
+  // Chapters 1 to 3 in section 5, told apart by fragment; chapter 4 at the top of section 6.
+  const shared = () => [at('One', 5, null), at('Two', 5, 'c2'), at('Three', 5, 'c3'), at('Four', 6, null)];
+
+  it('marks the first entry of the shown section, not the last', () => {
+    reader.book.value = book(shared(), 10);
+    reader.sectionIndex.value = 5;
+    panel.value = 'toc';
+    render(<TocPanel />);
+    expect(current().map((b) => b.textContent)).toEqual(['One']);
+  });
+
+  it('marks the entry chosen while its section is shown, and goes to its fragment', () => {
+    reader.book.value = book(shared(), 10);
+    reader.sectionIndex.value = 5;
+    panel.value = 'toc';
+    render(<TocPanel />);
+    fireEvent.click(screen.getByRole('button', { name: 'Three' }));
+    expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 5, fragment: 'c3' });
+    act(() => void (panel.value = 'toc'));
+    expect(current().map((b) => b.textContent)).toEqual(['Three']);
+    act(() => void (reader.sectionIndex.value = 6));
+    expect(current().map((b) => b.textContent)).toEqual(['Four']);
+  });
+
+  it('names the entry of the slider position under the slider', () => {
+    reader.book.value = book(shared(), 10);
+    reader.sectionIndex.value = 7;
+    panel.value = 'toc';
+    render(<TocPanel />);
+    expect(document.querySelector('.toc-slider output')?.textContent).toBe('8 / 10');
+    expect(document.querySelector('.toc-slider-entry')?.textContent).toBe('Four');
   });
 });
 

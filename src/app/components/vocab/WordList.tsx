@@ -86,16 +86,19 @@ function WordRow({ entry, flat, counts, expanded, onExpand, onCycle, detail }: R
           aria-expanded={open}
           onClick={() => onExpand(entry.word)}
         >
-          {open ? '▾' : '▸'}
+          <span class="vb-chevron" aria-hidden="true">
+            {open ? '▾' : '▸'}
+          </span>
+          <span class="vb-word-text">{entry.word}</span>
+          {count !== undefined && <span class="vb-occurrences">×{count}</span>}
         </button>
         <button
           type="button"
           class="vb-cycle-btn"
           title={`${LEVEL_NAMES[entry.level]}: click to change`}
+          aria-label={`Status of ${entry.word}: ${LEVEL_NAMES[entry.level]}. Change`}
           onClick={() => onCycle(entry)}
         >
-          <span class="vb-word-text">{entry.word}</span>
-          {count !== undefined && <span class="vb-occurrences">×{count}</span>}
           <span class={'vb-badge ' + LEVEL_CLASSES[entry.level]}>{LEVEL_SYMBOLS[entry.level]}</span>
         </button>
       </div>

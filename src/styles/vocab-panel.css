@@ -365,15 +365,13 @@
 }
 
 .vb-cycle-btn {
-  flex: 1;
   display: flex;
   align-items: center;
-  padding: 0;
+  padding: 4px 0 4px 8px;
   border: none;
   background: transparent;
   color: inherit;
   font: inherit;
-  text-align: left;
   cursor: pointer;
 }
 
@@ -383,6 +381,8 @@
 
 .vb-word-text {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 14px;
   color: var(--text);
 }
@@ -424,17 +424,29 @@
 
 /* === Word Detail Expansion === */
 .vb-expand-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
   border: none;
   background: transparent;
-  color: var(--text-muted);
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
+  padding: 2px 4px 2px 0;
+}
+
+.vb-chevron {
   font-size: 10px;
-  padding: 2px 4px;
+  color: var(--text-muted);
+  width: 12px;
   flex-shrink: 0;
   transition: color 0.15s;
 }
 
-.vb-expand-btn:hover {
+.vb-expand-btn:hover .vb-chevron {
   color: var(--accent);
 }
 
@@ -538,4 +550,11 @@
 .vb-show-more:hover {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+/* The panel's width wins over style.css, which loads first. */
+@media (max-width: 600px) {
+  .vocab-panel {
+    width: 100%;
+  }
 }

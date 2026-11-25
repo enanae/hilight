@@ -4,11 +4,14 @@
  * forms the first time one is in use. The page follows through wordSplitting
  * (see actions.ts).
  */
-import { analyserFor, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../text/analysers/index';
+import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../text/analysers/index';
 import { conversionEntries, planConversion } from '../vocab/convert';
 import { vocabulary } from '../vocab/vocabulary';
 import {
+  ANALYSER_TIMINGS_KEY,
   analyserDownloaded,
+  analyserHeld,
+  analyserTimes,
   analyserQuestion,
   analyserStates,
   languageName,
@@ -42,6 +45,22 @@ export function analyserAnswer(language: string): Answer | null {
 
 function setState(language: string, state: AnalyserState): void {
   analyserStates.value = { ...analyserStates.value, [language]: state };
+}
+
+function setHeld(language: string, held: boolean): void {
+  if ((analyserHeld.value[language] ?? false) !== held) analyserHeld.value = { ...analyserHeld.value, [language]: held };
+}
+
+/** Keep how long the last start took, for Settings to show after a reload too. */
+function saveTimings(language: string): void {
+  const timing = analyserTimings(language);
+  if (!timing) return;
+  analyserTimes.value = { ...analyserTimes.value, [language]: timing };
+  try {
+    localStorage.setItem(ANALYSER_TIMINGS_KEY, JSON.stringify(analyserTimes.value));
+  } catch {
+    // Not kept (no space, or no permission): the number shows until the page is reloaded.
+  }
 }
 
 /** Check whether the language's analyser file is stored on this device and record the answer. */
@@ -81,6 +100,7 @@ export function offerAnalyser(language: string): void {
 export function setAnalyserEnabled(language: string, enabled: boolean): void {
   localStorage.setItem(ANSWERS_KEY, JSON.stringify({ ...storedAnswers(), [language]: enabled ? 'yes' : 'no' }));
   if (enabled) {
+    setHeld(language, false);
     void startAnalyser(language);
   } else {
     const wasLoaded = isAnalyserLoaded(language);
@@ -88,6 +108,7 @@ export function setAnalyserEnabled(language: string, enabled: boolean): void {
     unloadAnalyser(language);
     attempts.delete(language);
     setState(language, { kind: 'off' });
+    setHeld(language, analyserWasStarted(language) && !isAnalyserLoaded(language));
     if (wasLoaded) splittingChanged(language);
   }
 }
@@ -127,6 +148,8 @@ async function startAnalyser(language: string): Promise<void> {
   if (!current()) return;
   attempts.delete(language);
   setState(language, { kind: 'on' });
+  setHeld(language, false);
+  saveTimings(language);
   void refreshAnalyserDownloaded(language);
   await convertSavedWords(language);
   splittingChanged(language);

@@ -37,13 +37,21 @@ export interface Shortcut {
 
 export const SHORTCUT_SECTIONS: ShortcutSection[] = ['Reading', 'Review Mode', 'General'];
 
-/** The arrow that points the way the text runs: left in a right-to-left section. */
+/** The shown book is laid out top to bottom (a stand-in reader may lack the signal). */
+const vertical = () => reader.vertical?.value === true;
+
+/** The arrow that points the way the text runs: left in a right-to-left section and in vertical text. */
 function forwardArrow(): string {
-  return reader.rtl.value ? 'ArrowLeft' : 'ArrowRight';
+  return reader.rtl.value || vertical() ? 'ArrowLeft' : 'ArrowRight';
 }
+
+/** In vertical text up and down move along a column, left and right between columns. */
+const VERTICAL_REVIEW_MOVES: Record<string, ReviewMove> = { ArrowUp: 'prev', ArrowDown: 'next', ArrowLeft: 'down', ArrowRight: 'up' };
 
 function reviewMove(e: KeyboardEvent): ReviewMove {
   if (e.key === 'Tab') return e.shiftKey ? 'prev' : 'next';
+  const alongColumns = vertical() ? VERTICAL_REVIEW_MOVES[e.key] : undefined;
+  if (alongColumns) return alongColumns;
   if (e.key === 'ArrowUp') return 'up';
   if (e.key === 'ArrowDown') return 'down';
   return e.key === forwardArrow() ? 'next' : 'prev';
@@ -177,12 +185,17 @@ function matches(shortcut: Shortcut, event: KeyboardEvent): boolean {
 }
 
 /**
- * Apply a key press, in order: keys typed into a form field are left alone;
- * an open definition popup is closed and the key does nothing else; an open
- * dialog only reacts to Escape (and ? for help); otherwise the shortcut of
- * the current mode runs.
+ * Apply a key press, in order: inside the definition popup (its word-fix
+ * controls) only Escape does something, closing it; keys typed into a form
+ * field are left alone; an open definition popup is closed and the key does
+ * nothing else; an open dialog only reacts to Escape (and ? for help);
+ * otherwise the shortcut of the current mode runs.
  */
 export function handleKeydown(event: KeyboardEvent): void {
+  if (event.target instanceof Element && event.target.closest('.hl-popup')) {
+    if (event.key === 'Escape') definition.value = null;
+    return;
+  }
   if (isTextEntry(event.target)) return;
   if (definition.value) {
     definition.value = null;

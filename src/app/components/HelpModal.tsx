@@ -5,7 +5,7 @@ import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
 import { modal } from '../state';
 import { Modal } from './Modal';
 
-/** How to use the app: touch instructions on small screens, the keyboard shortcuts elsewhere. */
+/** How to use the app: touch and toolbar instructions, review mode, then the keyboard shortcuts (generated from SHORTCUTS). */
 export function HelpModal() {
   return (
     <Modal title="Help" class="help-content" onClose={() => (modal.value = null)}>
@@ -15,32 +15,52 @@ export function HelpModal() {
           <dt>Tap a word</dt>
           <dd>Cycle: unknown → learning → known</dd>
           <dt>Long-press</dt>
-          <dd>Show dictionary definition</dd>
+          <dd>Show the dictionary definition</dd>
           <dt>Right-click</dt>
           <dd>Show dictionary definition (desktop)</dd>
           <dt>Scroll</dt>
           <dd>Read through the chapter</dd>
+          <dt>Fix this word</dt>
+          <dd>At the bottom of a definition: join words, split a word, or change its dictionary form</dd>
         </dl>
         <h3>Toolbar</h3>
         <dl class="help-keys">
+          <dt>☰ Menu</dt>
+          <dd>On a phone, show the toolbar again after the book opens without it</dd>
           <dt>☰ Contents</dt>
-          <dd>Open table of contents</dd>
+          <dd>Jump to a chapter</dd>
+          <dt>✓ Mark known</dt>
+          <dd>Mark every unknown word in this chapter as known</dd>
+          <dt>▶ Review</dt>
+          <dd>Walk through the highlighted words of this chapter one by one</dd>
           <dt>📚 Vocab</dt>
-          <dd>Browse and manage vocabulary</dd>
-          <dt>◉ Focus</dt>
-          <dd>Hide menus for distraction-free reading</dd>
-          <dt>↩ Close book</dt>
-          <dd>Close the current book</dd>
+          <dd>Browse and manage the words you have saved</dd>
+          <dt>⋯ More</dt>
+          <dd>Book language, help, reference pane, focus mode, settings, open or close a book</dd>
+        </dl>
+      </div>
+      <div class="help-touch help-review">
+        <h3>Review</h3>
+        <p>
+          Review mode outlines one highlighted word at a time so you can grade it. Words you already know are skipped. Press ▶ to start,
+          or Tab on a keyboard.
+        </p>
+        <dl class="help-keys">
+          <dt>Touch</dt>
+          <dd>Use the buttons at the bottom: Prev and Next to move, ? ~ ✓ to grade, Definition to look the word up, Exit to leave</dd>
+          <dt>Keys</dt>
+          <dd>Arrows or Tab to move, 1 2 3 to grade, d for the definition, Esc to leave</dd>
         </dl>
       </div>
       <div class="help-keyboard">
+        <h3>Keyboard shortcuts</h3>
         <div class="help-columns">
           {SHORTCUT_SECTIONS.map((section) => (
             <div key={section} class="help-section">
               <h3>{section}</h3>
               <dl class="help-keys">
                 {SHORTCUTS.filter((s) => s.section === section).map((s) => (
-                  <Fragment key={s.label}>
+                  <Fragment key={`${s.mode}${s.label}`}>
                     <dt>{s.label}</dt>
                     <dd>{s.help}</dd>
                   </Fragment>
@@ -61,7 +81,6 @@ export function HelpModal() {
           ))}
         </ul>
       </div>
-      <p class="help-hint">Click a word to cycle its level. Long-press or right-click it for a definition.</p>
     </Modal>
   );
 }
