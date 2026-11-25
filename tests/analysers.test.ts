@@ -3,9 +3,11 @@ import type { LoadedAnalyser } from '../src/text/analysers';
 import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../src/text/analysers';
 import { download, isDownloaded, pruneDownloads, removeDownload } from '../src/text/analysers/download';
 import { loadJapanese } from '../src/text/analysers/japanese';
+import { loadKorean } from '../src/text/analysers/korean';
 import { hasAnalyser, tokenize, type Analyser } from '../src/text/tokenizer';
 
 vi.mock('../src/text/analysers/japanese', () => ({ loadJapanese: vi.fn() }));
+vi.mock('../src/text/analysers/korean', () => ({ loadKorean: vi.fn() }));
 const loader = vi.mocked(loadJapanese);
 
 const fake: Analyser = { tokenize: (text) => [{ text, isWord: true, lemma: 'whole' }] };
@@ -131,6 +133,26 @@ describe('start-up timings and memory', () => {
     await loading;
     unloadAnalyser('ja');
     expect(analyserWasStarted('ja')).toBe(true);
+  });
+
+  it('sets the memory flag when unloaded after the download but before start-up finished', async () => {
+    // Korean, so that no earlier test has set the flag.
+    let started!: () => void;
+    vi.mocked(loadKorean).mockImplementation(
+      (onProgress) =>
+        new Promise((resolve) => {
+          onProgress(1);
+          started = () => resolve({ analyser: fake, release: vi.fn() });
+        }),
+    );
+    const loading = loadAnalyser('ko');
+    await vi.waitFor(() => expect(loadKorean).toHaveBeenCalled());
+    unloadAnalyser('ko');
+    expect(analyserWasStarted('ko')).toBe(false);
+    started();
+    await expect(loading).rejects.toThrow('unloaded');
+    expect(analyserWasStarted('ko')).toBe(true);
+    expect(isAnalyserLoaded('ko')).toBe(false);
   });
 });
 

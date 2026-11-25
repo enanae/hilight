@@ -89,6 +89,12 @@ describe('single characters from the table', () => {
     expect(lines('了')![0]).toEqual(['le', '(completed action marker)']);
   });
 
+  it('puts a neutral-tone particle first, and a neutral-tone noun suffix after the toned readings', () => {
+    const first = (characters: string) => [...characters].map((c) => pinyins(c)![0]).join(' ');
+    expect(first('的地得了着过们吗呢吧啊么嗯')).toBe('de de de le zhe guo men ma ne ba a ma en');
+    expect(first('头子边儿个家上下里面')).toBe('tóu zǐ biān r gè jiā shàng xià lǐ miàn');
+  });
+
   it('sets the reading only when there is just one', () => {
     expect(word('我')).toEqual({ text: '我', isWord: true, lemma: '我', reading: 'wǒ', gloss: 'wǒ\tI; me; my' });
     expect(word('好').reading).toBeUndefined();

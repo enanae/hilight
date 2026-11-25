@@ -94,8 +94,12 @@ export interface DictionaryEntry {
 
 export type LookupResult =
   | { ok: true; entry: DictionaryEntry }
-  /** `timeout`: the dictionary did not answer within the time limit; `offline`: it could not be reached. */
-  | { ok: false; reason: 'offline' | 'timeout' | 'not-found' };
+  /**
+   * `timeout`: the dictionary did not answer within the time limit; `offline`:
+   * it could not be reached. `parts`, only with not-found: the entries of the
+   * two words a compound is made of (krigsakademiet: krig, akademi).
+   */
+  | { ok: false; reason: 'offline' | 'timeout' | 'not-found'; parts?: DictionaryEntry[] };
 
 /** Per-language dictionary choice; absent means Wiktionary. */
 export interface DictionarySetting {

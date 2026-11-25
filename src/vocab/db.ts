@@ -166,6 +166,40 @@ export async function putDefinition(
   await (await vocab()).put('definition-cache', { language, word, source: SOURCE_PREFIX + source, definition: entry });
 }
 
+/** The sources whose definitions deleteDefinitionsFrom has deleted on this device. */
+const DELETED_SOURCES_KEY = 'hilight-deleted-definition-sources';
+
+function deletedSources(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(DELETED_SOURCES_KEY) ?? '[]');
+    return Array.isArray(parsed) ? parsed.filter((s): s is string => typeof s === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Delete the definitions cached from sources no longer used (an older cache
+ * key), with or without the v2: prefix; other sources' rows are kept. One pass
+ * over the store, done once per device: the sources done are remembered.
+ */
+export async function deleteDefinitionsFrom(sources: readonly string[]): Promise<void> {
+  const done = deletedSources();
+  const todo = sources.filter((source) => !done.includes(source));
+  if (todo.length === 0) return;
+  const stale = new Set(todo.flatMap((source) => [source, SOURCE_PREFIX + source]));
+  const tx = (await vocab()).transaction('definition-cache', 'readwrite');
+  for (let cursor = await tx.store.openCursor(); cursor; cursor = await cursor.continue()) {
+    if (stale.has(cursor.value.source)) void cursor.delete();
+  }
+  await tx.done;
+  try {
+    localStorage.setItem(DELETED_SOURCES_KEY, JSON.stringify([...done, ...todo]));
+  } catch {
+    // Not remembered: the next session makes the pass again and finds nothing.
+  }
+}
+
 // ─── Last opened book ────────────────────────────────────────────────
 
 export async function saveBook(book: SavedBook): Promise<void> {

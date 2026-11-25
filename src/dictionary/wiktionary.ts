@@ -121,20 +121,6 @@ function readDefinition(html: string): Line {
   return { text, formOf, lemma: link && linkedWord(link), nested };
 }
 
-/** The word named by a form-of definition, such as "desaparecer" in "third-person plural future of desaparecer". */
-function extractLemma(definitionHtml: string): string | null {
-  const link = parseHtml(definitionHtml).querySelector('.form-of-definition-link a');
-  return link?.textContent?.trim() || null;
-}
-
-function firstDefinition(sections: Section[]): string | null {
-  for (const section of sections) {
-    const first = section.definitions[0];
-    if (first) return first;
-  }
-  return null;
-}
-
 /**
  * The entry made of a language's sections: at most 3 definitions per part of
  * speech and 6 in all, as text. Null when there are none. Sets `lemma` when
@@ -164,9 +150,8 @@ export function entryFrom(sections: Section[], word: string): DictionaryEntry | 
   return entry;
 }
 
-/** The dictionary form named by a language's sections: the lemma of a form-of definition, the word itself when it has an entry that is not a form-of, null when there are no sections. */
+/** The dictionary form named by a language's sections: the entry's lemma as entryFrom reads it, the word itself when the entry is not a form-of, null when there are no sections. */
 export function lemmaOf(sections: Section[], word: string): string | null {
   if (sections.length === 0) return null;
-  const first = firstDefinition(sections);
-  return (first && extractLemma(first)) || word;
+  return entryFrom(sections, word)?.lemma ?? word;
 }

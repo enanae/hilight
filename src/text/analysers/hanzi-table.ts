@@ -331,7 +331,7 @@ export default `⺮		zhú	"bamboo" radical in Chinese characters (Kangxi radical
 久		jiǔ	(of a period of time) long
 乆		jiǔ	old variant of 久[jiǔ]
 乇		zhé	"blade of grass" component in Chinese characters
-么	麼	me	suffix, used to form interrogative 什麼|什么[shénme], what?, indefinite 這麼|这么[zhème] thus, etc	ma	interrogative final particle	yāo	youngest; most junior; tiny	má	exclamatory final particle	Yāo	surname Yao
+么	麼	ma	interrogative final particle	yāo	youngest; most junior; tiny	má	exclamatory final particle	me	suffix, used to form interrogative 什麼|什么[shénme], what?, indefinite 這麼|这么[zhème] thus, etc	Yāo	surname Yao
 幺	么	yāo	youngest; most junior; tiny	Yāo	surname Yao
 之		zhī	(possessive particle, literary equivalent of 的[de]); him; her
 乍		zhà	at first; suddenly; abruptly
@@ -1502,7 +1502,7 @@ export default `⺮		zhú	"bamboo" radical in Chinese characters (Kangxi radical
 哃		tóng	(literary) to talk nonsense; to boast; (used in place names)
 哄		hōng	roar of laughter (onom.); hubbub; to roar (as a crowd)	hǒng	to deceive; to coax; to amuse (a child)	hòng	tumult; uproar; commotion
 哆		duō	used in 哆嗦[duōsuo]
-哇		wa	replaces 啊[a] when following the vowel "u" or "ao"	wā	Wow!; sound of a child's crying; sound of vomiting
+哇		wā	Wow!; sound of a child's crying; sound of vomiting	wa	replaces 啊[a] when following the vowel "u" or "ao"
 哈		hā	(interj.) ha!; (onom. for laughter); (slang) to be infatuated with; to adore	hǎ	a Pekinese; a pug; (dialect) to scold	Hā	abbr. for 哈薩克斯坦|哈萨克斯坦[Hāsàkèsītǎn], Kazakhstan
 哉		zāi	(exclamatory or interrogative particle)
 哋		dì	(Cant.) plural for pronouns
@@ -2617,7 +2617,7 @@ export default `⺮		zhú	"bamboo" radical in Chinese characters (Kangxi radical
 孌		luán	beautiful
 娈	孌	luán	beautiful
 孏		lǎn	old variant of 懶|懒[lǎn]
-子		zi	noun suffix, as in 椅子[yǐzi] "chair"	zǐ	son; child; seed
+子		zǐ	son; child; seed	zi	noun suffix, as in 椅子[yǐzi] "chair"
 孑		jié	(literary) lonely; all alone
 孓		jué	used in 孑孓[jiéjué]
 孔		kǒng	hole; classifier for cave dwellings	Kǒng	surname Kong
@@ -3151,7 +3151,7 @@ export default `⺮		zhú	"bamboo" radical in Chinese characters (Kangxi radical
 广		guǎng	wide; numerous; to spread	yǎn	"house on a cliff" radical in Chinese characters (Kangxi radical 53), occurring in 店, 序, 底 etc	Guǎng	surname Guang
 庀		pǐ	to prepare
 庄	莊	zhuāng	farmstead; village; manor	Zhuāng	surname Zhuang
-庅		me	variant of 麼|么[me]	mó	variant of 麼|麽[mó]
+庅		mó	variant of 麼|麽[mó]	me	variant of 麼|么[me]
 庇		bì	to protect; cover; shelter
 庈		qín	(person)
 庉		dùn	a village; to dwell together
@@ -11659,8 +11659,8 @@ export default `⺮		zhú	"bamboo" radical in Chinese characters (Kangxi radical
 迩	邇	ěr	recently; near; close
 邈		miǎo	profound; remote
 邉		biān	old variant of 邊|边[biān]
-邊		bian	suffix of a noun of locality	biān	side; edge; margin
-边	邊	bian	suffix of a noun of locality	biān	side; edge; margin
+邊		biān	side; edge; margin	bian	suffix of a noun of locality
+边	邊	biān	side; edge; margin	bian	suffix of a noun of locality
 邋		lā	used in 邋遢[lāta]
 邎		yáo	variant of 遙|遥[yáo]
 邏		luó	patrol
@@ -13040,8 +13040,8 @@ export default `⺮		zhú	"bamboo" radical in Chinese characters (Kangxi radical
 頫		fǔ	variant of 俯[fǔ]
 𫖯		fǔ	variant of 俯[fǔ]
 頬		jiá	variant of 頰|颊[jiá]
-頭		tou	suffix for nouns	tóu	head; hair style; the top
-头	頭	tou	suffix for nouns	tóu	head; hair style; the top
+頭		tóu	head; hair style; the top	tou	suffix for nouns
+头	頭	tóu	head; hair style; the top	tou	suffix for nouns
 頯		kuí	cheekbone; protrude
 頰		jiá	cheeks
 颊	頰	jiá	cheeks
@@ -13201,8 +13201,8 @@ export default `⺮		zhú	"bamboo" radical in Chinese characters (Kangxi radical
 餋		juàn	to offer sacrifices
 餌		ěr	pastry; food; to swallow
 饵	餌	ěr	pastry; food; to swallow
-餎		le	used in 餄餎|饸饹[héle]	gē	used in 餎餷|饹馇[gēzha]
-饹	餎	le	used in 餄餎|饸饹[héle]	gē	used in 餎餷|饹馇[gēzha]
+餎		gē	used in 餎餷|饹馇[gēzha]	le	used in 餄餎|饸饹[héle]
+饹	餎	gē	used in 餎餷|饹馇[gēzha]	le	used in 餄餎|饸饹[héle]
 餐		cān	meal; to eat; classifier for meals
 餑		bō	cake; biscuit
 饽	餑	bō	cake; biscuit
@@ -14206,7 +14206,7 @@ export default `⺮		zhú	"bamboo" radical in Chinese characters (Kangxi radical
 麹	麴	Qū	surname Qu
 麵		miàn	flour; noodles; (of food) soft (not crunchy)
 麺		miàn	old variant of 麵|面[miàn]
-麼		me	suffix, used to form interrogative 什麼|什么[shénme], what?, indefinite 這麼|这么[zhème] thus, etc	ma	interrogative final particle	mó	tiny; insignificant	má	exclamatory final particle
+麼		ma	interrogative final particle	mó	tiny; insignificant	má	exclamatory final particle	me	suffix, used to form interrogative 什麼|什么[shénme], what?, indefinite 這麼|这么[zhème] thus, etc
 麽	麼	mó	tiny; insignificant
 麾		huī	signal flag; to signal
 黀		zōu	hemp stem

@@ -13,7 +13,7 @@ export interface Vocabulary {
   level(language: string, word: string): Level;
   /** The saved words (levels 1 and 2) of a loaded language. */
   saved(language: string): WordLevel[];
-  /** Set levels (0 forgets the word). Entries that do not change anything are skipped. Returns the previous levels of the entries that changed, so `set(language, returned)` undoes the call. Notifies subscribers once if anything changed. Loads the language first if needed. */
+  /** Set levels (0 forgets the word). Entries that do not change anything are skipped. Returns the previous levels of the entries that changed; undoSet() turns them into an undo. Notifies subscribers once if anything changed. Loads the language first if needed. */
   set(language: string, entries: WordLevel[]): Promise<WordLevel[]>;
   /** Store rows from an export file. Throws if the value is not an array; skips rows that are not a valid VocabRow. Returns the number stored. Notifies once per language. */
   importRows(rows: unknown): Promise<number>;
@@ -148,6 +148,34 @@ export function createVocabulary(): Vocabulary {
       };
     },
   };
+}
+
+/** Per vocabulary: how many changes it announced, and the number of the last change to each word ("language\nword"). */
+const changeLogs = new WeakMap<Pick<Vocabulary, 'subscribe'>, { count: number; words: Map<string, number> }>();
+
+function changeLog(vocab: Pick<Vocabulary, 'subscribe'>): { count: number; words: Map<string, number> } {
+  let log = changeLogs.get(vocab);
+  if (!log) {
+    const created = { count: 0, words: new Map<string, number>() };
+    vocab.subscribe(({ language, entries }) => {
+      created.count++;
+      for (const { word } of entries) created.words.set(`${language}\n${word}`, created.count);
+    });
+    changeLogs.set(vocab, created);
+    log = created;
+  }
+  return log;
+}
+
+/**
+ * The undo of a set() call that has just returned `previous`: each word goes
+ * back to its earlier level unless it has been changed since, so a word the
+ * reader set again (even to the same level) keeps that.
+ */
+export function undoSet(vocab: Pick<Vocabulary, 'set' | 'subscribe'>, language: string, previous: WordLevel[]): () => Promise<WordLevel[]> {
+  const log = changeLog(vocab);
+  const since = log.count;
+  return () => vocab.set(language, previous.filter(({ word }) => (log.words.get(`${language}\n${word}`) ?? 0) <= since));
 }
 
 export const vocabulary: Vocabulary = createVocabulary();

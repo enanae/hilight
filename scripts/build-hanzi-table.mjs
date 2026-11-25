@@ -4,21 +4,25 @@
  * Chinese analyser uses, from a CC-CEDICT text file:
  *
  *   curl -sSfL https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz | gunzip > cedict.txt
- *   node scripts/build-hanzi-table.mjs cedict.txt
+ *   node --experimental-strip-types scripts/build-hanzi-table.mjs cedict.txt
  *
  * Every CC-CEDICT entry of one character is filed under its traditional and
  * its simplified form. A character's entries are grouped by pinyin; each group
  * becomes one reading with a short gloss (the first senses, worded as
- * glossOf in chinese.ts words them, but shorter).
+ * glossOf in chinese.ts words them, but shorter; both use pinyin.ts).
  *
  * CC-CEDICT gives no frequencies, so the readings are ordered by what the
  * dictionary itself shows of their use:
  *   1. A reading whose senses are all minor ("variant of ...", "surname ...",
  *      "used in ...", "see ...", "also pr. ...") goes last. A reading that is
  *      only "variant of ..." is dropped when the character has other readings.
- *   2. A neutral-tone reading goes first: for a single character it is a
- *      grammatical particle or suffix (了 le, 着 zhe, 的 de, 子 zi), and those
- *      are the commonest uses of the characters that have one.
+ *   2. A neutral-tone reading that is a particle, marker or interjection goes
+ *      first (了 le, 着 zhe, 的 de, 吗 ma, 嗯 en): as a word of its own, such
+ *      a character is mostly that particle. Any other neutral-tone reading, a
+ *      noun suffix such as
+ *      头 tou, 子 zi, 边 bian, goes after the toned readings: the words it
+ *      makes (石头, 椅子) are in the analyser's dictionary, so the character
+ *      on its own is mostly the full reading (tóu "head", zǐ "son").
  *   3. A capitalised reading (a surname or a proper name, 朝 Cháo "Korea")
  *      after the lower-case ones.
  *   4. Then by the number of words of two or more characters in CC-CEDICT
@@ -27,83 +31,19 @@
  * A handful of function words, listed in PREFERRED, have their first reading
  * set by hand, because rule 4 gets them wrong.
  *
- * The pinyin and gloss functions below mirror pinyinWithToneMarks and glossOf
- * in src/text/analysers/chinese.ts; keep them in step.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+// Plain TypeScript without imports, which Node reads with --experimental-strip-types.
+import { glossOfSenses, pinyinWithToneMarks } from '../src/text/analysers/pinyin.ts';
 
 const SOURCE_URL = 'https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz';
 const OUT = fileURLToPath(new URL('../src/text/analysers/hanzi-table.ts', import.meta.url));
 const MAX_SENSES = 3;
 const MAX_GLOSS = 80;
 
-// ---- pinyin and gloss, mirroring chinese.ts ----
-
-const MARKS = {
-  a: ['ā', 'á', 'ǎ', 'à'],
-  e: ['ē', 'é', 'ě', 'è'],
-  i: ['ī', 'í', 'ǐ', 'ì'],
-  o: ['ō', 'ó', 'ǒ', 'ò'],
-  u: ['ū', 'ú', 'ǔ', 'ù'],
-  ü: ['ǖ', 'ǘ', 'ǚ', 'ǜ'],
-};
-
-function markVowel(syllable, i, tone) {
-  const vowel = syllable[i];
-  const lower = vowel.toLowerCase();
-  let marked = MARKS[lower][tone - 1];
-  if (vowel !== lower) marked = marked.toUpperCase();
-  return syllable.slice(0, i) + marked + syllable.slice(i + 1);
-}
-
-function markSyllable(numbered) {
-  const match = /^([A-Za-züÜ:]+)([1-5])$/.exec(numbered.replace(/u:|v/g, 'ü').replace(/U:|V/g, 'Ü'));
-  if (!match) return numbered.replace(/u:/g, 'ü').replace(/U:/g, 'Ü');
-  const letters = match[1];
-  const tone = Number(match[2]);
-  if (tone === 5) return letters;
-  const lower = letters.toLowerCase();
-  let at = lower.search(/[ae]/);
-  if (at < 0) at = lower.indexOf('ou');
-  if (at < 0) {
-    for (let i = lower.length - 1; i >= 0; i--) {
-      if ('iouü'.includes(lower[i])) {
-        at = i;
-        break;
-      }
-    }
-  }
-  return at < 0 ? letters : markVowel(letters, at, tone);
-}
-
-function pinyinWithToneMarks(numbered) {
-  let out = '';
-  for (const part of numbered.trim().split(/\s+/)) {
-    const syllable = markSyllable(part);
-    if (out !== '' && /^[aoeāáǎàōóǒòēéěè]/i.test(syllable) && /\p{L}$/u.test(out)) out += "'";
-    out += syllable;
-  }
-  return out;
-}
-
-/** Like glossOf in chinese.ts, over a list of senses, with tighter limits. */
-function glossOf(senses) {
-  const cleaned = senses
-    .map((sense) => sense.trim())
-    .filter((sense) => sense !== '' && !sense.startsWith('CL:'))
-    .map((sense) => sense.replace(/\[([^\]]+)\]/g, (_, pinyin) => `[${pinyinWithToneMarks(pinyin)}]`));
-  const kept = [];
-  let length = 0;
-  for (const sense of cleaned) {
-    if (kept.length === MAX_SENSES) break;
-    const added = (kept.length > 0 ? 2 : 0) + sense.length;
-    if (kept.length > 0 && length + added > MAX_GLOSS) break;
-    kept.push(sense);
-    length += added;
-  }
-  return kept.length > 0 ? kept.join('; ') : undefined;
-}
+/** The first senses of a reading, as the analyser words a gloss, but shorter. */
+const glossOf = (senses) => glossOfSenses(senses, MAX_SENSES, MAX_GLOSS);
 
 // ---- reading the dictionary ----
 
@@ -114,7 +54,7 @@ const isMinor = (sense) => MINOR.test(sense) || sense.startsWith('CL:');
 
 const file = process.argv[2];
 if (!file) {
-  console.error('usage: node scripts/build-hanzi-table.mjs <cedict_ts.u8>');
+  console.error('usage: node --experimental-strip-types scripts/build-hanzi-table.mjs <cedict_ts.u8>');
   process.exit(1);
 }
 const text = readFileSync(file, 'utf8');
@@ -154,6 +94,8 @@ for (const line of text.split('\n')) {
 }
 
 const isNeutral = (pinyin) => /5$/.test(pinyin);
+/** A sense that names a particle, marker or interjection: "aspect particle", "(completed action marker)", "interjection indicating approval". */
+const PARTICLE = /particle|marker|\(final\)|aspect|interjection/i;
 const isCapital = (pinyin) => /^[A-Z]/.test(pinyin);
 
 /**
@@ -169,6 +111,9 @@ const PREFERRED = {
   將: 'jiang1',
   应: 'ying1',
   應: 'ying1',
+  // Alone, mostly the r of a word the dictionary lacks (人儿), not ér "child".
+  儿: 'r5',
+  兒: 'r5',
 };
 
 /** The readings of one character in order, each { pinyin, gloss }, and its unambiguous traditional form. */
@@ -191,6 +136,7 @@ function readingsOf(key, list) {
       major: major.length,
       allVariant: senses.every(isVariant),
       words: inWords.get(`${key} ${group.pinyin.toLowerCase()}`) ?? 0,
+      particle: isNeutral(group.pinyin) && senses.some((s) => PARTICLE.test(s)),
     };
   });
   if (readings.some((r) => !r.allVariant)) readings = readings.filter((r) => !r.allVariant);
@@ -199,7 +145,8 @@ function readingsOf(key, list) {
     (a, b) =>
       Number(a.major === 0) - Number(b.major === 0) ||
       Number(b.pinyin === preferred) - Number(a.pinyin === preferred) ||
-      Number(isNeutral(b.pinyin)) - Number(isNeutral(a.pinyin)) ||
+      Number(b.particle) - Number(a.particle) ||
+      Number(isNeutral(a.pinyin) && !a.particle) - Number(isNeutral(b.pinyin) && !b.particle) ||
       Number(isCapital(a.pinyin)) - Number(isCapital(b.pinyin)) ||
       b.words - a.words ||
       b.major - a.major ||

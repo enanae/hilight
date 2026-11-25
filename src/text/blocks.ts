@@ -32,6 +32,17 @@ export interface TextRun {
   offsets: number[];
 }
 
+/**
+ * The block an element's text belongs to: its nearest block-level ancestor
+ * (itself included), stopping at root or at the top element. textRuns(block)
+ * gives the same run for a text node there as textRuns of the whole tree.
+ */
+export function blockOf(element: Element, root: Node | null = null): Element {
+  let block = element;
+  while (block !== root && !BLOCKS.has(block.localName) && block.parentElement) block = block.parentElement;
+  return block;
+}
+
 /** The text under root as runs, in document order. Text inside elements matching `skip` is left out. */
 export function textRuns(root: Node, skip = NOT_TEXT): TextRun[] {
   const doc = root.ownerDocument ?? (root as Document);
@@ -49,8 +60,7 @@ export function textRuns(root: Node, skip = NOT_TEXT): TextRun[] {
     }
     const parent = node.parentElement;
     if (!parent || parent.closest(skip)) continue;
-    let block: Element = parent;
-    while (block !== root && !BLOCKS.has(block.localName) && block.parentElement) block = block.parentElement;
+    const block = blockOf(parent, root);
     if (!run || block !== runBlock) {
       run = { nodes: [], text: '', offsets: [] };
       runBlock = block;

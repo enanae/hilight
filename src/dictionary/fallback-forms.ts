@@ -40,35 +40,57 @@ function capitalised(word: string): string[] {
 
 const MIN_NORDIC_LETTERS = 3;
 
-/** An ending and what to put after the rest of the word, most likely first: '' for nothing, '~' for an e before the last letter (Swedish fönstret → fönster). */
+/**
+ * An ending and what to put after the rest of the word, most likely first: ''
+ * for nothing, '~' for an e before the last letter (Swedish fönstret →
+ * fönster). The order matters only when both forms are words, since the first
+ * one found wins: snakker could be snakk "talk" or snakke "to talk".
+ *
+ * Endings that are mostly verb endings try the verb's infinitive first (stem +
+ * e, Swedish stem + a). Many Scandinavian verbs have a noun that is their bare
+ * stem (snakk, kast, svar, rop, smil; Swedish tal, mål, svar, skratt), while a
+ * plural or definite noun whose stem + e is another word is rarer (Norwegian
+ * huset and huse "to house", ganger and gange). Endings that are mostly noun
+ * endings keep the bare stem first. Chosen from how the words are formed, not
+ * from counts.
+ */
 type NordicRule = [ending: string, ...adds: string[]];
 
 /**
  * Norwegian Bokmål. Longer endings first. -ene/-ane definite plural, -en/-et/-a
  * definite singular, -er/-e plural, -te/-de/-t/-et verb forms and neuter
  * adjectives. Nouns in -e and verbs in -e lose it, so the stem + e is tried too
- * (jentene → jente, snakket → snakke).
+ * (jentene → jente, snakket → snakke). -er (present tense and plural), -et
+ * (past tense and neuter definite) and -a (past tense and feminine definite)
+ * try stem + e first: told in the past tense, a Norwegian book has its -et
+ * verbs on every page.
  */
 const NB_RULES: NordicRule[] = [
   ['ene', '', 'e'],
   ['ane', '', 'e', 'a'],
   ['en', '', 'e'],
-  ['et', '', 'e'],
-  ['er', '', 'e'],
+  ['et', 'e', ''],
+  ['er', 'e', ''],
   ['te', 'e', ''],
   ['de', 'e', ''],
-  ['a', '', 'e'],
+  ['a', 'e', ''],
   ['t', ''],
   ['e', ''],
 ];
 
-/** Danish. -erne/-ene/-en/-et definite, -er/-e/-r plural, -ede/-te/-de past; a doubled consonant before the ending is single in the base (katten → kat). */
+/**
+ * Danish. -erne/-ene/-en/-et definite, -er/-e/-r plural, -ede/-te/-de past; a
+ * doubled consonant before the ending is single in the base (katten → kat).
+ * -er is also the present tense of every verb, so it tries stem + e first
+ * (taler → tale, piger → pige); -et keeps the bare stem first, since the
+ * Danish past tense is -ede and -et is mostly the neuter definite (vandet → vand).
+ */
 const DA_RULES: NordicRule[] = [
   ['erne', '', 'e'],
   ['ene', '', 'e'],
   ['en', '', 'e'],
   ['et', '', 'e'],
-  ['er', '', 'e'],
+  ['er', 'e', ''],
   ['ede', 'e', ''],
   ['te', 'e', ''],
   ['de', 'e', ''],
@@ -77,7 +99,12 @@ const DA_RULES: NordicRule[] = [
   ['r', ''],
 ];
 
-/** Swedish. -arna/-erna/-orna/-na definite plural, -an/-en/-et/-n/-t definite singular, -ar/-er/-or plural and present, -ade/-de/-te past. Base forms end in -a (flickorna → flicka, talade → tala) or -e. */
+/**
+ * Swedish. -arna/-erna/-orna/-na definite plural, -an/-en/-et/-n/-t definite
+ * singular, -ar/-er/-or plural and present, -ade/-de/-te past. Base forms end
+ * in -a (flickorna → flicka, talade → tala) or -e. -ar and -er try stem + a
+ * first, for the present tense (talar → tala, not tal "number"; säger → säga).
+ */
 const SV_RULES: NordicRule[] = [
   ['arna', '', 'e', 'a'],
   ['erna', '', 'e'],
@@ -85,9 +112,9 @@ const SV_RULES: NordicRule[] = [
   ['an', 'a'],
   ['en', '', 'e'],
   ['et', '', 'e', '~'],
-  ['ar', '', 'a', 'e'],
+  ['ar', 'a', '', 'e'],
   ['or', 'a', ''],
-  ['er', '', 'a', 'e'],
+  ['er', 'a', '', 'e'],
   ['ade', 'a', ''],
   ['de', 'a', ''],
   ['te', 'a', ''],

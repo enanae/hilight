@@ -26,6 +26,19 @@ describe('findNames', () => {
     ]);
   });
 
+  it('does not offer a name with the verb after it when the name often stands alone', () => {
+    const blocks = [...times(8, '王|五|。'), ...times(5, '王|五|笑|了'), ...times(4, '王|五|看|着'), ...times(3, '王|五|道|：')];
+    expect(findNames(blocks).map(({ text, count }) => [text, count])).toEqual([['王五', 20]]);
+  });
+
+  it('keeps two names that share their first two characters, which seldom stand alone', () => {
+    const blocks = [...times(436, '周|怀|瑾|。'), ...times(171, '周|怀|信|说'), ...times(5, '周|怀|，')];
+    expect(findNames(blocks).map(({ text, count }) => [text, count])).toEqual([
+      ['周怀瑾', 436],
+      ['周怀信', 171],
+    ]);
+  });
+
   it('joins a surname and one two-character dictionary word', () => {
     expect(texts(times(5, '肖|海洋|看|着'))).toEqual(['肖海洋']);
     expect(texts(times(5, '何|忠义|，'))).toEqual(['何忠义']);

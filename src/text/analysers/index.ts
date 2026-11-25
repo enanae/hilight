@@ -156,13 +156,14 @@ export function loadAnalyser(language: string, onProgress?: (fraction: number) =
       const end = performance.now();
       // Settled long ago; awaited before the checks so nothing can change between them and the registration.
       const cached = await wasStored;
+      // The WASM has started and keeps its memory even when the load was cancelled meanwhile.
+      started.add(language);
       if (loading.get(language)?.promise !== promise) {
         result.release();
         throw new Error(`The ${entry.info.name} analyser was unloaded while loading`);
       }
       const split = downloadedAt ?? end;
       timings.set(language, { downloadMs: split - begin, startMs: end - split, cached });
-      started.add(language);
       loaded.set(language, result);
       setAnalyser(language, result.analyser);
     })

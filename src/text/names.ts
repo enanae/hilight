@@ -12,7 +12,11 @@
  * (一张照片, 那段时间, 第3章). Whether one or two characters follow is
  * decided over the whole book: the three-character form wins when it occurs
  * at least half as often as the two characters with no single character
- * after them (骆闻舟 over 骆闻; 费渡 over 费渡笑). Only candidates seen at
+ * after them (骆闻舟 over 骆闻; 费渡 over 费渡笑). Only the commonest third
+ * character competes, unless the two characters almost never stand alone,
+ * as in two names that share them (周怀瑾, 周怀信); and the three-character
+ * form loses when the two characters without it are at least twice as
+ * common (王五 20 times, 王五笑 5 of them). Only candidates seen at
  * least `minCount` times are kept. Dropped are place names (ending in 城,
  * 区 ...) and a candidate that mostly occurs inside or overlapping another
  * (闻舟 inside 骆闻舟). A token that is not a word (punctuation, a space)
@@ -91,6 +95,10 @@ const HAN = /^\p{Script=Han}+$/u;
 const SAMPLE_LENGTH = 20;
 /** A candidate is dropped when another inside or overlapping it has at least this share of its count. */
 const SAME_SHARE = 0.8;
+/** Two characters stand alone seldom when at most 1 in this many of their occurrences has no single character after it. */
+const SELDOM_ALONE = 10;
+/** A three-character form is not taken when the two characters without it are at least this many times as common. */
+const OUTWEIGHED = 2;
 
 const isWord = (token: Token | undefined): token is Token => token?.isWord === true;
 const isHan = (token: Token, length: number): boolean => token.text.length === length && HAN.test(token.text);
@@ -175,13 +183,16 @@ export class NameCounter {
     for (const [two, total] of this.short) {
       // How often the two characters stand alone, with no single character after them.
       const alone = total - (this.followed.get(two) ?? 0);
-      let rest = total;
-      for (const [third, count] of this.thirds.get(two) ?? []) {
-        if (count * 2 >= alone) {
-          add(two + third, count);
-          rest -= count;
-        }
-      }
+      const thirds = [...(this.thirds.get(two) ?? [])].sort(([, m], [, n]) => n - m);
+      // Only the commonest third competes, unless the two characters seldom stand alone (周怀瑾 and 周怀信).
+      const seldomAlone = alone * SELDOM_ALONE <= total;
+      let taken = thirds.filter(([, count], i) => count * 2 >= alone && (i === 0 || seldomAlone));
+      let rest = total - taken.reduce((sum, [, count]) => sum + count, 0);
+      // A name followed by a verb (王五笑) is rarer than the name without it.
+      const outweighed = taken.filter(([, count]) => rest >= count * OUTWEIGHED);
+      taken = taken.filter((third) => !outweighed.includes(third));
+      rest += outweighed.reduce((sum, [, count]) => sum + count, 0);
+      for (const [third, count] of taken) add(two + third, count);
       add(two, rest);
     }
     const kept = [...counts].filter(([text, count]) => count >= minCount && !PLACE_ENDINGS.includes(text.at(-1)!));

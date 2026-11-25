@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { customUrl, parseCustom } from '../src/dictionary/custom';
-import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
+import { compoundSplits } from '../src/dictionary/compounds';
+import { fetchLemmas, forgetCompounds, lookupWord } from '../src/dictionary/lookup';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
 import { entryFrom, lemmaOf, sectionsFor, wiktionaryUrl } from '../src/dictionary/wiktionary';
@@ -21,6 +22,7 @@ import { getDefinition, putDefinition } from '../src/vocab/db';
 vi.mock('../src/vocab/db', () => ({
   getDefinition: vi.fn(async () => null),
   putDefinition: vi.fn(async () => {}),
+  deleteDefinitionsFrom: vi.fn(async () => {}),
 }));
 
 const SETTINGS_KEY = 'hilight-dict-settings';
@@ -144,6 +146,7 @@ beforeEach(() => {
   vi.mocked(getDefinition).mockReset().mockResolvedValue(null);
   vi.mocked(putDefinition).mockReset().mockResolvedValue();
   forgetMisses();
+  forgetCompounds();
 });
 
 describe('wiktionary parsing', () => {
@@ -222,6 +225,31 @@ describe('wiktionary parsing', () => {
     ]);
     // The page the link leads to, without vowel marks, so that the lookup of the meaning finds it.
     expect(entry?.lemma).toBe('فخر');
+  });
+
+  it('gives the vocabulary list the same dictionary form as the popup', async () => {
+    const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
+    const yafkhar: unknown = JSON.parse(readFileSync('tests/fixtures/wiktionary-ar-yafkhar.json', 'utf8'));
+    const slova = {
+      ru: [
+        {
+          partOfSpeech: 'Noun',
+          definitions: [
+            {
+              definition:
+                'genitive singular of <span class="form-of-definition-link"><i class="Cyrl mention" lang="ru"><a href="/wiki/слово#Russian" title="слово">сло́во</a></i></span>',
+            },
+          ],
+        },
+      ],
+    };
+    for (const [data, language, word, lemma] of [
+      [yafkhar, 'ar', 'يفخر', 'فخر'],
+      [slova, 'ru', 'сло́ва', 'слово'],
+    ] as const) {
+      expect(parseWiktionary(data, language, word)?.lemma).toBe(lemma);
+      expect(lemmaFrom(data, language, word)).toBe(lemma);
+    }
   });
 
   it('does not take "Definitions" for a part of speech', () => {
@@ -732,6 +760,69 @@ describe('lookupWord in German and Korean', () => {
     });
     expect(await lookupWord('ko', '돈을')).toMatchObject({ ok: true, entry: { word: '돈', definitions: [{ text: 'money' }] } });
     expect(putDefinition).toHaveBeenCalledWith('ko', '돈을', 'wiktionary:2', expect.objectContaining({ word: '돈' }));
+  });
+});
+
+describe('compounds without an entry', () => {
+  /** Answers the definition endpoint for the given words of one language; every other page is missing. */
+  function knownWords(language: string, words: Record<string, string>): void {
+    routeFetch({
+      rest: (word) =>
+        words[word] ? jsonResponse({ [language]: [{ partOfSpeech: 'Noun', definitions: [{ definition: words[word] }] }] }) : jsonResponse({}, 404),
+      sections: () => jsonResponse(MISSING_PAGE),
+    });
+  }
+
+  it('tries the split at a linking letter first, the longer second part first, the second part in its base forms', () => {
+    expect(compoundSplits('nb', 'krigsakademiet')[0]).toEqual({ first: 'krig', heads: ['akademie', 'akademi', 'akademiet'] });
+    const ormesjeler = compoundSplits('nb', 'ormesjeler').map(({ first, heads }) => `${first}+${heads[1]}`);
+    expect(ormesjeler.slice(0, 2)).toEqual(['orme+sjel', 'orm+sjel']);
+    const firsts = compoundSplits('nb', 'førsteåring').filter(({ heads }) => heads.includes('åring')).map(({ first }) => first);
+    expect(firsts).toEqual(['første', 'først']);
+    expect(compoundSplits('de', 'Modalkategorie')).toContainEqual({ first: 'Modal', heads: ['Kategorie'] });
+    expect(compoundSplits('nb', 'krigen').every(({ first, heads }) => first.length >= 3 && heads.every((h) => h.length >= 3))).toBe(true);
+    expect(compoundSplits('es', 'casaverde')).toEqual([]);
+  });
+
+  it('returns the entries of both parts with the not-found result, within 12 part lookups', async () => {
+    knownWords('nb', { krig: 'war', akademi: 'academy' });
+    const result = await lookupWord('nb', 'krigsakademiet');
+    expect(result).toMatchObject({
+      ok: false,
+      reason: 'not-found',
+      parts: [
+        { word: 'krig', definitions: [{ text: 'war' }] },
+        { word: 'akademi', definitions: [{ text: 'academy' }] },
+      ],
+    });
+    // The word, its 2 base forms, and at most 12 parts.
+    expect(requested('rest').length).toBeLessThanOrEqual(15);
+    expect(putDefinition).toHaveBeenCalledWith('nb', 'akademi', 'wiktionary:2', expect.objectContaining({ word: 'akademi' }));
+
+    fetchMock.mockClear();
+    expect(await lookupWord('nb', 'krigsakademiet')).toEqual(result);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('offers a retry when no split was found but a part lookup was refused as too many requests', async () => {
+    routeFetch({
+      rest: (word) => (word === 'krig' ? jsonResponse({}, 429) : jsonResponse({}, 404)),
+      sections: () => jsonResponse(MISSING_PAGE),
+    });
+    expect(await lookupWord('nb', 'krigsakademiet')).toEqual({ ok: false, reason: 'timeout' });
+  });
+
+  it('looks German parts up with a capital', async () => {
+    knownWords('de', { Modal: 'modal verb', Kategorie: 'category' });
+    expect(await lookupWord('de', 'Modalkategorie')).toMatchObject({ parts: [{ word: 'Modal' }, { word: 'Kategorie' }] });
+  });
+
+  it('gives no parts unless both have an entry, and splits only in Norwegian, Danish, Swedish and German', async () => {
+    knownWords('nb', { krig: 'war' });
+    expect(await lookupWord('nb', 'krigsbåten')).toEqual({ ok: false, reason: 'not-found' });
+    knownWords('es', { casa: 'house', verde: 'green' });
+    expect(await lookupWord('es', 'casaverde')).toEqual({ ok: false, reason: 'not-found' });
+    expect(requested('rest')).toHaveLength(1);
   });
 });
 

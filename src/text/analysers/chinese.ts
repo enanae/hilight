@@ -41,65 +41,10 @@ import { normalizeWord } from '../tokenizer';
 import type { LoadedAnalyser } from './index';
 import { download } from './download';
 import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer } from './lindera';
+import { glossOfSenses, pinyinWithToneMarks } from './pinyin';
 import wasmUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
 
-const MARKS: Record<string, string[]> = {
-  a: ['ā', 'á', 'ǎ', 'à'],
-  e: ['ē', 'é', 'ě', 'è'],
-  i: ['ī', 'í', 'ǐ', 'ì'],
-  o: ['ō', 'ó', 'ǒ', 'ò'],
-  u: ['ū', 'ú', 'ǔ', 'ù'],
-  ü: ['ǖ', 'ǘ', 'ǚ', 'ǜ'],
-};
-
-/** Put the tone mark of tone 1 to 4 on the vowel at index i, keeping its case. */
-function markVowel(syllable: string, i: number, tone: number): string {
-  const vowel = syllable[i]!;
-  const lower = vowel.toLowerCase();
-  let marked = MARKS[lower]![tone - 1]!;
-  if (vowel !== lower) marked = marked.toUpperCase();
-  return syllable.slice(0, i) + marked + syllable.slice(i + 1);
-}
-
-/**
- * One numbered syllable ("zhuang1", "lu:4", "Zhong1", "men5") with its tone
- * mark: on a or e when there is one, on the o of ou, else on the last vowel.
- * Tone 5 (neutral) gets no mark. Anything that is not a syllable is returned as is.
- */
-function markSyllable(numbered: string): string {
-  const match = /^([A-Za-züÜ:]+)([1-5])$/.exec(numbered.replace(/u:|v/g, 'ü').replace(/U:|V/g, 'Ü'));
-  if (!match) return numbered.replace(/u:/g, 'ü').replace(/U:/g, 'Ü');
-  const letters = match[1]!;
-  const tone = Number(match[2]);
-  if (tone === 5) return letters;
-  const lower = letters.toLowerCase();
-  let at = lower.search(/[ae]/);
-  if (at < 0) at = lower.indexOf('ou');
-  if (at < 0) {
-    for (let i = lower.length - 1; i >= 0; i--) {
-      if ('iouü'.includes(lower[i]!)) {
-        at = i;
-        break;
-      }
-    }
-  }
-  return at < 0 ? letters : markVowel(letters, at, tone);
-}
-
-/**
- * CC-CEDICT pinyin ("dian4 hua4") with tone marks and the syllables joined
- * ("diànhuà"). A syllable after the first that starts with a, o or e gets an
- * apostrophe before it (xi1 an1 → xī'ān), as standard pinyin writes it.
- */
-export function pinyinWithToneMarks(numbered: string): string {
-  let out = '';
-  for (const part of numbered.trim().split(/\s+/)) {
-    const syllable = markSyllable(part);
-    if (out !== '' && /^[aoeāáǎàōóǒòēéěè]/i.test(syllable) && /\p{L}$/u.test(out)) out += "'";
-    out += syllable;
-  }
-  return out;
-}
+export { pinyinWithToneMarks };
 
 const MAX_SENSES = 4;
 const MAX_GLOSS = 120;
@@ -110,22 +55,7 @@ const MAX_GLOSS = 120;
  * most four senses or about 120 characters (the first sense is always kept).
  */
 export function glossOf(senseColumns: readonly string[]): string | undefined {
-  const senses = senseColumns
-    .join(',')
-    .split('/')
-    .map((sense) => sense.trim())
-    .filter((sense) => sense !== '' && !sense.startsWith('CL:'))
-    .map((sense) => sense.replace(/\[([^\]]+)\]/g, (_, pinyin: string) => `[${pinyinWithToneMarks(pinyin)}]`));
-  const kept: string[] = [];
-  let length = 0;
-  for (const sense of senses) {
-    if (kept.length === MAX_SENSES) break;
-    const added = (kept.length > 0 ? 2 : 0) + sense.length;
-    if (kept.length > 0 && length + added > MAX_GLOSS) break;
-    kept.push(sense);
-    length += added;
-  }
-  return kept.length > 0 ? kept.join('; ') : undefined;
+  return glossOfSenses(senseColumns.join(',').split('/'), MAX_SENSES, MAX_GLOSS);
 }
 
 /** What the single-character table gives one character: the token fields it sets. */
