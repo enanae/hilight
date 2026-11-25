@@ -2,43 +2,43 @@
    goes on the block-end side: under the word, or left of it in vertical text,
    away from the furigana. */
 .book-content {
-  -webkit-tap-highlight-color: rgba(168, 85, 247, 0.2);
+  -webkit-tap-highlight-color: var(--tap-highlight);
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
 }
-#hilight-dark-theme .hl-word {
+#hilight-book .hl-word {
   cursor: pointer;
   border-radius: 2px;
-  transition: background-color 0.15s ease;
-  padding: 1px 2px;
+  transition: background-color var(--dur-fast) ease;
+  padding: 1px var(--space-1);
   color: var(--text) !important;
 }
 /* The levels differ in shape as well as colour: unknown is tinted and
    underlined, learning has a dashed line and no tint, known has no mark. The
    line is 2 px for every level, so a word that changes level does not move. */
-#hilight-dark-theme .hl-word[data-level="0"] {
+#hilight-book .hl-word[data-level="0"] {
   background-color: var(--unknown-bg);
-  border-block-end: 2px solid rgba(192, 132, 252, 0.75);
+  border-block-end: 2px solid var(--unknown-line);
 }
-#hilight-dark-theme .hl-word[data-level="1"] {
+#hilight-book .hl-word[data-level="1"] {
   background-color: transparent;
   border-block-end: 2px dashed var(--learning);
 }
-#hilight-dark-theme .hl-word[data-level="2"] {
+#hilight-book .hl-word[data-level="2"] {
   background-color: transparent;
   border-block-end: 2px solid transparent;
 }
 /* A name is set aside whatever its level: no tint, no line, slightly muted
    text, so that on a phone it is not taken for a learning word's dashed line. */
-#hilight-dark-theme .hl-word[data-name] {
+#hilight-book .hl-word[data-name] {
   background-color: transparent;
   border-block-end: 2px solid transparent;
   color: var(--text-muted) !important;
   cursor: default;
 }
 /* A grammar word (a Japanese particle) has no mark at all; the line stays 2 px so nothing moves. */
-#hilight-dark-theme .hl-word[data-grammar] {
+#hilight-book .hl-word[data-grammar] {
   background-color: transparent;
   border-block-end: 2px solid transparent;
   cursor: default;
@@ -50,9 +50,9 @@
   transform: scale(0.97);
 }
 .hl-word.hl-focused {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-  box-shadow: 0 0 8px rgba(168, 85, 247, 0.4);
+  box-shadow: 0 0 8px var(--focus-glow);
 }
 /* The word whose definition is open (or loading). A dashed outline on all
    sides, so it shows the same in vertical text; the review ring wins. */
@@ -62,11 +62,11 @@
 }
 /* The app's focus ring does not reach into the shadow root: the book's links get their own. */
 .book-content :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
-  #hilight-dark-theme .hl-word {
+  #hilight-book .hl-word {
     transition: none;
   }
   .hl-word:active {

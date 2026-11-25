@@ -5,9 +5,9 @@ import { defineFocused, exitReview, gradeFocused, reader, wordPieces } from '../
 import { language } from '../state';
 
 const GRADES = [
-  { level: 0, symbol: '?', name: 'Unknown', key: '1', cls: 'stat-unknown' },
-  { level: 1, symbol: '~', name: 'Learning', key: '2', cls: 'stat-learning' },
-  { level: 2, symbol: '✓', name: 'Known', key: '3', cls: 'stat-known' },
+  { level: 0, symbol: '?', name: 'Unknown', key: '1' },
+  { level: 1, symbol: '~', name: 'Learning', key: '2' },
+  { level: 2, symbol: '✓', name: 'Known', key: '3' },
 ] as const;
 
 /** Set from a grade button's tap until its grade is saved; reviewMove then sets reader.busy if it loads a section. */
@@ -33,7 +33,7 @@ export function ReviewBar() {
           <button
             key={g.level}
             type="button"
-            class={`review-btn review-grade ${g.cls}`}
+            class="review-btn review-grade"
             title={`Mark as ${g.name.toLowerCase()} and go to the next word (${g.key} marks without moving)`}
             onClick={async () => {
               // A second quick tap would grade the same word again: ignored while the grade is saved and the next section loads.

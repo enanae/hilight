@@ -22,7 +22,7 @@ export function createSectionView(host: HTMLElement): SectionView {
   const appStyle = doc.createElement('style');
   appStyle.textContent = `${themeCss}\n${wordsCss}`;
   const content = doc.createElement('div');
-  content.id = 'hilight-dark-theme';
+  content.id = 'hilight-book';
   content.className = 'book-content';
   shadow.replaceChildren(bookStyle, appStyle, content);
 

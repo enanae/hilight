@@ -10,13 +10,13 @@
   max-width: 44rem;
   margin: 0 auto;
   padding: 1.5rem 1.5rem 2rem;
-  font-family: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  font-family: var(--font-book);
   font-size: var(--hl-font-size, 16px);
   line-height: 1.6;
   overflow-wrap: break-word;
 }
-#hilight-dark-theme,
-#hilight-dark-theme *:not(.hl-word) {
+#hilight-book,
+#hilight-book *:not(.hl-word) {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -24,18 +24,18 @@
   border-color: var(--border) !important;
 }
 /* Books size text in rem or em, which would compound or ignore the reader's size. */
-#hilight-dark-theme p,
-#hilight-dark-theme li,
-#hilight-dark-theme td,
-#hilight-dark-theme th,
-#hilight-dark-theme blockquote,
-#hilight-dark-theme span:not(.hl-word) {
+#hilight-book p,
+#hilight-book li,
+#hilight-book td,
+#hilight-book th,
+#hilight-book blockquote,
+#hilight-book span:not(.hl-word) {
   font-size: inherit !important;
 }
-#hilight-dark-theme a,
-#hilight-dark-theme a:link,
-#hilight-dark-theme a:visited,
-#hilight-dark-theme a:active {
+#hilight-book a,
+#hilight-book a:link,
+#hilight-book a:visited,
+#hilight-book a:active {
   color: var(--link) !important;
   text-decoration: underline;
 }
@@ -50,14 +50,14 @@
 /* Code listings and inline code: a fixed-width font. A listing keeps its line
    breaks and scrolls sideways inside itself, never the page. The selectors
    carry .book-content to outrank the transparent background above. */
-#hilight-dark-theme.book-content :is(pre, code, kbd, samp, tt, .codeline, .programlisting, .sourceCode) {
-  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace !important;
+#hilight-book.book-content :is(pre, code, kbd, samp, tt, .codeline, .programlisting, .sourceCode) {
+  font-family: var(--font-mono) !important;
   font-size: 0.9em !important;
 }
-#hilight-dark-theme.book-content pre :is(code, kbd, samp, tt) {
+#hilight-book.book-content pre :is(code, kbd, samp, tt) {
   font-size: inherit !important;
 }
-#hilight-dark-theme.book-content pre {
+#hilight-book.book-content pre {
   box-sizing: border-box;
   max-width: 100%;
   margin: 1em 0;
@@ -71,21 +71,18 @@
   border-radius: 6px;
 }
 /* A table cell grows to fit its widest line, so a listing there wraps instead of scrolling. */
-#hilight-dark-theme.book-content :is(td, th) pre {
+#hilight-book.book-content :is(td, th) pre {
   white-space: pre-wrap !important;
   overflow-wrap: anywhere;
 }
 
-/* Pictures on an off-white backing, so a drawing with dark lines on a
-   transparent background reads like a figure on paper. An opaque picture
-   covers the backing except for a hairline; an inline formula image gets the
-   same backing without changing the line height. An SVG <image> paints no
-   CSS background, so the backing goes on the <svg> that holds it. */
-.book-content {
-  --picture-backing: #f5f3ee;
-}
-#hilight-dark-theme.book-content img,
-#hilight-dark-theme.book-content svg:has(image) {
+/* Pictures on an off-white backing (--picture-backing), so a drawing with dark
+   lines on a transparent background reads like a figure on paper. An opaque
+   picture covers the backing except for a hairline; an inline formula image
+   gets the same backing without changing the line height. An SVG <image>
+   paints no CSS background, so the backing goes on the <svg> that holds it. */
+#hilight-book.book-content img,
+#hilight-book.book-content svg:has(image) {
   box-sizing: border-box;
   padding: 1px;
   border-radius: 2px;
@@ -100,11 +97,11 @@
   width: 100%;
   max-width: 44rem;
   margin: 0 auto;
-  padding: 12px;
+  padding: var(--space-5);
   border: none;
   background: none;
   color: var(--accent);
-  font: 600 14px system-ui, sans-serif;
+  font: 600 var(--text-base) system-ui, sans-serif;
   cursor: pointer;
 }
 .hl-start-banner[hidden],

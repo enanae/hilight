@@ -1,28 +1,103 @@
-/* Colour tokens shared by the app and the book's iframe. Text colours keep
-   4.5:1 against --bg, --surface and --surface-raised; --border-control and
-   --accent (focus outlines) keep 3:1. */
+/* The design tokens shared by the app and the book's shadow root (custom
+   properties inherit into it). Text colours keep 4.5:1 against --bg, --surface
+   and --surface-raised; --border-control and --focus-ring keep 3:1. No colour
+   but `transparent` is written anywhere else under src/. */
 :root {
+  /* === Colours === */
   --bg: #0a0a0f;
   --surface: #12121a;
   --surface-raised: #1a1a26;
+  /* White-alpha fills over the surfaces: a row under the pointer, a chip, a small button under the pointer. */
+  --surface-hover-faint: rgba(255, 255, 255, 0.03);
+  --surface-hover: rgba(255, 255, 255, 0.05);
+  --surface-hover-strong: rgba(255, 255, 255, 0.1);
   --text: #e0dfe6;
   --text-muted: #8a899b;
   --border: #2a2a3a;
+  /* The line between the vocabulary panel's groups. */
+  --border-faint: rgba(255, 255, 255, 0.03);
   /* The edge of a text field or select, which must be seen to find it. */
   --border-control: #706f84;
   --accent: #b066f8;
-  /* Behind white text (the primary button). */
-  --accent-strong: #9333ea;
+  /* Behind --on-accent-fill text (the primary button). */
+  --accent-fill: #9333ea;
   --link: #a78bfa;
-  --accent-dim: rgba(168, 85, 247, 0.15);
+  --accent-tint: rgba(168, 85, 247, 0.15);
   --accent-glow: rgba(168, 85, 247, 0.3);
+  --focus-ring: var(--accent);
+  /* The glow around the word in focus in review mode. */
+  --focus-glow: rgba(168, 85, 247, 0.4);
+  /* What a phone flashes on a tapped word. */
+  --tap-highlight: rgba(168, 85, 247, 0.2);
   --unknown: #c084fc;
   --unknown-bg: rgba(192, 132, 252, 0.18);
+  /* The unknown word's underline. */
+  --unknown-line: rgba(192, 132, 252, 0.75);
   --learning: #60a5fa;
   --learning-bg: rgba(96, 165, 250, 0.15);
   --known: #34d399;
   --known-bg: rgba(52, 211, 153, 0.12);
-  /* Used as text only; the error toast has its own darker red behind white. */
+  /* Used as text only. */
   --danger: #f05252;
+  /* Behind --on-danger-fill text (the error toast). */
+  --danger-fill: #dc2626;
+  /* Behind --danger text, on hover. */
+  --danger-tint: rgba(220, 38, 38, 0.1);
+  /* Text on the fill of the same name. */
+  --on-accent-fill: #fff;
+  --on-accent: var(--bg);
+  --on-known: var(--bg);
+  --on-danger-fill: #fff;
+  /* Behind a dialog. */
+  --overlay: rgba(0, 0, 0, 0.6);
+  /* Over the book while a section loads. */
+  --veil: rgba(10, 10, 15, 0.5);
+  /* Under the book's pictures, so dark lines on a transparent background read as on paper. */
+  --picture-backing: #f5f3ee;
+
+  /* === Shadows (whole values, colours included) === */
+  --shadow-toast: 0 4px 20px rgba(0, 0, 0, 0.5);
+  --shadow-toast-error: 0 4px 20px rgba(220, 38, 38, 0.4);
+  --shadow-popup: 0 4px 24px rgba(0, 0, 0, 0.5), 0 0 20px rgba(168, 85, 247, 0.1);
+  --shadow-menu: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-dialog: 0 8px 40px rgba(0, 0, 0, 0.5), 0 0 40px var(--accent-tint);
+  /* A side panel's shadow falls away from the edge it is on. */
+  --shadow-panel-left: 4px 0 24px rgba(0, 0, 0, 0.4);
+  --shadow-panel-right: -4px 0 24px rgba(0, 0, 0, 0.4);
+
+  /* === Type === */
+  --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-book: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-base: 14px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+
+  /* === Space (padding, margin, gap) === */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 12px;
+  --space-6: 16px;
+  --space-7: 20px;
+  --space-8: 24px;
+
+  /* === Shape, layers, motion, targets === */
+  --radius-sm: 4px;
   --radius: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --z-panel: 100;
+  --z-menu: 200;
+  --z-modal: 1000;
+  --z-toast: 2000;
+  --z-popup: 10000;
+  --dur-fast: 0.15s;
+  --dur-panel: 0.25s;
+  /* The smallest target a finger can hit. */
+  --target-min: 44px;
 }

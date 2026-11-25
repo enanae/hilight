@@ -79,14 +79,6 @@ describe('the review bar', () => {
     (reader.busy as { value: boolean }).value = false;
   });
 
-  it('colours the grades like the statuses', () => {
-    (reader.review.active as { value: boolean }).value = true;
-    render(<BottomBar />);
-    expect(screen.getByRole('button', { name: 'Unknown' }).classList.contains('stat-unknown')).toBe(true);
-    expect(screen.getByRole('button', { name: 'Learning' }).classList.contains('stat-learning')).toBe(true);
-    expect(screen.getByRole('button', { name: 'Known' }).classList.contains('stat-known')).toBe(true);
-  });
-
   it('tells a screen reader the word in focus and its status, once per move', async () => {
     (reader.review.active as { value: boolean }).value = true;
     const focusMoved = reader.review.focusMoved as { value: HTMLElement | null };

@@ -7,12 +7,12 @@
   height: 100%;
   background: var(--surface);
   border-left: 1px solid var(--border);
-  box-shadow: -4px 0 24px rgba(0,0,0,0.4);
-  z-index: 100;
+  box-shadow: var(--shadow-panel-right);
+  z-index: var(--z-panel);
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
-  transition: transform 0.25s ease;
+  transition: transform var(--dur-panel) ease;
   pointer-events: none;
 }
 
@@ -25,44 +25,45 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 20px;
+  padding: var(--space-5) var(--space-7);
   border-bottom: 1px solid var(--border);
   color: var(--text);
   flex-shrink: 0;
 }
 
 .vocab-filters {
-  padding: 10px 12px;
+  padding: 10px var(--space-5);
   border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-4);
   flex-shrink: 0;
 }
 
+/* Also .input-full (style.css, which loads first): these win by coming later. */
 .vocab-search {
-  padding: 6px 10px !important;
-  margin-top: 0 !important;
-  font-size: 13px !important;
+  padding: var(--space-3) 10px;
+  margin-top: 0;
+  font-size: var(--text-md);
 }
 
 .vocab-level-btns {
   display: flex;
-  gap: 4px;
+  gap: var(--space-2);
 }
 
 .vocab-lvl-btn {
   flex: 1;
-  padding: 4px 0;
+  padding: var(--space-2) 0;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--surface-raised);
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--text-md);
   font-weight: 600;
   text-align: center;
-  transition: all 0.15s;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
 }
 
 .vocab-lvl-btn:hover {
@@ -71,7 +72,7 @@
 }
 
 .vocab-lvl-btn.active {
-  background: var(--accent-dim);
+  background: var(--accent-tint);
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -86,14 +87,14 @@
 .vocab-book-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-4);
 }
 
 .vocab-book-toggle {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: var(--space-3);
+  font-size: var(--text-md);
   color: var(--text-muted);
   cursor: pointer;
 }
@@ -113,16 +114,16 @@
 }
 
 .vocab-order {
-  padding: 2px 4px;
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--border-control);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--surface-raised);
   color: var(--text);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .vocab-scan-status {
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--accent);
   margin-left: auto;
 }
@@ -130,13 +131,13 @@
 .vocab-list {
   flex: 1;
   overflow-y: auto;
-  padding: 4px 0;
+  padding: var(--space-2) 0;
   -webkit-overflow-scrolling: touch;
 }
 
 .vocab-summary {
-  padding: 6px 12px;
-  font-size: 12px;
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--text-sm);
   color: var(--text-muted);
   border-top: 1px solid var(--border);
   text-align: center;
@@ -146,8 +147,8 @@
 .vocab-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 8px 12px;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
   border-top: 1px solid var(--border);
   flex-shrink: 0;
 }
@@ -156,19 +157,19 @@
   width: 100%;
   padding: 7px 0;
   border: 1px solid var(--known);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--known-bg);
   color: var(--known);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 600;
-  transition: all 0.15s;
-  margin-bottom: 4px;
+  transition: background var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
+  margin-bottom: var(--space-2);
 }
 
 .vocab-mark-page-btn:hover:not(:disabled) {
   background: var(--known);
-  color: var(--bg);
+  color: var(--on-known);
 }
 
 .vocab-mark-page-btn:disabled {
@@ -180,19 +181,19 @@
   flex: 1;
   padding: 5px 0;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--surface-raised);
   color: var(--text);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 600;
-  transition: all 0.15s;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
 }
 
 .vocab-forget-btn:hover:not(:disabled) {
   border-color: var(--danger);
   color: var(--danger);
-  background: rgba(220, 38, 38, 0.1);
+  background: var(--danger-tint);
 }
 
 .vocab-forget-btn:disabled {
@@ -203,8 +204,8 @@
 
 .vocab-io {
   display: flex;
-  gap: 6px;
-  padding: 8px 12px;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
   border-top: 1px solid var(--border);
   flex-shrink: 0;
 }
@@ -212,30 +213,30 @@
 .vocab-export-btn,
 .vocab-import-btn {
   flex: 1;
-  padding: 6px 0;
+  padding: var(--space-3) 0;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--surface-raised);
   color: var(--text);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 600;
-  transition: all 0.15s;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
 }
 
 .vocab-export-btn:hover,
 .vocab-import-btn:hover {
   border-color: var(--accent);
   color: var(--accent);
-  background: var(--accent-dim);
+  background: var(--accent-tint);
 }
 
 /* Empty state */
 .vb-empty {
-  padding: 32px 20px;
+  padding: 32px var(--space-7);
   text-align: center;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--text-md);
   line-height: 1.6;
 }
 
@@ -249,28 +250,28 @@
 
 /* --- Group --- */
 .vb-group {
-  border-bottom: 1px solid rgba(255,255,255,0.03);
+  border-bottom: 1px solid var(--border-faint);
 }
 
 .vb-group-header {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
   cursor: pointer;
   user-select: none;
   transition: background 0.1s;
 }
 
 .vb-group-header:hover {
-  background: var(--accent-dim);
+  background: var(--accent-tint);
 }
 
 .vb-group-toggle {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-3);
   padding: 0;
   border: none;
   background: transparent;
@@ -297,16 +298,16 @@
 
 .vb-group-stem {
   font-weight: 600;
-  font-size: 13px;
+  font-size: var(--text-md);
   color: var(--accent);
 }
 
 .vb-group-count {
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
-  background: rgba(255,255,255,0.05);
-  border-radius: 8px;
-  padding: 0 6px;
+  background: var(--surface-hover);
+  border-radius: var(--radius);
+  padding: 0 var(--space-3);
   min-width: 18px;
   text-align: center;
 }
@@ -314,22 +315,22 @@
 .vb-group-actions {
   margin-left: auto;
   display: flex;
-  gap: 4px;
+  gap: var(--space-2);
 }
 
 .vb-group-mark {
   width: 26px;
   height: 24px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--surface-raised);
   cursor: pointer;
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s;
+  transition: background var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast);
 }
 
 .vb-group-mark.vb-learning {
@@ -355,27 +356,27 @@
 }
 
 .vb-group-body {
-  padding-left: 20px;
+  padding-left: var(--space-7);
 }
 
 /* --- Word row --- */
 .vb-word-row {
   display: flex;
   align-items: center;
-  padding: 5px 12px;
+  padding: 5px var(--space-5);
   cursor: pointer;
   transition: background 0.1s;
   min-height: 34px;
 }
 
 .vb-word-row:hover {
-  background: rgba(255,255,255,0.03);
+  background: var(--surface-hover-faint);
 }
 
 .vb-cycle-btn {
   display: flex;
   align-items: center;
-  padding: 4px 0 4px 8px;
+  padding: var(--space-2) 0 var(--space-2) var(--space-4);
   border: none;
   background: transparent;
   color: inherit;
@@ -384,20 +385,20 @@
 }
 
 .vb-flat-row {
-  padding: 5px 12px 5px 32px;
+  padding: 5px var(--space-5) 5px 32px;
 }
 
 .vb-word-text {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--text);
 }
 
 .vb-occurrences {
-  margin: 0 8px;
-  font-size: 11px;
+  margin: 0 var(--space-4);
+  font-size: var(--text-xs);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
@@ -409,8 +410,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
-  font-size: 12px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
   font-weight: 700;
   flex-shrink: 0;
 }
@@ -436,14 +437,14 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-2);
   border: none;
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
-  padding: 2px 4px 2px 0;
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
 }
 
 .vb-chevron {
@@ -451,7 +452,7 @@
   color: var(--text-muted);
   width: 12px;
   flex-shrink: 0;
-  transition: color 0.15s;
+  transition: color var(--dur-fast);
 }
 
 .vb-expand-btn:hover .vb-chevron {
@@ -459,11 +460,11 @@
 }
 
 .vb-word-detail {
-  padding: 8px 12px 8px 24px;
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-8);
   border-left: 2px solid var(--accent);
-  margin-left: 12px;
-  margin-bottom: 4px;
-  font-size: 13px;
+  margin-left: var(--space-5);
+  margin-bottom: var(--space-2);
+  font-size: var(--text-md);
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -471,21 +472,21 @@
 .vb-detail-lemma {
   font-style: italic;
   color: var(--text-muted);
-  margin-bottom: 6px;
+  margin-bottom: var(--space-3);
 }
 
 .vb-detail-defs {
-  margin-bottom: 8px;
+  margin-bottom: var(--space-4);
 }
 
 .vb-detail-headword {
   font-weight: 700;
   color: var(--accent);
-  font-size: 14px;
+  font-size: var(--text-base);
 }
 
 .vb-detail-def {
-  margin-top: 2px;
+  margin-top: var(--space-1);
 }
 
 .vb-detail-def em {
@@ -494,16 +495,16 @@
 }
 
 .vb-detail-sentences {
-  margin-top: 8px;
-  padding-top: 8px;
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--border);
 }
 
 .vb-sentence {
-  margin-bottom: 6px;
+  margin-bottom: var(--space-3);
   font-style: italic;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
@@ -516,26 +517,26 @@
 .vb-detail-loading {
   color: var(--text-muted);
   font-style: italic;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .vb-detail-empty {
   color: var(--text-muted);
   font-style: italic;
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 
 .vb-refetch-btn {
   display: inline-block;
-  margin-top: 8px;
-  padding: 2px 8px;
+  margin-top: var(--space-4);
+  padding: var(--space-1) var(--space-4);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--text-xs);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
 }
 
 .vb-refetch-btn:hover {
@@ -545,13 +546,13 @@
 
 .vb-show-more {
   display: block;
-  margin: 8px auto;
-  padding: 5px 12px;
+  margin: var(--space-4) auto;
+  padding: 5px var(--space-5);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--surface-raised);
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 
@@ -570,18 +571,18 @@
 /* A finger needs 44 px: the status badge's button, the group buttons and the filters. */
 @media (pointer: coarse) {
   .vb-word-row {
-    min-height: 44px;
+    min-height: var(--target-min);
   }
   .vb-cycle-btn {
-    min-height: 44px;
-    min-width: 44px;
+    min-height: var(--target-min);
+    min-width: var(--target-min);
     justify-content: center;
   }
   .vb-group-mark {
-    width: 44px;
-    height: 44px;
+    width: var(--target-min);
+    height: var(--target-min);
   }
   .vocab-lvl-btn {
-    min-height: 44px;
+    min-height: var(--target-min);
   }
 }
