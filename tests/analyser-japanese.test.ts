@@ -60,6 +60,76 @@ describe('japanese analyser', () => {
     expect(summary('学生だった')).toEqual([['学生', '学生'], ['だった', 'だ']]);
   });
 
+  it('marks particles, auxiliaries standing alone, and the nouns の and ん as grammar', () => {
+    const grammar = (text: string) => words(text).map((t) => [t.text, t.isGrammar === true]);
+    expect(grammar('彼のことはよく知らないんだ。')).toEqual([
+      ['彼', false],
+      ['の', true],
+      ['こと', false],
+      ['は', true],
+      ['よく', false],
+      ['知らない', false],
+      ['ん', true],
+      ['だ', true],
+    ]);
+    expect(grammar('しかし、この本は面白いですね。')).toEqual([
+      ['しかし', false],
+      ['この', false],
+      ['本', false],
+      ['は', true],
+      ['面白いです', false],
+      ['ね', true],
+    ]);
+    // An auxiliary inside an inflected word is part of a word that is vocabulary.
+    expect(grammar('学生だった。食べました')).toEqual([
+      ['学生', false],
+      ['だった', true],
+      ['食べました', false],
+    ]);
+  });
+
+  it('gives a compound verb split by IPADIC its own dictionary form, with its parts', () => {
+    const cases: [string, string][] = [
+      ['見なおした', '見なおす'],
+      ['歩きまわった', '歩きまわる'],
+      ['走りだした', '走りだす'],
+      ['泣きさけんだ', '泣きさけぶ'],
+      ['振りかえった', '振りかえる'],
+      ['切りぬけた', '切りぬける'],
+      ['見なおしていた', '見なおす'],
+      // A second half IPADIC tags 非自立, in kanji or kana.
+      ['泣き出す', '泣き出す'],
+      ['眠り続ける', '眠り続ける'],
+      ['考えなおす', '考えなおす'],
+      ['巻きつける', '巻きつける'],
+      // Compounds that are one dictionary entry already.
+      ['見直した', '見直す'],
+      ['引きずりこまれた', '引きずりこむ'],
+      ['見つめていた', '見つめる'],
+    ];
+    for (const [text, lemma] of cases) expect(summary(`${text}。`)).toEqual([[text, lemma]]);
+    expect(words('見なおした')[0]?.parts).toEqual(['見る', 'なおす']);
+    expect(words('見直した')[0]?.parts).toBeUndefined();
+  });
+
+  it('keeps a continuative or a noun apart from a following verb in kanji that IPADIC tags 自立', () => {
+    expect(summary('休み取った')).toEqual([['休み', '休み'], ['取った', '取る']]);
+    expect(summary('お祭り行こうよ')).toEqual([['お', 'お'], ['祭り', '祭り'], ['行こう', '行く'], ['よ', 'よ']]);
+    expect(summary('答え言った')).toEqual([['答え', '答え'], ['言った', '言う']]);
+    expect(summary('仕事終わり飲みに行く')).toEqual([['仕事', '仕事'], ['終わり', '終わる'], ['飲み', '飲む'], ['に', 'に'], ['行く', '行く']]);
+    expect(summary('手を振り走り出した')).toEqual([['手', '手'], ['を', 'を'], ['振り', '振る'], ['走り出した', '走り出す']]);
+    // The known loss: compounds IPADIC lacks whose second half is such a verb.
+    expect(summary('跳び上がった')).toEqual([['跳び', '跳ぶ'], ['上がった', '上がる']]);
+  });
+
+  it('keeps a continuative apart from a verb after a comma, a contraction or a polite ending', () => {
+    expect(summary('食べ、飲んだ')).toEqual([['食べ', '食べる'], ['飲んだ', '飲む']]);
+    expect(summary('見てる')).toEqual([['見てる', '見る']]);
+    expect(summary('読みなさい')).toEqual([['読みなさい', '読む']]);
+    expect(summary('考えだ')).toEqual([['考え', '考え'], ['だ', 'だ']]);
+    expect(summary('彼の帰りを待った')).toEqual([['彼', '彼'], ['の', 'の'], ['帰り', '帰り'], ['を', 'を'], ['待った', '待つ']]);
+  });
+
   it('gives readings in hiragana, left out when they repeat the text', () => {
     const [harry, wa, , , self, , told] = words('ハリーはきっぱりと自分に言い聞かせた');
     expect(harry?.reading).toBe('はりー');

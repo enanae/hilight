@@ -124,10 +124,16 @@ const SV_RULES: NordicRule[] = [
   ['a', ''],
 ];
 
-type NordicLanguage = { rules: NordicRule[]; undouble?: 'before' | 'after' };
+/**
+ * Whether a doubled final consonant of the stem is made single, and where the
+ * single form goes. 'm' is Norwegian: a word never ends in mm, so stem mm (rem
+ * + me, from remmene) has the base rem, and rem comes first. The other doubled
+ * consonants stay: the Norwegian base keeps them (venn, katt, buss, topp).
+ */
+type NordicLanguage = { rules: NordicRule[]; undouble?: 'before' | 'after' | 'm' };
 
 const NORDIC: Record<string, NordicLanguage> = {
-  nb: { rules: NB_RULES },
+  nb: { rules: NB_RULES, undouble: 'm' },
   da: { rules: DA_RULES, undouble: 'before' },
   sv: { rules: SV_RULES, undouble: 'after' },
 };
@@ -146,6 +152,7 @@ function withAdd(stem: string, add: string, undouble: NordicLanguage['undouble']
   if (add !== '') return [stem + add];
   const single = undoubled(stem);
   if (single === null || !undouble) return [stem];
+  if (undouble === 'm') return stem.endsWith('mm') ? [single, stem] : [stem];
   return undouble === 'before' ? [single, stem] : [stem, single];
 }
 
@@ -182,6 +189,11 @@ function nordicForms(language: string, word: string): string[] {
 /** Whether the word ends in one of the language's endings of two letters or more. */
 function hasEnding(language: NordicLanguage, word: string): boolean {
   return language.rules.some(([ending]) => ending.length >= 2 && word.endsWith(ending));
+}
+
+/** The language's endings of 3 letters or more (ene, erne, arna), which are never a word's second part. Empty for other languages. */
+export function longEndings(language: string): string[] {
+  return (NORDIC[language]?.rules ?? []).map(([ending]) => ending).filter((ending) => ending.length >= 3);
 }
 
 const FORMS: Record<string, (word: string) => string[]> = {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { setAnalyser } from '../src/text/tokenizer';
+import { setAnalyser, type Token } from '../src/text/tokenizer';
 import type { Book } from '../src/types';
 import { findExamples, scanBookWords } from '../src/vocab/book-scan';
 
@@ -50,5 +50,15 @@ describe('with an analyser', () => {
     const book = fakeBook([['cat cats.', 'Cows moo.']]);
     expect(await scanBookWords(book, 'en')).toEqual(new Map([['c', 3], ['m', 1]]));
     expect(await findExamples(book, 'en', 'm', 5)).toEqual(['Cows moo.']);
+  });
+
+  it('leaves grammar words out of the count', async () => {
+    setAnalyser('en', {
+      tokenize: (text) =>
+        text.split(/(\W+)/).filter(Boolean).map((part): Token =>
+          !/\w/.test(part) ? { text: part, isWord: false } : part === 'the' ? { text: part, isWord: true, isGrammar: true } : { text: part, isWord: true },
+        ),
+    });
+    expect(await scanBookWords(fakeBook([['the cat sat', 'the dog']]), 'en')).toEqual(new Map([['cat', 1], ['sat', 1], ['dog', 1]]));
   });
 });

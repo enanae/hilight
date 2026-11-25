@@ -43,6 +43,19 @@ const TABLE: Record<string, Row[]> = {
     ['ventet', 'vente'],
     ['levde', 'leve'],
     ['spiste', 'spise'],
+    // A doubled m is single in the base, and comes before the double form; other doubles stay.
+    ['remmene', 'rem'],
+    ['rommet', 'rom', 'romme'], // romme "to hold" is a word
+    ['drømmen', 'drøm'],
+    ['lammet', 'lam', 'lamme'], // lamme "to lame" is a word
+    ['kammen', 'kam'],
+    ['dumme', 'dum'],
+    ['tomme', 'tom'],
+    ['glemmer', 'glemme'],
+    ['kommer', 'komme'],
+    ['vennene', 'venn'],
+    ['kattene', 'katt'],
+    ['bussen', 'buss'],
   ],
   da: [
     ['kvinderne', 'kvinde', 'kvind'],

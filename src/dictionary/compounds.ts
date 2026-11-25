@@ -3,9 +3,16 @@
  * compounds as one word: Norwegian, Danish, Swedish and German. Wiktionary
  * lacks most compounds (krigsakademiet, Modalkategorie) but has their parts.
  */
-import { fallbackForms } from './fallback-forms';
+import { fallbackForms, longEndings } from './fallback-forms';
 
 const MIN_PART = 3;
+/**
+ * German noun, adjective and verb endings, for the check at a doubled
+ * consonant (Bet|ten is Bett + en). fallback-forms.ts has no German endings;
+ * the Nordic ones come from its rules (see compoundSplits).
+ */
+const GERMAN_ENDINGS = ['e', 'en', 'em', 'er', 'es', 'n', 's', 'ern', 'ens'];
+const VOWELS = 'aeiouyåæøäöü';
 /** How many of the word's base forms give a head (see compoundSplits). */
 const MAX_BASES = 2;
 
@@ -39,17 +46,36 @@ function asWritten(language: string, part: string): string {
  * without (jente + navn, then orm + sjel), since words in -e are common. The
  * second part carries the inflection, so its forms come from the word's base
  * forms (fallback-forms.ts: krigsakademiet → krigsakademi → akademi), then as
- * printed. Empty for other languages.
+ * printed. A second part that is just an ending (ene) is dropped. So is a
+ * split between two identical consonants when the rest after the second
+ * consonant is an ending: remmene is remm + ene, not rem + mene, and katten is
+ * katt + en. A real joint at a doubled consonant has more than an ending after
+ * it (fahr|rad, sommer|regn) and stays. For Norwegian, Danish and Swedish
+ * "is an ending" means the word's base forms (all of fallback-forms.ts's
+ * endings, short ones included) contain the first part with or without the
+ * doubled letter; for German it means the rest is in GERMAN_ENDINGS. Empty for
+ * other languages.
  */
 export function compoundSplits(language: string, word: string): CompoundSplit[] {
   const linkers = LINKERS[language];
   if (!linkers) return [];
   const lower = word.toLocaleLowerCase();
-  const bases = language === 'de' ? [] : fallbackForms(language, word).slice(0, MAX_BASES);
+  const allBases = language === 'de' ? [] : fallbackForms(language, word);
+  const bases = allBases.slice(0, MAX_BASES);
+  const endings = longEndings(language);
   const headsAt = (at: number): string[] => {
     const heads = [...bases.filter((base) => base.startsWith(lower.slice(0, at))).map((base) => base.slice(at)), lower.slice(at)];
-    return [...new Set(heads)].filter((head) => head.length >= MIN_PART).map((head) => asWritten(language, head));
+    // A second part that is only an inflectional ending (buss + ene) is the word's own ending, not a head.
+    return [...new Set(heads)].filter((head) => head.length >= MIN_PART && !endings.includes(head)).map((head) => asWritten(language, head));
   };
+  /** Whether the letters on both sides of the split are one doubled consonant (rem|mene), which the base form's single letter explains. */
+  const insideDouble = (at: number): boolean => lower[at - 1] === lower[at] && !VOWELS.includes(lower[at] ?? '');
+  /** Whether the word is its first `at` letters, one more of the doubled consonant, and an inflectional ending (kat|t|en). */
+  const doubledBeforeEnding = (at: number): boolean =>
+    insideDouble(at) &&
+    (language === 'de'
+      ? GERMAN_ENDINGS.includes(lower.slice(at + 1))
+      : allBases.includes(lower.slice(0, at)) || allBases.includes(lower.slice(0, at + 1)));
 
   const linked: { first: string; at: number; linker: string }[] = [];
   for (let end = MIN_PART; end <= lower.length - MIN_PART; end++) {
@@ -65,7 +91,8 @@ export function compoundSplits(language: string, word: string): CompoundSplit[] 
   const seen = new Set<string>();
   const add = (first: string, at: number) => {
     const key = `${first}|${at}`;
-    const heads = headsAt(at);
+    // Only when the first part is the word's own letters: krig + s + skip is a linker, not a doubling.
+    const heads = first.length === at && doubledBeforeEnding(at) ? [] : headsAt(at);
     if (first.length < MIN_PART || heads.length === 0 || seen.has(key)) return;
     seen.add(key);
     splits.push({ first: asWritten(language, first), heads });

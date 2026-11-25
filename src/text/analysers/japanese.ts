@@ -17,6 +17,33 @@
  * by the same rule, so 持って行ってあげてしまいたくなかった is 持って行って +
  * あげてしまいたくなかった rather than one word the length of a clause.
  *
+ * IPADIC has most compound verbs written in kanji as one entry (取り出す,
+ * 思い出す, 走り去る), but cuts others into two verbs (見 + なおし + た, 泣き +
+ * 出し + た), and a few written partly in kana into a noun and a verb (振り +
+ * かえっ + た). These are joined into one compound, saved under the first half
+ * as printed plus the second half's dictionary form: 見なおした is 見なおす,
+ * with the parts 見る and なおす to look up when the dictionary has no
+ * 見なおす. Two pieces are joined when, with no gap between them:
+ *
+ * - a verb in its continuative form (連用形) is followed by a verb that IPADIC
+ *   tags 非自立, its mark for a verb used as a second half (泣き + 出す, 眠り +
+ *   続ける, 考え + なおす), or by a verb that starts with kana (歩き + まわる);
+ * - a noun of that shape (a kanji and one i- or e-row kana) is followed by a
+ *   verb that starts with kana (振り + かえる, 切り + ぬける).
+ *
+ * A following verb tagged 自立 that starts with a kanji is a word of its own,
+ * since IPADIC would have had the compound as one entry: 休み取った (a dropped
+ * を), 祭り行こう, 終わり飲みに行く and 振り走り出した (two clauses) stay two
+ * words. This loses the compounds IPADIC lacks whose second half is such a
+ * verb: 跳び上がる and 押し殺す are read as 跳ぶ + 上がる and 押す + 殺す, two
+ * real words, which is better for a learner than saving an invented verb such
+ * as 休み取る. A dropped particle before a verb in kana still joins
+ * (笑いこらえた is 笑いこらえる). The second half does not count as the run's
+ * dependent verb, so 見なおしていた is one word. Not compounds: a verb after a
+ * comma (食べ、飲んだ), the contractions てる, とく, とる, ちまう (見てる is
+ * 見る), polite and humble endings (読みなさい, お会いできる), and なる, いる,
+ * ある.
+ *
  * Not joined: other conjunctive particles (が, から, けど, ながら), nouns
  * before or after (勉強 + して, 開ける + こと), and the copula after a noun
  * (学生 + だった). An auxiliary or dependent verb with nothing to attach to
@@ -24,6 +51,13 @@
  * per piece. Symbols and punctuation, and pieces without a letter (digits,
  * spaces), are not words; a piece the dictionary does not know is a word if
  * it has a letter, whatever lindera guessed its class to be.
+ *
+ * Grammar words are words but not vocabulary (Token.isGrammar): particles
+ * (は, が, を, の, から, ながら, という), an auxiliary that starts a word of its
+ * own (だ, だった, です, でしょう, な), and the nouns の and ん (来たのです,
+ * 知らないんだ). Conjunctions (しかし), この and その, interjections (ああ),
+ * pronouns (彼, それ) and nouns such as こと, もの and ところ stay vocabulary,
+ * since a learner looks them up and learns them.
  */
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
@@ -35,10 +69,53 @@ export type { LinderaPiece, LinderaTokenizer };
 import wasmUrl from 'lindera-wasm-ipadic-web/lindera_wasm_bg.wasm?url';
 
 const CONJUNCTIVE = new Set(['て', 'で', 'ば', 'ちゃ', 'じゃ']);
+/** The nominaliser の and the explanatory ん (名詞-非自立); こと, もの, ところ stay vocabulary. */
+const GRAMMAR_NOUNS = new Set(['の', 'ん']);
+/**
+ * Verbs after a continuative that are not the second half of a compound:
+ * contractions of て + a dependent verb (見てる, しとく, 変えちまう, Hagrid's
+ * しとる), polite and humble endings (読みなさい, お試しください, お会いできる,
+ * お喜び申し上げます), なる, いる and ある (鼻持ちならない), and the small っ
+ * that IPADIC sometimes reads as a verb く (行けっ).
+ */
+const NOT_SECOND_HALF = new Set([
+  ...['てる', 'とく', 'どく', 'とる', 'おる', 'ちまう', 'ちゃう', 'じまう'],
+  ...['なさる', 'くださる', 'できる', '申し上げる', 'いたす', '致す', 'なる', 'いる', 'ある', 'く'],
+]);
+/** A noun that IPADIC made of a verb's continuative: a kanji and one kana of the i or e row (振り, 切り, 考え). */
+const CONTINUATIVE_NOUN = /\p{Script=Han}[いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ]$/u;
+/** After such a noun, a "verb" that starts with a particle is usually the particle misread (通り + のむこう). */
+const PARTICLE_START = /^[のをがにはでとも]/u;
+const KANA_START = /^[\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
 function startsRun(piece: LinderaPiece): boolean {
   const pos = field(piece, 0);
-  return !piece.is_unknown && (pos === '動詞' || pos === '形容詞' || pos === '助動詞');
+  return !piece.is_unknown && (pos === '動詞' || pos === '形容詞' || pos === '助動詞' || isContinuativeNoun(piece));
+}
+
+function isContinuativeNoun(piece: LinderaPiece): boolean {
+  return !piece.is_unknown && field(piece, 0) === '名詞' && field(piece, 1) === '一般' && CONTINUATIVE_NOUN.test(piece.surface);
+}
+
+/** Whether `second`, right after `first`, is the second half of a compound verb (見 + なおし, 振り + かえっ). */
+function joinsCompound(first: LinderaPiece, second: LinderaPiece): boolean {
+  if (second.is_unknown || field(second, 0) !== '動詞') return false;
+  const sub = field(second, 1);
+  if (sub !== '自立' && sub !== '非自立') return false;
+  if (field(second, 4)?.startsWith('サ変') || NOT_SECOND_HALF.has(field(second, 6) ?? '')) return false;
+  // A second half in kanji tagged 自立 is a word of its own (休み + 取っ, 振り + 走り出し): IPADIC has most kanji compounds as one entry.
+  const kana = KANA_START.test(second.surface);
+  const continuative = field(first, 0) === '動詞' && field(first, 1) === '自立' && field(first, 5) === '連用形';
+  if (continuative) return sub === '非自立' || kana;
+  return isContinuativeNoun(first) && kana && !PARTICLE_START.test(second.surface);
+}
+
+/** Particles, an auxiliary standing as its own word, and the grammar nouns: not vocabulary. */
+function isGrammarPiece(piece: LinderaPiece): boolean {
+  if (piece.is_unknown) return false;
+  const pos = field(piece, 0);
+  if (pos === '助詞' || pos === '助動詞') return true;
+  return pos === '名詞' && field(piece, 1) === '非自立' && GRAMMAR_NOUNS.has(field(piece, 6) ?? '');
 }
 
 function isDependentVerb(piece: LinderaPiece): boolean {
@@ -79,10 +156,16 @@ function readingOf(pieces: readonly LinderaPiece[], text: string): string | unde
 
 function wordToken(text: string, pieces: readonly LinderaPiece[]): Token {
   const head = pieces[0]!;
-  const lemma = (!head.is_unknown && field(head, 6)) || text;
+  const second = pieces[1];
+  const compound = second !== undefined && joinsCompound(head, second);
+  // A compound's form is its first half as printed and the second half's dictionary form: 見なおした, 見なおす.
+  const secondForm = second && (field(second, 6) ?? second.surface);
+  const lemma = compound ? head.surface + secondForm : (!head.is_unknown && field(head, 6)) || text;
   const token: Token = { text, isWord: true, lemma: normalizeWord(lemma, 'ja') };
   const reading = readingOf(pieces, text);
   if (reading) token.reading = reading;
+  if (compound) token.parts = [field(head, 6) ?? head.surface, secondForm!];
+  if (isGrammarPiece(head)) token.isGrammar = true;
   return token;
 }
 
@@ -108,10 +191,15 @@ export function japaneseTokens(text: string, pieces: readonly LinderaPiece[]): T
   for (const placed of place(text, pieces)) {
     const { piece } = placed;
     const contiguous = placed.start === position;
-    const joins = run.length > 0 && contiguous && inflects(piece) && !(isDependentVerb(piece) && dependents >= 1);
+    const head = run[0]?.piece;
+    // The second half of a compound verb is not a dependent; a noun takes nothing else.
+    const compound = run.length === 1 && contiguous && joinsCompound(head!, piece);
+    const nounOnly = run.length === 1 && field(head!, 0) === '名詞';
+    const joins =
+      compound || (run.length > 0 && !nounOnly && contiguous && inflects(piece) && !(isDependentVerb(piece) && dependents >= 1));
     if (joins) {
       run.push(placed);
-      if (isDependentVerb(piece)) dependents++;
+      if (!compound && isDependentVerb(piece)) dependents++;
       position = placed.end;
       continue;
     }

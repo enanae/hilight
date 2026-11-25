@@ -26,6 +26,13 @@ export interface Token {
   parts?: string[];
   /** The reader said the word is a name (see Corrections.names): not highlighted, not counted, not vocabulary. */
   isName?: true;
+  /** The analyser said the word is grammar (Japanese particles and auxiliaries): not highlighted, not counted, not vocabulary. */
+  isGrammar?: true;
+}
+
+/** Whether a token is a word that counts as vocabulary: not a name, not a grammar word. */
+export function isVocabulary(token: Token): boolean {
+  return token.isWord && !token.isName && !token.isGrammar;
 }
 
 /** Splits one language's text into tokens. Tokens must cover the text exactly: their `text` values joined give the input. */

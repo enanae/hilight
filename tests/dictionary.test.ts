@@ -784,6 +784,15 @@ describe('compounds without an entry', () => {
     expect(compoundSplits('es', 'casaverde')).toEqual([]);
   });
 
+  it('finds remmene as rem by its fallback forms and looks up no compound parts', async () => {
+    knownWords('nb', { rem: 'strap', mene: 'to mean' });
+    const result = await lookupWord('nb', 'remmene');
+    expect(result).toMatchObject({ ok: true, entry: { word: 'rem', definitions: [{ text: 'strap' }] } });
+    const pages = requested('rest').map((u) => decodeURIComponent(u.split('/').pop() ?? ''));
+    expect(pages).toContain('rem');
+    expect(pages).not.toContain('mene');
+  });
+
   it('returns the entries of both parts with the not-found result, within 12 part lookups', async () => {
     knownWords('nb', { krig: 'war', akademi: 'academy' });
     const result = await lookupWord('nb', 'krigsakademiet');
