@@ -14,6 +14,7 @@ vi.mock('../src/app/actions', async () => {
       sectionIndex: signal(0),
       busy: signal(false),
       counts: signal({ unknown: 0, learning: 0, known: 0 }),
+      partLabel: signal(null),
       review: { active: signal(false), includeKnown: signal(false), focused: () => null },
       mount: vi.fn(() => () => {}),
       startReview: vi.fn(),
@@ -24,6 +25,7 @@ vi.mock('../src/app/actions', async () => {
     markChapterKnown: vi.fn(async () => {}),
     toggleFocusMode: vi.fn(),
     retryDefinition: vi.fn(),
+    pressedWordRect: () => null,
   };
 });
 

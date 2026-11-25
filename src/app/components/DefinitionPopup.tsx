@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { partOfSpeechLabel } from '../../dictionary/wiktionary';
 import type { Definition, DictionaryEntry, LookupResult } from '../../types';
-import { retryDefinition } from '../actions';
+import { pressedWordRect, retryDefinition } from '../actions';
 import { definition, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { WordFix } from './WordFix';
 
@@ -48,6 +48,25 @@ export function placePopup(anchor: Pick<DOMRect, 'left' | 'top' | 'bottom'>, pop
 
 const close = () => (definition.value = null);
 
+/** The part of the page on screen: smaller than the window while a phone's keyboard is open, or zoomed in. */
+function visibleArea(): { left: number; top: number; width: number; height: number } {
+  const view = window.visualViewport;
+  if (view) return { left: view.offsetLeft, top: view.offsetTop, width: view.width, height: view.height };
+  return { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+}
+
+/** The focused element, inside shadow roots too. */
+function focusedElement(): HTMLElement | null {
+  let active = document.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active instanceof HTMLElement && active !== document.body ? active : null;
+}
+
+/** Whether the reader last used the keyboard or a pointer: the popup takes focus only when opened from the keyboard. */
+let lastInput: 'keyboard' | 'pointer' = 'pointer';
+const onInputKey = () => (lastInput = 'keyboard');
+const onInputPointer = () => (lastInput = 'pointer');
+
 /** Stop the click that ends a press, so that tapping a word to close the popup does not also change its level. */
 function swallowNextClick(): void {
   const swallow = (event: Event) => {
@@ -64,15 +83,26 @@ function swallowNextClick(): void {
 }
 
 /**
- * The dictionary entry of a word, next to the word. It closes on its close
- * button, a press outside it, a scroll outside it, or a key press (see
- * shortcuts.ts). Its body scrolls when the entry is taller than the room.
+ * The dictionary entry of a word, next to the word, placed again when the
+ * visible area changes. It closes on its close button, a press outside it, a
+ * scroll outside it, or a key press (see shortcuts.ts). Its body scrolls when
+ * the entry is taller than the room. A non-modal dialog: opened from the
+ * keyboard it takes focus, opened by a pointer it leaves focus where it is
+ * until Tab moves it in; on closing, focus goes back to where it was.
  */
 export function DefinitionPopup() {
   const popup = definition.value;
   const element = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const [placement, setPlacement] = useState<Placement | null>(null);
+  /** What had focus when the popup opened. */
+  const opener = useRef<HTMLElement | null>(null);
+  /** Set when the popup opens from the keyboard, until it has taken focus. */
+  const takeFocus = useRef(false);
+  /** Whether focus was last inside the popup; it stays set when the focused control is removed. */
+  const focusInside = useRef(false);
+  /** Set when the visible area changed, so that the focused field is shown again after placing. */
+  const revealFocus = useRef(false);
 
   const place = () => {
     const el = element.current;
@@ -81,9 +111,87 @@ export function DefinitionPopup() {
     const { width, height } = el.getBoundingClientRect();
     // The height the content needs, also while the body scrolls.
     const needed = height + inner.scrollHeight - inner.clientHeight;
-    setPlacement(placePopup(popup.anchor, { width, height: needed }, { width: window.innerWidth, height: window.innerHeight }));
+    // The word, measured again in case the page moved under it (a turned phone).
+    const word = pressedWordRect() ?? popup.anchor;
+    const area = visibleArea();
+    const shifted = { left: word.left - area.left, top: word.top - area.top, bottom: word.bottom - area.top };
+    const placed = placePopup(shifted, { width, height: needed }, area);
+    setPlacement({ ...placed, left: placed.left + area.left, top: placed.top + area.top });
   };
-  useLayoutEffect(place, [popup]);
+  /** A control that had focus and was replaced (Try again, N more forms, Fix this word) hands focus to the popup. */
+  const keepFocus = () => {
+    const el = element.current;
+    if (el && focusInside.current && focusedElement() === null) el.focus({ preventScroll: true });
+  };
+  const settle = () => {
+    place();
+    keepFocus();
+  };
+  useLayoutEffect(settle, [popup]);
+  const latestPlace = useRef(place);
+  latestPlace.current = place;
+
+  useLayoutEffect(() => {
+    if (!revealFocus.current) return;
+    revealFocus.current = false;
+    const field = focusedElement();
+    if (field && element.current?.contains(field)) (field.closest('form') ?? field).scrollIntoView?.({ block: 'nearest' });
+  }, [placement]);
+
+  useLayoutEffect(() => {
+    if (!takeFocus.current || !element.current) return;
+    takeFocus.current = false;
+    element.current.focus({ preventScroll: true });
+  }, [popup?.anchor]);
+
+  useEffect(() => {
+    const onFocusIn = (event: FocusEvent) => {
+      focusInside.current = element.current !== null && event.composedPath().includes(element.current);
+    };
+    window.addEventListener('keydown', onInputKey, true);
+    window.addEventListener('pointerdown', onInputPointer, true);
+    window.addEventListener('focusin', onFocusIn, true);
+    // Runs as soon as the popup opens, moves or closes, before it is drawn or removed.
+    let shown: DOMRect | null = null;
+    const stop = definition.subscribe((next) => {
+      const anchor = next?.anchor ?? null;
+      if (anchor === shown) return;
+      const active = focusedElement();
+      const hadFocus = active !== null && element.current !== null && element.current.contains(active);
+      if (!anchor) {
+        if (hadFocus && opener.current?.isConnected) opener.current.focus({ preventScroll: true });
+        opener.current = null;
+        focusInside.current = false;
+      } else {
+        if (!hadFocus) opener.current = active;
+        takeFocus.current = hadFocus || lastInput === 'keyboard';
+      }
+      shown = anchor;
+    });
+    return () => {
+      stop();
+      window.removeEventListener('keydown', onInputKey, true);
+      window.removeEventListener('pointerdown', onInputPointer, true);
+      window.removeEventListener('focusin', onFocusIn, true);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!popup) return;
+    const replace = () => {
+      revealFocus.current = true;
+      latestPlace.current();
+    };
+    const view = window.visualViewport;
+    window.addEventListener('resize', replace);
+    view?.addEventListener('resize', replace);
+    view?.addEventListener('scroll', replace);
+    return () => {
+      window.removeEventListener('resize', replace);
+      view?.removeEventListener('resize', replace);
+      view?.removeEventListener('scroll', replace);
+    };
+  }, [popup !== null]);
 
   useEffect(() => {
     if (!popup) return;
@@ -115,6 +223,7 @@ export function DefinitionPopup() {
       ref={element}
       class="hl-popup"
       role="dialog"
+      tabIndex={-1}
       aria-label={`Definition of ${popup.printed ?? popup.word}`}
       style={{ left: `${left}px`, top: `${top}px`, maxHeight: maxHeight === null ? '' : `${maxHeight}px` }}
     >
@@ -144,12 +253,12 @@ export function DefinitionPopup() {
             headword={!heading}
             glossShown={popup.gloss !== undefined}
             partEntries={popup.partEntries ?? []}
-            onResize={place}
+            onResize={settle}
           />
         ) : (
           <div class="hl-popup-loading">Looking up...</div>
         )}
-        <WordFix popup={popup} onResize={place} />
+        <WordFix popup={popup} onResize={settle} />
       </div>
     </div>
   );

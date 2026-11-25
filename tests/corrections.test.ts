@@ -156,6 +156,54 @@ describe('stored corrections', () => {
     expect(corrections.value.zh?.joins).toEqual(['骆闻']);
   });
 
+  it('undoes a split without touching a name joined quietly after it', async () => {
+    const { joinWords, splitWord, corrections, toasts } = await load();
+    splitWord('ko', '대학생이', ['대학생', '이']);
+    joinWords('ko', '김철수', { quiet: true });
+    expect(toasts.value.at(-1)?.message).toBe('대학생이 is now split into 대학생 + 이');
+    await toasts.value.find((t) => t.kind === 'undo')!.undo!();
+    expect(corrections.value.ko).toEqual({ joins: ['김철수'], splits: [], forms: [] });
+  });
+
+  it('undo puts back what its action replaced unless the reader has corrected the same text since', async () => {
+    const { setDictionaryForm, removeCorrection, corrections, toasts } = await load();
+    setDictionaryForm('ko', '팔을', '팔');
+    setDictionaryForm('ko', '팔을', '팔다');
+    const replaceUndo = toasts.value.find((t) => t.kind === 'undo')!.undo!;
+    removeCorrection('ko', { kind: 'form', printed: '팔을', form: '팔다' });
+    setDictionaryForm('ko', '팔을', '팔기');
+    // The form the replacement added is gone already, and 팔을 has another form now: nothing changes.
+    await replaceUndo();
+    expect(corrections.value.ko?.forms).toEqual([{ printed: '팔을', form: '팔기' }]);
+  });
+
+  it('follows a change another tab stored', async () => {
+    const { corrections, wordSplitting, wordsOf: words } = await load();
+    const count = wordSplitting.value.count;
+    localStorage.setItem('hilight-corrections', JSON.stringify({ en: { joins: ['ice cream'], splits: [], forms: [] } }));
+    window.dispatchEvent(new StorageEvent('storage', { key: 'hilight-corrections', storageArea: localStorage }));
+    expect(corrections.value.en?.joins).toEqual(['ice cream']);
+    expect(wordSplitting.value).toEqual({ count: count + 1, language: 'en' });
+    expect(words('ice cream', 'en')).toEqual(['ice cream']);
+  });
+
+  it("keeps another tab's correction when this tab makes the next one", async () => {
+    const { joinWords, corrections, toasts } = await load();
+    joinWords('zh', '骆闻舟');
+    // Another tab adds a form without this tab hearing of it yet.
+    const stored = JSON.parse(localStorage.getItem('hilight-corrections')!);
+    stored.ko = { joins: [], splits: [], forms: [{ printed: '팔을', form: '팔' }] };
+    localStorage.setItem('hilight-corrections', JSON.stringify(stored));
+    joinWords('zh', '费渡');
+    expect(corrections.value.ko?.forms).toEqual([{ printed: '팔을', form: '팔' }]);
+    expect(JSON.parse(localStorage.getItem('hilight-corrections')!).ko.forms).toEqual([{ printed: '팔을', form: '팔' }]);
+    await toasts.value.find((t) => t.kind === 'undo')!.undo!();
+    expect(corrections.value).toEqual({
+      zh: { joins: ['骆闻舟'], splits: [], forms: [] },
+      ko: { joins: [], splits: [], forms: [{ printed: '팔을', form: '팔' }] },
+    });
+  });
+
   it('removes a join when the reader splits it', async () => {
     const { joinWords, splitWord, corrections, toasts } = await load();
     joinWords('zh', '骆闻舟');

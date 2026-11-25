@@ -184,20 +184,63 @@ function matches(shortcut: Shortcut, event: KeyboardEvent): boolean {
   return shortcut.keys.includes(event.key) && !(shortcut.letter && (event.ctrlKey || event.metaKey));
 }
 
+/** Keys that only modify another: pressing one alone does nothing, so that Shift+Tab can reach the popup. */
+const MODIFIERS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock']);
+
+/** The popup's controls in Tab order. */
+function popupControls(popup: Element): HTMLElement[] {
+  return [...popup.querySelectorAll<HTMLElement>('button, input, select, textarea, a[href]')].filter(
+    (control) => !(control as HTMLButtonElement).disabled,
+  );
+}
+
 /**
- * Apply a key press, in order: inside the definition popup (its word-fix
- * controls) only Escape does something, closing it; keys typed into a form
- * field are left alone; an open definition popup is closed and the key does
- * nothing else; an open dialog only reacts to Escape (and ? for help);
- * otherwise the shortcut of the current mode runs.
+ * Tab inside the definition popup: from the last control back to the first,
+ * and with Shift from the first control (or the popup itself) to the last.
+ */
+function tabInsidePopup(event: KeyboardEvent, popup: HTMLElement): void {
+  const controls = popupControls(popup);
+  const first = controls[0];
+  const last = controls.at(-1);
+  if (!first || !last) return event.preventDefault();
+  const target = event.target;
+  if (event.shiftKey && (target === first || target === popup)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && target === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+/**
+ * Apply a key press, in order. Inside the definition popup: Tab and Shift+Tab
+ * go round its controls, Escape closes it, Enter and Space work its buttons,
+ * keys typed into its field are left alone, and any other key closes it as a
+ * key outside it does. Keys typed into another form field are left alone.
+ * While the popup is open, Tab and Shift+Tab move into it; any other key
+ * closes it and does nothing else. An open dialog only reacts to Escape (and
+ * ? for help). Otherwise the shortcut of the current mode runs.
  */
 export function handleKeydown(event: KeyboardEvent): void {
-  if (event.target instanceof Element && event.target.closest('.hl-popup')) {
-    if (event.key === 'Escape') definition.value = null;
+  if (MODIFIERS.has(event.key)) return;
+  const popup = event.target instanceof Element ? event.target.closest<HTMLElement>('.hl-popup') : null;
+  if (popup) {
+    if (event.key === 'Tab') tabInsidePopup(event, popup);
+    else if (event.key === 'Escape') definition.value = null;
+    else if (!isTextEntry(event.target) && !['Enter', ' '].includes(event.key) && !event.ctrlKey && !event.metaKey) {
+      definition.value = null;
+    }
     return;
   }
   if (isTextEntry(event.target)) return;
   if (definition.value) {
+    const shown = document.querySelector<HTMLElement>('.hl-popup');
+    if (event.key === 'Tab' && shown) {
+      event.preventDefault();
+      shown.focus();
+      return;
+    }
     definition.value = null;
     return;
   }

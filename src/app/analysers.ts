@@ -6,13 +6,14 @@
  */
 import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../text/analysers/index';
 import { conversionEntries, planConversion } from '../vocab/convert';
-import { vocabulary } from '../vocab/vocabulary';
+import { undoSet, vocabulary } from '../vocab/vocabulary';
 import {
   ANALYSER_TIMINGS_KEY,
   analyserDownloaded,
   analyserHeld,
   analyserTimes,
   analyserQuestion,
+  storedTimings,
   analyserStates,
   languageName,
   modal,
@@ -55,7 +56,8 @@ function setHeld(language: string, held: boolean): void {
 function saveTimings(language: string): void {
   const timing = analyserTimings(language);
   if (!timing) return;
-  analyserTimes.value = { ...analyserTimes.value, [language]: timing };
+  // Added to what is stored now, so that another tab's timings are kept.
+  analyserTimes.value = { ...analyserTimes.value, ...storedTimings(), [language]: timing };
   try {
     localStorage.setItem(ANALYSER_TIMINGS_KEY, JSON.stringify(analyserTimes.value));
   } catch {
@@ -136,7 +138,11 @@ async function startAnalyser(language: string): Promise<void> {
       if (current()) setState(language, { kind: 'loading', progress });
     });
   } catch (error) {
-    if (!current()) return;
+    if (!current()) {
+      // Cancelled; an analyser that got as far as starting keeps its memory until a reload, unless a new load is under way.
+      if (!attempts.has(language)) setHeld(language, analyserWasStarted(language) && !isAnalyserLoaded(language));
+      return;
+    }
     attempts.delete(language);
     console.error('[hilight] could not load the word analyser:', error);
     setState(language, { kind: 'failed' });
@@ -166,18 +172,19 @@ function convertedLanguages(): string[] {
 
 /** Once per language: move words saved under the browser's splitting to the keys the analyser gives, with undo. */
 async function convertSavedWords(language: string): Promise<void> {
-  const done = convertedLanguages();
-  if (done.includes(language)) return;
+  if (convertedLanguages().includes(language)) return;
   try {
     await vocabulary.load(language);
     const saved = vocabulary.saved(language);
     const plan = planConversion(saved, language);
     const previous = plan.length > 0 ? await vocabulary.set(language, conversionEntries(plan, saved)) : [];
-    localStorage.setItem(CONVERTED_KEY, JSON.stringify([...done, language]));
+    // Read again: another tab may have converted a language meanwhile.
+    localStorage.setItem(CONVERTED_KEY, JSON.stringify([...convertedLanguages().filter((l) => l !== language), language]));
     if (previous.length > 0) {
       const words = plan.length === 1 ? 'word' : 'words';
-      showUndo(`Updated ${plan.length} saved ${languageName(language)} ${words} to ${plan.length === 1 ? 'its dictionary form' : 'their dictionary forms'}`, () =>
-        vocabulary.set(language, previous),
+      showUndo(
+        `Updated ${plan.length} saved ${languageName(language)} ${words} to ${plan.length === 1 ? 'its dictionary form' : 'their dictionary forms'}`,
+        undoSet(vocabulary, language, previous),
       );
     }
   } catch (error) {

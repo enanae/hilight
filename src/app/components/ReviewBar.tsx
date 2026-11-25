@@ -6,7 +6,11 @@ const GRADES = [
   { level: 2, symbol: '✓', name: 'Known', key: '3', cls: 'stat-known' },
 ] as const;
 
-/** The review controls: they work by touch at any width, and the key hints sit beside them on a wide screen. */
+/**
+ * The review controls: they work by touch at any width, and the key hints sit
+ * beside them on a wide screen. A grade button grades and moves to the next
+ * word, so a touch is one tap per word; the keys 1 2 3 grade and stay.
+ */
 export function ReviewBar() {
   return (
     <div class="bottom-bar-review">
@@ -23,8 +27,11 @@ export function ReviewBar() {
             key={g.level}
             type="button"
             class={`review-btn review-grade ${g.cls}`}
-            title={`Mark as ${g.name.toLowerCase()} (${g.key})`}
-            onClick={() => void gradeFocused(g.level)}
+            title={`Mark as ${g.name.toLowerCase()} and go to the next word (${g.key} marks without moving)`}
+            onClick={async () => {
+              await gradeFocused(g.level);
+              await reader.reviewMove('next');
+            }}
           >
             {g.symbol} {g.name}
           </button>

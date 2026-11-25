@@ -270,6 +270,11 @@ export function showUndo(message: string, undo: () => Promise<unknown>): void {
   showToast({ kind: 'undo', message, undo });
 }
 
+/** Drop the undo toast, for when another book or language makes it meaningless. */
+export function dismissUndo(): void {
+  for (const toast of toasts.value) if (toast.kind === 'undo') dismissToast(toast);
+}
+
 // ─── Word analysers (see analysers.ts) ───────────────────────────────
 
 export type AnalyserState = { kind: 'off' } | { kind: 'loading'; progress: number } | { kind: 'on' } | { kind: 'failed' };
@@ -286,7 +291,8 @@ export interface AnalyserTiming {
 }
 export const ANALYSER_TIMINGS_KEY = 'hilight-analyser-timings';
 
-function storedTimings(): Record<string, AnalyserTiming> {
+/** What is stored now, which another tab may have changed since this page read it. */
+export function storedTimings(): Record<string, AnalyserTiming> {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(ANALYSER_TIMINGS_KEY) ?? '{}');
     if (typeof parsed !== 'object' || parsed === null) return {};

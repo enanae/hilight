@@ -8,7 +8,7 @@ import { scanBookWords } from '../../vocab/book-scan';
 import { getLemmas, putLemmas } from '../../vocab/db';
 import { groupWords, type CountOrder, type WordGroup } from '../../vocab/groups';
 import { sectionNoun } from '../../reader/reader';
-import { vocabulary } from '../../vocab/vocabulary';
+import { undoSet, vocabulary } from '../../vocab/vocabulary';
 import { markChapterKnown, reader } from '../actions';
 import { language, panel, showError, showNotice, showUndo, vocabularyVersion, wordSplitting } from '../state';
 import { WordDetail } from './vocab/WordDetail';
@@ -53,6 +53,8 @@ export function VocabPanel(): JSX.Element {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [lemmas, setLemmas] = useState<ReadonlyMap<string, string | null>>(new Map());
   const [scanState, setScan] = useState<Scan | null>(null);
+  // Words given a new status in the list stay listed until the list is rebuilt, so one that leaves the filter does not vanish.
+  const [pinned, setPinned] = useState<ReadonlySet<string>>(new Set());
   const importInput = useRef<HTMLInputElement>(null);
 
   // A scan of another book or language, or made before an analyser was loaded or unloaded, is stale.
@@ -72,12 +74,16 @@ export function VocabPanel(): JSX.Element {
 
   // On opening, and when the book or language changes while open: clear the search and show the book's words.
   useEffect(() => {
+    setPinned(new Set());
     if (!open) return;
     setSearch('');
     setLimit(PAGE);
     setExpanded(null);
     setInBook(book !== null);
   }, [open, book, lang]);
+
+  // Another book's or language's status filter could leave the new list looking empty.
+  useEffect(() => setFilter('all'), [book, lang]);
 
   useEffect(() => {
     if (open && book && !scan) startScan(book);
@@ -106,14 +112,19 @@ export function VocabPanel(): JSX.Element {
   }, [open, lang]);
 
   const words = useMemo<WordLevel[]>(() => {
-    if (!bookMode) return vocabulary.saved(lang);
+    if (!bookMode) {
+      // A pinned word set back to unknown is no longer saved, but stays listed.
+      const saved = vocabulary.saved(lang);
+      const listed = new Set(saved.map((w) => w.word));
+      return [...saved, ...[...pinned].filter((word) => !listed.has(word)).map((word) => ({ word, level: vocabulary.level(lang, word) }))];
+    }
     return bookWords ? Array.from(bookWords.keys(), (word) => ({ word, level: vocabulary.level(lang, word) })) : [];
-  }, [bookMode, bookWords, lang, version]);
+  }, [bookMode, bookWords, lang, version, pinned]);
 
   const query = normalizeWord(search, lang);
   const visible = useMemo(
-    () => words.filter((w) => (filter === 'all' || w.level === filter) && (!query || w.word.includes(query))),
-    [words, filter, query],
+    () => words.filter((w) => (filter === 'all' || w.level === filter || pinned.has(w.word)) && (!query || w.word.includes(query))),
+    [words, filter, query, pinned],
   );
   const counts = bookMode ? bookWords : null;
   const groups = useMemo(
@@ -135,12 +146,24 @@ export function VocabPanel(): JSX.Element {
 
   async function setLevels(entries: WordLevel[], message: (n: number) => string): Promise<void> {
     const previous = await save(entries);
-    if (previous.length > 0) showUndo(message(previous.length), () => vocabulary.set(lang, previous));
+    if (previous.length > 0) showUndo(message(previous.length), undoSet(vocabulary, lang, previous));
+  }
+
+  function pin(entries: WordLevel[]): void {
+    setPinned((current) => new Set([...current, ...entries.map((w) => w.word)]));
+  }
+
+  function cycle(entry: WordLevel): void {
+    const entries = [{ word: entry.word, level: ((entry.level + 1) % 3) as Level }];
+    pin(entries);
+    void save(entries);
   }
 
   function markGroup(group: WordGroup, level: Level): void {
     const entries = group.words.filter((w) => w.level !== level).map((w) => ({ word: w.word, level }));
-    if (entries.length > 0) setLevels(entries, (n) => `Marked ${n} words`);
+    if (entries.length === 0) return;
+    pin(entries);
+    void setLevels(entries, (n) => `Marked ${n} words`);
   }
 
   function forget(inBookOnly: boolean): void {
@@ -182,6 +205,7 @@ export function VocabPanel(): JSX.Element {
   function refilter(change: () => void): void {
     change();
     setLimit(PAGE);
+    setPinned(new Set());
   }
 
   let status = '';
@@ -264,7 +288,7 @@ export function VocabPanel(): JSX.Element {
               counts={counts}
               expanded={expanded}
               onExpand={(word) => setExpanded(expanded === word ? null : word)}
-              onCycle={(w) => save([{ word: w.word, level: ((w.level + 1) % 3) as Level }])}
+              onCycle={cycle}
               onMark={markGroup}
               detail={(word) => (
                 <WordDetail language={lang} word={word} book={book} hasLemma={lemmas.has(word)} onLemma={rememberLemma} />

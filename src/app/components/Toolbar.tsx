@@ -6,13 +6,14 @@ import { LanguageSelect } from './Header';
 
 /**
  * The reader's toolbar: contents, title, section actions and the overflow
- * menu. On a narrow screen the buttons show only their icon, so each one
- * carries its label as aria-label.
+ * menu. Each button shows its name under or beside its icon; the aria-labels
+ * are those names. On a narrow screen the title is left out.
  */
 export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuWrap = useRef<HTMLDivElement>(null);
   const noun = sectionNoun(reader.book.value);
+  const chapter = reader.partLabel.value ?? `this ${noun}`;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -54,7 +55,7 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           type="button"
           id="btn-mark-known"
           class="toolbar-btn"
-          title={`Mark all words in this ${noun} as known (K)`}
+          title={`Mark every unknown word in ${chapter} as known (K)`}
           aria-label="Mark known"
           onClick={() => markChapterKnown()}
         >
@@ -80,11 +81,11 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           id="btn-overflow"
           class="toolbar-btn"
           title="More options"
-          aria-label="More options"
+          aria-label="More"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen(!menuOpen)}
         >
-          ⋯
+          ⋯<span class="btn-label">More</span>
         </button>
         <div id="overflow-menu" class={menuOpen ? 'overflow-menu open' : 'overflow-menu'}>
           <label class="overflow-item overflow-language" title="The book's language">

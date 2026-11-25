@@ -210,6 +210,8 @@ function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle, 
               <button
                 type="button"
                 class={isCurrent ? 'toc-link current' : 'toc-link'}
+                // Arabic and Hebrew titles run and align right, each entry by its own text.
+                dir="auto"
                 aria-current={isCurrent ? 'true' : undefined}
                 disabled={!location}
                 onClick={() => {

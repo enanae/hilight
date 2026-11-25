@@ -75,6 +75,60 @@ describe('handleKeydown', () => {
     expect(reader.pageForward).not.toHaveBeenCalled();
   });
 
+  describe('with the definition popup on the page', () => {
+    function showPopup(): { popup: HTMLElement; close: HTMLButtonElement; input: HTMLInputElement; save: HTMLButtonElement } {
+      definition.value = { word: 'casa', anchor: new DOMRect(), result: null };
+      const popup = document.createElement('div');
+      popup.className = 'hl-popup';
+      popup.tabIndex = -1;
+      popup.innerHTML = '<button>Close</button><button disabled>Split here</button><input><button>Save</button>';
+      document.body.replaceChildren(popup);
+      const [close, , save] = popup.querySelectorAll('button');
+      return { popup, close: close!, input: popup.querySelector('input')!, save: save! };
+    }
+
+    it('moves focus into it on Tab and Shift+Tab, and keeps it open on Shift alone', () => {
+      const { popup } = showPopup();
+      press('Shift', { shiftKey: true });
+      expect(definition.value).not.toBeNull();
+      const tab = press('Tab', { shiftKey: true });
+      expect(tab.defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(popup);
+      expect(definition.value).not.toBeNull();
+    });
+
+    it('goes round its controls on Tab, skipping disabled ones', () => {
+      const { popup, close, save } = showPopup();
+      save.focus();
+      expect(press('Tab', {}, save).defaultPrevented).toBe(true);
+      expect(document.activeElement).toBe(close);
+      press('Tab', { shiftKey: true }, close);
+      expect(document.activeElement).toBe(save);
+      popup.focus();
+      press('Tab', { shiftKey: true }, popup);
+      expect(document.activeElement).toBe(save);
+      // In the middle, the browser moves focus.
+      expect(press('Tab', {}, close).defaultPrevented).toBe(false);
+      expect(definition.value).not.toBeNull();
+    });
+
+    it('works its buttons with Enter and Space, leaves its field alone, and closes on Escape or another key', () => {
+      const { close, input } = showPopup();
+      press('Enter', {}, close);
+      press(' ', {}, close);
+      press('k', {}, input);
+      press('c', { metaKey: true }, close);
+      expect(definition.value).not.toBeNull();
+      press('Escape', {}, input);
+      expect(definition.value).toBeNull();
+      showPopup();
+      reader.review.active.value = true;
+      press('1', {}, close);
+      expect(definition.value).toBeNull();
+      expect(actions.gradeFocused).not.toHaveBeenCalled();
+    });
+  });
+
   it('lets an open dialog react only to Escape, and the help dialog to ?', () => {
     modal.value = 'settings';
     press('k');

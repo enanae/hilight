@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DefinitionPopup, placePopup } from '../src/app/components/DefinitionPopup';
+import { handleKeydown } from '../src/app/shortcuts';
 import { definition } from '../src/app/state';
 import { entryFrom, sectionsFor } from '../src/dictionary/wiktionary';
 import type { DictionaryEntry } from '../src/types';
@@ -102,5 +103,85 @@ describe('DefinitionPopup', () => {
     expect(definition.value).not.toBeNull();
     fireEvent.scroll(document);
     expect(definition.value).toBeNull();
+  });
+});
+
+describe('DefinitionPopup focus and placement', () => {
+  const form = (lemma: string) => ({ partOfSpeech: 'Verb', text: `inflection of ${lemma}`, formOf: true as const });
+  const entry: DictionaryEntry = { word: 'يعمل', phonetic: '', definitions: [form('عَمِلَ'), form('عَمَّلَ'), form('أَعْمَلَ')] };
+  let opener: HTMLButtonElement;
+
+  function open(top = 100) {
+    act(() => {
+      definition.value = { word: entry.word, anchor: new DOMRect(20, top, 40, 20), result: { ok: true, entry } };
+    });
+    return screen.getByRole('dialog');
+  }
+
+  beforeEach(() => {
+    opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    document.addEventListener('keydown', handleKeydown);
+  });
+
+  afterEach(() => {
+    document.removeEventListener('keydown', handleKeydown);
+    opener.remove();
+  });
+
+  it('takes focus when opened from the keyboard, as a non-modal dialog, and gives it back on Escape', () => {
+    render(<DefinitionPopup />);
+    fireEvent.keyDown(opener, { key: 'd' });
+    const popup = open();
+    expect(document.activeElement).toBe(popup);
+    expect(popup.hasAttribute('aria-modal')).toBe(false);
+    act(() => void fireEvent.keyDown(popup, { key: 'Escape' }));
+    expect(definition.value).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('leaves focus where it is when opened by a pointer; Tab moves it in, the close button gives it back', () => {
+    render(<DefinitionPopup />);
+    fireEvent.pointerDown(document.body);
+    const popup = open();
+    expect(document.activeElement).toBe(opener);
+    act(() => void fireEvent.keyDown(opener, { key: 'Tab' }));
+    expect(definition.value).not.toBeNull();
+    expect(document.activeElement).toBe(popup);
+    const close = within(popup).getByRole('button', { name: 'Close definition' });
+    close.focus();
+    act(() => void fireEvent.click(close));
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('keeps focus in the popup when the focused control is replaced', () => {
+    render(<DefinitionPopup />);
+    fireEvent.keyDown(opener, { key: 'd' });
+    const popup = open();
+    const more = within(popup).getByRole('button', { name: '1 more form' });
+    more.focus();
+    act(() => void fireEvent.click(more));
+    expect(document.activeElement).toBe(popup);
+  });
+
+  it('is placed again inside the visible area when it changes (a phone keyboard opening)', () => {
+    const view = Object.assign(new EventTarget(), { offsetLeft: 0, offsetTop: 0, width: 400, height: 800 });
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: view });
+    try {
+      render(<DefinitionPopup />);
+      const popup = open(600);
+      // Low on the screen: above the word.
+      expect(popup.style.top).toBe('596px');
+      // The keyboard takes the lower part, and the page is scrolled so that the word is near the top of what is left.
+      act(() => {
+        Object.assign(view, { offsetTop: 550, height: 300 });
+        view.dispatchEvent(new Event('resize'));
+      });
+      expect(popup.style.top).toBe('624px');
+      expect(popup.style.maxHeight).toBe('216px');
+    } finally {
+      Reflect.deleteProperty(window, 'visualViewport');
+    }
   });
 });

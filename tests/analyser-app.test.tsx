@@ -315,6 +315,26 @@ describe('start timings and held memory in Settings', () => {
     expect(screen.getByText('Not in use')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
   });
+
+  it('says the memory is held when a load switched off during start-up finishes starting', async () => {
+    let cancelled!: () => void;
+    vi.mocked(loadAnalyser).mockImplementation(
+      (code) =>
+        new Promise((_, reject) => {
+          cancelled = () => {
+            started.add(code);
+            reject(new Error('The Japanese analyser was unloaded while loading'));
+          };
+        }),
+    );
+    setAnalyserEnabled('ja', true);
+    setAnalyserEnabled('ja', false);
+    render(<SettingsModal />);
+    expect(screen.getByText('Not in use')).toBeTruthy();
+    act(() => cancelled());
+    expect(await screen.findByText('Not in use. Its memory is freed when the page reloads.')).toBeTruthy();
+    expect(analyserHeld.value.ja).toBe(true);
+  });
 });
 
 describe('the definition popup with an analyser', () => {
@@ -427,6 +447,18 @@ describe('converting words saved before the analyser', () => {
     await waitFor(() => expect(reader.setLanguage).toHaveBeenCalledTimes(3));
     expect(vocabulary.level('ja', '開け')).toBe(1);
     expect(toasts.value).toEqual([]);
+  });
+
+  it('Undo keeps a dictionary form the reader changed since', async () => {
+    language.value = 'ja';
+    await vocabulary.set('ja', [{ word: '開け', level: 1 }]);
+    render(<Screen />);
+    act(() => setAnalyserEnabled('ja', true));
+    expect(await screen.findByText('Updated 1 saved Japanese word to its dictionary form')).toBeTruthy();
+    await vocabulary.set('ja', [{ word: '開ける', level: 2 }]);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(vocabulary.level('ja', '開け')).toBe(1));
+    expect(vocabulary.level('ja', '開ける')).toBe(2);
   });
 
   it('says nothing when no saved word changes', async () => {

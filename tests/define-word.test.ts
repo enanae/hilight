@@ -49,6 +49,35 @@ describe('defineWord', () => {
     expect(definition.value?.partEntries).toBeUndefined();
   });
 
+  it('marks all pieces of the pressed word until the popup closes or another word is pressed', () => {
+    lookupWord.mockResolvedValue(missing);
+    document.body.innerHTML =
+      '<p><span class="hl-word" data-word="word">W</span><b><span class="hl-word" data-word="word" data-cont="">ord</span></b> ' +
+      '<span class="hl-word" data-word="two">two</span></p>';
+    const [first, second, other] = document.querySelectorAll<HTMLElement>('.hl-word');
+    defineWord(second!);
+    expect([first, second, other].map((s) => s!.classList.contains('hl-pressed'))).toEqual([true, true, false]);
+    defineWord(other!);
+    expect([first, second, other].map((s) => s!.classList.contains('hl-pressed'))).toEqual([false, false, true]);
+    definition.value = null;
+    expect(document.querySelector('.hl-pressed')).toBeNull();
+  });
+
+  it("takes the word's neighbours and pieces from its own block only", () => {
+    lookupWord.mockResolvedValue(missing);
+    language.value = 'en';
+    document.body.innerHTML =
+      '<div><p><span class="hl-word" data-word="end">end</span></p>' +
+      '<p><span class="hl-word" data-word="word" data-cont="">W</span><span class="hl-word" data-word="word" data-cont="">ord</span> ' +
+      '<span class="hl-word" data-word="next">next</span></p></div>';
+    defineWord(document.querySelectorAll<HTMLElement>('.hl-word')[1]!);
+    const context = definition.value?.context;
+    expect(context?.printed).toBe('Word');
+    expect(context?.previous).toBeUndefined();
+    expect(context?.next).toEqual({ printed: 'next', between: ' ' });
+    expect(context?.before).toBe('');
+  });
+
   it('keeps only the parts that have an entry', async () => {
     lookupWord.mockImplementation(async (_language, word) => (word === '사람' ? found(word, 'person') : missing));
     defineWord(span({ word: '이웃사람', parts: '이웃 사람' }, '이웃사람'));

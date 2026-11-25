@@ -118,7 +118,58 @@ describe('VocabPanel with saved words', () => {
     expect(statusButton('casa').getAttribute('aria-label')).toBe('Status of casa: known. Change');
     fireEvent.click(statusButton('perro'));
     await waitFor(() => expect(vocabulary.level('es', 'perro')).toBe(0));
+    // No longer saved, but listed as unknown until the list is rebuilt.
+    await waitFor(() => expect(statusButton('perro').querySelector('.vb-badge')?.textContent).toBe('?'));
+    expect(listedWords()).toEqual(['casa', 'perro']);
+    await act(() => {
+      panel.value = null;
+    });
+    await act(() => {
+      panel.value = 'vocab';
+    });
+    expect(listedWords()).toEqual(['casa']);
+  });
+
+  it('keeps a word that leaves the filter listed with its new status until the filter changes', async () => {
+    await openPanel();
+    fireEvent.click(filterButton('~'));
     await waitFor(() => expect(listedWords()).toEqual(['casa']));
+    fireEvent.click(statusButton('casa'));
+    await waitFor(() => expect(statusButton('casa').querySelector('.vb-badge')?.textContent).toBe('✓'));
+    expect(listedWords()).toEqual(['casa']);
+    // It can be changed again from there.
+    fireEvent.click(statusButton('casa'));
+    await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(0));
+    fireEvent.click(filterButton('✓'));
+    await waitFor(() => expect(listedWords()).toEqual(['perro']));
+    fireEvent.click(filterButton('~'));
+    await waitFor(() => expect(screen.getByText('No words match the current filters.')).toBeTruthy());
+  });
+
+  it('starts with all statuses and no search when the language changes', async () => {
+    await openPanel();
+    fireEvent.click(filterButton('✓'));
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'per' } });
+    await waitFor(() => expect(listedWords()).toEqual(['perro']));
+    await act(() => {
+      language.value = 'fr';
+    });
+    await act(() => {
+      language.value = 'es';
+    });
+    expect(filterButton('All').getAttribute('aria-pressed')).toBe('true');
+    expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('');
+    expect(listedWords()).toEqual(['casa', 'perro']);
+  });
+
+  it('forgets all words, and undo keeps a word changed since', async () => {
+    await openPanel();
+    fireEvent.click(screen.getByText('Forget all'));
+    await waitFor(() => expect(vocabulary.saved('es')).toEqual([]));
+    await vocabulary.set('es', [{ word: 'casa', level: 2 }]);
+    await toasts.value.find((t) => t.kind === 'undo')?.undo?.();
+    expect(vocabulary.level('es', 'casa')).toBe(2);
+    expect(vocabulary.level('es', 'perro')).toBe(2);
   });
 
   it('opens and closes a row when its word is clicked, without changing the level', async () => {
@@ -199,6 +250,17 @@ describe('VocabPanel grouping', () => {
     const toast = toasts.value.find((t) => t.kind === 'undo');
     expect(toast?.message).toBe('Marked 2 words');
     await toast?.undo?.();
+    expect(vocabulary.level('es', 'casas')).toBe(1);
+  });
+
+  it('undoes a group mark except for a word changed since', async () => {
+    await openPanel();
+    await waitFor(() => screen.getByTitle('Mark group as known'));
+    fireEvent.click(screen.getByTitle('Mark group as known'));
+    await waitFor(() => expect(vocabulary.level('es', 'casas')).toBe(2));
+    await vocabulary.set('es', [{ word: 'casa', level: 0 }]);
+    await toasts.value.find((t) => t.kind === 'undo')?.undo?.();
+    expect(vocabulary.level('es', 'casa')).toBe(0);
     expect(vocabulary.level('es', 'casas')).toBe(1);
   });
 });
@@ -282,6 +344,34 @@ describe('VocabPanel with a book open', () => {
     fireEvent.click(screen.getByText('Forget in book'));
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(0));
     expect(vocabulary.level('es', 'lejos')).toBe(2);
+  });
+
+  it('undoes "Forget in book" except for a word changed since', async () => {
+    await saveWords([{ word: 'perro', level: 2 }]);
+    await openPanel();
+    await waitFor(() => screen.getByText('11 unique in book'));
+    fireEvent.click(screen.getByText('Forget in book'));
+    await waitFor(() => expect(vocabulary.level('es', 'perro')).toBe(0));
+    await vocabulary.set('es', [{ word: 'casa', level: 2 }]);
+    await toasts.value.find((t) => t.kind === 'undo')?.undo?.();
+    expect(vocabulary.level('es', 'casa')).toBe(2);
+    expect(vocabulary.level('es', 'perro')).toBe(2);
+  });
+
+  it('starts with all statuses when another book is opened', async () => {
+    await openPanel();
+    await waitFor(() => screen.getByText('11 unique in book'));
+    fireEvent.click(filterButton('~'));
+    await waitFor(() => expect(listedWords()).toEqual(['casa']));
+    await act(() => {
+      panel.value = null;
+      bookSignal.value = { ...fakeBook, title: 'Another', textBlocks: async () => ['El gato duerme.'] };
+    });
+    await act(() => {
+      panel.value = 'vocab';
+    });
+    await waitFor(() => expect(listedWords()).toEqual(['duerme', 'el', 'gato']));
+    expect(filterButton('All').getAttribute('aria-pressed')).toBe('true');
   });
 
   it('shows the definition and examples of an expanded word, and re-fetches it', async () => {

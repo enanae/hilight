@@ -118,6 +118,15 @@ describe('a long nested table of contents', () => {
   });
 });
 
+describe('right-to-left titles', () => {
+  it('lets each entry take its direction from its own text', () => {
+    reader.book.value = book([entry('الفصل الأول', 0), entry('Chapter 2', 1)]);
+    panel.value = 'toc';
+    render(<TocPanel />);
+    expect(linkButtons().map((b) => b.getAttribute('dir'))).toEqual(['auto', 'auto']);
+  });
+});
+
 describe('entries that share a section', () => {
   const at = (label: string, sectionIndex: number, fragment: string | null): TocItem => ({
     label,

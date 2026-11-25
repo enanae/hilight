@@ -18,6 +18,7 @@ vi.mock('../src/app/actions', async () => {
       progress: signal(0),
       rtl: signal(false),
       counts: signal({ unknown: 0, learning: 0, known: 0 }),
+      partLabel: signal<string | null>(null),
       review: { active: signal(false) },
       goTo: vi.fn(async () => {}),
       startReview: vi.fn(),
@@ -118,12 +119,20 @@ describe('chapter or section', () => {
     reader.book.value = pages;
     render(<Toolbar onOpenBook={() => {}} />);
     render(<BottomBar />);
-    expect(screen.getByRole('button', { name: 'Mark known' }).title).toBe('Mark all words in this section as known (K)');
+    expect(screen.getByRole('button', { name: 'Mark known' }).title).toBe('Mark every unknown word in this section as known (K)');
     expect(screen.getByTitle(/^Unknown words in this section/)).toBeTruthy();
     const markKnown = SHORTCUTS.find((s) => s.keys.includes('k'))!;
     expect(markKnown.help).toBe('Mark section as known');
     reader.book.value = chapters;
     expect(markKnown.help).toBe('Mark chapter as known');
+  });
+
+  it('the mark-known button names the chapter on screen', () => {
+    const partLabel = (actions.reader as unknown as { partLabel: { value: string | null } }).partLabel;
+    partLabel.value = '第二章';
+    render(<Toolbar onOpenBook={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Mark known' }).title).toBe('Mark every unknown word in 第二章 as known (K)');
+    partLabel.value = null;
   });
 });
 

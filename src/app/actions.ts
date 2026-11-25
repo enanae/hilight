@@ -3,17 +3,18 @@ import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
 import { createReader } from '../reader/reader';
-import { textRuns } from '../text/blocks';
+import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import type { Book, Level } from '../types';
 import { clearBook, loadBook, saveBook, saveBookPosition } from '../vocab/db';
-import { vocabulary } from '../vocab/vocabulary';
+import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { offerAnalyser } from './analysers';
 import {
   appLanguage,
   bookKey,
   chooseBookLanguage,
   definition,
+  dismissUndo,
   focusMode,
   language,
   languageName,
@@ -63,6 +64,7 @@ export async function changeLanguage(code: string): Promise<void> {
 
 async function switchLanguage(code: string): Promise<void> {
   await vocabulary.load(code);
+  if (code !== language.value) dismissUndo();
   language.value = code;
   vocabularyVersion.value++;
   definition.value = null;
@@ -146,6 +148,7 @@ async function showBook(book: Book, at?: { sectionIndex: number; scrollFraction:
   await vocabulary.load(language.value);
   panel.value = null;
   definition.value = null;
+  dismissUndo();
   await reader.open(book, language.value, at);
   // The panel may have been opened while the book was loading.
   panel.value = null;
@@ -162,6 +165,7 @@ export function closeBook(): void {
   definition.value = null;
   focusMode.value = false;
   referenceOpen.value = false;
+  dismissUndo();
   clearBook().catch(() => {});
 }
 
@@ -184,14 +188,37 @@ export function saveReadingPosition(): void {
 
 // ─── Words ───────────────────────────────────────────────────────────
 
-/** Show the definition popup for a word span and look the word up. */
 /** Where each language's analyser takes its glosses from, named under the gloss in the popup. */
 const GLOSS_SOURCES: Record<string, string> = { zh: 'CC-CEDICT' };
 
+/** Marks the word whose definition is open, on all its pieces. */
+const PRESSED_CLASS = 'hl-pressed';
+
+/** The word whose definition is open: the span pressed and all its pieces. Kept only while the popup is open. */
+let pressed: { span: HTMLElement; pieces: HTMLElement[] } | null = null;
+
+function markPressed(next: typeof pressed): void {
+  for (const piece of pressed?.pieces ?? []) piece.classList.remove(PRESSED_CLASS);
+  pressed = next;
+  for (const piece of next?.pieces ?? []) piece.classList.add(PRESSED_CLASS);
+}
+
+// The mark goes when the popup closes.
+effect(() => {
+  if (!definition.value) untracked(() => markPressed(null));
+});
+
+/** Where the word of the open popup is on screen now, or null when it is not on the page any more. */
+export function pressedWordRect(): DOMRect | null {
+  return pressed?.span.isConnected ? pressed.span.getBoundingClientRect() : null;
+}
+
+/** Show the definition popup for a word span and look the word up. */
 export function defineWord(span: HTMLElement): void {
   const word = span.dataset.word;
   if (!word) return;
   const pieces = wordPieces(span);
+  markPressed({ span, pieces });
   const printed = pieces.map((piece) => piece.textContent ?? '').join('');
   const reading = pieces.find((piece) => piece.dataset.reading)?.dataset.reading;
   const gloss = pieces.find((piece) => piece.dataset.gloss)?.dataset.gloss;
@@ -225,8 +252,9 @@ const CONTEXT_CHARS = 40;
  */
 function wordContext(pieces: HTMLElement[]): WordContext | null {
   const firstNode = pieces[0]?.firstChild;
-  if (!(firstNode instanceof Text)) return null;
-  const run = textRuns(firstNode.getRootNode()).find((r) => r.nodes.includes(firstNode));
+  if (!(firstNode instanceof Text) || !firstNode.parentElement) return null;
+  // Only the word's own block is walked, so a long section costs no more than a short one.
+  const run = textRuns(blockOf(firstNode.parentElement)).find((r) => r.nodes.includes(firstNode));
   if (!run) return null;
   // The words of the block, each with its pieces' text nodes and where it starts and ends in run.text.
   const words: { printed: string; start: number; end: number; nodes: Text[] }[] = [];
@@ -270,9 +298,9 @@ function readingOf(word: string): string | undefined {
   return readings.every((reading) => reading !== undefined) ? readings.join('') : undefined;
 }
 
-/** The spans of the word the span is a piece of (see highlightWords), in order. */
+/** The spans of the word the span is a piece of (see highlightWords), in order; they are all in its block. */
 function wordPieces(span: HTMLElement): HTMLElement[] {
-  const spans = [...(span.getRootNode() as ParentNode).querySelectorAll<HTMLElement>('.hl-word')];
+  const spans = [...blockOf(span).querySelectorAll<HTMLElement>('.hl-word')];
   let start = spans.indexOf(span);
   if (start < 0) return [span];
   let end = start;
@@ -304,6 +332,11 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
       definition.value = { ...popup, result, partEntries };
       return;
     }
+    // The dictionary found the two words a compound is made of (Norwegian, German).
+    if (!result.ok && result.parts) {
+      definition.value = { ...popup, result, partEntries: result.parts };
+      return;
+    }
     definition.value = { ...popup, result };
   });
 }
@@ -315,7 +348,9 @@ export async function markChapterKnown(): Promise<void> {
   if (previous.length === 0) return;
   const words = previous.length === 1 ? '1 word' : `${previous.length.toLocaleString('en-US')} words`;
   const keptNote = kept === 0 ? '' : `, ${kept === 1 ? '1 learning word' : `${kept.toLocaleString('en-US')} learning words`} kept`;
-  showUndo(`Marked ${words} as known${keptNote}`, () => vocabulary.set(lang, previous));
+  // In a file that holds several chapters only the one on screen was marked; the message names it.
+  const label = reader.partLabel?.value;
+  showUndo(`Marked ${words}${label ? ` in ${label}` : ''} as known${keptNote}`, undoSet(vocabulary, lang, previous));
 }
 
 // ─── Review mode ─────────────────────────────────────────────────────

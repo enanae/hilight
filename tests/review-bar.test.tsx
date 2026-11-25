@@ -32,7 +32,7 @@ describe('the review bar', () => {
     expect(container.querySelector('.bottom-bar-review')).toBeNull();
   });
 
-  it('has touch controls that call the review actions', () => {
+  it('has touch controls that call the review actions', async () => {
     (reader.review.active as { value: boolean }).value = true;
     const { container } = render(<BottomBar />);
     const bar = within(container.querySelector<HTMLElement>('.bottom-bar-review')!);
@@ -46,6 +46,9 @@ describe('the review bar', () => {
     fireEvent.click(bar.getByRole('button', { name: '~ Learning' }));
     fireEvent.click(bar.getByRole('button', { name: '✓ Known' }));
     expect(vi.mocked(gradeFocused).mock.calls).toEqual([[0], [1], [2]]);
+    // A grade button also moves on to the next word.
+    await vi.waitFor(() => expect(vi.mocked(reader.reviewMove).mock.calls).toEqual([['prev'], ['next'], ['next'], ['next'], ['next']]));
+    expect(bar.getByRole('button', { name: '? Unknown' }).title).toBe('Mark as unknown and go to the next word (1 marks without moving)');
 
     fireEvent.click(bar.getByRole('button', { name: 'Definition' }));
     expect(defineFocused).toHaveBeenCalledOnce();

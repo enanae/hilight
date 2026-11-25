@@ -56,29 +56,55 @@ function storedCorrections(): Record<string, Corrections> {
 }
 
 /** Each language's corrections; a language not listed has none. */
-export const corrections = signal<Readonly<Record<string, Corrections>>>(storedCorrections());
+export const corrections = signal<Readonly<Record<string, Corrections>>>({});
 
 function splittingChanged(language: string): void {
   wordSplitting.value = { count: wordSplitting.value.count + 1, language };
 }
 
-for (const [language, stored] of Object.entries(corrections.value)) {
-  setCorrections(language, stored);
-  splittingChanged(language);
+/** Show these corrections: each language that changed is handed to the tokenizer and its text split again. */
+function follow(all: Record<string, Corrections>): void {
+  const before = corrections.value;
+  corrections.value = all;
+  for (const language of new Set([...Object.keys(before), ...Object.keys(all)])) {
+    if (JSON.stringify(before[language]) === JSON.stringify(all[language])) continue;
+    setCorrections(language, all[language] ?? null);
+    splittingChanged(language);
+  }
 }
+
+follow(storedCorrections());
+
+// A correction made in another tab.
+window.addEventListener('storage', (event) => {
+  if (event.storageArea === localStorage && (event.key === CORRECTIONS_KEY || event.key === null)) follow(storedCorrections());
+});
 
 export function correctionsOf(language: string): Corrections {
   return corrections.value[language] ?? NONE;
 }
 
-/** A language's corrections as a list: joins, then splits, then forms. */
-export function correctionList(language: string): Correction[] {
-  const { joins, splits, forms } = correctionsOf(language);
+function toList({ joins, splits, forms }: Corrections): Correction[] {
   return [
     ...joins.map((text): Correction => ({ kind: 'join', text })),
     ...splits.map(({ text, parts }): Correction => ({ kind: 'split', text, parts })),
     ...forms.map(({ printed, form }): Correction => ({ kind: 'form', printed, form })),
   ];
+}
+
+function fromList(list: Correction[]): Corrections {
+  const result: Corrections = { joins: [], splits: [], forms: [] };
+  for (const c of list) {
+    if (c.kind === 'join') result.joins.push(c.text);
+    else if (c.kind === 'split') result.splits.push({ text: c.text, parts: c.parts });
+    else result.forms.push({ printed: c.printed, form: c.form });
+  }
+  return result;
+}
+
+/** A language's corrections as a list: joins, then splits, then forms. */
+export function correctionList(language: string): Correction[] {
+  return toList(correctionsOf(language));
 }
 
 /** "骆闻舟 is one word", "대학생이 is split into 대학생 + 이", "팔을 is looked up as 팔". */
@@ -93,41 +119,73 @@ export function describeCorrection(correction: Correction): string {
   }
 }
 
-/** Keep a language's corrections, hand them to the tokenizer and split the text again. */
-function store(language: string, next: Corrections): void {
-  const all = { ...corrections.value };
+/** What one action did to a language's corrections: the items it took out, then the ones it put in. */
+interface Edit {
+  removed: Correction[];
+  added: Correction[];
+}
+
+/** Tells corrections apart, parts and form included. */
+const identity = (c: Correction): string => `${c.kind}:${describeCorrection(c)}`;
+/** What a correction is about: a join and a split of the same text exclude each other, as do two forms of one word. */
+const subject = (c: Correction): string => (c.kind === 'form' ? `form:${c.printed}` : `text:${c.text}`);
+
+/**
+ * Apply an edit to a list. An added item replaces any item about the same
+ * text; when `restoring` (an undo puts back what its action removed), it is
+ * left out instead if something about the same text is there now.
+ */
+function applyEdit(current: Corrections, { removed, added }: Edit, restoring: boolean): Corrections {
+  const gone = new Set(removed.map(identity));
+  let list = toList(current).filter((c) => !gone.has(identity(c)));
+  for (const item of added) {
+    const taken = list.some((c) => subject(c) === subject(item));
+    if (taken && restoring) continue;
+    list = [...list.filter((c) => subject(c) !== subject(item)), item];
+  }
+  return fromList(list);
+}
+
+/**
+ * Apply an edit to what is stored now, which another tab may have changed,
+ * keep the result, and show it.
+ */
+function store(language: string, edit: Edit, restoring = false): void {
+  const all = storedCorrections();
+  const next = applyEdit(all[language] ?? NONE, edit, restoring);
   if (isEmpty(next)) delete all[language];
   else all[language] = next;
-  corrections.value = all;
   try {
     localStorage.setItem(CORRECTIONS_KEY, JSON.stringify(all));
   } catch {
     // Not kept (no space, or no permission): the correction holds until the page is reloaded.
   }
-  setCorrections(language, isEmpty(next) ? null : next);
-  splittingChanged(language);
+  follow(all);
 }
 
-function change(language: string, next: Corrections, message: string, quiet = false): void {
-  const previous = correctionsOf(language);
-  store(language, next);
-  if (!quiet) showUndo(message, async () => store(language, previous));
+/** Make the edit and offer an undo that reverses only it: what it added goes, what it removed comes back. */
+function change(language: string, edit: Edit, message: string, quiet = false): void {
+  store(language, edit);
+  if (!quiet) showUndo(message, async () => store(language, { removed: edit.added, added: edit.removed }, true));
 }
 
 /**
  * Make printed text one word. A shorter join inside it is replaced; a split of the same text is undone instead.
- * `quiet` leaves out the undo toast, for joins made from a list that shows them with Remove (name suggestions).
+ * `quiet` leaves out the undo toast, for joins made from a list that shows them with Remove (name suggestions),
+ * so that the undo toast of an earlier correction stays.
  */
 export function joinWords(language: string, text: string, { quiet = false } = {}): void {
   const joined = normalizeWord(text, language);
   if (!joined) return;
-  const current = correctionsOf(language);
+  const current = correctionList(language);
   const message = `${joined} is now one word`;
-  if (current.splits.some((split) => split.text === joined)) {
-    change(language, { ...current, splits: current.splits.filter((split) => split.text !== joined) }, message, quiet);
+  const split = current.find((c) => c.kind === 'split' && c.text === joined);
+  if (split) {
+    change(language, { removed: [split], added: [] }, message, quiet);
     return;
   }
-  change(language, { ...current, joins: [...current.joins.filter((join) => !joined.includes(join)), joined] }, message, quiet);
+  const inside = current.filter((c) => c.kind === 'join' && joined.includes(c.text));
+  change(language, { removed: inside, added: [{ kind: 'join', text: joined }] }, message, quiet);
 }
 
 /** Make a printed word several words; the parts must join to it. Splitting a stored join removes the join instead. */
@@ -135,13 +193,14 @@ export function splitWord(language: string, text: string, parts: string[]): void
   const whole = normalizeWord(text, language);
   const pieces = parts.map((part) => normalizeWord(part, language)).filter(Boolean);
   if (pieces.length < 2 || pieces.join('') !== whole) return;
-  const current = correctionsOf(language);
-  if (current.joins.includes(whole)) {
-    change(language, { ...current, joins: current.joins.filter((join) => join !== whole) }, `${whole} is no longer one word`);
+  const current = correctionList(language);
+  const join = current.find((c) => c.kind === 'join' && c.text === whole);
+  if (join) {
+    change(language, { removed: [join], added: [] }, `${whole} is no longer one word`);
     return;
   }
-  const splits = [...current.splits.filter((split) => split.text !== whole), { text: whole, parts: pieces }];
-  change(language, { ...current, splits }, `${whole} is now split into ${pieces.join(' + ')}`);
+  const replaced = current.filter((c) => c.kind === 'split' && c.text === whole);
+  change(language, { removed: replaced, added: [{ kind: 'split', text: whole, parts: pieces }] }, `${whole} is now split into ${pieces.join(' + ')}`);
 }
 
 /** Save and look a printed word up under a form the reader typed; the printed word itself, or nothing, removes the form. */
@@ -149,33 +208,24 @@ export function setDictionaryForm(language: string, printed: string, form: strin
   const word = normalizeWord(printed, language);
   const lemma = normalizeWord(form, language);
   if (!word) return;
-  const current = correctionsOf(language);
-  const existing = current.forms.find((f) => f.printed === word);
-  const forms = current.forms.filter((f) => f.printed !== word);
+  const existing = correctionList(language).find((c): c is Extract<Correction, { kind: 'form' }> => c.kind === 'form' && c.printed === word);
+  const removed = existing ? [existing] : [];
   if (!lemma || lemma === word) {
-    if (existing) change(language, { ...current, forms }, `${word} is no longer looked up as ${existing.form}`);
+    if (existing) change(language, { removed, added: [] }, `${word} is no longer looked up as ${existing.form}`);
     return;
   }
   if (existing?.form === lemma) return;
-  change(language, { ...current, forms: [...forms, { printed: word, form: lemma }] }, `${word} is now looked up as ${lemma}`);
+  change(language, { removed, added: [{ kind: 'form', printed: word, form: lemma }] }, `${word} is now looked up as ${lemma}`);
 }
 
 export function removeCorrection(language: string, correction: Correction): void {
-  const current = correctionsOf(language);
-  switch (correction.kind) {
-    case 'join':
-      change(language, { ...current, joins: current.joins.filter((j) => j !== correction.text) }, `${correction.text} is no longer one word`);
-      return;
-    case 'split':
-      change(language, { ...current, splits: current.splits.filter((s) => s.text !== correction.text) }, `${correction.text} is no longer split`);
-      return;
-    case 'form':
-      change(
-        language,
-        { ...current, forms: current.forms.filter((f) => f.printed !== correction.printed) },
-        `${correction.printed} is no longer looked up as ${correction.form}`,
-      );
-  }
+  const message =
+    correction.kind === 'join'
+      ? `${correction.text} is no longer one word`
+      : correction.kind === 'split'
+        ? `${correction.text} is no longer split`
+        : `${correction.printed} is no longer looked up as ${correction.form}`;
+  change(language, { removed: [correction], added: [] }, message);
 }
 
 /**
