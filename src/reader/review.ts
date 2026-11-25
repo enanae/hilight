@@ -4,8 +4,10 @@
  */
 import { signal, type ReadonlySignal } from '@preact/signals-core';
 import { KNOWN, type Level } from '../types';
+import { linePosition } from './axis';
 import { wordSpans } from './highlighter';
 
+/** 'up' / 'down': the previous / next line, which in vertical text is the column to the right / left. */
 export type ReviewMove = 'next' | 'prev' | 'up' | 'down';
 
 export interface ReviewSession {
@@ -24,15 +26,11 @@ export interface ReviewSession {
 }
 
 const FOCUSED_CLASS = 'hl-focused';
-/** Word centres closer than this vertically are on the same line. */
+/** Word centres closer than this across the lines are on the same line. */
 const LINE_TOLERANCE_PX = 5;
 
-function centre(span: HTMLElement): { x: number; y: number } {
-  const rect = span.getBoundingClientRect();
-  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-}
-
-export function createReviewSession(): ReviewSession {
+/** `vertical` says whether the text is set top to bottom, so that a line is a column. */
+export function createReviewSession(vertical: () => boolean = () => false): ReviewSession {
   const active = signal(false);
   const includeKnown = signal(false);
   let root: ParentNode | null = null;
@@ -57,22 +55,23 @@ export function createReviewSession(): ReviewSession {
     span.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
   }
 
-  /** The adjacent line's word nearest in x, among the eligible words. */
-  function vertical(spans: HTMLElement[], dir: 1 | -1): HTMLElement | null {
+  /** The adjacent line's word nearest along the line, among the eligible words. */
+  function adjacentLine(spans: HTMLElement[], dir: 1 | -1): HTMLElement | null {
     if (!current) return null;
-    const from = centre(current);
-    let best: { span: HTMLElement; y: number; dx: number } | null = null;
+    const isVertical = vertical();
+    const from = linePosition(current.getBoundingClientRect(), isVertical);
+    let best: { span: HTMLElement; line: number; distance: number } | null = null;
     for (const span of spans) {
       if (span === current || !eligible(span)) continue;
-      const { x, y } = centre(span);
-      if ((y - from.y) * dir <= LINE_TOLERANCE_PX) continue;
-      const dx = Math.abs(x - from.x);
+      const { line, along } = linePosition(span.getBoundingClientRect(), isVertical);
+      if ((line - from.line) * dir <= LINE_TOLERANCE_PX) continue;
+      const distance = Math.abs(along - from.along);
       if (
         !best ||
-        (best.y - y) * dir > LINE_TOLERANCE_PX ||
-        (Math.abs(best.y - y) <= LINE_TOLERANCE_PX && dx < best.dx)
+        (best.line - line) * dir > LINE_TOLERANCE_PX ||
+        (Math.abs(best.line - line) <= LINE_TOLERANCE_PX && distance < best.distance)
       ) {
-        best = { span, y, dx };
+        best = { span, line, distance };
       }
     }
     return best?.span ?? null;
@@ -111,7 +110,7 @@ export function createReviewSession(): ReviewSession {
       const spans = wordSpans(root);
       let target: HTMLElement | null;
       if (move === 'up' || move === 'down') {
-        target = vertical(spans, dir);
+        target = adjacentLine(spans, dir);
       } else {
         // A focused word that left the section (the section changed) counts as being before its start or after its end.
         const at = current ? spans.indexOf(current) : -1;

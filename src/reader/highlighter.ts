@@ -18,7 +18,8 @@ const SKIPPED = `${NOT_TEXT}, .hl-word`;
  * per piece, all with the same data-word; the pieces after the first carry
  * data-cont. When the analyser gave a reading, a short definition or a form
  * to look the word up under, the first piece carries it in data-reading,
- * data-gloss or data-lookup.
+ * data-gloss or data-lookup, and a compound's parts in data-parts, separated
+ * by spaces.
  */
 export function highlightWords(root: ParentNode, language: string, levelOf: (word: string) => Level): void {
   const doc = (root as Node).ownerDocument ?? (root as Document);
@@ -52,6 +53,7 @@ export function highlightWords(root: ParentNode, language: string, levelOf: (wor
             if (token.reading) span.dataset.reading = token.reading;
             if (token.gloss) span.dataset.gloss = token.gloss;
             if (token.lookup) span.dataset.lookup = token.lookup;
+            if (token.parts && token.parts.length > 1) span.dataset.parts = token.parts.join(' ');
           }
           span.textContent = text;
           pieces[n]!.push(span);

@@ -271,6 +271,18 @@ describe('right-to-left sections', () => {
     expect(reader.rtl.value).toBe(false);
   });
 
+  it('points the chapter buttons the way a right-to-left reader goes', async () => {
+    const { book } = fakeBook(RTL);
+    await reader.open(book, 'en');
+    const start = host.shadowRoot!.querySelector<HTMLElement>('.hl-start-banner')!;
+    const end = host.shadowRoot!.querySelector<HTMLElement>('.hl-end-banner')!;
+    expect(start.textContent).toBe('Previous section →');
+    expect(end.textContent).toBe('← Next section');
+    await reader.goTo({ sectionIndex: 1, fragment: null });
+    expect(start.textContent).toBe('← Previous section');
+    expect(end.textContent).toBe('Next section →');
+  });
+
   it('mirrors the edge taps', async () => {
     const { book } = fakeBook(RTL);
     await reader.open(book, 'en');
@@ -336,17 +348,35 @@ describe('words and levels', () => {
     expect(onDefine).toHaveBeenCalledTimes(1);
   });
 
-  it('markSectionKnown sets the words that are not known and returns their previous levels', async () => {
+  it('markSectionKnown sets the unknown words to known and returns their previous levels', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en');
-    const undo = await reader.markSectionKnown();
-    expect(undo).toEqual([
+    const { previous, kept } = await reader.markSectionKnown();
+    expect(previous).toEqual([
       { word: 'world', level: 0 },
       { word: 'today', level: 0 },
       { word: 'onward', level: 0 },
       { word: 'site', level: 0 },
     ]);
+    expect(kept).toBe(0);
     expect(reader.counts.value).toEqual({ unknown: 0, learning: 0, known: 5 });
+  });
+
+  it('markSectionKnown leaves learning words alone and counts them', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    await reader.grade(span('today'), 1);
+    await reader.grade(span('site'), 1);
+    const { previous, kept } = await reader.markSectionKnown();
+    expect(previous.map((p) => p.word)).toEqual(['world', 'onward']);
+    expect(previous.every((p) => p.level === 0)).toBe(true);
+    expect(kept).toBe(2);
+    expect(span('today').dataset.level).toBe('1');
+    expect(span('world').dataset.level).toBe('2');
+    // Undo restores exactly what changed.
+    await vocabulary.set('en', previous);
+    expect(span('world').dataset.level).toBe('0');
+    expect(span('today').dataset.level).toBe('1');
   });
 
   it('grade sets the level and remembers it as the last grade', async () => {

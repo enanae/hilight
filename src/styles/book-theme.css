@@ -115,3 +115,23 @@
 .hl-end-banner:hover {
   color: var(--unknown);
 }
+
+/* Vertical text (the reader sets data-writing for a book set top to bottom).
+   The host inherits writing-mode: vertical-rl from the scroller, so lines run
+   top to bottom and the page grows to the left: the limits above that are
+   widths become heights, and the banners sit at the right and left ends. */
+:host([data-writing='vertical-rl']) .book-content {
+  max-width: none;
+  max-inline-size: 44rem;
+  margin: auto 0;
+}
+:host([data-writing='vertical-rl']) .book-content :is(img, svg, video, canvas) {
+  max-inline-size: 100%;
+}
+:host([data-writing='vertical-rl']) :is(.hl-start-banner, .hl-end-banner) {
+  writing-mode: horizontal-tb;
+  width: auto;
+  max-width: none;
+  margin: auto 0;
+  white-space: nowrap;
+}

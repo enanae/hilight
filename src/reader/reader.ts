@@ -3,10 +3,11 @@
  * element inside a scroll container, keeps the word colours in step with the
  * vocabulary, and turns gestures and commands into navigation and grades.
  */
-import { batch, signal, type ReadonlySignal } from '@preact/signals-core';
+import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/signals-core';
 import { tokenize } from '../text/tokenizer';
 import { KNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
+import { forwardEdge, scrollAxis } from './axis';
 import { listenForWordGestures } from './gestures';
 import { highlightWords, paintLevels, unwrapWords, wordSpans } from './highlighter';
 import { createReviewSession, type ReviewMove, type ReviewSession } from './review';
@@ -21,6 +22,8 @@ export interface ReaderOptions {
   vocabulary: Vocabulary;
   /** Called when the reader asks for a word's definition (long press, right-click). */
   onDefine(span: HTMLElement): void;
+  /** The reader's setting to show books that ask for vertical text that way; the reader follows it (see setVerticalText). */
+  verticalText?: ReadonlySignal<boolean>;
 }
 
 export interface WordCounts {
@@ -40,6 +43,8 @@ export interface Reader {
   readonly progress: ReadonlySignal<number>;
   /** The shown section runs right to left (the computed direction of its content's first element). */
   readonly rtl: ReadonlySignal<boolean>;
+  /** The book is shown top to bottom, lines running right to left, and the page scrolls to the left. */
+  readonly vertical: ReadonlySignal<boolean>;
   readonly review: ReviewSession;
 
   /** Attach to the page; call once the elements exist. Returns a detach function. */
@@ -49,6 +54,8 @@ export interface Reader {
   close(): void;
   /** Re-highlight the shown section in another language. */
   setLanguage(language: string): void;
+  /** The reader's setting: show books that ask for vertical text that way. Keeps the reading position. */
+  setVerticalText(on: boolean): void;
   goTo(location: BookLocation): Promise<void>;
   nextSection(): Promise<void>;
   previousSection(): Promise<void>;
@@ -57,8 +64,8 @@ export interface Reader {
   pageBack(): Promise<void>;
   /** Where the reader is, for saving: section and scroll position as a fraction 0..1. */
   position(): { sectionIndex: number; scrollFraction: number };
-  /** Set every word of the shown section that is not known to known. Returns what vocabulary.set returned (for undo). */
-  markSectionKnown(): Promise<WordLevel[]>;
+  /** Set every unknown word of the shown section to known; learning words stay. Returns the previous levels (for undo) and how many learning words were left alone. */
+  markSectionKnown(): Promise<{ previous: WordLevel[]; kept: number }>;
   /** Cycle a word span's level: 0, 1, 2, 0. */
   cycle(span: HTMLElement): Promise<void>;
   /** Set a word span's level and remember it as the last grade. */
@@ -72,6 +79,8 @@ export interface Reader {
 type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number };
 
 const SCREEN_OVERLAP_PX = 40;
+/** How far one line of a mouse wheel scrolls vertical text. */
+const WHEEL_LINE_PX = 40;
 /** Scroll positions this close to an end count as at the end. */
 const END_SLACK_PX = 5;
 const NO_COUNTS: WordCounts = { unknown: 0, learning: 0, known: 0 };
@@ -89,18 +98,21 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, verticalText: verticalSetting }: ReaderOptions): Reader {
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
   const busy = signal(false);
   const counts = signal<WordCounts>(NO_COUNTS);
   const progress = signal(0);
   const rtl = signal(false);
-  const review = createReviewSession();
+  const vertical = signal(false);
+  const review = createReviewSession(() => vertical.value);
 
   let language = '';
+  /** The reader's setting; the book decides whether it applies. */
+  let verticalText = false;
   let shown: { section: Section; arrival: Arrival } | null = null;
-  let mounted: { scroller: HTMLElement; view: SectionView; start: HTMLElement; end: HTMLElement } | null = null;
+  let mounted: { scroller: HTMLElement; host: HTMLElement; view: SectionView; start: HTMLElement; end: HTMLElement } | null = null;
   /** Bumped by every navigation, so a section that finishes loading late is dropped. */
   let navigation = 0;
   /** Per section of the open book: whether it has anything to read or look at. */
@@ -152,9 +164,23 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
     }
   }
 
+  /** Lay the host out top to bottom when the setting is on and the open book asks for it; the scroller then scrolls sideways. */
+  function applyLayout(): void {
+    vertical.value = verticalText && book.value?.vertical === true;
+    if (!mounted) return;
+    const { scroller, host } = mounted;
+    // writing-mode on the scroller makes it scroll sideways from the right edge; the host and the shadow root inherit it.
+    scroller.style.writingMode = vertical.value ? 'vertical-rl' : '';
+    if (vertical.value) host.dataset.writing = 'vertical-rl';
+    else delete host.dataset.writing;
+  }
+
+  const axis = () => scrollAxis(vertical.value);
+
   function render(): void {
     if (mounted && shown) {
       const { view } = mounted;
+      applyLayout();
       view.show(shown.section);
       highlightWords(view.content, language, (word) => vocabulary.level(language, word));
       const first = view.content.firstElementChild;
@@ -186,13 +212,15 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
   function scrollTo(arrival: Arrival): void {
     if (!mounted) return;
     const { scroller, view } = mounted;
-    if (arrival === 'top') scroller.scrollTop = 0;
-    else if (arrival === 'bottom') scroller.scrollTop = scroller.scrollHeight;
-    else if ('fraction' in arrival) scroller.scrollTop = arrival.fraction * (scroller.scrollHeight - scroller.clientHeight);
+    const a = axis();
+    if (arrival === 'top') a.setOffset(scroller, 0);
+    else if (arrival === 'bottom') a.setOffset(scroller, a.range(scroller));
+    else if ('fraction' in arrival) a.setOffset(scroller, arrival.fraction * a.range(scroller));
     else {
       const target = view.content.querySelector(`#${CSS.escape(arrival.fragment)}`);
+      // 'start' is the start of the block direction: the top, or the right edge in vertical text.
       if (target) target.scrollIntoView?.({ block: 'start' });
-      else scroller.scrollTop = 0;
+      else a.setOffset(scroller, 0);
     }
   }
 
@@ -204,19 +232,54 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
     const index = sectionIndex.value;
     const b = book.value;
     const noun = sectionNoun(b);
-    start.textContent = `← Previous ${noun}`;
-    end.textContent = `Next ${noun} →`;
+    // In vertical text and in right-to-left text the start banner is at the right end and the end banner at the left.
+    const backward = vertical.value || rtl.value;
+    start.textContent = backward ? `Previous ${noun} →` : `← Previous ${noun}`;
+    end.textContent = backward ? `← Next ${noun}` : `Next ${noun} →`;
     const [previous, next] = await Promise.all([sectionWithWords(index - 1, -1), sectionWithWords(index + 1, 1)]);
     if (mounted?.start !== start || book.value !== b || sectionIndex.value !== index) return;
     start.hidden = previous === null;
     end.hidden = next === null;
   }
 
+  /** Whether any part of the span is inside the scroller's box. */
+  function onScreen(span: HTMLElement): boolean {
+    if (!mounted) return false;
+    const box = mounted.scroller.getBoundingClientRect();
+    // Nothing is laid out (a hidden page): every word counts as on screen.
+    if (box.width === 0 && box.height === 0) return true;
+    const rect = span.getBoundingClientRect();
+    return rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right;
+  }
+
+  /**
+   * The first word that is not wholly before the visible part of the section,
+   * or null when there is none. Words follow each other along the scroll
+   * axis, so a binary search finds it without measuring every word.
+   */
+  function firstVisibleWord(): HTMLElement | null {
+    if (!mounted) return null;
+    const spans = wordSpans(mounted.view.content);
+    const box = mounted.scroller.getBoundingClientRect();
+    const before = (span: HTMLElement) => {
+      const rect = span.getBoundingClientRect();
+      return vertical.value ? rect.left >= box.right : rect.bottom <= box.top;
+    };
+    let low = 0;
+    let high = spans.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (before(spans[middle]!)) low = middle + 1;
+      else high = middle;
+    }
+    return spans[low] ?? null;
+  }
+
   function scrollFraction(): number {
     if (!mounted) return shown && typeof shown.arrival === 'object' && 'fraction' in shown.arrival ? shown.arrival.fraction : 0;
-    const { scrollTop, scrollHeight, clientHeight } = mounted.scroller;
-    const range = scrollHeight - clientHeight;
-    return range > 0 ? Math.min(1, scrollTop / range) : 0;
+    const a = axis();
+    const range = a.range(mounted.scroller);
+    return range > 0 ? Math.min(1, a.offset(mounted.scroller) / range) : 0;
   }
 
   async function setLevel(span: HTMLElement, level: Level): Promise<void> {
@@ -248,6 +311,7 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
     counts,
     progress,
     rtl,
+    vertical,
     review,
 
     mount({ scroller, host }) {
@@ -257,7 +321,7 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
       const end = banner(doc, 'hl-end-banner', () => void reader.nextSection());
       view.content.before(start);
       view.content.after(end);
-      mounted = { scroller, view, start, end };
+      mounted = { scroller, host, view, start, end };
 
       const stopGestures = listenForWordGestures(view.content, {
         onTap: (span) => {
@@ -266,18 +330,41 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
         },
         onDefine,
         // The edge the text runs towards pages forward.
-        onEdgeTap: (edge) => void (edge === (rtl.value ? 'left' : 'right') ? reader.pageForward() : reader.pageBack()),
+        onEdgeTap: (edge) => void (edge === forwardEdge(rtl.value, vertical.value) ? reader.pageForward() : reader.pageBack()),
         onLink: followLink,
       });
       // Progress follows scrolling at most once per frame.
       let frame = 0;
+      // Vertical text is measured from its right edge, the browser's scroll position from the left one. When the
+      // scroller's height changes (the review buttons appear), the columns reflow, the text gets wider, and the
+      // browser keeps the distance to the left edge: the view lands thousands of pixels from where it was. The
+      // offset before the change is put back, and the word in focus is brought into view again.
+      let lastOffset = 0;
+      const resized =
+        typeof ResizeObserver === 'undefined'
+          ? null
+          : new ResizeObserver(() => {
+              if (!vertical.value) return;
+              axis().setOffset(scroller, lastOffset);
+              review.focused()?.scrollIntoView?.({ block: 'center' });
+            });
+      resized?.observe(scroller);
       const onScroll = () => {
+        lastOffset = axis().offset(scroller);
         frame ||= requestAnimationFrame(() => {
           frame = 0;
           updateProgress();
         });
       };
       scroller.addEventListener('scroll', onScroll, { passive: true });
+      // A mouse wheel turns downwards; vertical text scrolls sideways, so the wheel pages it forward to the left.
+      const onWheel = (event: WheelEvent) => {
+        if (!vertical.value || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+        event.preventDefault();
+        const unit = event.deltaMode === 1 ? WHEEL_LINE_PX : event.deltaMode === 2 ? axis().screen(scroller) : 1;
+        axis().scrollBy(scroller, event.deltaY * unit);
+      };
+      scroller.addEventListener('wheel', onWheel, { passive: false });
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
         paintLevels(mounted.view.content, change.entries);
@@ -288,6 +375,10 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
       return () => {
         if (shown) shown.arrival = { fraction: scrollFraction() };
         scroller.removeEventListener('scroll', onScroll);
+        resized?.disconnect();
+        scroller.removeEventListener('wheel', onWheel);
+        scroller.style.writingMode = '';
+        delete host.dataset.writing;
         cancelAnimationFrame(frame);
         stopGestures();
         unsubscribe();
@@ -328,6 +419,7 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
         counts.value = NO_COUNTS;
         progress.value = 0;
         rtl.value = false;
+        applyLayout();
       });
     },
 
@@ -343,6 +435,20 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
       highlightWords(content, language, (word) => vocabulary.level(language, word));
       countWords();
       void showBanners();
+    },
+
+    setVerticalText(on) {
+      if (on === verticalText) return;
+      const fraction = scrollFraction();
+      // The same fraction of a chapter is a different place once the lines run the other way, so the first word on screen is kept in view.
+      const anchor = firstVisibleWord();
+      verticalText = on;
+      applyLayout();
+      if (!mounted || !shown) return;
+      if (anchor?.scrollIntoView) anchor.scrollIntoView({ block: 'start' });
+      else scrollTo({ fraction });
+      void showBanners();
+      updateProgress();
     },
 
     async goTo({ sectionIndex: index, fragment }) {
@@ -363,8 +469,9 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
 
     async pageForward() {
       const scroller = mounted?.scroller;
-      if (scroller && scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - END_SLACK_PX) {
-        scroller.scrollBy({ top: scroller.clientHeight - SCREEN_OVERLAP_PX, behavior: 'smooth' });
+      const a = axis();
+      if (scroller && a.offset(scroller) < a.range(scroller) - END_SLACK_PX) {
+        a.scrollBy(scroller, a.screen(scroller) - SCREEN_OVERLAP_PX, 'smooth');
       } else {
         await reader.nextSection();
       }
@@ -372,8 +479,9 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
 
     async pageBack() {
       const scroller = mounted?.scroller;
-      if (scroller && scroller.scrollTop > END_SLACK_PX) {
-        scroller.scrollBy({ top: -(scroller.clientHeight - SCREEN_OVERLAP_PX), behavior: 'smooth' });
+      const a = axis();
+      if (scroller && a.offset(scroller) > END_SLACK_PX) {
+        a.scrollBy(scroller, -(a.screen(scroller) - SCREEN_OVERLAP_PX), 'smooth');
       } else {
         await reader.previousSection();
       }
@@ -384,13 +492,17 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
     },
 
     async markSectionKnown() {
-      if (!mounted) return [];
-      const words = new Set<string>();
+      if (!mounted) return { previous: [], kept: 0 };
+      const unknown = new Set<string>();
+      const learning = new Set<string>();
       for (const span of wordSpans(mounted.view.content)) {
-        if (span.dataset.word && span.dataset.level !== String(KNOWN)) words.add(span.dataset.word);
+        const word = span.dataset.word;
+        if (!word) continue;
+        if (span.dataset.level === '1') learning.add(word);
+        else if (span.dataset.level !== String(KNOWN)) unknown.add(word);
       }
-      if (words.size === 0) return [];
-      return vocabulary.set(language, [...words].map((word) => ({ word, level: KNOWN })));
+      const previous = unknown.size === 0 ? [] : await vocabulary.set(language, [...unknown].map((word) => ({ word, level: KNOWN })));
+      return { previous, kept: learning.size };
     },
 
     cycle(span) {
@@ -415,8 +527,16 @@ export function createReader({ vocabulary, onDefine }: ReaderOptions): Reader {
 
     startReview() {
       if (!mounted) return false;
-      return review.enter(mounted.view.content, { near: lastTapped });
+      // Start where the reader is: at the word they last tapped if it is still on screen, else at the first word on screen.
+      const tapped = lastTapped && onScreen(lastTapped) ? lastTapped : null;
+      return review.enter(mounted.view.content, { near: tapped ?? firstVisibleWord() });
     },
   };
+  if (verticalSetting) {
+    effect(() => {
+      const on = verticalSetting.value;
+      untracked(() => reader.setVerticalText(on));
+    });
+  }
   return reader;
 }

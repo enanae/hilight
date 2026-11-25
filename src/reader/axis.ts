@@ -1,0 +1,59 @@
+/**
+ * The direction the reader scrolls in. Text set in horizontal lines scrolls
+ * down; text set top to bottom (vertical-rl) scrolls to the left, and its
+ * scrollLeft runs from 0 at the right edge to negative values.
+ */
+
+/** The scroll properties the axis reads and writes. */
+type Scrollable = Pick<
+  HTMLElement,
+  'scrollTop' | 'scrollLeft' | 'scrollHeight' | 'scrollWidth' | 'clientHeight' | 'clientWidth' | 'scrollBy'
+>;
+
+export interface ScrollAxis {
+  /** How far the scroller is from the start of the text, in px (0 or more). */
+  offset(el: Scrollable): number;
+  setOffset(el: Scrollable, px: number): void;
+  /** The largest offset. */
+  range(el: Scrollable): number;
+  /** The scroller's size along the axis: one screen. */
+  screen(el: Scrollable): number;
+  /** Scroll by px towards the end of the text (negative: towards the start). */
+  scrollBy(el: Scrollable, px: number, behavior?: ScrollBehavior): void;
+}
+
+const downwards: ScrollAxis = {
+  offset: (el) => el.scrollTop,
+  setOffset: (el, px) => (el.scrollTop = px),
+  range: (el) => Math.max(0, el.scrollHeight - el.clientHeight),
+  screen: (el) => el.clientHeight,
+  scrollBy: (el, px, behavior) => el.scrollBy({ top: px, behavior }),
+};
+
+const leftwards: ScrollAxis = {
+  offset: (el) => Math.max(0, -el.scrollLeft),
+  setOffset: (el, px) => (el.scrollLeft = -px),
+  range: (el) => Math.max(0, el.scrollWidth - el.clientWidth),
+  screen: (el) => el.clientWidth,
+  scrollBy: (el, px, behavior) => el.scrollBy({ left: -px, behavior }),
+};
+
+export function scrollAxis(vertical: boolean): ScrollAxis {
+  return vertical ? leftwards : downwards;
+}
+
+/**
+ * Where a box sits in reading order: `line` grows from one line to the next
+ * (downwards, or leftwards from column to column in vertical text), `along`
+ * grows along a line.
+ */
+export function linePosition(rect: DOMRect, vertical: boolean): { line: number; along: number } {
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  return vertical ? { line: -x, along: y } : { line: y, along: x };
+}
+
+/** The screen edge whose tap pages forward: the side the text moves towards. */
+export function forwardEdge(rtl: boolean, vertical: boolean): 'left' | 'right' {
+  return rtl || vertical ? 'left' : 'right';
+}

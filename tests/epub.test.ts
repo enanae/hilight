@@ -2,6 +2,7 @@ import { inflateSync, strToU8, Zip as StreamingZip, ZipDeflate, zipSync } from '
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openEpub } from '../src/epub/epub';
 import { openZip } from '../src/epub/zip';
+import type { Book } from '../src/types';
 
 // inflateSync is wrapped so that tests can see which files were unpacked.
 vi.mock('fflate', async (importOriginal) => {
@@ -233,6 +234,70 @@ describe('table of contents', () => {
 
   it('is empty without a nav document or NCX', async () => {
     expect((await openEpub(oneSection(xhtml('<p>x</p>')))).toc).toEqual([]);
+  });
+});
+
+describe('a contents entry that points at a title page', () => {
+  const STORY = '<p>The Dursleys of number four, Privet Drive, were proud to say that they were perfectly normal, thank you very much.</p>';
+
+  /**
+   * Like a calibre split of a Kindle book: chapter 1's entry points at a page
+   * with only its title, then come pages each holding one contents link, then
+   * one file with chapters 1 and 2, the second marked by an id.
+   */
+  function splitBook({ title = '<div>Chapter 1</div><div>The Boy Who Lived</div>', between = '<nav><a href="text.xhtml#c2">Chapter 2</a></nav>', ch2 = 'text.xhtml#c2' } = {}) {
+    const ncx = `<?xml version="1.0"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><navMap>
+  <navPoint id="n1"><navLabel><text>Chapter 1</text></navLabel><content src="title.xhtml"/></navPoint>
+  <navPoint id="n2"><navLabel><text>Chapter 2</text></navLabel><content src="${ch2}"/></navPoint>
+</navMap></ncx>`;
+    return openEpub(zip({
+      'OEBPS/content.opf': opf({
+        manifest: `<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+          <item id="t" href="title.xhtml" media-type="application/xhtml+xml"/>
+          <item id="m1" href="m1.xhtml" media-type="application/xhtml+xml"/>
+          <item id="m2" href="m2.xhtml" media-type="application/xhtml+xml"/>
+          <item id="x" href="text.xhtml" media-type="application/xhtml+xml"/>
+          <item id="y" href="more.xhtml" media-type="application/xhtml+xml"/>`,
+        spine: '<itemref idref="t"/><itemref idref="m1"/><itemref idref="m2"/><itemref idref="x"/><itemref idref="y"/>',
+        spineAttrs: 'toc="ncx"',
+      }),
+      'OEBPS/toc.ncx': ncx,
+      'OEBPS/title.xhtml': xhtml(title),
+      'OEBPS/m1.xhtml': xhtml(between),
+      'OEBPS/m2.xhtml': xhtml('<h1>Contents</h1>'),
+      'OEBPS/text.xhtml': xhtml(`${STORY}${STORY}<p id="c2">Chapter 2</p>${STORY}`),
+      'OEBPS/more.xhtml': xhtml(`<p id="c3">Chapter 3</p>${STORY}`),
+    }));
+  }
+
+  const chapters = async (book: Promise<Book>) => (await book).toc.map((item) => item.location);
+
+  it('leads to the top of the section where the next entry points with a fragment', async () => {
+    expect(await chapters(splitBook())).toEqual([
+      { sectionIndex: 3, fragment: null },
+      { sectionIndex: 3, fragment: 'c2' },
+    ]);
+  });
+
+  it('stays when the title page has a picture', async () => {
+    const [first] = await chapters(splitBook({ title: '<img src="ch1.png" alt=""/>' }));
+    expect(first).toEqual({ sectionIndex: 0, fragment: null });
+  });
+
+  it('stays when a page between holds more than a title', async () => {
+    const [first] = await chapters(splitBook({ between: `<p>An epigraph.</p>${STORY}` }));
+    expect(first).toEqual({ sectionIndex: 0, fragment: null });
+  });
+
+  it('stays when the next entry has no fragment, so its section starts with its own chapter', async () => {
+    const [first] = await chapters(splitBook({ ch2: 'text.xhtml' }));
+    expect(first).toEqual({ sectionIndex: 0, fragment: null });
+  });
+
+  it('stays when a section with text lies between the title page and the next entry', async () => {
+    const [first] = await chapters(splitBook({ ch2: 'more.xhtml#c3' }));
+    expect(first).toEqual({ sectionIndex: 0, fragment: null });
   });
 });
 
@@ -581,5 +646,50 @@ describe('fragments on a section root', () => {
       (result) => (result.value as Uint8Array).length === strToU8(section).length,
     );
     expect(unpackedWhole).toBe(false);
+  });
+});
+
+describe('vertical text', () => {
+  /** A one-section book with the given spine attributes, metadata and stylesheet. */
+  const book = ({ spineAttrs = '', metadata = '<dc:title>Test</dc:title>', css = '' }) =>
+    openEpub(zip({
+      'OEBPS/content.opf': opf({
+        metadata,
+        spineAttrs,
+        manifest: `<item id="c" href="c.xhtml" media-type="application/xhtml+xml"/>
+          <item id="css" href="style.css" media-type="text/css"/>`,
+        spine: '<itemref idref="c"/>',
+      }),
+      'OEBPS/c.xhtml': xhtml('<p>縦書き</p>', '<link rel="stylesheet" href="style.css"/>'),
+      'OEBPS/style.css': css,
+    }));
+  const RTL = 'page-progression-direction="rtl"';
+
+  it('a right-to-left spine with a vertical-rl stylesheet is vertical, in any of the property names', async () => {
+    expect((await book({ spineAttrs: RTL, css: '.v { writing-mode: vertical-rl }' })).vertical).toBe(true);
+    expect((await book({ spineAttrs: RTL, css: 'body{-epub-writing-mode:vertical-rl;}' })).vertical).toBe(true);
+    expect((await book({ spineAttrs: RTL, css: '.v { -webkit-writing-mode: Vertical-RL }' })).vertical).toBe(true);
+  });
+
+  it('the primary-writing-mode metadata alone is enough', async () => {
+    expect((await book({ metadata: '<dc:title>T</dc:title><meta name="primary-writing-mode" content="vertical-rl"/>' })).vertical).toBe(true);
+    expect((await book({ metadata: '<dc:title>T</dc:title><meta property="primary-writing-mode">vertical-rl</meta>' })).vertical).toBe(true);
+  });
+
+  it('is not vertical without both signals, or when the declaration is commented out', async () => {
+    expect((await book({ css: '.v { writing-mode: vertical-rl }' })).vertical).toBe(false);
+    expect((await book({ spineAttrs: RTL, css: '.h { writing-mode: horizontal-tb }' })).vertical).toBe(false);
+    expect((await book({ spineAttrs: RTL, css: '/* writing-mode: vertical-rl */' })).vertical).toBe(false);
+    expect((await openEpub(fixture())).vertical).toBe(false);
+  });
+
+  it('reads no stylesheet for a left-to-right spine', async () => {
+    const css = `.v { writing-mode: vertical-rl } ${'x'.repeat(5000)}`;
+    const unpacked = () => vi.mocked(inflateSync).mock.results.some((result) => (result.value as Uint8Array).length === strToU8(css).length);
+    vi.mocked(inflateSync).mockClear();
+    await book({ css });
+    expect(unpacked()).toBe(false);
+    await book({ spineAttrs: RTL, css });
+    expect(unpacked()).toBe(true);
   });
 });

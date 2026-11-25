@@ -103,9 +103,12 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     rootIdsByPath.set(path, rootIds((await zip.head(path, HEAD_BYTES).catch(() => undefined)) ?? ''));
   }));
   toc = mapLocations(toc, atRoot);
+  toc = await skipTitlePages(toc, async (index) =>
+    isTitleOnly((await zip.head(sectionPaths[index] ?? '', HEAD_BYTES).catch(() => undefined)) ?? '<img>'));
 
   const metadata = first(opf, 'metadata') ?? opf;
   const language = first(metadata, 'language')?.textContent?.trim().split(/[-_]/)[0]?.toLowerCase();
+  const vertical = await isVertical(zip, metadata, spine, items);
 
   const blobUrls = new Map<string, string>();
   /** A blob URL for the image `href` found in `base`, or undefined when it is not in the zip or cannot be read. */
@@ -134,6 +137,7 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     title: first(metadata, 'title')?.textContent?.trim() || 'Untitled',
     author: first(metadata, 'creator')?.textContent?.trim() ?? '',
     language: language || null,
+    vertical,
     toc,
     sectionCount: sectionPaths.length,
 
@@ -213,6 +217,31 @@ function childrenNamed(parent: Element, localName: string): Element[] {
 /** The `localName` elements below `parent` that are not inside another one below `parent`. */
 function nearest(parent: Element, localName: string): Element[] {
   return Array.from(parent.children).flatMap((child) => (named(child, localName) ? [child] : nearest(child, localName)));
+}
+
+/** How many stylesheets of a right-to-left book are searched for vertical text. */
+const VERTICAL_CSS_FILES = 8;
+const VERTICAL_RL = /writing-mode\s*:\s*vertical-rl/i;
+
+/**
+ * Whether the book is set top to bottom: the metadata says primary-writing-mode
+ * vertical-rl, or the spine pages right to left and one of the book's first
+ * stylesheets declares writing-mode (or -epub-/-webkit-writing-mode) vertical-rl.
+ * Stylesheets are only read for a right-to-left spine, which is rare.
+ */
+async function isVertical(zip: Zip, metadata: Element | Document, spine: Element | undefined, items: ManifestItem[]): Promise<boolean> {
+  const mode = all(metadata, 'meta').find(
+    (meta) => meta.getAttribute('name') === 'primary-writing-mode' || meta.getAttribute('property') === 'primary-writing-mode',
+  );
+  const modeValue = (mode?.getAttribute('content') ?? mode?.textContent ?? '').trim().toLowerCase();
+  if (modeValue === 'vertical-rl') return true;
+  if (spine?.getAttribute('page-progression-direction')?.toLowerCase() !== 'rtl') return false;
+  const stylesheets = items.filter((item) => item.mediaType === 'text/css').slice(0, VERTICAL_CSS_FILES);
+  for (const { path } of stylesheets) {
+    const css = (await zip.text(path).catch(() => undefined)) ?? '';
+    if (VERTICAL_RL.test(css.replace(/\/\*[\s\S]*?\*\//g, ''))) return true;
+  }
+  return false;
 }
 
 /** The ids on a file's <html> and <body> tags, found by a text search so the file is not parsed. */
@@ -297,6 +326,67 @@ function fragmentSections(items: TocItem[]): number[] {
     ...(item.location?.fragment ? [item.location.sectionIndex] : []),
     ...fragmentSections(item.children),
   ]);
+}
+
+/** A section with at most this many characters of text, not counting spaces, and no picture holds only a title. */
+const TITLE_ONLY_CHARS = 100;
+/** How many sections a title page may lie before the text it stands for. */
+const TITLE_PAGE_REACH = 30;
+const PICTURE_TAG = /<(?:[\w.-]+:)?(?:img|image|svg|video|object)\b/i;
+
+/**
+ * Whether the start of a section file, as markup, holds only a title: little
+ * text and no picture. A file longer than the part read has more text than that.
+ */
+function isTitleOnly(markup: string): boolean {
+  const bodyAt = markup.search(/<(?:[\w.-]+:)?body\b/i);
+  const body = (bodyAt < 0 ? markup : markup.slice(bodyAt))
+    .replace(/<(script|style|head)\b[\s\S]*?<\/\1\s*>/gi, '');
+  if (PICTURE_TAG.test(body)) return false;
+  const text = body.replace(/<[^>]*>?/g, '').replace(/&[^;\s]{1,10};/g, '.').replace(/\s+/gu, '');
+  return text.length <= TITLE_ONLY_CHARS;
+}
+
+/**
+ * Contents entries that point at a page holding only a chapter's title, with
+ * the chapter's text in a later section, moved to where that text starts.
+ *
+ * An entry is moved when: it points at the top of a section (no fragment);
+ * the next entry in reading order points into a later section with a
+ * fragment, so that section's top is not claimed by another entry and holds
+ * text that comes before the next entry's place; that section is at most
+ * TITLE_PAGE_REACH sections on; the entry's section and every section between
+ * are title-only (see isTitleOnly); and no entry points into a section
+ * between. The entry then leads to the top of the next entry's section.
+ * Some converters (calibre splitting a Kindle book, for example) leave a
+ * title page for chapter 1 and run chapters 1 to 5 together in one file.
+ */
+async function skipTitlePages(toc: TocItem[], isTitleOnlySection: (index: number) => Promise<boolean>): Promise<TocItem[]> {
+  const entries = flatten(toc).filter((item) => item.location !== null);
+  const targeted = new Set(entries.map((item) => item.location!.sectionIndex));
+  const moved = new Map<TocItem, BookLocation>();
+  for (const [i, item] of entries.entries()) {
+    const at = item.location!;
+    const next = entries[i + 1]?.location;
+    if (at.fragment !== null || !next || next.fragment === null) continue;
+    const reach = next.sectionIndex - at.sectionIndex;
+    if (reach < 1 || reach > TITLE_PAGE_REACH) continue;
+    const between = Array.from({ length: reach - 1 }, (_, k) => at.sectionIndex + 1 + k);
+    if (between.some((index) => targeted.has(index))) continue;
+    const landingTopClaimed = entries.some((other) => other.location!.sectionIndex === next.sectionIndex && other.location!.fragment === null);
+    if (landingTopClaimed) continue;
+    const titleOnly = await Promise.all([at.sectionIndex, ...between].map(isTitleOnlySection));
+    if (titleOnly.every(Boolean)) moved.set(item, { sectionIndex: next.sectionIndex, fragment: null });
+  }
+  if (moved.size === 0) return toc;
+  const rebuild = (items: TocItem[]): TocItem[] =>
+    items.map((item) => ({ label: item.label, location: moved.get(item) ?? item.location, children: rebuild(item.children) }));
+  return rebuild(toc);
+}
+
+/** Every entry, parents before their children, in reading order. */
+function flatten(items: TocItem[]): TocItem[] {
+  return items.flatMap((item) => [item, ...flatten(item.children)]);
 }
 
 function mapLocations(items: TocItem[], change: (location: BookLocation) => BookLocation): TocItem[] {
