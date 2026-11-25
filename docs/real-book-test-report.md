@@ -689,3 +689,85 @@ Open:
 | Arabic contents are left-aligned; an English chapter subtitle in a Japanese book is highlighted | cosmetic | |
 
 Also open from earlier sprints: the pull request and deploy (7.2), start-up time on a real phone (7.3), and Turkish, Russian and Hindi inflected forms.
+
+## Code review after sprint 10 (2026-11-25)
+
+Two reviewers who had not seen the work read the changes of sprints 7 to 10, one the text, dictionary and epub code, the other the reader and interface. Each was asked for defects tied to a concrete input, and to say whether they ran it.
+
+| # | Defect | Confirmed |
+|---|---|---|
+| 1 | An Undo restores a snapshot of all words (or all corrections) from when it was offered. Since Undo no longer expires, pressing it later also reverts what the reader did in between: mark a chapter known, grade a few of its words, press Undo, and the grades are gone. | by a test |
+| 2 | Corrections made in one tab are overwritten by the next correction made in another tab. | by reading |
+| 3 | The popup cannot be used by keyboard: focus does not move into it, and any key press outside it closes it, so Tab never reaches "Fix this word". | by reading |
+| 4 | Switching the vertical-text setting scrolls a horizontal book. | by reading |
+| 5 | Review can start at a word that is not on screen in sections with columns, floats or two-column tables. | by reading |
+| 6 | The popup is not placed again when the phone keyboard opens or the phone is rotated. | by reading |
+| 7 | Scandinavian endings: the bare stem is tried before stem + e, so a verb form finds a different noun (snakker → snakk "talk" before snakke "to talk"; Swedish målar → mål "goal"). One test row has a wrong base form (piger → pig; it is pige). | by running the forms |
+| 8 | The vocabulary list and the popup compute the dictionary form of the same page differently (فَخَرَ with vowel marks in one, فخر in the other; Russian сло́во and слово). | by running both |
+| 9 | Name suggestions can offer a name plus the verb after it (王五笑) when a name is followed by several different common characters. | by running it |
+| 10 | The title-page rule would move a "Part One" entry onto chapter 1 in a book where the chapter's id is on its heading at the top of the file. | by reading |
+| 11 | An analyser switched off after its download but before it has started keeps its memory, and Settings does not say so. | by reading |
+| 12 | 头 lists the noun suffix "tou" before "tóu, head". | by reading the table |
+
+Also noted: the pinyin and gloss functions are copied into the table's build script; definitions cached under the old key stay in the browser's database for good; each long-press walks the whole section's text to find the word's neighbours.
+
+## Plan for sprints 11 and 12
+
+Sprint 11 fixes the review's defects. Sprint 12 takes the open items from the second walkthrough.
+
+### Sprint 11: defects from the code review
+
+| Story | Points |
+|---|---|
+| 11.1 Undo reverts only what its action changed and what has not been changed since; the message goes away when the book or language changes. Corrections are merged with what other tabs stored (defects 1, 2) | 3 |
+| 11.2 Popup: focus moves in when opened by keyboard, Tab works, focus returns to the word on closing; placed again when the visible area changes (3, 6) | 2 |
+| 11.3 Reader: the vertical switch leaves horizontal books alone; the first visible word is checked to be on screen (4, 5) | 1 |
+| 11.4 Scandinavian order and tests; one dictionary-form function for list and popup (7, 8) | 2 |
+| 11.5 Names: only the commonest third character competes. Title-page rule checks for text before the next entry. Analyser memory note after a cancelled start. 头 and similar (9 to 12) | 2 |
+| 11.6 Clean-up: the build script uses the adapter's pinyin and gloss functions; old cached definitions are deleted; a long-press looks only at the word's own block | 2 |
+
+12 points.
+
+### Sprint 12: open items from the second walkthrough
+
+| Story | Points |
+|---|---|
+| 12.1 The toolbar's buttons are named at phone size | 2 |
+| 12.2 In a file that holds several chapters, "Mark known" and review cover the chapter on screen | 3 |
+| 12.3 Compounds in Norwegian, Danish, Swedish and German: when a word has no entry, look for two dictionary words it is made of and show them, as for Korean | 3 |
+| 12.4 Unknown and learning are easy to tell apart on a phone; the pressed word is marked while its definition loads; grading with the review buttons moves to the next word | 2 |
+| 12.5 The vocabulary list's filter starts fresh per book; a word that leaves a filtered list says where it went. Taps at the screen edge inside a line of text do not turn the page. Arabic contents align right | 2 |
+| 12.6 Checks at phone size on six languages; results here | 1 |
+
+13 points.
+
+Still not planned: the long-press that showed nothing for the second tester (not reproduced in four attempts; story 12.4's pressed-word mark will at least show whether the press was registered), Turkish, Russian and Hindi inflected forms, the pull request and deploy, and timing on a real phone.
+
+## Sprint 11 result (2026-11-25)
+
+All twelve defects from the code review are fixed, each with a test that fails without the fix where a test is possible.
+
+| Story | Result |
+|---|---|
+| 11.1 Undo | An Undo now skips every word the reader changed after the action, and puts back or removes only the one correction its action touched. The review's two sequences are tests. The Undo message goes away when the book is closed, another is opened, or the language changes. A correction stored by another tab is merged before this tab writes, and this tab follows the other tab's changes. The same read-then-write gap is closed for analyser timings and the list of converted languages. |
+| 11.2 Popup | Opened by keyboard, the popup takes focus and is announced as "Definition of X, dialog"; Tab goes round its controls and Escape returns focus to where it was. Opened by pointer, Tab moves into it. It is placed again when the phone keyboard opens or the phone is turned. Before this, pressing Shift alone closed the popup. |
+| 11.3 Reader | The vertical-text switch leaves a horizontal book where it is. The first visible word is checked to be on screen (sections with columns or floats). |
+| 11.4 Dictionary | Verb endings try stem + e (Swedish stem + a) before the bare stem: snakker → snakke, målar → måla. The test now checks the order, with about 80 added verb rows, and the wrong row piger → pig is corrected. Known costs: huset tries huse first, biler tries bile first. The vocabulary list and the popup read the dictionary form through one function. |
+| 11.5 | Name suggestions: 王五 followed by 笑, 看, 道 gives 王五 only; 周怀瑾 and 周怀信 both still come out, because 周怀 hardly ever stands without a third character. A "Part One" entry is not moved onto a chapter whose id sits at the top of its file. An analyser switched off while starting shows the memory note. 头 lists tóu "head" first, 子 zǐ first; particles (了, 着, 的, 吗) keep the neutral reading first. Eleven rows of the table changed. |
+| 11.6 Clean-up | The table's build script imports the pinyin and gloss functions the app uses (`node --experimental-strip-types scripts/build-hanzi-table.mjs cedict.txt`). Definitions cached under the old key are deleted once per device. A long-press reads only the word's own paragraph. |
+
+## Sprint 12 result (2026-11-25)
+
+644 tests pass. Checked at phone size on the Futabasha Japanese edition and Fourth Wing in Norwegian.
+
+| Story | Result |
+|---|---|
+| 12.1 Toolbar | At phone size each button shows its name under its icon: Contents, Mark known, Review, Vocab, More. Fits at 320 px. The book's title is no longer shown anywhere at that size. |
+| 12.2 Chapters in one file | A file that several contents entries point into is divided at those entries. The counts in the bottom bar, "Mark known" and review follow the chapter on screen. Futabasha: the counts change from 5,337 unknown in 第１章 to 3,774 in 第二章 on scrolling; ✓ in chapter 2 says "Marked 1,076 words in 第二章 消えたガラス as known, 1 learning word kept"; Undo restores them. Review walks from one chapter into the next. Because a status belongs to a word, the same words also change where they occur in other chapters. |
+| 12.3 Compounds | When a Norwegian, Danish, Swedish or German word has no entry, it is split at up to twelve places (with a linking s or e) and the first split whose two parts both have entries is shown: krigsakademiet → krig "war" + akademi "an academy"; lerretsryggsekken → lerret "canvas" + ryggsekk "a backpack"; ormesjeler → orm + sjel; førsteåring → første + åring. About 4 s each, two lookups at a time, since most of them are misses and Wiktionary refuses bursts (it answered "too many requests" to a test run that sent five at a time). innskrivingsdagen is still not found (Wiktionary has no innskriving). A refused request now offers "Try again" where it said "No definition found". |
+| 12.4 | Unknown words have a tint and a solid line, learning words a dotted line and no tint, known words no mark. The word whose definition is open gets a dashed outline at once. A grade given with the review buttons moves to the next word; keys 1, 2, 3 grade without moving, as before. |
+| 12.5 | The vocabulary list's status filter starts at All for each book and language. A word whose status changes in a filtered list stays visible with its new status until the list is next rebuilt. A tap in the outer 15 % of the screen turns the page only when it is not within a character's width of a line of text. Contents entries of right-to-left books align right. |
+
+Not checked on a device: the popup above the phone keyboard, the page-turn taps in a book whose text runs edge to edge, the dotted and solid lines on a small real screen, and whether Wiktionary also refuses compound lookups from a phone's browser.
+
+Open after twelve sprints: the pull request and deploy; start-up time on a real phone; the long-press that showed nothing for one tester (not reproduced; the dashed outline now shows whether a press was registered); Turkish, Russian and Hindi inflected forms; name suggestions tested on one novel only; in vertical text, a word-level status change repaints the whole file.
