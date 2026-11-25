@@ -7,7 +7,7 @@ import { fetchJson } from './fetch-json';
 import { type Limit, limiter } from './limit';
 import { getDictionarySetting } from './settings';
 import { entryFrom, lemmaOf } from './wiktionary';
-import { fetchWiktionary } from './wiktionary-lookup';
+import { fetchBySearch, fetchWiktionary } from './wiktionary-lookup';
 
 /** The most requests one lookup, or one fetchLemmas call, has open at once. */
 const MAX_CONCURRENT = 5;
@@ -154,6 +154,20 @@ async function compoundParts(word: string, lookup: Lookup): Promise<DictionaryEn
 /** Compounds looked into in this session: their parts, or null when no split had both. The key is source, language and word. */
 const compounds = new Map<string, DictionaryEntry[] | null>();
 
+/**
+ * The entry of a word's dictionary form found through Wiktionary's search
+ * (маленьком: маленький), marked `via: 'search'`; three requests at most.
+ * Tried after the word and its other forms and before compound parts: it is
+ * cheaper than the up to 12 part lookups and, when it finds something, gives
+ * the whole word rather than two parts.
+ */
+async function searchLookup(language: string, word: string, limit: Limit, signal: AbortSignal | undefined): Promise<LookupResult> {
+  const answer = await fetchBySearch(language, word, { signal, limit });
+  if (answer.kind === 'failed') return { ok: false, reason: answer.reason === 'unreadable' ? 'not-found' : answer.reason };
+  const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word) : null;
+  return entry ? { ok: true, entry: { ...entry, via: 'search' } } : { ok: false, reason: 'not-found' };
+}
+
 /** Forget the compounds looked into, for tests. */
 export function forgetCompounds(): void {
   compounds.clear();
@@ -169,12 +183,16 @@ export function forgetCompounds(): void {
  * on Wiktionary, the lemma's definitions are fetched too (best effort). A
  * Norwegian, Danish, Swedish or German word not found in any form may be a
  * compound: the not-found result then carries its two parts' entries when
- * both are found (see compoundParts). At most 5 requests are open at once.
+ * both are found (see compoundParts). In the languages of SEARCH_LANGUAGES a
+ * word not found in any form is searched for on Wiktionary before that, and
+ * the dictionary form found is returned with `via: 'search'` (see
+ * searchLookup). At most 5 requests are open at once; `signal` cancels the
+ * search.
  */
 export async function lookupWord(
   language: string,
   word: string,
-  options: { fresh?: boolean } = {},
+  options: { fresh?: boolean; signal?: AbortSignal } = {},
 ): Promise<LookupResult> {
   if (!oldSourcesDeleted) {
     oldSourcesDeleted = true;
@@ -194,6 +212,9 @@ export async function lookupWord(
   if (!result.ok && result.reason === 'not-found') {
     const forms = fallbackForms(language, word).slice(0, MAX_FALLBACKS);
     result = await firstSettled(forms.map((form) => formLookup(language, form, template, limit)));
+  }
+  if (!result.ok && result.reason === 'not-found' && !template) {
+    result = await searchLookup(language, word, limit, options.signal);
   }
   if (!result.ok && result.reason === 'not-found') {
     const parts = await compoundParts(word, { language, template, source, limit: limiter(PART_CONCURRENT), fresh: options.fresh ?? false });
