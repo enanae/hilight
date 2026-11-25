@@ -79,11 +79,46 @@ function parseHtml(html: string): Document {
   return new DOMParser().parseFromString(html, 'text/html');
 }
 
-/** The text of a definition. Wiktionary embeds <style> elements in definitions; their CSS is not text. */
-function stripHtml(html: string): string {
+/** Section titles that name no part of speech; some Chinese entries are titled "Definitions". */
+const UNINFORMATIVE_LABELS = new Set(['Definitions', 'Definition']);
+
+/** The part of speech to show for a section title: empty when the title names none. */
+export function partOfSpeechLabel(title: string): string {
+  return UNINFORMATIVE_LABELS.has(title) ? '' : title;
+}
+
+/** One definition as the entry reads it. */
+interface Line {
+  text: string;
+  formOf: boolean;
+  /** The word a form-of line names, as the page to look up: "فخر" for "inflection of فَخَرَ". */
+  lemma: string | null;
+  /** How many definitions are nested in this one; the endpoint lists each of them again after it. */
+  nested: number;
+}
+
+/** The page a form-of link leads to when its title is the link text without accents or vowel marks (فَخَرَ leads to فخر); the link text otherwise. */
+function linkedWord(link: Element): string | null {
+  const text = link.textContent?.trim() ?? '';
+  const title = link.getAttribute('title')?.trim() ?? '';
+  const bare = text.normalize('NFD').replace(/\p{M}/gu, '').normalize('NFC');
+  return (title !== '' && title === bare ? title : text) || null;
+}
+
+/**
+ * A definition's own text, without the definitions nested in it.
+ * Wiktionary embeds <style> elements in definitions; their CSS is not text.
+ */
+function readDefinition(html: string): Line {
   const { body } = parseHtml(html);
-  for (const el of body.querySelectorAll('style, script')) el.remove();
-  return (body.textContent ?? '').replace(/\s+/g, ' ').trim();
+  const nested = body.querySelectorAll('li').length;
+  for (const el of body.querySelectorAll('ol, ul, style, script')) el.remove();
+  const link = body.querySelector('.form-of-definition-link a');
+  let text = (body.textContent ?? '').replace(/\s+/g, ' ').trim();
+  // "inflection of فَخَرَ (faḵara):" introduced the nested list.
+  if (nested > 0) text = text.replace(/\s*:$/, '');
+  const formOf = link !== null || body.querySelector('.form-of-definition') !== null;
+  return { text, formOf, lemma: link && linkedWord(link), nested };
 }
 
 /** The word named by a form-of definition, such as "desaparecer" in "third-person plural future of desaparecer". */
@@ -100,21 +135,32 @@ function firstDefinition(sections: Section[]): string | null {
   return null;
 }
 
-/** The entry made of a language's sections: at most 3 definitions per part of speech and 6 in all, as text. Null when there are none. Sets `lemma` when the first definition is a form-of reference. */
+/**
+ * The entry made of a language's sections: at most 3 definitions per part of
+ * speech and 6 in all, as text. Null when there are none. Sets `lemma` when
+ * the first definition is a form-of reference. A form-of line with the
+ * readings of the form nested in it (Arabic "inflection of فَخَرَ:", then
+ * "non-past active:" and three moods) is kept as one line, without them.
+ */
 export function entryFrom(sections: Section[], word: string): DictionaryEntry | null {
   const definitions: Definition[] = [];
+  let first: Line | null = null;
   for (const section of sections) {
-    for (const html of section.definitions.slice(0, MAX_PER_PART_OF_SPEECH)) {
-      const text = stripHtml(html);
-      if (text) definitions.push({ partOfSpeech: section.partOfSpeech, text });
+    const partOfSpeech = partOfSpeechLabel(section.partOfSpeech);
+    let taken = 0;
+    for (let i = 0; i < section.definitions.length && taken < MAX_PER_PART_OF_SPEECH; i++) {
+      const line = readDefinition(section.definitions[i] ?? '');
+      first ??= line;
+      if (line.lemma && line.nested > 0) i += line.nested;
+      if (!line.text) continue;
+      definitions.push(line.formOf ? { partOfSpeech, text: line.text, formOf: true } : { partOfSpeech, text: line.text });
+      taken++;
     }
   }
   if (definitions.length === 0) return null;
 
   const entry: DictionaryEntry = { word, phonetic: '', definitions: definitions.slice(0, MAX_TOTAL) };
-  const first = firstDefinition(sections);
-  const lemma = first && extractLemma(first);
-  if (lemma) entry.lemma = lemma;
+  if (first?.lemma) entry.lemma = first.lemma;
   return entry;
 }
 

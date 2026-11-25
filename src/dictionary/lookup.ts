@@ -11,6 +11,8 @@ import { fetchWiktionary } from './wiktionary-lookup';
 /** The most requests one lookup, or one fetchLemmas call, has open at once. */
 const MAX_CONCURRENT = 5;
 const MAX_FALLBACKS = 3;
+/** The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, so entries cached in the old shape are fetched again. */
+const WIKTIONARY_SOURCE = 'wiktionary:2';
 
 async function cached(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
   try {
@@ -79,7 +81,7 @@ export async function lookupWord(
   options: { fresh?: boolean } = {},
 ): Promise<LookupResult> {
   const custom = getDictionarySetting(language);
-  const source = custom ? `custom:${custom.customUrl}` : 'wiktionary';
+  const source = custom ? `custom:${custom.customUrl}` : WIKTIONARY_SOURCE;
 
   if (!options.fresh) {
     const hit = await cached(language, word, source);

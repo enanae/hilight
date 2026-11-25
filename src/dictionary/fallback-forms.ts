@@ -38,10 +38,132 @@ function capitalised(word: string): string[] {
   return [first.toLocaleUpperCase('de') + rest.join('')];
 }
 
+const MIN_NORDIC_LETTERS = 3;
+
+/** An ending and what to put after the rest of the word, most likely first: '' for nothing, '~' for an e before the last letter (Swedish fönstret → fönster). */
+type NordicRule = [ending: string, ...adds: string[]];
+
+/**
+ * Norwegian Bokmål. Longer endings first. -ene/-ane definite plural, -en/-et/-a
+ * definite singular, -er/-e plural, -te/-de/-t/-et verb forms and neuter
+ * adjectives. Nouns in -e and verbs in -e lose it, so the stem + e is tried too
+ * (jentene → jente, snakket → snakke).
+ */
+const NB_RULES: NordicRule[] = [
+  ['ene', '', 'e'],
+  ['ane', '', 'e', 'a'],
+  ['en', '', 'e'],
+  ['et', '', 'e'],
+  ['er', '', 'e'],
+  ['te', 'e', ''],
+  ['de', 'e', ''],
+  ['a', '', 'e'],
+  ['t', ''],
+  ['e', ''],
+];
+
+/** Danish. -erne/-ene/-en/-et definite, -er/-e/-r plural, -ede/-te/-de past; a doubled consonant before the ending is single in the base (katten → kat). */
+const DA_RULES: NordicRule[] = [
+  ['erne', '', 'e'],
+  ['ene', '', 'e'],
+  ['en', '', 'e'],
+  ['et', '', 'e'],
+  ['er', '', 'e'],
+  ['ede', 'e', ''],
+  ['te', 'e', ''],
+  ['de', 'e', ''],
+  ['t', ''],
+  ['e', ''],
+  ['r', ''],
+];
+
+/** Swedish. -arna/-erna/-orna/-na definite plural, -an/-en/-et/-n/-t definite singular, -ar/-er/-or plural and present, -ade/-de/-te past. Base forms end in -a (flickorna → flicka, talade → tala) or -e. */
+const SV_RULES: NordicRule[] = [
+  ['arna', '', 'e', 'a'],
+  ['erna', '', 'e'],
+  ['orna', 'a', ''],
+  ['an', 'a'],
+  ['en', '', 'e'],
+  ['et', '', 'e', '~'],
+  ['ar', '', 'a', 'e'],
+  ['or', 'a', ''],
+  ['er', '', 'a', 'e'],
+  ['ade', 'a', ''],
+  ['de', 'a', ''],
+  ['te', 'a', ''],
+  ['na', ''],
+  ['n', ''],
+  ['t', ''],
+  ['a', ''],
+];
+
+type NordicLanguage = { rules: NordicRule[]; undouble?: 'before' | 'after' };
+
+const NORDIC: Record<string, NordicLanguage> = {
+  nb: { rules: NB_RULES },
+  da: { rules: DA_RULES, undouble: 'before' },
+  sv: { rules: SV_RULES, undouble: 'after' },
+};
+
+const VOWELS = 'aeiouyåæøäö';
+
+/** The stem with a final doubled consonant made single, or null when it does not end in one. */
+function undoubled(stem: string): string | null {
+  const [a, b] = [stem.at(-1), stem.at(-2)];
+  return a !== undefined && a === b && !VOWELS.includes(a) ? stem.slice(0, -1) : null;
+}
+
+/** The stem followed by one added ending, each placed as the language's undoubling setting says. */
+function withAdd(stem: string, add: string, undouble: NordicLanguage['undouble']): string[] {
+  if (add === '~') return [`${stem.slice(0, -1)}e${stem.slice(-1)}`];
+  if (add !== '') return [stem + add];
+  const single = undoubled(stem);
+  if (single === null || !undouble) return [stem];
+  return undouble === 'before' ? [single, stem] : [stem, single];
+}
+
+/** Base forms for the word read as an inflected form, one rule after another so the commonest reading comes first. */
+function nordicBases(language: NordicLanguage, word: string): string[] {
+  const forms: string[] = [];
+  for (const [ending, ...adds] of language.rules) {
+    if (!word.endsWith(ending)) continue;
+    const stem = word.slice(0, -ending.length);
+    if (stem.length < MIN_NORDIC_LETTERS) continue;
+    for (const add of adds) forms.push(...withAdd(stem, add, language.undouble));
+  }
+  return forms.filter((form) => form.length >= MIN_NORDIC_LETTERS);
+}
+
+/**
+ * Forms of a Norwegian, Danish or Swedish word without its definite or plural
+ * ending. A genitive -s is read off first when what remains still has such an
+ * ending: mannens → mannen → mann; the base of the remainder comes first, the
+ * remainder itself second.
+ */
+function nordicForms(language: string, word: string): string[] {
+  const config = NORDIC[language];
+  if (!config) return [];
+  const lower = word.toLocaleLowerCase();
+  if (lower.endsWith('s')) {
+    const rest = lower.slice(0, -1);
+    const bases = hasEnding(config, rest) ? nordicBases(config, rest) : [];
+    if (bases.length > 0) return [bases[0] as string, rest, ...bases.slice(1)];
+  }
+  return nordicBases(config, lower);
+}
+
+/** Whether the word ends in one of the language's endings of two letters or more. */
+function hasEnding(language: NordicLanguage, word: string): boolean {
+  return language.rules.some(([ending]) => ending.length >= 2 && word.endsWith(ending));
+}
+
 const FORMS: Record<string, (word: string) => string[]> = {
   ar: arabicForms,
+  da: (word) => nordicForms('da', word),
   de: capitalised,
   ko: withoutParticle,
+  nb: (word) => nordicForms('nb', word),
+  sv: (word) => nordicForms('sv', word),
 };
 
 /** The forms to try after `word` itself, without repeats and without the word itself. Empty for a language without rules. */

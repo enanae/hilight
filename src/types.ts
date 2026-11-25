@@ -57,6 +57,8 @@ export interface Book {
   author: string;
   /** Primary language subtag from the metadata ("es" for "es-MX"), or null. */
   language: string | null;
+  /** The publisher set the text top to bottom, lines running right to left (vertical-rl). Absent means false. */
+  vertical?: boolean;
   toc: TocItem[];
   sectionCount: number;
   section(index: number): Promise<Section>;
@@ -77,6 +79,8 @@ export interface Book {
 export interface Definition {
   partOfSpeech: string;
   text: string;
+  /** Set when the line names a grammatical form of another word ("plural of casa") instead of a meaning. */
+  formOf?: true;
 }
 
 export interface DictionaryEntry {
