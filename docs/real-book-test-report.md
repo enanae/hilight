@@ -978,3 +978,58 @@ Open after sixteen sprints:
 - Japanese: 跳び上がる-type compounds with two kanji verbs are two words; 笑いこらえた joins wrongly.
 - Reading places saved by earlier versions with a scroll value above 1 are ignored once.
 - While a language's saved words cannot be read, a word stored earlier cannot be forgotten.
+
+## Design round (2026-11-25)
+
+Every screen was photographed at phone size (375 by 812) and desktop size (1280 by 800) with real books in Spanish, Japanese, Chinese and Arabic: 73 pictures, made by a new tool (`npm run screens`). Three reviews worked from them: a designer's critique of every screen, a reader test from five viewpoints, and an audit of the stylesheets as a system.
+
+### What readers saw
+
+| Problem | Who | Effect |
+|---|---|---|
+| A tinted box and a line on nearly every word of a new book ("like reading through a fence"). After "Mark known" the same page looks like a book. | all but the Arabic reader | would leave |
+| Spaces between Chinese and Japanese words, which those scripts do not have; the box's padding causes them. The same padding opens a gap before commas in every language. | Chinese and Japanese readers | would leave |
+| Dark only. Bright text on near-black smears for a reader with astigmatism, and cannot be read outdoors. | the reader with eye strain | would leave |
+| The popup covers the sentence being read; on a phone it is a narrow column at the right edge, up to 30 lines long | Spanish and Chinese readers | annoyed |
+| Arabic text is set well, but the contents panel, bottom bar and slider around it still run left to right | Arabic reader | annoyed |
+| Vertical Japanese: a bar beside every column, no margins, columns cut off at the screen's edges | Japanese reader | annoyed |
+| Small text and long lines on desktop (16 px, about 85 characters); lines close enough that marks touch | several | annoyed |
+| Justified text on a phone with no hyphenation gives uneven gaps | Spanish reader | notices |
+| Settings use the browser's own checkboxes and a blue slider; the font preview is not in the book's typeface | Japanese reader | notices |
+| Emoji as icons, which look different on every device; about fifteen slightly different buttons; purple glows around dialogs | designer | looks unfinished |
+| The start screen does not say what the app is on a phone | designer | looks unfinished |
+| The review buttons take a quarter of a phone screen, and Exit is the loudest of them | Spanish reader, designer | notices |
+
+Liked as they are: the serif page once words are known, the dictionary form at the top of the popup, readings in kana and pinyin with tone marks, example sentences in the vocabulary detail, the plain wording of the download question, the Arabic typeface.
+
+### What the stylesheets allow
+
+The book's text takes its colours from the same variables as the interface, so another colour scheme is mostly another set of values. In the way: 25 colours written out by hand, five separate shadows, no declared colour scheme (so checkboxes, sliders and menus draw in the browser's light style on a dark page), emoji that keep their own colours, and white text or dark overlays that assume a dark page.
+
+The design that follows from this is in [design.md](design.md).
+
+## Plan for sprints 17 and 18
+
+### Sprint 17: the page
+
+| Story | Points | Done when |
+|---|---|---|
+| 17.1 Clean-up with no visual change: every colour, size and shadow in the stylesheets becomes a named value; dead rules go | 2 | A pixel comparison of the screenshots before and after shows no difference. |
+| 17.2 Colour schemes: dark (softer, warmer), light, sepia, and "System"; chosen under Settings; the browser's own controls and the phone's status bar follow | 3 | Every screen is legible in all three; text contrast at least 4.5 to 1. |
+| 17.3 Word marks that take no room: a thin line for unknown, an amber tint for learning, nothing for known; no spaces between Chinese or Japanese words; a setting to hide the unknown mark | 3 | A new book's first page reads as a page of text; the three states and names are told apart without colour. |
+| 17.4 Book typography: Literata; 18 and 19 px; a 34 em measure; line heights per script; hyphenation and ragged lines on phones; typefaces for Japanese, Chinese, Korean and Arabic; margins in vertical text; settings for line spacing and justification | 3 | The five readers' typography complaints are gone in new screenshots. |
+
+11 points.
+
+### Sprint 18: the interface
+
+| Story | Points | Done when |
+|---|---|---|
+| 18.1 The popup: a sheet at the bottom on phones; a card beside the word on desktop that never covers the word or the toolbar; one gloss, not two, for Chinese | 3 | |
+| 18.2 Drawn icons in place of emoji; four kinds of button; no glows; toasts on one surface | 3 | |
+| 18.3 Settings as switch rows with styled controls, applied at once; a preview in the book's typeface; Help as a grid, without the keyboard section on touch screens | 2 | |
+| 18.4 Review bar in two rows; vocabulary filters with names and counts, Forget styled as dangerous; the start screen says what the app is | 2 | |
+| 18.5 The frame follows a right-to-left book: contents, bottom bar, slider | 1 | |
+| 18.6 New screenshots, the five readers again, fixes | 2 | Results appended here. |
+
+13 points.
