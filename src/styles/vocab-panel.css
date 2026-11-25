@@ -239,6 +239,14 @@
   line-height: 1.6;
 }
 
+/* --- The list: ul and li without their bullets and indents --- */
+.vb-list,
+.vb-group-body {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 /* --- Group --- */
 .vb-group {
   border-bottom: 1px solid rgba(255,255,255,0.03);

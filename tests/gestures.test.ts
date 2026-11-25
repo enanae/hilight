@@ -113,4 +113,54 @@ describe('a long press or right-click between words', () => {
     tap(p, 57, 10);
     expect(onTap).not.toHaveBeenCalled();
   });
+
+  // The browser moves a finger tap's click onto a word near the finger; the pointerdown stays where the finger was.
+  function fingerTap(clickTarget: Element, x: number, y: number): void {
+    p.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'touch', clientX: x, clientY: y }));
+    tap(clickTarget, x, y);
+  }
+
+  it('counts a finger tap for a word only when the finger came down on it or within 3 px of it alone', () => {
+    // In the middle of the 5 px gap, within 3 px of both words: neither changes.
+    fingerTap(second, 57, 10);
+    expect(onTap).not.toHaveBeenCalled();
+    // Below the line, 6 px from the word.
+    fingerTap(second, 30, 26);
+    expect(onTap).not.toHaveBeenCalled();
+    // On the word, and 1.5 px past its end with the other word 3.5 px away.
+    fingerTap(second, 30, 10);
+    fingerTap(second, 56.5, 10);
+    expect(onTap.mock.calls).toEqual([[second], [second]]);
+  });
+
+  it('leaves mouse clicks as they are', () => {
+    p.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse', clientX: 57, clientY: 10 }));
+    tap(second, 57, 10);
+    expect(onTap).toHaveBeenCalledWith(second);
+  });
+});
+
+describe('edge taps in vertical text', () => {
+  beforeEach(() => {
+    stop();
+    // The text runs several screens wide; the scroller shows x 0 to 100 of it.
+    content.style.writingMode = 'vertical-rl';
+    vi.spyOn(content, 'getBoundingClientRect').mockReturnValue(new DOMRect(-300, 0, 400, 200));
+    stop = listenForWordGestures(content, { onTap: vi.fn(), onDefine: vi.fn(), onEdgeTap, onLink: vi.fn() }, () => new DOMRect(0, 0, 100, 200));
+  });
+
+  it('are measured on the visible part, and in the outer 8 % page beside text too', () => {
+    const p = content.querySelector('p')!;
+    // Away from text, 5 % from the left of the screen (76 % of the text's width).
+    tap(p, 5, 100);
+    // Beside the word at x 0 to 55, 3 % from the left; and the same beside the last line on the right.
+    tap(p, 3, 25);
+    tap(p, 98, 55);
+    expect(onEdgeTap.mock.calls).toEqual([['left'], ['left'], ['right']]);
+  });
+
+  it('do not page beside text farther in than 8 %', () => {
+    tap(content.querySelector('p')!, 12, 25);
+    expect(onEdgeTap).not.toHaveBeenCalled();
+  });
 });

@@ -1,10 +1,11 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { partOfSpeechLabel } from '../../dictionary/wiktionary';
 import type { Definition, DictionaryEntry, LookupResult } from '../../types';
 import { pressedWordRect, retryDefinition } from '../actions';
 import { lastInput } from '../input-modality';
 import { definition, language, type DefinitionPopup as DefinitionPopupState } from '../state';
-import { WordFix } from './WordFix';
+import { NameButton, WordFix } from './WordFix';
 
 const MARGIN = 10;
 const GAP = 4;
@@ -241,6 +242,7 @@ export function DefinitionPopup() {
         {popup.gloss && popup.glossSource && <div class="hl-popup-phonetic hl-popup-source">{popup.glossSource}</div>}
         {popup.result ? (
           <Result
+            nameButton={<NameButton popup={popup} large />}
             result={popup.result}
             word={popup.lookup ?? popup.word}
             headword={!heading}
@@ -299,8 +301,10 @@ const FAILURE_MESSAGES = {
  * `glossShown`: a gloss from the analyser is already on screen, so a miss says nothing.
  * `partEntries`: the entries of a compound's parts, shown when the compound itself was not found.
  * `onResize`: re-places the popup when more form-of lines are shown.
+ * `nameButton`: "This is a name", under "No definition found" (most names are not in a dictionary).
  */
 function Result(props: {
+  nameButton: ComponentChildren;
   result: LookupResult;
   word: string;
   headword: boolean;
@@ -308,7 +312,7 @@ function Result(props: {
   partEntries: DictionaryEntry[];
   onResize(): void;
 }) {
-  const { result, word, headword, glossShown, partEntries, onResize } = props;
+  const { nameButton, result, word, headword, glossShown, partEntries, onResize } = props;
   if (!result.ok) {
     if (result.reason === 'not-found') {
       if (glossShown) return null;
@@ -318,6 +322,7 @@ function Result(props: {
             <div class="hl-popup-empty">
               No definition found for "<strong>{word}</strong>". Its parts:
             </div>
+            {nameButton}
             {partEntries.map((entry) => (
               <Entry key={entry.word} headword={entry.word} phonetic={entry.phonetic} definitions={entry.definitions.slice(0, PART_DEFINITIONS)} />
             ))}
@@ -325,9 +330,12 @@ function Result(props: {
         );
       }
       return (
-        <div class="hl-popup-empty">
-          No definition found for "<strong>{word}</strong>"
-        </div>
+        <>
+          <div class="hl-popup-empty">
+            No definition found for "<strong>{word}</strong>"
+          </div>
+          {nameButton}
+        </>
       );
     }
     return (

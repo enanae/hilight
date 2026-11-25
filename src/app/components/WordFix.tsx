@@ -46,10 +46,56 @@ function act(change: () => void): void {
 }
 
 /**
- * "Fix this word", at the bottom of the definition popup: join the word with
- * the word before or after it, split it, give it another dictionary form,
- * set it aside as a name, or undo the correction it came from. `onResize` re-places the popup when it
- * opens.
+ * Whether the popup offers "This is a name" right under "No definition found"
+ * (see NameButton): the usual case for a name. The small "Name" beside "Fix
+ * this word" then stays away, so the same button is not there twice.
+ */
+export function offersNameOnMiss(popup: DefinitionPopup): boolean {
+  const { context, result } = popup;
+  return (
+    context !== undefined &&
+    !!result &&
+    !result.ok &&
+    result.reason === 'not-found' &&
+    popup.gloss === undefined &&
+    storedName(language.value, context.printed, popup.word) === null
+  );
+}
+
+/**
+ * Set the word aside as a name, or undo that. `large`: the button under "No
+ * definition found", shown only for a word that is not a name yet; else the
+ * small text button beside "Fix this word": "Name", or "Undo: Albus is a name".
+ */
+export function NameButton({ popup, large = false }: { popup: DefinitionPopup; large?: boolean }) {
+  const context = popup.context;
+  if (!context) return null;
+  const lang = language.value;
+  const { printed } = context;
+  const name = storedName(lang, printed, popup.word);
+  if (large) {
+    return name === null ? (
+      <button type="button" class="btn-secondary word-fix-action hl-popup-name" onClick={() => act(() => addName(lang, printed, popup.word))}>
+        This is a name
+      </button>
+    ) : null;
+  }
+  return name !== null ? (
+    <button type="button" class="word-fix-toggle" onClick={() => act(() => removeName(lang, printed, popup.word))}>
+      Undo: {name} is a name
+    </button>
+  ) : (
+    <button type="button" class="word-fix-toggle" aria-label="This is a name" title="This is a name" onClick={() => act(() => addName(lang, printed, popup.word))}>
+      Name
+    </button>
+  );
+}
+
+/**
+ * "Fix this word" and "Name", at the bottom of the definition popup. The fix
+ * controls join the word with the word before or after it, split it, give it
+ * another dictionary form, or undo the correction it came from. `onResize`
+ * re-places the popup when they open.
  */
 export function WordFix({ popup, onResize }: { popup: DefinitionPopup; onResize(): void }) {
   const context = popup.context;
@@ -58,11 +104,15 @@ export function WordFix({ popup, onResize }: { popup: DefinitionPopup; onResize(
   const open = context !== undefined && openFor === context;
   useLayoutEffect(onResize, [open]);
   if (!context) return null;
+  const nameButton = !offersNameOnMiss(popup) && <NameButton popup={popup} />;
   if (!open) {
     return (
-      <button type="button" class="word-fix-toggle" aria-expanded="false" onClick={() => setOpenFor(context)}>
-        Fix this word
-      </button>
+      <div class="word-fix-buttons">
+        <button type="button" class="word-fix-toggle" aria-expanded="false" onClick={() => setOpenFor(context)}>
+          Fix this word
+        </button>
+        {nameButton}
+      </div>
     );
   }
 
@@ -70,21 +120,12 @@ export function WordFix({ popup, onResize }: { popup: DefinitionPopup; onResize(
   const { printed, previous, next, afterNext } = context;
   const behind = correctionBehind(lang, context);
   const chars = characters(printed);
-  const name = storedName(lang, printed, popup.word);
   return (
     <div class="word-fix" role="group" aria-label="Fix this word">
+      {nameButton && <div class="word-fix-buttons">{nameButton}</div>}
       {behind && (
         <button type="button" class="btn-secondary word-fix-action" onClick={() => act(() => removeCorrection(lang, behind))}>
           Undo: {undoText(behind)}
-        </button>
-      )}
-      {name !== null ? (
-        <button type="button" class="btn-secondary word-fix-action" onClick={() => act(() => removeName(lang, printed, popup.word))}>
-          Undo: {name} is a name
-        </button>
-      ) : (
-        <button type="button" class="btn-secondary word-fix-action" onClick={() => act(() => addName(lang, printed, popup.word))}>
-          This is a name
         </button>
       )}
       {joinable(previous) && (

@@ -239,27 +239,28 @@ describe('navigation', () => {
   });
 });
 
+// The sections hold 28, 0 and 11 characters of text (see text-lengths.test.ts for more).
 describe('progress', () => {
-  it('follows the section index and the scroll position', async () => {
+  it('follows the section index and the scroll position, counting text', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en');
-    expect(reader.progress.value).toBe(0);
+    await vi.waitFor(() => expect(reader.progress.value).toBe(0));
     await reader.pageForward();
-    expect(reader.progress.value).toBeCloseTo(2 / 3);
+    expect(reader.progress.value).toBeCloseTo(28 / 39);
 
     Object.defineProperty(scroller, 'scrollHeight', { configurable: true, value: 1100 });
     Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 100 });
     scroller.scrollTop = 500;
     scroller.dispatchEvent(new Event('scroll'));
-    await vi.waitFor(() => expect(reader.progress.value).toBeCloseTo((2 + 0.5) / 3));
+    await vi.waitFor(() => expect(reader.progress.value).toBeCloseTo((28 + 5.5) / 39));
   });
 
-  it('starts at a saved position, and is 0 after close', async () => {
+  it('starts at a saved position, and is unknown after close', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en', { sectionIndex: 2, scrollFraction: 0 });
-    expect(reader.progress.value).toBeCloseTo(2 / 3);
+    await vi.waitFor(() => expect(reader.progress.value).toBeCloseTo(28 / 39));
     reader.close();
-    expect(reader.progress.value).toBe(0);
+    expect(reader.progress.value).toBeNull();
   });
 });
 
@@ -412,6 +413,31 @@ describe('words and levels', () => {
       expect(reader.startReview()).toBe(false);
     } finally {
       setCorrections('en', null);
+    }
+  });
+
+  it('leaves grammar words out of the counts and Mark known, and does not cycle them on a tap', async () => {
+    const { setAnalyser } = await import('../src/text/tokenizer');
+    // hello and world are grammar words; the rest splits at what is not a letter.
+    setAnalyser('en', {
+      tokenize: (text) =>
+        Array.from(text.matchAll(/\p{L}+|\P{L}+/gu), ([part]) =>
+          !/\p{L}/u.test(part) ? { text: part, isWord: false } : { text: part, isWord: true, ...(/^(hello|world)$/i.test(part) && { isGrammar: true as const }) },
+        ),
+    });
+    try {
+      const { book } = fakeBook();
+      await reader.open(book, 'en');
+      expect(span('world').dataset.grammar).toBe('');
+      expect(reader.counts.value).toEqual({ unknown: 3, learning: 0, known: 0 });
+      fire(span('world'), 'click');
+      expect(vocabulary.set).not.toHaveBeenCalled();
+      const { previous } = await reader.markSectionKnown();
+      expect(previous.map((p) => p.word)).toEqual(['today', 'onward', 'site']);
+      expect(span('world').dataset.level).toBe('0');
+      expect(reader.startReview()).toBe(false);
+    } finally {
+      setAnalyser('en', null);
     }
   });
 

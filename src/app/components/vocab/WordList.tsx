@@ -21,9 +21,10 @@ interface Props {
   detail: (word: string) => JSX.Element;
 }
 
+/** A list (ul) so that a screen reader says how many items it has; a group is an item holding a list of its words. */
 export function WordList({ groups, ...rowProps }: Props): JSX.Element {
   return (
-    <>
+    <ul class="vb-list">
       {groups.map((group) =>
         group.words.length === 1 && group.words[0] ? (
           <WordRow key={group.key} entry={group.words[0]} flat {...rowProps} />
@@ -31,14 +32,14 @@ export function WordList({ groups, ...rowProps }: Props): JSX.Element {
           <GroupView key={group.key} group={group} {...rowProps} />
         ),
       )}
-    </>
+    </ul>
   );
 }
 
 function GroupView({ group, onMark, ...rowProps }: Omit<Props, 'groups'> & { group: WordGroup }): JSX.Element {
   const [collapsed, setCollapsed] = useState(false);
   return (
-    <div class={'vb-group' + (collapsed ? ' collapsed' : '')}>
+    <li class={'vb-group' + (collapsed ? ' collapsed' : '')}>
       <div class="vb-group-header">
         <button
           type="button"
@@ -73,13 +74,13 @@ function GroupView({ group, onMark, ...rowProps }: Omit<Props, 'groups'> & { gro
         </span>
       </div>
       {!collapsed && (
-        <div class="vb-group-body">
+        <ul class="vb-group-body">
           {group.words.map((entry) => (
             <WordRow key={entry.word} entry={entry} {...rowProps} />
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </li>
   );
 }
 
@@ -89,7 +90,7 @@ function WordRow({ entry, flat, counts, expanded, onExpand, onCycle, detail }: R
   const open = expanded === entry.word;
   const count = counts?.get(entry.word);
   return (
-    <>
+    <li class="vb-item">
       <div class={'vb-word-row' + (flat ? ' vb-flat-row' : '')}>
         <button
           type="button"
@@ -115,6 +116,6 @@ function WordRow({ entry, flat, counts, expanded, onExpand, onCycle, detail }: R
         </button>
       </div>
       {open && detail(entry.word)}
-    </>
+    </li>
   );
 }

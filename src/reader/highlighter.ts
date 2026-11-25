@@ -19,7 +19,8 @@ const SKIPPED = `${NOT_TEXT}, .hl-word`;
  * data-cont. When the analyser gave a reading, a short definition or a form
  * to look the word up under, the first piece carries it in data-reading,
  * data-gloss or data-lookup, and a compound's parts in data-parts, separated
- * by spaces. Every piece of a name (see Token.isName) carries data-name.
+ * by spaces. Every piece of a name (see Token.isName) carries data-name, every
+ * piece of a grammar word (Token.isGrammar) data-grammar.
  */
 export function highlightWords(root: ParentNode, language: string, levelOf: (word: string) => Level): void {
   const doc = (root as Node).ownerDocument ?? (root as Document);
@@ -49,6 +50,7 @@ export function highlightWords(root: ParentNode, language: string, levelOf: (wor
           span.dataset.word = word;
           span.dataset.level = String(levelOf(word));
           if (token.isName) span.dataset.name = '';
+          if (token.isGrammar) span.dataset.grammar = '';
           if (!first) span.dataset.cont = '';
           else {
             if (token.reading) span.dataset.reading = token.reading;
@@ -89,6 +91,11 @@ export function paintLevels(root: ParentNode, entries: WordLevel[]): void {
     const level = levels.get(span.dataset.word ?? '');
     if (level !== undefined) span.dataset.level = String(level);
   }
+}
+
+/** Whether a word span is vocabulary: not a name or a grammar word, so it has a status, is counted and reviewed. */
+export function isVocabularySpan(span: HTMLElement): boolean {
+  return span.dataset.name === undefined && span.dataset.grammar === undefined;
 }
 
 /** The words under root, in document order: one span per word, the first piece of a word cut by markup. */

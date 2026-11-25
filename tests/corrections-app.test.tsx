@@ -142,6 +142,35 @@ describe('Fix this word', () => {
     expect(toasts.value.at(-1)?.message).toBe('Albus is no longer a name');
   });
 
+  it('offers "This is a name" under "No definition found", and only there', async () => {
+    language.value = 'en';
+    const [albus] = page('<p><span class="hl-word" data-word="albus">Albus</span> said</p>');
+    render(<DefinitionPopup />);
+    act(() => defineWord(albus!));
+    const popup = within(await screen.findByRole('dialog'));
+    await popup.findByText(/No definition found/);
+    expect(popup.getAllByRole('button', { name: 'This is a name' })).toHaveLength(1);
+    expect(popup.getByRole('button', { name: 'This is a name' }).previousElementSibling?.textContent).toContain('No definition found');
+    fireEvent.click(popup.getByRole('button', { name: 'This is a name' }));
+    expect(corrections.value.en?.names).toEqual(['albus']);
+  });
+
+  it('offers "Name" beside "Fix this word" when a definition was found, without opening the fix controls', async () => {
+    language.value = 'en';
+    lookupWord.mockResolvedValueOnce({ ok: true, entry: { word: 'hope', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'a wish' }] } });
+    const [hope] = page('<p><span class="hl-word" data-word="hope">Hope</span> said</p>');
+    render(<DefinitionPopup />);
+    act(() => defineWord(hope!));
+    const popup = within(await screen.findByRole('dialog'));
+    await popup.findByText('a wish');
+    const name = popup.getByRole('button', { name: 'This is a name' });
+    expect(name.textContent).toBe('Name');
+    expect(popup.getByRole('button', { name: 'Fix this word' }).getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(name);
+    expect(corrections.value.en?.names).toEqual(['hope']);
+    expect(definition.value).toBeNull();
+  });
+
   it('keeps a Korean name under the dictionary form the printed word starts with', async () => {
     language.value = 'ko';
     const [harry] = page('<p><span class="hl-word" data-word="해리">해리는</span> 왔다</p>');

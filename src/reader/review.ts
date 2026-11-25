@@ -5,7 +5,7 @@
 import { signal, type ReadonlySignal } from '@preact/signals-core';
 import { KNOWN, type Level } from '../types';
 import { linePosition, smoothScroll } from './axis';
-import { wordSpans } from './highlighter';
+import { isVocabularySpan, wordSpans } from './highlighter';
 
 /** 'up' / 'down': the previous / next line, which in vertical text is the column to the right / left. */
 export type ReviewMove = 'next' | 'prev' | 'up' | 'down';
@@ -15,6 +15,8 @@ export interface ReviewSession {
   readonly includeKnown: ReadonlySignal<boolean>;
   /** The focused word span, or null. */
   focused(): HTMLElement | null;
+  /** The same as a signal, which changes only when the focus moves (a grade does not change it): for announcing the word. */
+  readonly focusMoved: ReadonlySignal<HTMLElement | null>;
   /**
    * Start reviewing the words under root, or the words a function gives (a
    * part of a section). Returns false (and stays inactive) when there is no eligible word.
@@ -32,9 +34,9 @@ const FOCUSED_CLASS = 'hl-focused';
 /** Word centres closer than this across the lines are on the same line. */
 const LINE_TOLERANCE_PX = 5;
 
-/** Whether review stops at a word span: names never, known words only when they are included. */
+/** Whether review stops at a word span: names and grammar words never, known words only when they are included. */
 export function reviewable(span: HTMLElement, includeKnown: boolean): boolean {
-  return span.dataset.name === undefined && (includeKnown || span.dataset.level !== String(KNOWN));
+  return isVocabularySpan(span) && (includeKnown || span.dataset.level !== String(KNOWN));
 }
 
 /** `vertical` says whether the text is set top to bottom, so that a line is a column. */
@@ -43,6 +45,7 @@ export function createReviewSession(vertical: () => boolean = () => false): Revi
   const includeKnown = signal(false);
   let words: (() => HTMLElement[]) | null = null;
   let current: HTMLElement | null = null;
+  const focusMoved = signal<HTMLElement | null>(null);
 
   const eligible = (span: HTMLElement) => reviewable(span, includeKnown.value);
 
@@ -58,6 +61,7 @@ export function createReviewSession(vertical: () => boolean = () => false): Revi
   function focus(span: HTMLElement | null): void {
     current?.classList.remove(FOCUSED_CLASS);
     current = span;
+    focusMoved.value = span;
     if (!span) return;
     span.classList.add(FOCUSED_CLASS);
     span.scrollIntoView?.({ block: 'center', behavior: smoothScroll() });
@@ -88,6 +92,7 @@ export function createReviewSession(vertical: () => boolean = () => false): Revi
   const session: ReviewSession = {
     active,
     includeKnown,
+    focusMoved,
     lastGrade: null,
 
     focused: () => (active.value ? current : null),

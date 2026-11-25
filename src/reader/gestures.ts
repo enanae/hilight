@@ -9,7 +9,10 @@ export interface WordGestureHandlers {
   onTap(span: HTMLElement): void;
   /** Long press (any pointer) or right-click on a word, or in the gap beside one (see wordNear). */
   onDefine(span: HTMLElement): void;
-  /** Tap on no word and no link, in the outer 15 % of the content's width on that side, and not on a line of text. */
+  /**
+   * Tap on no word and no link, in the outer 15 % of the visible width on that side, and not on a line of
+   * text; in vertical text also a tap in the outer 8 % that is not on a word (see VERTICAL_EDGE_FRACTION).
+   */
   onEdgeTap(edge: 'left' | 'right'): void;
   /** Click on a link inside the content; its default navigation is prevented. */
   onLink(href: string): void;
@@ -18,6 +21,17 @@ export interface WordGestureHandlers {
 const LONG_PRESS_MS = 500;
 const MOVE_TOLERANCE_PX = 10;
 const EDGE_FRACTION = 0.15;
+/**
+ * Vertical columns run to the screen's edges, so the 15 % zones hold
+ * almost no free margin; the outer 8 % pages even beside a column.
+ */
+const VERTICAL_EDGE_FRACTION = 0.08;
+/**
+ * How far outside a word's box a finger tap still counts for it. The gap
+ * between two words is about 4 to 8 px: a tap within this distance of both
+ * neighbours could be meant for either and changes neither.
+ */
+const TAP_TOLERANCE_PX = 3;
 
 function wordAt(target: EventTarget | null): HTMLElement | null {
   return target instanceof Element ? target.closest<HTMLElement>('.hl-word') : null;
@@ -54,6 +68,34 @@ function wordNear(content: HTMLElement, target: EventTarget | null, x: number, y
   return null;
 }
 
+function inBox(r: DOMRect, x: number, y: number, grow = 0): boolean {
+  return x >= r.left - grow && x <= r.right + grow && y >= r.top - grow && y <= r.bottom + grow;
+}
+
+/**
+ * Whether a finger that came down at (x, y) touched the word the browser
+ * gave its click to. Touch adjustment moves a tap's click onto a word near
+ * the finger; the pointerdown point is not moved. The tap counts when the
+ * point is on one of the word's boxes (two when a line break cuts it), or
+ * within TAP_TOLERANCE_PX of one and no other word is that close.
+ */
+function fingerOnWord(content: HTMLElement, span: HTMLElement, x: number, y: number): boolean {
+  const rects = [...span.getClientRects()];
+  // jsdom lays nothing out.
+  if (rects.length === 0) return true;
+  if (rects.some((r) => inBox(r, x, y))) return true;
+  if (!rects.some((r) => inBox(r, x, y, TAP_TOLERANCE_PX))) return false;
+  const root = content.getRootNode() as Document | ShadowRoot;
+  if (typeof root.elementFromPoint !== 'function') return true;
+  const d = TAP_TOLERANCE_PX;
+  for (const [dx, dy] of [[-d, 0], [d, 0], [0, -d], [0, d]] as const) {
+    const element = root.elementFromPoint(x + dx, y + dy);
+    const other = element && content.contains(element) ? wordAt(element) : null;
+    if (other && other !== span) return false;
+  }
+  return true;
+}
+
 /**
  * Whether the point is on or next to a line of text: within the target's
  * font size of a box of its own text or inline elements (a tap between two
@@ -85,9 +127,20 @@ function nearText(target: EventTarget | null, x: number, y: number): boolean {
   return false;
 }
 
-/** Returns a function that removes the listeners. */
-export function listenForWordGestures(content: HTMLElement, handlers: WordGestureHandlers): () => void {
+/**
+ * Returns a function that removes the listeners. `visible` is the box of
+ * the part of the page that shows the content (the scroller's); the edge
+ * zones are measured on it where it is narrower than the content, as
+ * vertical text is, being several screens wide.
+ */
+export function listenForWordGestures(
+  content: HTMLElement,
+  handlers: WordGestureHandlers,
+  visible: () => DOMRect = () => content.getBoundingClientRect(),
+): () => void {
   let press: { x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null;
+  // Where the last finger came down, for the click that follows it (see fingerOnWord).
+  let touchDown: { x: number; y: number } | null = null;
   // Set by a long press until the next pointerdown: the click and the touch
   // contextmenu that follow it belong to the same gesture.
   let longPressed = false;
@@ -108,6 +161,7 @@ export function listenForWordGestures(content: HTMLElement, handlers: WordGestur
     longPressed = false;
     if (event.button !== 0) return;
     const { target, clientX: x, clientY: y } = event;
+    touchDown = event.pointerType === 'touch' ? { x, y } : null;
     // The word is looked for when the press has lasted, so a tap costs nothing.
     const timer = setTimeout(() => {
       const span = wordNear(content, target, x, y);
@@ -132,15 +186,28 @@ export function listenForWordGestures(content: HTMLElement, handlers: WordGestur
       handlers.onLink(link.getAttribute('href') ?? '');
       return;
     }
+    const down = touchDown;
+    touchDown = null;
+    // A finger tap is placed where the finger came down, not where the browser moved its click.
+    const [x, y] = down ? [down.x, down.y] : [event.clientX, event.clientY];
     const span = wordAt(event.target);
-    if (span) {
+    if (span && (!down || fingerOnWord(content, span, x, y))) {
       handlers.onTap(span);
       return;
     }
-    const rect = content.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width;
-    const edge = x < EDGE_FRACTION ? 'left' : x > 1 - EDGE_FRACTION ? 'right' : null;
-    if (edge && !nearText(event.target, event.clientX, event.clientY)) handlers.onEdgeTap(edge);
+    const box = content.getBoundingClientRect();
+    // A box of no width is not laid out (jsdom): the content's box stands for it.
+    const shown = visible();
+    const view = shown.width > 0 ? shown : box;
+    const left = Math.max(box.left, view.left);
+    const width = Math.min(box.right, view.right) - left;
+    const at = (x - left) / width;
+    const edge = at < EDGE_FRACTION ? 'left' : at > 1 - EDGE_FRACTION ? 'right' : null;
+    if (!edge) return;
+    // A tap on a word was taken above. In vertical text the outer 8 % pages beside a column too; elsewhere a tap next to text does not page.
+    const outer = at < VERTICAL_EDGE_FRACTION || at > 1 - VERTICAL_EDGE_FRACTION;
+    const vertical = content.ownerDocument.defaultView?.getComputedStyle(content).writingMode?.startsWith('vertical') ?? false;
+    if ((vertical && outer) || !nearText(event.target, x, y)) handlers.onEdgeTap(edge);
   }
 
   function onContextMenu(event: MouseEvent): void {

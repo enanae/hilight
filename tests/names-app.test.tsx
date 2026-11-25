@@ -78,10 +78,17 @@ describe('name suggestions in Settings', () => {
     render(<CorrectionSettings />);
     fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
     expect(suggestNames).toHaveBeenCalledWith(book.value, 'zh', expect.any(Function));
-    expect(screen.getByRole('status').textContent).toBe('Looking through the book... 0%');
+    const region = document.querySelector<HTMLElement>('[aria-live="polite"]')!;
+    expect(screen.getByText('Looking through the book... 0%')).toBeTruthy();
+    expect(region.textContent).toBe('Looking through the book for names');
     act(() => report(0.5));
-    expect(screen.getByRole('status').textContent).toBe('Looking through the book... 50%');
+    expect(screen.getByText('Looking through the book... 50%')).toBeTruthy();
+    // Not every percent is announced: the region is the same element, its text unchanged.
+    expect(document.querySelector('[aria-live="polite"]')).toBe(region);
+    expect(region.textContent).toBe('Looking through the book for names');
     await act(async () => finish(NAMES));
+    expect(document.querySelector('[aria-live="polite"]')).toBe(region);
+    expect(region.textContent).toBe('Found 3 likely names');
     expect(screen.getByText('These appear often and look like names. Check each one: some are ordinary words.')).toBeTruthy();
     const rows = [...document.querySelectorAll('.names-row .names-word')].map((row) => row.textContent);
     expect(rows).toEqual(['骆闻舟, 520 times', '费渡, 280 times', '燕城, 22 times']);
@@ -101,6 +108,13 @@ describe('name suggestions in Settings', () => {
     expect(screen.getByRole('button', { name: 'Name: 费渡' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Remove: 骆闻舟 is a name (one word)' }));
     expect(corrections.value.zh).toBeUndefined();
+    // One change, one undo, and the undo brings back both.
+    expect(toasts.value.map((toast) => toast.message)).toEqual(['骆闻舟 is no longer a name']);
+    await act(async () => {
+      await toasts.value[0]!.undo?.();
+    });
+    expect(corrections.value.zh?.joins).toEqual(['骆闻舟']);
+    expect(corrections.value.zh?.names).toEqual(['骆闻舟']);
   });
 
   it('disables the list for a moment after an answer, so that a double tap does not answer the next row', async () => {

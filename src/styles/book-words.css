@@ -15,7 +15,7 @@
   color: var(--text) !important;
 }
 /* The levels differ in shape as well as colour: unknown is tinted and
-   underlined, learning has a dotted line and no tint, known has no mark. The
+   underlined, learning has a dashed line and no tint, known has no mark. The
    line is 2 px for every level, so a word that changes level does not move. */
 #hilight-dark-theme .hl-word[data-level="0"] {
   background-color: var(--unknown-bg);
@@ -23,17 +23,24 @@
 }
 #hilight-dark-theme .hl-word[data-level="1"] {
   background-color: transparent;
-  border-block-end: 2px dotted var(--learning);
+  border-block-end: 2px dashed var(--learning);
 }
 #hilight-dark-theme .hl-word[data-level="2"] {
   background-color: transparent;
   border-block-end: 2px solid transparent;
 }
-/* A name is set aside whatever its level: no tint, a faint dotted line. */
+/* A name is set aside whatever its level: no tint, no line, slightly muted
+   text, so that on a phone it is not taken for a learning word's dashed line. */
 #hilight-dark-theme .hl-word[data-name] {
   background-color: transparent;
-  border-block-end: 1px dotted var(--text-muted);
-  padding-block-end: 2px;
+  border-block-end: 2px solid transparent;
+  color: var(--text-muted) !important;
+  cursor: default;
+}
+/* A grammar word (a Japanese particle) has no mark at all; the line stays 2 px so nothing moves. */
+#hilight-dark-theme .hl-word[data-grammar] {
+  background-color: transparent;
+  border-block-end: 2px solid transparent;
   cursor: default;
 }
 .hl-word:hover {

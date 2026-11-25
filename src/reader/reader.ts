@@ -9,10 +9,11 @@ import { KNOWN, type Book, type BookLocation, type Level, type Section, type Toc
 import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, scrollAxis, smoothScroll } from './axis';
 import { listenForWordGestures } from './gestures';
-import { highlightWords, paintLevels, unwrapWords, wordSpans } from './highlighter';
+import { highlightWords, isVocabularySpan, paintLevels, unwrapWords, wordSpans } from './highlighter';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { createReviewSession, reviewable, type ReviewMove, type ReviewSession } from './review';
 import { createSectionView, type SectionView } from './section-view';
+import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 
 export interface ReaderElements {
   scroller: HTMLElement;
@@ -31,6 +32,8 @@ export interface ReaderOptions {
    * direction: 1 forward, -1 back.
    */
   onReviewCrossed?(label: string | null, dir: 1 | -1): void;
+  /** Keeps the measured text lengths of a book between visits, so that its percentage is there at once. */
+  textLengths?: TextLengthStore;
 }
 
 export interface WordCounts {
@@ -54,8 +57,13 @@ export interface Reader {
    * the first word on screen; "Mark known", review and the counts work on that part.
    */
   readonly partLabel: ReadonlySignal<string | null>;
-  /** How far through the book the reader is, 0..1: section index plus scroll position, every section weighted equally. */
-  readonly progress: ReadonlySignal<number>;
+  /**
+   * How far through the book the reader is, 0..1: the share of the book's
+   * text before the place on screen (see text-lengths.ts). Null while the
+   * sections are being measured, after a book is opened for the first time.
+   * A book with no text at all counts sections instead.
+   */
+  readonly progress: ReadonlySignal<number | null>;
   /** The shown section runs right to left (the computed direction of its content's first element). */
   readonly rtl: ReadonlySignal<boolean>;
   /** The book is shown top to bottom, lines running right to left, and the page scrolls to the left. */
@@ -115,13 +123,13 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, verticalText: verticalSetting, onReviewCrossed }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, verticalText: verticalSetting, onReviewCrossed, textLengths }: ReaderOptions): Reader {
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
   const busy = signal(false);
   const counts = signal<WordCounts>(NO_COUNTS);
   const partLabel = signal<string | null>(null);
-  const progress = signal(0);
+  const progress = signal<number | null>(null);
   const rtl = signal(false);
   const vertical = signal(false);
   const review = createReviewSession(() => vertical.value);
@@ -135,6 +143,9 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
   let navigation = 0;
   /** Per section of the open book: whether it has anything to read or look at. */
   let hasContentCache = new Map<number, Promise<boolean>>();
+  /** Characters of text per section of the open book, once measured; the measuring in progress. */
+  let sectionLengths: number[] | null = null;
+  let measuring: AbortController | null = null;
   /** The word last tapped, where review starts. */
   let lastTapped: HTMLElement | null = null;
   /** The shown section's word spans in document order, and its parts as ranges of them; rebuilt with the spans. */
@@ -219,7 +230,31 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
 
   function updateProgress(): void {
     const count = book.value?.sectionCount ?? 0;
-    progress.value = count > 0 ? Math.min(1, (sectionIndex.value + scrollFraction()) / count) : 0;
+    if (count === 0 || !sectionLengths) {
+      progress.value = null;
+      return;
+    }
+    const fraction = scrollFraction();
+    progress.value = textProgress(sectionLengths, sectionIndex.value, fraction) ?? Math.min(1, (sectionIndex.value + fraction) / count);
+  }
+
+  /** Take the open book's section lengths from the store, or measure them in the background and keep them. */
+  function measureText(b: Book): void {
+    const saved = textLengths?.load(b);
+    if (saved) {
+      sectionLengths = saved;
+      updateProgress();
+      return;
+    }
+    const controller = new AbortController();
+    measuring = controller;
+    void measureSections(b, controller.signal).then((lengths) => {
+      if (measuring === controller) measuring = null;
+      if (!lengths || book.value !== b) return;
+      sectionLengths = lengths;
+      textLengths?.save(b, lengths);
+      updateProgress();
+    });
   }
 
   /** Find the shown section's words and parts, then the part on screen. */
@@ -272,7 +307,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     const next = { ...NO_COUNTS };
     if (mounted) {
       for (const span of partSpans(partIndex)) {
-        if (span.dataset.name !== undefined) continue;
+        if (!isVocabularySpan(span)) continue;
         if (span.dataset.level === '1') next.learning++;
         else if (span.dataset.level === String(KNOWN)) next.known++;
         else next.unknown++;
@@ -410,8 +445,8 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
 
       const stopGestures = listenForWordGestures(view.content, {
         onTap: (span) => {
-          // A name has no status to change; a long press still defines it.
-          if (span.dataset.name !== undefined) return;
+          // A name or a grammar word has no status to change; a long press still defines it.
+          if (!isVocabularySpan(span)) return;
           lastTapped = span;
           void reader.cycle(span);
         },
@@ -419,7 +454,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
         // The edge the text runs towards pages forward.
         onEdgeTap: (edge) => void (edge === forwardEdge(rtl.value, vertical.value) ? reader.pageForward() : reader.pageBack()),
         onLink: followLink,
-      });
+      }, () => scroller.getBoundingClientRect());
       // Progress follows scrolling at most once per frame.
       let frame = 0;
       // Vertical text is measured from its right edge, the browser's scroll position from the left one. When the
@@ -491,13 +526,21 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       language = newLanguage;
       hasContentCache = new Map();
       lastTapped = null;
+      measuring?.abort();
+      measuring = null;
+      sectionLengths = null;
       if (at) await show(at.sectionIndex, { fraction: at.scrollFraction });
       else await show(sectionWithWords(0, 1).then((index) => index ?? 0), 'top');
+      // Measured after the book is shown, so that the first section is not kept waiting.
+      if (book.value === newBook && !sectionLengths && !measuring) measureText(newBook);
     },
 
     close() {
       review.exit();
       navigation++;
+      measuring?.abort();
+      measuring = null;
+      sectionLengths = null;
       book.value?.close();
       shown = null;
       lastTapped = null;
@@ -511,7 +554,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
         busy.value = false;
         counts.value = NO_COUNTS;
         partLabel.value = null;
-        progress.value = 0;
+        progress.value = null;
         rtl.value = false;
         applyLayout();
       });
@@ -599,7 +642,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       const learning = new Set<string>();
       for (const span of partSpans(partIndex)) {
         const word = span.dataset.word;
-        if (!word || span.dataset.name !== undefined) continue;
+        if (!word || !isVocabularySpan(span)) continue;
         if (span.dataset.level === '1') learning.add(word);
         else if (span.dataset.level !== String(KNOWN)) unknown.add(word);
       }

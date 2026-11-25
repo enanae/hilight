@@ -18,9 +18,22 @@ window.addEventListener('unhandledrejection', (event) => {
   showError('Something went wrong. Check the console for details.');
 });
 
-// Keep the reading position, so that a reload reopens the book where it was left.
+// Keep the reading position, so that a reload reopens the book where it was left. Phones hide a page more
+// reliably than they fire pagehide; and a second after scrolling stops, so that a killed tab loses little.
 window.addEventListener('pagehide', saveReadingPosition);
-window.addEventListener('visibilitychange', saveReadingPosition);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') saveReadingPosition();
+});
+let scrollSave: ReturnType<typeof setTimeout> | undefined;
+// Scroll events do not bubble; the reader's scroller is reached in the capture phase.
+window.addEventListener(
+  'scroll',
+  () => {
+    clearTimeout(scrollSave);
+    scrollSave = setTimeout(saveReadingPosition, 1000);
+  },
+  { capture: true, passive: true },
+);
 effect(() => {
   void reader.sectionIndex.value;
   untracked(saveReadingPosition);

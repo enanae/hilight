@@ -78,6 +78,17 @@ describe('position in the book', () => {
     expect(position.title).toBe('Section 22 of 25, 52% through the book');
   });
 
+  it('the bottom bar shows no percentage while the book is being measured', () => {
+    reader.book.value = book(25, []);
+    reader.sectionIndex.value = 21;
+    (reader.progress as { value: number | null }).value = null;
+    reader.partLabel.value = '第二章 消えたガラス';
+    const { container } = render(<BottomBar />);
+    const position = container.querySelector<HTMLElement>('.bottom-bar-position')!;
+    expect(position.textContent).toBe('第二章 消えたガラス');
+    expect(position.title).toBe('第二章 消えたガラス. Section 22 of 25');
+  });
+
   it('the bottom bar shows no position while no book is open', () => {
     const { container } = render(<BottomBar />);
     expect(container.querySelector('.bottom-bar-position')).toBeNull();

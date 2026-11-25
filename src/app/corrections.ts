@@ -5,6 +5,7 @@
  * undo toast.
  */
 import { signal } from '@preact/signals';
+import { isLocalStorage, readStored, writeStored } from '../storage';
 import { isEmpty, setCorrections, type Corrections } from '../text/corrections';
 import { normalizeWord } from '../text/tokenizer';
 import { modal, showUndo, wordSplitting, type WordContext } from './state';
@@ -64,7 +65,7 @@ export function parseAllCorrections(value: unknown): Record<string, Corrections>
 
 function storedCorrections(): Record<string, Corrections> {
   try {
-    return parseAllCorrections(JSON.parse(localStorage.getItem(CORRECTIONS_KEY) ?? '{}'));
+    return parseAllCorrections(JSON.parse(readStored(CORRECTIONS_KEY) ?? '{}'));
   } catch {
     return byLanguage();
   }
@@ -97,7 +98,7 @@ function refreshCorrections(): void {
 
 // A correction made in another tab.
 window.addEventListener('storage', (event) => {
-  if (event.storageArea === localStorage && (event.key === CORRECTIONS_KEY || event.key === null)) refreshCorrections();
+  if (isLocalStorage(event.storageArea) && (event.key === CORRECTIONS_KEY || event.key === null)) refreshCorrections();
 });
 
 export function correctionsOf(language: string): Corrections {
@@ -206,11 +207,8 @@ function storeEach(edits: [language: string, edit: Edit][], restoring: boolean):
     if (isEmpty(next)) delete all[language];
     else all[language] = next;
   }
-  try {
-    localStorage.setItem(CORRECTIONS_KEY, JSON.stringify(all));
-  } catch {
-    // Not kept (no space, or no permission): the correction holds until the page is reloaded.
-  }
+  // Not kept when storage is refused: the correction holds until the page is closed.
+  writeStored(CORRECTIONS_KEY, JSON.stringify(all));
   follow(all);
 }
 
@@ -285,15 +283,26 @@ export function setDictionaryForm(language: string, printed: string, form: strin
 }
 
 export function removeCorrection(language: string, correction: Correction): void {
+  removeCorrections(language, [correction]);
+}
+
+/**
+ * Remove several corrections as one change, with one undo that brings them
+ * all back; the message is the first one's ("骆闻舟 is no longer a name" for a
+ * name stored with its join, the name first).
+ */
+export function removeCorrections(language: string, corrections: Correction[]): void {
+  const [first] = corrections;
+  if (!first) return;
   const message =
-    correction.kind === 'join'
-      ? `${correction.text} is no longer one word`
-      : correction.kind === 'split'
-        ? `${correction.text} is no longer split`
-        : correction.kind === 'form'
-          ? `${correction.printed} is no longer looked up as ${correction.form}`
-          : `${correction.text} is no longer a name`;
-  change(language, { removed: [correction], added: [] }, message);
+    first.kind === 'join'
+      ? `${first.text} is no longer one word`
+      : first.kind === 'split'
+        ? `${first.text} is no longer split`
+        : first.kind === 'form'
+          ? `${first.printed} is no longer looked up as ${first.form}`
+          : `${first.text} is no longer a name`;
+  change(language, { removed: corrections, added: [] }, message);
 }
 
 /**

@@ -37,6 +37,26 @@ describe('review session with names', () => {
       setCorrections('en', null);
     }
   });
+
+  it('never focuses a grammar word', async () => {
+    const { setAnalyser } = await import('../src/text/tokenizer');
+    setAnalyser('en', {
+      tokenize: (text) =>
+        text.split(/( )/).map((part) => (part === ' ' ? { text: part, isWord: false } : { text: part, isWord: true, ...(part === 'a' && { isGrammar: true as const }) })),
+    });
+    try {
+      root.innerHTML = '<p>a b c</p>';
+      highlightWords(root, 'en', levelOf);
+      expect(review.enter(root)).toBe(true);
+      expect(focusedText()).toBe('c');
+      review.toggleFilter();
+      review.move('prev');
+      expect(focusedText()).toBe('b');
+      expect(review.move('prev')).toBe('start');
+    } finally {
+      setAnalyser('en', null);
+    }
+  });
 });
 
 describe('review session', () => {

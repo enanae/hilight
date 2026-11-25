@@ -3,7 +3,9 @@
  * operations that change several of them at once are in actions.ts.
  */
 import { computed, effect, signal } from '@preact/signals';
+import type { TextLengthStore } from '../reader/text-lengths';
 import { languageOfScript } from '../text/script';
+import { onStorageProblem, readStored, writeStored, type StorageProblem } from '../storage';
 import type { Book, DictionaryEntry, LookupResult } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
 
@@ -103,24 +105,24 @@ export function chooseBookLanguage(input: {
 export const FONT_SIZE = { min: 12, max: 24, default: 16 };
 
 function storedNumber(key: string, fallback: number, min: number, max: number): number {
-  const value = Number.parseFloat(localStorage.getItem(key) ?? '');
+  const value = Number.parseFloat(readStored(key) ?? '');
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 }
 
 // ─── Settings, kept in localStorage ──────────────────────────────────
 
 /** The language of the open book; vocabulary and lookups are per language. Change it with changeLanguage(). */
-export const language = signal(localStorage.getItem('hilight-lang') ?? 'en');
+export const language = signal(readStored('hilight-lang') ?? 'en');
 export const fontSize = signal(storedNumber('hilight-font-size', FONT_SIZE.default, FONT_SIZE.min, FONT_SIZE.max));
 /** Share of the width the book gets while the reference pane is open. */
 export const referenceSplit = signal(storedNumber('hilight-ref-split', 0.5, 0.25, 0.75));
 /** 'book': show a book set top to bottom that way (see Book.vertical); 'off': always in horizontal lines. */
-export const verticalText = signal<'book' | 'off'>(localStorage.getItem('hilight-vertical') === 'book' ? 'book' : 'off');
+export const verticalText = signal<'book' | 'off'>(readStored('hilight-vertical') === 'book' ? 'book' : 'off');
 
-effect(() => localStorage.setItem('hilight-lang', language.value));
-effect(() => localStorage.setItem('hilight-vertical', verticalText.value));
-effect(() => localStorage.setItem('hilight-font-size', String(fontSize.value)));
-effect(() => localStorage.setItem('hilight-ref-split', referenceSplit.value.toFixed(3)));
+effect(() => void writeStored('hilight-lang', language.value));
+effect(() => void writeStored('hilight-vertical', verticalText.value));
+effect(() => void writeStored('hilight-font-size', String(fontSize.value)));
+effect(() => void writeStored('hilight-ref-split', referenceSplit.value.toFixed(3)));
 
 // ─── The language chosen for each book, kept in localStorage ────────
 
@@ -141,7 +143,7 @@ export function bookKey(book: Pick<Book, 'title' | 'author'>): string | null {
 /** Most recently used first. */
 function storedBookLanguages(): BookLanguage[] {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(BOOK_LANGUAGES_KEY) ?? '[]');
+    const parsed: unknown = JSON.parse(readStored(BOOK_LANGUAGES_KEY) ?? '[]');
     return Array.isArray(parsed)
       ? parsed.filter((e): e is BookLanguage => typeof e?.book === 'string' && typeof e?.language === 'string')
       : [];
@@ -159,33 +161,43 @@ export function rememberedLanguage(key: string): string | null {
 export function rememberBookLanguage(key: string, language: string): void {
   const rest = storedBookLanguages().filter((e) => e.book !== key);
   const entries = [{ book: key, language }, ...rest].slice(0, BOOK_LANGUAGES_MAX);
-  localStorage.setItem(BOOK_LANGUAGES_KEY, JSON.stringify(entries));
+  writeStored(BOOK_LANGUAGES_KEY, JSON.stringify(entries));
 }
 
 // ─── Where each book was left, kept in localStorage ─────────────────
 
-const BOOK_POSITIONS_KEY = 'hilight-book-positions';
-const BOOK_POSITIONS_MAX = 200;
+export const BOOK_POSITIONS_KEY = 'hilight-book-positions';
+export const BOOK_POSITIONS_MAX = 200;
 
 export interface ReadingPosition {
   sectionIndex: number;
   scrollFraction: number;
 }
 
-interface BookPosition extends ReadingPosition {
+export interface BookPosition extends ReadingPosition {
   book: string;
+}
+
+/** A book key, a whole section index of 0 or more and a fraction from 0 to 1. */
+export function isBookPosition(value: unknown): value is BookPosition {
+  if (typeof value !== 'object' || value === null) return false;
+  const e = value as Record<string, unknown>;
+  return (
+    typeof e.book === 'string' &&
+    e.book !== '' &&
+    Number.isSafeInteger(e.sectionIndex) &&
+    (e.sectionIndex as number) >= 0 &&
+    typeof e.scrollFraction === 'number' &&
+    e.scrollFraction >= 0 &&
+    e.scrollFraction <= 1
+  );
 }
 
 /** Most recently read first. */
 function storedBookPositions(): BookPosition[] {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(BOOK_POSITIONS_KEY) ?? '[]');
-    return Array.isArray(parsed)
-      ? parsed.filter(
-          (e): e is BookPosition =>
-            typeof e?.book === 'string' && Number.isInteger(e?.sectionIndex) && e.sectionIndex >= 0 && Number.isFinite(e?.scrollFraction),
-        )
-      : [];
+    const parsed: unknown = JSON.parse(readStored(BOOK_POSITIONS_KEY) ?? '[]');
+    return Array.isArray(parsed) ? parsed.filter(isBookPosition) : [];
   } catch {
     return [];
   }
@@ -194,19 +206,59 @@ function storedBookPositions(): BookPosition[] {
 /** Where the reader left a book (see bookKey), or null. */
 export function rememberedPosition(key: string): ReadingPosition | null {
   const entry = storedBookPositions().find((e) => e.book === key);
-  return entry ? { sectionIndex: entry.sectionIndex, scrollFraction: Math.min(1, Math.max(0, entry.scrollFraction)) } : null;
+  return entry ? { sectionIndex: entry.sectionIndex, scrollFraction: entry.scrollFraction } : null;
 }
 
 /** Remember where a book was left; the books read longest ago beyond 200 are dropped. */
 export function rememberPosition(key: string, { sectionIndex, scrollFraction }: ReadingPosition): void {
   const rest = storedBookPositions().filter((e) => e.book !== key);
-  const entries = [{ book: key, sectionIndex, scrollFraction }, ...rest].slice(0, BOOK_POSITIONS_MAX);
+  // Clamped here, as a stored fraction outside 0 to 1 is dropped when read.
+  const entries = [{ book: key, sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)) }, ...rest].slice(0, BOOK_POSITIONS_MAX);
+  // Not kept when there is no space: the book opens at its start next time.
+  writeStored(BOOK_POSITIONS_KEY, JSON.stringify(entries));
+}
+
+// ─── How much text each book's sections hold, kept in localStorage ──
+
+const BOOK_TEXT_LENGTHS_KEY = 'hilight-book-text-lengths';
+const BOOK_TEXT_LENGTHS_MAX = 200;
+
+interface BookTextLengths {
+  book: string;
+  /** Characters of text per spine section; its length guards against another edition under the same key. */
+  lengths: number[];
+}
+
+/** Most recently opened first. */
+function storedTextLengths(): BookTextLengths[] {
   try {
-    localStorage.setItem(BOOK_POSITIONS_KEY, JSON.stringify(entries));
+    const parsed: unknown = JSON.parse(readStored(BOOK_TEXT_LENGTHS_KEY) ?? '[]');
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (e): e is BookTextLengths =>
+            typeof e?.book === 'string' && Array.isArray(e?.lengths) && e.lengths.every((n: unknown) => Number.isInteger(n) && (n as number) >= 0),
+        )
+      : [];
   } catch {
-    // Not kept (no space): the book opens at its start next time.
+    return [];
   }
 }
+
+/** The reader's store for section lengths (see TextLengthStore): per book, up to 200 books. */
+export const textLengthStore: TextLengthStore = {
+  load(book) {
+    const key = bookKey(book);
+    const entry = key === null ? undefined : storedTextLengths().find((e) => e.book === key);
+    return entry && entry.lengths.length === book.sectionCount ? entry.lengths : null;
+  },
+  save(book, lengths) {
+    const key = bookKey(book);
+    if (key === null) return;
+    const entries = [{ book: key, lengths }, ...storedTextLengths().filter((e) => e.book !== key)].slice(0, BOOK_TEXT_LENGTHS_MAX);
+    // Not kept when there is no space: measured again next time.
+    writeStored(BOOK_TEXT_LENGTHS_KEY, JSON.stringify(entries));
+  },
+};
 
 // ─── What is open ────────────────────────────────────────────────────
 
@@ -348,6 +400,23 @@ export interface ActionToast {
 }
 export const actionToast = signal<ActionToast | null>(null);
 
+// ─── Storage problems (see storage.ts), each said once per page load ─
+
+export const STORAGE_MESSAGES: Record<StorageProblem, string> = {
+  unavailable: 'Your browser is not letting hilight store anything, so words and settings will be forgotten when this page closes.',
+  full: 'Storage is full. New settings may not be kept.',
+  'words-not-saved': 'Could not save your words. They will be kept until this page closes. Back up from the vocabulary panel to keep them.',
+  blocked: 'Close other hilight tabs, then reload, to load your saved words.',
+};
+
+// Registered here, after the toasts: the reads above may already have reported a problem, which is passed on now.
+onStorageProblem((problem) => {
+  const message = STORAGE_MESSAGES[problem];
+  // Unsaved words stay at risk until backed up, so that message waits for the reader.
+  if (problem === 'words-not-saved') actionToast.value = { message, label: 'Open vocabulary', run: () => (panel.value = 'vocab') };
+  else showNotice(message);
+});
+
 // ─── Word analysers (see analysers.ts) ───────────────────────────────
 
 export type AnalyserState = { kind: 'off' } | { kind: 'loading'; progress: number } | { kind: 'on' } | { kind: 'failed' };
@@ -367,7 +436,7 @@ export const ANALYSER_TIMINGS_KEY = 'hilight-analyser-timings';
 /** What is stored now, which another tab may have changed since this page read it. */
 export function storedTimings(): Record<string, AnalyserTiming> {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(ANALYSER_TIMINGS_KEY) ?? '{}');
+    const parsed: unknown = JSON.parse(readStored(ANALYSER_TIMINGS_KEY) ?? '{}');
     if (typeof parsed !== 'object' || parsed === null) return {};
     const result: Record<string, AnalyserTiming> = {};
     for (const [code, value] of Object.entries(parsed)) {

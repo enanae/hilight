@@ -28,6 +28,7 @@ import {
   showError,
   showNotice,
   showUndo,
+  textLengthStore,
   verticalText,
   vocabularyVersion,
   wordSplitting,
@@ -41,6 +42,7 @@ export const reader = createReader({
   verticalText: computed(() => verticalText.value === 'book'),
   // Review goes on into the next chapter by itself; the reader is told where it is now.
   onReviewCrossed: (label, dir) => showNotice(label ? `Now in ${label}` : `Now in the ${dir === 1 ? 'next' : 'previous'} section`),
+  textLengths: textLengthStore,
 });
 
 // When the shown language's analyser is loaded or unloaded, split the shown section again in place.
@@ -135,21 +137,35 @@ async function textSample(book: Book): Promise<string> {
   return parts.join(' ');
 }
 
-/** Reopen the book that was open when the page was last closed, where it was left. */
+export const RESTORE_FAILED = 'Could not reopen the last book. Open the file again to go on reading.';
+
+/**
+ * Reopen the book that was open when the page was last closed, where it was
+ * left. A stored file that cannot be read any more (the browser evicted it,
+ * or the record is damaged) is forgotten, and the upload screen stays.
+ */
 export async function restoreLastBook(): Promise<void> {
   const saved = await loadBook().catch(() => null);
   if (!saved) return;
-  const book = await readEpub(saved.file);
-  if (book) await showBook(book, saved);
-  else clearBook().catch(() => {});
+  const book = await readEpub(saved.file, RESTORE_FAILED);
+  if (!book) {
+    clearBook().catch(() => {});
+    return;
+  }
+  // The per-book place is written at once when the page is hidden; the stored book's record is written in the
+  // background and may not have finished before the page went away, so it can be older.
+  const key = bookKey(book);
+  const { sectionIndex, scrollFraction } = (key === null ? null : rememberedPosition(key)) ?? saved;
+  const placed = Number.isInteger(sectionIndex) && sectionIndex >= 0 && sectionIndex < book.sectionCount && Number.isFinite(scrollFraction);
+  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)) } : undefined);
 }
 
-async function readEpub(file: Blob): Promise<Book | null> {
+async function readEpub(file: Blob, failed = 'Could not open this file. Make sure it is a valid .epub file.'): Promise<Book | null> {
   try {
     return await openEpub(file);
   } catch (error) {
     console.error('[hilight] could not open epub:', error);
-    showError('Could not open this file. Make sure it is a valid .epub file.');
+    showError(failed);
     return null;
   }
 }
@@ -326,7 +342,7 @@ function readingOf(word: string): string | undefined {
 }
 
 /** The spans of the word the span is a piece of (see highlightWords), in order; they are all in its block. */
-function wordPieces(span: HTMLElement): HTMLElement[] {
+export function wordPieces(span: HTMLElement): HTMLElement[] {
   const spans = [...blockOf(span).querySelectorAll<HTMLElement>('.hl-word')];
   let start = spans.indexOf(span);
   if (start < 0) return [span];

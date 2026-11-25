@@ -183,6 +183,22 @@ describe('highlightWords with an analyser', () => {
     expect(root.innerHTML).toBe(html);
   });
 
+  it('writes data-grammar on every piece of a grammar word and keeps its level', () => {
+    const particle: Analyser = {
+      tokenize: (text) => [
+        { text: '目', isWord: true, lemma: '目' },
+        { text: text.slice(1), isWord: true, lemma: 'を', isGrammar: true },
+      ],
+    };
+    setAnalyser('ja', particle);
+    root.innerHTML = '<p>目<b>を</b></p>';
+    highlightWords(root, 'ja', (word) => (word === 'を' ? 2 : 0));
+    expect(wordSpans(root).map((s) => [s.textContent, 'grammar' in s.dataset, s.dataset.level])).toEqual([
+      ['目', false, '0'],
+      ['を', true, '2'],
+    ]);
+  });
+
   it('writes the lookup form on the first piece and keeps the key', () => {
     const chinese: Analyser = {
       tokenize: (text) => [

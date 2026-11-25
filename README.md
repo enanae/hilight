@@ -5,7 +5,7 @@ Free, open-source epub vocabulary builder. Open an epub, and every word is highl
 ## Features
 
 - **Open any epub**: drag and drop, or browse. The book and your place in it are restored when you reload the page.
-- **Click to learn**: each tap cycles a word from unknown (purple) to learning (blue) to known (a faint dotted underline) and back.
+- **Click to learn**: each tap cycles a word from unknown (a tint and a solid line) to learning (a dashed line) to known (no mark) and back.
 - **Dictionary popups**: long-press a word, or right-click it, to see its definition, with the dictionary form of an inflected word.
 - **Review mode**, **vocabulary panel**, **Fix this word**, **name suggestions for Chinese**, **backup and restore**: described below.
 - **Reference pane**: open a second epub or a PDF beside the book.
@@ -92,7 +92,11 @@ Each of these steps costs requests, so a word with no entry takes longer to answ
 
 ## Backup and restore
 
-In the vocabulary panel, **Back up** saves one JSON file with the saved words of every language, the corrections and names, and the reader's settings: language, the language chosen for each book, font size, vertical text, dictionary choices and whether each word analyser is on. **Import** reads such a file back, or an older export file that holds only a list of words, and says what it restored. Word analysers, stored definitions and the stored book are not in the file, because they are kept on the device and are downloaded or looked up again. Custom dictionary addresses are kept in the file but not restored from it, so that a file from someone else cannot send your lookups to their server; set them again under Settings. Some settings take effect when the page is loaded again, and the message says so.
+In the vocabulary panel, **Back up** saves one JSON file with the saved words of every language, the corrections and names, and the reader's settings: language, the language chosen for each book and where each book was left, font size, vertical text, dictionary choices and whether each word analyser is on. **Import** reads such a file back, or an older export file that holds only a list of words, and says what it restored. Word analysers, stored definitions and the stored book are not in the file, because they are kept on the device and are downloaded or looked up again. Custom dictionary addresses are kept in the file but not restored from it, so that a file from someone else cannot send your lookups to their server; set them again under Settings. Some settings take effect when the page is loaded again, and the message says so.
+
+## When storage is not available
+
+Some browsers do not let a page store anything: private windows in some browsers, Safari with "Block all cookies", some apps' built-in browsers. hilight then still opens books and you can still mark words, but saved words and settings last only until the page closes, and a message says so once. When storage is full, or another hilight tab holds an older version of the word store open, hilight also says so once and keeps your changes in memory. In all these cases **Back up** in the vocabulary panel saves every word you marked in this session, so that you can import them later in a browser that keeps them.
 
 ## Word analysis
 
@@ -179,6 +183,8 @@ npm run preview      # serve dist/ locally
 `node scripts/make-test-epub.js` rebuilds the test epub.
 
 Tests are in `tests/`, one file per area (`reader.test.ts`, `dictionary.test.ts`, `vocabulary.test.ts`). Files ending in `.test.tsx` render components with Testing Library and jsdom, some of them the whole `<App />`. IndexedDB is replaced by `fake-indexeddb`, and `tests/setup.ts` holds the shared set-up. The word analysers run in Node through the `-nodejs` builds of lindera in the dev dependencies. Network calls to Wiktionary are replaced by test doubles; no test needs a network.
+
+`npm run e2e` runs the end-to-end tests in `e2e/`: it builds the app, serves it, and drives the installed Google Chrome or Chromium headless over the DevTools protocol, with real taps, long presses and keys at phone and desktop size. It covers what jsdom cannot check: where words and the popup are on screen, paging, vertical and right-to-left text, review's scrolling, the backup file, and the offline reload. It needs no npm packages and no network (Wiktionary is answered from canned files), takes about 30 seconds, and is not part of `npm test`. See `e2e/README.md`.
 
 The build writes `dist/sw.js`, the service worker, from `src/service-worker.js` (see `offline-plugin.ts`). It lists every JavaScript and CSS file the build emits, so a part of the app that loads on demand is kept for offline use without further steps. The settings, help, vocabulary and contents panels and the analyser question are such parts, and `src/app/lazy.tsx` loads them.
 

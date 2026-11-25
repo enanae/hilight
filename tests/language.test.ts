@@ -219,6 +219,13 @@ describe('the place in each book', () => {
     expect(rememberedPosition('book 0')).toBeNull();
     expect(rememberedPosition('book 200')).toEqual({ sectionIndex: 200, scrollFraction: 0 });
   });
+
+  it('stores a fraction past the end as 1 and ignores a stored one outside 0 to 1', () => {
+    rememberPosition('Libro', { sectionIndex: 2, scrollFraction: 1.0000001 });
+    expect(rememberedPosition('Libro')).toEqual({ sectionIndex: 2, scrollFraction: 1 });
+    localStorage.setItem('hilight-book-positions', JSON.stringify([{ book: 'Libro', sectionIndex: 2, scrollFraction: 1.5 }]));
+    expect(rememberedPosition('Libro')).toBeNull();
+  });
 });
 
 describe('opening a book with the vocabulary panel open', () => {

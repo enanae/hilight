@@ -33,6 +33,19 @@ describe('applyCorrections', () => {
     expect(applyCorrections(tokens, corrections({ joins: ['hot dog'], splits: [{ text: 'icecream', parts: ['ice', 'cream'] }] }), normalize)).toBe(tokens);
   });
 
+  it('makes a grammar word an ordinary word when the reader gives it a form or joins it into another word', () => {
+    const particle: Token[] = [
+      { text: 'ice', isWord: true, isGrammar: true },
+      { text: ' ', isWord: false },
+      { text: 'cream', isWord: true, isGrammar: true },
+    ];
+    const formed = applyCorrections(particle, corrections({ forms: [{ printed: 'ice', form: 'icy' }] }), normalize);
+    expect(formed[0]).toEqual({ text: 'ice', isWord: true, lemma: 'icy' });
+    expect(formed[2]?.isGrammar).toBe(true);
+    const joined = applyCorrections(particle, corrections({ joins: ['ice cream'] }), normalize);
+    expect(joined).toEqual([{ text: 'ice cream', isWord: true, lemma: 'ice cream' }]);
+  });
+
   it('does not join a run that ends in a gap', () => {
     const result = applyCorrections([...tokens, { text: '.', isWord: false }], corrections({ joins: ['cream.'] }), normalize);
     expect(words(result)).toEqual(['ice', 'cream']);

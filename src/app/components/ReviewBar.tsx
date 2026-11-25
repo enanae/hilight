@@ -1,4 +1,8 @@
-import { defineFocused, exitReview, gradeFocused, reader } from '../actions';
+import { effect } from '@preact/signals';
+import { useEffect, useState } from 'preact/hooks';
+import { KNOWN } from '../../types';
+import { defineFocused, exitReview, gradeFocused, reader, wordPieces } from '../actions';
+import { language } from '../state';
 
 const GRADES = [
   { level: 0, symbol: '?', name: 'Unknown', key: '1', cls: 'stat-unknown' },
@@ -61,6 +65,41 @@ export function ReviewBar() {
         <kbd>2</kbd>
         <kbd>3</kbd> grade · <kbd>Space</kbd> repeat grade
       </span>
+      <FocusAnnouncer />
+    </div>
+  );
+}
+
+const STATUS = ['unknown', 'learning', 'known'];
+
+/**
+ * Tells a screen reader the word in focus and its status, "casa, learning",
+ * each time the focus moves. The status is read when the focus arrives: a
+ * grade button changes it and moves on, and only the next word is announced.
+ */
+function FocusAnnouncer() {
+  const [focused, setFocused] = useState<{ word: string; status: string } | null>(null);
+  // Filled after the region is on the page, so that the first word is announced too.
+  useEffect(
+    () =>
+      effect(() => {
+        const span = reader.review.focusMoved.value;
+        if (!span) {
+          setFocused(null);
+          return;
+        }
+        const word = wordPieces(span).map((piece) => piece.textContent ?? '').join('');
+        setFocused({ word, status: STATUS[Math.min(Number(span.dataset.level) || 0, KNOWN)] ?? 'unknown' });
+      }),
+    [],
+  );
+  return (
+    <div class="visually-hidden" aria-live="polite">
+      {focused && (
+        <>
+          <span lang={language.value}>{focused.word}</span>, {focused.status}
+        </>
+      )}
     </div>
   );
 }

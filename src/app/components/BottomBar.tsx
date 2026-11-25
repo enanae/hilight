@@ -1,6 +1,7 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { sectionNoun } from '../../reader/reader';
 import { reader } from '../actions';
-import { analyserStates, language, languageName, savedCount } from '../state';
+import { analyserStates, focusMode, language, languageName, savedCount } from '../state';
 import { ReviewBar } from './ReviewBar';
 
 /** Word counts of the shown section, the number of saved words, the key hints or the review bar, and the position in the book. */
@@ -25,7 +26,7 @@ export function BottomBar() {
         <span class="stat stat-saved" title="Words saved for this language">
           {savedCount.value} saved
         </span>
-        <AnalyserProgress />
+        <AnalyserProgress inBottomBar />
       </div>
       {reviewing ? (
         <ReviewBar />
@@ -39,36 +40,63 @@ export function BottomBar() {
   );
 }
 
-/** While the current language's word analyser downloads: how far it has got. Also shown in the focus bar. */
-export function AnalyserProgress() {
+/**
+ * While the current language's word analyser downloads: how far it has got.
+ * Also shown in the focus bar; of the two, the one in the bar on screen tells
+ * a screen reader when the download starts and when it is done.
+ */
+export function AnalyserProgress({ inBottomBar = false }: { inBottomBar?: boolean }) {
   const state = analyserStates.value[language.value];
-  if (state?.kind !== 'loading') return null;
   const name = languageName(language.value);
   return (
-    <span class="stat stat-analyser" title={`Downloading the ${name} word data`}>
-      {name} word data {Math.round(state.progress * 100)}%
+    <>
+      {state?.kind === 'loading' && (
+        <span class="stat stat-analyser" title={`Downloading the ${name} word data`}>
+          {name} word data {Math.round(state.progress * 100)}%
+        </span>
+      )}
+      {inBottomBar !== focusMode.value && <AnalyserAnnouncer />}
+    </>
+  );
+}
+
+/** "Downloading the Japanese word data", then "Japanese word data ready"; not every percent. A failure is said by a notice. */
+function AnalyserAnnouncer() {
+  const lang = language.value;
+  const kind = analyserStates.value[lang]?.kind ?? 'off';
+  const [message, setMessage] = useState('');
+  const previous = useRef(kind);
+  useEffect(() => {
+    const was = previous.current;
+    previous.current = kind;
+    if (kind === 'loading' && was !== 'loading') setMessage(`Downloading the ${languageName(lang)} word data`);
+    else if (kind === 'on' && was === 'loading') setMessage(`${languageName(lang)} word data ready`);
+  }, [kind, lang]);
+  return (
+    <span class="visually-hidden" aria-live="polite">
+      {message}
     </span>
   );
 }
 
 /**
  * "第二章 消えたガラス · 51%": the contents entry on screen, cut short to fit,
- * and how far through the book. The file number is only in the tooltip: front
- * matter can make chapter 1 the book's 22nd file.
+ * and how far through the book's text. The file number is only in the
+ * tooltip: front matter can make chapter 1 the book's 22nd file. While a book
+ * opened for the first time is being measured there is no percentage: a
+ * count of files would read 84% in chapter 1 and then drop to 1%.
  */
 function Position({ sectionCount }: { sectionCount: number }) {
   const number = reader.sectionIndex.value + 1;
-  const percent = Math.round(reader.progress.value * 100);
+  const progress = reader.progress.value;
+  const percent = progress === null ? null : Math.round(progress * 100);
   const label = reader.partLabel.value;
+  const through = percent === null ? '' : `, ${percent}% through the book`;
   return (
-    <span class="bottom-bar-position" title={`${label ? `${label}. ` : ''}Section ${number} of ${sectionCount}, ${percent}% through the book`}>
-      {label && (
-        <>
-          <span class="position-label">{label}</span>
-          <span class="position-separator"> · </span>
-        </>
-      )}
-      <span class="position-percent">{percent}%</span>
+    <span class="bottom-bar-position" title={`${label ? `${label}. ` : ''}Section ${number} of ${sectionCount}${through}`}>
+      {label && <span class="position-label">{label}</span>}
+      {label && percent !== null && <span class="position-separator"> · </span>}
+      {percent !== null && <span class="position-percent">{percent}%</span>}
     </span>
   );
 }

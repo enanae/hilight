@@ -200,9 +200,9 @@ html, body {
   font-weight: 600;
 }
 
-/* The counts carry the words' marks (book-words.css): tint and line, dotted line, nothing. */
+/* The counts carry the words' marks (book-words.css): tint and line, dashed line, nothing. */
 .stat-unknown { color: var(--unknown); background: var(--unknown-bg); border-bottom-color: var(--unknown); }
-.stat-learning { color: var(--learning); background: transparent; border-bottom: 2px dotted var(--learning); }
+.stat-learning { color: var(--learning); background: transparent; border-bottom: 2px dashed var(--learning); }
 .stat-known { color: var(--known); background: transparent; }
 .stat-saved { color: var(--text-muted); background: rgba(255,255,255,0.05); }
 .stat-analyser { color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -1511,6 +1511,18 @@ button.toc-toggle:hover {
   background: rgba(255, 255, 255, 0.1);
   color: var(--text);
 }
+/* On a touch screen the button is a 44 px target in the corner, the glyph as small; the popup's right padding keeps the heading clear of it. */
+@media (pointer: coarse) {
+  .hl-popup {
+    padding-right: 44px;
+  }
+  .hl-popup-close {
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+  }
+}
 .hl-popup-word {
   font-weight: 700;
   font-size: 16px;
@@ -1843,6 +1855,20 @@ button.toc-toggle:hover {
 .word-fix-toggle:hover,
 .word-fix-toggle:focus-visible {
   color: var(--accent);
+}
+/* "Fix this word" and "Name" side by side. */
+.word-fix-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+.word-fix > .word-fix-buttons > .word-fix-toggle {
+  margin-top: 0;
+}
+/* "This is a name" under "No definition found". */
+.hl-popup-name {
+  display: block;
+  margin-top: 8px;
 }
 .word-fix {
   display: flex;

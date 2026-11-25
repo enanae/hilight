@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { NameCandidate } from '../../text/names';
 import type { Book } from '../../types';
@@ -7,7 +8,7 @@ import {
   correctionsOf,
   describeCorrection,
   joinName,
-  removeCorrection,
+  removeCorrections,
   takeShowCorrections,
   type Correction,
 } from '../corrections';
@@ -41,9 +42,7 @@ export function CorrectionSettings() {
                 type="button"
                 class="btn-secondary"
                 aria-label={`Remove: ${text}`}
-                onClick={() => {
-                  for (const correction of corrections) removeCorrection(lang, correction);
-                }}
+                onClick={() => removeCorrections(lang, corrections)}
               >
                 Remove
               </button>
@@ -60,7 +59,7 @@ export function CorrectionSettings() {
 /**
  * The list's rows. A name that is also stored as one word (a confirmed name
  * suggestion) is one row, "骆闻舟 is a name (one word)", whose Remove takes
- * out both: the name first, so that the undo offered brings back the join.
+ * out both in one change: "骆闻舟 is no longer a name", and Undo brings back both.
  */
 function correctionRows(list: Correction[]): { text: string; corrections: Correction[] }[] {
   const joins = new Map(list.flatMap((c) => (c.kind === 'join' ? [[c.text, c] as const] : [])));
@@ -90,6 +89,8 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
   const controller = useRef<AbortController | null>(null);
   // Set for a moment after an answer: the next row moves up under the finger, and a second tap must not answer it.
   const [resting, setResting] = useState(false);
+  // Said to a screen reader when the search starts and ends, not at every percent.
+  const [announcement, setAnnouncement] = useState('');
 
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => {
@@ -107,37 +108,47 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
     const current = new AbortController();
     controller.current = current;
     setSearch({ kind: 'running', progress: 0 });
+    setAnnouncement('Looking through the book for names');
     suggestNames(book, lang, (progress) => !current.signal.aborted && setSearch({ kind: 'running', progress }), current.signal)
       .then((names) => {
         if (current.signal.aborted) return;
         lastSearch = { book, lang, names, rejected: new Set() };
         setSearch({ kind: 'done', names, rejected: lastSearch.rejected });
+        setAnnouncement(names.length === 0 ? 'No likely names found' : `Found ${names.length} likely name${names.length === 1 ? '' : 's'}`);
       })
       .catch(() => {
-        if (!current.signal.aborted) setSearch({ kind: 'idle' });
+        if (current.signal.aborted) return;
+        setSearch({ kind: 'idle' });
+        setAnnouncement('The search for names stopped');
       });
   }
 
+  // The region stays in place whatever is shown before it, so that a change of its text is announced.
+  const withAnnouncement = (shown: ComponentChildren) => (
+    <>
+      {shown}
+      <p class="visually-hidden" aria-live="polite">
+        {announcement}
+      </p>
+    </>
+  );
+
   if (search.kind === 'idle') {
-    return (
+    return withAnnouncement(
       <button type="button" class="btn-secondary names-find" onClick={start}>
         Find names in this book
-      </button>
+      </button>,
     );
   }
   if (search.kind === 'running') {
-    return (
-      <p class="hint" role="status">
-        Looking through the book... {Math.round(search.progress * 100)}%
-      </p>
-    );
+    return withAnnouncement(<p class="hint">Looking through the book... {Math.round(search.progress * 100)}%</p>);
   }
 
   const { names, rejected } = search;
-  if (names.length === 0) return <p class="hint">No likely names found.</p>;
+  if (names.length === 0) return withAnnouncement(<p class="hint">No likely names found.</p>);
   const { joins, names: named } = correctionsOf(lang);
   const open = names.filter((name) => !rejected.has(name.text) && !(joins.includes(name.text) && named.includes(name.text)));
-  if (open.length === 0) return <p class="hint">No more names to check.</p>;
+  if (open.length === 0) return withAnnouncement(<p class="hint">No more names to check.</p>);
 
   function reject(text: string): void {
     if (resting) return;
@@ -153,7 +164,7 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
     setResting(true);
   }
 
-  return (
+  return withAnnouncement(
     <div class="names">
       <p class="hint">These appear often and look like names. Check each one: some are ordinary words.</p>
       <ul class="names-list">
@@ -179,6 +190,6 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
           </li>
         ))}
       </ul>
-    </div>
+    </div>,
   );
 }
