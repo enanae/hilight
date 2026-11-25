@@ -1,5 +1,5 @@
 /** Whole-book reads for the vocabulary panel: every word with its count, and example sentences. */
-import { normalizeWord, splitSentences, tokenize, wordKey, wordsOf } from '../text/tokenizer';
+import { isVocabulary, normalizeWord, splitSentences, tokenize, wordKey, wordsOf } from '../text/tokenizer';
 import type { Book } from '../types';
 
 // A one-word "sentence" such as "Once." is a fragment, not an example.
@@ -8,7 +8,7 @@ const MIN_EXAMPLE_WORDS = 2;
 /**
  * Every distinct word of the book, by its key (dictionary form when the
  * language has an analyser, else normalised printed form), and how often it
- * occurs. Names (see Token.isName) are left out. Sections that fail to load are skipped.
+ * occurs. Names and grammar words (see isVocabulary) are left out. Sections that fail to load are skipped.
  */
 export async function scanBookWords(
   book: Book,
@@ -20,7 +20,7 @@ export async function scanBookWords(
     const blocks = await book.textBlocks(i).catch(() => []);
     for (const block of blocks) {
       for (const token of tokenize(block, language)) {
-        if (!token.isWord || token.isName) continue;
+        if (!isVocabulary(token)) continue;
         const word = wordKey(token, language);
         words.set(word, (words.get(word) ?? 0) + 1);
       }

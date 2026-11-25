@@ -1,3 +1,4 @@
+import { readStored, writeStored } from '../storage';
 import type { DictionarySetting } from '../types';
 
 const KEY = 'hilight-dict-settings';
@@ -7,7 +8,7 @@ type Stored = Record<string, { provider?: string; urlTemplate?: string }>;
 
 function load(): Stored {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    const parsed: unknown = JSON.parse(readStored(KEY) ?? '{}');
     return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed) ? (parsed as Stored) : {};
   } catch {
     return {};
@@ -29,5 +30,5 @@ export function setDictionarySetting(language: string, setting: DictionarySettin
   const stored = load();
   if (setting) stored[language] = { provider: 'custom', urlTemplate: setting.customUrl };
   else delete stored[language];
-  localStorage.setItem(KEY, JSON.stringify(stored));
+  writeStored(KEY, JSON.stringify(stored));
 }

@@ -4,7 +4,8 @@
  * Names, version and stores match what the earlier app wrote, so saved
  * vocabulary survives the rewrite.
  */
-import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { openDB, type DBSchema, type IDBPDatabase, type OpenDBCallbacks } from 'idb';
+import { readStored, writeStored } from '../storage';
 import type { DictionaryEntry, VocabRow } from '../types';
 
 interface LemmaRow {
@@ -66,9 +67,65 @@ const SOURCE_PREFIX = 'v2:';
 let vocabDb: Promise<IDBPDatabase<VocabSchema>> | null = null;
 let libraryDb: Promise<IDBPDatabase<LibrarySchema>> | null = null;
 
+/** How long an open blocked by another tab waits before the page goes on without the database. */
+export const BLOCKED_WAIT_MS = 3000;
+
+/** How long an open that reports nothing waits before the page goes on without the database. */
+export const OPEN_WAIT_MS = 8000;
+
+/** The open was blocked by another tab holding an older version open; the page goes on without the database. */
+export class DatabaseBlockedError extends Error {}
+
+/** The open neither finished nor failed in time (some browsers have left it hanging); the reader is told storage is unavailable. */
+export class DatabaseTimeoutError extends Error {}
+
+/**
+ * openDB, except that an open is given up after OPEN_WAIT_MS, or
+ * BLOCKED_WAIT_MS once it reports being blocked (and closed if it opens
+ * later), and the connection is closed when another tab needs a newer
+ * version, so that this tab does not block it in turn. `forget` drops the
+ * module's promise, so the next call opens again.
+ */
+function open<T>(name: string, version: number, upgrade: OpenDBCallbacks<T>['upgrade'], forget: () => void): Promise<IDBPDatabase<T>> {
+  return new Promise((resolve, reject) => {
+    let gaveUp = false;
+    const giveUp = (error: Error) => () => {
+      gaveUp = true;
+      reject(error);
+    };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    openDB<T>(name, version, {
+      upgrade,
+      blocked() {
+        clearTimeout(timer);
+        timer = setTimeout(giveUp(new DatabaseBlockedError(`${name} is blocked by another tab`)), BLOCKED_WAIT_MS);
+      },
+      blocking(_current, _next, event) {
+        forget();
+        (event.target as IDBDatabase).close();
+      },
+      terminated: forget,
+    }).then(
+      (db) => {
+        clearTimeout(timer);
+        if (gaveUp) db.close();
+        else resolve(db);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+    // Started once openDB has not thrown; its events come later.
+    timer = setTimeout(giveUp(new DatabaseTimeoutError(`${name} did not open`)), OPEN_WAIT_MS);
+  });
+}
+
 function vocab(): Promise<IDBPDatabase<VocabSchema>> {
-  vocabDb ??= openDB<VocabSchema>('hilight-vocab', 3, {
-    upgrade(db) {
+  vocabDb ??= open<VocabSchema>(
+    'hilight-vocab',
+    3,
+    (db) => {
       if (!db.objectStoreNames.contains('words')) {
         const words = db.createObjectStore('words', { keyPath: ['language', 'word'] });
         words.createIndex('by_language', 'language');
@@ -82,20 +139,25 @@ function vocab(): Promise<IDBPDatabase<VocabSchema>> {
         db.createObjectStore('definition-cache', { keyPath: ['language', 'word'] });
       }
     },
-  }).catch((error: unknown) => {
-    vocabDb = null;
+    () => (vocabDb = null),
+  ).catch((error: unknown) => {
+    // An open that was blocked or hung is not tried again this session: every use would wait again.
+    if (!(error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError)) vocabDb = null;
     throw error;
   });
   return vocabDb;
 }
 
 function library(): Promise<IDBPDatabase<LibrarySchema>> {
-  libraryDb ??= openDB<LibrarySchema>('hilight-library', 1, {
-    upgrade(db) {
+  libraryDb ??= open<LibrarySchema>(
+    'hilight-library',
+    1,
+    (db) => {
       db.createObjectStore('books');
     },
-  }).catch((error: unknown) => {
-    libraryDb = null;
+    () => (libraryDb = null),
+  ).catch((error: unknown) => {
+    if (!(error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError)) libraryDb = null;
     throw error;
   });
   return libraryDb;
@@ -176,7 +238,7 @@ const DELETED_SOURCES_KEY = 'hilight-deleted-definition-sources';
 
 function deletedSources(): string[] {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(DELETED_SOURCES_KEY) ?? '[]');
+    const parsed: unknown = JSON.parse(readStored(DELETED_SOURCES_KEY) ?? '[]');
     return Array.isArray(parsed) ? parsed.filter((s): s is string => typeof s === 'string') : [];
   } catch {
     return [];
@@ -198,11 +260,8 @@ export async function deleteDefinitionsFrom(sources: readonly string[]): Promise
     if (stale.has(cursor.value.source)) void cursor.delete();
   }
   await tx.done;
-  try {
-    localStorage.setItem(DELETED_SOURCES_KEY, JSON.stringify([...done, ...todo]));
-  } catch {
-    // Not remembered: the next session makes the pass again and finds nothing.
-  }
+  // Not remembered when storage is refused: the next session makes the pass again and finds nothing.
+  writeStored(DELETED_SOURCES_KEY, JSON.stringify([...done, ...todo]));
 }
 
 // ─── Last opened book ────────────────────────────────────────────────

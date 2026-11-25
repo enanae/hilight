@@ -37,6 +37,7 @@ describe('a backup', () => {
     localStorage.setItem('hilight-analysers', JSON.stringify({ es: 'yes', ko: 'no' }));
     localStorage.setItem('hilight-dict-settings', JSON.stringify({ fr: { provider: 'custom', urlTemplate: 'https://x/{word}' } }));
     localStorage.setItem('hilight-book-languages', JSON.stringify([{ book: 'Libro\nAutora', language: 'es' }]));
+    localStorage.setItem('hilight-book-positions', JSON.stringify([{ book: 'Libro\nAutora', sectionIndex: 3, scrollFraction: 0.25 }]));
     localStorage.setItem('hilight-font-size', '20');
     localStorage.setItem('hilight-vertical', 'book');
     localStorage.setItem('hilight-lang', 'fr');
@@ -51,9 +52,10 @@ describe('a backup', () => {
       { language: 'es', word: 'perro', level: 2 },
     ]);
     expect(Object.keys(backup.settings).sort()).toEqual(
-      ['analysers', 'bookLanguages', 'corrections', 'dictionaries', 'fontSize', 'language', 'verticalText'],
+      ['analysers', 'bookLanguages', 'bookPositions', 'corrections', 'dictionaries', 'fontSize', 'language', 'verticalText'],
     );
     expect(backup.settings.corrections).toEqual(CORRECTIONS);
+    expect(backup.settings.bookPositions).toEqual([{ book: 'Libro\nAutora', sectionIndex: 3, scrollFraction: 0.25 }]);
   });
 
   it('leaves out the state of this device', async () => {
@@ -63,9 +65,10 @@ describe('a backup', () => {
     localStorage.setItem('hilight-analysers-converted', JSON.stringify(['es']));
     localStorage.setItem('hilight-deleted-definition-sources', JSON.stringify(['old']));
     localStorage.setItem('hilight-ref-split', '0.600');
+    localStorage.setItem('hilight-book-text-lengths', JSON.stringify([{ book: 'Libro\nAutora', lengths: [5, 900] }]));
 
     const text = JSON.stringify(await makeBackup());
-    for (const left of ['timings', 'converted', 'deleted-definition', 'ref-split', 'casas', 'rules', 'downloadMs']) {
+    for (const left of ['timings', 'converted', 'deleted-definition', 'ref-split', '0.6', 'lengths', 'casas', 'rules', 'downloadMs']) {
       expect(text).not.toContain(left);
     }
     expect(JSON.parse(text).settings).toEqual({});
@@ -252,6 +255,60 @@ describe('restoring corrections and book languages', () => {
     localStorage.setItem('hilight-book-languages', JSON.stringify(many('device')));
     await restoreBackup(backupWith({ bookLanguages: many('file') }));
     const list = JSON.parse(localStorage.getItem('hilight-book-languages') ?? '[]') as { book: string }[];
+    expect(list).toHaveLength(200);
+    expect(list.filter((e) => e.book.startsWith('device'))).toHaveLength(150);
+  });
+
+  const positions = () => JSON.parse(localStorage.getItem('hilight-book-positions') ?? 'null') as unknown;
+
+  it('merges the place each book was left: a restored place wins for the same book, others stay', async () => {
+    localStorage.setItem(
+      'hilight-book-positions',
+      JSON.stringify([
+        { book: 'A', sectionIndex: 1, scrollFraction: 0.5 },
+        { book: 'B', sectionIndex: 2, scrollFraction: 0 },
+      ]),
+    );
+    const summary = await restoreBackup(
+      backupWith({
+        bookPositions: [
+          { book: 'B', sectionIndex: 9, scrollFraction: 0.75 },
+          { book: 'C', sectionIndex: 0, scrollFraction: 1 },
+        ],
+      }),
+    );
+    expect(positions()).toEqual([
+      { book: 'A', sectionIndex: 1, scrollFraction: 0.5 },
+      { book: 'B', sectionIndex: 9, scrollFraction: 0.75 },
+      { book: 'C', sectionIndex: 0, scrollFraction: 1 },
+    ]);
+    expect(summary.settings).toBe(1);
+  });
+
+  it('keeps only well-formed places, the first for a book, and no more than 200', async () => {
+    await restoreBackup(
+      backupWith({
+        bookPositions: [
+          { book: 'A', sectionIndex: 1, scrollFraction: 0.5, extra: 'x' },
+          { book: 'A', sectionIndex: 7, scrollFraction: 0 },
+          { book: '', sectionIndex: 1, scrollFraction: 0 },
+          { book: 'B', sectionIndex: -1, scrollFraction: 0 },
+          { book: 'C', sectionIndex: 1.5, scrollFraction: 0 },
+          { book: 'D', sectionIndex: 1, scrollFraction: 2 },
+          { book: 'E', sectionIndex: 1, scrollFraction: '0.5' },
+          { book: 'F', sectionIndex: '1', scrollFraction: 0.5 },
+          'G',
+          null,
+        ],
+      }),
+    );
+    expect(positions()).toEqual([{ book: 'A', sectionIndex: 1, scrollFraction: 0.5 }]);
+    expect((await restoreBackup(backupWith({ bookPositions: { book: 'A' } }))).settings).toBe(0);
+
+    const many = (prefix: string) => Array.from({ length: 150 }, (_, i) => ({ book: `${prefix}${i}`, sectionIndex: i, scrollFraction: 0 }));
+    localStorage.setItem('hilight-book-positions', JSON.stringify(many('device')));
+    await restoreBackup(backupWith({ bookPositions: many('file') }));
+    const list = positions() as { book: string }[];
     expect(list).toHaveLength(200);
     expect(list.filter((e) => e.book.startsWith('device'))).toHaveLength(150);
   });

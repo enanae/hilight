@@ -1,10 +1,18 @@
 /**
  * The single owner of word levels. Saved words of each loaded language are
  * kept in memory so reads are synchronous; every change is written through
- * to the database and announced to subscribers.
+ * to the database and announced to subscribers. When the database cannot be
+ * read or written, the words are kept in memory for the session and the
+ * problem is reported (see storage.ts); levels change on the page all the same.
+ * Changes that could not be written are written again with the next change
+ * to their language. A language that could not be read is not written at all
+ * (that could undo stored words): its read is tried again on the next load or
+ * change, and once it works the stored words and the session's changes are
+ * merged and writing resumes.
  */
 import type { Level, VocabChange, VocabRow, WordLevel } from '../types';
-import { deleteWords, getWords, putWords } from './db';
+import { reportStorageProblem } from '../storage';
+import { DatabaseBlockedError, deleteWords, getWords, putWords } from './db';
 
 export interface Vocabulary {
   /** Read a language's saved words into memory. Idempotent; concurrent calls share one read. Must resolve before level() or saved() is used for that language. */
@@ -13,9 +21,9 @@ export interface Vocabulary {
   level(language: string, word: string): Level;
   /** The saved words (levels 1 and 2) of a loaded language. */
   saved(language: string): WordLevel[];
-  /** Set levels (0 forgets the word). Entries that do not change anything are skipped. Returns the previous levels of the entries that changed; undoSet() turns them into an undo. Notifies subscribers once if anything changed. Loads the language first if needed. */
+  /** Set levels (0 forgets the word). Entries that do not change anything are skipped. Returns the previous levels of the entries that changed; undoSet() turns them into an undo. Notifies subscribers once if anything changed. Loads the language first if needed. A change that cannot be stored is kept in memory and reported, not thrown. */
   set(language: string, entries: WordLevel[]): Promise<WordLevel[]>;
-  /** Store rows from an export file. Throws if the value is not an array; skips rows that are not a valid VocabRow. Returns the number stored. Notifies once per language. */
+  /** Store rows from an export file. Throws if the value is not an array; skips rows that are not a valid VocabRow. Returns the number stored (in memory only, when the database refuses them). Notifies once per language. */
   importRows(rows: unknown): Promise<number>;
   /** The rows of a loaded language, as an export file holds them. */
   exportRows(language: string): VocabRow[];
@@ -30,39 +38,87 @@ function isVocabRow(value: unknown): value is VocabRow {
 
 export function createVocabulary(): Vocabulary {
   const loaded = new Map<string, Map<string, Level>>();
-  const loading = new Map<string, Promise<void>>();
+  /** Reads in flight, by language. */
+  const reading = new Map<string, Promise<Map<string, Level>>>();
+  /** Languages whose saved words could not be read: their map holds only this session's changes. */
+  const unread = new Set<string>();
+  /** Per language, changes not stored yet (0 deletes the word). */
+  const unsaved = new Map<string, Map<string, Level>>();
   const listeners = new Set<(change: VocabChange) => void>();
 
   function notify(change: VocabChange): void {
     for (const listener of [...listeners]) listener(change);
   }
 
-  function load(language: string): Promise<void> {
-    let pending = loading.get(language);
+  /** The language's words in memory, read first when they are not (or could not be). */
+  function wordsOf(language: string): Promise<Map<string, Level>> {
+    const words = loaded.get(language);
+    if (words && !unread.has(language)) return Promise.resolve(words);
+    let pending = reading.get(language);
     if (!pending) {
-      pending = getWords(language).then(
-        (rows) => {
-          loaded.set(language, new Map(rows.map((row) => [row.word, row.level])));
-        },
-        (error: unknown) => {
-          loading.delete(language);
-          throw error;
-        },
-      );
-      loading.set(language, pending);
+      pending = read(language).finally(() => reading.delete(language));
+      reading.set(language, pending);
     }
     return pending;
   }
 
-  /** Write the entries to the database: levels 1 and 2 are stored, 0 is deleted. */
-  async function persist(language: string, entries: WordLevel[]): Promise<void> {
+  async function read(language: string): Promise<Map<string, Level>> {
+    const before = loaded.get(language);
+    let rows: VocabRow[];
+    try {
+      rows = await getWords(language);
+    } catch (error) {
+      if (!unread.has(language)) console.error('[hilight] could not read saved words:', error);
+      unread.add(language);
+      reportStorageProblem(error instanceof DatabaseBlockedError ? 'blocked' : 'unavailable');
+      const words = before ?? new Map<string, Level>();
+      loaded.set(language, words);
+      return words;
+    }
+    // The stored words, with this session's changes that are not stored yet on top.
+    const words = new Map(rows.map((row) => [row.word, row.level]));
+    apply(words, Array.from(unsaved.get(language) ?? [], ([word, level]) => ({ word, level })));
+    loaded.set(language, words);
+    if (unread.delete(language)) {
+      const shown = before ?? new Map<string, Level>();
+      const appeared = [...words].filter(([word, level]) => shown.get(word) !== level).map(([word, level]) => ({ word, level }));
+      await flush(language);
+      if (appeared.length > 0) notify({ language, entries: appeared });
+    }
+    return words;
+  }
+
+  function load(language: string): Promise<void> {
+    return wordsOf(language).then(() => undefined);
+  }
+
+  /** Note entries to be stored with the language's next write. */
+  function remember(language: string, entries: WordLevel[]): void {
+    let changes = unsaved.get(language);
+    if (!changes) unsaved.set(language, (changes = new Map()));
+    for (const { word, level } of entries) changes.set(word, level);
+  }
+
+  /** Write the language's unstored changes: levels 1 and 2 are stored, 0 is deleted. Nothing is written to a language that could not be read. A failure is reported, not thrown; the changes are kept for the next write. */
+  async function flush(language: string): Promise<void> {
+    const changes = unsaved.get(language);
+    if (!changes || changes.size === 0 || unread.has(language)) return;
+    const batch = [...changes];
     const rows: VocabRow[] = [];
     const forgotten: string[] = [];
-    for (const { word, level } of entries) {
+    for (const [word, level] of batch) {
       if (level === 0) forgotten.push(word);
       else rows.push({ language, word, level });
     }
-    await Promise.all([putWords(rows), deleteWords(language, forgotten)]);
+    try {
+      await Promise.all([putWords(rows), deleteWords(language, forgotten)]);
+    } catch (error) {
+      console.error('[hilight] could not save words:', error);
+      reportStorageProblem('words-not-saved');
+      return;
+    }
+    // A word changed again during the write is left for the next one.
+    for (const [word, level] of batch) if (changes.get(word) === level) changes.delete(word);
   }
 
   function apply(words: Map<string, Level>, entries: WordLevel[]): void {
@@ -84,9 +140,7 @@ export function createVocabulary(): Vocabulary {
     },
 
     async set(language, entries) {
-      await load(language);
-      const words = loaded.get(language);
-      if (!words) return [];
+      const words = await wordsOf(language);
 
       // A word given twice ends at its last level; its "before" is the level it had on entry.
       const changes = new Map<string, { before: Level; after: Level }>();
@@ -101,12 +155,8 @@ export function createVocabulary(): Vocabulary {
       const next = changed.map(([word, { after }]) => ({ word, level: after }));
       const previous = changed.map(([word, { before }]) => ({ word, level: before }));
       apply(words, next);
-      try {
-        await persist(language, next);
-      } catch (error) {
-        apply(words, previous);
-        throw error;
-      }
+      remember(language, next);
+      await flush(language);
       notify({ language, entries: next });
       return previous;
     },
@@ -124,13 +174,26 @@ export function createVocabulary(): Vocabulary {
 
       let stored = 0;
       for (const [language, languageRows] of byLanguage) {
+        const entries = languageRows.map(({ word, level }) => ({ word, level }));
         // A read in flight would otherwise miss the rows written below.
-        await loading.get(language);
-        await putWords(languageRows);
-        const words = loaded.get(language);
-        if (words) for (const row of languageRows) words.set(row.word, row.level);
+        await reading.get(language);
+        if (loaded.has(language)) {
+          apply(await wordsOf(language), entries);
+          remember(language, entries);
+          await flush(language);
+        } else {
+          try {
+            await putWords(languageRows);
+          } catch (error) {
+            console.error('[hilight] could not save imported words:', error);
+            reportStorageProblem('words-not-saved');
+            // Held in memory on top of the language's stored words, and written with its next change.
+            apply(await wordsOf(language), entries);
+            remember(language, entries);
+          }
+        }
         stored += languageRows.length;
-        notify({ language, entries: languageRows.map(({ word, level }) => ({ word, level })) });
+        notify({ language, entries });
       }
       return stored;
     },

@@ -4,6 +4,7 @@
  * forms the first time one is in use. The page follows through wordSplitting
  * (see actions.ts).
  */
+import { readStored, writeStored } from '../storage';
 import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../text/analysers/index';
 import { conversionEntries, planConversion } from '../vocab/convert';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
@@ -31,7 +32,7 @@ type Answer = 'yes' | 'no';
 
 function storedAnswers(): Record<string, Answer> {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(ANSWERS_KEY) ?? '{}');
+    const parsed: unknown = JSON.parse(readStored(ANSWERS_KEY) ?? '{}');
     if (typeof parsed !== 'object' || parsed === null) return {};
     return Object.fromEntries(Object.entries(parsed).filter((e): e is [string, Answer] => e[1] === 'yes' || e[1] === 'no'));
   } catch {
@@ -58,11 +59,8 @@ function saveTimings(language: string): void {
   if (!timing) return;
   // Added to what is stored now, so that another tab's timings are kept.
   analyserTimes.value = { ...analyserTimes.value, ...storedTimings(), [language]: timing };
-  try {
-    localStorage.setItem(ANALYSER_TIMINGS_KEY, JSON.stringify(analyserTimes.value));
-  } catch {
-    // Not kept (no space, or no permission): the number shows until the page is reloaded.
-  }
+  // Not kept when storage is refused: the number shows until the page is closed.
+  writeStored(ANALYSER_TIMINGS_KEY, JSON.stringify(analyserTimes.value));
 }
 
 /** Check whether the language's analyser file is stored on this device and record the answer. */
@@ -100,7 +98,7 @@ export function offerAnalyser(language: string): void {
 
 /** Keep the reader's answer, then load or unload the analyser to match it. */
 export function setAnalyserEnabled(language: string, enabled: boolean): void {
-  localStorage.setItem(ANSWERS_KEY, JSON.stringify({ ...storedAnswers(), [language]: enabled ? 'yes' : 'no' }));
+  writeStored(ANSWERS_KEY, JSON.stringify({ ...storedAnswers(), [language]: enabled ? 'yes' : 'no' }));
   if (enabled) {
     setHeld(language, false);
     void startAnalyser(language);
@@ -165,7 +163,7 @@ async function startAnalyser(language: string): Promise<void> {
 
 function convertedLanguages(): string[] {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(CONVERTED_KEY) ?? '[]');
+    const parsed: unknown = JSON.parse(readStored(CONVERTED_KEY) ?? '[]');
     return Array.isArray(parsed) ? parsed.filter((l): l is string => typeof l === 'string') : [];
   } catch {
     return [];
@@ -181,7 +179,7 @@ async function convertSavedWords(language: string): Promise<void> {
     const plan = planConversion(saved, language);
     const previous = plan.length > 0 ? await vocabulary.set(language, conversionEntries(plan, saved)) : [];
     // Read again: another tab may have converted a language meanwhile.
-    localStorage.setItem(CONVERTED_KEY, JSON.stringify([...convertedLanguages().filter((l) => l !== language), language]));
+    writeStored(CONVERTED_KEY, JSON.stringify([...convertedLanguages().filter((l) => l !== language), language]));
     if (previous.length > 0) {
       const words = plan.length === 1 ? 'word' : 'words';
       showUndo(

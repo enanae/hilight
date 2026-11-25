@@ -1,0 +1,136 @@
+// The vocabulary when the database fails to read or write for a while and then works again.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const db = vi.hoisted(() => ({
+  stored: new Map<string, number>(),
+  failReads: false,
+  failWrites: false,
+}));
+
+vi.mock('../src/vocab/db', () => {
+  const key = (language: string, word: string) => `${language}\n${word}`;
+  return {
+    DatabaseBlockedError: class extends Error {},
+    getWords: vi.fn(async (language: string) => {
+      if (db.failReads) throw new Error('read refused');
+      return [...db.stored]
+        .filter(([k]) => k.startsWith(`${language}\n`))
+        .map(([k, level]) => ({ language, word: k.slice(language.length + 1), level }));
+    }),
+    putWords: vi.fn(async (rows: { language: string; word: string; level: number }[]) => {
+      if (db.failWrites) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+      for (const row of rows) db.stored.set(key(row.language, row.word), row.level);
+    }),
+    deleteWords: vi.fn(async (language: string, words: string[]) => {
+      if (db.failWrites) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+      for (const word of words) db.stored.delete(key(language, word));
+    }),
+  };
+});
+
+const { createVocabulary } = await import('../src/vocab/vocabulary');
+const { putWords } = await import('../src/vocab/db');
+
+beforeEach(() => {
+  db.stored = new Map([
+    ['de\nalt', 2],
+    ['de\nhund', 1],
+    ['es\ncasa', 1],
+  ]);
+  db.failReads = false;
+  db.failWrites = false;
+  vi.mocked(putWords).mockClear();
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+
+describe('importing while the database refuses writes', () => {
+  it('keeps the language’s stored words beside the imported ones', async () => {
+    const vocab = createVocabulary();
+    db.failWrites = true;
+    expect(await vocab.importRows([{ language: 'de', word: 'neu', level: 1 }])).toBe(1);
+    db.failWrites = false;
+    await vocab.load('de');
+    expect(vocab.level('de', 'neu')).toBe(1);
+    expect(vocab.level('de', 'alt')).toBe(2);
+
+    // Marking a stored learning word known changes only that word.
+    expect(await vocab.set('de', [{ word: 'hund', level: 2 }])).toEqual([{ word: 'hund', level: 1 }]);
+    // The imported word that could not be written goes with the next change.
+    expect(db.stored.get('de\nneu')).toBe(1);
+    expect(db.stored.get('de\nalt')).toBe(2);
+  });
+});
+
+describe('writes that fail for a while', () => {
+  it('writes the earlier changes again with the next one, so none is lost', async () => {
+    const vocab = createVocabulary();
+    await vocab.load('es');
+    db.failWrites = true;
+    await vocab.set('es', [{ word: 'perro', level: 1 }, { word: 'casa', level: 0 }]);
+    db.failWrites = false;
+    await vocab.set('es', [{ word: 'gato', level: 2 }]);
+    expect([...db.stored].filter(([k]) => k.startsWith('es\n'))).toEqual([
+      ['es\nperro', 1],
+      ['es\ngato', 2],
+    ]);
+  });
+
+  it('keeps a later level over an earlier one that failed', async () => {
+    const vocab = createVocabulary();
+    await vocab.load('es');
+    db.failWrites = true;
+    await vocab.set('es', [{ word: 'perro', level: 1 }]);
+    await vocab.set('es', [{ word: 'perro', level: 2 }]);
+    db.failWrites = false;
+    await vocab.set('es', [{ word: 'gato', level: 1 }]);
+    expect(db.stored.get('es\nperro')).toBe(2);
+  });
+});
+
+describe('a read that fails for a while', () => {
+  it('writes nothing for that language until it is read, then merges and catches up', async () => {
+    const vocab = createVocabulary();
+    db.failReads = true;
+    await vocab.load('de');
+    await vocab.set('de', [{ word: 'neu', level: 1 }, { word: 'hund', level: 2 }]);
+    await vocab.set('de', [{ word: 'hund', level: 0 }]);
+    expect(vocab.level('de', 'neu')).toBe(1);
+    expect(putWords).not.toHaveBeenCalled();
+    expect(db.stored.get('de\nhund')).toBe(1);
+
+    db.failReads = false;
+    const heard = vi.fn();
+    vocab.subscribe(heard);
+    await vocab.load('de');
+    // The stored words are back, with the session's changes on top, and the changes are stored.
+    expect(vocab.saved('de')).toEqual([
+      { word: 'alt', level: 2 },
+      { word: 'neu', level: 1 },
+    ]);
+    expect(heard).toHaveBeenCalledWith({ language: 'de', entries: [{ word: 'alt', level: 2 }] });
+    expect([...db.stored].filter(([k]) => k.startsWith('de\n'))).toEqual([
+      ['de\nalt', 2],
+      ['de\nneu', 1],
+    ]);
+  });
+
+  it('tries the read again on the next change', async () => {
+    const vocab = createVocabulary();
+    db.failReads = true;
+    await vocab.set('de', [{ word: 'neu', level: 1 }]);
+    db.failReads = false;
+    await vocab.set('de', [{ word: 'alt', level: 1 }]);
+    expect(vocab.level('de', 'hund')).toBe(1);
+    expect(db.stored.get('de\nalt')).toBe(1);
+    expect(db.stored.get('de\nneu')).toBe(1);
+  });
+
+  it('does not stop writes to another language', async () => {
+    const vocab = createVocabulary();
+    db.failReads = true;
+    await vocab.load('de');
+    db.failReads = false;
+    await vocab.set('es', [{ word: 'perro', level: 2 }]);
+    expect(db.stored.get('es\nperro')).toBe(2);
+  });
+});

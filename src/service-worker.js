@@ -71,6 +71,10 @@ self.addEventListener('fetch', (event) => {
 });
 
 async function fromCache(key, request) {
-  const hit = await (await caches.open(CACHE)).match(key);
+  // A cache the browser refuses to read is skipped, so the page still loads online.
+  const hit = await caches
+    .open(CACHE)
+    .then((cache) => cache.match(key))
+    .catch(() => undefined);
   return hit ?? fetch(request);
 }

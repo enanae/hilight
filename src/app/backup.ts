@@ -4,12 +4,24 @@
  * where this one is. Device state (caches, the stored book, timings) is left
  * out. An older export file, a JSON array of word rows, also restores.
  */
+import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
 import type { Corrections } from '../text/corrections';
 import type { VocabRow } from '../types';
 import { countCorrections, mergeCorrections, parseAllCorrections } from './corrections';
-import { appLanguage, fontSize, FONT_SIZE, language, verticalText } from './state';
+import {
+  appLanguage,
+  BOOK_POSITIONS_KEY,
+  BOOK_POSITIONS_MAX,
+  fontSize,
+  FONT_SIZE,
+  isBookPosition,
+  language,
+  LANGUAGES,
+  verticalText,
+  type BookPosition,
+} from './state';
 
 export interface Backup {
   app: 'hilight';
@@ -96,12 +108,34 @@ function mergeBookLanguages(value: unknown): void {
   const merged = stored.map((e) => ({ book: e.book, language: restored.get(e.book) ?? e.language }));
   const known = new Set(stored.map((e) => e.book));
   for (const [book, language] of restored) if (!known.has(book)) merged.push({ book, language });
-  localStorage.setItem(BOOK_LANGUAGES_KEY, JSON.stringify(merged.slice(0, BOOK_LANGUAGES_MAX)));
+  writeStored(BOOK_LANGUAGES_KEY, JSON.stringify(merged.slice(0, BOOK_LANGUAGES_MAX)));
+}
+
+/** The entries isBookPosition accepts; the first entry for a book counts. */
+function cleanBookPositions(value: unknown): BookPosition[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const seen = new Set<string>();
+  const entries = value
+    .filter(isBookPosition)
+    .filter((e) => !seen.has(e.book) && seen.add(e.book))
+    .map((e) => ({ book: e.book, sectionIndex: e.sectionIndex, scrollFraction: e.scrollFraction }))
+    .slice(0, BOOK_POSITIONS_MAX);
+  return entries.length > 0 ? entries : undefined;
+}
+
+/** As mergeBookLanguages: a restored place replaces this device's for the same book, and other books keep theirs. */
+function mergeBookPositions(value: unknown): void {
+  const restored = new Map((value as BookPosition[]).map((e) => [e.book, e]));
+  const stored = cleanBookPositions(readJson(BOOK_POSITIONS_KEY)) ?? [];
+  const merged = stored.map((e) => restored.get(e.book) ?? e);
+  const known = new Set(stored.map((e) => e.book));
+  for (const [book, e] of restored) if (!known.has(book)) merged.push(e);
+  writeStored(BOOK_POSITIONS_KEY, JSON.stringify(merged.slice(0, BOOK_POSITIONS_MAX)));
 }
 
 function readJson(key: string): unknown {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? 'null') as unknown;
+    return JSON.parse(readStored(key) ?? 'null') as unknown;
   } catch {
     return undefined;
   }
@@ -112,8 +146,9 @@ function readJson(key: string): unknown {
  * it is backed up and restored. Left out on purpose:
  *   hilight-analyser-timings            how long this device took to start an analyser
  *   hilight-analysers-converted         see below
+ *   hilight-book-text-lengths           measured again from the book (see text-lengths.ts)
  *   hilight-deleted-definition-sources  housekeeping for this device's definition cache
- *   hilight-ref-split                   the layout of this screen
+ *   hilight-ref-split                   the width of the reference pane: the layout of this screen
  * The converted list says "this device's saved words were moved to the
  * analyser's keys". Restored words may be in either form, so each device
  * decides for itself: the move runs once on the first start of the analyser,
@@ -129,6 +164,7 @@ const SETTINGS: Setting[] = [
     merge: (v) => mergeCorrections(v as Record<string, Corrections>),
   },
   { name: 'bookLanguages', key: BOOK_LANGUAGES_KEY, format: 'json', clean: cleanBookLanguages, merge: mergeBookLanguages },
+  { name: 'bookPositions', key: BOOK_POSITIONS_KEY, format: 'json', clean: cleanBookPositions, merge: mergeBookPositions },
   { name: 'analysers', key: 'hilight-analysers', format: 'json', clean: (v) => cleanMap(v, (e) => (e === 'yes' || e === 'no' ? e : undefined)) },
   {
     // A restored address would send every lookup in that language to the server of whoever made the file.
@@ -188,7 +224,7 @@ async function importWords(rows: unknown[]): Promise<{ words: number; languages:
 
 function readSetting({ key, format }: Setting): unknown {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = readStored(key);
     if (raw === null) return undefined;
     return format === 'json' ? (JSON.parse(raw) as unknown) : raw;
   } catch {
@@ -202,7 +238,14 @@ export async function makeBackup(): Promise<Backup> {
     const value = setting.clean(readSetting(setting));
     if (value !== undefined) settings[setting.name] = value;
   }
-  const rows = await getAllWords();
+  // Memory holds the stored words with this session's changes on top, those the database refused included
+  // (a forgotten word too), so it is the whole list for each of the app's languages. Rows stored under
+  // other codes are kept as stored.
+  const codes = new Set<string>(LANGUAGES.map(({ code }) => code));
+  const stored = await getAllWords().catch(() => []);
+  const rows = stored.filter((row) => !codes.has(row.language));
+  await Promise.all([...codes].map((code) => vocabulary.load(code)));
+  for (const code of codes) rows.push(...vocabulary.exportRows(code));
   const words = rows.map(({ language, word, level }) => ({ language, word, level }));
   return { app: 'hilight', backup: 1, created: new Date().toISOString(), words, settings };
 }
@@ -210,9 +253,9 @@ export async function makeBackup(): Promise<Backup> {
 /**
  * Put a parsed file back: words are merged (a restored level replaces the
  * stored one for the same word, other words stay), corrections and the
- * books' languages are merged likewise (see their `merge`), each other
- * setting present in the file replaces the stored one, and custom dictionary
- * addresses are left out. Throws BackupError for a file that is neither.
+ * books' languages and reading places are merged likewise (see their
+ * `merge`), each other setting present in the file replaces the stored one,
+ * and custom dictionary addresses are left out. Throws BackupError for a file that is neither.
  */
 export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
   if (Array.isArray(data)) {
@@ -239,7 +282,7 @@ export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
     }
     try {
       if (setting.merge) setting.merge(value);
-      else localStorage.setItem(setting.key, setting.format === 'json' ? JSON.stringify(value) : String(value));
+      else writeStored(setting.key, setting.format === 'json' ? JSON.stringify(value) : String(value));
     } catch {
       continue;
     }
