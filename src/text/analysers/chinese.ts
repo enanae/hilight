@@ -20,12 +20,18 @@
  * Chinese entries on the traditional page, so asking for 電話 directly saves
  * the hop through the "see 電話" pointer on 电话.
  *
- * A single character gets no reading, gloss or lookup form. The dictionary
- * keeps one entry per character, and for characters with several readings or
- * variants it is often the wrong one: 了 comes out as liao4 "unofficial
- * variant of 瞭", 给 as ji3, 着 as zhuo2, and 说's traditional column is the
- * variant 説 rather than 說. Showing those would mislead more than help; the
- * online lookup lists all the readings instead.
+ * A single character takes its entry from a separate table instead
+ * (hanzi-table.ts, built from all of CC-CEDICT by
+ * scripts/build-hanzi-table.mjs), because lindera's dictionary keeps one entry
+ * per character and for characters with several readings it is often the
+ * wrong one: 了 comes out as liao4 "unofficial variant of 瞭", 给 as ji3, 着 as
+ * zhuo2. The table lists every reading, commonest first, so the gloss has one
+ * line per reading, pinyin and gloss separated by a tab (了: "le\t(completed
+ * action marker)" then "liǎo\tto finish"). The reading is set only when there
+ * is just one (我 wǒ), and the lookup form only when the character stands for
+ * one traditional character (着 → 著, but not 发, which is 發 or 髮). The
+ * table is its own chunk, loaded with the analyser; if it fails to load,
+ * single characters get nothing, and a character not in it gets nothing.
  *
  * Names are not in the dictionary, so 骆闻舟 comes out as 骆, 闻, 舟, each a
  * known single character.
@@ -122,9 +128,44 @@ export function glossOf(senseColumns: readonly string[]): string | undefined {
   return kept.length > 0 ? kept.join('; ') : undefined;
 }
 
-function wordToken(text: string, piece: LinderaPiece): Token {
+/** What the single-character table gives one character: the token fields it sets. */
+export interface HanziEntry {
+  /** One line per reading, `pinyin + '\t' + gloss`, commonest first. */
+  gloss: string;
+  /** The pinyin, only when the character has a single reading. */
+  reading?: string;
+  /** The traditional form, when it differs and is unambiguous. */
+  lookup?: string;
+}
+
+export type HanziTable = ReadonlyMap<string, HanziEntry>;
+
+/**
+ * Read the table's text (hanzi-table.ts): one row per character, tab-separated:
+ * the character, its traditional form or '', then pinyin and gloss per reading.
+ */
+export function parseHanziTable(text: string): HanziTable {
+  const table = new Map<string, HanziEntry>();
+  for (const row of text.split('\n')) {
+    const [key, lookup, ...fields] = row.split('\t');
+    if (!key || fields.length < 2) continue;
+    const lines: string[] = [];
+    for (let i = 0; i + 1 < fields.length; i += 2) lines.push(`${fields[i]}\t${fields[i + 1]}`);
+    const entry: HanziEntry = { gloss: lines.join('\n') };
+    if (lines.length === 1) entry.reading = fields[0]!;
+    if (lookup) entry.lookup = lookup;
+    table.set(key, entry);
+  }
+  return table;
+}
+
+function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefined): Token {
   const token: Token = { text, isWord: true, lemma: normalizeWord(text, 'zh') };
-  if (piece.is_unknown || [...text].length < 2) return token;
+  if ([...text].length === 1) {
+    const entry = table?.get(text);
+    return entry ? { ...token, ...entry } : token;
+  }
+  if (piece.is_unknown) return token;
   const pinyin = field(piece, 4);
   if (pinyin) token.reading = pinyinWithToneMarks(pinyin);
   const gloss = glossOf(piece.details.slice(7));
@@ -134,14 +175,18 @@ function wordToken(text: string, piece: LinderaPiece): Token {
   return token;
 }
 
-/** Turn lindera's pieces for a text into tokens that cover the text exactly, one per piece; text no piece covers becomes non-word tokens. */
-export function chineseTokens(text: string, pieces: readonly LinderaPiece[]): Token[] {
+/**
+ * Turn lindera's pieces for a text into tokens that cover the text exactly, one
+ * per piece; text no piece covers becomes non-word tokens. Single characters
+ * take their entry from `table` when given.
+ */
+export function chineseTokens(text: string, pieces: readonly LinderaPiece[], table?: HanziTable): Token[] {
   const tokens: Token[] = [];
   let position = 0;
   for (const { start, end, piece } of place(text, pieces)) {
     if (start > position) tokens.push({ text: text.slice(position, start), isWord: false });
     const pieceText = text.slice(start, end);
-    tokens.push(/\p{L}/u.test(pieceText) ? wordToken(pieceText, piece) : { text: pieceText, isWord: false });
+    tokens.push(/\p{L}/u.test(pieceText) ? wordToken(pieceText, piece, table) : { text: pieceText, isWord: false });
     position = end;
   }
   if (position < text.length) tokens.push({ text: text.slice(position), isWord: false });
@@ -149,16 +194,27 @@ export function chineseTokens(text: string, pieces: readonly LinderaPiece[]): To
 }
 
 /** An analyser over a lindera tokenizer. Each call frees lindera's token objects once read. */
-export function chineseAnalyser(tokenizer: LinderaTokenizer): Analyser {
+export function chineseAnalyser(tokenizer: LinderaTokenizer, table?: HanziTable): Analyser {
   return {
     tokenize(text) {
-      return chineseTokens(text, readPieces(tokenizer, text));
+      return chineseTokens(text, readPieces(tokenizer, text), table);
     },
   };
 }
 
+/** The single-character table, from its own chunk; undefined when it fails to load. */
+async function loadHanziTable(): Promise<HanziTable | undefined> {
+  try {
+    return parseHanziTable((await import('./hanzi-table')).default);
+  } catch (error) {
+    console.warn('Chinese character table did not load; single characters get no entry', error);
+    return undefined;
+  }
+}
+
 /** Download the dictionary (reporting progress), start lindera with it, and return the analyser. */
 export async function loadChinese(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
+  const tablePromise = loadHanziTable();
   const bytes = await download(wasmUrl, onProgress);
   const lindera = await import('lindera-wasm-cc-cedict-web');
   await lindera.default({ module_or_path: bytes });
@@ -167,5 +223,5 @@ export async function loadChinese(onProgress: (fraction: number) => void): Promi
   builder.setMode('normal');
   // build() consumes the builder, so only the tokenizer needs freeing.
   const tokenizer = builder.build();
-  return { analyser: chineseAnalyser(tokenizer), release: () => tokenizer.free() };
+  return { analyser: chineseAnalyser(tokenizer, await tablePromise), release: () => tokenizer.free() };
 }

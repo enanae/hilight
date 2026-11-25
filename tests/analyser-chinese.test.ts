@@ -1,15 +1,24 @@
 // @vitest-environment node
 import { TokenizerBuilder } from 'lindera-wasm-cc-cedict-nodejs';
-import { describe, expect, it } from 'vitest';
-import { chineseAnalyser, glossOf, pinyinWithToneMarks } from '../src/text/analysers/chinese';
+import { describe, expect, it, vi } from 'vitest';
+import { chineseAnalyser, glossOf, parseHanziTable, pinyinWithToneMarks } from '../src/text/analysers/chinese';
+import hanziTableText from '../src/text/analysers/hanzi-table';
 import type { LinderaTokenizer } from '../src/text/analysers/lindera';
+
+const { statSync } = await vi.importActual<{ statSync(path: string): { size: number } }>('node:fs');
 
 const builder = new TokenizerBuilder();
 builder.setDictionary('embedded://cc-cedict');
 builder.setMode('normal');
-const analyser = chineseAnalyser(builder.build() as unknown as LinderaTokenizer);
+const tokenizer = builder.build() as unknown as LinderaTokenizer;
+const analyser = chineseAnalyser(tokenizer);
+const table = parseHanziTable(hanziTableText);
+const withTable = chineseAnalyser(tokenizer, table);
 
 const words = (text: string) => analyser.tokenize(text).filter((t) => t.isWord);
+const word = (character: string) => withTable.tokenize(character).find((t) => t.isWord)!;
+const lines = (character: string) => word(character).gloss?.split('\n').map((line) => line.split('\t'));
+const pinyins = (character: string) => lines(character)?.map(([pinyin]) => pinyin);
 
 describe('chinese analyser', () => {
   it('gives pinyin, a gloss and the traditional form to known words of two or more characters', () => {
@@ -37,7 +46,7 @@ describe('chinese analyser', () => {
     });
   });
 
-  it('gives single characters no reading, gloss or lookup form', () => {
+  it('gives single characters no reading, gloss or lookup form without the table', () => {
     for (const token of words('他给我打了一个电话。').slice(0, -1)) {
       expect(token).toEqual({ text: token.text, isWord: true, lemma: token.text });
     }
@@ -64,6 +73,58 @@ describe('chinese analyser', () => {
     expect(tokens.filter((t) => !t.isWord).map((t) => t.text)).toEqual([' ', ' ', '15', '。']);
     expect(words(text).map((t) => [t.text, t.lemma])).toContainEqual(['Hello', 'hello']);
     expect(words(text).map((t) => t.text)).toContain('iPhone');
+  });
+});
+
+describe('single characters from the table', () => {
+  it('lists every reading, commonest first, each with a gloss', () => {
+    expect(pinyins('了')!.slice(0, 2)).toEqual(['le', 'liǎo']);
+    expect(pinyins('着')![0]).toBe('zhe');
+    expect(pinyins('着')).toEqual(expect.arrayContaining(['zhe', 'zháo', 'zhuó']));
+    expect(pinyins('好')).toEqual(['hǎo', 'hào']);
+    expect(pinyins('给')).toEqual(['gěi', 'jǐ']);
+    for (const character of ['了', '着', '好', '给', '行', '长']) {
+      for (const [, gloss] of lines(character)!) expect(gloss).toMatch(/\w/);
+    }
+    expect(lines('了')![0]).toEqual(['le', '(completed action marker)']);
+  });
+
+  it('sets the reading only when there is just one', () => {
+    expect(word('我')).toEqual({ text: '我', isWord: true, lemma: '我', reading: 'wǒ', gloss: 'wǒ\tI; me; my' });
+    expect(word('好').reading).toBeUndefined();
+  });
+
+  it('gives the traditional form when it is the only one', () => {
+    expect(word('着').lookup).toBe('著');
+    expect(word('给').lookup).toBe('給');
+    expect(word('说').lookup).toBe('說');
+    expect(word('好').lookup).toBeUndefined();
+    expect(word('发').lookup).toBeUndefined();
+    expect(word('發').lookup).toBeUndefined();
+  });
+
+  it('files traditional characters too', () => {
+    expect(pinyins('著')).toEqual(expect.arrayContaining(['zhe', 'zhù']));
+  });
+
+  it('leaves words of two or more characters as they were', () => {
+    expect(withTable.tokenize('电话').find((t) => t.isWord)).toEqual(words('电话')[0]);
+    expect(words('电话')[0]!.gloss).toBe('telephone; phone call; phone number');
+  });
+
+  it('gives a character outside the table nothing', () => {
+    const outside = '\u{2A6D6}';
+    expect(table.has(outside)).toBe(false);
+    for (const token of withTable.tokenize(outside).filter((t) => t.isWord)) {
+      expect(token.gloss).toBeUndefined();
+      expect(token.reading).toBeUndefined();
+    }
+    expect(chineseAnalyser(tokenizer, new Map()).tokenize('我').find((t) => t.isWord)).toEqual({ text: '我', isWord: true, lemma: '我' });
+  });
+
+  it('keeps the generated table under 1 MB', () => {
+    expect(statSync('src/text/analysers/hanzi-table.ts').size).toBeLessThan(1_000_000);
+    expect(table.size).toBeGreaterThan(10_000);
   });
 });
 

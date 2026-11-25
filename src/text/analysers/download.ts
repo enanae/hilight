@@ -70,7 +70,9 @@ async function store(url: string, bytes: Uint8Array): Promise<void> {
  * fetched and then stored. `onProgress` gets the downloaded fraction 0..1
  * when the server states the file's size; when it does not, or sends the
  * file compressed (so the stated size is not the size of what arrives),
- * nothing is reported.
+ * only the final 1 is reported. 1 is reported exactly once, when all bytes
+ * are in memory (before they are stored). A download that ends early throws
+ * and stores nothing.
  */
 export async function download(url: string, onProgress?: (fraction: number) => void): Promise<Uint8Array> {
   const cached = await readCached(url);
@@ -79,6 +81,8 @@ export async function download(url: string, onProgress?: (fraction: number) => v
     return cached;
   }
   const bytes = await fetchWhole(url, onProgress);
+  // Reported before storing, so callers can tell when the download part is over.
+  onProgress?.(1);
   await store(url, bytes);
   return bytes;
 }
@@ -88,7 +92,7 @@ async function fetchWhole(url: string, onProgress?: (fraction: number) => void):
   if (!response.ok) throw new Error(`Download of ${url} failed: HTTP ${response.status}`);
   const encoding = response.headers.get('Content-Encoding');
   const total = encoding && encoding !== 'identity' ? NaN : Number(response.headers.get('Content-Length'));
-  if (!onProgress || !response.body || !(total > 0)) return new Uint8Array(await response.arrayBuffer());
+  if (!onProgress || !response.body || !(total > 0)) return checkComplete(new Uint8Array(await response.arrayBuffer()), total);
 
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -98,13 +102,22 @@ async function fetchWhole(url: string, onProgress?: (fraction: number) => void):
     if (done) break;
     chunks.push(value);
     received += value.length;
-    onProgress(Math.min(1, received / total));
+    // 1 is left to download(), which reports it once the bytes are checked.
+    if (received < total) onProgress(received / total);
   }
   const bytes = new Uint8Array(received);
   let offset = 0;
   for (const chunk of chunks) {
     bytes.set(chunk, offset);
     offset += chunk.length;
+  }
+  return checkComplete(bytes, total);
+}
+
+/** The bytes, or an error when the server stated a size and fewer or more arrived (a cut connection must not be stored). */
+function checkComplete(bytes: Uint8Array, total: number): Uint8Array {
+  if (total > 0 && bytes.length !== total) {
+    throw new Error(`Download incomplete: received ${bytes.length} of ${total} bytes`);
   }
   return bytes;
 }

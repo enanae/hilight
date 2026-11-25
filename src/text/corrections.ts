@@ -1,0 +1,167 @@
+/**
+ * The reader's corrections to word splitting, per language: printed text
+ * that is one word (joins), printed words that are several words (splits),
+ * and printed words saved and looked up under another dictionary form
+ * (forms). tokenize() applies them to whatever the analyser or the browser's
+ * splitter returned. All texts are stored normalised (see normalizeWord).
+ */
+import type { Token } from './tokenizer';
+
+export interface Corrections {
+  /** Printed text that is one word: "骆闻舟", "ice cream". */
+  joins: string[];
+  /** A printed word and the words it is made of, which join to it. */
+  splits: { text: string; parts: string[] }[];
+  /** A printed word and the dictionary form it is saved and looked up under. */
+  forms: { printed: string; form: string }[];
+}
+
+const registry = new Map<string, Corrections>();
+
+function primaryTag(locale: string): string {
+  return locale.toLowerCase().split('-')[0] ?? '';
+}
+
+/** Use these corrections for a language (primary subtag, e.g. 'zh') from now on; null drops them. */
+export function setCorrections(language: string, corrections: Corrections | null): void {
+  const key = primaryTag(language);
+  if (corrections && !isEmpty(corrections)) registry.set(key, corrections);
+  else registry.delete(key);
+}
+
+/** The corrections registered for a locale's language, if any. */
+export function correctionsFor(locale: string): Corrections | undefined {
+  return registry.get(primaryTag(locale));
+}
+
+export function isEmpty(corrections: Corrections): boolean {
+  return corrections.joins.length === 0 && corrections.splits.length === 0 && corrections.forms.length === 0;
+}
+
+/** The corrections as lookup tables: joins by their first character, splits and forms by their text. */
+interface Index {
+  joins: Map<number, string[]>;
+  splits: Map<string, string[]>;
+  forms: Map<string, string>;
+}
+
+// Built once per Corrections object, since every block of every section is corrected.
+const indexes = new WeakMap<Corrections, Index>();
+
+function indexOf(corrections: Corrections): Index {
+  let index = indexes.get(corrections);
+  if (!index) {
+    const joins = new Map<number, string[]>();
+    for (const join of corrections.joins) {
+      const first = join.codePointAt(0);
+      if (first === undefined) continue;
+      joins.set(first, [...(joins.get(first) ?? []), join]);
+    }
+    index = {
+      joins,
+      splits: new Map(corrections.splits.map((split) => [split.text, split.parts])),
+      forms: new Map(corrections.forms.map((form) => [form.printed, form.form])),
+    };
+    indexes.set(corrections, index);
+  }
+  return index;
+}
+
+/**
+ * Apply the corrections in order: splits, then joins, then forms. `normalize`
+ * is the language's normalizeWord. Tokens still cover the text exactly; when
+ * nothing applies the input array itself is returned.
+ */
+export function applyCorrections(tokens: Token[], corrections: Corrections, normalize: (text: string) => string): Token[] {
+  if (isEmpty(corrections)) return tokens;
+  const index = indexOf(corrections);
+  let result = tokens;
+  if (index.splits.size > 0) {
+    result = replaceEach(result, (token) => {
+      const parts = token.isWord ? index.splits.get(normalize(token.text)) : undefined;
+      const pieces = parts && cut(token.text, parts, normalize);
+      return pieces ? pieces.map((text, i) => ({ text, isWord: true, lemma: parts[i]! })) : null;
+    });
+  }
+  if (index.joins.size > 0) result = join(result, index.joins, normalize);
+  if (index.forms.size > 0) {
+    result = replaceEach(result, (token) => {
+      const form = token.isWord ? index.forms.get(normalize(token.text)) : undefined;
+      if (form === undefined) return null;
+      const corrected: Token = { text: token.text, isWord: true, lemma: form };
+      if (token.reading) corrected.reading = token.reading;
+      return [corrected];
+    });
+  }
+  return result;
+}
+
+/** Replace each token by what `change` returns for it; null keeps it. The same array comes back when nothing changed. */
+function replaceEach(tokens: Token[], change: (token: Token) => Token[] | null): Token[] {
+  let result: Token[] | null = null;
+  tokens.forEach((token, i) => {
+    const replacement = change(token);
+    if (replacement) {
+      result ??= tokens.slice(0, i);
+      result.push(...replacement);
+    } else {
+      result?.push(token);
+    }
+  });
+  return result ?? tokens;
+}
+
+/** The printed word cut into pieces whose normalised forms are the parts, or null when it cannot be. */
+function cut(printed: string, parts: string[], normalize: (text: string) => string): string[] | null {
+  const chars = Array.from(printed);
+  const pieces: string[] = [];
+  let start = 0;
+  for (const part of parts.slice(0, -1)) {
+    let end = start + 1;
+    while (end < chars.length && normalize(chars.slice(start, end).join('')) !== part) end++;
+    if (end >= chars.length) return null;
+    pieces.push(chars.slice(start, end).join(''));
+    start = end;
+  }
+  const last = chars.slice(start).join('');
+  if (normalize(last) !== parts.at(-1)) return null;
+  pieces.push(last);
+  return pieces;
+}
+
+/**
+ * Join each run of tokens that starts and ends with a word and whose text is a
+ * join entry into one word; the longest entry wins. A run is extended only
+ * while its text is the start of some entry, so this stays linear in practice.
+ */
+function join(tokens: Token[], joins: Map<number, string[]>, normalize: (text: string) => string): Token[] {
+  let result: Token[] | null = null;
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]!;
+    const first = token.isWord ? normalize(token.text).codePointAt(0) : undefined;
+    const candidates = first === undefined ? undefined : joins.get(first);
+    let end = -1;
+    if (candidates) {
+      let text = token.text;
+      for (let j = i + 1; j < tokens.length; j++) {
+        const next = tokens[j]!;
+        text += next.text;
+        const key = normalize(text);
+        if (!candidates.some((candidate) => candidate.startsWith(key))) break;
+        if (next.isWord && candidates.includes(key)) end = j;
+      }
+    }
+    if (end < 0) {
+      result?.push(token);
+      continue;
+    }
+    result ??= tokens.slice(0, i);
+    const text = tokens
+      .slice(i, end + 1)
+      .map((t) => t.text)
+      .join('');
+    result.push({ text, isWord: true, lemma: normalize(text) });
+    i = end;
+  }
+  return result ?? tokens;
+}

@@ -70,6 +70,25 @@
  * 덤블도어에게 → 덤블도어; 맥고나걸 → 맥고나걸; 그루닝스 → 그루닝스. Ordinary
  * compounds ko-dic splits are saved whole too: 학교생활은 → 학교생활, 맨손으로
  * → 맨손, 韓國語를 → 韓國語.
+ *
+ * A compound saved whole often has no dictionary entry of its own, so the
+ * token also lists the words it is made of (`parts`), for looking those up
+ * instead: 이웃사람 → 이웃 + 사람, 학교생활은 → 학교 + 생활. Parts are given
+ * only when every piece of the stem is a word ko-dic knows, tagged as a noun,
+ * pronoun, numeral or root, at least two syllables long, and the stem does not
+ * look chopped as above; a dependent noun (것, 수) does not count. A word that
+ * goes on with 하다 or 되다 gets none. A name ko-dic happens to read as two
+ * real nouns (덤블도어 as 덤블 + 도어) cannot be told from a compound and gets
+ * parts too.
+ *
+ * Books sometimes print a word's Hanja straight after it as a gloss, with no
+ * space: 출창出窓을. ko-dic tags the Hanja as a noun, so it would join the
+ * stem and give 출창出窓, which no dictionary has. A piece written only in Hanja
+ * that comes after Hangul in the same word is left out of the lemma, so
+ * 출창出窓을 → 출창 and 결정決定했다 → 결정하다; the token's text still holds the
+ * Hanja. A word that starts with Hanja keeps it (韓國語를 → 韓國語). Hanja in
+ * brackets, 출창(出窓)을, is broken off by the brackets and is a word of its
+ * own (出窓).
  */
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
@@ -162,11 +181,15 @@ const CONTENT = new Set([...NOUNS, ...UNINFLECTED, 'XR', 'SL', 'SH', 'UNKNOWN'])
 const SWALLOWED = new Set(['이', '가', '은', '는', '을', '를', '의', '에', '도', '와', '과', '로', '네']);
 const isParticle = (tag: string) => tag.startsWith('J');
 
+/** Tags a piece needs to count as a dictionary word in a compound's parts. */
+const PART_TAGS = new Set(['NNG', 'NNP', 'NR', 'NP', 'XR']);
+
 /**
- * The lemma of a word whose stem lindera chopped into fragments, or undefined
- * when it was not chopped (see the rule at the top of this file).
+ * The lemma of a word whose stem lindera chopped into fragments, with the
+ * parts of a compound, or undefined when it was not chopped (see the rule at
+ * the top of this file).
  */
-function choppedLemma(pieces: readonly LinderaPiece[]): string | undefined {
+function choppedLemma(pieces: readonly LinderaPiece[]): { lemma: string; parts?: string[] } | undefined {
   // A verb stem, verb-forming suffix or ending; not an ending after a piece that takes none.
   const inflects = (i: number) => {
     const tag = headTag(pieces[i]!);
@@ -201,17 +224,36 @@ function choppedLemma(pieces: readonly LinderaPiece[]): string | undefined {
   const inner = stem.some((p, i) => i > 0 && i < stem.length - 1 && /^[JE]/.test(headTag(p)));
   const tail = [...stem[stem.length - 1]!.surface];
   const swallowed = tail.length > 1 && SWALLOWED.has(tail[tail.length - 1]!);
-  if ((short || inner || stranded) && start === 0 && last === pieces.length && swallowed) {
+  const chopped = short || inner || stranded;
+  if (chopped && start === 0 && last === pieces.length && swallowed) {
     lemma = lemma.slice(0, -tail[tail.length - 1]!.length);
   }
   const suffix = pieces[last] ? morphemes(pieces[last]!)[0] : undefined;
-  return suffix && VERB_SUFFIXES.has(suffix.tag) ? `${lemma}${suffix.surface}다` : lemma;
+  if (suffix && VERB_SUFFIXES.has(suffix.tag)) return { lemma: `${lemma}${suffix.surface}다` };
+  const isPart = (p: LinderaPiece) => !p.is_unknown && PART_TAGS.has(tagOf(p)) && [...p.surface].length >= 2;
+  if (chopped || stem.length < 2 || !stem.every(isPart)) return { lemma };
+  const parts = stem.map((p) => normalizeWord(p.surface, 'ko'));
+  return parts.join('') === normalizeWord(lemma, 'ko') ? { lemma, parts } : { lemma };
 }
 
-function runToken(text: string, pieces: readonly LinderaPiece[]): Token {
+const HANJA_ONLY = /^\p{Script=Han}+$/u;
+const HANGUL = /\p{Script=Hangul}/u;
+
+/** The pieces less any all-Hanja piece after Hangul: a gloss printed after the word (출창出窓을). */
+function withoutGloss(pieces: readonly LinderaPiece[]): readonly LinderaPiece[] {
+  const firstHangul = pieces.findIndex((p) => HANGUL.test(p.surface));
+  if (firstHangul < 0) return pieces;
+  return pieces.filter((p, i) => i <= firstHangul || !HANJA_ONLY.test(p.surface));
+}
+
+function runToken(text: string, printed: readonly LinderaPiece[]): Token {
   if (!/\p{L}/u.test(text)) return { text, isWord: false };
-  const lemma = choppedLemma(pieces) ?? koreanLemma(pieces.flatMap(morphemes)) ?? text;
-  return { text, isWord: true, lemma: normalizeWord(lemma, 'ko') };
+  const pieces = withoutGloss(printed);
+  const chopped = choppedLemma(pieces);
+  const lemma = chopped?.lemma ?? koreanLemma(pieces.flatMap(morphemes)) ?? text;
+  const token: Token = { text, isWord: true, lemma: normalizeWord(lemma, 'ko') };
+  if (chopped?.parts) token.parts = chopped.parts;
+  return token;
 }
 
 /**

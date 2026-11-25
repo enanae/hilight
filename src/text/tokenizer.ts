@@ -5,6 +5,7 @@
  * an analyser registered instead (see analysers/), which also supplies each
  * word's dictionary form.
  */
+import { applyCorrections, correctionsFor } from './corrections';
 
 export interface Token {
   text: string;
@@ -13,10 +14,16 @@ export interface Token {
   lemma?: string;
   /** How the printed form is read (Japanese: hiragana). */
   reading?: string;
-  /** A short definition that came with the analyser's dictionary. */
+  /**
+   * A short definition that came with the analyser's dictionary. A word with
+   * several entries (a Chinese character with several readings) has one line
+   * per entry, each starting with the entry's reading and a tab.
+   */
   gloss?: string;
   /** The form to ask the online dictionary for, when it differs from the saved key (Chinese: the traditional form). */
   lookup?: string;
+  /** The dictionary words a compound is made of (Korean 이웃사람: 이웃, 사람), looked up when the compound has no entry of its own. */
+  parts?: string[];
 }
 
 /** Splits one language's text into tokens. Tokens must cover the text exactly: their `text` values joined give the input. */
@@ -89,10 +96,17 @@ function elisionFor(locale: string): RegExp | null {
 
 /**
  * Split text into words and the gaps between them (spaces, punctuation),
- * with the language's analyser when one is registered. A word contains at
- * least one letter, so numbers are gaps.
+ * with the language's analyser when one is registered, then apply the
+ * reader's corrections for the language (see corrections.ts). A word
+ * contains at least one letter, so numbers are gaps.
  */
 export function tokenize(text: string, locale: string): Token[] {
+  const tokens = splitWords(text, locale);
+  const corrections = correctionsFor(locale);
+  return corrections ? applyCorrections(tokens, corrections, (word) => normalizeWord(word, locale)) : tokens;
+}
+
+function splitWords(text: string, locale: string): Token[] {
   const analyser = analysers.get(primaryTag(locale));
   if (analyser) return analyser.tokenize(text);
   const elision = elisionFor(locale);

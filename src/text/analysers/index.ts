@@ -17,6 +17,8 @@ export interface AnalyserInfo {
   name: string;
   /** size of the download in MB, one decimal */
   sizeMb: number;
+  /** memory the analyser holds while in use, in MB, rounded; measured by starting it in Node (2026-11) */
+  memoryMb: number;
   /** dictionary name and licence, for the credits */
   credit: string;
   /** one sentence for the reader on what the analyser changes, shown when asking whether to download it */
@@ -45,6 +47,7 @@ const ENTRIES = new Map<string, Entry>([
         language: 'ja',
         name: 'Japanese',
         sizeMb: 17.8,
+        memoryMb: 115,
         credit: 'IPADIC dictionary (Nara Institute of Science and Technology, IPADIC licence), via lindera (MIT licence)',
         benefit: 'With it, verbs and adjectives are recognised as whole words and looked up by their dictionary form.',
       },
@@ -59,6 +62,7 @@ const ENTRIES = new Map<string, Entry>([
         language: 'ko',
         name: 'Korean',
         sizeMb: 37.6,
+        memoryMb: 300,
         credit: 'mecab-ko-dic dictionary (Yongwoon Lee and Yungho Yu, Apache licence 2.0), via lindera (MIT licence)',
         benefit: 'With it, a word and the particles or endings attached to it count as one word, looked up by its dictionary form.',
       },
@@ -73,6 +77,7 @@ const ENTRIES = new Map<string, Entry>([
         language: 'zh',
         name: 'Chinese',
         sizeMb: 12.4,
+        memoryMb: 75,
         credit: 'CC-CEDICT dictionary (MDBG, CC BY-SA 4.0), via lindera (MIT licence)',
         benefit: 'With it, words are split by a Chinese dictionary, and pinyin and a short definition appear at once, without a network request.',
       },
@@ -83,6 +88,18 @@ const ENTRIES = new Map<string, Entry>([
 
 const loaded = new Map<string, LoadedAnalyser>();
 const loading = new Map<string, { promise: Promise<void>; listeners: Set<(fraction: number) => void> }>();
+/** Languages whose analyser finished loading at some point in this page's life. */
+const started = new Set<string>();
+const timings = new Map<string, AnalyserTimings>();
+
+export interface AnalyserTimings {
+  /** ms from the call until the file was in memory */
+  downloadMs: number;
+  /** ms from then until the WASM was compiled and the dictionary ready */
+  startMs: number;
+  /** whether the file was already on this device before loading */
+  cached: boolean;
+}
 
 /** The analyser available for a language, or null. */
 export function analyserFor(language: string): AnalyserInfo | null {
@@ -91,6 +108,20 @@ export function analyserFor(language: string): AnalyserInfo | null {
 
 export function isAnalyserLoaded(language: string): boolean {
   return loaded.has(language);
+}
+
+/**
+ * Whether the language's analyser has finished loading at any point in this
+ * page's life. Stays true after unloading: the page cannot free the WASM
+ * memory, only a reload does.
+ */
+export function analyserWasStarted(language: string): boolean {
+  return started.has(language);
+}
+
+/** How long the last successful load of the language's analyser took in this page, or null. */
+export function analyserTimings(language: string): AnalyserTimings | null {
+  return timings.get(language) ?? null;
 }
 
 /**
@@ -112,13 +143,26 @@ export function loadAnalyser(language: string, onProgress?: (fraction: number) =
   if (!entry) return Promise.reject(new Error(`No analyser for language "${language}"`));
 
   const listeners = new Set<(fraction: number) => void>(onProgress ? [onProgress] : []);
+  const begin = performance.now();
+  // Asked before loading starts and not awaited until it is done, so it delays nothing.
+  const wasStored = isDownloaded(entry.url);
+  let downloadedAt: number | null = null;
   const promise = entry
-    .load((fraction) => listeners.forEach((listener) => listener(fraction)))
-    .then((result) => {
+    .load((fraction) => {
+      if (fraction >= 1 && downloadedAt === null) downloadedAt = performance.now();
+      listeners.forEach((listener) => listener(fraction));
+    })
+    .then(async (result) => {
+      const end = performance.now();
+      // Settled long ago; awaited before the checks so nothing can change between them and the registration.
+      const cached = await wasStored;
       if (loading.get(language)?.promise !== promise) {
         result.release();
         throw new Error(`The ${entry.info.name} analyser was unloaded while loading`);
       }
+      const split = downloadedAt ?? end;
+      timings.set(language, { downloadMs: split - begin, startMs: end - split, cached });
+      started.add(language);
       loaded.set(language, result);
       setAnalyser(language, result.analyser);
     })

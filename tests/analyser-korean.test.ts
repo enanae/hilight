@@ -120,6 +120,33 @@ describe('korean analyser', () => {
     expect(summary('韓國語를')).toEqual([['韓國語를', '韓國語']]);
   });
 
+  it('saves a word with a Hanja gloss after it under the Hangul word', () => {
+    const cases: [string, string][] = [
+      ['출창出窓', '출창'],
+      ['출창出窓을', '출창'],
+      ['결정決定했다', '결정하다'],
+      ['한국어韓國語를', '한국어'],
+      ['학교學校에서', '학교'],
+      ['韓國語를', '韓國語'],
+    ];
+    for (const [word, lemma] of cases) expect(summary(word), word).toEqual([[word, lemma]]);
+    const text = '그는 출창出窓을 열고 학교學校에서 결정決定했다.';
+    expect(analyser.tokenize(text).map((t) => t.text).join('')).toBe(text);
+    expect(summary(text)).toEqual([
+      ['그는', '그'],
+      ['출창出窓을', '출창'],
+      ['열고', '열다'],
+      ['학교學校에서', '학교'],
+      ['결정決定했다', '결정하다'],
+    ]);
+    // The brackets break the word, so the bracketed Hanja is a word of its own.
+    expect(summary('출창(出窓)을')).toEqual([
+      ['출창', '출창'],
+      ['出窓', '出窓'],
+      ['을', '을'],
+    ]);
+  });
+
   it('saves a name ko-dic chopped into fragments as printed', () => {
     const cases: [string, string][] = [
       ['더즐리', '더즐리'],
@@ -203,6 +230,40 @@ describe('korean analyser', () => {
       ['책을', '책'],
       ['읽었습니다', '읽다'],
     ]);
+  });
+
+  it('lists the words a compound saved whole is made of', () => {
+    const partsOf = (word: string) => words(word)[0]?.parts;
+    expect(partsOf('이웃사람')).toEqual(['이웃', '사람']);
+    expect(partsOf('학교생활은')).toEqual(['학교', '생활']);
+    for (const word of ['해그리드가', '해그리드의', '더즐리', '해리의', '맥고나걸', '비밀이', '맨손으로', '공부했다', '가서', '학생입니다']) {
+      expect(partsOf(word), word).toBeUndefined();
+    }
+    // ko-dic reads this name as two real nouns, 덤블 + 도어, like a compound.
+    expect(partsOf('덤블도어는')).toEqual(['덤블', '도어']);
+  });
+
+  it('gives no parts when a piece is short, unknown or a dependent noun, or the word goes on with 하다', () => {
+    const piece = (surface: string, tag: string, byte: number, is_unknown = false) => ({
+      surface,
+      details: [tag, '*', '*', surface, '*', '*', '*', '*'],
+      byte_start: byte,
+      byte_end: byte + surface.length * 3,
+      is_unknown,
+    });
+    const tokenOf = (pieces: ReturnType<typeof piece>[]) =>
+      koreanTokens(pieces.map((p) => p.surface).join(''), pieces)[0]!;
+    expect(tokenOf([piece('학교', 'NNG', 0), piece('생활', 'NNG', 6)])).toEqual({
+      text: '학교생활',
+      isWord: true,
+      lemma: '학교생활',
+      parts: ['학교', '생활'],
+    });
+    expect(tokenOf([piece('해', 'NNG', 0), piece('그리드', 'NNG', 3)]).parts).toBeUndefined();
+    expect(tokenOf([piece('학교', 'NNG', 0), piece('생활', 'NNG', 6, true)]).parts).toBeUndefined();
+    expect(tokenOf([piece('학교', 'NNG', 0), piece('생활', 'NNB', 6)]).parts).toBeUndefined();
+    const verb = tokenOf([piece('학교', 'NNG', 0), piece('생활', 'NNG', 6), piece('하', 'XSV', 12), piece('다', 'EF', 15)]);
+    expect([verb.lemma, verb.parts]).toEqual(['학교생활하다', undefined]);
   });
 
   it('covers text that no piece covers', () => {

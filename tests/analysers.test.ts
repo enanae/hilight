@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LoadedAnalyser } from '../src/text/analysers';
-import { analyserFor, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../src/text/analysers';
+import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../src/text/analysers';
 import { download, isDownloaded, pruneDownloads, removeDownload } from '../src/text/analysers/download';
 import { loadJapanese } from '../src/text/analysers/japanese';
 import { hasAnalyser, tokenize, type Analyser } from '../src/text/tokenizer';
@@ -98,6 +98,42 @@ describe('loadAnalyser', () => {
   });
 });
 
+describe('start-up timings and memory', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('splits the time at the first progress of 1 and says whether the file was stored', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(0);
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => now);
+    const cache = fakeCaches();
+    cache.cache.match.mockImplementation(async () => new Response(new Uint8Array(1)));
+    loader.mockImplementation(async (onProgress) => {
+      now = 300;
+      onProgress(1);
+      onProgress(1);
+      now = 2400;
+      return { analyser: fake, release: vi.fn() };
+    });
+    await loadAnalyser('ja');
+    expect(analyserTimings('ja')).toEqual({ downloadMs: 300, startMs: 2100, cached: true });
+    expect(analyserWasStarted('ja')).toBe(true);
+  });
+
+  it('keeps the memory flag after unloading', async () => {
+    const { finish } = controlledLoad();
+    const loading = loadAnalyser('ja');
+    finish(true);
+    await loading;
+    unloadAnalyser('ja');
+    expect(analyserWasStarted('ja')).toBe(true);
+  });
+});
+
 describe('unloadAnalyser', () => {
   it('goes back to the browser splitter and releases the analyser', async () => {
     const { finish, release } = controlledLoad();
@@ -136,13 +172,13 @@ describe('download', () => {
     expect(progress).toEqual([0.3, 0.8, 1]);
   });
 
-  it('reports nothing when the size is not stated or the file comes compressed', async () => {
+  it('reports only the final 1 when the size is not stated or the file comes compressed', async () => {
     const progress: number[] = [];
     respond([4, 4], {});
     expect(await download('/file.wasm', (fraction) => progress.push(fraction))).toHaveLength(8);
     respond([4, 4], { 'Content-Length': '3', 'Content-Encoding': 'gzip' });
     expect(await download('/file.wasm', (fraction) => progress.push(fraction))).toHaveLength(8);
-    expect(progress).toEqual([]);
+    expect(progress).toEqual([1, 1]);
   });
 
   it('rejects on an HTTP error', async () => {
@@ -203,6 +239,60 @@ describe('stored downloads', () => {
     files.set('http://localhost/assets/old-999.wasm', new Uint8Array(1));
     await pruneDownloads([URL_A]);
     expect([...files.keys()]).toEqual([URL_A]);
+  });
+
+  it('rejects and stores nothing when the body stream errors, and a later good response is stored', async () => {
+    const { files } = fakeCaches();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => {
+        let sent = false;
+        const body = new ReadableStream<Uint8Array>({
+          pull(controller) {
+            if (sent) controller.error(new Error('connection lost'));
+            else controller.enqueue(new Uint8Array(4));
+            sent = true;
+          },
+        });
+        return new Response(body, { headers: { 'Content-Length': '10' } });
+      }),
+    );
+    const progress: number[] = [];
+    await expect(download(URL_A, (fraction) => progress.push(fraction))).rejects.toThrow('connection lost');
+    expect(files.size).toBe(0);
+    expect(progress).not.toContain(1);
+
+    fetchOnce();
+    expect(await download(URL_A)).toHaveLength(3);
+    expect(files.has(URL_A)).toBe(true);
+  });
+
+  it('rejects and stores nothing when fewer bytes arrive than Content-Length states', async () => {
+    const { files } = fakeCaches();
+    for (const withProgress of [true, false]) {
+      vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array(6), { headers: { 'Content-Length': '10' } })));
+      const progress: number[] = [];
+      await expect(download(URL_A, withProgress ? (fraction) => progress.push(fraction) : undefined)).rejects.toThrow('incomplete');
+      expect(progress).not.toContain(1);
+    }
+    expect(files.size).toBe(0);
+  });
+
+  it('reports progress 1 once when cached, fetched with a known size, and fetched without one', async () => {
+    fakeCaches();
+    const seen: number[][] = [];
+    const run = async () => {
+      const progress: number[] = [];
+      await download(URL_A, (fraction) => progress.push(fraction));
+      seen.push(progress);
+    };
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array(4), { headers: { 'Content-Length': '4' } })));
+    await run();
+    await run(); // now cached
+    await removeDownload(URL_A);
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array(4))));
+    await run();
+    expect(seen).toEqual([[1], [1], [1]]);
   });
 
   it('works without the Cache API: fetches each time and reports nothing stored', async () => {
