@@ -1,6 +1,8 @@
-/* Word spans, coloured by data-level, and the review focus ring. The line
-   goes on the block-end side: under the word, or left of it in vertical text,
-   away from the furigana. */
+/* Word spans, marked by data-level, and the outlines of the pressed word and
+   the review focus. Marks take no room: no padding, border or margin, only a
+   text decoration or a background, so marking a word never moves a glyph.
+   The states differ in shape: unknown a line, learning a tint, known nothing,
+   a name dots. */
 .book-content {
   -webkit-tap-highlight-color: var(--tap-highlight);
   -webkit-touch-callout: none;
@@ -9,67 +11,120 @@
 }
 #hilight-book .hl-word {
   cursor: pointer;
-  border-radius: 2px;
-  transition: background-color var(--dur-fast) ease;
-  padding: 1px var(--space-1);
   color: var(--text) !important;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  text-decoration: none;
+  background: none no-repeat;
+  /* A word that wraps onto the next line is marked on each piece. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
-/* The levels differ in shape as well as colour: unknown is tinted and
-   underlined, learning has a dashed line and no tint, known has no mark. The
-   line is 2 px for every level, so a word that changes level does not move. */
-#hilight-book .hl-word[data-level="0"] {
-  background-color: var(--unknown-bg);
-  border-block-end: 2px solid var(--unknown-line);
+
+/* Latin, Greek, Cyrillic, Korean, Arabic: a line under the word that skips
+   descenders; a tint over the word's lower 60 %. */
+#hilight-book .hl-word[data-level='0'] {
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: var(--unknown-line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  text-decoration-skip-ink: auto;
 }
-#hilight-book .hl-word[data-level="1"] {
-  background-color: transparent;
-  border-block-end: 2px dashed var(--learning);
+#hilight-book .hl-word[data-level='1'] {
+  background-image: linear-gradient(var(--learning-bg), var(--learning-bg));
+  background-size: 100% 60%;
+  background-position: 0 100%;
 }
-#hilight-book .hl-word[data-level="2"] {
-  background-color: transparent;
-  border-block-end: 2px solid transparent;
+/* Clear of the dots below Arabic letters. */
+#hilight-book .hl-word:lang(ar) {
+  text-underline-offset: 0.4em;
 }
-/* A name is set aside whatever its level: no tint, no line, slightly muted
-   text, so that on a phone it is not taken for a learning word's dashed line. */
+/* A name is set aside whatever its level: dots, the text's own colour. */
 #hilight-book .hl-word[data-name] {
-  background-color: transparent;
-  border-block-end: 2px solid transparent;
-  color: var(--text-muted) !important;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--name);
+  text-decoration-thickness: 1px;
+  background-image: none;
   cursor: default;
 }
-/* A grammar word (a Japanese particle) has no mark at all; the line stays 2 px so nothing moves. */
+/* A grammar word (a Japanese particle) has no mark at all. */
 #hilight-book .hl-word[data-grammar] {
-  background-color: transparent;
-  border-block-end: 2px solid transparent;
+  text-decoration: none;
+  background-image: none;
   cursor: default;
 }
+
+/* Chinese and Japanese have no spaces between words, so the line and the
+   tint stop 0.1em short of each end: neighbouring words show a break. Drawn
+   as backgrounds, since a text decoration runs on across the gap. */
+#hilight-book .hl-word:is(:lang(zh), :lang(ja))[data-level='0'] {
+  text-decoration: none;
+  background-image: linear-gradient(var(--unknown-line), var(--unknown-line));
+  background-size: calc(100% - 0.2em) 1.5px;
+  background-position: 50% 100%;
+}
+#hilight-book .hl-word:is(:lang(zh), :lang(ja))[data-level='1'] {
+  background-size: calc(100% - 0.2em) 60%;
+  background-position: 50% 100%;
+}
+#hilight-book .hl-word:is(:lang(zh), :lang(ja))[data-name] {
+  text-decoration: none;
+  background-image: repeating-linear-gradient(to right, var(--name) 0 1px, transparent 1px 3px);
+  background-size: calc(100% - 0.2em) 1px;
+  background-position: 50% 100%;
+}
+#hilight-book .hl-word:is(:lang(zh), :lang(ja))[data-grammar] {
+  background-image: none;
+}
+
+/* Vertical text: the line beside the column on its left, away from the
+   furigana; the tint over the column's width. */
+:host([data-writing='vertical-rl']) #hilight-book .hl-word[data-level='0'] {
+  text-decoration: none;
+  background-image: linear-gradient(var(--unknown-line), var(--unknown-line));
+  background-size: 1.5px calc(100% - 0.2em);
+  background-position: 0 50%;
+}
+:host([data-writing='vertical-rl']) #hilight-book .hl-word[data-level='1'] {
+  background-size: 100% calc(100% - 0.2em);
+  background-position: 50% 50%;
+}
+:host([data-writing='vertical-rl']) #hilight-book .hl-word[data-name] {
+  text-decoration: none;
+  background-image: repeating-linear-gradient(to bottom, var(--name) 0 1px, transparent 1px 3px);
+  background-size: 1px calc(100% - 0.2em);
+  background-position: 0 50%;
+}
+:host([data-writing='vertical-rl']) #hilight-book .hl-word[data-grammar] {
+  background-image: none;
+}
+
+/* The reader's setting "Mark unknown words" off: only learning words are marked. */
+:host([data-unknown='hide']) #hilight-book .hl-word[data-level='0']:not([data-name]) {
+  text-decoration: none;
+  background-image: none;
+}
+
 .hl-word:hover {
   filter: brightness(1.2);
 }
-.hl-word:active {
-  transform: scale(0.97);
-}
+/* The word in focus in review. */
 .hl-word.hl-focused {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-  box-shadow: 0 0 8px var(--focus-glow);
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
 }
-/* The word whose definition is open (or loading). A dashed outline on all
-   sides, so it shows the same in vertical text; the review ring wins. */
+/* The word whose definition is open (or loading); the review outline wins. */
 .hl-word.hl-pressed:not(.hl-focused) {
-  outline: 2px dashed var(--text);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
 /* The app's focus ring does not reach into the shadow root: the book's links get their own. */
 .book-content :focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-}
-@media (prefers-reduced-motion: reduce) {
-  #hilight-book .hl-word {
-    transition: none;
-  }
-  .hl-word:active {
-    transform: none;
-  }
 }

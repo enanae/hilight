@@ -1,12 +1,34 @@
-import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { getDictionarySetting, setDictionarySetting } from '../../dictionary/settings';
+import { createSectionView, type SectionView } from '../../reader/section-view';
 import { analyserFor } from '../../text/analysers/index';
 import { reader } from '../actions';
 import { analyserAnswer, analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../analysers';
-import { FONT_SIZE, LANGUAGES, analyserDownloaded, analyserHeld, analyserTimes, fontSize, fontSample, language, languageName, modal, verticalText, type AnalyserState, type AnalyserTiming } from '../state';
+import {
+  FONT_SIZE,
+  LANGUAGES,
+  LINE_SPACINGS,
+  analyserDownloaded,
+  analyserHeld,
+  analyserTimes,
+  fontSize,
+  fontSample,
+  justify,
+  language,
+  languageName,
+  lineSpacing,
+  markUnknown,
+  modal,
+  verticalText,
+  type AnalyserState,
+  type AnalyserTiming,
+  type Justify,
+  type LineSpacing,
+} from '../state';
 import { CorrectionSettings } from './CorrectionSettings';
 import { LanguageSelect } from './Header';
 import { Modal } from './Modal';
+import { ThemeChoice } from './ThemeChoice';
 
 const SAVED_FLASH_MS = 600;
 
@@ -32,6 +54,7 @@ export function SettingsModal() {
       </div>
       <div class="settings-section">
         <h3>Reading</h3>
+        <ThemeChoice />
         <label class="settings-label">
           Font size: <span>{fontSize.value}px</span>
           <input
@@ -44,9 +67,29 @@ export function SettingsModal() {
             onInput={(e) => (fontSize.value = Number(e.currentTarget.value))}
           />
         </label>
-        <div class="font-preview" lang={sample.lang} dir={sample.dir} style={{ fontSize: `${fontSize.value}px` }}>
-          {sample.text}
-        </div>
+        <FontPreview text={sample.text} lang={sample.lang} dir={sample.dir} />
+        <label class="settings-label">
+          Line spacing
+          <select class="input-full" value={lineSpacing.value} onChange={(e) => (lineSpacing.value = e.currentTarget.value as LineSpacing)}>
+            <option value="tight">Tight</option>
+            <option value="normal">Normal</option>
+            <option value="loose">Loose</option>
+          </select>
+        </label>
+        <label class="settings-label">
+          Justify text
+          <select class="input-full" value={justify.value} onChange={(e) => (justify.value = e.currentTarget.value as Justify)}>
+            <option value="auto">Automatic</option>
+            <option value="on">On</option>
+            <option value="off">Off</option>
+          </select>
+        </label>
+        <p class="hint">Automatic: ragged lines on a phone, justified on a wider screen. Chinese and Japanese are always justified.</p>
+        <label class="settings-label settings-check">
+          <input type="checkbox" role="switch" checked={markUnknown.value} onChange={(e) => (markUnknown.value = e.currentTarget.checked)} />
+          Mark unknown words
+        </label>
+        <p class="hint">Off: only words you are learning are marked. A tap or long-press still works on every word.</p>
         <label class="settings-label settings-check">
           <input
             type="checkbox"
@@ -64,6 +107,29 @@ export function SettingsModal() {
       <CorrectionSettings />
       <DictionarySettings key={language.value} languageCode={language.value} languageName={languageName(language.value)} onSaved={close} />
     </Modal>
+  );
+}
+
+/** The sample sentence set as the book is: the book's own stylesheet in a shadow root, with the reader's size and line spacing. */
+function FontPreview({ text, lang, dir }: { text: string; lang: string; dir: 'ltr' | 'rtl' }) {
+  const host = useRef<HTMLDivElement>(null);
+  const view = useRef<SectionView | null>(null);
+  useLayoutEffect(() => {
+    view.current ??= createSectionView(host.current!);
+    const { content } = view.current;
+    content.lang = lang;
+    content.dir = dir;
+    const p = content.ownerDocument.createElement('p');
+    p.textContent = text;
+    content.replaceChildren(p);
+  }, [text, lang, dir]);
+  return (
+    <div
+      ref={host}
+      class="font-preview"
+      data-preview=""
+      style={{ '--hl-font-size': `${fontSize.value}px`, '--hl-line-factor': String(LINE_SPACINGS[lineSpacing.value]) }}
+    />
   );
 }
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BackupError, describeRestore, makeBackup, restoreBackup } from '../src/app/backup';
 import { correctionList, corrections } from '../src/app/corrections';
-import { fontSize, language, verticalText } from '../src/app/state';
+import { FONT_SIZE, fontSize, justify, language, lineSpacing, markUnknown, theme, verticalText } from '../src/app/state';
 import { putLemmas } from '../src/vocab/db';
 import { vocabulary } from '../src/vocab/vocabulary';
 
@@ -16,8 +16,12 @@ async function freshProfile(): Promise<void> {
     await vocabulary.set(lang, vocabulary.saved(lang).map((w) => ({ word: w.word, level: 0 })));
   }
   localStorage.clear();
-  fontSize.value = 16;
+  fontSize.value = FONT_SIZE.default;
+  lineSpacing.value = 'normal';
+  justify.value = 'auto';
+  markUnknown.value = true;
   verticalText.value = 'off';
+  theme.value = 'system';
   language.value = 'en';
   localStorage.clear();
 }
@@ -38,8 +42,12 @@ describe('a backup', () => {
     localStorage.setItem('hilight-dict-settings', JSON.stringify({ fr: { provider: 'custom', urlTemplate: 'https://x/{word}' } }));
     localStorage.setItem('hilight-book-languages', JSON.stringify([{ book: 'Libro\nAutora', language: 'es' }]));
     localStorage.setItem('hilight-book-positions', JSON.stringify([{ book: 'Libro\nAutora', sectionIndex: 3, scrollFraction: 0.25 }]));
-    localStorage.setItem('hilight-font-size', '20');
+    localStorage.setItem('hilight-text-size', '20');
     localStorage.setItem('hilight-vertical', 'book');
+    localStorage.setItem('hilight-theme', 'sepia');
+    localStorage.setItem('hilight-line-spacing', 'loose');
+    localStorage.setItem('hilight-justify', 'off');
+    localStorage.setItem('hilight-mark-unknown', 'off');
     localStorage.setItem('hilight-lang', 'fr');
 
     const backup = await makeBackup();
@@ -52,7 +60,20 @@ describe('a backup', () => {
       { language: 'es', word: 'perro', level: 2 },
     ]);
     expect(Object.keys(backup.settings).sort()).toEqual(
-      ['analysers', 'bookLanguages', 'bookPositions', 'corrections', 'dictionaries', 'fontSize', 'language', 'verticalText'],
+      [
+        'analysers',
+        'bookLanguages',
+        'bookPositions',
+        'corrections',
+        'dictionaries',
+        'fontSize',
+        'justify',
+        'language',
+        'lineSpacing',
+        'markUnknown',
+        'theme',
+        'verticalText',
+      ],
     );
     expect(backup.settings.corrections).toEqual(CORRECTIONS);
     expect(backup.settings.bookPositions).toEqual([{ book: 'Libro\nAutora', sectionIndex: 3, scrollFraction: 0.25 }]);
@@ -79,8 +100,12 @@ describe('a backup', () => {
     await vocabulary.set('ko', [{ word: '대학생', level: 2 }]);
     localStorage.setItem('hilight-corrections', JSON.stringify(CORRECTIONS));
     localStorage.setItem('hilight-analysers', JSON.stringify({ es: 'yes' }));
-    localStorage.setItem('hilight-font-size', '20');
+    localStorage.setItem('hilight-text-size', '20');
     localStorage.setItem('hilight-vertical', 'book');
+    localStorage.setItem('hilight-theme', 'dark');
+    localStorage.setItem('hilight-line-spacing', 'tight');
+    localStorage.setItem('hilight-justify', 'on');
+    localStorage.setItem('hilight-mark-unknown', 'off');
     localStorage.setItem('hilight-lang', 'ko');
     const before = await makeBackup();
     const file = JSON.parse(JSON.stringify(before)) as unknown;
@@ -97,6 +122,10 @@ describe('a backup', () => {
     expect(JSON.parse(localStorage.getItem('hilight-analysers') ?? 'null')).toEqual({ es: 'yes' });
     expect(fontSize.value).toBe(20);
     expect(verticalText.value).toBe('book');
+    expect(theme.value).toBe('dark');
+    expect(lineSpacing.value).toBe('tight');
+    expect(justify.value).toBe('on');
+    expect(markUnknown.value).toBe(false);
     expect(localStorage.getItem('hilight-lang')).toBe('ko');
 
     expect(summary).toMatchObject({ kind: 'backup', words: 3, languages: 2, corrections: 4, reload: true });
@@ -136,6 +165,7 @@ describe('a backup', () => {
         dictionaries: { es: { urlTemplate: 7 }, fr: { urlTemplate: 'https://x/{word}' } },
         fontSize: 'huge',
         verticalText: 'sideways',
+        theme: 'neon',
         unknownSetting: 1,
       },
       extra: true,
@@ -146,8 +176,9 @@ describe('a backup', () => {
     expect(JSON.parse(localStorage.getItem('hilight-book-languages') ?? 'null')).toEqual([{ book: 'A', language: 'es' }]);
     expect(localStorage.getItem('hilight-dict-settings')).toBeNull();
     expect(localStorage.getItem('hilight-corrections')).toBeNull();
-    expect(localStorage.getItem('hilight-font-size')).toBeNull();
+    expect(localStorage.getItem('hilight-text-size')).toBeNull();
     expect(localStorage.getItem('hilight-vertical')).toBeNull();
+    expect(localStorage.getItem('hilight-theme')).toBeNull();
     expect(localStorage.length).toBe(2);
   });
 

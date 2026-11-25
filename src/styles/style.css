@@ -15,6 +15,13 @@ html, body {
   line-height: 1.5;
 }
 
+/* The browser's own controls take the accent; color-scheme (theme-tokens.css) does the rest. */
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  accent-color: var(--accent);
+}
+
 #app {
   display: flex;
   flex-direction: column;
@@ -50,7 +57,6 @@ html, body {
   font-weight: 800;
   letter-spacing: -0.5px;
   color: var(--accent);
-  text-shadow: 0 0 12px var(--accent-glow);
   line-height: 1.1;
 }
 
@@ -182,9 +188,9 @@ html, body {
   font-weight: 600;
 }
 
-/* The counts carry the words' marks (book-words.css): tint and line, dashed line, nothing. */
-.stat-unknown { color: var(--unknown); background: var(--unknown-bg); border-bottom-color: var(--unknown); }
-.stat-learning { color: var(--learning); background: transparent; border-bottom: 2px dashed var(--learning); }
+/* The counts carry the words' marks (book-words.css): a line, a tint, nothing. */
+.stat-unknown { color: var(--unknown); background: transparent; border-bottom-color: var(--unknown-line); }
+.stat-learning { color: var(--learning); background: var(--learning-bg); }
 .stat-known { color: var(--known); background: transparent; }
 .stat-saved { color: var(--text-muted); background: var(--surface-hover); }
 .stat-analyser { color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -262,26 +268,24 @@ html, body {
 
 .demo-word {
   display: inline-block;
-  padding: var(--space-1) var(--space-4);
-  border-radius: 3px;
-  font-weight: 600;
-  font-size: var(--text-base);
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  color: var(--text);
 }
 
+/* The words' marks in the book (book-words.css): a line, a tint over the lower part, nothing. */
 .demo-unknown {
-  background: var(--unknown-bg);
-  border-bottom: 2px solid var(--unknown);
-  color: var(--unknown);
+  text-decoration: underline solid var(--unknown-line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
 }
 
 .demo-learning {
-  background: var(--learning-bg);
-  border-bottom: 2px solid var(--learning);
-  color: var(--learning);
+  background: linear-gradient(var(--learning-bg), var(--learning-bg)) 0 100% / 100% 60% no-repeat;
 }
 
 .demo-known {
-  color: var(--text-muted);
+  color: var(--text);
 }
 
 .hint-secondary {
@@ -469,7 +473,7 @@ html, body {
   flex: 1;
   min-height: 0; /* allow flex child to shrink below content size */
   overflow: hidden;
-  background: var(--surface-raised);
+  background: var(--bg);
 }
 
 /* The element that scrolls the book; the reader renders into it. */
@@ -634,6 +638,11 @@ html, body {
   transform: translateX(-100%);
   transition: transform var(--dur-panel) ease;
   pointer-events: none;
+}
+
+/* A closed panel's shadow would show at the screen's edge on a light page. */
+.toc-panel:not(.open) {
+  box-shadow: none;
 }
 
 .toc-panel.open {
@@ -895,6 +904,57 @@ button.toc-toggle:hover {
   margin-bottom: var(--space-4);
 }
 
+/* The colour scheme: four options in a row; the chosen one has its radio dot, bold text and an accent edge. */
+.theme-choice {
+  border: none;
+  margin-bottom: var(--space-6);
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-4);
+}
+
+/* Two classes, to win over .modal-body label. */
+.theme-options .theme-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  margin: 0;
+  padding: var(--space-4) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: var(--text-md);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.theme-options .theme-option:hover {
+  border-color: var(--border-control);
+}
+
+.theme-options .theme-option:has(input:checked) {
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.theme-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 24px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-book);
+  font-size: var(--text-base);
+}
+
 .analyser-row + .analyser-row {
   margin-top: var(--space-5);
 }
@@ -970,12 +1030,11 @@ button.toc-toggle:hover {
   font-weight: 600;
   cursor: pointer;
   font-size: var(--text-base);
-  transition: filter var(--dur-fast), box-shadow var(--dur-fast), opacity var(--dur-fast);
+  transition: background var(--dur-fast), opacity var(--dur-fast);
 }
 
-.btn-primary:hover {
-  filter: brightness(1.15);
-  box-shadow: 0 0 16px var(--accent-glow);
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-fill-hover);
 }
 
 .btn-primary:disabled {
@@ -1800,6 +1859,10 @@ button.toc-toggle:hover {
 }
 .word-fix > .word-fix-buttons > .word-fix-toggle {
   margin-top: 0;
+}
+/* The popup is the raised surface itself: its buttons stand out on the plain one. */
+.hl-popup .btn-secondary {
+  background: var(--surface);
 }
 /* "This is a name" under "No definition found". */
 .hl-popup-name {

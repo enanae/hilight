@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { reader, toggleFocusMode } from '../actions';
-import { focusMode, fontSize, modal, panel, referenceOpen, referenceSplit, togglePanel } from '../state';
+import { LINE_SPACINGS, focusMode, fontSize, justify, lineSpacing, markUnknown, modal, panel, referenceOpen, referenceSplit, togglePanel } from '../state';
 import { AnalyserProgress, BottomBar } from './BottomBar';
 import { ReferencePane } from './ReferencePane';
 import { Toolbar } from './Toolbar';
@@ -64,13 +64,14 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
       <div
         id="reader-content-area"
         class={referenceOpen.value ? 'reader-content-area ref-open' : 'reader-content-area'}
-        style={{ '--hl-font-size': `${fontSize.value}px` }}
+        style={{ '--hl-font-size': `${fontSize.value}px`, '--hl-line-factor': String(LINE_SPACINGS[lineSpacing.value]) }}
       >
         <div class="main-reader-pane" style={split === null ? undefined : { flex: `0 0 ${split * 100}%` }}>
           <div class="epub-viewer">
             {/* Focused by a click in the text, so that Shift+Tab goes from there to the toolbar; not a Tab stop of its own. */}
             <div ref={scroller} class="epub-scroller" tabIndex={-1}>
-              <div ref={host} />
+              {/* The book's stylesheet reads the reader's settings from these (book-theme.css, book-words.css). */}
+              <div ref={host} data-unknown={markUnknown.value ? undefined : 'hide'} data-justify={justify.value === 'auto' ? undefined : justify.value} />
             </div>
             <div class={reader.busy.value ? 'hl-loading-overlay visible' : 'hl-loading-overlay'} aria-hidden="true">
               <div class="hl-loading-spinner" />

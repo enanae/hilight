@@ -102,6 +102,8 @@ export interface Reader {
 type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number };
 
 const SCREEN_OVERLAP_PX = 40;
+/** The empty margin at the screen's left and right edges in vertical text. */
+const VERTICAL_MARGIN_PX = 32;
 /** How far one line of a mouse wheel scrolls vertical text. */
 const WHEEL_LINE_PX = 40;
 /** Scroll positions this close to an end count as at the end. */
@@ -205,6 +207,8 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     const { scroller, host } = mounted;
     // writing-mode on the scroller makes it scroll sideways from the right edge; the host and the shadow root inherit it.
     scroller.style.writingMode = vertical.value ? 'vertical-rl' : '';
+    // Columns end short of the screen's edges, not cut off at them.
+    scroller.style.left = scroller.style.right = vertical.value ? `${VERTICAL_MARGIN_PX}px` : '';
     if (vertical.value) host.dataset.writing = 'vertical-rl';
     else delete host.dataset.writing;
   }
@@ -500,7 +504,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
         scroller.removeEventListener('scroll', onScroll);
         resized?.disconnect();
         scroller.removeEventListener('wheel', onWheel);
-        scroller.style.writingMode = '';
+        scroller.style.writingMode = scroller.style.left = scroller.style.right = '';
         delete host.dataset.writing;
         cancelAnimationFrame(frame);
         stopGestures();

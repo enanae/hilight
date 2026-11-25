@@ -88,10 +88,14 @@ function fingerOnWord(content: HTMLElement, span: HTMLElement, x: number, y: num
   const root = content.getRootNode() as Document | ShadowRoot;
   if (typeof root.elementFromPoint !== 'function') return true;
   const d = TAP_TOLERANCE_PX;
-  for (const [dx, dy] of [[-d, 0], [d, 0], [0, -d], [0, d]] as const) {
-    const element = root.elementFromPoint(x + dx, y + dy);
-    const other = element && content.contains(element) ? wordAt(element) : null;
-    if (other && other !== span) return false;
+  // Words are found by hit testing, which misses the last pixel or so of a word's box, so the
+  // points looked at lie up to twice the tolerance away; a word found counts when its box is within it.
+  for (const step of [d, 2 * d]) {
+    for (const [dx, dy] of [[-step, 0], [step, 0], [0, -step], [0, step]] as const) {
+      const element = root.elementFromPoint(x + dx, y + dy);
+      const other = element && content.contains(element) ? wordAt(element) : null;
+      if (other && other !== span && [...other.getClientRects()].some((r) => inBox(r, x, y, d))) return false;
+    }
   }
   return true;
 }

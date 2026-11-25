@@ -13,6 +13,8 @@ async function setVerticalSetting(page, on) {
   }
   const row = await page.waitFor(() => {
     const label = [...document.querySelectorAll('.modal label')].find((l) => l.textContent.includes('top to bottom'));
+    // Below the reading settings: scrolled into the dialog's view before it is tapped.
+    label?.scrollIntoView({ block: 'center' });
     return label ? { ...window.__e2e.rect(label), checked: label.querySelector('input').checked } : null;
   }, { message: 'the vertical text setting in Settings' });
   if (row.checked !== on) await page.click(row.x, row.y);

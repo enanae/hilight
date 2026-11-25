@@ -102,26 +102,73 @@ export function chooseBookLanguage(input: {
   return { language: input.current, source: 'current' };
 }
 
-export const FONT_SIZE = { min: 12, max: 24, default: 16 };
+export const FONT_SIZE = { min: 12, max: 24, default: 18 };
+/**
+ * The book's size as the reader chose it. Stored once it differs from the
+ * default (or was stored before), so that a reader who never chose follows a
+ * new default. Earlier versions wrote their size under hilight-font-size at
+ * every start, their default of 16 included: a 16 there says nothing and
+ * gives way to the default, any other size there was chosen and is kept.
+ */
+export const FONT_SIZE_KEY = 'hilight-text-size';
+const OLD_FONT_SIZE_KEY = 'hilight-font-size';
+const OLD_FONT_SIZE_DEFAULT = 16;
 
 function storedNumber(key: string, fallback: number, min: number, max: number): number {
   const value = Number.parseFloat(readStored(key) ?? '');
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 }
 
+function storedFontSize(): number {
+  const { min, max, default: fallback } = FONT_SIZE;
+  if (readStored(FONT_SIZE_KEY) !== null) return storedNumber(FONT_SIZE_KEY, fallback, min, max);
+  const old = storedNumber(OLD_FONT_SIZE_KEY, fallback, min, max);
+  return old === OLD_FONT_SIZE_DEFAULT ? fallback : old;
+}
+
+/** The reader's line spacing: a factor on each script's line height (see book-theme.css). */
+export const LINE_SPACINGS = { tight: 0.9, normal: 1, loose: 1.15 } as const;
+export type LineSpacing = keyof typeof LINE_SPACINGS;
+export const isLineSpacing = (value: unknown): value is LineSpacing => typeof value === 'string' && Object.hasOwn(LINE_SPACINGS, value);
+/** 'auto': ragged on phones, justified from 600 px wide, Chinese and Japanese always justified. */
+export const JUSTIFY_CHOICES = ['auto', 'on', 'off'] as const;
+export type Justify = (typeof JUSTIFY_CHOICES)[number];
+export const isJustify = (value: unknown): value is Justify => JUSTIFY_CHOICES.includes(value as Justify);
+
 // ─── Settings, kept in localStorage ──────────────────────────────────
 
 /** The language of the open book; vocabulary and lookups are per language. Change it with changeLanguage(). */
 export const language = signal(readStored('hilight-lang') ?? 'en');
-export const fontSize = signal(storedNumber('hilight-font-size', FONT_SIZE.default, FONT_SIZE.min, FONT_SIZE.max));
+export const fontSize = signal(storedFontSize());
+const storedSpacing = readStored('hilight-line-spacing');
+export const lineSpacing = signal<LineSpacing>(isLineSpacing(storedSpacing) ? storedSpacing : 'normal');
+const storedJustify = readStored('hilight-justify');
+export const justify = signal<Justify>(isJustify(storedJustify) ? storedJustify : 'auto');
+/** Off: only learning words are marked in the book; every word still answers a tap. */
+export const markUnknown = signal(readStored('hilight-mark-unknown') !== 'off');
 /** Share of the width the book gets while the reference pane is open. */
 export const referenceSplit = signal(storedNumber('hilight-ref-split', 0.5, 0.25, 0.75));
 /** 'book': show a book set top to bottom that way (see Book.vertical); 'off': always in horizontal lines. */
 export const verticalText = signal<'book' | 'off'>(readStored('hilight-vertical') === 'book' ? 'book' : 'off');
 
+/** 'system' follows the device between light and dark (see theme.ts). */
+export const THEMES = ['system', 'light', 'sepia', 'dark'] as const;
+export type Theme = (typeof THEMES)[number];
+export const THEME_KEY = 'hilight-theme';
+export const isTheme = (value: unknown): value is Theme => THEMES.includes(value as Theme);
+const storedTheme = readStored(THEME_KEY);
+export const theme = signal<Theme>(isTheme(storedTheme) ? storedTheme : 'system');
+
 effect(() => void writeStored('hilight-lang', language.value));
 effect(() => void writeStored('hilight-vertical', verticalText.value));
-effect(() => void writeStored('hilight-font-size', String(fontSize.value)));
+effect(() => void writeStored(THEME_KEY, theme.value));
+effect(() => {
+  const size = fontSize.value;
+  if (size !== FONT_SIZE.default || readStored(FONT_SIZE_KEY) !== null) writeStored(FONT_SIZE_KEY, String(size));
+});
+effect(() => void writeStored('hilight-line-spacing', lineSpacing.value));
+effect(() => void writeStored('hilight-justify', justify.value));
+effect(() => void writeStored('hilight-mark-unknown', markUnknown.value ? 'on' : 'off'));
 effect(() => void writeStored('hilight-ref-split', referenceSplit.value.toFixed(3)));
 
 // ─── The language chosen for each book, kept in localStorage ────────

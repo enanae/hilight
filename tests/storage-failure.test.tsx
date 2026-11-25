@@ -81,7 +81,7 @@ describe('localStorage refused', () => {
     refuseLocalStorage();
     const { state } = await freshModules();
     expect(state.language.value).toBe('en');
-    expect(state.fontSize.value).toBe(16);
+    expect(state.fontSize.value).toBe(state.FONT_SIZE.default);
 
     state.fontSize.value = 20;
     state.language.value = 'es';

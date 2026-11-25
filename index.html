@@ -7,14 +7,25 @@
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="apple-touch-icon" href="/icon-180.png" />
-  <meta name="theme-color" content="#12121a" />
+  <!-- The status bar for System until the app sets the chosen scheme's colour (src/app/theme.ts). -->
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1a1e" />
+  <script>
+    // The colour scheme before the first paint, as src/app/theme.ts sets it from then on; tests/theme.test.ts runs this against it.
+    (function () {
+      var choice = null;
+      try { choice = localStorage.getItem('hilight-theme'); } catch (e) {}
+      if (choice !== 'light' && choice !== 'sepia' && choice !== 'dark') choice = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', choice);
+    })();
+  </script>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="hilight" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Literata:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet" />
 </head>
 <body>
   <div id="app"></div>

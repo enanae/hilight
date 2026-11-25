@@ -20,17 +20,18 @@ Dark, light and sepia, and "System", which follows the device between dark and l
 | `--text` | `#dedad2` | `#1f1d1a` | `#3b3126` |
 | `--text-muted` | `#9b978f` | `#6b665e` | `#6e6152` |
 | `--border` | `#2f2f35` | `#e3dfd6` | `#dccfb2` |
-| `--border-control` | `#6c6a72` | `#9a958c` | `#9c8e78` |
-| `--accent` | `#a58cf0` | `#6d4fd1` | `#6e4aa8` |
+| `--border-control` | `#706e76` | `#8d877d` | `#8b7c66` |
+| `--accent` | `#a58cf0` | `#6849cf` | `#6b48a3` |
 | `--accent-fill` (white text on it) | `#6f52d9` | `#5b3fc0` | `#5d3d94` |
-| `--unknown` (line) | `#9d86e9` | `#7c5cd6` | `#7d5fb8` |
+| `--unknown` (as text, in counts) | `#a48feb` | `#6d4ad1` | `#6849a5` |
+| `--unknown-line` (the line under a word) | `--unknown` at 60 % | `#7c5cd6` at 55 % | `#7d5fb8` at 60 % |
 | `--learning-bg` (tint) | `#4a3c1c` | `#fbe3a0` | `#e8cf8a` |
-| `--learning` (counts, badges) | `#e0b040` | `#9a6a00` | `#8a5f12` |
-| `--known` (counts, badges) | `#5cc497` | `#2f8a5f` | `#4f7a4a` |
+| `--learning` (counts, badges) | `#e0b040` | `#865c00` | `#76510f` |
+| `--known` (counts, badges) | `#5cc497` | `#27714e` | `#41643d` |
 | `--name` (dotted line) | `#77736c` | `#a8a296` | `#a89a80` |
-| `--danger` | `#f07a6e` | `#c0362c` | `#a8382c` |
+| `--danger` | `#f07a6e` | `#b8342a` | `#a2362a` |
 
-Text on its background is at least 4.5 to 1 in every scheme, muted text included. Learning is amber, not blue: violet and blue look alike to readers with red-green colour blindness, and amber differs from violet in lightness as well as hue.
+Text on its background is at least 4.5 to 1 in every scheme, muted text included, measured for every pair that occurs; several colours were darkened from the first proposal to reach it. The line under an unknown word is not text and is kept lighter than the count's colour, since most words on a new page carry it. Learning is amber, not blue: violet and blue look alike to readers with red-green colour blindness, and amber differs from violet in lightness as well as hue.
 
 Shadow: dark `0 8px 24px rgba(0,0,0,.45)`; light and sepia `0 6px 20px rgba(40,30,10,.12)`.
 

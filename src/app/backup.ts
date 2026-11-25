@@ -16,11 +16,23 @@ import {
   BOOK_POSITIONS_MAX,
   fontSize,
   FONT_SIZE,
+  FONT_SIZE_KEY,
   isBookPosition,
+  isJustify,
+  isLineSpacing,
+  isTheme,
+  justify,
   language,
   LANGUAGES,
+  lineSpacing,
+  markUnknown,
+  theme,
+  THEME_KEY,
   verticalText,
   type BookPosition,
+  type Justify,
+  type LineSpacing,
+  type Theme,
 } from './state';
 
 export interface Backup {
@@ -148,6 +160,7 @@ function readJson(key: string): unknown {
  *   hilight-analysers-converted         see below
  *   hilight-book-text-lengths           measured again from the book (see text-lengths.ts)
  *   hilight-deleted-definition-sources  housekeeping for this device's definition cache
+ *   hilight-font-size                   the size as earlier versions kept it, read only when hilight-text-size is missing
  *   hilight-ref-split                   the width of the reference pane: the layout of this screen
  * The converted list says "this device's saved words were moved to the
  * analyser's keys". Restored words may be in either form, so each device
@@ -181,7 +194,7 @@ const SETTINGS: Setting[] = [
   },
   {
     name: 'fontSize',
-    key: 'hilight-font-size',
+    key: FONT_SIZE_KEY,
     format: 'text',
     clean: (v) => {
       const n = typeof v === 'string' ? Number.parseFloat(v) : v;
@@ -198,6 +211,42 @@ const SETTINGS: Setting[] = [
     clean: (v) => (v === 'book' || v === 'off' ? v : undefined),
     apply: (v) => {
       verticalText.value = v as 'book' | 'off';
+    },
+  },
+  {
+    name: 'lineSpacing',
+    key: 'hilight-line-spacing',
+    format: 'text',
+    clean: (v) => (isLineSpacing(v) ? v : undefined),
+    apply: (v) => {
+      lineSpacing.value = v as LineSpacing;
+    },
+  },
+  {
+    name: 'justify',
+    key: 'hilight-justify',
+    format: 'text',
+    clean: (v) => (isJustify(v) ? v : undefined),
+    apply: (v) => {
+      justify.value = v as Justify;
+    },
+  },
+  {
+    name: 'markUnknown',
+    key: 'hilight-mark-unknown',
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      markUnknown.value = v === 'on';
+    },
+  },
+  {
+    name: 'theme',
+    key: THEME_KEY,
+    format: 'text',
+    clean: (v) => (isTheme(v) ? v : undefined),
+    apply: (v) => {
+      theme.value = v as Theme;
     },
   },
   {

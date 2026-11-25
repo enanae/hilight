@@ -72,7 +72,7 @@ describe('App', () => {
     const slider = dialog.querySelector<HTMLInputElement>('input[type="range"]')!;
     fireEvent.input(slider, { target: { value: '20' } });
     expect(fontSize.value).toBe(20);
-    expect(dialog.querySelector<HTMLElement>('.font-preview')?.style.fontSize).toBe('20px');
+    expect(dialog.querySelector<HTMLElement>('.font-preview')?.style.getPropertyValue('--hl-font-size')).toBe('20px');
   });
 
   it('shows the book language first in the settings dialog, and changing it calls changeLanguage', async () => {
@@ -147,7 +147,8 @@ describe('App', () => {
     language.value = 'ar';
     act(() => void (modal.value = 'settings'));
     const dialog = await screen.findByRole('dialog', { name: 'Settings' });
-    const preview = dialog.querySelector<HTMLElement>('.font-preview')!;
+    // Set in the book's own stylesheet, inside the preview's shadow root.
+    const preview = dialog.querySelector<HTMLElement>('.font-preview')!.shadowRoot!.querySelector<HTMLElement>('.book-content')!;
     expect(preview.lang).toBe('ar');
     expect(preview.dir).toBe('rtl');
     expect(preview.textContent).toBe(fontSample('ar').text);

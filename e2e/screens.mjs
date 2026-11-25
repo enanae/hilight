@@ -6,6 +6,7 @@
  *
  *   npm run screens -- [--out <dir>] [--book-es <epub>] [--book-ja <epub>] [--book-zh <epub>] [--book-ar <epub>]
  *                      [--live-dictionary] [--no-fonts] [--reuse] [--only <scene,...>] [--sizes phone,desktop]
+ *                      [--theme light|sepia|dark]
  *
  * --out              where to write (default e2e/.artifacts/screens): <out>/phone/, <out>/desktop/, <out>/index.md
  * --book-xx          a real epub for that language's states, read where it is; else the generated test books
@@ -14,6 +15,7 @@
  * --reuse            serve the last e2e build (e2e/.artifacts/build) without building
  * --only             only these scenes (see SCENES), for trying one out
  * --sizes            only these sizes
+ * --theme            the colour scheme, stored before the app loads; else System, which is light in headless Chrome
  *
  * Google Fonts are let through unless --no-fonts: the real typeface is the point of the review.
  * A state that cannot be reached is skipped and listed with the reason in index.md.
@@ -32,7 +34,8 @@ import { writeBooks } from './fixtures/books.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(E2E, '..');
-const BUILD = join(E2E, '.artifacts', 'build');
+// HILIGHT_BUILD_DIR lets several runs build side by side without overwriting each other's files.
+const BUILD = process.env.HILIGHT_BUILD_DIR || join(E2E, '.artifacts', 'build');
 const BASE = '/hilight/';
 const SCENE_TIMEOUT_MS = 180_000;
 /** The Chinese and Japanese word data are large files: their download and start may take a while. */
@@ -41,7 +44,7 @@ const ANALYSER_TIMEOUT_MS = 150_000;
 // ─── Arguments ─────────────────────────────────────────────────────────
 
 function parseArgs(argv) {
-  const options = { out: join(E2E, '.artifacts', 'screens'), books: {}, live: false, fonts: true, reuse: false, only: null, sizes: null };
+  const options = { out: join(E2E, '.artifacts', 'screens'), books: {}, live: false, fonts: true, reuse: false, only: null, sizes: null, theme: null };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     const value = () => {
@@ -56,6 +59,10 @@ function parseArgs(argv) {
     else if (arg === '--reuse') options.reuse = true;
     else if (arg === '--only') options.only = value().split(',');
     else if (arg === '--sizes') options.sizes = value().split(',');
+    else if (arg === '--theme') {
+      options.theme = value();
+      if (!['light', 'sepia', 'dark'].includes(options.theme)) throw new Error('--theme: light, sepia or dark');
+    }
     else throw new Error(`unknown argument ${arg}`);
   }
   for (const [lang, path] of Object.entries(options.books)) if (!existsSync(path)) throw new Error(`--book-${lang}: no file at ${path}`);
@@ -874,6 +881,7 @@ function writeIndex(options, results, timing, liveRequests) {
       ? `Dictionary: live answers from en.wiktionary.org (${liveRequests} requests).`
       : 'Dictionary: canned answers (e2e/fixtures/wiktionary.json): only "casa", "hablaba" and "hablar" have entries.',
     options.fonts ? 'Fonts: Google Fonts loaded from the network.' : 'Fonts: none loaded (--no-fonts): the fallback typefaces.',
+    `Colour scheme: ${options.theme ?? 'System (light in headless Chrome)'}.`,
     '',
   ];
   for (const size of Object.keys(SIZES)) {
@@ -950,6 +958,11 @@ async function main() {
       });
       await page.init();
       await page.clearStorage();
+      // Every document of the tab starts with the scheme chosen, before the app's own script reads it.
+      if (options.theme) {
+        const source = `try { localStorage.setItem('hilight-theme', ${JSON.stringify(options.theme)}); } catch (e) {}`;
+        await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
+      }
       return page;
     };
 

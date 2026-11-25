@@ -4,16 +4,116 @@
    tokens and --hl-font-size inherit from the app's page. */
 :host {
   display: block;
+  /* The reader's size, one pixel larger on wide screens. */
+  --book-size: var(--hl-font-size, 18px);
+  /* Space beside the column on a phone; wider screens add the centring margins. */
+  --book-pad: 24px;
 }
+@media (max-width: 359px) {
+  :host {
+    --book-pad: 20px;
+  }
+}
+@media (min-width: 1024px) {
+  :host {
+    --book-size: calc(var(--hl-font-size, 18px) + 1px);
+  }
+}
+/* Per script (the :lang rules below): the size relative to the reader's, the
+   line height before the reader's line spacing (--hl-line-factor), the
+   measure in the text's own em, and the alignment of paragraphs. */
 .book-content {
-  box-sizing: border-box;
-  max-width: 44rem;
+  --book-scale: 1;
+  --book-leading: 1.6;
+  --book-measure: 34em;
+  --book-align: start;
+  box-sizing: content-box;
+  max-width: var(--book-measure);
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 2rem;
-  font-family: var(--font-book);
-  font-size: var(--hl-font-size, 16px);
-  line-height: 1.6;
+  padding: 1.5rem var(--book-pad) 2rem;
+  /* Per language below; also the fallback for a font the book names but no longer carries (see section-view.ts). */
+  --book-family: var(--font-book);
+  font-family: var(--book-family);
+  font-size: calc(var(--book-size) * var(--book-scale));
+  line-height: calc(var(--book-leading) * var(--hl-line-factor, 1));
+  text-align: var(--book-align);
+  -webkit-hyphens: auto;
+  hyphens: auto;
   overflow-wrap: break-word;
+}
+/* Ragged on phones, justified from 600 px; Chinese and Japanese justified at every size. */
+@media (min-width: 600px) {
+  .book-content {
+    --book-align: justify;
+  }
+}
+.book-content:is(:lang(zh), :lang(ja)) {
+  --book-leading: 1.8;
+  --book-measure: 36em;
+  --book-align: justify;
+  /* No line starts with ー, a small kana or closing punctuation. */
+  line-break: strict;
+  word-break: normal;
+}
+.book-content:lang(ja) {
+  --book-family: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', 'Source Han Serif JP', serif;
+}
+.book-content:lang(zh) {
+  --book-family: 'Songti SC', STSong, 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+}
+.book-content:is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK)),
+.book-content [lang]:is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK)) {
+  --book-family: 'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', 'Source Han Serif TC', serif;
+  font-family: var(--book-family);
+}
+.book-content:lang(ko) {
+  --book-family: 'Noto Serif KR', 'Noto Serif CJK KR', AppleMyungjo, 'Nanum Myeongjo', Batang, serif;
+}
+/* Arabic: Naskh faces the systems have (Times New Roman carries Arabic on
+   macOS and Windows), larger, with room for the marks above and below. */
+.book-content:lang(ar) {
+  --book-scale: 1.15;
+  --book-leading: 1.9;
+  --book-family: 'Noto Naskh Arabic', 'Times New Roman', 'Traditional Arabic', 'Geeza Pro', serif;
+}
+/* The font preview in Settings: the text alone, inside the preview's box. */
+:host([data-preview]) .book-content {
+  max-width: none;
+  padding: 0;
+}
+:host([data-preview]) .book-content p {
+  margin: 0;
+}
+:host([data-justify='on']) .book-content {
+  --book-align: justify;
+}
+:host([data-justify='off']) .book-content {
+  --book-align: start;
+}
+
+/* The book's own paragraph styles give way to the reader's: alignment (except
+   where the book centres or right-aligns, see section-view.ts), line height,
+   hyphenation and, for Chinese and Japanese, line breaking. */
+#hilight-book[data-hl-probed] :is(p, div, li, dd, blockquote):not([data-hl-keep-align]) {
+  text-align: var(--book-align) !important;
+}
+#hilight-book :is(p, div, li, dd, dt, blockquote, td, th, span:not(.hl-word)) {
+  line-height: inherit !important;
+  -webkit-hyphens: inherit !important;
+  hyphens: inherit !important;
+}
+#hilight-book:is(:lang(zh), :lang(ja)) :is(p, div, li, dd, blockquote) {
+  line-break: inherit !important;
+  word-break: inherit !important;
+}
+/* Space between paragraphs at most 0.6em, and at most 2em above a section's
+   first heading (section-view.ts marks where the book asks for more). */
+#hilight-book [data-hl-gap] {
+  margin-block: 0.6em !important;
+}
+#hilight-book [data-hl-top] {
+  margin-block-start: calc(2 * var(--book-size)) !important;
+  padding-block-start: 0 !important;
 }
 #hilight-book,
 #hilight-book *:not(.hl-word) {
@@ -22,6 +122,12 @@
   background-image: none !important;
   color: var(--text) !important;
   border-color: var(--border) !important;
+}
+/* Books draw rules beside headings and boxes round notes in their own
+   colours; with the colour reset they become grey bars. Tables, rules and
+   code listings keep theirs. */
+#hilight-book *:not(table, thead, tbody, tfoot, tr, td, th, caption, hr, pre, .hl-word) {
+  border-width: 0 !important;
 }
 /* Books size text in rem or em, which would compound or ignore the reader's size. */
 #hilight-book p,
@@ -89,15 +195,16 @@
   background: var(--picture-backing) !important;
 }
 
-/* "Previous chapter" / "Next chapter" buttons above and below the text. */
+/* "Previous chapter" / "Next chapter" buttons above and below the text, as
+   wide as the column (34em of the book's size, with its side padding). */
 .hl-start-banner,
 .hl-end-banner {
   display: block;
   box-sizing: border-box;
   width: 100%;
-  max-width: 44rem;
+  max-width: calc(34 * var(--book-size) + 2 * var(--book-pad));
   margin: 0 auto;
-  padding: var(--space-5);
+  padding: var(--space-5) var(--book-pad);
   border: none;
   background: none;
   color: var(--accent);
@@ -118,9 +225,11 @@
    top to bottom and the page grows to the left: the limits above that are
    widths become heights, and the banners sit at the right and left ends. */
 :host([data-writing='vertical-rl']) .book-content {
+  --book-leading: 2;
   max-width: none;
-  max-inline-size: 44rem;
+  max-inline-size: var(--book-measure);
   margin: auto 0;
+  padding: 1.5rem 1rem;
 }
 :host([data-writing='vertical-rl']) .book-content :is(img, svg, video, canvas) {
   max-inline-size: 100%;

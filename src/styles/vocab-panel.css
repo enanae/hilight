@@ -16,6 +16,11 @@
   pointer-events: none;
 }
 
+/* A closed panel's shadow would show at the screen's edge on a light page. */
+.vocab-panel:not(.open) {
+  box-shadow: none;
+}
+
 .vocab-panel.open {
   transform: translateX(0);
   pointer-events: auto;
@@ -416,9 +421,13 @@
   flex-shrink: 0;
 }
 
+/* The words' marks in the book: a line, a tint, nothing. */
 .vb-badge.vb-unknown {
-  background: var(--unknown-bg);
+  background: transparent;
   color: var(--unknown);
+  text-decoration: underline solid var(--unknown-line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
 }
 
 .vb-badge.vb-learning {
@@ -427,7 +436,7 @@
 }
 
 .vb-badge.vb-known {
-  background: var(--known-bg);
+  background: transparent;
   color: var(--known);
 }
 

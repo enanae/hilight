@@ -29,12 +29,106 @@ export function createSectionView(host: HTMLElement): SectionView {
   return {
     content,
     show(section) {
-      bookStyle.textContent = section.css;
+      delete content.dataset.hlProbed;
+      bookStyle.textContent = fallBackToBookFamily(relativeFontSizes(section.css));
       content.innerHTML = section.html;
+      probeBookStyles(content);
     },
     clear() {
       bookStyle.textContent = '';
       content.replaceChildren();
     },
   };
+}
+
+const GENERIC_FAMILY = /\b(serif|sans-serif|monospace|cursive|fantasy|math|emoji|fangsong|system-ui|ui-[a-z-]+|inherit|initial|unset|revert|var)\b/i;
+
+/**
+ * A font-family list with no generic family at its end gets the reader's
+ * typeface (--book-family) there. A book's own fonts are dropped with its
+ * @font-face rules (see cleanCss), and a list of them alone would fall to the
+ * browser's default face, often a sans for Chinese and Japanese.
+ */
+export function fallBackToBookFamily(css: string): string {
+  return css.replace(/(font-family\s*:\s*)([^;}!]+)/gi, (whole, prefix: string, list: string) =>
+    GENERIC_FAMILY.test(list) ? whole : `${prefix}${list.trimEnd()}, var(--book-family)${list.slice(list.trimEnd().length)}`,
+  );
+}
+
+/** CSS font sizes of a keyword, relative to the browser's 16 px. */
+const KEYWORD_SIZES: Record<string, number> = {
+  'xx-small': 9 / 16,
+  'x-small': 10 / 16,
+  small: 13 / 16,
+  medium: 1,
+  large: 18 / 16,
+  'x-large': 24 / 16,
+  'xx-large': 2,
+  'xxx-large': 3,
+};
+
+/**
+ * The book's font sizes in rem, px, pt and keywords turned into em, so that
+ * headings and small print keep their size relative to the text and follow
+ * the reader's size. Body text is set to the reader's size in book-theme.css.
+ */
+export function relativeFontSizes(css: string): string {
+  return css.replace(/(font-size\s*:\s*)(?:(\d*\.?\d+)(rem|px|pt)\b|([a-z-]+))/gi, (whole, prefix: string, n?: string, unit?: string, keyword?: string) => {
+    if (keyword !== undefined) {
+      const size = KEYWORD_SIZES[keyword.toLowerCase()];
+      return size === undefined ? whole : `${prefix}${+size.toFixed(4)}em`;
+    }
+    const em = Number(n) / (unit!.toLowerCase() === 'rem' ? 1 : unit!.toLowerCase() === 'pt' ? 12 : 16);
+    return `${prefix}${+em.toFixed(4)}em`;
+  });
+}
+
+/** Elements whose alignment the reader sets, unless the book centres them or sets them to the far side. */
+const ALIGNED = 'p, div, li, dd, blockquote';
+/** How much space the book may leave between paragraphs, and above a section's first heading, in em. */
+const MAX_PARAGRAPH_GAP_EM = 0.6;
+const MAX_TOP_EM = 2;
+/** How deep into a section's leading elements the space above is capped. */
+const TOP_DEPTH = 4;
+
+/**
+ * Read the book's own styles where the reader's would replace them blindly,
+ * and mark the exceptions for book-theme.css: elements the book centres or
+ * aligns to the far side (data-hl-keep-align), paragraphs with more than
+ * 0.6em between them (data-hl-gap), and leading elements with more than 2em
+ * above them (data-hl-top). data-hl-probed on the content turns the reader's
+ * alignment on once the book's has been read.
+ */
+function probeBookStyles(content: HTMLElement): void {
+  const view = content.ownerDocument.defaultView;
+  if (!view || !content.isConnected) return;
+  for (const el of content.querySelectorAll<HTMLElement>(ALIGNED)) {
+    const style = view.getComputedStyle(el);
+    const align = style.textAlign;
+    const farSide = style.direction === 'rtl' ? 'left' : 'right';
+    if (align === 'center' || align === '-webkit-center' || align === 'end' || align === farSide) el.dataset.hlKeepAlign = '';
+    if (el.localName === 'p' && exceeds(style, [style.marginBlockStart, style.marginBlockEnd], MAX_PARAGRAPH_GAP_EM)) el.dataset.hlGap = '';
+  }
+  capTop(content, view, Number.parseFloat(view.getComputedStyle(content).fontSize) || 16, 0);
+  content.dataset.hlProbed = '';
+}
+
+/** Whether any of the lengths (or their sum) is more than `em` times the element's font size. */
+function exceeds(style: CSSStyleDeclaration, lengths: (string | undefined)[], em: number, sum = false, size = Number.parseFloat(style.fontSize) || 16): boolean {
+  const values = lengths.map((length) => Number.parseFloat(length ?? '') || 0);
+  return sum ? values.reduce((a, b) => a + b, 0) > em * size : values.some((v) => v > em * size);
+}
+
+/** Mark the elements before and around a section's first text that leave more than 2em of the text's size above it. */
+function capTop(parent: Element, view: Window, size: number, depth: number): void {
+  for (const child of parent.children) {
+    const style = view.getComputedStyle(child);
+    if (exceeds(style, [style.marginBlockStart, style.paddingBlockStart], MAX_TOP_EM, true, size)) {
+      (child as HTMLElement).dataset.hlTop = '';
+    }
+    if (child.textContent?.trim() || child.matches('img, svg') || child.querySelector('img, svg')) {
+      if (depth < TOP_DEPTH) capTop(child, view, size, depth + 1);
+      return;
+    }
+  }
 }

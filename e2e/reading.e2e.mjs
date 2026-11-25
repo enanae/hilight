@@ -328,9 +328,14 @@ export async function nameIsSetAside(ctx) {
   const style = await page.evaluate(() => {
     const name = window.__e2e.words('Tomás')[0];
     const plain = window.__e2e.words('casa')[0];
-    return { name: getComputedStyle(name).backgroundColor, unknown: getComputedStyle(plain).backgroundColor };
+    const mark = (s) => {
+      const c = getComputedStyle(s);
+      return `${c.textDecorationLine} ${c.textDecorationStyle} ${c.textDecorationColor} ${c.backgroundImage}`;
+    };
+    return { name: mark(name), unknown: mark(plain) };
   });
-  assert.notEqual(style.name, style.unknown, `a name is not painted as an unknown word (${style.name})`);
+  assert.notEqual(style.name, style.unknown, `a name is not marked as an unknown word (${style.name})`);
+  assert.match(style.name, /dotted/, `a name has a dotted line (${style.name})`);
   const after = await page.counts();
   assert.equal(after.unknown, before.unknown - info.count, `the unknown count drops by the ${info.count} occurrences`);
 
