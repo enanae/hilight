@@ -822,3 +822,53 @@ Sprint 13 widens what a tap can find and deals with names in every language. Spr
 | 14.2 Start-up size | Files loaded at start: 205 kB before, 172 kB now (63 kB compressed). Settings, Help, the two panels and the download question load when first used, and are fetched in the background once the book is shown. |
 | 14.3 Accessibility | Fixed: Tab, Enter and Space were taken by the shortcut handler everywhere, so the toolbar could not be reached or operated by keyboard; dialogs did not keep focus or give it back; the closed vocabulary panel and the collapsed bars were still in the Tab order; buttons read out as "question mark", "floppy disk Back up"; the book's text had no language, so a screen reader read it in an English voice; several colours failed contrast (muted text 3.5:1, now 5.4:1; white on the primary button 4.0:1, now 5.4:1; field edges 1.3:1, now 3.8:1); no reduced-motion handling. Left open: review does not announce the word in focus to a screen reader; the popup's close button is 28 px. None of it was heard with a real screen reader. |
 | 14.4 README and Help | Both describe what was added since sprint 7. |
+
+## Story 14.5: third walkthrough and second code review (2026-11-25)
+
+763 tests pass after the fixes below.
+
+### The long-press that "showed nothing"
+
+Three testers had reported it. This tester was asked to inspect the page the moment it happened. The press had landed in the gap between two words: with justified text that gap is about 8 pixels wide, the two words' highlight boxes nearly touch, and the element under the pointer was the paragraph, not a word. The app gave no feedback. A long-press or right-click within 12 pixels of a word now counts as on that word; a tap still needs a direct hit, since a tap changes a word's status. Checked on the Korean book: a right-click in a 6-pixel gap opens 드릴을 → 드릴 "drill".
+
+### Walkthrough findings and what was done
+
+| Finding | Severity | Now |
+|---|---|---|
+| On a phone, Review, Mark known and the counts appear only after tapping "Menu" | major | A book opens with the toolbar and the count bar showing; focus mode is a choice under More |
+| The position reads "22 / 25 · 84%" in chapter 1 (20 files of front matter) | major | The bottom bar shows the chapter's name and the percentage: "1장 살아남은 아이 · 23%". The percentage still counts files, not text. |
+| Keyboard: Tab is swallowed on a page with nothing to review; Shift+Tab jumps to the "Next chapter" button at the chapter's end | major | Tab passes through when review does not start; the chapter buttons are out of the Tab order |
+| Review moves silently into the next chapter | major | A notice: "Now in 第二章 消えたガラス" |
+| "Find names in this book" is only under Settings | major | Also a button in the vocabulary panel for Chinese books, and a line in Help |
+| Undo messages never go away and cover controls | minor | 20 seconds, paused while the pointer or focus is on them |
+| After "Name" in the suggestion list the next row's button lands under the finger | minor | Buttons pause for 0.4 s after an answer; a confirmed name is one row, "骆闻舟 is a name (one word)" |
+| The vertical-text checkbox is 13 px | minor | The whole row is the target, 44 px high on a phone |
+| Re-opening a book starts at its cover | minor | The place is kept per book (up to 200) |
+| Left as they are: "This is a name" sits behind "Fix this word"; learning and name marks are both dotted lines in different colours; keys 1 2 3 grade without moving while the buttons move on; Japanese particles such as は are offered in review; wrong or missing dictionary forms for some words (見なおした → 見る, remmene → rem + mene, 해리 "nautical mile") | minor | |
+
+### Code review of sprints 11 to 14
+
+| Defect | Confirmed | Fix |
+|---|---|---|
+| After a button was clicked with the mouse, Space, Tab and Enter pressed that button again and no longer paged, started review or repeated a grade (a side effect of the accessibility pass) | by a test | These keys go to a control only when it was focused by keyboard |
+| A dialog or panel whose code fails to load (offline, before the background fetch) leaves its state set: nothing on screen and keys swallowed | by a test | The state is reset and the next request loads again |
+| With no word on screen (a full-page picture) "Mark known" fell back to the file's first chapter | by a test | The chapter last shown is kept |
+| Restoring a backup replaced all of the device's corrections, even with an empty set, and the notice did not say so | by a test | Corrections and per-book languages are merged |
+| The notice counted malformed corrections that were then dropped | by a test | It counts what is kept |
+| A backup with the language "constructor" restored and then broke Settings; any unknown code became the current language | by a test | Languages are checked against the app's list; per-language records no longer resolve inherited keys |
+| Restoring someone else's file silently set custom dictionary addresses, sending every later lookup to their server | by reading | Addresses in a file are not applied; the notice says so |
+| A reader could stay on an old version of the offline app for good (a reload keeps the old worker; a suspended phone app never closes) | by reading | "A new version of hilight is ready." with "Reload to update" |
+| The search looked at one candidate page only and remembered the miss | by reading | Up to two candidates |
+| Lookups were never cancelled: a compound's twelve part lookups kept running after the reader tapped another word | by reading | Opening another word or closing the popup cancels them; a cancelled lookup is not remembered as a miss |
+| Two quick taps on a grade button at a section's last word graded it twice | by reading | Taps are ignored while a grade is saving or a section loads |
+| The one-time cleanup of old definitions delayed the first popup | by reading | It runs when the browser is idle |
+
+Open after fourteen sprints:
+
+- Not deployed; no pull request. Start-up time and memory on a real phone, installing to the home screen, and the popup above the phone keyboard are unchecked.
+- Nothing was heard with a real screen reader. Review does not announce the word in focus.
+- The percentage through a book counts files, not text.
+- Removing a combined "name (one word)" row makes two changes; Undo brings back only the join.
+- The per-book reading positions and the reference pane's width are not in the backup file.
+- Name suggestions and the search's numbers each rest on one book or on 20 hand-picked forms per language.
+- Norwegian, German and Arabic inflected forms without an entry and without a matching ending rule stay unfound.
