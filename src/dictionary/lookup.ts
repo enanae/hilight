@@ -21,6 +21,29 @@ const WIKTIONARY_SOURCE = 'wiktionary:2';
 /** Earlier cache keys for Wiktionary entries; what is stored under them is deleted at the first lookup. */
 const OLD_WIKTIONARY_SOURCES = ['wiktionary'];
 let oldSourcesDeleted = false;
+/** How long the deletion of old cache rows waits for the browser to be idle. */
+const CLEANUP_WAIT_MS = 5000;
+
+/** Delete the rows cached under old keys, once, when the browser is idle after a lookup, so that it never delays a popup. */
+function deleteOldSourcesLater(): void {
+  if (oldSourcesDeleted) return;
+  oldSourcesDeleted = true;
+  const run = () => void deleteDefinitionsFrom(OLD_WIKTIONARY_SOURCES).catch(() => {});
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: CLEANUP_WAIT_MS });
+  else setTimeout(run, CLEANUP_WAIT_MS);
+}
+
+/** What a cancelled lookup returns: an aborted request counts as offline (see fetchJson). */
+const CANCELLED: LookupResult = { ok: false, reason: 'offline' };
+
+/** A controller that is aborted with `signal` too; `release` stops following it. */
+function follow(signal: AbortSignal | undefined): { controller: AbortController; release: () => void } {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  if (signal?.aborted) abort();
+  signal?.addEventListener('abort', abort);
+  return { controller, release: () => signal?.removeEventListener('abort', abort) };
+}
 
 async function cached(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
   try {
@@ -31,9 +54,9 @@ async function cached(language: string, word: string, source: string): Promise<D
 }
 
 /** Definitions of an inflected form's lemma; best effort, so a failure leaves the entry as it is. */
-async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit): Promise<void> {
+async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined): Promise<void> {
   if (!entry.lemma || entry.lemma === entry.word) return;
-  const answer = await fetchWiktionary(language, entry.lemma, { limit });
+  const answer = await fetchWiktionary(language, entry.lemma, { signal, limit });
   if (answer.kind !== 'found') return;
   const lemmaEntry = entryFrom(answer.sections, entry.lemma);
   if (lemmaEntry) entry.lemmaDefinitions = lemmaEntry.definitions;
@@ -59,17 +82,22 @@ function formLookup(language: string, word: string, template: string | null, lim
 
 /**
  * Start every lookup at once and return the result of the first one, in the
- * given order, that is not a not-found; the lookups after it are cancelled.
+ * given order, that is not a not-found; the lookups after it are cancelled,
+ * and all of them when `signal` aborts.
  */
-async function firstSettled(lookups: FormLookup[]): Promise<LookupResult> {
-  const controller = new AbortController();
+async function firstSettled(lookups: FormLookup[], signal: AbortSignal | undefined): Promise<LookupResult> {
+  const { controller, release } = follow(signal);
   const pending = lookups.map((lookup) => lookup(controller.signal));
   let result: LookupResult = { ok: false, reason: 'not-found' };
-  for (const next of pending) {
-    result = await next;
-    if (result.ok || result.reason !== 'not-found') break;
+  try {
+    for (const next of pending) {
+      result = await next;
+      if (result.ok || result.reason !== 'not-found') break;
+    }
+  } finally {
+    controller.abort();
+    release();
   }
-  controller.abort();
   return result;
 }
 
@@ -88,7 +116,8 @@ async function entryOf(form: string, lookup: Lookup, signal: AbortSignal): Promi
   if (hit) return hit;
   const result = await formLookup(language, form, template, limit)(signal);
   if (!result.ok) return result.reason === 'not-found' ? null : undefined;
-  await addLemmaDefinitions(language, result.entry, limit);
+  await addLemmaDefinitions(language, result.entry, limit, signal);
+  if (signal.aborted) return undefined;
   putDefinition(language, form, source, result.entry).catch(() => {});
   return result.entry;
 }
@@ -103,13 +132,14 @@ async function entryOf(form: string, lookup: Lookup, signal: AbortSignal): Promi
  * first; the rest are cancelled once a split is found. Each part is cached
  * like a lookup, and the answer is remembered for the session, so asking
  * again costs no request. Undefined when no split was found but a request
- * failed (Wiktionary answers "too many requests" to a burst): worth a retry.
+ * failed (Wiktionary answers "too many requests" to a burst): worth a retry;
+ * also when `signal` aborts, and then nothing is remembered.
  */
-async function compoundParts(word: string, lookup: Lookup): Promise<DictionaryEntry[] | null | undefined> {
+async function compoundParts(word: string, lookup: Lookup, signal: AbortSignal | undefined): Promise<DictionaryEntry[] | null | undefined> {
   const key = `${lookup.source}\n${lookup.language}\n${word}`;
   const known = compounds.get(key);
   if (known !== undefined && !lookup.fresh) return known;
-  const controller = new AbortController();
+  const { controller, release } = follow(signal);
   let failed = false;
   const started = new Map<string, Promise<DictionaryEntry | null>>();
   const start = (form: string): Promise<DictionaryEntry | null> | null => {
@@ -145,8 +175,9 @@ async function compoundParts(word: string, lookup: Lookup): Promise<DictionaryEn
     if (!parts) await Promise.all(started.values());
   } finally {
     controller.abort();
+    release();
   }
-  if (!parts && failed) return undefined;
+  if (signal?.aborted || (!parts && failed)) return undefined;
   compounds.set(key, parts);
   return parts;
 }
@@ -156,7 +187,7 @@ const compounds = new Map<string, DictionaryEntry[] | null>();
 
 /**
  * The entry of a word's dictionary form found through Wiktionary's search
- * (маленьком: маленький), marked `via: 'search'`; three requests at most.
+ * (маленьком: маленький), marked `via: 'search'`; five requests at most.
  * Tried after the word and its other forms and before compound parts: it is
  * cheaper than the up to 12 part lookups and, when it finds something, gives
  * the whole word rather than two parts.
@@ -186,43 +217,52 @@ export function forgetCompounds(): void {
  * both are found (see compoundParts). In the languages of SEARCH_LANGUAGES a
  * word not found in any form is searched for on Wiktionary before that, and
  * the dictionary form found is returned with `via: 'search'` (see
- * searchLookup). At most 5 requests are open at once; `signal` cancels the
- * search.
+ * searchLookup). At most 5 requests are open at once. `signal` cancels every
+ * request; a cancelled lookup returns offline and caches and remembers
+ * nothing it had not finished.
  */
 export async function lookupWord(
   language: string,
   word: string,
   options: { fresh?: boolean; signal?: AbortSignal } = {},
 ): Promise<LookupResult> {
-  if (!oldSourcesDeleted) {
-    oldSourcesDeleted = true;
-    deleteDefinitionsFrom(OLD_WIKTIONARY_SOURCES).catch(() => {});
+  try {
+    return await find(language, word, options);
+  } finally {
+    deleteOldSourcesLater();
   }
+}
+
+async function find(language: string, word: string, { fresh = false, signal }: { fresh?: boolean; signal?: AbortSignal | undefined }): Promise<LookupResult> {
   const custom = getDictionarySetting(language);
   const source = custom ? `custom:${custom.customUrl}` : WIKTIONARY_SOURCE;
 
-  if (!options.fresh) {
+  if (!fresh) {
     const hit = await cached(language, word, source);
     if (hit) return { ok: true, entry: hit };
   }
 
   const template = custom?.customUrl ?? null;
   const limit = limiter(MAX_CONCURRENT);
-  let result = await firstSettled([formLookup(language, word, template, limit)]);
-  if (!result.ok && result.reason === 'not-found') {
+  const notFound = (r: LookupResult) => !r.ok && r.reason === 'not-found' && !signal?.aborted;
+  let result = await firstSettled([formLookup(language, word, template, limit)], signal);
+  if (notFound(result)) {
     const forms = fallbackForms(language, word).slice(0, MAX_FALLBACKS);
-    result = await firstSettled(forms.map((form) => formLookup(language, form, template, limit)));
+    result = await firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal);
   }
-  if (!result.ok && result.reason === 'not-found' && !template) {
-    result = await searchLookup(language, word, limit, options.signal);
+  if (notFound(result) && !template) {
+    result = await searchLookup(language, word, limit, signal);
   }
-  if (!result.ok && result.reason === 'not-found') {
-    const parts = await compoundParts(word, { language, template, source, limit: limiter(PART_CONCURRENT), fresh: options.fresh ?? false });
+  if (notFound(result)) {
+    const parts = await compoundParts(word, { language, template, source, limit: limiter(PART_CONCURRENT), fresh }, signal);
+    if (signal?.aborted) return CANCELLED;
     if (parts === undefined) return { ok: false, reason: 'timeout' };
     return parts ? { ok: false, reason: 'not-found', parts } : result;
   }
+  if (signal?.aborted) return CANCELLED;
   if (!result.ok) return result;
-  await addLemmaDefinitions(language, result.entry, limit);
+  await addLemmaDefinitions(language, result.entry, limit, signal);
+  if (signal?.aborted) return CANCELLED;
   putDefinition(language, word, source, result.entry).catch(() => {});
   return result;
 }

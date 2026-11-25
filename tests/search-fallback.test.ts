@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchLemmas, forgetCompounds, lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
-import { listsForm, SEARCH_LANGUAGES, searchCandidate } from '../src/dictionary/wiktionary-search';
+import { listsForm, SEARCH_LANGUAGES, searchCandidates } from '../src/dictionary/wiktionary-search';
 import { putDefinition } from '../src/vocab/db';
 
 vi.mock('../src/vocab/db', () => ({
@@ -92,11 +92,11 @@ beforeEach(() => {
 });
 
 describe('choosing a search result', () => {
-  it('takes the first result that starts like the word, skipping pages that only quote it', () => {
+  it('takes the results that start like the word, in order, skipping the word itself and pages that start otherwise', () => {
     const answer = searchAnswer(['разнохарактерный', 'маленьком', 'паюсный', 'маленький', 'малый']);
-    expect(searchCandidate(answer, 'маленьком', 'ru')).toBe('маленький');
-    expect(searchCandidate(searchAnswer(['паюсный']), 'маленьком', 'ru')).toBeNull();
-    expect(searchCandidate({ error: {} }, 'маленьком', 'ru')).toBeNull();
+    expect(searchCandidates(answer, 'маленьком', 'ru')).toEqual(['маленький', 'малый']);
+    expect(searchCandidates(searchAnswer(['паюсный']), 'маленьком', 'ru')).toEqual([]);
+    expect(searchCandidates({ error: {} }, 'маленьком', 'ru')).toEqual([]);
   });
 
   it('finds the form in a table without its stress marks, and not in a quotation', () => {
@@ -134,6 +134,24 @@ describe('lookupWord through the search', () => {
       text: () => jsonResponse(textAnswer(QUOTING_HTML)),
     });
     expect(await lookupWord('ru', 'маленьком')).toEqual({ ok: false, reason: 'not-found' });
+  });
+
+  it('reads the next result when the first that starts like the word only quotes the form, two pages at most', async () => {
+    const pages: Record<string, string> = { мальчик: QUOTING_HTML, малыш: QUOTING_HTML, маленький: MALENKIY_HTML };
+    const routes = (titles: string[]): Routes => ({
+      search: () => jsonResponse(searchAnswer(titles)),
+      sections: (page) => (pages[page] ? jsonResponse(sectionsAnswer(page, [['1', 'Russian']])) : jsonResponse(MISSING_PAGE)),
+      text: (page) => jsonResponse(textAnswer(pages[page] ?? '')),
+    });
+    routeFetch(routes(['паюсный', 'мальчик', 'маленький']));
+    expect(await lookupWord('ru', 'маленьком')).toMatchObject({ ok: true, entry: { word: 'маленький', via: 'search' } });
+
+    forgetMisses();
+    routeFetch(routes(['мальчик', 'малыш', 'маленький']));
+    expect(await lookupWord('ru', 'маленьком')).toEqual({ ok: false, reason: 'not-found' });
+    // Besides the word's own page.
+    const read = fetchMock.mock.calls.map(([input]) => new URL(String(input)).searchParams.get('page')).filter((page) => page && page !== 'маленьком');
+    expect(new Set(read)).toEqual(new Set(['мальчик', 'малыш']));
   });
 
   it('rejects a page without a section in the language', async () => {

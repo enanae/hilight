@@ -92,7 +92,7 @@ Each of these steps costs requests, so a word with no entry takes longer to answ
 
 ## Backup and restore
 
-In the vocabulary panel, **Back up** saves one JSON file with the saved words of every language, the corrections and names, and the reader's settings: language, the language chosen for each book, font size, vertical text, dictionary choices and whether each word analyser is on. **Import** reads such a file back, or an older export file that holds only a list of words, and says what it restored. Word analysers, stored definitions and the stored book are not in the file, because they are kept on the device and are downloaded or looked up again. Some settings take effect when the page is loaded again, and the message says so.
+In the vocabulary panel, **Back up** saves one JSON file with the saved words of every language, the corrections and names, and the reader's settings: language, the language chosen for each book, font size, vertical text, dictionary choices and whether each word analyser is on. **Import** reads such a file back, or an older export file that holds only a list of words, and says what it restored. Word analysers, stored definitions and the stored book are not in the file, because they are kept on the device and are downloaded or looked up again. Custom dictionary addresses are kept in the file but not restored from it, so that a file from someone else cannot send your lookups to their server; set them again under Settings. Some settings take effect when the page is loaded again, and the message says so.
 
 ## Word analysis
 

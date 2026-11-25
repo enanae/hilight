@@ -58,18 +58,19 @@ function start(text: string, language: string): string {
 }
 
 /**
- * The page of a search answer to read: the first, in the search's order, that
- * is not the word itself and starts with the same 2 letters as the word
- * (маленький for маленьком). Null when there is none.
+ * The pages of a search answer that may be the word's dictionary form, in the
+ * search's order: those that are not the word itself and start with the same
+ * 2 letters as the word (маленький for маленьком).
  */
-export function searchCandidate(data: unknown, word: string, language: string): string | null {
-  if (!isRecord(data) || !isRecord(data.query) || !Array.isArray(data.query.search)) return null;
+export function searchCandidates(data: unknown, word: string, language: string): string[] {
+  if (!isRecord(data) || !isRecord(data.query) || !Array.isArray(data.query.search)) return [];
   const wordStart = start(word, language);
+  const titles: string[] = [];
   for (const result of data.query.search) {
     const title = isRecord(result) ? result.title : null;
-    if (typeof title === 'string' && title !== word && start(title, language) === wordStart) return title;
+    if (typeof title === 'string' && title !== word && start(title, language) === wordStart) titles.push(title);
   }
-  return null;
+  return titles;
 }
 
 /** Where a page lists a word's forms. */

@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BackupError, describeRestore, makeBackup, restoreBackup } from '../src/app/backup';
-import { corrections } from '../src/app/corrections';
+import { correctionList, corrections } from '../src/app/corrections';
 import { fontSize, language, verticalText } from '../src/app/state';
 import { putLemmas } from '../src/vocab/db';
 import { vocabulary } from '../src/vocab/vocabulary';
 
 const CORRECTIONS = {
   es: { joins: ['casa blanca'], splits: [], forms: [{ printed: 'casas', form: 'casa' }], names: ['Albus'] },
-  ko: { joins: [], splits: [{ text: '대학생이', parts: ['대학생', '이'] }], forms: [] },
+  ko: { joins: [], splits: [{ text: '대학생이', parts: ['대학생', '이'] }], forms: [], names: [] },
 };
 
 /** Forget every saved word and every stored setting, as a fresh browser profile has them. */
@@ -138,14 +138,14 @@ describe('a backup', () => {
       extra: true,
     });
     expect(await saved('es')).toEqual({ casa: 1 });
-    expect(summary).toMatchObject({ words: 1, corrections: 0, settings: 3 });
+    expect(summary).toMatchObject({ words: 1, corrections: 0, settings: 2, dictionariesSkipped: true });
     expect(JSON.parse(localStorage.getItem('hilight-analysers') ?? 'null')).toEqual({ fr: 'yes' });
     expect(JSON.parse(localStorage.getItem('hilight-book-languages') ?? 'null')).toEqual([{ book: 'A', language: 'es' }]);
-    expect(JSON.parse(localStorage.getItem('hilight-dict-settings') ?? 'null')).toEqual({ fr: { provider: 'custom', urlTemplate: 'https://x/{word}' } });
+    expect(localStorage.getItem('hilight-dict-settings')).toBeNull();
     expect(localStorage.getItem('hilight-corrections')).toBeNull();
     expect(localStorage.getItem('hilight-font-size')).toBeNull();
     expect(localStorage.getItem('hilight-vertical')).toBeNull();
-    expect(localStorage.length).toBe(3);
+    expect(localStorage.length).toBe(2);
   });
 
   it('clamps a font size from a file to the allowed range', async () => {
@@ -185,12 +185,125 @@ describe('a file that is not a backup', () => {
 
 describe('describeRestore', () => {
   it('names only what the backup held', () => {
-    const base = { kind: 'backup', words: 0, languages: 0, corrections: 0, settings: 0, reload: false } as const;
+    const base = { kind: 'backup', words: 0, languages: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false } as const;
     expect(describeRestore({ ...base, words: 1240, languages: 3, corrections: 14, settings: 2 })).toBe(
       'Restored 1,240 words in 3 languages, 14 corrections and your settings',
     );
     expect(describeRestore({ ...base, words: 1, languages: 1 })).toBe('Restored 1 word in 1 language');
     expect(describeRestore({ ...base, corrections: 1 })).toBe('Restored 1 correction');
     expect(describeRestore(base)).toBe('The backup held nothing to restore');
+  });
+});
+
+describe('restoring corrections and book languages', () => {
+  const backupWith = (settings: Record<string, unknown>) => ({ app: 'hilight', backup: 1, words: [], settings });
+  const stored = () => JSON.parse(localStorage.getItem('hilight-corrections') ?? 'null') as unknown;
+
+  beforeEach(async () => {
+    // The device's own corrections, made through a restore into an empty profile.
+    await restoreBackup(backupWith({ corrections: CORRECTIONS }));
+  });
+
+  it('changes nothing for an empty object', async () => {
+    const summary = await restoreBackup(backupWith({ corrections: {} }));
+    expect(stored()).toEqual(CORRECTIONS);
+    expect(summary.corrections).toBe(0);
+    expect(describeRestore(summary)).toBe('The backup held nothing to restore');
+  });
+
+  it('merges per language and per item: a restored item replaces one about the same text, nothing is removed', async () => {
+    const summary = await restoreBackup(
+      backupWith({
+        corrections: {
+          ko: { joins: ['김철수'], splits: [{ text: '대학생이', parts: ['대학', '생이'] }], forms: [], names: [] },
+        },
+      }),
+    );
+    expect(summary.corrections).toBe(2);
+    expect(stored()).toEqual({
+      es: CORRECTIONS.es,
+      ko: { joins: ['김철수'], splits: [{ text: '대학생이', parts: ['대학', '생이'] }], forms: [], names: [] },
+    });
+    expect(corrections.value.es?.names).toEqual(['Albus']);
+    expect(corrections.value.ko?.joins).toEqual(['김철수']);
+  });
+
+  it('counts and keeps only what the corrections parser keeps', async () => {
+    localStorage.clear();
+    const summary = await restoreBackup(
+      backupWith({ corrections: { es: { joins: ['ice cream', 7, ''], splits: [{ text: 'ab', parts: ['a', 'c'] }], forms: [{ printed: 'x' }], extra: [1, 2] } } }),
+    );
+    expect(summary.corrections).toBe(1);
+    expect(stored()).toEqual({ es: { joins: ['ice cream'], splits: [], forms: [], names: [] } });
+  });
+
+  it('merges the language chosen for each book: restored entries win, others stay', async () => {
+    localStorage.setItem('hilight-book-languages', JSON.stringify([{ book: 'A', language: 'es' }, { book: 'B', language: 'fr' }]));
+    await restoreBackup(backupWith({ bookLanguages: [{ book: 'B', language: 'de' }, { book: 'C', language: 'ko' }] }));
+    expect(JSON.parse(localStorage.getItem('hilight-book-languages') ?? 'null')).toEqual([
+      { book: 'A', language: 'es' },
+      { book: 'B', language: 'de' },
+      { book: 'C', language: 'ko' },
+    ]);
+  });
+
+  it('keeps the list of book languages to 200', async () => {
+    const many = (prefix: string) => Array.from({ length: 150 }, (_, i) => ({ book: `${prefix}${i}`, language: 'es' }));
+    localStorage.setItem('hilight-book-languages', JSON.stringify(many('device')));
+    await restoreBackup(backupWith({ bookLanguages: many('file') }));
+    const list = JSON.parse(localStorage.getItem('hilight-book-languages') ?? '[]') as { book: string }[];
+    expect(list).toHaveLength(200);
+    expect(list.filter((e) => e.book.startsWith('device'))).toHaveLength(150);
+  });
+});
+
+describe('languages in a backup', () => {
+  it.each(['constructor', '__proto__', 'xx', 'no'])('drops %j as a language, a word row language or a per-language key', async (code) => {
+    const summary = await restoreBackup({
+      app: 'hilight',
+      backup: 1,
+      words: [{ language: code, word: 'x', level: 1 }],
+      settings: {
+        language: code,
+        corrections: JSON.parse(`{"${code}": {"joins": ["a b"]}}`) as unknown,
+        analysers: JSON.parse(`{"${code}": "yes"}`) as unknown,
+      },
+    });
+    expect(summary).toMatchObject({ words: 0, corrections: 0, settings: 0 });
+    expect(localStorage.getItem('hilight-lang')).toBeNull();
+    expect(localStorage.getItem('hilight-corrections')).toBeNull();
+    expect(localStorage.getItem('hilight-analysers')).toBeNull();
+    expect(() => correctionList(code)).not.toThrow();
+    expect(correctionList(code)).toEqual([]);
+  });
+
+  it('reads corrections stored under an inherited name as an entry like any other', async () => {
+    localStorage.setItem('hilight-corrections', '{"constructor": {"joins": ["a b"]}, "__proto__": {"joins": ["c d"]}}');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'hilight-corrections', storageArea: localStorage }));
+    expect(correctionList('constructor')).toEqual([{ kind: 'join', text: 'a b' }]);
+    expect(correctionList('__proto__')).toEqual([{ kind: 'join', text: 'c d' }]);
+    expect(correctionList('toString')).toEqual([]);
+  });
+});
+
+describe('custom dictionary addresses in a backup', () => {
+  it('are kept in the file but not restored, and the notice says so', async () => {
+    localStorage.setItem('hilight-dict-settings', JSON.stringify({ fr: { provider: 'custom', urlTemplate: 'https://mine/{word}' } }));
+    const file = await makeBackup();
+    expect(file.settings.dictionaries).toEqual({ fr: { provider: 'custom', urlTemplate: 'https://mine/{word}' } });
+
+    localStorage.clear();
+    const summary = await restoreBackup({ ...file, settings: { ...file.settings, fontSize: 18 } });
+    expect(localStorage.getItem('hilight-dict-settings')).toBeNull();
+    expect(summary.dictionariesSkipped).toBe(true);
+    expect(describeRestore(summary)).toBe(
+      'Restored your settings. Custom dictionary addresses in the file were not applied; set them under Settings.',
+    );
+    expect(describeRestore({ ...summary, settings: 0 })).toBe(
+      'The backup held nothing else to restore. Custom dictionary addresses in the file were not applied; set them under Settings.',
+    );
+    expect(describeRestore({ ...summary, reload: true })).toBe(
+      'Restored your settings. Reload to apply the settings. Custom dictionary addresses in the file were not applied; set them under Settings.',
+    );
   });
 });

@@ -108,7 +108,7 @@ export function applyCorrections(tokens: Token[], corrections: Corrections, norm
       if (!token.isWord || token.isName) return null;
       // The key covers a name the analyser gave a form (Korean 해리는: 해리), the printed form one it gave another word.
       const printed = normalize(token.text);
-      const isName = names.has(token.lemma ?? printed) || (token.lemma !== undefined && names.has(printed));
+      const isName = names.has(printed) || (token.lemma !== undefined && names.has(token.lemma));
       return isName ? [{ ...token, isName: true }] : null;
     });
   }

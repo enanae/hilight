@@ -5,7 +5,9 @@
  *
  * - Install: store every listed file in this version's cache. The new worker
  *   then waits until no page uses the old one (all hilight tabs closed), so a
- *   running page never gets files of another version.
+ *   running page never gets files of another version, or until the reader
+ *   chooses "Reload to update" (see app/service-worker.ts), which sends
+ *   'skip-waiting'.
  * - Activate: delete the caches of earlier versions.
  * - Fetch: the page itself and the listed files come from the cache, falling
  *   back to the network. Everything else (the analyser files, which the page
@@ -37,6 +39,10 @@ async function storeFiles() {
     }),
   );
 }
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'skip-waiting') self.skipWaiting();
+});
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(

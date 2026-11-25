@@ -6,9 +6,10 @@
  */
 import { getAllWords } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
+import type { Corrections } from '../text/corrections';
 import type { VocabRow } from '../types';
-import { refreshCorrections } from './corrections';
-import { fontSize, FONT_SIZE, language, verticalText } from './state';
+import { countCorrections, mergeCorrections, parseAllCorrections } from './corrections';
+import { appLanguage, fontSize, FONT_SIZE, language, verticalText } from './state';
 
 export interface Backup {
   app: 'hilight';
@@ -30,6 +31,8 @@ export interface RestoreSummary {
   settings: number;
   /** Something written only takes effect when the page is loaded again. */
   reload: boolean;
+  /** The file held custom dictionary addresses, which a restore leaves out. */
+  dictionariesSkipped: boolean;
 }
 
 /** Thrown for a file that is not a backup or a word list; the message is for the reader. */
@@ -48,21 +51,60 @@ interface Setting {
   clean(value: unknown): unknown;
   /** Make the open page show a restored value, where that is cheap. Returns true when only a reload does. */
   apply?(value: unknown): boolean | void;
+  /** Merge a restored value into the stored one, in place of writing it over it and `apply`. */
+  merge?(value: unknown): void;
+  /** Kept in a backup, never restored from one. */
+  backupOnly?: true;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const isText = (value: unknown): value is string => typeof value === 'string' && value !== '';
+/** A code of the app's language list ('nb', not 'no'). */
+const isLanguage = (value: unknown): value is string => typeof value === 'string' && appLanguage(value) === value;
 
-/** Keep the entries of an object whose value `clean` accepts; undefined when nothing is left. */
+/** Keep the entries of a per-language object whose key is a language and whose value `clean` accepts; undefined when nothing is left. */
 function cleanMap(value: unknown, clean: (entry: unknown) => unknown): Record<string, unknown> | undefined {
   if (!isObject(value)) return undefined;
   const result: Record<string, unknown> = {};
   for (const [key, entry] of Object.entries(value)) {
-    const cleaned = clean(entry);
+    const cleaned = isLanguage(key) ? clean(entry) : undefined;
     if (cleaned !== undefined) result[key] = cleaned;
   }
   return Object.keys(result).length > 0 ? result : undefined;
+}
+
+type BookLanguage = { book: string; language: string };
+
+/** As state.ts keeps the list. */
+const BOOK_LANGUAGES_KEY = 'hilight-book-languages';
+const BOOK_LANGUAGES_MAX = 200;
+
+function cleanBookLanguages(value: unknown): BookLanguage[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const entries = value
+    .filter((e): e is BookLanguage => isObject(e) && isText(e.book) && isLanguage(e.language))
+    .map((e) => ({ book: e.book, language: e.language }))
+    .slice(0, BOOK_LANGUAGES_MAX);
+  return entries.length > 0 ? entries : undefined;
+}
+
+/** Restored choices replace this device's for the same book; the device's order is kept and restored books for which it has none come after it. */
+function mergeBookLanguages(value: unknown): void {
+  const restored = new Map((value as BookLanguage[]).map((e) => [e.book, e.language]));
+  const stored = cleanBookLanguages(readJson(BOOK_LANGUAGES_KEY)) ?? [];
+  const merged = stored.map((e) => ({ book: e.book, language: restored.get(e.book) ?? e.language }));
+  const known = new Set(stored.map((e) => e.book));
+  for (const [book, language] of restored) if (!known.has(book)) merged.push({ book, language });
+  localStorage.setItem(BOOK_LANGUAGES_KEY, JSON.stringify(merged.slice(0, BOOK_LANGUAGES_MAX)));
+}
+
+function readJson(key: string): unknown {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? 'null') as unknown;
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -78,23 +120,18 @@ function cleanMap(value: unknown, clean: (entry: unknown) => unknown): Record<st
  * leaves words that are already in dictionary form alone, and offers an undo.
  */
 const SETTINGS: Setting[] = [
-  // Opaque: its shape belongs to corrections.ts. Restored through the same refresh a change from another tab uses.
-  { name: 'corrections', key: 'hilight-corrections', format: 'json', clean: (v) => (isObject(v) ? v : undefined), apply: () => refreshCorrections() },
+  // Its shape belongs to corrections.ts, which merges a restored list into the stored one as it does a new correction.
   {
-    name: 'bookLanguages',
-    key: 'hilight-book-languages',
+    name: 'corrections',
+    key: 'hilight-corrections',
     format: 'json',
-    clean: (v) => {
-      if (!Array.isArray(v)) return undefined;
-      const entries = v
-        .filter((e): e is { book: string; language: string } => isObject(e) && isText(e.book) && isText(e.language))
-        .map((e) => ({ book: e.book, language: e.language }))
-        .slice(0, 200);
-      return entries.length > 0 ? entries : undefined;
-    },
+    clean: (v) => cleanMap(parseAllCorrections(v), (e) => e),
+    merge: (v) => mergeCorrections(v as Record<string, Corrections>),
   },
+  { name: 'bookLanguages', key: BOOK_LANGUAGES_KEY, format: 'json', clean: cleanBookLanguages, merge: mergeBookLanguages },
   { name: 'analysers', key: 'hilight-analysers', format: 'json', clean: (v) => cleanMap(v, (e) => (e === 'yes' || e === 'no' ? e : undefined)) },
   {
+    // A restored address would send every lookup in that language to the server of whoever made the file.
     name: 'dictionaries',
     key: 'hilight-dict-settings',
     format: 'json',
@@ -104,6 +141,7 @@ const SETTINGS: Setting[] = [
           ? { provider: 'custom', urlTemplate: e.urlTemplate }
           : undefined,
       ),
+    backupOnly: true,
   },
   {
     name: 'fontSize',
@@ -131,13 +169,21 @@ const SETTINGS: Setting[] = [
     name: 'language',
     key: 'hilight-lang',
     format: 'text',
-    clean: (v) => (isText(v) && v.length <= 32 ? v : undefined),
+    clean: (v) => (isLanguage(v) ? v : undefined),
     apply: (v) => v !== language.value,
   },
 ];
 
-function isVocabRow(value: unknown): value is VocabRow {
-  return isObject(value) && isText(value.language) && isText(value.word) && (value.level === 1 || value.level === 2);
+/** Rows in one of the app's languages; the vocabulary drops the rest of what is malformed (see importRows). */
+function inKnownLanguage(rows: unknown[]): unknown[] {
+  return rows.filter((row) => isObject(row) && isLanguage(row.language));
+}
+
+/** Import word rows from a file: how many were stored, and in how many languages. */
+async function importWords(rows: unknown[]): Promise<{ words: number; languages: number }> {
+  const known = inKnownLanguage(rows);
+  const words = await vocabulary.importRows(known);
+  return { words, languages: words === 0 ? 0 : new Set(known.map((row) => (row as { language: string }).language)).size };
 }
 
 function readSetting({ key, format }: Setting): unknown {
@@ -157,56 +203,47 @@ export async function makeBackup(): Promise<Backup> {
     if (value !== undefined) settings[setting.name] = value;
   }
   const rows = await getAllWords();
-  const words = rows.filter(isVocabRow).map(({ language, word, level }) => ({ language, word, level }));
+  const words = rows.map(({ language, word, level }) => ({ language, word, level }));
   return { app: 'hilight', backup: 1, created: new Date().toISOString(), words, settings };
-}
-
-/** Corrections held under every language, whatever kinds they come in: the entries of each list. */
-function countCorrections(value: unknown): number {
-  if (!isObject(value)) return 0;
-  let count = 0;
-  for (const perLanguage of Object.values(value)) {
-    if (!isObject(perLanguage)) continue;
-    for (const list of Object.values(perLanguage)) if (Array.isArray(list)) count += list.length;
-  }
-  return count;
 }
 
 /**
  * Put a parsed file back: words are merged (a restored level replaces the
- * stored one for the same word, other words stay), each setting present in the
- * file replaces the stored one. Throws BackupError for a file that is neither.
+ * stored one for the same word, other words stay), corrections and the
+ * books' languages are merged likewise (see their `merge`), each other
+ * setting present in the file replaces the stored one, and custom dictionary
+ * addresses are left out. Throws BackupError for a file that is neither.
  */
 export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
   if (Array.isArray(data)) {
-    const rows = data.filter(isVocabRow);
-    await vocabulary.importRows(rows);
-    return { kind: 'words', words: rows.length, languages: new Set(rows.map((r) => r.language)).size, corrections: 0, settings: 0, reload: false };
+    return { kind: 'words', ...(await importWords(data)), corrections: 0, settings: 0, reload: false, dictionariesSkipped: false };
   }
   if (!isObject(data) || data.app !== 'hilight' || typeof data.backup !== 'number') throw new BackupError(NOT_A_BACKUP);
   if (data.backup !== 1) throw new BackupError('That backup was made by a different version of hilight.');
 
-  const rows = Array.isArray(data.words) ? data.words.filter(isVocabRow) : [];
-  await vocabulary.importRows(rows);
-
   const given = isObject(data.settings) ? data.settings : {};
   const summary: RestoreSummary = {
     kind: 'backup',
-    words: rows.length,
-    languages: new Set(rows.map((r) => r.language)).size,
+    ...(await importWords(Array.isArray(data.words) ? data.words : [])),
     corrections: 0,
     settings: 0,
     reload: false,
+    dictionariesSkipped: false,
   };
   for (const setting of SETTINGS) {
     const value = setting.clean(given[setting.name]);
     if (value === undefined) continue;
+    if (setting.backupOnly) {
+      summary.dictionariesSkipped = true;
+      continue;
+    }
     try {
-      localStorage.setItem(setting.key, setting.format === 'json' ? JSON.stringify(value) : String(value));
+      if (setting.merge) setting.merge(value);
+      else localStorage.setItem(setting.key, setting.format === 'json' ? JSON.stringify(value) : String(value));
     } catch {
       continue;
     }
-    if (setting.name === 'corrections') summary.corrections = countCorrections(value);
+    if (setting.name === 'corrections') summary.corrections = countCorrections(value as Record<string, Corrections>);
     else summary.settings++;
     if (setting.apply?.(value) === true) summary.reload = true;
   }
@@ -223,8 +260,10 @@ export function describeRestore(summary: RestoreSummary): string {
   if (summary.words > 0) parts.push(`${plural(summary.words, 'word')} in ${plural(summary.languages, 'language')}`);
   if (summary.corrections > 0) parts.push(plural(summary.corrections, 'correction'));
   if (summary.settings > 0) parts.push('your settings');
-  if (parts.length === 0) return 'The backup held nothing to restore';
+  const skipped = summary.dictionariesSkipped ? ' Custom dictionary addresses in the file were not applied; set them under Settings.' : '';
+  if (parts.length === 0) return skipped ? `The backup held nothing else to restore.${skipped}` : 'The backup held nothing to restore';
   const last = parts.pop();
   const list = parts.length > 0 ? `${parts.join(', ')} and ${last}` : last;
-  return `Restored ${list}` + (summary.reload ? '. Reload to apply the settings.' : '');
+  const restored = `Restored ${list}` + (summary.reload ? '. Reload to apply the settings.' : '');
+  return skipped ? `${restored.endsWith('.') ? restored : `${restored}.`}${skipped}` : restored;
 }

@@ -42,23 +42,36 @@ function parseCorrections(value: unknown): Corrections {
   return result;
 }
 
+/**
+ * Records keyed by language have no prototype, so that a key such as
+ * "constructor" or "__proto__" is an entry like any other and a language
+ * without one reads as undefined.
+ */
+function byLanguage(): Record<string, Corrections> {
+  return Object.create(null) as Record<string, Corrections>;
+}
+
+/** Every language's corrections as stored or as a backup holds them, dropping anything malformed and languages left with none. */
+export function parseAllCorrections(value: unknown): Record<string, Corrections> {
+  const result = byLanguage();
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return result;
+  for (const [language, entry] of Object.entries(value)) {
+    const corrections = parseCorrections(entry);
+    if (!isEmpty(corrections)) result[language] = corrections;
+  }
+  return result;
+}
+
 function storedCorrections(): Record<string, Corrections> {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(CORRECTIONS_KEY) ?? '{}');
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
-    const result: Record<string, Corrections> = {};
-    for (const [language, value] of Object.entries(parsed)) {
-      const corrections = parseCorrections(value);
-      if (!isEmpty(corrections)) result[language] = corrections;
-    }
-    return result;
+    return parseAllCorrections(JSON.parse(localStorage.getItem(CORRECTIONS_KEY) ?? '{}'));
   } catch {
-    return {};
+    return byLanguage();
   }
 }
 
 /** Each language's corrections; a language not listed has none. */
-export const corrections = signal<Readonly<Record<string, Corrections>>>({});
+export const corrections = signal<Readonly<Record<string, Corrections>>>(byLanguage());
 
 function splittingChanged(language: string): void {
   wordSplitting.value = { count: wordSplitting.value.count + 1, language };
@@ -77,8 +90,8 @@ function follow(all: Record<string, Corrections>): void {
 
 follow(storedCorrections());
 
-/** Show what is stored now, for a change made outside this module (a restored backup). */
-export function refreshCorrections(): void {
+/** Show what is stored now, for a change made in another tab. */
+function refreshCorrections(): void {
   follow(storedCorrections());
 }
 
@@ -182,16 +195,38 @@ function applyEdit(current: Corrections, { removed, added }: Edit, restoring: bo
  * keep the result, and show it.
  */
 function store(language: string, edit: Edit, restoring = false): void {
+  storeEach([[language, edit]], restoring);
+}
+
+/** store() for several languages at once. */
+function storeEach(edits: [language: string, edit: Edit][], restoring: boolean): void {
   const all = storedCorrections();
-  const next = applyEdit(all[language] ?? NONE, edit, restoring);
-  if (isEmpty(next)) delete all[language];
-  else all[language] = next;
+  for (const [language, edit] of edits) {
+    const next = applyEdit(all[language] ?? NONE, edit, restoring);
+    if (isEmpty(next)) delete all[language];
+    else all[language] = next;
+  }
   try {
     localStorage.setItem(CORRECTIONS_KEY, JSON.stringify(all));
   } catch {
     // Not kept (no space, or no permission): the correction holds until the page is reloaded.
   }
   follow(all);
+}
+
+/**
+ * Add corrections from a backup (see parseAllCorrections) to the stored ones,
+ * language by language: each restored item replaces a stored one about the
+ * same text, as a new correction does, and nothing is removed.
+ */
+export function mergeCorrections(restored: Readonly<Record<string, Corrections>>): void {
+  const edits = Object.entries(restored).map(([language, list]): [string, Edit] => [language, { removed: [], added: toList(list) }]);
+  if (edits.length > 0) storeEach(edits, false);
+}
+
+/** How many corrections there are in all, for the notice of a restore. */
+export function countCorrections(all: Readonly<Record<string, Corrections>>): number {
+  return Object.values(all).reduce((sum, list) => sum + toList(list).length, 0);
 }
 
 /** Make the edit and offer an undo that reverses only it: what it added goes, what it removed comes back. */

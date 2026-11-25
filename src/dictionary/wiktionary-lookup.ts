@@ -11,7 +11,7 @@ import {
   subpageFor,
   subpagesUrl,
 } from './wiktionary-page';
-import { listsForm, SEARCH_LANGUAGES, searchCandidate, searchUrl } from './wiktionary-search';
+import { listsForm, SEARCH_LANGUAGES, searchCandidates, searchUrl } from './wiktionary-search';
 import { seeTarget } from './wiktionary-see';
 
 export type WiktionaryAnswer =
@@ -148,15 +148,17 @@ export async function fetchWiktionary(language: string, word: string, options: R
   return answer;
 }
 
+/** Search results read before giving up: one that only quotes the form may come before the dictionary form. */
+const MAX_SEARCH_PAGES = 2;
+
 /**
  * The entry of the dictionary form of an inflected form without a page of
  * its own, found through Wiktionary's search (see wiktionary-search.ts): the
- * search, then the language's section of one page it returns (see
- * searchCandidate), three requests in all. The page counts only when its
- * section lists the form in an inflection table or headword line. `word` is
- * the page found. Missing for
- * a language not in SEARCH_LANGUAGES; a word searched for in vain is
- * remembered for the session.
+ * search, then the language's section of the pages it returns (see
+ * searchCandidates) in order, at most 2 of them, so five requests at most.
+ * A page counts only when its section lists the form in an inflection table
+ * or headword line. `word` is the page found. Missing for a language not in
+ * SEARCH_LANGUAGES; a word searched for in vain is remembered for the session.
  */
 export async function fetchBySearch(language: string, word: string, options: RequestOptions = {}): Promise<WiktionaryAnswer> {
   const name = WIKTIONARY_LANGUAGE_NAMES[language];
@@ -165,20 +167,17 @@ export async function fetchBySearch(language: string, word: string, options: Req
   if (misses.has(key)) return MISSING;
   const found = await get(searchUrl(name, word), options);
   if (found.kind !== 'data') return notData(found);
-  const page = searchCandidate(found.data, word, language);
-  let answer: WiktionaryAnswer = MISSING;
-  if (page) {
+  for (const page of searchCandidates(found.data, word, language).slice(0, MAX_SEARCH_PAGES)) {
     const list = await get(pageSectionsUrl(page), options);
     if (list.kind !== 'data') return notData(list);
     const index = languageSectionIndex(list.data, name);
-    if (index !== null) {
-      const text = await get(sectionTextUrl(page, index), options);
-      if (text.kind !== 'data') return notData(text);
-      const root = sectionRoot(text.data);
-      const sections = root && listsForm(root, word, language) ? sectionsFromPageHtml(text.data) : [];
-      if (sections.length > 0) answer = { kind: 'found', word: page, sections };
-    }
+    if (index === null) continue;
+    const text = await get(sectionTextUrl(page, index), options);
+    if (text.kind !== 'data') return notData(text);
+    const root = sectionRoot(text.data);
+    const sections = root && listsForm(root, word, language) ? sectionsFromPageHtml(text.data) : [];
+    if (sections.length > 0) return { kind: 'found', word: page, sections };
   }
-  if (answer.kind === 'missing') misses.add(key);
-  return answer;
+  misses.add(key);
+  return MISSING;
 }
