@@ -771,3 +771,54 @@ All twelve defects from the code review are fixed, each with a test that fails w
 Not checked on a device: the popup above the phone keyboard, the page-turn taps in a book whose text runs edge to edge, the dotted and solid lines on a small real screen, and whether Wiktionary also refuses compound lookups from a phone's browser.
 
 Open after twelve sprints: the pull request and deploy; start-up time on a real phone; the long-press that showed nothing for one tester (not reproduced; the dashed outline now shows whether a press was registered); Turkish, Russian and Hindi inflected forms; name suggestions tested on one novel only; in vertical text, a word-level status change repaints the whole file.
+
+## Plan for sprints 13 and 14
+
+Sprint 13 widens what a tap can find and deals with names in every language. Sprint 14 makes the app usable without a network and gets it ready to release. Deploying itself stays out until it is asked for.
+
+### Sprint 13: inflected forms, names, backup
+
+| Story | Points | Done when |
+|---|---|---|
+| 13.1 Inflected forms in languages without rules of their own (Russian, Turkish, Hindi, Finnish, Polish ...): when a word has no entry, ask Wiktionary's search, which indexes the inflection tables on each dictionary-form page, and show the dictionary form it finds. Measured first on 20 words per language; built only if the search is right far more often than wrong. | 3 | маленьком shows маленький; a number per language for found, wrong and missed. |
+| 13.2 Names in any language: "This is a name" under "Fix this word". A name is not highlighted, not counted as unknown, and listed apart in the vocabulary panel. Confirmed name suggestions count as names too. | 3 | Albus and ダンブルドア can be set aside in one step and stay out of the word counts. |
+| 13.3 Backup: one file with the saved words of every language, corrections, names and settings; import restores it | 2 | A round trip on a fresh browser profile gives the same state. |
+| 13.4 Small: the Undo message at phone width; the book's title reachable on a phone | 1 | |
+
+9 points.
+
+### Sprint 14: offline and release readiness
+
+| Story | Points | Done when |
+|---|---|---|
+| 14.1 The app opens without a network: its files are kept by a service worker, next to the dictionaries and definitions already stored. It can be added to a phone's home screen. | 3 | With the network off, a reload shows the last book and stored definitions. |
+| 14.2 Start-up size: name suggestions, corrections settings and help load when first used | 1 | Main bundle under 175 kB. |
+| 14.3 Accessibility pass over every screen: names, focus order, contrast, reduced motion | 2 | Defects fixed or listed. |
+| 14.4 README and Help describe everything added since sprint 7 | 1 | |
+| 14.5 A third walkthrough at phone size and a code review of sprints 11 to 14; blockers and confirmed defects fixed | 3 | Results appended here. |
+
+10 points.
+
+## Sprint 13 result (2026-11-25)
+
+| Story | Result |
+|---|---|
+| 13.1 Search for inflected forms | Measured before building, on 20 forms per language that the app's lookup misses. Wiktionary's search, restricted to the language's dictionary-form pages, with the first result that shares the word's first two letters and lists the form in a table: |
+| | Russian 19 right, 0 wrong, 1 nothing. Hindi 18, 0, 2. Finnish 19, 1, 0. Turkish 12, 1, 7. |
+| | German 4, 0, 16. Norwegian 0 of 17. Arabic 0 of 20. Polish has a page for nearly every form (4 misses among 68 candidates). |
+| | Built for Russian, Hindi, Finnish and Turkish. маленьком shows маленький with the line "Dictionary form found by search". One to three requests per missed word; the answer is cached. The two "wrong" results are real forms of the page found (Turkish konuşmadan as a case of the noun konuşma, not of the verb). The 20 forms per language were chosen by the helper that built it, so a real book may score lower; Turkish is at the edge of what is worth having. |
+| | Taking the search's first result without the two checks was right only half the time: pages that quote the form in an example rank first. |
+| 13.2 Names | "This is a name" under "Fix this word", in every language. A name has no highlight (a faint dotted line), a tap does nothing, a long-press still opens the popup with "Undo: Dursley is a name". Names are left out of the counts, "Mark known", review and the vocabulary list, which shows "3 names set aside". Checked on the Spanish Harry Potter: setting Dursley aside took its 53 occurrences out of the chapter's unknown count (4,749 to 4,696). In Korean the dictionary form is stored, so 해리는 also covers 해리가. A confirmed Chinese name suggestion is stored as one word and as a name. |
+| 13.3 Backup | "Back up" saves one file: the saved words of every language, corrections and names, the language chosen per book, analyser switches, dictionary choices, font size, vertical text. Left out as belonging to the device: cached definitions, the stored book, analyser timings, the reference pane's width. "Import" restores it (words are merged, settings replaced) and still reads the old single-language files. A wrong file is refused with "That file is not a hilight backup or word list." |
+| 13.4 Small | The Undo message at phone width: full width, two lines at most, Undo and close at the right, above the bottom bar and the review buttons. The book's title and author are at the top of the Contents panel. |
+
+## Sprint 14 result (2026-11-25)
+
+721 tests pass.
+
+| Story | Result |
+|---|---|
+| 14.1 Offline | A service worker written for this app stores the app's 16 files (997 kB, 369 kB compressed) at the first visit and answers them from the device afterwards. The analysers' large files stay in their own store. Checked in headless Chrome: with the server stopped, a reload shows the app and the last book; a new build installs in the background and takes over the next time the app is opened after all its tabs were closed (a plain reload keeps the old version, so that a page never mixes two versions). A manifest and icons (drawn for this) let the app be added to a phone's home screen. Not checked: starting a downloaded analyser with no network end to end, and installing on a real phone. The app's built-in browser pane refuses service workers, so this cannot be seen there. |
+| 14.2 Start-up size | Files loaded at start: 205 kB before, 172 kB now (63 kB compressed). Settings, Help, the two panels and the download question load when first used, and are fetched in the background once the book is shown. |
+| 14.3 Accessibility | Fixed: Tab, Enter and Space were taken by the shortcut handler everywhere, so the toolbar could not be reached or operated by keyboard; dialogs did not keep focus or give it back; the closed vocabulary panel and the collapsed bars were still in the Tab order; buttons read out as "question mark", "floppy disk Back up"; the book's text had no language, so a screen reader read it in an English voice; several colours failed contrast (muted text 3.5:1, now 5.4:1; white on the primary button 4.0:1, now 5.4:1; field edges 1.3:1, now 3.8:1); no reduced-motion handling. Left open: review does not announce the word in focus to a screen reader; the popup's close button is 28 px. None of it was heard with a real screen reader. |
+| 14.4 README and Help | Both describe what was added since sprint 7. |
