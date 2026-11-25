@@ -3,6 +3,7 @@
  * The app's own origin goes to the preview server. Wiktionary is answered from
  * e2e/fixtures/wiktionary.json, Google Fonts with an empty answer. Anything
  * else is failed and recorded, so that a test that would use the network fails.
+ * The screenshot tool (screens.mjs) can let fonts and Wiktionary through: see `live`.
  */
 
 const JSON_HEADERS = [
@@ -33,11 +34,23 @@ export function wiktionaryAnswer(url, fixtures) {
   return [404, fixtures.notFound];
 }
 
+/** Live Wiktionary requests go out one at a time, this far apart (see `live` below). */
+const LIVE_SPACING_MS = 500;
+let liveQueue = Promise.resolve();
+function nextLiveSlot() {
+  const slot = liveQueue;
+  liveQueue = liveQueue.then(() => new Promise((r) => setTimeout(r, LIVE_SPACING_MS)));
+  return slot;
+}
+
 /**
  * Answer one paused request.
- * @param {{ origin: string, fixtures: object, unexpected: string[] }} context
+ * `live.fonts` lets Google Fonts through to the network, `live.wiktionary` lets
+ * en.wiktionary.org through (spaced out, one at a time); each such URL is added
+ * to `liveLog`. The tests leave both off.
+ * @param {{ origin: string, fixtures: object, unexpected: string[], live?: { fonts?: boolean, wiktionary?: boolean }, liveLog?: string[] }} context
  */
-export async function answerRequest(session, event, { origin, fixtures, unexpected }) {
+export async function answerRequest(session, event, { origin, fixtures, unexpected, live = {}, liveLog = [] }) {
   const { requestId, request } = event;
   let url;
   try {
@@ -46,6 +59,15 @@ export async function answerRequest(session, event, { origin, fixtures, unexpect
     return session.send('Fetch.continueRequest', { requestId });
   }
   if (url.origin === origin || url.protocol === 'data:' || url.protocol === 'blob:') {
+    return session.send('Fetch.continueRequest', { requestId });
+  }
+  if (url.hostname === 'en.wiktionary.org' && live.wiktionary) {
+    await nextLiveSlot();
+    liveLog.push(`${request.method} ${request.url}`);
+    return session.send('Fetch.continueRequest', { requestId });
+  }
+  if ((url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') && live.fonts) {
+    liveLog.push(`${request.method} ${request.url}`);
     return session.send('Fetch.continueRequest', { requestId });
   }
   if (url.hostname === 'en.wiktionary.org') {

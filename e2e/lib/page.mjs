@@ -91,9 +91,10 @@ function keyInfo(name) {
 export class Page {
   /**
    * @param {import('./cdp.mjs').Connection} connection
-   * @param {{ targetId: string, sessionId: string, mobile: boolean, width: number, height: number, origin: string, fixtures: object }} options
+   * @param {{ targetId: string, sessionId: string, mobile: boolean, width: number, height: number, origin: string, fixtures: object,
+   *   live?: { fonts?: boolean, wiktionary?: boolean } }} options  `live`: hosts let through to the network (see network.mjs); none in the tests.
    */
-  constructor(connection, { targetId, sessionId, mobile, width, height, origin, fixtures }) {
+  constructor(connection, { targetId, sessionId, mobile, width, height, origin, fixtures, live = {} }) {
     this.connection = connection;
     this.targetId = targetId;
     this.session = connection.session(sessionId);
@@ -102,6 +103,9 @@ export class Page {
     this.height = height;
     this.origin = origin;
     this.fixtures = fixtures;
+    this.live = live;
+    /** Requests let through to the network because of `live`. */
+    this.liveRequests = [];
     /** Console errors, uncaught exceptions and error log entries, in order. */
     this.errors = [];
     /** External requests that no canned answer covered; they were failed. */
@@ -126,7 +130,13 @@ export class Page {
     });
     session.on('Fetch.requestPaused', (event) => {
       this.requests.push(event.request.url);
-      answerRequest(session, event, { origin: this.origin, fixtures: this.fixtures, unexpected: this.unexpectedRequests }).catch((error) => {
+      answerRequest(session, event, {
+        origin: this.origin,
+        fixtures: this.fixtures,
+        unexpected: this.unexpectedRequests,
+        live: this.live,
+        liveLog: this.liveRequests,
+      }).catch((error) => {
         // The tab may have closed meanwhile.
         if (!String(error).includes('closed')) this.errors.push(`interception: ${error.message}`);
       });
@@ -387,8 +397,9 @@ export class Page {
     await this.connection.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir, eventsEnabled: true });
   }
 
-  async screenshot(path) {
-    const { data } = await this.session.send('Page.captureScreenshot', { format: 'png' });
+  /** The viewport as a PNG; with `clip` ({ x, y, width, height } in CSS pixels) only that part. */
+  async screenshot(path, { clip = null } = {}) {
+    const { data } = await this.session.send('Page.captureScreenshot', { format: 'png', ...(clip ? { clip: { ...clip, scale: 1 } } : {}) });
     writeFileSync(path, Buffer.from(data, 'base64'));
   }
 

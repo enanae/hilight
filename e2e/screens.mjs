@@ -1,0 +1,1104 @@
+#!/usr/bin/env node
+/**
+ * Screenshots of every screen state, for a design review: the built app in
+ * headless Chrome, driven with the e2e library (lib/page.mjs), at phone size
+ * (375 × 812, scale 2, touch) and desktop size (1280 × 800, scale 1).
+ *
+ *   npm run screens -- [--out <dir>] [--book-es <epub>] [--book-ja <epub>] [--book-zh <epub>] [--book-ar <epub>]
+ *                      [--live-dictionary] [--no-fonts] [--reuse] [--only <scene,...>] [--sizes phone,desktop]
+ *
+ * --out              where to write (default e2e/.artifacts/screens): <out>/phone/, <out>/desktop/, <out>/index.md
+ * --book-xx          a real epub for that language's states, read where it is; else the generated test books
+ * --live-dictionary  let the lookups of the states go to en.wiktionary.org (one at a time); else canned answers
+ * --no-fonts         answer Google Fonts with nothing (the fallback typefaces), as the tests do, for runs to compare pixel by pixel
+ * --reuse            serve the last e2e build (e2e/.artifacts/build) without building
+ * --only             only these scenes (see SCENES), for trying one out
+ * --sizes            only these sizes
+ *
+ * Google Fonts are let through unless --no-fonts: the real typeface is the point of the review.
+ * A state that cannot be reached is skipped and listed with the reason in index.md.
+ */
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { basename, dirname, join, resolve } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { Connection } from './lib/cdp.mjs';
+import { findChrome, launchChrome } from './lib/chrome.mjs';
+import { Page } from './lib/page.mjs';
+import { writeBooks } from './fixtures/books.mjs';
+
+const E2E = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(E2E, '..');
+const BUILD = join(E2E, '.artifacts', 'build');
+const BASE = '/hilight/';
+const SCENE_TIMEOUT_MS = 180_000;
+/** The Chinese and Japanese word data are large files: their download and start may take a while. */
+const ANALYSER_TIMEOUT_MS = 150_000;
+
+// ─── Arguments ─────────────────────────────────────────────────────────
+
+function parseArgs(argv) {
+  const options = { out: join(E2E, '.artifacts', 'screens'), books: {}, live: false, fonts: true, reuse: false, only: null, sizes: null };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    const value = () => {
+      const v = argv[++i];
+      if (v === undefined) throw new Error(`${arg} needs a value`);
+      return v;
+    };
+    if (arg === '--out') options.out = resolve(value());
+    else if (/^--book-(es|ja|zh|ar)$/.test(arg)) options.books[arg.slice(7)] = resolve(value());
+    else if (arg === '--live-dictionary') options.live = true;
+    else if (arg === '--no-fonts') options.fonts = false;
+    else if (arg === '--reuse') options.reuse = true;
+    else if (arg === '--only') options.only = value().split(',');
+    else if (arg === '--sizes') options.sizes = value().split(',');
+    else throw new Error(`unknown argument ${arg}`);
+  }
+  for (const [lang, path] of Object.entries(options.books)) if (!existsSync(path)) throw new Error(`--book-${lang}: no file at ${path}`);
+  return options;
+}
+
+// ─── What is captured ──────────────────────────────────────────────────
+
+const SIZES = {
+  phone: { width: 375, height: 812, mobile: true, label: 'Phone, 375 × 812 CSS px at scale 2, touch' },
+  desktop: { width: 1280, height: 800, mobile: false, label: 'Desktop, 1280 × 800 at scale 1, mouse' },
+};
+const BOTH = ['phone', 'desktop'];
+
+/**
+ * Every capture, in order; the number in the file name is the position here, so a
+ * state has the same number at both sizes and in every run.
+ * [key, file stem, sizes, what it shows]
+ */
+const CATALOG = [
+  ['upload', 'upload', BOTH, 'The start screen with no book open.'],
+  ['reading-top', 'reading-top', BOTH, 'A chapter of running prose at its top, with the chapter banner; about a third of the words on screen known, a few learning.'],
+  ['reading-mid', 'reading-mid', BOTH, 'The same chapter further down, mid-chapter, with the same mix of statuses.'],
+  ['focus-mode', 'focus-mode', BOTH, 'Focus mode: toolbar and bottom bar hidden, the focus bar instead.'],
+  ['popup-senses', 'popup-senses', BOTH, 'The definition popup for a word with several senses.'],
+  ['popup-inflected', 'popup-inflected', BOTH, 'The popup for an inflected form, showing its dictionary form.'],
+  ['popup-name', 'popup-name', BOTH, 'The popup for a word with no entry: "No definition found" and "This is a name".'],
+  ['popup-fix', 'popup-fix', BOTH, 'The same popup with "Fix this word" opened.'],
+  ['more-menu', 'more-menu', BOTH, "The toolbar's More menu open."],
+  ['contents', 'contents', BOTH, 'The contents panel.'],
+  ['contents-scrolled', 'contents-scrolled', BOTH, 'The contents panel scrolled down its list.'],
+  ['vocab-list', 'vocab-list', BOTH, 'The vocabulary panel: the word list.'],
+  ['vocab-detail', 'vocab-detail', BOTH, "The vocabulary panel with a word's detail opened."],
+  ['vocab-filter', 'vocab-filter', BOTH, 'The vocabulary panel with the Learning filter on.'],
+  ['vocab-bottom', 'vocab-bottom', BOTH, 'The vocabulary panel scrolled to the buttons at the bottom.'],
+  ['settings', 'settings', BOTH, 'Settings, from the top to the end, one capture per screenful.'],
+  ['help', 'help', BOTH, 'Help, from the top to the end, one capture per screenful.'],
+  ['word-data-question', 'word-data-question', BOTH, 'The question whether to download the Japanese word data, on opening the Japanese book.'],
+  ['review', 'review', BOTH, 'Review mode: a word in focus and the review bar.'],
+  ['review-popup', 'review-popup', BOTH, 'Review mode with the definition popup of the focused word.'],
+  ['review-buttons', 'review-buttons', ['phone'], "The review bar's buttons, cropped to the bottom bar."],
+  ['toast-undo', 'toast-undo', BOTH, 'The undo toast after "Mark known".'],
+  ['toast-notice', 'toast-notice', BOTH, 'A notice: review moved into the next chapter.'],
+  ['toast-error', 'toast-error', BOTH, 'An error: a file that is not an epub was chosen.'],
+  ['ja-horizontal', 'ja-horizontal', BOTH, 'Japanese, read horizontally.'],
+  ['ja-vertical', 'ja-vertical', BOTH, 'Japanese with vertical text on.'],
+  ['ja-vertical-popup', 'ja-vertical-popup', BOTH, 'A definition popup in vertical text.'],
+  ['zh-downloading', 'zh-downloading', BOTH, 'Chinese: the bottom bar while the word data downloads.'],
+  ['zh-reading', 'zh-reading', BOTH, 'Chinese reading, with the word data in use.'],
+  ['zh-popup', 'zh-popup', BOTH, "A Chinese popup with pinyin and the local dictionary's lines."],
+  ['ar-reading', 'ar-reading', BOTH, 'Arabic reading, right to left.'],
+  ['ar-contents', 'ar-contents', BOTH, 'The contents panel of the Arabic book.'],
+  ['reference-empty', 'reference-empty', ['desktop'], 'The reference pane open beside the book, no file in it.'],
+  ['reference-book', 'reference-book', ['desktop'], 'The reference pane with an epub open in it.'],
+  ['bottom-bar-320', 'bottom-bar-320', ['phone'], 'Reading at 320 × 640, to see the bottom bar at its narrowest.'],
+  ['focus-toolbar', 'focus-toolbar', ['desktop'], 'The toolbar with a button focused from the keyboard (focus ring).'],
+  ['focus-dialog', 'focus-dialog', ['desktop'], 'A dialog (Help) opened from the keyboard, focus on its close button.'],
+];
+const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
+
+// ─── Build and serve (as run.mjs does) ─────────────────────────────────
+
+function viteBin() {
+  const bin = join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
+  if (!existsSync(bin)) throw new Error('node_modules/vite is missing: run npm install first.');
+  return bin;
+}
+
+function build() {
+  const started = Date.now();
+  const result = spawnSync(process.execPath, [viteBin(), 'build', '--outDir', BUILD, '--emptyOutDir', '--logLevel', 'warn'], { cwd: ROOT, encoding: 'utf8' });
+  if (result.status !== 0) throw new Error(`vite build failed:\n${result.stdout}\n${result.stderr}`);
+  console.log(`Built the app in ${((Date.now() - started) / 1000).toFixed(1)} s.`);
+}
+
+function freePort() {
+  return new Promise((resolvePort, reject) => {
+    const server = createServer();
+    server.unref();
+    server.on('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      server.close(() => resolvePort(port));
+    });
+  });
+}
+
+async function startPreview(port) {
+  const url = `http://127.0.0.1:${port}${BASE}`;
+  const child = spawn(process.execPath, [viteBin(), 'preview', '--outDir', BUILD, '--port', String(port), '--strictPort', '--host', '127.0.0.1'], {
+    cwd: ROOT,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let output = '';
+  child.stdout.on('data', (d) => (output += d));
+  child.stderr.on('data', (d) => (output += d));
+  const deadline = Date.now() + 20_000;
+  for (;;) {
+    if (child.exitCode !== null) throw new Error(`vite preview exited:\n${output}`);
+    if (await fetch(url).then((r) => r.ok, () => false)) break;
+    if (Date.now() > deadline) throw new Error(`vite preview did not answer at ${url}:\n${output}`);
+    await sleep(100);
+  }
+  return { url, origin: `http://127.0.0.1:${port}`, kill: () => child.exitCode === null && child.kill('SIGKILL'), stop: () => child.exitCode === null && child.kill('SIGTERM') };
+}
+
+function withTimeout(promise, ms, what) {
+  let timer;
+  return Promise.race([
+    promise.finally(() => clearTimeout(timer)),
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${what} timed out after ${ms / 1000} s`)), ms);
+    }),
+  ]);
+}
+
+// ─── Page helpers ──────────────────────────────────────────────────────
+
+/** Wait for fonts, images and finite animations, then two frames, so that a capture shows the settled screen. */
+async function settle(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    const root = window.__e2e.root();
+    const images = [...document.images, ...(root ? root.querySelectorAll('img, image') : [])].filter((i) => i instanceof HTMLImageElement && !i.complete);
+    const loaded = Promise.all(images.map((i) => new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); })));
+    await Promise.race([loaded, new Promise((r) => setTimeout(r, 5000))]);
+    const deadline = Date.now() + 3000;
+    for (;;) {
+      const running = document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity);
+      if (running.length === 0 || Date.now() > deadline) break;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    await document.fonts.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+}
+
+/** Open an epub through the app's file input and wait until it is shown; its first section may be a cover with no words. */
+async function openBook(page, path) {
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [path]);
+  await waitForOpenBook(page);
+}
+
+async function waitForOpenBook(page, timeout = 30_000) {
+  await page.waitFor(() => {
+    const area = document.querySelector('#upload-area');
+    return area?.classList.contains('hidden') && !window.__e2e.busy() && document.querySelector('#book-title')?.textContent;
+  }, { timeout, message: 'the book open' });
+  await pause(page, 300);
+}
+
+const pause = (page, ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
+
+/** Close whatever is open over the reader: menu, popup, dialog, panel, review, focus mode. */
+async function calm(page) {
+  for (let i = 0; i < 4; i++) {
+    const open = await page.evaluate(() => ({
+      popup: window.__e2e.popup() !== null,
+      modal: document.querySelector('.modal') !== null,
+      panel: document.querySelector('#toc-panel.open, #vocab-panel.open') !== null,
+      menu: document.querySelector('#overflow-menu.open') !== null,
+      review: document.querySelector('.review-controls') !== null,
+    }));
+    if (!Object.values(open).some(Boolean)) break;
+    await page.key('Escape');
+    await pause(page, 150);
+  }
+  if (await page.evaluate(() => document.querySelector('.app.focus-mode') !== null)) await page.clickButton('Menu', { within: '#focus-bar' });
+  if (await page.evaluate(() => document.querySelector('#ref-pane') !== null)) await page.clickButton('Close reference', { within: '#ref-pane' });
+}
+
+async function openMenuItem(page, name) {
+  await page.clickButton('More', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu open' });
+  await page.clickButton(name, { within: '#overflow-menu', partial: true });
+}
+
+/** The labels of the contents entries. */
+async function contentsLabels(page) {
+  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'the contents panel with entries' });
+  const labels = await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].map((b) => (b.getAttribute('aria-label') ?? b.textContent).replace(/\s+/g, ' ').trim()));
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'the contents panel closed' });
+  return labels;
+}
+
+async function chooseEntry(page, index) {
+  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'the contents panel with entries' });
+  await page.evaluate((i) => {
+    const link = document.querySelectorAll('#toc-panel .toc-link')[i];
+    link.scrollIntoView({ block: 'center' });
+  }, index);
+  await pause(page, 100);
+  const rect = await page.evaluate((i) => window.__e2e.rect(document.querySelectorAll('#toc-panel .toc-link')[i]), index);
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { timeout: 15_000, message: 'the chosen section shown' });
+  await pause(page, 300);
+}
+
+/**
+ * Words of the section shown that stand in paragraphs of running text (60
+ * characters or more), so that a list such as a book's own contents page does
+ * not count as prose.
+ */
+const sectionWords = (page) =>
+  page.evaluate(() => {
+    const h = window.__e2e;
+    // A paragraph has sentence punctuation; a list of chapter names has none.
+    const prose = (text) => text.trim().length >= 60 && (text.match(/[.,;:!?。，、！？；：]/g) ?? []).length >= 3;
+    const blocks = [...h.content().querySelectorAll('p, div')].filter((b) => !b.querySelector('p, div') && prose(b.textContent));
+    return h.words().filter((w) => blocks.some((b) => b.contains(w))).length;
+  });
+
+/**
+ * Go to the first contents entry whose section is running prose (at least
+ * minWords words in paragraphs), at its top. Returns that entry's label.
+ */
+async function goToProse(page, minWords) {
+  const labels = await contentsLabels(page);
+  let best = { index: -1, words: 0 };
+  for (let i = 0; i < Math.min(labels.length, 8); i++) {
+    await chooseEntry(page, i);
+    const words = await sectionWords(page);
+    if (process.env.SCREENS_DEBUG) console.log(`    contents entry ${i} "${labels[i]}": ${words} words`);
+    if (words >= minWords) return labels[i];
+    if (words > best.words) best = { index: i, words };
+  }
+  if (best.index >= 0) await chooseEntry(page, best.index);
+  return labels[best.index] ?? null;
+}
+
+/**
+ * Set about a third of the word spans on screen to known (the most frequent
+ * words of the section, as a reader would know them) and a few to learning,
+ * by tapping them as a reader does.
+ */
+async function mixStatuses(page) {
+  const plan = await page.evaluate(() => {
+    const h = window.__e2e;
+    const all = h.words();
+    const frequency = new Map();
+    for (const s of all) frequency.set(s.dataset.word, (frequency.get(s.dataset.word) ?? 0) + 1);
+    const visible = all.filter((s) => h.inView(s) && s.dataset.name === undefined && s.dataset.level === '0');
+    const onScreen = new Map();
+    for (const s of visible) onScreen.set(s.dataset.word, (onScreen.get(s.dataset.word) ?? 0) + 1);
+    const byFrequency = [...onScreen.keys()].sort((a, b) => frequency.get(b) - frequency.get(a));
+    const known = [];
+    let covered = 0;
+    for (const w of byFrequency) {
+      if (covered >= visible.length / 3) break;
+      known.push(w);
+      covered += onScreen.get(w);
+    }
+    // A few learning words from the middle of the rest, longer ones, so that they are seen.
+    const rest = byFrequency.filter((w) => !known.includes(w) && w.length >= 4);
+    const learning = rest.filter((_, i) => i % Math.max(1, Math.floor(rest.length / 5)) === 2).slice(0, 4);
+    return { known, learning, visible: visible.length };
+  });
+  const tapWord = async (word, times) => {
+    for (let t = 0; t < times; t++) {
+      const target = await page.evaluate((w) => {
+        const h = window.__e2e;
+        const s = h.words().find((x) => x.dataset.word === w && h.inView(x));
+        return s ? { ...h.rect(s), level: s.dataset.level } : null;
+      }, word);
+      if (!target) return;
+      await page.click(target.x, target.y);
+      await page.waitFor((w, l) => window.__e2e.words().find((x) => x.dataset.word === w)?.dataset.level !== l, { timeout: 3000, message: `"${word}" changed` }, word, target.level).catch(() => {});
+    }
+  };
+  for (const w of plan.known) await tapWord(w, 2);
+  for (const w of plan.learning) await tapWord(w, 1);
+  return plan;
+}
+
+/** Long-press a word (scrolled to the middle of the screen) and wait for its looked-up popup. */
+async function openPopup(page, text, { nth = 0 } = {}) {
+  const rect = await page.wordRect(text, nth, { scroll: true });
+  if (!rect) return null;
+  await pause(page, 200);
+  const fresh = await page.wordRect(text, nth);
+  await page.longPress(fresh.x, fresh.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: `the popup for "${text}"` });
+  await waitForLookup(page);
+  return fresh;
+}
+
+async function waitForLookup(page) {
+  await page.waitFor(() => {
+    const p = window.__e2e.popup();
+    return p && !p.querySelector('.hl-popup-loading');
+  }, { timeout: 30_000, message: 'the lookup finished' });
+  await pause(page, 150);
+}
+
+async function closePopup(page) {
+  if (!(await page.evaluate(() => window.__e2e.popup() !== null))) return;
+  await page.clickButton('Close definition', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
+}
+
+/** The first word of the list that is in the section shown. */
+async function firstPresent(page, words) {
+  return page.evaluate((list) => list.find((w) => window.__e2e.words(w).length > 0) ?? null, words);
+}
+
+/** Scroll the scrollable element inside `selector` and capture each screenful: returns notes per part. */
+async function scrollThrough(page, selector, max = 8) {
+  const parts = [];
+  for (let part = 0; part < max; part++) {
+    const state = await page.evaluate((sel, i) => {
+      const within = document.querySelector(sel);
+      const el = [within, ...within.querySelectorAll('*')].find((e) => e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY));
+      if (!el) return { done: i > 0, headings: [] };
+      if (i > 0) {
+        const before = el.scrollTop;
+        el.scrollTop = before + el.clientHeight - 48;
+        if (el.scrollTop <= before + 1) return { done: true };
+      }
+      const box = el.getBoundingClientRect();
+      const headings = [...el.querySelectorAll('h3')].filter((h) => {
+        const r = h.getBoundingClientRect();
+        return r.top >= box.top - 2 && r.bottom <= box.bottom + 2;
+      }).map((h) => h.textContent.trim());
+      return { done: false, headings, end: el.scrollTop + el.clientHeight >= el.scrollHeight - 2 };
+    }, selector, part);
+    if (state.done) break;
+    parts.push(state);
+    if (state.end) break;
+  }
+  return parts;
+}
+
+// ─── Scenes ────────────────────────────────────────────────────────────
+
+/**
+ * Each scene reaches some states and captures them. `ctx.capture(key, options)`
+ * writes one file; a scene that throws skips its remaining keys with the error
+ * as the reason, and the run goes on with the next scene.
+ */
+const SCENES = [
+  {
+    name: 'upload',
+    keys: ['upload'],
+    async run(page, ctx) {
+      await page.goto(ctx.appUrl);
+      await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)') && window.__e2e.button('Open an epub file'), { message: 'the upload screen' });
+      await ctx.capture('upload');
+    },
+  },
+  {
+    name: 'reading',
+    keys: ['reading-top', 'reading-mid'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await ctx.chapterTop();
+      await ctx.capture('reading-top', { note: ctx.chapterNote() });
+      await page.evaluate(() => {
+        const s = window.__e2e.scroller();
+        s.scrollTop = (s.scrollHeight - s.clientHeight) * 0.45;
+      });
+      await pause(page, 300);
+      await ctx.capture('reading-mid', { note: ctx.chapterNote() });
+    },
+  },
+  {
+    name: 'focus',
+    keys: ['focus-mode'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await openMenuItem(page, 'Focus');
+      await page.waitFor(() => document.querySelector('.app.focus-mode'), { message: 'focus mode' });
+      await ctx.capture('focus-mode');
+      await page.clickButton('Menu', { within: '#focus-bar' });
+    },
+  },
+  {
+    name: 'popups',
+    keys: ['popup-senses', 'popup-inflected', 'popup-name', 'popup-fix'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      // A few candidates each, tried in order; a candidate counts when the popup shows what the state is about.
+      const tries = async (key, candidates, check) => {
+        let tried = 0;
+        for (const word of candidates) {
+          if (tried >= 3) break;
+          if (!(await firstPresent(page, [word]))) continue;
+          tried++;
+          await openPopup(page, word);
+          if (await page.evaluate(check)) {
+            await ctx.capture(key, { note: `"${word}"` });
+            return word;
+          }
+          await closePopup(page);
+        }
+        ctx.skip(key, `none of the words tried (${candidates.filter((_, i) => i < 8).join(', ')}) gave such a popup in this chapter`);
+        return null;
+      };
+      await tries('popup-senses', ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche', 'calle', 'cara', 'luz'], () => window.__e2e.popup().querySelectorAll('.hl-popup-defs:not(.hl-popup-forms) li').length >= 2);
+      await closePopup(page);
+      await tries('popup-inflected', ['hablaba', 'dijo', 'miraba', 'estaba', 'tenía', 'pensó', 'vivían', 'quería'], () => window.__e2e.popup().querySelector('.hl-popup-lemma, .hl-popup-forms') !== null);
+      await closePopup(page);
+      const name = await tries('popup-name', ['Tomás', 'Dursley', 'Dumbledore', 'Hagrid', 'Grunnings', 'Privet', 'Petunia', 'Vernon'], () =>
+        window.__e2e.button('This is a name', '.hl-popup') !== null && window.__e2e.popup().querySelector('.hl-popup-empty') !== null);
+      if (name) {
+        await page.clickButton('Fix this word', { within: '.hl-popup' });
+        await page.waitFor(() => document.querySelector('.hl-popup .word-fix'), { message: 'the word fix part open' });
+        await settle(page);
+        // The popup grows: make sure it is wholly on screen.
+        const inside = await page.evaluate(() => {
+          const r = window.__e2e.popup().getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;
+        });
+        await ctx.capture('popup-fix', { note: `"${name}"${inside ? '' : '; the popup reaches past the edge of the screen'}` });
+      } else ctx.skip('popup-fix', 'no popup for a name was reached');
+      await closePopup(page);
+    },
+  },
+  {
+    name: 'menu',
+    keys: ['more-menu'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await page.clickButton('More', { within: '.reader-toolbar' });
+      await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu open' });
+      await ctx.capture('more-menu');
+      await page.key('Escape');
+    },
+  },
+  {
+    name: 'contents',
+    keys: ['contents', 'contents-scrolled'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await page.clickButton('Contents', { within: '.reader-toolbar' });
+      await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'the contents panel' });
+      const count = await page.evaluate(() => document.querySelectorAll('#toc-panel .toc-link').length);
+      await ctx.capture('contents', { note: `${count} entries` });
+      const scrolled = await page.evaluate(() => {
+        const panel = document.querySelector('#toc-panel');
+        const el = [panel, ...panel.querySelectorAll('*')].find((e) => e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY));
+        if (!el) return false;
+        el.scrollTop = (el.scrollHeight - el.clientHeight) * 0.6;
+        return true;
+      });
+      if (scrolled) await ctx.capture('contents-scrolled');
+      else ctx.skip('contents-scrolled', `the contents list (${count} entries) fits without scrolling`);
+      await page.key('Escape');
+    },
+  },
+  {
+    name: 'vocab',
+    keys: ['vocab-list', 'vocab-detail', 'vocab-filter', 'vocab-bottom'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await page.clickButton('Vocab', { within: '.reader-toolbar' });
+      await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'), { message: 'the vocabulary panel' });
+      await pause(page, 300);
+      await ctx.capture('vocab-list');
+      await page.clickButton('Learning', { within: '.vocab-level-btns' });
+      await pause(page, 300);
+      await ctx.capture('vocab-filter');
+      // A learning word's detail (the filter still on): its definition and example sentences.
+      const row = await page.evaluate(() => {
+        const items = [...document.querySelectorAll('#vocab-panel .vb-item')];
+        const item = items.find((i) => /: learning\./i.test(i.querySelector('.vb-cycle-btn')?.getAttribute('aria-label') ?? '')) ?? items[0];
+        if (!item) return null;
+        const button = item.querySelector('.vb-expand-btn');
+        button.scrollIntoView({ block: 'center' });
+        return { ...window.__e2e.rect(button), word: item.querySelector('.vb-word-text').textContent };
+      });
+      if (row) {
+        await pause(page, 100);
+        const fresh = await page.evaluate((w) => {
+          const b = [...document.querySelectorAll('#vocab-panel .vb-expand-btn')].find((x) => x.querySelector('.vb-word-text').textContent === w);
+          return window.__e2e.rect(b);
+        }, row.word);
+        await page.click(fresh.x, fresh.y);
+        await page.waitFor(() => {
+          const d = document.querySelector('#vocab-panel .vb-word-detail');
+          return d && !d.querySelector('.vb-detail-loading');
+        }, { timeout: 30_000, message: 'the word detail loaded' });
+        await ctx.capture('vocab-detail', { note: `"${row.word}", with the Learning filter on` });
+        await page.click(fresh.x, fresh.y);
+      } else ctx.skip('vocab-detail', 'the list has no words');
+      await page.clickButton('All', { within: '.vocab-level-btns' });
+      await page.evaluate(() => {
+        const panel = document.querySelector('#vocab-panel');
+        for (const e of [panel, ...panel.querySelectorAll('*')]) if (e.scrollHeight > e.clientHeight + 4) e.scrollTop = e.scrollHeight;
+        panel.querySelector('.vocab-io')?.scrollIntoView({ block: 'end' });
+      });
+      await pause(page, 200);
+      await ctx.capture('vocab-bottom');
+      await page.key('Escape');
+    },
+  },
+  {
+    name: 'settings',
+    keys: ['settings'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await openMenuItem(page, 'Settings');
+      await page.waitFor(() => document.querySelector('.modal .modal-body h3'), { message: 'Settings open' });
+      await captureScrolled(page, ctx, 'settings');
+      await page.key('Escape');
+    },
+  },
+  {
+    name: 'help',
+    keys: ['help'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await openMenuItem(page, 'Help');
+      await page.waitFor(() => document.querySelector('.modal .modal-body h3'), { message: 'Help open' });
+      await captureScrolled(page, ctx, 'help');
+      await page.key('Escape');
+    },
+  },
+  {
+    name: 'review',
+    keys: ['review', 'review-popup', 'review-buttons'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await ctx.chapterTop();
+      await page.evaluate(() => {
+        const s = window.__e2e.scroller();
+        s.scrollTop = (s.scrollHeight - s.clientHeight) * 0.2;
+      });
+      await page.clickButton('Review', { within: '.reader-toolbar' });
+      await page.waitFor(() => window.__e2e.root().querySelector('.hl-focused'), { message: 'a focused word' });
+      // A few words on, so that the focus ring is inside the text rather than on its first word.
+      for (let i = 0; i < 4; i++) await page.clickButton('Next', { within: '.review-controls', partial: true });
+      await ctx.capture('review');
+      if (ctx.size === 'phone') {
+        const clip = await page.evaluate(() => window.__e2e.rect(document.querySelector('#bottom-bar')));
+        await ctx.capture('review-buttons', { clip: { x: 0, y: clip.top, width: ctx.width, height: clip.height } });
+      }
+      await page.clickButton('Definition', { within: '.review-controls' });
+      await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the popup in review' });
+      await waitForLookup(page);
+      await ctx.capture('review-popup');
+      await closePopup(page);
+      await page.clickButton('Exit', { within: '.review-controls', partial: true });
+    },
+  },
+  {
+    name: 'toasts',
+    keys: ['toast-undo', 'toast-error', 'toast-notice'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await ctx.chapterTop();
+      await page.clickButton('Mark known', { within: '.reader-toolbar' });
+      await page.waitFor(() => document.querySelector('.undo-toast .toast-message'), { message: 'the undo toast' });
+      await ctx.capture('toast-undo');
+      await page.clickButton('Undo', { within: '.toast-area' });
+      await page.waitFor(() => !document.querySelector('.undo-toast'), { message: 'the undo toast gone' });
+
+      await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.notAnEpub]);
+      await page.waitFor(() => document.querySelector('.error-toast'), { message: 'the error toast' });
+      await ctx.capture('toast-error');
+      await page.waitFor(() => !document.querySelector('.error-toast'), { timeout: 8000, message: 'the error toast gone' });
+
+      // Review to the end of the chapter: the step into the next one is said by a notice.
+      await page.evaluate(() => {
+        const s = window.__e2e.scroller();
+        s.scrollTop = s.scrollHeight;
+      });
+      await pause(page, 300);
+      await page.clickButton('Review', { within: '.reader-toolbar' });
+      await page.waitFor(() => window.__e2e.root().querySelector('.hl-focused'), { message: 'a focused word' });
+      let crossed = false;
+      for (let i = 0; i < 120 && !crossed; i++) {
+        await page.key('ArrowDown');
+        crossed = await page.evaluate(() => document.querySelector('.notice-toast') !== null);
+      }
+      if (!crossed) {
+        ctx.skip('toast-notice', 'review did not reach the next chapter within 120 moves');
+      } else {
+        await page.waitFor(() => !window.__e2e.busy(), { message: 'the next chapter shown' });
+        await ctx.capture('toast-notice', { note: await page.evaluate(() => `"${document.querySelector('.notice-toast').textContent}"`) });
+      }
+      await page.clickButton('Exit', { within: '.review-controls', partial: true });
+    },
+  },
+  {
+    name: 'reference',
+    keys: ['reference-empty', 'reference-book'],
+    sizes: ['desktop'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await ctx.chapterTop();
+      await openMenuItem(page, 'Reference');
+      await page.waitFor(() => document.querySelector('#ref-pane'), { message: 'the reference pane' });
+      await ctx.capture('reference-empty');
+      const reference = ctx.books.ar ?? ctx.books.es;
+      await page.setInputFiles('#ref-pane input[type="file"]', [reference]);
+      await page.waitFor(() => document.querySelector('#ref-pane .ref-viewer') && !document.querySelector('#ref-pane .ref-drop-zone'), { timeout: 15_000, message: 'the reference file shown' });
+      await pause(page, 500);
+      await ctx.capture('reference-book', { note: `the ${ctx.books.ar ? 'Arabic' : 'Spanish'} book as the reference` });
+      await page.clickButton('Close reference', { within: '#ref-pane' });
+    },
+  },
+  {
+    name: 'keyboard',
+    keys: ['focus-toolbar', 'focus-dialog'],
+    sizes: ['desktop'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      const bar = await page.evaluate(() => window.__e2e.rect(document.querySelector('#bottom-bar .stat-unknown')));
+      await page.click(bar.x, bar.y);
+      let reached = false;
+      for (let i = 0; i < 25 && !reached; i++) {
+        await page.key('Tab', { shift: true });
+        reached = await page.evaluate(() => document.activeElement?.id === 'btn-toc');
+      }
+      if (!reached) throw new Error('Shift+Tab did not reach the toolbar');
+      await page.key('Tab');
+      await ctx.capture('focus-toolbar', { note: await page.evaluate(() => `focus on ${document.activeElement?.getAttribute('aria-label')}`) });
+      await page.key('?');
+      await page.waitFor(() => document.querySelector('.modal') && document.activeElement?.getAttribute('aria-label') === 'Close', { message: 'Help open with focus on Close' });
+      await ctx.capture('focus-dialog');
+      await page.key('Escape');
+    },
+  },
+  {
+    name: 'japanese',
+    keys: ['word-data-question', 'ja-horizontal', 'ja-vertical', 'ja-vertical-popup'],
+    async run(page, ctx) {
+      await calm(page);
+      await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.ja]);
+      await page.waitFor(() => document.querySelector('.modal h2')?.textContent.includes('word splitting'), { timeout: 20_000, message: 'the word data question' });
+      await settle(page);
+      await ctx.capture('word-data-question');
+      // The word data comes from the app's own server.
+      await page.clickButton('Download', { within: '.modal' }).catch(() => page.clickButton('Use it', { within: '.modal' }));
+      ctx.current = 'ja';
+      await waitForOpenBook(page);
+      const ready = await waitForAnalyser(page);
+      const label = await goToProse(page, 300);
+      ctx.chapter = label;
+      const ruby = await page.evaluate(() => window.__e2e.content().querySelectorAll('ruby').length);
+      await ctx.capture('ja-horizontal', { note: `${ruby > 0 ? `${ruby} furigana on the page` : 'this book has no furigana'}${ready ? '' : '; the word data was not ready, basic splitting'}` });
+      await setVertical(page, true);
+      await page.waitFor(() => getComputedStyle(window.__e2e.scroller()).writingMode === 'vertical-rl', { timeout: 10_000, message: 'vertical text' });
+      await pause(page, 300);
+      await ctx.capture('ja-vertical');
+      const word = await page.evaluate(() => {
+        const h = window.__e2e;
+        const box = h.scroller().getBoundingClientRect();
+        const near = h.words().filter((s) => h.inView(s) && s.textContent.length >= 2 && /\p{Script=Han}/u.test(s.textContent));
+        near.sort((a, b) => Math.abs(h.rect(a).x - (box.left + box.width * 0.55)) - Math.abs(h.rect(b).x - (box.left + box.width * 0.55)));
+        const s = near[0];
+        return s ? { ...h.rect(s), text: s.textContent } : null;
+      });
+      if (!word) throw new Error('no Japanese word on screen to press');
+      await page.longPress(word.x, word.y);
+      await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the popup in vertical text' });
+      await waitForLookup(page);
+      await ctx.capture('ja-vertical-popup', { note: `"${word.text}"` });
+      await closePopup(page);
+      await setVertical(page, false);
+    },
+  },
+  {
+    name: 'chinese',
+    keys: ['zh-downloading', 'zh-reading', 'zh-popup'],
+    async run(page, ctx) {
+      if (!ctx.books.zh) {
+        for (const key of this.keys) ctx.skip(key, 'no Chinese book given (--book-zh); the test books have none');
+        return;
+      }
+      await calm(page);
+      await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.zh]);
+      await page.waitFor(() => document.querySelector('.modal h2')?.textContent.includes('word splitting'), { timeout: 20_000, message: 'the word data question' });
+      await page.clickButton('Download', { within: '.modal' }).catch(() => page.clickButton('Use it', { within: '.modal' }));
+      ctx.current = 'zh';
+      // From the app's own server the download is quick: look for the bar's percentage at once.
+      const loading = await page.waitFor(() => document.querySelector('#bottom-bar .stat-analyser')?.textContent ?? null, { timeout: 3000, interval: 20 }).catch(() => null);
+      const shown = loading && (await ctx.capture('zh-downloading', { note: loading, quick: true, still: () => document.querySelector('#bottom-bar .stat-analyser') !== null }));
+      if (!shown) ctx.skip('zh-downloading', 'the word data was ready before the bar could be captured');
+      const ready = await waitForAnalyser(page);
+      if (!ready) throw new Error('the Chinese word data did not finish loading');
+      await waitForOpenBook(page);
+      ctx.chapter = await goToProse(page, 400);
+      await ctx.capture('zh-reading', { note: ctx.chapterNote() });
+      // A word of two characters or more near the middle of the screen.
+      const word = await page.evaluate(() => {
+        const h = window.__e2e;
+        const middle = h.scroller().getBoundingClientRect().top + h.scroller().clientHeight * 0.4;
+        const near = h.words().filter((x) => h.inView(x) && x.textContent.length >= 2 && /\p{Script=Han}/u.test(x.textContent));
+        near.sort((a, b) => Math.abs(h.rect(a).y - middle) - Math.abs(h.rect(b).y - middle));
+        return near[0]?.textContent ?? null;
+      });
+      if (!word) throw new Error('no Chinese word of two characters on screen');
+      await openPopup(page, word);
+      const shows = await page.evaluate(() => {
+        const p = window.__e2e.popup();
+        return { pinyin: p.querySelector('.hl-popup-phonetic') !== null, local: p.querySelector('.hl-popup-source') !== null };
+      });
+      await ctx.capture('zh-popup', { note: `"${word}"${shows.pinyin ? '' : '; no pinyin shown'}${shows.local ? '' : '; no local dictionary line shown'}` });
+      await closePopup(page);
+    },
+  },
+  {
+    name: 'arabic',
+    keys: ['ar-reading', 'ar-contents'],
+    async run(page, ctx) {
+      await ctx.ensureBook('ar');
+      await ctx.chapterTop();
+      await ctx.capture('ar-reading', { note: ctx.chapterNote() });
+      await page.clickButton('Contents', { within: '.reader-toolbar' });
+      await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'the contents panel' });
+      await ctx.capture('ar-contents');
+      await page.key('Escape');
+    },
+  },
+  {
+    name: 'narrow',
+    keys: ['bottom-bar-320'],
+    sizes: ['phone'],
+    /** On its own tab, 320 × 640. */
+    narrow: { width: 320, height: 640, mobile: true },
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await ctx.chapterTop();
+      await page.evaluate(() => {
+        const s = window.__e2e.scroller();
+        s.scrollTop = (s.scrollHeight - s.clientHeight) * 0.3;
+      });
+      await ctx.capture('bottom-bar-320');
+    },
+  },
+];
+
+async function captureScrolled(page, ctx, key) {
+  // Step through the dialog's scrolling body one screenful (less 48 px) at a time.
+  for (let part = 0; part < 10; part++) {
+    const state = await page.evaluate((i) => {
+      const el = document.querySelector('.modal .modal-body');
+      const content = document.querySelector('.modal .modal-content');
+      const scroller = [el, content].find((e) => e && e.scrollHeight > e.clientHeight + 4) ?? el;
+      if (i > 0) {
+        const before = scroller.scrollTop;
+        scroller.scrollTop = before + scroller.clientHeight - 48;
+        if (scroller.scrollTop <= before + 1) return null;
+      }
+      const box = scroller.getBoundingClientRect();
+      const headings = [...scroller.querySelectorAll('h3')].filter((h) => {
+        const r = h.getBoundingClientRect();
+        return r.top >= box.top - 2 && r.bottom <= box.bottom + 2;
+      }).map((h) => h.textContent.trim());
+      return { headings, end: scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2 };
+    }, part);
+    if (!state) break;
+    await ctx.capture(key, { part: part + 1, note: state.headings.length ? `headings in view: ${state.headings.join(', ')}` : 'continued' });
+    if (state.end) break;
+  }
+}
+
+/** Wait until the language's word data is in use; false when it failed or took too long. */
+async function waitForAnalyser(page) {
+  try {
+    await page.waitFor(() => document.querySelector('.stat-analyser') === null && !window.__e2e.busy(), { timeout: ANALYSER_TIMEOUT_MS, interval: 250, message: 'the word data ready' });
+    await waitForOpenBook(page);
+    return !(await page.evaluate(() => [...document.querySelectorAll('.notice-toast')].some((n) => n.textContent.includes('Could not load'))));
+  } catch {
+    return false;
+  }
+}
+
+/** The "Show books set top to bottom that way" setting, through Settings (as layout.e2e.mjs does). */
+async function setVertical(page, on) {
+  await openMenuItem(page, 'Settings');
+  const row = await page.waitFor(() => {
+    const label = [...document.querySelectorAll('.modal label')].find((l) => l.textContent.includes('top to bottom'));
+    if (!label) return null;
+    label.scrollIntoView({ block: 'center' });
+    return { ...window.__e2e.rect(label), checked: label.querySelector('input').checked };
+  }, { message: 'the vertical text setting' });
+  if (row.checked !== on) {
+    const fresh = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.modal label')].find((l) => l.textContent.includes('top to bottom'))));
+    await page.click(fresh.x, fresh.y);
+  }
+  await page.waitFor((want) => [...document.querySelectorAll('.modal label')].find((l) => l.textContent.includes('top to bottom')).querySelector('input').checked === want, { message: `vertical text ${on ? 'on' : 'off'}` }, on);
+  await page.clickButton('Close', { within: '.modal' });
+  await page.waitFor(() => document.querySelector('.modal') === null && !window.__e2e.busy(), { message: 'Settings closed' });
+  await pause(page, 300);
+}
+
+// ─── The run ───────────────────────────────────────────────────────────
+
+const pad = (n) => String(n + 1).padStart(2, '0');
+
+function fileName(key, part) {
+  const i = CATALOG_INDEX.get(key);
+  if (i === undefined) throw new Error(`no catalog entry ${key}`);
+  return `${pad(i)}-${CATALOG[i][1]}${part ? `-${part}` : ''}.png`;
+}
+
+function writeIndex(options, results, timing, liveRequests) {
+  const bookLine = (lang, name) => `- ${name}: ${options.books[lang] ? `\`${basename(options.books[lang])}\`` : lang === 'zh' ? 'none (the test books have no Chinese book)' : 'the generated test book'}`;
+  const lines = [
+    '# Screens',
+    '',
+    `Made ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC by \`npm run screens\` in ${timing}.`,
+    '',
+    'Books:',
+    bookLine('es', 'Spanish'),
+    bookLine('ja', 'Japanese'),
+    bookLine('zh', 'Chinese'),
+    bookLine('ar', 'Arabic'),
+    '',
+    options.live
+      ? `Dictionary: live answers from en.wiktionary.org (${liveRequests} requests).`
+      : 'Dictionary: canned answers (e2e/fixtures/wiktionary.json): only "casa", "hablaba" and "hablar" have entries.',
+    options.fonts ? 'Fonts: Google Fonts loaded from the network.' : 'Fonts: none loaded (--no-fonts): the fallback typefaces.',
+    '',
+  ];
+  for (const size of Object.keys(SIZES)) {
+    const files = results.filter((r) => r.size === size && r.file).sort((a, b) => a.file.localeCompare(b.file));
+    if (files.length === 0) continue;
+    lines.push(`## ${SIZES[size].label}`, '');
+    for (const r of files) {
+      const what = CATALOG[CATALOG_INDEX.get(r.key)][3];
+      const partNote = r.part ? ` Part ${r.part}${r.note ? ` (${r.note})` : ''}.` : r.note ? ` (${r.note})` : '';
+      lines.push(`- \`${size}/${r.file}\`: ${what}${partNote}`);
+    }
+    lines.push('');
+  }
+  const skipped = results.filter((r) => r.skipped);
+  lines.push('## Skipped', '');
+  if (skipped.length === 0) lines.push('Nothing.');
+  for (const r of skipped) lines.push(`- \`${fileName(r.key).replace('.png', '')}\` at ${r.size} size: ${r.skipped}`);
+  const sizeOnly = CATALOG.filter(([, , sizes]) => sizes.length === 1);
+  lines.push('', 'Captured at one size only, by design: ' + sizeOnly.map(([key, , sizes]) => `\`${fileName(key).replace('.png', '')}\` (${sizes[0]})`).join(', ') + '.', '');
+  writeFileSync(join(options.out, 'index.md'), lines.join('\n'));
+}
+
+async function main() {
+  const options = parseArgs(process.argv.slice(2));
+  const chromePath = findChrome();
+  if (!chromePath) {
+    console.log('No Chrome found. Install Google Chrome or Chromium, or set CHROME_PATH to its executable.');
+    return 77;
+  }
+  const started = Date.now();
+  const cleanups = [];
+  const cleanup = async () => {
+    for (const step of cleanups.reverse()) await step().catch(() => {});
+    cleanups.length = 0;
+  };
+  process.on('SIGINT', () => cleanup().finally(() => process.exit(130)));
+
+  try {
+    if (!options.reuse || !existsSync(join(BUILD, 'index.html'))) build();
+    const server = await startPreview(await freePort());
+    cleanups.push(async () => server.stop());
+    process.on('exit', () => server.kill());
+
+    const work = mkdtempSync(join(tmpdir(), 'hilight-screens-'));
+    cleanups.push(async () => rmSync(work, { recursive: true, force: true }));
+    const fixtureBooks = writeBooks(join(work, 'books'));
+    const books = {
+      es: options.books.es ?? fixtureBooks.spanish,
+      ja: options.books.ja ?? fixtureBooks.japanese,
+      ar: options.books.ar ?? fixtureBooks.arabic,
+      zh: options.books.zh ?? null,
+    };
+    const notAnEpub = join(work, 'notes.txt');
+    writeFileSync(notAnEpub, 'Not a book.\n');
+    const fixtures = JSON.parse(readFileSync(join(E2E, 'fixtures', 'wiktionary.json'), 'utf8'));
+
+    const chrome = await launchChrome(chromePath);
+    cleanups.push(() => chrome.stop());
+    const connection = await Connection.open(chrome.url);
+    cleanups.push(async () => connection.close());
+    console.log(`Serving ${server.url}; writing to ${options.out}\n`);
+
+    rmSync(options.out, { recursive: true, force: true });
+    const results = [];
+    let liveRequests = 0;
+    const minWords = { es: options.books.es ? 800 : 150, ar: options.books.ar ? 800 : 150, ja: 300 };
+
+    const newPage = async (size) => {
+      const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank' });
+      const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
+      const page = new Page(connection, {
+        targetId, sessionId, mobile: size.mobile, width: size.width, height: size.height, origin: server.origin, fixtures,
+        live: { fonts: options.fonts, wiktionary: options.live },
+      });
+      await page.init();
+      await page.clearStorage();
+      return page;
+    };
+
+    for (const size of Object.keys(SIZES)) {
+      if (options.sizes && !options.sizes.includes(size)) continue;
+      const dir = join(options.out, size);
+      mkdirSync(dir, { recursive: true });
+      const sizeStarted = Date.now();
+      let mainPage = null;
+      const pages = [];
+
+      for (const scene of SCENES) {
+        const sizes = scene.sizes ?? BOTH;
+        if (!sizes.includes(size)) continue;
+        if (options.only && !options.only.includes(scene.name)) continue;
+        const dims = scene.narrow ?? SIZES[size];
+        let page;
+        if (scene.narrow) {
+          page = await newPage(dims);
+          pages.push(page);
+          await page.goto(server.url);
+        } else {
+          if (!mainPage) {
+            mainPage = await newPage(dims);
+            pages.push(mainPage);
+            await mainPage.goto(server.url);
+            mainPage.state = { current: null, chapter: null, mixed: {} };
+          }
+          page = mainPage;
+        }
+        page.state ??= { current: null, chapter: null, mixed: {} };
+        const state = page.state;
+        const done = new Set();
+        const ctx = {
+          appUrl: server.url,
+          size,
+          width: dims.width,
+          books,
+          notAnEpub,
+          get current() {
+            return state.current;
+          },
+          set current(lang) {
+            state.current = lang;
+          },
+          get chapter() {
+            return state.chapter;
+          },
+          set chapter(label) {
+            state.chapter = label;
+          },
+          /**
+           * Settle and capture. `quick` skips the waits, for a state that lasts a moment; `still`, a check run in the
+           * page after the capture, drops the file when it fails (the state ended during the capture). Returns
+           * whether the file was kept.
+           */
+          async capture(key, { part = 0, note = '', clip = null, quick = false, still = null } = {}) {
+            // A toast left from an earlier state (a notice stays 8 s) would show where it does not belong.
+            if (!quick && !key.startsWith('toast-')) {
+              await page.waitFor(() => document.querySelector('.toast-area > *') === null, { timeout: 10_000, interval: 200, message: 'earlier toasts gone' }).catch(() => {});
+            }
+            if (!quick) await settle(page);
+            const file = fileName(key, part);
+            await page.screenshot(join(dir, file), { clip });
+            if (still && !(await page.evaluate(still))) {
+              rmSync(join(dir, file), { force: true });
+              return false;
+            }
+            results.push({ size, key, part, file, note });
+            done.add(key);
+            console.log(`  ${size}/${file}${note ? `  (${note})` : ''}`);
+            return true;
+          },
+          skip(key, reason) {
+            results.push({ size, key, skipped: reason });
+            done.add(key);
+            console.log(`  ${size}: skipped ${key}: ${reason}`);
+          },
+          chapterNote: () => (state.chapter ? `chapter "${state.chapter}"` : ''),
+          /** Open the language's book (if another is shown) at the chapter of running prose, with statuses mixed once. */
+          async ensureBook(lang) {
+            if (state.current !== lang) {
+              await calm(page);
+              await openBook(page, books[lang]);
+              state.current = lang;
+              state.chapter = await goToProse(page, minWords[lang] ?? 300);
+            } else await calm(page);
+            if (!state.mixed[lang]) {
+              await ctx.chapterTop();
+              const plan = await mixStatuses(page);
+              console.log(`  ${size}: ${plan.known.length} words set known, ${plan.learning.length} learning (${plan.visible} unknown on screen before)`);
+              state.mixed[lang] = true;
+            }
+          },
+          /** Back at the top of the chosen chapter. */
+          async chapterTop() {
+            const labels = await contentsLabels(page);
+            const index = labels.indexOf(state.chapter);
+            if (index >= 0) await chooseEntry(page, index);
+            else await page.evaluate(() => (window.__e2e.scroller().scrollTop = 0));
+          },
+        };
+
+        const sceneStarted = Date.now();
+        try {
+          await withTimeout(scene.run(page, ctx), scene.name === 'chinese' || scene.name === 'japanese' ? SCENE_TIMEOUT_MS + ANALYSER_TIMEOUT_MS : SCENE_TIMEOUT_MS, `scene ${scene.name}`);
+        } catch (error) {
+          const reason = String(error.message).split('\n')[0];
+          console.log(`  ${size}: scene ${scene.name} failed: ${reason}`);
+          for (const key of scene.keys) {
+            const [, , keySizes] = CATALOG[CATALOG_INDEX.get(key)];
+            if (!done.has(key) && keySizes.includes(size)) ctx.skip(key, `could not be reached: ${reason}`);
+          }
+          // Start the next scene from a reloaded page, which reopens the last book.
+          await page.reload({ timeout: 30_000 }).catch(() => {});
+          await waitForOpenBook(page).catch(() => {});
+          await calm(page).catch(() => {});
+        }
+        console.log(`  ${size}: ${scene.name} ${((Date.now() - sceneStarted) / 1000).toFixed(1)} s`);
+        // A request the page dropped while it waited for its turn (a popup closed) cannot be continued: not worth reporting.
+        for (const e of page.errors.splice(0)) if (!e.includes('Invalid InterceptionId')) console.log(`    page error: ${e.slice(0, 200)}`);
+      }
+      for (const page of pages) {
+        const wiktionary = page.liveRequests.filter((r) => r.includes('wiktionary.org'));
+        liveRequests += wiktionary.length;
+        if (process.env.SCREENS_DEBUG) for (const r of wiktionary) console.log(`    live: ${decodeURIComponent(r).slice(0, 160)}`);
+        if (page.unexpectedRequests.length) console.log(`  blocked requests: ${page.unexpectedRequests.join(', ')}`);
+        await page.close();
+      }
+      console.log(`${size}: ${((Date.now() - sizeStarted) / 1000).toFixed(0)} s\n`);
+    }
+
+    const total = `${Math.round((Date.now() - started) / 1000)} s`;
+    writeIndex(options, results, total, liveRequests);
+    const count = results.filter((r) => r.file).length;
+    const skipped = results.filter((r) => r.skipped).length;
+    console.log(`${count} screenshots, ${skipped} states skipped, in ${total}${options.live ? `; ${liveRequests} Wiktionary requests` : ''}.`);
+    console.log(`See ${join(options.out, 'index.md')}`);
+    return 0;
+  } finally {
+    await cleanup();
+  }
+}
+
+let code;
+try {
+  code = await main();
+} catch (error) {
+  console.error(`\nFailed: ${error.stack ?? error}`);
+  code = 2;
+}
+process.exit(code);

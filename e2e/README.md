@@ -20,6 +20,12 @@ The run takes about 30 seconds. It needs Google Chrome or Chromium: the macOS ap
 4. Every request is intercepted (`lib/network.mjs`): the app's origin goes to the server, Wiktionary is answered from `fixtures/wiktionary.json`, Google Fonts with nothing, and anything else is failed and fails the test.
 5. A failed test leaves a screenshot and a log (stack, console errors, blocked requests) in `e2e/.artifacts/failures/`. Chrome, the server and the temp folders are removed at the end, also after Ctrl-C.
 
+## Screenshots for a design review
+
+`npm run screens -- --out <dir>` (`e2e/screens.mjs`) uses the same library to walk through every screen state (upload, reading, popups, panels, Settings, Help, review, toasts, Japanese, Chinese, Arabic, reference pane, focus rings) and writes one PNG per state at phone size (375 × 812, scale 2, touch) into `<dir>/phone/` and at desktop size (1280 × 800, scale 1) into `<dir>/desktop/`, with an `index.md` that says what each file shows and which states were skipped and why. The default `<dir>` is `e2e/.artifacts/screens`. It uses the test books unless given real ones with `--book-es`, `--book-ja`, `--book-zh` and `--book-ar` (read where they are, never copied); the Chinese states need `--book-zh`. Google Fonts are let through to the network; `--live-dictionary` also lets the few Wiktionary lookups through, one at a time, instead of the canned answers (`live` in `lib/network.mjs`). `--reuse` skips the build, `--only <scene,...>` and `--sizes phone|desktop` narrow the run while trying something out. `--no-fonts` answers Google Fonts with nothing, as the tests do, so that two runs can be compared pixel by pixel.
+
+`npm run screens:compare -- <before-dir> <after-dir> [--diff <dir>]` (`e2e/compare-screens.mjs`) compares two such runs file by file and prints how many pixels differ in each; `--diff` writes the after image of each file that differs with the differing pixels in magenta. Two runs of an unchanged app agree on most screens but not all (a few vary with timing: `04-focus-mode` and `22-toast-undo` at desktop size, `09-more-menu`, `10-contents`, `13-vocab-detail`, `19-review`, `22-toast-undo` and `32-ar-contents` at phone size), so compare against two runs before a change to know which differences are noise.
+
 ## Adding a test
 
 Export an `async function` from a file `e2e/<area>.e2e.mjs`; tests run in the order they are written. It receives `ctx`:
