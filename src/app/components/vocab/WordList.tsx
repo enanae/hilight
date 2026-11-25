@@ -46,16 +46,28 @@ function GroupView({ group, onMark, ...rowProps }: Omit<Props, 'groups'> & { gro
           aria-expanded={!collapsed}
           onClick={() => setCollapsed(!collapsed)}
         >
-          <span class="vb-group-chevron" />
+          <span class="vb-group-chevron" aria-hidden="true" />
           <span class="vb-group-stem">{group.key}</span>
           <span class="vb-group-count">{group.words.length}</span>
           {group.count !== undefined && <span class="vb-occurrences">×{group.count}</span>}
         </button>
         <span class="vb-group-actions">
-          <button type="button" class="vb-group-mark vb-learning" title="Mark group as learning" onClick={() => onMark(group, LEARNING)}>
+          <button
+            type="button"
+            class="vb-group-mark vb-learning"
+            title="Mark group as learning"
+            aria-label={`Mark the ${group.key} group as learning`}
+            onClick={() => onMark(group, LEARNING)}
+          >
             ~
           </button>
-          <button type="button" class="vb-group-mark vb-known" title="Mark group as known" onClick={() => onMark(group, KNOWN)}>
+          <button
+            type="button"
+            class="vb-group-mark vb-known"
+            title="Mark group as known"
+            aria-label={`Mark the ${group.key} group as known`}
+            onClick={() => onMark(group, KNOWN)}
+          >
             ✓
           </button>
         </span>

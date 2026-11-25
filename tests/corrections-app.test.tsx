@@ -124,9 +124,56 @@ describe('Fix this word', () => {
     const popup = await fix(i!);
     expect(popup.getByRole('button', { name: 'Undo: 대학생이 split into 대학생 + 이' })).toBeTruthy();
   });
+
+  it('sets a word aside as a name, closes the popup, and offers to undo it there next time', async () => {
+    language.value = 'en';
+    const [albus] = page('<p><span class="hl-word" data-word="albus">Albus</span> said</p>');
+    const popup = await fix(albus!);
+    fireEvent.click(popup.getByRole('button', { name: 'This is a name' }));
+    expect(corrections.value.en?.names).toEqual(['albus']);
+    expect(definition.value).toBeNull();
+    expect(toasts.value.at(-1)?.message).toBe('Albus is now a name');
+    cleanup();
+    const [again] = page('<p><span class="hl-word" data-word="albus" data-name="">Albus</span> said</p>');
+    const next = await fix(again!);
+    expect(next.queryByRole('button', { name: 'This is a name' })).toBeNull();
+    fireEvent.click(next.getByRole('button', { name: 'Undo: Albus is a name' }));
+    expect(corrections.value.en).toBeUndefined();
+    expect(toasts.value.at(-1)?.message).toBe('Albus is no longer a name');
+  });
+
+  it('keeps a Korean name under the dictionary form the printed word starts with', async () => {
+    language.value = 'ko';
+    const [harry] = page('<p><span class="hl-word" data-word="해리">해리는</span> 왔다</p>');
+    const popup = await fix(harry!);
+    fireEvent.click(popup.getByRole('button', { name: 'This is a name' }));
+    expect(corrections.value.ko?.names).toEqual(['해리']);
+    expect(toasts.value.at(-1)?.message).toBe('해리 is now a name');
+  });
 });
 
 describe('Word corrections in Settings', () => {
+  it('lists a name, and scrolls into view when Settings was opened to show the corrections', async () => {
+    language.value = 'en';
+    const { addName, openCorrectionSettings } = await import('../src/app/corrections');
+    const { modal } = await import('../src/app/state');
+    addName('en', 'Albus', 'albus');
+    const scrolled = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrolled;
+    openCorrectionSettings();
+    expect(modal.value).toBe('settings');
+    render(<CorrectionSettings />);
+    expect(screen.getByRole('button', { name: 'Remove: albus is a name' })).toBeTruthy();
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    cleanup();
+    // Opened another way: no scrolling.
+    render(<CorrectionSettings />);
+    expect(scrolled).toHaveBeenCalledTimes(1);
+    Element.prototype.scrollIntoView = original;
+    modal.value = null;
+  });
+
   it('shows nothing when the language has no corrections', () => {
     language.value = 'zh';
     const { container } = render(<CorrectionSettings />);

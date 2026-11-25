@@ -215,3 +215,35 @@ describe('handleKeydown', () => {
     expect(moves()).toEqual(['next', 'prev', 'up', 'down', 'next']);
   });
 });
+
+describe('handleKeydown with a focused control', () => {
+  it('leaves Tab, Enter and Space to a focused button, and still runs letter shortcuts from it', () => {
+    const button = document.createElement('button');
+    for (const key of ['Tab', 'Enter', ' ']) expect(press(key, {}, button).defaultPrevented).toBe(false);
+    expect(reader.startReview).not.toHaveBeenCalled();
+    expect(reader.pageForward).not.toHaveBeenCalled();
+    press('k', {}, button);
+    expect(actions.markChapterKnown).toHaveBeenCalledOnce();
+  });
+
+  it('leaves Shift+Tab from the page to the browser in reading mode, so the buttons can be reached', () => {
+    const tab = press('Tab', { shiftKey: true });
+    expect(tab.defaultPrevented).toBe(false);
+    expect(reader.startReview).not.toHaveBeenCalled();
+    press('Tab');
+    expect(reader.startReview).toHaveBeenCalledOnce();
+  });
+
+  it('closes a side panel on Escape typed into its field', () => {
+    panel.value = 'vocab';
+    const panelElement = document.createElement('div');
+    panelElement.id = 'vocab-panel';
+    const field = document.createElement('input');
+    panelElement.append(field);
+    document.body.replaceChildren(panelElement);
+    press('k', {}, field);
+    expect(panel.value).toBe('vocab');
+    press('Escape', {}, field);
+    expect(panel.value).toBeNull();
+  });
+});

@@ -209,13 +209,27 @@ describe('asking whether to download the analyser', () => {
     await act(() => openTestBook('ja', JAPANESE));
     expect(
       await screen.findByText(
-        'Could not load the Japanese word data. Reading continues with basic word splitting. You can try again under Settings.',
+        'Could not load the Japanese word data. Downloading it needs an internet connection. Reading continues with basic word splitting. You can try again under Settings.',
       ),
     ).toBeTruthy();
     expect(toasts.value).toHaveLength(1);
     // Once, when the book was opened in Japanese; not again after the failure.
     expect(reader.setLanguage).toHaveBeenCalledOnce();
     expect(analyserStates.value.ja).toEqual({ kind: 'failed' });
+  });
+
+  it('when a file already on the device fails to start, does not ask for a connection', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'yes' }));
+    stored = true;
+    vi.mocked(loadAnalyser).mockRejectedValue(new Error('WASM failed to start'));
+    render(<Screen />);
+    await act(() => openTestBook('ja', JAPANESE));
+    expect(
+      await screen.findByText(
+        'Could not load the Japanese word data. Reading continues with basic word splitting. You can try again under Settings.',
+      ),
+    ).toBeTruthy();
   });
 });
 

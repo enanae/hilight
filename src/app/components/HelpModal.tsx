@@ -21,7 +21,9 @@ export function HelpModal() {
           <dt>Scroll</dt>
           <dd>Read through the chapter</dd>
           <dt>Fix this word</dt>
-          <dd>At the bottom of a definition: join words, split a word, or change its dictionary form</dd>
+          <dd>At the bottom of a definition: join words, split a word, change its dictionary form, or mark it as a name</dd>
+          <dt>This is a name</dt>
+          <dd>Under Fix this word: the word is not highlighted, not counted as unknown and listed apart in the vocabulary panel</dd>
         </dl>
         <h3>Toolbar</h3>
         <dl class="help-keys">
@@ -30,14 +32,17 @@ export function HelpModal() {
           <dt>☰ Contents</dt>
           <dd>Jump to a chapter</dd>
           <dt>✓ Mark known</dt>
-          <dd>Mark every unknown word in this chapter as known</dd>
+          <dd>Mark every unknown word in the chapter on screen as known</dd>
           <dt>▶ Review</dt>
-          <dd>Walk through the highlighted words of this chapter one by one</dd>
+          <dd>Walk through the highlighted words of the chapter on screen one by one</dd>
           <dt>📚 Vocab</dt>
-          <dd>Browse and manage the words you have saved</dd>
+          <dd>Browse and manage the words you have saved. Back up saves them with your corrections and settings to a file, Import restores it</dd>
           <dt>⋯ More</dt>
           <dd>Book language, help, reference pane, focus mode, settings, open or close a book</dd>
+          <dt>⚙ Settings</dt>
+          <dd>Reading (font size, vertical text for Japanese and Chinese books set that way), word analysis, dictionary, word corrections</dd>
         </dl>
+        <p>Once opened, the app works without a network. Looking up a new word needs one.</p>
       </div>
       <div class="help-touch help-review">
         <h3>Review</h3>
@@ -57,7 +62,7 @@ export function HelpModal() {
         <div class="help-columns">
           {SHORTCUT_SECTIONS.map((section) => (
             <div key={section} class="help-section">
-              <h3>{section}</h3>
+              <h4>{section}</h4>
               <dl class="help-keys">
                 {SHORTCUTS.filter((s) => s.section === section).map((s) => (
                   <Fragment key={`${s.mode}${s.label}`}>

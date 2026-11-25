@@ -114,7 +114,7 @@
 
 .vocab-order {
   padding: 2px 4px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-control);
   border-radius: 4px;
   background: var(--surface-raised);
   color: var(--text);
@@ -168,7 +168,7 @@
 
 .vocab-mark-page-btn:hover:not(:disabled) {
   background: var(--known);
-  color: #fff;
+  color: var(--bg);
 }
 
 .vocab-mark-page-btn:disabled {
@@ -556,5 +556,24 @@
 @media (max-width: 600px) {
   .vocab-panel {
     width: 100%;
+  }
+}
+
+/* A finger needs 44 px: the status badge's button, the group buttons and the filters. */
+@media (pointer: coarse) {
+  .vb-word-row {
+    min-height: 44px;
+  }
+  .vb-cycle-btn {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .vb-group-mark {
+    width: 44px;
+    height: 44px;
+  }
+  .vocab-lvl-btn {
+    min-height: 44px;
   }
 }

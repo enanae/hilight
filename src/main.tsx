@@ -6,7 +6,11 @@ import { App } from './app/App';
 import { loadVocabulary, reader, restoreLastBook, saveReadingPosition } from './app/actions';
 // Registers the reader's word corrections before any text is split.
 import './app/corrections';
+import { preloadLazyParts } from './app/lazy';
+import { registerServiceWorker } from './app/service-worker';
 import { showError } from './app/state';
+
+registerServiceWorker();
 
 // The one place that reports failed async work; handlers do not catch their own errors.
 window.addEventListener('unhandledrejection', (event) => {
@@ -28,6 +32,7 @@ async function start(): Promise<void> {
   render(<App />, root);
   await loadVocabulary();
   await restoreLastBook();
+  preloadLazyParts();
 }
 
 void start();

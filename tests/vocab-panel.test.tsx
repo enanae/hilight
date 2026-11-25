@@ -3,7 +3,7 @@ import type { ReadonlySignal, Signal } from '@preact/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reader } from '../src/app/actions';
 import { VocabPanel } from '../src/app/components/VocabPanel';
-import { language, panel, toasts, wordSplitting } from '../src/app/state';
+import { language, modal, panel, toasts, wordSplitting } from '../src/app/state';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { setAnalyser } from '../src/text/tokenizer';
 import type { Book, WordLevel } from '../src/types';
@@ -223,8 +223,44 @@ describe('VocabPanel with saved words', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     fireEvent.change(input, { target: { files: [file] } });
     await waitFor(() =>
-      expect(toasts.value.find((t) => t.kind === 'error')?.message).toBe('Import failed. Make sure the file is valid JSON.'),
+      expect(toasts.value.find((t) => t.kind === 'error')?.message).toBe('That file is not a hilight backup or word list.'),
     );
+  });
+});
+
+describe('VocabPanel backup', () => {
+  it('writes one file with the words of every language, named by date', async () => {
+    await saveWords([{ word: 'casa', level: 1 }]);
+    await vocabulary.set('fr', [{ word: 'chat', level: 2 }]);
+    let blob: Blob | null = null;
+    let name = '';
+    URL.createObjectURL = vi.fn((b: Blob | MediaSource) => {
+      blob = b as Blob;
+      return 'blob:backup';
+    });
+    URL.revokeObjectURL = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      name = this.download;
+    });
+    await openPanel();
+    const button = screen.getByRole('button', { name: /Back up/ });
+    expect(button.getAttribute('title')).toBe('Save all your words, corrections and settings to a file');
+    fireEvent.click(button);
+    await waitFor(() => expect(click).toHaveBeenCalled());
+    click.mockRestore();
+    expect(name).toMatch(/^hilight-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    const file = JSON.parse(await (blob as unknown as Blob).text()) as { app: string; words: { language: string; word: string }[] };
+    expect(file.app).toBe('hilight');
+    expect(file.words.map((w) => `${w.language}:${w.word}`).sort()).toEqual(['es:casa', 'fr:chat']);
+  });
+
+  it('restores a backup from the Import button', async () => {
+    await openPanel();
+    const input = document.querySelector('.vocab-import-input') as HTMLInputElement;
+    const backup = { app: 'hilight', backup: 1, created: '', words: [{ language: 'es', word: 'gato', level: 2 }], settings: {} };
+    fireEvent.change(input, { target: { files: [new File([JSON.stringify(backup)], 'b.json')] } });
+    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('Restored 1 word in 1 language'));
+    expect(vocabulary.level('es', 'gato')).toBe(2);
   });
 });
 
@@ -395,5 +431,45 @@ describe('VocabPanel with a book open', () => {
     expect(lookupWord).toHaveBeenLastCalledWith('es', 'casas', { fresh: false });
     fireEvent.click(screen.getByText(/Re-fetch/));
     await waitFor(() => expect(lookupWord).toHaveBeenLastCalledWith('es', 'casas', { fresh: true }));
+  });
+});
+
+describe('VocabPanel with names', () => {
+  beforeEach(async () => {
+    const { addName } = await import('../src/app/corrections');
+    await saveWords([{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }]);
+    addName('es', 'Perro', 'perro');
+  });
+
+  afterEach(async () => {
+    const { corrections } = await import('../src/app/corrections');
+    const { setCorrections } = await import('../src/text/corrections');
+    localStorage.removeItem('hilight-corrections');
+    corrections.value = {};
+    setCorrections('es', null);
+    modal.value = null;
+  });
+
+  it('leaves names out of the saved words, keeps their level, and says how many were set aside', async () => {
+    await openPanel();
+    expect(listedWords()).toEqual(['casa']);
+    expect(vocabulary.level('es', 'perro')).toBe(2);
+    fireEvent.click(screen.getByRole('button', { name: '1 name set aside' }));
+    expect(modal.value).toBe('settings');
+  });
+
+  it('leaves names out of the words of the book and their number', async () => {
+    bookSignal.value = fakeBook;
+    await openPanel();
+    await waitFor(() => screen.getByText('10 unique in book'));
+    expect(listedWords()).not.toContain('perro');
+    expect(listedWords()).toContain('come');
+  });
+
+  it('shows no names line when there are none', async () => {
+    const { removeName } = await import('../src/app/corrections');
+    removeName('es', 'perro', 'perro');
+    await openPanel();
+    expect(screen.queryByRole('button', { name: /set aside/ })).toBeNull();
   });
 });

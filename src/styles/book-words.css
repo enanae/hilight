@@ -29,6 +29,13 @@
   background-color: transparent;
   border-block-end: 2px solid transparent;
 }
+/* A name is set aside whatever its level: no tint, a faint dotted line. */
+#hilight-dark-theme .hl-word[data-name] {
+  background-color: transparent;
+  border-block-end: 1px dotted var(--text-muted);
+  padding-block-end: 2px;
+  cursor: default;
+}
 .hl-word:hover {
   filter: brightness(1.2);
 }
@@ -45,4 +52,17 @@
 .hl-word.hl-pressed:not(.hl-focused) {
   outline: 2px dashed var(--text);
   outline-offset: 2px;
+}
+/* The app's focus ring does not reach into the shadow root: the book's links get their own. */
+.book-content :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #hilight-dark-theme .hl-word {
+    transition: none;
+  }
+  .hl-word:active {
+    transform: none;
+  }
 }

@@ -7,7 +7,7 @@ import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/s
 import { tokenize } from '../text/tokenizer';
 import { KNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
-import { forwardEdge, scrollAxis } from './axis';
+import { forwardEdge, scrollAxis, smoothScroll } from './axis';
 import { listenForWordGestures } from './gestures';
 import { highlightWords, paintLevels, unwrapWords, wordSpans } from './highlighter';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
@@ -38,7 +38,7 @@ export interface Reader {
   readonly sectionIndex: ReadonlySignal<number>;
   /** A section is being loaded. */
   readonly busy: ReadonlySignal<boolean>;
-  /** Word spans in the part of the shown section on screen (see partLabel), by level. */
+  /** Word spans in the part of the shown section on screen (see partLabel), by level; names are not counted. */
   readonly counts: ReadonlySignal<WordCounts>;
   /**
    * The label of the contents entry for the chapter on screen, or null when
@@ -73,7 +73,7 @@ export interface Reader {
   pageBack(): Promise<void>;
   /** Where the reader is, for saving: section and scroll position as a fraction 0..1. */
   position(): { sectionIndex: number; scrollFraction: number };
-  /** Set every unknown word of the part on screen to known; learning words stay. Returns the previous levels (for undo) and how many learning words were left alone. */
+  /** Set every unknown word of the part on screen to known; learning words and names stay. Returns the previous levels (for undo) and how many learning words were left alone. */
   markSectionKnown(): Promise<{ previous: WordLevel[]; kept: number }>;
   /** Cycle a word span's level: 0, 1, 2, 0. */
   cycle(span: HTMLElement): Promise<void>;
@@ -199,6 +199,8 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       const { view } = mounted;
       applyLayout();
       view.show(shown.section);
+      // The book's language, so that a screen reader picks its voice and the browser its fonts and hyphenation.
+      view.content.lang = language;
       highlightWords(view.content, language, (word) => vocabulary.level(language, word));
       const first = view.content.firstElementChild;
       rtl.value = first !== null && getComputedStyle(first).direction === 'rtl';
@@ -242,7 +244,8 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     countWords();
   }
 
-  const eligible = (span: HTMLElement) => review.includeKnown.value || span.dataset.level !== String(KNOWN);
+  const eligible = (span: HTMLElement) =>
+    span.dataset.name === undefined && (review.includeKnown.value || span.dataset.level !== String(KNOWN));
 
   /** Review the first part from index `first` on, in direction dir, that has a word to review; false when none has. */
   function reviewFrom(first: number, dir: 1 | -1): boolean {
@@ -258,6 +261,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     const next = { ...NO_COUNTS };
     if (mounted) {
       for (const span of partSpans(partIndex)) {
+        if (span.dataset.name !== undefined) continue;
         if (span.dataset.level === '1') next.learning++;
         else if (span.dataset.level === String(KNOWN)) next.known++;
         else next.unknown++;
@@ -391,6 +395,8 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
 
       const stopGestures = listenForWordGestures(view.content, {
         onTap: (span) => {
+          // A name has no status to change; a long press still defines it.
+          if (span.dataset.name !== undefined) return;
           lastTapped = span;
           void reader.cycle(span);
         },
@@ -502,6 +508,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       review.exit();
       lastTapped = null;
       const { content } = mounted.view;
+      content.lang = language;
       unwrapWords(content);
       highlightWords(content, language, (word) => vocabulary.level(language, word));
       divide();
@@ -548,7 +555,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       const scroller = mounted?.scroller;
       const a = axis();
       if (scroller && a.offset(scroller) < a.range(scroller) - END_SLACK_PX) {
-        a.scrollBy(scroller, a.screen(scroller) - SCREEN_OVERLAP_PX, 'smooth');
+        a.scrollBy(scroller, a.screen(scroller) - SCREEN_OVERLAP_PX, smoothScroll());
       } else {
         await reader.nextSection();
       }
@@ -558,7 +565,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       const scroller = mounted?.scroller;
       const a = axis();
       if (scroller && a.offset(scroller) > END_SLACK_PX) {
-        a.scrollBy(scroller, -(a.screen(scroller) - SCREEN_OVERLAP_PX), 'smooth');
+        a.scrollBy(scroller, -(a.screen(scroller) - SCREEN_OVERLAP_PX), smoothScroll());
       } else {
         await reader.previousSection();
       }
@@ -575,7 +582,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       const learning = new Set<string>();
       for (const span of partSpans(partIndex)) {
         const word = span.dataset.word;
-        if (!word) continue;
+        if (!word || span.dataset.name !== undefined) continue;
         if (span.dataset.level === '1') learning.add(word);
         else if (span.dataset.level !== String(KNOWN)) unknown.add(word);
       }

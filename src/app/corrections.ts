@@ -7,7 +7,7 @@
 import { signal } from '@preact/signals';
 import { isEmpty, setCorrections, type Corrections } from '../text/corrections';
 import { normalizeWord } from '../text/tokenizer';
-import { showUndo, wordSplitting, type WordContext } from './state';
+import { modal, showUndo, wordSplitting, type WordContext } from './state';
 
 const CORRECTIONS_KEY = 'hilight-corrections';
 
@@ -15,18 +15,20 @@ const CORRECTIONS_KEY = 'hilight-corrections';
 export type Correction =
   | { kind: 'join'; text: string }
   | { kind: 'split'; text: string; parts: string[] }
-  | { kind: 'form'; printed: string; form: string };
+  | { kind: 'form'; printed: string; form: string }
+  | { kind: 'name'; text: string };
 
-const NONE: Corrections = { joins: [], splits: [], forms: [] };
+const NONE: Corrections = { joins: [], splits: [], forms: [], names: [] };
 
 const isText = (value: unknown): value is string => typeof value === 'string' && value !== '';
 
 /** A language's corrections from storage, dropping anything malformed. */
 function parseCorrections(value: unknown): Corrections {
   if (typeof value !== 'object' || value === null) return NONE;
-  const { joins, splits, forms } = value as Record<string, unknown>;
+  const { joins, splits, forms, names } = value as Record<string, unknown>;
   const list = (x: unknown): unknown[] => (Array.isArray(x) ? x : []);
-  const result: Corrections = { joins: list(joins).filter(isText), splits: [], forms: [] };
+  // Stored before names existed: no names.
+  const result: Corrections = { joins: list(joins).filter(isText), splits: [], forms: [], names: list(names).filter(isText) };
   for (const item of list(splits)) {
     const { text, parts } = (item ?? {}) as Record<string, unknown>;
     if (isText(text) && Array.isArray(parts) && parts.length > 1 && parts.every(isText) && parts.join('') === text) {
@@ -75,39 +77,62 @@ function follow(all: Record<string, Corrections>): void {
 
 follow(storedCorrections());
 
+/** Show what is stored now, for a change made outside this module (a restored backup). */
+export function refreshCorrections(): void {
+  follow(storedCorrections());
+}
+
 // A correction made in another tab.
 window.addEventListener('storage', (event) => {
-  if (event.storageArea === localStorage && (event.key === CORRECTIONS_KEY || event.key === null)) follow(storedCorrections());
+  if (event.storageArea === localStorage && (event.key === CORRECTIONS_KEY || event.key === null)) refreshCorrections();
 });
 
 export function correctionsOf(language: string): Corrections {
   return corrections.value[language] ?? NONE;
 }
 
-function toList({ joins, splits, forms }: Corrections): Correction[] {
+/** Set while Settings opens to show the word corrections; CorrectionSettings scrolls to them and clears it. */
+let showCorrections = false;
+
+/** Open Settings at "Word corrections". */
+export function openCorrectionSettings(): void {
+  showCorrections = true;
+  modal.value = 'settings';
+}
+
+/** Whether Settings was opened to show the word corrections; asking clears it. */
+export function takeShowCorrections(): boolean {
+  const show = showCorrections;
+  showCorrections = false;
+  return show;
+}
+
+function toList({ joins, splits, forms, names }: Corrections): Correction[] {
   return [
     ...joins.map((text): Correction => ({ kind: 'join', text })),
     ...splits.map(({ text, parts }): Correction => ({ kind: 'split', text, parts })),
     ...forms.map(({ printed, form }): Correction => ({ kind: 'form', printed, form })),
+    ...names.map((text): Correction => ({ kind: 'name', text })),
   ];
 }
 
 function fromList(list: Correction[]): Corrections {
-  const result: Corrections = { joins: [], splits: [], forms: [] };
+  const result: Corrections = { joins: [], splits: [], forms: [], names: [] };
   for (const c of list) {
     if (c.kind === 'join') result.joins.push(c.text);
     else if (c.kind === 'split') result.splits.push({ text: c.text, parts: c.parts });
-    else result.forms.push({ printed: c.printed, form: c.form });
+    else if (c.kind === 'form') result.forms.push({ printed: c.printed, form: c.form });
+    else result.names.push(c.text);
   }
   return result;
 }
 
-/** A language's corrections as a list: joins, then splits, then forms. */
+/** A language's corrections as a list: joins, then splits, then forms, then names. */
 export function correctionList(language: string): Correction[] {
   return toList(correctionsOf(language));
 }
 
-/** "骆闻舟 is one word", "대학생이 is split into 대학생 + 이", "팔을 is looked up as 팔". */
+/** "骆闻舟 is one word", "대학생이 is split into 대학생 + 이", "팔을 is looked up as 팔", "albus is a name". */
 export function describeCorrection(correction: Correction): string {
   switch (correction.kind) {
     case 'join':
@@ -116,6 +141,8 @@ export function describeCorrection(correction: Correction): string {
       return `${correction.text} is split into ${correction.parts.join(' + ')}`;
     case 'form':
       return `${correction.printed} is looked up as ${correction.form}`;
+    case 'name':
+      return `${correction.text} is a name`;
   }
 }
 
@@ -127,8 +154,12 @@ interface Edit {
 
 /** Tells corrections apart, parts and form included. */
 const identity = (c: Correction): string => `${c.kind}:${describeCorrection(c)}`;
-/** What a correction is about: a join and a split of the same text exclude each other, as do two forms of one word. */
-const subject = (c: Correction): string => (c.kind === 'form' ? `form:${c.printed}` : `text:${c.text}`);
+/**
+ * What a correction is about: a join and a split of the same text exclude each other, as do two forms of one word.
+ * A name stands beside a join of the same text (a joined name).
+ */
+const subject = (c: Correction): string =>
+  c.kind === 'form' ? `form:${c.printed}` : c.kind === 'name' ? `name:${c.text}` : `text:${c.text}`;
 
 /**
  * Apply an edit to a list. An added item replaces any item about the same
@@ -171,8 +202,8 @@ function change(language: string, edit: Edit, message: string, quiet = false): v
 
 /**
  * Make printed text one word. A shorter join inside it is replaced; a split of the same text is undone instead.
- * `quiet` leaves out the undo toast, for joins made from a list that shows them with Remove (name suggestions),
- * so that the undo toast of an earlier correction stays.
+ * `quiet` leaves out the undo toast, for joins made from a list that shows them with Remove,
+ * so that the undo toast of an earlier correction stays (see joinName).
  */
 export function joinWords(language: string, text: string, { quiet = false } = {}): void {
   const joined = normalizeWord(text, language);
@@ -224,8 +255,76 @@ export function removeCorrection(language: string, correction: Correction): void
       ? `${correction.text} is no longer one word`
       : correction.kind === 'split'
         ? `${correction.text} is no longer split`
-        : `${correction.printed} is no longer looked up as ${correction.form}`;
+        : correction.kind === 'form'
+          ? `${correction.printed} is no longer looked up as ${correction.form}`
+          : `${correction.text} is no longer a name`;
   change(language, { removed: [correction], added: [] }, message);
+}
+
+/**
+ * The text a word is kept under as a name: its key when the printed word
+ * starts with it (Korean 해리는, key 해리: 해리, which covers 해리가 too),
+ * else the normalised printed word, so that an analyser's guess at another
+ * dictionary word for a name never makes that word a name.
+ */
+export function nameText(language: string, printed: string, key: string): string {
+  const word = normalizeWord(printed, language);
+  return key !== '' && word.startsWith(key) ? key : word;
+}
+
+/** The stored names that make a word a name: its key, its normalised printed form, or both. */
+function namesOf(language: string, printed: string, key: string): string[] {
+  const word = normalizeWord(printed, language);
+  return correctionsOf(language).names.filter((name) => name === key || name === word);
+}
+
+/** Whether a word (printed form and key) is a stored name. */
+export function isName(language: string, printed: string, key: string): boolean {
+  return namesOf(language, printed, key).length > 0;
+}
+
+/** The stored name that makes a word a name, as the reader sees it (see shownName); null when it is not a name. */
+export function storedName(language: string, printed: string, key: string): string | null {
+  const name = namesOf(language, printed, key)[0];
+  return name === undefined ? null : shownName(language, printed, name);
+}
+
+/** A name as the reader sees it: as printed ("Albus") when that is what is stored, else as stored ("해리"). */
+export function shownName(language: string, printed: string, name: string): string {
+  return normalizeWord(printed, language) === name ? printed.trim() : name;
+}
+
+/** Keep a word as a name: "Albus is now a name". */
+export function addName(language: string, printed: string, key: string): void {
+  const name = nameText(language, printed, key);
+  if (!name || isName(language, printed, key)) return;
+  change(language, { removed: [], added: [{ kind: 'name', text: name }] }, `${shownName(language, printed, name)} is now a name`);
+}
+
+/** The word is no longer a name, whichever of its forms made it one. */
+export function removeName(language: string, printed: string, key: string): void {
+  const names = namesOf(language, printed, key);
+  const first = names[0];
+  if (first === undefined) return;
+  const removed = names.map((text): Correction => ({ kind: 'name', text }));
+  change(language, { removed, added: [] }, `${shownName(language, printed, first)} is no longer a name`);
+}
+
+/**
+ * A confirmed name suggestion: printed text that is one word and a name, in
+ * one change. Quiet, as joinWords from the same list (see there).
+ */
+export function joinName(language: string, text: string): void {
+  const joined = normalizeWord(text, language);
+  if (!joined) return;
+  const current = correctionList(language);
+  // A split of the same text or a shorter join inside it gives way, as in joinWords.
+  const removed = current.filter((c) => (c.kind === 'split' && c.text === joined) || (c.kind === 'join' && joined.includes(c.text) && c.text !== joined));
+  const added: Correction[] = [];
+  if (!current.some((c) => c.kind === 'join' && c.text === joined)) added.push({ kind: 'join', text: joined });
+  if (!current.some((c) => c.kind === 'name' && c.text === joined)) added.push({ kind: 'name', text: joined });
+  if (removed.length === 0 && added.length === 0) return;
+  change(language, { removed, added }, `${joined} is now a name`, true);
 }
 
 /**
@@ -234,6 +333,7 @@ export function removeCorrection(language: string, correction: Correction): void
  * parts printed right around it. Null when there is none.
  */
 export function correctionBehind(language: string, context: WordContext): Correction | null {
+  // Names are left out: WordFix offers to undo them on their own.
   const { joins, splits, forms } = correctionsOf(language);
   const word = normalizeWord(context.printed, language);
   if (joins.includes(word)) return { kind: 'join', text: word };

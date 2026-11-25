@@ -1,7 +1,17 @@
 import { Fragment } from 'preact';
 import { useId, useLayoutEffect, useState } from 'preact/hooks';
 import { normalizeWord } from '../../text/tokenizer';
-import { correctionBehind, joinWords, removeCorrection, setDictionaryForm, splitWord, type Correction } from '../corrections';
+import {
+  addName,
+  correctionBehind,
+  joinWords,
+  removeCorrection,
+  removeName,
+  setDictionaryForm,
+  splitWord,
+  storedName,
+  type Correction,
+} from '../corrections';
 import { definition, language, type DefinitionPopup, type NeighbourWord, type WordContext } from '../state';
 
 /** What may stand between two words that are joined: nothing, or one space, hyphen or apostrophe. */
@@ -19,6 +29,8 @@ function undoText(correction: Correction): string {
       return `${correction.text} split into ${correction.parts.join(' + ')}`;
     case 'form':
       return `${correction.printed} looked up as ${correction.form}`;
+    case 'name':
+      return `${correction.text} is a name`;
   }
 }
 
@@ -35,8 +47,8 @@ function act(change: () => void): void {
 
 /**
  * "Fix this word", at the bottom of the definition popup: join the word with
- * the word before or after it, split it, give it another dictionary form, or
- * undo the correction it came from. `onResize` re-places the popup when it
+ * the word before or after it, split it, give it another dictionary form,
+ * set it aside as a name, or undo the correction it came from. `onResize` re-places the popup when it
  * opens.
  */
 export function WordFix({ popup, onResize }: { popup: DefinitionPopup; onResize(): void }) {
@@ -58,11 +70,21 @@ export function WordFix({ popup, onResize }: { popup: DefinitionPopup; onResize(
   const { printed, previous, next, afterNext } = context;
   const behind = correctionBehind(lang, context);
   const chars = characters(printed);
+  const name = storedName(lang, printed, popup.word);
   return (
     <div class="word-fix" role="group" aria-label="Fix this word">
       {behind && (
         <button type="button" class="btn-secondary word-fix-action" onClick={() => act(() => removeCorrection(lang, behind))}>
           Undo: {undoText(behind)}
+        </button>
+      )}
+      {name !== null ? (
+        <button type="button" class="btn-secondary word-fix-action" onClick={() => act(() => removeName(lang, printed, popup.word))}>
+          Undo: {name} is a name
+        </button>
+      ) : (
+        <button type="button" class="btn-secondary word-fix-action" onClick={() => act(() => addName(lang, printed, popup.word))}>
+          This is a name
         </button>
       )}
       {joinable(previous) && (

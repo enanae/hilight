@@ -4,7 +4,7 @@
  */
 import { signal, type ReadonlySignal } from '@preact/signals-core';
 import { KNOWN, type Level } from '../types';
-import { linePosition } from './axis';
+import { linePosition, smoothScroll } from './axis';
 import { wordSpans } from './highlighter';
 
 /** 'up' / 'down': the previous / next line, which in vertical text is the column to the right / left. */
@@ -39,7 +39,9 @@ export function createReviewSession(vertical: () => boolean = () => false): Revi
   let words: (() => HTMLElement[]) | null = null;
   let current: HTMLElement | null = null;
 
-  const eligible = (span: HTMLElement) => includeKnown.value || span.dataset.level !== String(KNOWN);
+  // Names are never reviewed.
+  const eligible = (span: HTMLElement) =>
+    span.dataset.name === undefined && (includeKnown.value || span.dataset.level !== String(KNOWN));
 
   /** The first eligible span after (dir 1) or before (dir -1) index `from` of `spans`. */
   function nearest(spans: HTMLElement[], from: number, dir: 1 | -1): HTMLElement | null {
@@ -55,7 +57,7 @@ export function createReviewSession(vertical: () => boolean = () => false): Revi
     current = span;
     if (!span) return;
     span.classList.add(FOCUSED_CLASS);
-    span.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    span.scrollIntoView?.({ block: 'center', behavior: smoothScroll() });
   }
 
   /** The adjacent line's word nearest along the line, among the eligible words. */

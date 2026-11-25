@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { sectionNoun } from '../../reader/reader';
 import { closeBook, markChapterKnown, reader, toggleFocusMode } from '../actions';
-import { modal, referenceOpen, togglePanel } from '../state';
+import { focusMode, modal, panel, referenceOpen, togglePanel } from '../state';
 import { LanguageSelect } from './Header';
 
 /**
@@ -24,6 +24,8 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
+      // Focus inside the menu would be lost when it hides: it goes back to the menu's button.
+      if (menuWrap.current?.contains(document.activeElement)) document.getElementById('btn-overflow')?.focus();
       setMenuOpen(false);
     };
     document.addEventListener('click', onClick);
@@ -43,8 +45,8 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
   return (
     <div class="reader-toolbar">
       <div class="toolbar-group toolbar-nav">
-        <button type="button" id="btn-toc" class="toolbar-btn" title="Table of contents (T)" aria-label="Contents" onClick={() => togglePanel('toc')}>
-          ☰<span class="btn-label">Contents</span>
+        <button type="button" id="btn-toc" class="toolbar-btn" title="Table of contents (T)" aria-label="Contents" aria-expanded={panel.value === 'toc'} aria-controls="toc-panel" onClick={() => togglePanel('toc')}>
+          <span aria-hidden="true">☰</span><span class="btn-label">Contents</span>
         </button>
         <span id="book-title" class="book-title" title={reader.book.value?.title}>
           {reader.book.value?.title}
@@ -59,10 +61,16 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           aria-label="Mark known"
           onClick={() => markChapterKnown()}
         >
-          ✓<span class="btn-label">Mark known</span>
+          <span aria-hidden="true">✓</span><span class="btn-label">Mark known</span>
         </button>
-        <button type="button" id="btn-review" class="toolbar-btn" title="Enter review mode (Tab)" aria-label="Review" onClick={() => reader.startReview()}>
-          ▶<span class="btn-label">Review</span>
+        <button type="button" id="btn-review" class="toolbar-btn" title="Enter review mode (Tab)" aria-label="Review"
+          onClick={(event) => {
+            // Review moves a ring over the words; Tab and the arrows then move it, which they cannot while a button has focus.
+            event.currentTarget.blur();
+            reader.startReview();
+          }}
+        >
+          <span aria-hidden="true">▶</span><span class="btn-label">Review</span>
         </button>
         <button
           type="button"
@@ -70,9 +78,11 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           class="toolbar-btn"
           title="Browse and manage your vocabulary list (V)"
           aria-label="Vocab"
+          aria-expanded={panel.value === 'vocab'}
+          aria-controls="vocab-panel"
           onClick={() => togglePanel('vocab')}
         >
-          📚<span class="btn-label">Vocab</span>
+          <span aria-hidden="true">📚</span><span class="btn-label">Vocab</span>
         </button>
       </div>
       <div class="toolbar-group toolbar-overflow-wrap" ref={menuWrap}>
@@ -83,29 +93,31 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           title="More options"
           aria-label="More"
           aria-expanded={menuOpen}
+          aria-controls="overflow-menu"
           onClick={() => setMenuOpen(!menuOpen)}
         >
-          ⋯<span class="btn-label">More</span>
+          <span aria-hidden="true">⋯</span><span class="btn-label">More</span>
         </button>
         <div id="overflow-menu" class={menuOpen ? 'overflow-menu open' : 'overflow-menu'}>
           <label class="overflow-item overflow-language" title="The book's language">
-            🌐
+            <span aria-hidden="true">🌐</span>
             <LanguageSelect id="overflow-lang" />
           </label>
           <button type="button" id="btn-help" class="overflow-item" title="Keyboard shortcuts (?)" onClick={item(() => (modal.value = 'help'))}>
-            ? Help
+            <span aria-hidden="true">?</span> Help
           </button>
           <button
             type="button"
             id="btn-ref"
             class="overflow-item"
             title="Side-by-side reference pane (R)"
+            aria-pressed={referenceOpen.value}
             onClick={item(() => (referenceOpen.value = !referenceOpen.value))}
           >
-            📄 Reference
+            <span aria-hidden="true">📄</span> Reference
           </button>
-          <button type="button" id="btn-focus" class="overflow-item" title="Focus mode (F)" onClick={item(toggleFocusMode)}>
-            ◉ Focus
+          <button type="button" id="btn-focus" class="overflow-item" title="Focus mode (F)" aria-pressed={focusMode.value} onClick={item(toggleFocusMode)}>
+            <span aria-hidden="true">◉</span> Focus
           </button>
           <button
             type="button"
@@ -114,13 +126,13 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
             title="Language & dictionary settings"
             onClick={item(() => (modal.value = 'settings'))}
           >
-            ⚙ Settings
+            <span aria-hidden="true">⚙</span> Settings
           </button>
           <button type="button" id="btn-open-book" class="overflow-item" title="Open a different book" onClick={item(onOpenBook)}>
-            📖 Open book
+            <span aria-hidden="true">📖</span> Open book
           </button>
           <button type="button" id="btn-close-book" class="overflow-item overflow-danger" title="Close book (W)" onClick={item(closeBook)}>
-            ↩ Close book
+            <span aria-hidden="true">↩</span> Close book
           </button>
         </div>
       </div>

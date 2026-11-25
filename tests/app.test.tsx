@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeLanguage, retryDefinition, toggleFocusMode } from '../src/app/actions';
 import { App } from '../src/app/App';
 import { SHORTCUTS } from '../src/app/shortcuts';
@@ -37,6 +37,14 @@ const entry = {
   lemmaDefinitions: [{ partOfSpeech: 'Noun', text: 'house' }],
 };
 
+// The dialogs and panels load on demand. Importing them once here keeps the
+// first findBy... of a test from waiting for Vite to transform them cold.
+beforeAll(async () => {
+  await Promise.all(
+    ['SettingsModal', 'HelpModal', 'AnalyserQuestion', 'TocPanel', 'VocabPanel'].map((name) => import(`../src/app/components/${name}.tsx`)),
+  );
+}, 30_000);
+
 beforeEach(() => {
   modal.value = null;
   definition.value = null;
@@ -58,7 +66,8 @@ describe('App', () => {
 
   it('opens the settings dialog from the header, and its slider sets the font size', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Settings' }));
+    // The header's button; the toolbar's menu has a Settings item too.
+    fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Settings' }));
     const dialog = await screen.findByRole('dialog', { name: 'Settings' });
     const slider = dialog.querySelector<HTMLInputElement>('input[type="range"]')!;
     fireEvent.input(slider, { target: { value: '20' } });
@@ -127,7 +136,9 @@ describe('App', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Help' });
     const headings = [...dialog.querySelectorAll('h3')].map((h) => h.textContent);
     expect(headings.slice(0, 3)).toEqual(['How to use', 'Toolbar', 'Review']);
-    expect(headings.indexOf('Keyboard shortcuts')).toBe(headings.indexOf('Credits') - 1 - 3);
+    expect(headings.indexOf('Keyboard shortcuts')).toBe(headings.indexOf('Credits') - 1);
+    // The shortcut sections are headings under "Keyboard shortcuts", one level down.
+    expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'Review Mode', 'General']);
     for (const label of ['☰ Contents', '✓ Mark known', '▶ Review', '📚 Vocab', 'Fix this word']) expect(dialog.textContent).toContain(label);
   });
 

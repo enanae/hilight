@@ -189,3 +189,25 @@ describe('a short or flat table of contents', () => {
     expect(current().map((b) => b.textContent)).toEqual(['Chapter 2000']);
   });
 });
+
+describe('the book heading', () => {
+  it('shows the title and the author above the slider', () => {
+    reader.book.value = { ...book([entry('One', 0)], 3), title: 'Fourth Wing', author: 'Rebecca Yarros' };
+    render(<TocPanel />);
+    const title = document.querySelector('.toc-book-title');
+    expect(title?.textContent).toBe('Fourth Wing');
+    expect(title?.getAttribute('title')).toBe('Fourth Wing');
+    expect(document.querySelector('.toc-book-author')?.textContent).toBe('Rebecca Yarros');
+    expect(document.querySelector('.toc-book')?.nextElementSibling?.className).toBe('toc-slider');
+  });
+
+  it('leaves out an empty author and shows nothing without a book', () => {
+    reader.book.value = { ...book([], 1), title: 'Anonymous' };
+    render(<TocPanel />);
+    expect(document.querySelector('.toc-book-author')).toBeNull();
+    cleanup();
+    reader.book.value = null;
+    render(<TocPanel />);
+    expect(document.querySelector('.toc-book')).toBeNull();
+  });
+});

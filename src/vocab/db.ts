@@ -115,6 +115,11 @@ export async function getWords(language: string): Promise<VocabRow[]> {
   return (await vocab()).getAllFromIndex('words', 'by_language', language);
 }
 
+/** The saved words of every language, for a backup. */
+export async function getAllWords(): Promise<VocabRow[]> {
+  return (await vocab()).getAll('words');
+}
+
 export async function putWords(rows: VocabRow[]): Promise<void> {
   if (rows.length === 0) return;
   const tx = (await vocab()).transaction('words', 'readwrite');

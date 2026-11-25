@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { reader, toggleFocusMode } from '../actions';
-import { focusMode, fontSize, modal, referenceOpen, referenceSplit, togglePanel } from '../state';
+import { focusMode, fontSize, modal, panel, referenceOpen, referenceSplit, togglePanel } from '../state';
 import { AnalyserProgress, BottomBar } from './BottomBar';
 import { ReferencePane } from './ReferencePane';
 import { Toolbar } from './Toolbar';
@@ -22,13 +22,31 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
     <div id="reader-area" class={open ? 'reader-area open' : 'reader-area'}>
       <div id="focus-bar" class="focus-bar">
         <button type="button" id="btn-exit-focus" class="toolbar-btn" title="Show menus (F)" aria-label="Menu" onClick={toggleFocusMode}>
-          ☰<span class="btn-label">Menu</span>
+          <span aria-hidden="true">☰</span><span class="btn-label">Menu</span>
         </button>
-        <button type="button" id="btn-focus-toc" class="toolbar-btn" title="Table of contents (T)" aria-label="Contents" onClick={() => togglePanel('toc')}>
-          📑<span class="btn-label">Contents</span>
+        <button
+          type="button"
+          id="btn-focus-toc"
+          class="toolbar-btn"
+          title="Table of contents (T)"
+          aria-label="Contents"
+          aria-expanded={panel.value === 'toc'}
+          aria-controls="toc-panel"
+          onClick={() => togglePanel('toc')}
+        >
+          <span aria-hidden="true">📑</span><span class="btn-label">Contents</span>
         </button>
-        <button type="button" id="btn-focus-vocab" class="toolbar-btn" title="Vocabulary (V)" aria-label="Vocab" onClick={() => togglePanel('vocab')}>
-          📚<span class="btn-label">Vocab</span>
+        <button
+          type="button"
+          id="btn-focus-vocab"
+          class="toolbar-btn"
+          title="Vocabulary (V)"
+          aria-label="Vocab"
+          aria-expanded={panel.value === 'vocab'}
+          aria-controls="vocab-panel"
+          onClick={() => togglePanel('vocab')}
+        >
+          <span aria-hidden="true">📚</span><span class="btn-label">Vocab</span>
         </button>
         <button
           type="button"
@@ -38,7 +56,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
           aria-label="Help"
           onClick={() => (modal.value = modal.value === 'help' ? null : 'help')}
         >
-          ?<span class="btn-label">Help</span>
+          <span aria-hidden="true">?</span><span class="btn-label">Help</span>
         </button>
         <AnalyserProgress />
       </div>

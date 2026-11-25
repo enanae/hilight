@@ -38,6 +38,11 @@ const leftwards: ScrollAxis = {
   scrollBy: (el, px, behavior) => el.scrollBy({ left: -px, behavior }),
 };
 
+/** 'smooth', or 'auto' (a jump) when the reader's system asks for reduced motion. */
+export function smoothScroll(): ScrollBehavior {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+}
+
 export function scrollAxis(vertical: boolean): ScrollAxis {
   return vertical ? leftwards : downwards;
 }

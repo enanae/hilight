@@ -1,17 +1,21 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { openBookFile, reader } from './actions';
-import { AnalyserQuestion } from './components/AnalyserQuestion';
 import { DefinitionPopup } from './components/DefinitionPopup';
 import { Header } from './components/Header';
-import { HelpModal } from './components/HelpModal';
 import { ReaderArea } from './components/ReaderArea';
-import { SettingsModal } from './components/SettingsModal';
-import { TocPanel } from './components/TocPanel';
 import { Toasts } from './components/Toasts';
 import { UploadArea } from './components/UploadArea';
-import { VocabPanel } from './components/VocabPanel';
+import { lazyComponent } from './lazy';
 import { handleKeydown } from './shortcuts';
-import { focusMode, modal } from './state';
+import { focusMode, modal, panel } from './state';
+
+// What a reader needs to open a book and read stays in the main chunk. The rest
+// is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
+const SettingsModal = lazyComponent(() => import('./components/SettingsModal').then((m) => m.SettingsModal));
+const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) => m.HelpModal));
+const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
+const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel));
+const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel));
 
 /** The whole interface: the start screen or the reader, plus panels, dialogs, popup and toasts. */
 export function App() {
@@ -39,8 +43,8 @@ export function App() {
       <main class="main-area">
         <UploadArea hidden={hasBook} onBrowse={chooseBook} />
         <ReaderArea open={hasBook} onOpenBook={chooseBook} />
-        <TocPanel />
-        <VocabPanel />
+        <TocPanel when={panel.value === 'toc'} />
+        <VocabPanel when={panel.value === 'vocab'} />
       </main>
       <input
         ref={fileInput}

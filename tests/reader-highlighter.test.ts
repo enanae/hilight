@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { highlightWords, paintLevels, unwrapWords, wordSpans } from '../src/reader/highlighter';
+import { setCorrections } from '../src/text/corrections';
 import { setAnalyser, type Analyser, type Token } from '../src/text/tokenizer';
 import type { Level } from '../src/types';
 
@@ -95,6 +96,24 @@ describe('highlightWords', () => {
     content.innerHTML = '<p>hello world</p>';
     highlightWords(content, 'en', levelOf);
     expect(wordSpans(content)).toHaveLength(2);
+  });
+});
+
+describe('highlightWords with names', () => {
+  afterEach(() => setCorrections('en', null));
+
+  it('writes data-name on every piece of a name and keeps its level', () => {
+    setCorrections('en', { joins: [], splits: [], forms: [], names: ['albus', 'cat'] });
+    root.innerHTML = '<p><b>A</b>lbus and the Cat</p>';
+    highlightWords(root, 'en', levelOf);
+    const pieces = [...root.querySelectorAll<HTMLElement>('.hl-word')];
+    expect(pieces.map((s) => [s.textContent, 'name' in s.dataset, s.dataset.level])).toEqual([
+      ['A', true, '0'],
+      ['lbus', true, '0'],
+      ['and', false, '0'],
+      ['the', false, '0'],
+      ['Cat', true, '2'],
+    ]);
   });
 });
 

@@ -10,20 +10,31 @@ import { groupWords, type CountOrder, type WordGroup } from '../../vocab/groups'
 import { sectionNoun } from '../../reader/reader';
 import { undoSet, vocabulary } from '../../vocab/vocabulary';
 import { markChapterKnown, reader } from '../actions';
+import { correctionsOf, openCorrectionSettings } from '../corrections';
+import { BackupError, describeRestore, makeBackup, NOT_A_BACKUP, restoreBackup } from '../backup';
+import { useFocusReturn } from '../focus';
 import { language, panel, showError, showNotice, showUndo, vocabularyVersion, wordSplitting } from '../state';
 import { WordDetail } from './vocab/WordDetail';
 import { WordList } from './vocab/WordList';
+
+/** Today's date as YYYY-MM-DD in the reader's time zone. */
+function localDate(): string {
+  const now = new Date();
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
 
 /** Groups rendered at first and added by each "Show more". */
 const PAGE = 300;
 
 type Filter = 'all' | Level;
 
-const FILTERS: { value: Filter; label: string; class: string; title: string }[] = [
-  { value: 'all', label: 'All', class: '', title: 'Show all words' },
-  { value: 0, label: '?', class: ' vb-unknown', title: 'Unknown words (only with “In this book”)' },
-  { value: 1, label: '~', class: ' vb-learning', title: 'Words you are learning' },
-  { value: 2, label: '✓', class: ' vb-known', title: 'Words you know' },
+/** `name`: what a screen reader says for the button, whose label is a symbol. */
+const FILTERS: { value: Filter; label: string; name: string; class: string; title: string }[] = [
+  { value: 'all', label: 'All', name: 'All', class: '', title: 'Show all words' },
+  { value: 0, label: '?', name: 'Unknown', class: ' vb-unknown', title: 'Unknown words (only with “In this book”)' },
+  { value: 1, label: '~', name: 'Learning', class: ' vb-learning', title: 'Words you are learning' },
+  { value: 2, label: '✓', name: 'Known', class: ' vb-known', title: 'Words you know' },
 ];
 
 /** A scan of one book in one language with one word splitting: each word's occurrences; `words` is null while it runs. */
@@ -56,6 +67,9 @@ export function VocabPanel(): JSX.Element {
   // Words given a new status in the list stay listed until the list is rebuilt, so one that leaves the filter does not vanish.
   const [pinned, setPinned] = useState<ReadonlySet<string>>(new Set());
   const importInput = useRef<HTMLInputElement>(null);
+  const panelElement = useRef<HTMLDivElement>(null);
+  // Opening moves focus to the close button; closing returns it to the button that opened the panel.
+  useFocusReturn(open, panelElement);
 
   // A scan of another book or language, or made before an analyser was loaded or unloaded, is stale.
   const scan =
@@ -111,15 +125,20 @@ export function VocabPanel(): JSX.Element {
     return () => controller.abort();
   }, [open, lang]);
 
+  // Names are not vocabulary: the book scan leaves them out, and saved words that are names are not listed.
+  const names = correctionsOf(lang).names;
   const words = useMemo<WordLevel[]>(() => {
     if (!bookMode) {
       // A pinned word set back to unknown is no longer saved, but stays listed.
       const saved = vocabulary.saved(lang);
       const listed = new Set(saved.map((w) => w.word));
-      return [...saved, ...[...pinned].filter((word) => !listed.has(word)).map((word) => ({ word, level: vocabulary.level(lang, word) }))];
+      const all = [...saved, ...[...pinned].filter((word) => !listed.has(word)).map((word) => ({ word, level: vocabulary.level(lang, word) }))];
+      if (names.length === 0) return all;
+      const nameSet = new Set(names);
+      return all.filter((w) => !nameSet.has(w.word));
     }
     return bookWords ? Array.from(bookWords.keys(), (word) => ({ word, level: vocabulary.level(lang, word) })) : [];
-  }, [bookMode, bookWords, lang, version, pinned]);
+  }, [bookMode, bookWords, lang, version, pinned, names]);
 
   const query = normalizeWord(search, lang);
   const visible = useMemo(
@@ -178,25 +197,37 @@ export function VocabPanel(): JSX.Element {
     putLemmas(lang, new Map([[word, lemma]])).catch(() => {});
   }
 
-  function exportWords(): void {
-    const rows = vocabulary.exportRows(lang);
-    const url = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `hilight-vocab-${lang}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
+  async function exportWords(): Promise<void> {
+    try {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(await makeBackup())], { type: 'application/json' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `hilight-backup-${localDate()}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('[vocab] backup failed:', error);
+      showError('Could not make the backup.');
+    }
   }
 
   async function importWords(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
     if (!file) return;
     try {
-      const stored = await vocabulary.importRows(JSON.parse(await file.text()));
-      showNotice(stored === 0 ? 'No words were imported' : `Imported ${stored.toLocaleString('en-US')} ${stored === 1 ? 'word' : 'words'}`);
+      let data: unknown;
+      try {
+        data = JSON.parse(await file.text());
+      } catch {
+        throw new BackupError(NOT_A_BACKUP);
+      }
+      showNotice(describeRestore(await restoreBackup(data)));
     } catch (error) {
-      console.error('[vocab] import failed:', error);
-      showError('Import failed. Make sure the file is valid JSON.');
+      if (error instanceof BackupError) showError(error.message);
+      else {
+        console.error('[vocab] import failed:', error);
+        showError('Could not restore the file.');
+      }
     }
     input.value = '';
   }
@@ -214,10 +245,17 @@ export function VocabPanel(): JSX.Element {
   else if (scan?.words) status = scan.words.size > 0 ? `${scan.words.size} unique in book` : 'Scan found no words';
 
   return (
-    <div id="vocab-panel" class={'vocab-panel' + (open ? ' open' : '')}>
+    <div
+      ref={panelElement}
+      id="vocab-panel"
+      class={'vocab-panel' + (open ? ' open' : '')}
+      inert={!open}
+      role="region"
+      aria-labelledby="vocab-panel-title"
+    >
       <div class="vocab-header">
-        <strong>Vocabulary</strong>
-        <button type="button" class="toolbar-btn vocab-close-btn" aria-label="Close" onClick={() => (panel.value = null)}>
+        <h2 id="vocab-panel-title" class="panel-title">Vocabulary</h2>
+        <button type="button" class="toolbar-btn vocab-close-btn" aria-label="Close vocabulary" onClick={() => (panel.value = null)}>
           ✕
         </button>
       </div>
@@ -237,6 +275,7 @@ export function VocabPanel(): JSX.Element {
               key={f.value}
               class={'vocab-lvl-btn' + f.class + (filter === f.value ? ' active' : '')}
               title={f.title}
+              aria-label={f.name}
               aria-pressed={filter === f.value}
               onClick={() => refilter(() => setFilter(f.value))}
             >
@@ -307,6 +346,11 @@ export function VocabPanel(): JSX.Element {
           `${visible.length} word${visible.length === 1 ? '' : 's'}` +
             (groupCount > 0 ? ` · ${groupCount} group${groupCount === 1 ? '' : 's'}` : '')}
       </div>
+      {names.length > 0 && (
+        <button type="button" class="vb-show-more vocab-names-btn" title="Show the names in Settings, under Word corrections" onClick={openCorrectionSettings}>
+          {names.length.toLocaleString('en-US')} {names.length === 1 ? 'name' : 'names'} set aside
+        </button>
+      )}
       <div class="vocab-actions">
         <button
           type="button"
@@ -315,7 +359,7 @@ export function VocabPanel(): JSX.Element {
           disabled={!book}
           onClick={() => markChapterKnown()}
         >
-          Mark all words in this {noun} as known
+          Mark unknown words in this {noun} as known
         </button>
         <button
           type="button"
@@ -331,15 +375,16 @@ export function VocabPanel(): JSX.Element {
         </button>
       </div>
       <div class="vocab-io">
-        <button type="button" class="vocab-export-btn" title="Export vocabulary as JSON" onClick={exportWords}>
-          💾 Export
+        <button type="button" class="vocab-export-btn" title="Save all your words, corrections and settings to a file" onClick={() => void exportWords()}>
+          <span aria-hidden="true">💾</span> Back up
         </button>
-        <button type="button" class="vocab-import-btn" title="Import vocabulary from JSON" onClick={() => importInput.current?.click()}>
-          📂 Import
+        <button type="button" class="vocab-import-btn" title="Restore a backup or import a word list" onClick={() => importInput.current?.click()}>
+          <span aria-hidden="true">📂</span> Import
         </button>
         <input
           ref={importInput}
           type="file"
+          aria-label="Backup or word list to import"
           class="vocab-import-input"
           accept=".json"
           hidden

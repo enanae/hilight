@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { getDictionarySetting, setDictionarySetting } from '../../dictionary/settings';
 import { analyserFor } from '../../text/analysers/index';
 import { reader } from '../actions';
@@ -154,7 +154,10 @@ function DictionarySettings(props: { languageCode: string; languageName: string;
   const [custom, setCustom] = useState(saved !== null);
   const [url, setUrl] = useState(saved?.customUrl ?? '');
   const [justSaved, setJustSaved] = useState(false);
+  // Save was pressed with Custom URL chosen and the field empty.
+  const [missing, setMissing] = useState(false);
   const urlField = useRef<HTMLInputElement>(null);
+  const errorId = useId();
 
   useEffect(() => {
     if (!justSaved) return;
@@ -165,6 +168,7 @@ function DictionarySettings(props: { languageCode: string; languageName: string;
   function save(): void {
     const template = url.trim();
     if (custom && !template) {
+      setMissing(true);
       urlField.current?.focus();
       return;
     }
@@ -201,9 +205,19 @@ function DictionarySettings(props: { languageCode: string; languageName: string;
               class="input-full"
               placeholder="https://api.example.com/{lang}/{word}"
               value={url}
-              onInput={(e) => setUrl(e.currentTarget.value)}
+              aria-invalid={missing}
+              aria-describedby={missing ? errorId : undefined}
+              onInput={(e) => {
+                setUrl(e.currentTarget.value);
+                setMissing(false);
+              }}
             />
           </label>
+          {missing && (
+            <p id={errorId} class="field-error" role="alert">
+              Enter the URL template, or choose Wiktionary.
+            </p>
+          )}
           <p class="hint">
             Use <code>{'{word}'}</code> for the word and <code>{'{lang}'}</code> for the language code.
           </p>
@@ -211,7 +225,7 @@ function DictionarySettings(props: { languageCode: string; languageName: string;
       )}
       <div class="modal-actions">
         <button type="button" class="btn-primary" disabled={justSaved} onClick={save}>
-          {justSaved ? 'Saved!' : 'Save'}
+          {justSaved ? 'Saved' : 'Save'}
         </button>
         <button type="button" class="btn-secondary" onClick={reset}>
           Reset to default

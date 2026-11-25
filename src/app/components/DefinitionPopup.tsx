@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { partOfSpeechLabel } from '../../dictionary/wiktionary';
 import type { Definition, DictionaryEntry, LookupResult } from '../../types';
 import { pressedWordRect, retryDefinition } from '../actions';
-import { definition, type DefinitionPopup as DefinitionPopupState } from '../state';
+import { definition, language, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { WordFix } from './WordFix';
 
 const MARGIN = 10;
@@ -260,8 +260,17 @@ export function DefinitionPopup() {
         )}
         <WordFix popup={popup} onResize={settle} />
       </div>
+      {/* Says when the lookup has finished; empty while it runs, so that opening says nothing extra. */}
+      <div class="visually-hidden" aria-live="polite">
+        {popup.result && lookupOutcome(popup.result)}
+      </div>
     </div>
   );
+}
+
+/** Short, and unlike any text shown, so the popup's own message is read where it stands. */
+function lookupOutcome(result: LookupResult): string {
+  return result.ok ? 'Definition loaded.' : 'Lookup finished without a definition.';
 }
 
 /**
@@ -271,7 +280,8 @@ export function DefinitionPopup() {
  */
 function Heading({ popup }: { popup: DefinitionPopupState }) {
   return (
-    <div class="hl-popup-word">
+    // The word is in the book's language, so a screen reader reads it with that voice.
+    <div class="hl-popup-word" lang={language.value}>
       {popup.printed ?? popup.word}
       {popup.lookup && <> ({popup.lookup})</>}
       {popup.reading && <> <span class="hl-popup-phonetic">· {popup.reading}</span></>}
@@ -344,6 +354,8 @@ function Result(props: {
   const lemmaDefinitions = entry.lemma && entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []) : [];
   return (
     <>
+      {/* The printed form has no entry; this one was found through its inflection table and may be the wrong word. */}
+      {entry.via === 'search' && <div class="hl-popup-phonetic hl-popup-source">Dictionary form found by search</div>}
       <Entry headword={showHeadword ? entry.word : null} phonetic={entry.phonetic} definitions={senses} />
       {entry.lemma && lemmaDefinitions.length > 0 && (
         <div class={senses.length > 0 ? 'hl-popup-related' : undefined}>

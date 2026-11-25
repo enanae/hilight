@@ -5,12 +5,12 @@ Free, open-source epub vocabulary builder. Open an epub, and every word is highl
 ## Features
 
 - **Open any epub**: drag and drop, or browse. The book and your place in it are restored when you reload the page.
-- **Click to learn**: each click cycles a word from unknown (purple) to learning (blue) to known (a faint dotted underline) and back.
-- **Dictionary popups**: long-press a word, or right-click it, to see its definition. For an inflected form ("corriendo"), the popup also shows its dictionary form ("correr").
-- **Review mode**: press Tab to move from word to word with the keyboard and grade each one with 1, 2 or 3.
-- **Vocabulary panel**: every saved word, or every word in the open book, with filters, search, words grouped by dictionary form, example sentences from the book, and export and import as JSON.
+- **Click to learn**: each tap cycles a word from unknown (purple) to learning (blue) to known (a faint dotted underline) and back.
+- **Dictionary popups**: long-press a word, or right-click it, to see its definition, with the dictionary form of an inflected word.
+- **Review mode**, **vocabulary panel**, **Fix this word**, **name suggestions for Chinese**, **backup and restore**: described below.
 - **Reference pane**: open a second epub or a PDF beside the book.
-- **Many languages**: separate vocabularies per language, with word splitting for Chinese, Japanese, Korean, Thai, Arabic and other scripts (`Intl.Segmenter`). The language is taken from the book's metadata when it names one.
+- **Many languages**: a separate vocabulary for each of 21 languages. The language is taken from the book's metadata when it names one.
+- **Works offline** once opened, and can be added to a phone's home screen.
 - **No server, no account**: your vocabulary stays in your browser (IndexedDB). Looking up a word, and grouping saved words by dictionary form, sends those words to the dictionary service; the page loads its font from Google Fonts.
 - **GitHub Pages ready**: deploy for free as a static site.
 
@@ -25,13 +25,74 @@ Open `http://localhost:5173/hilight/` and drop an epub file. Press `?` for the k
 
 A test epub with English, Spanish, Korean, Arabic and Chinese samples is at `public/test-multilingual.epub`.
 
-```bash
-npm test          # unit and component tests (Vitest)
-npm run typecheck
-npm run build     # typecheck, then build into dist/
-```
+Development commands are listed under [Development](#development).
 
-`node scripts/make-test-epub.js` rebuilds the test epub.
+## Reading
+
+- **Tap** a word to move it along unknown, learning, known and back. **Long-press** it (or right-click with a mouse) to open its definition.
+- **Contents** (the toolbar's ☰ Contents) lists the chapters and jumps to one. A slider in the panel goes to any section.
+- **Mark known** marks every unknown word in the chapter on screen as known. Words set to learning stay as they are. A message with an Undo button follows. In a file that holds several chapters, only the one on screen is marked, and the message names it.
+- **Focus mode** (the F key, or ◉ Focus under More) hides the header and toolbars. On a phone, a book opens in focus mode, and ☰ Menu brings the toolbar back.
+- **Vertical text**: Settings > Reading > vertical text shows Japanese and Chinese books that the publisher set in vertical lines the same way. The page then scrolls sideways, from right to left. With the setting off, these books are shown in horizontal lines.
+- **Review mode** (▶ Review, or Tab) outlines one highlighted word of the chapter at a time. Grade it with 1, 2 or 3, or with the buttons at the bottom of the screen on a phone. Words you already know are skipped.
+- **Keyboard shortcuts**: press `?`, or open Help in the app, for the full list. It is generated from the same table that handles the keys.
+
+## Vocabulary panel
+
+The 📚 Vocab button lists the saved words of the current language, or every word of the open book (a scan of the whole book, with a progress bar). It has:
+
+- filters by level (unknown, learning, known), a search field, and an order by frequency or by alphabet
+- words grouped by dictionary form, so that "corriendo" and "corre" show under "correr"
+- the example sentences of a word from the book, and its definition
+- a count of the names set aside (see below), which opens the name list in Settings
+- **Forget all** for the language
+- **Back up** and **Import**, described under Backup and restore
+
+## Fix this word
+
+At the bottom of a definition, **Fix this word** opens a few buttons. Each change is stored per language, applies to every place the text occurs in every book, and has an Undo.
+
+| Button | What it does |
+|---|---|
+| Join with previous, next, or next two | Treats neighbouring words as one word. For names and compounds the splitter cut in the wrong place. |
+| Split | Cuts a word of several characters where you tap between them. |
+| Dictionary form | Sets the form the word is saved and looked up under, when the splitter or the dictionary got it wrong. |
+| This is a name | Sets the word aside as a name: it is not highlighted, not counted as unknown, and listed apart from the vocabulary. Works in every language. |
+
+**Settings > Word corrections** lists every correction and name for the language, each with a button to remove it.
+
+## Name suggestions for Chinese
+
+A Chinese analyser does not know personal names, so 骆闻舟 comes out as three words. For a Chinese book, **Settings > Word corrections > Find names in this book** reads the whole book in the background and lists likely names: a surname followed by one or two characters, ranked by how often they occur. Each one is confirmed as a name (it becomes one word, set aside) or dismissed. Some of what it finds is not a name, so nothing is applied without confirmation. The search runs only while the Chinese word analyser is on, because the browser's own splitter cuts names differently.
+
+## Dictionary lookup
+
+Definitions come from the English Wiktionary. When the word as written has no entry, the lookup tries more:
+
+- **Other forms of the word**, at most three, looked up at once (see `src/dictionary/fallback-forms.ts`). Arabic without vowel marks, without the prefixes و and ف, and without the article; German with a capital letter; Korean without a trailing particle (해리는 becomes 해리); Norwegian, Danish and Swedish without common noun, verb and adjective endings.
+- **Pointers**: a Chinese or Japanese page that says "see" another spelling (电话 to 電話) is followed.
+- **Inflected forms of Wiktionary entries**: an entry that is a form of another word shows the dictionary form, and the definitions of that form.
+- **Search**: for Russian, Hindi, Finnish and Turkish, a word with no entry is searched for in Wiktionary's index of inflection tables, so that маленьком shows маленький. The popup then says "Dictionary form found by search". The search was right for 12 to 19 of 20 missed forms in these languages and wrong for at most one; it found nothing useful for Norwegian, German and Arabic and is off there (`SEARCH_LANGUAGES` in `src/dictionary/wiktionary-search.ts`).
+- **Compounds**: for Norwegian, Danish, Swedish and German, a word with no entry at all is cut into two words that have entries (krigsakademiet into krig and akademi), and both are shown.
+
+Each of these steps costs requests, so a word with no entry takes longer to answer than one with an entry. Definitions are kept in the browser, so a word looked up once is shown without a network afterwards. You can replace Wiktionary with another dictionary for a language (see Dictionary setup).
+
+## Languages
+
+| Language | Splitting into words | Ending rules for lookup |
+|---|---|---|
+| Japanese, Korean, Chinese | Word analyser (optional download), else the browser | Korean particles, when no analyser is on |
+| Arabic | The browser | Marks, prefixes, article |
+| German | The browser | Capital letter, compounds |
+| Norwegian, Danish, Swedish | The browser | Endings, compounds |
+| Russian, Hindi, Finnish, Turkish | The browser | Search in Wiktionary |
+| English, Spanish, French, Italian, Portuguese, Dutch, Polish, Vietnamese, Thai | The browser | None; the entries Wiktionary has for inflected forms |
+
+"The browser" means `Intl.Segmenter`, which splits Thai and other scripts without spaces too. In French, Italian and Catalan, an elided article or pronoun ("l'", "qu'", "dell'") is split from its word. The analyser for each language is described under Word analysis. The language list is in `src/app/state.ts`.
+
+## Backup and restore
+
+In the vocabulary panel, **Back up** saves one JSON file with the saved words of every language, the corrections and names, and the reader's settings: language, the language chosen for each book, font size, vertical text, dictionary choices and whether each word analyser is on. **Import** reads such a file back, or an older export file that holds only a list of words, and says what it restored. Word analysers, stored definitions and the stored book are not in the file, because they are kept on the device and are downloaded or looked up again. Some settings take effect when the page is loaded again, and the message says so.
 
 ## Word analysis
 
@@ -46,6 +107,21 @@ Credits and licences:
 - mecab-ko-dic, the Korean dictionary (Apache 2.0)
 - [CC-CEDICT](https://cc-cedict.org/), the Chinese dictionary (MDBG, CC BY-SA 4.0)
 - Definitions come from Wiktionary (CC BY-SA)
+
+## Offline use
+
+After the first visit, hilight opens without a network. A service worker keeps the app's own files (the page, its scripts and styles, about 1 MB) in the browser, and everything else you use is already stored on your device. Without a network you have:
+
+- the app itself, and the last book you opened, at the place you left it
+- your saved words
+- definitions you have looked up before
+- word analysers you have downloaded
+
+What needs a network: looking up a word for the first time (the popup says "Could not connect"), and downloading a word analyser. The font falls back to the system font if the browser has not kept Inter.
+
+A new version is fetched in the background on a visit with a network, and is used from the next time hilight is opened after all its tabs were closed.
+
+To install it on a phone: on Android, open the site in Chrome and choose **Add to Home screen** (or **Install app**) in the menu. On an iPhone or iPad, open it in Safari, tap the Share button and choose **Add to Home Screen**. It then opens in its own window, without the browser's address bar.
 
 ## Deploy to GitHub Pages
 
@@ -79,6 +155,42 @@ TypeScript, [Preact](https://preactjs.com/) with signals for the interface, Vite
 Two reading rules follow from showing a chapter as one scrolling page. A book's own page layout is not applied, so Japanese books set vertically are shown in horizontal lines. And a word is whatever `Intl.Segmenter` finds in a block of text that contains a letter: numbers are not words, furigana is not text, and in French, Italian and Catalan an elided article or pronoun ("l'", "qu'", "dell'") is split from its word.
 
 Book content is untrusted: chapters go through [DOMPurify](https://github.com/cure53/DOMPurify), scripts and inline styles are removed, and the book's stylesheets lose every `url()` and `@import`, so opening a book makes no network requests.
+
+## Limits
+
+- Definitions come from the English Wiktionary. A word it does not have, or a language it covers thinly, shows that no definition was found. A custom dictionary URL can fill the gap.
+- A word analyser holds 75 to 300 MB of memory while it is in use (Chinese about 75 MB, Japanese about 115 MB, Korean about 300 MB). On an older phone, the Korean analyser can be too much, and the app warns before it is downloaded. **Settings > Word analysis** turns an analyser off and releases the memory.
+- The first lookup of a word, and the download of a word analyser, need a network.
+- A book's own page layout is not applied: a chapter is shown as one scrolling page.
+- Name suggestions exist for Chinese only. In other languages, a name is set aside by hand with **This is a name**.
+
+## Development
+
+```bash
+npm install
+npm run dev          # dev server at http://localhost:5173/hilight/
+npm test             # all tests once (Vitest)
+npm run test:watch   # tests again on each change
+npm run typecheck    # tsc --noEmit
+npm run build        # typecheck, then build into dist/
+npm run preview      # serve dist/ locally
+```
+
+`node scripts/make-test-epub.js` rebuilds the test epub.
+
+Tests are in `tests/`, one file per area (`reader.test.ts`, `dictionary.test.ts`, `vocabulary.test.ts`). Files ending in `.test.tsx` render components with Testing Library and jsdom, some of them the whole `<App />`. IndexedDB is replaced by `fake-indexeddb`, and `tests/setup.ts` holds the shared set-up. The word analysers run in Node through the `-nodejs` builds of lindera in the dev dependencies. Network calls to Wiktionary are replaced by test doubles; no test needs a network.
+
+The build writes `dist/sw.js`, the service worker, from `src/service-worker.js` (see `offline-plugin.ts`). It lists every JavaScript and CSS file the build emits, so a part of the app that loads on demand is kept for offline use without further steps. The settings, help, vocabulary and contents panels and the analyser question are such parts, and `src/app/lazy.tsx` loads them.
+
+### Chinese character table
+
+The Chinese analyser shows pinyin and a short gloss for single characters from `src/text/analysers/hanzi-table.ts`, which is generated from CC-CEDICT. To rebuild it, download the CC-CEDICT text file and run:
+
+```bash
+node --experimental-strip-types scripts/build-hanzi-table.mjs <cedict file>
+```
+
+The header of the script says how readings are ordered.
 
 ## License
 

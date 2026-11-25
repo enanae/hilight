@@ -24,6 +24,8 @@ export interface Token {
   lookup?: string;
   /** The dictionary words a compound is made of (Korean 이웃사람: 이웃, 사람), looked up when the compound has no entry of its own. */
   parts?: string[];
+  /** The reader said the word is a name (see Corrections.names): not highlighted, not counted, not vocabulary. */
+  isName?: true;
 }
 
 /** Splits one language's text into tokens. Tokens must cover the text exactly: their `text` values joined give the input. */

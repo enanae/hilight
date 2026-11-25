@@ -17,10 +17,10 @@ export function ReviewBar() {
       <span class="review-bar-label">REVIEW</span>
       <div class="review-controls" role="group" aria-label="Review controls">
         <button type="button" class="review-btn" id="review-prev" title="Previous word (Shift+Tab)" onClick={() => void reader.reviewMove('prev')}>
-          ‹ Prev
+          <span aria-hidden="true">‹</span> Prev
         </button>
         <button type="button" class="review-btn" id="review-next" title="Next word (Tab)" onClick={() => void reader.reviewMove('next')}>
-          Next ›
+          Next <span aria-hidden="true">›</span>
         </button>
         {GRADES.map((g) => (
           <button
@@ -33,14 +33,14 @@ export function ReviewBar() {
               await reader.reviewMove('next');
             }}
           >
-            {g.symbol} {g.name}
+            <span aria-hidden="true">{g.symbol}</span> {g.name}
           </button>
         ))}
         <button type="button" class="review-btn" id="review-define" title="Show definition (d)" onClick={defineFocused}>
           Definition
         </button>
         <button type="button" class="review-btn review-exit-btn" id="review-exit" title="Exit review mode (Esc)" onClick={exitReview}>
-          ✕ Exit
+          <span aria-hidden="true">✕</span> Exit
         </button>
       </div>
       <span class="review-bar-keys review-key-hints">

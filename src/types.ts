@@ -87,6 +87,8 @@ export interface DictionaryEntry {
   word: string;
   phonetic: string;
   definitions: Definition[];
+  /** Set when the entry was found by searching Wiktionary for the word asked for, which has no entry of its own; `word` is then the dictionary form found. */
+  via?: 'search';
   /** Set when the word is an inflected form: its dictionary form and that form's definitions. */
   lemma?: string;
   lemmaDefinitions?: Definition[];

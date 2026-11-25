@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { sectionNoun } from '../../reader/reader';
 import { reader } from '../actions';
+import { useFocusReturn } from '../focus';
 import { panel } from '../state';
 import type { Book, TocItem } from '../../types';
 
@@ -27,6 +28,9 @@ export function TocPanel() {
   const expanded = tree.toc === toc ? tree.expanded : initiallyExpanded(toc);
   const list = useRef<HTMLUListElement>(null);
   const scrollPending = useRef(false);
+  const panelElement = useRef<HTMLDivElement>(null);
+  // Opening moves focus to the close button; closing returns it to the button that opened the panel.
+  useFocusReturn(open, panelElement);
 
   useLayoutEffect(() => {
     if (!open || !currentPath) return;
@@ -52,13 +56,28 @@ export function TocPanel() {
 
   const nested = toc.some((item) => item.children.length > 0);
   return (
-    <div id="toc-panel" class={open ? 'toc-panel open' : 'toc-panel'} inert={!open}>
+    <div
+      ref={panelElement}
+      id="toc-panel"
+      class={open ? 'toc-panel open' : 'toc-panel'}
+      inert={!open}
+      role="region"
+      aria-labelledby="toc-panel-title"
+    >
       <div class="toc-header">
-        <strong>Table of Contents</strong>
+        <h2 id="toc-panel-title" class="panel-title">Table of Contents</h2>
         <button type="button" class="toolbar-btn" aria-label="Close table of contents" onClick={() => (panel.value = null)}>
           ✕
         </button>
       </div>
+      {book && (
+        <div class="toc-book">
+          <div class="toc-book-title" dir="auto" title={book.title}>
+            {book.title}
+          </div>
+          {book.author && <div class="toc-book-author" dir="auto">{book.author}</div>}
+        </div>
+      )}
       {book && <SectionSlider book={book} />}
       <ul ref={list} class={nested ? 'toc-list nested' : 'toc-list'}>
         <TocEntries

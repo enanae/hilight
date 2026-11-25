@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { applyCorrections, setCorrections, type Corrections } from '../src/text/corrections';
 import { normalizeWord, setAnalyser, tokenize, wordsOf, type Token } from '../src/text/tokenizer';
 
-const none: Corrections = { joins: [], splits: [], forms: [] };
+const none: Corrections = { joins: [], splits: [], forms: [], names: [] };
 const corrections = (c: Partial<Corrections>): Corrections => ({ ...none, ...c });
 
 /** A stand-in for the Chinese analyser that makes every character a word, as it does with names it does not know. */
@@ -36,6 +36,55 @@ describe('applyCorrections', () => {
   it('does not join a run that ends in a gap', () => {
     const result = applyCorrections([...tokens, { text: '.', isWord: false }], corrections({ joins: ['cream.'] }), normalize);
     expect(words(result)).toEqual(['ice', 'cream']);
+  });
+});
+
+describe('names', () => {
+  const normalize = (text: string) => normalizeWord(text, 'en');
+  const names = (tokens: Token[]) => tokens.filter((t) => t.isName).map((t) => t.text);
+
+  it('marks a word whose normalised printed form is a name, whatever its case', () => {
+    const tokens: Token[] = [
+      { text: 'Albus', isWord: true },
+      { text: ' ', isWord: false },
+      { text: 'ALBUS', isWord: true },
+      { text: ' ', isWord: false },
+      { text: 'said', isWord: true },
+    ];
+    const result = applyCorrections(tokens, corrections({ names: ['albus'] }), normalize);
+    expect(names(result)).toEqual(['Albus', 'ALBUS']);
+    expect(texts(result)).toBe('Albus ALBUS said');
+    expect(result[4]).toBe(tokens[4]);
+  });
+
+  it("marks a word by the analyser's dictionary form, and by its printed form when the form is another word", () => {
+    const ko = (text: string) => normalizeWord(text, 'ko');
+    const tokens: Token[] = [
+      { text: '해리는', isWord: true, lemma: '해리' },
+      { text: ' ', isWord: false },
+      { text: '해리가', isWord: true, lemma: '해리' },
+      { text: ' ', isWord: false },
+      { text: '서연', isWord: true, lemma: '서다' },
+      { text: ' ', isWord: false },
+      { text: '섰다', isWord: true, lemma: '서다' },
+    ];
+    const result = applyCorrections(tokens, corrections({ names: ['해리', '서연'] }), ko);
+    expect(names(result)).toEqual(['해리는', '해리가', '서연']);
+    // The rest of the token is kept.
+    expect(result[0]).toEqual({ text: '해리는', isWord: true, lemma: '해리', isName: true });
+  });
+
+  it('marks a name the reader joined, after the join', () => {
+    setAnalyser('zh', characterAnalyser);
+    setCorrections('zh', corrections({ joins: ['骆闻舟'], names: ['骆闻舟'] }));
+    const result = tokenize('骆闻舟说', 'zh');
+    expect(result[0]).toEqual({ text: '骆闻舟', isWord: true, lemma: '骆闻舟', isName: true });
+    expect(result[1]?.isName).toBeUndefined();
+  });
+
+  it('returns the same array when no name applies', () => {
+    const tokens: Token[] = [{ text: 'Albus', isWord: true }];
+    expect(applyCorrections(tokens, corrections({ names: ['dedalus'] }), normalize)).toBe(tokens);
   });
 });
 
@@ -129,8 +178,8 @@ describe('stored corrections', () => {
     );
     const { corrections, wordsOf: words } = await load();
     expect(corrections.value).toEqual({
-      zh: { joins: ['骆闻舟'], splits: [], forms: [] },
-      en: { joins: [], splits: [], forms: [{ printed: 'went', form: 'go' }] },
+      zh: { joins: ['骆闻舟'], splits: [], forms: [], names: [] },
+      en: { joins: [], splits: [], forms: [{ printed: 'went', form: 'go' }], names: [] },
     });
     // Registered with the tokenizer at start.
     expect(words('We went', 'en')).toEqual(['we', 'go']);
@@ -144,7 +193,7 @@ describe('stored corrections', () => {
     expect(corrections.value.zh?.joins).toEqual(['骆闻舟']);
     expect(wordSplitting.value).toEqual({ count: count + 2, language: 'zh' });
     expect(toasts.value.at(-1)?.message).toBe('骆闻舟 is now one word');
-    expect(JSON.parse(localStorage.getItem('hilight-corrections')!)).toEqual({ zh: { joins: ['骆闻舟'], splits: [], forms: [] } });
+    expect(JSON.parse(localStorage.getItem('hilight-corrections')!)).toEqual({ zh: { joins: ['骆闻舟'], splits: [], forms: [], names: [] } });
     expect((await load()).corrections.value.zh?.joins).toEqual(['骆闻舟']);
   });
 
@@ -162,7 +211,7 @@ describe('stored corrections', () => {
     joinWords('ko', '김철수', { quiet: true });
     expect(toasts.value.at(-1)?.message).toBe('대학생이 is now split into 대학생 + 이');
     await toasts.value.find((t) => t.kind === 'undo')!.undo!();
-    expect(corrections.value.ko).toEqual({ joins: ['김철수'], splits: [], forms: [] });
+    expect(corrections.value.ko).toEqual({ joins: ['김철수'], splits: [], forms: [], names: [] });
   });
 
   it('undo puts back what its action replaced unless the reader has corrected the same text since', async () => {
@@ -199,8 +248,8 @@ describe('stored corrections', () => {
     expect(JSON.parse(localStorage.getItem('hilight-corrections')!).ko.forms).toEqual([{ printed: '팔을', form: '팔' }]);
     await toasts.value.find((t) => t.kind === 'undo')!.undo!();
     expect(corrections.value).toEqual({
-      zh: { joins: ['骆闻舟'], splits: [], forms: [] },
-      ko: { joins: [], splits: [], forms: [{ printed: '팔을', form: '팔' }] },
+      zh: { joins: ['骆闻舟'], splits: [], forms: [], names: [] },
+      ko: { joins: [], splits: [], forms: [{ printed: '팔을', form: '팔' }], names: [] },
     });
   });
 
@@ -219,6 +268,63 @@ describe('stored corrections', () => {
     splitWord('ko', '대학생이', ['대학생', '이']);
     expect(corrections.value.ko?.splits).toEqual([{ text: '대학생이', parts: ['대학생', '이'] }]);
     expect(toasts.value.at(-1)?.message).toBe('대학생이 is now split into 대학생 + 이');
+  });
+
+  it('loads corrections stored before names existed', async () => {
+    localStorage.setItem('hilight-corrections', JSON.stringify({ en: { joins: ['ice cream'], splits: [], forms: [] } }));
+    const { corrections } = await load();
+    expect(corrections.value.en).toEqual({ joins: ['ice cream'], splits: [], forms: [], names: [] });
+  });
+
+  it('keeps a name, lists it, and undoes it from its toast', async () => {
+    const { addName, correctionList, corrections, describeCorrection, toasts, tokenize: split } = await load();
+    addName('en', 'Albus', 'albus');
+    expect(corrections.value.en?.names).toEqual(['albus']);
+    expect(toasts.value.at(-1)?.message).toBe('Albus is now a name');
+    expect(split('Albus said', 'en')[0]?.isName).toBe(true);
+    expect(correctionList('en').map(describeCorrection)).toEqual(['albus is a name']);
+    expect(JSON.parse(localStorage.getItem('hilight-corrections')!)).toEqual({ en: { joins: [], splits: [], forms: [], names: ['albus'] } });
+    await toasts.value.find((t) => t.kind === 'undo')!.undo!();
+    expect(corrections.value.en).toBeUndefined();
+  });
+
+  it('keeps a Korean name under its dictionary form when the printed word starts with it, else under the printed word', async () => {
+    const { addName, removeName, nameText, corrections, toasts } = await load();
+    expect(nameText('ko', '해리는', '해리')).toBe('해리');
+    expect(nameText('ko', '서연', '서다')).toBe('서연');
+    addName('ko', '해리는', '해리');
+    expect(corrections.value.ko?.names).toEqual(['해리']);
+    expect(toasts.value.at(-1)?.message).toBe('해리 is now a name');
+    removeName('ko', '해리가', '해리');
+    expect(corrections.value.ko).toBeUndefined();
+    expect(toasts.value.at(-1)?.message).toBe('해리 is no longer a name');
+  });
+
+  it('removes a name from the list with its own message', async () => {
+    const { addName, removeCorrection, corrections, toasts } = await load();
+    addName('en', 'Dedalus', 'dedalus');
+    removeCorrection('en', { kind: 'name', text: 'dedalus' });
+    expect(corrections.value.en).toBeUndefined();
+    expect(toasts.value.at(-1)?.message).toBe('dedalus is no longer a name');
+  });
+
+  it("keeps another tab's name when this tab makes the next correction", async () => {
+    const { addName, joinWords, corrections } = await load();
+    joinWords('en', 'ice cream');
+    const stored = JSON.parse(localStorage.getItem('hilight-corrections')!);
+    stored.en.names = ['bristol'];
+    localStorage.setItem('hilight-corrections', JSON.stringify(stored));
+    addName('en', 'Albus', 'albus');
+    expect(corrections.value.en).toEqual({ joins: ['ice cream'], splits: [], forms: [], names: ['bristol', 'albus'] });
+  });
+
+  it('stores a confirmed name suggestion as a join and a name in one change', async () => {
+    const { joinName, joinWords, corrections, toasts } = await load();
+    joinWords('zh', '骆闻');
+    joinName('zh', '骆闻舟');
+    expect(corrections.value.zh).toEqual({ joins: ['骆闻舟'], splits: [], forms: [], names: ['骆闻舟'] });
+    // Quiet: the toast is still the join's.
+    expect(toasts.value.at(-1)?.message).toBe('骆闻 is now one word');
   });
 
   it('removes a dictionary form set back to the printed word', async () => {

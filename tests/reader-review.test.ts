@@ -18,6 +18,27 @@ beforeEach(() => {
   review = createReviewSession();
 });
 
+describe('review session with names', () => {
+  it('never focuses a name, also with known words included', async () => {
+    const { setCorrections } = await import('../src/text/corrections');
+    setCorrections('en', { joins: [], splits: [], forms: [], names: ['a', 'c'] });
+    try {
+      root.innerHTML = '<p>a b c d e</p>';
+      highlightWords(root, 'en', levelOf);
+      expect(review.enter(root)).toBe(true);
+      expect(focusedText()).toBe('e');
+      review.toggleFilter();
+      review.exit();
+      review.enter(root);
+      expect(focusedText()).toBe('b');
+      review.move('next');
+      expect(focusedText()).toBe('d');
+    } finally {
+      setCorrections('en', null);
+    }
+  });
+});
+
 describe('review session', () => {
   it('enters at the first word that is not known, with the focus ring', () => {
     expect(review.enter(root)).toBe(true);
@@ -112,5 +133,25 @@ describe('review session', () => {
     review.move('up');
     expect(focusedText()).toBe('a3');
     expect(review.move('up')).toBe('start');
+  });
+});
+
+describe('review scrolling and reduced motion', () => {
+  it('scrolls the focused word into view smoothly, or at once when reduced motion is asked for', () => {
+    const scrolls: ScrollIntoViewOptions[] = [];
+    Element.prototype.scrollIntoView = function (options?: boolean | ScrollIntoViewOptions) {
+      if (typeof options === 'object') scrolls.push(options);
+    };
+    const original = window.matchMedia;
+    let reduce = false;
+    window.matchMedia = ((query: string) => ({ matches: reduce && query === '(prefers-reduced-motion: reduce)' })) as typeof window.matchMedia;
+    try {
+      review.enter(root);
+      reduce = true;
+      review.move('next');
+      expect(scrolls.map((s) => s.behavior)).toEqual(['smooth', 'auto']);
+    } finally {
+      window.matchMedia = original;
+    }
   });
 });

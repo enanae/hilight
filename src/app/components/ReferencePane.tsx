@@ -9,6 +9,8 @@ type Reference = { kind: 'pdf'; name: string; url: string } | { kind: 'epub'; na
 
 const MIN_SPLIT = 0.25;
 const MAX_SPLIT = 0.75;
+/** How far one arrow key moves the bar between the panes. */
+const SPLIT_STEP = 0.05;
 
 /**
  * A second, read-only document beside the book: an EPUB section by section
@@ -54,11 +56,17 @@ export function ReferencePane() {
   return (
     <>
       <DragHandle dragging={resizing} onDragging={setResizing} />
-      <div id="ref-pane" class={resizing ? 'ref-pane resizing' : 'ref-pane'} style={{ flex: `0 0 ${(1 - referenceSplit.value) * 100}%` }}>
+      <div
+        id="ref-pane"
+        class={resizing ? 'ref-pane resizing' : 'ref-pane'}
+        role="region"
+        aria-label="Reference"
+        style={{ flex: `0 0 ${(1 - referenceSplit.value) * 100}%` }}
+      >
         <div class="ref-toolbar">
           <span class="ref-file-name">{reference?.name ?? 'No file open'}</span>
           <button type="button" class="toolbar-btn" title="Open reference file" onClick={() => fileInput.current?.click()}>
-            📖 Open
+            <span aria-hidden="true">📖</span> Open
           </button>
           <button
             type="button"
@@ -171,12 +179,26 @@ function DragHandle({ dragging, onDragging }: { dragging: boolean; onDragging(dr
     referenceSplit.value = Math.min(MAX_SPLIT, Math.max(MIN_SPLIT, ratio));
   }
 
+  /** The arrow keys move the bar a step; the key does nothing else (no page turn). */
+  function onKeyDown(event: KeyboardEvent): void {
+    const step = event.key === 'ArrowLeft' ? -SPLIT_STEP : event.key === 'ArrowRight' ? SPLIT_STEP : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    referenceSplit.value = Math.min(MAX_SPLIT, Math.max(MIN_SPLIT, referenceSplit.value + step));
+  }
+
   return (
     <div
       class={dragging ? 'ref-drag-handle dragging' : 'ref-drag-handle'}
       role="separator"
+      tabIndex={0}
       aria-orientation="vertical"
       aria-label="Resize the reference pane"
+      aria-valuemin={MIN_SPLIT * 100}
+      aria-valuemax={MAX_SPLIT * 100}
+      aria-valuenow={Math.round(referenceSplit.value * 100)}
+      onKeyDown={onKeyDown}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={() => onDragging(false)}

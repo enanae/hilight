@@ -23,7 +23,7 @@ vi.mock('../src/app/names', () => ({
   suggestNames: (b: Book, l: string, onProgress?: (fraction: number) => void) => suggestNames(b, l, onProgress),
 }));
 
-const { corrections } = await import('../src/app/corrections');
+const { corrections, joinWords } = await import('../src/app/corrections');
 const { CorrectionSettings } = await import('../src/app/components/CorrectionSettings');
 const { language, toasts } = await import('../src/app/state');
 const { setCorrections } = await import('../src/text/corrections');
@@ -88,14 +88,23 @@ describe('name suggestions in Settings', () => {
     expect(screen.getByText('…找骆闻舟，让他带人亲自跑一趟…')).toBeTruthy();
   });
 
-  it('stores "One word" as a join without an undo toast, and lists it with the corrections', async () => {
+  it('stores "Name" as a join and a name in one change without an undo toast, and lists both with the corrections', async () => {
     await search(NAMES);
-    fireEvent.click(screen.getByRole('button', { name: 'One word: 骆闻舟' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Name: 骆闻舟' }));
     expect(corrections.value.zh?.joins).toEqual(['骆闻舟']);
+    expect(corrections.value.zh?.names).toEqual(['骆闻舟']);
     expect(toasts.value).toEqual([]);
-    expect(screen.queryByRole('button', { name: 'One word: 骆闻舟' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Name: 骆闻舟' })).toBeNull();
     expect(screen.getByText('骆闻舟 is one word')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'One word: 费渡' })).toBeTruthy();
+    expect(screen.getByText('骆闻舟 is a name')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Name: 费渡' })).toBeTruthy();
+  });
+
+  it('still offers a suggestion that is joined but not yet a name, and keeps the join when it is confirmed', async () => {
+    await search(NAMES);
+    joinWords('zh', '费渡', { quiet: true });
+    fireEvent.click(screen.getByRole('button', { name: 'Name: 费渡' }));
+    expect(corrections.value.zh).toEqual({ joins: ['费渡'], splits: [], forms: [], names: ['费渡'] });
   });
 
   it('removes a name on "Not a name", for as long as the session lasts', async () => {
@@ -107,16 +116,16 @@ describe('name suggestions in Settings', () => {
     // Settings closed and opened again: the result and the answer are kept.
     render(<CorrectionSettings />);
     expect(screen.queryByRole('button', { name: 'Find names in this book' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'One word: 骆闻舟' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Name: 骆闻舟' })).toBeTruthy();
     expect(screen.queryByText('燕城')).toBeNull();
   });
 
   it('lists at most 30 at a time', async () => {
     const many = Array.from({ length: 35 }, (_, i) => ({ text: `名${String.fromCodePoint(0x4e00 + i)}`, count: 100 - i, sample: '' }));
     await search(many);
-    expect(screen.getAllByRole('button', { name: /^One word/ })).toHaveLength(30);
+    expect(screen.getAllByRole('button', { name: /^Name:/ })).toHaveLength(30);
     fireEvent.click(screen.getByRole('button', { name: `Not a name: ${many[0]!.text}` }));
-    expect(screen.getByRole('button', { name: `One word: ${many[30]!.text}` })).toBeTruthy();
+    expect(screen.getByRole('button', { name: `Name: ${many[30]!.text}` })).toBeTruthy();
   });
 
   it('says so when nothing is found', async () => {

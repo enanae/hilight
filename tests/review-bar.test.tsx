@@ -37,31 +37,31 @@ describe('the review bar', () => {
     const { container } = render(<BottomBar />);
     const bar = within(container.querySelector<HTMLElement>('.bottom-bar-review')!);
 
-    fireEvent.click(bar.getByRole('button', { name: '‹ Prev' }));
-    fireEvent.click(bar.getByRole('button', { name: 'Next ›' }));
+    fireEvent.click(bar.getByRole('button', { name: 'Prev' }));
+    fireEvent.click(bar.getByRole('button', { name: 'Next' }));
     expect(reader.reviewMove).toHaveBeenNthCalledWith(1, 'prev');
     expect(reader.reviewMove).toHaveBeenNthCalledWith(2, 'next');
 
-    fireEvent.click(bar.getByRole('button', { name: '? Unknown' }));
-    fireEvent.click(bar.getByRole('button', { name: '~ Learning' }));
-    fireEvent.click(bar.getByRole('button', { name: '✓ Known' }));
+    fireEvent.click(bar.getByRole('button', { name: 'Unknown' }));
+    fireEvent.click(bar.getByRole('button', { name: 'Learning' }));
+    fireEvent.click(bar.getByRole('button', { name: 'Known' }));
     expect(vi.mocked(gradeFocused).mock.calls).toEqual([[0], [1], [2]]);
     // A grade button also moves on to the next word.
     await vi.waitFor(() => expect(vi.mocked(reader.reviewMove).mock.calls).toEqual([['prev'], ['next'], ['next'], ['next'], ['next']]));
-    expect(bar.getByRole('button', { name: '? Unknown' }).title).toBe('Mark as unknown and go to the next word (1 marks without moving)');
+    expect(bar.getByRole('button', { name: 'Unknown' }).title).toBe('Mark as unknown and go to the next word (1 marks without moving)');
 
     fireEvent.click(bar.getByRole('button', { name: 'Definition' }));
     expect(defineFocused).toHaveBeenCalledOnce();
-    fireEvent.click(bar.getByRole('button', { name: '✕ Exit' }));
+    fireEvent.click(bar.getByRole('button', { name: 'Exit' }));
     expect(exitReview).toHaveBeenCalledOnce();
   });
 
   it('colours the grades like the statuses', () => {
     (reader.review.active as { value: boolean }).value = true;
     render(<BottomBar />);
-    expect(screen.getByRole('button', { name: '? Unknown' }).classList.contains('stat-unknown')).toBe(true);
-    expect(screen.getByRole('button', { name: '~ Learning' }).classList.contains('stat-learning')).toBe(true);
-    expect(screen.getByRole('button', { name: '✓ Known' }).classList.contains('stat-known')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Unknown' }).classList.contains('stat-unknown')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Learning' }).classList.contains('stat-learning')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Known' }).classList.contains('stat-known')).toBe(true);
   });
 
   it('appears when review starts', () => {

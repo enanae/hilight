@@ -73,8 +73,10 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'Reading', keys: ['Tab', 'Enter'], label: 'Tab / Enter',
-    help: 'Enter review mode', needsClosedPanels: true, needsBook: true,
+    help: 'Enter review mode (Shift+Tab goes to the buttons)', needsClosedPanels: true, needsBook: true,
     run: (e) => {
+      // Shift+Tab is left to the browser, so the buttons can be reached from the text.
+      if (e.key === 'Tab' && e.shiftKey) return;
       e.preventDefault();
       reader.startReview();
     },
@@ -180,6 +182,13 @@ function isTextEntry(target: EventTarget | null): boolean {
   return ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable;
 }
 
+/** Keys a focused button or link uses itself: Tab moves focus on, Enter and Space press it. */
+const CONTROL_KEYS = new Set(['Tab', 'Enter', ' ']);
+
+function isControl(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest('button, a[href], summary, [tabindex]:not([tabindex="-1"])') !== null;
+}
+
 function matches(shortcut: Shortcut, event: KeyboardEvent): boolean {
   return shortcut.keys.includes(event.key) && !(shortcut.letter && (event.ctrlKey || event.metaKey));
 }
@@ -220,7 +229,9 @@ function tabInsidePopup(event: KeyboardEvent, popup: HTMLElement): void {
  * key outside it does. Keys typed into another form field are left alone.
  * While the popup is open, Tab and Shift+Tab move into it; any other key
  * closes it and does nothing else. An open dialog only reacts to Escape (and
- * ? for help). Otherwise the shortcut of the current mode runs.
+ * ? for help). Escape in a side panel's field closes the panel. Tab, Enter
+ * and Space on a focused button or link are left to it. Otherwise the
+ * shortcut of the current mode runs.
  */
 export function handleKeydown(event: KeyboardEvent): void {
   if (MODIFIERS.has(event.key)) return;
@@ -233,7 +244,10 @@ export function handleKeydown(event: KeyboardEvent): void {
     }
     return;
   }
-  if (isTextEntry(event.target)) return;
+  if (isTextEntry(event.target)) {
+    if (event.key === 'Escape' && (event.target as Element).closest('#toc-panel, #vocab-panel')) panel.value = null;
+    return;
+  }
   if (definition.value) {
     const shown = document.querySelector<HTMLElement>('.hl-popup');
     if (event.key === 'Tab' && shown) {
@@ -248,6 +262,7 @@ export function handleKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' || (event.key === '?' && modal.value === 'help')) modal.value = null;
     return;
   }
+  if (CONTROL_KEYS.has(event.key) && isControl(event.target)) return;
   const mode = reader.review.active.value ? 'review' : 'reading';
   const panelOpen = panel.value !== null;
   const hasBook = reader.book.value !== null;

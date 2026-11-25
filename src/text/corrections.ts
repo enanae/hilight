@@ -1,9 +1,10 @@
 /**
  * The reader's corrections to word splitting, per language: printed text
  * that is one word (joins), printed words that are several words (splits),
- * and printed words saved and looked up under another dictionary form
- * (forms). tokenize() applies them to whatever the analyser or the browser's
- * splitter returned. All texts are stored normalised (see normalizeWord).
+ * printed words saved and looked up under another dictionary form (forms),
+ * and names of people and places, which are not vocabulary (names).
+ * tokenize() applies them to whatever the analyser or the browser's splitter
+ * returned. All texts are stored normalised (see normalizeWord).
  */
 import type { Token } from './tokenizer';
 
@@ -14,6 +15,8 @@ export interface Corrections {
   splits: { text: string; parts: string[] }[];
   /** A printed word and the dictionary form it is saved and looked up under. */
   forms: { printed: string; form: string }[];
+  /** Names: a word whose key (see wordKey) or printed form is one of these is a name. */
+  names: string[];
 }
 
 const registry = new Map<string, Corrections>();
@@ -35,7 +38,9 @@ export function correctionsFor(locale: string): Corrections | undefined {
 }
 
 export function isEmpty(corrections: Corrections): boolean {
-  return corrections.joins.length === 0 && corrections.splits.length === 0 && corrections.forms.length === 0;
+  return (
+    corrections.joins.length === 0 && corrections.splits.length === 0 && corrections.forms.length === 0 && corrections.names.length === 0
+  );
 }
 
 /** The corrections as lookup tables: joins by their first character, splits and forms by their text. */
@@ -43,6 +48,7 @@ interface Index {
   joins: Map<number, string[]>;
   splits: Map<string, string[]>;
   forms: Map<string, string>;
+  names: Set<string>;
 }
 
 // Built once per Corrections object, since every block of every section is corrected.
@@ -61,6 +67,7 @@ function indexOf(corrections: Corrections): Index {
       joins,
       splits: new Map(corrections.splits.map((split) => [split.text, split.parts])),
       forms: new Map(corrections.forms.map((form) => [form.printed, form.form])),
+      names: new Set(corrections.names),
     };
     indexes.set(corrections, index);
   }
@@ -68,9 +75,11 @@ function indexOf(corrections: Corrections): Index {
 }
 
 /**
- * Apply the corrections in order: splits, then joins, then forms. `normalize`
- * is the language's normalizeWord. Tokens still cover the text exactly; when
- * nothing applies the input array itself is returned.
+ * Apply the corrections in order: splits, then joins, then forms, then names,
+ * so that a name made of several tokens is one joined word by the time names
+ * are matched. `normalize` is the language's normalizeWord. Tokens still
+ * cover the text exactly; when nothing applies the input array itself is
+ * returned.
  */
 export function applyCorrections(tokens: Token[], corrections: Corrections, normalize: (text: string) => string): Token[] {
   if (isEmpty(corrections)) return tokens;
@@ -91,6 +100,16 @@ export function applyCorrections(tokens: Token[], corrections: Corrections, norm
       const corrected: Token = { text: token.text, isWord: true, lemma: form };
       if (token.reading) corrected.reading = token.reading;
       return [corrected];
+    });
+  }
+  if (index.names.size > 0) {
+    const names = index.names;
+    result = replaceEach(result, (token) => {
+      if (!token.isWord || token.isName) return null;
+      // The key covers a name the analyser gave a form (Korean 해리는: 해리), the printed form one it gave another word.
+      const printed = normalize(token.text);
+      const isName = names.has(token.lemma ?? printed) || (token.lemma !== undefined && names.has(printed));
+      return isName ? [{ ...token, isName: true }] : null;
     });
   }
   return result;

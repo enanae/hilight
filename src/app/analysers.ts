@@ -146,8 +146,10 @@ async function startAnalyser(language: string): Promise<void> {
     attempts.delete(language);
     console.error('[hilight] could not load the word analyser:', error);
     setState(language, { kind: 'failed' });
+    // A file that is not on the device failed to download, most often for want of a connection.
+    const reason = (await isAnalyserDownloaded(language)) ? '' : ' Downloading it needs an internet connection.';
     showNotice(
-      `Could not load the ${languageName(language)} word data. Reading continues with basic word splitting. You can try again under Settings.`,
+      `Could not load the ${languageName(language)} word data.${reason} Reading continues with basic word splitting. You can try again under Settings.`,
     );
     return;
   }

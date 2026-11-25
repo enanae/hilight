@@ -166,6 +166,16 @@ describe('opening and showing sections', () => {
     expect(words()).toHaveLength(5);
     expect(reader.counts.value).toEqual({ unknown: 5, learning: 0, known: 0 });
   });
+
+  it('gives the book content the reading language as its lang, and changes it with the language', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    expect(content().lang).toBe('en');
+    reader.setLanguage('de');
+    expect(content().lang).toBe('de');
+    await reader.goTo({ sectionIndex: 2, fragment: null });
+    expect(content().lang).toBe('de');
+  });
 });
 
 describe('navigation', () => {
@@ -377,6 +387,28 @@ describe('words and levels', () => {
     await vocabulary.set('en', previous);
     expect(span('world').dataset.level).toBe('0');
     expect(span('today').dataset.level).toBe('1');
+  });
+
+  it('leaves names out of the counts and Mark known, keeps their level, and does not cycle them on a tap', async () => {
+    const { setCorrections } = await import('../src/text/corrections');
+    setCorrections('en', { joins: [], splits: [], forms: [], names: ['world', 'hello'] });
+    try {
+      const { book } = fakeBook();
+      await reader.open(book, 'en');
+      expect(span('world').dataset.name).toBe('');
+      // hello (known) and world are names: today, onward and site are left.
+      expect(reader.counts.value).toEqual({ unknown: 3, learning: 0, known: 0 });
+      fire(span('world'), 'click');
+      expect(vocabulary.set).not.toHaveBeenCalled();
+      const { previous } = await reader.markSectionKnown();
+      expect(previous.map((p) => p.word)).toEqual(['today', 'onward', 'site']);
+      expect(span('world').dataset.level).toBe('0');
+      expect(span('Hello').dataset.level).toBe('2');
+      expect(reader.counts.value).toEqual({ unknown: 0, learning: 0, known: 3 });
+      expect(reader.startReview()).toBe(false);
+    } finally {
+      setCorrections('en', null);
+    }
   });
 
   it('grade sets the level and remembers it as the last grade', async () => {

@@ -1,12 +1,18 @@
-/* Colour tokens shared by the app and the book's iframe. */
+/* Colour tokens shared by the app and the book's iframe. Text colours keep
+   4.5:1 against --bg, --surface and --surface-raised; --border-control and
+   --accent (focus outlines) keep 3:1. */
 :root {
   --bg: #0a0a0f;
   --surface: #12121a;
   --surface-raised: #1a1a26;
   --text: #e0dfe6;
-  --text-muted: #6b6a7a;
+  --text-muted: #8a899b;
   --border: #2a2a3a;
-  --accent: #a855f7;
+  /* The edge of a text field or select, which must be seen to find it. */
+  --border-control: #706f84;
+  --accent: #b066f8;
+  /* Behind white text (the primary button). */
+  --accent-strong: #9333ea;
   --link: #a78bfa;
   --accent-dim: rgba(168, 85, 247, 0.15);
   --accent-glow: rgba(168, 85, 247, 0.3);
@@ -16,6 +22,7 @@
   --learning-bg: rgba(96, 165, 250, 0.15);
   --known: #34d399;
   --known-bg: rgba(52, 211, 153, 0.12);
-  --danger: #dc2626;
+  /* Used as text only; the error toast has its own darker red behind white. */
+  --danger: #f05252;
   --radius: 8px;
 }

@@ -2,22 +2,27 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { NameCandidate } from '../../text/names';
 import type { Book } from '../../types';
 import { reader } from '../actions';
-import { correctionList, correctionsOf, describeCorrection, joinWords, removeCorrection } from '../corrections';
+import { correctionList, correctionsOf, describeCorrection, joinName, removeCorrection, takeShowCorrections } from '../corrections';
 import { canSuggestNames, suggestNames, suggestsNames } from '../names';
 import { language } from '../state';
 
 /**
  * The current language's word corrections, each with a Remove button, and
  * for a Chinese book, name suggestions. Nothing when there is neither.
+ * Scrolled into view when Settings was opened to show it (openCorrectionSettings).
  */
 export function CorrectionSettings() {
   const lang = language.value;
   const book = reader.book.value;
   const list = correctionList(lang);
   const names = book !== null && suggestsNames(lang);
+  const section = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (takeShowCorrections()) section.current?.scrollIntoView?.({ block: 'start' });
+  }, []);
   if (list.length === 0 && !names) return null;
   return (
-    <div class="settings-section">
+    <div class="settings-section" ref={section}>
       <h3>Word corrections</h3>
       {list.length > 0 && (
         <ul class="correction-list">
@@ -48,7 +53,7 @@ let lastSearch: { book: Book; lang: string; names: NameCandidate[]; rejected: Se
 
 type Search = { kind: 'idle' } | { kind: 'running'; progress: number } | { kind: 'done'; names: NameCandidate[]; rejected: Set<string> };
 
-/** "Find names in this book", then the likely names, each to confirm as one word or dismiss. */
+/** "Find names in this book", then the likely names, each to confirm as a name (one word, not vocabulary) or dismiss. */
 function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
   const kept = lastSearch?.book === book && lastSearch.lang === lang ? lastSearch : null;
   const [search, setSearch] = useState<Search>(kept ? { kind: 'done', names: kept.names, rejected: kept.rejected } : { kind: 'idle' });
@@ -93,8 +98,8 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
 
   const { names, rejected } = search;
   if (names.length === 0) return <p class="hint">No likely names found.</p>;
-  const joins = correctionsOf(lang).joins;
-  const open = names.filter((name) => !rejected.has(name.text) && !joins.includes(name.text));
+  const { joins, names: named } = correctionsOf(lang);
+  const open = names.filter((name) => !rejected.has(name.text) && !(joins.includes(name.text) && named.includes(name.text)));
   if (open.length === 0) return <p class="hint">No more names to check.</p>;
 
   function reject(text: string): void {
@@ -119,8 +124,8 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
               </span>
             </div>
             <div class="names-actions">
-              <button type="button" class="btn-secondary" aria-label={`One word: ${name.text}`} onClick={() => joinWords(lang, name.text, { quiet: true })}>
-                One word
+              <button type="button" class="btn-secondary" aria-label={`Name: ${name.text}`} onClick={() => joinName(lang, name.text)}>
+                Name
               </button>
               <button type="button" class="btn-secondary" aria-label={`Not a name: ${name.text}`} onClick={() => reject(name.text)}>
                 Not a name
