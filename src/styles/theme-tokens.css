@@ -1,73 +1,28 @@
 /* The design tokens shared by the app and the book's shadow root (custom
    properties inherit into it). Text colours keep 4.5:1 against --bg, --surface
    and --surface-raised; --border-control and --focus-ring keep 3:1. No colour
-   but `transparent` is written anywhere else under src/. */
+   but `transparent` is written anywhere else under src/, except the copies in
+   src/app/theme.ts that a test compares with this file.
+   Every token is set on :root only: a token made of other tokens resolves
+   where it is declared. The scheme is chosen by data-theme on <html> (see
+   src/app/theme.ts and the script in index.html); without one the page is dark. */
 :root {
-  /* === Colours === */
-  --bg: #0a0a0f;
-  --surface: #12121a;
-  --surface-raised: #1a1a26;
-  /* White-alpha fills over the surfaces: a row under the pointer, a chip, a small button under the pointer. */
-  --surface-hover-faint: rgba(255, 255, 255, 0.03);
-  --surface-hover: rgba(255, 255, 255, 0.05);
-  --surface-hover-strong: rgba(255, 255, 255, 0.1);
-  --text: #e0dfe6;
-  --text-muted: #8a899b;
-  --border: #2a2a3a;
-  /* The line between the vocabulary panel's groups. */
-  --border-faint: rgba(255, 255, 255, 0.03);
-  /* The edge of a text field or select, which must be seen to find it. */
-  --border-control: #706f84;
-  --accent: #b066f8;
-  /* Behind --on-accent-fill text (the primary button). */
-  --accent-fill: #9333ea;
-  --link: #a78bfa;
-  --accent-tint: rgba(168, 85, 247, 0.15);
-  --accent-glow: rgba(168, 85, 247, 0.3);
+  /* === Made of the scheme's own values === */
+  --link: var(--accent);
   --focus-ring: var(--accent);
-  /* The glow around the word in focus in review mode. */
-  --focus-glow: rgba(168, 85, 247, 0.4);
-  /* What a phone flashes on a tapped word. */
-  --tap-highlight: rgba(168, 85, 247, 0.2);
-  --unknown: #c084fc;
-  --unknown-bg: rgba(192, 132, 252, 0.18);
-  /* The unknown word's underline. */
-  --unknown-line: rgba(192, 132, 252, 0.75);
-  --learning: #60a5fa;
-  --learning-bg: rgba(96, 165, 250, 0.15);
-  --known: #34d399;
-  --known-bg: rgba(52, 211, 153, 0.12);
-  /* Used as text only. */
-  --danger: #f05252;
-  /* Behind --on-danger-fill text (the error toast). */
-  --danger-fill: #dc2626;
-  /* Behind --danger text, on hover. */
-  --danger-tint: rgba(220, 38, 38, 0.1);
-  /* Text on the fill of the same name. */
-  --on-accent-fill: #fff;
-  --on-accent: var(--bg);
-  --on-known: var(--bg);
-  --on-danger-fill: #fff;
-  /* Behind a dialog. */
-  --overlay: rgba(0, 0, 0, 0.6);
-  /* Over the book while a section loads. */
-  --veil: rgba(10, 10, 15, 0.5);
-  /* Under the book's pictures, so dark lines on a transparent background read as on paper. */
-  --picture-backing: #f5f3ee;
+  /* Nothing glows; kept for book-words.css, which still names it. */
+  --focus-glow: transparent;
 
-  /* === Shadows (whole values, colours included) === */
-  --shadow-toast: 0 4px 20px rgba(0, 0, 0, 0.5);
-  --shadow-toast-error: 0 4px 20px rgba(220, 38, 38, 0.4);
-  --shadow-popup: 0 4px 24px rgba(0, 0, 0, 0.5), 0 0 20px rgba(168, 85, 247, 0.1);
-  --shadow-menu: 0 8px 32px rgba(0, 0, 0, 0.5);
-  --shadow-dialog: 0 8px 40px rgba(0, 0, 0, 0.5), 0 0 40px var(--accent-tint);
-  /* A side panel's shadow falls away from the edge it is on. */
-  --shadow-panel-left: 4px 0 24px rgba(0, 0, 0, 0.4);
-  --shadow-panel-right: -4px 0 24px rgba(0, 0, 0, 0.4);
+  /* === Shadows: one for whatever floats; a side panel's falls away from its edge === */
+  --shadow-toast: var(--shadow);
+  --shadow-toast-error: var(--shadow);
+  --shadow-popup: var(--shadow);
+  --shadow-menu: var(--shadow);
+  --shadow-dialog: var(--shadow);
 
   /* === Type === */
   --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-book: Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  --font-book: 'Literata', Georgia, 'Iowan Old Style', 'Noto Serif', 'Times New Roman', serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
   --text-xs: 11px;
   --text-sm: 12px;
@@ -100,4 +55,152 @@
   --dur-panel: 0.25s;
   /* The smallest target a finger can hit. */
   --target-min: 44px;
+}
+
+/* === Dark, also the default === */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #141416;
+  /* Bars, panels, dialogs. */
+  --surface: #1a1a1e;
+  /* The popup, fields, secondary buttons. */
+  --surface-raised: #232328;
+  /* Fills over the surfaces: a row under the pointer, a chip, a small button under the pointer. */
+  --surface-hover-faint: rgba(255, 255, 255, 0.03);
+  --surface-hover: rgba(255, 255, 255, 0.05);
+  --surface-hover-strong: rgba(255, 255, 255, 0.1);
+  --text: #dedad2;
+  --text-muted: #9b978f;
+  --border: #2f2f35;
+  /* The line between the vocabulary panel's groups. */
+  --border-faint: rgba(255, 255, 255, 0.04);
+  /* The edge of a text field or select, which must be seen to find it. */
+  --border-control: #706e76;
+  --accent: #a58cf0;
+  /* Behind --on-accent-fill text (the primary button), and under the pointer. */
+  --accent-fill: #6f52d9;
+  --accent-fill-hover: #5d41c4;
+  --accent-tint: rgba(165, 140, 240, 0.14);
+  /* What a phone flashes on a tapped word. */
+  --tap-highlight: rgba(165, 140, 240, 0.2);
+  /* The unknown word's line; the tint behind its count. */
+  --unknown: #a48feb;
+  /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
+  --unknown-line: rgba(164, 143, 235, 0.6);
+  --unknown-bg: rgba(157, 134, 233, 0.14);
+  /* The learning word's tint, also behind --learning text. */
+  --learning: #e0b040;
+  --learning-bg: #4a3c1c;
+  --known: #5cc497;
+  --known-bg: rgba(92, 196, 151, 0.12);
+  /* The dotted line under a name. */
+  --name: #77736c;
+  /* Used as text only. */
+  --danger: #f07a6e;
+  /* Behind --on-danger-fill text (the error toast). */
+  --danger-fill: #b8352b;
+  /* Behind --danger text, on hover. */
+  --danger-tint: rgba(240, 122, 110, 0.12);
+  /* Text on the fill of the same name. */
+  --on-accent-fill: #fff;
+  --on-accent: #141416;
+  --on-known: #141416;
+  --on-danger-fill: #fff;
+  /* Behind a dialog. */
+  --overlay: rgba(0, 0, 0, 0.6);
+  /* Over the book while a section loads. */
+  --veil: rgba(20, 20, 22, 0.55);
+  /* Under the book's pictures, so dark lines on a transparent background read as on paper. */
+  --picture-backing: #f5f3ee;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-panel-left: 8px 0 24px rgba(0, 0, 0, 0.45);
+  --shadow-panel-right: -8px 0 24px rgba(0, 0, 0, 0.45);
+}
+
+/* === Light === */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-raised: #f2f0eb;
+  --surface-hover-faint: rgba(0, 0, 0, 0.025);
+  --surface-hover: rgba(0, 0, 0, 0.045);
+  --surface-hover-strong: rgba(0, 0, 0, 0.08);
+  --text: #1f1d1a;
+  --text-muted: #6b665e;
+  --border: #e3dfd6;
+  --border-faint: rgba(0, 0, 0, 0.05);
+  --border-control: #8d877d;
+  --accent: #6849cf;
+  --accent-fill: #5b3fc0;
+  --accent-fill-hover: #4a31a3;
+  --accent-tint: rgba(109, 79, 209, 0.1);
+  --tap-highlight: rgba(109, 79, 209, 0.15);
+  --unknown: #6d4ad1;
+  /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
+  --unknown-line: rgba(124, 92, 214, 0.55);
+  --unknown-bg: rgba(124, 92, 214, 0.1);
+  --learning: #865c00;
+  --learning-bg: #fbe3a0;
+  --known: #27714e;
+  --known-bg: rgba(47, 138, 95, 0.1);
+  --name: #a8a296;
+  --danger: #b8342a;
+  --danger-fill: #b8342a;
+  --danger-tint: rgba(192, 54, 44, 0.08);
+  --on-accent-fill: #fff;
+  --on-accent: #fff;
+  --on-known: #fff;
+  --on-danger-fill: #fff;
+  --overlay: rgba(31, 29, 26, 0.35);
+  --veil: rgba(251, 250, 247, 0.6);
+  --picture-backing: #ffffff;
+  --shadow: 0 6px 20px rgba(40, 30, 10, 0.12);
+  --shadow-panel-left: 6px 0 20px rgba(40, 30, 10, 0.12);
+  --shadow-panel-right: -6px 0 20px rgba(40, 30, 10, 0.12);
+}
+
+/* === Sepia === */
+:root[data-theme='sepia'] {
+  color-scheme: light;
+  --bg: #f4ecd8;
+  --surface: #f9f3e3;
+  --surface-raised: #ebe1c8;
+  --surface-hover-faint: rgba(60, 40, 10, 0.03);
+  --surface-hover: rgba(60, 40, 10, 0.055);
+  --surface-hover-strong: rgba(60, 40, 10, 0.1);
+  --text: #3b3126;
+  --text-muted: #6e6152;
+  --border: #dccfb2;
+  --border-faint: rgba(60, 40, 10, 0.06);
+  --border-control: #8b7c66;
+  --accent: #6b48a3;
+  --accent-fill: #5d3d94;
+  --accent-fill-hover: #4c3079;
+  --accent-tint: rgba(110, 74, 168, 0.1);
+  --tap-highlight: rgba(110, 74, 168, 0.15);
+  --unknown: #6849a5;
+  /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
+  --unknown-line: rgba(125, 95, 184, 0.6);
+  --unknown-bg: rgba(125, 95, 184, 0.1);
+  --learning: #76510f;
+  --learning-bg: #e8cf8a;
+  --known: #41643d;
+  --known-bg: rgba(79, 122, 74, 0.1);
+  --name: #a89a80;
+  --danger: #a2362a;
+  --danger-fill: #a2362a;
+  --danger-tint: rgba(168, 56, 44, 0.08);
+  --on-accent-fill: #fff;
+  --on-accent: #fff;
+  --on-known: #fff;
+  --on-danger-fill: #fff;
+  --overlay: rgba(40, 30, 10, 0.35);
+  --veil: rgba(244, 236, 216, 0.6);
+  /* The page's own colour: a picture shows no box. */
+  --picture-backing: #f4ecd8;
+  --shadow: 0 6px 20px rgba(40, 30, 10, 0.12);
+  --shadow-panel-left: 6px 0 20px rgba(40, 30, 10, 0.12);
+  --shadow-panel-right: -6px 0 20px rgba(40, 30, 10, 0.12);
 }
