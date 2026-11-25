@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Three lines of text with one word highlighted; kept inside the middle 80% so it survives a maskable crop. -->
+  <rect width="512" height="512" fill="#0a0a0f"/>
+  <rect x="112" y="150" width="288" height="36" rx="18" fill="#6b6a7a"/>
+  <rect x="112" y="238" width="80" height="36" rx="18" fill="#6b6a7a"/>
+  <rect x="204" y="220" width="208" height="72" rx="16" fill="#a855f7" fill-opacity="0.3"/>
+  <rect x="222" y="238" width="172" height="36" rx="18" fill="#c084fc"/>
+  <rect x="112" y="326" width="216" height="36" rx="18" fill="#6b6a7a"/>
+</svg>

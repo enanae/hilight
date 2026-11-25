@@ -1,0 +1,70 @@
+/**
+ * The service worker: keeps the app's own files, so that the app opens
+ * without a network. Not bundled with the app: offline-plugin.ts fills in the
+ * cache name and the file list at build time and emits it as sw.js.
+ *
+ * - Install: store every listed file in this version's cache. The new worker
+ *   then waits until no page uses the old one (all hilight tabs closed), so a
+ *   running page never gets files of another version.
+ * - Activate: delete the caches of earlier versions.
+ * - Fetch: the page itself and the listed files come from the cache, falling
+ *   back to the network. Everything else (the analyser files, which the page
+ *   stores in its own cache; dictionaries; fonts) is left to the browser.
+ */
+const CACHE = '__CACHE_NAME__';
+const PREFIX = '__CACHE_PREFIX__';
+/** Paths relative to this file. */
+const FILES = [/* __FILES__ */];
+
+const SCOPE = new URL('./', self.location.href);
+const PAGE = new URL('index.html', SCOPE).href;
+const STORED = new Set(FILES.map((file) => new URL(file, SCOPE).href));
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(storeFiles());
+});
+
+async function storeFiles() {
+  const cache = await caches.open(CACHE);
+  await Promise.all(
+    FILES.map(async (file) => {
+      const url = new URL(file, SCOPE).href;
+      // Past the HTTP cache, so that a stale copy is not stored for good.
+      const response = await fetch(url, { cache: 'reload' });
+      if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+      // A browser refuses a redirected response as the answer to a navigation.
+      await cache.put(url, response.redirected ? new Response(await response.blob(), { headers: response.headers }) : response);
+    }),
+  );
+}
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      // Only this worker's own caches; the analyser files are in another one.
+      for (const name of await caches.keys()) {
+        if (name.startsWith(PREFIX) && name !== CACHE) await caches.delete(name);
+      }
+      // Pages opened before the first install are of this same version.
+      await self.clients.claim();
+    })(),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  url.search = '';
+  url.hash = '';
+  if (request.mode === 'navigate') {
+    if (url.href === SCOPE.href || url.href === PAGE) event.respondWith(fromCache(PAGE, request));
+    return;
+  }
+  if (STORED.has(url.href)) event.respondWith(fromCache(url.href, request));
+});
+
+async function fromCache(key, request) {
+  const hit = await (await caches.open(CACHE)).match(key);
+  return hit ?? fetch(request);
+}
