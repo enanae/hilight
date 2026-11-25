@@ -872,3 +872,109 @@ Open after fourteen sprints:
 - The per-book reading positions and the reference pane's width are not in the backup file.
 - Name suggestions and the search's numbers each rest on one book or on 20 hand-picked forms per language.
 - Norwegian, German and Arabic inflected forms without an entry and without a matching ending rule stay unfound.
+
+## Plan for sprints 15 and 16
+
+Sprint 15 takes the reading-quality items left open by the third walkthrough. Sprint 16 is about confidence: tests that run the app in a real browser, a size and speed check on a large book, and what happens when storage fails.
+
+### Sprint 15: reading quality
+
+| Story | Points | Done when |
+|---|---|---|
+| 15.1 The percentage through a book counts text, not files | 2 | Chapter 1 of the Futabasha edition reads near 0 %, not 84 %. |
+| 15.2 Japanese particles and auxiliaries (は, が, を, です, ます) are not vocabulary: not counted, not reviewed, still looked up on a long-press | 2 | は is no longer offered in review; the unknown count of a chapter drops accordingly. |
+| 15.3 Japanese compound verbs keep their second half: 見なおした is looked up as 見直す, not 見る | 2 | Checked on ten compound verbs from the book. |
+| 15.4 Norwegian doubled consonants (remmene → rem), and compound splits that are not real (rem + mene) | 1 | remmene shows rem "strap". |
+| 15.5 "This is a name" is offered in the popup itself; name and learning marks are easy to tell apart | 1 | |
+| 15.6 Screen readers: review announces the word in focus; the vocabulary list is a list; the popup's close button is large enough | 2 | |
+| 15.7 Removing a "name (one word)" row is one change with one Undo; the backup also holds the reading places | 1 | |
+
+11 points.
+
+### Sprint 16: confidence
+
+| Story | Points | Done when |
+|---|---|---|
+| 16.1 Tests that drive the built app in headless Chrome, without new dependencies: open a book, tap, long-press (also in a gap), mark known, review, vertical text, names, backup round trip, offline reload | 5 | `npm run e2e` passes locally; what it covers is listed. |
+| 16.2 A large book in those tests: time to show a 30,000-word section, time for a long-press, memory | 2 | Numbers recorded; anything over a second looked into. |
+| 16.3 Storage failures: the browser refuses IndexedDB or localStorage (private windows), storage is full, a stored book is damaged | 2 | The app says what happened and keeps working for the session. |
+| 16.4 A code review of sprints 15 and 16, and fixes | 2 | |
+
+11 points.
+
+## Sprint 15 result (2026-11-25)
+
+| Story | Before | After |
+|---|---|---|
+| 15.1 Percentage | Counted files: 84 % in chapter 1 of the Futabasha edition | Counts text: under 1 % there. The lengths are measured once per book in the background and kept; until then only the chapter's name is shown, so the number does not jump. |
+| 15.2 Japanese grammar words | は (1,086 times in the first large file), が, を, です, だ were unknown vocabulary and came up in review | Particles, stand-alone auxiliaries and the nouns の and ん are not vocabulary: no highlight, no tap, not counted, not reviewed; a long-press still opens their entry. Chapter 1: 5,355 counted word occurrences become 3,269. Conjunctions, pronouns, こと, もの stay vocabulary. |
+| 15.3 Compound verbs | 見なおした → 見る; 振りかえった was two words | 見なおす, 歩きまわる, 走りだす, 振りかえる, 切りぬける, 泣き出す, 眠り続ける. A verb in its continuative form joins the next verb when the dictionary marks that verb as a second half or it is written in kana. |
+| | The first version of the rule also joined on a dropped particle: 休み取った became a verb 休み取る that does not exist (found by the code review) | Not joined when the second verb starts with a kanji and stands on its own. Cost: 跳び上がる and 押し殺す, two of eleven compounds checked in the book, come out as two real words each. Still wrong: 笑いこらえた joins. |
+| 15.4 Norwegian | remmene shown as "rem + mene (to mean)" | rem "strap": a doubled m before an ending is undone first (no Norwegian word ends in mm). A split between two identical consonants is refused when what follows is an inflectional ending (kat-t-en), and allowed otherwise (Fahr-rad, sommer-regn; the first guard blocked these too, found by the code review). |
+| 15.5 Names and marks | "This is a name" behind "Fix this word"; learning and name both dotted | A "This is a name" button under "No definition found", a small "Name" button beside "Fix this word" otherwise. Learning: dashed line. Name: no line, dimmer text. |
+| 15.6 Screen readers | | Review says the word in focus and its status ("casa, learning"); the vocabulary list is a list; the popup's close button is 44 px on touch screens; downloads and the name scan announce start and finish only. Not heard with a real screen reader. |
+| 15.7 | | Removing a "name (one word)" row is one change with one Undo. The backup holds the reading places. |
+
+## Sprint 16 result (2026-11-25)
+
+870 unit tests and 19 browser tests pass.
+
+### 16.1 Browser tests
+
+`npm run e2e` builds the app, serves it, starts the installed Chrome headless and drives it over the DevTools protocol with real touch and mouse events, using only Node's built-in modules. Books are generated for the run (Spanish with two chapters in one file, Arabic, vertical Japanese with ruby, one section of 30,008 words); Wiktionary is answered from canned data and any other outside request fails the test. A run takes about 28 seconds and gave the same result three times in a row.
+
+Covered: opening a book through the file input; a tap cycling a word and the counts; a long-press opening the popup inside the screen with the word outlined; a long-press in a gap; "Mark known" on the chapter on screen with Undo; review keeping the word in view through 70 moves; the contents going to the second chapter of a shared file; paging by margin taps; names; vertical text; right-to-left text; reload; backup and import through a real download; an offline reload with the server stopped; keyboard use of the toolbar, contents and review.
+
+Not covered: the Japanese, Korean and Chinese analysers (the tests use the browser's own splitting), smooth scrolling (the tests ask for reduced motion), real phones.
+
+The first run found three defects that the checks by hand had missed:
+
+| Defect | Cause | Fix |
+|---|---|---|
+| A reload returned to where the chapter was opened, losing the place within it | The position is saved as the page closes; the copy in the database is not written in time, and on reload that older copy was read and then written over the fresh one in localStorage | The fresh copy is read first. The position is also saved a second after scrolling stops and when the page is hidden. |
+| No tap paged vertical Japanese text | The edge zones were 15 % of the text's own width, which is several screens | Measured against what is on screen. Since vertical columns reach the screen's edge, a tap in the outer 8 % pages there even beside a column, as long as it is not on a word. |
+| A finger tap in the gap between two words changed the nearer word | The browser moves a touch's click onto a nearby target; a mouse click at the same point did nothing | The place where the finger came down decides: on the word, or within 3 px of it with no other word as close. |
+
+### 16.2 A large book
+
+Phone size, a section of 30,008 words (95,348 page elements):
+
+| | Time |
+|---|---|
+| Showing the section | 215 ms (964 ms with the processor slowed four times) |
+| Long-press to popup, beyond the 500 ms hold | 31 ms |
+| Tap to repaint, a word with 188 occurrences | 45 ms (218 ms slowed) |
+| Starting review | 28 ms |
+
+### 16.3 Storage failures
+
+An audit of every place that reads or writes storage. Before: a browser that refuses localStorage (Safari with cookies blocked) gave a blank page, because the first read ran while the app's code was loading; a refused or blocked database made start-up fail or hang; a full disk reverted the reader's tap with "Something went wrong". Now every access goes through a wrapper that cannot throw, the app runs from memory for the session, and it says so once:
+
+- "Your browser is not letting hilight store anything, so words and settings will be forgotten when this page closes."
+- "Storage is full. New settings may not be kept."
+- "Close other hilight tabs, then reload, to load your saved words."
+- "Could not save your words. They will be kept until this page closes. Back up from the vocabulary panel to keep them."
+
+A backup works from memory. A stored book that cannot be read leads to the upload screen with one message. Tested with storage made to fail, not in the real browsers concerned.
+
+### 16.4 Code review
+
+Seven defects, six confirmed by running them; all fixed.
+
+| Defect | Fix |
+|---|---|
+| A restore whose write failed hid the language's stored words for the session, and "Mark known" could then overwrite one | The language is read first; imported rows go on top |
+| One failed read stopped saving in every language for the session; failed writes were never retried | Tracked per language; unsaved changes are written with the next change; a language that could not be read is read again before anything is written to it |
+| A failed localStorage write kept a private copy that hid another tab's newer value and then overwrote it | The copy is dropped when the other tab's change arrives |
+| A backup brought back a word forgotten in the session whose delete had failed | Memory is the truth for every loaded language |
+| A database open that never answers hung the vocabulary | Given up after 8 seconds |
+| The compound guard blocked Fahrrad, sommerregn | See 15.4 |
+| The Japanese rule invented verbs | See 15.3 |
+
+Open after sixteen sprints:
+
+- Not deployed; no pull request. Nothing has been tried on a real phone or heard with a real screen reader.
+- The browser tests do not run in CI; one line in the deploy workflow would add them.
+- Japanese: 跳び上がる-type compounds with two kanji verbs are two words; 笑いこらえた joins wrongly.
+- Reading places saved by earlier versions with a scroll value above 1 are ignored once.
+- While a language's saved words cannot be read, a word stored earlier cannot be forgotten.
