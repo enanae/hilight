@@ -1992,3 +1992,70 @@ Unsure whether to include:
 - The `title` attribute that repeats the book title, and the PDF frame title (data; noted, not counted).
 - The review filter toggled by `a`: its only text is the shortcut description; no trigger was found that shows anything else when it changes.
 - Strings with no observed trigger in normal use: `restore.version` (needs a backup with a different format number), `storage.blocked` (needs an old tab), `error.converted`, `error.undo-failed`, `error.generic`, `sr.names-stopped`.
+
+## Addendum, 2026-11-26: text added after the rewrite
+
+Everything here is placeholder text written by developers. None of it has been through the writer.
+
+### Definition popup
+
+| Id | Text | Job |
+|---|---|---|
+| popup.status-group | Word status | Screen-reader name of the row of status buttons in the popup. |
+| popup.handle | Expand definition | Screen-reader name of the handle on the phone sheet; pressing it switches between the short and the tall sheet. |
+| popup.lastSeen.heading | Last looked up | Small heading above the sentence in which the reader last opened this word's definition. Below it: the book's title and the date. |
+| translate.button | Translate sentence | Button in the popup; translates the sentence the word is in. |
+| translate.busy | Translating... | Shown while the translation runs. |
+| translate.preparing | Getting {A} to {B} ready: {n}% | Shown while the browser downloads what it needs for this pair of languages. |
+| translate.unavailable | This browser cannot translate {A} here. | Shown when the browser has no translator for the language; the two links below follow it. |
+| translate.link | Open the sentence in Google Translate | Link after the message above. |
+| translate.share | Send it to an app on this phone | Second link, on phones that can share text. |
+
+### Settings
+
+| Id | Text | Job |
+|---|---|---|
+| settings.toolbarBottom.label | Toolbar at the bottom | Switch, phones only. |
+| settings.toolbarBottom.hint | On a phone, puts Contents, Mark known, Review, Vocab and More within thumb reach. | Its hint. |
+| settings.lastSeen.label | Show last lookup | Switch for the "Last looked up" part of the popup. |
+| settings.lastSeen.hint | In a definition: the sentence where you last looked the word up, from any book. | Its hint. |
+
+### Word levels (Settings, and the places that name a level)
+
+| Id | Text | Job |
+|---|---|---|
+| levels.heading | Word levels | Section heading. |
+| levels.intro | How each level is marked in the book, and what it is called. Tap a word to move it to the next level. | Explains the section. |
+| levels.nameLabel | Level name | Screen-reader name of each name field. |
+| levels.styleGroup | Style of {name} | Screen-reader name of the style choice. |
+| levels.style.* | Underline / Highlight / Text / No mark | The styles; "No mark" exists for known only. |
+| levels.colourGroup | Colour of {name} | Screen-reader name of the colour choice. |
+| levels.colour.* | Violet, Blue, Teal, Green, Amber, Orange, Red, Grey | Names of the suggested colours. |
+| levels.customSwatch | Your colour {hex} | Screen-reader name of a colour the reader picked. |
+| levels.otherColour | Other colour… | Opens the browser's colour picker. |
+| levels.contrastWarning | This colour is hard to read as text on this page ({ratio} to 1; text needs 4.5 to 1). | Under the colours, when a picked colour is used as text colour and is too faint. |
+| levels.moveUp / moveDown / remove | Move up / Move down / Remove | Buttons on each level; for screen readers "Move {name} up" and so on. |
+| levels.add | Add a level | Button. |
+| levels.reset | Reset to default | Button; for screen readers "Reset word levels to default". |
+| levels.max | You can have up to 4 levels between Unknown and Known. | Shown at the limit. |
+| levels.removeQuestion | {n} words in {m} languages are at “{name}”. Move them to: | Asked in place when a level that has words is removed; singular forms exist. |
+| levels.removeTarget | Move the words to | Screen-reader name of the list of levels in that question. |
+| levels.removeConfirm | Remove level | Confirms; "Cancel" beside it. |
+| levels.removedToast | Removed “{name}” and moved {n} words | Message with Undo. |
+| levels.newName | Learning {n} | Name given to a level the reader adds. |
+| counts.renamedTitle | Words marked “{name}” in this {noun} (counting every time a word appears) | Tooltip of a count for a renamed or added level. |
+| filters.renamedTitle | Words marked “{name}” | Tooltip of a vocabulary filter, same case. |
+| markKnown.keptMany | {n} kept at your levels | Part of the Mark known message when there are several levels. |
+| upload.captionPattern | {Underlined, Tinted, Coloured, Plain}: {name} | Caption under the example sentence on the start screen when the levels are not the default. |
+
+With the default levels, the sentences that name a level read as they did after the rewrite. With other levels the app builds them from the reader's names: "Change its status: a → b → c", "Step through the {names} words", "{Names} to grade", "Mark as {name}", "All {name}", "Marked {n} words as {name}".
+
+### Texts that do not fit, and texts that say more than the app does
+
+- At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.
+- "No new words were found in that file." and "Nothing new to restore from this backup." are shown whenever nothing changed, which is also the case when the file's words were already saved at the same level.
+- One tooltip says "tap to change" where a mouse is in use.
+- Settings says "Custom web link" in one place and "URL template" in another.
+- One screen-reader message repeats text that is visible at the same time.
+- Focus mode: the remaining button's tooltip, "Show the full toolbar and bottom bar again (F)", and the Help line "In focus mode, bring back the top and bottom bars" still fit; the More menu's tooltip "Hide the top and bottom bars while reading (F)" also.
+

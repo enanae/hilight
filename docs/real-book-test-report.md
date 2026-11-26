@@ -1188,3 +1188,74 @@ What the review measures, per element, against the icons' properties (1.75 unit 
 Elements to cover: buttons of the four kinds, the toolbar and its menu, dropdown menus, selects, text and search fields, the stepper, switches, joined options, checkboxes, the slider, list rows, badges and counts, key chips, toasts, the popup and its sheet, dialogs, panels and their headers, the chapter banners, and empty states.
 
 Method: the screenshot tool gains a page that shows every element in every state (a component sheet), so the comparison is made on real components and can be repeated after each change.
+
+## Sprints 19, 20 and 21 result (2026-11-26)
+
+### Sprint 21: the rewritten text
+
+| Story | Result |
+|---|---|
+| 21.1 | Applied as written: 172 strings changed, 72 kept. Word data now has two failure messages (not downloaded, downloaded but not usable), Settings has a different heading when no book is open, and counts of one use singular forms. Commit `9cca2e5`. |
+| 21.2 | At 375 px two toasts need more than three lines: the restore summary at its longest (about 169 characters), and the "words not saved" message beside its button. Nothing was shortened; both go back to the writer. |
+| 21.3 | Open until story 20.7 is in, so that its strings are listed too. |
+
+Found while applying it, for the writer: "No new words were found in that file." and "Nothing new to restore from this backup." say more than the app checks; one tooltip says "tap to change" where a mouse is in use; Settings says "Custom web link" in one place and "URL template" in another; one screen-reader message repeats text that is already visible.
+
+### Sprint 19: what the research recommends adopting
+
+| Story | Result |
+|---|---|
+| 19.1 | Literata is requested with its optical-size axis (7 to 72) and weights 400 to 700. |
+| 19.2 | Headings are balanced, and paragraphs avoid a stray last word. |
+| 19.3 | The sheet's handle works on phones: two heights, and a drag down closes it. A browser test covers both. |
+| 19.4 | Dialogs are the browser's dialog element, with no blur behind them; a toast raised while a dialog is open shows inside it. |
+| 19.5 | With "more contrast" on the device, word marks are stronger; in forced colours they keep a visible form. |
+| 19.6 | The interface uses the system's typeface; Inter is no longer requested. |
+| 19.7 | Review, Vocab, Mark known and leaving focus mode have new icons. |
+| 19.8 | The start screen leads with the example sentence. |
+
+### Sprint 20: how reading works
+
+| Story | Result |
+|---|---|
+| 20.1 | Vocabulary panel: search and filters stay in view, each word shows its own mark, and backup, import and the two forget actions are behind one menu. |
+| 20.2 | The popup sets a word's status. |
+| 20.3 | The switch for the line under unknown words is also in the More menu. |
+| 20.4 | Settings has "Toolbar at the bottom" for phones, off by default. |
+| 20.5 | Phone side margins are 16 px. |
+| 20.6, 20.7 | See below, once the highlight customisation is in. |
+
+Commit `d2f12b8`. Also in it: letter shortcuts work with Caps Lock on.
+
+### Added by other work the same day
+
+Sentence translation in the popup (commit `1fb5ca0`) and the word's last lookup (commit `529fc2f`): the popup shows the sentence, book and day of the previous lookup when that was another sentence. The lookup history is kept in local storage and is not yet part of the backup.
+
+### Three things the owner noticed (2026-11-26)
+
+| Noticed | Change |
+|---|---|
+| Focus mode still showed a bar with Contents, Vocab and Help | In focus mode only one faint button is left, over the text's top corner, and it takes no room. It brings the bars back, as the F key does. Contents (T), Vocab (V) and Help (?) still answer their keys. |
+| Text is very small in a desktop browser | From 1024 px wide the book's text is 21 px, up from 19 px. The size setting now goes up to 32, from 24. |
+| Previous and next chapter should be at both ends | Above the text and below it there is now a row with both buttons. Before, "Previous" was only above and "Next" only below. |
+
+### Story 20.7: reader-defined word levels
+
+Settings has a "Word levels" section. Between unknown and known the reader can have zero to four levels; each level has a name, a colour (eight suggested ones, or any colour from the browser's picker) and a style (underline, highlight or coloured text). A tap moves a word through the levels in the reader's order. The names appear in the counts, the vocabulary filters and badges, the popup, review and Help.
+
+| Point | Result |
+|---|---|
+| Default configuration | Pixel-identical to before on every reading, popup, review, vocabulary, Japanese and Arabic screen (light scheme; the other schemes were not compared). |
+| Marks take no room | Still a text decoration, a background or a text colour; a browser test checks this with four levels and all three styles. |
+| Saved words | Levels are stored as ids 1 to 5. A word whose level the reader has removed from the configuration is shown as the nearest lower level, never as known. |
+| Removing a level | Asks where its words go, moves them in every language, and offers one undo. |
+| Backup | The configuration is part of the settings in a backup. |
+| Mark known | Changes only unknown words; words at any reader level are kept. |
+| Suggested colours | Text reaches about 5.4 to 1 or more on the page in light and sepia and 6.7 to 1 or more in dark. A custom colour that is hard to read as text gets a warning with its ratio. |
+
+Known weak points: two levels with the same style differ only by hue, which is hard to see between two thin lines; with six levels on a 1280 px screen review's key hints are cut short; the Settings section is long on a phone (one card per level). All its text is placeholder text for the writer, listed in [interface-text.md](interface-text.md).
+
+### Story 20.6: checks after sprints 19 and 20
+
+996 unit tests and 30 browser tests pass. The browser tests found one defect in the new chapter-button rows: after a reload the page came back about 57 px off, because the rows appeared after the position was set. The rows now take their room before the position is set. The five readers were not asked again in this round.
+
