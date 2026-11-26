@@ -2,7 +2,7 @@
 import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
-import { createReader } from '../reader/reader';
+import { createReader, sectionNoun } from '../reader/reader';
 import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import type { Book, Level } from '../types';
@@ -42,7 +42,8 @@ export const reader = createReader({
   onDefine: defineWord,
   verticalText: computed(() => verticalText.value === 'book'),
   // Review goes on into the next chapter by itself; the reader is told where it is now.
-  onReviewCrossed: (label, dir) => showNotice(label ? `Now in ${label}` : `Now in the ${dir === 1 ? 'next' : 'previous'} section`),
+  onReviewCrossed: (label, dir) =>
+    showNotice(label ? `Moved to “${label}”` : `Moved to the ${dir === 1 ? 'next' : 'previous'} ${sectionNoun(reader.book.value)}`),
   textLengths: textLengthStore,
 });
 
@@ -83,7 +84,7 @@ async function switchLanguage(code: string): Promise<void> {
 /** Open a file the user chose or dropped. */
 export async function openBookFile(file: File): Promise<void> {
   if (!file.name.toLowerCase().endsWith('.epub')) {
-    showError('That file is not an epub. Choose a file ending in .epub.');
+    showError('That file is not an epub book. Please choose a file ending in .epub.');
     return;
   }
   const book = await readEpub(file);
@@ -113,8 +114,8 @@ async function bookLanguage(book: Book): Promise<string> {
     const name = languageName(choice.language);
     showNotice(
       tag
-        ? `This book is tagged ${languageName(tag)} but is written in ${name}. Reading it as ${name}; change this under Settings.`
-        : `This book does not say its language, and it is written in ${name}. Reading it as ${name}; change this under Settings.`,
+        ? `This book is written in ${name} (listed as ${languageName(tag)}). Change in Settings.`
+        : `Detected ${name} (this book has no language label). Change in Settings.`,
     );
   }
   return choice.language;
@@ -138,7 +139,7 @@ async function textSample(book: Book): Promise<string> {
   return parts.join(' ');
 }
 
-export const RESTORE_FAILED = 'Could not reopen the last book. Open the file again to go on reading.';
+export const RESTORE_FAILED = 'Could not reopen your last book. Open the file again to keep reading where you left off.';
 
 /**
  * Reopen the book that was open when the page was last closed, where it was
@@ -161,7 +162,7 @@ export async function restoreLastBook(): Promise<void> {
   await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)) } : undefined);
 }
 
-async function readEpub(file: Blob, failed = 'Could not open this file. Make sure it is a valid .epub file.'): Promise<Book | null> {
+async function readEpub(file: Blob, failed = 'Could not open this book. Check that the .epub file is not damaged.'): Promise<Book | null> {
   try {
     return await openEpub(file);
   } catch (error) {
@@ -405,10 +406,8 @@ export async function markChapterKnown(): Promise<void> {
   const { previous, kept } = await reader.markSectionKnown();
   if (previous.length === 0) return;
   const words = previous.length === 1 ? '1 word' : `${formatCount(previous.length)} words`;
-  const keptNote = kept === 0 ? '' : `, ${kept === 1 ? '1 learning word' : `${formatCount(kept)} learning words`} kept`;
-  // In a file that holds several chapters only the one on screen was marked; the message names it.
-  const label = reader.partLabel?.value;
-  showUndo(`Marked ${words}${label ? ` in ${label}` : ''} as known${keptNote}`, undoSet(vocabulary, lang, previous));
+  const keptNote = kept === 0 ? '' : `, ${formatCount(kept)} learning kept`;
+  showUndo(`Marked ${words} as known${keptNote}`, undoSet(vocabulary, lang, previous));
 }
 
 // ─── Review mode ─────────────────────────────────────────────────────

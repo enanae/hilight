@@ -29,10 +29,10 @@ describe('markChapterKnown', () => {
   it('says how many learning words it left alone', async () => {
     mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }, { word: 'b', level: 0 }], kept: 2 });
     await markChapterKnown();
-    expect(message()).toBe('Marked 2 words as known, 2 learning words kept');
+    expect(message()).toBe('Marked 2 words as known, 2 learning kept');
     mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }], kept: 1 });
     await markChapterKnown();
-    expect(message()).toBe('Marked 1 word as known, 1 learning word kept');
+    expect(message()).toBe('Marked 1 word as known, 1 learning kept');
   });
 
   it('undoes only the words not changed since', async () => {

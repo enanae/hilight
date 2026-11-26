@@ -364,7 +364,7 @@ export function DefinitionPopup() {
             onResize={settle}
           />
         ) : (
-          <div class="hl-popup-loading">Looking up...</div>
+          <div class="hl-popup-loading">Looking up…</div>
         )}
         <WordFix popup={popup} onResize={settle} />
       </div>
@@ -378,7 +378,7 @@ export function DefinitionPopup() {
 
 /** Short, and unlike any text shown, so the popup's own message is read where it stands. */
 function lookupOutcome(result: LookupResult): string {
-  return result.ok ? 'Definition loaded.' : 'Lookup finished without a definition.';
+  return result.ok ? 'Definition loaded.' : 'No definition found.';
 }
 
 /**
@@ -406,8 +406,8 @@ function Heading({ popup }: { popup: DefinitionPopupState }) {
 }
 
 const FAILURE_MESSAGES = {
-  offline: 'Could not connect. Check your internet connection.',
-  timeout: 'The dictionary is slow to answer.',
+  offline: 'Could not connect to the dictionary. Check your internet connection and try again.',
+  timeout: 'The dictionary is taking too long to respond. Try again in a moment.',
 };
 
 /** Text as compared with the gloss: lower case, without punctuation or spaces at its ends. */
@@ -452,7 +452,7 @@ function Result(props: {
         return (
           <>
             <div class="hl-popup-empty">
-              No definition found for "<strong>{printed}</strong>". Its parts:
+              No dictionary entry for "<strong>{printed}</strong>" as a whole. Here are its parts:
             </div>
             {nameButton}
             {partEntries.map((entry) => (
@@ -490,7 +490,7 @@ function Result(props: {
   return (
     <>
       {/* The printed form has no entry; this one was found through its inflection table and may be the wrong word. */}
-      {entry.via === 'search' && <div class="hl-popup-phonetic hl-popup-source">Dictionary form found by search</div>}
+      {entry.via === 'search' && <div class="hl-popup-phonetic hl-popup-source">Matched from a related word form—double-check that this is the right meaning</div>}
       <Entry headword={showHeadword ? entry.word : null} phonetic={entry.phonetic} definitions={senses} />
       {entry.lemma && lemmaDefinitions.length > 0 && (
         <div class={senses.length > 0 ? 'hl-popup-related' : undefined}>

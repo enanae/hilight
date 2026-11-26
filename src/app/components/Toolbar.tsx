@@ -14,7 +14,8 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuWrap = useRef<HTMLDivElement>(null);
   const noun = sectionNoun(reader.book.value);
-  const chapter = reader.partLabel.value ?? `this ${noun}`;
+  const chapter = reader.partLabel.value;
+  const chapterName = chapter ? `“${chapter}”` : `this ${noun}`;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -46,7 +47,7 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
   return (
     <div class="reader-toolbar">
       <div class="toolbar-group toolbar-nav">
-        <button type="button" id="btn-toc" class="toolbar-btn" title="Table of contents (T)" aria-label="Contents" aria-expanded={panel.value === 'toc'} aria-controls="toc-panel" onClick={() => togglePanel('toc')}>
+        <button type="button" id="btn-toc" class="toolbar-btn" title="Contents (T)" aria-label="Contents" aria-expanded={panel.value === 'toc'} aria-controls="toc-panel" onClick={() => togglePanel('toc')}>
           <Icon name="contents" /><span class="btn-label">Contents</span>
         </button>
       </div>
@@ -60,13 +61,13 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           type="button"
           id="btn-mark-known"
           class="toolbar-btn"
-          title={`Mark every unknown word in ${chapter} as known (K)`}
+          title={`Mark all unknown words in ${chapterName} as known (K)`}
           aria-label="Mark known"
           onClick={() => markChapterKnown()}
         >
           <Icon name="check" /><span class="btn-label">Mark known</span>
         </button>
-        <button type="button" id="btn-review" class="toolbar-btn" title="Enter review mode (Tab)" aria-label="Review"
+        <button type="button" id="btn-review" class="toolbar-btn" title="Step through unknown and learning words one by one (Tab)" aria-label="Review"
           onClick={(event) => {
             // Review moves a ring over the words with Tab. Pressed from the keyboard, the button would keep Tab for itself.
             event.currentTarget.blur();
@@ -79,7 +80,7 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           type="button"
           id="btn-vocab"
           class="toolbar-btn"
-          title="Browse and manage your vocabulary list (V)"
+          title="Browse and manage your vocabulary (V)"
           aria-label="Vocab"
           aria-expanded={panel.value === 'vocab'}
           aria-controls="vocab-panel"
@@ -102,39 +103,39 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           <Icon name="more" /><span class="btn-label">More</span>
         </button>
         <div id="overflow-menu" class={menuOpen ? 'overflow-menu open' : 'overflow-menu'}>
-          <label class="overflow-item overflow-language" title="The book's language">
+          <label class="overflow-item overflow-language" title="Change the language used for this book">
             <Icon name="language" />
             <LanguageSelect id="overflow-lang" />
           </label>
-          <button type="button" id="btn-help" class="overflow-item" title="Keyboard shortcuts (?)" onClick={item(() => (modal.value = 'help'))}>
+          <button type="button" id="btn-help" class="overflow-item" title="How to read, review, and use shortcuts (?)" onClick={item(() => (modal.value = 'help'))}>
             <Icon name="help" /> Help
           </button>
           <button
             type="button"
             id="btn-ref"
             class="overflow-item"
-            title="Side-by-side reference pane (R)"
+            title="Open a second book or translation side by side (R)"
             aria-pressed={referenceOpen.value}
             onClick={item(() => (referenceOpen.value = !referenceOpen.value))}
           >
             <Icon name="reference" /> Reference
           </button>
-          <button type="button" id="btn-focus" class="overflow-item" title="Focus mode (F)" aria-pressed={focusMode.value} onClick={item(toggleFocusMode)}>
+          <button type="button" id="btn-focus" class="overflow-item" title="Hide the top and bottom bars while reading (F)" aria-pressed={focusMode.value} onClick={item(toggleFocusMode)}>
             <Icon name="focus" /> Focus
           </button>
           <button
             type="button"
             id="btn-overflow-settings"
             class="overflow-item"
-            title="Language & dictionary settings"
+            title="Appearance, language, word data & dictionary settings"
             onClick={item(() => (modal.value = 'settings'))}
           >
             <Icon name="settings" /> Settings
           </button>
-          <button type="button" id="btn-open-book" class="overflow-item" title="Open a different book" onClick={item(onOpenBook)}>
+          <button type="button" id="btn-open-book" class="overflow-item" title="Open another epub book (your place here is saved)" onClick={item(onOpenBook)}>
             <Icon name="open-book" /> Open book
           </button>
-          <button type="button" id="btn-close-book" class="overflow-item overflow-danger" title="Close book (W)" onClick={item(closeBook)}>
+          <button type="button" id="btn-close-book" class="overflow-item overflow-danger" title="Close this book and return to the start screen (W)" onClick={item(closeBook)}>
             <Icon name="close-book" /> Close book
           </button>
         </div>

@@ -18,7 +18,10 @@
   --shadow-dialog: var(--shadow);
 
   /* === Type === */
-  --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+  /* The device's own interface face: no download, and the same offline. */
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', sans-serif;
+  /* Literata is requested with its optical-size axis (opsz 7 to 72, index.html);
+     font-optical-sizing: auto, the default, picks the cut for the font size. */
   --font-book: 'Literata', Georgia, 'Iowan Old Style', 'Noto Serif', 'Times New Roman', serif;
   /* The book's face per language, for the book and for book-language strings in panels. */
   --font-book-ja: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', 'Source Han Serif JP', serif;
@@ -206,4 +209,35 @@
   --shadow: 0 6px 20px rgba(40, 30, 10, 0.12);
   --shadow-panel-left: 6px 0 20px rgba(40, 30, 10, 0.12);
   --shadow-panel-right: -6px 0 20px rgba(40, 30, 10, 0.12);
+}
+
+/* === More contrast, when the device asks for it ===
+   The quiet marks above stay under 3:1 against the page by design (the line
+   under an unknown word is 1.9 to 3.2:1). Here the line takes --unknown at
+   2 px, muted text and control borders move halfway and 40 % toward --text,
+   and the name's dots take the scheme's usual muted colour. The learning
+   tint gets a line under it in book-words.css. */
+@media (prefers-contrast: more) {
+  :root {
+    --unknown-line-width: 2px;
+  }
+  :root,
+  :root[data-theme='dark'] {
+    --unknown-line: var(--unknown);
+    --text-muted: #bdb9b1;
+    --border-control: #9c999b;
+    --name: #9b978f;
+  }
+  :root[data-theme='light'] {
+    --unknown-line: var(--unknown);
+    --text-muted: #45423c;
+    --border-control: #615d55;
+    --name: #6b665e;
+  }
+  :root[data-theme='sepia'] {
+    --unknown-line: var(--unknown);
+    --text-muted: #55493c;
+    --border-control: #6b5e4c;
+    --name: #6e6152;
+  }
 }

@@ -36,7 +36,7 @@ export function ReviewBar() {
               key={g.level}
               type="button"
               class={g.level === current ? 'review-grade current' : 'review-grade'}
-              title={`Mark as ${g.name.toLowerCase()} and go to the next word (${g.key} marks without moving)`}
+              title={`Mark as ${g.name.toLowerCase()} and move to the next word (press ${g.key} to mark without moving)`}
               onClick={async () => {
                 // A second quick tap would grade the same word again: ignored while the grade is saved and the next section loads.
                 if (grading || reader.busy.value) return;
@@ -54,13 +54,13 @@ export function ReviewBar() {
           ))}
         </div>
         <div class="review-moves">
-          <button type="button" class="btn-secondary review-btn" id="review-prev" title="Previous word (Shift+Tab)" onClick={() => void reader.reviewMove('prev')}>
-            Prev
+          <button type="button" class="btn-secondary review-btn" id="review-prev" title="Go to previous word (Shift+Tab)" onClick={() => void reader.reviewMove('prev')}>
+            Previous
           </button>
-          <button type="button" class="btn-secondary review-btn" id="review-define" title="Show definition (d)" onClick={defineFocused}>
+          <button type="button" class="btn-secondary review-btn" id="review-define" title="Show dictionary definition (D)" onClick={defineFocused}>
             Definition
           </button>
-          <button type="button" class="btn-secondary review-btn" id="review-next" title="Next word (Tab)" onClick={() => void reader.reviewMove('next')}>
+          <button type="button" class="btn-secondary review-btn" id="review-next" title="Go to next word (Tab)" onClick={() => void reader.reviewMove('next')}>
             Next
           </button>
         </div>
@@ -74,7 +74,7 @@ export function ReviewBar() {
         <kbd>3</kbd> grade
         <span class="review-key-space">
           {' '}
-          · <kbd>Space</kbd> repeat grade
+          · <kbd>Space</kbd> repeat last grade
         </span>
       </span>
       <FocusAnnouncer />
@@ -85,7 +85,7 @@ export function ReviewBar() {
 /** Leaves review: a quiet cross at the end of the counts row. */
 export function ReviewExit() {
   return (
-    <button type="button" class="btn-quiet review-exit-btn" id="review-exit" title="Exit review (Esc)" aria-label="Exit review" onClick={exitReview}>
+    <button type="button" class="btn-quiet review-exit-btn" id="review-exit" title="Exit review mode (Esc)" aria-label="Exit review" onClick={exitReview}>
       <Icon name="close" />
     </button>
   );

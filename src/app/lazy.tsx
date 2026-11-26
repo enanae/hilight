@@ -48,7 +48,7 @@ export function lazyComponent<P extends object>(
         () => {
           wanted.current = false;
           latestOnFail.current?.();
-          showError('Part of the app could not be loaded. Check the connection and try again.');
+          showError('Could not load that panel. Check your internet connection and try again.');
         },
       );
     }, [when]);

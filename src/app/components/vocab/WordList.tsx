@@ -11,10 +11,11 @@ const LEVEL_NAMES = ['unknown', 'learning', 'known'] as const;
 
 const LEVEL_MARKS = ['word-mark-unknown', 'word-mark-learning', undefined] as const;
 
-/** A status as its name wearing the words' mark (style.css, .word-mark-*): a line, a tint, nothing. */
-function Badge({ level }: { level: Level }): JSX.Element {
+/** A status as its name wearing the words' mark (style.css, .word-mark-*): a line, a tint, nothing. `all`: "All learning", for a group's buttons. */
+function Badge({ level, all = false }: { level: Level; all?: boolean }): JSX.Element {
   return (
     <span class={'vb-badge ' + LEVEL_CLASSES[level]}>
+      {all && 'All '}
       <span class={LEVEL_MARKS[level]}>{LEVEL_NAMES[level]}</span>
     </span>
   );
@@ -72,20 +73,20 @@ function GroupView({ group, onMark, ...rowProps }: Omit<Props, 'groups'> & { gro
           <button
             type="button"
             class="vb-group-mark vb-learning"
-            title="Mark group as learning"
+            title="Mark all words in this group as learning"
             aria-label={`Mark the ${group.key} group as learning`}
             onClick={() => onMark(group, LEARNING)}
           >
-            <Badge level={LEARNING} />
+            <Badge level={LEARNING} all />
           </button>
           <button
             type="button"
             class="vb-group-mark vb-known"
-            title="Mark group as known"
+            title="Mark all words in this group as known"
             aria-label={`Mark the ${group.key} group as known`}
             onClick={() => onMark(group, KNOWN)}
           >
-            <Badge level={KNOWN} />
+            <Badge level={KNOWN} all />
           </button>
         </span>
       </div>
@@ -111,7 +112,7 @@ function WordRow({ entry, flat, language, counts, expanded, onExpand, onCycle, d
         <button
           type="button"
           class="vb-expand-btn"
-          title="Show details"
+          title="Show definition and examples from this book"
           aria-expanded={open}
           onClick={() => onExpand(entry.word)}
         >
@@ -126,7 +127,7 @@ function WordRow({ entry, flat, language, counts, expanded, onExpand, onCycle, d
         <button
           type="button"
           class="vb-cycle-btn"
-          title={`${LEVEL_NAMES[entry.level]}: click to change`}
+          title={`Currently ${LEVEL_NAMES[entry.level]} — tap to change`}
           aria-label={`Status of ${entry.word}: ${LEVEL_NAMES[entry.level]}. Change`}
           onClick={() => onCycle(entry)}
         >

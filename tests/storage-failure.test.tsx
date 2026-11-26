@@ -5,10 +5,10 @@ import { IDBFactory } from 'fake-indexeddb';
 import { openDB } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const UNAVAILABLE = 'Your browser is not letting hilight store anything, so words and settings will be forgotten when this page closes.';
-const FULL = 'Storage is full. New settings may not be kept.';
-const NOT_SAVED = 'Could not save your words. They will be kept until this page closes. Back up from the vocabulary panel to keep them.';
-const BLOCKED = 'Close other hilight tabs, then reload, to load your saved words.';
+const UNAVAILABLE = "Private browsing or browser settings are blocking storage—your progress won't be saved when you close this tab.";
+const FULL = "Your browser's storage is full, so new changes may not be saved.";
+const NOT_SAVED = 'Could not save your words—download a backup in Vocabulary before closing this tab.';
+const BLOCKED = 'Close any other open hilight tabs, then reload this page to load your saved words.';
 
 const ownLocalStorage = Object.getOwnPropertyDescriptor(window, 'localStorage');
 
@@ -100,7 +100,7 @@ describe('localStorage refused', () => {
     corrections.joinWords('es', 'casa blanca', { quiet: true });
     corrections.splitWord('es', 'paraguas', ['para', 'guas']);
     expect(corrections.correctionList('es').map(corrections.describeCorrection)).toEqual([
-      'casa blanca is one word',
+      'casa blanca is treated as one word',
       'paraguas is split into para + guas',
     ]);
   });

@@ -41,7 +41,7 @@ export function CorrectionSettings() {
               <button
                 type="button"
                 class="btn-quiet"
-                aria-label={`Remove: ${text}`}
+                aria-label={`Remove correction: ${text}`}
                 onClick={() => removeCorrections(lang, corrections)}
               >
                 Remove
@@ -50,7 +50,7 @@ export function CorrectionSettings() {
           ))}
         </ul>
       )}
-      <p class="setting-hint">To add one, open a word's definition and choose Fix this word.</p>
+      <p class="setting-hint">To add a correction, open any word's definition while reading and tap Fix this word.</p>
       {names && <NameSuggestions key={lang} book={book} lang={lang} />}
     </section>
   );
@@ -58,8 +58,8 @@ export function CorrectionSettings() {
 
 /**
  * The list's rows. A name that is also stored as one word (a confirmed name
- * suggestion) is one row, "骆闻舟 is a name (one word)", whose Remove takes
- * out both in one change: "骆闻舟 is no longer a name", and Undo brings back both.
+ * suggestion) is one row, "骆闻舟 is marked as a name (one word)", whose Remove takes
+ * out both in one change: "Removed word correction for 骆闻舟", and Undo brings back both.
  */
 function correctionRows(list: Correction[]): { text: string; corrections: Correction[] }[] {
   const joins = new Map(list.flatMap((c) => (c.kind === 'join' ? [[c.text, c] as const] : [])));
@@ -67,7 +67,7 @@ function correctionRows(list: Correction[]): { text: string; corrections: Correc
   return list.flatMap((c) => {
     if (c.kind === 'join' && joinedNames.has(c.text)) return [];
     const join = c.kind === 'name' ? joins.get(c.text) : undefined;
-    if (join) return [{ text: `${join.text} is a name (one word)`, corrections: [c, join] }];
+    if (join) return [{ text: `${join.text} is marked as a name (one word)`, corrections: [c, join] }];
     return [{ text: describeCorrection(c), corrections: [c] }];
   });
 }
@@ -100,7 +100,7 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
   }, [resting]);
 
   if (!canSuggestNames(lang)) {
-    return <p class="hint">Turn on the Chinese word analyser above to find the names in this book.</p>;
+    return <p class="hint">Turn on Chinese word data above first so the app can scan this book for names.</p>;
   }
 
   function start(): void {
@@ -119,7 +119,7 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
       .catch(() => {
         if (current.signal.aborted) return;
         setSearch({ kind: 'idle' });
-        setAnnouncement('The search for names stopped');
+        setAnnouncement('Stopped searching for names.');
       });
   }
 
@@ -141,14 +141,14 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
     );
   }
   if (search.kind === 'running') {
-    return withAnnouncement(<p class="hint">Looking through the book... {Math.round(search.progress * 100)}%</p>);
+    return withAnnouncement(<p class="hint">Scanning the book for names… {Math.round(search.progress * 100)}%</p>);
   }
 
   const { names, rejected } = search;
   if (names.length === 0) return withAnnouncement(<p class="hint">No likely names found.</p>);
   const { joins, names: named } = correctionsOf(lang);
   const open = names.filter((name) => !rejected.has(name.text) && !(joins.includes(name.text) && named.includes(name.text)));
-  if (open.length === 0) return withAnnouncement(<p class="hint">No more names to check.</p>);
+  if (open.length === 0) return withAnnouncement(<p class="hint">You have checked every likely name.</p>);
 
   function reject(text: string): void {
     if (resting) return;
@@ -166,14 +166,14 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
 
   return withAnnouncement(
     <div class="names">
-      <p class="hint">These appear often and look like names. Check each one: some are ordinary words.</p>
+      <p class="hint">These words appear often and look like character or place names. Check each one—some may be ordinary words.</p>
       <ul class="names-list">
         {open.slice(0, SHOWN).map((name) => (
           <li class="names-row" key={name.text}>
             <div class="names-text">
               <span class="names-word">
                 <span lang={lang}>{name.text}</span>
-                {`, ${name.count} times`}
+                {` (appears ${name.count} times)`}
               </span>
               <span class="names-sample" lang={lang}>
                 {name.sample}

@@ -32,7 +32,7 @@ Development commands are listed under [Development](#development).
 - **Tap** a word to move it along unknown, learning, known and back. **Long-press** it (or right-click with a mouse) to open its definition.
 - **Contents** (the toolbar's ☰ Contents) lists the chapters and jumps to one. A slider in the panel goes to any section.
 - **Mark known** marks every unknown word in the chapter on screen as known. Words set to learning stay as they are. A message with an Undo button follows. In a file that holds several chapters, only the one on screen is marked, and the message names it.
-- **Focus mode** (the F key, or ◉ Focus under More) hides the header and toolbars. On a phone, a book opens in focus mode, and ☰ Menu brings the toolbar back.
+- **Focus mode** (the F key, or ◉ Focus under More) hides the header and toolbars. On a phone, a book opens in focus mode, and ☰ Exit focus brings the toolbar back.
 - **Vertical text**: Settings > Reading > vertical text shows Japanese and Chinese books that the publisher set in vertical lines the same way. The page then scrolls sideways, from right to left. With the setting off, these books are shown in horizontal lines.
 - **Review mode** (▶ Review, or Tab) outlines one highlighted word of the chapter at a time. Grade it with 1, 2 or 3, or with the buttons at the bottom of the screen on a phone. Words you already know are skipped.
 - **Keyboard shortcuts**: press `?`, or open Help in the app, for the full list. It is generated from the same table that handles the keys.
@@ -72,7 +72,7 @@ Definitions come from the English Wiktionary. When the word as written has no en
 - **Other forms of the word**, at most three, looked up at once (see `src/dictionary/fallback-forms.ts`). Arabic without vowel marks, without the prefixes و and ف, and without the article; German with a capital letter; Korean without a trailing particle (해리는 becomes 해리); Norwegian, Danish and Swedish without common noun, verb and adjective endings.
 - **Pointers**: a Chinese or Japanese page that says "see" another spelling (电话 to 電話) is followed.
 - **Inflected forms of Wiktionary entries**: an entry that is a form of another word shows the dictionary form, and the definitions of that form.
-- **Search**: for Russian, Hindi, Finnish and Turkish, a word with no entry is searched for in Wiktionary's index of inflection tables, so that маленьком shows маленький. The popup then says "Dictionary form found by search". The search was right for 12 to 19 of 20 missed forms in these languages and wrong for at most one; it found nothing useful for Norwegian, German and Arabic and is off there (`SEARCH_LANGUAGES` in `src/dictionary/wiktionary-search.ts`).
+- **Search**: for Russian, Hindi, Finnish and Turkish, a word with no entry is searched for in Wiktionary's index of inflection tables, so that маленьком shows маленький. The popup then says "Matched from a related word form—double-check that this is the right meaning". The search was right for 12 to 19 of 20 missed forms in these languages and wrong for at most one; it found nothing useful for Norwegian, German and Arabic and is off there (`SEARCH_LANGUAGES` in `src/dictionary/wiktionary-search.ts`).
 - **Compounds**: for Norwegian, Danish, Swedish and German, a word with no entry at all is cut into two words that have entries (krigsakademiet into krig and akademi), and both are shown.
 
 Each of these steps costs requests, so a word with no entry takes longer to answer than one with an entry. Definitions are kept in the browser, so a word looked up once is shown without a network afterwards. You can replace Wiktionary with another dictionary for a language (see Dictionary setup).
@@ -102,7 +102,7 @@ Some browsers do not let a page store anything: private windows in some browsers
 
 For Japanese, Korean and Chinese, hilight can download a word analyser: a dictionary that runs in your browser (WebAssembly) and splits text into words. In Japanese it joins a verb or adjective with its endings (食べなかった is one word, saved as 食べる). In Korean it joins a word with the particles and endings attached to it. In Chinese it splits text by dictionary words and shows pinyin and a short definition without a network request. Without an analyser, text is split by the browser's `Intl.Segmenter`.
 
-The downloads are 17.8 MB for Japanese, 37.6 MB for Korean and 12.4 MB for Chinese. Nothing is downloaded until you agree: the app asks the first time you open a book in one of these languages. The file is kept in the browser's cache storage, and **Settings > Word analysis** shows whether it is on your device and has a **Remove data** button that deletes it.
+The downloads are 17.8 MB for Japanese, 37.6 MB for Korean and 12.4 MB for Chinese. Nothing is downloaded until you agree: the app asks the first time you open a book in one of these languages. The file is kept in the browser's cache storage, and **Settings > Word data** shows whether it is on your device and has a **Remove data** button that deletes it.
 
 Credits and licences:
 
@@ -121,7 +121,7 @@ After the first visit, hilight opens without a network. A service worker keeps t
 - definitions you have looked up before
 - word analysers you have downloaded
 
-What needs a network: looking up a word for the first time (the popup says "Could not connect"), and downloading a word analyser. The font falls back to the system font if the browser has not kept Inter.
+What needs a network: looking up a word for the first time (the popup says "Could not connect to the dictionary"), and downloading a word analyser. The font falls back to the system font if the browser has not kept Inter.
 
 A new version is fetched in the background on a visit with a network, and is used from the next time hilight is opened after all its tabs were closed.
 
@@ -135,7 +135,7 @@ Your site will be at `https://<username>.github.io/hilight/`.
 
 ## Dictionary setup
 
-Definitions come from [Wiktionary](https://en.wiktionary.org/), which gives definitions in English for words of many languages. To use another dictionary for a language, click the gear icon, choose **Custom URL**, and enter a URL template with `{word}` (and optionally `{lang}`) as placeholders:
+Definitions come from [Wiktionary](https://en.wiktionary.org/), which gives definitions in English for words of many languages. To use another dictionary for a language, click the gear icon, choose **Custom web link**, and enter a URL template with `{word}` (and optionally `{lang}`) as placeholders:
 
 ```
 https://api.example.com/{lang}/{word}
@@ -163,7 +163,7 @@ Book content is untrusted: chapters go through [DOMPurify](https://github.com/cu
 ## Limits
 
 - Definitions come from the English Wiktionary. A word it does not have, or a language it covers thinly, shows that no definition was found. A custom dictionary URL can fill the gap.
-- A word analyser holds 75 to 300 MB of memory while it is in use (Chinese about 75 MB, Japanese about 115 MB, Korean about 300 MB). On an older phone, the Korean analyser can be too much, and the app warns before it is downloaded. **Settings > Word analysis** turns an analyser off and releases the memory.
+- A word analyser holds 75 to 300 MB of memory while it is in use (Chinese about 75 MB, Japanese about 115 MB, Korean about 300 MB). On an older phone, the Korean analyser can be too much, and the app warns before it is downloaded. **Settings > Word data** turns an analyser off and releases the memory.
 - The first lookup of a word, and the download of a word analyser, need a network.
 - A book's own page layout is not applied: a chapter is shown as one scrolling page.
 - Name suggestions exist for Chinese only. In other languages, a name is set aside by hand with **This is a name**.

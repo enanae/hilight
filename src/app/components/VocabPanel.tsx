@@ -16,7 +16,7 @@ import { correctionsOf, openCorrectionSettings } from '../corrections';
 import { BackupError, describeRestore, makeBackup, NOT_A_BACKUP, restoreBackup } from '../backup';
 import { useFocusReturn } from '../focus';
 import { suggestsNames } from '../names';
-import { language, panel, showError, showNotice, showUndo, vocabularyVersion, wordSplitting } from '../state';
+import { language, languageName, panel, showError, showNotice, showUndo, vocabularyVersion, wordSplitting } from '../state';
 import { WordDetail } from './vocab/WordDetail';
 import { WordList } from './vocab/WordList';
 
@@ -35,9 +35,9 @@ type Filter = 'all' | Level;
 /** The status filters: a name over the number of words listed with it; `mark` is the words' mark on the name. */
 const FILTERS: { value: Filter; name: string; mark: string; title: string }[] = [
   { value: 'all', name: 'All', mark: '', title: 'Show all words' },
-  { value: 0, name: 'Unknown', mark: 'word-mark-unknown', title: 'Unknown words (only with “In this book”)' },
-  { value: 1, name: 'Learning', mark: 'word-mark-learning', title: 'Words you are learning' },
-  { value: 2, name: 'Known', mark: '', title: 'Words you know' },
+  { value: 0, name: 'Unknown', mark: 'word-mark-unknown', title: 'Unknown words (only shown when “In this book” is checked)' },
+  { value: 1, name: 'Learning', mark: 'word-mark-learning', title: 'Words you are currently learning' },
+  { value: 2, name: 'Known', mark: '', title: 'Words you already know' },
 ];
 
 /** How long "Forget all" waits for its confirmation. */
@@ -183,7 +183,7 @@ export function VocabPanel(): JSX.Element {
       return await vocabulary.set(lang, entries);
     } catch (error) {
       console.error('[vocab] saving levels failed:', error);
-      showError('Could not save the change.');
+      showError('Could not save that change. Please try again.');
       return [];
     }
   }
@@ -207,14 +207,15 @@ export function VocabPanel(): JSX.Element {
     const entries = group.words.filter((w) => w.level !== level).map((w) => ({ word: w.word, level }));
     if (entries.length === 0) return;
     pin(entries);
-    void setLevels(entries, (n) => `Marked ${n} words`);
+    const status = level === 2 ? 'known' : level === 1 ? 'learning' : 'unknown';
+    void setLevels(entries, (n) => `Marked ${n} ${n === 1 ? 'word' : 'words'} as ${status}`);
   }
 
   function forget(inBookOnly: boolean): void {
     setConfirming(false);
     const saved = vocabulary.saved(lang).filter((w) => !inBookOnly || bookWords?.has(w.word));
     const entries = saved.map((w) => ({ word: w.word, level: 0 as const }));
-    setLevels(entries, (n) => (inBookOnly ? `Forgot ${n} words in book` : `Forgot ${n} words`));
+    setLevels(entries, (n) => `Set ${formatCount(n)} ${n === 1 ? 'word' : 'words'}${inBookOnly ? ' in this book' : ''} back to unknown`);
   }
 
   function rememberLemma(word: string, lemma: string | null): void {
@@ -233,7 +234,7 @@ export function VocabPanel(): JSX.Element {
       URL.revokeObjectURL(url);
     } catch (error) {
       console.error('[vocab] backup failed:', error);
-      showError('Could not make the backup.');
+      showError('Could not create the backup file.');
     }
   }
 
@@ -252,7 +253,7 @@ export function VocabPanel(): JSX.Element {
       if (error instanceof BackupError) showError(error.message);
       else {
         console.error('[vocab] import failed:', error);
-        showError('Could not restore the file.');
+        showError('Could not restore that file. Nothing in your vocabulary was changed.');
       }
     }
     input.value = '';
@@ -267,8 +268,11 @@ export function VocabPanel(): JSX.Element {
 
   let status = '';
   if (!book) status = 'No book open';
-  else if (scan && !scan.words) status = scan.progress > 0 ? `${Math.round(scan.progress * 100)}%` : 'Scanning…';
-  else if (scan?.words) status = scan.words.size > 0 ? `${formatCount(scan.words.size)} unique in book` : 'Scan found no words';
+  else if (scan && !scan.words) status = scan.progress > 0 ? `Scanning ${Math.round(scan.progress * 100)}%` : 'Scanning book…';
+  else if (scan?.words) {
+    const n = scan.words.size;
+    status = n > 0 ? `${formatCount(n)} unique ${n === 1 ? 'word' : 'words'}` : 'No words found';
+  }
 
   return (
     <div
@@ -294,7 +298,7 @@ export function VocabPanel(): JSX.Element {
           value={search}
           onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
         />
-        <div class="segmented vocab-level-btns" role="group" aria-label="Status">
+        <div class="segmented vocab-level-btns" role="group" aria-label="Filter by word status">
           {FILTERS.map((f) => (
             <button
               type="button"
@@ -343,7 +347,7 @@ export function VocabPanel(): JSX.Element {
               <option value="alphabetical">A to Z</option>
             </select>
           )}
-          <span class="vocab-scan-status" title="Different words in the whole book, whatever the filters">
+          <span class="vocab-scan-status" title="Total unique words in this book">
             {status}
           </span>
         </div>
@@ -368,21 +372,21 @@ export function VocabPanel(): JSX.Element {
             />
             {groups.length > limit && (
               <button type="button" class="vb-show-more" onClick={() => setLimit(limit + PAGE)}>
-                Show more ({formatCount(groups.length - limit)} left)
+                Show more ({formatCount(groups.length - limit)} remaining)
               </button>
             )}
           </>
         )}
       </div>
-      <div class="vocab-summary" title="Words listed with the current filters">
+      <div class="vocab-summary" title="Words matching your current filters">
         {visible.length > 0 &&
-          `${formatCount(visible.length)} word${visible.length === 1 ? '' : 's'}` +
+          `Showing ${formatCount(visible.length)} word${visible.length === 1 ? '' : 's'}` +
             (groupCount > 0 ? ` · ${formatCount(groupCount)} group${groupCount === 1 ? '' : 's'}` : '')}
       </div>
       {(names.length > 0 || findNames) && (
         <div class="vocab-names-row">
           {names.length > 0 && (
-            <button type="button" class="vb-show-more vocab-names-btn" title="Show the names in Settings, under Word corrections" onClick={openCorrectionSettings}>
+            <button type="button" class="vb-show-more vocab-names-btn" title="View or undo ignored names in Settings → Word corrections" onClick={openCorrectionSettings}>
               {formatCount(names.length)} {names.length === 1 ? 'name' : 'names'} set aside
             </button>
           )}
@@ -390,7 +394,7 @@ export function VocabPanel(): JSX.Element {
             <button
               type="button"
               class="vb-show-more vocab-find-names-btn"
-              title="Open Settings at Word corrections, where the book's likely names can be listed and confirmed"
+              title="Open Settings → Word corrections to scan this book for character and place names"
               onClick={openCorrectionSettings}
             >
               Find names in this book
@@ -402,7 +406,7 @@ export function VocabPanel(): JSX.Element {
         <button
           type="button"
           class="btn-secondary vocab-mark-page-btn"
-          title={`Mark every unknown word in the current ${noun} as known; words you are learning stay (K)`}
+          title={`Mark every unknown word in this ${noun} as known—words you are learning stay untouched (K)`}
           disabled={!book}
           onClick={() => markChapterKnown()}
         >
@@ -413,7 +417,7 @@ export function VocabPanel(): JSX.Element {
         <button
           type="button"
           class="btn-secondary vocab-export-btn"
-          title="Save all your words, corrections and settings to a file"
+          title="Save all your words, corrections, and settings to a backup file"
           onClick={() => void exportWords()}
         >
           <Icon name="back-up" /> Back up
@@ -421,7 +425,7 @@ export function VocabPanel(): JSX.Element {
         <button
           type="button"
           class="btn-secondary vocab-import-btn"
-          title="Restore a backup or import a word list"
+          title="Restore a backup file or import a plain list of words"
           onClick={() => importInput.current?.click()}
         >
           <Icon name="import" /> Import
@@ -429,7 +433,7 @@ export function VocabPanel(): JSX.Element {
         <input
           ref={importInput}
           type="file"
-          aria-label="Backup or word list to import"
+          aria-label="Choose a backup or word list file to import"
           class="vocab-import-input"
           accept=".json"
           hidden
@@ -462,7 +466,7 @@ interface ForgetRowProps {
 
 /**
  * The two Forget buttons, apart from the rest under a line. "Forget all" asks
- * first, in place: "Forget all 1,534 words?" with Yes and Cancel, until an
+ * first, in place: "Set all 1,534 words back to unknown?" with Yes and Cancel, until an
  * answer or for a few seconds. The focus goes to Cancel while it asks, and
  * back to "Forget all" after.
  */
@@ -483,7 +487,7 @@ function ForgetRow(props: ForgetRowProps): JSX.Element {
       {props.confirming ? (
         <>
           <span class="vocab-forget-question" role="status">
-            Forget all {words}?
+            Set all {words} back to unknown?
           </span>
           <button type="button" class="btn-danger vocab-forget-btn vocab-forget-yes" onClick={props.onForgetAll}>
             Yes, forget
@@ -497,7 +501,7 @@ function ForgetRow(props: ForgetRowProps): JSX.Element {
           <button
             type="button"
             class="btn-danger vocab-forget-btn"
-            title="Forget saved words that appear in the current book"
+            title="Set all saved words from this book back to unknown"
             disabled={props.inBookDisabled}
             onClick={props.onForgetInBook}
           >
@@ -506,7 +510,7 @@ function ForgetRow(props: ForgetRowProps): JSX.Element {
           <button
             type="button"
             class="btn-danger vocab-forget-btn vocab-forget-all"
-            title="Forget all saved words for this language"
+            title={`Set all saved words in ${languageName(language.value)} back to unknown`}
             disabled={props.saved === 0}
             onClick={props.onAsk}
           >
@@ -520,13 +524,13 @@ function ForgetRow(props: ForgetRowProps): JSX.Element {
 
 /** Why the list is empty. */
 function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter: Filter, query: string): JSX.Element | string {
-  if (inBook && scan && !scan.words) return 'Scanning the book…';
+  if (inBook && scan && !scan.words) return 'Reading through the book to list its words…';
   if (inBook && total === 0) {
     return (
       <>
-        The book scan found no words.
+        No readable words were found in this book.
         <br />
-        Uncheck “In this book” to see all saved words.
+        Uncheck “In this book” above to see all your saved words.
       </>
     );
   }
@@ -535,11 +539,11 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
       <>
         No vocabulary saved yet.
         <br />
-        Tap words while reading to build your list.
+        Tap words while reading to mark them as learning or known.
       </>
     );
   }
-  if (filter === 0 && !inBook) return 'Unknown words are only listed with “In this book” checked.';
-  if (query) return `No words matching “${query}” in the current filter.`;
+  if (filter === 0 && !inBook) return 'Unknown words are not saved in your vocabulary list. Check “In this book” above to browse unknown words from this book.';
+  if (query) return `No words matching “${query}” in this filter.`;
   return 'No words match the current filters.';
 }

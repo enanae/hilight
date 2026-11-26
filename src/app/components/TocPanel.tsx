@@ -1,5 +1,4 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { sectionNoun } from '../../reader/reader';
 import { reader } from '../actions';
 import { useFocusReturn } from '../focus';
 import { panel } from '../state';
@@ -70,7 +69,7 @@ export function TocPanel() {
     >
       <div class="toc-header" dir={rtl ? 'ltr' : undefined}>
         <h2 id="toc-panel-title" class="panel-title">Contents</h2>
-        <button type="button" class="toolbar-btn" aria-label="Close table of contents" onClick={() => (panel.value = null)}>
+        <button type="button" class="toolbar-btn" aria-label="Close contents" onClick={() => (panel.value = null)}>
           <Icon name="close" />
         </button>
       </div>
@@ -112,9 +111,9 @@ function SectionSlider({ book }: { book: Book }) {
     <label class="toc-slider">
       {/* The label is the interface's, left to right; the slider itself follows the panel's direction. */}
       <span class="toc-slider-label" dir="ltr">
-        Go to a {sectionNoun(book)}
+        Jump through book
         <output>
-          {shown} / {book.sectionCount}
+          File {shown} of {book.sectionCount}
         </output>
       </span>
       <input
@@ -228,7 +227,7 @@ function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle, 
                   type="button"
                   class="toc-toggle"
                   aria-expanded={isOpen}
-                  aria-label={`Entries under ${label}`}
+                  aria-label={`Subsections under ${label}`}
                   onClick={() => toggle(key)}
                 >
                   <Icon name="chevron-right" size={16} />

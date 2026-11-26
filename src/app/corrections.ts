@@ -146,17 +146,17 @@ export function correctionList(language: string): Correction[] {
   return toList(correctionsOf(language));
 }
 
-/** "骆闻舟 is one word", "대학생이 is split into 대학생 + 이", "팔을 is looked up as 팔", "albus is a name". */
+/** "骆闻舟 is treated as one word", "대학생이 is split into 대학생 + 이", "팔을 is looked up as 팔", "albus is marked as a name". */
 export function describeCorrection(correction: Correction): string {
   switch (correction.kind) {
     case 'join':
-      return `${correction.text} is one word`;
+      return `${correction.text} is treated as one word`;
     case 'split':
       return `${correction.text} is split into ${correction.parts.join(' + ')}`;
     case 'form':
       return `${correction.printed} is looked up as ${correction.form}`;
     case 'name':
-      return `${correction.text} is a name`;
+      return `${correction.text} is marked as a name`;
   }
 }
 
@@ -242,7 +242,7 @@ export function joinWords(language: string, text: string, { quiet = false } = {}
   const joined = normalizeWord(text, language);
   if (!joined) return;
   const current = correctionList(language);
-  const message = `${joined} is now one word`;
+  const message = `${joined} is now treated as one word`;
   const split = current.find((c) => c.kind === 'split' && c.text === joined);
   if (split) {
     change(language, { removed: [split], added: [] }, message, quiet);
@@ -260,7 +260,7 @@ export function splitWord(language: string, text: string, parts: string[]): void
   const current = correctionList(language);
   const join = current.find((c) => c.kind === 'join' && c.text === whole);
   if (join) {
-    change(language, { removed: [join], added: [] }, `${whole} is no longer one word`);
+    change(language, { removed: [join], added: [] }, `${whole} is no longer treated as one word`);
     return;
   }
   const replaced = current.filter((c) => c.kind === 'split' && c.text === whole);
@@ -282,27 +282,28 @@ export function setDictionaryForm(language: string, printed: string, form: strin
   change(language, { removed, added: [{ kind: 'form', printed: word, form: lemma }] }, `${word} is now looked up as ${lemma}`);
 }
 
+/** The popup's Undo of the correction a word came from; the message says which kind is gone. */
 export function removeCorrection(language: string, correction: Correction): void {
-  removeCorrections(language, [correction]);
+  const message =
+    correction.kind === 'join'
+      ? `${correction.text} is no longer treated as one word`
+      : correction.kind === 'split'
+        ? `${correction.text} is no longer split`
+        : correction.kind === 'form'
+          ? `${correction.printed} is no longer looked up as ${correction.form}`
+          : `${correction.text} is no longer marked as a name`;
+  change(language, { removed: [correction], added: [] }, message);
 }
 
 /**
- * Remove several corrections as one change, with one undo that brings them
- * all back; the message is the first one's ("骆闻舟 is no longer a name" for a
- * name stored with its join, the name first).
+ * Settings' Remove: several corrections as one change, with one undo that
+ * brings them all back; the message names the first one's text ("Removed word
+ * correction for 骆闻舟" for a name stored with its join, the name first).
  */
 export function removeCorrections(language: string, corrections: Correction[]): void {
   const [first] = corrections;
   if (!first) return;
-  const message =
-    first.kind === 'join'
-      ? `${first.text} is no longer one word`
-      : first.kind === 'split'
-        ? `${first.text} is no longer split`
-        : first.kind === 'form'
-          ? `${first.printed} is no longer looked up as ${first.form}`
-          : `${first.text} is no longer a name`;
-  change(language, { removed: corrections, added: [] }, message);
+  change(language, { removed: corrections, added: [] }, `Removed word correction for ${first.kind === 'form' ? first.printed : first.text}`);
 }
 
 /**
@@ -338,11 +339,11 @@ export function shownName(language: string, printed: string, name: string): stri
   return normalizeWord(printed, language) === name ? printed.trim() : name;
 }
 
-/** Keep a word as a name: "Albus is now a name". */
+/** Keep a word as a name: "Albus is now marked as a name". */
 export function addName(language: string, printed: string, key: string): void {
   const name = nameText(language, printed, key);
   if (!name || isName(language, printed, key)) return;
-  change(language, { removed: [], added: [{ kind: 'name', text: name }] }, `${shownName(language, printed, name)} is now a name`);
+  change(language, { removed: [], added: [{ kind: 'name', text: name }] }, `${shownName(language, printed, name)} is now marked as a name`);
 }
 
 /** The word is no longer a name, whichever of its forms made it one. */
@@ -351,7 +352,7 @@ export function removeName(language: string, printed: string, key: string): void
   const first = names[0];
   if (first === undefined) return;
   const removed = names.map((text): Correction => ({ kind: 'name', text }));
-  change(language, { removed, added: [] }, `${shownName(language, printed, first)} is no longer a name`);
+  change(language, { removed, added: [] }, `${shownName(language, printed, first)} is no longer marked as a name`);
 }
 
 /**
@@ -368,7 +369,7 @@ export function joinName(language: string, text: string): void {
   if (!current.some((c) => c.kind === 'join' && c.text === joined)) added.push({ kind: 'join', text: joined });
   if (!current.some((c) => c.kind === 'name' && c.text === joined)) added.push({ kind: 'name', text: joined });
   if (removed.length === 0 && added.length === 0) return;
-  change(language, { removed, added }, `${joined} is now a name`, true);
+  change(language, { removed, added }, `${joined} is now marked as a name`, true);
 }
 
 /**

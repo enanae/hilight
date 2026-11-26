@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { openEpub } from '../../epub/epub';
+import { sectionNoun } from '../../reader/reader';
 import { createSectionView } from '../../reader/section-view';
 import type { Book } from '../../types';
 import { referenceOpen, referenceSplit, showError } from '../state';
@@ -40,10 +41,10 @@ export function ReferencePane() {
         setReference({ kind: 'epub', name: file.name, book: await openEpub(file) });
       } catch (error) {
         console.error('[hilight] could not open reference epub:', error);
-        showError('Failed to load reference file.');
+        showError('Could not open that reference file.');
       }
     } else {
-      showError('Reference pane supports EPUB and PDF files only.');
+      showError('The reference pane only supports epub and PDF files.');
     }
   }
 
@@ -66,7 +67,7 @@ export function ReferencePane() {
       >
         <div class="ref-toolbar">
           <span class="ref-file-name">{reference?.name ?? 'No file open'}</span>
-          <button type="button" class="toolbar-btn" title="Open reference file" onClick={() => fileInput.current?.click()}>
+          <button type="button" class="toolbar-btn" title="Open a reference book or PDF" onClick={() => fileInput.current?.click()}>
             <Icon name="open-book" /> Open
           </button>
           <button
@@ -115,9 +116,9 @@ function DropZone({ onFile, onBrowse }: { onFile(file: File): Promise<void>; onB
         if (file) void onFile(file);
       }}
     >
-      Drop an EPUB or PDF here
+      Drag and drop an epub or PDF here
       <br />
-      or click Open above
+      or select Open above
     </button>
   );
 }
@@ -150,13 +151,13 @@ function ReferenceBook({ book }: { book: Book }) {
     <div ref={scroller} class="ref-scroller">
       {index > 0 && (
         <button type="button" class="ref-chapter-btn" onClick={() => setIndex(index - 1)}>
-          ← Previous chapter
+          ← Previous {sectionNoun(book)}
         </button>
       )}
       <div ref={host} />
       {index < book.sectionCount - 1 && (
         <button type="button" class="ref-chapter-btn" onClick={() => setIndex(index + 1)}>
-          Next chapter →
+          Next {sectionNoun(book)} →
         </button>
       )}
     </div>
@@ -195,7 +196,7 @@ function DragHandle({ dragging, onDragging }: { dragging: boolean; onDragging(dr
       role="separator"
       tabIndex={0}
       aria-orientation="vertical"
-      aria-label="Resize the reference pane"
+      aria-label="Resize reference pane"
       aria-valuemin={MIN_SPLIT * 100}
       aria-valuemax={MAX_SPLIT * 100}
       aria-valuenow={Math.round(referenceSplit.value * 100)}

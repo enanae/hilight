@@ -156,7 +156,7 @@ describe('opening a book', () => {
     expect(toasts.value).toEqual([
       expect.objectContaining({
         kind: 'notice',
-        message: 'This book is tagged English but is written in Korean. Reading it as Korean; change this under Settings.',
+        message: 'This book is written in Korean (listed as English). Change in Settings.',
       }),
     ]);
   });

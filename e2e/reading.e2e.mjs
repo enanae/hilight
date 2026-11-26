@@ -235,8 +235,8 @@ export async function markKnownMarksOnlyTheChapterOnScreen(ctx) {
   await page.clickButton('Mark known', { within: '.reader-toolbar' });
   const toast = await page.waitFor(() => document.querySelector('.undo-toast .toast-message')?.textContent ?? null, { message: 'the undo toast' });
   const after = await snapshot();
-  assert.match(toast, /in El puente as known/, `the toast names the chapter: "${toast}"`);
-  assert.match(toast, /1 learning word kept/, `the toast says the learning word was kept: "${toast}"`);
+  assert.match(toast, /^Marked \d+ words? as known/, `the toast says how many words were marked: "${toast}"`);
+  assert.match(toast, /, 1 learning kept$/, `the toast says the learning word was kept: "${toast}"`);
   assert.deepEqual(after.two, { sombrero: '1', abrigo: '2', bronce: '2' }, 'chapter 2: unknown words known, the learning word kept');
   assert.deepEqual(after.three, Object.fromEntries(ONLY_IN_CHAPTER_THREE.map((w) => [w, '0'])), 'chapter 3, in the same file, untouched');
 

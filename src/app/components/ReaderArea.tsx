@@ -22,14 +22,14 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
   return (
     <div id="reader-area" class={open ? 'reader-area open' : 'reader-area'}>
       <div id="focus-bar" class="focus-bar">
-        <button type="button" id="btn-exit-focus" class="toolbar-btn" title="Show menus (F)" aria-label="Menu" onClick={toggleFocusMode}>
-          <Icon name="menu" /><span class="btn-label">Menu</span>
+        <button type="button" id="btn-exit-focus" class="toolbar-btn" title="Show the full toolbar and bottom bar again (F)" aria-label="Exit focus mode" onClick={toggleFocusMode}>
+          <Icon name="menu" /><span class="btn-label">Exit focus</span>
         </button>
         <button
           type="button"
           id="btn-focus-toc"
           class="toolbar-btn"
-          title="Table of contents (T)"
+          title="Contents (T)"
           aria-label="Contents"
           aria-expanded={panel.value === 'toc'}
           aria-controls="toc-panel"
@@ -41,7 +41,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
           type="button"
           id="btn-focus-vocab"
           class="toolbar-btn"
-          title="Vocabulary (V)"
+          title="Browse and manage your vocabulary (V)"
           aria-label="Vocab"
           aria-expanded={panel.value === 'vocab'}
           aria-controls="vocab-panel"
@@ -53,7 +53,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
           type="button"
           id="btn-focus-help"
           class="toolbar-btn"
-          title="Help (?)"
+          title="How to read, review, and use shortcuts (?)"
           aria-label="Help"
           onClick={() => (modal.value = modal.value === 'help' ? null : 'help')}
         >

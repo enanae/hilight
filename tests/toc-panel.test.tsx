@@ -47,7 +47,7 @@ function textbook(): TocItem[] {
 
 const linkButtons = () => [...document.querySelectorAll<HTMLButtonElement>('.toc-link')];
 const current = () => linkButtons().filter((b) => b.getAttribute('aria-current') === 'true');
-const toggleFor = (label: string) => screen.getByRole('button', { name: `Entries under ${label}` });
+const toggleFor = (label: string) => screen.getByRole('button', { name: `Subsections under ${label}` });
 
 const scrollIntoView = vi.fn();
 beforeEach(() => {
@@ -187,7 +187,7 @@ describe('entries that share a section', () => {
     reader.sectionIndex.value = 7;
     panel.value = 'toc';
     render(<TocPanel />);
-    expect(document.querySelector('.toc-slider output')?.textContent).toBe('8 / 10');
+    expect(document.querySelector('.toc-slider output')?.textContent).toBe('File 8 of 10');
     expect(document.querySelector('.toc-slider-entry')?.textContent).toBe('Four');
   });
 });

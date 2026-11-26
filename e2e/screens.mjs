@@ -6,7 +6,7 @@
  *
  *   npm run screens -- [--out <dir>] [--book-es <epub>] [--book-ja <epub>] [--book-zh <epub>] [--book-ar <epub>]
  *                      [--live-dictionary] [--no-fonts] [--reuse] [--only <scene,...>] [--sizes phone,desktop]
- *                      [--theme light|sepia|dark]
+ *                      [--theme light|sepia|dark] [--contrast more|less] [--forced-colors]
  *
  * --out              where to write (default e2e/.artifacts/screens): <out>/phone/, <out>/desktop/, <out>/index.md
  * --book-xx          a real epub for that language's states, read where it is; else the generated test books
@@ -16,6 +16,8 @@
  * --only             only these scenes (see SCENES), for trying one out
  * --sizes            only these sizes
  * --theme            the colour scheme, stored before the app loads; else System, which is light in headless Chrome
+ * --contrast         emulate prefers-contrast (more or less)
+ * --forced-colors    emulate forced-colors: active (Windows high contrast)
  *
  * Google Fonts are let through unless --no-fonts: the real typeface is the point of the review.
  * A state that cannot be reached is skipped and listed with the reason in index.md.
@@ -59,6 +61,8 @@ function parseArgs(argv) {
     else if (arg === '--reuse') options.reuse = true;
     else if (arg === '--only') options.only = value().split(',').map((s) => s.trim()).filter(Boolean);
     else if (arg === '--sizes') options.sizes = value().split(',');
+    else if (arg === '--contrast') options.contrast = value();
+    else if (arg === '--forced-colors') options.forcedColors = true;
     else if (arg === '--theme') {
       options.theme = value();
       if (!['light', 'sepia', 'dark'].includes(options.theme)) throw new Error('--theme: light, sepia or dark');
@@ -232,7 +236,7 @@ async function calm(page) {
     await page.key('Escape');
     await pause(page, 150);
   }
-  if (await page.evaluate(() => document.querySelector('.app.focus-mode') !== null)) await page.clickButton('Menu', { within: '#focus-bar' });
+  if (await page.evaluate(() => document.querySelector('.app.focus-mode') !== null)) await page.clickButton('Exit focus mode', { within: '#focus-bar' });
   if (await page.evaluate(() => document.querySelector('#ref-pane') !== null)) await page.clickButton('Close reference', { within: '#ref-pane' });
 }
 
@@ -440,7 +444,7 @@ const SCENES = [
       await openMenuItem(page, 'Focus');
       await page.waitFor(() => document.querySelector('.app.focus-mode'), { message: 'focus mode' });
       await ctx.capture('focus-mode');
-      await page.clickButton('Menu', { within: '#focus-bar' });
+      await page.clickButton('Exit focus mode', { within: '#focus-bar' });
     },
   },
   {
@@ -697,11 +701,11 @@ const SCENES = [
     async run(page, ctx) {
       await calm(page);
       await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.ja]);
-      await page.waitFor(() => document.querySelector('.modal h2')?.textContent.includes('word splitting'), { timeout: 20_000, message: 'the word data question' });
+      await page.waitFor(() => document.querySelector('.modal h2')?.textContent.includes('word data'), { timeout: 20_000, message: 'the word data question' });
       await settle(page);
       await ctx.capture('word-data-question');
       // The word data comes from the app's own server.
-      await page.clickButton('Download', { within: '.modal' }).catch(() => page.clickButton('Use it', { within: '.modal' }));
+      await page.clickButton('Download and use', { within: '.modal' }).catch(() => page.clickButton('Turn on', { within: '.modal' }));
       ctx.current = 'ja';
       await waitForOpenBook(page);
       const ready = await waitForAnalyser(page);
@@ -740,8 +744,8 @@ const SCENES = [
       }
       await calm(page);
       await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.zh]);
-      await page.waitFor(() => document.querySelector('.modal h2')?.textContent.includes('word splitting'), { timeout: 20_000, message: 'the word data question' });
-      await page.clickButton('Download', { within: '.modal' }).catch(() => page.clickButton('Use it', { within: '.modal' }));
+      await page.waitFor(() => document.querySelector('.modal h2')?.textContent.includes('word data'), { timeout: 20_000, message: 'the word data question' });
+      await page.clickButton('Download and use', { within: '.modal' }).catch(() => page.clickButton('Turn on', { within: '.modal' }));
       ctx.current = 'zh';
       // From the app's own server the download is quick: look for the bar's percentage at once.
       const loading = await page.waitFor(() => document.querySelector('#bottom-bar .stat-analyser')?.textContent ?? null, { timeout: 3000, interval: 20 }).catch(() => null);
@@ -842,7 +846,7 @@ async function waitForAnalyser(page) {
   try {
     await page.waitFor(() => document.querySelector('.stat-analyser') === null && !window.__e2e.busy(), { timeout: ANALYSER_TIMEOUT_MS, interval: 250, message: 'the word data ready' });
     await waitForOpenBook(page);
-    return !(await page.evaluate(() => [...document.querySelectorAll('.notice-toast')].some((n) => n.textContent.includes('Could not load'))));
+    return !(await page.evaluate(() => [...document.querySelectorAll('.notice-toast')].some((n) => /Could not (load|download) .* word data/.test(n.textContent))));
   } catch {
     return false;
   }
@@ -993,6 +997,13 @@ async function main() {
       if (options.theme) {
         const source = `try { localStorage.setItem('hilight-theme', ${JSON.stringify(options.theme)}); } catch (e) {}`;
         await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
+      }
+      // The whole list replaces the one Page.init set, so reduced motion is named again.
+      if (options.contrast || options.forcedColors) {
+        const features = [{ name: 'prefers-reduced-motion', value: 'reduce' }];
+        if (options.contrast) features.push({ name: 'prefers-contrast', value: options.contrast });
+        if (options.forcedColors) features.push({ name: 'forced-colors', value: 'active' });
+        await page.session.send('Emulation.setEmulatedMedia', { features });
       }
       return page;
     };

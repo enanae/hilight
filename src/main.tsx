@@ -17,7 +17,7 @@ registerServiceWorker();
 // The one place that reports failed async work; handlers do not catch their own errors.
 window.addEventListener('unhandledrejection', (event) => {
   console.error('[hilight] unhandled async error:', event.reason);
-  showError('Something went wrong. Check the console for details.');
+  showError('Something went wrong. Please try again.');
 });
 
 // Keep the reading position, so that a reload reopens the book where it was left. Phones hide a page more

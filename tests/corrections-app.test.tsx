@@ -48,10 +48,10 @@ describe('Fix this word', () => {
     const [luo] = page('<p><span class="hl-word" data-word="骆">骆</span><span class="hl-word" data-word="闻">闻</span>说</p>');
     const popup = await fix(luo!);
     expect(popup.queryByRole('button', { name: /Join with previous/ })).toBeNull();
-    fireEvent.click(popup.getByRole('button', { name: 'Join with next: 骆闻' }));
+    fireEvent.click(popup.getByRole('button', { name: 'Join with next word: 骆闻' }));
     expect(corrections.value.zh?.joins).toEqual(['骆闻']);
     expect(definition.value).toBeNull();
-    expect(toasts.value.at(-1)?.message).toBe('骆闻 is now one word');
+    expect(toasts.value.at(-1)?.message).toBe('骆闻 is now treated as one word');
   });
 
   it('offers a join across a single space but not across other text or into the next block', async () => {
@@ -60,7 +60,7 @@ describe('Fix this word', () => {
       '<p><span class="hl-word" data-word="ice">Ice</span> <span class="hl-word" data-word="cream">cream</span>, <span class="hl-word" data-word="please">please</span></p><p><span class="hl-word" data-word="next">Next</span></p>',
     );
     const popup = await fix(cream!);
-    expect(popup.getByRole('button', { name: 'Join with previous: Ice cream' })).toBeTruthy();
+    expect(popup.getByRole('button', { name: 'Join with previous word: Ice cream' })).toBeTruthy();
     expect(popup.queryByRole('button', { name: /Join with next/ })).toBeNull();
   });
 
@@ -70,7 +70,7 @@ describe('Fix this word', () => {
       '<p><span class="hl-word" data-word="once">Once</span> <b><span class="hl-word" data-word="up">U</span></b><span class="hl-word" data-word="up" data-cont="">p</span><span class="hl-word" data-word="day">day</span></p>',
     );
     const popup = await fix(day!);
-    expect(popup.getByRole('button', { name: 'Join with previous: Upday' })).toBeTruthy();
+    expect(popup.getByRole('button', { name: 'Join with previous word: Upday' })).toBeTruthy();
   });
 
   it('splits a word where the reader tapped the gaps', async () => {
@@ -79,7 +79,7 @@ describe('Fix this word', () => {
     const popup = await fix(word!);
     const splitHere = popup.getByRole<HTMLButtonElement>('button', { name: 'Split here' });
     expect(splitHere.disabled).toBe(true);
-    const gap = popup.getByRole('button', { name: 'Cut between 생 and 이' });
+    const gap = popup.getByRole('button', { name: 'Split between 생 and 이' });
     fireEvent.click(gap);
     expect(gap.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(splitHere);
@@ -112,7 +112,7 @@ describe('Fix this word', () => {
     joinWords('zh', '骆闻舟');
     const [name] = page('<p><span class="hl-word" data-word="骆闻舟">骆闻舟</span>说</p>');
     const popup = await fix(name!);
-    fireEvent.click(popup.getByRole('button', { name: 'Undo: 骆闻舟 as one word' }));
+    fireEvent.click(popup.getByRole('button', { name: 'Undo: 骆闻舟 is treated as one word' }));
     expect(corrections.value.zh).toBeUndefined();
   });
 
@@ -122,7 +122,7 @@ describe('Fix this word', () => {
     splitWord('ko', '대학생이', ['대학생', '이']);
     const [, i] = page('<p><span class="hl-word" data-word="대학생">대학생</span><span class="hl-word" data-word="이">이</span> 왔다</p>');
     const popup = await fix(i!);
-    expect(popup.getByRole('button', { name: 'Undo: 대학생이 split into 대학생 + 이' })).toBeTruthy();
+    expect(popup.getByRole('button', { name: 'Undo: 대학생이 is split into 대학생 + 이' })).toBeTruthy();
   });
 
   it('sets a word aside as a name, closes the popup, and offers to undo it there next time', async () => {
@@ -132,14 +132,14 @@ describe('Fix this word', () => {
     fireEvent.click(popup.getByRole('button', { name: 'This is a name' }));
     expect(corrections.value.en?.names).toEqual(['albus']);
     expect(definition.value).toBeNull();
-    expect(toasts.value.at(-1)?.message).toBe('Albus is now a name');
+    expect(toasts.value.at(-1)?.message).toBe('Albus is now marked as a name');
     cleanup();
     const [again] = page('<p><span class="hl-word" data-word="albus" data-name="">Albus</span> said</p>');
     const next = await fix(again!);
     expect(next.queryByRole('button', { name: 'This is a name' })).toBeNull();
     fireEvent.click(next.getByRole('button', { name: 'Undo: Albus is a name' }));
     expect(corrections.value.en).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('Albus is no longer a name');
+    expect(toasts.value.at(-1)?.message).toBe('Albus is no longer marked as a name');
   });
 
   it('offers "This is a name" under "No definition found", and only there', async () => {
@@ -148,14 +148,14 @@ describe('Fix this word', () => {
     render(<DefinitionPopup />);
     act(() => defineWord(albus!));
     const popup = within(await screen.findByRole('dialog'));
-    await popup.findByText(/No definition found/);
+    await popup.findByText(/No definition found for/);
     expect(popup.getAllByRole('button', { name: 'This is a name' })).toHaveLength(1);
     expect(popup.getByRole('button', { name: 'This is a name' }).previousElementSibling?.textContent).toContain('No definition found');
     fireEvent.click(popup.getByRole('button', { name: 'This is a name' }));
     expect(corrections.value.en?.names).toEqual(['albus']);
   });
 
-  it('offers "Name" beside "Fix this word" when a definition was found, without opening the fix controls', async () => {
+  it('offers "This is a name" beside "Fix this word" when a definition was found, without opening the fix controls', async () => {
     language.value = 'en';
     lookupWord.mockResolvedValueOnce({ ok: true, entry: { word: 'hope', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'a wish' }] } });
     const [hope] = page('<p><span class="hl-word" data-word="hope">Hope</span> said</p>');
@@ -164,7 +164,8 @@ describe('Fix this word', () => {
     const popup = within(await screen.findByRole('dialog'));
     await popup.findByText('a wish');
     const name = popup.getByRole('button', { name: 'This is a name' });
-    expect(name.textContent).toBe('Name');
+    expect(name.textContent).toBe('This is a name');
+    expect(name.title).toBe('Ignore this word as a person or place name');
     expect(popup.getByRole('button', { name: 'Fix this word' }).getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(name);
     expect(corrections.value.en?.names).toEqual(['hope']);
@@ -177,7 +178,7 @@ describe('Fix this word', () => {
     const popup = await fix(harry!);
     fireEvent.click(popup.getByRole('button', { name: 'This is a name' }));
     expect(corrections.value.ko?.names).toEqual(['해리']);
-    expect(toasts.value.at(-1)?.message).toBe('해리 is now a name');
+    expect(toasts.value.at(-1)?.message).toBe('해리 is now marked as a name');
   });
 });
 
@@ -193,7 +194,7 @@ describe('Word corrections in Settings', () => {
     openCorrectionSettings();
     expect(modal.value).toBe('settings');
     render(<CorrectionSettings />);
-    expect(screen.getByRole('button', { name: 'Remove: albus is a name' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Remove correction: albus is marked as a name' })).toBeTruthy();
     expect(scrolled).toHaveBeenCalledTimes(1);
     cleanup();
     // Opened another way: no scrolling.
@@ -217,12 +218,12 @@ describe('Word corrections in Settings', () => {
     render(<CorrectionSettings />);
     expect(screen.getByRole('heading', { name: 'Word corrections' })).toBeTruthy();
     expect(screen.getAllByRole('listitem').map((item) => item.querySelector('.correction-text')?.textContent)).toEqual([
-      '대학 생활 is one word',
+      '대학 생활 is treated as one word',
       '팔을 is looked up as 팔',
     ]);
-    fireEvent.click(screen.getByRole('button', { name: 'Remove: 팔을 is looked up as 팔' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove correction: 팔을 is looked up as 팔' }));
     expect(corrections.value.ko?.forms).toEqual([]);
     expect(screen.queryByText('팔을 is looked up as 팔')).toBeNull();
-    expect(toasts.value.at(-1)?.message).toBe('팔을 is no longer looked up as 팔');
+    expect(toasts.value.at(-1)?.message).toBe('Removed word correction for 팔을');
   });
 });

@@ -31,12 +31,12 @@ export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): 
         <Icon name="open-book" size={32} class="upload-icon" />
         <h2 class="upload-headline">Read books in the language you are learning</h2>
         <p class="upload-lead">
-          Open an epub. Tap the words you do not know. hilight keeps track of them and shows a definition on a long-press.
+          Open an epub book. New words start underlined—tap a word as you learn it, and press and hold (or right-click) to look up its meaning.
         </p>
         <button type="button" class="btn-primary upload-browse" onClick={onBrowse}>
           Open an epub
         </button>
-        <p class="upload-drop">or drop the file here</p>
+        <p class="upload-drop">or drag and drop a book file anywhere on this page</p>
         {/* A line as a book shows it: two unknown words, one being learned, the rest known. */}
         <figure class="upload-example">
           <p class="upload-example-text" lang="es">
@@ -44,12 +44,12 @@ export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): 
             <span class="word-mark-unknown">vacía</span>.
           </p>
           <figcaption class="upload-example-caption">
-            <span class="word-mark-unknown">Underlined</span>: unknown. <span class="word-mark-learning">Tinted</span>: learning. Plain:
-            known.
+            <span class="word-mark-unknown">Underlined</span>: unknown · <span class="word-mark-learning">Tinted</span>: learning · Plain:
+            known
           </figcaption>
         </figure>
         <p class="upload-gutenberg">
-          Need an epub? Browse free books at{' '}
+          Don't have a book handy? Browse free epubs at{' '}
           <a href="https://www.gutenberg.org/browse/languages/" target="_blank" rel="noopener">
             Project Gutenberg
           </a>

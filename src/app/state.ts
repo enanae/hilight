@@ -452,10 +452,10 @@ export const actionToast = signal<ActionToast | null>(null);
 // ─── Storage problems (see storage.ts), each said once per page load ─
 
 export const STORAGE_MESSAGES: Record<StorageProblem, string> = {
-  unavailable: 'Your browser is not letting hilight store anything, so words and settings will be forgotten when this page closes.',
-  full: 'Storage is full. New settings may not be kept.',
-  'words-not-saved': 'Could not save your words. They will be kept until this page closes. Back up from the vocabulary panel to keep them.',
-  blocked: 'Close other hilight tabs, then reload, to load your saved words.',
+  unavailable: "Private browsing or browser settings are blocking storage—your progress won't be saved when you close this tab.",
+  full: "Your browser's storage is full, so new changes may not be saved.",
+  'words-not-saved': 'Could not save your words—download a backup in Vocabulary before closing this tab.',
+  blocked: 'Close any other open hilight tabs, then reload this page to load your saved words.',
 };
 
 // Registered here, after the toasts: the reads above may already have reported a problem, which is passed on now.

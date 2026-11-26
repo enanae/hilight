@@ -2,6 +2,8 @@
 
 Read from the files on 2026-11-26 between 11:34 and 11:37 CET, at commit `d3149c2` ("Restyle the interface: popup, icons, buttons, settings, panels") on the branch `rewrite`. Screenshots compared: `npm run screens`, made 2026-11-26 10:20 UTC, light colour scheme. Other people were changing strings while this was written. At 11:37 the working tree already differed from what was read in one place (`contents.title`, noted there). Line numbers refer to the files as read.
 
+The rewrite in `interface_text_rewrite.md` was applied to the app on 2026-11-26, so the "Text" fields below show the wording before that.
+
 This file lists the text only. It does not propose new wording.
 
 ## 1. For the writer

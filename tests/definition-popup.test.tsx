@@ -184,7 +184,7 @@ describe('DefinitionPopup', () => {
     const split = within(popup).getByRole('button', { name: 'Split here' });
     expect(split).toHaveProperty('disabled', true);
     expect(split.getAttribute('aria-describedby') && document.getElementById(split.getAttribute('aria-describedby')!)?.textContent).toBe('Tap a gap first');
-    fireEvent.click(within(popup).getByRole('button', { name: 'Cut between D and u' }));
+    fireEvent.click(within(popup).getByRole('button', { name: 'Split between D and u' }));
     expect(split).toHaveProperty('disabled', false);
     expect(popup.textContent).not.toContain('Tap a gap first');
   });

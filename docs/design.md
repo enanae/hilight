@@ -51,9 +51,11 @@ Marks take no room: no padding, no border. They are drawn with a background grad
 
 A line, a block, nothing, dots, a box: the states differ in shape, not only in colour. A setting lets the reader hide the mark on unknown words, leaving only learning words marked.
 
+The quiet marks stay under WCAG's 3 to 1 for graphics on purpose: the unknown line measures 1.9 (light), 2.2 (sepia) and 3.2 (dark) to 1 against the page, the learning tint 1.2, 1.3 and 2.0 to 1. When the device asks for more contrast (`prefers-contrast: more`) the unknown line is drawn 2 px in `--unknown` (5.7, 5.8 and 6.8 to 1); the learning tint gets a 1.5 px line of `--learning` along its lower edge (5.7, 6.0 and 9.2 to 1 against the page, 4.6 to 1 against the tint); a name's dots take the usual muted colour (5.0, 4.6 and 5.4 to 1); muted text moves halfway toward `--text` and control borders 40 % of the way. In forced colours (Windows high contrast), where tints and gradients are dropped, every mark is a text decoration in a system colour: unknown a solid line in `CanvasText`, learning a double line in `Highlight`, a name dots in `CanvasText`; the pressed word's outline is `CanvasText`, the review focus `Highlight`.
+
 ## Type
 
-Interface: Inter, weights 400 and 600.
+Interface: the device's own interface face (`system-ui`, then -apple-system, Segoe UI, Roboto, Helvetica Neue, Noto Sans), weights 400 and 600: San Francisco on Apple devices, Segoe UI on Windows, Roboto on Android. Nothing is downloaded for it, and it looks the same offline. Titles and headlines are balanced over their lines (`text-wrap: balance`).
 
 | Use | Size / weight / line height |
 |---|---|
@@ -68,7 +70,7 @@ Book text:
 
 | | |
 |---|---|
-| Typeface, Latin, Greek, Cyrillic | Literata, then Georgia |
+| Typeface, Latin, Greek, Cyrillic | Literata, then Georgia. Literata is loaded from Google Fonts with its optical-size axis (opsz 7 to 72) and weights 400 to 700; the browser picks the optical size from the font size (`font-optical-sizing: auto`), so 18 px text gets the cut drawn for 18 px, a little lighter and finer than the 12-point text cut |
 | Japanese | Hiragino Mincho ProN, Yu Mincho, Noto Serif JP |
 | Chinese | Songti SC, Noto Serif SC, Source Han Serif SC |
 | Korean | Noto Serif KR, AppleMyungjo |
@@ -78,6 +80,7 @@ Book text:
 | Measure | 34 em of the reader's base size (about 66 characters), for every script: Arabic's larger text does not widen the column; 36 em for Chinese and Japanese |
 | Alignment | ragged without automatic hyphenation under 600 px (a word stays whole, its mark and target in one piece); justified from 600 px, hyphenating only words of 10 letters or more, at least 4 letters each side of the break; a setting overrides the alignment |
 | Line breaking | Japanese strict (no line starts with ー, a small kana or closing punctuation); Chinese normal, so a closing quote is not pushed to the next line, with closing punctuation allowed to hang at the line's end |
+| Wrapping | headings balanced over their lines (`text-wrap: balance`); paragraphs avoid a lone short word on the last line (`text-wrap: pretty`, in Chrome and Safari), which adds about 5 to 8 ms of layout to a 30,000-word section on a phone-speed CPU |
 | Blank paragraphs | a paragraph that holds only line breaks is not shown; a scene break with a mark in it ("＊") is |
 | Vertical text | 32 px margins at the screen's edges |
 | Chapter banners ("Previous chapter", "Next chapter") | interface face, 12 / 600, muted; about 48 px between the banner and the chapter's heading |

@@ -129,7 +129,7 @@ describe('a backup', () => {
     expect(localStorage.getItem('hilight-lang')).toBe('ko');
 
     expect(summary).toMatchObject({ kind: 'backup', words: 3, languages: 2, corrections: 4, reload: true });
-    expect(describeRestore(summary)).toBe('Restored 3 words in 2 languages, 4 corrections and your settings. Reload to apply the settings.');
+    expect(describeRestore(summary)).toBe('Restored 3 words in 2 languages, 4 corrections and your settings. Reload the page to apply settings.');
     // A second backup of the restored profile holds the same.
     const after = await makeBackup();
     expect({ ...after, created: '' }).toEqual({ ...before, created: '' });
@@ -144,7 +144,7 @@ describe('a backup', () => {
   it('asks for no reload when the language is the one open', async () => {
     const summary = await restoreBackup({ app: 'hilight', backup: 1, words: [], settings: { language: language.value, fontSize: 18 } });
     expect(summary.reload).toBe(false);
-    expect(describeRestore(summary)).toBe('Restored your settings');
+    expect(describeRestore(summary)).toBe('Restored your settings.');
   });
 
   it('drops garbage inside a valid backup and restores the rest', async () => {
@@ -196,10 +196,10 @@ describe('an older word list', () => {
       { nope: true },
     ]);
     expect(summary).toMatchObject({ kind: 'words', words: 2, languages: 2, settings: 0 });
-    expect(describeRestore(summary)).toBe('Imported 2 words');
+    expect(describeRestore(summary)).toBe('Imported 2 words.');
     expect(await saved('fr')).toEqual({ chat: 1 });
-    expect(describeRestore(await restoreBackup([]))).toBe('No words were imported');
-    expect(describeRestore(await restoreBackup([{ language: 'es', word: 'a', level: 1 }]))).toBe('Imported 1 word');
+    expect(describeRestore(await restoreBackup([]))).toBe('No new words were found in that file.');
+    expect(describeRestore(await restoreBackup([{ language: 'es', word: 'a', level: 1 }]))).toBe('Imported 1 word.');
   });
 });
 
@@ -213,7 +213,7 @@ describe('a file that is not a backup', () => {
   );
 
   it('is refused when it comes from a different version', async () => {
-    await expect(restoreBackup({ app: 'hilight', backup: 2 })).rejects.toThrow('different version');
+    await expect(restoreBackup({ app: 'hilight', backup: 2 })).rejects.toThrow('newer or incompatible version');
   });
 });
 
@@ -221,11 +221,11 @@ describe('describeRestore', () => {
   it('names only what the backup held', () => {
     const base = { kind: 'backup', words: 0, languages: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false } as const;
     expect(describeRestore({ ...base, words: 1240, languages: 3, corrections: 14, settings: 2 })).toBe(
-      'Restored 1,240 words in 3 languages, 14 corrections and your settings',
+      'Restored 1,240 words in 3 languages, 14 corrections and your settings.',
     );
-    expect(describeRestore({ ...base, words: 1, languages: 1 })).toBe('Restored 1 word in 1 language');
-    expect(describeRestore({ ...base, corrections: 1 })).toBe('Restored 1 correction');
-    expect(describeRestore(base)).toBe('The backup held nothing to restore');
+    expect(describeRestore({ ...base, words: 1, languages: 1 })).toBe('Restored 1 word in 1 language.');
+    expect(describeRestore({ ...base, corrections: 1 })).toBe('Restored 1 correction.');
+    expect(describeRestore(base)).toBe('Nothing new to restore from this backup.');
   });
 });
 
@@ -242,7 +242,7 @@ describe('restoring corrections and book languages', () => {
     const summary = await restoreBackup(backupWith({ corrections: {} }));
     expect(stored()).toEqual(CORRECTIONS);
     expect(summary.corrections).toBe(0);
-    expect(describeRestore(summary)).toBe('The backup held nothing to restore');
+    expect(describeRestore(summary)).toBe('Nothing new to restore from this backup.');
   });
 
   it('merges per language and per item: a restored item replaces one about the same text, nothing is removed', async () => {
@@ -385,13 +385,11 @@ describe('custom dictionary addresses in a backup', () => {
     expect(localStorage.getItem('hilight-dict-settings')).toBeNull();
     expect(summary.dictionariesSkipped).toBe(true);
     expect(describeRestore(summary)).toBe(
-      'Restored your settings. Custom dictionary addresses in the file were not applied; set them under Settings.',
+      'Restored your settings. Custom dictionary links were skipped—set them in Settings.',
     );
-    expect(describeRestore({ ...summary, settings: 0 })).toBe(
-      'The backup held nothing else to restore. Custom dictionary addresses in the file were not applied; set them under Settings.',
-    );
+    expect(describeRestore({ ...summary, settings: 0 })).toBe('Nothing new to restore from this backup. Custom dictionary links were skipped—set them in Settings.');
     expect(describeRestore({ ...summary, reload: true })).toBe(
-      'Restored your settings. Reload to apply the settings. Custom dictionary addresses in the file were not applied; set them under Settings.',
+      'Restored your settings. Reload the page to apply settings. Custom dictionary links were skipped—set them in Settings.',
     );
   });
 });

@@ -71,7 +71,7 @@ describe('name suggestions in Settings', () => {
     ready = false;
     render(<CorrectionSettings />);
     expect(screen.queryByRole('button', { name: 'Find names in this book' })).toBeNull();
-    expect(screen.getByText('Turn on the Chinese word analyser above to find the names in this book.')).toBeTruthy();
+    expect(screen.getByText('Turn on Chinese word data above first so the app can scan this book for names.')).toBeTruthy();
   });
 
   it('shows progress while it looks, then the names, most frequent first, with a sample each', async () => {
@@ -79,19 +79,19 @@ describe('name suggestions in Settings', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
     expect(suggestNames).toHaveBeenCalledWith(book.value, 'zh', expect.any(Function));
     const region = document.querySelector<HTMLElement>('[aria-live="polite"]')!;
-    expect(screen.getByText('Looking through the book... 0%')).toBeTruthy();
+    expect(screen.getByText('Scanning the book for names… 0%')).toBeTruthy();
     expect(region.textContent).toBe('Looking through the book for names');
     act(() => report(0.5));
-    expect(screen.getByText('Looking through the book... 50%')).toBeTruthy();
+    expect(screen.getByText('Scanning the book for names… 50%')).toBeTruthy();
     // Not every percent is announced: the region is the same element, its text unchanged.
     expect(document.querySelector('[aria-live="polite"]')).toBe(region);
     expect(region.textContent).toBe('Looking through the book for names');
     await act(async () => finish(NAMES));
     expect(document.querySelector('[aria-live="polite"]')).toBe(region);
     expect(region.textContent).toBe('Found 3 likely names');
-    expect(screen.getByText('These appear often and look like names. Check each one: some are ordinary words.')).toBeTruthy();
+    expect(screen.getByText('These words appear often and look like character or place names. Check each one—some may be ordinary words.')).toBeTruthy();
     const rows = [...document.querySelectorAll('.names-row .names-word')].map((row) => row.textContent);
-    expect(rows).toEqual(['骆闻舟, 520 times', '费渡, 280 times', '燕城, 22 times']);
+    expect(rows).toEqual(['骆闻舟 (appears 520 times)', '费渡 (appears 280 times)', '燕城 (appears 22 times)']);
     expect(screen.getByText('…找骆闻舟，让他带人亲自跑一趟…')).toBeTruthy();
   });
 
@@ -103,13 +103,13 @@ describe('name suggestions in Settings', () => {
     expect(toasts.value).toEqual([]);
     expect(screen.queryByRole('button', { name: 'Name: 骆闻舟' })).toBeNull();
     // The join and the name are one row, and its Remove takes out both.
-    expect(screen.getByText('骆闻舟 is a name (one word)')).toBeTruthy();
-    expect(screen.queryByText('骆闻舟 is one word')).toBeNull();
+    expect(screen.getByText('骆闻舟 is marked as a name (one word)')).toBeTruthy();
+    expect(screen.queryByText('骆闻舟 is treated as one word')).toBeNull();
     expect(screen.getByRole('button', { name: 'Name: 费渡' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove: 骆闻舟 is a name (one word)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove correction: 骆闻舟 is marked as a name (one word)' }));
     expect(corrections.value.zh).toBeUndefined();
     // One change, one undo, and the undo brings back both.
-    expect(toasts.value.map((toast) => toast.message)).toEqual(['骆闻舟 is no longer a name']);
+    expect(toasts.value.map((toast) => toast.message)).toEqual(['Removed word correction for 骆闻舟']);
     await act(async () => {
       await toasts.value[0]!.undo?.();
     });

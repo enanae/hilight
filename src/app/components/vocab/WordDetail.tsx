@@ -57,20 +57,20 @@ export function WordDetail({ language, word, book, hasLemma, onLemma }: Props): 
   return (
     <div class="vb-word-detail">
       {result === null ? (
-        <div class="vb-detail-loading">Loading…</div>
+        <div class="vb-detail-loading">Loading definition…</div>
       ) : result.ok ? (
         <Definition entry={result.entry} />
       ) : (
         <div class="vb-detail-empty">
-          {result.reason === 'offline' ? 'Offline: no definition available' : 'No definition available'}
+          {result.reason === 'offline' ? 'You are offline—cannot look up a definition right now' : 'No definition found in the dictionary'}
         </div>
       )}
       {book && (
         <div class="vb-detail-sentences">
           {examples === null ? (
-            <span class="vb-detail-loading">Searching book…</span>
+            <span class="vb-detail-loading">Finding example sentences in this book…</span>
           ) : examples.length === 0 ? (
-            <div class="vb-detail-empty">No examples found in this book</div>
+            <div class="vb-detail-empty">This word does not appear in the current book</div>
           ) : (
             examples.map((sentence) => (
               <div class="vb-sentence" key={sentence}>
@@ -83,7 +83,7 @@ export function WordDetail({ language, word, book, hasLemma, onLemma }: Props): 
       <button
         type="button"
         class="vb-refetch-btn"
-        title="Look the word up again on Wiktionary, ignoring the cache"
+        title="Look this word up online again instead of using the saved definition"
         onClick={() => setAttempt((n) => n + 1)}
       >
         <Icon name="refresh" size={16} /> Re-fetch

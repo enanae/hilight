@@ -205,7 +205,7 @@ describe('stored corrections', () => {
     joinWords('zh', '骆闻舟');
     expect(corrections.value.zh?.joins).toEqual(['骆闻舟']);
     expect(wordSplitting.value).toEqual({ count: count + 2, language: 'zh' });
-    expect(toasts.value.at(-1)?.message).toBe('骆闻舟 is now one word');
+    expect(toasts.value.at(-1)?.message).toBe('骆闻舟 is now treated as one word');
     expect(JSON.parse(localStorage.getItem('hilight-corrections')!)).toEqual({ zh: { joins: ['骆闻舟'], splits: [], forms: [], names: [] } });
     expect((await load()).corrections.value.zh?.joins).toEqual(['骆闻舟']);
   });
@@ -271,7 +271,7 @@ describe('stored corrections', () => {
     joinWords('zh', '骆闻舟');
     splitWord('zh', '骆闻舟', ['骆闻', '舟']);
     expect(corrections.value.zh).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('骆闻舟 is no longer one word');
+    expect(toasts.value.at(-1)?.message).toBe('骆闻舟 is no longer treated as one word');
   });
 
   it('keeps a split only when its parts make the word', async () => {
@@ -293,9 +293,9 @@ describe('stored corrections', () => {
     const { addName, correctionList, corrections, describeCorrection, toasts, tokenize: split } = await load();
     addName('en', 'Albus', 'albus');
     expect(corrections.value.en?.names).toEqual(['albus']);
-    expect(toasts.value.at(-1)?.message).toBe('Albus is now a name');
+    expect(toasts.value.at(-1)?.message).toBe('Albus is now marked as a name');
     expect(split('Albus said', 'en')[0]?.isName).toBe(true);
-    expect(correctionList('en').map(describeCorrection)).toEqual(['albus is a name']);
+    expect(correctionList('en').map(describeCorrection)).toEqual(['albus is marked as a name']);
     expect(JSON.parse(localStorage.getItem('hilight-corrections')!)).toEqual({ en: { joins: [], splits: [], forms: [], names: ['albus'] } });
     await toasts.value.find((t) => t.kind === 'undo')!.undo!();
     expect(corrections.value.en).toBeUndefined();
@@ -307,18 +307,26 @@ describe('stored corrections', () => {
     expect(nameText('ko', '서연', '서다')).toBe('서연');
     addName('ko', '해리는', '해리');
     expect(corrections.value.ko?.names).toEqual(['해리']);
-    expect(toasts.value.at(-1)?.message).toBe('해리 is now a name');
+    expect(toasts.value.at(-1)?.message).toBe('해리 is now marked as a name');
     removeName('ko', '해리가', '해리');
     expect(corrections.value.ko).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('해리 is no longer a name');
+    expect(toasts.value.at(-1)?.message).toBe('해리 is no longer marked as a name');
   });
 
-  it('removes a name from the list with its own message', async () => {
+  it('removes a name from the list, and the message names the word', async () => {
+    const { addName, removeCorrections, corrections, toasts } = await load();
+    addName('en', 'Dedalus', 'dedalus');
+    removeCorrections('en', [{ kind: 'name', text: 'dedalus' }]);
+    expect(corrections.value.en).toBeUndefined();
+    expect(toasts.value.at(-1)?.message).toBe('Removed word correction for dedalus');
+  });
+
+  it("removes a name from the popup's Undo with its own message", async () => {
     const { addName, removeCorrection, corrections, toasts } = await load();
     addName('en', 'Dedalus', 'dedalus');
     removeCorrection('en', { kind: 'name', text: 'dedalus' });
     expect(corrections.value.en).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('dedalus is no longer a name');
+    expect(toasts.value.at(-1)?.message).toBe('dedalus is no longer marked as a name');
   });
 
   it("keeps another tab's name when this tab makes the next correction", async () => {
@@ -337,7 +345,7 @@ describe('stored corrections', () => {
     joinName('zh', '骆闻舟');
     expect(corrections.value.zh).toEqual({ joins: ['骆闻舟'], splits: [], forms: [], names: ['骆闻舟'] });
     // Quiet: the toast is still the join's.
-    expect(toasts.value.at(-1)?.message).toBe('骆闻 is now one word');
+    expect(toasts.value.at(-1)?.message).toBe('骆闻 is now treated as one word');
   });
 
   it('removes a dictionary form set back to the printed word', async () => {

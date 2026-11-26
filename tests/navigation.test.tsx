@@ -69,13 +69,13 @@ describe('position in the book', () => {
     const { container } = render(<BottomBar />);
     const position = container.querySelector<HTMLElement>('.bottom-bar-position')!;
     expect(position.textContent).toBe('第二章 消えたガラス · 51%');
-    expect(position.title).toBe('第二章 消えたガラス. Section 22 of 25, 51% through the book');
+    expect(position.title).toBe('第二章 消えたガラス — File 22 of 25, 51% through the book');
     act(() => {
       reader.progress.value = 0.52;
       reader.partLabel.value = null;
     });
     expect(position.textContent).toBe('52%');
-    expect(position.title).toBe('Section 22 of 25, 52% through the book');
+    expect(position.title).toBe('File 22 of 25, 52% through the book');
   });
 
   it('the bottom bar shows no percentage while the book is being measured', () => {
@@ -86,7 +86,7 @@ describe('position in the book', () => {
     const { container } = render(<BottomBar />);
     const position = container.querySelector<HTMLElement>('.bottom-bar-position')!;
     expect(position.textContent).toBe('第二章 消えたガラス');
-    expect(position.title).toBe('第二章 消えたガラス. Section 22 of 25');
+    expect(position.title).toBe('第二章 消えたガラス — File 22 of 25');
   });
 
   it('the bottom bar shows no position while no book is open', () => {
@@ -104,7 +104,7 @@ describe('contents panel', () => {
     expect(slider.value).toBe('5');
     expect(slider.max).toBe('99');
     fireEvent.input(slider, { target: { value: '50' } });
-    expect(screen.getByText('50 / 99')).toBeTruthy();
+    expect(screen.getByText('File 50 of 99')).toBeTruthy();
     expect(reader.goTo).not.toHaveBeenCalled();
     fireEvent.change(slider, { target: { value: '50' } });
     expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 49, fragment: null });
@@ -139,19 +139,19 @@ describe('chapter or section', () => {
     reader.book.value = pages;
     render(<Toolbar onOpenBook={() => {}} />);
     render(<BottomBar />);
-    expect(screen.getByRole('button', { name: 'Mark known' }).title).toBe('Mark every unknown word in this section as known (K)');
+    expect(screen.getByRole('button', { name: 'Mark known' }).title).toBe('Mark all unknown words in this section as known (K)');
     expect(screen.getByTitle(/^Unknown words in this section/)).toBeTruthy();
     const markKnown = SHORTCUTS.find((s) => s.keys.includes('k'))!;
-    expect(markKnown.help).toBe('Mark section as known');
+    expect(markKnown.help).toBe('Mark current section as known');
     reader.book.value = chapters;
-    expect(markKnown.help).toBe('Mark chapter as known');
+    expect(markKnown.help).toBe('Mark current chapter as known');
   });
 
   it('the mark-known button names the chapter on screen', () => {
     const partLabel = (actions.reader as unknown as { partLabel: { value: string | null } }).partLabel;
     partLabel.value = '第二章';
     render(<Toolbar onOpenBook={() => {}} />);
-    expect(screen.getByRole('button', { name: 'Mark known' }).title).toBe('Mark every unknown word in 第二章 as known (K)');
+    expect(screen.getByRole('button', { name: 'Mark known' }).title).toBe('Mark all unknown words in “第二章” as known (K)');
     partLabel.value = null;
   });
 });

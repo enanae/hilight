@@ -1,4 +1,6 @@
 import { Fragment } from 'preact';
+import { sectionNoun } from '../../reader/reader';
+import { reader } from '../actions';
 import { LANGUAGES } from '../state';
 import { analyserFor } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
@@ -11,57 +13,68 @@ import { Modal } from './Modal';
  * a pointer that hovers does not show (style.css).
  */
 export function HelpModal() {
+  const noun = sectionNoun(reader.book.value);
   return (
     <Modal title="Help" class="help-content" onClose={() => (modal.value = null)}>
       <div class="help-touch">
         <h3>How to use</h3>
         <dl class="help-keys">
           <dt>Tap a word</dt>
-          <dd>Cycle: unknown → learning → known</dd>
-          <dt>Long-press</dt>
-          <dd>Show the dictionary definition</dd>
-          <dt>Right-click</dt>
-          <dd>Show dictionary definition (desktop)</dd>
+          <dd>Change its status: unknown → learning → known</dd>
+          <dt>Press and hold (or right-click)</dt>
+          <dd>Open the dictionary definition for that word</dd>
           <dt>Scroll</dt>
-          <dd>Read through the chapter</dd>
+          <dd>Read through the current {noun}</dd>
           <dt>Fix this word</dt>
           <dd>
-            At the bottom of a definition: join words, split a word, change its dictionary form, or mark it as a name. For Chinese books,
-            Settings can find the book's names for you.
+            At the bottom of a definition: join two words together, split a word apart, change its base dictionary form, or mark it as a
+            name. For Chinese books, Settings can scan the book for names automatically.
           </dd>
           <dt>This is a name</dt>
-          <dd>Under Fix this word: the word is not highlighted, not counted as unknown and listed apart in the vocabulary panel</dd>
+          <dd>
+            In a definition popup: marks a word as a person or place name so it is never underlined, counted as unknown, or added to your
+            vocabulary.
+          </dd>
         </dl>
         <h3>Toolbar</h3>
         <dl class="help-keys">
           <dt>Contents</dt>
-          <dd>Jump to a chapter</dd>
+          <dd>Jump to another {noun} in the book</dd>
           <dt>Mark known</dt>
-          <dd>Mark every unknown word in the chapter on screen as known</dd>
+          <dd>Mark every unknown word in the current {noun} as known (words you are learning stay untouched)</dd>
           <dt>Review</dt>
-          <dd>Walk through the highlighted words of the chapter on screen one by one</dd>
+          <dd>Step through the unknown and learning words on screen one by one</dd>
           <dt>Vocab</dt>
-          <dd>Browse and manage the words you have saved. Back up saves them with your corrections and settings to a file, Import restores it</dd>
+          <dd>Browse your saved vocabulary, save a backup file, or restore a previous backup</dd>
           <dt>More</dt>
-          <dd>The book's language, Help, Reference, Focus, Settings, Open book and Close book</dd>
+          <dd>
+            Change the book language, open Help, turn on Focus mode, open Settings, or close the book (plus Reference and Open book on wider
+            screens)
+          </dd>
           <dt>Settings</dt>
-          <dd>Under More: appearance (colour scheme, text size, vertical text), the book's language, word analysis, word corrections, dictionary</dd>
-          <dt>Menu</dt>
-          <dd>In focus mode, show the toolbar again</dd>
+          <dd>
+            In More (or top-right on the start screen): adjust appearance, text layout, book language, word data, word corrections, and
+            dictionary
+          </dd>
+          <dt>Exit focus</dt>
+          <dd>In focus mode, bring back the top and bottom bars</dd>
         </dl>
-        <p class="help-note">Once opened, the app works without a network. Looking up a new word needs one.</p>
+        <p class="help-note">Once loaded, hilight works offline—you only need an internet connection when looking up a new word's definition.</p>
       </div>
       <div class="help-touch help-review">
         <h3>Review</h3>
         <p>
-          Review mode outlines one highlighted word at a time so you can grade it. Words you already know are skipped. Press Review to
-          start, or Tab on a keyboard.
+          Review mode highlights one unknown or learning word at a time so you can grade how well you know it (words marked known are
+          skipped). Press Review or Tab to begin.
         </p>
         <dl class="help-keys">
           <dt>Touch</dt>
-          <dd>Use the buttons at the bottom: Prev and Next to move, ? ~ ✓ to grade, Definition to look the word up, Exit to leave</dd>
+          <dd>
+            Use the buttons at the bottom: Previous and Next to move, Unknown / Learning / Known to grade, Definition to look up the word, and
+            × to exit
+          </dd>
           <dt>Keys</dt>
-          <dd>Arrows or Tab to move, 1 2 3 to grade, d for the definition, Esc to leave</dd>
+          <dd>Arrow keys or Tab to move, 1 2 3 to grade, D for the definition, Esc to exit</dd>
         </dl>
       </div>
       <div class="help-keyboard">
@@ -90,7 +103,7 @@ export function HelpModal() {
           <li>Definitions: Wiktionary (CC BY-SA)</li>
           {LANGUAGES.flatMap((l) => analyserFor(l.code) ?? []).map((info) => (
             <li key={info.language}>
-              {info.name} word analysis: {info.credit}
+              {info.name} word data: {info.credit}
             </li>
           ))}
         </ul>

@@ -17,19 +17,19 @@ export function BottomBar() {
     <div id="bottom-bar" class={reviewing ? 'bottom-bar visible review-active' : 'bottom-bar visible'} dir={book !== null && reader.rtl.value ? 'rtl' : undefined}>
       {/* Each count wears its words' mark: a line, a tint, nothing; its name follows where there is room (style.css), and is always there for screen readers. */}
       <div class="bottom-bar-stats">
-        <span class="stat stat-unknown" title={`Unknown words in this ${noun}, every occurrence counted`}>
+        <span class="stat stat-unknown" title={`Unknown words in this ${noun} (counting every time a word appears)`}>
           <span class="word-mark-unknown">{formatCount(unknown)}</span>
           <span class="stat-name"> unknown</span>
         </span>
-        <span class="stat stat-learning" title={`Words you are learning in this ${noun}, every occurrence counted`}>
+        <span class="stat stat-learning" title={`Learning words in this ${noun} (counting every time a word appears)`}>
           <span class="word-mark-learning">{formatCount(learning)}</span>
           <span class="stat-name"> learning</span>
         </span>
-        <span class="stat stat-known" title={`Known words in this ${noun}, every occurrence counted`}>
+        <span class="stat stat-known" title={`Known words in this ${noun} (counting every time a word appears)`}>
           {formatCount(known)}
           <span class="stat-name"> known</span>
         </span>
-        <span class="stat stat-saved" title="Words saved for this language">
+        <span class="stat stat-saved" title={`Total learning and known words saved in ${languageName(language.value)}`}>
           {formatCount(savedCount.value)} saved
         </span>
         <AnalyserProgress inBottomBar />
@@ -38,7 +38,7 @@ export function BottomBar() {
         <ReviewBar />
       ) : (
         <div class="bottom-bar-hints" dir="ltr">
-          <kbd>Tab</kbd> review · <kbd>k</kbd> mark known · <kbd>r</kbd> reference · <kbd>?</kbd> help
+          <kbd>Tab</kbd> review · <kbd>K</kbd> mark known · <kbd>R</kbd> reference · <kbd>?</kbd> help
         </div>
       )}
       {book && <Position sectionCount={book.sectionCount} />}
@@ -58,7 +58,7 @@ export function AnalyserProgress({ inBottomBar = false }: { inBottomBar?: boolea
   return (
     <>
       {state?.kind === 'loading' && (
-        <span class="stat stat-analyser" title={`Downloading the ${name} word data`}>
+        <span class="stat stat-analyser" title={`Downloading ${name} word data…`}>
           {name} word data {Math.round(state.progress * 100)}%
         </span>
       )}
@@ -76,8 +76,8 @@ function AnalyserAnnouncer() {
   useEffect(() => {
     const was = previous.current;
     previous.current = kind;
-    if (kind === 'loading' && was !== 'loading') setMessage(`Downloading the ${languageName(lang)} word data`);
-    else if (kind === 'on' && was === 'loading') setMessage(`${languageName(lang)} word data ready`);
+    if (kind === 'loading' && was !== 'loading') setMessage(`Downloading ${languageName(lang)} word data`);
+    else if (kind === 'on' && was === 'loading') setMessage(`${languageName(lang)} word data is ready`);
   }, [kind, lang]);
   return (
     <span class="visually-hidden" aria-live="polite">
@@ -102,7 +102,7 @@ function Position({ sectionCount }: { sectionCount: number }) {
   const label = reader.partLabel.value;
   const through = percent === null ? '' : `, ${percent}% through the book`;
   return (
-    <span class="bottom-bar-position" title={`${label ? `${label}. ` : ''}Section ${number} of ${sectionCount}${through}`}>
+    <span class="bottom-bar-position" title={`${label ? `${label} — ` : ''}File ${number} of ${sectionCount}${through}`}>
       {label && <bdi class="position-label">{label}</bdi>}
       {label && percent !== null && <span class="position-separator"> · </span>}
       {/* Isolated, so that an Arabic chapter number before it ("١ · 0%") does not run into it. */}

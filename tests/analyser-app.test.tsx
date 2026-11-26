@@ -143,7 +143,7 @@ describe('asking whether to download the analyser', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
 
     await act(() => openTestBook('ja', JAPANESE));
-    const dialog = await screen.findByRole('dialog', { name: 'Better word splitting for Japanese' });
+    const dialog = await screen.findByRole('dialog', { name: 'Download Japanese word data?' });
     expect(dialog.textContent).toContain('Verbs become whole words.');
     expect(dialog.textContent).toContain('17.8 MB');
     expect(loadAnalyser).not.toHaveBeenCalled();
@@ -155,16 +155,17 @@ describe('asking whether to download the analyser', () => {
     stored = true;
     render(<Screen />);
     await act(() => openTestBook('ja', JAPANESE));
-    const dialog = await screen.findByRole('dialog', { name: 'Better word splitting for Japanese' });
-    await waitFor(() => expect(dialog.textContent).toContain('already on this device'));
+    const dialog = await screen.findByRole('dialog', { name: 'Better Japanese word data' });
+    await waitFor(() => expect(dialog.textContent).toContain('already saved on this device'));
     expect(dialog.textContent).not.toContain('17.8 MB');
+    expect(within(dialog).getByRole('button', { name: 'Turn on' })).toBeTruthy();
   });
 
   it('on Download stores yes, loads the analyser, then highlights the page again', async () => {
     render(<Screen />);
     await act(() => openTestBook('ja', JAPANESE));
     vi.mocked(reader.setLanguage).mockClear();
-    fireEvent.click(await screen.findByRole('button', { name: 'Download' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Download and use' }));
     expect(answers()).toEqual({ ja: 'yes' });
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
     await waitFor(() => expect(reader.setLanguage).toHaveBeenCalledWith('ja'));
@@ -175,7 +176,7 @@ describe('asking whether to download the analyser', () => {
   it('on Not now stores no and does not load', async () => {
     render(<Screen />);
     await act(() => openTestBook('ja', JAPANESE));
-    fireEvent.click(await screen.findByRole('button', { name: 'Not now' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'No thanks' }));
     expect(answers()).toEqual({ ja: 'no' });
     expect(loadAnalyser).not.toHaveBeenCalled();
 
@@ -216,7 +217,7 @@ describe('asking whether to download the analyser', () => {
     await act(() => openTestBook('ja', JAPANESE));
     expect(
       await screen.findByText(
-        'Could not load the Japanese word data. Downloading it needs an internet connection. Reading continues with basic word splitting. You can try again under Settings.',
+        'Could not download Japanese word data—check your internet. Retry in Settings.',
       ),
     ).toBeTruthy();
     expect(toasts.value).toHaveLength(1);
@@ -234,7 +235,7 @@ describe('asking whether to download the analyser', () => {
     await act(() => openTestBook('ja', JAPANESE));
     expect(
       await screen.findByText(
-        'Could not load the Japanese word data. Reading continues with basic word splitting. You can try again under Settings.',
+        'Could not load Japanese word data. Using basic splitting; retry in Settings.',
       ),
     ).toBeTruthy();
   });
@@ -250,15 +251,15 @@ describe('the Word analysis settings', () => {
     render(<SettingsModal />);
     const toggle = screen.getByRole<HTMLInputElement>('switch', { name: 'Japanese' });
     expect(toggle.checked).toBe(true);
-    expect(screen.getByText('In use')).toBeTruthy();
-    expect(document.body.textContent).toContain('Verbs become whole words. 17.8 MB download. It takes about 115 MB of memory while in use.');
+    expect(screen.getByText('Active')).toBeTruthy();
+    expect(document.body.textContent).toContain('Verbs become whole words. Download size: 17.8 MB. Uses about 115 MB of memory while active.');
     expect(screen.queryByRole('button', { name: 'Remove data' })).toBeNull();
 
     fireEvent.click(toggle);
     expect(unloadAnalyser).toHaveBeenCalledWith('ja');
     expect(reader.setLanguage).toHaveBeenCalledWith('ja');
     expect(answers()).toEqual({ ja: 'no' });
-    expect(await screen.findByText('Not in use. Its memory is freed when the page reloads.')).toBeTruthy();
+    expect(await screen.findByText('Turned off—reload the page to free up memory')).toBeTruthy();
   });
 
   it('shows that the data is on this device, and Remove data turns the analyser off and deletes it', async () => {
@@ -269,12 +270,12 @@ describe('the Word analysis settings', () => {
     vi.mocked(reader.setLanguage).mockClear();
 
     render(<SettingsModal />);
-    expect(await screen.findByText(/17\.8 MB, on this device/)).toBeTruthy();
+    expect(await screen.findByText(/Already on this device \(17\.8 MB\)/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Remove data' }));
     await waitFor(() => expect(removeAnalyserData).toHaveBeenCalledWith('ja'));
     expect(answers()).toEqual({ ja: 'no' });
     expect(reader.setLanguage).toHaveBeenCalledWith('ja');
-    expect(await screen.findByText(/17\.8 MB download/)).toBeTruthy();
+    expect(await screen.findByText(/Download size: 17\.8 MB/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Remove data' })).toBeNull();
     expect(screen.getByRole<HTMLInputElement>('switch', { name: 'Japanese' }).checked).toBe(false);
   });
@@ -300,14 +301,14 @@ describe('start timings and held memory in Settings', () => {
     expect(JSON.parse(localStorage.getItem('hilight-analyser-timings') ?? '{}')).toEqual({ ja: { downloadMs: 7700, startMs: 2100, cached: false } });
 
     render(<SettingsModal />);
-    expect(screen.getByText('Last start: 9.8 s (7.7 s to download, 2.1 s to start).')).toBeTruthy();
+    expect(screen.getByText('Last loaded in 9.8 seconds (7.7 s to download, 2.1 s to prepare).')).toBeTruthy();
     act(() => void (analyserTimes.value = { ja: { downloadMs: 300, startMs: 2100, cached: true } }));
-    expect(screen.getByText('Last start: 2.4 s (0.3 s to read the file from this device, 2.1 s to start).')).toBeTruthy();
+    expect(screen.getByText('Last loaded in 2.4 seconds (0.3 s from device storage, 2.1 s to prepare).')).toBeTruthy();
   });
 
   it('shows nothing about timings before a start', () => {
     render(<SettingsModal />);
-    expect(document.body.textContent).not.toContain('Last start');
+    expect(document.body.textContent).not.toContain('Last loaded');
   });
 
   it('says the memory is held after switching off, with a Reload button, until it is switched on again', async () => {
@@ -318,7 +319,7 @@ describe('start timings and held memory in Settings', () => {
     expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
 
     fireEvent.click(screen.getByRole('switch', { name: 'Japanese' }));
-    expect(await screen.findByText('Not in use. Its memory is freed when the page reloads.')).toBeTruthy();
+    expect(await screen.findByText('Turned off—reload the page to free up memory')).toBeTruthy();
     const reload = vi.fn();
     vi.stubGlobal('location', { ...window.location, reload });
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
@@ -353,7 +354,7 @@ describe('start timings and held memory in Settings', () => {
     render(<SettingsModal />);
     expect(screen.getByText('Not in use')).toBeTruthy();
     act(() => cancelled());
-    expect(await screen.findByText('Not in use. Its memory is freed when the page reloads.')).toBeTruthy();
+    expect(await screen.findByText('Turned off—reload the page to free up memory')).toBeTruthy();
     expect(analyserHeld.value.ja).toBe(true);
   });
 });
@@ -390,7 +391,7 @@ describe('the definition popup with an analyser', () => {
     const popup = await screen.findByRole('dialog');
     expect(popup.querySelector('.hl-popup-word')?.textContent).toBe('猫 · ねこ');
     expect(popup.querySelector('.hl-popup-defs')?.textContent).toBe('cat');
-    expect(popup.textContent).toContain('Looking up...');
+    expect(popup.textContent).toContain('Looking up…');
     host.remove();
   });
 
@@ -409,7 +410,7 @@ describe('the definition popup with an analyser', () => {
     expect(popup.querySelector('.hl-popup-word')?.textContent).toBe('电话 (電話) · diànhuà');
     expect(popup.querySelector('.hl-popup-defs')?.textContent).toBe('telephone; phone call');
     expect(popup.querySelector('.hl-popup-source')?.textContent).toBe('CC-CEDICT');
-    expect(popup.textContent).toContain('Looking up...');
+    expect(popup.textContent).toContain('Looking up…');
 
     await act(async () => answer({ ok: true, entry: { word: '電話', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'telephone call' }] } }));
     // The entry adds to the gloss, so both are shown (one that only repeats it is not: see definition-popup.test.tsx).
@@ -429,9 +430,9 @@ describe('the definition popup with an analyser', () => {
     render(<DefinitionPopup />);
     act(() => defineWord(host.querySelector<HTMLElement>('.hl-word')!));
     const popup = await screen.findByRole('dialog');
-    await waitFor(() => expect(popup.textContent).not.toContain('Looking up...'));
+    await waitFor(() => expect(popup.textContent).not.toContain('Looking up…'));
     expect(popup.querySelector('.hl-popup-defs')?.textContent).toBe('to learn; to study');
-    expect(popup.textContent).not.toContain('No definition found');
+    expect(popup.textContent).not.toContain('No definition found for');
     host.remove();
   });
 
@@ -453,7 +454,7 @@ describe('converting words saved before the analyser', () => {
     ]);
     render(<Screen />);
     act(() => setAnalyserEnabled('ja', true));
-    expect(await screen.findByText('Updated 1 saved Japanese word to its dictionary form')).toBeTruthy();
+    expect(await screen.findByText('Updated 1 Japanese word to dictionary form')).toBeTruthy();
     expect(vocabulary.level('ja', '開ける')).toBe(1);
     expect(vocabulary.level('ja', '開け')).toBe(0);
     expect(vocabulary.level('ja', '猫')).toBe(2);
@@ -476,7 +477,7 @@ describe('converting words saved before the analyser', () => {
     await vocabulary.set('ja', [{ word: '開け', level: 1 }]);
     render(<Screen />);
     act(() => setAnalyserEnabled('ja', true));
-    expect(await screen.findByText('Updated 1 saved Japanese word to its dictionary form')).toBeTruthy();
+    expect(await screen.findByText('Updated 1 Japanese word to dictionary form')).toBeTruthy();
     await vocabulary.set('ja', [{ word: '開ける', level: 2 }]);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(vocabulary.level('ja', '開け')).toBe(1));

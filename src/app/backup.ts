@@ -312,7 +312,7 @@ export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
     return { kind: 'words', ...(await importWords(data)), corrections: 0, settings: 0, reload: false, dictionariesSkipped: false };
   }
   if (!isObject(data) || data.app !== 'hilight' || typeof data.backup !== 'number') throw new BackupError(NOT_A_BACKUP);
-  if (data.backup !== 1) throw new BackupError('That backup was made by a different version of hilight.');
+  if (data.backup !== 1) throw new BackupError('That backup was made by a newer or incompatible version of hilight.');
 
   const given = isObject(data.settings) ? data.settings : {};
   const summary: RestoreSummary = {
@@ -347,16 +347,15 @@ export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
 export function describeRestore(summary: RestoreSummary): string {
   const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
   if (summary.kind === 'words') {
-    return summary.words === 0 ? 'No words were imported' : `Imported ${plural(summary.words, 'word')}`;
+    return summary.words === 0 ? 'No new words were found in that file.' : `Imported ${plural(summary.words, 'word')}.`;
   }
   const parts: string[] = [];
   if (summary.words > 0) parts.push(`${plural(summary.words, 'word')} in ${plural(summary.languages, 'language')}`);
   if (summary.corrections > 0) parts.push(plural(summary.corrections, 'correction'));
   if (summary.settings > 0) parts.push('your settings');
-  const skipped = summary.dictionariesSkipped ? ' Custom dictionary addresses in the file were not applied; set them under Settings.' : '';
-  if (parts.length === 0) return skipped ? `The backup held nothing else to restore.${skipped}` : 'The backup held nothing to restore';
+  const skipped = summary.dictionariesSkipped ? ' Custom dictionary links were skipped—set them in Settings.' : '';
+  if (parts.length === 0) return `Nothing new to restore from this backup.${skipped}`;
   const last = parts.pop();
   const list = parts.length > 0 ? `${parts.join(', ')} and ${last}` : last;
-  const restored = `Restored ${list}` + (summary.reload ? '. Reload to apply the settings.' : '');
-  return skipped ? `${restored.endsWith('.') ? restored : `${restored}.`}${skipped}` : restored;
+  return `Restored ${list}.` + (summary.reload ? ' Reload the page to apply settings.' : '') + skipped;
 }

@@ -7,7 +7,7 @@ function undo(toast: Toast): void {
   dismissToast(toast);
   toast.undo?.().catch((error: unknown) => {
     console.error('[hilight] undo failed:', error);
-    showError('Undo failed. Check the console for details.');
+    showError('Could not undo that action. Please try again.');
   });
 }
 

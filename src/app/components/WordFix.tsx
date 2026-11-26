@@ -4,13 +4,13 @@ import { normalizeWord } from '../../text/tokenizer';
 import {
   addName,
   correctionBehind,
+  describeCorrection,
   joinWords,
   removeCorrection,
   removeName,
   setDictionaryForm,
   splitWord,
   storedName,
-  type Correction,
 } from '../corrections';
 import { definition, language, type DefinitionPopup, type NeighbourWord, type WordContext } from '../state';
 
@@ -19,20 +19,6 @@ const JOINABLE = /^[\s\-‐‑'’]?$/u;
 
 const joinable = (neighbour: NeighbourWord | undefined): neighbour is NeighbourWord =>
   neighbour !== undefined && JOINABLE.test(neighbour.between);
-
-/** The label of the undo button: "骆闻舟 as one word". */
-function undoText(correction: Correction): string {
-  switch (correction.kind) {
-    case 'join':
-      return `${correction.text} as one word`;
-    case 'split':
-      return `${correction.text} split into ${correction.parts.join(' + ')}`;
-    case 'form':
-      return `${correction.printed} looked up as ${correction.form}`;
-    case 'name':
-      return `${correction.text} is a name`;
-  }
-}
 
 /** The characters of a word as a reader sees them, so a cut never falls inside one. */
 function characters(word: string): string[] {
@@ -47,8 +33,8 @@ function act(change: () => void): void {
 
 /**
  * Whether the popup offers "This is a name" right under "No definition found"
- * (see NameButton): the usual case for a name. The small "Name" beside "Fix
- * this word" then stays away, so the same button is not there twice.
+ * (see NameButton): the usual case for a name. The small "This is a name"
+ * beside "Fix this word" then stays away, so the same button is not there twice.
  */
 export function offersNameOnMiss(popup: DefinitionPopup): boolean {
   const { context, result } = popup;
@@ -65,7 +51,7 @@ export function offersNameOnMiss(popup: DefinitionPopup): boolean {
 /**
  * Set the word aside as a name, or undo that. `large`: the button under "No
  * definition found", shown only for a word that is not a name yet; else the
- * small text button beside "Fix this word": "Name", or "Undo: Albus is a name".
+ * small text button beside "Fix this word": "This is a name", or "Undo: Albus is a name".
  */
 export function NameButton({ popup, large = false }: { popup: DefinitionPopup; large?: boolean }) {
   const context = popup.context;
@@ -85,14 +71,14 @@ export function NameButton({ popup, large = false }: { popup: DefinitionPopup; l
       Undo: {name} is a name
     </button>
   ) : (
-    <button type="button" class="word-fix-toggle" aria-label="This is a name" title="This is a name" onClick={() => act(() => addName(lang, printed, popup.word))}>
-      Name
+    <button type="button" class="word-fix-toggle" title="Ignore this word as a person or place name" onClick={() => act(() => addName(lang, printed, popup.word))}>
+      This is a name
     </button>
   );
 }
 
 /**
- * "Fix this word" and "Name", at the bottom of the definition popup. The fix
+ * "Fix this word" and "This is a name", at the bottom of the definition popup. The fix
  * controls join the word with the word before or after it, split it, give it
  * another dictionary form, or undo the correction it came from. `onResize`
  * re-places the popup when they open.
@@ -124,17 +110,18 @@ export function WordFix({ popup, onResize }: { popup: DefinitionPopup; onResize(
     <div class="word-fix" role="group" aria-label="Fix this word">
       {behind && (
         <button type="button" class="word-fix-action" onClick={() => act(() => removeCorrection(lang, behind))}>
-          Undo: {undoText(behind)}
+          {/* Worded as Settings lists the correction: "Undo: 骆闻舟 is treated as one word". */}
+          Undo: {describeCorrection(behind)}
         </button>
       )}
       {joinable(previous) && (
-        <JoinButton label="Join with previous" joined={previous.printed + previous.between + printed} language={lang} />
+        <JoinButton label="Join with previous word" joined={previous.printed + previous.between + printed} language={lang} />
       )}
-      {joinable(next) && <JoinButton label="Join with next" joined={printed + next.between + next.printed} language={lang} />}
+      {joinable(next) && <JoinButton label="Join with next word" joined={printed + next.between + next.printed} language={lang} />}
       {/* A three-part name (骆, 闻, 舟) in one step. */}
       {joinable(next) && joinable(afterNext) && (
         <JoinButton
-          label="Join with next two"
+          label="Join with next two words"
           joined={printed + next.between + next.printed + afterNext.between + afterNext.printed}
           language={lang}
         />
@@ -182,7 +169,7 @@ function SplitControl({ chars, onSplit }: { chars: string[]; onSplit(parts: stri
       <div class="word-fix-label" id={labelId}>
         Split
       </div>
-      <p class="word-fix-hint">Tap between the characters where the word should be cut.</p>
+      <p class="word-fix-hint">Tap the space between letters or characters where this word should be split.</p>
       <div class="word-fix-chars">
         {chars.map((char, i) => (
           <Fragment key={i}>
@@ -194,7 +181,7 @@ function SplitControl({ chars, onSplit }: { chars: string[]; onSplit(parts: stri
                 type="button"
                 class="word-fix-gap"
                 aria-pressed={cuts[i] === true}
-                aria-label={`Cut between ${char} and ${chars[i + 1]}`}
+                aria-label={`Split between ${char} and ${chars[i + 1]}`}
                 onClick={() => setCuts(cuts.map((cut, j) => (j === i ? !cut : cut)))}
               />
             )}

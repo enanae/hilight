@@ -93,7 +93,7 @@ describe('VocabPanel with saved words', () => {
     await waitFor(() => expect(listedWords()).toEqual(['casa', 'perro']));
     expect(document.getElementById('vocab-panel')?.classList.contains('open')).toBe(true);
     expect(screen.getByText('No book open')).toBeTruthy();
-    expect(screen.getByText('2 words')).toBeTruthy();
+    expect(screen.getByText('Showing 2 words')).toBeTruthy();
     expect((screen.getByRole('checkbox') as HTMLInputElement).disabled).toBe(true);
     expect(screen.queryByRole('combobox', { name: 'Order' })).toBeNull();
     expect(document.querySelector('.vb-occurrences')).toBeNull();
@@ -104,7 +104,7 @@ describe('VocabPanel with saved words', () => {
     fireEvent.click(filterButton('Learning'));
     await waitFor(() => expect(listedWords()).toEqual(['casa']));
     fireEvent.click(filterButton('Unknown'));
-    await waitFor(() => expect(screen.getByText(/only listed with/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/not saved in your vocabulary list/)).toBeTruthy());
   });
 
   it('filters by search', async () => {
@@ -199,7 +199,7 @@ describe('VocabPanel with saved words', () => {
     await waitFor(() => expect(vocabulary.saved('es')).toEqual([]));
     await waitFor(() => expect(screen.getByText(/No vocabulary saved yet/)).toBeTruthy());
     const toast = toasts.value.find((t) => t.kind === 'undo');
-    expect(toast?.message).toBe('Forgot 2 words');
+    expect(toast?.message).toBe('Set 2 words back to unknown');
     await toast?.undo?.();
     expect(vocabulary.level('es', 'casa')).toBe(1);
     expect(vocabulary.level('es', 'perro')).toBe(2);
@@ -218,9 +218,9 @@ describe('VocabPanel with saved words', () => {
     const input = document.querySelector('.vocab-import-input') as HTMLInputElement;
     const rows = [{ language: 'es', word: 'gato', level: 2 }, { language: 'es', word: 'luna', level: 1 }, { nope: true }];
     fireEvent.change(input, { target: { files: [new File([JSON.stringify(rows)], 'v.json')] } });
-    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('Imported 2 words'));
+    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('Imported 2 words.'));
     fireEvent.change(input, { target: { files: [new File(['[]'], 'v.json')] } });
-    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('No words were imported'));
+    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('No new words were found in that file.'));
   });
 
   it('reports a failed import', async () => {
@@ -251,7 +251,7 @@ describe('VocabPanel backup', () => {
     });
     await openPanel();
     const button = screen.getByRole('button', { name: /Back up/ });
-    expect(button.getAttribute('title')).toBe('Save all your words, corrections and settings to a file');
+    expect(button.getAttribute('title')).toBe('Save all your words, corrections, and settings to a backup file');
     fireEvent.click(button);
     await waitFor(() => expect(click).toHaveBeenCalled());
     click.mockRestore();
@@ -266,7 +266,7 @@ describe('VocabPanel backup', () => {
     const input = document.querySelector('.vocab-import-input') as HTMLInputElement;
     const backup = { app: 'hilight', backup: 1, created: '', words: [{ language: 'es', word: 'gato', level: 2 }], settings: {} };
     fireEvent.change(input, { target: { files: [new File([JSON.stringify(backup)], 'b.json')] } });
-    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('Restored 1 word in 1 language'));
+    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('Restored 1 word in 1 language.'));
     expect(vocabulary.level('es', 'gato')).toBe(2);
   });
 });
@@ -281,25 +281,25 @@ describe('VocabPanel grouping', () => {
     await openPanel();
     await waitFor(() => expect(document.querySelector('.vb-group-stem')?.textContent).toBe('casa'));
     expect(document.querySelector('.vb-group-count')?.textContent).toBe('2');
-    expect(screen.getByText('3 words · 1 group')).toBeTruthy();
+    expect(screen.getByText('Showing 3 words · 1 group')).toBeTruthy();
   });
 
   it('marks the visible words of a group, with undo', async () => {
     await openPanel();
-    await waitFor(() => screen.getByTitle('Mark group as known'));
-    fireEvent.click(screen.getByTitle('Mark group as known'));
+    await waitFor(() => screen.getByTitle('Mark all words in this group as known'));
+    fireEvent.click(screen.getByTitle('Mark all words in this group as known'));
     await waitFor(() => expect(vocabulary.level('es', 'casas')).toBe(2));
     expect(vocabulary.level('es', 'casa')).toBe(2);
     const toast = toasts.value.find((t) => t.kind === 'undo');
-    expect(toast?.message).toBe('Marked 2 words');
+    expect(toast?.message).toBe('Marked 2 words as known');
     await toast?.undo?.();
     expect(vocabulary.level('es', 'casas')).toBe(1);
   });
 
   it('undoes a group mark except for a word changed since', async () => {
     await openPanel();
-    await waitFor(() => screen.getByTitle('Mark group as known'));
-    fireEvent.click(screen.getByTitle('Mark group as known'));
+    await waitFor(() => screen.getByTitle('Mark all words in this group as known'));
+    fireEvent.click(screen.getByTitle('Mark all words in this group as known'));
     await waitFor(() => expect(vocabulary.level('es', 'casas')).toBe(2));
     await vocabulary.set('es', [{ word: 'casa', level: 0 }]);
     await toasts.value.find((t) => t.kind === 'undo')?.undo?.();
@@ -316,7 +316,7 @@ describe('VocabPanel with a book open', () => {
 
   it('lists every word of the book with its level', async () => {
     await openPanel();
-    await waitFor(() => expect(screen.getByText('11 unique in book')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('11 unique words')).toBeTruthy());
     expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(true);
     expect(listedWords()).toContain('grande');
     expect(listedWords()).not.toContain('lejos');
@@ -327,7 +327,7 @@ describe('VocabPanel with a book open', () => {
 
   it('scans the book again when the word splitting changes', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique in book'));
+    await waitFor(() => screen.getByText('11 unique words'));
     // An analyser that gives "casas" the dictionary form "casa".
     setAnalyser('es', {
       tokenize: (text) =>
@@ -338,7 +338,7 @@ describe('VocabPanel with a book open', () => {
     });
     try {
       act(() => void (wordSplitting.value = { count: wordSplitting.value.count + 1, language: 'es' }));
-      await waitFor(() => screen.getByText('10 unique in book'));
+      await waitFor(() => screen.getByText('10 unique words'));
       expect(listedWords()).not.toContain('casas');
       expect(row('casa').querySelector('.vb-occurrences')?.textContent).toBe('×2');
     } finally {
@@ -348,7 +348,7 @@ describe('VocabPanel with a book open', () => {
 
   it('lists the most frequent word first with its count, and switches to A to Z', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique in book'));
+    await waitFor(() => screen.getByText('11 unique words'));
     expect(listedWords().slice(0, 2)).toEqual(['la', 'casa']);
     expect(row('la').querySelector('.vb-occurrences')?.textContent).toBe('×4');
     const order = screen.getByRole('combobox', { name: 'Order' }) as HTMLSelectElement;
@@ -360,7 +360,7 @@ describe('VocabPanel with a book open', () => {
 
   it('keeps the chosen order after closing and reopening', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique in book'));
+    await waitFor(() => screen.getByText('11 unique words'));
     fireEvent.change(screen.getByRole('combobox', { name: 'Order' }), { target: { value: 'alphabetical' } });
     await act(() => {
       panel.value = null;
@@ -374,7 +374,7 @@ describe('VocabPanel with a book open', () => {
 
   it('shows the saved words again when "In this book" is unchecked', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique in book'));
+    await waitFor(() => screen.getByText('11 unique words'));
     fireEvent.click(screen.getByRole('checkbox'));
     await waitFor(() => expect(listedWords()).toEqual(['casa', 'lejos']));
     expect(screen.queryByRole('combobox', { name: 'Order' })).toBeNull();
@@ -383,7 +383,7 @@ describe('VocabPanel with a book open', () => {
 
   it('forgets the saved words of the book', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique in book'));
+    await waitFor(() => screen.getByText('11 unique words'));
     fireEvent.click(screen.getByText('Forget in book'));
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(0));
     expect(vocabulary.level('es', 'lejos')).toBe(2);
@@ -392,7 +392,7 @@ describe('VocabPanel with a book open', () => {
   it('undoes "Forget in book" except for a word changed since', async () => {
     await saveWords([{ word: 'perro', level: 2 }]);
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique in book'));
+    await waitFor(() => screen.getByText('11 unique words'));
     fireEvent.click(screen.getByText('Forget in book'));
     await waitFor(() => expect(vocabulary.level('es', 'perro')).toBe(0));
     await vocabulary.set('es', [{ word: 'casa', level: 2 }]);
@@ -403,7 +403,7 @@ describe('VocabPanel with a book open', () => {
 
   it('starts with all statuses when another book is opened', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique in book'));
+    await waitFor(() => screen.getByText('11 unique words'));
     fireEvent.click(filterButton('Learning'));
     await waitFor(() => expect(listedWords()).toEqual(['casa']));
     await act(() => {
@@ -468,7 +468,7 @@ describe('VocabPanel with names', () => {
   it('leaves names out of the words of the book and their number', async () => {
     bookSignal.value = fakeBook;
     await openPanel();
-    await waitFor(() => screen.getByText('10 unique in book'));
+    await waitFor(() => screen.getByText('10 unique words'));
     expect(listedWords()).not.toContain('perro');
     expect(listedWords()).toContain('come');
   });
@@ -515,7 +515,7 @@ describe('the status filters and Forget all', () => {
   it('asks before forgetting all words, and Cancel forgets nothing', async () => {
     await openPanel();
     fireEvent.click(screen.getByText('Forget all'));
-    expect(screen.getByRole('status').textContent).toBe('Forget all 3 words?');
+    expect(screen.getByRole('status').textContent).toBe('Set all 3 words back to unknown?');
     await waitFor(() => expect(document.activeElement?.textContent).toBe('Cancel'));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('button', { name: 'Yes, forget' })).toBeNull();

@@ -15,6 +15,11 @@ html, body {
   line-height: 1.5;
 }
 
+/* Titles and headlines balanced over their lines (Baseline 2024; ignored where unsupported). */
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
 /* The browser's own controls take the accent; color-scheme (theme-tokens.css) does the rest. */
 input[type='checkbox'],
 input[type='radio'],
@@ -164,6 +169,25 @@ input[type='range'] {
 
 .word-mark-learning {
   background: linear-gradient(var(--learning-bg), var(--learning-bg)) 0 100% / 100% 60% no-repeat;
+}
+
+/* More contrast and forced colours: as in book-words.css. */
+@media (prefers-contrast: more) {
+  .word-mark-learning {
+    background:
+      linear-gradient(var(--learning), var(--learning)) 0 100% / 100% 1.5px no-repeat,
+      linear-gradient(var(--learning-bg), var(--learning-bg)) 0 100% / 100% 60% no-repeat;
+  }
+}
+@media (forced-colors: active) {
+  .word-mark-unknown {
+    text-decoration-color: CanvasText;
+    text-decoration-thickness: 1px;
+  }
+  .word-mark-learning {
+    text-decoration: underline double Highlight 2px;
+    text-underline-offset: 0.22em;
+  }
 }
 
 /* === Stats === */

@@ -60,10 +60,10 @@ export function SettingsModal() {
           options={JUSTIFY_OPTIONS}
           value={justify.value}
           onChange={(v) => (justify.value = v)}
-          hint="Automatic: ragged on a phone, justified on a wider screen. Chinese and Japanese are always justified."
+          hint="Automatic: uneven right edge on phones, aligned on both edges on wider screens. Chinese and Japanese are always aligned on both edges."
         />
         <SwitchRow
-          label="Mark unknown words"
+          label="Underline unknown words"
           checked={markUnknown.value}
           onChange={(on) => (markUnknown.value = on)}
           hint="Off: only words you are learning are marked."
@@ -72,17 +72,19 @@ export function SettingsModal() {
           label="Vertical text"
           checked={verticalText.value === 'book'}
           onChange={(on) => (verticalText.value = on ? 'book' : 'off')}
-          hint="For Japanese and Chinese books set that way."
+          hint="Display text top-to-bottom in Japanese and Chinese books designed for vertical reading."
         />
       </SettingsSection>
-      <SettingsSection title="This book">
+      <SettingsSection title={book ? 'This book' : 'Default language'}>
         <div class="setting-row">
           <label class="setting-label" for="settings-lang">
-            Read this book as
+            {book ? 'Book language' : 'Default book language'}
           </label>
           <LanguageSelect id="settings-lang" class="settings-select" />
           <p class="setting-hint">
-            Words, word splitting and the dictionary follow this language.{book ? ' Your choice is kept for this book.' : ''}
+            {book
+              ? 'Controls how words are split, which dictionary is used, and which vocabulary list your words are saved to. Remembered for this book.'
+              : 'Used when opening a book that does not specify its language.'}
           </p>
         </div>
       </SettingsSection>
@@ -202,7 +204,7 @@ function FontPreview({ text, lang, dir }: { text: string; lang: string; dir: 'lt
 const ANALYSER_STATES: Record<AnalyserState['kind'], string> = {
   off: 'Not in use',
   loading: 'Downloading',
-  on: 'In use',
+  on: 'Active',
   failed: 'Could not be loaded',
 };
 
@@ -210,12 +212,12 @@ function analyserStateText(state: AnalyserState): string {
   return state.kind === 'loading' ? `Downloading ${Math.round(state.progress * 100)}%` : ANALYSER_STATES[state.kind];
 }
 
-const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+const seconds = (ms: number) => (ms / 1000).toFixed(1);
 
 /** One line on how long the last start took, split into getting the file and starting it. */
 function timingText(t: AnalyserTiming): string {
-  const first = t.cached ? 'to read the file from this device' : 'to download';
-  return `Last start: ${seconds(t.downloadMs + t.startMs)} (${seconds(t.downloadMs)} ${first}, ${seconds(t.startMs)} to start).`;
+  const first = t.cached ? 'from device storage' : 'to download';
+  return `Last loaded in ${seconds(t.downloadMs + t.startMs)} seconds (${seconds(t.downloadMs)} s ${first}, ${seconds(t.startMs)} s to prepare).`;
 }
 
 /** Each language that has a word analyser: a switch, its state, its size, whether its data is on this device, and a way to remove the data. */
@@ -226,7 +228,7 @@ function AnalyserSettings() {
   }, []);
   if (analysers.length === 0) return null;
   return (
-    <SettingsSection title="Word analysis">
+    <SettingsSection title="Word data">
       {analysers.map((info) => {
         const state = analyserState(info.language);
         const name = languageName(info.language);
@@ -236,9 +238,9 @@ function AnalyserSettings() {
         // Switched on, and not started in this page yet: an analyser starts with the first book in its language.
         const waiting = state.kind === 'off' && analyserAnswer(info.language) === 'yes';
         const stateText = held
-          ? 'Not in use. Its memory is freed when the page reloads.'
+          ? 'Turned off—reload the page to free up memory'
           : waiting
-            ? `Starts when you open a ${name} book`
+            ? `Ready—starts automatically when you open a ${name} book`
             : analyserStateText(state);
         return (
           <SwitchRow
@@ -270,7 +272,7 @@ function AnalyserSettings() {
             details={
               <>
                 <p class="setting-detail">
-                  {info.benefit} {info.sizeMb} MB{onDevice ? ', on this device.' : ' download.'} It takes about {info.memoryMb} MB of memory while in use.
+                  {info.benefit} {onDevice ? `Already on this device (${info.sizeMb} MB).` : `Download size: ${info.sizeMb} MB.`} Uses about {info.memoryMb} MB of memory while active.
                 </p>
                 {timing && <p class="setting-detail">{timingText(timing)}</p>}
               </>
@@ -360,7 +362,7 @@ function DictionarySettings(props: { languageCode: string; languageName: string 
         </div>
         <select id={providerId} class="settings-select" value={custom ? 'custom' : 'wiktionary'} onChange={(e) => chooseProvider(e.currentTarget.value)}>
           <option value="wiktionary">Wiktionary</option>
-          <option value="custom">Custom URL</option>
+          <option value="custom">Custom web link</option>
         </select>
       </div>
       {custom && (
@@ -394,11 +396,11 @@ function DictionarySettings(props: { languageCode: string; languageName: string 
           />
           {missing && (
             <p id={errorId} class="field-error" role="alert">
-              Enter the URL template, or choose Wiktionary.
+              Enter a dictionary link above, or switch back to Wiktionary.
             </p>
           )}
           <p id={hintId} class="setting-hint hint">
-            Use <code>{'{word}'}</code> for the word and <code>{'{lang}'}</code> for the language code.
+            Use <code>{'{word}'}</code> where the word should go and <code>{'{lang}'}</code> for the two-letter language code.
           </p>
         </div>
       )}

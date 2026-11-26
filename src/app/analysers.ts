@@ -145,9 +145,11 @@ async function startAnalyser(language: string): Promise<void> {
     console.error('[hilight] could not load the word analyser:', error);
     setState(language, { kind: 'failed' });
     // A file that is not on the device failed to download, most often for want of a connection.
-    const reason = (await isAnalyserDownloaded(language)) ? '' : ' Downloading it needs an internet connection.';
+    const name = languageName(language);
     showNotice(
-      `Could not load the ${languageName(language)} word data.${reason} Reading continues with basic word splitting. You can try again under Settings.`,
+      (await isAnalyserDownloaded(language))
+        ? `Could not load ${name} word data. Using basic splitting; retry in Settings.`
+        : `Could not download ${name} word data—check your internet. Retry in Settings.`,
     );
     return;
   }
@@ -181,14 +183,15 @@ async function convertSavedWords(language: string): Promise<void> {
     // Read again: another tab may have converted a language meanwhile.
     writeStored(CONVERTED_KEY, JSON.stringify([...convertedLanguages().filter((l) => l !== language), language]));
     if (previous.length > 0) {
-      const words = plan.length === 1 ? 'word' : 'words';
       showUndo(
-        `Updated ${plan.length} saved ${languageName(language)} ${words} to ${plan.length === 1 ? 'its dictionary form' : 'their dictionary forms'}`,
+        plan.length === 1
+          ? `Updated ${plan.length} ${languageName(language)} word to dictionary form`
+          : `Updated ${plan.length} ${languageName(language)} words to dictionary forms`,
         undoSet(vocabulary, language, previous),
       );
     }
   } catch (error) {
     console.error('[hilight] converting saved words failed:', error);
-    showError('Could not update your saved words to their dictionary forms.');
+    showError('Could not update your saved words to their dictionary forms. Your existing list was left unchanged.');
   }
 }

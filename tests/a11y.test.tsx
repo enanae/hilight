@@ -93,7 +93,7 @@ describe('the contents panel', () => {
     await act(() => {
       panel.value = 'toc';
     });
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close table of contents' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close contents' }));
     await act(() => {
       panel.value = null;
     });

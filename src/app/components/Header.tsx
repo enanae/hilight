@@ -37,7 +37,7 @@ export function Header() {
         <h1 class="logo">
           hilight<span class="version">v{__APP_VERSION__}</span>
         </h1>
-        <span class="tagline">free epub vocabulary builder</span>
+        <span class="tagline">free epub reader for language learners</span>
       </div>
       <div class="header-right">
         <button

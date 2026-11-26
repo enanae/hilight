@@ -119,6 +119,15 @@
   line-break: inherit !important;
   word-break: inherit !important;
 }
+/* Headings balanced over their lines; paragraphs avoid a lone short word on
+   the last line. Both are ignored where unsupported (balance: Baseline 2024;
+   pretty: Chrome 117 and Safari 26, not Baseline). */
+#hilight-book :is(h1, h2, h3, h4, h5, h6) {
+  text-wrap: balance;
+}
+#hilight-book p {
+  text-wrap: pretty;
+}
 /* Space between paragraphs at most 0.6em, and at most 2em above a section's
    first heading (section-view.ts marks where the book asks for more). */
 #hilight-book [data-hl-gap] {

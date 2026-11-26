@@ -18,7 +18,7 @@ import {
 import { focusedByKeyboard } from './input-modality';
 import { definition, modal, panel, referenceOpen, togglePanel } from './state';
 
-export type ShortcutSection = 'Reading' | 'Review Mode' | 'General';
+export type ShortcutSection = 'Reading' | 'Review' | 'General';
 
 export interface Shortcut {
   mode: 'reading' | 'review';
@@ -36,7 +36,7 @@ export interface Shortcut {
   run(event: KeyboardEvent): unknown;
 }
 
-export const SHORTCUT_SECTIONS: ShortcutSection[] = ['Reading', 'Review Mode', 'General'];
+export const SHORTCUT_SECTIONS: ShortcutSection[] = ['Reading', 'Review', 'General'];
 
 /** The shown book is laid out top to bottom (a stand-in reader may lack the signal). */
 const vertical = () => reader.vertical?.value === true;
@@ -66,7 +66,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'Reading', keys: [' '], label: 'Space',
-    help: 'Next page (Shift+Space: previous)', needsClosedPanels: true, needsBook: true,
+    help: 'Next page (Shift+Space: previous page)', needsClosedPanels: true, needsBook: true,
     run: (e) => {
       e.preventDefault();
       return e.shiftKey ? reader.pageBack() : reader.pageForward();
@@ -74,7 +74,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'Reading', keys: ['Tab', 'Enter'], label: 'Tab / Enter',
-    help: 'Enter review mode (Shift+Tab goes to the buttons)', needsClosedPanels: true, needsBook: true,
+    help: 'Start review mode (Shift+Tab: move to toolbar)', needsClosedPanels: true, needsBook: true,
     run: (e) => {
       // Shift+Tab is left to the browser, so the buttons can be reached from the text.
       if (e.key === 'Tab' && e.shiftKey) return;
@@ -83,43 +83,43 @@ export const SHORTCUTS: Shortcut[] = [
     },
   },
   {
-    mode: 'review', section: 'Review Mode', keys: ['n', 'N'], label: 'n / N',
+    mode: 'review', section: 'Review', keys: ['n', 'N'], label: 'N / Shift+N',
     help: 'Next / previous word',
     run: (e) => reader.reviewMove(e.key === 'n' ? 'next' : 'prev'),
   },
   {
-    mode: 'review', section: 'Review Mode', keys: ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab'],
-    label: '← → ↑ ↓ / Tab', help: 'Previous, next, above, below / next (Shift+Tab: previous)',
+    mode: 'review', section: 'Review', keys: ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab'],
+    label: '← → ↑ ↓ / Tab', help: 'Move between words (Shift+Tab: previous word)',
     run: (e) => {
       e.preventDefault();
       return reader.reviewMove(reviewMove(e));
     },
   },
   {
-    mode: 'review', section: 'Review Mode', keys: ['1', '2', '3'], label: '1 / 2 / 3',
-    help: 'Unknown / learning / known',
+    mode: 'review', section: 'Review', keys: ['1', '2', '3'], label: '1 / 2 / 3',
+    help: 'Grade word as unknown / learning / known',
     run: (e) => gradeFocused(e.key === '1' ? 0 : e.key === '2' ? 1 : 2),
   },
   {
-    mode: 'review', section: 'Review Mode', keys: ['d', 'Enter'], label: 'd / Enter',
-    help: 'Show definition',
+    mode: 'review', section: 'Review', keys: ['d', 'Enter'], label: 'D / Enter',
+    help: 'Show dictionary definition',
     run: () => defineFocused(),
   },
   {
-    mode: 'review', section: 'Review Mode', keys: [' '], label: 'Space',
-    help: 'Apply last grade + next',
+    mode: 'review', section: 'Review', keys: [' '], label: 'Space',
+    help: 'Repeat last grade and move to next word',
     run: (e) => {
       e.preventDefault();
       return repeatGradeAndAdvance();
     },
   },
   {
-    mode: 'review', section: 'Review Mode', keys: ['a'], label: 'a',
-    help: 'Toggle all / not yet known',
+    mode: 'review', section: 'Review', keys: ['a'], label: 'A',
+    help: 'Switch between all words and only unknown/learning words',
     run: () => reader.review.toggleFilter(),
   },
   {
-    mode: 'review', section: 'Review Mode', keys: ['Escape'], label: 'Esc',
+    mode: 'review', section: 'Review', keys: ['Escape'], label: 'Esc',
     help: 'Exit review mode',
     run: (e) => {
       e.preventDefault();
@@ -128,30 +128,30 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'General', keys: ['t', 'T'], label: 'T',
-    help: 'Table of contents', letter: true, needsBook: true,
+    help: 'Open contents', letter: true, needsBook: true,
     run: () => togglePanel('toc'),
   },
   {
     mode: 'reading', section: 'General', keys: ['k', 'K'], label: 'K',
     get help() {
-      return `Mark ${sectionNoun(reader.book.value)} as known`;
+      return `Mark current ${sectionNoun(reader.book.value)} as known`;
     },
     letter: true, needsClosedPanels: true, needsBook: true,
     run: () => markChapterKnown(),
   },
   {
     mode: 'reading', section: 'General', keys: ['v', 'V'], label: 'V',
-    help: 'Vocabulary panel', letter: true,
+    help: 'Open vocabulary', letter: true,
     run: () => togglePanel('vocab'),
   },
   {
     mode: 'reading', section: 'General', keys: ['f', 'F'], label: 'F',
-    help: 'Focus mode', letter: true, needsBook: true,
+    help: 'Toggle focus mode', letter: true, needsBook: true,
     run: () => toggleFocusMode(),
   },
   {
     mode: 'reading', section: 'General', keys: ['r', 'R'], label: 'R',
-    help: 'Reference pane', letter: true, needsBook: true,
+    help: 'Toggle reference pane', letter: true, needsBook: true,
     run: () => {
       referenceOpen.value = !referenceOpen.value;
     },
@@ -163,14 +163,14 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'General', keys: ['?'], label: '?',
-    help: 'This help',
+    help: 'Open help',
     run: () => {
       modal.value = modal.value === 'help' ? null : 'help';
     },
   },
   {
     mode: 'reading', section: 'General', keys: ['Escape'], label: 'Esc',
-    help: 'Close panels and dialogs',
+    help: 'Close open panels and dialogs',
     run: () => {
       panel.value = null;
       modal.value = null;

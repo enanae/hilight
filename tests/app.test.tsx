@@ -93,7 +93,8 @@ describe('App', () => {
     act(() => void (modal.value = 'settings'));
     const dialog = await screen.findByRole('dialog', { name: 'Settings' });
     const headings = [...dialog.querySelectorAll('.settings-section h3')].map((h) => h.textContent);
-    expect(headings.slice(0, 2)).toEqual(['Appearance', 'This book']);
+    // No book is open: the language section is about the default.
+    expect(headings.slice(0, 2)).toEqual(['Appearance', 'Default language']);
     expect(headings.at(-1)).toBe('Dictionary');
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');
@@ -134,7 +135,7 @@ describe('App', () => {
     expect(getDictionarySetting('en')).toBeNull();
     const field = screen.getByRole('textbox', { name: 'URL template' });
     fireEvent.blur(field);
-    expect(screen.getByRole('alert').textContent).toBe('Enter the URL template, or choose Wiktionary.');
+    expect(screen.getByRole('alert').textContent).toBe('Enter a dictionary link above, or switch back to Wiktionary.');
     fireEvent.input(field, { target: { value: 'https://example.org/{lang}/{word}' } });
     fireEvent.blur(field);
     expect(getDictionarySetting('en')).toEqual({ customUrl: 'https://example.org/{lang}/{word}' });
@@ -186,8 +187,9 @@ describe('App', () => {
   it('names the focus bar buttons for what they do, and opens the contents from it', () => {
     const { container } = render(<App />);
     const bar = container.querySelector<HTMLElement>('#focus-bar')!;
-    const menu = within(bar).getByRole('button', { name: 'Menu' });
-    expect(menu.title).toBe('Show menus (F)');
+    const menu = within(bar).getByRole('button', { name: 'Exit focus mode' });
+    expect(menu.title).toBe('Show the full toolbar and bottom bar again (F)');
+    expect(menu.textContent).toBe('Exit focus');
     expect(bar.textContent).not.toContain('Back');
     fireEvent.click(menu);
     expect(toggleFocusMode).toHaveBeenCalledOnce();
@@ -205,7 +207,7 @@ describe('App', () => {
     expect(headings.slice(0, 3)).toEqual(['How to use', 'Toolbar', 'Review']);
     expect(headings.indexOf('Keyboard shortcuts')).toBe(headings.indexOf('Credits') - 1);
     // The shortcut sections are headings under "Keyboard shortcuts", one level down.
-    expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'Review Mode', 'General']);
+    expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'Review', 'General']);
     // The toolbar's terms are its buttons' visible names.
     const terms = [...dialog.querySelectorAll('.help-touch dt')].map((t) => t.textContent);
     for (const label of ['Contents', 'Mark known', 'Review', 'Vocab', 'More', 'Fix this word']) expect(terms).toContain(label);
@@ -283,7 +285,7 @@ describe('App', () => {
     render(<App />);
     act(() => showUndo('Marked 3 words as known', () => Promise.reject(new Error('db closed'))));
     fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
-    expect(await screen.findByText('Undo failed. Check the console for details.')).toBeTruthy();
+    expect(await screen.findByText('Could not undo that action. Please try again.')).toBeTruthy();
   });
 
   it('shows a definition with its dictionary form, and closes it on Escape', async () => {
@@ -291,7 +293,7 @@ describe('App', () => {
     act(() => {
       definition.value = { word: 'casas', anchor: new DOMRect(10, 10, 40, 16), result: null };
     });
-    expect(await screen.findByText('Looking up...')).toBeTruthy();
+    expect(await screen.findByText('Looking up…')).toBeTruthy();
     act(() => {
       definition.value = { ...definition.value!, result: { ok: true, entry } };
     });
@@ -315,7 +317,7 @@ describe('App', () => {
     act(() => {
       definition.value = { word: 'xyz', anchor, result: { ok: false, reason: 'offline' } };
     });
-    expect(await screen.findByText('Could not connect. Check your internet connection.')).toBeTruthy();
+    expect(await screen.findByText('Could not connect to the dictionary. Check your internet connection and try again.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
@@ -332,7 +334,7 @@ describe('App', () => {
       };
     });
     const text = (await screen.findByRole('dialog')).textContent;
-    expect(text).toContain('No definition found for "이웃사람". Its parts:');
+    expect(text).toContain('No dictionary entry for "이웃사람" as a whole. Here are its parts:');
     expect(text).toContain('이웃');
     expect(text).toContain('neighbour');
     expect(text).toContain('person');
@@ -343,7 +345,7 @@ describe('App', () => {
     act(() => {
       definition.value = { word: 'casas', anchor: new DOMRect(10, 10, 40, 16), result: { ok: false, reason: 'timeout' } };
     });
-    expect(await screen.findByText('The dictionary is slow to answer.')).toBeTruthy();
+    expect(await screen.findByText('The dictionary is taking too long to respond. Try again in a moment.')).toBeTruthy();
     vi.mocked(retryDefinition).mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(retryDefinition).toHaveBeenCalledOnce();

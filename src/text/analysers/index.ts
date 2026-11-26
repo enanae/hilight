@@ -49,7 +49,8 @@ const ENTRIES = new Map<string, Entry>([
         sizeMb: 17.8,
         memoryMb: 115,
         credit: 'IPADIC dictionary (Nara Institute of Science and Technology, IPADIC licence), via lindera (MIT licence)',
-        benefit: 'With it, verbs and adjectives are recognised as whole words and looked up by their dictionary form.',
+        benefit:
+          'Without this, Japanese text is split character by character. With it, conjugated verbs and adjectives are grouped into whole words and looked up by their base dictionary form.',
       },
       load: async (onProgress) => (await import('./japanese')).loadJapanese(onProgress),
     },
@@ -64,7 +65,8 @@ const ENTRIES = new Map<string, Entry>([
         sizeMb: 37.6,
         memoryMb: 300,
         credit: 'mecab-ko-dic dictionary (Yongwoon Lee and Yungho Yu, Apache licence 2.0), via lindera (MIT licence)',
-        benefit: 'With it, a word and the particles or endings attached to it count as one word, looked up by its dictionary form.',
+        benefit:
+          'Without this, words stay glued to their grammar endings. With it, particles and endings are separated so each word is counted and looked up by its base dictionary form.',
       },
       load: async (onProgress) => (await import('./korean')).loadKorean(onProgress),
     },
@@ -79,7 +81,8 @@ const ENTRIES = new Map<string, Entry>([
         sizeMb: 12.4,
         memoryMb: 75,
         credit: 'CC-CEDICT dictionary (MDBG, CC BY-SA 4.0), via lindera (MIT licence)',
-        benefit: 'With it, words are split by a Chinese dictionary, and pinyin and a short definition appear at once, without a network request.',
+        benefit:
+          'Without this, Chinese text is split character by character. With it, multi-character words are grouped properly, and pinyin plus a short definition appear immediately—even offline.',
       },
       load: async (onProgress) => (await import('./chinese')).loadChinese(onProgress),
     },

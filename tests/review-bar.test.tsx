@@ -43,7 +43,7 @@ describe('the review bar', () => {
     const { container } = render(<BottomBar />);
     const bar = within(container.querySelector<HTMLElement>('.bottom-bar-review')!);
 
-    fireEvent.click(bar.getByRole('button', { name: 'Prev' }));
+    fireEvent.click(bar.getByRole('button', { name: 'Previous' }));
     fireEvent.click(bar.getByRole('button', { name: 'Next' }));
     expect(reader.reviewMove).toHaveBeenNthCalledWith(1, 'prev');
     expect(reader.reviewMove).toHaveBeenNthCalledWith(2, 'next');
@@ -55,7 +55,7 @@ describe('the review bar', () => {
     expect(vi.mocked(gradeFocused).mock.calls).toEqual([[0], [1], [2]]);
     // A grade button also moves on to the next word.
     await vi.waitFor(() => expect(vi.mocked(reader.reviewMove).mock.calls).toEqual([['prev'], ['next'], ['next'], ['next'], ['next']]));
-    expect(bar.getByRole('button', { name: 'Unknown' }).title).toBe('Mark as unknown and go to the next word (1 marks without moving)');
+    expect(bar.getByRole('button', { name: 'Unknown' }).title).toBe('Mark as unknown and move to the next word (press 1 to mark without moving)');
 
     fireEvent.click(bar.getByRole('button', { name: 'Definition' }));
     expect(defineFocused).toHaveBeenCalledOnce();
@@ -122,12 +122,12 @@ describe('the review bar', () => {
     const region = container.querySelector<HTMLElement>('.bottom-bar-stats [aria-live="polite"]')!;
     expect(region.textContent).toBe('');
     act(() => void (analyserStates.value = { ja: { kind: 'loading', progress: 0 } }));
-    expect(region.textContent).toBe('Downloading the Japanese word data');
+    expect(region.textContent).toBe('Downloading Japanese word data');
     act(() => void (analyserStates.value = { ja: { kind: 'loading', progress: 0.5 } }));
     expect(container.textContent).toContain('Japanese word data 50%');
-    expect(region.textContent).toBe('Downloading the Japanese word data');
+    expect(region.textContent).toBe('Downloading Japanese word data');
     act(() => void (analyserStates.value = { ja: { kind: 'on' } }));
-    expect(region.textContent).toBe('Japanese word data ready');
+    expect(region.textContent).toBe('Japanese word data is ready');
     // In focus mode the focus bar says it instead; the bottom bar is hidden.
     act(() => void (focusMode.value = true));
     expect(container.querySelector('.bottom-bar-stats [aria-live]')).toBeNull();

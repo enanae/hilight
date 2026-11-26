@@ -1,7 +1,7 @@
 {
   "name": "hilight",
   "short_name": "hilight",
-  "description": "Open an epub, highlight unknown words, build your vocabulary per language.",
+  "description": "Open an epub book, track words you are learning, and build your vocabulary in every language you read.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
