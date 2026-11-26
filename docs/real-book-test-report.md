@@ -1033,3 +1033,62 @@ The design that follows from this is in [design.md](design.md).
 | 18.6 New screenshots, the five readers again, fixes | 2 | Results appended here. |
 
 13 points.
+
+## Sprints 17 and 18 result, and the second look (2026-11-26)
+
+924 unit tests and 23 browser tests pass.
+
+### Sprint 17: the page
+
+| Story | Result |
+|---|---|
+| 17.1 Clean-up | Every colour, size and shadow in the stylesheets is a named value. Of 67 screens, 59 are identical between two runs of the unchanged app; all 59 match pixel for pixel before and after the clean-up. A comparison tool was added (`npm run screens:compare`). |
+| 17.2 Colour schemes | System, Light, Sepia and Dark under Settings, applied before the first paint. Every text and background pair that occurs reaches 4.5 to 1; the first proposal's colours were darkened in fourteen places to get there. One shadow per scheme, no glows. |
+| 17.3 Word marks | No padding, border or margin on a word. A paragraph's text measures 1726.59 px wide with every word known and the same with every word unknown; the gap before a comma is under half a pixel; no gap between Chinese or Japanese words. Unknown: a thin line. Learning: an amber tint. Known: nothing. A switch hides the unknown mark. |
+| 17.4 Book typography | Literata, 18 px on phones and 19 px on wide screens, a 34 em column (67 to 74 characters a line counted on a real page), line heights and typefaces per script, ragged lines on phones, margins in vertical text. Settings for line spacing and justification. Books' own heading sizes scale with the setting; the 250 px gap above some chapter headings came from a book's own 35 % top margin and is capped. |
+
+### Sprint 18: the interface
+
+| Story | Result |
+|---|---|
+| 18.1 Popup | A sheet at the bottom of a phone screen, at most half its height; the pressed word is scrolled into view above it. A card beside the word on wider screens that grows away from the word and stops short of the bars. One gloss for Chinese where there were two. |
+| 18.2 Icons, buttons, toasts | 25 icons drawn for the app replace the emoji. Four kinds of button with all their states. Bars share the page's colour. Toasts are cards; an error has a red bar and an icon. |
+| 18.3 Settings and Help | Settings grouped as Appearance, This book, Word analysis, Word corrections, Dictionary; switch rows, a text-size stepper, joined options; the dictionary choice applies at once. Help is an aligned grid without the keyboard section on touch-only devices. |
+| 18.4 Review, vocabulary, start screen | The review bar takes two rows (about 145 px with the counts, down from 190) with exit as a cross. Vocabulary filters have names and counts; "Forget all" asks first. The start screen says what the app is and shows an example of the marks. |
+| 18.5 Right-to-left | The contents panel, its slider, the vocabulary list and the bottom bar follow an Arabic book's direction. |
+
+### Second look
+
+The same five reader viewpoints and a designer went over 150 new screenshots, asked to be as critical as the first time.
+
+Of the thirteen first-round complaints: gone, 5 (spaces in Chinese and Japanese, uneven gaps on phones, small text on desktop, the start screen, the vocabulary filters); better but not gone, 7; unchanged, 1 at the time (the desktop popup covering the next lines).
+
+New problems the redesign brought, and what was done in a round of 27 defect fixes:
+
+| Problem | Done |
+|---|---|
+| Dark scheme: the learning tint was the weakest mark on the page | Raised to `#584518`; text on it 6.6 to 1 |
+| Light scheme: the unknown line still heavy when most words carry it | 45 % strength, and 1 px on ordinary-density screens |
+| Words split by hyphens on phones, often on consecutive lines | No automatic hyphenation under 600 px |
+| The counts in the bottom bar lost their symbols and were bare numbers | Named from 480 px wide |
+| Desktop popup cut off by the bottom bar with room above | Flips above; 8 px from the word |
+| Phone sheet inset with square corners; Save clipped in the fix controls | Full width; the row wraps |
+| Buttons inside the popup looked like holes in dark and had no edge in light | One rule for buttons on a raised surface |
+| A Wiktionary editor's note shown as part of a definition; headword repeated in brackets | Dropped |
+| Vertical Japanese: a line beside every word made the page look like a chart | 1 px at 60 % |
+| Arabic column 15 % wider than other scripts; underline between the lines; bottom bar not mirrored | Fixed |
+| Hover fill sticking on the last-tapped button on touch screens | Hover styles only where a pointer hovers |
+
+Left for a decision, since they change how the app works and not only how it looks:
+
+- The line under unknown words is on by default, and the switch for it is in Settings. On a new book most words still carry it. The Chinese reader would still stop on the first screen unless told about the switch.
+- The popup has no way to set a word's status.
+- "Mark known" is one tap away in the main toolbar.
+- The vocabulary panel's five buttons take a quarter of its height on a phone.
+- Three icons read as something else: Review as "play", Vocab as "library", Mark known as "done".
+- Help's text names controls by symbols they no longer have.
+
+### Text and research handed over
+
+- [interface-text.md](interface-text.md): every piece of text a reader can see or hear (283 entries), with where and when it appears and what it has to do, as a brief for a writer. It records that one thing has several names in the app (the optional download is "word splitting", "word data", "Word analysis" and "word analyser"), and observable faults such as "Marked 1 words".
+- [design-trends/](design-trends/index.html): a sourced survey of current practice and twelve proposals, each mocked up alone next to the current design. Two findings from it bear on what was built here: the book typeface is requested without its optical-size axis, so it loads in the cut drawn for 12-point text; and the word marks measure about 2.2 to 1 against the light and sepia pages, under the 3 to 1 that the accessibility guideline asks of graphics, which is the cost of the quiet page.
