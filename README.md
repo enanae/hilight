@@ -131,13 +131,41 @@ Credits and licences:
 
 ## Sentence translation
 
-**Translate sentence** in the definition popup translates the sentence the word is in. The sentence's words are tinted on the page while its translation shows.
+**Translate sentence** in the definition popup translates the sentence the word is in, on the device: the text is not sent anywhere. The app tries, in this order:
 
-It uses the browser's own translator, which runs on the device and sends the text nowhere. Chrome and Edge on desktop have one; the browser downloads a language pair the first time it is used, which takes up to a minute. In other browsers, and on phones, the popup offers a link that opens the sentence in Google Translate, and on a phone a button that hands the sentence to a translation app through the share sheet.
+1. The browser's own translator (desktop Chrome and Edge). The browser downloads a language pair itself the first time.
+2. Mozilla's translation engine, Bergamot (the one Firefox uses), with Mozilla's translation models, in a Web Worker in the page. This works in any browser with WebAssembly SIMD (Chrome and Android Chrome 91+, Firefox 89+, Safari and iOS Safari 16.4+) and needs no special server headers. Each language has one model into English and one out of it; any other pair goes through English in two steps. The first time, the popup says how much will be downloaded (27 to 60 MB for a language into English, including the 5 MB engine) and how much memory it takes (130 to 330 MB, 270 MB for a two-step pair), and downloads only after you agree. The files are checked against their SHA-256, kept in the browser's cache storage (`hilight-translation-data`), and used offline afterwards. Chinese uses the Simplified model.
+3. Otherwise, a link that opens the sentence in Google Translate, and on a phone a button that hands it to a translation app.
 
-The translation is into the device's language, or into English when the book is in the device's language.
+Route 2 is only on when the build is told where the model files are, with `VITE_TRANSLATION_MODELS` (below). Without it the app behaves as if the engine did not exist.
 
-An engine that translates on phones (Mozilla's, the one Firefox uses) was built and set aside on the branch `phone-translation`: it works, but the models need a place to be hosted.
+### Hosting the models
+
+The models are not part of the app's build (all twenty languages into English come to about 707 MB, English into them about 696 MB). To host them:
+
+```bash
+# All languages into English (about 707 MB), into ~/hilight-translation-models
+node scripts/fetch-translation-models.mjs --to-english
+# Or some languages, both directions, into a folder of your choice
+node scripts/fetch-translation-models.mjs --out ../models es ja nb
+```
+
+The script reads the table in `src/translate/models.json`, downloads each file from Mozilla's own source (Remote Settings, collection `translations-models`), checks its size and hash, and writes `<folder>/<pair>/<file>` (for example `esen/model.esen.intgemm.alphas.bin`). It refuses to write into `public/`.
+
+Upload that folder to a host that answers with `Access-Control-Allow-Origin` (a separate GitHub Pages repository does: it allows 1 GB per site and 100 MB per file; GitHub release downloads do not send the header), put a copy of the MPL 2.0 licence next to the files, and build with the folder's address:
+
+```bash
+VITE_TRANSLATION_MODELS=https://<user>.github.io/hilight-translation-models/ npm run build
+```
+
+When only some pairs are hosted, list them in `VITE_TRANSLATION_PAIRS` (comma-separated pair folders, for example `esen,jaen,ennb`). A pair that is not listed is treated as unavailable, so the app goes to the link instead of asking for a download that would fail. Without the variable, every pair in `models.json` is assumed to be hosted.
+
+This project's models are in the repository `hilight-translation-models`, served by GitHub Pages, with nine pairs: Spanish, French, German, Norwegian, Arabic, Japanese, Korean and Chinese into English, and English into Norwegian. `.env.production` and `.env.development` hold its address and that list, so `npm run build` and `npm run dev` use it without further setup. In the GitHub Actions workflow the same two variables can be set on the build step instead. `removeTranslationData()` in `src/translate/translator.ts` deletes the stored engine and models; Settings does not offer it yet.
+
+Credits and licences:
+
+- [Bergamot translator](https://github.com/mozilla/translations) (Mozilla, University of Edinburgh, Charles University and others; built on [Marian](https://marian-nmt.github.io/)), Mozilla Public License 2.0. The engine is Mozilla's Firefox build (release v0.6.0), shipped unmodified in `public/translation-engine/` with its licence and a `NOTICE` naming the source revision.
+- [Firefox Translations models](https://github.com/mozilla/firefox-translations-models) (Mozilla), Mozilla Public License 2.0.
 
 ## Offline use
 
@@ -228,4 +256,4 @@ The header of the script says how readings are ordered.
 
 ## License
 
-MIT
+MIT, except `public/translation-engine/`, which is Mozilla's translation engine under the Mozilla Public License 2.0 (see the `LICENSE` and `NOTICE` there).

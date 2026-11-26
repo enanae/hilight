@@ -6,6 +6,8 @@ import { language, languageName } from '../state';
 
 type State =
   | { kind: 'idle' }
+  /** Translating here first needs a download: the reader is asked before it starts. */
+  | { kind: 'ask'; downloadMb: number; memoryMb: number }
   | { kind: 'working'; progress: number | null }
   | { kind: 'done'; text: string }
   /** The browser cannot translate this pair: a link to a translation site is offered. */
@@ -39,9 +41,17 @@ export function SentenceTranslation({ onResize }: { onResize(): void }) {
       setState({ kind: 'link' });
       return;
     }
-    setState({ kind: 'working', progress: support === 'download' ? 0 : null });
+    if (typeof support === 'object') {
+      setState({ kind: 'ask', downloadMb: support.downloadMb, memoryMb: support.memoryMb });
+      return;
+    }
+    await go(found, support === 'download');
+  }
+
+  async function go(found: Sentence, downloading: boolean): Promise<void> {
+    setState({ kind: 'working', progress: downloading ? 0 : null });
     try {
-      const text = await translate(found.text, from, to, (progress) => setState({ kind: 'working', progress }));
+      const text = await translate(found.text, from, to, (progress) => setState({ kind: 'working', progress: progress < 1 ? progress : null }));
       setState({ kind: 'done', text });
     } catch (error) {
       console.error('[hilight] sentence translation failed:', error);
@@ -57,14 +67,33 @@ export function SentenceTranslation({ onResize }: { onResize(): void }) {
     );
   }
   return (
-    <div class="sentence-translation">
+    <div class="sentence-translation" role="status">
       {state.kind === 'working' && (
-        <p class="hint" role="status">
+        <p class="hint">
           {state.progress === null ? 'Translating...' : `Getting ${languageName(from)} to ${languageName(to)} ready: ${Math.round(state.progress * 100)}%`}
         </p>
       )}
+      {state.kind === 'ask' && sentence && (
+        <>
+          <p class="question-main">
+            To translate {languageName(from)} into {languageName(to)} on this device, a one-time download is needed.
+          </p>
+          <p class="question-detail">
+            Download size: {state.downloadMb} MB (stays on your device and works offline afterwards). It uses about {state.memoryMb} MB of memory while
+            translating.
+          </p>
+          <div class="modal-actions">
+            <button type="button" class="btn-primary" onClick={() => void go(sentence, true)}>
+              Download and translate
+            </button>
+            <button type="button" class="btn-secondary" onClick={() => setState({ kind: 'link' })}>
+              No thanks
+            </button>
+          </div>
+        </>
+      )}
       {state.kind === 'done' && (
-        <p class="sentence-translation-text" role="status" lang={to} dir="auto">
+        <p class="sentence-translation-text" lang={to} dir="auto">
           {state.text}
         </p>
       )}

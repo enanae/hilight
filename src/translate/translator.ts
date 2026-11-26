@@ -1,10 +1,15 @@
 /**
- * Sentence translation with the browser's own translator (Chrome and Edge on
- * desktop): it runs on the device, so the text goes nowhere. A language pair
- * is downloaded by the browser the first time it is used. Where the browser
- * has no translator, the caller offers a link to a translation site instead.
- * (An engine for phones is set aside on the branch `phone-translation`.)
+ * Sentence translation on the device, so the text goes nowhere. The one entry
+ * point for the routes, tried in this order:
+ * 1. the browser's own translator (Chrome and Edge on desktop), which
+ *    downloads a language pair itself the first time it is used;
+ * 2. Mozilla's Bergamot engine with Mozilla's models (bergamot.ts), when the
+ *    build names a place to fetch the models from (VITE_TRANSLATION_MODELS)
+ *    and both languages have a model: the reader is asked before the first
+ *    download;
+ * 3. none: the caller offers a link to a translation site instead.
  */
+import { modelBase } from './model-base';
 
 interface BrowserTranslator {
   translate(text: string): Promise<string>;
@@ -31,11 +36,15 @@ function browserTranslator(): TranslatorStatic | null {
 export type TranslationSupport =
   /** No translator in this browser, or not for this pair of languages. */
   | 'none'
-  /** Usable after the browser has downloaded the language pair. */
+  /** Usable after the browser has downloaded the language pair; it does so without asking. */
   | 'download'
-  | 'ready';
+  | 'ready'
+  /** Usable on this device after a download the reader should agree to first. */
+  | { kind: 'ask'; downloadMb: number; memoryMb: number };
 
-export async function translationSupport(from: string, to: string): Promise<TranslationSupport> {
+type BrowserState = 'none' | 'download' | 'ready';
+
+async function browserSupport(from: string, to: string): Promise<BrowserState> {
   const translator = browserTranslator();
   if (!translator || code(from) === code(to)) return 'none';
   try {
@@ -46,23 +55,49 @@ export async function translationSupport(from: string, to: string): Promise<Tran
   }
 }
 
+/** The on-device engine's module, loaded only when models are configured, so the main bundle carries none of it. */
+const onDevice = () => import('./bergamot');
+
+export async function translationSupport(from: string, to: string): Promise<TranslationSupport> {
+  const browser = await browserSupport(from, to);
+  if (browser !== 'none' || !modelBase()) return browser;
+  try {
+    const info = await (await onDevice()).onDeviceInfo(from, to);
+    if (!info) return 'none';
+    return info.downloadMb === 0 ? 'ready' : { kind: 'ask', downloadMb: info.downloadMb, memoryMb: info.memoryMb };
+  } catch {
+    return 'none';
+  }
+}
+
+/** Stop on-device translation and delete its stored engine and models (nothing calls this yet; for Settings later). */
+export async function removeTranslationData(): Promise<void> {
+  if (modelBase()) await (await onDevice()).removeOnDeviceData();
+}
+
 /** One translator per language pair, kept for the page's life. */
 const translators = new Map<string, Promise<BrowserTranslator>>();
 /** Sentences already translated, by pair and text. */
 const translated = new Map<string, string>();
 
 /**
- * Translate a text. `onProgress` gets the downloaded fraction 0..1 while the
- * browser fetches the language pair. Rejects when the browser cannot
- * translate this pair.
+ * Translate a text, by the first route of translationSupport that can.
+ * `onProgress` gets the downloaded fraction 0..1 while the browser fetches
+ * the language pair, or while the on-device engine's files are fetched.
+ * Rejects when no route can translate this pair.
  */
 export async function translate(text: string, from: string, to: string, onProgress?: (fraction: number) => void): Promise<string> {
   const pair = `${code(from)}>${code(to)}`;
   const key = `${pair}\n${text}`;
   const known = translated.get(key);
   if (known !== undefined) return known;
-  const api = browserTranslator();
-  if (!api) throw new Error('This browser has no translator');
+  if ((await browserSupport(from, to)) === 'none') {
+    if (!modelBase()) throw new Error('This browser has no translator for this pair');
+    const result = await (await onDevice()).translateOnDevice(text, from, to, onProgress);
+    translated.set(key, result);
+    return result;
+  }
+  const api = browserTranslator()!;
   let translator = translators.get(pair);
   if (!translator) {
     translator = api.create({
