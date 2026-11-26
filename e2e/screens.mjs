@@ -153,6 +153,7 @@ const CATALOG = [
   ['start-links', 'start-links', BOTH, "The start screen's Vocabulary and Practice links."],
   ['start-vocab', 'start-vocab', BOTH, 'The vocabulary panel opened from the start screen, no book open.'],
   ['start-practice', 'start-practice', BOTH, 'Practice opened from the start screen, no book open.'],
+  ['popup-keys', 'popup-keys', BOTH, 'The definition popup after a key for the next word (desktop: N, the next word below the screen) or the previous one (phone: P, above it): the line saying so, and on desktop the key hint.'],
 ];
 const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
 
@@ -529,6 +530,71 @@ const SCENES = [
         await ctx.capture('popup-fix', { note: `"${name}"${inside ? '' : '; the popup reaches past the edge of the screen'}` });
       } else ctx.skip('popup-fix', 'no popup for a name was reached');
       await closePopup(page);
+    },
+  },
+  {
+    // The popup's keys (popup-keys.ts). On a phone the sheet scrolls the next word up from under it, so the word stays on
+    // screen and N opens it: the phone shows P from the first word on screen instead.
+    name: 'popup-keys',
+    keys: ['popup-keys'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      const forward = !page.mobile;
+      // The test book's chapter fits on a desktop screen: larger text until it does not (put back at the end).
+      let larger = 0;
+      const fits = () => page.evaluate(() => window.__e2e.scroller().scrollHeight <= window.__e2e.scroller().clientHeight + 40);
+      if (await fits()) {
+        await page.clickButton('Text', { within: '.reader-toolbar' });
+        await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet open' });
+        while (larger < 5 && (await fits())) {
+          await page.clickButton('Larger text', { within: '#text-sheet' });
+          larger++;
+          await pause(page, 200);
+        }
+        await page.key('Escape');
+        await page.waitFor(() => !document.querySelector('#text-sheet.open'), { message: 'the Text sheet closed' });
+      }
+      // A line at the screen's bottom edge (the first line below it), or for P a line of the chapter's middle at its top
+      // edge: the line beyond it is then wholly off screen.
+      await page.evaluate((fwd) => {
+        const h = window.__e2e;
+        const words = h.words();
+        const below = words.find((w) => !h.inView(w, true) && w.getBoundingClientRect().top > h.scroller().getBoundingClientRect().top);
+        (fwd ? below : words[Math.floor(words.length / 2)])?.scrollIntoView({ block: fwd ? 'end' : 'start' });
+      }, forward);
+      await pause(page, 300);
+      const target = await page.evaluate((fwd) => {
+        const h = window.__e2e;
+        const words = h.words();
+        const eligible = (s) => s.dataset.name === undefined && s.dataset.grammar === undefined && s.dataset.level !== '2';
+        const beside = (i) => {
+          for (let j = i + (fwd ? 1 : -1); j >= 0 && j < words.length; j += fwd ? 1 : -1) if (eligible(words[j])) return words[j];
+          return null;
+        };
+        const order = words.map((_, i) => i);
+        if (fwd) order.reverse();
+        const at = order.find((i) => eligible(words[i]) && h.inView(words[i]) && beside(i) && !h.inView(beside(i), true));
+        if (at === undefined) {
+          const s = h.scroller();
+          return { debug: `${s.scrollTop}/${s.scrollHeight}/${s.clientHeight}, ${words.filter((w) => h.inView(w)).length} of ${words.length} in view, ${words.filter(eligible).length} eligible` };
+        }
+        return { text: words[at].textContent, nth: h.words(words[at].textContent).indexOf(words[at]) };
+      }, forward);
+      if (target.debug) return ctx.skip('popup-keys', `no word on screen with the ${forward ? 'next' : 'previous'} word off screen (${target.debug})`);
+      const rect = await page.wordRect(target.text, target.nth);
+      await page.longPress(rect.x, rect.y);
+      await page.waitFor(() => window.__e2e.popup() !== null, { message: `the popup for "${target.text}"` });
+      await waitForLookup(page);
+      await page.key(forward ? 'n' : 'p');
+      await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-step'), { message: 'the line about the word off screen' });
+      await settle(page);
+      await ctx.capture('popup-keys', { note: `"${target.text}", then ${forward ? 'N' : 'P'}${larger ? `; text ${larger} steps larger` : ''}` });
+      await closePopup(page);
+      if (larger) {
+        await page.clickButton('Text', { within: '.reader-toolbar' });
+        for (let i = 0; i < larger; i++) await page.clickButton('Smaller text', { within: '#text-sheet' });
+        await page.key('Escape');
+      }
     },
   },
   {

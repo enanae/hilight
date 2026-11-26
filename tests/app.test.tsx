@@ -204,7 +204,7 @@ describe('App', () => {
     expect(headings.slice(0, 3)).toEqual(['How to use', 'Toolbar', 'Review']);
     expect(headings.indexOf('Keyboard shortcuts')).toBe(headings.indexOf('Credits') - 1);
     // The shortcut sections are headings under "Keyboard shortcuts", one level down.
-    expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'Review', 'General']);
+    expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'Definition', 'Review', 'General']);
     // The toolbar's terms are its buttons' visible names.
     const terms = [...dialog.querySelectorAll('.help-touch dt')].map((t) => t.textContent);
     for (const label of ['Contents', 'Text', 'Review', 'Vocab', 'More', 'Fix this word']) expect(terms).toContain(label);

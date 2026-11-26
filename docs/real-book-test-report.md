@@ -1216,8 +1216,9 @@ What the app shows today while it waits: a spinner over the page when a book ope
 | 23.6 Code fetched on first use (Settings, Help, Practice, the word analysers): fetched in the background after start, so the first tap opens at once; when it is not there yet the dialog's frame opens with a placeholder | 1 | First open of each dialog under 100 ms on the slowed run, or a frame shown. |
 | 23.7 Sizes in between: the toolbar, bottom bar, panels and dialogs at 600 to 1023 px (tablets, a phone on its side, a narrow desktop window), and a phone on its side with the keyboard open | 2 | Screenshots at 667x375, 768x1024 and 900x700 show nothing cut off, overlapping or wrapping badly. |
 | 23.8 Slow or missing network: a lookup that takes more than 5 s says so and offers to keep waiting or stop; offline is said once, plainly, with what still works | 1 | Covered by a browser test with the network cut mid-lookup. |
+| 23.9 Fetch ahead: while the reader is on a page, look up the definitions of the next few words on screen that are not yet known, a few at a time and only when the device is idle and online, so that a long press usually finds its answer already there. Translated sentences are kept for the session, so opening the same sentence again costs nothing. A setting ("performance" placeholder) with three values: off, on Wi-Fi only (where the browser can tell), always | 3 | On the slowed run, a definition for a word on screen for more than five seconds shows in under 100 ms; no more than two lookups run at once; nothing is fetched with data saver on or in the "off" setting. |
 
-15 points. Reduced motion is respected throughout: placeholders do not pulse and nothing slides for a reader who asked for less motion. New wording (the "opening" line, the progress steps, the slow-lookup message) is placeholder text for the writer.
+18 points. Reduced motion is respected throughout: placeholders do not pulse and nothing slides for a reader who asked for less motion. New wording (the "opening" line, the progress steps, the slow-lookup message) is placeholder text for the writer.
 
 ### Planned: mark a word from the keyboard while its definition is open (requested 2026-11-26)
 
@@ -1265,6 +1266,26 @@ Added 2026-11-26, from the owner looking at the Vocabulary panel, Settings and t
 | Space and shape | Open | 36 px rows, controls touching, corner radii that vary between filter, badges, buttons and dialog |
 
 Direction proposed, not yet approved by the owner: selected states as a slightly darker warm surface with dark text or an underline, with violet kept for "unknown word" only; panels and dialogs on the page's off-white with one hairline; no borders on badges, filters and fields (a faint fill for fields); custom controls in place of the two dropdowns and the checkbox; one label size and one hint size; sentence-case section headings; taller rows; list words at reading size. To be shown as before and after screenshots per panel, for the owner to accept one by one.
+
+### Planned: a sprint of edge cases (requested 2026-11-26), after the element review
+
+Testing only at first: each story ends in a list of what broke, and fixes are planned from that list. By then the app has levels, practice, phrases, notes, fetch-ahead and on-device translation, so the cases are about how these meet.
+
+| Story | Points | Cases |
+|---|---|---|
+| E.1 Books | 3 | An empty book; one with a single word; one section of 100,000 words; a book with no contents list, no title, no language, or a wrong language; only pictures; text in two scripts in one paragraph; a broken or password-protected file; the same book opened again in another edition; a file that is not an epub. |
+| E.2 Words | 3 | A word of 80 characters; words with apostrophes, hyphens, soft hyphens, digits and emoji; the same word in two cases; a word cut by a page-wide tag; a word that is a name in one place and not in another; a correction that joins words across a line or a link. |
+| E.3 Levels | 2 | Zero levels between unknown and known; six levels with 24-character names; two levels with the same name, colour and style; a level removed while a word at it is open in the popup, in review or on a practice card; a backup made with five levels restored into three. |
+| E.4 Storage | 3 | Storage full while marking, while saving a book, while restoring; two tabs open on the same book marking the same word; a tab left open across an update; private browsing; data from the first published version (the frozen sample) with every later feature used on top. |
+| E.5 Time and order | 2 | Double taps and fast repeated keys on every control; a lookup answered after its popup closed or after the chapter changed; Mark known pressed while the name scan runs; the clock set back while practice has words due; a session left open overnight. |
+| E.6 Network | 2 | Connection lost mid-lookup, mid-download of word data, mid-download of a translation model; a dictionary answer that is empty, huge, or not what was asked for; the update arriving while a dialog is open. |
+| E.7 Screens and input | 2 | 320 px wide; a phone on its side with the keyboard open; 200 % browser zoom; the largest system text size; a mouse and a finger on the same device; keyboard only from start to a finished review; right-to-left and vertical text through every dialog. |
+| E.9 Unintended key and click combinations | 3 | Every dialog, panel, sheet and menu opened by key and closed by another key, by a click outside, and by its own button, in every order, noting where focus lands each time and whether Tab, Enter, Space and the letter keys then do what a reader expects. Seen by the owner: practice closed with Space and Escape leaves focus on the Vocab button, and Tab then moves along the toolbar and does not start review. Also: keys pressed while a toast, the popup and a dialog are open at once; a key held down; a click during a key-driven scroll; right-click and long press on buttons; a shortcut letter typed while a menu is open. |
+| E.8 Write-up | 1 | One table: case, what happened, how bad, and a proposed fix or "leave". |
+
+21 points. Where a case can be automated cheaply it becomes a unit or browser test and stays; the rest is done by hand in the browser and recorded.
+
+Why the owner's case happens: the shortcuts leave Tab, Enter and Space to a button that was reached from the keyboard, so that the toolbar can be worked with keys. A dialog that closes gives focus back to the button that opened it, and after keyboard use that counts as "reached from the keyboard". From then on Tab walks the toolbar. Clicking in the text, or pressing Escape with nothing open, does not yet send focus back to the text. A fix to weigh in this sprint: when a dialog, panel or sheet closes while a book is open, focus goes to the text unless the reader was tabbing through the toolbar before opening it; and Escape with nothing open always returns focus to the text. This may also be part of the Safari report (Tab going to the address bar), since Safari does not Tab to buttons at all.
 
 ## Sprints 19, 20 and 21 result (2026-11-26)
 
@@ -1386,3 +1407,25 @@ Built as planned under "Planned: where each function sits", with the three suppl
 1,063 unit tests and 35 browser tests pass.
 
 Open points: the saved count opens the panel with "In this book" on, so it lists the book's words rather than the saved list; the touch area of a count reaches about 15 px into the page above the bar; the name search now goes on when Settings is closed, where before closing Settings stopped it.
+
+## Keyboard marking result (2026-11-26)
+
+Built as planned under "Planned: mark a word from the keyboard while its definition is open". All new text is placeholder text for the writer.
+
+| Story | Result |
+|---|---|
+| P.1 | With the popup open, a digit sets the word's level through the same call as the popup's status buttons (no undo message, as with the buttons) and closes the popup; the page does not move. The digits follow the reader's levels in order, as review's grades do; a digit beyond the last level does nothing. Escape closes without marking. A name or grammar word ignores digits, and digits typed into "Fix this word" still type. |
+| P.2 | N or the forward arrow opens the next word after the popup's word that review would stop at (with review's "All words" setting); P or the back arrow the previous one. In right-to-left text the arrows are mirrored; in vertical text the left arrow and the down arrow go forward. The walk stays inside the chapter of the popup's word: at its end the popup says there is no next word, and the chapter does not change. |
+| P.3 | Shift with a digit marks the word, waits for the level to be stored, then does what N does. The digit is read from the key's place (Digit1 to Digit6, or the number pad with Num Lock on), so it works whatever character the layout puts on the shifted key. |
+| P.4 | When the next word is not on screen (any part of it inside the reader's box, the test review starts from), the popup stays and says the word is further down (or up; left or right in vertical text). The same key again closes the popup, scrolls the word to the middle of the screen and opens its definition once the scroll has stopped. Any other key, or a click, forgets the waiting step. |
+| P.5 | Help has a "Definition" section beside Reading, Review and General, from the same shortcut table. The popup shows a line of key chips under the status buttons ("1–3 mark · N next · P previous"), hidden on touch screens as the practice card's chips are. |
+
+Code: `src/app/popup-keys.ts` (new) handles the keys and is called from `handleKeydown` before the rules that close the popup; the reader gained `wordBeside`, which finds the neighbouring word in the chapter and says whether it is on screen.
+
+1,080 unit tests and 36 browser tests pass (17 and 1 new).
+
+Open points:
+
+- On a phone the sheet covers the lower half of the reader, but a word under it still counts as on screen, so N opens it at once and the sheet then scrolls it up into view. Phones seldom have keyboards; a test against the room above the sheet would fix it.
+- During review, with the popup open, N and the arrows now open the next word's definition instead of closing the popup; review's focus stays where it was.
+- The line about the next word makes the card one or two lines taller. Clearing it on the press of a button would move the sheet's buttons under the finger, so it is cleared on the click instead.

@@ -2096,6 +2096,30 @@ With the default levels, the sentences that name a level read as they did after 
 | This book | Heading in Settings above the book's language, while a book is open. |
 | Text: Change the text size, colour scheme and line spacing | New Help entry for the toolbar. The entry for Mark known in the toolbar was removed, and the More entry no longer mentions the book language. |
 
+### Sentence translation on the device (popup)
+
+| Text | Job |
+|---|---|
+| To translate {Language} into {Language} on this device, a one-time download is needed. | Question shown the first time a sentence is translated for a pair of languages, where the browser has no translator of its own. |
+| Download size: {N} MB (stays on your device and works offline afterwards). It uses about {M} MB of memory while translating. | Second line of that question. |
+| Download and translate / No thanks | Its two buttons. |
+
+Missing and still to be written when built: a control in Settings for removing the downloaded translation data, and a message for when the download cannot be reached.
+
+### Keys in the definition popup
+
+| Text | Job |
+|---|---|
+| The next word is further down. Press again to go there. | Shown in the popup when N or the forward arrow would scroll the page; "left" in vertical text. |
+| The previous word is further up. Press again to go there. | The same for P or the back arrow; "right" in vertical text. |
+| No next word in this chapter. / No previous word in this chapter. | At the chapter's end or start; "section" where the app says section. |
+| 1–3 mark · N next · P previous | Key hint in the popup, shown only where there is a keyboard; the digits follow the number of levels. |
+| Definition | New section heading in Help's shortcut table. |
+| Mark word as unknown / learning / known and close | Help row for the digits. |
+| Definition of the next / previous word | Help row for the arrows, N and P. |
+| Mark word, then the next word | Help row for Shift with a digit. |
+| Close the definition | Help row for Escape. |
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

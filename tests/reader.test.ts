@@ -542,6 +542,28 @@ describe('a section that holds two chapters', () => {
     expect(previous.map((p) => p.word)).toEqual(['two', 'gamma', 'delta']);
   });
 
+  it('finds the word beside a word as review would, within its chapter, and says whether it is on screen', async () => {
+    await open();
+    await vocabulary.set('en', [{ word: 'beta', level: 2 }]);
+    screenFrom('alpha');
+    // "gamma" and the words after it lie below the screen.
+    for (const s of wordSpans(content()).slice(4)) vi.spyOn(s, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 300, 30, 10));
+    // The known "beta" is passed over; "Two" begins Chapter 2, so Chapter 1 ends after "beta".
+    expect(reader.wordBeside(span('alpha'), 1)).toBeNull();
+    // "One" is above the screen.
+    expect(reader.wordBeside(span('alpha'), -1)).toEqual({ span: span('One'), onScreen: false });
+    expect(reader.wordBeside(span('Two'), 1)?.onScreen).toBe(false);
+    expect(reader.wordBeside(span('One'), 1)).toEqual({ span: span('alpha'), onScreen: true });
+    expect(reader.wordBeside(span('Two'), 1)).toEqual({ span: span('gamma'), onScreen: false });
+    expect(reader.wordBeside(span('Two'), -1)).toBeNull();
+    // With known words included, as review's A switches.
+    reader.review.toggleFilter();
+    expect(reader.wordBeside(span('alpha'), 1)?.span).toBe(span('beta'));
+    reader.review.toggleFilter();
+    // A span that is not a word of the shown section.
+    expect(reader.wordBeside(document.createElement('span'), 1)).toBeNull();
+  });
+
   it('skips a chapter with nothing to review', async () => {
     await open();
     await vocabulary.set('en', ['two', 'gamma', 'delta'].map((word) => ({ word, level: 2 as const })));

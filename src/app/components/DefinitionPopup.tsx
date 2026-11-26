@@ -7,7 +7,9 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition } from '../actions';
 import { lastInput } from '../input-modality';
 import type { Encounter } from '../encounters';
-import { definition, language, showLastSeen, type DefinitionPopup as DefinitionPopupState } from '../state';
+import { definition, language, levels, showLastSeen, type DefinitionPopup as DefinitionPopupState } from '../state';
+import { popupNote, type PopupNote } from '../popup-keys';
+import { sectionNoun } from '../../reader/reader';
 import { Icon } from './Icon';
 import { NameButton, WordFix } from './WordFix';
 import { StatusChoice } from './StatusChoice';
@@ -547,13 +549,15 @@ export function DefinitionPopup() {
           <div class="hl-popup-loading">Looking up…</div>
         )}
         <WordStatus word={popup.word} />
+        {popupNote.value && <p class="hl-popup-step">{stepText(popupNote.value)}</p>}
+        <KeyHint word={popup.word} />
         <SentenceTranslation key={`${popup.word}@${popup.anchor.left},${popup.anchor.top}`} onResize={settle} />
         {popup.lastSeen && showLastSeen.value && <LastSeen seen={popup.lastSeen} />}
         <WordFix popup={popup} onResize={settle} />
       </div>
       {/* Says when the lookup has finished; empty while it runs, so that opening says nothing extra. */}
       <div class="visually-hidden" aria-live="polite">
-        {popup.result && lookupOutcome(popup.result)}
+        {popupNote.value ? stepText(popupNote.value) : popup.result && lookupOutcome(popup.result)}
       </div>
     </div>
   );
@@ -591,6 +595,42 @@ function WordStatus({ word }: { word: string }) {
       current={vocabulary.level(language.value, word)}
       onChoose={(level) => void reader.setLevel(span, level)}
     />
+  );
+}
+
+/** What the popup says after N, P, an arrow or Shift with a digit (popup-keys.ts). Placeholder text, for the writer. */
+function stepText(note: PopupNote): string {
+  const vertical = reader.vertical?.value === true;
+  const noun = sectionNoun(reader.book.value);
+  switch (note) {
+    case 'ahead':
+      return `The next word is further ${vertical ? 'left' : 'down'}. Press again to go there.`;
+    case 'behind':
+      return `The previous word is further ${vertical ? 'right' : 'up'}. Press again to go there.`;
+    case 'last':
+      return `No next word in this ${noun}.`;
+    case 'first':
+      return `No previous word in this ${noun}.`;
+  }
+}
+
+/**
+ * The popup's keys as key chips: the level digits (only for a word with a
+ * status) and N / P. Hidden on a touch screen (style.css).
+ */
+function KeyHint({ word }: { word: string }) {
+  const span = pressedWordSpan();
+  const marks = span !== null && span.dataset.word === word && isVocabularySpan(span);
+  const count = levels.value.length;
+  return (
+    <p class="hl-popup-keys">
+      {marks && (
+        <>
+          <kbd>1</kbd>–<kbd>{count}</kbd> mark ·{' '}
+        </>
+      )}
+      <kbd>N</kbd> next · <kbd>P</kbd> previous
+    </p>
   );
 }
 

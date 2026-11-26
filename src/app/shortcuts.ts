@@ -16,13 +16,15 @@ import {
   toggleFocusMode,
 } from './actions';
 import { focusedByKeyboard } from './input-modality';
+import { clearPopupStep, handlePopupKey } from './popup-keys';
 import { lowerName } from '../levels/config';
 import { definition, levels, modal, panel, referenceOpen, togglePanel } from './state';
 
-export type ShortcutSection = 'Reading' | 'Review' | 'General';
+export type ShortcutSection = 'Reading' | 'Definition' | 'Review' | 'General';
 
 export interface Shortcut {
-  mode: 'reading' | 'review';
+  /** 'popup': listed in help only; popup-keys.ts handles these keys while the definition popup is open. */
+  mode: 'reading' | 'review' | 'popup';
   section: ShortcutSection;
   /** KeyboardEvent.key values that trigger it. */
   keys: string[];
@@ -37,7 +39,10 @@ export interface Shortcut {
   run(event: KeyboardEvent): unknown;
 }
 
-export const SHORTCUT_SECTIONS: ShortcutSection[] = ['Reading', 'Review', 'General'];
+export const SHORTCUT_SECTIONS: ShortcutSection[] = ['Reading', 'Definition', 'Review', 'General'];
+
+/** "1 / 2 / 3": one digit per configured level, as review grades with them. */
+const levelDigits = () => levels.value.map((_, i) => i + 1).join(' / ');
 
 /** The shown book is laid out top to bottom (a stand-in reader may lack the signal). */
 const vertical = () => reader.vertical?.value === true;
@@ -82,6 +87,34 @@ export const SHORTCUTS: Shortcut[] = [
       // With no word to review (a cover), Tab moves focus as usual.
       if (reader.startReview() || e.key !== 'Tab') e.preventDefault();
     },
+  },
+  {
+    mode: 'popup', section: 'Definition', keys: [],
+    get label() {
+      return levelDigits();
+    },
+    get help() {
+      return `Mark word as ${levels.value.map(lowerName).join(' / ')} and close`;
+    },
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'Definition', keys: [], label: '← → / N / P',
+    help: 'Definition of the next / previous word',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'Definition', keys: [],
+    get label() {
+      return `Shift+${levelDigits()}`;
+    },
+    help: 'Mark word, then the next word',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'Definition', keys: [], label: 'Esc',
+    help: 'Close the definition',
+    run: () => {},
   },
   {
     mode: 'review', section: 'Review', keys: ['n', 'N'], label: 'N / Shift+N',
@@ -243,7 +276,9 @@ function tabInsidePopup(event: KeyboardEvent, popup: HTMLElement): void {
 }
 
 /**
- * Apply a key press, in order. Inside the definition popup: Tab and Shift+Tab
+ * Apply a key press, in order. While the definition popup is open, its own
+ * keys (popup-keys.ts: level digits, the arrows, N and P) come first, wherever
+ * focus is, except in a text field. Inside the definition popup: Tab and Shift+Tab
  * go round its controls, Escape closes it, Enter and Space work its buttons,
  * keys typed into its field are left alone, and any other key closes it as a
  * key outside it does. Keys typed into another form field are left alone.
@@ -257,6 +292,8 @@ export function handleKeydown(event: KeyboardEvent): void {
   if (MODIFIERS.has(event.key)) return;
   const popup = event.target instanceof Element ? event.target.closest<HTMLElement>('.hl-popup') : null;
   if (popup) {
+    if (isTextEntry(event.target)) clearPopupStep();
+    else if (handlePopupKey(event)) return;
     if (event.key === 'Tab') tabInsidePopup(event, popup);
     else if (event.key === 'Escape') definition.value = null;
     else if (!isTextEntry(event.target) && !['Enter', ' '].includes(event.key) && !event.ctrlKey && !event.metaKey) {
@@ -269,6 +306,7 @@ export function handleKeydown(event: KeyboardEvent): void {
     return;
   }
   if (definition.value) {
+    if (handlePopupKey(event)) return;
     const shown = document.querySelector<HTMLElement>('.hl-popup');
     if (event.key === 'Tab' && shown) {
       event.preventDefault();

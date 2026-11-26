@@ -23,6 +23,11 @@ vi.mock('../src/app/actions', async () => {
     markChapterKnown: vi.fn(async () => {}),
     repeatGradeAndAdvance: vi.fn(async () => {}),
     toggleFocusMode: vi.fn(),
+    // The definition popup's keys (popup-keys.ts); no word is pressed here.
+    defineWord: vi.fn(),
+    pressedWordSpan: () => null,
+    scrollerOf: () => null,
+    wordPieces: (span: HTMLElement) => [span],
   };
 });
 
@@ -70,8 +75,12 @@ describe('handleKeydown', () => {
 
   it('closes an open definition popup and does nothing else with the key', () => {
     definition.value = { word: 'casa', anchor: new DOMRect(), result: null };
-    press('ArrowRight');
+    press('k');
     expect(definition.value).toBeNull();
+    expect(actions.markChapterKnown).not.toHaveBeenCalled();
+    // The arrows are the popup's own keys now (popup-keys.ts): they do not page.
+    definition.value = { word: 'casa', anchor: new DOMRect(), result: null };
+    press('ArrowRight');
     expect(reader.pageForward).not.toHaveBeenCalled();
   });
 
@@ -123,9 +132,11 @@ describe('handleKeydown', () => {
       expect(definition.value).toBeNull();
       showPopup();
       reader.review.active.value = true;
+      // A digit is the popup's (it marks the popup's word, here none), never review's grade.
       press('1', {}, close);
-      expect(definition.value).toBeNull();
       expect(actions.gradeFocused).not.toHaveBeenCalled();
+      press('x', {}, close);
+      expect(definition.value).toBeNull();
     });
   });
 

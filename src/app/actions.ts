@@ -285,9 +285,13 @@ export function pressedWordRect(): DOMRect | null {
 
 /** The element that scrolls the word of the open popup: the reader's scroller, outside the book's shadow root. */
 export function pressedWordScroller(): HTMLElement | null {
-  if (!pressed?.span.isConnected) return null;
-  const root = pressed.span.getRootNode();
-  const start = root instanceof ShadowRoot ? root.host : pressed.span;
+  return pressed?.span.isConnected ? scrollerOf(pressed.span) : null;
+}
+
+/** The reader's scroller that holds a word span, outside the book's shadow root. */
+export function scrollerOf(span: HTMLElement): HTMLElement | null {
+  const root = span.getRootNode();
+  const start = root instanceof ShadowRoot ? root.host : span;
   return start.closest<HTMLElement>('.epub-scroller');
 }
 

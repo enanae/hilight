@@ -55,6 +55,55 @@ export async function keyboardToolbarContentsAndReview(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-focused') === null && document.querySelector('.review-controls') === null, { message: 'Escape left review' });
 }
 
+/**
+ * Marking from the keyboard with the definition open (popup-keys.ts): after a
+ * long press, 2 marks the word and closes the popup without moving the page;
+ * N opens the next word that is not known; Shift+3 marks that one and opens
+ * the one after it. The Shift+3 is sent as a German layout sends it ("§" on
+ * the key Digit3): the key's place decides, not the character.
+ */
+export async function keyboardMarksFromDefinition(ctx) {
+  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const scrollTop = () => page.evaluate(() => window.__e2e.scroller().scrollTop);
+  /** The pressed word's index among the word spans, or -1. */
+  const pressedIndex = () => page.evaluate(() => window.__e2e.words().findIndex((s) => s.classList.contains('hl-pressed')));
+  const longPressCasa = async () => {
+    const rect = await page.wordRect('casa', 0, { scroll: true });
+    await page.longPress(rect.x, rect.y);
+    await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'the popup for casa' });
+    return pressedIndex();
+  };
+
+  const casa = await longPressCasa();
+  const before = await scrollTop();
+  await page.key('2');
+  await page.waitFor((i) => window.__e2e.popup() === null && window.__e2e.words()[i].dataset.level === '1', { message: '2 marked casa as learning and closed the popup' }, casa);
+  assert.equal(await scrollTop(), before, 'the page did not scroll');
+
+  await longPressCasa();
+  // The next word review would stop at: not a name, not a grammar word, not known.
+  const expected = await page.evaluate((from) => {
+    const words = window.__e2e.words();
+    return words.findIndex((s, i) => i > from && s.dataset.name === undefined && s.dataset.grammar === undefined && s.dataset.level !== '2');
+  }, casa);
+  await page.key('n');
+  await page.waitFor((i) => window.__e2e.words()[i].classList.contains('hl-pressed') && window.__e2e.popup() !== null, { message: 'N opened the next word' }, expected);
+  assert.equal(await scrollTop(), before, 'N did not scroll to a word on screen');
+
+  const levelBefore = await page.evaluate((i) => window.__e2e.words()[i].dataset.level, expected);
+  assert.notEqual(levelBefore, '2');
+  await page.session.send('Input.dispatchKeyEvent', { type: 'keyDown', key: '§', code: 'Digit3', windowsVirtualKeyCode: 51, modifiers: 8, text: '§' });
+  await page.session.send('Input.dispatchKeyEvent', { type: 'keyUp', key: '§', code: 'Digit3', windowsVirtualKeyCode: 51, modifiers: 8 });
+  await page.waitFor((i) => window.__e2e.words()[i].dataset.level === '2', { message: 'Shift+3 made the word known' }, expected);
+  const after = await page.waitFor((i) => {
+    const at = window.__e2e.words().findIndex((s) => s.classList.contains('hl-pressed'));
+    return at > i && window.__e2e.popup() !== null ? at : null;
+  }, { message: 'Shift+3 opened the word after it' }, expected);
+  assert.ok(after > expected);
+}
+
 /** Settings, a modal <dialog>, by keyboard: focus moves in, Tab stays in, Escape closes and focus goes back to the opener (or to More when it was a menu item). */
 export async function keyboardDialogFocus(ctx) {
   const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });

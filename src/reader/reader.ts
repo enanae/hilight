@@ -98,6 +98,12 @@ export interface Reader {
   /** Review movement that crosses into the neighbouring section at either end and continues there. */
   reviewMove(move: ReviewMove): Promise<void>;
   startReview(): boolean;
+  /**
+   * The word after (dir 1) or before (dir -1) `from` that review would stop
+   * at, in the part (chapter) that holds `from`, and whether it is on screen.
+   * Null at the part's end, or when `from` is not a word of the shown section.
+   */
+  wordBeside(from: HTMLElement, dir: 1 | -1): { span: HTMLElement; onScreen: boolean } | null;
 }
 
 /** Where to scroll once a section is shown. */
@@ -725,6 +731,19 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       const near = tapped ?? firstVisibleWord(words.spans);
       reviewPart = partOf(near);
       return review.enter(() => partSpans(reviewPart), { near });
+    },
+
+    wordBeside(from, dir) {
+      const at = words.spans.indexOf(from);
+      if (at < 0) return null;
+      const part = words.parts.length > 1 ? words.parts[partAt(words.parts, at)] : undefined;
+      const first = part?.from ?? 0;
+      const end = part?.to ?? words.spans.length;
+      for (let i = at + dir; i >= first && i < end; i += dir) {
+        const span = words.spans[i]!;
+        if (reviewable(span, review.includeKnown.value)) return { span, onScreen: onScreen(span) };
+      }
+      return null;
     },
   };
   // Another configuration shows some words as another level: the counts follow.

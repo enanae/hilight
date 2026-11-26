@@ -2373,6 +2373,24 @@ kbd,
   min-height: var(--target-min);
   padding: 0 var(--space-3);
 }
+/* After N, P, an arrow or Shift with a digit (popup-keys.ts): where the next word is, or that there is none. */
+.hl-popup-step {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-md);
+  color: var(--text);
+}
+/* The popup's keys as key chips, quiet, under the status. */
+.hl-popup-keys {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+/* Key chips only where a keyboard is likely, as on the practice card. */
+@media (hover: none), (pointer: coarse) {
+  .hl-popup-keys {
+    display: none;
+  }
+}
 
 /* === Scrollbar === */
 * {

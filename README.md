@@ -37,6 +37,7 @@ Development commands are listed under [Development](#development).
 - **Focus mode** (the F key, or ◉ Focus under More) hides the header and toolbars. A faint button in the top corner of the text, or F again, brings them back.
 - **Vertical text**: Settings > Reading > vertical text shows Japanese and Chinese books that the publisher set in vertical lines the same way. The page then scrolls sideways, from right to left. With the setting off, these books are shown in horizontal lines.
 - **Review mode** (▶ Review, or Tab) outlines one highlighted word of the chapter at a time. Grade it with 1, 2 or 3, or with the buttons at the bottom of the screen on a phone. Words you already know are skipped, unless **All words** beside the exit cross (or the A key) is on.
+- **With a definition open**, a level digit (1 for the first level) marks the word and closes the popup; N or the forward arrow opens the next word that is not known, P or the back arrow the previous one, within the chapter; Shift with a digit marks the word and opens the next. A word off screen is not scrolled to on the first press: the popup says where it is, and the same key again goes there.
 - **Book language** is set in Settings, under "This book", while a book is open.
 - **Backup reminder**: after 200 words have been saved or changed since the last backup, a message offers **Back up**. It comes once per 200 changes, and not while a dialog is open or during review.
 - **Keyboard shortcuts**: press `?`, or open Help in the app, for the full list. It is generated from the same table that handles the keys.
@@ -207,6 +208,7 @@ TypeScript, [Preact](https://preactjs.com/) with signals for the interface, Vite
 | `src/epub/` | Opens an epub (unzip, metadata, reading order, table of contents) and returns each chapter as sanitised HTML plus the chapter's own CSS. No rendering. |
 | `src/text/` | The one rule for what a word and a sentence are (`Intl.Segmenter`) and how a word is normalised. |
 | `src/vocab/` | Word levels (0 unknown, 1 learning, 2 known). `vocabulary.ts` keeps each language's saved words in memory and writes changes through to IndexedDB (`db.ts`); everything else reads levels from it and subscribes to its changes. Also whole-book scans and grouping by dictionary form. |
+| `src/practice/` | Practice with cards: the boxes and due dates (`schedule.ts`, pure, time passed in), where they are stored (`store.ts`), and the practice settings. The cards themselves are `src/app/components/PracticeView.tsx`. |
 | `src/dictionary/` | Lookups on Wiktionary or a custom URL, with a cache, and the dictionary forms of words. |
 | `src/reader/` | The book on screen, without any framework: a chapter is inserted into a shadow root (so the book's CSS and the app's cannot affect each other), every word is wrapped in a span, and `reader.ts` handles navigation, taps and review mode. It exposes its state as signals. |
 | `src/app/` | The interface. `state.ts` holds what is open and the settings, `actions.ts` the operations behind buttons and shortcuts, `shortcuts.ts` the one table that drives both the keyboard and the help dialog, `components/` the Preact components. |
@@ -233,7 +235,6 @@ npm run test:watch   # tests again on each change
 npm run typecheck    # tsc --noEmit
 npm run build        # typecheck, then build into dist/
 npm run preview      # serve dist/ locally
-| `src/practice/` | Practice with cards: the boxes and due dates (`schedule.ts`, pure, time passed in), where they are stored (`store.ts`), and the practice settings. The cards themselves are `src/app/components/PracticeView.tsx`. |
 ```
 
 `node scripts/make-test-epub.js` rebuilds the test epub.
