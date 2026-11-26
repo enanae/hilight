@@ -1,25 +1,56 @@
 /**
  * Whether the reader last used the keyboard or a pointer, and whether the
- * focused element got focus from the keyboard: what :focus-visible says,
- * which jsdom cannot tell. The definition popup takes focus only when opened
- * from the keyboard; the shortcuts leave Tab, Enter and Space to a control
- * only when it was focused from the keyboard.
+ * focused element was reached with Tab. The definition popup takes focus
+ * only when opened from the keyboard; the shortcuts leave Tab, Enter and
+ * Space to a control only when the reader walked to it with Tab.
+ *
+ * Focus that the app itself moves does not count: a dialog closed with
+ * Escape hands focus back to the button that opened it, and the reader, who
+ * never tabbed there, still means the page with Tab and Enter. It counts
+ * again when focus comes back to the control the reader last tabbed to (they
+ * opened something from the toolbar by keyboard and closed it).
  */
 let last: 'keyboard' | 'pointer' = 'pointer';
 /** The element that last took focus while the keyboard was in use; null after a pointer focused something. */
 let keyboardFocused: EventTarget | null = null;
+/** Whether the key pressed last was Tab. */
+let tabbed = false;
+/** The element the reader last reached with Tab; forgotten when a pointer is used. */
+let tabTarget: EventTarget | null = null;
 
 export function lastInput(): 'keyboard' | 'pointer' {
   return last;
 }
 
-/** Whether the target took focus from the keyboard (by Tab, or by a key that moved focus there). */
+/** Whether the reader walked to the target with Tab, or came back to the control they had walked to. */
 export function focusedByKeyboard(target: EventTarget | null): boolean {
   return target !== null && target === keyboardFocused;
 }
 
 // Captured on the window, before any handler sees the event. Focus inside a
 // shadow root is seen at its host, as keydown events are.
-window.addEventListener('keydown', () => (last = 'keyboard'), true);
-window.addEventListener('pointerdown', () => (last = 'pointer'), true);
-window.addEventListener('focusin', (event) => (keyboardFocused = last === 'keyboard' ? event.target : null), true);
+window.addEventListener(
+  'keydown',
+  (event) => {
+    last = 'keyboard';
+    tabbed = event.key === 'Tab';
+  },
+  true,
+);
+window.addEventListener(
+  'pointerdown',
+  () => {
+    last = 'pointer';
+    tabbed = false;
+    tabTarget = null;
+  },
+  true,
+);
+window.addEventListener(
+  'focusin',
+  (event) => {
+    if (last === 'keyboard' && tabbed) tabTarget = event.target;
+    keyboardFocused = last === 'keyboard' && event.target === tabTarget ? event.target : null;
+  },
+  true,
+);

@@ -1429,3 +1429,40 @@ Open points:
 - On a phone the sheet covers the lower half of the reader, but a word under it still counts as on screen, so N opens it at once and the sheet then scrolls it up into view. Phones seldom have keyboards; a test against the room above the sheet would fix it.
 - During review, with the popup open, N and the arrows now open the next word's definition instead of closing the popup; review's focus stays where it was.
 - The line about the next word makes the card one or two lines taller. Clearing it on the press of a button would move the sheet's buttons under the finger, so it is cleared on the click instead.
+
+## Story 23.1 result: every wait measured (2026-11-26)
+
+Measured by `npm run e2e -- waits` (26 tests; medians of three runs) on a 375x812 page with the processor slowed four times and a slow 4G connection, and on a 1280x800 page at full speed. "Feedback" is the first frame that answers the action in any way; "done" is the first frame with the final content. Times in ms.
+
+| Wait (phone, slowed) | Feedback | Done | What shows meanwhile |
+|---|---|---|---|
+| First visit ever, nothing cached | 2232 | 2207 | Blank for about 2 s, then the whole start screen at once |
+| Start with a stored book (later visits) | 76 | 151 | The start screen flashes for about 45 ms, and the page moves 61 px when the header goes |
+| Open a small book | 116 | 116 | The start screen, then the text |
+| Open a book whose first section has 30,000 words | 1960 | 1960 | The start screen stays 1.8 s with no sign of work |
+| Chapter change, small chapter | 77 to 95 | same | The old chapter, then the new one |
+| Chapter change into a 30,000-word section | 2253 to 2266 | same | The old chapter frozen for 2.2 s; no frame is drawn, so no spinner or pressed state can show |
+| Definition (dictionary answering after 800 ms) | 40 | 872 | "Looking up…", then the sheet grows by 53 px |
+| Settings, Help, Text sheet, vocabulary panel, first open with a book open | 72 to 108 | same | Complete at once; their code had been fetched in the background |
+| Practice from the start screen, first open | 928 | 928 | Nothing for 0.9 s, then the dialog |
+| Vocabulary panel on the 30,000-word section | 227 | 306 | The frame, then 308 words; the page shifts 260 px |
+| Mark known on the 30,000-word section | 508 | 508 | Nothing for 0.45 s, then marks and message together |
+| Import 2,000 words | 155 | 155 | A message |
+| Offline, later visits, with and without a stored book | 76 to 80 | 83 to 138 | As online |
+| Lookup while offline | 51 | 65 | The "could not connect" message with Try again |
+
+On the desktop at full speed everything is under 60 ms except a chapter change into the 30,000-word section, which freezes the page for 538 ms.
+
+What this says about the sprint's stories:
+
+- The long waits are all one thing: marking a very long section's words blocks the page in one piece (2.2 s on the slowed phone). No spinner can show, because no frame is drawn. Story 23.3 therefore has to split that work into slices, with a frame between them; delaying a spinner would change nothing.
+- The first visit is 2.2 s of blank page on slow 4G. Story 23.2's frame at first paint addresses it; later visits come from the cache in under 100 ms.
+- The start screen flashing before a stored book (story 23.2) and the popup growing by 53 px (story 23.5) are confirmed, and small.
+- Dialog code is already fetched in the background once a book is open. The exception is Practice opened from the start screen (0.9 s): story 23.6 shrinks to that case.
+- A second press of Mark known during the wait made no second message. Whether it was ignored or merged could not be told (story 23.4).
+- Not measured: a real font swap (fonts are stubbed in the tests), a restore from a full backup file, and a real phone.
+
+## Focus after closing a dialog (2026-11-26)
+
+Seen by the owner: after practice was closed with Escape, Tab moved along the toolbar and did not start review. The shortcuts leave Tab, Enter and Space to a button "reached from the keyboard", and focus handed back to the Vocab button by the closing dialog counted as that. Now only a control the reader walked to with Tab counts (and the same control again when something opened from it closes). Escape on such a control, with nothing open, gives focus back to the page.
+

@@ -320,6 +320,8 @@ export function handleKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' || (event.key === '?' && modal.value === 'help')) modal.value = null;
     return;
   }
+  // Escape with nothing open, on a control the reader tabbed to: back to the page, so that Tab and Enter mean the text again.
+  if (event.key === 'Escape' && panel.value === null && isKeyboardControl(event.target)) (event.target as HTMLElement).blur();
   if (CONTROL_KEYS.has(event.key) && isKeyboardControl(event.target)) return;
   const mode = reader.review.active.value ? 'review' : 'reading';
   const panelOpen = panel.value !== null;
