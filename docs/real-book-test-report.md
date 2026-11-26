@@ -1150,3 +1150,20 @@ Not taken: an ink-blue accent in place of violet (marked optional by the researc
 Each level also has a name the reader can change ("learning 2" can become "useful nouns"), so the levels are a list the reader defines, each with a name, a colour and a style; a tap moves a word through them in order, with unknown and known at the two ends. The reader's names appear wherever the level is named: counts, filters, review, the popup, the vocabulary list.
 
 This changes what a word's status can be, so it touches saved words, the tap cycle, review's grades, the counts and the filters. It runs after the other sprint 20 stories, on its own.
+
+### Sprint 22, first story: practice with cards (requested 2026-11-26)
+
+A prototype, kept minimal, to find out whether practice belongs in the app and in what form. It comes after the highlight customisation, because it picks words by level.
+
+| Story | Points | Done when |
+|---|---|---|
+| 22.1 Practice: cards made from the reader's saved words. A card shows a word, or the word inside a sentence from the book; the reader tries to recall the meaning, reveals it, and says whether they knew it. The reverse direction shows the meaning and asks for the word. Which levels are practised is chosen with a picker. Words come back after a growing interval when known and soon when not. | 5 | A session of twenty cards can be run on a phone from the vocabulary panel, in both directions, and the next session brings back the missed words first. |
+
+First version, by decision:
+
+- **Scheduling**: boxes, as in the Leitner system. A word answered correctly moves to the next box and is due after 1, 3, 7, 16 and 35 days; a missed word goes back to the first box. This is easy to explain and to inspect; a finer algorithm can replace it later without changing the cards.
+- **What is on a card**: the word and its reading where the analyser gives one; optionally one sentence from the open book with the word marked; on the other side the dictionary's definitions as the popup shows them. A word whose definition has never been looked up is looked up when its card comes, so the first session needs a network.
+- **Where settings live**: direction (word first, meaning first, or mixed), sentence context on or off, cards per session, and whether an answer changes the word's level, all under Settings, with the level picker on the session's start screen.
+- **Left out of the prototype**: typing the answer, audio, statistics beyond "due today", practice across languages at once, and syncing with Anki. Export to an Anki file is a natural later story.
+
+Open questions the prototype should answer: whether a correct answer should move a word toward "known" by itself; whether sentences from the book spoil the answer too often; and whether practice belongs in the vocabulary panel or deserves a place in the toolbar.
