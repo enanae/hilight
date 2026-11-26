@@ -1167,3 +1167,24 @@ First version, by decision:
 - **Left out of the prototype**: typing the answer, audio, statistics beyond "due today", practice across languages at once, and syncing with Anki. Export to an Anki file is a natural later story.
 
 Open questions the prototype should answer: whether a correct answer should move a word toward "known" by itself; whether sentences from the book spoil the answer too often; and whether practice belongs in the vocabulary panel or deserves a place in the toolbar.
+
+### Later: one visual language for every element (requested 2026-11-26)
+
+The owner likes the drawn icons and finds the other elements on the page (dropdown menus, text fields, selects, and similar) cheap and placeholder-like next to them. The icons set the standard; everything else is brought up to it.
+
+| Story | Points | Done when |
+|---|---|---|
+| A review of every interface element against the icons, then the alignment itself | 5 | Each kind of element is listed with what was measured and what changed; a sheet shows all of them side by side, before and after, in light and dark. |
+
+What the review measures, per element, against the icons' properties (1.75 unit strokes on a 24 unit grid, round caps and joins, open shapes, the text's colour):
+
+- **Line weight**: borders, dividers, the switch's track, checkbox and radio outlines, focus rings, compared with the icons' stroke at the size they are shown.
+- **Curves**: corner radii of buttons, fields, menus, cards and chips against the icons' round joins; whether nested corners are concentric.
+- **Boldness of text**: label and value weights next to an icon of the same height, so neither looks heavier than the other.
+- **Spacing**: the gap between an icon and its label, padding inside controls, row heights, and whether they sit on one scale.
+- **Shape of controls**: the browser's own select arrow, the range slider, checkboxes and the file button, which are not drawn in the icons' style today.
+- **States**: hover, pressed, focused, disabled, selected and open, in one manner across elements.
+
+Elements to cover: buttons of the four kinds, the toolbar and its menu, dropdown menus, selects, text and search fields, the stepper, switches, joined options, checkboxes, the slider, list rows, badges and counts, key chips, toasts, the popup and its sheet, dialogs, panels and their headers, the chapter banners, and empty states.
+
+Method: the screenshot tool gains a page that shows every element in every state (a component sheet), so the comparison is made on real components and can be repeated after each change.
