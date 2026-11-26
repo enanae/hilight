@@ -32,6 +32,7 @@ export function createSectionView(host: HTMLElement): SectionView {
       delete content.dataset.hlProbed;
       bookStyle.textContent = fallBackToBookFamily(relativeFontSizes(section.css));
       content.innerHTML = section.html;
+      markEmptyBlocks(content);
       probeBookStyles(content);
     },
     clear() {
@@ -111,6 +112,22 @@ function probeBookStyles(content: HTMLElement): void {
   }
   capTop(content, view, Number.parseFloat(view.getComputedStyle(content).fontSize) || 16, 0);
   content.dataset.hlProbed = '';
+}
+
+/**
+ * Mark paragraphs and divs that hold only line breaks and white space
+ * (data-hl-empty), which book-theme.css hides: books use them as blank lines,
+ * which open gaps above the text and, in vertical text, empty columns. A
+ * scene break with a mark in it ("＊") has text and stays. Blocks that hold
+ * a picture and no text are marked too (data-hl-figure), to be centred.
+ */
+export function markEmptyBlocks(content: HTMLElement): void {
+  for (const el of content.querySelectorAll<HTMLElement>('p, div')) {
+    if (el.textContent?.trim()) continue;
+    if (!el.querySelector(':not(br)')) el.dataset.hlEmpty = '';
+    // A picture alone in its block (a cover, a plate) is centred, whatever the paragraphs' alignment.
+    else if (el.querySelector('img, svg')) el.dataset.hlFigure = '';
+  }
 }
 
 /** Whether any of the lengths (or their sum) is more than `em` times the element's font size. */

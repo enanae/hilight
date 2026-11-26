@@ -21,7 +21,7 @@ export function AnalyserQuestion() {
   }
 
   return (
-    <Modal title={`Better word splitting for ${languageName(language)}`} class="question-content" onClose={() => answer(null)}>
+    <Modal title={`Better word splitting for ${languageName(language)}`} class="question-content" openedByApp onClose={() => answer(null)}>
       <p class="question-main">
         {benefit} {onDevice ? 'The word data is already on this device.' : 'It needs a one-time download.'}
       </p>

@@ -24,14 +24,14 @@ Dark, light and sepia, and "System", which follows the device between dark and l
 | `--accent` | `#a58cf0` | `#6849cf` | `#6b48a3` |
 | `--accent-fill` (white text on it) | `#6f52d9` | `#5b3fc0` | `#5d3d94` |
 | `--unknown` (as text, in counts) | `#a48feb` | `#6d4ad1` | `#6849a5` |
-| `--unknown-line` (the line under a word) | `--unknown` at 60 % | `#7c5cd6` at 55 % | `#7d5fb8` at 60 % |
-| `--learning-bg` (tint) | `#4a3c1c` | `#fbe3a0` | `#e8cf8a` |
+| `--unknown-line` (the line under a word) | `--unknown` at 60 % | `#7c5cd6` at 45 % | `#7d5fb8` at 60 % |
+| `--learning-bg` (tint) | `#584518` | `#fbe3a0` | `#e8cf8a` |
 | `--learning` (counts, badges) | `#e0b040` | `#865c00` | `#76510f` |
 | `--known` (counts, badges) | `#5cc497` | `#27714e` | `#41643d` |
 | `--name` (dotted line) | `#77736c` | `#a8a296` | `#a89a80` |
 | `--danger` | `#f07a6e` | `#b8342a` | `#a2362a` |
 
-Text on its background is at least 4.5 to 1 in every scheme, muted text included, measured for every pair that occurs; several colours were darkened from the first proposal to reach it. The line under an unknown word is not text and is kept lighter than the count's colour, since most words on a new page carry it. Learning is amber, not blue: violet and blue look alike to readers with red-green colour blindness, and amber differs from violet in lightness as well as hue.
+Text on its background is at least 4.5 to 1 in every scheme, muted text included, measured for every pair that occurs; several colours were darkened from the first proposal to reach it. The line under an unknown word is not text and is kept lighter than the count's colour, since most words on a new page carry it. The dark learning tint is the strongest mark on a dark page and still keeps 6.6 to 1 for the text on it and 4.6 to 1 for the amber count drawn on it. Learning is amber, not blue: violet and blue look alike to readers with red-green colour blindness, and amber differs from violet in lightness as well as hue.
 
 Shadow: dark `0 8px 24px rgba(0,0,0,.45)`; light and sepia `0 6px 20px rgba(40,30,10,.12)`.
 
@@ -41,12 +41,12 @@ Marks take no room: no padding, no border. They are drawn with a background grad
 
 | State | Latin, Cyrillic, Arabic | Chinese, Japanese (horizontal) | Vertical text |
 |---|---|---|---|
-| Unknown | a 1.5 px solid line under the word, in `--unknown` | the same line, stopping 0.1 em short of each end of the word, so neighbouring words show a break in the line and no space is added | the line beside the column |
+| Unknown | a 1.5 px solid line under the word, in `--unknown-line` (1 px on screens of 1.5 dppx or less, where 1.5 px renders as a soft 2 px); Arabic 0.28 em below the baseline | the same line, stopping 0.1 em short of each end of the word, so neighbouring words show a break in the line and no space is added | a 1 px line beside the column, at 60 % of `--unknown-line`'s strength |
 | Learning | a tint over the lower 60 % of the word, in `--learning-bg` | the same | the tint over the column's width |
 | Known | nothing | nothing | nothing |
 | Name | a 1 px dotted line in `--name` | the same, with the breaks | beside the column |
 | Grammar word | nothing | nothing | nothing |
-| Word whose popup is open | a 2 px outline in `--text`, 2 px away, 4 px corners | the same | the same |
+| Word whose popup is open | a 2 px outline in `--text`, 2 px away, 4 px corners | the same, 1 px away, clear of the next character | the same |
 | Word in focus in review | a 2 px outline in `--accent`, 3 px away | the same | the same |
 
 A line, a block, nothing, dots, a box: the states differ in shape, not only in colour. A setting lets the reader hide the mark on unknown words, leaving only learning words marked.
@@ -75,9 +75,12 @@ Book text:
 | Arabic | Noto Naskh Arabic, Geeza Pro, at 1.15 times the size |
 | Size | 18 px on phones, 19 px from 1024 px wide; the reader's setting scales both |
 | Line height | 1.6 Latin; 1.8 Chinese and Japanese; 2.0 vertical text; 1.9 Arabic; a setting scales these |
-| Measure | 34 em of the text's own size (about 66 characters); 36 em for Chinese and Japanese |
-| Alignment | ragged with hyphenation on phones, justified from 600 px; a setting overrides |
+| Measure | 34 em of the reader's base size (about 66 characters), for every script: Arabic's larger text does not widen the column; 36 em for Chinese and Japanese |
+| Alignment | ragged without automatic hyphenation under 600 px (a word stays whole, its mark and target in one piece); justified from 600 px, hyphenating only words of 10 letters or more, at least 4 letters each side of the break; a setting overrides the alignment |
+| Line breaking | Japanese strict (no line starts with ー, a small kana or closing punctuation); Chinese normal, so a closing quote is not pushed to the next line, with closing punctuation allowed to hang at the line's end |
+| Blank paragraphs | a paragraph that holds only line breaks is not shown; a scene break with a mark in it ("＊") is |
 | Vertical text | 32 px margins at the screen's edges |
+| Chapter banners ("Previous chapter", "Next chapter") | interface face, 12 / 600, muted; about 48 px between the banner and the chapter's heading |
 
 ## Space, corners
 
@@ -85,13 +88,13 @@ Space: 4, 8, 12, 16, 24, 32, 48 px. Corners: 4 px (chips, badges), 8 px (buttons
 
 ## Controls
 
-Four buttons: primary (accent fill, white text), secondary (raised surface, thin border), quiet (no fill or border; toolbar, menus, close, text actions in the popup), danger (secondary with danger-coloured text). One segmented control for filters and review grades. Switch rows in Settings: name left, switch right, state in muted text below. Touch targets 44 px.
+Four buttons: primary (accent fill, white text), secondary (raised surface, thin border), quiet (no fill or border; toolbar, menus, close, text actions in the popup), danger (secondary with danger-coloured text). On a raised surface (the popup, a toast) a secondary button keeps `--surface-raised`, lightened or darkened by the hover-tint token, with a `--border-control` border. Hover fills appear only where the pointer can hover, so a tapped button does not keep one. One segmented control for filters and review grades; in review the focused word's current grade is boxed (an inset 2 px `--border-control` line), not filled. Switch rows in Settings: name left, switch right, state in muted text below. Touch targets 44 px.
 
 Icons are drawn for this app as inline SVG in the text's colour, 20 px, 1.75 px strokes. No emoji as icons.
 
 ## Popup
 
-On a phone the definition is a sheet at the bottom of the screen, full width, at most half the screen high, above the bottom bar; the pressed word is scrolled into the upper half. On wider screens it is a card 360 px wide placed below the word, or above when there is no room, 8 px away; it never covers the word or the toolbar.
+On a phone the definition is a sheet at the bottom of the screen, the screen's full width with 12 px top corners, at most half the screen high, above the bottom bar, with 16 px under its last line plus the device's safe area; the pressed word is scrolled into the upper half. On wider screens it is a card 360 px wide, 8 px from the pressed word's outline: below the word when the room there takes the card at its largest or is more than the room above, else above. The side is chosen from the room alone, not from the content, so the card does not jump when the definition arrives; it never covers the word or the toolbar.
 
 ## Right-to-left books
 

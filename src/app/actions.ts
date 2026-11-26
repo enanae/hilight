@@ -9,6 +9,7 @@ import type { Book, Level } from '../types';
 import { clearBook, loadBook, saveBook, saveBookPosition } from '../vocab/db';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { offerAnalyser } from './analysers';
+import { formatCount } from './format';
 import {
   appLanguage,
   bookKey,
@@ -403,8 +404,8 @@ export async function markChapterKnown(): Promise<void> {
   const lang = language.value;
   const { previous, kept } = await reader.markSectionKnown();
   if (previous.length === 0) return;
-  const words = previous.length === 1 ? '1 word' : `${previous.length.toLocaleString('en-US')} words`;
-  const keptNote = kept === 0 ? '' : `, ${kept === 1 ? '1 learning word' : `${kept.toLocaleString('en-US')} learning words`} kept`;
+  const words = previous.length === 1 ? '1 word' : `${formatCount(previous.length)} words`;
+  const keptNote = kept === 0 ? '' : `, ${kept === 1 ? '1 learning word' : `${formatCount(kept)} learning words`} kept`;
   // In a file that holds several chapters only the one on screen was marked; the message names it.
   const label = reader.partLabel?.value;
   showUndo(`Marked ${words}${label ? ` in ${label}` : ''} as known${keptNote}`, undoSet(vocabulary, lang, previous));

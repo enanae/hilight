@@ -57,7 +57,7 @@ function parseArgs(argv) {
     else if (arg === '--live-dictionary') options.live = true;
     else if (arg === '--no-fonts') options.fonts = false;
     else if (arg === '--reuse') options.reuse = true;
-    else if (arg === '--only') options.only = value().split(',');
+    else if (arg === '--only') options.only = value().split(',').map((s) => s.trim()).filter(Boolean);
     else if (arg === '--sizes') options.sizes = value().split(',');
     else if (arg === '--theme') {
       options.theme = value();
@@ -872,6 +872,23 @@ async function setVertical(page, on) {
 
 const pad = (n) => String(n + 1).padStart(2, '0');
 
+/**
+ * Whether --only asks for the scene: by the scene's name ("popups"), by one of
+ * the states it captures ("zh-popup"), or by a state's file name or number
+ * ("30-zh-popup", "30", "5"), as index.md lists them. Only the scene's name
+ * used to count, so a state's key or number skipped the scene that makes it.
+ */
+function sceneWanted(scene, only) {
+  if (!only) return true;
+  return only.some((wanted) =>
+    wanted === scene.name ||
+    scene.keys.some((key) => {
+      const file = fileName(key).replace('.png', '');
+      return wanted === key || wanted === file || (/^\d+$/.test(wanted) && file.startsWith(`${pad(Number(wanted) - 1)}-`));
+    }),
+  );
+}
+
 function fileName(key, part) {
   const i = CATALOG_INDEX.get(key);
   if (i === undefined) throw new Error(`no catalog entry ${key}`);
@@ -991,7 +1008,7 @@ async function main() {
       for (const scene of SCENES) {
         const sizes = scene.sizes ?? BOTH;
         if (!sizes.includes(size)) continue;
-        if (options.only && !options.only.includes(scene.name)) continue;
+        if (!sceneWanted(scene, options.only)) continue;
         const dims = scene.narrow ?? SIZES[size];
         let page;
         if (scene.narrow) {

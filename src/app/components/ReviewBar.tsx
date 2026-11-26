@@ -23,6 +23,10 @@ let grading = false;
  * row above them (ReviewExit, placed by BottomBar).
  */
 export function ReviewBar() {
+  // The focused word's grade, boxed on its button; read again when the counts change, which grading with 1 2 3 does.
+  const focusedSpan = reader.review.focusMoved.value;
+  void reader.counts.value;
+  const current = focusedSpan ? Math.min(Number(focusedSpan.dataset.level) || 0, KNOWN) : null;
   return (
     <div class="bottom-bar-review">
       <div class="review-controls" role="group" aria-label="Review controls">
@@ -31,7 +35,7 @@ export function ReviewBar() {
             <button
               key={g.level}
               type="button"
-              class="review-grade"
+              class={g.level === current ? 'review-grade current' : 'review-grade'}
               title={`Mark as ${g.name.toLowerCase()} and go to the next word (${g.key} marks without moving)`}
               onClick={async () => {
                 // A second quick tap would grade the same word again: ignored while the grade is saved and the next section loads.
@@ -67,7 +71,11 @@ export function ReviewBar() {
         <kbd>↑</kbd>
         <kbd>↓</kbd> move · <kbd>1</kbd>
         <kbd>2</kbd>
-        <kbd>3</kbd> grade · <kbd>Space</kbd> repeat grade
+        <kbd>3</kbd> grade
+        <span class="review-key-space">
+          {' '}
+          · <kbd>Space</kbd> repeat grade
+        </span>
       </span>
       <FocusAnnouncer />
     </div>

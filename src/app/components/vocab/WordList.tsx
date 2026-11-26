@@ -3,6 +3,7 @@ import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import { KNOWN, LEARNING, type Level, type WordLevel } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
+import { formatCount } from '../../format';
 import { Icon } from '../Icon';
 
 const LEVEL_CLASSES = ['vb-unknown', 'vb-learning', 'vb-known'] as const;
@@ -64,8 +65,8 @@ function GroupView({ group, onMark, ...rowProps }: Omit<Props, 'groups'> & { gro
           <span class="vb-group-stem" lang={rowProps.language}>
             {group.key}
           </span>
-          <span class="vb-group-count">{group.words.length}</span>
-          {group.count !== undefined && <span class="vb-occurrences">×{group.count}</span>}
+          <span class="vb-group-count">{formatCount(group.words.length)}</span>
+          {group.count !== undefined && <span class="vb-occurrences">×{formatCount(group.count)}</span>}
         </button>
         <span class="vb-group-actions">
           <button
@@ -120,7 +121,7 @@ function WordRow({ entry, flat, language, counts, expanded, onExpand, onCycle, d
           <span class="vb-word-text" lang={language}>
             {entry.word}
           </span>
-          {count !== undefined && <span class="vb-occurrences">×{count}</span>}
+          {count !== undefined && <span class="vb-occurrences">×{formatCount(count)}</span>}
         </button>
         <button
           type="button"

@@ -106,13 +106,20 @@ function linkedWord(link: Element): string | null {
 }
 
 /**
- * A definition's own text, without the definitions nested in it.
- * Wiktionary embeds <style> elements in definitions; their CSS is not text.
+ * Editors' notes inside a definition: "(Should we delete this sense?)" from
+ * {{rfd-sense}}, the requests for verification and cleanup, rendered as a
+ * maintenance line or box.
+ */
+const MAINTENANCE_NOTES = '.maintenance-line, .maintenance-box';
+
+/**
+ * A definition's own text, without the definitions nested in it or editors'
+ * notes. Wiktionary embeds <style> elements in definitions; their CSS is not text.
  */
 function readDefinition(html: string): Line {
   const { body } = parseHtml(html);
   const nested = body.querySelectorAll('li').length;
-  for (const el of body.querySelectorAll('ol, ul, style, script')) el.remove();
+  for (const el of body.querySelectorAll(`ol, ul, style, script, ${MAINTENANCE_NOTES}`)) el.remove();
   const link = body.querySelector('.form-of-definition-link a');
   let text = (body.textContent ?? '').replace(/\s+/g, ' ').trim();
   // "inflection of فَخَرَ (faḵara):" introduced the nested list.

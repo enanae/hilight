@@ -8,6 +8,8 @@ interface ModalProps {
   title: string;
   /** Extra class for the content box. */
   class?: string;
+  /** Opened by the app (a book opening), not from a control: the close button starts without a focus ring, whatever had focus before. */
+  openedByApp?: boolean;
   onClose(): void;
   children: ComponentChildren;
 }
@@ -21,13 +23,13 @@ interface ModalProps {
  * shortcut or a book opening, a ring there looks like a stray mark beside the
  * title.
  */
-export function Modal({ title, class: extraClass, onClose, children }: ModalProps) {
+export function Modal({ title, class: extraClass, openedByApp = false, onClose, children }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
   // Read while rendering, before focus moves into the dialog.
-  const [fromKeyboard] = useState(() => focusedByKeyboard(document.activeElement));
+  const [fromKeyboard] = useState(() => !openedByApp && focusedByKeyboard(document.activeElement));
   useFocusReturn(true, dialog, closeButton);
   useLayoutEffect(() => {
     if (!fromKeyboard) closeButton.current?.setAttribute('data-quiet-focus', '');

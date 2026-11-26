@@ -28,7 +28,7 @@
   text-decoration-line: underline;
   text-decoration-style: solid;
   text-decoration-color: var(--unknown-line);
-  text-decoration-thickness: 1.5px;
+  text-decoration-thickness: var(--unknown-line-width);
   text-underline-offset: 0.22em;
   text-decoration-skip-ink: auto;
 }
@@ -39,7 +39,7 @@
 }
 /* Clear of the dots below Arabic letters. */
 #hilight-book .hl-word:lang(ar) {
-  text-underline-offset: 0.4em;
+  text-underline-offset: 0.28em;
 }
 /* A name is set aside whatever its level: dots, the text's own colour. */
 #hilight-book .hl-word[data-name] {
@@ -63,7 +63,7 @@
 #hilight-book .hl-word:is(:lang(zh), :lang(ja))[data-level='0'] {
   text-decoration: none;
   background-image: linear-gradient(var(--unknown-line), var(--unknown-line));
-  background-size: calc(100% - 0.2em) 1.5px;
+  background-size: calc(100% - 0.2em) var(--unknown-line-width);
   background-position: 50% 100%;
 }
 #hilight-book .hl-word:is(:lang(zh), :lang(ja))[data-level='1'] {
@@ -81,11 +81,13 @@
 }
 
 /* Vertical text: the line beside the column on its left, away from the
-   furigana; the tint over the column's width. */
+   furigana, 1 px and fainter, since a line beside every word reads as a
+   chart; the tint over the column's width. */
 :host([data-writing='vertical-rl']) #hilight-book .hl-word[data-level='0'] {
+  --vertical-line: color-mix(in srgb, var(--unknown-line) 60%, transparent);
   text-decoration: none;
-  background-image: linear-gradient(var(--unknown-line), var(--unknown-line));
-  background-size: 1.5px calc(100% - 0.2em);
+  background-image: linear-gradient(var(--vertical-line), var(--vertical-line));
+  background-size: 1px calc(100% - 0.2em);
   background-position: 0 50%;
 }
 :host([data-writing='vertical-rl']) #hilight-book .hl-word[data-level='1'] {
@@ -119,6 +121,10 @@
   outline: 2px solid var(--text);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
+}
+/* Chinese and Japanese words have no space beside them: closer, so the box clears the next character. */
+.hl-word.hl-pressed:not(.hl-focused):is(:lang(zh), :lang(ja)) {
+  outline-offset: 1px;
 }
 /* The app's focus ring does not reach into the shadow root: the book's links get their own. */
 .book-content :focus-visible {

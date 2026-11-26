@@ -172,6 +172,18 @@ describe('wiktionary parsing', () => {
     expect(parseWiktionary(data, 'en', 'morning')?.definitions[0]?.text).toBe('The early part of the day.');
   });
 
+  it("leaves out editors' maintenance notes, such as a request to delete the sense", () => {
+    // As the endpoint answers for 妖怪, shortened.
+    const definition =
+      '<a rel="mw:WikiLink" href="/wiki/monster" title="monster">monster</a>; <a rel="mw:WikiLink" href="/wiki/spirit" title="spirit">spirit</a>; ' +
+      '<span class="maintenance-line" about="#mwt9" typeof="mw:Transclusion">(<span id="rfd-sense-notice-zh-"></span>Should we ' +
+      '<a rel="mw:WikiLink" href="/wiki/Wiktionary:Requests_for_deletion/CJK#妖怪" title="Wiktionary:Requests for deletion/CJK">delete</a> this sense?)</span>' +
+      '<link rel="mw:PageProp/Category" href="./Category:Requests_for_deletion_in_Chinese_entries" about="#mwt9"> ' +
+      '<a rel="mw:WikiLink" href="/wiki/goblin" title="goblin">goblin</a>';
+    const data = { zh: [{ partOfSpeech: 'Noun', definitions: [{ definition }] }] };
+    expect(parseWiktionary(data, 'zh', '妖怪')?.definitions[0]?.text).toBe('monster; spirit; goblin');
+  });
+
   it('sets the lemma of a form-of entry', () => {
     const entry = parseWiktionary(formOfResponse, 'es', 'desaparecerán');
     expect(entry?.lemma).toBe('desaparecer');

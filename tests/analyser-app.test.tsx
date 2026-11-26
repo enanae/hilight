@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineWord, openBookFile, reader, retryDefinition } from '../src/app/actions';
 import { setAnalyserEnabled } from '../src/app/analysers';
@@ -147,6 +147,8 @@ describe('asking whether to download the analyser', () => {
     expect(dialog.textContent).toContain('Verbs become whole words.');
     expect(dialog.textContent).toContain('17.8 MB');
     expect(loadAnalyser).not.toHaveBeenCalled();
+    // Opened by the book, not from a control: no focus ring on the close button, even after keys were used.
+    expect(within(dialog).getByRole('button', { name: 'Close' }).hasAttribute('data-quiet-focus')).toBe(true);
   });
 
   it('says the data is already on this device instead of naming a download', async () => {

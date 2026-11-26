@@ -8,6 +8,7 @@ import { scanBookWords } from '../../vocab/book-scan';
 import { getLemmas, putLemmas } from '../../vocab/db';
 import { groupWords, type CountOrder, type WordGroup } from '../../vocab/groups';
 import { sectionNoun } from '../../reader/reader';
+import { formatCount } from '../format';
 import { Icon } from './Icon';
 import { undoSet, vocabulary } from '../../vocab/vocabulary';
 import { markChapterKnown, reader } from '../actions';
@@ -267,7 +268,7 @@ export function VocabPanel(): JSX.Element {
   let status = '';
   if (!book) status = 'No book open';
   else if (scan && !scan.words) status = scan.progress > 0 ? `${Math.round(scan.progress * 100)}%` : 'Scanning…';
-  else if (scan?.words) status = scan.words.size > 0 ? `${scan.words.size} unique in book` : 'Scan found no words';
+  else if (scan?.words) status = scan.words.size > 0 ? `${formatCount(scan.words.size)} unique in book` : 'Scan found no words';
 
   return (
     <div
@@ -307,7 +308,7 @@ export function VocabPanel(): JSX.Element {
               {f.value !== 'all' && (
                 <>
                   {' '}
-                  <span class="vocab-lvl-count">{levelCounts[f.value]!.toLocaleString('en-US')}</span>
+                  <span class="vocab-lvl-count">{formatCount(levelCounts[f.value]!)}</span>
                 </>
               )}
             </button>
@@ -348,7 +349,7 @@ export function VocabPanel(): JSX.Element {
         </div>
       </div>
       {/* A right-to-left book's words run and align right, their counts on the left. */}
-      <div class="vocab-list" dir={reader.rtl.value ? 'rtl' : undefined}>
+      <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
         {visible.length === 0 ? (
           <div class="vb-empty">{emptyMessage(bookMode, scan, words.length, filter, query)}</div>
         ) : (
@@ -367,7 +368,7 @@ export function VocabPanel(): JSX.Element {
             />
             {groups.length > limit && (
               <button type="button" class="vb-show-more" onClick={() => setLimit(limit + PAGE)}>
-                Show more ({groups.length - limit} left)
+                Show more ({formatCount(groups.length - limit)} left)
               </button>
             )}
           </>
@@ -375,14 +376,14 @@ export function VocabPanel(): JSX.Element {
       </div>
       <div class="vocab-summary" title="Words listed with the current filters">
         {visible.length > 0 &&
-          `${visible.length} word${visible.length === 1 ? '' : 's'}` +
-            (groupCount > 0 ? ` · ${groupCount} group${groupCount === 1 ? '' : 's'}` : '')}
+          `${formatCount(visible.length)} word${visible.length === 1 ? '' : 's'}` +
+            (groupCount > 0 ? ` · ${formatCount(groupCount)} group${groupCount === 1 ? '' : 's'}` : '')}
       </div>
       {(names.length > 0 || findNames) && (
         <div class="vocab-names-row">
           {names.length > 0 && (
             <button type="button" class="vb-show-more vocab-names-btn" title="Show the names in Settings, under Word corrections" onClick={openCorrectionSettings}>
-              {names.length.toLocaleString('en-US')} {names.length === 1 ? 'name' : 'names'} set aside
+              {formatCount(names.length)} {names.length === 1 ? 'name' : 'names'} set aside
             </button>
           )}
           {findNames && (
@@ -400,7 +401,7 @@ export function VocabPanel(): JSX.Element {
       <div class="vocab-actions">
         <button
           type="button"
-          class="vocab-mark-page-btn"
+          class="btn-secondary vocab-mark-page-btn"
           title={`Mark every unknown word in the current ${noun} as known; words you are learning stay (K)`}
           disabled={!book}
           onClick={() => markChapterKnown()}
@@ -476,7 +477,7 @@ function ForgetRow(props: ForgetRowProps): JSX.Element {
     asked.current = props.confirming;
   }, [props.confirming]);
 
-  const words = `${props.saved.toLocaleString('en-US')} ${props.saved === 1 ? 'word' : 'words'}`;
+  const words = `${formatCount(props.saved)} ${props.saved === 1 ? 'word' : 'words'}`;
   return (
     <div ref={row} class="vocab-forget">
       {props.confirming ? (

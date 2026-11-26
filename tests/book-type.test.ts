@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fallBackToBookFamily, relativeFontSizes } from '../src/reader/section-view';
+import { fallBackToBookFamily, markEmptyBlocks, relativeFontSizes } from '../src/reader/section-view';
 
 async function freshState() {
   vi.resetModules();
@@ -85,5 +85,18 @@ describe("the book's font sizes", () => {
   it('leaves relative sizes and other properties alone', () => {
     const css = 'p { font-size: 1.2em; margin: 16px; } .s { font-size: smaller } .i { font-size: inherit } .c { font-size: calc(1rem + 2px) }';
     expect(relativeFontSizes(css)).toBe(css);
+  });
+});
+
+describe("the book's blank lines", () => {
+  it('are marked where a paragraph or div holds only line breaks and white space; a scene break with a mark stays', () => {
+    const content = document.createElement('div');
+    content.innerHTML =
+      '<p><br/></p><p> 　<br/><br/> </p><div>\n</div><p>本文</p><p>＊</p><p><img src="a.png"/></p><div><p><br/></p><p>文</p></div>';
+    markEmptyBlocks(content);
+    const marked = [...content.querySelectorAll('p, div')].map((el) => el.hasAttribute('data-hl-empty'));
+    expect(marked).toEqual([true, true, true, false, false, false, false, true, false]);
+    // The block with only a picture is marked to be centred.
+    expect([...content.querySelectorAll('[data-hl-figure]')].map((el) => el.innerHTML)).toEqual(['<img src="a.png">']);
   });
 });

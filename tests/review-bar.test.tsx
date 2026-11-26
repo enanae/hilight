@@ -14,6 +14,7 @@ vi.mock('../src/app/actions', async () => {
       progress: signal(0),
       busy: signal(false),
       partLabel: signal(null),
+      rtl: signal(false),
       counts: signal({ unknown: 1, learning: 0, known: 0 }),
       review: { active: signal(false), focusMoved: signal<HTMLElement | null>(null) },
       reviewMove: vi.fn(async () => {}),
@@ -89,10 +90,13 @@ describe('the review bar', () => {
     const [casa, perro] = document.querySelectorAll<HTMLElement>('.hl-word');
     act(() => void (focusMoved.value = casa!));
     expect(region.textContent).toBe('casa, learning');
+    // The focused word's grade is boxed on its button.
+    expect(container.querySelector('.review-grade.current')?.textContent).toBe('Learning');
     // A grade changes the status, then the focus moves on: only the next word is announced.
     casa!.dataset.level = '2';
     act(() => void ((reader.counts as { value: object }).value = { unknown: 1, learning: 0, known: 1 }));
     expect(region.textContent).toBe('casa, learning');
+    expect(container.querySelector('.review-grade.current')?.textContent).toBe('Known');
     act(() => void (focusMoved.value = perro!));
     expect(region.textContent).toBe('perro, unknown');
     act(() => void (focusMoved.value = null));
@@ -139,13 +143,27 @@ describe('the review bar', () => {
 });
 
 describe('the bottom bar', () => {
-  it('shows each count in its words’ mark, named for screen readers', () => {
+  it('shows each count in its words’ mark, formatted, followed by its name', () => {
     (reader.counts as { value: object }).value = { unknown: 3215, learning: 33, known: 1501 };
     const { container } = render(<BottomBar />);
-    expect(container.querySelector('.stat-unknown .word-mark-unknown')?.textContent).toBe('3215');
+    expect(container.querySelector('.stat-unknown .word-mark-unknown')?.textContent).toBe('3,215');
     expect(container.querySelector('.stat-learning .word-mark-learning')?.textContent).toBe('33');
-    expect(container.querySelector('.stat-unknown')?.textContent).toBe('3215 unknown');
-    expect(container.querySelector('.stat-known')?.textContent).toBe('1501 known');
+    expect(container.querySelector('.stat-unknown')?.textContent).toBe('3,215 unknown');
+    expect(container.querySelector('.stat-known')?.textContent).toBe('1,501 known');
+  });
+
+  it('is mirrored for a right-to-left book, the percentage isolated from the chapter label', () => {
+    (reader.rtl as { value: boolean }).value = true;
+    (reader.book as { value: object | null }).value = { sectionCount: 3, toc: [] };
+    (reader.partLabel as { value: string | null }).value = '١ الطفل الذي نجا';
+    const { container } = render(<BottomBar />);
+    expect(container.querySelector('#bottom-bar')?.getAttribute('dir')).toBe('rtl');
+    expect(container.querySelector('.position-percent')?.tagName).toBe('BDI');
+    // The keyboard hints are the interface's English, left to right.
+    expect(container.querySelector('.bottom-bar-hints')?.getAttribute('dir')).toBe('ltr');
+    (reader.rtl as { value: boolean }).value = false;
+    (reader.book as { value: object | null }).value = null;
+    (reader.partLabel as { value: string | null }).value = null;
   });
 
   it('isolates the chapter label, so a right-to-left title keeps its order before the percentage', () => {

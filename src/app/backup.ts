@@ -10,6 +10,7 @@ import { vocabulary } from '../vocab/vocabulary';
 import type { Corrections } from '../text/corrections';
 import type { VocabRow } from '../types';
 import { countCorrections, mergeCorrections, parseAllCorrections } from './corrections';
+import { formatCount } from './format';
 import {
   appLanguage,
   BOOK_POSITIONS_KEY,
@@ -344,7 +345,7 @@ export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
 
 /** The notice for a finished restore. */
 export function describeRestore(summary: RestoreSummary): string {
-  const plural = (n: number, noun: string) => `${n.toLocaleString('en-US')} ${noun}${n === 1 ? '' : 's'}`;
+  const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
   if (summary.kind === 'words') {
     return summary.words === 0 ? 'No words were imported' : `Imported ${plural(summary.words, 'word')}`;
   }

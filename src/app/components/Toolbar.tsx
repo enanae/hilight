@@ -49,10 +49,12 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
         <button type="button" id="btn-toc" class="toolbar-btn" title="Table of contents (T)" aria-label="Contents" aria-expanded={panel.value === 'toc'} aria-controls="toc-panel" onClick={() => togglePanel('toc')}>
           <Icon name="contents" /><span class="btn-label">Contents</span>
         </button>
-        <span id="book-title" class="book-title" title={reader.book.value?.title}>
-          {reader.book.value?.title}
-        </span>
       </div>
+      {/* In the middle column of the toolbar's grid (style.css), centred over the text, not between the button groups. */}
+      <span id="book-title" class="book-title" title={reader.book.value?.title}>
+        {reader.book.value?.title}
+      </span>
+      <div class="toolbar-end">
       <div class="toolbar-group toolbar-actions">
         <button
           type="button"
@@ -136,6 +138,7 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
             <Icon name="close-book" /> Close book
           </button>
         </div>
+      </div>
       </div>
     </div>
   );

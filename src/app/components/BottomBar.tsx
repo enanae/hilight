@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { sectionNoun } from '../../reader/reader';
 import { reader } from '../actions';
 import { analyserStates, focusMode, language, languageName, savedCount } from '../state';
+import { formatCount } from '../format';
 import { ReviewBar, ReviewExit } from './ReviewBar';
 
 /** Word counts of the shown section, the number of saved words, the key hints or the review bar, and the position in the book. */
@@ -12,30 +13,31 @@ export function BottomBar() {
   const noun = sectionNoun(book);
 
   return (
-    <div id="bottom-bar" class={reviewing ? 'bottom-bar visible review-active' : 'bottom-bar visible'}>
-      {/* Each count wears its words' mark: a line, a tint, nothing; the name is for screen readers and the tooltip. */}
+    // A right-to-left book's bar is mirrored: the counts at the right, the position at the left.
+    <div id="bottom-bar" class={reviewing ? 'bottom-bar visible review-active' : 'bottom-bar visible'} dir={book !== null && reader.rtl.value ? 'rtl' : undefined}>
+      {/* Each count wears its words' mark: a line, a tint, nothing; its name follows where there is room (style.css), and is always there for screen readers. */}
       <div class="bottom-bar-stats">
         <span class="stat stat-unknown" title={`Unknown words in this ${noun}, every occurrence counted`}>
-          <span class="word-mark-unknown">{unknown}</span>
-          <span class="visually-hidden"> unknown</span>
+          <span class="word-mark-unknown">{formatCount(unknown)}</span>
+          <span class="stat-name"> unknown</span>
         </span>
         <span class="stat stat-learning" title={`Words you are learning in this ${noun}, every occurrence counted`}>
-          <span class="word-mark-learning">{learning}</span>
-          <span class="visually-hidden"> learning</span>
+          <span class="word-mark-learning">{formatCount(learning)}</span>
+          <span class="stat-name"> learning</span>
         </span>
         <span class="stat stat-known" title={`Known words in this ${noun}, every occurrence counted`}>
-          {known}
-          <span class="visually-hidden"> known</span>
+          {formatCount(known)}
+          <span class="stat-name"> known</span>
         </span>
         <span class="stat stat-saved" title="Words saved for this language">
-          {savedCount.value} saved
+          {formatCount(savedCount.value)} saved
         </span>
         <AnalyserProgress inBottomBar />
       </div>
       {reviewing ? (
         <ReviewBar />
       ) : (
-        <div class="bottom-bar-hints">
+        <div class="bottom-bar-hints" dir="ltr">
           <kbd>Tab</kbd> review · <kbd>k</kbd> mark known · <kbd>r</kbd> reference · <kbd>?</kbd> help
         </div>
       )}
@@ -103,7 +105,8 @@ function Position({ sectionCount }: { sectionCount: number }) {
     <span class="bottom-bar-position" title={`${label ? `${label}. ` : ''}Section ${number} of ${sectionCount}${through}`}>
       {label && <bdi class="position-label">{label}</bdi>}
       {label && percent !== null && <span class="position-separator"> · </span>}
-      {percent !== null && <span class="position-percent">{percent}%</span>}
+      {/* Isolated, so that an Arabic chapter number before it ("١ · 0%") does not run into it. */}
+      {percent !== null && <bdi class="position-percent" dir="ltr">{percent}%</bdi>}
     </span>
   );
 }

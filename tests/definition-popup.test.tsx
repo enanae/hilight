@@ -23,8 +23,8 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('placeSheet', () => {
-  it('sits on the bottom bar, full width less 8 px a side, at most half the visible height', () => {
-    expect(placeSheet(PHONE_ROOM, PHONE)).toEqual({ left: 8, width: 359, bottom: 756, maxHeight: 406 });
+  it('sits on the bottom bar, full width, at most half the visible height', () => {
+    expect(placeSheet(PHONE_ROOM, PHONE)).toEqual({ left: 0, width: 375, bottom: 756, maxHeight: 406 });
   });
 
   it('sits above a phone keyboard, inside the visible area', () => {
@@ -42,20 +42,25 @@ describe('placeSheet', () => {
 });
 
 describe('placeCard', () => {
-  it('goes 8 px below the word, 360 px wide, and grows downwards within 60 % of the height', () => {
-    expect(placeCard(word(100), DESKTOP_ROOM, DESKTOP, 50)).toEqual({ left: 20, width: 360, top: 128, maxHeight: 480 });
+  it("goes 8 px below the word's outline (4 px round the word), 360 px wide, and grows downwards within 60 % of the height", () => {
+    expect(placeCard(word(100), DESKTOP_ROOM, DESKTOP, 50)).toEqual({ left: 20, width: 360, top: 132, maxHeight: 480 });
   });
 
-  it('goes above a word low on the screen, its bottom edge 8 px over the word, and never reaches a bar', () => {
+  it('goes above a word low on the screen, its bottom edge 8 px over the outline, and never reaches a bar', () => {
     const placed = placeCard(word(600), DESKTOP_ROOM, DESKTOP, 900);
-    expect(placed).toEqual({ left: 20, width: 360, bottom: 592, maxHeight: 480 });
+    expect(placed).toEqual({ left: 20, width: 360, bottom: 588, maxHeight: 480 });
     // Below, it stops 8 px over the bottom bar.
-    expect(placeCard(word(400), DESKTOP_ROOM, DESKTOP, 900)).toMatchObject({ top: 428, maxHeight: 765 - 8 - 428 });
+    expect(placeCard(word(380), DESKTOP_ROOM, DESKTOP, 900)).toMatchObject({ top: 412, maxHeight: 765 - 8 - 412 });
   });
 
-  it('stays below as long as there is room for most entries there, so that content arriving does not move it', () => {
+  it('decides its side from the room around the word, not its content, so that content arriving does not move it', () => {
     expect('top' in placeCard(word(380), DESKTOP_ROOM, DESKTOP, 40)).toBe(true);
     expect('top' in placeCard(word(380), DESKTOP_ROOM, DESKTOP, 2000)).toBe(true);
+    // Less room below than the card's largest height and than above: above, whatever its content.
+    expect('bottom' in placeCard(word(400), DESKTOP_ROOM, DESKTOP, 40)).toBe(true);
+    expect('bottom' in placeCard(word(400), DESKTOP_ROOM, DESKTOP, 2000)).toBe(true);
+    // Room below for the card at its largest: below, even with more room above.
+    expect('top' in placeCard(word(100), box(0, 52, 1280, 1400), box(0, 0, 1280, 800), 40)).toBe(true);
   });
 
   it('is narrower on a narrow window and stays inside it', () => {
@@ -66,12 +71,12 @@ describe('placeCard', () => {
 
   it('goes beside a column of vertical text, right of it where there is room, never over it', () => {
     const column = box(600, 200, 630, 240);
-    expect(placeCard(column, DESKTOP_ROOM, DESKTOP, 100, true)).toEqual({ left: 638, width: 360, top: 200, maxHeight: 480 });
+    expect(placeCard(column, DESKTOP_ROOM, DESKTOP, 100, true)).toEqual({ left: 642, width: 360, top: 200, maxHeight: 480 });
     const nearRight = box(1100, 200, 1130, 240);
-    expect(placeCard(nearRight, DESKTOP_ROOM, DESKTOP, 100, true)).toMatchObject({ left: 1100 - 8 - 360, width: 360 });
+    expect(placeCard(nearRight, DESKTOP_ROOM, DESKTOP, 100, true)).toMatchObject({ left: 1096 - 8 - 360, width: 360 });
     // Tall content near the bottom: moved up, still beside the column.
     const low = placeCard(box(600, 700, 630, 740), DESKTOP_ROOM, DESKTOP, 400, true);
-    expect(low.left).toBe(638);
+    expect(low.left).toBe(642);
     expect('top' in low && low.top + 400).toBe(765 - 8);
   });
 });
@@ -262,14 +267,14 @@ describe('DefinitionPopup focus and placement', () => {
     try {
       render(<DefinitionPopup />);
       const popup = open(600);
-      // Low on the screen: above the word, its bottom edge 8 px over it (measured from the bottom of the 768 px window).
-      expect(popup.style.bottom).toBe(`${768 - 592}px`);
+      // Low on the screen: above the word, its bottom edge 8 px over its outline (measured from the bottom of the 768 px window).
+      expect(popup.style.bottom).toBe(`${768 - 588}px`);
       // The keyboard takes the lower part, and the page is scrolled so that the word is near the top of what is left.
       act(() => {
         Object.assign(view, { offsetTop: 550, height: 300 });
         view.dispatchEvent(new Event('resize'));
       });
-      expect(popup.style.top).toBe('628px');
+      expect(popup.style.top).toBe('632px');
       expect(popup.style.maxHeight).toBe('180px');
     } finally {
       Reflect.deleteProperty(window, 'visualViewport');
@@ -287,7 +292,7 @@ describe('DefinitionPopup focus and placement', () => {
       const popup = open(100);
       expect(popup.classList.contains('hl-popup-sheet')).toBe(true);
       const { left, width, bottom, maxHeight } = popup.style;
-      expect({ left, width, bottom, maxHeight }).toEqual({ left: '8px', width: `${375 - 16}px`, bottom: `${768 - 712}px`, maxHeight: '384px' });
+      expect({ left, width, bottom, maxHeight }).toEqual({ left: '0px', width: '375px', bottom: `${768 - 712}px`, maxHeight: '384px' });
     } finally {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
       bar.remove();

@@ -26,11 +26,14 @@
   pointer-events: auto;
 }
 
+/* 48 px, as tall as the toolbar, so the rules line up across the split. */
 .vocab-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--space-5) var(--space-7);
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 var(--space-2) 0 var(--space-6);
   border-bottom: 1px solid var(--border);
   color: var(--text);
   flex-shrink: 0;
@@ -83,8 +86,9 @@
 
 .vocab-book-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-2) var(--space-4);
 }
 
 .vocab-book-toggle {
@@ -119,14 +123,12 @@
   font-size: var(--text-sm);
 }
 
-/* One line: the status gives way, cut short, before the checkbox's label wraps. */
+/* Information, not a link: muted, and wrapping under the checkbox when the row is too narrow, never cut short. */
 .vocab-scan-status {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   font-size: var(--text-sm);
-  color: var(--accent);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
   margin-inline-start: auto;
 }
 
@@ -149,6 +151,7 @@
   color: var(--text-muted);
   border-top: 1px solid var(--border);
   text-align: center;
+  font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 
@@ -161,28 +164,10 @@
   flex-shrink: 0;
 }
 
+/* A secondary button (.btn-secondary, style.css) across the panel. */
 .vocab-mark-page-btn {
   width: 100%;
-  padding: 7px 0;
-  border: 1px solid var(--known);
-  border-radius: var(--radius-sm);
-  background: var(--known-bg);
-  color: var(--known);
-  cursor: pointer;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  transition: background var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
   margin-bottom: var(--space-2);
-}
-
-.vocab-mark-page-btn:hover:not(:disabled) {
-  background: var(--known);
-  color: var(--on-known);
-}
-
-.vocab-mark-page-btn:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 
 /* Back up and Import: the shared secondary look. */
@@ -257,14 +242,16 @@
   transition: background 0.1s;
 }
 
-.vb-group-header:hover {
-  background: var(--accent-tint);
+@media (hover: hover) {
+  .vb-group-header:hover {
+    background: var(--accent-tint);
+  }
 }
 
 .vb-group-toggle {
   flex: 1;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-3);
   padding: 0;
   border: none;
@@ -276,6 +263,7 @@
 }
 
 .vb-group-chevron {
+  align-self: center;
   flex-shrink: 0;
   color: var(--text-muted);
 }
@@ -290,9 +278,9 @@
 }
 
 .vb-group-stem {
-  font-family: var(--vb-word-family);
+  font-family: var(--book-lang-family, var(--font-book));
   font-weight: 600;
-  font-size: var(--text-lg);
+  font-size: calc(var(--text-lg) * var(--book-lang-scale, 1));
   color: var(--text);
 }
 
@@ -301,9 +289,10 @@
   color: var(--text-muted);
   background: var(--surface-hover);
   border-radius: var(--radius);
-  padding: 0 var(--space-3);
-  min-width: 18px;
+  padding: 0 var(--space-2);
+  min-width: 16px;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .vb-group-actions {
@@ -331,8 +320,10 @@
   min-width: 0;
 }
 
-.vb-group-mark:hover {
-  border-color: var(--border-control);
+@media (hover: hover) {
+  .vb-group-mark:hover {
+    border-color: var(--border-control);
+  }
 }
 
 .vb-group-body {
@@ -340,52 +331,30 @@
 }
 
 /* --- Word row --- */
-/* The word in the book's typeface for its language (lang on the word). */
-.vocab-list {
-  --vb-word-family: var(--font-book);
-}
+/* The word in the book's typeface for its language (lang on the word), at
+   the book's scale for that script: .book-lang in style.css. */
 
-.vocab-list :lang(ja) {
-  --vb-word-family: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', 'Source Han Serif JP', serif;
-}
-
-.vocab-list :lang(zh) {
-  --vb-word-family: 'Songti SC', STSong, 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
-}
-
-.vocab-list :lang(ko) {
-  --vb-word-family: 'Noto Serif KR', 'Noto Serif CJK KR', AppleMyungjo, 'Nanum Myeongjo', Batang, serif;
-}
-
-.vocab-list :lang(ar) {
-  --vb-word-family: 'Noto Naskh Arabic', 'Times New Roman', 'Traditional Arabic', 'Geeza Pro', serif;
-}
-
-/* Arabic at 1.15 times the size, as in the book. */
-.vb-word-text:lang(ar),
-.vb-group-stem:lang(ar) {
-  font-size: calc(var(--text-lg) * 1.15);
-}
-
+/* The occurrences and the status sit on the headword's baseline. */
 .vb-word-row {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   min-height: 36px;
   padding-inline: var(--space-5) var(--space-3);
   cursor: pointer;
   transition: background 0.1s;
 }
 
-.vb-word-row:hover {
-  background: var(--surface-hover-faint);
+@media (hover: hover) {
+  .vb-word-row:hover {
+    background: var(--surface-hover-faint);
+  }
 }
 
 .vb-cycle-btn {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
-  align-self: stretch;
-  padding: 0 var(--space-2);
+  padding: var(--space-4) var(--space-2);
   border: none;
   background: transparent;
   color: inherit;
@@ -397,8 +366,8 @@
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-family: var(--vb-word-family);
-  font-size: var(--text-lg);
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(var(--text-lg) * var(--book-lang-scale, 1));
   line-height: 1.3;
   color: var(--text);
 }
@@ -442,19 +411,19 @@
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: var(--space-4);
-  align-self: stretch;
   border: none;
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
-  padding: 0;
+  padding: var(--space-4) 0;
 }
 
 .vb-chevron {
+  align-self: center;
   display: flex;
   color: var(--text-muted);
   flex-shrink: 0;
@@ -466,8 +435,10 @@
   transform: scaleX(-1);
 }
 
-.vb-expand-btn:hover .vb-chevron {
-  color: var(--accent);
+@media (hover: hover) {
+  .vb-expand-btn:hover .vb-chevron {
+    color: var(--accent);
+  }
 }
 
 .vb-word-detail {

@@ -18,8 +18,8 @@ const SHEET_LEAST_SHARE = 0.3;
 const CARD_WIDTH = 360;
 /** The card's share of the visible height. */
 const CARD_SHARE = 0.6;
-/** Below the word as long as there is this much room there, or more room than above. */
-const CARD_ROOM_BELOW = 280;
+/** How far the pressed word's outline reaches beyond the word (2 px away, 2 px wide; book-words.css): the card's gap is measured from it. */
+const OUTLINE_REACH = 4;
 /** Narrower than this beside a column of vertical text, the card goes above or below the word instead. */
 const CARD_LEAST_WIDTH = 240;
 /** How many definitions of each part of a compound are shown. */
@@ -44,7 +44,7 @@ export type Placement = {
 } & ({ top: number } | { bottom: number });
 
 /**
- * The sheet at the bottom of a phone's screen: full width less a margin, on
+ * The sheet at the bottom of a phone's screen: full width, on
  * the bottom of `room` (the visible area less the bars), at most half the
  * visible height. `word`, when given, is a word that could not be scrolled
  * clear of it (vertical text, the end of a chapter): the sheet is lowered
@@ -56,20 +56,22 @@ export function placeSheet(room: Box, area: Box, word: Box | null = null): Place
   if (word && word.top >= room.top && word.bottom + GAP > room.bottom - maxHeight) {
     maxHeight = Math.max(Math.min(SHEET_LEAST_SHARE * visible, maxHeight), room.bottom - word.bottom - GAP);
   }
-  return { left: area.left + GAP, width: area.right - area.left - 2 * GAP, bottom: room.bottom, maxHeight: Math.max(0, maxHeight) };
+  return { left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight: Math.max(0, maxHeight) };
 }
 
 /**
  * The card on a wider screen, inside `room` (the visible area less the bars)
- * and never over the word. The side follows from the word alone, so the card
- * stays put while its content arrives: below, as long as the room there is
- * enough for most entries or more than above; else above. Below, its top
+ * and never over the word, 8 px from the word's outline. The side follows
+ * from the room around the word, not the content's height, so the card stays
+ * put while its content arrives: below, if the room there takes the card at
+ * its largest or is more than above; else above. Below, its top
  * edge stays under the word; above, its bottom edge stays over it, so that
  * growing ("Fix this word") takes it away from the word. Beside a column of
  * vertical text, on the right if it fits there (the text already read), else
  * on the left. At most 60 % of the visible height; the body scrolls.
  */
-export function placeCard(word: Box, room: Box, area: Box, height: number, vertical = false): Placement {
+export function placeCard(pressed: Box, room: Box, area: Box, height: number, vertical = false): Placement {
+  const word = { left: pressed.left - OUTLINE_REACH, top: pressed.top - OUTLINE_REACH, right: pressed.right + OUTLINE_REACH, bottom: pressed.bottom + OUTLINE_REACH };
   const cap = CARD_SHARE * (area.bottom - area.top);
   const width = Math.max(0, Math.min(CARD_WIDTH, room.right - room.left - 2 * GAP));
   if (vertical) {
@@ -79,14 +81,15 @@ export function placeCard(word: Box, room: Box, area: Box, height: number, verti
       const right = roomRight >= width || roomRight >= roomLeft;
       const sideWidth = Math.min(width, right ? roomRight : roomLeft);
       const maxHeight = Math.max(0, Math.min(cap, room.bottom - room.top - 2 * GAP));
-      const top = Math.max(room.top + GAP, Math.min(word.top, room.bottom - GAP - Math.min(height, maxHeight)));
+      const top = Math.max(room.top + GAP, Math.min(pressed.top, room.bottom - GAP - Math.min(height, maxHeight)));
       return { left: right ? word.right + GAP : word.left - GAP - sideWidth, top, width: sideWidth, maxHeight };
     }
   }
-  const left = Math.max(room.left + GAP, Math.min(word.left, room.right - GAP - width));
+  // Lined up with the word itself, not its outline.
+  const left = Math.max(room.left + GAP, Math.min(pressed.left, room.right - GAP - width));
   const roomBelow = room.bottom - GAP - (word.bottom + GAP);
   const roomAbove = word.top - GAP - (room.top + GAP);
-  const below = roomBelow >= Math.min(cap, CARD_ROOM_BELOW) || roomBelow >= roomAbove;
+  const below = roomBelow >= cap || roomBelow >= roomAbove;
   const maxHeight = Math.max(0, Math.min(cap, below ? roomBelow : roomAbove));
   return below ? { left, width, maxHeight, top: word.bottom + GAP } : { left, width, maxHeight, bottom: word.top - GAP };
 }
@@ -334,6 +337,8 @@ export function DefinitionPopup() {
       </button>
       {heading && <Heading popup={popup} />}
       <div ref={body} class="hl-popup-body">
+        {/* The source names the block under it. */}
+        {popup.gloss && popup.glossSource && <div class="hl-popup-phonetic hl-popup-source">{popup.glossSource}</div>}
         {popup.gloss && (
           <ul class="hl-popup-defs">
             {popup.gloss.split('\n').map((line, i) => {
@@ -347,7 +352,6 @@ export function DefinitionPopup() {
             })}
           </ul>
         )}
-        {popup.gloss && popup.glossSource && <div class="hl-popup-phonetic hl-popup-source">{popup.glossSource}</div>}
         {popup.result ? (
           <Result
             nameButton={<NameButton popup={popup} large />}
@@ -380,14 +384,15 @@ function lookupOutcome(result: LookupResult): string {
 /**
  * "言い聞かせた · いいきかせた → 言い聞かせる · いいきかせる": the printed form,
  * its reading, and the dictionary form that is looked up, with its reading. A separate lookup form follows the
- * word in brackets: "电话 (電話) · diànhuà".
+ * word in brackets: "电话 (電話) · diànhuà"; one that is the same as the word is not repeated.
  */
 function Heading({ popup }: { popup: DefinitionPopupState }) {
+  const shown = popup.printed ?? popup.word;
   return (
     // The word is in the book's language, so a screen reader reads it with that voice.
     <div class="hl-popup-word" lang={language.value}>
-      {popup.printed ?? popup.word}
-      {popup.lookup && <> ({popup.lookup})</>}
+      {shown}
+      {popup.lookup && popup.lookup !== shown && <> ({popup.lookup})</>}
       {popup.reading && <> <span class="hl-popup-phonetic">· {popup.reading}</span></>}
       {popup.printed !== undefined && (
         <>

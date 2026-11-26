@@ -69,7 +69,7 @@ export function TocPanel() {
       aria-labelledby="toc-panel-title"
     >
       <div class="toc-header" dir={rtl ? 'ltr' : undefined}>
-        <h2 id="toc-panel-title" class="panel-title">Table of Contents</h2>
+        <h2 id="toc-panel-title" class="panel-title">Contents</h2>
         <button type="button" class="toolbar-btn" aria-label="Close table of contents" onClick={() => (panel.value = null)}>
           <Icon name="close" />
         </button>
@@ -83,7 +83,8 @@ export function TocPanel() {
         </div>
       )}
       {book && <SectionSlider book={book} />}
-      <ul ref={list} class={nested ? 'toc-list nested' : 'toc-list'}>
+      {/* The entries are the book's text: lang sets their typeface (see .book-lang in style.css). */}
+      <ul ref={list} class={nested ? 'toc-list book-lang nested' : 'toc-list book-lang'} lang={book?.language ?? undefined}>
         <TocEntries
           items={toc}
           path=""

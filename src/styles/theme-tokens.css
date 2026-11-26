@@ -20,6 +20,15 @@
   /* === Type === */
   --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
   --font-book: 'Literata', Georgia, 'Iowan Old Style', 'Noto Serif', 'Times New Roman', serif;
+  /* The book's face per language, for the book and for book-language strings in panels. */
+  --font-book-ja: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', 'Source Han Serif JP', serif;
+  --font-book-zh: 'Songti SC', STSong, 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+  --font-book-zh-hant: 'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', 'Source Han Serif TC', serif;
+  --font-book-ko: 'Noto Serif KR', 'Noto Serif CJK KR', AppleMyungjo, 'Nanum Myeongjo', Batang, serif;
+  /* Naskh faces the systems have (Times New Roman carries Arabic on macOS and Windows). */
+  --font-book-ar: 'Noto Naskh Arabic', 'Times New Roman', 'Traditional Arabic', 'Geeza Pro', serif;
+  /* Arabic is set larger than other scripts at the same size. */
+  --book-scale-ar: 1.15;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
   --text-xs: 11px;
   --text-sm: 12px;
@@ -52,6 +61,13 @@
   --dur-panel: 0.25s;
   /* The smallest target a finger can hit. */
   --target-min: 44px;
+  /* The line under an unknown word; 1 px on low-density screens, where 1.5 px renders as a soft 2 px. */
+  --unknown-line-width: 1.5px;
+}
+@media (max-resolution: 1.5dppx) {
+  :root {
+    --unknown-line-width: 1px;
+  }
 }
 
 /* === Dark, also the default === */
@@ -88,7 +104,7 @@
   --unknown-bg: rgba(157, 134, 233, 0.14);
   /* The learning word's tint, also behind --learning text. */
   --learning: #e0b040;
-  --learning-bg: #4a3c1c;
+  --learning-bg: #584518;
   --known: #5cc497;
   --known-bg: rgba(92, 196, 151, 0.12);
   /* The dotted line under a name. */
@@ -132,7 +148,7 @@
   --tap-highlight: rgba(109, 79, 209, 0.15);
   --unknown: #6d4ad1;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
-  --unknown-line: rgba(124, 92, 214, 0.55);
+  --unknown-line: rgba(124, 92, 214, 0.45);
   --unknown-bg: rgba(124, 92, 214, 0.1);
   --learning: #865c00;
   --learning-bg: #fbe3a0;

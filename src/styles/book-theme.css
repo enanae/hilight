@@ -37,14 +37,21 @@
   font-size: calc(var(--book-size) * var(--book-scale));
   line-height: calc(var(--book-leading) * var(--hl-line-factor, 1));
   text-align: var(--book-align);
-  -webkit-hyphens: auto;
-  hyphens: auto;
+  /* A ragged line has no gaps to fill: a word stays whole, its mark and target in one piece. */
+  -webkit-hyphens: manual;
+  hyphens: manual;
   overflow-wrap: break-word;
 }
-/* Ragged on phones, justified from 600 px; Chinese and Japanese justified at every size. */
+/* Ragged on phones, justified from 600 px with hyphenation limited to long
+   words; Chinese and Japanese justified at every size. */
 @media (min-width: 600px) {
   .book-content {
     --book-align: justify;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
+    -webkit-hyphenate-limit-before: 4;
+    -webkit-hyphenate-limit-after: 4;
   }
 }
 .book-content:is(:lang(zh), :lang(ja)) {
@@ -56,25 +63,31 @@
   word-break: normal;
 }
 .book-content:lang(ja) {
-  --book-family: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', 'Source Han Serif JP', serif;
+  --book-family: var(--font-book-ja);
 }
+/* Chinese: strict breaking pushes a closing quote onto the next line and
+   stretches the justified line it left; a full stop may hang in the margin. */
 .book-content:lang(zh) {
-  --book-family: 'Songti SC', STSong, 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+  --book-family: var(--font-book-zh);
+  line-break: normal;
+  hanging-punctuation: allow-end;
 }
 .book-content:is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK)),
 .book-content [lang]:is(:lang(zh-Hant), :lang(zh-TW), :lang(zh-HK)) {
-  --book-family: 'Songti TC', 'Noto Serif TC', 'Noto Serif CJK TC', 'Source Han Serif TC', serif;
+  --book-family: var(--font-book-zh-hant);
   font-family: var(--book-family);
 }
 .book-content:lang(ko) {
-  --book-family: 'Noto Serif KR', 'Noto Serif CJK KR', AppleMyungjo, 'Nanum Myeongjo', Batang, serif;
+  --book-family: var(--font-book-ko);
 }
-/* Arabic: Naskh faces the systems have (Times New Roman carries Arabic on
-   macOS and Windows), larger, with room for the marks above and below. */
+/* Arabic: a Naskh face, larger, with room for the marks above and below. The
+   measure stays in the reader's base size, so the column is as wide as for
+   other scripts. */
 .book-content:lang(ar) {
-  --book-scale: 1.15;
+  --book-scale: var(--book-scale-ar);
   --book-leading: 1.9;
-  --book-family: 'Noto Naskh Arabic', 'Times New Roman', 'Traditional Arabic', 'Geeza Pro', serif;
+  --book-measure: calc(34em / var(--book-scale-ar));
+  --book-family: var(--font-book-ar);
 }
 /* The font preview in Settings: the text alone, inside the preview's box. */
 :host([data-preview]) .book-content {
@@ -110,6 +123,10 @@
    first heading (section-view.ts marks where the book asks for more). */
 #hilight-book [data-hl-gap] {
   margin-block: 0.6em !important;
+}
+/* Paragraphs that hold only line breaks (section-view.ts): no blank lines, no empty columns. */
+#hilight-book [data-hl-empty] {
+  display: none !important;
 }
 #hilight-book [data-hl-top] {
   margin-block-start: calc(2 * var(--book-size)) !important;
@@ -183,20 +200,25 @@
 }
 
 /* Pictures on an off-white backing (--picture-backing), so a drawing with dark
-   lines on a transparent background reads like a figure on paper. An opaque
-   picture covers the backing except for a hairline; an inline formula image
-   gets the same backing without changing the line height. An SVG <image>
-   paints no CSS background, so the backing goes on the <svg> that holds it. */
+   lines on a transparent background reads like a figure on paper. No padding:
+   an opaque picture covers the backing entirely, with no bright frame on a
+   dark page; an inline formula image gets the same backing without changing
+   the line height. An SVG <image> paints no CSS background, so the backing
+   goes on the <svg> that holds it. */
 #hilight-book.book-content img,
 #hilight-book.book-content svg:has(image) {
   box-sizing: border-box;
-  padding: 1px;
-  border-radius: 2px;
+  padding: 0;
   background: var(--picture-backing) !important;
+}
+/* A block holding only a picture (section-view.ts): centred. */
+#hilight-book[data-hl-probed] [data-hl-figure][data-hl-figure] {
+  text-align: center !important;
 }
 
 /* "Previous chapter" / "Next chapter" buttons above and below the text, as
-   wide as the column (34em of the book's size, with its side padding). */
+   wide as the column (34em of the book's size, with its side padding): small
+   and muted, so the chapter's own heading leads. */
 .hl-start-banner,
 .hl-end-banner {
   display: block;
@@ -207,17 +229,27 @@
   padding: var(--space-5) var(--book-pad);
   border: none;
   background: none;
-  color: var(--accent);
-  font: 600 var(--text-base) system-ui, sans-serif;
+  color: var(--text-muted);
+  font: 600 var(--text-sm) / 1.4 var(--font-ui);
   cursor: pointer;
 }
 .hl-start-banner[hidden],
 .hl-end-banner[hidden] {
   display: none;
 }
-.hl-start-banner:hover,
-.hl-end-banner:hover {
-  color: var(--unknown);
+@media (hover: hover) {
+  .hl-start-banner:hover,
+  .hl-end-banner:hover {
+    color: var(--text);
+  }
+}
+/* Below the start banner the text starts at once: with the heading's own
+   space above it, about 48 px between the banner and the heading. */
+:host(:not([data-writing='vertical-rl'])) .hl-start-banner:not([hidden]) + .book-content {
+  padding-block-start: 0;
+}
+:host(:not([data-writing='vertical-rl'])) .hl-start-banner:not([hidden]) + #hilight-book [data-hl-top] {
+  margin-block-start: var(--book-size) !important;
 }
 
 /* Vertical text (the reader sets data-writing for a book set top to bottom).
@@ -229,7 +261,8 @@
   max-width: none;
   max-inline-size: var(--book-measure);
   margin: auto 0;
-  padding: 1.5rem 1rem;
+  /* 32 px where the columns begin and end, at the screen's top and bottom. */
+  padding: 32px 1rem;
 }
 :host([data-writing='vertical-rl']) .book-content :is(img, svg, video, canvas) {
   max-inline-size: 100%;
