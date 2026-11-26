@@ -112,6 +112,16 @@ Credits and licences:
 - [CC-CEDICT](https://cc-cedict.org/), the Chinese dictionary (MDBG, CC BY-SA 4.0)
 - Definitions come from Wiktionary (CC BY-SA)
 
+## Sentence translation
+
+**Translate sentence** in the definition popup translates the sentence the word is in. The sentence's words are tinted on the page while its translation shows.
+
+It uses the browser's own translator, which runs on the device and sends the text nowhere. Chrome and Edge on desktop have one; the browser downloads a language pair the first time it is used, which takes up to a minute. In other browsers, and on phones, the popup offers a link that opens the sentence in Google Translate, and on a phone a button that hands the sentence to a translation app through the share sheet.
+
+The translation is into the device's language, or into English when the book is in the device's language.
+
+An engine that translates on phones (Mozilla's, the one Firefox uses) was built and set aside on the branch `phone-translation`: it works, but the models need a place to be hosted.
+
 ## Offline use
 
 After the first visit, hilight opens without a network. A service worker keeps the app's own files (the page, its scripts and styles, about 1 MB) in the browser, and everything else you use is already stored on your device. Without a network you have:

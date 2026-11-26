@@ -2700,3 +2700,9 @@ kbd,
 .vocab-names-row > .vb-show-more {
   margin: 0;
 }
+
+/* === Sentence translation (in the definition popup) === */
+.sentence-translate { display: block; margin-top: var(--space-4); }
+.sentence-translation { margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--border); }
+.sentence-translation-text { margin: 0; font-size: var(--text-base); line-height: 1.5; color: var(--text); }
+.sentence-translation a { color: var(--accent); }

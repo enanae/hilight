@@ -10,6 +10,7 @@ import { definition, language, type DefinitionPopup as DefinitionPopupState } fr
 import { Icon } from './Icon';
 import { NameButton, WordFix } from './WordFix';
 import { StatusChoice } from './StatusChoice';
+import { SentenceTranslation } from './SentenceTranslation';
 
 /** The space between the popup and the word, the bars and the screen's edges. */
 const GAP = 8;
@@ -545,6 +546,7 @@ export function DefinitionPopup() {
           <div class="hl-popup-loading">Looking up…</div>
         )}
         <WordStatus word={popup.word} />
+        <SentenceTranslation key={`${popup.word}@${popup.anchor.left},${popup.anchor.top}`} onResize={settle} />
         <WordFix popup={popup} onResize={settle} />
       </div>
       {/* Says when the lookup has finished; empty while it runs, so that opening says nothing extra. */}
