@@ -1092,3 +1092,51 @@ Left for a decision, since they change how the app works and not only how it loo
 
 - [interface-text.md](interface-text.md): every piece of text a reader can see or hear (283 entries), with where and when it appears and what it has to do, as a brief for a writer. It records that one thing has several names in the app (the optional download is "word splitting", "word data", "Word analysis" and "word analyser"), and observable faults such as "Marked 1 words".
 - [design-trends/](design-trends/index.html): a sourced survey of current practice and twelve proposals, each mocked up alone next to the current design. Two findings from it bear on what was built here: the book typeface is requested without its optical-size axis, so it loads in the cut drawn for 12-point text; and the word marks measure about 2.2 to 1 against the light and sepia pages, under the 3 to 1 that the accessibility guideline asks of graphics, which is the cost of the quiet page.
+
+## Plan for sprints 19, 20 and 21
+
+Sprint 21 comes first in time, because it touches text in nearly every component and the design sprints build on those files.
+
+### Sprint 21: the rewritten text
+
+The owner's writer rewrote the interface text from the inventory ([interface-text.md](interface-text.md)), with one glossary: "word data" for the optional download, "Contents", "Vocab" on compact buttons and "Vocabulary" in headings, "forget" explained as setting words back to unknown.
+
+| Story | Points | Done when |
+|---|---|---|
+| 21.1 Apply the rewrite as written, with the small behaviour changes it implies (two failure messages for word data, a different heading in Settings when no book is open, singular forms) | 3 | Every proposed text is in the app; tests updated. |
+| 21.2 Fit: check every toast and small button at 375 px against the three-line limit | 1 | A list of texts that do not fit goes back to the writer; nothing is shortened here. |
+| 21.3 Strings added after the inventory, and strings the design sprints add, are collected with their job for the writer | 1 | An addendum in interface-text.md. |
+
+### Sprint 19: what the research recommends adopting
+
+From [design-trends](design-trends/index.html), the proposals marked "adopt", and the icons the designer's second look found misleading.
+
+| Story | Points | Done when |
+|---|---|---|
+| 19.1 Literata loaded with its optical-size axis, so 18 px text gets the cut drawn for it | 1 | The browser reports the axis in use; file size noted. |
+| 19.2 Balanced headings and no stray last word in paragraphs (`text-wrap`) | 1 | Timed on a 30,000-word section before it is kept for paragraphs. |
+| 19.3 The definition sheet's handle works: two heights, drag down to close | 3 | Browser test: drag between heights and to close. |
+| 19.4 Dialogs use the browser's own dialog element; no blur behind them | 2 | Focus handling and Escape as before, with less code. |
+| 19.5 Stronger word marks when the device asks for more contrast | 1 | Marks reach 3 to 1 in that mode. |
+| 19.6 The system's own typeface for the interface in place of Inter | 1 | One font request fewer. |
+| 19.7 Icons redrawn for Review, Vocab and Mark known, and for leaving focus mode | 1 | Each reads as its action at 20 px. |
+| 19.8 A plainer start screen: the example sentence first, no decorative icon | 1 | |
+
+11 points.
+
+### Sprint 20: how reading works
+
+The decisions left open after the second look, taken as follows; each is a small change that can be reverted alone.
+
+| Story | Points | Done when |
+|---|---|---|
+| 20.1 Vocabulary panel: search and filters stay in view; each word shows its own mark; Back up, Import and the two Forget buttons move behind one menu | 3 | At least twelve rows show on a phone. |
+| 20.2 The popup can set a word's status: Unknown, Learning, Known | 2 | |
+| 20.3 The switch for the line under unknown words is also in the More menu, where the reader is | 1 | |
+| 20.4 On phones, a setting puts the toolbar at the bottom of the screen | 2 | Off by default. |
+| 20.5 Phone side margins of 16 px, down from 24 | 1 | About 38 characters a line, up from 35. |
+| 20.6 New screenshots, the browser tests, and the five readers once more | 2 | Results appended here. |
+
+11 points.
+
+Not taken: an ink-blue accent in place of violet (marked optional by the research), a toolbar that hides while scrolling (it would move the text under the reader's finger), and animated chapter changes (little gain for a reading view). "Mark known" stays in the toolbar: its Undo now lasts twenty seconds and it names what it marked.
