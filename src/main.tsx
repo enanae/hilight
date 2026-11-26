@@ -7,6 +7,7 @@ import { loadVocabulary, reader, restoreLastBook, saveReadingPosition } from './
 // Registers the reader's word corrections before any text is split.
 import './app/corrections';
 import { preloadLazyParts } from './app/lazy';
+import { keepStoredData } from './app/persist';
 import { registerServiceWorker } from './app/service-worker';
 import { showError } from './app/state';
 import { startTheme } from './app/theme';
@@ -49,6 +50,7 @@ async function start(): Promise<void> {
   render(<App />, root);
   await loadVocabulary();
   await restoreLastBook();
+  void keepStoredData();
   preloadLazyParts();
 }
 
