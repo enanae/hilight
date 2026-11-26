@@ -74,6 +74,10 @@ export function VocabPanel(): JSX.Element {
   const [pinned, setPinned] = useState<ReadonlySet<string>>(new Set());
   // "Forget all" asks first: true while its question is shown, for CONFIRM_MS.
   const [confirming, setConfirming] = useState(false);
+  // The header's More menu: Back up, Import and the two Forget buttons.
+  const [menuOpen, setMenuOpen] = useState(false);
+  // The list has scrolled under the search and filters, which then show a line below them.
+  const [scrolled, setScrolled] = useState(false);
   const importInput = useRef<HTMLInputElement>(null);
   const panelElement = useRef<HTMLDivElement>(null);
   // Opening moves focus to the close button; closing returns it to the button that opened the panel.
@@ -115,6 +119,13 @@ export function VocabPanel(): JSX.Element {
     return () => clearTimeout(timer);
   }, [confirming, open]);
   useEffect(() => setConfirming(false), [lang]);
+  // The menu closes with the panel, and its question with the menu.
+  useEffect(() => {
+    if (!open) setMenuOpen(false);
+  }, [open]);
+  useEffect(() => {
+    if (!menuOpen) setConfirming(false);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (open && book && !scan) startScan(book);
@@ -285,10 +296,39 @@ export function VocabPanel(): JSX.Element {
     >
       <div class="vocab-header">
         <h2 id="vocab-panel-title" class="panel-title">Vocabulary</h2>
-        <button type="button" class="toolbar-btn vocab-close-btn" aria-label="Close vocabulary" onClick={() => (panel.value = null)}>
-          <Icon name="close" />
-        </button>
+        <div class="vocab-header-actions">
+          <VocabMenu
+            open={menuOpen}
+            onOpen={setMenuOpen}
+            confirming={confirming}
+            saved={vocabulary.saved(lang).length}
+            inBookDisabled={!bookWords || bookWords.size === 0}
+            onBackUp={() => void exportWords()}
+            onImport={() => importInput.current?.click()}
+            onForgetInBook={() => forget(true)}
+            onAsk={() => setConfirming(true)}
+            onForgetAll={() => {
+              setMenuOpen(false);
+              forget(false);
+            }}
+            onCancel={() => setConfirming(false)}
+          />
+          <button type="button" class="toolbar-btn vocab-close-btn" aria-label="Close vocabulary" onClick={() => (panel.value = null)}>
+            <Icon name="close" />
+          </button>
+        </div>
+        <input
+          ref={importInput}
+          type="file"
+          aria-label="Choose a backup or word list file to import"
+          class="vocab-import-input"
+          accept=".json"
+          hidden
+          onChange={(e) => importWords(e.currentTarget)}
+        />
       </div>
+      {/* Search and the status filters stay at the top while the rest scrolls under them. */}
+      <div class={'vocab-scroll' + (scrolled ? ' scrolled' : '')} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}>
       <div class="vocab-filters">
         <input
           type="search"
@@ -318,7 +358,8 @@ export function VocabPanel(): JSX.Element {
             </button>
           ))}
         </div>
-        <div class="vocab-book-row">
+      </div>
+      <div class="vocab-book-row">
           <label class="vocab-book-toggle">
             <input
               type="checkbox"
@@ -350,7 +391,6 @@ export function VocabPanel(): JSX.Element {
           <span class="vocab-scan-status" title="Total unique words in this book">
             {status}
           </span>
-        </div>
       </div>
       {/* A right-to-left book's words run and align right, their counts on the left. */}
       <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
@@ -378,10 +418,6 @@ export function VocabPanel(): JSX.Element {
           </>
         )}
       </div>
-      <div class="vocab-summary" title="Words matching your current filters">
-        {visible.length > 0 &&
-          `Showing ${formatCount(visible.length)} word${visible.length === 1 ? '' : 's'}` +
-            (groupCount > 0 ? ` · ${formatCount(groupCount)} group${groupCount === 1 ? '' : 's'}` : '')}
       </div>
       {(names.length > 0 || findNames) && (
         <div class="vocab-names-row">
@@ -402,7 +438,13 @@ export function VocabPanel(): JSX.Element {
           )}
         </div>
       )}
+      {/* The summary and the one frequent action; Back up, Import and Forget are in the header's More menu. */}
       <div class="vocab-actions">
+        <div class="vocab-summary" title="Words matching your current filters">
+          {visible.length > 0 &&
+            `Showing ${formatCount(visible.length)} word${visible.length === 1 ? '' : 's'}` +
+              (groupCount > 0 ? ` · ${formatCount(groupCount)} group${groupCount === 1 ? '' : 's'}` : '')}
+        </div>
         <button
           type="button"
           class="btn-secondary vocab-mark-page-btn"
@@ -413,51 +455,19 @@ export function VocabPanel(): JSX.Element {
           Mark unknown words in this {noun} as known
         </button>
       </div>
-      <div class="vocab-io">
-        <button
-          type="button"
-          class="btn-secondary vocab-export-btn"
-          title="Save all your words, corrections, and settings to a backup file"
-          onClick={() => void exportWords()}
-        >
-          <Icon name="back-up" /> Back up
-        </button>
-        <button
-          type="button"
-          class="btn-secondary vocab-import-btn"
-          title="Restore a backup file or import a plain list of words"
-          onClick={() => importInput.current?.click()}
-        >
-          <Icon name="import" /> Import
-        </button>
-        <input
-          ref={importInput}
-          type="file"
-          aria-label="Choose a backup or word list file to import"
-          class="vocab-import-input"
-          accept=".json"
-          hidden
-          onChange={(e) => importWords(e.currentTarget)}
-        />
-      </div>
-      <ForgetRow
-        confirming={confirming}
-        saved={vocabulary.saved(lang).length}
-        inBookDisabled={!bookWords || bookWords.size === 0}
-        onForgetInBook={() => forget(true)}
-        onAsk={() => setConfirming(true)}
-        onForgetAll={() => forget(false)}
-        onCancel={() => setConfirming(false)}
-      />
     </div>
   );
 }
 
-interface ForgetRowProps {
+interface VocabMenuProps {
+  open: boolean;
+  onOpen(open: boolean): void;
   confirming: boolean;
   /** The number of saved words in this language, which "Forget all" would forget. */
   saved: number;
   inBookDisabled: boolean;
+  onBackUp(): void;
+  onImport(): void;
   onForgetInBook(): void;
   onAsk(): void;
   onForgetAll(): void;
@@ -465,59 +475,126 @@ interface ForgetRowProps {
 }
 
 /**
- * The two Forget buttons, apart from the rest under a line. "Forget all" asks
- * first, in place: "Set all 1,534 words back to unknown?" with Yes and Cancel, until an
- * answer or for a few seconds. The focus goes to Cancel while it asks, and
- * back to "Forget all" after.
+ * The header's More button and its menu (the toolbar's menu classes): Back up
+ * and Import, then the two Forget buttons under a line. A click outside or
+ * Escape closes it. "Forget all" asks first, in the menu, in place of the two
+ * Forget buttons: "Set all 1,534 words back to unknown?" with Yes and Cancel,
+ * until an answer or for a few seconds. The focus goes to Cancel while it
+ * asks, back to "Forget all" after, or to the More button when the menu has
+ * closed.
  */
-function ForgetRow(props: ForgetRowProps): JSX.Element {
-  const row = useRef<HTMLDivElement>(null);
+function VocabMenu(props: VocabMenuProps): JSX.Element {
+  const wrap = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const forgetRow = useRef<HTMLDivElement>(null);
   const asked = useRef(false);
+  const { open, onOpen } = props;
+
+  useEffect(() => {
+    if (!open) return;
+    // The path as it was when clicked: "Forget all" and Cancel are replaced by the time the click reaches the document.
+    const onClick = (event: MouseEvent) => {
+      if (!(wrap.current && event.composedPath().includes(wrap.current))) onOpen(false);
+    };
+    // Captured before the shortcut handler, so that this Escape only closes the menu, not the panel.
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      if (wrap.current?.contains(document.activeElement)) button.current?.focus();
+      onOpen(false);
+    };
+    document.addEventListener('click', onClick);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      document.removeEventListener('click', onClick);
+      window.removeEventListener('keydown', onKeyDown, true);
+    };
+  }, [open]);
+
   useEffect(() => {
     // A removed button leaves the focus on the body; focus the reader moved elsewhere stays there.
-    const focusLost = document.activeElement === document.body || (row.current?.contains(document.activeElement) ?? false);
-    if (props.confirming) row.current?.querySelector<HTMLButtonElement>('.vocab-forget-cancel')?.focus();
-    else if (asked.current && focusLost) row.current?.querySelector<HTMLButtonElement>('.vocab-forget-all')?.focus();
+    const focusLost = document.activeElement === document.body || (wrap.current?.contains(document.activeElement) ?? false);
+    if (props.confirming) forgetRow.current?.querySelector<HTMLButtonElement>('.vocab-forget-cancel')?.focus();
+    else if (asked.current && focusLost) {
+      if (open) forgetRow.current?.querySelector<HTMLButtonElement>('.vocab-forget-all')?.focus();
+      else button.current?.focus();
+    }
     asked.current = props.confirming;
   }, [props.confirming]);
 
+  /** A menu item's handler that also closes the menu, leaving the focus on the More button. */
+  const item = (run: () => void) => () => {
+    button.current?.focus();
+    onOpen(false);
+    run();
+  };
+
   const words = `${formatCount(props.saved)} ${props.saved === 1 ? 'word' : 'words'}`;
   return (
-    <div ref={row} class="vocab-forget">
-      {props.confirming ? (
-        <>
-          <span class="vocab-forget-question" role="status">
-            Set all {words} back to unknown?
-          </span>
-          <button type="button" class="btn-danger vocab-forget-btn vocab-forget-yes" onClick={props.onForgetAll}>
-            Yes, forget
-          </button>
-          <button type="button" class="btn-secondary vocab-forget-cancel" onClick={props.onCancel}>
-            Cancel
-          </button>
-        </>
-      ) : (
-        <>
-          <button
-            type="button"
-            class="btn-danger vocab-forget-btn"
-            title="Set all saved words from this book back to unknown"
-            disabled={props.inBookDisabled}
-            onClick={props.onForgetInBook}
-          >
-            Forget in book
-          </button>
-          <button
-            type="button"
-            class="btn-danger vocab-forget-btn vocab-forget-all"
-            title={`Set all saved words in ${languageName(language.value)} back to unknown`}
-            disabled={props.saved === 0}
-            onClick={props.onAsk}
-          >
-            Forget all
-          </button>
-        </>
-      )}
+    <div class="vocab-menu-wrap" ref={wrap}>
+      <button
+        ref={button}
+        type="button"
+        class="toolbar-btn vocab-more-btn"
+        title="More options"
+        aria-label="More"
+        aria-expanded={open}
+        aria-controls="vocab-menu"
+        onClick={() => onOpen(!open)}
+      >
+        <Icon name="more" />
+      </button>
+      <div id="vocab-menu" class={open ? 'overflow-menu vocab-menu open' : 'overflow-menu vocab-menu'}>
+        <button
+          type="button"
+          class="overflow-item vocab-export-item"
+          title="Save all your words, corrections, and settings to a backup file"
+          onClick={item(props.onBackUp)}
+        >
+          <Icon name="back-up" /> Back up
+        </button>
+        <button type="button" class="overflow-item vocab-import-item" title="Restore a backup file or import a plain list of words" onClick={item(props.onImport)}>
+          <Icon name="import" /> Import
+        </button>
+        <div ref={forgetRow} class="vocab-forget">
+          {props.confirming ? (
+            <>
+              <span class="vocab-forget-question" role="status">
+                Set all {words} back to unknown?
+              </span>
+              <span class="vocab-forget-answers">
+                <button type="button" class="btn-danger vocab-forget-btn vocab-forget-yes" onClick={props.onForgetAll}>
+                  Yes, forget
+                </button>
+                <button type="button" class="btn-secondary vocab-forget-cancel" onClick={props.onCancel}>
+                  Cancel
+                </button>
+              </span>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                class="overflow-item overflow-danger"
+                title="Set all saved words from this book back to unknown"
+                disabled={props.inBookDisabled}
+                onClick={item(props.onForgetInBook)}
+              >
+                <Icon name="undo" /> Forget in book
+              </button>
+              <button
+                type="button"
+                class="overflow-item overflow-danger vocab-forget-all"
+                title={`Set all saved words in ${languageName(language.value)} back to unknown`}
+                disabled={props.saved === 0}
+                onClick={props.onAsk}
+              >
+                <Icon name="undo" /> Forget all
+              </button>
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

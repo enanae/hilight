@@ -62,6 +62,8 @@ export async function backupAndImport(ctx) {
   await page.allowDownloads(downloads);
   await page.clickButton('Vocab', { within: '.reader-toolbar' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
+  // Back up and Import are in the panel's More menu.
+  await page.clickButton('More', { within: '#vocab-panel' });
   await page.clickButton('Back up', { within: '#vocab-panel', partial: true });
   let file = null;
   for (const deadline = Date.now() + 10_000; !file && Date.now() < deadline; await sleep(100)) {
@@ -80,6 +82,7 @@ export async function backupAndImport(ctx) {
   await page.openBook(ctx.books.spanish);
   assert.deepEqual([...new Set(await page.evaluate(() => window.__e2e.levelsOf('casa')))], ['0'], 'after clearing, "casa" is unknown');
   await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.clickButton('More', { within: '#vocab-panel' });
   await page.waitFor(() => window.__e2e.button('Import', '#vocab-panel', true), { message: 'the Import button' });
   await page.setInputFiles('#vocab-panel input[type="file"]', [join(downloads, file)]);
   const notice = await page.waitFor(() => document.querySelector('.notice-toast, .error-toast')?.textContent ?? null, { message: 'a notice after importing' });

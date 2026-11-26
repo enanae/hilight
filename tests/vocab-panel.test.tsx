@@ -53,8 +53,14 @@ function filterButton(name: string): HTMLElement {
   return screen.getByRole('button', { name: new RegExp(`^${name}( [0-9,]+)?$`) });
 }
 
-/** "Forget all", then "Yes, forget" in the question that replaces it. */
+/** The header's More menu, opened. */
+function openMenu(): void {
+  fireEvent.click(screen.getByRole('button', { name: 'More' }));
+}
+
+/** "Forget all" in the More menu, then "Yes, forget" in the question that replaces it. */
 function forgetAll(): void {
+  openMenu();
   fireEvent.click(screen.getByText('Forget all'));
   fireEvent.click(screen.getByRole('button', { name: 'Yes, forget' }));
 }
@@ -514,13 +520,25 @@ describe('the status filters and Forget all', () => {
 
   it('asks before forgetting all words, and Cancel forgets nothing', async () => {
     await openPanel();
+    openMenu();
     fireEvent.click(screen.getByText('Forget all'));
     expect(screen.getByRole('status').textContent).toBe('Set all 3 words back to unknown?');
     await waitFor(() => expect(document.activeElement?.textContent).toBe('Cancel'));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('button', { name: 'Yes, forget' })).toBeNull();
     expect(vocabulary.saved('es')).toHaveLength(3);
-    await waitFor(() => expect(document.activeElement?.textContent).toBe('Forget all'));
+    await waitFor(() => expect(document.activeElement?.textContent?.trim()).toBe('Forget all'));
+    // The menu stayed open throughout.
+    expect(screen.getByRole('button', { name: 'More' }).getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('closes the menu after "Yes, forget" and leaves the focus on its button', async () => {
+    await openPanel();
+    forgetAll();
+    await waitFor(() => expect(vocabulary.saved('es')).toEqual([]));
+    const more = screen.getByRole('button', { name: 'More' });
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    await waitFor(() => expect(document.activeElement).toBe(more));
   });
 
   it('takes the question back after a few seconds', async () => {
@@ -551,5 +569,55 @@ describe('the word list of a right-to-left book', () => {
     // The filters and buttons, the interface's own, keep their direction.
     expect(document.querySelector('.vocab-filters')?.closest('[dir]')).toBeNull();
     expect(document.querySelector('.vb-word-text')?.getAttribute('lang')).toBe('es');
+  });
+});
+
+describe('the More menu of the vocabulary panel', () => {
+  beforeEach(() => saveWords([{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }]));
+
+  it('holds Back up, Import and the two Forget buttons, and closes with Escape without closing the panel', async () => {
+    await openPanel();
+    const more = screen.getByRole('button', { name: 'More' });
+    const menu = document.getElementById('vocab-menu')!;
+    expect(more.getAttribute('aria-controls')).toBe('vocab-menu');
+    expect(menu.classList.contains('open')).toBe(false);
+    for (const name of ['Back up', 'Import', 'Forget in book', 'Forget all']) expect(menu.textContent).toContain(name);
+    expect(document.querySelector('.vocab-actions')?.textContent).not.toMatch(/Back up|Import|Forget/);
+    openMenu();
+    expect(menu.classList.contains('open')).toBe(true);
+    (screen.getByText('Forget all') as HTMLButtonElement).focus();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
+    expect(document.activeElement).toBe(more);
+    expect(panel.value).toBe('vocab');
+  });
+
+  it('closes when a click lands outside it, and a menu item closes it too', async () => {
+    await openPanel();
+    openMenu();
+    const menu = document.getElementById('vocab-menu')!;
+    fireEvent.click(document.body);
+    await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
+    openMenu();
+    const input = document.querySelector('.vocab-import-input') as HTMLInputElement;
+    const chooser = vi.spyOn(input, 'click').mockImplementation(() => {});
+    fireEvent.click(screen.getByRole('button', { name: /Import/ }));
+    expect(chooser).toHaveBeenCalled();
+    await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
+  });
+});
+
+describe('a word row', () => {
+  it('shows the word in its own mark and the status as a quiet button', async () => {
+    await saveWords([{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }]);
+    await openPanel();
+    await waitFor(() => expect(listedWords()).toHaveLength(2));
+    const casa = screen.getByText('casa', { selector: '.vb-word-text' });
+    const perro = screen.getByText('perro', { selector: '.vb-word-text' });
+    expect(casa.classList.contains('word-mark-learning')).toBe(true);
+    expect(perro.className).toBe('vb-word-text');
+    const badge = statusButton('casa').querySelector('.vb-badge');
+    expect(badge?.classList.contains('vb-badge-quiet')).toBe(true);
+    expect(badge?.querySelector('.word-mark-learning')).toBeNull();
   });
 });

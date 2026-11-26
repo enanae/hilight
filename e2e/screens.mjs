@@ -101,7 +101,7 @@ const CATALOG = [
   ['vocab-list', 'vocab-list', BOTH, 'The vocabulary panel: the word list.'],
   ['vocab-detail', 'vocab-detail', BOTH, "The vocabulary panel with a word's detail opened."],
   ['vocab-filter', 'vocab-filter', BOTH, 'The vocabulary panel with the Learning filter on.'],
-  ['vocab-bottom', 'vocab-bottom', BOTH, 'The vocabulary panel scrolled to the buttons at the bottom.'],
+  ['vocab-bottom', 'vocab-bottom', BOTH, 'The vocabulary panel scrolled down its list: search and filters stay at the top.'],
   ['settings', 'settings', BOTH, 'Settings, from the top to the end, one capture per screenful.'],
   ['help', 'help', BOTH, 'Help, from the top to the end, one capture per screenful.'],
   ['word-data-question', 'word-data-question', BOTH, 'The question whether to download the Japanese word data, on opening the Japanese book.'],
@@ -125,7 +125,11 @@ const CATALOG = [
   ['focus-toolbar', 'focus-toolbar', ['desktop'], 'The toolbar with a button focused from the keyboard (focus ring).'],
   ['focus-dialog', 'focus-dialog', ['desktop'], 'A dialog (Help) opened from the keyboard, focus on its close button.'],
   ['ar-vocab', 'ar-vocab', BOTH, 'The vocabulary panel of the Arabic book: the words run right to left.'],
-  ['ar-vocab-forget', 'ar-vocab-forget', BOTH, 'The same panel with "Forget all" asking for confirmation.'],
+  ['ar-vocab-forget', 'ar-vocab-forget', BOTH, 'The same panel with "Forget all" asking for confirmation in its More menu.'],
+  ['vocab-menu', 'vocab-menu', BOTH, "The vocabulary panel's More menu: Back up, Import, Forget in book, Forget all."],
+  ['toolbar-bottom', 'toolbar-bottom', ['phone'], 'Reading with "Toolbar at the bottom" on: the toolbar under the counts.'],
+  ['toolbar-bottom-menu', 'toolbar-bottom-menu', ['phone'], 'The same, with the More menu opened upward.'],
+  ['toolbar-bottom-popup', 'toolbar-bottom-popup', ['phone'], 'The same, with the definition sheet above the bars.'],
 ];
 const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
 
@@ -372,6 +376,21 @@ async function closePopup(page) {
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
 }
 
+/** Turn a switch in Settings on or off, through the toolbar's More menu, and close Settings. */
+async function setSwitch(page, label, on) {
+  await page.clickButton('More', { within: '.reader-toolbar' });
+  await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
+  const row = await page.waitFor((l) => {
+    const input = [...document.querySelectorAll('.modal [role="switch"]')].find((s) => s.labels?.[0]?.textContent.trim() === l);
+    input?.scrollIntoView({ block: 'center' });
+    return input ? { ...window.__e2e.rect(input), checked: input.checked } : null;
+  }, { message: `the "${label}" switch in Settings` }, label);
+  if (row.checked !== on) await page.click(row.x, row.y);
+  await page.waitFor((l, want) => [...document.querySelectorAll('.modal [role="switch"]')].find((s) => s.labels?.[0]?.textContent.trim() === l).checked === want, { message: `"${label}" ${on ? 'on' : 'off'}` }, label, on);
+  await page.clickButton('Close', { within: '.modal' });
+  await page.waitFor(() => document.querySelector('.modal') === null, { message: 'Settings closed' });
+}
+
 /** The first word of the list that is in the section shown. */
 async function firstPresent(page, words) {
   return page.evaluate((list) => list.find((w) => window.__e2e.words(w).length > 0) ?? null, words);
@@ -523,7 +542,7 @@ const SCENES = [
   },
   {
     name: 'vocab',
-    keys: ['vocab-list', 'vocab-detail', 'vocab-filter', 'vocab-bottom'],
+    keys: ['vocab-list', 'vocab-detail', 'vocab-filter', 'vocab-bottom', 'vocab-menu'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await page.clickButton('Vocab', { within: '.reader-toolbar' });
@@ -558,12 +577,16 @@ const SCENES = [
       } else ctx.skip('vocab-detail', 'the list has no words');
       await page.clickButton('All', { within: '.vocab-level-btns' });
       await page.evaluate(() => {
-        const panel = document.querySelector('#vocab-panel');
-        for (const e of [panel, ...panel.querySelectorAll('*')]) if (e.scrollHeight > e.clientHeight + 4) e.scrollTop = e.scrollHeight;
-        panel.querySelector('.vocab-io')?.scrollIntoView({ block: 'end' });
+        const scroller = document.querySelector('#vocab-panel .vocab-scroll');
+        scroller.scrollTop = Math.min(scroller.scrollHeight, 1200);
+        scroller.dispatchEvent(new Event('scroll'));
       });
       await pause(page, 200);
       await ctx.capture('vocab-bottom');
+      await page.clickButton('More', { within: '#vocab-panel' });
+      await page.waitFor(() => document.querySelector('#vocab-menu.open'), { message: "the vocabulary panel's More menu" });
+      await ctx.capture('vocab-menu');
+      await page.key('Escape');
       await page.key('Escape');
     },
   },
@@ -791,11 +814,40 @@ const SCENES = [
       await pause(page, 300);
       await ctx.capture('ar-vocab');
       // Only the question is shown: Cancel follows, so nothing is forgotten.
+      await page.clickButton('More', { within: '#vocab-panel' });
       await page.clickButton('Forget all', { within: '#vocab-panel' });
       await page.waitFor(() => window.__e2e.button('Yes, forget', '#vocab-panel'), { message: 'the Forget all question' });
       await ctx.capture('ar-vocab-forget');
       await page.clickButton('Cancel', { within: '#vocab-panel' });
       await page.key('Escape');
+      await page.key('Escape');
+    },
+  },
+  {
+    name: 'toolbar-bottom',
+    keys: ['toolbar-bottom', 'toolbar-bottom-menu', 'toolbar-bottom-popup'],
+    sizes: ['phone'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await setSwitch(page, 'Toolbar at the bottom', true);
+      try {
+        await ctx.chapterTop();
+        await pause(page, 200);
+        await ctx.capture('toolbar-bottom', { note: ctx.chapterNote() });
+        await page.clickButton('More', { within: '.reader-toolbar' });
+        await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu open' });
+        await ctx.capture('toolbar-bottom-menu');
+        await page.key('Escape');
+        const word = await firstPresent(page, ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche', 'señor', 'señora']);
+        if (word) {
+          await openPopup(page, word);
+          await settle(page);
+          await ctx.capture('toolbar-bottom-popup', { note: `"${word}"` });
+          await closePopup(page);
+        } else ctx.skip('toolbar-bottom-popup', 'none of the words tried is in this chapter');
+      } finally {
+        await setSwitch(page, 'Toolbar at the bottom', false);
+      }
     },
   },
   {

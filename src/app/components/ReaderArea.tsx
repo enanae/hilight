@@ -23,7 +23,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
     <div id="reader-area" class={open ? 'reader-area open' : 'reader-area'}>
       <div id="focus-bar" class="focus-bar">
         <button type="button" id="btn-exit-focus" class="toolbar-btn" title="Show the full toolbar and bottom bar again (F)" aria-label="Exit focus mode" onClick={toggleFocusMode}>
-          <Icon name="menu" /><span class="btn-label">Exit focus</span>
+          <Icon name="exit-focus" /><span class="btn-label">Exit focus</span>
         </button>
         <button
           type="button"

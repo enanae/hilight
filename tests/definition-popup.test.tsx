@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DefinitionPopup, glossSenses, placeCard, placeSheet, repeatsGloss } from '../src/app/components/DefinitionPopup';
+import { DefinitionPopup, glossSenses, largeSheetHeight, placeCard, placeSheet, repeatsGloss, sheetRelease } from '../src/app/components/DefinitionPopup';
 import { handleKeydown } from '../src/app/shortcuts';
 import { definition } from '../src/app/state';
 import { entryFrom, sectionsFor } from '../src/dictionary/wiktionary';
@@ -38,6 +38,38 @@ describe('placeSheet', () => {
     expect(placeSheet(PHONE_ROOM, PHONE, word(600)).maxHeight).toBeCloseTo(0.3 * 812);
     // A word clear of it already changes nothing.
     expect(placeSheet(PHONE_ROOM, PHONE, word(100)).maxHeight).toBe(406);
+  });
+});
+
+describe('the sheet at its two heights', () => {
+  it('is up to 90 % of the visible height when large, below the top bar, and never lower than its default height', () => {
+    // 90 % of 812 is 731; the room between the bars, less 8 px, is 696.
+    expect(largeSheetHeight(PHONE_ROOM, PHONE, 406)).toBe(696);
+    expect(largeSheetHeight(box(0, 0, 375, 400), box(0, 0, 375, 400), 200)).toBe(360);
+    expect(largeSheetHeight(PHONE_ROOM, PHONE, 700)).toBe(700);
+  });
+
+  const release = (from: 'default' | 'large', shown: number, velocity = 0) => sheetRelease({ from, shown, velocity, rest: 300, large: 700 });
+
+  it('goes to the nearer height when released slowly, the middle between them as the border', () => {
+    expect(release('default', 480)).toBe('default');
+    expect(release('default', 520)).toBe('large');
+    expect(release('large', 520)).toBe('large');
+    expect(release('large', 480)).toBe('default');
+  });
+
+  it('closes when less than two thirds of its default height is left, from either height', () => {
+    expect(release('default', 210)).toBe('default');
+    expect(release('default', 190)).toBe('closed');
+    expect(release('large', 190)).toBe('closed');
+  });
+
+  it('follows a flick: up to the large height, down one height', () => {
+    expect(release('default', 310, -0.8)).toBe('large');
+    expect(release('default', 290, 0.8)).toBe('closed');
+    expect(release('large', 650, 0.8)).toBe('default');
+    // Slower than a flick: the position decides.
+    expect(release('large', 650, 0.3)).toBe('large');
   });
 });
 

@@ -196,7 +196,9 @@ function isKeyboardControl(target: EventTarget | null): boolean {
 }
 
 function matches(shortcut: Shortcut, event: KeyboardEvent): boolean {
-  return shortcut.keys.includes(event.key) && !(shortcut.letter && (event.ctrlKey || event.metaKey));
+  // With Caps Lock on, a letter arrives in upper case although Shift is not held.
+  const key = shortcut.letter && !event.shiftKey ? event.key.toLowerCase() : event.key;
+  return shortcut.keys.includes(key) && !(shortcut.letter && (event.ctrlKey || event.metaKey));
 }
 
 /** Keys that only modify another: pressing one alone does nothing, so that Shift+Tab can reach the popup. */

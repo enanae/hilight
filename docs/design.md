@@ -77,7 +77,7 @@ Book text:
 | Arabic | Noto Naskh Arabic, Geeza Pro, at 1.15 times the size |
 | Size | 18 px on phones, 19 px from 1024 px wide; the reader's setting scales both |
 | Line height | 1.6 Latin; 1.8 Chinese and Japanese; 2.0 vertical text; 1.9 Arabic; a setting scales these |
-| Measure | 34 em of the reader's base size (about 66 characters), for every script: Arabic's larger text does not widen the column; 36 em for Chinese and Japanese |
+| Measure | 34 em of the reader's base size (about 66 characters), for every script: Arabic's larger text does not widen the column; 36 em for Chinese and Japanese. On a phone (up to 600 px) the column fills the screen less 16 px at each side, the same as the bars' ends: 343 px on a 375 px screen, about 39 characters a line at 18 px (24 px margins gave about 35 to 37). Wider screens keep 24 px before the centring margins |
 | Alignment | ragged without automatic hyphenation under 600 px (a word stays whole, its mark and target in one piece); justified from 600 px, hyphenating only words of 10 letters or more, at least 4 letters each side of the break; a setting overrides the alignment |
 | Line breaking | Japanese strict (no line starts with ー, a small kana or closing punctuation); Chinese normal, so a closing quote is not pushed to the next line, with closing punctuation allowed to hang at the line's end |
 | Wrapping | headings balanced over their lines (`text-wrap: balance`); paragraphs avoid a lone short word on the last line (`text-wrap: pretty`, in Chrome and Safari), which adds about 5 to 8 ms of layout to a 30,000-word section on a phone-speed CPU |
@@ -94,6 +94,8 @@ Space: 4, 8, 12, 16, 24, 32, 48 px. Corners: 4 px (chips, badges), 8 px (buttons
 Four buttons: primary (accent fill, white text), secondary (raised surface, thin border), quiet (no fill or border; toolbar, menus, close, text actions in the popup), danger (secondary with danger-coloured text). On a raised surface (the popup, a toast) a secondary button keeps `--surface-raised`, lightened or darkened by the hover-tint token, with a `--border-control` border. Hover fills appear only where the pointer can hover, so a tapped button does not keep one. One segmented control for filters and review grades; in review the focused word's current grade is boxed (an inset 2 px `--border-control` line), not filled. Switch rows in Settings: name left, switch right, state in muted text below. Touch targets 44 px.
 
 Icons are drawn for this app as inline SVG in the text's colour, 20 px, 1.75 px strokes. No emoji as icons.
+
+The reader's toolbar is at the top. A setting ("Toolbar at the bottom", off by default) moves it, on screens under 600 px, to the bottom under the counts row, with no line between the two, so they read as one bar within reach of the thumb; the text keeps its height, the More menu opens upward, and the definition sheet sits above both.
 
 ## Popup
 

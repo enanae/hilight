@@ -1,12 +1,13 @@
 import type { ComponentChildren } from 'preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { keepTabInside, useFocusReturn } from '../focus';
+import { focusReturn } from '../focus';
 import { focusedByKeyboard } from '../input-modality';
 import { Icon } from './Icon';
+import { Toasts } from './Toasts';
 
 interface ModalProps {
   title: string;
-  /** Extra class for the content box. */
+  /** Extra class for the dialog box. */
   class?: string;
   /** Opened by the app (a book opening), not from a control: the close button starts without a focus ring, whatever had focus before. */
   openedByApp?: boolean;
@@ -15,48 +16,71 @@ interface ModalProps {
 }
 
 /**
- * A dialog over a dimmed backdrop. Escape, the close button and a click on
- * the backdrop close it. Opening it moves focus to its close button, Tab
- * stays inside it, and closing it returns focus to the control that opened it.
- * Unless it was opened from a control the keyboard had focused, the close
- * button shows no focus ring until a key is pressed: opened by a pointer, a
- * shortcut or a book opening, a ring there looks like a stray mark beside the
- * title.
+ * A modal <dialog> over a dimmed backdrop. The browser keeps Tab inside it,
+ * makes the page behind it inert and turns Escape into a `cancel` event.
+ * Escape, the close button and a click on the backdrop close it; the app's
+ * state decides whether it is shown, so closing is asking `onClose`. Opening
+ * it moves focus to its close button, and closing it returns focus to the
+ * control that opened it. Unless it was opened from a control the keyboard
+ * had focused, the close button shows no focus ring until a key is pressed:
+ * opened by a pointer, a shortcut or a book opening, a ring there looks like
+ * a stray mark beside the title. The page behind is inert, so the dialog
+ * carries its own copy of the toasts (an Undo after removing a word
+ * correction, say); the page's copy is hidden meanwhile (style.css).
  */
 export function Modal({ title, class: extraClass, openedByApp = false, onClose, children }: ModalProps) {
   const titleId = useId();
-  const dialog = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  /** Whether the pointer went down on the backdrop: a press inside that ends outside (selecting text) does not close. */
+  const downOnBackdrop = useRef(false);
 
   // Read while rendering, before focus moves into the dialog.
   const [fromKeyboard] = useState(() => !openedByApp && focusedByKeyboard(document.activeElement));
-  useFocusReturn(true, dialog, closeButton);
   useLayoutEffect(() => {
+    const box = dialog.current!;
+    const giveBack = focusReturn(box);
     if (!fromKeyboard) closeButton.current?.setAttribute('data-quiet-focus', '');
+    box.showModal();
+    closeButton.current?.focus({ preventScroll: true });
+    return () => {
+      box.close();
+      giveBack();
+    };
   }, []);
   const showFocus = () => closeButton.current?.removeAttribute('data-quiet-focus');
 
-  function onKeyDown(event: KeyboardEvent): void {
-    showFocus();
-    if (event.key === 'Tab' && dialog.current) keepTabInside(event, dialog.current);
-    if (event.key !== 'Escape') return;
-    // Handled here so that it also works while a field inside has the focus.
-    event.stopPropagation();
-    onClose();
+  /** The backdrop is the dialog element itself, outside its box. */
+  function onBackdrop(event: MouseEvent): boolean {
+    const box = dialog.current;
+    if (event.target !== box || !box) return false;
+    const r = box.getBoundingClientRect();
+    return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
   }
 
   return (
-    <div ref={dialog} class="modal open" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKeyDown}>
-      <div class="modal-backdrop" onClick={onClose} />
-      <div class={extraClass ? `modal-content ${extraClass}` : 'modal-content'}>
-        <div class="modal-header">
-          <h2 id={titleId}>{title}</h2>
-          <button ref={closeButton} type="button" class="toolbar-btn" aria-label="Close" onClick={onClose} onBlur={showFocus}>
-            <Icon name="close" />
-          </button>
-        </div>
-        <div class="modal-body">{children}</div>
+    <dialog
+      ref={dialog}
+      class={extraClass ? `modal ${extraClass}` : 'modal'}
+      aria-labelledby={titleId}
+      onKeyDown={showFocus}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onPointerDown={(event) => (downOnBackdrop.current = onBackdrop(event))}
+      onClick={(event) => {
+        if (downOnBackdrop.current && onBackdrop(event)) onClose();
+      }}
+    >
+      <div class="modal-header">
+        <h2 id={titleId}>{title}</h2>
+        <button ref={closeButton} type="button" class="toolbar-btn" aria-label="Close" onClick={onClose} onBlur={showFocus}>
+          <Icon name="close" />
+        </button>
       </div>
-    </div>
+      <div class="modal-body">{children}</div>
+      <Toasts />
+    </dialog>
   );
 }

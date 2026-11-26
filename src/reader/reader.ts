@@ -91,6 +91,8 @@ export interface Reader {
   markSectionKnown(): Promise<{ previous: WordLevel[]; kept: number }>;
   /** Cycle a word span's level: 0, 1, 2, 0. */
   cycle(span: HTMLElement): Promise<void>;
+  /** Set a word span's level, as a tap does (the definition popup's status control). */
+  setLevel(span: HTMLElement, level: Level): Promise<void>;
   /** Set a word span's level and remember it as the last grade. */
   grade(span: HTMLElement, level: Level): Promise<void>;
   /** Review movement that crosses into the neighbouring section at either end and continues there. */
@@ -657,6 +659,8 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     cycle(span) {
       return setLevel(span, ((Number(span.dataset.level) + 1) % 3) as Level);
     },
+
+    setLevel,
 
     grade(span, level) {
       review.lastGrade = level;

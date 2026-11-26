@@ -11,8 +11,12 @@ const LEVEL_NAMES = ['unknown', 'learning', 'known'] as const;
 
 const LEVEL_MARKS = ['word-mark-unknown', 'word-mark-learning', undefined] as const;
 
-/** A status as its name wearing the words' mark (style.css, .word-mark-*): a line, a tint, nothing. `all`: "All learning", for a group's buttons. */
-function Badge({ level, all = false }: { level: Level; all?: boolean }): JSX.Element {
+/**
+ * A status as its name wearing the words' mark (style.css, .word-mark-*): a line, a tint, nothing. `all`: "All learning",
+ * for a group's buttons. `quiet`: the name alone in muted text, for a row whose word already wears the mark.
+ */
+function Badge({ level, all = false, quiet = false }: { level: Level; all?: boolean; quiet?: boolean }): JSX.Element {
+  if (quiet) return <span class="vb-badge vb-badge-quiet">{LEVEL_NAMES[level]}</span>;
   return (
     <span class={'vb-badge ' + LEVEL_CLASSES[level]}>
       {all && 'All '}
@@ -119,7 +123,8 @@ function WordRow({ entry, flat, language, counts, expanded, onExpand, onCycle, d
           <span class="vb-chevron" aria-hidden="true">
             <Icon name={open ? 'chevron-down' : 'chevron-right'} size={16} />
           </span>
-          <span class="vb-word-text" lang={language}>
+          {/* The word wears its status's mark, as on the page. */}
+          <span class={'vb-word-text' + (LEVEL_MARKS[entry.level] ? ` ${LEVEL_MARKS[entry.level]}` : '')} lang={language}>
             {entry.word}
           </span>
           {count !== undefined && <span class="vb-occurrences">×{formatCount(count)}</span>}
@@ -131,7 +136,7 @@ function WordRow({ entry, flat, language, counts, expanded, onExpand, onCycle, d
           aria-label={`Status of ${entry.word}: ${LEVEL_NAMES[entry.level]}. Change`}
           onClick={() => onCycle(entry)}
         >
-          <Badge level={entry.level} />
+          <Badge level={entry.level} quiet />
         </button>
       </div>
       {open && detail(entry.word)}

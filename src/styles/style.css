@@ -15,6 +15,13 @@ html, body {
   line-height: 1.5;
 }
 
+/* The page reaches under a phone's notch and home indicator (viewport-fit=cover); in landscape the sides are kept clear. */
+body {
+  box-sizing: border-box;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
 /* Titles and headlines balanced over their lines (Baseline 2024; ignored where unsupported). */
 h1, h2, h3, h4 {
   text-wrap: balance;
@@ -79,22 +86,22 @@ input[type='range'] {
   gap: var(--space-5);
 }
 
+/* The wordmark in the text's colour: the accent is kept for actions. */
 .logo {
-  font-size: 22px;
+  font-size: var(--text-xl);
   font-weight: 600;
-  letter-spacing: -0.5px;
-  color: var(--accent);
+  letter-spacing: -0.3px;
+  color: var(--text);
   line-height: 1.1;
 }
 
+/* Beside the wordmark, small and muted: there for bug reports, not to be read first. */
 .version {
-  display: block;
-  margin-top: var(--space-2);
+  margin-left: var(--space-3);
   font-size: var(--text-xs);
   font-weight: 400;
-  letter-spacing: 0.3px;
+  letter-spacing: 0;
   color: var(--text-muted);
-  line-height: 1;
 }
 
 .tagline {
@@ -214,15 +221,15 @@ input[type='range'] {
 }
 
 /* === Upload Area === */
-/* The start screen: one column, the whole area takes a dropped file. */
-/* The column starts near the top rather than in the middle, which left an empty band above it on a phone. */
+/* The start screen: one left-aligned column about as wide as a book's, the whole area takes a dropped file. */
+/* The column starts near the top rather than in the middle; on a phone right under the header. */
 .upload-area {
   display: flex;
   align-items: flex-start;
   justify-content: center;
   box-sizing: border-box;
   height: 100%;
-  padding-top: clamp(48px, 14vh, 120px);
+  padding-top: clamp(24px, 10vh, 96px);
   overflow-y: auto;
 }
 
@@ -239,14 +246,8 @@ input[type='range'] {
 
 .upload-content {
   width: 100%;
-  max-width: 440px;
+  max-width: 34em;
   padding: var(--space-8);
-}
-
-.upload-icon {
-  display: block;
-  margin-bottom: var(--space-6);
-  color: var(--text-muted);
 }
 
 .upload-headline {
@@ -257,7 +258,7 @@ input[type='range'] {
 }
 
 .upload-lead {
-  margin-top: var(--space-5);
+  margin-top: var(--space-6);
   font-size: var(--text-base);
   line-height: 1.45;
   color: var(--text-muted);
@@ -281,11 +282,12 @@ input[type='range'] {
   }
 }
 
-/* A line as a book shows it, and what its marks mean. */
+/* A line as a book shows it, and what its marks mean: first under the headline, set off by a line above and below. */
 .upload-example {
-  margin-top: 32px;
-  padding-top: var(--space-6);
+  margin-top: var(--space-7);
+  padding: var(--space-6) 0;
   border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 .upload-example-text {
@@ -403,6 +405,22 @@ input[type='range'] {
 
 .overflow-menu .overflow-language {
   cursor: default;
+}
+
+/* A menu row that is a setting: a check in the icon's place when on, the place kept empty when off. The menu grows to keep its name on one line. */
+.overflow-menu:has(.overflow-check) {
+  width: max-content;
+}
+
+.overflow-check {
+  white-space: nowrap;
+}
+
+.overflow-check-box {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
 .overflow-menu .overflow-item.overflow-language:hover {
@@ -841,29 +859,11 @@ input[type='range'] {
 }
 
 /* === Modal === */
+/* A <dialog> opened with showModal (Modal.tsx): the browser puts it above the page, centred. */
 .modal {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-modal);
-  display: none;
-  align-items: center;
-  justify-content: center;
-}
-
-.modal.open {
-  display: flex;
-}
-
-.modal-backdrop {
-  position: absolute;
-  inset: 0;
-  background: var(--overlay);
-  backdrop-filter: blur(4px);
-}
-
-.modal-content {
-  position: relative;
-  z-index: 1;
+  padding: 0;
+  margin: auto;
+  color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -872,9 +872,22 @@ input[type='range'] {
   /* A dialog taller than the screen keeps its title and close button in view and scrolls its body. */
   max-height: calc(100vh - 24px);
   max-height: calc(100dvh - 24px);
+  overflow: hidden;
+  box-shadow: var(--shadow-dialog);
+}
+
+.modal[open] {
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-dialog);
+}
+
+.modal::backdrop {
+  background: var(--overlay);
+}
+
+/* The page behind an open dialog is inert, so the dialog shows its own copy of the toasts. */
+.app:has(> .modal[open]) > .toast-area {
+  display: none;
 }
 
 .modal-header {
@@ -910,8 +923,8 @@ input[type='range'] {
 
 /* Settings and Help take the whole screen on a phone; the title bar stays put while the body scrolls. */
 @media (max-width: 600px) {
-  .modal-content.settings-content,
-  .modal-content.help-content {
+  .modal.settings-content,
+  .modal.help-content {
     width: 100%;
     max-width: none;
     height: 100%;
@@ -1780,8 +1793,9 @@ kbd,
   display: flex;
 }
 
-/* The focused word's grade: boxed, not filled, since grading is a move and not a choice that stays. */
-.review-grades > .review-grade.current {
+/* The word's status (StatusChoice: the focused word's grade in review, the status in the popup): boxed, not filled,
+   since choosing a status is an action on the word and not a filter that stays. */
+.status-choice > .current {
   box-shadow: inset 0 0 0 2px var(--border-control);
 }
 
@@ -2069,8 +2083,25 @@ kbd,
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
 }
-/* A grab handle, for the look of a sheet only: closing is by the close button, a tap outside or Escape. */
-.hl-popup-sheet::before {
+/* The sheet's handle (DefinitionPopup.tsx): a tap switches between the two heights, a drag moves the sheet.
+   A 120 × 24 px target in the sheet's top padding, with the 32 × 4 px bar drawn in it. The handle and the
+   heading take the drag themselves (touch-action: none); the body scrolls as before. */
+.hl-popup-handle {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: 120px;
+  height: 24px;
+  margin-left: -60px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+}
+.hl-popup-handle::before {
   content: '';
   position: absolute;
   top: var(--space-3);
@@ -2079,7 +2110,11 @@ kbd,
   height: 4px;
   margin-left: -16px;
   border-radius: var(--radius-pill);
-  background: var(--border);
+  background: var(--border-control);
+}
+.hl-popup-sheet > .hl-popup-word,
+.hl-popup-sheet .hl-popup-body > .hl-popup-word:first-child {
+  touch-action: none;
 }
 .hl-popup > .hl-popup-word {
   flex: none;
@@ -2186,6 +2221,15 @@ kbd,
     text-decoration: underline;
   }
 }
+/* The word's status, under the definitions (StatusChoice): the popup's full width, 44 px targets. */
+.hl-popup-status {
+  display: flex;
+  margin-top: var(--space-5);
+}
+.hl-popup-status > button {
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+}
 
 /* === Scrollbar === */
 * {
@@ -2258,6 +2302,10 @@ kbd,
 
   .toc-panel {
     width: 100%;
+  }
+
+  .upload-area {
+    padding-top: 0;
   }
 
   .upload-content {
@@ -2387,6 +2435,31 @@ kbd,
     min-width: var(--target-min);
     padding: 0 var(--space-4);
     gap: var(--space-2);
+  }
+}
+
+/* The toolbar at the bottom (Settings, "Toolbar at the bottom"), on screens under 600 px only.
+   It moves below the counts row, with no line between them, so the two read as one bar and the
+   text keeps its height; the device's home-indicator area goes under it. Its menu opens upward.
+   The definition sheet measures the bars and sits above both (DefinitionPopup.tsx, roomBetweenBars).
+   In focus mode it collapses as at the top. */
+@media (max-width: 599.98px) {
+  .app.toolbar-bottom .reader-toolbar {
+    order: 1;
+    border-bottom: none;
+    padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .app.toolbar-bottom .overflow-menu {
+    top: auto;
+    bottom: 100%;
+    margin-top: 0;
+    margin-bottom: var(--space-2);
+  }
+
+  /* Toasts lift above the toolbar too: Toasts.tsx measures the count bar; the toolbar's row is 44 px buttons and 4 px above and below. */
+  .app.toolbar-bottom:not(.focus-mode):has(.reader-area.open) .toast-area {
+    bottom: calc(var(--bar-height, 0px) + 52px + 16px + env(safe-area-inset-bottom, 0px));
   }
 }
 

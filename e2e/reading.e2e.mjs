@@ -399,3 +399,102 @@ export async function nameIsSetAside(ctx) {
   const text = await page.waitFor(() => document.querySelector('#vocab-panel.open .vocab-names-row')?.textContent ?? null, { message: 'the names row in the vocabulary panel' });
   assert.match(text, /1 name set aside/);
 }
+
+/** A finger drag from (x, y) by dy, in steps; with `pause`, the finger rests before it lifts, so that the release is slow. */
+async function fingerDrag(page, x, y, dy, { steps = 16, pause = 200 } = {}) {
+  await page.touch('touchStart', [{ x, y }]);
+  for (let i = 1; i <= steps; i++) {
+    await page.touch('touchMove', [{ x, y: y + (dy * i) / steps }]);
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 16)));
+  }
+  if (pause) await page.evaluate((ms) => new Promise((r) => setTimeout(r, ms)), pause);
+  await page.touch('touchEnd', []);
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 80)));
+}
+
+/** The phone sheet: its box, its handle's centre and whether the handle says it is expanded; null when it is closed. */
+const sheetState = (page) =>
+  page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    if (!popup) return null;
+    const handle = popup.querySelector('.hl-popup-handle');
+    const toolbar = document.querySelector('.reader-toolbar').getBoundingClientRect();
+    return { ...window.__e2e.rect(popup), handle: handle && window.__e2e.rect(handle), expanded: handle?.getAttribute('aria-expanded'), toolbarBottom: toolbar.bottom };
+  });
+
+export async function sheetHandleDragsBetweenHeights(ctx) {
+  const page = await spanishBook(ctx);
+  const open = async () => {
+    const rect = await page.wordRect('casa', 0, { scroll: true });
+    await page.longPress(rect.x, rect.y);
+    await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the sheet with "house"' });
+    await expectPopupClear(page, 'the sheet at its default height');
+    return sheetState(page);
+  };
+  const before = await open();
+  assert.equal(before.expanded, 'false', 'the sheet opens at its default height');
+
+  // Up by 400 px, slowly: the large height, below the toolbar.
+  await fingerDrag(page, before.handle.x, before.handle.y, -400);
+  const large = await page.waitFor(async () => {
+    const p = window.__e2e.popup();
+    return p?.querySelector('.hl-popup-handle')?.getAttribute('aria-expanded') === 'true';
+  }, { message: 'the sheet at its large height after a drag up' }).then(() => sheetState(page));
+  assert.ok(large.height > before.height + 200, `the large sheet is taller: ${before.height} → ${large.height}`);
+  assert.ok(large.top >= large.toolbarBottom, `the large sheet stays below the toolbar (${large.top} ≥ ${large.toolbarBottom})`);
+  assert.ok(large.height >= 0.8 * 812 - 120, `the large sheet takes most of the screen (${large.height})`);
+
+  // Down by 300 px: back to the default height.
+  await fingerDrag(page, large.handle.x, large.handle.y, 300);
+  const back = await sheetState(page);
+  assert.equal(back?.expanded, 'false', 'a drag down from the large height returns to the default');
+  assert.ok(Math.abs(back.height - before.height) < 2, `the default height again: ${before.height} → ${back.height}`);
+
+  // Down by half its height, from the heading: it closes.
+  const heading = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.hl-popup-word')));
+  await fingerDrag(page, heading.x, heading.y, back.height / 2);
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the sheet closed by a drag down from its default height' });
+
+  // A tap on the handle switches between the two heights; the word's level is untouched.
+  const again = await open();
+  const level = (await page.wordRect('casa', 0)).level;
+  await page.click(again.handle.x, again.handle.y);
+  assert.equal((await sheetState(page))?.expanded, 'true', 'a tap on the handle makes the sheet large');
+  const tapped = await sheetState(page);
+  await page.click(tapped.handle.x, tapped.handle.y);
+  const after = await sheetState(page);
+  assert.equal(after?.expanded, 'false', 'a second tap returns it to the default height');
+  assert.equal((await page.wordRect('casa', 0)).level, level, 'tapping the handle does not change the word');
+}
+
+export async function popupSetsTheWordsStatus(ctx) {
+  const page = await spanishBook(ctx);
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  const before = await page.counts();
+  const occurrences = await page.evaluate((w) => window.__e2e.levelsOf(w).length, rect.word);
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the sheet with "house"' });
+  const current = () => page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-status [aria-current="true"]')?.textContent ?? null);
+  assert.equal(await current(), 'Unknown', 'the popup shows the word as unknown');
+
+  await page.clickButton('Learning', { within: '.hl-popup-status' });
+  await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: 'every "casa" repainted as learning' }, rect.word);
+  assert.notEqual(await page.evaluate(() => window.__e2e.popup()), null, 'the popup stays open');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-status [aria-current="true"]')?.textContent === 'Learning', { message: 'Learning marked as current' });
+  assert.deepEqual(await page.counts(), { ...before, unknown: before.unknown - occurrences, learning: before.learning + occurrences }, 'the counts follow');
+
+  // On a wider screen, from the keyboard: Tab into the card, on to Known, Enter.
+  const desk = await spanishBook(ctx, { width: 1280, height: 800, mobile: false });
+  const word = await desk.wordRect('casa', 0, { scroll: true });
+  await desk.longPress(word.x, word.y);
+  await desk.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the card with "house"' });
+  await desk.key('Tab');
+  for (let i = 0; i < 10; i++) {
+    if (await desk.evaluate(() => document.activeElement?.textContent === 'Known')) break;
+    await desk.key('Tab');
+  }
+  assert.equal(await desk.evaluate(() => document.activeElement?.closest('.hl-popup-status') !== null && document.activeElement.textContent), 'Known', 'Tab reaches Known in the card');
+  await desk.key('Enter');
+  await desk.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '2'), { message: 'every "casa" known after Enter' }, word.word);
+  assert.notEqual(await desk.evaluate(() => window.__e2e.popup()), null, 'the card stays open');
+}

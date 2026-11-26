@@ -15,15 +15,22 @@ const SHAPES = {
       <Dot x={4.75} y={17} />
     </>
   ),
-  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
-  review: <path d="M8.5 5.5v13L19 12z" />,
+  // Lines of text with a check: every word of the chapter marked known.
+  'mark-known': <path d="M3.5 6h13M3.5 10.5h13M3.5 15h6M12.5 17l2.75 2.75L20.5 14" />,
+  // A word boxed in a line of text and an arrow on to the next: words one at a time.
+  review: (
+    <>
+      <rect x="2.5" y="5" width="11" height="9" rx="2" />
+      <path d="M5.5 9.5h5M16.5 9.5h5M8 18.5h10.5M16.25 16.25l2.25 2.25-2.25 2.25" />
+    </>
+  ),
+  // A stack of word cards: the reader's words.
   vocabulary: (
     <>
-      <rect x="3.5" y="4" width="4.5" height="16" rx="1" />
-      <rect x="8" y="4" width="4.5" height="16" rx="1" />
-      <rect x="16.25" y="5" width="4.5" height="15.5" rx="1" transform="rotate(-14 20.75 20.5)" />
-      <path d="M3.5 8h9M3.5 16h9" />
+      <path d="M7.5 3.5h9M5.5 6.5h13" />
+      <rect x="3.5" y="9.5" width="17" height="11" rx="1.5" />
+      <path d="M7 13.5h7M7 17h4" />
     </>
   ),
   more: (
@@ -49,6 +56,8 @@ const SHAPES = {
     </>
   ),
   focus: <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,
+  // The focus corners turned inward: leaving focus mode.
+  'exit-focus': <path d="M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5" />,
   reference: (
     <>
       <rect x="3" y="4.5" width="8" height="15" rx="1.5" />

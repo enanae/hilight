@@ -153,6 +153,8 @@ export const verticalText = signal<'book' | 'off'>(readStored('hilight-vertical'
 
 /** 'system' follows the device between light and dark (see theme.ts). */
 export const THEMES = ['system', 'light', 'sepia', 'dark'] as const;
+/** On a screen under 600 px wide: the reader's toolbar at the bottom, within reach of the thumb (style.css, .toolbar-bottom). Off by default. */
+export const toolbarBottom = signal(readStored('hilight-toolbar-bottom') === 'on');
 export type Theme = (typeof THEMES)[number];
 export const THEME_KEY = 'hilight-theme';
 export const isTheme = (value: unknown): value is Theme => THEMES.includes(value as Theme);
@@ -164,6 +166,7 @@ effect(() => void writeStored('hilight-vertical', verticalText.value));
 effect(() => void writeStored(THEME_KEY, theme.value));
 effect(() => {
   const size = fontSize.value;
+effect(() => void writeStored('hilight-toolbar-bottom', toolbarBottom.value ? 'on' : 'off'));
   if (size !== FONT_SIZE.default || readStored(FONT_SIZE_KEY) !== null) writeStored(FONT_SIZE_KEY, String(size));
 });
 effect(() => void writeStored('hilight-line-spacing', lineSpacing.value));

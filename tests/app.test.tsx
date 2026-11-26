@@ -26,6 +26,7 @@ vi.mock('../src/app/actions', async () => {
     toggleFocusMode: vi.fn(),
     retryDefinition: vi.fn(),
     pressedWordRect: () => null,
+    pressedWordSpan: () => null,
     pressedWordScroller: () => null,
   };
 });

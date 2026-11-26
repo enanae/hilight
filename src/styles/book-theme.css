@@ -6,12 +6,13 @@
   display: block;
   /* The reader's size, one pixel larger on wide screens. */
   --book-size: var(--hl-font-size, 18px);
-  /* Space beside the column on a phone; wider screens add the centring margins. */
+  /* Space beside the column; wider screens add the centring margins. */
   --book-pad: 24px;
 }
-@media (max-width: 359px) {
+/* On a phone 16 px, as the bars' ends: about 38 characters a line at 18 px on a 375 px screen, against 35 with 24 px. */
+@media (max-width: 600px) {
   :host {
-    --book-pad: 20px;
+    --book-pad: 16px;
   }
 }
 @media (min-width: 1024px) {

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BackupError, describeRestore, makeBackup, restoreBackup } from '../src/app/backup';
 import { correctionList, corrections } from '../src/app/corrections';
-import { FONT_SIZE, fontSize, justify, language, lineSpacing, markUnknown, theme, verticalText } from '../src/app/state';
+import { FONT_SIZE, fontSize, justify, language, lineSpacing, markUnknown, theme, toolbarBottom, verticalText } from '../src/app/state';
 import { putLemmas } from '../src/vocab/db';
 import { vocabulary } from '../src/vocab/vocabulary';
 
@@ -20,6 +20,7 @@ async function freshProfile(): Promise<void> {
   lineSpacing.value = 'normal';
   justify.value = 'auto';
   markUnknown.value = true;
+  toolbarBottom.value = false;
   verticalText.value = 'off';
   theme.value = 'system';
   language.value = 'en';
@@ -48,6 +49,7 @@ describe('a backup', () => {
     localStorage.setItem('hilight-line-spacing', 'loose');
     localStorage.setItem('hilight-justify', 'off');
     localStorage.setItem('hilight-mark-unknown', 'off');
+    localStorage.setItem('hilight-toolbar-bottom', 'on');
     localStorage.setItem('hilight-lang', 'fr');
 
     const backup = await makeBackup();
@@ -72,6 +74,7 @@ describe('a backup', () => {
         'lineSpacing',
         'markUnknown',
         'theme',
+        'toolbarBottom',
         'verticalText',
       ],
     );
@@ -106,6 +109,7 @@ describe('a backup', () => {
     localStorage.setItem('hilight-line-spacing', 'tight');
     localStorage.setItem('hilight-justify', 'on');
     localStorage.setItem('hilight-mark-unknown', 'off');
+    localStorage.setItem('hilight-toolbar-bottom', 'on');
     localStorage.setItem('hilight-lang', 'ko');
     const before = await makeBackup();
     const file = JSON.parse(JSON.stringify(before)) as unknown;
@@ -126,6 +130,7 @@ describe('a backup', () => {
     expect(lineSpacing.value).toBe('tight');
     expect(justify.value).toBe('on');
     expect(markUnknown.value).toBe(false);
+    expect(toolbarBottom.value).toBe(true);
     expect(localStorage.getItem('hilight-lang')).toBe('ko');
 
     expect(summary).toMatchObject({ kind: 'backup', words: 3, languages: 2, corrections: 4, reload: true });

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { sectionNoun } from '../../reader/reader';
 import { closeBook, markChapterKnown, reader, toggleFocusMode } from '../actions';
-import { focusMode, modal, panel, referenceOpen, togglePanel } from '../state';
+import { focusMode, markUnknown, modal, panel, referenceOpen, togglePanel } from '../state';
 import { LanguageSelect } from './Header';
 import { Icon } from './Icon';
 
@@ -65,7 +65,7 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           aria-label="Mark known"
           onClick={() => markChapterKnown()}
         >
-          <Icon name="check" /><span class="btn-label">Mark known</span>
+          <Icon name="mark-known" /><span class="btn-label">Mark known</span>
         </button>
         <button type="button" id="btn-review" class="toolbar-btn" title="Step through unknown and learning words one by one (Tab)" aria-label="Review"
           onClick={(event) => {
@@ -122,6 +122,20 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           </button>
           <button type="button" id="btn-focus" class="overflow-item" title="Hide the top and bottom bars while reading (F)" aria-pressed={focusMode.value} onClick={item(toggleFocusMode)}>
             <Icon name="focus" /> Focus
+          </button>
+          {/* The setting from Settings, where the reader is: a check when on; the menu stays open, so the page can be seen changing. */}
+          <button
+            type="button"
+            id="btn-mark-unknown"
+            class="overflow-item overflow-check"
+            role="menuitemcheckbox"
+            aria-checked={markUnknown.value}
+            onClick={() => (markUnknown.value = !markUnknown.value)}
+          >
+            <span class="overflow-check-box" aria-hidden="true">
+              {markUnknown.value && <Icon name="check" />}
+            </span>{' '}
+            Underline unknown words
           </button>
           <button
             type="button"

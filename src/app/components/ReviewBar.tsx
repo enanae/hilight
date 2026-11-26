@@ -4,13 +4,7 @@ import { KNOWN } from '../../types';
 import { defineFocused, exitReview, gradeFocused, reader, wordPieces } from '../actions';
 import { language } from '../state';
 import { Icon } from './Icon';
-
-/** Each grade's label carries the mark its words get in the book (style.css, .word-mark-*): a line, a tint, nothing. */
-const GRADES = [
-  { level: 0, name: 'Unknown', key: '1', mark: 'word-mark-unknown' },
-  { level: 1, name: 'Learning', key: '2', mark: 'word-mark-learning' },
-  { level: 2, name: 'Known', key: '3', mark: '' },
-] as const;
+import { StatusChoice } from './StatusChoice';
 
 /** Set from a grade button's tap until its grade is saved; reviewMove then sets reader.busy if it loads a section. */
 let grading = false;
@@ -30,29 +24,23 @@ export function ReviewBar() {
   return (
     <div class="bottom-bar-review">
       <div class="review-controls" role="group" aria-label="Review controls">
-        <div class="segmented review-grades">
-          {GRADES.map((g) => (
-            <button
-              key={g.level}
-              type="button"
-              class={g.level === current ? 'review-grade current' : 'review-grade'}
-              title={`Mark as ${g.name.toLowerCase()} and move to the next word (press ${g.key} to mark without moving)`}
-              onClick={async () => {
-                // A second quick tap would grade the same word again: ignored while the grade is saved and the next section loads.
-                if (grading || reader.busy.value) return;
-                grading = true;
-                try {
-                  await gradeFocused(g.level);
-                } finally {
-                  grading = false;
-                }
-                await reader.reviewMove('next');
-              }}
-            >
-              <span class={g.mark || undefined}>{g.name}</span>
-            </button>
-          ))}
-        </div>
+        <StatusChoice
+          class="review-grades"
+          buttonClass="review-grade"
+          current={current}
+          title={(g) => `Mark as ${g.name.toLowerCase()} and move to the next word (press ${g.key} to mark without moving)`}
+          onChoose={async (level) => {
+            // A second quick tap would grade the same word again: ignored while the grade is saved and the next section loads.
+            if (grading || reader.busy.value) return;
+            grading = true;
+            try {
+              await gradeFocused(level);
+            } finally {
+              grading = false;
+            }
+            await reader.reviewMove('next');
+          }}
+        />
         <div class="review-moves">
           <button type="button" class="btn-secondary review-btn" id="review-prev" title="Go to previous word (Shift+Tab)" onClick={() => void reader.reviewMove('prev')}>
             Previous

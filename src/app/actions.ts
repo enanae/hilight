@@ -253,6 +253,11 @@ effect(() => {
   lookupController = null;
 });
 
+/** The span of the open popup's word, or null when it is not on the page any more. */
+export function pressedWordSpan(): HTMLElement | null {
+  return pressed?.span.isConnected ? pressed.span : null;
+}
+
 /** Where the word of the open popup is on screen now, or null when it is not on the page any more. */
 export function pressedWordRect(): DOMRect | null {
   return pressed?.span.isConnected ? pressed.span.getBoundingClientRect() : null;

@@ -1,8 +1,11 @@
 import { useState } from 'preact/hooks';
 import { openBookFile } from '../actions';
-import { Icon } from './Icon';
 
-/** The start screen: what the app is, a button to choose an epub, and an example of the marks. A file can be dropped anywhere on it. */
+/**
+ * The start screen: what the app is, an example of the marks first (it shows
+ * what the app does faster than the text under it), then a button to choose
+ * an epub. A file can be dropped anywhere on it.
+ */
 export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): void }) {
   const [dragOver, setDragOver] = useState(false);
 
@@ -28,15 +31,7 @@ export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): 
       onDrop={onDrop}
     >
       <div class="upload-content">
-        <Icon name="open-book" size={32} class="upload-icon" />
         <h2 class="upload-headline">Read books in the language you are learning</h2>
-        <p class="upload-lead">
-          Open an epub book. New words start underlined—tap a word as you learn it, and press and hold (or right-click) to look up its meaning.
-        </p>
-        <button type="button" class="btn-primary upload-browse" onClick={onBrowse}>
-          Open an epub
-        </button>
-        <p class="upload-drop">or drag and drop a book file anywhere on this page</p>
         {/* A line as a book shows it: two unknown words, one being learned, the rest known. */}
         <figure class="upload-example">
           <p class="upload-example-text" lang="es">
@@ -48,6 +43,13 @@ export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): 
             known
           </figcaption>
         </figure>
+        <p class="upload-lead">
+          Open an epub book. New words start underlined—tap a word as you learn it, and press and hold (or right-click) to look up its meaning.
+        </p>
+        <button type="button" class="btn-primary upload-browse" onClick={onBrowse}>
+          Open an epub
+        </button>
+        <p class="upload-drop">or drag and drop a book file anywhere on this page</p>
         <p class="upload-gutenberg">
           Don't have a book handy? Browse free epubs at{' '}
           <a href="https://www.gutenberg.org/browse/languages/" target="_blank" rel="noopener">

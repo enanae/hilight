@@ -5,7 +5,7 @@ import { Modal } from '../src/app/components/Modal';
 import { TocPanel } from '../src/app/components/TocPanel';
 import { Toasts } from '../src/app/components/Toasts';
 import { Toolbar } from '../src/app/components/Toolbar';
-import { focusMode, panel, referenceOpen, showError, showNotice, showUndo, toasts } from '../src/app/state';
+import { focusMode, markUnknown, panel, referenceOpen, showError, showNotice, showUndo, toasts } from '../src/app/state';
 import type { Book } from '../src/types';
 
 vi.mock('../src/app/actions', async () => {
@@ -40,12 +40,12 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('the modal dialog', () => {
-  function Harness({ open }: { open: boolean }) {
+  function Harness({ open, onClose = () => {} }: { open: boolean; onClose?: () => void }) {
     return (
       <>
         <button type="button">Opener</button>
         {open && (
-          <Modal title="Things" onClose={() => {}}>
+          <Modal title="Things" onClose={onClose}>
             <button type="button">First inside</button>
             <button type="button">Last inside</button>
           </Modal>
@@ -54,25 +54,39 @@ describe('the modal dialog', () => {
     );
   }
 
-  it('is a labelled modal dialog that takes focus, keeps Tab inside, and gives focus back on closing', () => {
+  // Tab staying inside and the page behind being inert are the browser's; see e2e/keyboard.e2e.mjs.
+  it('is a labelled <dialog> opened as a modal that takes focus and gives it back on closing', () => {
+    const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
     const { rerender } = render(<Harness open={false} />);
     const opener = screen.getByRole('button', { name: 'Opener' });
     opener.focus();
     rerender(<Harness open />);
-    const dialog = screen.getByRole('dialog', { name: 'Things' });
-    expect(dialog.getAttribute('aria-modal')).toBe('true');
-    const close = within(dialog).getByRole('button', { name: 'Close' });
-    expect(document.activeElement).toBe(close);
-
-    const last = within(dialog).getByRole('button', { name: 'Last inside' });
-    last.focus();
-    expect(fireEvent.keyDown(last, { key: 'Tab' })).toBe(false);
-    expect(document.activeElement).toBe(close);
-    expect(fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })).toBe(false);
-    expect(document.activeElement).toBe(last);
+    const dialog = screen.getByRole<HTMLDialogElement>('dialog', { name: 'Things' });
+    expect(dialog.tagName).toBe('DIALOG');
+    expect(showModal).toHaveBeenCalledOnce();
+    expect(dialog.open).toBe(true);
+    expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Close' }));
 
     rerender(<Harness open={false} />);
     expect(document.activeElement).toBe(opener);
+    showModal.mockRestore();
+  });
+
+  it('asks to close on Escape and on a click on the backdrop, not on a press that only ends there', () => {
+    const onClose = vi.fn();
+    render(<Harness open onClose={onClose} />);
+    const dialog = screen.getByRole<HTMLDialogElement>('dialog', { name: 'Things' });
+    fireEvent.keyDown(within(dialog).getByRole('button', { name: 'First inside' }), { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(dialog.open).toBe(true);
+
+    // jsdom lays nothing out: the box is 0 × 0 at the origin, so (50, 50) is outside it, on the backdrop.
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Last inside' }));
+    fireEvent.click(dialog, { clientX: 50, clientY: 50 });
+    expect(onClose).toHaveBeenCalledOnce();
+    fireEvent.pointerDown(dialog, { clientX: 50, clientY: 50 });
+    fireEvent.click(dialog, { clientX: 50, clientY: 50 });
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -131,6 +145,23 @@ describe('the toolbar', () => {
     }
     const more = screen.getByRole('button', { name: 'More' });
     expect(more.getAttribute('aria-controls')).toBe('overflow-menu');
+  });
+
+  it('switches the line under unknown words from the menu, as a check item that leaves the menu open', async () => {
+    markUnknown.value = true;
+    render(<Toolbar onOpenBook={() => {}} />);
+    const more = screen.getByRole('button', { name: 'More' });
+    fireEvent.click(more);
+    const item = screen.getByRole('menuitemcheckbox', { name: 'Underline unknown words' });
+    expect(item.getAttribute('aria-checked')).toBe('true');
+    expect(item.querySelector('svg')).toBeTruthy();
+    await act(() => void fireEvent.click(item));
+    expect(markUnknown.value).toBe(false);
+    expect(item.getAttribute('aria-checked')).toBe('false');
+    expect(item.querySelector('svg')).toBeNull();
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    await act(() => void fireEvent.click(item));
+    expect(markUnknown.value).toBe(true);
   });
 
   it('closes the menu on Escape and puts focus back on its button', async () => {

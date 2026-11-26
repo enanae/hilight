@@ -29,6 +29,7 @@ import {
   markUnknown,
   theme,
   THEME_KEY,
+  toolbarBottom,
   verticalText,
   type BookPosition,
   type Justify,
@@ -239,6 +240,15 @@ const SETTINGS: Setting[] = [
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
     apply: (v) => {
       markUnknown.value = v === 'on';
+    },
+  },
+  {
+    name: 'toolbarBottom',
+    key: 'hilight-toolbar-bottom',
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      toolbarBottom.value = v === 'on';
     },
   },
   {

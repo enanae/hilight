@@ -2,11 +2,14 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { partOfSpeechLabel } from '../../dictionary/wiktionary';
 import type { Definition, DictionaryEntry, LookupResult } from '../../types';
-import { pressedWordRect, pressedWordScroller, retryDefinition } from '../actions';
+import { isVocabularySpan } from '../../reader/highlighter';
+import { vocabulary } from '../../vocab/vocabulary';
+import { pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition } from '../actions';
 import { lastInput } from '../input-modality';
 import { definition, language, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { Icon } from './Icon';
 import { NameButton, WordFix } from './WordFix';
+import { StatusChoice } from './StatusChoice';
 
 /** The space between the popup and the word, the bars and the screen's edges. */
 const GAP = 8;
@@ -15,6 +18,16 @@ const SHEET_BELOW_WIDTH = 600;
 /** The sheet's share of the visible height, and the least it keeps when it must stay clear of a word it cannot move. */
 const SHEET_SHARE = 0.5;
 const SHEET_LEAST_SHARE = 0.3;
+/** The sheet's large height, as a share of the visible height. */
+const SHEET_LARGE_SHARE = 0.9;
+/** A release faster than this, in px per ms, is a flick. */
+const FLICK_SPEED = 0.5;
+/** A press on the handle that moves less than this is a tap. */
+const DRAG_SLOP = 6;
+/** How long the sheet takes to settle at a height, or to leave. */
+const SETTLE_MS = 200;
+/** A click on the handle this soon after a drag ended is the drag's own click. */
+const CLICK_AFTER_DRAG_MS = 400;
 const CARD_WIDTH = 360;
 /** The card's share of the visible height. */
 const CARD_SHARE = 0.6;
@@ -57,6 +70,31 @@ export function placeSheet(room: Box, area: Box, word: Box | null = null): Place
     maxHeight = Math.max(Math.min(SHEET_LEAST_SHARE * visible, maxHeight), room.bottom - word.bottom - GAP);
   }
   return { left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight: Math.max(0, maxHeight) };
+}
+
+/** The sheet's large height: up to 90 % of the visible height, below the top bar, and never less than the default height `rest`. */
+export function largeSheetHeight(room: Box, area: Box, rest: number): number {
+  return Math.max(rest, Math.min(SHEET_LARGE_SHARE * (area.bottom - area.top), room.bottom - room.top - GAP));
+}
+
+/** The sheet's two heights: as tall as its content up to half the visible height, or large. */
+export type SheetHeight = 'default' | 'large';
+
+/**
+ * Where the sheet goes when the finger dragging it lifts. `from`: the height
+ * the drag started at; `shown`: how much of the sheet is on screen at the
+ * release; `velocity`: in px per ms, downwards positive; `rest` and `large`:
+ * the two heights. A flick up goes to the large height. Shown less than two
+ * thirds of the default height, the sheet closes. A flick down goes one height
+ * down: from the large height to the default, from the default to closed.
+ * Otherwise the nearer height wins, with the middle between them as the border.
+ */
+export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity: number; rest: number; large: number }): SheetHeight | 'closed' {
+  const { from, shown, velocity, rest, large } = drag;
+  if (velocity < -FLICK_SPEED) return 'large';
+  if (shown < (2 / 3) * rest) return 'closed';
+  if (velocity > FLICK_SPEED) return from === 'large' ? 'default' : 'closed';
+  return shown > (rest + large) / 2 ? 'large' : 'default';
 }
 
 /**
@@ -123,6 +161,8 @@ const layoutHeight = () => document.documentElement.clientHeight || window.inner
 /** Whether the popup is the sheet at the bottom of a phone's screen. */
 const asSheet = () => window.innerWidth < SHEET_BELOW_WIDTH;
 
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+
 /** The focused element, inside shadow roots too. */
 function focusedElement(): HTMLElement | null {
   let active = document.activeElement;
@@ -157,7 +197,17 @@ export function DefinitionPopup() {
   const popup = definition.value;
   const element = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const [placement, setPlacement] = useState<(Placement & { sheet: boolean }) | null>(null);
+  /** `large`: the sheet's large height. */
+  const [placement, setPlacement] = useState<(Placement & { sheet: boolean; large?: number }) | null>(null);
+  /** The sheet's height, for the word it was chosen for: back to the default for another word. */
+  const [sized, setSized] = useState<{ anchor: DOMRect; height: SheetHeight } | null>(null);
+  const sheetHeight: SheetHeight = popup && sized?.anchor === popup.anchor ? sized.height : 'default';
+  /** The sheet under the finger: its height, and how far it is pushed down below the default height. */
+  const [pose, setPose] = useState<{ height: number; shift: number } | null>(null);
+  /** The pose a change of height starts from, animated to the new height once drawn. */
+  const settleFrom = useRef<{ height: number; shift: number } | null>(null);
+  /** The sheet's height at the default height, measured when last drawn there. */
+  const restHeight = useRef(0);
   /** What had focus when the popup opened. */
   const opener = useRef<HTMLElement | null>(null);
   /** Set when the popup opens from the keyboard, until it has taken focus. */
@@ -182,10 +232,12 @@ export function DefinitionPopup() {
     const room = roomBetweenBars(area);
     const sheet = asSheet();
     // While the reader scrolls the word up, the sheet keeps its full height.
-    setPlacement({
-      ...(sheet ? placeSheet(room, area, ownScroll.current ? null : word) : placeCard(word, room, area, needed, popup.vertical)),
-      sheet,
-    });
+    if (sheet) {
+      const placed = placeSheet(room, area, ownScroll.current ? null : word);
+      setPlacement({ ...placed, sheet, large: largeSheetHeight(room, area, placed.maxHeight) });
+    } else {
+      setPlacement({ ...placeCard(word, room, area, needed, popup.vertical), sheet });
+    }
   };
 
   /** On a phone, scroll the word into the visible part above the sheet, if the sheet would cover it. */
@@ -311,6 +363,107 @@ export function DefinitionPopup() {
     };
   }, [popup !== null]);
 
+  // The default height, measured for drags that start at the large height; a change of height animated from where it started.
+  useLayoutEffect(() => {
+    const el = element.current;
+    if (!el || !placement?.sheet) return;
+    if (sheetHeight === 'default' && !pose) restHeight.current = el.getBoundingClientRect().height;
+    const from = settleFrom.current;
+    settleFrom.current = null;
+    if (!from || reducedMotion() || typeof el.animate !== 'function') return;
+    const to = el.getBoundingClientRect().height;
+    el.animate(
+      [
+        { height: `${from.height}px`, maxHeight: `${from.height}px`, transform: `translateY(${from.shift}px)` },
+        { height: `${to}px`, maxHeight: `${to}px`, transform: 'translateY(0)' },
+      ],
+      { duration: SETTLE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+    );
+  });
+
+  /** Take the sheet to a height, or close it, from how it stands now (`from`, or as drawn). */
+  const settleSheet = (to: SheetHeight | 'closed', from?: { height: number; shift: number }) => {
+    const el = element.current;
+    if (!popup || !el) return;
+    const start = from ?? { height: el.getBoundingClientRect().height, shift: 0 };
+    setPose(null);
+    if (to === 'closed') {
+      if (reducedMotion() || typeof el.animate !== 'function') return close();
+      // It slides out of the screen, then closes.
+      el.animate([{ transform: `translateY(${start.shift}px)` }, { transform: `translateY(${start.height + GAP}px)` }], {
+        duration: SETTLE_MS,
+        easing: 'ease-in',
+        fill: 'forwards',
+      }).onfinish = close;
+      return;
+    }
+    settleFrom.current = start;
+    setSized({ anchor: popup.anchor, height: to });
+  };
+
+  /** A drag of the handle or the heading, from pointerdown to its release. */
+  const drag = useRef<{
+    id: number;
+    from: SheetHeight;
+    startY: number;
+    /** The sheet's height when the drag started, and its default height. */
+    start: number;
+    rest: number;
+    moved: boolean;
+    /** The pointer's recent positions, for its speed at the release. */
+    samples: { y: number; t: number }[];
+    /** The pose last set (the state may not be drawn yet). */
+    pose: { height: number; shift: number } | null;
+  } | null>(null);
+  /** When the last drag ended, so that the click that follows a drag on the handle does not change the height again. */
+  const dragged = useRef(-Infinity);
+
+  const onPointerDown = (event: PointerEvent) => {
+    const el = element.current;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!el || !placement?.sheet || placement.large === undefined || !event.isPrimary || event.button !== 0) return;
+    // The handle, and the heading above the body or the headword at the top of it (sticky, so it reads as a heading).
+    const handle = target?.closest('.hl-popup-handle, .hl-popup > .hl-popup-word, .hl-popup-body > .hl-popup-word:first-child');
+    if (!handle) return;
+    const start = el.getBoundingClientRect().height;
+    const rest = sheetHeight === 'default' ? start : Math.min(restHeight.current || placement.maxHeight, placement.maxHeight);
+    drag.current = { id: event.pointerId, from: sheetHeight, startY: event.clientY, start, rest, moved: false, samples: [{ y: event.clientY, t: event.timeStamp }], pose: null };
+    try {
+      handle.setPointerCapture(event.pointerId);
+    } catch {
+      // A pointer that is already gone: the drag ends with pointercancel or not at all.
+    }
+  };
+
+  const onPointerMove = (event: PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== event.pointerId || placement?.large === undefined) return;
+    const dy = event.clientY - d.startY;
+    if (!d.moved && Math.abs(dy) < DRAG_SLOP) return;
+    d.moved = true;
+    d.samples.push({ y: event.clientY, t: event.timeStamp });
+    // The speed at the release is measured over the last tenth of a second.
+    while (d.samples.length > 2 && event.timeStamp - d.samples[0]!.t > 100) d.samples.shift();
+    // Up to the large height it grows; below the default height it moves down, keeping its size.
+    const height = Math.min(placement.large, d.start - dy);
+    d.pose = height >= d.rest ? { height, shift: 0 } : { height: d.rest, shift: d.rest - height };
+    setPose(d.pose);
+  };
+
+  const onPointerEnd = (event: PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== event.pointerId) return;
+    drag.current = null;
+    if (!d.moved) return;
+    dragged.current = performance.now();
+    const shownPose = d.pose ?? { height: d.start, shift: 0 };
+    if (event.type === 'pointercancel' || placement?.large === undefined) return settleSheet(d.from, shownPose);
+    const first = d.samples[0]!;
+    const time = event.timeStamp - first.t;
+    const velocity = time > 0 ? (event.clientY - first.y) / time : 0;
+    settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, velocity, rest: d.rest, large: placement.large }), shownPose);
+  };
+
   if (!popup) return null;
   const heading = popup.printed !== undefined || popup.reading !== undefined || popup.lookup !== undefined;
   // Placed before it is drawn; until then, under the word. A bottom edge is measured from the bottom of the layout viewport.
@@ -321,6 +474,7 @@ export function DefinitionPopup() {
         width: `${placement.width}px`,
         maxHeight: `${placement.maxHeight}px`,
         ...('top' in placement ? { top: `${placement.top}px` } : { bottom: `${layoutHeight() - placement.bottom}px` }),
+        ...sheetStyle(placement, sheetHeight, pose),
       };
 
   return (
@@ -331,7 +485,31 @@ export function DefinitionPopup() {
       tabIndex={-1}
       aria-label={`Definition of ${popup.printed ?? popup.word}`}
       style={style}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
     >
+      {placement?.sheet && (
+        // A tap, Enter or Space switches between the two heights; the arrow keys choose one.
+        <button
+          type="button"
+          class="hl-popup-handle"
+          aria-label="Expand definition"
+          aria-expanded={sheetHeight === 'large'}
+          onClick={() => {
+            if (performance.now() - dragged.current > CLICK_AFTER_DRAG_MS) settleSheet(sheetHeight === 'large' ? 'default' : 'large');
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+            // Not passed on to the shortcuts, which close the popup on any other key.
+            event.preventDefault();
+            event.stopPropagation();
+            const to = event.key === 'ArrowUp' ? 'large' : 'default';
+            if (to !== sheetHeight) settleSheet(to);
+          }}
+        />
+      )}
       <button type="button" class="hl-popup-close" aria-label="Close definition" onClick={close}>
         <Icon name="close" />
       </button>
@@ -366,6 +544,7 @@ export function DefinitionPopup() {
         ) : (
           <div class="hl-popup-loading">Looking up…</div>
         )}
+        <WordStatus word={popup.word} />
         <WordFix popup={popup} onResize={settle} />
       </div>
       {/* Says when the lookup has finished; empty while it runs, so that opening says nothing extra. */}
@@ -373,6 +552,41 @@ export function DefinitionPopup() {
         {popup.result && lookupOutcome(popup.result)}
       </div>
     </div>
+  );
+}
+
+/**
+ * The sheet's height: at the default height as tall as its content (the
+ * placement's maxHeight); at the large height that height; under the finger
+ * the dragged height, pushed down by `shift` below the default height.
+ */
+function sheetStyle(
+  placement: Placement & { sheet: boolean; large?: number },
+  height: SheetHeight,
+  pose: { height: number; shift: number } | null,
+): Record<string, string> {
+  if (!placement.sheet || placement.large === undefined) return {};
+  if (pose) return { height: `${pose.height}px`, maxHeight: `${placement.large}px`, transform: pose.shift ? `translateY(${pose.shift}px)` : '' };
+  return height === 'large' ? { height: `${placement.large}px`, maxHeight: `${placement.large}px` } : {};
+}
+
+/**
+ * The word's status, Unknown, Learning or Known, set as a tap on the word
+ * sets it; the popup stays open. Absent for a name or a grammar word, which
+ * have no status, and when the word is not on the page any more.
+ */
+function WordStatus({ word }: { word: string }) {
+  const [, redraw] = useState(0);
+  useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
+  const span = pressedWordSpan();
+  if (!span || span.dataset.word !== word || !isVocabularySpan(span)) return null;
+  return (
+    <StatusChoice
+      class="hl-popup-status"
+      label="Word status"
+      current={vocabulary.level(language.value, word)}
+      onChoose={(level) => void reader.setLevel(span, level)}
+    />
   );
 }
 

@@ -20,6 +20,7 @@ import {
   lineSpacing,
   markUnknown,
   modal,
+  toolbarBottom,
   verticalText,
   type AnalyserState,
   type AnalyserTiming,
@@ -80,6 +81,13 @@ export function SettingsModal() {
           <label class="setting-label" for="settings-lang">
             {book ? 'Book language' : 'Default book language'}
           </label>
+        {/* Placeholder text, for the writer's review. */}
+        <SwitchRow
+          label="Toolbar at the bottom"
+          checked={toolbarBottom.value}
+          onChange={(on) => (toolbarBottom.value = on)}
+          hint="On a phone, puts Contents, Mark known, Review, Vocab and More within thumb reach."
+        />
           <LanguageSelect id="settings-lang" class="settings-select" />
           <p class="setting-hint">
             {book

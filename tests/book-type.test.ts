@@ -61,6 +61,20 @@ describe('the reading settings', () => {
   });
 });
 
+describe('the toolbar position', () => {
+  it('is at the top for a new reader, and at the bottom once stored so', async () => {
+    let state = await freshState();
+    expect(state.toolbarBottom.value).toBe(false);
+    state.toolbarBottom.value = true;
+    expect(localStorage.getItem('hilight-toolbar-bottom')).toBe('on');
+    state = await freshState();
+    expect(state.toolbarBottom.value).toBe(true);
+    localStorage.setItem('hilight-toolbar-bottom', 'sideways');
+    state = await freshState();
+    expect(state.toolbarBottom.value).toBe(false);
+  });
+});
+
 describe("the book's font families", () => {
   it("end in the reader's typeface when they name no generic family", () => {
     expect(fallBackToBookFamily('p { font-family: "easypub"; } h1{font-family:Foo, "Bar Baz" !important}')).toBe(

@@ -7,7 +7,7 @@ import { Toasts } from './components/Toasts';
 import { UploadArea } from './components/UploadArea';
 import { lazyComponent } from './lazy';
 import { handleKeydown } from './shortcuts';
-import { focusMode, modal, panel } from './state';
+import { focusMode, modal, panel, toolbarBottom } from './state';
 
 // What a reader needs to open a book and read stays in the main chunk. The rest
 // is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
@@ -46,7 +46,7 @@ export function App() {
   }
 
   return (
-    <div class={focusMode.value ? 'app focus-mode' : 'app'}>
+    <div class={'app' + (focusMode.value ? ' focus-mode' : '') + (toolbarBottom.value ? ' toolbar-bottom' : '')}>
       <Header />
       <main class="main-area">
         <UploadArea hidden={hasBook} onBrowse={chooseBook} />
