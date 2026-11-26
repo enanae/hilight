@@ -1,33 +1,28 @@
-import type { ComponentChildren } from 'preact';
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren, Ref } from 'preact';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { getDictionarySetting, setDictionarySetting } from '../../dictionary/settings';
-import { createSectionView, type SectionView } from '../../reader/section-view';
 import { analyserFor } from '../../text/analysers/index';
 import { reader } from '../actions';
 import { analyserAnswer, analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../analysers';
 import {
-  FONT_SIZE,
   LANGUAGES,
-  LINE_SPACINGS,
   analyserDownloaded,
   analyserHeld,
   analyserTimes,
-  fontSize,
-  fontSample,
   justify,
   language,
   languageName,
-  lineSpacing,
   markUnknown, showLastSeen,
-  modal,
+  closeSettings,
+  settingsFromPractice,
   toolbarBottom,
   verticalText,
   type AnalyserState,
   type AnalyserTiming,
   type Justify,
-  type LineSpacing,
 } from '../state';
 import { CARD_COUNTS, practiceCards, practiceDirection, practiceSentence, practiceSetsLevel, type Direction } from '../../practice/settings';
+import { LineSpacingChoice, TextSize } from './AppearanceControls';
 import { CorrectionSettings } from './CorrectionSettings';
 import { LanguageSelect } from './Header';
 import { Modal } from './Modal';
@@ -36,12 +31,6 @@ import { WordLevelSettings } from './WordLevelSettings';
 
 /** How long "Saved" shows beside a dictionary field after a change. */
 const SAVED_SHOWN_MS = 2000;
-
-const LINE_SPACING_OPTIONS: { value: LineSpacing; label: string }[] = [
-  { value: 'tight', label: 'Tight' },
-  { value: 'normal', label: 'Normal' },
-  { value: 'loose', label: 'Loose' },
-];
 
 const JUSTIFY_OPTIONS: { value: Justify; label: string }[] = [
   { value: 'auto', label: 'Automatic' },
@@ -53,11 +42,13 @@ const JUSTIFY_OPTIONS: { value: Justify; label: string }[] = [
 export function SettingsModal() {
   const book = reader.book.value;
   return (
-    <Modal title="Settings" class="settings-content" onClose={() => (modal.value = null)}>
+    <Modal title="Settings" class="settings-content" onClose={closeSettings}>
+      {/* The book's language is set here only (no longer in the toolbar's More menu): first while a book is open. */}
+      {book && <LanguageSection book />}
       <SettingsSection title="Appearance">
         <ThemeChoice />
         <TextSize />
-        <SegmentedChoice label="Line spacing" options={LINE_SPACING_OPTIONS} value={lineSpacing.value} onChange={(v) => (lineSpacing.value = v)} />
+        <LineSpacingChoice />
         <SegmentedChoice
           label="Justify text"
           options={JUSTIFY_OPTIONS}
@@ -88,28 +79,35 @@ export function SettingsModal() {
           label="Toolbar at the bottom"
           checked={toolbarBottom.value}
           onChange={(on) => (toolbarBottom.value = on)}
-          hint="On a phone, puts Contents, Mark known, Review, Vocab and More within thumb reach."
+          hint="On a phone, puts Contents, Text, Review, Vocab and More within thumb reach."
         />
       </SettingsSection>
       <WordLevelSettings />
       <PracticeSettings />
-      <SettingsSection title={book ? 'This book' : 'Default language'}>
-        <div class="setting-row">
-          <label class="setting-label" for="settings-lang">
-            {book ? 'Book language' : 'Default book language'}
-          </label>
-          <LanguageSelect id="settings-lang" class="settings-select" />
-          <p class="setting-hint">
-            {book
-              ? 'Controls how words are split, which dictionary is used, and which vocabulary list your words are saved to. Remembered for this book.'
-              : 'Used when opening a book that does not specify its language.'}
-          </p>
-        </div>
-      </SettingsSection>
+      {!book && <LanguageSection book={false} />}
       <AnalyserSettings />
       <CorrectionSettings />
       <DictionarySettings key={language.value} languageCode={language.value} languageName={languageName(language.value)} />
     </Modal>
+  );
+}
+
+/** "This book" with the book's language while a book is open; else the language for books that do not name theirs. */
+function LanguageSection({ book }: { book: boolean }) {
+  return (
+    <SettingsSection title={book ? 'This book' : 'Default language'}>
+      <div class="setting-row">
+        <label class="setting-label" for="settings-lang">
+          {book ? 'Book language' : 'Default book language'}
+        </label>
+        <LanguageSelect id="settings-lang" class="settings-select" />
+        <p class="setting-hint">
+          {book
+            ? 'Controls how words are split, which dictionary is used, and which vocabulary list your words are saved to. Remembered for this book.'
+            : 'Used when opening a book that does not specify its language.'}
+        </p>
+      </div>
+    </SettingsSection>
   );
 }
 
@@ -123,8 +121,13 @@ const CARD_OPTIONS = CARD_COUNTS.map((n) => ({ value: String(n), label: String(n
 
 /** Practice with cards (story 22.1). Placeholder text, for the writer's review. */
 function PracticeSettings() {
+  const section = useRef<HTMLElement>(null);
+  // Opened from the practice dialog: this section at the top.
+  useEffect(() => {
+    if (settingsFromPractice.value) section.current?.scrollIntoView?.({ block: 'start' });
+  }, []);
   return (
-    <SettingsSection title="Practice">
+    <SettingsSection title="Practice" sectionRef={section}>
       <SegmentedChoice label="Direction" options={DIRECTION_OPTIONS} value={practiceDirection.value} onChange={(v) => (practiceDirection.value = v)} stacked />
       <SwitchRow
         label="Sentence on cards"
@@ -144,10 +147,10 @@ function PracticeSettings() {
 }
 
 /** A titled group of settings. */
-function SettingsSection({ title, children }: { title: string; children: ComponentChildren }) {
+function SettingsSection({ title, children, sectionRef }: { title: string; children: ComponentChildren; sectionRef?: Ref<HTMLElement> }) {
   const id = useId();
   return (
-    <section class="settings-section" aria-labelledby={id}>
+    <section class="settings-section" aria-labelledby={id} ref={sectionRef}>
       <h3 id={id}>{title}</h3>
       {children}
     </section>
@@ -192,60 +195,6 @@ export function SwitchRow(props: {
       )}
       {details}
     </div>
-  );
-}
-
-/** "A−", the size, "A+", and under them a sample sentence set as the book is. */
-function TextSize() {
-  const id = useId();
-  const sample = fontSample(language.value);
-  const size = fontSize.value;
-  const step = (by: number) => (fontSize.value = Math.min(FONT_SIZE.max, Math.max(FONT_SIZE.min, size + by)));
-  return (
-    <div class="setting-row setting-text-size" role="group" aria-labelledby={`${id}-label`}>
-      <span id={`${id}-label`} class="setting-label">
-        Text size
-      </span>
-      <div class="settings-stepper">
-        <button type="button" class="btn-secondary" aria-label="Smaller text" disabled={size <= FONT_SIZE.min} onClick={() => step(-1)}>
-          A−
-        </button>
-        <output class="settings-stepper-value" aria-live="polite" aria-label={`Text size ${size}`}>
-          {size}
-        </output>
-        <button type="button" class="btn-secondary settings-stepper-larger" aria-label="Larger text" disabled={size >= FONT_SIZE.max} onClick={() => step(1)}>
-          A+
-        </button>
-      </div>
-      <FontPreview text={sample.text} lang={sample.lang} dir={sample.dir} />
-    </div>
-  );
-}
-
-/** The sample sentence set as the book is: the book's own stylesheet in a shadow root, with the reader's size and line spacing. */
-function FontPreview({ text, lang, dir }: { text: string; lang: string; dir: 'ltr' | 'rtl' }) {
-  const host = useRef<HTMLDivElement>(null);
-  const view = useRef<SectionView | null>(null);
-  useLayoutEffect(() => {
-    view.current ??= createSectionView(host.current!);
-    const { content } = view.current;
-    content.lang = lang;
-    content.dir = dir;
-    // One sentence, ragged: broken at spaces, never inside a word, and no wide gaps from justifying two lines.
-    content.style.setProperty('hyphens', 'manual');
-    content.style.setProperty('-webkit-hyphens', 'manual');
-    content.style.setProperty('--book-align', 'start');
-    const p = content.ownerDocument.createElement('p');
-    p.textContent = text;
-    content.replaceChildren(p);
-  }, [text, lang, dir]);
-  return (
-    <div
-      ref={host}
-      class="font-preview"
-      data-preview=""
-      style={{ '--hl-font-size': `${fontSize.value}px`, '--hl-line-factor': String(LINE_SPACINGS[lineSpacing.value]) }}
-    />
   );
 }
 

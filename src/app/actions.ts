@@ -10,6 +10,7 @@ import type { Book, Level } from '../types';
 import { clearBook, loadBook, saveBook, saveBookPosition } from '../vocab/db';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { offerAnalyser } from './analysers';
+import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
 import { sentenceAround } from './sentence';
 import { formatCount } from './format';
@@ -50,6 +51,20 @@ export const reader = createReader({
     showNotice(label ? `Moved to “${label}”` : `Moved to the ${dir === 1 ? 'next' : 'previous'} ${sectionNoun(reader.book.value)}`),
   textLengths: textLengthStore,
   levels,
+});
+
+// ─── The backup reminder (backup-reminder.ts) ────────────────────────
+
+/** Not while a dialog is open or during review. */
+const reminderBusy = () => modal.value !== null || reader.review?.active?.value === true;
+/** The backup code is fetched with the vocabulary panel's; the reminder's button fetches it if needed. */
+const backUpNow = () => void import('./backup').then((m) => m.downloadBackup());
+vocabulary.subscribe(({ entries }) => countChanges(entries.length, reminderBusy, backUpNow));
+// A reminder held back by a dialog or review comes when both are over.
+effect(() => {
+  void modal.value;
+  void reader.review?.active?.value;
+  untracked(() => remindIfDue(reminderBusy, backUpNow));
 });
 
 // When the shown language's analyser is loaded or unloaded, split the shown section again in place.

@@ -108,7 +108,8 @@ const CATALOG = [
   ['review', 'review', BOTH, 'Review mode: a word in focus and the review bar.'],
   ['review-popup', 'review-popup', BOTH, 'Review mode with the definition popup of the focused word.'],
   ['review-buttons', 'review-buttons', ['phone'], "The review bar's buttons, cropped to the bottom bar."],
-  ['toast-undo', 'toast-undo', BOTH, 'The undo toast after "Mark known".'],
+  ['toast-undo', 'toast-undo', BOTH, 'The undo toast after "Mark known" (the K key).'],
+  ['toast-backup', 'toast-backup', BOTH, 'The backup reminder, after 200 words were changed since the last backup.'],
   ['toast-notice', 'toast-notice', BOTH, 'A notice: review moved into the next chapter.'],
   ['toast-error', 'toast-error', BOTH, 'An error: a file that is not an epub was chosen.'],
   ['ja-horizontal', 'ja-horizontal', BOTH, 'Japanese, read horizontally.'],
@@ -130,6 +131,7 @@ const CATALOG = [
   ['toolbar-bottom', 'toolbar-bottom', ['phone'], 'Reading with "Toolbar at the bottom" on: the toolbar under the counts.'],
   ['toolbar-bottom-menu', 'toolbar-bottom-menu', ['phone'], 'The same, with the More menu opened upward.'],
   ['toolbar-bottom-popup', 'toolbar-bottom-popup', ['phone'], 'The same, with the definition sheet above the bars.'],
+  ['toolbar-bottom-aa', 'toolbar-bottom-aa', ['phone'], 'The same, with the Text (Aa) sheet open above the toolbar.'],
   ['levels-settings', 'levels-settings', BOTH, 'Settings → Word levels with the default levels.'],
   ['levels-settings-four', 'levels-settings-four', BOTH, 'Word levels with four levels: unknown underlined, Learning tinted, "Useful nouns" in a custom colour as coloured text, known plain.'],
   ['levels-reading', 'levels-reading', BOTH, 'Reading with those four levels, words at each of them.'],
@@ -146,6 +148,11 @@ const CATALOG = [
   ['practice-revealed', 'practice-revealed', BOTH, 'Practice: the same card revealed, with the two answer buttons.'],
   ['practice-reverse', 'practice-reverse', BOTH, 'Practice: a card meaning first, the word hidden in the definitions.'],
   ['practice-end', 'practice-end', BOTH, "Practice: the session's end."],
+  ['aa-sheet', 'aa-sheet', BOTH, "The toolbar's Text (Aa) sheet open: text size, colour scheme, line spacing, the page behind it."],
+  ['aa-sheet-changed', 'aa-sheet-changed', BOTH, 'The same after two steps larger and Sepia: the page behind changed while the sheet is open.'],
+  ['start-links', 'start-links', BOTH, "The start screen's Vocabulary and Practice links."],
+  ['start-vocab', 'start-vocab', BOTH, 'The vocabulary panel opened from the start screen, no book open.'],
+  ['start-practice', 'start-practice', BOTH, 'Practice opened from the start screen, no book open.'],
 ];
 const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
 
@@ -657,15 +664,21 @@ const SCENES = [
   },
   {
     name: 'toasts',
-    keys: ['toast-undo', 'toast-error', 'toast-notice'],
+    keys: ['toast-undo', 'toast-backup', 'toast-error', 'toast-notice'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await ctx.chapterTop();
-      await page.clickButton('Mark known', { within: '.reader-toolbar' });
+      // Mark known is the K key and the vocabulary panel's foot; no longer in the toolbar.
+      await page.key('k');
       await page.waitFor(() => document.querySelector('.undo-toast .toast-message'), { message: 'the undo toast' });
       await ctx.capture('toast-undo');
       await page.clickButton('Undo', { within: '.toast-area' });
-      await page.waitFor(() => !document.querySelector('.undo-toast'), { message: 'the undo toast gone' });
+      await page.waitFor(() => !document.querySelector('.undo-toast:not(.action-toast)'), { message: 'the undo toast gone' });
+      // Marking a chapter known changes some hundred words: past 200 since the last backup, the reminder comes.
+      if (await page.evaluate(() => document.querySelector('.action-toast') !== null)) {
+        await ctx.capture('toast-backup', { quick: true });
+        await page.clickButton('Dismiss', { within: '.action-toast' });
+      } else ctx.skip('toast-backup', 'fewer than 200 words were changed in this run');
 
       await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.notAnEpub]);
       await page.waitFor(() => document.querySelector('.error-toast'), { message: 'the error toast' });
@@ -841,7 +854,7 @@ const SCENES = [
   },
   {
     name: 'toolbar-bottom',
-    keys: ['toolbar-bottom', 'toolbar-bottom-menu', 'toolbar-bottom-popup'],
+    keys: ['toolbar-bottom', 'toolbar-bottom-menu', 'toolbar-bottom-popup', 'toolbar-bottom-aa'],
     sizes: ['phone'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
@@ -861,6 +874,10 @@ const SCENES = [
           await ctx.capture('toolbar-bottom-popup', { note: `"${word}"` });
           await closePopup(page);
         } else ctx.skip('toolbar-bottom-popup', 'none of the words tried is in this chapter');
+        await page.clickButton('Text', { within: '.reader-toolbar' });
+        await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet open' });
+        await ctx.capture('toolbar-bottom-aa');
+        await page.key('Escape');
       } finally {
         await setSwitch(page, 'Toolbar at the bottom', false);
       }
@@ -988,6 +1005,57 @@ const SCENES = [
         s.scrollTop = (s.scrollHeight - s.clientHeight) * 0.3;
       });
       await ctx.capture('bottom-bar-320');
+    },
+  },
+  {
+    name: 'aa-sheet',
+    keys: ['aa-sheet', 'aa-sheet-changed'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await ctx.chapterTop();
+      await page.clickButton('Text', { within: '.reader-toolbar' });
+      await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet open' });
+      await ctx.capture('aa-sheet', { note: ctx.chapterNote() });
+      const theme = await page.evaluate(() => localStorage.getItem('hilight-theme') ?? 'system');
+      await page.clickButton('Larger text', { within: '#text-sheet' });
+      await page.clickButton('Larger text', { within: '#text-sheet' });
+      const sepia = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('#text-sheet .settings-segment')].find((l) => l.textContent.includes('Sepia'))));
+      await page.click(sepia.x, sepia.y);
+      await pause(page, 300);
+      await ctx.capture('aa-sheet-changed', { note: 'two steps larger, Sepia' });
+      // Back as it was.
+      await page.clickButton('Smaller text', { within: '#text-sheet' });
+      await page.clickButton('Smaller text', { within: '#text-sheet' });
+      const name = { system: 'System', light: 'Light', sepia: 'Sepia', dark: 'Dark' }[theme] ?? 'System';
+      const back = await page.evaluate((n) => window.__e2e.rect([...document.querySelectorAll('#text-sheet .settings-segment')].find((l) => l.textContent.includes(n))), name);
+      await page.click(back.x, back.y);
+      await page.key('Escape');
+      await page.waitFor(() => !document.querySelector('#text-sheet.open'), { message: 'the Text sheet closed' });
+    },
+  },
+  {
+    name: 'start-links',
+    keys: ['start-links', 'start-vocab', 'start-practice'],
+    async run(page, ctx) {
+      if (ctx.current !== null) {
+        await openMenuItem(page, 'Close book');
+        ctx.current = null;
+      }
+      await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .upload-links'), { message: 'the start screen with its links' });
+      await page.evaluate(() => document.querySelector('.upload-links').scrollIntoView({ block: 'center' }));
+      await ctx.capture('start-links');
+      await page.clickButton('Vocabulary', { within: '#upload-area' });
+      await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel open' });
+      await pause(page, 400);
+      await ctx.capture('start-vocab');
+      await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
+      await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel closed' });
+      await pause(page, 300);
+      await page.clickButton('Practice', { within: '#upload-area' });
+      await page.waitFor(() => document.querySelector('dialog[open]'), { message: 'the practice dialog open' });
+      await ctx.capture('start-practice');
+      await page.key('Escape');
+      await page.waitFor(() => !document.querySelector('dialog[open]'), { message: 'the practice dialog closed' });
     },
   },
 ];

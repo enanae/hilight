@@ -18,7 +18,7 @@ export async function keyboardToolbarContentsAndReview(ctx) {
   }
   assert.ok(reached, `Shift+Tab reaches the Contents button (focus is on ${await activeId(page)})`);
   await page.key('Tab');
-  assert.equal(await activeId(page), 'btn-mark-known', 'Tab moves along the toolbar');
+  assert.equal(await activeId(page), 'btn-text', 'Tab moves along the toolbar');
   await page.key('Tab', { shift: true });
   assert.equal(await activeId(page), 'btn-toc');
 
@@ -34,8 +34,8 @@ export async function keyboardToolbarContentsAndReview(ctx) {
   await page.key('t');
   await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: '"t" closed the contents' });
 
-  // Focus away from the buttons (a click on the count bar), then Tab starts review and 3 grades the word in focus.
-  const bar = await page.evaluate(() => window.__e2e.rect(document.querySelector('#bottom-bar .stat-level[data-level="0"]')));
+  // Focus away from the buttons (a click on the count bar's key hints; the counts are buttons), then Tab starts review and 3 grades the word in focus.
+  const bar = await page.evaluate(() => window.__e2e.rect(document.querySelector('#bottom-bar .bottom-bar-hints')));
   await page.click(bar.x, bar.y);
   await page.key('Tab');
   const focused = await page.waitFor(() => {

@@ -17,7 +17,7 @@ vi.mock('../src/app/actions', async () => {
       partLabel: signal(null),
       rtl: signal(false),
       counts: signal({ 0: 1, 1: 0, 2: 0 }),
-      review: { active: signal(false), focusMoved: signal<HTMLElement | null>(null) },
+      review: { active: signal(false), focusMoved: signal<HTMLElement | null>(null), includeKnown: signal(false), toggleFilter: vi.fn() },
       reviewMove: vi.fn(async () => {}),
     },
     wordPieces: (span: HTMLElement) => [span],

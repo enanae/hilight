@@ -69,7 +69,8 @@ export async function uploadScreenThenBook(ctx) {
     upload: window.__e2e.visible(document.querySelector('#upload-area')),
     words: window.__e2e.words().length,
     text: window.__e2e.content().textContent.includes('Marta vivía en una casa pequeña'),
-    toolbar: ['Contents', 'Mark known', 'Review', 'Vocab'].every((name) => window.__e2e.button(name, '.reader-toolbar') !== null),
+    toolbar: ['Contents', 'Text', 'Review', 'Vocab'].every((name) => window.__e2e.button(name, '.reader-toolbar') !== null)
+      && window.__e2e.button('Mark known', '.reader-toolbar') === null,
     bar: window.__e2e.visible(document.querySelector('#bottom-bar')),
     counts: window.__e2e.counts(),
   }));
@@ -232,7 +233,8 @@ export async function markKnownMarksOnlyTheChapterOnScreen(ctx) {
     }, ONLY_IN_CHAPTER_TWO, ONLY_IN_CHAPTER_THREE);
   const before = await snapshot();
 
-  await page.clickButton('Mark known', { within: '.reader-toolbar' });
+  // Mark known is on the K key (and at the foot of the vocabulary panel), no longer in the toolbar.
+  await page.key('k');
   const toast = await page.waitFor(() => document.querySelector('.undo-toast .toast-message')?.textContent ?? null, { message: 'the undo toast' });
   const after = await snapshot();
   assert.match(toast, /^Marked \d+ words? as known/, `the toast says how many words were marked: "${toast}"`);

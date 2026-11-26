@@ -1,6 +1,5 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { NameCandidate } from '../../text/names';
 import type { Book } from '../../types';
 import { reader } from '../actions';
 import {
@@ -12,7 +11,8 @@ import {
   takeShowCorrections,
   type Correction,
 } from '../corrections';
-import { canSuggestNames, suggestNames, suggestsNames } from '../names';
+import { canSuggestNames, suggestsNames } from '../names';
+import { nameSearchOf, rejectName, startNameSearch } from '../name-search';
 import { language } from '../state';
 
 /**
@@ -77,51 +77,35 @@ const SHOWN = 30;
 /** How long the list's buttons stay disabled after an answer. */
 const ANSWER_REST_MS = 400;
 
-/** The last search's result and the names the reader said are not names, kept for the session so closing Settings loses neither. */
-let lastSearch: { book: Book; lang: string; names: NameCandidate[]; rejected: Set<string> } | null = null;
-
-type Search = { kind: 'idle' } | { kind: 'running'; progress: number } | { kind: 'done'; names: NameCandidate[]; rejected: Set<string> };
-
-/** "Find names in this book", then the likely names, each to confirm as a name (one word, not vocabulary) or dismiss. */
+/** "Find names in this book", then the likely names, each to confirm as a name (one word, not vocabulary) or dismiss. The search is shared with the vocabulary panel (names.ts). */
 function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
-  const kept = lastSearch?.book === book && lastSearch.lang === lang ? lastSearch : null;
-  const [search, setSearch] = useState<Search>(kept ? { kind: 'done', names: kept.names, rejected: kept.rejected } : { kind: 'idle' });
-  const controller = useRef<AbortController | null>(null);
+  const search = nameSearchOf(book, lang);
   // Set for a moment after an answer: the next row moves up under the finger, and a second tap must not answer it.
   const [resting, setResting] = useState(false);
   // Said to a screen reader when the search starts and ends, not at every percent.
   const [announcement, setAnnouncement] = useState('');
+  const previous = useRef(search.kind);
 
-  useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => {
     if (!resting) return;
     const timer = setTimeout(() => setResting(false), ANSWER_REST_MS);
     return () => clearTimeout(timer);
   }, [resting]);
+  useEffect(() => {
+    const was = previous.current;
+    previous.current = search.kind;
+    if (search.kind === 'running' && was !== 'running') setAnnouncement('Looking through the book for names');
+    else if (search.kind === 'done' && was === 'running') {
+      const n = search.names.length;
+      setAnnouncement(n === 0 ? 'No likely names found' : `Found ${n} likely name${n === 1 ? '' : 's'}`);
+    } else if (search.kind === 'idle' && was === 'running') setAnnouncement('Stopped searching for names.');
+  }, [search.kind]);
 
   if (!canSuggestNames(lang)) {
     return <p class="hint">Turn on Chinese word data above first so the app can scan this book for names.</p>;
   }
 
-  function start(): void {
-    controller.current?.abort();
-    const current = new AbortController();
-    controller.current = current;
-    setSearch({ kind: 'running', progress: 0 });
-    setAnnouncement('Looking through the book for names');
-    suggestNames(book, lang, (progress) => !current.signal.aborted && setSearch({ kind: 'running', progress }), current.signal)
-      .then((names) => {
-        if (current.signal.aborted) return;
-        lastSearch = { book, lang, names, rejected: new Set() };
-        setSearch({ kind: 'done', names, rejected: lastSearch.rejected });
-        setAnnouncement(names.length === 0 ? 'No likely names found' : `Found ${names.length} likely name${names.length === 1 ? '' : 's'}`);
-      })
-      .catch(() => {
-        if (current.signal.aborted) return;
-        setSearch({ kind: 'idle' });
-        setAnnouncement('Stopped searching for names.');
-      });
-  }
+  const start = () => startNameSearch(book, lang);
 
   // The region stays in place whatever is shown before it, so that a change of its text is announced.
   const withAnnouncement = (shown: ComponentChildren) => (
@@ -152,9 +136,7 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
 
   function reject(text: string): void {
     if (resting) return;
-    const next = new Set(rejected).add(text);
-    if (lastSearch?.rejected === rejected) lastSearch.rejected = next;
-    setSearch({ kind: 'done', names, rejected: next });
+    rejectName(book, lang, text);
     setResting(true);
   }
 

@@ -3,7 +3,7 @@ import { useState } from 'preact/hooks';
 import { isDefaultLevels, STYLE_WORDS, readerLevels, type LevelConfig } from '../../levels/config';
 import { KNOWN, UNKNOWN, type Level } from '../../types';
 import { openBookFile } from '../actions';
-import { levels } from '../state';
+import { levels, modal, openVocabulary } from '../state';
 import { LevelMark, levelWord } from './LevelMark';
 
 /**
@@ -68,6 +68,16 @@ export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): 
           <a href="https://www.gutenberg.org/browse/languages/" target="_blank" rel="noopener">
             Project Gutenberg
           </a>
+        </p>
+        {/* Saved words and practice need no book. Placeholder text, for the writer's review. */}
+        <p class="upload-links">
+          <button type="button" class="upload-link" aria-controls="vocab-panel" onClick={() => openVocabulary('all')}>
+            Vocabulary
+          </button>
+          <span aria-hidden="true"> · </span>
+          <button type="button" class="upload-link" onClick={() => (modal.value = 'practice')}>
+            Practice
+          </button>
         </p>
       </div>
     </div>

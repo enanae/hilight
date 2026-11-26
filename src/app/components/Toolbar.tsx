@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { sectionNoun } from '../../reader/reader';
-import { closeBook, markChapterKnown, reader, toggleFocusMode } from '../actions';
+import { closeBook, reader, toggleFocusMode } from '../actions';
 import { focusMode, levels, markUnknown, modal, panel, referenceOpen, togglePanel } from '../state';
 import { levelWord, listOf } from './LevelMark';
-import { LanguageSelect } from './Header';
 import { Icon } from './Icon';
+import { TextButton } from './TextSheet';
 
 /**
  * The reader's toolbar: contents, title, section actions and the overflow
@@ -14,9 +13,6 @@ import { Icon } from './Icon';
 export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuWrap = useRef<HTMLDivElement>(null);
-  const noun = sectionNoun(reader.book.value);
-  const chapter = reader.partLabel.value;
-  const chapterName = chapter ? `“${chapter}”` : `this ${noun}`;
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -58,16 +54,8 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
       </span>
       <div class="toolbar-end">
       <div class="toolbar-group toolbar-actions">
-        <button
-          type="button"
-          id="btn-mark-known"
-          class="toolbar-btn"
-          title={`Mark all unknown words in ${chapterName} as known (K)`}
-          aria-label="Mark known"
-          onClick={() => markChapterKnown()}
-        >
-          <Icon name="mark-known" /><span class="btn-label">Mark known</span>
-        </button>
+        {/* Mark known is in the vocabulary panel and on the K key; its place here is the text sheet's. */}
+        <TextButton />
         <button type="button" id="btn-review" class="toolbar-btn" title={`Step through ${listOf(levels.value.slice(0, -1).map((level) => levelWord(levels.value, level.id)))} words one by one (Tab)`} aria-label="Review"
           onClick={(event) => {
             // Review moves a ring over the words with Tab. Pressed from the keyboard, the button would keep Tab for itself.
@@ -104,10 +92,6 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           <Icon name="more" /><span class="btn-label">More</span>
         </button>
         <div id="overflow-menu" class={menuOpen ? 'overflow-menu open' : 'overflow-menu'}>
-          <label class="overflow-item overflow-language" title="Change the language used for this book">
-            <Icon name="language" />
-            <LanguageSelect id="overflow-lang" />
-          </label>
           <button type="button" id="btn-help" class="overflow-item" title="How to read, review, and use shortcuts (?)" onClick={item(() => (modal.value = 'help'))}>
             <Icon name="help" /> Help
           </button>

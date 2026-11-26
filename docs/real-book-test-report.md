@@ -1190,6 +1190,49 @@ Found right as they are: the chapter list (2 taps), search, filters and a word's
 
 The toolbar would then read: Contents, title, Aa, Review, Vocab, More. More would hold Help, Reference, Focus, Underline unknown words, Settings, Open book, Close book.
 
+Supplement, same day, after every button, field, list and link in the interface was listed (about 127 in 22 files, plus the keyboard shortcuts). Three more proposals, not yet approved:
+
+| Function | Now | Proposed |
+|---|---|---|
+| Review: all words, or only words not yet known | The A key only, so not reachable on a phone | A control in the review bar beside Exit |
+| Scan the book for names | Settings, Word corrections, scan (3 taps or more); the Vocabulary panel only points there | Run it from the Vocabulary panel |
+| Practice settings | Settings only, while practice starts from the Vocabulary panel | A link from the practice start screen, or the settings shown there |
+
+Also keyboard-only: Space in review repeats the last grade (minor). Everything else was found reachable in a number of taps that fits how rarely it is used: corrections and names lists, word data per language, the dictionary link, word levels, the reference pane (desktop only), the vocabulary list's groups and word detail, sentence translation, the popup's handle and retry, toasts, and the practice view's own controls.
+
+### Planned sprint 23: the app answers at once, also while it loads (requested 2026-11-26)
+
+From the owner: the app needs to be responsive, especially while things load. Read here as: every tap gets a visible answer within a tenth of a second, a wait shows what is being waited for, and nothing on screen jumps when the wait ends. If the owner also meant layout at sizes between phone and desktop, that is story 23.7.
+
+What the app shows today while it waits: a spinner over the page when a book opens or a chapter changes; the words "Looking up…" in the popup and on practice cards; "Loading definition…" in the vocabulary detail; a percentage for word data. Nothing is shown while the app itself starts, while the last book is restored, while a dialog's code is fetched on first use, while the vocabulary panel builds its list, or while a backup is read.
+
+| Story | Points | Done when |
+|---|---|---|
+| 23.1 Measure first: a browser test run on a slowed connection and processor (4x slower processor, slow 4G, and offline with the cache) that records, for each wait, how long until something shows and how far the layout shifts | 2 | A table of every wait with its two numbers, before any change. |
+| 23.2 Start: the page's frame (header, the book's title once known, the bars) shows from the first paint; restoring the last book shows the book's title and "opening" in place of the start screen flashing first | 2 | No start screen shown to a reader who has a book open; nothing moves when the text arrives. |
+| 23.3 Opening a book and changing chapter: the spinner appears only after 200 ms, the old chapter stays readable and dimmed until the new one is ready, and a large book shows progress in steps (unpacking, reading, marking words) | 3 | A chapter change under 200 ms shows no spinner at all; a 30,000-word section shows progress. |
+| 23.4 Pressed states: every button, word and row answers a press at once, also when the result takes time (Mark known on a long chapter, Start in practice, the name scan, restore from a backup); a second press during the wait does nothing | 2 | No control can be pressed twice into the same action; each shows it is working. |
+| 23.5 Placeholders in place of words: the popup, vocabulary detail and practice card reserve the room their content will take and show grey lines there, so the sheet does not change height when the definition arrives | 2 | The popup's height changes by no more than one line between waiting and done, for a typical entry. |
+| 23.6 Code fetched on first use (Settings, Help, Practice, the word analysers): fetched in the background after start, so the first tap opens at once; when it is not there yet the dialog's frame opens with a placeholder | 1 | First open of each dialog under 100 ms on the slowed run, or a frame shown. |
+| 23.7 Sizes in between: the toolbar, bottom bar, panels and dialogs at 600 to 1023 px (tablets, a phone on its side, a narrow desktop window), and a phone on its side with the keyboard open | 2 | Screenshots at 667x375, 768x1024 and 900x700 show nothing cut off, overlapping or wrapping badly. |
+| 23.8 Slow or missing network: a lookup that takes more than 5 s says so and offers to keep waiting or stop; offline is said once, plainly, with what still works | 1 | Covered by a browser test with the network cut mid-lookup. |
+
+15 points. Reduced motion is respected throughout: placeholders do not pulse and nothing slides for a reader who asked for less motion. New wording (the "opening" line, the progress steps, the slow-lookup message) is placeholder text for the writer.
+
+### Planned: mark a word from the keyboard while its definition is open (requested 2026-11-26)
+
+From the owner: after a long click to get a definition, pressing 2 or 3 should mark the word without moving the mouse. And for a reader who knows most words, review "sometimes makes them jump many paragraphs", while a reader with many unknown words wants to keep going along the text. So marking and moving become separate keys.
+
+| Story | Points | Done when |
+|---|---|---|
+| P.1 With the popup open, a level digit (1 to 6, following the reader's levels) sets that word's level and closes the popup; the page does not move. Escape closes without marking | 2 | Works after a long click with the mouse left where it is. |
+| P.2 With the popup open, the forward arrow or N opens the definition of the next word not yet marked after this one; the back arrow or P the previous one. Arrow directions follow vertical and right-to-left text as in review | 3 | Starts from the clicked word, not from the top of the page. |
+| P.3 Shift with a digit marks the word and goes on to the next one in one press | 1 | |
+| P.4 No scrolling on the first press: when the next word is off screen, the popup says so, and a second press of the same key goes there | 2 | The page never scrolls by more than the reader asked for with one key. |
+| P.5 Help and the shortcut table list the new keys; the wording is placeholder text for the writer | 1 | |
+
+9 points. Tab is not used for any of this (see the Safari defect: Tab goes to the address bar there). Today most keys close the popup, so the digits and arrows are handled before that rule.
+
 ### Later: one visual language for every element (requested 2026-11-26)
 
 The owner likes the drawn icons and finds the other elements on the page (dropdown menus, text fields, selects, and similar) cheap and placeholder-like next to them. The icons set the standard; everything else is brought up to it.
@@ -1323,3 +1366,23 @@ The three open questions, as far as building it answers them (no reader has used
 1. Whether a correct answer should move a word toward known by itself: it stays off by default. A word reaches the last box after about two months of correct answers (1 + 3 + 7 + 16 + 35 days), so with the setting on, few words would change for a long time; with it off, a word practised to the last box still carries its Learning mark in the book. That disagreement is the reason to ask readers.
 2. Whether sentences from the book spoil the answer: in the word-first direction the rest of the sentence is a clue to the meaning, which is the point of context but makes "knew it" easier to claim; in the meaning-first direction the word is blanked, and that sentence is the only thing that names the form asked for. Headings and short sentences give less away than prose. Not measured.
 3. Whether practice belongs in the vocabulary panel or the toolbar: it does not use the panel's filters, search or list, and it takes two taps (Vocab, then Practice). The panel was the cheapest place for a prototype. If readers practise daily, a place in the toolbar's More menu would be one tap fewer without crowding the bar.
+
+## Placement changes result (2026-11-26)
+
+Built as planned under "Planned: where each function sits", with the three supplement items. All new text is placeholder text for the writer.
+
+| Change | Result |
+|---|---|
+| Mark known | Out of the toolbar and out of the bottom bar's key hints. It stays on the K key, at the foot of the vocabulary panel, with its undo. |
+| Text (Aa) | In Mark known's place. "Aa" in the book's typeface reads better at 20 px than a drawn icon would, so no icon was added. It opens a card under the button on wider screens and a sheet at the bottom of a phone screen (above the toolbar when the toolbar is at the bottom), with text size, colour scheme and line spacing, the same controls and settings as in Settings (now in `AppearanceControls.tsx`). No backdrop; Escape, a click outside or the button closes it. |
+| Bottom bar | Each count opens the vocabulary panel at its level, the saved count at All, the position opens Contents. They look as before; on a touch screen each answers over 44 px without a taller bar. The panel's level filter is now a signal in `state.ts`. |
+| Book language | Only in Settings, under "This book", which comes first while a book is open. Changing it works as before. |
+| Start screen | "Vocabulary" and "Practice" links. Without a book the panel leaves out "In this book" and the Mark known button; practice uses the stored language. |
+| Backup reminder | After 200 words saved or changed since the last backup, one message with "Back up". Kept in localStorage (`hilight-backup-reminder`); not while a dialog is open or during review; a backup starts the count again. Marking a chapter known reaches 200 at once. |
+| Review filter | "All words" before the exit cross, boxed while on (the A key). With six levels at 375 px the first row still fits; the chapter name is cut to its first letter. |
+| Name search | The vocabulary panel's "Find names in this book" runs the search there with its progress; the result ("Check 3 likely names") opens Settings → Word corrections, which shows the same search. Without the Chinese word data it opens Settings as before. |
+| Practice settings | A "Practice settings" link on the practice start screen opens Settings at Practice; closing Settings goes back to practice. |
+
+1,063 unit tests and 35 browser tests pass.
+
+Open points: the saved count opens the panel with "In this book" on, so it lists the book's words rather than the saved list; the touch area of a count reaches about 15 px into the page above the bar; the name search now goes on when Settings is closed, where before closing Settings stopped it.

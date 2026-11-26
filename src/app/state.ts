@@ -8,7 +8,7 @@ import { languageOfScript } from '../text/script';
 import type { Encounter } from './encounters';
 import { onStorageProblem, readStored, writeStored, type StorageProblem } from '../storage';
 import { LEVELS_KEY, parseLevels, type LevelConfig } from '../levels/config';
-import type { Book, DictionaryEntry, LookupResult } from '../types';
+import type { Book, DictionaryEntry, Level, LookupResult } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
 
 export const LANGUAGES = [
@@ -342,6 +342,34 @@ export const referenceOpen = signal(false);
 
 export function togglePanel(which: 'toc' | 'vocab'): void {
   panel.value = panel.value === which ? null : which;
+}
+
+/** Settings opened from the practice dialog: shown at its Practice section, and closing it goes back to practice. */
+export const settingsFromPractice = signal(false);
+
+export function openPracticeSettings(): void {
+  settingsFromPractice.value = true;
+  modal.value = 'settings';
+}
+
+// Settings closed some other way (Escape, another dialog): the next opening is an ordinary one.
+effect(() => {
+  if (modal.value !== 'settings') settingsFromPractice.value = false;
+});
+
+/** Close Settings, back to the practice dialog when it was opened from there. */
+export function closeSettings(): void {
+  modal.value = settingsFromPractice.value ? 'practice' : null;
+  settingsFromPractice.value = false;
+}
+
+/** The vocabulary panel's level filter: 'all' or a level's id. Kept here so that the bottom bar's counts can open the panel filtered. */
+export const vocabFilter = signal<'all' | Level>('all');
+
+/** Open the vocabulary panel showing one level's words, or all of them. */
+export function openVocabulary(filter: 'all' | Level = 'all'): void {
+  vocabFilter.value = filter;
+  panel.value = 'vocab';
 }
 
 // ─── Definition popup ────────────────────────────────────────────────

@@ -3,7 +3,7 @@ import type { ReadonlySignal, Signal } from '@preact/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reader } from '../src/app/actions';
 import { VocabPanel } from '../src/app/components/VocabPanel';
-import { language, levels, modal, panel, toasts, wordSplitting } from '../src/app/state';
+import { language, levels, modal, panel, toasts, vocabFilter, wordSplitting } from '../src/app/state';
 import { DEFAULT_LEVELS, parseLevels } from '../src/levels/config';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { setAnalyser } from '../src/text/tokenizer';
@@ -88,7 +88,11 @@ beforeEach(async () => {
   vi.mocked(lookupWord).mockResolvedValue({ ok: false, reason: 'not-found' });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  // The level filter is a signal (state.ts) that outlives the panel.
+  vocabFilter.value = 'all';
+});
 
 describe('VocabPanel with saved words', () => {
   beforeEach(() => saveWords([{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }]));
@@ -99,9 +103,10 @@ describe('VocabPanel with saved words', () => {
     panel.value = 'vocab';
     await waitFor(() => expect(listedWords()).toEqual(['casa', 'perro']));
     expect(document.getElementById('vocab-panel')?.classList.contains('open')).toBe(true);
-    expect(screen.getByText('No book open')).toBeTruthy();
+    // Without a book there is no "In this book" row and no Mark known button.
+    expect(screen.queryByRole('checkbox', { name: 'In this book' })).toBeNull();
+    expect(document.querySelector('.vocab-mark-page-btn')).toBeNull();
     expect(screen.getByText('Showing 2 words')).toBeTruthy();
-    expect((screen.getByRole('checkbox') as HTMLInputElement).disabled).toBe(true);
     expect(screen.queryByRole('combobox', { name: 'Order' })).toBeNull();
     expect(document.querySelector('.vb-occurrences')).toBeNull();
   });

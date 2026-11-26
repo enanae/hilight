@@ -207,7 +207,7 @@ describe('App', () => {
     expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'Review', 'General']);
     // The toolbar's terms are its buttons' visible names.
     const terms = [...dialog.querySelectorAll('.help-touch dt')].map((t) => t.textContent);
-    for (const label of ['Contents', 'Mark known', 'Review', 'Vocab', 'More', 'Fix this word']) expect(terms).toContain(label);
+    for (const label of ['Contents', 'Text', 'Review', 'Vocab', 'More', 'Fix this word']) expect(terms).toContain(label);
     // The keys are chips; the shortcuts section is hidden by a media query on touch screens (style.css).
     expect(dialog.querySelectorAll('.help-keyboard dt kbd').length).toBe(SHORTCUTS.length);
   });

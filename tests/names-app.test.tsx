@@ -5,7 +5,8 @@ import type { NameCandidate } from '../src/text/names';
 import type { Book } from '../src/types';
 
 const book = signal<Book | null>(null);
-vi.mock('../src/app/actions', () => ({ reader: { book } }));
+const rtl = signal(false);
+vi.mock('../src/app/actions', () => ({ reader: { book, rtl }, markChapterKnown: vi.fn() }));
 
 let ready = true;
 let finish: (names: NameCandidate[]) => void = () => {};
@@ -25,7 +26,8 @@ vi.mock('../src/app/names', () => ({
 
 const { corrections, joinWords } = await import('../src/app/corrections');
 const { CorrectionSettings } = await import('../src/app/components/CorrectionSettings');
-const { language, toasts } = await import('../src/app/state');
+const { language, modal, panel, toasts } = await import('../src/app/state');
+const { VocabPanel } = await import('../src/app/components/VocabPanel');
 const { setCorrections } = await import('../src/text/corrections');
 
 const NAMES: NameCandidate[] = [
@@ -165,5 +167,46 @@ describe('name suggestions in Settings', () => {
   it('says so when nothing is found', async () => {
     await search([]);
     expect(screen.getByText('No likely names found.')).toBeTruthy();
+  });
+});
+
+describe('name suggestions from the vocabulary panel', () => {
+  afterEach(() => {
+    panel.value = null;
+    modal.value = null;
+  });
+
+  it('runs the same search there, with its progress, and its result opens Settings, which lists the names', async () => {
+    render(<VocabPanel />);
+    await act(() => void (panel.value = 'vocab'));
+    fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
+    expect(suggestNames).toHaveBeenCalledWith(book.value, 'zh', expect.any(Function));
+    expect(screen.getByText('Scanning the book for names… 0%')).toBeTruthy();
+    act(() => report(0.5));
+    expect(screen.getByText('Scanning the book for names… 50%')).toBeTruthy();
+    await act(async () => finish(NAMES));
+    fireEvent.click(screen.getByRole('button', { name: 'Check 3 likely names' }));
+    expect(modal.value).toBe('settings');
+    // Settings shows the same search's result, without searching again.
+    render(<CorrectionSettings />);
+    expect(screen.getByRole('button', { name: 'Name: 骆闻舟' })).toBeTruthy();
+    expect(suggestNames).toHaveBeenCalledTimes(1);
+  });
+
+  it('says so in the panel when nothing is found', async () => {
+    render(<VocabPanel />);
+    await act(() => void (panel.value = 'vocab'));
+    fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
+    await act(async () => finish([]));
+    expect(screen.getByText('No likely names found.')).toBeTruthy();
+  });
+
+  it('opens Settings when the search cannot run (no word data)', async () => {
+    ready = false;
+    render(<VocabPanel />);
+    await act(() => void (panel.value = 'vocab'));
+    fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
+    expect(suggestNames).not.toHaveBeenCalled();
+    expect(modal.value).toBe('settings');
   });
 });

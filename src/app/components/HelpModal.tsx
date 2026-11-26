@@ -46,20 +46,15 @@ export function HelpModal() {
         <dl class="help-keys">
           <dt>Contents</dt>
           <dd>Jump to another {noun} in the book</dd>
-          <dt>Mark known</dt>
-          <dd>
-            {`Mark every ${words[0]} word in the current `}
-            {noun}
-            {` as ${known} (words you are learning stay untouched)`}
-          </dd>
+          <dt>Text</dt>
+          <dd>Change the text size, colour scheme and line spacing</dd>
           <dt>Review</dt>
           <dd>{`Step through the ${listOf(notKnown)} words on screen one by one`}</dd>
           <dt>Vocab</dt>
           <dd>Browse your saved vocabulary, save a backup file, or restore a previous backup</dd>
           <dt>More</dt>
           <dd>
-            Change the book language, open Help, turn on Focus mode, open Settings, or close the book (plus Reference and Open book on wider
-            screens)
+            Open Help, turn on Focus mode, open Settings, or close the book (plus Reference and Open book on wider screens)
           </dd>
           <dt>Settings</dt>
           <dd>

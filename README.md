@@ -30,11 +30,15 @@ Development commands are listed under [Development](#development).
 ## Reading
 
 - **Tap** a word to move it along unknown, learning, known and back. **Long-press** it (or right-click with a mouse) to open its definition.
-- **Contents** (the toolbar's ☰ Contents) lists the chapters and jumps to one. A slider in the panel goes to any section.
-- **Mark known** marks every unknown word in the chapter on screen as known. Words set to learning stay as they are. A message with an Undo button follows. In a file that holds several chapters, only the one on screen is marked, and the message names it.
+- **Contents** (the toolbar's ☰ Contents, or a tap on the chapter and percentage at the right of the bottom bar) lists the chapters and jumps to one. A slider in the panel goes to any section.
+- **Text** (the toolbar's Aa) opens a small sheet with the text size, colour scheme and line spacing, the same settings as in Settings; the page stays in view behind it, so each change shows at once.
+- **The counts** in the bottom bar open the vocabulary panel showing the words of that level; the saved count opens it showing all words.
+- **Mark known** (the K key, or the button at the foot of the vocabulary panel) marks every unknown word in the chapter on screen as known. Words set to learning stay as they are. A message with an Undo button follows. In a file that holds several chapters, only the one on screen is marked, and the message names it.
 - **Focus mode** (the F key, or ◉ Focus under More) hides the header and toolbars. A faint button in the top corner of the text, or F again, brings them back.
 - **Vertical text**: Settings > Reading > vertical text shows Japanese and Chinese books that the publisher set in vertical lines the same way. The page then scrolls sideways, from right to left. With the setting off, these books are shown in horizontal lines.
-- **Review mode** (▶ Review, or Tab) outlines one highlighted word of the chapter at a time. Grade it with 1, 2 or 3, or with the buttons at the bottom of the screen on a phone. Words you already know are skipped.
+- **Review mode** (▶ Review, or Tab) outlines one highlighted word of the chapter at a time. Grade it with 1, 2 or 3, or with the buttons at the bottom of the screen on a phone. Words you already know are skipped, unless **All words** beside the exit cross (or the A key) is on.
+- **Book language** is set in Settings, under "This book", while a book is open.
+- **Backup reminder**: after 200 words have been saved or changed since the last backup, a message offers **Back up**. It comes once per 200 changes, and not while a dialog is open or during review.
 - **Keyboard shortcuts**: press `?`, or open Help in the app, for the full list. It is generated from the same table that handles the keys.
 
 ## Word levels
@@ -43,7 +47,7 @@ Settings → Word levels sets what the marks on the page mean. Between Unknown a
 
 ## Practice
 
-**Practice** at the bottom of the vocabulary panel turns the saved words of the current language into cards. The first screen picks which levels to practise (all levels between Unknown and Known at first) and says how many cards are due. A card shows the word, its reading where the word analyser gives one, and a sentence with the word marked: from the chapter on screen when the word is in it, else the sentence where the word was last looked up. Space, Enter or **Show answer** reveals the definitions as the popup shows them; then **Did not know** (1) or **Knew it** (2). A word never looked up is looked up when its card comes, so that needs a network; a card with no definition can be skipped. With "Meaning first" the definitions come first, with the word blanked out in them and in the sentence.
+**Practice** at the bottom of the vocabulary panel, or the Practice link on the start screen (no book needed), turns the saved words of the current language into cards. The first screen picks which levels to practise (all levels between Unknown and Known at first) and says how many cards are due. A card shows the word, its reading where the word analyser gives one, and a sentence with the word marked: from the chapter on screen when the word is in it, else the sentence where the word was last looked up. Space, Enter or **Show answer** reveals the definitions as the popup shows them; then **Did not know** (1) or **Knew it** (2). A word never looked up is looked up when its card comes, so that needs a network; a card with no definition can be skipped. With "Meaning first" the definitions come first, with the word blanked out in them and in the sentence.
 
 Words move through five boxes. Knowing a word moves it to the next box, and it comes back after 1, 3, 7, 16 or 35 days. Missing it puts it back in the first box: it comes again three cards later in the same session, and first in the next session. Only the first answer to a word in a session moves it. Settings → Practice sets the direction (word first, meaning first, or the two in turn), whether cards show a sentence, the number of cards per session (20 at first), and whether knowing a word in the last box marks it Known (off at first). Practice never changes a level otherwise.
 
@@ -51,12 +55,13 @@ Each word's box and due date are kept in this browser's local storage (`hilight-
 
 ## Vocabulary panel
 
-The 📚 Vocab button lists the saved words of the current language, or every word of the open book (a scan of the whole book, with a progress bar). It has:
+The 📚 Vocab button (or the Vocabulary link on the start screen, without a book) lists the saved words of the current language, or every word of the open book (a scan of the whole book, with a progress bar). It has:
 
 - filters by level (unknown, learning, known), a search field, and an order by frequency or by alphabet
 - words grouped by dictionary form, so that "corriendo" and "corre" show under "correr"
 - the example sentences of a word from the book, and its definition
 - a count of the names set aside (see below), which opens the name list in Settings
+- for a Chinese book, **Find names in this book**, which runs the name search there and shows its progress; the names found are confirmed in Settings
 - **Forget all** for the language
 - **Back up** and **Import**, described under Backup and restore
 

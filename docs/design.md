@@ -99,6 +99,10 @@ Four buttons: primary (accent fill, white text), secondary (raised surface, thin
 
 Icons are drawn for this app as inline SVG in the text's colour, 20 px, 1.75 px strokes. No emoji as icons.
 
+The reader's toolbar holds Contents, the book's title (left out on a phone), Text, Review, Vocab and More. Text shows "Aa" in the book's typeface in an icon's place; it opens a small card under the button (on a phone, a sheet at the bottom of the screen) with the text size, colour scheme and line spacing, with no backdrop, so the page shows each change. More holds Help, Reference, Focus, Underline unknown words, Settings, Open book and Close book. Mark known is not in the toolbar: it is the K key and the button at the foot of the vocabulary panel.
+
+The bottom bar's counts, its saved count and its position ("chapter · 12%") are buttons drawn as the text they were: no fill, no border, the usual focus ring. A count opens the vocabulary panel at that level, the saved count opens it at All, the position opens Contents. On a touch screen each answers over 44 px: an invisible area from the bar's lower edge up into the page, so the bar keeps its height. In review the bar's first row also has "All words" (the A key) before the exit cross, boxed while on.
+
 The reader's toolbar is at the top. A setting ("Toolbar at the bottom", off by default) moves it, on screens under 600 px, to the bottom under the counts row, with no line between the two, so they read as one bar within reach of the thumb; the text keeps its height, the More menu opens upward, and the definition sheet sits above both.
 
 ## Popup

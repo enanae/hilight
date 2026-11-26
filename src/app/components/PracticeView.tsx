@@ -20,7 +20,7 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { lastEncounter } from '../encounters';
 import { formatCount } from '../format';
 import { sentenceAround } from '../sentence';
-import { language, languageName, levels, modal, vocabularyVersion } from '../state';
+import { language, languageName, levels, modal, openPracticeSettings, vocabularyVersion } from '../state';
 import { LevelMark } from './LevelMark';
 import { Modal } from './Modal';
 
@@ -233,6 +233,10 @@ function StartScreen(props: {
           Start
         </button>
       </div>
+      {/* Placeholder text, for the writer's review. */}
+      <button type="button" class="btn-quiet practice-settings-link" onClick={openPracticeSettings}>
+        Practice settings
+      </button>
     </>
   );
 }

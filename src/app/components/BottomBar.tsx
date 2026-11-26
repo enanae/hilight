@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { sectionNoun } from '../../reader/reader';
 import { reader } from '../actions';
 import type { LevelConfig, LevelDef } from '../../levels/config';
-import { analyserStates, focusMode, language, languageName, levels, savedCount } from '../state';
+import { analyserStates, focusMode, language, languageName, levels, openVocabulary, panel, savedCount, togglePanel } from '../state';
 import { formatCount } from '../format';
 import { hasDefaultName, LevelMark, levelWord } from './LevelMark';
-import { ReviewBar, ReviewExit } from './ReviewBar';
+import { ReviewBar, ReviewExit, ReviewFilter } from './ReviewBar';
 
 /** Word counts of the shown section, the number of saved words, the key hints or the review bar, and the position in the book. */
 export function BottomBar() {
@@ -22,29 +22,40 @@ export function BottomBar() {
           (style.css; with more than three levels the middle levels' names go first), and is always there for screen readers. */}
       <div class={config.length > 3 ? 'bottom-bar-stats stats-many' : 'bottom-bar-stats'}>
         {config.map((level, i) => (
-          <span
+          // A button that opens the vocabulary panel with that level's words; it looks like the text it was.
+          <button
+            type="button"
             key={level.id}
-            class={i === 0 || i === config.length - 1 ? 'stat stat-level' : 'stat stat-level stat-middle'}
+            class={i === 0 || i === config.length - 1 ? 'stat stat-level stat-btn' : 'stat stat-level stat-middle stat-btn'}
             data-level={level.id}
             title={countTitle(config, level, noun)}
+            aria-controls="vocab-panel"
+            onClick={() => openVocabulary(level.id)}
           >
             <LevelMark level={level.id}>{formatCount(counts[level.id] ?? 0)}</LevelMark>
             <span class="stat-name"> {levelWord(config, level.id)}</span>
-          </span>
+          </button>
         ))}
-        <span class="stat stat-saved" title={`Total learning and known words saved in ${languageName(language.value)}`}>
+        <button
+          type="button"
+          class="stat stat-saved stat-btn"
+          title={`Total learning and known words saved in ${languageName(language.value)}`}
+          aria-controls="vocab-panel"
+          onClick={() => openVocabulary('all')}
+        >
           {formatCount(savedCount.value)} saved
-        </span>
+        </button>
         <AnalyserProgress inBottomBar />
       </div>
       {reviewing ? (
         <ReviewBar />
       ) : (
         <div class="bottom-bar-hints" dir="ltr">
-          <kbd>Tab</kbd> review · <kbd>K</kbd> mark known · <kbd>R</kbd> reference · <kbd>?</kbd> help
+          <kbd>Tab</kbd> review · <kbd>R</kbd> reference · <kbd>?</kbd> help
         </div>
       )}
       {book && <Position sectionCount={book.sectionCount} />}
+      {reviewing && <ReviewFilter />}
       {reviewing && <ReviewExit />}
     </div>
   );
@@ -113,11 +124,19 @@ function Position({ sectionCount }: { sectionCount: number }) {
   const label = reader.partLabel.value;
   const through = percent === null ? '' : `, ${percent}% through the book`;
   return (
-    <span class="bottom-bar-position" title={`${label ? `${label} — ` : ''}File ${number} of ${sectionCount}${through}`}>
+    // A button that opens Contents; it looks like the text it was.
+    <button
+      type="button"
+      class="bottom-bar-position"
+      title={`${label ? `${label} — ` : ''}File ${number} of ${sectionCount}${through}`}
+      aria-controls="toc-panel"
+      aria-expanded={panel.value === 'toc'}
+      onClick={() => togglePanel('toc')}
+    >
       {label && <bdi class="position-label">{label}</bdi>}
       {label && percent !== null && <span class="position-separator"> · </span>}
       {/* Isolated, so that an Arabic chapter number before it ("١ · 0%") does not run into it. */}
       {percent !== null && <bdi class="position-percent" dir="ltr">{percent}%</bdi>}
-    </span>
+    </button>
   );
 }

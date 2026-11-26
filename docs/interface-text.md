@@ -2075,6 +2075,27 @@ With the default levels, the sentences that name a level read as they did after 
 | Cards per session | Setting: 10, 20, 30 or 50. |
 | Answers change levels; hint: Knowing a word in the last box marks it known. | Setting. |
 
+### Toolbar, bottom bar, start screen and review after the functions were moved
+
+| Text | Job |
+|---|---|
+| Text | Toolbar button that opens the sheet with text size, colour scheme and line spacing. The button shows the letters "Aa". |
+| Text size, colour scheme and line spacing | Its tooltip. |
+| Vocabulary / Practice | Two links on the start screen; they open the vocabulary panel and practice without a book. |
+| {n} words changed since your last backup. | Reminder message, shown after 200 changes. |
+| Back up | Its button; starts the backup download. |
+| All words | Switch in the review bar: review also stops on known words. |
+| Also stop on {known} words (A) | Its tooltip. |
+| Scan this book for character and place names | Tooltip of "Find names in this book" in the vocabulary panel, when the search can run. |
+| Check {n} likely names | Button in the panel after the search found names; opens Settings at Word corrections. |
+| Confirm or dismiss each name in Settings → Word corrections | Its tooltip. |
+| Practice settings | Link on the practice start screen. |
+| Unknown words are not saved in your vocabulary list. Open a book to browse its unknown words. | Empty message in the panel with the Unknown filter and no book open. |
+| Tab review · R reference · ? help | Key hints in the bottom bar; K was removed. Review could be named by Enter first, since Safari sends Tab to the address bar. |
+| On a phone, puts Contents, Text, Review, Vocab and More within thumb reach. | Hint of "Toolbar at the bottom"; "Mark known" became "Text". |
+| This book | Heading in Settings above the book's language, while a book is open. |
+| Text: Change the text size, colour scheme and line spacing | New Help entry for the toolbar. The entry for Mark known in the toolbar was removed, and the More entry no longer mentions the book language. |
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

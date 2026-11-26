@@ -139,7 +139,8 @@ describe('chapter or section', () => {
     reader.book.value = pages;
     render(<Toolbar onOpenBook={() => {}} />);
     render(<BottomBar />);
-    expect(screen.getByRole('button', { name: 'Mark known' }).title).toBe('Mark all unknown words in this section as known (K)');
+    // Mark known is no longer in the toolbar: the vocabulary panel and the K key have it.
+    expect(screen.queryByRole('button', { name: 'Mark known' })).toBeNull();
     expect(screen.getByTitle(/^Unknown words in this section/)).toBeTruthy();
     const markKnown = SHORTCUTS.find((s) => s.keys.includes('k'))!;
     expect(markKnown.help).toBe('Mark current section as known');
@@ -147,12 +148,10 @@ describe('chapter or section', () => {
     expect(markKnown.help).toBe('Mark current chapter as known');
   });
 
-  it('the mark-known button names the chapter on screen', () => {
-    const partLabel = (actions.reader as unknown as { partLabel: { value: string | null } }).partLabel;
-    partLabel.value = '第二章';
+  it('the toolbar has Text where Mark known was: Contents, Text, Review, Vocab, More', () => {
     render(<Toolbar onOpenBook={() => {}} />);
-    expect(screen.getByRole('button', { name: 'Mark known' }).title).toBe('Mark all unknown words in “第二章” as known (K)');
-    partLabel.value = null;
+    const names = [...document.querySelectorAll('.reader-toolbar .toolbar-btn')].map((b) => b.getAttribute('aria-label'));
+    expect(names).toEqual(['Contents', 'Text', 'Review', 'Vocab', 'More']);
   });
 });
 

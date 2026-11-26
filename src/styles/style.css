@@ -317,6 +317,36 @@ input[type='range'] {
   color: var(--unknown);
 }
 
+/* "Vocabulary · Practice": buttons drawn as the links above, 44 px tall on a touch screen. */
+.upload-links {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.upload-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color var(--dur-fast);
+}
+
+@media (hover: hover) {
+  .upload-link:hover {
+    color: var(--unknown);
+  }
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .upload-link {
+    min-height: var(--target-min);
+  }
+}
+
 /* Hide the header while a book is open; its controls set up a session. */
 .app:has(.reader-area.open) .app-header {
   display: none;
@@ -390,6 +420,51 @@ input[type='range'] {
 
 .overflow-menu.open {
   display: block;
+}
+
+/* The toolbar's "Aa": the letters in the book's typeface, in the 20 px place of an icon. */
+.text-glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-family: var(--font-book);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.text-sheet-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Its sheet: a small card under the button, as the More menu is, with no backdrop, so the page shows every change.
+   On a phone a sheet at the bottom of the screen (Responsive, below). */
+.text-sheet {
+  display: none;
+  position: absolute;
+  top: 100%;
+  inset-inline-end: 0;
+  margin-top: var(--space-2);
+  width: 340px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-menu);
+  z-index: var(--z-menu);
+  padding: var(--space-6);
+}
+
+.text-sheet.open {
+  display: grid;
+  row-gap: var(--space-6);
+}
+
+.text-sheet .setting-row:not(.setting-stacked) > .settings-segmented {
+  width: 200px;
 }
 
 /* A menu row: the width of the menu, icon and name at the start, smaller
@@ -1702,6 +1777,61 @@ kbd,
   }
 }
 
+/* The counts open the vocabulary panel and the position opens Contents. They are buttons drawn as the
+   text they were: no fill, no border, the bar's type and colours; the usual focus ring. */
+.stat-btn,
+.bottom-bar-position {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-family: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bottom-bar-position {
+  font-size: inherit;
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .bottom-bar-position:hover,
+  .stat-saved.stat-btn:hover {
+    color: var(--text);
+  }
+}
+
+/* On a touch screen each is 44 px tall without making the bar taller: an invisible area from the bar's
+   lower edge up into the page above it, and to the middle of the gap at each side. */
+@media (pointer: coarse), (max-width: 600px) {
+  .stat-btn::after,
+  .bottom-bar-position::after {
+    content: '';
+    position: absolute;
+    inset-inline: calc(-1 * var(--space-2));
+    bottom: calc(-1 * var(--space-3));
+    height: var(--target-min);
+  }
+
+  /* In review the counts' row is 44 px tall (the exit button's), with the grades right under it: the area keeps to the row. */
+  .review-active .stat-btn::after,
+  .review-active .bottom-bar-position::after {
+    bottom: auto;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  /* The bar lets the areas reach over its upper edge; it still clips sideways. */
+  .bottom-bar.visible {
+    overflow: clip visible;
+  }
+}
+
 .bottom-bar-hints {
   flex: 1;
   min-width: 0;
@@ -1765,6 +1895,20 @@ kbd,
   .review-exit-btn:hover {
     color: var(--text);
   }
+}
+
+/* "All words" (the A key), before the cross: quiet and muted while off; boxed, as the focused word's grade is, while on. */
+.review-filter-btn {
+  flex-shrink: 0;
+  padding: 0 var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.review-filter-btn[aria-pressed='true'] {
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--border-control);
 }
 
 /* Visual indicator when review mode is active */
@@ -2377,6 +2521,23 @@ kbd,
     display: none;
   }
 
+  /* The text sheet: the screen's width at its bottom, over the bottom bar, the page above it in view. */
+  .text-sheet {
+    position: fixed;
+    top: auto;
+    inset-inline: 0;
+    bottom: 0;
+    width: auto;
+    margin: 0;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: var(--space-6) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .text-sheet .setting-row:not(.setting-stacked) > .settings-segmented {
+    width: 220px;
+  }
+
   /* Keyboard hints are useless on touch devices. The review controls stay, on their own rows. */
   .bottom-bar-hints,
   .review-key-hints {
@@ -2472,6 +2633,12 @@ kbd,
     bottom: 100%;
     margin-top: 0;
     margin-bottom: var(--space-2);
+  }
+
+  /* The text sheet sits on the toolbar (44 px buttons and 4 px above and below), so its button stays in reach. */
+  .app.toolbar-bottom .text-sheet {
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: var(--space-6);
   }
 
   /* Toasts lift above the toolbar too: Toasts.tsx measures the count bar; the toolbar's row is 44 px buttons and 4 px above and below. */
@@ -2709,6 +2876,15 @@ kbd,
 }
 .vocab-names-row > .vb-show-more {
   margin: 0;
+}
+/* The name search's progress or result, in the button's place: muted text of the button's height. */
+.vocab-names-status {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* === Sentence translation (in the definition popup) === */

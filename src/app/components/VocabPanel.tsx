@@ -14,20 +14,14 @@ import { Icon } from './Icon';
 import { undoSet, vocabulary } from '../../vocab/vocabulary';
 import { markChapterKnown, reader } from '../actions';
 import { correctionsOf, openCorrectionSettings } from '../corrections';
-import { BackupError, describeRestore, makeBackup, NOT_A_BACKUP, restoreBackup } from '../backup';
+import { BackupError, describeRestore, downloadBackup, NOT_A_BACKUP, restoreBackup } from '../backup';
 import { useFocusReturn } from '../focus';
-import { suggestsNames } from '../names';
-import { language, languageName, levels, modal, panel, showError, showNotice, showUndo, vocabularyVersion, wordSplitting } from '../state';
+import { canSuggestNames, suggestsNames } from '../names';
+import { nameSearchOf, startNameSearch } from '../name-search';
+import { language, languageName, levels, modal, panel, showError, showNotice, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { hasDefaultName, LevelMark, levelWord } from './LevelMark';
 import { WordDetail } from './vocab/WordDetail';
 import { WordList } from './vocab/WordList';
-
-/** Today's date as YYYY-MM-DD in the reader's time zone. */
-function localDate(): string {
-  const now = new Date();
-  const two = (n: number) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-}
 
 /** Groups rendered at first and added by each "Show more". */
 const PAGE = 300;
@@ -77,7 +71,9 @@ export function VocabPanel(): JSX.Element {
   const config = levels.value;
 
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
+  // In state.ts, so that the bottom bar's counts can open the panel filtered.
+  const filter = vocabFilter.value;
+  const setFilter = (value: Filter) => (vocabFilter.value = value);
   const [inBook, setInBook] = useState(false);
   // Kept across closing and reopening: the panel stays mounted.
   const [order, setOrder] = useState<CountOrder>('frequency');
@@ -123,8 +119,14 @@ export function VocabPanel(): JSX.Element {
     setInBook(book !== null);
   }, [open, book, lang]);
 
-  // Another book's or language's status filter could leave the new list looking empty.
-  useEffect(() => setFilter('all'), [book, lang]);
+  // Another book's or language's status filter could leave the new list looking empty. Not on mounting:
+  // the panel is fetched when first opened, perhaps by a count in the bottom bar that set the filter.
+  const shownFor = useRef({ book, lang });
+  useEffect(() => {
+    if (shownFor.current.book === book && shownFor.current.lang === lang) return;
+    shownFor.current = { book, lang };
+    setFilter('all');
+  }, [book, lang]);
 
   // The question goes away by itself, and when the panel closes or the language changes.
   useEffect(() => {
@@ -262,19 +264,7 @@ export function VocabPanel(): JSX.Element {
     putLemmas(lang, new Map([[word, lemma]])).catch(() => {});
   }
 
-  async function exportWords(): Promise<void> {
-    try {
-      const url = URL.createObjectURL(new Blob([JSON.stringify(await makeBackup())], { type: 'application/json' }));
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `hilight-backup-${localDate()}.json`;
-      link.click();
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('[vocab] backup failed:', error);
-      showError('Could not create the backup file.');
-    }
-  }
+  const exportWords = downloadBackup;
 
   async function importWords(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
@@ -390,6 +380,8 @@ export function VocabPanel(): JSX.Element {
           ))}
         </div>
       </div>
+      {/* Without a book (opened from the start screen) the row would only say so: it is left out. */}
+      {book && (
       <div class="vocab-book-row">
           <label class="vocab-book-toggle">
             <input
@@ -423,10 +415,11 @@ export function VocabPanel(): JSX.Element {
             {status}
           </span>
       </div>
+      )}
       {/* A right-to-left book's words run and align right, their counts on the left. */}
       <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
         {visible.length === 0 ? (
-          <div class="vb-empty">{emptyMessage(bookMode, scan, words.length, filter, query)}</div>
+          <div class="vb-empty">{emptyMessage(bookMode, scan, words.length, filter, query, book !== null)}</div>
         ) : (
           <>
             <WordList
@@ -457,16 +450,7 @@ export function VocabPanel(): JSX.Element {
               {formatCount(names.length)} {names.length === 1 ? 'name' : 'names'} set aside
             </button>
           )}
-          {findNames && (
-            <button
-              type="button"
-              class="vb-show-more vocab-find-names-btn"
-              title="Open Settings → Word corrections to scan this book for character and place names"
-              onClick={openCorrectionSettings}
-            >
-              Find names in this book
-            </button>
-          )}
+          {findNames && book && <FindNames book={book} lang={lang} />}
         </div>
       )}
       {/* The summary and the one frequent action; Back up, Import and Forget are in the header's More menu. */}
@@ -480,15 +464,16 @@ export function VocabPanel(): JSX.Element {
         <button type="button" class="btn-secondary vocab-practice-btn" title="Practise your saved words with cards" onClick={() => (modal.value = 'practice')}>
           Practice
         </button>
-        <button
-          type="button"
-          class="btn-secondary vocab-mark-page-btn"
-          title={`Mark every unknown word in this ${noun} as known—words you are learning stay untouched (K)`}
-          disabled={!book}
-          onClick={() => markChapterKnown()}
-        >
-          Mark unknown words in this {noun} as known
-        </button>
+        {book && (
+          <button
+            type="button"
+            class="btn-secondary vocab-mark-page-btn"
+            title={`Mark every unknown word in this ${noun} as known—words you are learning stay untouched (K)`}
+            onClick={() => markChapterKnown()}
+          >
+            Mark unknown words in this {noun} as known
+          </button>
+        )}
       </div>
     </div>
   );
@@ -634,8 +619,45 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
   );
 }
 
+/**
+ * "Find names in this book": runs the search here (the one Settings runs,
+ * names.ts) and shows its progress; the names found are confirmed in Settings
+ * → Word corrections, which the result opens. Without the Chinese word data
+ * the search cannot run, and the button opens Settings, which says why.
+ */
+function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
+  const search = nameSearchOf(book, lang);
+  const live = (text: string) => (
+    <span class="vocab-names-status" role="status">
+      {text}
+    </span>
+  );
+  if (search.kind === 'running') return live(`Scanning the book for names… ${Math.round(search.progress * 100)}%`);
+  if (search.kind === 'done') {
+    const n = search.names.length;
+    if (n === 0) return live('No likely names found.');
+    // Placeholder text, for the writer's review.
+    return (
+      <button type="button" class="vb-show-more vocab-find-names-btn" title="Confirm or dismiss each name in Settings → Word corrections" onClick={openCorrectionSettings}>
+        {`Check ${formatCount(n)} likely ${n === 1 ? 'name' : 'names'}`}
+      </button>
+    );
+  }
+  const runHere = canSuggestNames(lang);
+  return (
+    <button
+      type="button"
+      class="vb-show-more vocab-find-names-btn"
+      title={runHere ? 'Scan this book for character and place names' : 'Open Settings → Word corrections to scan this book for character and place names'}
+      onClick={() => (runHere ? startNameSearch(book, lang) : openCorrectionSettings())}
+    >
+      Find names in this book
+    </button>
+  );
+}
+
 /** Why the list is empty. */
-function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter: Filter, query: string): JSX.Element | string {
+function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter: Filter, query: string, hasBook = true): JSX.Element | string {
   if (inBook && scan && !scan.words) return 'Reading through the book to list its words…';
   if (inBook && total === 0) {
     return (
@@ -655,7 +677,12 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
       </>
     );
   }
-  if (filter === 0 && !inBook) return 'Unknown words are not saved in your vocabulary list. Check “In this book” above to browse unknown words from this book.';
+  if (filter === 0 && !inBook) {
+    // Without a book there is no "In this book" to check. Placeholder text, for the writer's review.
+    return hasBook
+      ? 'Unknown words are not saved in your vocabulary list. Check “In this book” above to browse unknown words from this book.'
+      : 'Unknown words are not saved in your vocabulary list. Open a book to browse its unknown words.';
+  }
   if (query) return `No words matching “${query}” in this filter.`;
   return 'No words match the current filters.';
 }

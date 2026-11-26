@@ -74,6 +74,28 @@ export function ReviewBar() {
   );
 }
 
+/**
+ * Whether review also stops on known words (the A key): a quiet button that
+ * is pressed while it does, beside the exit cross. Placeholder text, for the
+ * writer's review.
+ */
+export function ReviewFilter() {
+  const all = reader.review.includeKnown.value;
+  const config = levels.value;
+  return (
+    <button
+      type="button"
+      class="btn-quiet review-filter-btn"
+      id="review-filter"
+      title={`Also stop on ${levelWord(config, config.at(-1)!.id)} words (A)`}
+      aria-pressed={all}
+      onClick={() => reader.review.toggleFilter()}
+    >
+      All words
+    </button>
+  );
+}
+
 /** Leaves review: a quiet cross at the end of the counts row. */
 export function ReviewExit() {
   return (

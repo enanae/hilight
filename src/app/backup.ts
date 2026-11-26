@@ -12,6 +12,7 @@ import type { Corrections } from '../text/corrections';
 import type { VocabRow } from '../types';
 import { countCorrections, mergeCorrections, parseAllCorrections } from './corrections';
 import { formatCount } from './format';
+import { backupMade } from './backup-reminder';
 import {
   appLanguage,
   BOOK_POSITIONS_KEY,
@@ -29,6 +30,7 @@ import {
   levels,
   lineSpacing,
   markUnknown,
+  showError,
   theme,
   THEME_KEY,
   toolbarBottom,
@@ -380,4 +382,27 @@ export function describeRestore(summary: RestoreSummary): string {
   const last = parts.pop();
   const list = parts.length > 0 ? `${parts.join(', ')} and ${last}` : last;
   return `Restored ${list}.` + (summary.reload ? ' Reload the page to apply settings.' : '') + skipped;
+}
+
+/** Today's date as YYYY-MM-DD in the reader's time zone. */
+function localDate(): string {
+  const now = new Date();
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
+
+/** Make a backup and hand it to the browser as a download; the backup reminder starts counting again. */
+export async function downloadBackup(): Promise<void> {
+  try {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(await makeBackup())], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `hilight-backup-${localDate()}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    backupMade();
+  } catch (error) {
+    console.error('[vocab] backup failed:', error);
+    showError('Could not create the backup file.');
+  }
 }
