@@ -1140,3 +1140,13 @@ The decisions left open after the second look, taken as follows; each is a small
 11 points.
 
 Not taken: an ink-blue accent in place of violet (marked optional by the research), a toolbar that hides while scrolling (it would move the text under the reader's finger), and animated chapter changes (little gain for a reading view). "Mark known" stays in the toolbar: its Undo now lasts twenty seconds and it names what it marked.
+
+### Added to sprint 20 (requested 2026-11-26)
+
+| Story | Points | Done when |
+|---|---|---|
+| 20.7 Highlight customisation under Settings: how many levels there are between unknown and known (for example unknown, learning 1, learning 2, known), and for each level a colour and a style. Three styles: a coloured line under the word, a coloured highlight, or coloured text. A few suggested colours per level, and a button that opens a full colour picker. | 5 | A reader can run two learning levels, give each its own colour and style, and see it on the page, in the counts, the vocabulary list and review; saved words from before still read correctly; the choice is in the backup. |
+
+Each level also has a name the reader can change ("learning 2" can become "useful nouns"), so the levels are a list the reader defines, each with a name, a colour and a style; a tap moves a word through them in order, with unknown and known at the two ends. The reader's names appear wherever the level is named: counts, filters, review, the popup, the vocabulary list.
+
+This changes what a word's status can be, so it touches saved words, the tap cycle, review's grades, the counts and the filters. It runs after the other sprint 20 stories, on its own.
