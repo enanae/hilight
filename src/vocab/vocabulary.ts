@@ -10,7 +10,7 @@
  * change, and once it works the stored words and the session's changes are
  * merged and writing resumes.
  */
-import type { Level, VocabChange, VocabRow, WordLevel } from '../types';
+import { isStoredLevel, type Level, type VocabChange, type VocabRow, type WordLevel } from '../types';
 import { reportStorageProblem } from '../storage';
 import { DatabaseBlockedError, deleteWords, getWords, putWords } from './db';
 
@@ -19,7 +19,7 @@ export interface Vocabulary {
   load(language: string): Promise<void>;
   /** The word's level; 0 when it is not saved (or the language is not loaded). */
   level(language: string, word: string): Level;
-  /** The saved words (levels 1 and 2) of a loaded language. */
+  /** The saved words (every level but 0) of a loaded language. */
   saved(language: string): WordLevel[];
   /** Set levels (0 forgets the word). Entries that do not change anything are skipped. Returns the previous levels of the entries that changed; undoSet() turns them into an undo. Notifies subscribers once if anything changed. Loads the language first if needed. A change that cannot be stored is kept in memory and reported, not thrown. */
   set(language: string, entries: WordLevel[]): Promise<WordLevel[]>;
@@ -33,7 +33,7 @@ export interface Vocabulary {
 function isVocabRow(value: unknown): value is VocabRow {
   if (typeof value !== 'object' || value === null) return false;
   const row = value as Record<string, unknown>;
-  return typeof row.language === 'string' && typeof row.word === 'string' && (row.level === 1 || row.level === 2);
+  return typeof row.language === 'string' && typeof row.word === 'string' && isStoredLevel(row.level);
 }
 
 export function createVocabulary(): Vocabulary {
@@ -99,7 +99,7 @@ export function createVocabulary(): Vocabulary {
     for (const { word, level } of entries) changes.set(word, level);
   }
 
-  /** Write the language's unstored changes: levels 1 and 2 are stored, 0 is deleted. Nothing is written to a language that could not be read. A failure is reported, not thrown; the changes are kept for the next write. */
+  /** Write the language's unstored changes: levels other than 0 are stored, 0 is deleted. Nothing is written to a language that could not be read. A failure is reported, not thrown; the changes are kept for the next write. */
   async function flush(language: string): Promise<void> {
     const changes = unsaved.get(language);
     if (!changes || changes.size === 0 || unread.has(language)) return;

@@ -13,7 +13,7 @@ vi.mock('../src/app/actions', async () => {
       book: signal(null),
       sectionIndex: signal(0),
       busy: signal(false),
-      counts: signal({ unknown: 0, learning: 0, known: 0 }),
+      counts: signal({ 0: 0, 1: 0, 2: 0 }),
       partLabel: signal(null),
       review: { active: signal(false), includeKnown: signal(false), focused: () => null },
       mount: vi.fn(() => () => {}),
@@ -95,7 +95,7 @@ describe('App', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Settings' });
     const headings = [...dialog.querySelectorAll('.settings-section h3')].map((h) => h.textContent);
     // No book is open: the language section is about the default.
-    expect(headings.slice(0, 2)).toEqual(['Appearance', 'Default language']);
+    expect(headings.slice(0, 3)).toEqual(['Appearance', 'Word levels', 'Default language']);
     expect(headings.at(-1)).toBe('Dictionary');
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');
@@ -185,18 +185,14 @@ describe('App', () => {
     for (const shortcut of SHORTCUTS) expect(dialog.textContent).toContain(shortcut.help);
   });
 
-  it('names the focus bar buttons for what they do, and opens the contents from it', () => {
+  it('leaves only the way out in the focus bar', () => {
     const { container } = render(<App />);
     const bar = container.querySelector<HTMLElement>('#focus-bar')!;
-    const menu = within(bar).getByRole('button', { name: 'Exit focus mode' });
-    expect(menu.title).toBe('Show the full toolbar and bottom bar again (F)');
-    expect(menu.textContent).toBe('Exit focus');
-    expect(bar.textContent).not.toContain('Back');
-    fireEvent.click(menu);
+    const exit = within(bar).getByRole('button', { name: 'Exit focus mode' });
+    expect(exit.title).toBe('Show the full toolbar and bottom bar again (F)');
+    expect(within(bar).getAllByRole('button')).toHaveLength(1);
+    fireEvent.click(exit);
     expect(toggleFocusMode).toHaveBeenCalledOnce();
-    fireEvent.click(within(bar).getByRole('button', { name: 'Contents' }));
-    expect(panel.value).toBe('toc');
-    for (const name of ['Vocab', 'Help']) expect(within(bar).getByRole('button', { name })).toBeTruthy();
     panel.value = null;
   });
 

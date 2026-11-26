@@ -9,7 +9,7 @@ const DESKTOP = { width: 1280, height: 800, mobile: false };
  * piece's box (rounded to 1/100 px) and the width of the paragraph's text:
  * the summed widths of its text's boxes, line by line.
  */
-function layoutsByState(states, min) {
+export function layoutsByState(states, min) {
   const content = window.__e2e.content();
   const p = [...content.querySelectorAll('p')].find((el) => el.querySelectorAll('.hl-word').length >= min);
   const spans = [...content.querySelectorAll('.hl-word')];
@@ -56,9 +56,9 @@ const STATES = [
   { label: 'pressed', level: '0', pressed: true },
 ];
 
-function assertNoMovement(measured, script) {
+export function assertNoMovement(measured, script, states = STATES) {
   const { result } = measured;
-  for (const state of STATES.slice(1)) {
+  for (const state of states.slice(1)) {
     assert.equal(result[state.label].width, result.known.width, `${script}: the paragraph's text is as wide with every word ${state.label} as with every word known`);
     assert.equal(result[state.label].height, result.known.height, `${script}: the paragraph is as tall with every word ${state.label}`);
     assert.equal(result[state.label].boxes, result.known.boxes, `${script}: no word moves when every word is ${state.label}`);
@@ -195,7 +195,7 @@ export async function charactersPerLineOnPhoneAndDesktop(ctx) {
     const m = await page.evaluate(charactersPerLine);
     ctx.measure(`Spanish characters per line, ${name} (${m.fontSize} px text, ${Math.round(m.column)} px column, ${m.lines} lines)`, m.average.toFixed(1), 'chars');
     if (name === 'desktop') {
-      assert.equal(m.fontSize, 19, 'the text is one pixel larger than the setting on a wide screen');
+      assert.equal(m.fontSize, 21, 'the text is three pixels larger than the setting on a wide screen');
       assert.ok(m.average > 55 && m.average < 80, `about 66 characters per line on a desktop (${m.average.toFixed(1)})`);
     } else {
       assert.equal(m.fontSize, 18, 'the default size is 18 px');

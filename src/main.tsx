@@ -10,8 +10,10 @@ import { preloadLazyParts } from './app/lazy';
 import { registerServiceWorker } from './app/service-worker';
 import { showError } from './app/state';
 import { startTheme } from './app/theme';
+import { startLevelMarks } from './app/word-levels';
 
 startTheme();
+startLevelMarks();
 registerServiceWorker();
 
 // The one place that reports failed async work; handlers do not catch their own errors.

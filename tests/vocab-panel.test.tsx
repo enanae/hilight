@@ -3,7 +3,8 @@ import type { ReadonlySignal, Signal } from '@preact/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reader } from '../src/app/actions';
 import { VocabPanel } from '../src/app/components/VocabPanel';
-import { language, modal, panel, toasts, wordSplitting } from '../src/app/state';
+import { language, levels, modal, panel, toasts, wordSplitting } from '../src/app/state';
+import { DEFAULT_LEVELS, parseLevels } from '../src/levels/config';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { setAnalyser } from '../src/text/tokenizer';
 import type { Book, WordLevel } from '../src/types';
@@ -614,10 +615,44 @@ describe('a word row', () => {
     await waitFor(() => expect(listedWords()).toHaveLength(2));
     const casa = screen.getByText('casa', { selector: '.vb-word-text' });
     const perro = screen.getByText('perro', { selector: '.vb-word-text' });
-    expect(casa.classList.contains('word-mark-learning')).toBe(true);
-    expect(perro.className).toBe('vb-word-text');
+    expect(casa.matches('.level-mark[data-level="1"]')).toBe(true);
+    expect(perro.matches('.level-mark[data-level="2"]')).toBe(true);
     const badge = statusButton('casa').querySelector('.vb-badge');
     expect(badge?.classList.contains('vb-badge-quiet')).toBe(true);
-    expect(badge?.querySelector('.word-mark-learning')).toBeNull();
+    expect(badge?.querySelector('.level-mark')).toBeNull();
+  });
+});
+
+describe('the status filters with the reader\'s levels', () => {
+  const FOUR = parseLevels([
+    { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+    { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+    { id: 3, name: 'Useful nouns', color: '#c2185b', style: 'text' },
+    { id: 2, name: 'Known', color: 'green', style: 'none' },
+  ]);
+  beforeEach(async () => {
+    levels.value = FOUR;
+    // "gato" is at 4, which this configuration lacks: listed, counted and badged as "Useful nouns".
+    await saveWords([{ word: 'casa', level: 1 }, { word: 'mesa', level: 3 }, { word: 'gato', level: 4 }, { word: 'perro', level: 2 }]);
+  });
+  afterEach(() => void (levels.value = DEFAULT_LEVELS));
+
+  it('are All and one per level, in order, as chips with counts', async () => {
+    await openPanel();
+    await waitFor(() => expect(listedWords()).toHaveLength(4));
+    const group = screen.getByRole('group', { name: 'Filter by word status' });
+    expect(group.classList.contains('vocab-level-chips')).toBe(true);
+    expect([...group.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['All', 'Unknown 0', 'Learning 1', 'Useful nouns 2', 'Known 1']);
+    fireEvent.click(filterButton('Useful nouns'));
+    await waitFor(() => expect(listedWords().sort()).toEqual(['gato', 'mesa']));
+    expect(statusButton('gato').textContent).toBe('Useful nouns');
+    expect(filterButton('Useful nouns').getAttribute('title')).toBe('Words marked “Useful nouns”');
+  });
+
+  it('a tap on a status moves the word to the next level in order', async () => {
+    await openPanel();
+    await waitFor(() => expect(listedWords()).toHaveLength(4));
+    fireEvent.click(statusButton('casa'));
+    await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(3));
   });
 });

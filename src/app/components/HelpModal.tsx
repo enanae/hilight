@@ -4,7 +4,8 @@ import { reader } from '../actions';
 import { LANGUAGES } from '../state';
 import { analyserFor } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
-import { modal } from '../state';
+import { levels, modal } from '../state';
+import { levelWord, listOf } from './LevelMark';
 import { Modal } from './Modal';
 
 /**
@@ -14,13 +15,18 @@ import { Modal } from './Modal';
  */
 export function HelpModal() {
   const noun = sectionNoun(reader.book.value);
+  // The reader's levels by name: "unknown → learning → known" with the default ones.
+  const config = levels.value;
+  const words = config.map((level) => levelWord(config, level.id));
+  const notKnown = words.slice(0, -1);
+  const known = words.at(-1)!;
   return (
     <Modal title="Help" class="help-content" onClose={() => (modal.value = null)}>
       <div class="help-touch">
         <h3>How to use</h3>
         <dl class="help-keys">
           <dt>Tap a word</dt>
-          <dd>Change its status: unknown → learning → known</dd>
+          <dd>{`Change its status: ${words.join(' → ')}`}</dd>
           <dt>Press and hold (or right-click)</dt>
           <dd>Open the dictionary definition for that word</dd>
           <dt>Scroll</dt>
@@ -41,9 +47,13 @@ export function HelpModal() {
           <dt>Contents</dt>
           <dd>Jump to another {noun} in the book</dd>
           <dt>Mark known</dt>
-          <dd>Mark every unknown word in the current {noun} as known (words you are learning stay untouched)</dd>
+          <dd>
+            {`Mark every ${words[0]} word in the current `}
+            {noun}
+            {` as ${known} (words you are learning stay untouched)`}
+          </dd>
           <dt>Review</dt>
-          <dd>Step through the unknown and learning words on screen one by one</dd>
+          <dd>{`Step through the ${listOf(notKnown)} words on screen one by one`}</dd>
           <dt>Vocab</dt>
           <dd>Browse your saved vocabulary, save a backup file, or restore a previous backup</dd>
           <dt>More</dt>
@@ -64,17 +74,15 @@ export function HelpModal() {
       <div class="help-touch help-review">
         <h3>Review</h3>
         <p>
-          Review mode highlights one unknown or learning word at a time so you can grade how well you know it (words marked known are
-          skipped). Press Review or Tab to begin.
+          {`Review mode highlights one ${listOf(notKnown, 'or')} word at a time so you can grade how well you know it (words marked ${known} are skipped). Press Review or Tab to begin.`}
         </p>
         <dl class="help-keys">
           <dt>Touch</dt>
           <dd>
-            Use the buttons at the bottom: Previous and Next to move, Unknown / Learning / Known to grade, Definition to look up the word, and
-            × to exit
+            {`Use the buttons at the bottom: Previous and Next to move, ${config.map((level) => level.name).join(' / ')} to grade, Definition to look up the word, and × to exit`}
           </dd>
           <dt>Keys</dt>
-          <dd>Arrow keys or Tab to move, 1 2 3 to grade, D for the definition, Esc to exit</dd>
+          <dd>{`Arrow keys or Tab to move, ${config.map((_, i) => i + 1).join(' ')} to grade, D for the definition, Esc to exit`}</dd>
         </dl>
       </div>
       <div class="help-keyboard">

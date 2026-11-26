@@ -1,5 +1,10 @@
+import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
+import { isDefaultLevels, STYLE_WORDS, readerLevels, type LevelConfig } from '../../levels/config';
+import { KNOWN, UNKNOWN, type Level } from '../../types';
 import { openBookFile } from '../actions';
+import { levels } from '../state';
+import { LevelMark, levelWord } from './LevelMark';
 
 /**
  * The start screen: what the app is, an example of the marks first (it shows
@@ -8,6 +13,8 @@ import { openBookFile } from '../actions';
  */
 export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): void }) {
   const [dragOver, setDragOver] = useState(false);
+  const config = levels.value;
+  const middle = readerLevels(config)[0]?.id ?? KNOWN;
 
   function onDrop(event: DragEvent): void {
     event.preventDefault();
@@ -32,15 +39,21 @@ export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): 
     >
       <div class="upload-content">
         <h2 class="upload-headline">Read books in the language you are learning</h2>
-        {/* A line as a book shows it: two unknown words, one being learned, the rest known. */}
+        {/* A line as a book shows it: two unknown words, one at the reader's first level (being learned), the rest known. */}
         <figure class="upload-example">
           <p class="upload-example-text" lang="es">
-            La mañana era <span class="word-mark-unknown">gris</span> y la <span class="word-mark-learning">calle</span> estaba casi{' '}
-            <span class="word-mark-unknown">vacía</span>.
+            La mañana era <LevelMark level={UNKNOWN}>gris</LevelMark> y la <ExampleWord level={middle}>calle</ExampleWord> estaba casi{' '}
+            <LevelMark level={UNKNOWN}>vacía</LevelMark>.
           </p>
           <figcaption class="upload-example-caption">
-            <span class="word-mark-unknown">Underlined</span>: unknown · <span class="word-mark-learning">Tinted</span>: learning · Plain:
-            known
+            {isDefaultLevels(config) ? (
+              <>
+                <LevelMark level={UNKNOWN}>Underlined</LevelMark>: unknown · <LevelMark level={1}>Tinted</LevelMark>: learning · Plain:
+                known
+              </>
+            ) : (
+              <Caption config={config} />
+            )}
           </figcaption>
         </figure>
         <p class="upload-lead">
@@ -58,5 +71,25 @@ export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): 
         </p>
       </div>
     </div>
+  );
+}
+
+/** A word of the example in a level's mark; known words are plain text, as before. */
+function ExampleWord({ level, children }: { level: Level; children: string }) {
+  return level === KNOWN ? <>{children}</> : <LevelMark level={level}>{children}</LevelMark>;
+}
+
+/** "Underlined: unknown · Tinted: learning · Plain: known" for the reader's levels: each level's style, in its mark, and its name. */
+function Caption({ config }: { config: LevelConfig }) {
+  return (
+    <>
+      {config.map((level, i) => (
+        <Fragment key={level.id}>
+          {i > 0 && ' · '}
+          {/* Placeholder text (the pattern "{style}: {name}"), for the writer's review. */}
+          <LevelMark level={level.id}>{STYLE_WORDS[level.style]}</LevelMark>: {levelWord(config, level.id)}
+        </Fragment>
+      ))}
+    </>
   );
 }

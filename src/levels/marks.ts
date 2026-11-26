@@ -1,0 +1,92 @@
+/**
+ * The stylesheet that gives each level its mark. One rule per stored id
+ * (0 to 5), keyed on data-level, that sets custom properties only; the rules
+ * that draw the marks for each script, for vertical text, names, grammar
+ * words, more contrast and forced colours read them (book-words.css in the
+ * book, .level-mark in style.css outside it). An id the configuration does
+ * not have gets the properties of the level it is shown as (displayLevel).
+ *
+ *   --level-text        the level's colour as text (counts, badges), whatever its style
+ *   --mark-decoration   underline when the level has a line, else none (the line as a text decoration)
+ *   --mark-line         the line's colour
+ *   --mark-line-image   the line as a background layer, for Chinese, Japanese and vertical text; none without one
+ *   --mark-tint-image   the tint as a background layer; none without one
+ *   --mark-edge-image   with more contrast, a line along the tint's lower edge; none without a tint
+ *   --mark-text         the word's text colour with the "coloured text" style; initial (the text colour) otherwise
+ *   --mark-forced-*     forced colours: a text decoration whose style, colour and width depend on the level's place in the order
+ */
+import { CURATED_COLOURS, levelOf, levelRank, type LevelColour, type LevelConfig } from './config';
+import type { Level } from '../types';
+
+const IDS: Level[] = [0, 1, 2, 3, 4, 5];
+
+/** How much of a custom colour its tint has, mixed with the page colour. */
+const CUSTOM_TINT_PERCENT = 30;
+
+/** Line styles in forced colours by place in the order; the default's unknown (solid) and learning (double) as before. Names have dots of their own. */
+const FORCED_STYLES = ['solid', 'double', 'dashed', 'wavy', 'dotted', 'solid'] as const;
+
+/** A colour's line, tint and text as CSS values: tokens for a curated colour, the hex (and a mix with the page) for a custom one. */
+export function colourValues(color: LevelColour): { line: string; tint: string; text: string } {
+  if ((CURATED_COLOURS as readonly string[]).includes(color)) {
+    return { line: `var(--mark-${color}-line)`, tint: `var(--mark-${color}-tint)`, text: `var(--mark-${color}-text)` };
+  }
+  return { line: color, tint: `color-mix(in srgb, ${color} ${CUSTOM_TINT_PERCENT}%, var(--bg))`, text: color };
+}
+
+function rule(levels: LevelConfig, id: Level): string {
+  const level = levelOf(levels, id);
+  const rank = levelRank(levels, id);
+  const { line, tint, text } = colourValues(level.color);
+  const has = (style: string) => level.style === style;
+  const props: [string, string][] = [
+    ['--level-text', text],
+    ['--mark-decoration', has('underline') ? 'underline' : 'none'],
+    ['--mark-line', has('underline') ? line : 'transparent'],
+    ['--mark-line-image', has('underline') ? 'linear-gradient(var(--mark-line-paint, var(--mark-line)), var(--mark-line-paint, var(--mark-line)))' : 'none'],
+    ['--mark-tint-image', has('highlight') ? `linear-gradient(${tint}, ${tint})` : 'none'],
+    ['--mark-edge-image', has('highlight') ? `linear-gradient(${text}, ${text})` : 'none'],
+    ['--mark-text', has('text') ? text : 'initial'],
+    ['--mark-forced-line', has('none') ? 'none' : 'underline'],
+    ['--mark-forced-style', FORCED_STYLES[rank] ?? 'solid'],
+    ['--mark-forced-colour', rank % 2 === 1 ? 'Highlight' : 'CanvasText'],
+    ['--mark-forced-width', rank % 2 === 1 ? '2px' : '1px'],
+  ];
+  return `[data-level='${id}'] {\n${props.map(([name, value]) => `  ${name}: ${value};`).join('\n')}\n}`;
+}
+
+/** The rules for every stored id under a configuration. */
+export function levelsCss(levels: LevelConfig): string {
+  return `/* Word levels (generated from the reader's configuration, src/levels/marks.ts). */\n${IDS.map((id) => rule(levels, id)).join('\n')}\n`;
+}
+
+// ─── Contrast of a custom colour used as text ────────────────────────
+
+/** [r, g, b] of #rrggbb, rgb() or rgba() (alpha ignored); null for anything else. */
+export function parseColour(value: string): [number, number, number] | null {
+  const v = value.trim();
+  const hex = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(v);
+  if (hex) return [parseInt(hex[1]!, 16), parseInt(hex[2]!, 16), parseInt(hex[3]!, 16)];
+  const rgb = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(v);
+  return rgb ? [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])] : null;
+}
+
+function luminance([r, g, b]: [number, number, number]): number {
+  const channel = (c: number) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+/** WCAG contrast ratio of two colours (1 to 21), or null when either cannot be read. */
+export function contrastRatio(a: string, b: string): number | null {
+  const x = parseColour(a);
+  const y = parseColour(b);
+  if (!x || !y) return null;
+  const [light, dark] = [luminance(x), luminance(y)].sort((p, q) => q - p) as [number, number];
+  return (light + 0.05) / (dark + 0.05);
+}
+
+/** The contrast text needs on the page. */
+export const TEXT_CONTRAST = 4.5;

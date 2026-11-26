@@ -7,6 +7,7 @@ import type { TextLengthStore } from '../reader/text-lengths';
 import { languageOfScript } from '../text/script';
 import type { Encounter } from './encounters';
 import { onStorageProblem, readStored, writeStored, type StorageProblem } from '../storage';
+import { LEVELS_KEY, parseLevels, type LevelConfig } from '../levels/config';
 import type { Book, DictionaryEntry, LookupResult } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
 
@@ -103,7 +104,7 @@ export function chooseBookLanguage(input: {
   return { language: input.current, source: 'current' };
 }
 
-export const FONT_SIZE = { min: 12, max: 24, default: 18 };
+export const FONT_SIZE = { min: 12, max: 32, default: 18 };
 /**
  * The book's size as the reader chose it. Stored once it differs from the
  * default (or was stored before), so that a reader who never chose follows a
@@ -147,17 +148,19 @@ const storedJustify = readStored('hilight-justify');
 export const justify = signal<Justify>(isJustify(storedJustify) ? storedJustify : 'auto');
 /** Off: only learning words are marked in the book; every word still answers a tap. */
 export const markUnknown = signal(readStored('hilight-mark-unknown') !== 'off');
+/** The reader's word levels (see levels/config.ts): one configuration for every language; a value that is not one gives the default. */
+export const levels = signal<LevelConfig>(storedLevels());
 /** Whether the definition shows the sentence in which the word was last looked up. */
 export const showLastSeen = signal(readStored('hilight-last-seen') !== 'off');
 /** Share of the width the book gets while the reference pane is open. */
 export const referenceSplit = signal(storedNumber('hilight-ref-split', 0.5, 0.25, 0.75));
 /** 'book': show a book set top to bottom that way (see Book.vertical); 'off': always in horizontal lines. */
 export const verticalText = signal<'book' | 'off'>(readStored('hilight-vertical') === 'book' ? 'book' : 'off');
+/** On a screen under 600 px wide: the reader's toolbar at the bottom, within reach of the thumb (style.css, .toolbar-bottom). Off by default. */
+export const toolbarBottom = signal(readStored('hilight-toolbar-bottom') === 'on');
 
 /** 'system' follows the device between light and dark (see theme.ts). */
 export const THEMES = ['system', 'light', 'sepia', 'dark'] as const;
-/** On a screen under 600 px wide: the reader's toolbar at the bottom, within reach of the thumb (style.css, .toolbar-bottom). Off by default. */
-export const toolbarBottom = signal(readStored('hilight-toolbar-bottom') === 'on');
 export type Theme = (typeof THEMES)[number];
 export const THEME_KEY = 'hilight-theme';
 export const isTheme = (value: unknown): value is Theme => THEMES.includes(value as Theme);
@@ -166,10 +169,10 @@ export const theme = signal<Theme>(isTheme(storedTheme) ? storedTheme : 'system'
 
 effect(() => void writeStored('hilight-lang', language.value));
 effect(() => void writeStored('hilight-vertical', verticalText.value));
+effect(() => void writeStored('hilight-toolbar-bottom', toolbarBottom.value ? 'on' : 'off'));
 effect(() => void writeStored(THEME_KEY, theme.value));
 effect(() => {
   const size = fontSize.value;
-effect(() => void writeStored('hilight-toolbar-bottom', toolbarBottom.value ? 'on' : 'off'));
   if (size !== FONT_SIZE.default || readStored(FONT_SIZE_KEY) !== null) writeStored(FONT_SIZE_KEY, String(size));
 });
 effect(() => void writeStored('hilight-line-spacing', lineSpacing.value));
@@ -177,6 +180,19 @@ effect(() => void writeStored('hilight-justify', justify.value));
 effect(() => void writeStored('hilight-mark-unknown', markUnknown.value ? 'on' : 'off'));
 effect(() => void writeStored('hilight-last-seen', showLastSeen.value ? 'on' : 'off'));
 effect(() => void writeStored('hilight-ref-split', referenceSplit.value.toFixed(3)));
+effect(() => {
+  // Not written while it is the default and nothing was stored: a reader who never changed it follows a new default.
+  const value = JSON.stringify(levels.value);
+  if (value !== JSON.stringify(parseLevels(null)) || readStored(LEVELS_KEY) !== null) writeStored(LEVELS_KEY, value);
+});
+
+function storedLevels(): LevelConfig {
+  try {
+    return parseLevels(JSON.parse(readStored(LEVELS_KEY) ?? 'null'));
+  } catch {
+    return parseLevels(null);
+  }
+}
 
 // ─── The language chosen for each book, kept in localStorage ────────
 
@@ -333,6 +349,8 @@ export function togglePanel(which: 'toc' | 'vocab'): void {
 export interface DefinitionPopup {
   /** What is looked up: the word as saved, its dictionary form when the analyser knows it. */
   word: string;
+  /** Where this word's definition was opened the time before, when that was another sentence. */
+  lastSeen?: Encounter;
   /** The word as printed, when it differs from `word`. */
   printed?: string;
   /** The printed form's reading, from the analyser. */
@@ -359,8 +377,6 @@ export interface DefinitionPopup {
   partEntries?: DictionaryEntry[];
   /** Where the word stands in its block of text, for the controls that correct its splitting (see WordFix). */
   context?: WordContext;
-  /** Where this word's definition was opened the time before, when that was another sentence. */
-  lastSeen?: Encounter;
   /** Null while the lookup is running. */
   result: LookupResult | null;
 }

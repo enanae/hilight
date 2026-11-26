@@ -3,6 +3,7 @@ import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fetchLemmas } from '../../dictionary/lookup';
 import { normalizeWord } from '../../text/tokenizer';
+import { displayLevel, nextLevel, type LevelConfig } from '../../levels/config';
 import type { Book, Level, WordLevel } from '../../types';
 import { scanBookWords } from '../../vocab/book-scan';
 import { getLemmas, putLemmas } from '../../vocab/db';
@@ -16,7 +17,8 @@ import { correctionsOf, openCorrectionSettings } from '../corrections';
 import { BackupError, describeRestore, makeBackup, NOT_A_BACKUP, restoreBackup } from '../backup';
 import { useFocusReturn } from '../focus';
 import { suggestsNames } from '../names';
-import { language, languageName, panel, showError, showNotice, showUndo, vocabularyVersion, wordSplitting } from '../state';
+import { language, languageName, levels, panel, showError, showNotice, showUndo, vocabularyVersion, wordSplitting } from '../state';
+import { hasDefaultName, LevelMark, levelWord } from './LevelMark';
 import { WordDetail } from './vocab/WordDetail';
 import { WordList } from './vocab/WordList';
 
@@ -32,13 +34,25 @@ const PAGE = 300;
 
 type Filter = 'all' | Level;
 
-/** The status filters: a name over the number of words listed with it; `mark` is the words' mark on the name. */
-const FILTERS: { value: Filter; name: string; mark: string; title: string }[] = [
-  { value: 'all', name: 'All', mark: '', title: 'Show all words' },
-  { value: 0, name: 'Unknown', mark: 'word-mark-unknown', title: 'Unknown words (only shown when “In this book” is checked)' },
-  { value: 1, name: 'Learning', mark: 'word-mark-learning', title: 'Words you are currently learning' },
-  { value: 2, name: 'Known', mark: '', title: 'Words you already know' },
-];
+/** The tooltips of the default levels' filters, while they keep their default names. */
+const FILTER_TITLES: Partial<Record<Level, string>> = {
+  0: 'Unknown words (only shown when “In this book” is checked)',
+  1: 'Words you are currently learning',
+  2: 'Words you already know',
+};
+
+/** The status filters: All, then one per level, in order; each a name (wearing its words' mark) over the number of words listed with it. */
+function filters(config: LevelConfig): { value: Filter; name: string; title: string }[] {
+  return [
+    { value: 'all', name: 'All', title: 'Show all words' },
+    ...config.map((level) => ({
+      value: level.id,
+      name: level.name,
+      // Placeholder text (a renamed or added level), for the writer's review.
+      title: (hasDefaultName(config, level.id) ? FILTER_TITLES[level.id] : undefined) ?? `Words marked “${level.name}”`,
+    })),
+  ];
+}
 
 /** How long "Forget all" waits for its confirmation. */
 const CONFIRM_MS = 5000;
@@ -60,6 +74,7 @@ export function VocabPanel(): JSX.Element {
   const noun = sectionNoun(book);
   const version = vocabularyVersion.value;
   const splitting = wordSplitting.value.count;
+  const config = levels.value;
 
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -171,16 +186,28 @@ export function VocabPanel(): JSX.Element {
   }, [bookMode, bookWords, lang, version, pinned, names]);
 
   const query = normalizeWord(search, lang);
+  // A word stored at a level the configuration does not have is listed under the level it is shown as.
   const visible = useMemo(
-    () => words.filter((w) => (filter === 'all' || w.level === filter || pinned.has(w.word)) && (!query || w.word.includes(query))),
-    [words, filter, query, pinned],
+    () =>
+      words.filter(
+        (w) => (filter === 'all' || displayLevel(config, w.level) === filter || pinned.has(w.word)) && (!query || w.word.includes(query)),
+      ),
+    [words, filter, query, pinned, config],
   );
   // The number under each status filter: the words that match the search with that status.
   const levelCounts = useMemo(() => {
-    const tally = [0, 0, 0];
-    for (const w of words) if (!query || w.word.includes(query)) tally[w.level]!++;
+    const tally = new Map<Level, number>();
+    for (const w of words) {
+      if (query && !w.word.includes(query)) continue;
+      const shown = displayLevel(config, w.level);
+      tally.set(shown, (tally.get(shown) ?? 0) + 1);
+    }
     return tally;
-  }, [words, query]);
+  }, [words, query, config]);
+  // A filter for a level that was removed falls back to All.
+  useEffect(() => {
+    if (filter !== 'all' && !config.some((level) => level.id === filter)) setFilter('all');
+  }, [config, filter]);
   const counts = bookMode ? bookWords : null;
   const groups = useMemo(
     () => groupWords(visible, lemmas, counts ? { counts, order } : undefined),
@@ -209,7 +236,7 @@ export function VocabPanel(): JSX.Element {
   }
 
   function cycle(entry: WordLevel): void {
-    const entries = [{ word: entry.word, level: ((entry.level + 1) % 3) as Level }];
+    const entries = [{ word: entry.word, level: nextLevel(config, entry.level) }];
     pin(entries);
     void save(entries);
   }
@@ -218,7 +245,7 @@ export function VocabPanel(): JSX.Element {
     const entries = group.words.filter((w) => w.level !== level).map((w) => ({ word: w.word, level }));
     if (entries.length === 0) return;
     pin(entries);
-    const status = level === 2 ? 'known' : level === 1 ? 'learning' : 'unknown';
+    const status = levelWord(config, level);
     void setLevels(entries, (n) => `Marked ${n} ${n === 1 ? 'word' : 'words'} as ${status}`);
   }
 
@@ -338,8 +365,9 @@ export function VocabPanel(): JSX.Element {
           value={search}
           onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
         />
-        <div class="segmented vocab-level-btns" role="group" aria-label="Filter by word status">
-          {FILTERS.map((f) => (
+        {/* With more than three levels the filters do not fit one row of a phone's panel: they wrap as chips (vocab-panel.css). */}
+        <div class={config.length > 3 ? 'vocab-level-btns vocab-level-chips' : 'segmented vocab-level-btns'} role="group" aria-label="Filter by word status">
+          {filters(config).map((f) => (
             <button
               type="button"
               key={f.value}
@@ -348,11 +376,14 @@ export function VocabPanel(): JSX.Element {
               aria-pressed={filter === f.value}
               onClick={() => refilter(() => setFilter(f.value))}
             >
-              <span class={'vocab-lvl-name' + (f.mark ? ` ${f.mark}` : '')}>{f.name}</span>
-              {f.value !== 'all' && (
+              {f.value === 'all' ? (
+                <span class="vocab-lvl-name">{f.name}</span>
+              ) : (
                 <>
-                  {' '}
-                  <span class="vocab-lvl-count">{formatCount(levelCounts[f.value]!)}</span>
+                  <LevelMark level={f.value} class="vocab-lvl-name">
+                    {f.name}
+                  </LevelMark>{' '}
+                  <span class="vocab-lvl-count">{formatCount(levelCounts.get(f.value) ?? 0)}</span>
                 </>
               )}
             </button>

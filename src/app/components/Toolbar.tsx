@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { sectionNoun } from '../../reader/reader';
 import { closeBook, markChapterKnown, reader, toggleFocusMode } from '../actions';
-import { focusMode, markUnknown, modal, panel, referenceOpen, togglePanel } from '../state';
+import { focusMode, levels, markUnknown, modal, panel, referenceOpen, togglePanel } from '../state';
+import { levelWord, listOf } from './LevelMark';
 import { LanguageSelect } from './Header';
 import { Icon } from './Icon';
 
@@ -67,7 +68,7 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
         >
           <Icon name="mark-known" /><span class="btn-label">Mark known</span>
         </button>
-        <button type="button" id="btn-review" class="toolbar-btn" title="Step through unknown and learning words one by one (Tab)" aria-label="Review"
+        <button type="button" id="btn-review" class="toolbar-btn" title={`Step through ${listOf(levels.value.slice(0, -1).map((level) => levelWord(levels.value, level.id)))} words one by one (Tab)`} aria-label="Review"
           onClick={(event) => {
             // Review moves a ring over the words with Tab. Pressed from the keyboard, the button would keep Tab for itself.
             event.currentTarget.blur();

@@ -32,10 +32,14 @@ Development commands are listed under [Development](#development).
 - **Tap** a word to move it along unknown, learning, known and back. **Long-press** it (or right-click with a mouse) to open its definition.
 - **Contents** (the toolbar's ☰ Contents) lists the chapters and jumps to one. A slider in the panel goes to any section.
 - **Mark known** marks every unknown word in the chapter on screen as known. Words set to learning stay as they are. A message with an Undo button follows. In a file that holds several chapters, only the one on screen is marked, and the message names it.
-- **Focus mode** (the F key, or ◉ Focus under More) hides the header and toolbars. On a phone, a book opens in focus mode, and ☰ Exit focus brings the toolbar back.
+- **Focus mode** (the F key, or ◉ Focus under More) hides the header and toolbars. A faint button in the top corner of the text, or F again, brings them back.
 - **Vertical text**: Settings > Reading > vertical text shows Japanese and Chinese books that the publisher set in vertical lines the same way. The page then scrolls sideways, from right to left. With the setting off, these books are shown in horizontal lines.
 - **Review mode** (▶ Review, or Tab) outlines one highlighted word of the chapter at a time. Grade it with 1, 2 or 3, or with the buttons at the bottom of the screen on a phone. Words you already know are skipped.
 - **Keyboard shortcuts**: press `?`, or open Help in the app, for the full list. It is generated from the same table that handles the keys.
+
+## Word levels
+
+Settings → Word levels sets what the marks on the page mean. Between Unknown and Known you can have up to four levels of your own (the default has one, Learning), add, remove and reorder them, and rename any level, Unknown and Known included ("Learning 2" can become "Useful nouns"). Each level is marked with a coloured line, a coloured tint or coloured text, in one of eight colours made for the light, sepia and dark schemes, or any colour from the colour picker; Known can also stay unmarked. A tap moves a word through the levels in order, review grades with the digits 1 to 6 by position, and the counts, the vocabulary filters and the popup's status buttons follow the levels and their names. Removing a level that has saved words asks which level they move to, and can be undone. The setting covers every language, and backups include it.
 
 ## Vocabulary panel
 

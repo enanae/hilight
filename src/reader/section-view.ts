@@ -4,6 +4,8 @@
  */
 import themeCss from '../styles/book-theme.css?inline';
 import wordsCss from '../styles/book-words.css?inline';
+import { DEFAULT_LEVELS } from '../levels/config';
+import { levelsCss } from '../levels/marks';
 import type { Section } from '../types';
 
 export interface SectionView {
@@ -14,6 +16,21 @@ export interface SectionView {
   clear(): void;
 }
 
+/** The rules that give each level its mark (see levels/marks.ts), shared by every view; set by setLevelStyles. */
+let levelCss = levelsCss(DEFAULT_LEVELS);
+/** The level stylesheets of the views made so far; one whose view was dropped goes with its shadow root. */
+const levelStyles = new Set<WeakRef<HTMLStyleElement>>();
+
+/** Give every section view, made or to be made, these level rules. */
+export function setLevelStyles(css: string): void {
+  levelCss = css;
+  for (const ref of levelStyles) {
+    const style = ref.deref();
+    if (style) style.textContent = css;
+    else levelStyles.delete(ref);
+  }
+}
+
 /** Fill host's shadow root (attaching one if needed) with the book's styles, the app's styles and an empty content element. */
 export function createSectionView(host: HTMLElement): SectionView {
   const doc = host.ownerDocument;
@@ -21,10 +38,14 @@ export function createSectionView(host: HTMLElement): SectionView {
   const bookStyle = doc.createElement('style');
   const appStyle = doc.createElement('style');
   appStyle.textContent = `${themeCss}\n${wordsCss}`;
+  // Before the app's styles: the word rules there (names, the setting that hides unknown marks) win over a level's.
+  const levelStyle = doc.createElement('style');
+  levelStyle.textContent = levelCss;
+  levelStyles.add(new WeakRef(levelStyle));
   const content = doc.createElement('div');
   content.id = 'hilight-book';
   content.className = 'book-content';
-  shadow.replaceChildren(bookStyle, appStyle, content);
+  shadow.replaceChildren(bookStyle, levelStyle, appStyle, content);
 
   return {
     content,

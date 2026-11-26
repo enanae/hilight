@@ -140,7 +140,7 @@ describe('importRows', () => {
     const stored = await vocab.importRows([
       { language: 'es', word: 'hola', level: 1 },
       { language: 'es', word: 'gato', level: 0 },
-      { language: 'es', word: 'perro', level: 3 },
+      { language: 'es', word: 'perro', level: 6 },
       { language: 'es', level: 1 },
       { language: 5, word: 'x', level: 1 },
       null,

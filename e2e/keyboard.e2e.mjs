@@ -35,7 +35,7 @@ export async function keyboardToolbarContentsAndReview(ctx) {
   await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: '"t" closed the contents' });
 
   // Focus away from the buttons (a click on the count bar), then Tab starts review and 3 grades the word in focus.
-  const bar = await page.evaluate(() => window.__e2e.rect(document.querySelector('#bottom-bar .stat-unknown')));
+  const bar = await page.evaluate(() => window.__e2e.rect(document.querySelector('#bottom-bar .stat-level[data-level="0"]')));
   await page.click(bar.x, bar.y);
   await page.key('Tab');
   const focused = await page.waitFor(() => {

@@ -3,11 +3,23 @@
  * its behaviour; this file fixes the shapes they exchange.
  */
 
-/** How well a word is known. Level 0 is the default and is never stored. */
-export type Level = 0 | 1 | 2;
+/**
+ * How well a word is known: the id of a level (see src/levels/config.ts).
+ * 0 unknown, the default, never stored; 2 known; 1, 3, 4, 5 the reader's own
+ * levels between them, in an order the reader sets.
+ */
+export type Level = 0 | 1 | 2 | 3 | 4 | 5;
+/** A level a stored word has. */
+export type StoredLevel = Exclude<Level, 0>;
 export const UNKNOWN = 0 satisfies Level;
+/** The reader-defined level of the default configuration ("Learning"). */
 export const LEARNING = 1 satisfies Level;
 export const KNOWN = 2 satisfies Level;
+
+/** Whether a value is a level id a word can be stored with. */
+export function isStoredLevel(value: unknown): value is StoredLevel {
+  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5;
+}
 
 /** A normalised word and its level, within one language. */
 export interface WordLevel {
@@ -19,7 +31,7 @@ export interface WordLevel {
 export interface VocabRow {
   language: string;
   word: string;
-  level: 1 | 2;
+  level: StoredLevel;
 }
 
 /** Sent to subscribers after levels changed in one language. */

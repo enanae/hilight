@@ -2,7 +2,8 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineFocused, exitReview, gradeFocused, reader } from '../src/app/actions';
 import { BottomBar } from '../src/app/components/BottomBar';
-import { analyserStates, focusMode, language } from '../src/app/state';
+import { analyserStates, focusMode, language, levels } from '../src/app/state';
+import { DEFAULT_LEVELS, parseLevels } from '../src/levels/config';
 import { createReviewSession } from '../src/reader/review';
 
 vi.mock('../src/app/actions', async () => {
@@ -15,7 +16,7 @@ vi.mock('../src/app/actions', async () => {
       busy: signal(false),
       partLabel: signal(null),
       rtl: signal(false),
-      counts: signal({ unknown: 1, learning: 0, known: 0 }),
+      counts: signal({ 0: 1, 1: 0, 2: 0 }),
       review: { active: signal(false), focusMoved: signal<HTMLElement | null>(null) },
       reviewMove: vi.fn(async () => {}),
     },
@@ -94,7 +95,7 @@ describe('the review bar', () => {
     expect(container.querySelector('.review-grade.current')?.textContent).toBe('Learning');
     // A grade changes the status, then the focus moves on: only the next word is announced.
     casa!.dataset.level = '2';
-    act(() => void ((reader.counts as { value: object }).value = { unknown: 1, learning: 0, known: 1 }));
+    act(() => void ((reader.counts as { value: object }).value = { 0: 1, 1: 0, 2: 1 }));
     expect(region.textContent).toBe('casa, learning');
     expect(container.querySelector('.review-grade.current')?.textContent).toBe('Known');
     act(() => void (focusMoved.value = perro!));
@@ -144,12 +145,13 @@ describe('the review bar', () => {
 
 describe('the bottom bar', () => {
   it('shows each count in its words’ mark, formatted, followed by its name', () => {
-    (reader.counts as { value: object }).value = { unknown: 3215, learning: 33, known: 1501 };
+    (reader.counts as { value: object }).value = { 0: 3215, 1: 33, 2: 1501 };
     const { container } = render(<BottomBar />);
-    expect(container.querySelector('.stat-unknown .word-mark-unknown')?.textContent).toBe('3,215');
-    expect(container.querySelector('.stat-learning .word-mark-learning')?.textContent).toBe('33');
-    expect(container.querySelector('.stat-unknown')?.textContent).toBe('3,215 unknown');
-    expect(container.querySelector('.stat-known')?.textContent).toBe('1,501 known');
+    const stat = (level: number) => container.querySelector(`.stat-level[data-level="${level}"]`);
+    expect(stat(0)?.querySelector('.level-mark[data-level="0"]')?.textContent).toBe('3,215');
+    expect(stat(1)?.querySelector('.level-mark[data-level="1"]')?.textContent).toBe('33');
+    expect(stat(0)?.textContent).toBe('3,215 unknown');
+    expect(stat(2)?.textContent).toBe('1,501 known');
   });
 
   it('is mirrored for a right-to-left book, the percentage isolated from the chapter label', () => {
@@ -184,5 +186,25 @@ describe('the bottom bar', () => {
     const exit = screen.getByRole('button', { name: 'Exit review' });
     expect(exit.parentElement).toBe(container.querySelector('#bottom-bar'));
     expect(container.querySelector('.review-controls')?.contains(exit)).toBe(false);
+  });
+});
+
+describe('the bottom bar with the reader\'s levels', () => {
+  afterEach(() => void (levels.value = DEFAULT_LEVELS));
+
+  it('shows one count per level, in order, named for screen readers and in tooltips', () => {
+    levels.value = parseLevels([
+      { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+      { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+      { id: 3, name: 'Useful nouns', color: '#c2185b', style: 'text' },
+      { id: 2, name: 'Known', color: 'green', style: 'none' },
+    ]);
+    (reader.counts as { value: object }).value = { 0: 5, 1: 2, 3: 1, 2: 9 };
+    const { container } = render(<BottomBar />);
+    const stats = [...container.querySelectorAll('.stat-level')];
+    expect(stats.map((s) => s.textContent)).toEqual(['5 unknown', '2 learning', '1 Useful nouns', '9 known']);
+    expect(stats.map((s) => s.classList.contains('stat-middle'))).toEqual([false, true, true, false]);
+    expect(stats[2]!.getAttribute('title')).toBe('Words marked “Useful nouns” in this chapter (counting every time a word appears)');
+    expect(stats[1]!.getAttribute('title')).toBe('Learning words in this chapter (counting every time a word appears)');
   });
 });

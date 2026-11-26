@@ -161,7 +161,7 @@ describe('the reader with vertical text', () => {
     expect(scroller.style.writingMode).toBe('vertical-rl');
     expect(host.dataset.writing).toBe('vertical-rl');
     // A book without contents has sections, not chapters.
-    expect(banners()).toEqual(['Previous section →', '← Next section']);
+    expect(banners()).toEqual(['Previous section →', '← Next section', 'Previous section →', '← Next section']);
   });
 
   it('leaves a horizontal book, and any book with the setting off, as it is', async () => {

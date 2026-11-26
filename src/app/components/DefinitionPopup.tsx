@@ -147,7 +147,7 @@ function visibleArea(): Box {
 function roomBetweenBars(area: Box): Box {
   let { top, bottom } = area;
   const middle = (area.top + area.bottom) / 2;
-  for (const bar of document.querySelectorAll('.reader-toolbar, #focus-bar, #bottom-bar')) {
+  for (const bar of document.querySelectorAll('.reader-toolbar, #bottom-bar')) {
     const r = bar.getBoundingClientRect();
     // A bar collapsed in focus mode, or not shown, takes no room.
     if (r.height <= 0 || r.width <= 0) continue;

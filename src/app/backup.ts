@@ -7,6 +7,7 @@
 import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
+import { LEVELS_KEY, validLevels, type LevelConfig } from '../levels/config';
 import type { Corrections } from '../text/corrections';
 import type { VocabRow } from '../types';
 import { countCorrections, mergeCorrections, parseAllCorrections } from './corrections';
@@ -25,6 +26,7 @@ import {
   justify,
   language,
   LANGUAGES,
+  levels,
   lineSpacing,
   markUnknown,
   theme,
@@ -249,6 +251,16 @@ const SETTINGS: Setting[] = [
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
     apply: (v) => {
       toolbarBottom.value = v === 'on';
+    },
+  },
+  {
+    // A preference: a restored configuration replaces this device's. Words keep their ids either way (see levels/config.ts).
+    name: 'levels',
+    key: LEVELS_KEY,
+    format: 'json',
+    clean: (v) => validLevels(v) ?? undefined,
+    apply: (v) => {
+      levels.value = v as LevelConfig;
     },
   },
   {

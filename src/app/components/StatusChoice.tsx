@@ -1,17 +1,22 @@
+import { displayLevel, type LevelDef } from '../../levels/config';
 import type { Level } from '../../types';
+import { levels } from '../state';
+import { LevelMark } from './LevelMark';
 
-/** Each status's label carries the mark its words get in the book (style.css, .word-mark-*): a line, a tint, nothing. */
-export const STATUSES = [
-  { level: 0, name: 'Unknown', key: '1', mark: 'word-mark-unknown' },
-  { level: 1, name: 'Learning', key: '2', mark: 'word-mark-learning' },
-  { level: 2, name: 'Known', key: '3', mark: '' },
-] as const;
+/** A level as an option of the control: its definition and the digit that grades with it in review (1 for the first). */
+export interface StatusOption {
+  level: LevelDef;
+  key: string;
+}
 
 /**
- * Unknown, Learning, Known as one segmented control (.segmented), the
- * current status boxed (.status-choice > .current). Review's grades and the
- * definition popup's status. `label`: the group's accessible name, when the
- * control is a group of its own; `title`: a button's tooltip.
+ * The reader's levels, in order, as one segmented control (.segmented), the
+ * current status boxed (.status-choice > .current); each option's name wears
+ * the mark its words get in the book. Review's grades and the definition
+ * popup's status. `current` is a stored id (one the configuration does not
+ * have boxes the level it is shown as). `label`: the group's accessible name,
+ * when the control is a group of its own; `title`: a button's tooltip. With
+ * more than three levels the options wrap on a narrow screen (style.css).
  */
 export function StatusChoice(props: {
   current: number | null;
@@ -19,21 +24,24 @@ export function StatusChoice(props: {
   class: string;
   buttonClass?: string;
   label?: string;
-  title?(status: (typeof STATUSES)[number]): string;
+  title?(option: StatusOption): string;
 }) {
-  const { current, onChoose, buttonClass, label, title } = props;
+  const { onChoose, buttonClass, label, title } = props;
+  const config = levels.value;
+  const current = props.current === null ? null : displayLevel(config, props.current);
+  const many = config.length > 3 ? ' status-choice-many' : '';
   return (
-    <div class={`segmented status-choice ${props.class}`} role={label ? 'group' : undefined} aria-label={label}>
-      {STATUSES.map((s) => (
+    <div class={`segmented status-choice${many} ${props.class}`} role={label ? 'group' : undefined} aria-label={label}>
+      {config.map((level, i) => (
         <button
-          key={s.level}
+          key={level.id}
           type="button"
-          class={[buttonClass, s.level === current ? 'current' : ''].filter(Boolean).join(' ') || undefined}
-          aria-current={s.level === current ? 'true' : undefined}
-          title={title?.(s)}
-          onClick={() => onChoose(s.level)}
+          class={[buttonClass, level.id === current ? 'current' : ''].filter(Boolean).join(' ') || undefined}
+          aria-current={level.id === current ? 'true' : undefined}
+          title={title?.({ level, key: String(i + 1) })}
+          onClick={() => onChoose(level.id)}
         >
-          <span class={s.mark || undefined}>{s.name}</span>
+          <LevelMark level={level.id}>{level.name}</LevelMark>
         </button>
       ))}
     </div>

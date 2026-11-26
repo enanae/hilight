@@ -6,6 +6,7 @@
  */
 import { readStored, writeStored } from '../storage';
 import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../text/analysers/index';
+import { levelRank } from '../levels/config';
 import { conversionEntries, planConversion } from '../vocab/convert';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import {
@@ -17,6 +18,7 @@ import {
   storedTimings,
   analyserStates,
   languageName,
+  levels,
   modal,
   showError,
   showNotice,
@@ -179,7 +181,7 @@ async function convertSavedWords(language: string): Promise<void> {
     await vocabulary.load(language);
     const saved = vocabulary.saved(language);
     const plan = planConversion(saved, language);
-    const previous = plan.length > 0 ? await vocabulary.set(language, conversionEntries(plan, saved)) : [];
+    const previous = plan.length > 0 ? await vocabulary.set(language, conversionEntries(plan, saved, (level) => levelRank(levels.value, level))) : [];
     // Read again: another tab may have converted a language meanwhile.
     writeStored(CONVERTED_KEY, JSON.stringify([...convertedLanguages().filter((l) => l !== language), language]));
     if (previous.length > 0) {

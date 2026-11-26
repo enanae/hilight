@@ -130,6 +130,17 @@ const CATALOG = [
   ['toolbar-bottom', 'toolbar-bottom', ['phone'], 'Reading with "Toolbar at the bottom" on: the toolbar under the counts.'],
   ['toolbar-bottom-menu', 'toolbar-bottom-menu', ['phone'], 'The same, with the More menu opened upward.'],
   ['toolbar-bottom-popup', 'toolbar-bottom-popup', ['phone'], 'The same, with the definition sheet above the bars.'],
+  ['levels-settings', 'levels-settings', BOTH, 'Settings → Word levels with the default levels.'],
+  ['levels-settings-four', 'levels-settings-four', BOTH, 'Word levels with four levels: unknown underlined, Learning tinted, "Useful nouns" in a custom colour as coloured text, known plain.'],
+  ['levels-reading', 'levels-reading', BOTH, 'Reading with those four levels, words at each of them.'],
+  ['levels-popup', 'levels-popup', BOTH, 'The popup\'s status control with four levels.'],
+  ['levels-review', 'levels-review', BOTH, 'Review with four levels: the grades and the counts.'],
+  ['levels-vocab', 'levels-vocab', BOTH, 'The vocabulary panel\'s filters with four levels (chips).'],
+  ['levels-six-reading', 'levels-six-reading', BOTH, 'Reading with six levels (the most): underline, tint, coloured text in several colours.'],
+  ['levels-six-review', 'levels-six-review', BOTH, 'Review with six levels: the grades and the counts on one screen.'],
+  ['levels-six-settings', 'levels-six-settings', BOTH, 'Word levels with six levels.'],
+  ['levels-ja', 'levels-ja', BOTH, 'Japanese, horizontal, with six levels.'],
+  ['levels-ja-vertical', 'levels-ja-vertical', BOTH, 'Japanese, vertical text, with six levels.'],
 ];
 const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
 
@@ -702,7 +713,7 @@ const SCENES = [
     sizes: ['desktop'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
-      const bar = await page.evaluate(() => window.__e2e.rect(document.querySelector('#bottom-bar .stat-unknown')));
+      const bar = await page.evaluate(() => window.__e2e.rect(document.querySelector('#bottom-bar .stat-level[data-level="0"]')));
       await page.click(bar.x, bar.y);
       let reached = false;
       for (let i = 0; i < 25 && !reached; i++) {
@@ -851,6 +862,61 @@ const SCENES = [
     },
   },
   {
+    name: 'levels',
+    keys: ['levels-settings', 'levels-settings-four', 'levels-reading', 'levels-popup', 'levels-review', 'levels-vocab', 'levels-six-reading', 'levels-six-review', 'levels-six-settings', 'levels-ja', 'levels-ja-vertical'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await ctx.chapterTop();
+      await wordLevelsSection(page);
+      await ctx.capture('levels-settings');
+      await page.key('Escape');
+      await setLevels(page, FOUR_LEVELS);
+      await ctx.chapterTop();
+      // Some learning words on to "Useful nouns" (one tap from Learning), as a reader would.
+      const moved = await tapSome(page, '1', 3);
+      await wordLevelsSection(page);
+      await ctx.capture('levels-settings-four');
+      await page.key('Escape');
+      await ctx.chapterTop();
+      await ctx.capture('levels-reading', { note: `${moved} words moved on to "Useful nouns"` });
+      const word = await page.evaluate(() => window.__e2e.words().find((s) => window.__e2e.inView(s) && s.dataset.level === '3')?.textContent ?? null);
+      if (word) {
+        await openPopup(page, word);
+        await ctx.capture('levels-popup', { note: `"${word}"` });
+        await closePopup(page);
+      } else ctx.skip('levels-popup', 'no word at the third level on screen');
+      await reviewCapture(page, ctx, 'levels-review');
+      await page.clickButton('Vocab', { within: '.reader-toolbar' });
+      await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'), { message: 'the vocabulary panel' });
+      await pause(page, 300);
+      await ctx.capture('levels-vocab');
+      await page.key('Escape');
+      await setLevels(page, SIX_LEVELS);
+      await ctx.chapterTop();
+      const moved6 = (await tapSome(page, '0', 4, 3)) + (await tapSome(page, '0', 4, 4)) + (await tapSome(page, '0', 4, 2));
+      await ctx.capture('levels-six-reading', { note: `${moved6} more words moved on` });
+      await reviewCapture(page, ctx, 'levels-six-review');
+      await wordLevelsSection(page);
+      await ctx.capture('levels-six-settings');
+      await page.key('Escape');
+      // Japanese with the same levels: the line and tint stop short of each end of a word; then vertical text.
+      await calm(page);
+      await openBook(page, ctx.books.ja);
+      await calm(page);
+      ctx.current = 'ja';
+      ctx.chapter = await goToProse(page, 300);
+      await page.evaluate(() => (window.__e2e.scroller().scrollTop = 0));
+      const ja = (await tapSome(page, '0', 6, 1)) + (await tapSome(page, '0', 4, 2)) + (await tapSome(page, '0', 4, 3)) + (await tapSome(page, '0', 4, 4));
+      await ctx.capture('levels-ja', { note: `${ja} taps` });
+      await setVertical(page, true);
+      await page.waitFor(() => getComputedStyle(window.__e2e.scroller()).writingMode === 'vertical-rl', { timeout: 10_000, message: 'vertical text' });
+      await pause(page, 300);
+      await ctx.capture('levels-ja-vertical');
+      await setVertical(page, false);
+      await setLevels(page, null);
+    },
+  },
+  {
     name: 'narrow',
     keys: ['bottom-bar-320'],
     sizes: ['phone'],
@@ -922,6 +988,79 @@ async function setVertical(page, on) {
   await page.clickButton('Close', { within: '.modal' });
   await page.waitFor(() => document.querySelector('.modal') === null && !window.__e2e.busy(), { message: 'Settings closed' });
   await pause(page, 300);
+}
+
+// ─── Word levels ───────────────────────────────────────────────────────
+
+/** Four levels: all three styles and a custom colour (see the levels scene). */
+const FOUR_LEVELS = [
+  { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+  { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+  { id: 3, name: 'Useful nouns', color: '#c2185b', style: 'text' },
+  { id: 2, name: 'Known', color: 'green', style: 'none' },
+];
+
+/** The most levels there can be. */
+const SIX_LEVELS = [
+  { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+  { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+  { id: 3, name: 'Useful nouns', color: '#c2185b', style: 'text' },
+  { id: 4, name: 'Almost there', color: 'blue', style: 'highlight' },
+  { id: 5, name: 'Tricky', color: 'red', style: 'underline' },
+  { id: 2, name: 'Known', color: 'green', style: 'none' },
+];
+
+/** Store a level configuration (null: the default) and reload; the app reopens the book where it was. */
+async function setLevels(page, levels) {
+  await calm(page);
+  await page.evaluate((v) => (v === null ? localStorage.removeItem('hilight-levels') : localStorage.setItem('hilight-levels', v)), levels && JSON.stringify(levels));
+  await page.reload({ timeout: 30_000 });
+  await waitForOpenBook(page);
+}
+
+/** Tap up to `n` words on screen at level `from`, `times` taps each; returns how many were tapped. */
+async function tapSome(page, from, n, times = 1) {
+  const targets = await page.evaluate((level, count) => {
+    const h = window.__e2e;
+    const seen = new Set();
+    return h.words()
+      .filter((s) => h.inView(s) && s.dataset.level === level && s.dataset.name === undefined && s.dataset.grammar === undefined && s.textContent.length >= 2)
+      .filter((s) => !seen.has(s.dataset.word) && seen.add(s.dataset.word))
+      .filter((_, i) => i % 2 === 1)
+      .slice(0, count)
+      .map((s) => s.dataset.word);
+  }, from, n);
+  for (const word of targets) {
+    for (let t = 0; t < times; t++) {
+      const target = await page.evaluate((w) => {
+        const h = window.__e2e;
+        const s = h.words().find((x) => x.dataset.word === w && h.inView(x));
+        return s ? { ...h.rect(s), level: s.dataset.level } : null;
+      }, word);
+      if (!target) break;
+      await page.click(target.x, target.y);
+      await page.waitFor((w, l) => window.__e2e.words().find((x) => x.dataset.word === w)?.dataset.level !== l, { timeout: 3000, message: `"${word}" changed` }, word, target.level).catch(() => {});
+    }
+  }
+  return targets.length;
+}
+
+/** Settings open at the Word levels section. */
+async function wordLevelsSection(page) {
+  await openMenuItem(page, 'Settings');
+  await page.waitFor(() => document.querySelector('.modal .word-levels'), { message: 'the Word levels section' });
+  await page.evaluate(() => document.querySelector('.modal .word-levels').scrollIntoView({ block: 'start' }));
+  await pause(page, 200);
+}
+
+/** Review a few words in, captured. */
+async function reviewCapture(page, ctx, key) {
+  await ctx.chapterTop();
+  await page.clickButton('Review', { within: '.reader-toolbar' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-focused'), { message: 'a focused word' });
+  for (let i = 0; i < 3; i++) await page.clickButton('Next', { within: '.review-controls', partial: true });
+  await ctx.capture(key);
+  await page.clickButton('Exit review', { within: '#bottom-bar' });
 }
 
 // ─── The run ───────────────────────────────────────────────────────────

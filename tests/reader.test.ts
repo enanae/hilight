@@ -103,7 +103,7 @@ describe('opening and showing sections', () => {
     expect(reader.book.value).toBe(book);
     expect(reader.sectionIndex.value).toBe(0);
     expect(words()).toEqual(['Hello', 'world', 'today', 'Onward', 'site']);
-    expect(reader.counts.value).toEqual({ unknown: 4, learning: 0, known: 1 });
+    expect(reader.counts.value).toEqual({ 0: 4, 1: 0, 2: 1 });
     expect(host.shadowRoot!.querySelector('style')!.textContent).toBe('p { color: red }');
     expect(reader.busy.value).toBe(false);
   });
@@ -131,7 +131,7 @@ describe('opening and showing sections', () => {
     detach();
     detach = reader.mount({ scroller, host });
     expect(words()).toHaveLength(5);
-    expect(reader.counts.value.known).toBe(1);
+    expect(reader.counts.value[2]).toBe(1);
   });
 
   it('shows the chapter buttons only where a section with words lies', async () => {
@@ -160,7 +160,7 @@ describe('opening and showing sections', () => {
     expect(reader.review.active.value).toBe(false);
     expect(reader.book.value).toBeNull();
     expect(content().childNodes).toHaveLength(0);
-    expect(reader.counts.value).toEqual({ unknown: 0, learning: 0, known: 0 });
+    expect(reader.counts.value).toEqual({ 0: 0, 1: 0, 2: 0 });
   });
 
   it('setLanguage re-highlights the shown section', async () => {
@@ -168,7 +168,7 @@ describe('opening and showing sections', () => {
     await reader.open(book, 'en');
     reader.setLanguage('de');
     expect(words()).toHaveLength(5);
-    expect(reader.counts.value).toEqual({ unknown: 5, learning: 0, known: 0 });
+    expect(reader.counts.value).toEqual({ 0: 5, 1: 0, 2: 0 });
   });
 
   it('gives the book content the reading language as its lang, and changes it with the language', async () => {
@@ -323,7 +323,7 @@ describe('words and levels', () => {
     fire(span('world'), 'click');
     await vi.waitFor(() => expect(span('world').dataset.level).toBe('1'));
     expect(vocabulary.set).toHaveBeenCalledWith('en', [{ word: 'world', level: 1 }]);
-    expect(reader.counts.value).toEqual({ unknown: 3, learning: 1, known: 1 });
+    expect(reader.counts.value).toEqual({ 0: 3, 1: 1, 2: 1 });
   });
 
   it('ignores vocabulary changes in another language', async () => {
@@ -374,7 +374,7 @@ describe('words and levels', () => {
       { word: 'site', level: 0 },
     ]);
     expect(kept).toBe(0);
-    expect(reader.counts.value).toEqual({ unknown: 0, learning: 0, known: 5 });
+    expect(reader.counts.value).toEqual({ 0: 0, 1: 0, 2: 5 });
   });
 
   it('markSectionKnown leaves learning words alone and counts them', async () => {
@@ -402,14 +402,14 @@ describe('words and levels', () => {
       await reader.open(book, 'en');
       expect(span('world').dataset.name).toBe('');
       // hello (known) and world are names: today, onward and site are left.
-      expect(reader.counts.value).toEqual({ unknown: 3, learning: 0, known: 0 });
+      expect(reader.counts.value).toEqual({ 0: 3, 1: 0, 2: 0 });
       fire(span('world'), 'click');
       expect(vocabulary.set).not.toHaveBeenCalled();
       const { previous } = await reader.markSectionKnown();
       expect(previous.map((p) => p.word)).toEqual(['today', 'onward', 'site']);
       expect(span('world').dataset.level).toBe('0');
       expect(span('Hello').dataset.level).toBe('2');
-      expect(reader.counts.value).toEqual({ unknown: 0, learning: 0, known: 3 });
+      expect(reader.counts.value).toEqual({ 0: 0, 1: 0, 2: 3 });
       expect(reader.startReview()).toBe(false);
     } finally {
       setCorrections('en', null);
@@ -429,7 +429,7 @@ describe('words and levels', () => {
       const { book } = fakeBook();
       await reader.open(book, 'en');
       expect(span('world').dataset.grammar).toBe('');
-      expect(reader.counts.value).toEqual({ unknown: 3, learning: 0, known: 0 });
+      expect(reader.counts.value).toEqual({ 0: 3, 1: 0, 2: 0 });
       fire(span('world'), 'click');
       expect(vocabulary.set).not.toHaveBeenCalled();
       const { previous } = await reader.markSectionKnown();
@@ -475,12 +475,12 @@ describe('a section that holds two chapters', () => {
     await open();
     expect(reader.partLabel.value).toBe('Chapter 1');
     // "One alpha beta": "one" is unknown here.
-    expect(reader.counts.value).toEqual({ unknown: 3, learning: 0, known: 0 });
+    expect(reader.counts.value).toEqual({ 0: 3, 1: 0, 2: 0 });
     screenFrom('Two');
     await vi.waitFor(() => expect(reader.partLabel.value).toBe('Chapter 2'));
-    expect(reader.counts.value).toEqual({ unknown: 3, learning: 0, known: 0 });
+    expect(reader.counts.value).toEqual({ 0: 3, 1: 0, 2: 0 });
     await reader.grade(span('gamma'), 1);
-    expect(reader.counts.value).toEqual({ unknown: 2, learning: 1, known: 0 });
+    expect(reader.counts.value).toEqual({ 0: 2, 1: 1, 2: 0 });
     await reader.nextSection();
     expect(reader.partLabel.value).toBe('Chapter 3');
   });
@@ -491,7 +491,7 @@ describe('a section that holds two chapters', () => {
     const { previous } = await reader.markSectionKnown();
     expect(previous.map((p) => p.word)).toEqual(['two', 'gamma', 'delta']);
     expect(span('alpha').dataset.level).toBe('0');
-    expect(reader.counts.value).toEqual({ unknown: 0, learning: 0, known: 3 });
+    expect(reader.counts.value).toEqual({ 0: 0, 1: 0, 2: 3 });
   });
 
   it('reviews the chapter on screen, then the next chapter in the same section, then the next section', async () => {

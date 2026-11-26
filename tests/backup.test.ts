@@ -158,7 +158,7 @@ describe('a backup', () => {
       backup: 1,
       words: [
         { language: 'es', word: 'casa', level: 1 },
-        { language: 'es', word: 'mal', level: 3 },
+        { language: 'es', word: 'mal', level: 6 },
         { language: 7, word: 'x', level: 1 },
         'text',
         null,
@@ -189,7 +189,7 @@ describe('a backup', () => {
 
   it('clamps a font size from a file to the allowed range', async () => {
     await restoreBackup({ app: 'hilight', backup: 1, settings: { fontSize: 400 } });
-    expect(fontSize.value).toBe(24);
+    expect(fontSize.value).toBe(FONT_SIZE.max);
   });
 });
 

@@ -5,7 +5,8 @@
  */
 import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/signals-core';
 import { tokenize } from '../text/tokenizer';
-import { KNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
+import { DEFAULT_LEVELS, displayLevel, nextLevel, type LevelConfig } from '../levels/config';
+import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, scrollAxis, smoothScroll } from './axis';
 import { listenForWordGestures } from './gestures';
@@ -34,20 +35,19 @@ export interface ReaderOptions {
   onReviewCrossed?(label: string | null, dir: 1 | -1): void;
   /** Keeps the measured text lengths of a book between visits, so that its percentage is there at once. */
   textLengths?: TextLengthStore;
+  /** The reader's levels, in order: a tap moves a word to the next, and the counts follow them. The default's when absent. */
+  levels?: ReadonlySignal<LevelConfig>;
 }
 
-export interface WordCounts {
-  unknown: number;
-  learning: number;
-  known: number;
-}
+/** Word spans by the level they are shown as (see displayLevel): every configured level's id, 0 when it has none. */
+export type WordCounts = Readonly<Partial<Record<Level, number>>>;
 
 export interface Reader {
   readonly book: ReadonlySignal<Book | null>;
   readonly sectionIndex: ReadonlySignal<number>;
   /** A section is being loaded. */
   readonly busy: ReadonlySignal<boolean>;
-  /** Word spans in the part of the shown section on screen (see partLabel), by level; names are not counted. */
+  /** Word spans in the part of the shown section on screen (see partLabel), by the level they are shown as; names and grammar words are not counted. */
   readonly counts: ReadonlySignal<WordCounts>;
   /**
    * The label of the contents entry for the chapter on screen, or null when
@@ -87,9 +87,9 @@ export interface Reader {
   pageBack(): Promise<void>;
   /** Where the reader is, for saving: section and scroll position as a fraction 0..1. */
   position(): { sectionIndex: number; scrollFraction: number };
-  /** Set every unknown word of the part on screen to known; learning words and names stay. Returns the previous levels (for undo) and how many learning words were left alone. */
+  /** Set every unknown word (level 0) of the part on screen to known; words at the reader's own levels and names stay. Returns the previous levels (for undo) and how many words at the reader's levels were left alone. */
   markSectionKnown(): Promise<{ previous: WordLevel[]; kept: number }>;
-  /** Cycle a word span's level: 0, 1, 2, 0. */
+  /** Move a word span's level on to the next in the configured order: unknown, the reader's levels, known, unknown. */
   cycle(span: HTMLElement): Promise<void>;
   /** Set a word span's level, as a tap does (the definition popup's status control). */
   setLevel(span: HTMLElement, level: Level): Promise<void>;
@@ -112,7 +112,11 @@ const WHEEL_LINE_PX = 40;
 const END_SLACK_PX = 5;
 /** How many words after the binary search's result firstVisibleWord tries, to find one on screen. */
 const FIRST_WORD_STEPS = 200;
-const NO_COUNTS: WordCounts = { unknown: 0, learning: 0, known: 0 };
+
+/** Every configured level at 0. */
+function noCounts(levels: LevelConfig): WordCounts {
+  return Object.fromEntries(levels.map((level) => [level.id, 0]));
+}
 
 function tocSize(items: TocItem[]): number {
   return items.reduce((n, item) => n + 1 + tocSize(item.children), 0);
@@ -127,11 +131,12 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, verticalText: verticalSetting, onReviewCrossed, textLengths }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, verticalText: verticalSetting, onReviewCrossed, textLengths, levels: levelSetting }: ReaderOptions): Reader {
+  const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
   const busy = signal(false);
-  const counts = signal<WordCounts>(NO_COUNTS);
+  const counts = signal<WordCounts>(noCounts(levels()));
   const partLabel = signal<string | null>(null);
   const progress = signal<number | null>(null);
   const rtl = signal(false);
@@ -142,7 +147,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
   /** The reader's setting; the book decides whether it applies. */
   let verticalText = false;
   let shown: { section: Section; arrival: Arrival } | null = null;
-  let mounted: { scroller: HTMLElement; host: HTMLElement; view: SectionView; start: HTMLElement; end: HTMLElement } | null = null;
+  let mounted: { scroller: HTMLElement; host: HTMLElement; view: SectionView; start: HTMLElement; end: HTMLElement; startNext: HTMLElement; endPrevious: HTMLElement } | null = null;
   /** Bumped by every navigation, so a section that finishes loading late is dropped. */
   let navigation = 0;
   /** Per section of the open book: whether it has anything to read or look at. */
@@ -227,9 +232,10 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       highlightWords(view.content, language, (word) => vocabulary.level(language, word));
       const first = view.content.firstElementChild;
       rtl.value = first !== null && getComputedStyle(first).direction === 'rtl';
+      // Before the position is set: the rows take their room at once (see hideBanners), so the text does not shift afterwards.
+      void showBanners();
       scrollTo(shown.arrival);
       divide();
-      void showBanners();
     }
     updateProgress();
   }
@@ -310,13 +316,13 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
   }
 
   function countWords(): void {
-    const next = { ...NO_COUNTS };
+    const config = untracked(levels);
+    const next: Partial<Record<Level, number>> = { ...noCounts(config) };
     if (mounted) {
       for (const span of partSpans(partIndex)) {
         if (!isVocabularySpan(span)) continue;
-        if (span.dataset.level === '1') next.learning++;
-        else if (span.dataset.level === String(KNOWN)) next.known++;
-        else next.unknown++;
+        const shown = displayLevel(config, Number(span.dataset.level) || 0);
+        next[shown] = (next[shown] ?? 0) + 1;
       }
     }
     counts.value = next;
@@ -340,19 +346,34 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
   /** Show the previous / next buttons when a section with words lies in their direction. */
   async function showBanners(): Promise<void> {
     if (!mounted) return;
-    const { start, end } = mounted;
-    start.hidden = end.hidden = true;
+    const { start, end, startNext, endPrevious } = mounted;
+    hideBanners();
     const index = sectionIndex.value;
     const b = book.value;
     const noun = sectionNoun(b);
     // In vertical text and in right-to-left text the start banner is at the right end and the end banner at the left.
     const backward = vertical.value || rtl.value;
-    start.textContent = backward ? `Previous ${noun} →` : `← Previous ${noun}`;
-    end.textContent = backward ? `← Next ${noun}` : `Next ${noun} →`;
+    start.textContent = endPrevious.textContent = backward ? `Previous ${noun} →` : `← Previous ${noun}`;
+    end.textContent = startNext.textContent = backward ? `← Next ${noun}` : `Next ${noun} →`;
     const [previous, next] = await Promise.all([sectionWithWords(index - 1, -1), sectionWithWords(index + 1, 1)]);
     if (mounted?.start !== start || book.value !== b || sectionIndex.value !== index) return;
-    start.hidden = previous === null;
-    end.hidden = next === null;
+    start.hidden = endPrevious.hidden = previous === null;
+    end.hidden = startNext.hidden = next === null;
+    for (const row of [start.parentElement, end.parentElement]) if (row) row.hidden = previous === null && next === null;
+  }
+
+  /**
+   * Hide the four buttons. While a section loads their rows keep their room (a hidden button is
+   * only invisible, see book-theme.css), so the text does not shift under a restored position
+   * when the buttons appear; with no book open the rows go too.
+   */
+  function hideBanners(rows = false): void {
+    if (!mounted) return;
+    const { start, end, startNext, endPrevious } = mounted;
+    for (const button of [start, end, startNext, endPrevious]) {
+      button.hidden = true;
+      if (button.parentElement) button.parentElement.hidden = rows;
+    }
   }
 
   /** Whether any part of the span is inside the scroller's box. */
@@ -421,7 +442,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
   function banner(doc: Document, className: string, onClick: () => void): HTMLElement {
     const button = doc.createElement('button');
     button.type = 'button';
-    button.className = className;
+    button.className = `hl-banner ${className}`;
     button.hidden = true;
     // Out of the Tab order: Shift+Tab from the text would jump to the chapter's end. Paging and the arrows reach the next chapter.
     button.tabIndex = -1;
@@ -445,9 +466,19 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       const doc = host.ownerDocument;
       const start = banner(doc, 'hl-start-banner', () => void reader.previousSection());
       const end = banner(doc, 'hl-end-banner', () => void reader.nextSection());
-      view.content.before(start);
-      view.content.after(end);
-      mounted = { scroller, host, view, start, end };
+      // Both buttons above the text and both below it, each pair in a row.
+      const startNext = banner(doc, 'hl-start-next', () => void reader.nextSection());
+      const endPrevious = banner(doc, 'hl-end-previous', () => void reader.previousSection());
+      const row = (className: string, ...buttons: HTMLElement[]): HTMLElement => {
+        const div = doc.createElement('div');
+        div.className = `hl-banner-row ${className}`;
+        div.hidden = true;
+        div.append(...buttons);
+        return div;
+      };
+      view.content.before(row('hl-banner-row-start', start, startNext));
+      view.content.after(row('hl-banner-row-end', endPrevious, end));
+      mounted = { scroller, host, view, start, end, startNext, endPrevious };
 
       const stopGestures = listenForWordGestures(view.content, {
         onTap: (span) => {
@@ -551,14 +582,14 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       shown = null;
       lastTapped = null;
       mounted?.view.clear();
-      if (mounted) mounted.start.hidden = mounted.end.hidden = true;
+      hideBanners(true);
       words = { spans: [], parts: [] };
       partIndex = 0;
       batch(() => {
         book.value = null;
         sectionIndex.value = 0;
         busy.value = false;
-        counts.value = NO_COUNTS;
+        counts.value = noCounts(untracked(levels));
         partLabel.value = null;
         progress.value = null;
         rtl.value = false;
@@ -645,19 +676,21 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       if (!mounted) return { previous: [], kept: 0 };
       updatePart();
       const unknown = new Set<string>();
-      const learning = new Set<string>();
+      const kept = new Set<string>();
       for (const span of partSpans(partIndex)) {
         const word = span.dataset.word;
         if (!word || !isVocabularySpan(span)) continue;
-        if (span.dataset.level === '1') learning.add(word);
-        else if (span.dataset.level !== String(KNOWN)) unknown.add(word);
+        const level = Number(span.dataset.level) || UNKNOWN;
+        // Only words never given a level: one at any of the reader's levels stays, even one shown as unknown.
+        if (level === UNKNOWN) unknown.add(word);
+        else if (level !== KNOWN) kept.add(word);
       }
       const previous = unknown.size === 0 ? [] : await vocabulary.set(language, [...unknown].map((word) => ({ word, level: KNOWN })));
-      return { previous, kept: learning.size };
+      return { previous, kept: kept.size };
     },
 
     cycle(span) {
-      return setLevel(span, ((Number(span.dataset.level) + 1) % 3) as Level);
+      return setLevel(span, nextLevel(levels(), Number(span.dataset.level) || 0));
     },
 
     setLevel,
@@ -694,6 +727,13 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       return review.enter(() => partSpans(reviewPart), { near });
     },
   };
+  // Another configuration shows some words as another level: the counts follow.
+  if (levelSetting) {
+    effect(() => {
+      void levelSetting.value;
+      untracked(countWords);
+    });
+  }
   if (verticalSetting) {
     effect(() => {
       const on = verticalSetting.value;

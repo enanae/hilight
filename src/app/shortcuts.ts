@@ -16,7 +16,8 @@ import {
   toggleFocusMode,
 } from './actions';
 import { focusedByKeyboard } from './input-modality';
-import { definition, modal, panel, referenceOpen, togglePanel } from './state';
+import { lowerName } from '../levels/config';
+import { definition, levels, modal, panel, referenceOpen, togglePanel } from './state';
 
 export type ShortcutSection = 'Reading' | 'Review' | 'General';
 
@@ -96,9 +97,18 @@ export const SHORTCUTS: Shortcut[] = [
     },
   },
   {
-    mode: 'review', section: 'Review', keys: ['1', '2', '3'], label: '1 / 2 / 3',
-    help: 'Grade word as unknown / learning / known',
-    run: (e) => gradeFocused(e.key === '1' ? 0 : e.key === '2' ? 1 : 2),
+    // One digit per level, by its place in the order: 1 unknown, the last known.
+    mode: 'review', section: 'Review', keys: ['1', '2', '3', '4', '5', '6'],
+    get label() {
+      return levels.value.map((_, i) => i + 1).join(' / ');
+    },
+    get help() {
+      return `Grade word as ${levels.value.map(lowerName).join(' / ')}`;
+    },
+    run: (e) => {
+      const level = levels.value[Number(e.key) - 1];
+      if (level) return gradeFocused(level.id);
+    },
   },
   {
     mode: 'review', section: 'Review', keys: ['d', 'Enter'], label: 'D / Enter',
@@ -115,7 +125,9 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'review', section: 'Review', keys: ['a'], label: 'A',
-    help: 'Switch between all words and only unknown/learning words',
+    get help() {
+      return `Switch between all words and only ${levels.value.slice(0, -1).map(lowerName).join('/')} words`;
+    },
     run: () => reader.review.toggleFilter(),
   },
   {

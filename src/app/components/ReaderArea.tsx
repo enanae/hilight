@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { reader, toggleFocusMode } from '../actions';
-import { LINE_SPACINGS, focusMode, fontSize, justify, lineSpacing, markUnknown, modal, panel, referenceOpen, referenceSplit, togglePanel } from '../state';
+import { LINE_SPACINGS, focusMode, fontSize, justify, lineSpacing, markUnknown, referenceOpen, referenceSplit } from '../state';
 import { AnalyserProgress, BottomBar } from './BottomBar';
 import { Icon } from './Icon';
 import { ReferencePane } from './ReferencePane';
@@ -23,41 +23,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
     <div id="reader-area" class={open ? 'reader-area open' : 'reader-area'}>
       <div id="focus-bar" class="focus-bar">
         <button type="button" id="btn-exit-focus" class="toolbar-btn" title="Show the full toolbar and bottom bar again (F)" aria-label="Exit focus mode" onClick={toggleFocusMode}>
-          <Icon name="exit-focus" /><span class="btn-label">Exit focus</span>
-        </button>
-        <button
-          type="button"
-          id="btn-focus-toc"
-          class="toolbar-btn"
-          title="Contents (T)"
-          aria-label="Contents"
-          aria-expanded={panel.value === 'toc'}
-          aria-controls="toc-panel"
-          onClick={() => togglePanel('toc')}
-        >
-          <Icon name="contents" /><span class="btn-label">Contents</span>
-        </button>
-        <button
-          type="button"
-          id="btn-focus-vocab"
-          class="toolbar-btn"
-          title="Browse and manage your vocabulary (V)"
-          aria-label="Vocab"
-          aria-expanded={panel.value === 'vocab'}
-          aria-controls="vocab-panel"
-          onClick={() => togglePanel('vocab')}
-        >
-          <Icon name="vocabulary" /><span class="btn-label">Vocab</span>
-        </button>
-        <button
-          type="button"
-          id="btn-focus-help"
-          class="toolbar-btn"
-          title="How to read, review, and use shortcuts (?)"
-          aria-label="Help"
-          onClick={() => (modal.value = modal.value === 'help' ? null : 'help')}
-        >
-          <Icon name="help" /><span class="btn-label">Help</span>
+          <Icon name="exit-focus" />
         </button>
         <AnalyserProgress />
       </div>

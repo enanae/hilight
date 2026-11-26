@@ -11,7 +11,7 @@ vi.mock('../src/app/actions', async () => {
       book: signal(null),
       sectionIndex: signal(0),
       busy: signal(false),
-      counts: signal({ unknown: 0, learning: 0, known: 0 }),
+      counts: signal({ 0: 0, 1: 0, 2: 0 }),
       partLabel: signal(null),
       rtl: signal(false),
       review: { active: signal(false), includeKnown: signal(false), focused: () => null },

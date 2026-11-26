@@ -1,26 +1,26 @@
 /** The grouped word list of the vocabulary panel: flat rows for single words, collapsible groups for the rest. */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { KNOWN, LEARNING, type Level, type WordLevel } from '../../../types';
+import { displayLevel, readerLevels } from '../../../levels/config';
+import { KNOWN, type Level, type WordLevel } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
 import { formatCount } from '../../format';
+import { levels } from '../../state';
 import { Icon } from '../Icon';
-
-const LEVEL_CLASSES = ['vb-unknown', 'vb-learning', 'vb-known'] as const;
-const LEVEL_NAMES = ['unknown', 'learning', 'known'] as const;
-
-const LEVEL_MARKS = ['word-mark-unknown', 'word-mark-learning', undefined] as const;
+import { LevelMark, levelWord } from '../LevelMark';
 
 /**
- * A status as its name wearing the words' mark (style.css, .word-mark-*): a line, a tint, nothing. `all`: "All learning",
- * for a group's buttons. `quiet`: the name alone in muted text, for a row whose word already wears the mark.
+ * A status as its name wearing the words' mark (style.css, .level-mark): a line, a tint, coloured text, nothing.
+ * `all`: "All learning", for a group's buttons. `quiet`: the name alone in muted text, for a row whose word already
+ * wears the mark.
  */
 function Badge({ level, all = false, quiet = false }: { level: Level; all?: boolean; quiet?: boolean }): JSX.Element {
-  if (quiet) return <span class="vb-badge vb-badge-quiet">{LEVEL_NAMES[level]}</span>;
+  const name = levelWord(levels.value, level);
+  if (quiet) return <span class="vb-badge vb-badge-quiet">{name}</span>;
   return (
-    <span class={'vb-badge ' + LEVEL_CLASSES[level]}>
+    <span class="vb-badge" data-level={level}>
       {all && 'All '}
-      <span class={LEVEL_MARKS[level]}>{LEVEL_NAMES[level]}</span>
+      <LevelMark level={level}>{name}</LevelMark>
     </span>
   );
 }
@@ -57,6 +57,9 @@ export function WordList({ groups, ...rowProps }: Props): JSX.Element {
 
 function GroupView({ group, onMark, ...rowProps }: Omit<Props, 'groups'> & { group: WordGroup }): JSX.Element {
   const [collapsed, setCollapsed] = useState(false);
+  // The first of the reader's own levels (Learning, by default) and known; with no level between, known alone.
+  const config = levels.value;
+  const marks = [readerLevels(config)[0]?.id, KNOWN].filter((id): id is Level => id !== undefined);
   return (
     <li class={'vb-group' + (collapsed ? ' collapsed' : '')}>
       <div class="vb-group-header">
@@ -74,24 +77,18 @@ function GroupView({ group, onMark, ...rowProps }: Omit<Props, 'groups'> & { gro
           {group.count !== undefined && <span class="vb-occurrences">×{formatCount(group.count)}</span>}
         </button>
         <span class="vb-group-actions">
-          <button
-            type="button"
-            class="vb-group-mark vb-learning"
-            title="Mark all words in this group as learning"
-            aria-label={`Mark the ${group.key} group as learning`}
-            onClick={() => onMark(group, LEARNING)}
-          >
-            <Badge level={LEARNING} all />
-          </button>
-          <button
-            type="button"
-            class="vb-group-mark vb-known"
-            title="Mark all words in this group as known"
-            aria-label={`Mark the ${group.key} group as known`}
-            onClick={() => onMark(group, KNOWN)}
-          >
-            <Badge level={KNOWN} all />
-          </button>
+          {marks.map((level) => (
+            <button
+              key={level}
+              type="button"
+              class="vb-group-mark"
+              title={`Mark all words in this group as ${levelWord(config, level)}`}
+              aria-label={`Mark the ${group.key} group as ${levelWord(config, level)}`}
+              onClick={() => onMark(group, level)}
+            >
+              <Badge level={level} all />
+            </button>
+          ))}
         </span>
       </div>
       {!collapsed && (
@@ -110,6 +107,7 @@ type RowProps = Omit<Props, 'groups' | 'onMark'> & { entry: WordLevel; flat?: bo
 function WordRow({ entry, flat, language, counts, expanded, onExpand, onCycle, detail }: RowProps): JSX.Element {
   const open = expanded === entry.word;
   const count = counts?.get(entry.word);
+  const name = levelWord(levels.value, entry.level);
   return (
     <li class="vb-item">
       <div class={'vb-word-row' + (flat ? ' vb-flat-row' : '')}>
@@ -124,19 +122,19 @@ function WordRow({ entry, flat, language, counts, expanded, onExpand, onCycle, d
             <Icon name={open ? 'chevron-down' : 'chevron-right'} size={16} />
           </span>
           {/* The word wears its status's mark, as on the page. */}
-          <span class={'vb-word-text' + (LEVEL_MARKS[entry.level] ? ` ${LEVEL_MARKS[entry.level]}` : '')} lang={language}>
+          <LevelMark level={entry.level} class="vb-word-text" lang={language}>
             {entry.word}
-          </span>
+          </LevelMark>
           {count !== undefined && <span class="vb-occurrences">×{formatCount(count)}</span>}
         </button>
         <button
           type="button"
           class="vb-cycle-btn"
-          title={`Currently ${LEVEL_NAMES[entry.level]} — tap to change`}
-          aria-label={`Status of ${entry.word}: ${LEVEL_NAMES[entry.level]}. Change`}
+          title={`Currently ${name} — tap to change`}
+          aria-label={`Status of ${entry.word}: ${name}. Change`}
           onClick={() => onCycle(entry)}
         >
-          <Badge level={entry.level} quiet />
+          <Badge level={displayLevel(levels.value, entry.level)} quiet />
         </button>
       </div>
       {open && detail(entry.word)}

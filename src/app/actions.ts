@@ -5,6 +5,7 @@ import { openEpub } from '../epub/epub';
 import { createReader, sectionNoun } from '../reader/reader';
 import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
+import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
 import type { Book, Level } from '../types';
 import { clearBook, loadBook, saveBook, saveBookPosition } from '../vocab/db';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
@@ -21,6 +22,7 @@ import {
   focusMode,
   language,
   languageName,
+  levels,
   modal,
   panel,
   referenceOpen,
@@ -47,6 +49,7 @@ export const reader = createReader({
   onReviewCrossed: (label, dir) =>
     showNotice(label ? `Moved to “${label}”` : `Moved to the ${dir === 1 ? 'next' : 'previous'} ${sectionNoun(reader.book.value)}`),
   textLengths: textLengthStore,
+  levels,
 });
 
 // When the shown language's analyser is loaded or unloaded, split the shown section again in place.
@@ -418,14 +421,22 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
   });
 }
 
-/** Only unknown words become known; words set to learning stay, so "tap what I do not know, then mark the rest" works. */
+/** Only unknown words become known; words at the reader's own levels stay, so "tap what I do not know, then mark the rest" works. */
 export async function markChapterKnown(): Promise<void> {
   const lang = language.value;
   const { previous, kept } = await reader.markSectionKnown();
   if (previous.length === 0) return;
   const words = previous.length === 1 ? '1 word' : `${formatCount(previous.length)} words`;
-  const keptNote = kept === 0 ? '' : `, ${formatCount(kept)} learning kept`;
+  const keptNote = kept === 0 ? '' : `, ${keptText(formatCount(kept), levels.value)}`;
   showUndo(`Marked ${words} as known${keptNote}`, undoSet(vocabulary, lang, previous));
+}
+
+/** The kept words in the undo toast: "3 learning kept" with the default levels, the one level's name in its place, a general phrase for several levels. */
+function keptText(count: string, config: LevelConfig): string {
+  const middle = readerLevels(config);
+  if (middle.length === 1) return `${count} ${lowerName(middle[0]!)} kept`;
+  // Placeholder text, for the writer's review.
+  return `${count} kept at your levels`;
 }
 
 // ─── Review mode ─────────────────────────────────────────────────────

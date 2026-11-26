@@ -53,7 +53,6 @@ input[type='range'] {
    that faces the text, no shadow. */
 .app-header,
 .reader-toolbar,
-.focus-bar,
 .ref-toolbar,
 .bottom-bar {
   background: var(--bg);
@@ -62,7 +61,6 @@ input[type='range'] {
 
 .app-header,
 .reader-toolbar,
-.focus-bar,
 .ref-toolbar {
   border-bottom: 1px solid var(--border);
 }
@@ -167,33 +165,34 @@ input[type='range'] {
 
 /* === Word marks outside the book ===
    The marks of book-words.css on interface text: the review grades, the
-   counts, the vocabulary badges and the start screen's example. */
-.word-mark-unknown {
-  text-decoration: underline solid var(--unknown-line);
+   counts, the vocabulary badges, Settings and the start screen's example.
+   A .level-mark with data-level wears that level's mark, from the same
+   generated rules as the book's words (src/levels/marks.ts); an element
+   with data-level has the level's colour as text in --level-text. */
+.level-mark {
+  text-decoration-line: var(--mark-decoration, none);
+  text-decoration-style: solid;
+  text-decoration-color: var(--mark-line, transparent);
   text-decoration-thickness: var(--unknown-line-width);
   text-underline-offset: 0.22em;
-}
-
-.word-mark-learning {
-  background: linear-gradient(var(--learning-bg), var(--learning-bg)) 0 100% / 100% 60% no-repeat;
+  background: var(--mark-tint-image, none) 0 100% / 100% 60% no-repeat;
+  color: var(--mark-text, inherit);
 }
 
 /* More contrast and forced colours: as in book-words.css. */
 @media (prefers-contrast: more) {
-  .word-mark-learning {
+  .level-mark {
     background:
-      linear-gradient(var(--learning), var(--learning)) 0 100% / 100% 1.5px no-repeat,
-      linear-gradient(var(--learning-bg), var(--learning-bg)) 0 100% / 100% 60% no-repeat;
+      var(--mark-edge-image, none) 0 100% / 100% 1.5px no-repeat,
+      var(--mark-tint-image, none) 0 100% / 100% 60% no-repeat;
   }
 }
 @media (forced-colors: active) {
-  .word-mark-unknown {
-    text-decoration-color: CanvasText;
-    text-decoration-thickness: 1px;
-  }
-  .word-mark-learning {
-    text-decoration: underline double Highlight 2px;
-    text-underline-offset: 0.22em;
+  .level-mark {
+    text-decoration-line: var(--mark-forced-line, none);
+    text-decoration-style: var(--mark-forced-style, solid);
+    text-decoration-color: var(--mark-forced-colour, CanvasText);
+    text-decoration-thickness: var(--mark-forced-width, 1px);
   }
 }
 
@@ -205,10 +204,8 @@ input[type='range'] {
   font-variant-numeric: tabular-nums;
 }
 
-/* The counts carry the words' marks (.word-mark-*): a line, a tint, nothing. */
-.stat-unknown { color: var(--unknown); }
-.stat-learning { color: var(--learning); }
-.stat-known { color: var(--known); }
+/* The counts carry the words' marks (.level-mark) and their level's colour. */
+.stat-level { color: var(--level-text); }
 .stat-saved { color: var(--text-muted); font-weight: 400; }
 .stat-analyser { color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .focus-bar .stat-analyser { margin-left: auto; }
@@ -328,6 +325,8 @@ input[type='range'] {
 /* === Reader === */
 .reader-area {
   display: none;
+  /* The focus-mode exit button is placed on it. */
+  position: relative;
   flex-direction: column;
   height: 100%;
 }
@@ -2267,12 +2266,37 @@ kbd,
   visibility: hidden;
 }
 
+/* In focus mode only the way out is left: one faint button over the text's top corner, taking no room. */
 .focus-bar {
   display: none;
+  position: absolute;
+  z-index: 2;
+  top: var(--space-2);
+  inset-inline-end: var(--space-3);
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-2) var(--space-4);
-  flex-shrink: 0;
+  border: none;
+  background: none;
+}
+
+.focus-bar .toolbar-btn {
+  min-width: var(--target-min);
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--bg);
+  opacity: 0.4;
+  transition: opacity 0.15s;
+}
+
+.focus-bar .toolbar-btn:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .focus-bar .toolbar-btn:hover {
+    opacity: 1;
+  }
 }
 
 .app.focus-mode .focus-bar {
@@ -2426,14 +2450,7 @@ kbd,
     grid-template-columns: 1fr;
   }
 
-  .focus-bar {
-    padding: var(--space-2) var(--space-3);
-    gap: var(--space-3);
-  }
-
   .focus-bar .toolbar-btn {
-    min-width: var(--target-min);
-    padding: 0 var(--space-4);
     gap: var(--space-2);
   }
 }
@@ -2460,13 +2477,6 @@ kbd,
   /* Toasts lift above the toolbar too: Toasts.tsx measures the count bar; the toolbar's row is 44 px buttons and 4 px above and below. */
   .app.toolbar-bottom:not(.focus-mode):has(.reader-area.open) .toast-area {
     bottom: calc(var(--bar-height, 0px) + 52px + 16px + env(safe-area-inset-bottom, 0px));
-  }
-}
-
-/* Four focus-bar buttons with labels need about 330 px: below that, icons only. */
-@media (max-width: 359px) {
-  .focus-bar .btn-label {
-    display: none;
   }
 }
 
@@ -2710,3 +2720,233 @@ kbd,
 /* === The word's last lookup (in the definition popup) === */
 .hl-popup-last-seen { margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--border); }
 .hl-popup-last-sentence { margin: var(--space-2) 0; font-family: var(--font-book); font-size: var(--text-base); line-height: 1.5; color: var(--text); }
+
+/* === Word levels (Settings) ===
+   One card per level: its preview and name on one line, with the move and
+   remove buttons at the end; its style and its colour under them. */
+.level-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.level-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.level-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* A word as the book shows it with this level's mark, on the page colour. */
+.level-preview {
+  flex-shrink: 0;
+  min-width: 4.5em;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(var(--text-xl) * var(--book-lang-scale, 1));
+  line-height: 1.6;
+  text-align: center;
+}
+
+.level-name.input-full {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 0;
+}
+
+/* Move up, Move down, Remove: quiet text buttons at the end of a reader-defined level's card. */
+.level-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: calc(-1 * var(--space-2));
+}
+
+.level-tool {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.level-remove-btn {
+  color: var(--danger);
+}
+
+.level-tool:disabled {
+  opacity: 0.35;
+}
+
+.level-styles {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.level-styles > .settings-segment {
+  padding: var(--space-3) var(--space-2);
+}
+
+/* "Aa" in the style itself, in the text colour, on each option. */
+.level-style-sample {
+  font-family: var(--font-book);
+  font-size: var(--text-base);
+  line-height: 1.4;
+}
+.level-style-underline {
+  text-decoration: underline currentColor 1.5px;
+  text-underline-offset: 0.22em;
+}
+.level-style-highlight {
+  background: linear-gradient(color-mix(in srgb, currentColor 22%, transparent), color-mix(in srgb, currentColor 22%, transparent)) 0 100% / 100% 60% no-repeat;
+}
+.level-style-text {
+  font-weight: 400;
+  opacity: 0.75;
+}
+.level-style-none {
+  opacity: 0.45;
+}
+
+.level-colours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* A curated colour: a circle of its text colour; the chosen one ringed. */
+.level-swatch {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--swatch);
+  box-shadow: inset 0 0 0 1px var(--border-control);
+  cursor: pointer;
+}
+.level-swatch > input {
+  position: absolute;
+  inset: -6px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.level-swatch:has(input:checked) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.level-swatch:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+/* The native colour picker, opened by its label. */
+.level-other {
+  position: relative;
+  min-height: 36px;
+  padding: 0 var(--space-5);
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.level-picker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.level-other:has(.level-picker:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.level-warning {
+  margin-top: var(--space-3);
+  color: var(--danger);
+}
+
+.level-remove {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+.level-remove > p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.level-remove-answers {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.level-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+@media (max-width: 600px) {
+  .level-swatch {
+    width: 32px;
+    height: 32px;
+  }
+  .level-tool,
+  .level-other {
+    min-height: var(--target-min);
+  }
+}
+
+/* === More than three levels ===
+   The status control (review, the popup) wraps into rows of three on a
+   phone, its rows divided as its segments are. */
+@media (max-width: 600px) {
+  .status-choice.status-choice-many {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background-color: var(--border-control);
+  }
+  .status-choice.status-choice-many > button {
+    min-width: 0;
+    border-inline-start: none;
+    background-color: var(--surface-raised);
+  }
+  /* A long name wraps inside its option rather than widening it. */
+  .status-choice.status-choice-many > button {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* The counts: the middle levels' names give way first, below 900 px. */
+@media (max-width: 899px) {
+  .stats-many .stat-middle .stat-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}

@@ -31,6 +31,7 @@ import { CorrectionSettings } from './CorrectionSettings';
 import { LanguageSelect } from './Header';
 import { Modal } from './Modal';
 import { SegmentedChoice, ThemeChoice } from './ThemeChoice';
+import { WordLevelSettings } from './WordLevelSettings';
 
 /** How long "Saved" shows beside a dictionary field after a change. */
 const SAVED_SHOWN_MS = 2000;
@@ -81,12 +82,6 @@ export function SettingsModal() {
           onChange={(on) => (verticalText.value = on ? 'book' : 'off')}
           hint="Display text top-to-bottom in Japanese and Chinese books designed for vertical reading."
         />
-      </SettingsSection>
-      <SettingsSection title={book ? 'This book' : 'Default language'}>
-        <div class="setting-row">
-          <label class="setting-label" for="settings-lang">
-            {book ? 'Book language' : 'Default book language'}
-          </label>
         {/* Placeholder text, for the writer's review. */}
         <SwitchRow
           label="Toolbar at the bottom"
@@ -94,6 +89,13 @@ export function SettingsModal() {
           onChange={(on) => (toolbarBottom.value = on)}
           hint="On a phone, puts Contents, Mark known, Review, Vocab and More within thumb reach."
         />
+      </SettingsSection>
+      <WordLevelSettings />
+      <SettingsSection title={book ? 'This book' : 'Default language'}>
+        <div class="setting-row">
+          <label class="setting-label" for="settings-lang">
+            {book ? 'Book language' : 'Default book language'}
+          </label>
           <LanguageSelect id="settings-lang" class="settings-select" />
           <p class="setting-hint">
             {book

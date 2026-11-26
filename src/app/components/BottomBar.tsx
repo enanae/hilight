@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { sectionNoun } from '../../reader/reader';
 import { reader } from '../actions';
-import { analyserStates, focusMode, language, languageName, savedCount } from '../state';
+import type { LevelConfig, LevelDef } from '../../levels/config';
+import { analyserStates, focusMode, language, languageName, levels, savedCount } from '../state';
 import { formatCount } from '../format';
+import { hasDefaultName, LevelMark, levelWord } from './LevelMark';
 import { ReviewBar, ReviewExit } from './ReviewBar';
 
 /** Word counts of the shown section, the number of saved words, the key hints or the review bar, and the position in the book. */
 export function BottomBar() {
-  const { unknown, learning, known } = reader.counts.value;
+  const counts = reader.counts.value;
+  const config = levels.value;
   const reviewing = reader.review.active.value;
   const book = reader.book.value;
   const noun = sectionNoun(book);
@@ -15,20 +18,20 @@ export function BottomBar() {
   return (
     // A right-to-left book's bar is mirrored: the counts at the right, the position at the left.
     <div id="bottom-bar" class={reviewing ? 'bottom-bar visible review-active' : 'bottom-bar visible'} dir={book !== null && reader.rtl.value ? 'rtl' : undefined}>
-      {/* Each count wears its words' mark: a line, a tint, nothing; its name follows where there is room (style.css), and is always there for screen readers. */}
-      <div class="bottom-bar-stats">
-        <span class="stat stat-unknown" title={`Unknown words in this ${noun} (counting every time a word appears)`}>
-          <span class="word-mark-unknown">{formatCount(unknown)}</span>
-          <span class="stat-name"> unknown</span>
-        </span>
-        <span class="stat stat-learning" title={`Learning words in this ${noun} (counting every time a word appears)`}>
-          <span class="word-mark-learning">{formatCount(learning)}</span>
-          <span class="stat-name"> learning</span>
-        </span>
-        <span class="stat stat-known" title={`Known words in this ${noun} (counting every time a word appears)`}>
-          {formatCount(known)}
-          <span class="stat-name"> known</span>
-        </span>
+      {/* Each count wears its words' mark: a line, a tint, coloured text, nothing; its name follows where there is room
+          (style.css; with more than three levels the middle levels' names go first), and is always there for screen readers. */}
+      <div class={config.length > 3 ? 'bottom-bar-stats stats-many' : 'bottom-bar-stats'}>
+        {config.map((level, i) => (
+          <span
+            key={level.id}
+            class={i === 0 || i === config.length - 1 ? 'stat stat-level' : 'stat stat-level stat-middle'}
+            data-level={level.id}
+            title={countTitle(config, level, noun)}
+          >
+            <LevelMark level={level.id}>{formatCount(counts[level.id] ?? 0)}</LevelMark>
+            <span class="stat-name"> {levelWord(config, level.id)}</span>
+          </span>
+        ))}
         <span class="stat stat-saved" title={`Total learning and known words saved in ${languageName(language.value)}`}>
           {formatCount(savedCount.value)} saved
         </span>
@@ -45,6 +48,14 @@ export function BottomBar() {
       {reviewing && <ReviewExit />}
     </div>
   );
+}
+
+/** "Unknown words in this chapter (…)" with a default name; a name the reader chose is quoted. */
+function countTitle(config: LevelConfig, level: LevelDef, noun: string): string {
+  const counting = '(counting every time a word appears)';
+  if (hasDefaultName(config, level.id)) return `${level.name} words in this ${noun} ${counting}`;
+  // Placeholder text, for the writer's review.
+  return `Words marked “${level.name}” in this ${noun} ${counting}`;
 }
 
 /**

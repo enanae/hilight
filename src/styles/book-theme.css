@@ -4,7 +4,7 @@
    tokens and --hl-font-size inherit from the app's page. */
 :host {
   display: block;
-  /* The reader's size, one pixel larger on wide screens. */
+  /* The reader's size, three pixels larger on wide screens, which are read from further away. */
   --book-size: var(--hl-font-size, 18px);
   /* Space beside the column; wider screens add the centring margins. */
   --book-pad: 24px;
@@ -17,7 +17,7 @@
 }
 @media (min-width: 1024px) {
   :host {
-    --book-size: calc(var(--hl-font-size, 18px) + 1px);
+    --book-size: calc(var(--hl-font-size, 18px) + 3px);
   }
 }
 /* Per script (the :lang rules below): the size relative to the reader's, the
@@ -226,39 +226,50 @@
   text-align: center !important;
 }
 
-/* "Previous chapter" / "Next chapter" buttons above and below the text, as
-   wide as the column (34em of the book's size, with its side padding): small
-   and muted, so the chapter's own heading leads. */
-.hl-start-banner,
-.hl-end-banner {
-  display: block;
+/* "Previous chapter" and "Next chapter", both above the text and both below
+   it, in a row as wide as the column (34em of the book's size, with its side
+   padding): small and muted, so the chapter's own heading leads. */
+.hl-banner-row {
+  display: flex;
+  justify-content: space-between;
   box-sizing: border-box;
   width: 100%;
   max-width: calc(34 * var(--book-size) + 2 * var(--book-pad));
   margin: 0 auto;
-  padding: var(--space-5) var(--book-pad);
+  padding: 0 var(--book-pad);
+}
+.hl-banner {
+  padding: var(--space-5) 0;
   border: none;
   background: none;
   color: var(--text-muted);
   font: 600 var(--text-sm) / 1.4 var(--font-ui);
   cursor: pointer;
 }
-.hl-start-banner[hidden],
-.hl-end-banner[hidden] {
+/* "Next" keeps its side when there is no "Previous". */
+.hl-start-next,
+.hl-end-banner {
+  margin-inline-start: auto;
+}
+/* A button that does not apply, or is not known yet, keeps its room: the text stays where it is when the other appears. */
+.hl-banner[hidden] {
+  display: block;
+  visibility: hidden;
+}
+.hl-banner-row[hidden] {
   display: none;
 }
 @media (hover: hover) {
-  .hl-start-banner:hover,
-  .hl-end-banner:hover {
+  .hl-banner:hover {
     color: var(--text);
   }
 }
-/* Below the start banner the text starts at once: with the heading's own
-   space above it, about 48 px between the banner and the heading. */
-:host(:not([data-writing='vertical-rl'])) .hl-start-banner:not([hidden]) + .book-content {
+/* Below the start row the text starts at once: with the heading's own
+   space above it, about 48 px between the row and the heading. */
+:host(:not([data-writing='vertical-rl'])) .hl-banner-row-start:not([hidden]) + .book-content {
   padding-block-start: 0;
 }
-:host(:not([data-writing='vertical-rl'])) .hl-start-banner:not([hidden]) + #hilight-book [data-hl-top] {
+:host(:not([data-writing='vertical-rl'])) .hl-banner-row-start:not([hidden]) + #hilight-book [data-hl-top] {
   margin-block-start: var(--book-size) !important;
 }
 
@@ -277,10 +288,16 @@
 :host([data-writing='vertical-rl']) .book-content :is(img, svg, video, canvas) {
   max-inline-size: 100%;
 }
-:host([data-writing='vertical-rl']) :is(.hl-start-banner, .hl-end-banner) {
+:host([data-writing='vertical-rl']) .hl-banner-row {
   writing-mode: horizontal-tb;
+  flex-direction: column;
+  justify-content: center;
   width: auto;
   max-width: none;
   margin: auto 0;
+  padding: 0 var(--space-4);
   white-space: nowrap;
+}
+:host([data-writing='vertical-rl']) .hl-banner {
+  margin-inline-start: 0;
 }

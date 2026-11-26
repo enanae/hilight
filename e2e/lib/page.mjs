@@ -37,7 +37,9 @@ const PAGE_HELPERS = `(() => {
     /** The numbers of the count bar: unknown, learning, known. */
     counts: () => {
       const n = (sel) => Number((document.querySelector(sel)?.textContent ?? '').replace(/[^0-9]/g, ''));
-      return { unknown: n('#bottom-bar .stat-unknown'), learning: n('#bottom-bar .stat-learning'), known: n('#bottom-bar .stat-known') };
+      // The counts of the default levels: unknown (id 0), learning (1), known (2).
+      const level = (id) => n('#bottom-bar .stat-level[data-level="' + id + '"]');
+      return { unknown: level(0), learning: level(1), known: level(2) };
     },
     levelsOf: (word) => h.words().filter((s) => s.dataset.word === word).map((s) => s.dataset.level),
     visible: (el) => {

@@ -23,15 +23,20 @@ export function planConversion(saved: WordLevel[], language: string): { from: Wo
 /**
  * The level changes that carry out a plan: each moved word is forgotten and
  * its target gets its level. When several words move to one key, or the key
- * is already saved, the higher level wins.
+ * is already saved, the level further along the reader's order wins: `rank`
+ * gives a level's place in it (the default order, 0 1 2, when absent).
  */
-export function conversionEntries(plan: { from: WordLevel; to: string }[], saved: WordLevel[]): WordLevel[] {
+export function conversionEntries(
+  plan: { from: WordLevel; to: string }[],
+  saved: WordLevel[],
+  rank: (level: Level) => number = (level) => level,
+): WordLevel[] {
   const before = new Map(saved.map((w) => [w.word, w.level]));
   const after = new Map<string, Level>(before);
   for (const { from } of plan) after.delete(from.word);
   for (const { from, to } of plan) {
-    const current = after.get(to) ?? 0;
-    if (from.level > current) after.set(to, from.level);
+    const current = after.get(to);
+    if (current === undefined || rank(from.level) > rank(current)) after.set(to, from.level);
   }
   const entries: WordLevel[] = [];
   for (const word of before.keys()) if (!after.has(word)) entries.push({ word, level: 0 });

@@ -1,9 +1,10 @@
 import { effect } from '@preact/signals';
 import { useEffect, useState } from 'preact/hooks';
-import { KNOWN } from '../../types';
+import type { Level } from '../../types';
 import { defineFocused, exitReview, gradeFocused, reader, wordPieces } from '../actions';
-import { language } from '../state';
+import { language, levels } from '../state';
 import { Icon } from './Icon';
+import { levelWord } from './LevelMark';
 import { StatusChoice } from './StatusChoice';
 
 /** Set from a grade button's tap until its grade is saved; reviewMove then sets reader.busy if it loads a section. */
@@ -12,7 +13,7 @@ let grading = false;
 /**
  * The review controls: they work by touch at any width, and the key hints sit
  * beside them on a wide screen. A grade button grades and moves to the next
- * word, so a touch is one tap per word; the keys 1 2 3 grade and stay. On a
+ * word, so a touch is one tap per word; the keys 1 2 3 (one per level) grade and stay. On a
  * phone the grades are one row and the moves another; Exit is in the counts
  * row above them (ReviewExit, placed by BottomBar).
  */
@@ -20,7 +21,8 @@ export function ReviewBar() {
   // The focused word's grade, boxed on its button; read again when the counts change, which grading with 1 2 3 does.
   const focusedSpan = reader.review.focusMoved.value;
   void reader.counts.value;
-  const current = focusedSpan ? Math.min(Number(focusedSpan.dataset.level) || 0, KNOWN) : null;
+  const current = focusedSpan ? Number(focusedSpan.dataset.level) || 0 : null;
+  const config = levels.value;
   return (
     <div class="bottom-bar-review">
       <div class="review-controls" role="group" aria-label="Review controls">
@@ -28,7 +30,7 @@ export function ReviewBar() {
           class="review-grades"
           buttonClass="review-grade"
           current={current}
-          title={(g) => `Mark as ${g.name.toLowerCase()} and move to the next word (press ${g.key} to mark without moving)`}
+          title={({ level, key }) => `Mark as ${levelWord(config, level.id)} and move to the next word (press ${key} to mark without moving)`}
           onChoose={async (level) => {
             // A second quick tap would grade the same word again: ignored while the grade is saved and the next section loads.
             if (grading || reader.busy.value) return;
@@ -57,9 +59,11 @@ export function ReviewBar() {
         <kbd>←</kbd>
         <kbd>→</kbd>
         <kbd>↑</kbd>
-        <kbd>↓</kbd> move · <kbd>1</kbd>
-        <kbd>2</kbd>
-        <kbd>3</kbd> grade
+        <kbd>↓</kbd> move ·{' '}
+        {config.map((level, i) => (
+          <kbd key={level.id}>{i + 1}</kbd>
+        ))}{' '}
+        grade
         <span class="review-key-space">
           {' '}
           · <kbd>Space</kbd> repeat last grade
@@ -79,8 +83,6 @@ export function ReviewExit() {
   );
 }
 
-const STATUS = ['unknown', 'learning', 'known'];
-
 /**
  * Tells a screen reader the word in focus and its status, "casa, learning",
  * each time the focus moves. The status is read when the focus arrives: a
@@ -98,7 +100,7 @@ function FocusAnnouncer() {
           return;
         }
         const word = wordPieces(span).map((piece) => piece.textContent ?? '').join('');
-        setFocused({ word, status: STATUS[Math.min(Number(span.dataset.level) || 0, KNOWN)] ?? 'unknown' });
+        setFocused({ word, status: levelWord(levels.value, (Number(span.dataset.level) || 0) as Level) });
       }),
     [],
   );
