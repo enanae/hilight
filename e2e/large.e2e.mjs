@@ -84,7 +84,9 @@ export async function largeSectionTimings(ctx) {
   // A tap: every "casa" in the section repainted and the counts updated.
   const occurrences = await page.evaluate(() => window.__e2e.levelsOf('casa').length);
   const tapResult = await watch(page, 'click', () => window.__e2e.levelsOf('casa').every((l) => l === '1'));
-  await page.click(casa.x, casa.y);
+  // Measured again: the popup's sheet scrolled the word up.
+  const casaNow = await page.wordRect('casa', 3);
+  await page.click(casaNow.x, casaNow.y);
   const tap = await tapResult();
   ctx.measure(`tap to repaint (${occurrences} occurrences)`, tap);
 
@@ -96,7 +98,7 @@ export async function largeSectionTimings(ctx) {
   ctx.measure('start review', start);
 
   // The same with the CPU slowed down four times, a rough stand-in for a mid-range phone (not asserted).
-  await page.clickButton('Exit', { within: '.review-controls', partial: true });
+  await page.clickButton('Exit review', { within: '#bottom-bar' });
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.clickButton('Contents', { within: '.reader-toolbar' });
   await page.clickButton('Introducción', { within: '#toc-panel' });

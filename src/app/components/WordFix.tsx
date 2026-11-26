@@ -122,9 +122,8 @@ export function WordFix({ popup, onResize }: { popup: DefinitionPopup; onResize(
   const chars = characters(printed);
   return (
     <div class="word-fix" role="group" aria-label="Fix this word">
-      {nameButton && <div class="word-fix-buttons">{nameButton}</div>}
       {behind && (
-        <button type="button" class="btn-secondary word-fix-action" onClick={() => act(() => removeCorrection(lang, behind))}>
+        <button type="button" class="word-fix-action" onClick={() => act(() => removeCorrection(lang, behind))}>
           Undo: {undoText(behind)}
         </button>
       )}
@@ -142,13 +141,14 @@ export function WordFix({ popup, onResize }: { popup: DefinitionPopup; onResize(
       )}
       {chars.length > 1 && <SplitControl chars={chars} onSplit={(parts) => act(() => splitWord(lang, printed, parts))} />}
       <FormControl printed={printed} current={popup.word} language={lang} />
+      {nameButton && <div class="word-fix-buttons">{nameButton}</div>}
     </div>
   );
 }
 
 function JoinButton({ label, joined, language }: { label: string; joined: string; language: string }) {
   return (
-    <button type="button" class="btn-secondary word-fix-action" onClick={() => act(() => joinWords(language, joined))}>
+    <button type="button" class="word-fix-action" onClick={() => act(() => joinWords(language, joined))}>
       {label}: {joined}
     </button>
   );
@@ -157,8 +157,11 @@ function JoinButton({ label, joined, language }: { label: string; joined: string
 /** The word's characters with a button in each gap between them; the pressed gaps are where it is cut. */
 function SplitControl({ chars, onSplit }: { chars: string[]; onSplit(parts: string[]): void }) {
   const labelId = useId();
+  const hintId = useId();
   // cuts[i]: cut between chars[i] and chars[i + 1]
   const [cuts, setCuts] = useState<boolean[]>(() => chars.slice(1).map(() => false));
+
+  const cut = cuts.includes(true);
 
   function split(): void {
     const parts: string[] = [];
@@ -179,7 +182,7 @@ function SplitControl({ chars, onSplit }: { chars: string[]; onSplit(parts: stri
       <div class="word-fix-label" id={labelId}>
         Split
       </div>
-      <p class="hint word-fix-hint">Tap between the characters where the word should be cut.</p>
+      <p class="word-fix-hint">Tap between the characters where the word should be cut.</p>
       <div class="word-fix-chars">
         {chars.map((char, i) => (
           <Fragment key={i}>
@@ -198,9 +201,16 @@ function SplitControl({ chars, onSplit }: { chars: string[]; onSplit(parts: stri
           </Fragment>
         ))}
       </div>
-      <button type="button" class="btn-secondary word-fix-action" disabled={!cuts.includes(true)} onClick={split}>
-        Split here
-      </button>
+      <div class="word-fix-row">
+        <button type="button" class="word-fix-action" disabled={!cut} aria-describedby={cut ? undefined : hintId} onClick={split}>
+          Split here
+        </button>
+        {!cut && (
+          <span class="word-fix-hint" id={hintId}>
+            Tap a gap first
+          </span>
+        )}
+      </div>
     </div>
   );
 }

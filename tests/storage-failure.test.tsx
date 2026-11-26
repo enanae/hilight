@@ -357,7 +357,7 @@ describe('the app with no storage at all', () => {
     render(<App />);
     await actions.loadVocabulary();
     await actions.restoreLastBook();
-    expect(await screen.findByRole('button', { name: 'Open an epub file' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Open an epub' })).toBeTruthy();
     expect(await screen.findByText(UNAVAILABLE)).toBeTruthy();
     expect(shown(state)).toEqual([UNAVAILABLE]);
   });

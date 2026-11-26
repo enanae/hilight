@@ -5,7 +5,11 @@ import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
 import { modal } from '../state';
 import { Modal } from './Modal';
 
-/** How to use the app: touch and toolbar instructions, review mode, then the keyboard shortcuts (generated from SHORTCUTS). */
+/**
+ * How to use the app: touch and toolbar instructions, review mode, then the
+ * keyboard shortcuts (generated from SHORTCUTS), which a touch screen without
+ * a pointer that hovers does not show (style.css).
+ */
 export function HelpModal() {
   return (
     <Modal title="Help" class="help-content" onClose={() => (modal.value = null)}>
@@ -30,28 +34,28 @@ export function HelpModal() {
         </dl>
         <h3>Toolbar</h3>
         <dl class="help-keys">
-          <dt>☰ Menu</dt>
-          <dd>In focus mode, show the toolbar again</dd>
-          <dt>☰ Contents</dt>
+          <dt>Contents</dt>
           <dd>Jump to a chapter</dd>
-          <dt>✓ Mark known</dt>
+          <dt>Mark known</dt>
           <dd>Mark every unknown word in the chapter on screen as known</dd>
-          <dt>▶ Review</dt>
+          <dt>Review</dt>
           <dd>Walk through the highlighted words of the chapter on screen one by one</dd>
-          <dt>📚 Vocab</dt>
+          <dt>Vocab</dt>
           <dd>Browse and manage the words you have saved. Back up saves them with your corrections and settings to a file, Import restores it</dd>
-          <dt>⋯ More</dt>
-          <dd>Book language, help, reference pane, focus mode, settings, open or close a book</dd>
-          <dt>⚙ Settings</dt>
-          <dd>Reading (font size, vertical text for Japanese and Chinese books set that way), word analysis, dictionary, word corrections</dd>
+          <dt>More</dt>
+          <dd>The book's language, Help, Reference, Focus, Settings, Open book and Close book</dd>
+          <dt>Settings</dt>
+          <dd>Under More: appearance (colour scheme, text size, vertical text), the book's language, word analysis, word corrections, dictionary</dd>
+          <dt>Menu</dt>
+          <dd>In focus mode, show the toolbar again</dd>
         </dl>
-        <p>Once opened, the app works without a network. Looking up a new word needs one.</p>
+        <p class="help-note">Once opened, the app works without a network. Looking up a new word needs one.</p>
       </div>
       <div class="help-touch help-review">
         <h3>Review</h3>
         <p>
-          Review mode outlines one highlighted word at a time so you can grade it. Words you already know are skipped. Press ▶ to start,
-          or Tab on a keyboard.
+          Review mode outlines one highlighted word at a time so you can grade it. Words you already know are skipped. Press Review to
+          start, or Tab on a keyboard.
         </p>
         <dl class="help-keys">
           <dt>Touch</dt>
@@ -69,7 +73,9 @@ export function HelpModal() {
               <dl class="help-keys">
                 {SHORTCUTS.filter((s) => s.section === section).map((s) => (
                   <Fragment key={`${s.mode}${s.label}`}>
-                    <dt>{s.label}</dt>
+                    <dt>
+                      <kbd>{s.label}</kbd>
+                    </dt>
                     <dd>{s.help}</dd>
                   </Fragment>
                 ))}

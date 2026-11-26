@@ -4,6 +4,7 @@ import { reader } from '../actions';
 import { useFocusReturn } from '../focus';
 import { panel } from '../state';
 import type { Book, TocItem } from '../../types';
+import { Icon } from './Icon';
 
 /** A table of contents with at most this many entries, nested ones included, opens fully expanded. */
 const SMALL_TOC = 60;
@@ -55,19 +56,22 @@ export function TocPanel() {
   };
 
   const nested = toc.some((item) => item.children.length > 0);
+  // A right-to-left book's contents run right to left, opening from the right; the panel's own English labels do not.
+  const rtl = book !== null && reader.rtl.value;
   return (
     <div
       ref={panelElement}
       id="toc-panel"
       class={open ? 'toc-panel open' : 'toc-panel'}
+      dir={rtl ? 'rtl' : undefined}
       inert={!open}
       role="region"
       aria-labelledby="toc-panel-title"
     >
-      <div class="toc-header">
+      <div class="toc-header" dir={rtl ? 'ltr' : undefined}>
         <h2 id="toc-panel-title" class="panel-title">Table of Contents</h2>
         <button type="button" class="toolbar-btn" aria-label="Close table of contents" onClick={() => (panel.value = null)}>
-          ✕
+          <Icon name="close" />
         </button>
       </div>
       {book && (
@@ -105,7 +109,8 @@ function SectionSlider({ book }: { book: Book }) {
 
   return (
     <label class="toc-slider">
-      <span class="toc-slider-label">
+      {/* The label is the interface's, left to right; the slider itself follows the panel's direction. */}
+      <span class="toc-slider-label" dir="ltr">
         Go to a {sectionNoun(book)}
         <output>
           {shown} / {book.sectionCount}
@@ -125,7 +130,11 @@ function SectionSlider({ book }: { book: Book }) {
           void reader.goTo({ sectionIndex: number - 1, fragment: null }).then(() => setTarget((t) => (t === number ? null : t)));
         }}
       />
-      {entryLabel && <span class="toc-slider-entry">{entryLabel}</span>}
+      {entryLabel && (
+        <span class="toc-slider-entry" dir="auto">
+          {entryLabel}
+        </span>
+      )}
     </label>
   );
 }
@@ -212,7 +221,7 @@ function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle, 
         const isOpen = hasChildren && expanded.has(key);
         return (
           <li key={i}>
-            <div class="toc-row" style={nested ? { paddingLeft: `${4 + depth * 16}px` } : undefined}>
+            <div class="toc-row" style={nested ? { paddingInlineStart: `${4 + depth * 16}px` } : undefined}>
               {hasChildren ? (
                 <button
                   type="button"
@@ -221,7 +230,7 @@ function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle, 
                   aria-label={`Entries under ${label}`}
                   onClick={() => toggle(key)}
                 >
-                  ▸
+                  <Icon name="chevron-right" size={16} />
                 </button>
               ) : (
                 nested && <span class="toc-toggle" aria-hidden="true" />
@@ -229,8 +238,6 @@ function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle, 
               <button
                 type="button"
                 class={isCurrent ? 'toc-link current' : 'toc-link'}
-                // Arabic and Hebrew titles run and align right, each entry by its own text.
-                dir="auto"
                 aria-current={isCurrent ? 'true' : undefined}
                 disabled={!location}
                 onClick={() => {
@@ -240,7 +247,8 @@ function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle, 
                   void reader.goTo(location);
                 }}
               >
-                {label}
+                {/* The text runs in its own direction (bdi: dir auto); the entry lines up with the list, and so does its marker. */}
+                <bdi>{label}</bdi>
               </button>
             </div>
             {isOpen && (

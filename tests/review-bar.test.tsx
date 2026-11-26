@@ -58,7 +58,7 @@ describe('the review bar', () => {
 
     fireEvent.click(bar.getByRole('button', { name: 'Definition' }));
     expect(defineFocused).toHaveBeenCalledOnce();
-    fireEvent.click(bar.getByRole('button', { name: 'Exit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Exit review' }));
     expect(exitReview).toHaveBeenCalledOnce();
   });
 
@@ -135,5 +135,36 @@ describe('the review bar', () => {
     const { container } = render(<BottomBar />);
     act(() => void ((reader.review.active as { value: boolean }).value = true));
     expect(container.querySelector('#bottom-bar')?.classList.contains('review-active')).toBe(true);
+  });
+});
+
+describe('the bottom bar', () => {
+  it('shows each count in its words’ mark, named for screen readers', () => {
+    (reader.counts as { value: object }).value = { unknown: 3215, learning: 33, known: 1501 };
+    const { container } = render(<BottomBar />);
+    expect(container.querySelector('.stat-unknown .word-mark-unknown')?.textContent).toBe('3215');
+    expect(container.querySelector('.stat-learning .word-mark-learning')?.textContent).toBe('33');
+    expect(container.querySelector('.stat-unknown')?.textContent).toBe('3215 unknown');
+    expect(container.querySelector('.stat-known')?.textContent).toBe('1501 known');
+  });
+
+  it('isolates the chapter label, so a right-to-left title keeps its order before the percentage', () => {
+    (reader.book as { value: object | null }).value = { sectionCount: 3, toc: [] };
+    (reader.partLabel as { value: string | null }).value = '١ الطفل الذي نجا';
+    const { container } = render(<BottomBar />);
+    const label = container.querySelector('.bottom-bar-position .position-label');
+    expect(label?.tagName).toBe('BDI');
+    expect(label?.textContent).toBe('١ الطفل الذي نجا');
+    expect(container.querySelector('.bottom-bar-position')?.textContent).toBe('١ الطفل الذي نجا · 0%');
+    (reader.book as { value: object | null }).value = null;
+    (reader.partLabel as { value: string | null }).value = null;
+  });
+
+  it('puts the exit button in the counts row during review', () => {
+    (reader.review.active as { value: boolean }).value = true;
+    const { container } = render(<BottomBar />);
+    const exit = screen.getByRole('button', { name: 'Exit review' });
+    expect(exit.parentElement).toBe(container.querySelector('#bottom-bar'));
+    expect(container.querySelector('.review-controls')?.contains(exit)).toBe(false);
   });
 });

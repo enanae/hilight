@@ -1,9 +1,10 @@
 import { changeLanguage } from '../actions';
 import { LANGUAGES, language, modal } from '../state';
+import { Icon } from './Icon';
 
 /**
- * The book-language selector. The header, the settings dialog and the
- * toolbar's menu each show one.
+ * The book-language selector. The settings dialog and the toolbar's menu
+ * each show one.
  */
 export function LanguageSelect(props: { id: string; class?: string }) {
   return (
@@ -23,7 +24,12 @@ export function LanguageSelect(props: { id: string; class?: string }) {
   );
 }
 
-/** Logo, the book-language selector and the settings button. */
+/**
+ * Logo and the settings button. Shown on the start screen only (style.css
+ * hides it while a book is open), so it has no language selector: a book's
+ * language is chosen when it opens, and Settings and the toolbar's menu can
+ * change it.
+ */
 export function Header() {
   return (
     <header class="app-header">
@@ -34,10 +40,6 @@ export function Header() {
         <span class="tagline">free epub vocabulary builder</span>
       </div>
       <div class="header-right">
-        <label class="header-label" for="lang-select">
-          Book:
-          <LanguageSelect id="lang-select" />
-        </label>
         <button
           type="button"
           id="btn-settings"
@@ -46,7 +48,7 @@ export function Header() {
           aria-label="Settings"
           onClick={() => (modal.value = 'settings')}
         >
-          ⚙
+          <Icon name="settings" />
         </button>
       </div>
     </header>

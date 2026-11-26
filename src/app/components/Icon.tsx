@@ -1,0 +1,120 @@
+import type { JSX } from 'preact';
+
+/**
+ * The app's icons, drawn for it on a 24-unit grid: lines in the text's colour,
+ * 1.75 units wide with round ends, no fill (a few dots are filled circles).
+ * One icon per action, wherever the action appears. An icon is decoration:
+ * the button around it carries the name.
+ */
+const SHAPES = {
+  contents: (
+    <>
+      <path d="M9 7h11M9 12h11M9 17h11" />
+      <Dot x={4.75} y={7} />
+      <Dot x={4.75} y={12} />
+      <Dot x={4.75} y={17} />
+    </>
+  ),
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  review: <path d="M8.5 5.5v13L19 12z" />,
+  vocabulary: (
+    <>
+      <rect x="3.5" y="4" width="4.5" height="16" rx="1" />
+      <rect x="8" y="4" width="4.5" height="16" rx="1" />
+      <rect x="16.25" y="5" width="4.5" height="15.5" rx="1" transform="rotate(-14 20.75 20.5)" />
+      <path d="M3.5 8h9M3.5 16h9" />
+    </>
+  ),
+  more: (
+    <>
+      <Dot x={5} y={12} r={1.6} />
+      <Dot x={12} y={12} r={1.6} />
+      <Dot x={19} y={12} r={1.6} />
+    </>
+  ),
+  settings: (
+    <>
+      <path d="M4 7h8.75M17.25 7H20M4 12h2.75M11.25 12H20M4 17h10.75M19.25 17H20" />
+      <circle cx="15" cy="7" r="2.25" />
+      <circle cx="9" cy="12" r="2.25" />
+      <circle cx="17" cy="17" r="2.25" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4" />
+      <Dot x={12} y={16.9} r={1.1} />
+    </>
+  ),
+  focus: <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />,
+  reference: (
+    <>
+      <rect x="3" y="4.5" width="8" height="15" rx="1.5" />
+      <rect x="13" y="4.5" width="8" height="15" rx="1.5" />
+      <path d="M15.5 9h3M15.5 12h3M15.5 15h2" />
+    </>
+  ),
+  'open-book': (
+    <path d="M12 7c-1.6-1.4-4-2-8.5-2v13c4.5 0 6.9.6 8.5 2 1.6-1.4 4-2 8.5-2V5c-4.5 0-6.9.6-8.5 2zM12 7v13" />
+  ),
+  'close-book': <path d="M10 4H5.5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1H10M15 8l4 4-4 4M19 12H9.5" />,
+  close: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />,
+  'back-up': <path d="M4 14.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.5M12 4v11M7.5 10.5L12 15l4.5-4.5" />,
+  import: <path d="M4 14.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.5M12 15V4M7.5 8.5L12 4l4.5 4.5" />,
+  language: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c-2.4 2.5-3.6 5.5-3.6 9s1.2 6.5 3.6 9c2.4-2.5 3.6-5.5 3.6-9S14.4 5.5 12 3z" />
+    </>
+  ),
+  'chevron-right': <path d="M9.5 6l6 6-6 6" />,
+  'chevron-left': <path d="M14.5 6l-6 6 6 6" />,
+  'chevron-down': <path d="M6 9.5l6 6 6-6" />,
+  undo: <path d="M9 13.5L4.5 9 9 4.5M4.5 9H15a5 5 0 0 1 0 10h-4" />,
+  search: <path d="M15.2 15.2L20 20M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z" />,
+  name: (
+    <>
+      <path d="M3.5 12.6V4.5a1 1 0 0 1 1-1h8.1a1 1 0 0 1 .7.3l7.4 7.4a1 1 0 0 1 0 1.4l-8.1 8.1a1 1 0 0 1-1.4 0l-7.4-7.4a1 1 0 0 1-.3-.7z" />
+      <Dot x={8.5} y={8.5} r={1.3} />
+    </>
+  ),
+  trash: <path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5" />,
+  refresh: <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3l2.2 1.8M19.5 4v4.5H15" />,
+  alert: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5v5.5" />
+      <Dot x={12} y={16.6} r={1.1} />
+    </>
+  ),
+} satisfies Record<string, JSX.Element>;
+
+export type IconName = keyof typeof SHAPES;
+
+/** A filled dot: a stroked dot of zero length is too small to see at 20 px. */
+function Dot({ x, y, r = 1.25 }: { x: number; y: number; r?: number }) {
+  return <circle cx={x} cy={y} r={r} fill="currentColor" stroke="none" />;
+}
+
+/** `<Icon name="contents" />`: 20 px by default; `size` takes a number of px or a length such as "1em". */
+export function Icon({ name, size = 20, class: extraClass }: { name: IconName; size?: number | string; class?: string }) {
+  return (
+    <svg
+      class={extraClass ? `icon ${extraClass}` : 'icon'}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {SHAPES[name]}
+    </svg>
+  );
+}

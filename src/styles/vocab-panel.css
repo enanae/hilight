@@ -52,42 +52,34 @@
   font-size: var(--text-md);
 }
 
+/* The status filters: one segmented control (.segmented), each segment a
+   name over its count. */
 .vocab-level-btns {
   display: flex;
-  gap: var(--space-2);
 }
 
-.vocab-lvl-btn {
-  flex: 1;
-  padding: var(--space-2) 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
+.vocab-level-btns > .vocab-lvl-btn {
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-1);
+}
+
+.vocab-lvl-count {
+  font-size: var(--text-sm);
   color: var(--text-muted);
-  cursor: pointer;
-  font-size: var(--text-md);
-  font-weight: 600;
-  text-align: center;
-  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+  font-variant-numeric: tabular-nums;
 }
 
-.vocab-lvl-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+/* On the accent fill of the filter in use: its text colour, no marks. */
+.vocab-lvl-btn.active .vocab-lvl-count {
+  color: inherit;
 }
 
-.vocab-lvl-btn.active {
-  background: var(--accent-tint);
-  border-color: var(--accent);
-  color: var(--accent);
+.vocab-lvl-btn.active :is(.word-mark-unknown, .word-mark-learning) {
+  text-decoration: none;
+  background: none;
 }
-
-.vocab-lvl-btn.vb-unknown { color: var(--unknown); }
-.vocab-lvl-btn.vb-learning { color: var(--learning); }
-.vocab-lvl-btn.vb-known { color: var(--known); }
-.vocab-lvl-btn.vb-unknown.active { background: var(--unknown-bg); border-color: var(--unknown); }
-.vocab-lvl-btn.vb-learning.active { background: var(--learning-bg); border-color: var(--learning); }
-.vocab-lvl-btn.vb-known.active { background: var(--known-bg); border-color: var(--known); }
 
 .vocab-book-row {
   display: flex;
@@ -127,10 +119,21 @@
   font-size: var(--text-sm);
 }
 
+/* One line: the status gives way, cut short, before the checkbox's label wraps. */
 .vocab-scan-status {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--text-sm);
   color: var(--accent);
-  margin-left: auto;
+  margin-inline-start: auto;
+}
+
+.vocab-book-toggle,
+.vocab-order {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .vocab-list {
@@ -182,58 +185,43 @@
   cursor: default;
 }
 
-.vocab-forget-btn {
-  flex: 1;
-  padding: 5px 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  color: var(--text);
-  cursor: pointer;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), opacity var(--dur-fast);
-}
-
-.vocab-forget-btn:hover:not(:disabled) {
-  border-color: var(--danger);
-  color: var(--danger);
-  background: var(--danger-tint);
-}
-
-.vocab-forget-btn:disabled {
-  color: var(--text-muted);
-  opacity: 0.5;
-  cursor: default;
-}
-
+/* Back up and Import: the shared secondary look. */
 .vocab-io {
   display: flex;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  border-top: 1px solid var(--border);
+  gap: var(--space-4);
+  padding: 0 var(--space-5) var(--space-4);
   flex-shrink: 0;
 }
 
 .vocab-export-btn,
 .vocab-import-btn {
   flex: 1;
-  padding: var(--space-3) 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  color: var(--text);
-  cursor: pointer;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
 }
 
-.vocab-export-btn:hover,
-.vocab-import-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-tint);
+/* Forget in book and Forget all: the shared danger look, apart from the rest under a line. */
+.vocab-forget {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.vocab-forget-btn {
+  flex: 1;
+}
+
+.vocab-forget-question {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.vocab-forget-yes {
+  flex: none;
 }
 
 /* Empty state */
@@ -262,7 +250,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-5);
+  min-height: 36px;
+  padding: 0 var(--space-5);
   cursor: pointer;
   user-select: none;
   transition: background 0.1s;
@@ -282,29 +271,29 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
 .vb-group-chevron {
-  width: 14px;
-  font-size: 10px;
   flex-shrink: 0;
-}
-
-.vb-group-chevron::before {
-  content: '\25BC'; /* ▼ */
   color: var(--text-muted);
 }
 
-.vb-group.collapsed .vb-group-chevron::before {
-  content: '\25B6'; /* ▶ */
+.vb-group.collapsed .vb-group-chevron {
+  transform: rotate(-90deg);
+}
+
+/* Pointing to the inline end, which is the left in a right-to-left list. */
+[dir='rtl'] .vb-group.collapsed .vb-group-chevron {
+  transform: rotate(90deg);
 }
 
 .vb-group-stem {
+  font-family: var(--vb-word-family);
   font-weight: 600;
-  font-size: var(--text-md);
-  color: var(--accent);
+  font-size: var(--text-lg);
+  color: var(--text);
 }
 
 .vb-group-count {
@@ -318,60 +307,73 @@
 }
 
 .vb-group-actions {
-  margin-left: auto;
+  margin-inline-start: auto;
   display: flex;
   gap: var(--space-2);
 }
 
+/* "learning" and "known" in their marks: what the group becomes. */
 .vb-group-mark {
-  width: 26px;
-  height: 24px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  cursor: pointer;
-  font-size: var(--text-sm);
-  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast);
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--dur-fast);
 }
 
-.vb-group-mark.vb-learning {
-  color: var(--learning);
-}
-
-.vb-group-mark.vb-known {
-  color: var(--known);
+.vb-group-mark .vb-badge {
+  min-width: 0;
 }
 
 .vb-group-mark:hover {
-  transform: scale(1.1);
-}
-
-.vb-group-mark.vb-learning:hover {
-  background: var(--learning-bg);
-  border-color: var(--learning);
-}
-
-.vb-group-mark.vb-known:hover {
-  background: var(--known-bg);
-  border-color: var(--known);
+  border-color: var(--border-control);
 }
 
 .vb-group-body {
-  padding-left: var(--space-7);
+  padding-inline-start: var(--space-7);
 }
 
 /* --- Word row --- */
+/* The word in the book's typeface for its language (lang on the word). */
+.vocab-list {
+  --vb-word-family: var(--font-book);
+}
+
+.vocab-list :lang(ja) {
+  --vb-word-family: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', 'Source Han Serif JP', serif;
+}
+
+.vocab-list :lang(zh) {
+  --vb-word-family: 'Songti SC', STSong, 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+}
+
+.vocab-list :lang(ko) {
+  --vb-word-family: 'Noto Serif KR', 'Noto Serif CJK KR', AppleMyungjo, 'Nanum Myeongjo', Batang, serif;
+}
+
+.vocab-list :lang(ar) {
+  --vb-word-family: 'Noto Naskh Arabic', 'Times New Roman', 'Traditional Arabic', 'Geeza Pro', serif;
+}
+
+/* Arabic at 1.15 times the size, as in the book. */
+.vb-word-text:lang(ar),
+.vb-group-stem:lang(ar) {
+  font-size: calc(var(--text-lg) * 1.15);
+}
+
 .vb-word-row {
   display: flex;
   align-items: center;
-  padding: 5px var(--space-5);
+  min-height: 36px;
+  padding-inline: var(--space-5) var(--space-3);
   cursor: pointer;
   transition: background 0.1s;
-  min-height: 34px;
 }
 
 .vb-word-row:hover {
@@ -381,7 +383,9 @@
 .vb-cycle-btn {
   display: flex;
   align-items: center;
-  padding: var(--space-2) 0 var(--space-2) var(--space-4);
+  justify-content: center;
+  align-self: stretch;
+  padding: 0 var(--space-2);
   border: none;
   background: transparent;
   color: inherit;
@@ -389,54 +393,47 @@
   cursor: pointer;
 }
 
-.vb-flat-row {
-  padding: 5px var(--space-5) 5px 32px;
-}
-
 .vb-word-text {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: var(--text-base);
+  font-family: var(--vb-word-family);
+  font-size: var(--text-lg);
+  line-height: 1.3;
   color: var(--text);
 }
 
+/* Muted, at the inline end beside the badge; "×12" in that order in a right-to-left list too. */
 .vb-occurrences {
-  margin: 0 var(--space-4);
-  font-size: var(--text-xs);
+  direction: ltr;
+  unicode-bidi: isolate;
+  margin: 0 var(--space-3);
+  font-size: var(--text-sm);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 
+/* The status by name, in its words' mark: a line, a tint, nothing. */
 .vb-badge {
-  width: 24px;
-  height: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
+  display: inline-block;
+  min-width: 60px;
+  padding: 0 var(--space-1);
   font-size: var(--text-sm);
-  font-weight: 700;
+  line-height: 1.6;
+  text-align: center;
   flex-shrink: 0;
 }
 
-/* The words' marks in the book: a line, a tint, nothing. */
 .vb-badge.vb-unknown {
-  background: transparent;
   color: var(--unknown);
-  text-decoration: underline solid var(--unknown-line);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.22em;
 }
 
 .vb-badge.vb-learning {
-  background: var(--learning-bg);
   color: var(--learning);
 }
 
 .vb-badge.vb-known {
-  background: transparent;
   color: var(--known);
 }
 
@@ -446,22 +443,27 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-4);
+  align-self: stretch;
   border: none;
   background: transparent;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
-  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  padding: 0;
 }
 
 .vb-chevron {
-  font-size: 10px;
+  display: flex;
   color: var(--text-muted);
-  width: 12px;
   flex-shrink: 0;
   transition: color var(--dur-fast);
+}
+
+/* Pointing to the inline end, which is the left in a right-to-left list. */
+[dir='rtl'] .vb-chevron .icon {
+  transform: scaleX(-1);
 }
 
 .vb-expand-btn:hover .vb-chevron {
@@ -469,9 +471,10 @@
 }
 
 .vb-word-detail {
-  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-8);
-  border-left: 2px solid var(--accent);
-  margin-left: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  padding-inline-start: var(--space-8);
+  border-inline-start: 2px solid var(--accent);
+  margin-inline-start: var(--space-5);
   margin-bottom: var(--space-2);
   font-size: var(--text-md);
   line-height: 1.5;
@@ -489,7 +492,7 @@
 }
 
 .vb-detail-headword {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
   font-size: var(--text-base);
 }
@@ -520,7 +523,7 @@
 .vb-sentence strong {
   color: var(--accent);
   font-style: normal;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .vb-detail-loading {
@@ -535,39 +538,16 @@
   font-size: var(--text-sm);
 }
 
+/* Re-fetch and Show more are secondary buttons (style.css, Buttons). */
 .vb-refetch-btn {
-  display: inline-block;
   margin-top: var(--space-4);
-  padding: var(--space-1) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-  cursor: pointer;
-  transition: border-color var(--dur-fast), color var(--dur-fast);
 }
 
-.vb-refetch-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
+/* Centred under the list. */
 .vb-show-more {
-  display: block;
+  display: flex;
+  width: fit-content;
   margin: var(--space-4) auto;
-  padding: 5px var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-raised);
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-.vb-show-more:hover {
-  border-color: var(--accent);
-  color: var(--accent);
 }
 
 /* The panel's width wins over style.css, which loads first. */
@@ -588,10 +568,10 @@
     justify-content: center;
   }
   .vb-group-mark {
-    width: var(--target-min);
-    height: var(--target-min);
+    min-width: var(--target-min);
+    min-height: var(--target-min);
   }
-  .vocab-lvl-btn {
+  .vb-group-header {
     min-height: var(--target-min);
   }
 }

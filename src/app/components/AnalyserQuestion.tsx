@@ -21,14 +21,13 @@ export function AnalyserQuestion() {
   }
 
   return (
-    <Modal title={`Better word splitting for ${languageName(language)}`} onClose={() => answer(null)}>
-      <p>
-        {benefit}{' '}
-        {onDevice
-          ? 'The word data is already on this device, so nothing needs to be downloaded.'
-          : `This needs a one-time download of ${sizeMb} MB, which the browser keeps until you remove it under Settings.`}
-        {' '}
-        While in use it takes about {memoryMb} MB of memory{memoryMb >= HEAVY_MB ? ', which can be too much for an older phone' : ''}.
+    <Modal title={`Better word splitting for ${languageName(language)}`} class="question-content" onClose={() => answer(null)}>
+      <p class="question-main">
+        {benefit} {onDevice ? 'The word data is already on this device.' : 'It needs a one-time download.'}
+      </p>
+      <p class="question-detail">
+        {onDevice ? '' : `${sizeMb} MB, kept by the browser until you remove it under Settings. `}
+        It takes about {memoryMb} MB of memory while in use{memoryMb >= HEAVY_MB ? ', which can be too much for an older phone' : ''}.
       </p>
       <div class="modal-actions">
         <button type="button" class="btn-primary" onClick={() => answer(true)}>

@@ -15,6 +15,7 @@ vi.mock('../src/app/actions', async () => {
       book: signal(null),
       sectionIndex: signal(0),
       partLabel: signal(null),
+      rtl: signal(false),
       goTo: vi.fn(async () => {}),
       startReview: vi.fn(() => true),
     },

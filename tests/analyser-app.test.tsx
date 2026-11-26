@@ -409,7 +409,8 @@ describe('the definition popup with an analyser', () => {
     expect(popup.querySelector('.hl-popup-source')?.textContent).toBe('CC-CEDICT');
     expect(popup.textContent).toContain('Looking up...');
 
-    await act(async () => answer({ ok: true, entry: { word: '電話', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'telephone' }] } }));
+    await act(async () => answer({ ok: true, entry: { word: '電話', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'telephone call' }] } }));
+    // The entry adds to the gloss, so both are shown (one that only repeats it is not: see definition-popup.test.tsx).
     expect(popup.querySelectorAll('.hl-popup-defs')).toHaveLength(2);
     expect(popup.textContent).toContain('telephone; phone call');
 

@@ -256,6 +256,14 @@ export function pressedWordRect(): DOMRect | null {
   return pressed?.span.isConnected ? pressed.span.getBoundingClientRect() : null;
 }
 
+/** The element that scrolls the word of the open popup: the reader's scroller, outside the book's shadow root. */
+export function pressedWordScroller(): HTMLElement | null {
+  if (!pressed?.span.isConnected) return null;
+  const root = pressed.span.getRootNode();
+  const start = root instanceof ShadowRoot ? root.host : pressed.span;
+  return start.closest<HTMLElement>('.epub-scroller');
+}
+
 /** Show the definition popup for a word span and look the word up. */
 export function defineWord(span: HTMLElement): void {
   const word = span.dataset.word;
@@ -267,6 +275,7 @@ export function defineWord(span: HTMLElement): void {
   const gloss = pieces.find((piece) => piece.dataset.gloss)?.dataset.gloss;
   const lookup = pieces.find((piece) => piece.dataset.lookup)?.dataset.lookup;
   const popup: Omit<DefinitionPopup, 'result'> = { word, anchor: span.getBoundingClientRect() };
+  if (getComputedStyle(span).writingMode?.startsWith('vertical')) popup.vertical = true;
   if (normalizeWord(printed, language.value) !== word) popup.printed = printed;
   if (reading) popup.reading = reading;
   if (popup.printed !== undefined && reading) {

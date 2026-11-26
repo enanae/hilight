@@ -3,6 +3,7 @@ import { openEpub } from '../../epub/epub';
 import { createSectionView } from '../../reader/section-view';
 import type { Book } from '../../types';
 import { referenceOpen, referenceSplit, showError } from '../state';
+import { Icon } from './Icon';
 
 /** The open reference file: a PDF on a blob URL, or an epub and the section shown. */
 type Reference = { kind: 'pdf'; name: string; url: string } | { kind: 'epub'; name: string; book: Book };
@@ -66,7 +67,7 @@ export function ReferencePane() {
         <div class="ref-toolbar">
           <span class="ref-file-name">{reference?.name ?? 'No file open'}</span>
           <button type="button" class="toolbar-btn" title="Open reference file" onClick={() => fileInput.current?.click()}>
-            <span aria-hidden="true">📖</span> Open
+            <Icon name="open-book" /> Open
           </button>
           <button
             type="button"
@@ -75,7 +76,7 @@ export function ReferencePane() {
             aria-label="Close reference"
             onClick={() => (referenceOpen.value = false)}
           >
-            ✕
+            <Icon name="close" />
           </button>
         </div>
         <div class="ref-viewer">

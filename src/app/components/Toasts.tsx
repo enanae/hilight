@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { actionToast, dismissToast, holdToast, releaseToast, showError, toasts } from '../state';
 import type { ActionToast, Toast } from '../state';
+import { Icon } from './Icon';
 
 function undo(toast: Toast): void {
   dismissToast(toast);
@@ -58,11 +59,12 @@ export function Toasts() {
       {toasts.value.map((toast) =>
         toast.kind === 'error' ? (
           <div key={toast} class="error-toast" role="alert">
-            {toast.message}
+            <Icon name="alert" class="toast-icon" />
+            <span class="toast-message">{toast.message}</span>
           </div>
         ) : toast.kind === 'notice' ? (
           <div key={toast} class="notice-toast" role="status">
-            {toast.message}
+            <span class="toast-message">{toast.message}</span>
           </div>
         ) : (
           // The message alone is announced, without the names of the buttons beside it.
@@ -74,7 +76,7 @@ export function Toasts() {
               Undo
             </button>
             <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => dismissToast(toast)}>
-              ✕
+              <Icon name="close" />
             </button>
           </div>
         ),
@@ -89,7 +91,7 @@ export function Toasts() {
             {action.label}
           </button>
           <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => (actionToast.value = null)}>
-            ✕
+            <Icon name="close" />
           </button>
         </div>
       )}

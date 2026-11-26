@@ -344,6 +344,8 @@ export interface DefinitionPopup {
   lookup?: string;
   /** Where the word is on screen; the popup is placed next to it. */
   anchor: DOMRect;
+  /** The word is in vertical text: the card goes beside its column. */
+  vertical?: boolean;
   /** The words a compound is made of, from the analyser; looked up when the compound itself has no entry. */
   parts?: string[];
   /** The parts that have an entry, once the compound was not found and its parts were looked up. */

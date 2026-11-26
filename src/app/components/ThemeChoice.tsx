@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useId } from 'preact/hooks';
 import { THEMES, theme, type Theme } from '../state';
 import { SCHEME_COLOURS } from '../theme';
@@ -13,25 +14,68 @@ function swatchStyle(choice: Theme): Record<string, string> {
   return { background: SCHEME_COLOURS[choice].bg, color: SCHEME_COLOURS[choice].text };
 }
 
-/** Four radio buttons in a row, each with a swatch; the choice applies at once. */
-export function ThemeChoice() {
-  const name = useId();
+export interface SegmentedOption<T extends string> {
+  value: T;
+  label: string;
+  /** Shown above the label, hidden from screen readers. */
+  picture?: ComponentChildren;
+}
+
+/**
+ * Joined options with radio semantics: a group named by `label`, one radio
+ * button per option, the choice applied at once. The radios are drawn as the
+ * option itself; the focus ring goes round the option.
+ */
+export function SegmentedChoice<T extends string>(props: {
+  label: string;
+  options: readonly SegmentedOption<T>[];
+  value: T;
+  onChange(value: T): void;
+  /** Label above the options rather than beside them. */
+  stacked?: boolean;
+  hint?: ComponentChildren;
+}) {
+  const id = useId();
+  const { label, options, value, onChange, stacked, hint } = props;
   return (
-    <fieldset class="theme-choice" role="radiogroup" aria-labelledby={`${name}-legend`}>
-      <legend id={`${name}-legend`} class="settings-label">
-        Colour scheme
-      </legend>
-      <div class="theme-options">
-        {THEMES.map((choice) => (
-          <label class="theme-option" key={choice}>
-            <input type="radio" name={name} value={choice} checked={theme.value === choice} onChange={() => (theme.value = choice)} />
-            <span class="theme-swatch" style={swatchStyle(choice)} aria-hidden="true">
-              Aa
-            </span>
-            {THEME_NAMES[choice]}
+    <div
+      class={stacked ? 'setting-row setting-stacked' : 'setting-row'}
+      role="radiogroup"
+      aria-labelledby={`${id}-label`}
+      aria-describedby={hint ? `${id}-hint` : undefined}
+    >
+      <span id={`${id}-label`} class="setting-label">
+        {label}
+      </span>
+      <div class="settings-segmented">
+        {options.map((option) => (
+          <label class="settings-segment" key={option.value}>
+            <input type="radio" name={id} value={option.value} checked={value === option.value} onChange={() => onChange(option.value)} />
+            {option.picture}
+            {option.label}
           </label>
         ))}
       </div>
-    </fieldset>
+      {hint && (
+        <p id={`${id}-hint`} class="setting-hint">
+          {hint}
+        </p>
+      )}
+    </div>
   );
+}
+
+const THEME_OPTIONS = THEMES.map((choice) => ({
+  value: choice,
+  label: THEME_NAMES[choice],
+  picture: (
+    <span class="theme-swatch" style={swatchStyle(choice)} aria-hidden="true">
+      Aa
+    </span>
+  ),
+}));
+
+/** The four colour schemes as joined options, each with a swatch of its page and text; the choice applies at once. */
+export function ThemeChoice() {
+  return <SegmentedChoice label="Colour scheme" options={THEME_OPTIONS} value={theme.value} onChange={(choice) => (theme.value = choice)} stacked />;
 }

@@ -3,7 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { changeLanguage, retryDefinition, toggleFocusMode } from '../src/app/actions';
 import { App } from '../src/app/App';
 import { SHORTCUTS } from '../src/app/shortcuts';
-import { definition, fontSample, fontSize, language, modal, panel, showError, showNotice, showUndo, toasts } from '../src/app/state';
+import { FONT_SIZE, definition, fontSample, fontSize, justify, language, lineSpacing, modal, panel, showError, showNotice, showUndo, toasts, verticalText } from '../src/app/state';
 import { getDictionarySetting } from '../src/dictionary/settings';
 
 vi.mock('../src/app/actions', async () => {
@@ -26,6 +26,7 @@ vi.mock('../src/app/actions', async () => {
     toggleFocusMode: vi.fn(),
     retryDefinition: vi.fn(),
     pressedWordRect: () => null,
+    pressedWordScroller: () => null,
   };
 });
 
@@ -58,28 +59,60 @@ afterEach(cleanup);
 describe('App', () => {
   it('shows the upload area while no book is open', () => {
     const { container } = render(<App />);
-    expect(screen.getByRole('button', { name: 'Open an epub file' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Open an epub' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Read books in the language you are learning' })).toBeTruthy();
+    // The language is chosen when a book opens: no selector before one is open.
+    expect(container.querySelector('.app-header select')).toBeNull();
     expect(container.querySelector('.upload-area')?.classList.contains('hidden')).toBe(false);
     expect(container.querySelector('.reader-area')?.classList.contains('open')).toBe(false);
     expect(screen.getByRole('link', { name: 'Project Gutenberg' })).toBeTruthy();
   });
 
-  it('opens the settings dialog from the header, and its slider sets the font size', async () => {
+  it('opens the settings dialog from the header, and its stepper sets the text size within its range', async () => {
     render(<App />);
     // The header's button; the toolbar's menu has a Settings item too.
     fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Settings' }));
     const dialog = await screen.findByRole('dialog', { name: 'Settings' });
-    const slider = dialog.querySelector<HTMLInputElement>('input[type="range"]')!;
-    fireEvent.input(slider, { target: { value: '20' } });
+    act(() => void (fontSize.value = 18));
+    const larger = within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Larger text' });
+    fireEvent.click(larger);
+    fireEvent.click(larger);
     expect(fontSize.value).toBe(20);
+    expect(dialog.querySelector('.settings-stepper output')?.textContent).toBe('20');
     expect(dialog.querySelector<HTMLElement>('.font-preview')?.style.getPropertyValue('--hl-font-size')).toBe('20px');
+    act(() => void (fontSize.value = FONT_SIZE.min));
+    const smaller = within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Smaller text' });
+    expect(smaller.disabled).toBe(true);
+    fireEvent.click(smaller);
+    expect(fontSize.value).toBe(FONT_SIZE.min);
+    act(() => void (fontSize.value = 18));
   });
 
-  it('shows the book language first in the settings dialog, and changing it calls changeLanguage', async () => {
+  it('lists the settings in sections, the line spacing and justification as radio groups', async () => {
     render(<App />);
     act(() => void (modal.value = 'settings'));
     const dialog = await screen.findByRole('dialog', { name: 'Settings' });
-    expect(dialog.querySelector('.settings-section h3')?.textContent).toBe('Language');
+    const headings = [...dialog.querySelectorAll('.settings-section h3')].map((h) => h.textContent);
+    expect(headings.slice(0, 2)).toEqual(['Appearance', 'This book']);
+    expect(headings.at(-1)).toBe('Dictionary');
+    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
+    expect(lineSpacing.value).toBe('loose');
+    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Justify text' })).getByRole('radio', { name: 'Off' }));
+    expect(justify.value).toBe('off');
+    const vertical = within(dialog).getByRole<HTMLInputElement>('switch', { name: 'Vertical text' });
+    fireEvent.click(vertical);
+    expect(verticalText.value).toBe(vertical.checked ? 'book' : 'off');
+    act(() => {
+      lineSpacing.value = 'normal';
+      justify.value = 'auto';
+      verticalText.value = 'off';
+    });
+  });
+
+  it('shows the book language in the settings dialog, and changing it calls changeLanguage', async () => {
+    render(<App />);
+    act(() => void (modal.value = 'settings'));
+    const dialog = await screen.findByRole('dialog', { name: 'Settings' });
     const select = within(dialog).getByRole<HTMLSelectElement>('combobox', { name: 'Book language' });
     expect(select.value).toBe('en');
     fireEvent.change(select, { target: { value: 'ko' } });
@@ -92,13 +125,47 @@ describe('App', () => {
     expect((await screen.findByRole('status')).textContent).toBe('Reading it as Korean');
   });
 
-  it('saves a custom dictionary URL for the current language', async () => {
+  it('saves a custom dictionary URL for the current language when the field is left, and keeps the dialog open', async () => {
     render(<App />);
     act(() => void (modal.value = 'settings'));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Provider:' }), { target: { value: 'custom' } });
-    fireEvent.input(screen.getByRole('textbox'), { target: { value: 'https://example.org/{lang}/{word}' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Dictionary for English' }), { target: { value: 'custom' } });
+    // Nothing is saved until there is an address.
+    expect(getDictionarySetting('en')).toBeNull();
+    const field = screen.getByRole('textbox', { name: 'URL template' });
+    fireEvent.blur(field);
+    expect(screen.getByRole('alert').textContent).toBe('Enter the URL template, or choose Wiktionary.');
+    fireEvent.input(field, { target: { value: 'https://example.org/{lang}/{word}' } });
+    fireEvent.blur(field);
     expect(getDictionarySetting('en')).toEqual({ customUrl: 'https://example.org/{lang}/{word}' });
+    expect(screen.getAllByRole('status').some((s) => s.textContent === 'Saved')).toBe(true);
+    expect(modal.value).toBe('settings');
+
+    fireEvent.input(field, { target: { value: 'https://example.org/{word}' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(getDictionarySetting('en')).toEqual({ customUrl: 'https://example.org/{word}' });
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Dictionary for English' }), { target: { value: 'wiktionary' } });
+    expect(getDictionarySetting('en')).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'URL template' })).toBeNull();
+  });
+
+  it('saves a typed dictionary URL when Escape closes Settings, and Reset to default goes back to Wiktionary', async () => {
+    render(<App />);
+    act(() => void (modal.value = 'settings'));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Dictionary for English' }), { target: { value: 'custom' } });
+    const field = screen.getByRole('textbox', { name: 'URL template' });
+    fireEvent.input(field, { target: { value: 'https://example.org/{word}' } });
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(modal.value).toBeNull();
+    expect(getDictionarySetting('en')).toEqual({ customUrl: 'https://example.org/{word}' });
+
+    act(() => void (modal.value = 'settings'));
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'URL template' }).value).toBe('https://example.org/{word}');
+    fireEvent.click(screen.getByRole('button', { name: 'Reset to default' }));
+    expect(getDictionarySetting('en')).toBeNull();
+    expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Dictionary for English' }).value).toBe('wiktionary');
+    act(() => void (modal.value = null));
   });
 
   it('closes a dialog on Escape', async () => {
@@ -139,7 +206,11 @@ describe('App', () => {
     expect(headings.indexOf('Keyboard shortcuts')).toBe(headings.indexOf('Credits') - 1);
     // The shortcut sections are headings under "Keyboard shortcuts", one level down.
     expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'Review Mode', 'General']);
-    for (const label of ['☰ Contents', '✓ Mark known', '▶ Review', '📚 Vocab', 'Fix this word']) expect(dialog.textContent).toContain(label);
+    // The toolbar's terms are its buttons' visible names.
+    const terms = [...dialog.querySelectorAll('.help-touch dt')].map((t) => t.textContent);
+    for (const label of ['Contents', 'Mark known', 'Review', 'Vocab', 'More', 'Fix this word']) expect(terms).toContain(label);
+    // The keys are chips; the shortcuts section is hidden by a media query on touch screens (style.css).
+    expect(dialog.querySelectorAll('.help-keyboard dt kbd').length).toBe(SHORTCUTS.length);
   });
 
   it('previews the font in the book language', async () => {

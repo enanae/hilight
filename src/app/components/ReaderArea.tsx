@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { reader, toggleFocusMode } from '../actions';
 import { LINE_SPACINGS, focusMode, fontSize, justify, lineSpacing, markUnknown, modal, panel, referenceOpen, referenceSplit, togglePanel } from '../state';
 import { AnalyserProgress, BottomBar } from './BottomBar';
+import { Icon } from './Icon';
 import { ReferencePane } from './ReferencePane';
 import { Toolbar } from './Toolbar';
 
@@ -22,7 +23,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
     <div id="reader-area" class={open ? 'reader-area open' : 'reader-area'}>
       <div id="focus-bar" class="focus-bar">
         <button type="button" id="btn-exit-focus" class="toolbar-btn" title="Show menus (F)" aria-label="Menu" onClick={toggleFocusMode}>
-          <span aria-hidden="true">☰</span><span class="btn-label">Menu</span>
+          <Icon name="menu" /><span class="btn-label">Menu</span>
         </button>
         <button
           type="button"
@@ -34,7 +35,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
           aria-controls="toc-panel"
           onClick={() => togglePanel('toc')}
         >
-          <span aria-hidden="true">📑</span><span class="btn-label">Contents</span>
+          <Icon name="contents" /><span class="btn-label">Contents</span>
         </button>
         <button
           type="button"
@@ -46,7 +47,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
           aria-controls="vocab-panel"
           onClick={() => togglePanel('vocab')}
         >
-          <span aria-hidden="true">📚</span><span class="btn-label">Vocab</span>
+          <Icon name="vocabulary" /><span class="btn-label">Vocab</span>
         </button>
         <button
           type="button"
@@ -56,7 +57,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
           aria-label="Help"
           onClick={() => (modal.value = modal.value === 'help' ? null : 'help')}
         >
-          <span aria-hidden="true">?</span><span class="btn-label">Help</span>
+          <Icon name="help" /><span class="btn-label">Help</span>
         </button>
         <AnalyserProgress />
       </div>

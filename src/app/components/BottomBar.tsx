@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { sectionNoun } from '../../reader/reader';
 import { reader } from '../actions';
 import { analyserStates, focusMode, language, languageName, savedCount } from '../state';
-import { ReviewBar } from './ReviewBar';
+import { ReviewBar, ReviewExit } from './ReviewBar';
 
 /** Word counts of the shown section, the number of saved words, the key hints or the review bar, and the position in the book. */
 export function BottomBar() {
@@ -13,15 +13,19 @@ export function BottomBar() {
 
   return (
     <div id="bottom-bar" class={reviewing ? 'bottom-bar visible review-active' : 'bottom-bar visible'}>
+      {/* Each count wears its words' mark: a line, a tint, nothing; the name is for screen readers and the tooltip. */}
       <div class="bottom-bar-stats">
         <span class="stat stat-unknown" title={`Unknown words in this ${noun}, every occurrence counted`}>
-          ? {unknown}
+          <span class="word-mark-unknown">{unknown}</span>
+          <span class="visually-hidden"> unknown</span>
         </span>
         <span class="stat stat-learning" title={`Words you are learning in this ${noun}, every occurrence counted`}>
-          ~ {learning}
+          <span class="word-mark-learning">{learning}</span>
+          <span class="visually-hidden"> learning</span>
         </span>
         <span class="stat stat-known" title={`Known words in this ${noun}, every occurrence counted`}>
-          ✓ {known}
+          {known}
+          <span class="visually-hidden"> known</span>
         </span>
         <span class="stat stat-saved" title="Words saved for this language">
           {savedCount.value} saved
@@ -36,6 +40,7 @@ export function BottomBar() {
         </div>
       )}
       {book && <Position sectionCount={book.sectionCount} />}
+      {reviewing && <ReviewExit />}
     </div>
   );
 }
@@ -84,7 +89,9 @@ function AnalyserAnnouncer() {
  * and how far through the book's text. The file number is only in the
  * tooltip: front matter can make chapter 1 the book's 22nd file. While a book
  * opened for the first time is being measured there is no percentage: a
- * count of files would read 84% in chapter 1 and then drop to 1%.
+ * count of files would read 84% in chapter 1 and then drop to 1%. The label
+ * is isolated (bdi), so a right-to-left title keeps its order and the
+ * percentage still follows it.
  */
 function Position({ sectionCount }: { sectionCount: number }) {
   const number = reader.sectionIndex.value + 1;
@@ -94,7 +101,7 @@ function Position({ sectionCount }: { sectionCount: number }) {
   const through = percent === null ? '' : `, ${percent}% through the book`;
   return (
     <span class="bottom-bar-position" title={`${label ? `${label}. ` : ''}Section ${number} of ${sectionCount}${through}`}>
-      {label && <span class="position-label">{label}</span>}
+      {label && <bdi class="position-label">{label}</bdi>}
       {label && percent !== null && <span class="position-separator"> · </span>}
       {percent !== null && <span class="position-percent">{percent}%</span>}
     </span>

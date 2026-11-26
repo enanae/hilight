@@ -7,6 +7,7 @@ import { tokenize, wordKey } from '../../../text/tokenizer';
 import type { Book, DictionaryEntry, LookupResult } from '../../../types';
 import { findExamples } from '../../../vocab/book-scan';
 import { wordSplitting } from '../../state';
+import { Icon } from '../Icon';
 
 const MAX_DEFINITIONS = 3;
 const MAX_EXAMPLES = 5;
@@ -85,7 +86,7 @@ export function WordDetail({ language, word, book, hasLemma, onLemma }: Props): 
         title="Look the word up again on Wiktionary, ignoring the cache"
         onClick={() => setAttempt((n) => n + 1)}
       >
-        ↻ Re-fetch
+        <Icon name="refresh" size={16} /> Re-fetch
       </button>
     </div>
   );

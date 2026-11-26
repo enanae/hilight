@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DefinitionPopup, placePopup } from '../src/app/components/DefinitionPopup';
+import { DefinitionPopup, glossSenses, placeCard, placeSheet, repeatsGloss } from '../src/app/components/DefinitionPopup';
 import { handleKeydown } from '../src/app/shortcuts';
 import { definition } from '../src/app/state';
 import { entryFrom, sectionsFor } from '../src/dictionary/wiktionary';
@@ -8,9 +8,13 @@ import type { DictionaryEntry } from '../src/types';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
 
-const anchor = (top: number, left = 20) => ({ left, top, bottom: top + 20 });
-const PHONE = { width: 375, height: 667 };
-const TABLET = { width: 400, height: 800 };
+const box = (left: number, top: number, right: number, bottom: number) => ({ left, top, right, bottom });
+const word = (top: number, left = 20) => box(left, top, left + 40, top + 20);
+const PHONE = box(0, 0, 375, 812);
+/** The phone's visible area less a 52 px toolbar and a 56 px bottom bar. */
+const PHONE_ROOM = box(0, 52, 375, 756);
+const DESKTOP = box(0, 0, 1280, 800);
+const DESKTOP_ROOM = box(0, 52, 1280, 765);
 
 beforeEach(() => {
   definition.value = null;
@@ -18,36 +22,74 @@ beforeEach(() => {
 
 afterEach(cleanup);
 
-describe('placePopup', () => {
-  it('keeps the top edge under the word while the content grows, and scrolls what does not fit', () => {
-    const word = anchor(100);
-    expect(placePopup(word, { width: 300, height: 40 }, TABLET)).toEqual({ left: 20, top: 124, maxHeight: 666 });
-    expect(placePopup(word, { width: 300, height: 600 }, TABLET)).toEqual({ left: 20, top: 124, maxHeight: 666 });
-    expect(placePopup(word, { width: 300, height: 2000 }, TABLET)).toEqual({ left: 20, top: 124, maxHeight: 666 });
+describe('placeSheet', () => {
+  it('sits on the bottom bar, full width less 8 px a side, at most half the visible height', () => {
+    expect(placeSheet(PHONE_ROOM, PHONE)).toEqual({ left: 8, width: 359, bottom: 756, maxHeight: 406 });
   });
 
-  it('goes above a word low on the screen from the start, keeping its bottom edge over the word', () => {
-    const word = anchor(600);
-    const short = placePopup(word, { width: 300, height: 50 }, TABLET);
-    const tall = placePopup(word, { width: 300, height: 300 }, TABLET);
-    expect(short.top + 50).toBe(596);
-    expect(tall.top + 300).toBe(596);
-    // Taller than the room above: from the top margin down, scrolling.
-    expect(placePopup(word, { width: 300, height: 2000 }, TABLET)).toEqual({ left: 20, top: 10, maxHeight: 780 });
+  it('sits above a phone keyboard, inside the visible area', () => {
+    // The keyboard takes the lower part; the page is scrolled 300 px.
+    const area = box(0, 300, 375, 640);
+    expect(placeSheet(area, area)).toMatchObject({ bottom: 640, maxHeight: 170 });
   });
 
-  it('takes 60 % of a phone screen when neither side has that much room, and never goes above the top edge', () => {
-    const word = anchor(300);
-    // Room below is 333 px and above 286 px: the popup stays below while it fits.
-    expect(placePopup(word, { width: 300, height: 200 }, PHONE).top).toBe(324);
-    const tall = placePopup(word, { width: 300, height: 2000 }, PHONE);
-    expect(tall.maxHeight).toBeCloseTo(0.6 * PHONE.height);
-    expect(tall.top + tall.maxHeight).toBeCloseTo(PHONE.height - 10);
-    expect(placePopup(anchor(-50), { width: 300, height: 2000 }, PHONE).top).toBeGreaterThanOrEqual(10);
+  it('is lowered to stay below a word that could not be scrolled clear of it, down to 30 % of the visible height', () => {
+    expect(placeSheet(PHONE_ROOM, PHONE, word(400)).maxHeight).toBe(756 - 420 - 8);
+    expect(placeSheet(PHONE_ROOM, PHONE, word(600)).maxHeight).toBeCloseTo(0.3 * 812);
+    // A word clear of it already changes nothing.
+    expect(placeSheet(PHONE_ROOM, PHONE, word(100)).maxHeight).toBe(406);
+  });
+});
+
+describe('placeCard', () => {
+  it('goes 8 px below the word, 360 px wide, and grows downwards within 60 % of the height', () => {
+    expect(placeCard(word(100), DESKTOP_ROOM, DESKTOP, 50)).toEqual({ left: 20, width: 360, top: 128, maxHeight: 480 });
   });
 
-  it('stays inside the viewport at the right edge', () => {
-    expect(placePopup(anchor(100, 350), { width: 300, height: 40 }, TABLET).left).toBe(90);
+  it('goes above a word low on the screen, its bottom edge 8 px over the word, and never reaches a bar', () => {
+    const placed = placeCard(word(600), DESKTOP_ROOM, DESKTOP, 900);
+    expect(placed).toEqual({ left: 20, width: 360, bottom: 592, maxHeight: 480 });
+    // Below, it stops 8 px over the bottom bar.
+    expect(placeCard(word(400), DESKTOP_ROOM, DESKTOP, 900)).toMatchObject({ top: 428, maxHeight: 765 - 8 - 428 });
+  });
+
+  it('stays below as long as there is room for most entries there, so that content arriving does not move it', () => {
+    expect('top' in placeCard(word(380), DESKTOP_ROOM, DESKTOP, 40)).toBe(true);
+    expect('top' in placeCard(word(380), DESKTOP_ROOM, DESKTOP, 2000)).toBe(true);
+  });
+
+  it('is narrower on a narrow window and stays inside it', () => {
+    const area = box(0, 0, 320, 600);
+    expect(placeCard(word(100, 250), area, area, 40)).toMatchObject({ left: 8, width: 304 });
+    expect(placeCard(word(100, 1000), DESKTOP_ROOM, DESKTOP, 40).left).toBe(1280 - 8 - 360);
+  });
+
+  it('goes beside a column of vertical text, right of it where there is room, never over it', () => {
+    const column = box(600, 200, 630, 240);
+    expect(placeCard(column, DESKTOP_ROOM, DESKTOP, 100, true)).toEqual({ left: 638, width: 360, top: 200, maxHeight: 480 });
+    const nearRight = box(1100, 200, 1130, 240);
+    expect(placeCard(nearRight, DESKTOP_ROOM, DESKTOP, 100, true)).toMatchObject({ left: 1100 - 8 - 360, width: 360 });
+    // Tall content near the bottom: moved up, still beside the column.
+    const low = placeCard(box(600, 700, 630, 740), DESKTOP_ROOM, DESKTOP, 400, true);
+    expect(low.left).toBe(638);
+    expect('top' in low && low.top + 400).toBe(765 - 8);
+  });
+});
+
+describe('the gloss', () => {
+  it('splits into senses, without readings, case or punctuation at the ends', () => {
+    expect([...glossSenses('le\t(completed action marker)\nliǎo\tto finish; to understand.')]).toEqual([
+      'completed action marker',
+      'to finish',
+      'to understand',
+    ]);
+  });
+
+  it('is repeated by a definition all of whose senses it has', () => {
+    const gloss = glossSenses('this city; our city');
+    expect(repeatsGloss('This city; our city.', gloss)).toBe(true);
+    expect(repeatsGloss('our city', gloss)).toBe(true);
+    expect(repeatsGloss('this city; the municipality', gloss)).toBe(false);
   });
 });
 
@@ -91,6 +133,55 @@ describe('DefinitionPopup', () => {
     const popup = show({ word: '学', phonetic: '', definitions: [{ partOfSpeech: 'Definitions', text: 'to learn' }] });
     expect(popup.querySelector('em')).toBeNull();
     expect(popup.textContent).toContain('to learn');
+  });
+
+  it('does not repeat a definition the gloss already gives', () => {
+    render(<DefinitionPopup />);
+    act(() => {
+      definition.value = {
+        word: '本市',
+        gloss: 'this city; our city',
+        glossSource: 'CC-CEDICT',
+        anchor: new DOMRect(20, 100, 40, 20),
+        result: { ok: true, entry: { word: '本市', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'This city; our city.' }] } },
+      };
+    });
+    const popup = screen.getByRole('dialog');
+    expect([...popup.querySelectorAll('.hl-popup-defs li')].map((li) => li.textContent)).toEqual(['this city; our city']);
+    expect(popup.querySelector('.hl-popup-source')?.textContent).toBe('CC-CEDICT');
+  });
+
+  it('names the word as the book prints it when nothing is found', () => {
+    render(<DefinitionPopup />);
+    act(() => {
+      definition.value = {
+        word: 'dursley',
+        anchor: new DOMRect(20, 100, 40, 20),
+        context: { printed: 'Dursley', before: 'la señora ', after: ', cuando' },
+        result: { ok: false, reason: 'not-found' },
+      };
+    });
+    expect(screen.getByRole('dialog').textContent).toContain('No definition found for "Dursley"');
+  });
+
+  it('says what to do before "Split here" can be pressed', () => {
+    render(<DefinitionPopup />);
+    act(() => {
+      definition.value = {
+        word: 'dursley',
+        anchor: new DOMRect(20, 100, 40, 20),
+        context: { printed: 'Dursley', before: '', after: '' },
+        result: { ok: false, reason: 'not-found' },
+      };
+    });
+    const popup = screen.getByRole('dialog');
+    fireEvent.click(within(popup).getByRole('button', { name: 'Fix this word' }));
+    const split = within(popup).getByRole('button', { name: 'Split here' });
+    expect(split).toHaveProperty('disabled', true);
+    expect(split.getAttribute('aria-describedby') && document.getElementById(split.getAttribute('aria-describedby')!)?.textContent).toBe('Tap a gap first');
+    fireEvent.click(within(popup).getByRole('button', { name: 'Cut between D and u' }));
+    expect(split).toHaveProperty('disabled', false);
+    expect(popup.textContent).not.toContain('Tap a gap first');
   });
 
   it('stays open while its body scrolls, and closes on a scroll outside it', () => {
@@ -171,17 +262,35 @@ describe('DefinitionPopup focus and placement', () => {
     try {
       render(<DefinitionPopup />);
       const popup = open(600);
-      // Low on the screen: above the word.
-      expect(popup.style.top).toBe('596px');
+      // Low on the screen: above the word, its bottom edge 8 px over it (measured from the bottom of the 768 px window).
+      expect(popup.style.bottom).toBe(`${768 - 592}px`);
       // The keyboard takes the lower part, and the page is scrolled so that the word is near the top of what is left.
       act(() => {
         Object.assign(view, { offsetTop: 550, height: 300 });
         view.dispatchEvent(new Event('resize'));
       });
-      expect(popup.style.top).toBe('624px');
-      expect(popup.style.maxHeight).toBe('216px');
+      expect(popup.style.top).toBe('628px');
+      expect(popup.style.maxHeight).toBe('180px');
     } finally {
       Reflect.deleteProperty(window, 'visualViewport');
+    }
+  });
+
+  it('is a sheet on the bottom bar on a phone', () => {
+    const width = window.innerWidth;
+    const bar = Object.assign(document.createElement('div'), { id: 'bottom-bar' });
+    bar.getBoundingClientRect = () => new DOMRect(0, 712, 375, 56);
+    document.body.append(bar);
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 375 });
+    try {
+      render(<DefinitionPopup />);
+      const popup = open(100);
+      expect(popup.classList.contains('hl-popup-sheet')).toBe(true);
+      const { left, width, bottom, maxHeight } = popup.style;
+      expect({ left, width, bottom, maxHeight }).toEqual({ left: '8px', width: `${375 - 16}px`, bottom: `${768 - 712}px`, maxHeight: '384px' });
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      bar.remove();
     }
   });
 });

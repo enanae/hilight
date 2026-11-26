@@ -3,11 +3,13 @@ import { useEffect, useState } from 'preact/hooks';
 import { KNOWN } from '../../types';
 import { defineFocused, exitReview, gradeFocused, reader, wordPieces } from '../actions';
 import { language } from '../state';
+import { Icon } from './Icon';
 
+/** Each grade's label carries the mark its words get in the book (style.css, .word-mark-*): a line, a tint, nothing. */
 const GRADES = [
-  { level: 0, symbol: '?', name: 'Unknown', key: '1' },
-  { level: 1, symbol: '~', name: 'Learning', key: '2' },
-  { level: 2, symbol: '✓', name: 'Known', key: '3' },
+  { level: 0, name: 'Unknown', key: '1', mark: 'word-mark-unknown' },
+  { level: 1, name: 'Learning', key: '2', mark: 'word-mark-learning' },
+  { level: 2, name: 'Known', key: '3', mark: '' },
 ] as const;
 
 /** Set from a grade button's tap until its grade is saved; reviewMove then sets reader.busy if it loads a section. */
@@ -16,46 +18,48 @@ let grading = false;
 /**
  * The review controls: they work by touch at any width, and the key hints sit
  * beside them on a wide screen. A grade button grades and moves to the next
- * word, so a touch is one tap per word; the keys 1 2 3 grade and stay.
+ * word, so a touch is one tap per word; the keys 1 2 3 grade and stay. On a
+ * phone the grades are one row and the moves another; Exit is in the counts
+ * row above them (ReviewExit, placed by BottomBar).
  */
 export function ReviewBar() {
   return (
     <div class="bottom-bar-review">
-      <span class="review-bar-label">REVIEW</span>
       <div class="review-controls" role="group" aria-label="Review controls">
-        <button type="button" class="review-btn" id="review-prev" title="Previous word (Shift+Tab)" onClick={() => void reader.reviewMove('prev')}>
-          <span aria-hidden="true">‹</span> Prev
-        </button>
-        <button type="button" class="review-btn" id="review-next" title="Next word (Tab)" onClick={() => void reader.reviewMove('next')}>
-          Next <span aria-hidden="true">›</span>
-        </button>
-        {GRADES.map((g) => (
-          <button
-            key={g.level}
-            type="button"
-            class="review-btn review-grade"
-            title={`Mark as ${g.name.toLowerCase()} and go to the next word (${g.key} marks without moving)`}
-            onClick={async () => {
-              // A second quick tap would grade the same word again: ignored while the grade is saved and the next section loads.
-              if (grading || reader.busy.value) return;
-              grading = true;
-              try {
-                await gradeFocused(g.level);
-              } finally {
-                grading = false;
-              }
-              await reader.reviewMove('next');
-            }}
-          >
-            <span aria-hidden="true">{g.symbol}</span> {g.name}
+        <div class="segmented review-grades">
+          {GRADES.map((g) => (
+            <button
+              key={g.level}
+              type="button"
+              class="review-grade"
+              title={`Mark as ${g.name.toLowerCase()} and go to the next word (${g.key} marks without moving)`}
+              onClick={async () => {
+                // A second quick tap would grade the same word again: ignored while the grade is saved and the next section loads.
+                if (grading || reader.busy.value) return;
+                grading = true;
+                try {
+                  await gradeFocused(g.level);
+                } finally {
+                  grading = false;
+                }
+                await reader.reviewMove('next');
+              }}
+            >
+              <span class={g.mark || undefined}>{g.name}</span>
+            </button>
+          ))}
+        </div>
+        <div class="review-moves">
+          <button type="button" class="btn-secondary review-btn" id="review-prev" title="Previous word (Shift+Tab)" onClick={() => void reader.reviewMove('prev')}>
+            Prev
           </button>
-        ))}
-        <button type="button" class="review-btn" id="review-define" title="Show definition (d)" onClick={defineFocused}>
-          Definition
-        </button>
-        <button type="button" class="review-btn review-exit-btn" id="review-exit" title="Exit review mode (Esc)" onClick={exitReview}>
-          <span aria-hidden="true">✕</span> Exit
-        </button>
+          <button type="button" class="btn-secondary review-btn" id="review-define" title="Show definition (d)" onClick={defineFocused}>
+            Definition
+          </button>
+          <button type="button" class="btn-secondary review-btn" id="review-next" title="Next word (Tab)" onClick={() => void reader.reviewMove('next')}>
+            Next
+          </button>
+        </div>
       </div>
       <span class="review-bar-keys review-key-hints">
         <kbd>←</kbd>
@@ -67,6 +71,15 @@ export function ReviewBar() {
       </span>
       <FocusAnnouncer />
     </div>
+  );
+}
+
+/** Leaves review: a quiet cross at the end of the counts row. */
+export function ReviewExit() {
+  return (
+    <button type="button" class="btn-quiet review-exit-btn" id="review-exit" title="Exit review (Esc)" aria-label="Exit review" onClick={exitReview}>
+      <Icon name="close" />
+    </button>
   );
 }
 

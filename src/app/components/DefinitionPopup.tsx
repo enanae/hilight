@@ -2,60 +2,123 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { partOfSpeechLabel } from '../../dictionary/wiktionary';
 import type { Definition, DictionaryEntry, LookupResult } from '../../types';
-import { pressedWordRect, retryDefinition } from '../actions';
+import { pressedWordRect, pressedWordScroller, retryDefinition } from '../actions';
 import { lastInput } from '../input-modality';
 import { definition, language, type DefinitionPopup as DefinitionPopupState } from '../state';
+import { Icon } from './Icon';
 import { NameButton, WordFix } from './WordFix';
 
-const MARGIN = 10;
-const GAP = 4;
-/** The share of the viewport's height the popup may always take, covering the word if it must. */
-const MIN_HEIGHT_SHARE = 0.6;
+/** The space between the popup and the word, the bars and the screen's edges. */
+const GAP = 8;
+/** Below this window width the popup is a sheet at the bottom of the screen. */
+const SHEET_BELOW_WIDTH = 600;
+/** The sheet's share of the visible height, and the least it keeps when it must stay clear of a word it cannot move. */
+const SHEET_SHARE = 0.5;
+const SHEET_LEAST_SHARE = 0.3;
+const CARD_WIDTH = 360;
+/** The card's share of the visible height. */
+const CARD_SHARE = 0.6;
+/** Below the word as long as there is this much room there, or more room than above. */
+const CARD_ROOM_BELOW = 280;
+/** Narrower than this beside a column of vertical text, the card goes above or below the word instead. */
+const CARD_LEAST_WIDTH = 240;
 /** How many definitions of each part of a compound are shown. */
 const PART_DEFINITIONS = 3;
 /** How many form-of lines ("plural of casa") are shown before "N more forms". */
 const SHOWN_FORMS = 2;
 
-interface Size {
-  width: number;
-  height: number;
-}
-
-export interface Placement {
+/** A box on screen, in the coordinates of getBoundingClientRect. */
+export interface Box {
   left: number;
   top: number;
+  right: number;
+  bottom: number;
+}
+
+/** Where the popup goes: its top edge, or its bottom edge when it grows upwards. */
+export type Placement = {
+  left: number;
+  width: number;
   /** Beyond this height the popup's body scrolls. */
   maxHeight: number;
+} & ({ top: number } | { bottom: number });
+
+/**
+ * The sheet at the bottom of a phone's screen: full width less a margin, on
+ * the bottom of `room` (the visible area less the bars), at most half the
+ * visible height. `word`, when given, is a word that could not be scrolled
+ * clear of it (vertical text, the end of a chapter): the sheet is lowered
+ * to stay below it, down to 30 % of the visible height.
+ */
+export function placeSheet(room: Box, area: Box, word: Box | null = null): Placement {
+  const visible = area.bottom - area.top;
+  let maxHeight = Math.min(SHEET_SHARE * visible, room.bottom - room.top - GAP);
+  if (word && word.top >= room.top && word.bottom + GAP > room.bottom - maxHeight) {
+    maxHeight = Math.max(Math.min(SHEET_LEAST_SHARE * visible, maxHeight), room.bottom - word.bottom - GAP);
+  }
+  return { left: area.left + GAP, width: area.right - area.left - 2 * GAP, bottom: room.bottom, maxHeight: Math.max(0, maxHeight) };
 }
 
 /**
- * Where the popup goes and how tall it may be, inside the viewport. The side
- * follows from the word alone, so the popup stays put while its content
- * arrives: below the word, unless the room below is less than 60 % of the
- * viewport and the room above is larger. Below, the top edge stays under the
- * word; above, the bottom edge stays over it. Content taller than the room
- * on its side may cover the word to reach 60 % of the viewport, and scrolls.
+ * The card on a wider screen, inside `room` (the visible area less the bars)
+ * and never over the word. The side follows from the word alone, so the card
+ * stays put while its content arrives: below, as long as the room there is
+ * enough for most entries or more than above; else above. Below, its top
+ * edge stays under the word; above, its bottom edge stays over it, so that
+ * growing ("Fix this word") takes it away from the word. Beside a column of
+ * vertical text, on the right if it fits there (the text already read), else
+ * on the left. At most 60 % of the visible height; the body scrolls.
  */
-export function placePopup(anchor: Pick<DOMRect, 'left' | 'top' | 'bottom'>, popup: Size, viewport: Size): Placement {
-  const left = Math.max(MARGIN, Math.min(anchor.left, viewport.width - popup.width - MARGIN));
-  const least = Math.min(MIN_HEIGHT_SHARE * viewport.height, viewport.height - 2 * MARGIN);
-  const below = anchor.bottom + GAP;
-  const roomBelow = viewport.height - MARGIN - below;
-  const roomAbove = anchor.top - GAP - MARGIN;
-  const above = roomBelow < least && roomAbove > roomBelow;
-  const height = Math.min(popup.height, Math.max(above ? roomAbove : roomBelow, least));
-  const top = Math.max(MARGIN, above ? anchor.top - GAP - height : Math.min(below, viewport.height - MARGIN - height));
-  return { left, top, maxHeight: Math.max(0, viewport.height - MARGIN - top) };
+export function placeCard(word: Box, room: Box, area: Box, height: number, vertical = false): Placement {
+  const cap = CARD_SHARE * (area.bottom - area.top);
+  const width = Math.max(0, Math.min(CARD_WIDTH, room.right - room.left - 2 * GAP));
+  if (vertical) {
+    const roomRight = room.right - GAP - (word.right + GAP);
+    const roomLeft = word.left - GAP - (room.left + GAP);
+    if (Math.max(roomRight, roomLeft) >= CARD_LEAST_WIDTH) {
+      const right = roomRight >= width || roomRight >= roomLeft;
+      const sideWidth = Math.min(width, right ? roomRight : roomLeft);
+      const maxHeight = Math.max(0, Math.min(cap, room.bottom - room.top - 2 * GAP));
+      const top = Math.max(room.top + GAP, Math.min(word.top, room.bottom - GAP - Math.min(height, maxHeight)));
+      return { left: right ? word.right + GAP : word.left - GAP - sideWidth, top, width: sideWidth, maxHeight };
+    }
+  }
+  const left = Math.max(room.left + GAP, Math.min(word.left, room.right - GAP - width));
+  const roomBelow = room.bottom - GAP - (word.bottom + GAP);
+  const roomAbove = word.top - GAP - (room.top + GAP);
+  const below = roomBelow >= Math.min(cap, CARD_ROOM_BELOW) || roomBelow >= roomAbove;
+  const maxHeight = Math.max(0, Math.min(cap, below ? roomBelow : roomAbove));
+  return below ? { left, width, maxHeight, top: word.bottom + GAP } : { left, width, maxHeight, bottom: word.top - GAP };
 }
 
 const close = () => (definition.value = null);
 
 /** The part of the page on screen: smaller than the window while a phone's keyboard is open, or zoomed in. */
-function visibleArea(): { left: number; top: number; width: number; height: number } {
+function visibleArea(): Box {
   const view = window.visualViewport;
-  if (view) return { left: view.offsetLeft, top: view.offsetTop, width: view.width, height: view.height };
-  return { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+  if (view) return { left: view.offsetLeft, top: view.offsetTop, right: view.offsetLeft + view.width, bottom: view.offsetTop + view.height };
+  return { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
 }
+
+/** The visible area less the toolbar above the reader and the bottom bar (with the review buttons) below it. */
+function roomBetweenBars(area: Box): Box {
+  let { top, bottom } = area;
+  const middle = (area.top + area.bottom) / 2;
+  for (const bar of document.querySelectorAll('.reader-toolbar, #focus-bar, #bottom-bar')) {
+    const r = bar.getBoundingClientRect();
+    // A bar collapsed in focus mode, or not shown, takes no room.
+    if (r.height <= 0 || r.width <= 0) continue;
+    if (r.bottom <= middle) top = Math.max(top, r.bottom);
+    else if (r.top >= middle) bottom = Math.min(bottom, r.top);
+  }
+  return { left: area.left, right: area.right, top, bottom };
+}
+
+/** The height of the layout viewport, which a fixed element's `bottom` is measured from. */
+const layoutHeight = () => document.documentElement.clientHeight || window.innerHeight;
+
+/** Whether the popup is the sheet at the bottom of a phone's screen. */
+const asSheet = () => window.innerWidth < SHEET_BELOW_WIDTH;
 
 /** The focused element, inside shadow roots too. */
 function focusedElement(): HTMLElement | null {
@@ -91,7 +154,7 @@ export function DefinitionPopup() {
   const popup = definition.value;
   const element = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const [placement, setPlacement] = useState<Placement | null>(null);
+  const [placement, setPlacement] = useState<(Placement & { sheet: boolean }) | null>(null);
   /** What had focus when the popup opened. */
   const opener = useRef<HTMLElement | null>(null);
   /** Set when the popup opens from the keyboard, until it has taken focus. */
@@ -101,19 +164,53 @@ export function DefinitionPopup() {
   /** Set when the visible area changed, so that the focused field is shown again after placing. */
   const revealFocus = useRef(false);
 
+  /** The reader's scroller while it scrolls the word clear of the sheet; its scroll events do not close the popup. */
+  const ownScroll = useRef<HTMLElement | null>(null);
+
   const place = () => {
     const el = element.current;
     const inner = body.current;
     if (!popup || !el || !inner) return;
-    const { width, height } = el.getBoundingClientRect();
     // The height the content needs, also while the body scrolls.
-    const needed = height + inner.scrollHeight - inner.clientHeight;
+    const needed = el.getBoundingClientRect().height + inner.scrollHeight - inner.clientHeight;
     // The word, measured again in case the page moved under it (a turned phone).
     const word = pressedWordRect() ?? popup.anchor;
     const area = visibleArea();
-    const shifted = { left: word.left - area.left, top: word.top - area.top, bottom: word.bottom - area.top };
-    const placed = placePopup(shifted, { width, height: needed }, area);
-    setPlacement({ ...placed, left: placed.left + area.left, top: placed.top + area.top });
+    const room = roomBetweenBars(area);
+    const sheet = asSheet();
+    // While the reader scrolls the word up, the sheet keeps its full height.
+    setPlacement({
+      ...(sheet ? placeSheet(room, area, ownScroll.current ? null : word) : placeCard(word, room, area, needed, popup.vertical)),
+      sheet,
+    });
+  };
+
+  /** On a phone, scroll the word into the visible part above the sheet, if the sheet would cover it. */
+  const reveal = () => {
+    const scroller = pressedWordScroller();
+    const word = pressedWordRect();
+    if (!popup || !asSheet() || !scroller || !word) return;
+    const area = visibleArea();
+    const room = roomBetweenBars(area);
+    const sheetTop = room.bottom - placeSheet(room, area).maxHeight;
+    if (word.top >= room.top && word.bottom + GAP <= sheetTop) return;
+    // The word's middle to the middle of the part above the sheet, as far as the scroller goes.
+    const wanted = (word.top + word.bottom) / 2 - (room.top + sheetTop) / 2;
+    const delta = Math.max(-scroller.scrollTop, Math.min(wanted, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
+    if (Math.abs(delta) < 1) return;
+    ownScroll.current = scroller;
+    const done = () => {
+      clearTimeout(timer);
+      for (const name of ['scrollend', 'wheel', 'touchstart'] as const) scroller.removeEventListener(name, done);
+      if (ownScroll.current !== scroller) return;
+      ownScroll.current = null;
+      latestPlace.current();
+    };
+    // A smooth scroll ends with scrollend; a browser without it, or a scroll cut short, by the timer.
+    const timer = setTimeout(done, 1000);
+    for (const name of ['scrollend', 'wheel', 'touchstart'] as const) scroller.addEventListener(name, done, { passive: true });
+    const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    scroller.scrollBy({ top: delta, behavior: smooth ? 'smooth' : 'auto' });
   };
   /** A control that had focus and was replaced (Try again, N more forms, Fix this word) hands focus to the popup. */
   const keepFocus = () => {
@@ -124,6 +221,7 @@ export function DefinitionPopup() {
     place();
     keepFocus();
   };
+  useLayoutEffect(reveal, [popup?.anchor]);
   useLayoutEffect(settle, [popup]);
   const latestPlace = useRef(place);
   latestPlace.current = place;
@@ -197,6 +295,8 @@ export function DefinitionPopup() {
       close();
     };
     const onScroll = (event: Event) => {
+      // The reader scrolling the word clear of the sheet (see reveal) is no reason to close.
+      if (ownScroll.current !== null && event.target === ownScroll.current) return;
       // A phone scrolls the page to show a focused field above its keyboard; that is no reason to close.
       if (!inside(event) && !element.current?.contains(document.activeElement)) close();
     };
@@ -209,20 +309,28 @@ export function DefinitionPopup() {
   }, [popup !== null]);
 
   if (!popup) return null;
-  const { left, top, maxHeight } = placement ?? { left: popup.anchor.left, top: popup.anchor.bottom + GAP, maxHeight: null };
   const heading = popup.printed !== undefined || popup.reading !== undefined || popup.lookup !== undefined;
+  // Placed before it is drawn; until then, under the word. A bottom edge is measured from the bottom of the layout viewport.
+  const style = !placement
+    ? { left: `${popup.anchor.left}px`, top: `${popup.anchor.bottom + GAP}px` }
+    : {
+        left: `${placement.left}px`,
+        width: `${placement.width}px`,
+        maxHeight: `${placement.maxHeight}px`,
+        ...('top' in placement ? { top: `${placement.top}px` } : { bottom: `${layoutHeight() - placement.bottom}px` }),
+      };
 
   return (
     <div
       ref={element}
-      class="hl-popup"
+      class={placement?.sheet ? 'hl-popup hl-popup-sheet' : 'hl-popup'}
       role="dialog"
       tabIndex={-1}
       aria-label={`Definition of ${popup.printed ?? popup.word}`}
-      style={{ left: `${left}px`, top: `${top}px`, maxHeight: maxHeight === null ? '' : `${maxHeight}px` }}
+      style={style}
     >
       <button type="button" class="hl-popup-close" aria-label="Close definition" onClick={close}>
-        ✕
+        <Icon name="close" />
       </button>
       {heading && <Heading popup={popup} />}
       <div ref={body} class="hl-popup-body">
@@ -245,8 +353,9 @@ export function DefinitionPopup() {
             nameButton={<NameButton popup={popup} large />}
             result={popup.result}
             word={popup.lookup ?? popup.word}
+            printed={popup.context?.printed ?? popup.printed ?? popup.word}
             headword={!heading}
-            glossShown={popup.gloss !== undefined}
+            gloss={popup.gloss === undefined ? null : glossSenses(popup.gloss)}
             partEntries={popup.partEntries ?? []}
             onResize={settle}
           />
@@ -296,9 +405,26 @@ const FAILURE_MESSAGES = {
   timeout: 'The dictionary is slow to answer.',
 };
 
+/** Text as compared with the gloss: lower case, without punctuation or spaces at its ends. */
+const plain = (text: string) => text.toLowerCase().replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu, '').replace(/\s+/g, ' ');
+const SENSE_SEPARATOR = /[;；]/;
+
+/** The senses of the analyser's gloss: each line without its reading, split at semicolons, as compared. */
+export function glossSenses(gloss: string): Set<string> {
+  const senses = gloss.split('\n').flatMap((line) => line.slice(line.indexOf('\t') + 1).split(SENSE_SEPARATOR));
+  return new Set(senses.map(plain).filter(Boolean));
+}
+
+/** Whether a definition says nothing the gloss does not: every sense of it is one of the gloss's. */
+export function repeatsGloss(text: string, gloss: Set<string>): boolean {
+  const senses = text.split(SENSE_SEPARATOR).map(plain).filter(Boolean);
+  return senses.length > 0 && senses.every((sense) => gloss.has(sense));
+}
+
 /**
+ * `word`: the word looked up; `printed`: the word as the book prints it, named when nothing was found.
  * `headword`: whether to name the entry's word; false when the heading above already does.
- * `glossShown`: a gloss from the analyser is already on screen, so a miss says nothing.
+ * `gloss`: the senses of the analyser's gloss, already on screen: a miss says nothing, and a definition that repeats it is left out.
  * `partEntries`: the entries of a compound's parts, shown when the compound itself was not found.
  * `onResize`: re-places the popup when more form-of lines are shown.
  * `nameButton`: "This is a name", under "No definition found" (most names are not in a dictionary).
@@ -307,20 +433,21 @@ function Result(props: {
   nameButton: ComponentChildren;
   result: LookupResult;
   word: string;
+  printed: string;
   headword: boolean;
-  glossShown: boolean;
+  gloss: Set<string> | null;
   partEntries: DictionaryEntry[];
   onResize(): void;
 }) {
-  const { nameButton, result, word, headword, glossShown, partEntries, onResize } = props;
+  const { nameButton, result, word, printed, headword, gloss, partEntries, onResize } = props;
   if (!result.ok) {
     if (result.reason === 'not-found') {
-      if (glossShown) return null;
+      if (gloss) return null;
       if (partEntries.length > 0) {
         return (
           <>
             <div class="hl-popup-empty">
-              No definition found for "<strong>{word}</strong>". Its parts:
+              No definition found for "<strong>{printed}</strong>". Its parts:
             </div>
             {nameButton}
             {partEntries.map((entry) => (
@@ -332,7 +459,7 @@ function Result(props: {
       return (
         <>
           <div class="hl-popup-empty">
-            No definition found for "<strong>{word}</strong>"
+            No definition found for "<strong>{printed}</strong>"
           </div>
           {nameButton}
         </>
@@ -349,10 +476,12 @@ function Result(props: {
   }
   // An inflected form: its own meanings, if any, then the dictionary form's meanings, then the forms it is.
   const { entry } = result;
-  const showHeadword = headword || entry.word !== word || entry.phonetic !== '';
-  const senses = entry.definitions.filter((d) => !d.formOf);
+  // What the gloss above already says is not said twice; an entry left with nothing to add is not named either.
+  const fresh = (d: Definition) => !gloss || !repeatsGloss(d.text, gloss);
+  const senses = entry.definitions.filter((d) => !d.formOf && fresh(d));
+  const showHeadword = (headword || entry.word !== word || entry.phonetic !== '') && (senses.length > 0 || !gloss);
   const forms = entry.definitions.filter((d) => d.formOf);
-  const lemmaDefinitions = entry.lemma && entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []) : [];
+  const lemmaDefinitions = entry.lemma && entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []).filter(fresh) : [];
   return (
     <>
       {/* The printed form has no entry; this one was found through its inflection table and may be the wrong word. */}

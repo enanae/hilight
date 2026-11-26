@@ -25,13 +25,13 @@ export function CorrectionSettings() {
   const book = reader.book.value;
   const list = correctionList(lang);
   const names = book !== null && suggestsNames(lang);
-  const section = useRef<HTMLDivElement>(null);
+  const section = useRef<HTMLElement>(null);
   useEffect(() => {
     if (takeShowCorrections()) section.current?.scrollIntoView?.({ block: 'start' });
   }, []);
   if (list.length === 0 && !names) return null;
   return (
-    <div class="settings-section" ref={section}>
+    <section class="settings-section" ref={section}>
       <h3>Word corrections</h3>
       {list.length > 0 && (
         <ul class="correction-list">
@@ -40,7 +40,7 @@ export function CorrectionSettings() {
               <span class="correction-text">{text}</span>
               <button
                 type="button"
-                class="btn-secondary"
+                class="btn-quiet"
                 aria-label={`Remove: ${text}`}
                 onClick={() => removeCorrections(lang, corrections)}
               >
@@ -50,9 +50,9 @@ export function CorrectionSettings() {
           ))}
         </ul>
       )}
-      <p class="hint">To add one, open a word's definition and choose Fix this word.</p>
+      <p class="setting-hint">To add one, open a word's definition and choose Fix this word.</p>
       {names && <NameSuggestions key={lang} book={book} lang={lang} />}
-    </div>
+    </section>
   );
 }
 

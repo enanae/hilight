@@ -120,6 +120,8 @@ const CATALOG = [
   ['bottom-bar-320', 'bottom-bar-320', ['phone'], 'Reading at 320 × 640, to see the bottom bar at its narrowest.'],
   ['focus-toolbar', 'focus-toolbar', ['desktop'], 'The toolbar with a button focused from the keyboard (focus ring).'],
   ['focus-dialog', 'focus-dialog', ['desktop'], 'A dialog (Help) opened from the keyboard, focus on its close button.'],
+  ['ar-vocab', 'ar-vocab', BOTH, 'The vocabulary panel of the Arabic book: the words run right to left.'],
+  ['ar-vocab-forget', 'ar-vocab-forget', BOTH, 'The same panel with "Forget all" asking for confirmation.'],
 ];
 const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
 
@@ -411,7 +413,7 @@ const SCENES = [
     keys: ['upload'],
     async run(page, ctx) {
       await page.goto(ctx.appUrl);
-      await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)') && window.__e2e.button('Open an epub file'), { message: 'the upload screen' });
+      await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)') && window.__e2e.button('Open an epub'), { message: 'the upload screen' });
       await ctx.capture('upload');
     },
   },
@@ -524,7 +526,7 @@ const SCENES = [
       await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'), { message: 'the vocabulary panel' });
       await pause(page, 300);
       await ctx.capture('vocab-list');
-      await page.clickButton('Learning', { within: '.vocab-level-btns' });
+      await page.clickButton('Learning', { within: '.vocab-level-btns', partial: true });
       await pause(page, 300);
       await ctx.capture('vocab-filter');
       // A learning word's detail (the filter still on): its definition and example sentences.
@@ -607,7 +609,7 @@ const SCENES = [
       await waitForLookup(page);
       await ctx.capture('review-popup');
       await closePopup(page);
-      await page.clickButton('Exit', { within: '.review-controls', partial: true });
+      await page.clickButton('Exit review', { within: '#bottom-bar' });
     },
   },
   {
@@ -646,7 +648,7 @@ const SCENES = [
         await page.waitFor(() => !window.__e2e.busy(), { message: 'the next chapter shown' });
         await ctx.capture('toast-notice', { note: await page.evaluate(() => `"${document.querySelector('.notice-toast').textContent}"`) });
       }
-      await page.clickButton('Exit', { within: '.review-controls', partial: true });
+      await page.clickButton('Exit review', { within: '#bottom-bar' });
     },
   },
   {
@@ -770,7 +772,7 @@ const SCENES = [
   },
   {
     name: 'arabic',
-    keys: ['ar-reading', 'ar-contents'],
+    keys: ['ar-reading', 'ar-contents', 'ar-vocab', 'ar-vocab-forget'],
     async run(page, ctx) {
       await ctx.ensureBook('ar');
       await ctx.chapterTop();
@@ -778,6 +780,17 @@ const SCENES = [
       await page.clickButton('Contents', { within: '.reader-toolbar' });
       await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'the contents panel' });
       await ctx.capture('ar-contents');
+      await page.key('Escape');
+      await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'the contents panel closed' });
+      await page.clickButton('Vocab', { within: '.reader-toolbar' });
+      await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list'), { timeout: 30_000, message: 'the Arabic word list' });
+      await pause(page, 300);
+      await ctx.capture('ar-vocab');
+      // Only the question is shown: Cancel follows, so nothing is forgotten.
+      await page.clickButton('Forget all', { within: '#vocab-panel' });
+      await page.waitFor(() => window.__e2e.button('Yes, forget', '#vocab-panel'), { message: 'the Forget all question' });
+      await ctx.capture('ar-vocab-forget');
+      await page.clickButton('Cancel', { within: '#vocab-panel' });
       await page.key('Escape');
     },
   },
@@ -835,20 +848,21 @@ async function waitForAnalyser(page) {
   }
 }
 
-/** The "Show books set top to bottom that way" setting, through Settings (as layout.e2e.mjs does). */
+/** The "Vertical text" switch, through Settings (as layout.e2e.mjs does). */
 async function setVertical(page, on) {
   await openMenuItem(page, 'Settings');
-  const row = await page.waitFor(() => {
-    const label = [...document.querySelectorAll('.modal label')].find((l) => l.textContent.includes('top to bottom'));
-    if (!label) return null;
-    label.scrollIntoView({ block: 'center' });
-    return { ...window.__e2e.rect(label), checked: label.querySelector('input').checked };
-  }, { message: 'the vertical text setting' });
+  const find = () => [...document.querySelectorAll('.modal [role="switch"]')].find((s) => s.labels?.[0]?.textContent.trim() === 'Vertical text');
+  const row = await page.waitFor(`(() => {
+    const input = (${find})();
+    if (!input) return null;
+    input.scrollIntoView({ block: 'center' });
+    return { ...window.__e2e.rect(input), checked: input.checked };
+  })()`, { message: 'the vertical text switch' });
   if (row.checked !== on) {
-    const fresh = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.modal label')].find((l) => l.textContent.includes('top to bottom'))));
+    const fresh = await page.evaluate(`window.__e2e.rect((${find})())`);
     await page.click(fresh.x, fresh.y);
   }
-  await page.waitFor((want) => [...document.querySelectorAll('.modal label')].find((l) => l.textContent.includes('top to bottom')).querySelector('input').checked === want, { message: `vertical text ${on ? 'on' : 'off'}` }, on);
+  await page.waitFor(`(${find})().checked === ${on}`, { message: `vertical text ${on ? 'on' : 'off'}` });
   await page.clickButton('Close', { within: '.modal' });
   await page.waitFor(() => document.querySelector('.modal') === null && !window.__e2e.busy(), { message: 'Settings closed' });
   await pause(page, 300);

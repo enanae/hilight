@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const DESKTOP = { width: 1000, height: 700, mobile: false };
 
-/** Turn the "Show books set top to bottom that way" setting on or off through the Settings dialog. */
+/** Turn the "Vertical text" switch in the Settings dialog on or off. */
 async function setVerticalSetting(page, on) {
   // The header's button on the start screen; with a book open, the one under More.
   if (await page.buttonCenter('Settings', { within: '.app-header' })) await page.clickButton('Settings', { within: '.app-header' });
@@ -12,13 +12,13 @@ async function setVerticalSetting(page, on) {
     await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
   }
   const row = await page.waitFor(() => {
-    const label = [...document.querySelectorAll('.modal label')].find((l) => l.textContent.includes('top to bottom'));
-    // Below the reading settings: scrolled into the dialog's view before it is tapped.
-    label?.scrollIntoView({ block: 'center' });
-    return label ? { ...window.__e2e.rect(label), checked: label.querySelector('input').checked } : null;
-  }, { message: 'the vertical text setting in Settings' });
+    const input = [...document.querySelectorAll('.modal [role="switch"]')].find((s) => s.labels?.[0]?.textContent.trim() === 'Vertical text');
+    // Below the colour scheme and text size: scrolled into the dialog's view before it is tapped.
+    input?.scrollIntoView({ block: 'center' });
+    return input ? { ...window.__e2e.rect(input), checked: input.checked } : null;
+  }, { message: 'the vertical text switch in Settings' });
   if (row.checked !== on) await page.click(row.x, row.y);
-  await page.waitFor((want) => [...document.querySelectorAll('.modal label')].find((l) => l.textContent.includes('top to bottom')).querySelector('input').checked === want, { message: `the setting ${on ? 'on' : 'off'}` }, on);
+  await page.waitFor((want) => [...document.querySelectorAll('.modal [role="switch"]')].find((s) => s.labels?.[0]?.textContent.trim() === 'Vertical text').checked === want, { message: `the switch ${on ? 'on' : 'off'}` }, on);
   await page.clickButton('Close', { within: '.modal' });
   await page.waitFor(() => document.querySelector('.modal') === null, { message: 'Settings closed' });
 }

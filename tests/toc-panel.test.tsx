@@ -11,6 +11,7 @@ vi.mock('../src/app/actions', async () => {
     reader: {
       book: signal(null),
       sectionIndex: signal(0),
+      rtl: signal(false),
       goTo: vi.fn(async () => {}),
     },
   };
@@ -20,6 +21,7 @@ vi.mock('../src/app/actions', async () => {
 const reader = actions.reader as unknown as {
   book: { value: Book | null };
   sectionIndex: { value: number };
+  rtl: { value: boolean };
   goTo: ReturnType<typeof vi.fn>;
 };
 
@@ -119,11 +121,34 @@ describe('a long nested table of contents', () => {
 });
 
 describe('right-to-left titles', () => {
-  it('lets each entry take its direction from its own text', () => {
+  afterEach(() => void (reader.rtl.value = false));
+
+  it('lets each entry take its direction from its own text, isolated, the entry itself following the list', () => {
     reader.book.value = book([entry('الفصل الأول', 0), entry('Chapter 2', 1)]);
     panel.value = 'toc';
     render(<TocPanel />);
-    expect(linkButtons().map((b) => b.getAttribute('dir'))).toEqual(['auto', 'auto']);
+    expect(linkButtons().map((b) => b.getAttribute('dir'))).toEqual([null, null]);
+    expect(linkButtons().map((b) => b.firstElementChild?.tagName)).toEqual(['BDI', 'BDI']);
+  });
+
+  it('runs the panel right to left for a right-to-left book, its own labels left to right', () => {
+    reader.book.value = book([entry('الفصل الأول', 0), entry('pottermore.com', 1)]);
+    reader.rtl.value = true;
+    panel.value = 'toc';
+    render(<TocPanel />);
+    const tocPanel = document.getElementById('toc-panel')!;
+    expect(tocPanel.getAttribute('dir')).toBe('rtl');
+    expect(tocPanel.querySelector('.toc-header')?.getAttribute('dir')).toBe('ltr');
+    expect(tocPanel.querySelector('.toc-slider-label')?.getAttribute('dir')).toBe('ltr');
+    // The slider inherits the panel's direction: it runs right to left.
+    expect(tocPanel.querySelector('input[type="range"]')?.closest('[dir]')).toBe(tocPanel);
+  });
+
+  it('leaves a left-to-right book’s panel without a direction of its own', () => {
+    reader.book.value = book([entry('One', 0)]);
+    panel.value = 'toc';
+    render(<TocPanel />);
+    expect(document.getElementById('toc-panel')?.hasAttribute('dir')).toBe(false);
   });
 });
 

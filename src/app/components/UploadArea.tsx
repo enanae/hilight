@@ -1,14 +1,10 @@
 import { useState } from 'preact/hooks';
 import { openBookFile } from '../actions';
+import { Icon } from './Icon';
 
-/** The start screen: click anywhere (or the button) to choose an epub, or drop one. */
+/** The start screen: what the app is, a button to choose an epub, and an example of the marks. A file can be dropped anywhere on it. */
 export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): void }) {
   const [dragOver, setDragOver] = useState(false);
-
-  function onClick(event: MouseEvent): void {
-    if (event.target instanceof Element && event.target.closest('a')) return;
-    onBrowse();
-  }
 
   function onDrop(event: DragEvent): void {
     event.preventDefault();
@@ -21,36 +17,37 @@ export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): 
     <div
       id="upload-area"
       class={`upload-area${hidden ? ' hidden' : ''}${dragOver ? ' drag-over' : ''}`}
-      onClick={onClick}
       onDragOver={(e) => {
         e.preventDefault();
         setDragOver(true);
       }}
-      onDragLeave={() => setDragOver(false)}
+      onDragLeave={(e) => {
+        // Leaving for one of the area's own children is not leaving the area.
+        if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) setDragOver(false);
+      }}
       onDrop={onDrop}
     >
       <div class="upload-content">
-        <div class="upload-icon" aria-hidden="true">
-          📖
-        </div>
-        <h2>
-          {/* The whole area opens the file chooser; the button makes it reachable by keyboard. */}
-          <button type="button" class="upload-browse">
-            Open an epub file
-          </button>
-        </h2>
-        <p>tap to browse or drop a file</p>
-        <div class="upload-hint">
-          <p>
-            Every word starts highlighted. <strong>Tap</strong> a word to cycle:
+        <Icon name="open-book" size={32} class="upload-icon" />
+        <h2 class="upload-headline">Read books in the language you are learning</h2>
+        <p class="upload-lead">
+          Open an epub. Tap the words you do not know. hilight keeps track of them and shows a definition on a long-press.
+        </p>
+        <button type="button" class="btn-primary upload-browse" onClick={onBrowse}>
+          Open an epub
+        </button>
+        <p class="upload-drop">or drop the file here</p>
+        {/* A line as a book shows it: two unknown words, one being learned, the rest known. */}
+        <figure class="upload-example">
+          <p class="upload-example-text" lang="es">
+            La mañana era <span class="word-mark-unknown">gris</span> y la <span class="word-mark-learning">calle</span> estaba casi{' '}
+            <span class="word-mark-unknown">vacía</span>.
           </p>
-          <span class="demo-word demo-unknown">unknown</span> →{' '}
-          <span class="demo-word demo-learning">learning</span> →{' '}
-          <span class="demo-word demo-known">known</span> → ...
-          <p class="hint-secondary">
-            <strong>Long-press</strong> any word, or <strong>right-click</strong> it, for a dictionary definition.
-          </p>
-        </div>
+          <figcaption class="upload-example-caption">
+            <span class="word-mark-unknown">Underlined</span>: unknown. <span class="word-mark-learning">Tinted</span>: learning. Plain:
+            known.
+          </figcaption>
+        </figure>
         <p class="upload-gutenberg">
           Need an epub? Browse free books at{' '}
           <a href="https://www.gutenberg.org/browse/languages/" target="_blank" rel="noopener">

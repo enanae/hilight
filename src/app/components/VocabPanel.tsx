@@ -8,6 +8,7 @@ import { scanBookWords } from '../../vocab/book-scan';
 import { getLemmas, putLemmas } from '../../vocab/db';
 import { groupWords, type CountOrder, type WordGroup } from '../../vocab/groups';
 import { sectionNoun } from '../../reader/reader';
+import { Icon } from './Icon';
 import { undoSet, vocabulary } from '../../vocab/vocabulary';
 import { markChapterKnown, reader } from '../actions';
 import { correctionsOf, openCorrectionSettings } from '../corrections';
@@ -30,13 +31,16 @@ const PAGE = 300;
 
 type Filter = 'all' | Level;
 
-/** `name`: what a screen reader says for the button, whose label is a symbol. */
-const FILTERS: { value: Filter; label: string; name: string; class: string; title: string }[] = [
-  { value: 'all', label: 'All', name: 'All', class: '', title: 'Show all words' },
-  { value: 0, label: '?', name: 'Unknown', class: ' vb-unknown', title: 'Unknown words (only with “In this book”)' },
-  { value: 1, label: '~', name: 'Learning', class: ' vb-learning', title: 'Words you are learning' },
-  { value: 2, label: '✓', name: 'Known', class: ' vb-known', title: 'Words you know' },
+/** The status filters: a name over the number of words listed with it; `mark` is the words' mark on the name. */
+const FILTERS: { value: Filter; name: string; mark: string; title: string }[] = [
+  { value: 'all', name: 'All', mark: '', title: 'Show all words' },
+  { value: 0, name: 'Unknown', mark: 'word-mark-unknown', title: 'Unknown words (only with “In this book”)' },
+  { value: 1, name: 'Learning', mark: 'word-mark-learning', title: 'Words you are learning' },
+  { value: 2, name: 'Known', mark: '', title: 'Words you know' },
 ];
+
+/** How long "Forget all" waits for its confirmation. */
+const CONFIRM_MS = 5000;
 
 /** A scan of one book in one language with one word splitting: each word's occurrences; `words` is null while it runs. */
 interface Scan {
@@ -67,6 +71,8 @@ export function VocabPanel(): JSX.Element {
   const [scanState, setScan] = useState<Scan | null>(null);
   // Words given a new status in the list stay listed until the list is rebuilt, so one that leaves the filter does not vanish.
   const [pinned, setPinned] = useState<ReadonlySet<string>>(new Set());
+  // "Forget all" asks first: true while its question is shown, for CONFIRM_MS.
+  const [confirming, setConfirming] = useState(false);
   const importInput = useRef<HTMLInputElement>(null);
   const panelElement = useRef<HTMLDivElement>(null);
   // Opening moves focus to the close button; closing returns it to the button that opened the panel.
@@ -99,6 +105,15 @@ export function VocabPanel(): JSX.Element {
 
   // Another book's or language's status filter could leave the new list looking empty.
   useEffect(() => setFilter('all'), [book, lang]);
+
+  // The question goes away by itself, and when the panel closes or the language changes.
+  useEffect(() => {
+    if (!confirming) return;
+    if (!open) return setConfirming(false);
+    const timer = setTimeout(() => setConfirming(false), CONFIRM_MS);
+    return () => clearTimeout(timer);
+  }, [confirming, open]);
+  useEffect(() => setConfirming(false), [lang]);
 
   useEffect(() => {
     if (open && book && !scan) startScan(book);
@@ -148,6 +163,12 @@ export function VocabPanel(): JSX.Element {
     () => words.filter((w) => (filter === 'all' || w.level === filter || pinned.has(w.word)) && (!query || w.word.includes(query))),
     [words, filter, query, pinned],
   );
+  // The number under each status filter: the words that match the search with that status.
+  const levelCounts = useMemo(() => {
+    const tally = [0, 0, 0];
+    for (const w of words) if (!query || w.word.includes(query)) tally[w.level]!++;
+    return tally;
+  }, [words, query]);
   const counts = bookMode ? bookWords : null;
   const groups = useMemo(
     () => groupWords(visible, lemmas, counts ? { counts, order } : undefined),
@@ -189,6 +210,7 @@ export function VocabPanel(): JSX.Element {
   }
 
   function forget(inBookOnly: boolean): void {
+    setConfirming(false);
     const saved = vocabulary.saved(lang).filter((w) => !inBookOnly || bookWords?.has(w.word));
     const entries = saved.map((w) => ({ word: w.word, level: 0 as const }));
     setLevels(entries, (n) => (inBookOnly ? `Forgot ${n} words in book` : `Forgot ${n} words`));
@@ -259,7 +281,7 @@ export function VocabPanel(): JSX.Element {
       <div class="vocab-header">
         <h2 id="vocab-panel-title" class="panel-title">Vocabulary</h2>
         <button type="button" class="toolbar-btn vocab-close-btn" aria-label="Close vocabulary" onClick={() => (panel.value = null)}>
-          ✕
+          <Icon name="close" />
         </button>
       </div>
       <div class="vocab-filters">
@@ -271,18 +293,23 @@ export function VocabPanel(): JSX.Element {
           value={search}
           onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
         />
-        <div class="vocab-level-btns">
+        <div class="segmented vocab-level-btns" role="group" aria-label="Status">
           {FILTERS.map((f) => (
             <button
               type="button"
               key={f.value}
-              class={'vocab-lvl-btn' + f.class + (filter === f.value ? ' active' : '')}
+              class={'vocab-lvl-btn' + (filter === f.value ? ' active' : '')}
               title={f.title}
-              aria-label={f.name}
               aria-pressed={filter === f.value}
               onClick={() => refilter(() => setFilter(f.value))}
             >
-              {f.label}
+              <span class={'vocab-lvl-name' + (f.mark ? ` ${f.mark}` : '')}>{f.name}</span>
+              {f.value !== 'all' && (
+                <>
+                  {' '}
+                  <span class="vocab-lvl-count">{levelCounts[f.value]!.toLocaleString('en-US')}</span>
+                </>
+              )}
             </button>
           ))}
         </div>
@@ -320,13 +347,15 @@ export function VocabPanel(): JSX.Element {
           </span>
         </div>
       </div>
-      <div class="vocab-list">
+      {/* A right-to-left book's words run and align right, their counts on the left. */}
+      <div class="vocab-list" dir={reader.rtl.value ? 'rtl' : undefined}>
         {visible.length === 0 ? (
           <div class="vb-empty">{emptyMessage(bookMode, scan, words.length, filter, query)}</div>
         ) : (
           <>
             <WordList
               groups={groups.slice(0, limit)}
+              language={lang}
               counts={counts}
               expanded={expanded}
               onExpand={(word) => setExpanded(expanded === word ? null : word)}
@@ -378,25 +407,23 @@ export function VocabPanel(): JSX.Element {
         >
           Mark unknown words in this {noun} as known
         </button>
-        <button
-          type="button"
-          class="vocab-forget-btn"
-          title="Forget saved words that appear in the current book"
-          disabled={!bookWords || bookWords.size === 0}
-          onClick={() => forget(true)}
-        >
-          Forget in book
-        </button>
-        <button type="button" class="vocab-forget-btn" title="Forget all saved words for this language" onClick={() => forget(false)}>
-          Forget all
-        </button>
       </div>
       <div class="vocab-io">
-        <button type="button" class="vocab-export-btn" title="Save all your words, corrections and settings to a file" onClick={() => void exportWords()}>
-          <span aria-hidden="true">💾</span> Back up
+        <button
+          type="button"
+          class="btn-secondary vocab-export-btn"
+          title="Save all your words, corrections and settings to a file"
+          onClick={() => void exportWords()}
+        >
+          <Icon name="back-up" /> Back up
         </button>
-        <button type="button" class="vocab-import-btn" title="Restore a backup or import a word list" onClick={() => importInput.current?.click()}>
-          <span aria-hidden="true">📂</span> Import
+        <button
+          type="button"
+          class="btn-secondary vocab-import-btn"
+          title="Restore a backup or import a word list"
+          onClick={() => importInput.current?.click()}
+        >
+          <Icon name="import" /> Import
         </button>
         <input
           ref={importInput}
@@ -408,6 +435,84 @@ export function VocabPanel(): JSX.Element {
           onChange={(e) => importWords(e.currentTarget)}
         />
       </div>
+      <ForgetRow
+        confirming={confirming}
+        saved={vocabulary.saved(lang).length}
+        inBookDisabled={!bookWords || bookWords.size === 0}
+        onForgetInBook={() => forget(true)}
+        onAsk={() => setConfirming(true)}
+        onForgetAll={() => forget(false)}
+        onCancel={() => setConfirming(false)}
+      />
+    </div>
+  );
+}
+
+interface ForgetRowProps {
+  confirming: boolean;
+  /** The number of saved words in this language, which "Forget all" would forget. */
+  saved: number;
+  inBookDisabled: boolean;
+  onForgetInBook(): void;
+  onAsk(): void;
+  onForgetAll(): void;
+  onCancel(): void;
+}
+
+/**
+ * The two Forget buttons, apart from the rest under a line. "Forget all" asks
+ * first, in place: "Forget all 1,534 words?" with Yes and Cancel, until an
+ * answer or for a few seconds. The focus goes to Cancel while it asks, and
+ * back to "Forget all" after.
+ */
+function ForgetRow(props: ForgetRowProps): JSX.Element {
+  const row = useRef<HTMLDivElement>(null);
+  const asked = useRef(false);
+  useEffect(() => {
+    // A removed button leaves the focus on the body; focus the reader moved elsewhere stays there.
+    const focusLost = document.activeElement === document.body || (row.current?.contains(document.activeElement) ?? false);
+    if (props.confirming) row.current?.querySelector<HTMLButtonElement>('.vocab-forget-cancel')?.focus();
+    else if (asked.current && focusLost) row.current?.querySelector<HTMLButtonElement>('.vocab-forget-all')?.focus();
+    asked.current = props.confirming;
+  }, [props.confirming]);
+
+  const words = `${props.saved.toLocaleString('en-US')} ${props.saved === 1 ? 'word' : 'words'}`;
+  return (
+    <div ref={row} class="vocab-forget">
+      {props.confirming ? (
+        <>
+          <span class="vocab-forget-question" role="status">
+            Forget all {words}?
+          </span>
+          <button type="button" class="btn-danger vocab-forget-btn vocab-forget-yes" onClick={props.onForgetAll}>
+            Yes, forget
+          </button>
+          <button type="button" class="btn-secondary vocab-forget-cancel" onClick={props.onCancel}>
+            Cancel
+          </button>
+        </>
+      ) : (
+        <>
+          <button
+            type="button"
+            class="btn-danger vocab-forget-btn"
+            title="Forget saved words that appear in the current book"
+            disabled={props.inBookDisabled}
+            onClick={props.onForgetInBook}
+          >
+            Forget in book
+          </button>
+          <button
+            type="button"
+            class="btn-danger vocab-forget-btn vocab-forget-all"
+            title="Forget all saved words for this language"
+            disabled={props.saved === 0}
+            onClick={props.onAsk}
+          >
+            Forget all
+          </button>
+        </>
+      )}
     </div>
   );
 }

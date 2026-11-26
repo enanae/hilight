@@ -35,14 +35,36 @@ input[type='range'] {
   display: contents;
 }
 
+/* === Bars ===
+   The header, the reader's toolbar, the focus bar, the reference pane's
+   toolbar and the bottom bar: the page's own colour, a 1 px line on the side
+   that faces the text, no shadow. */
+.app-header,
+.reader-toolbar,
+.focus-bar,
+.ref-toolbar,
+.bottom-bar {
+  background: var(--bg);
+  box-shadow: none;
+}
+
+.app-header,
+.reader-toolbar,
+.focus-bar,
+.ref-toolbar {
+  border-bottom: 1px solid var(--border);
+}
+
+.bottom-bar {
+  border-top: 1px solid var(--border);
+}
+
 /* === Header === */
 .app-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: var(--space-4) var(--space-7);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 
@@ -54,7 +76,7 @@ input[type='range'] {
 
 .logo {
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.5px;
   color: var(--accent);
   line-height: 1.1;
@@ -62,11 +84,10 @@ input[type='range'] {
 
 .version {
   display: block;
-  font-size: 10px;
-  font-weight: 500;
+  font-size: var(--text-xs);
+  font-weight: 400;
   letter-spacing: 0.3px;
   color: var(--text-muted);
-  text-shadow: none;
   line-height: 1;
 }
 
@@ -79,52 +100,6 @@ input[type='range'] {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-}
-
-.header-label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-#lang-select {
-  padding: var(--space-3) 10px;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--surface-raised);
-  color: var(--text);
-  font-size: var(--text-base);
-  cursor: pointer;
-}
-
-#lang-select:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-tint);
-}
-
-.icon-btn {
-  width: var(--target-min);
-  height: var(--target-min);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-raised);
-  color: var(--text);
-  cursor: pointer;
-  font-size: var(--text-lg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
-}
-
-.icon-btn:hover {
-  background: var(--accent-tint);
-  border-color: var(--accent);
-  color: var(--accent);
 }
 
 /* === Focus-visible for keyboard navigation ===
@@ -158,7 +133,7 @@ input[type='range'] {
 /* The side panels' titles: headings for screen readers, styled like the bold text they were. */
 .panel-title {
   font-size: inherit;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .field-error {
@@ -177,22 +152,32 @@ input[type='range'] {
   }
 }
 
+/* === Word marks outside the book ===
+   The marks of book-words.css on interface text: the review grades, the
+   counts, the vocabulary badges and the start screen's example. */
+.word-mark-unknown {
+  text-decoration: underline solid var(--unknown-line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+}
+
+.word-mark-learning {
+  background: linear-gradient(var(--learning-bg), var(--learning-bg)) 0 100% / 100% 60% no-repeat;
+}
+
 /* === Stats === */
 .stat {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) 10px;
-  border-radius: var(--radius-sm);
-  border-bottom: 2px solid transparent;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-/* The counts carry the words' marks (book-words.css): a line, a tint, nothing. */
-.stat-unknown { color: var(--unknown); background: transparent; border-bottom-color: var(--unknown-line); }
-.stat-learning { color: var(--learning); background: var(--learning-bg); }
-.stat-known { color: var(--known); background: transparent; }
-.stat-saved { color: var(--text-muted); background: var(--surface-hover); }
+/* The counts carry the words' marks (.word-mark-*): a line, a tint, nothing. */
+.stat-unknown { color: var(--unknown); }
+.stat-learning { color: var(--learning); }
+.stat-known { color: var(--known); }
+.stat-saved { color: var(--text-muted); font-weight: 400; }
 .stat-analyser { color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .focus-bar .stat-analyser { margin-left: auto; }
 
@@ -204,104 +189,94 @@ input[type='range'] {
 }
 
 /* === Upload Area === */
+/* The start screen: one column, the whole area takes a dropped file. */
 .upload-area {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 100%;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.upload-browse {
-  border: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
+  overflow-y: auto;
 }
 
 .upload-area.hidden {
   display: none;
 }
 
-.upload-area:hover, .upload-area.drag-over {
+/* While a file is held over the screen. */
+.upload-area.drag-over {
   background: var(--accent-tint);
+  outline: 2px dashed var(--accent);
+  outline-offset: calc(-1 * var(--space-5));
 }
 
 .upload-content {
-  text-align: center;
-  padding: 40px;
-  max-width: 520px;
+  width: 100%;
+  max-width: 440px;
+  padding: var(--space-8);
 }
 
 .upload-icon {
-  font-size: 64px;
+  display: block;
   margin-bottom: var(--space-6);
-  filter: grayscale(0.3);
+  color: var(--text-muted);
 }
 
-.upload-content h2 {
-  font-size: 22px;
-  font-weight: 700;
-  margin-bottom: var(--space-2);
+.upload-headline {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
   color: var(--text);
 }
 
-.upload-content p {
-  color: var(--text-muted);
-  margin-bottom: var(--space-7);
-}
-
-.upload-hint {
-  margin-top: var(--space-8);
-  padding: var(--space-6) var(--space-8);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+.upload-lead {
+  margin-top: var(--space-5);
   font-size: var(--text-base);
-}
-
-.upload-hint p {
-  margin-bottom: 10px;
-}
-
-.demo-word {
-  display: inline-block;
-  font-family: var(--font-book);
-  font-size: var(--text-lg);
-  color: var(--text);
-}
-
-/* The words' marks in the book (book-words.css): a line, a tint over the lower part, nothing. */
-.demo-unknown {
-  text-decoration: underline solid var(--unknown-line);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.22em;
-}
-
-.demo-learning {
-  background: linear-gradient(var(--learning-bg), var(--learning-bg)) 0 100% / 100% 60% no-repeat;
-}
-
-.demo-known {
-  color: var(--text);
-}
-
-.hint-secondary {
-  margin-top: 10px;
-  margin-bottom: 0 !important;
-  font-size: var(--text-md);
+  line-height: 1.45;
   color: var(--text-muted);
 }
 
-.hint-secondary strong {
-  color: var(--accent);
+.upload-browse {
+  margin-top: var(--space-8);
+  min-height: var(--target-min);
+}
+
+.upload-drop {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* No dropping files on a phone. */
+@media (pointer: coarse) {
+  .upload-drop {
+    display: none;
+  }
+}
+
+/* A line as a book shows it, and what its marks mean. */
+.upload-example {
+  margin-top: 32px;
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+}
+
+.upload-example-text {
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.upload-example-caption {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--text-muted);
 }
 
 .upload-gutenberg {
-  margin-top: var(--space-6);
-  font-size: var(--text-md);
+  margin-top: var(--space-8);
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 
@@ -334,9 +309,7 @@ input[type='range'] {
 .reader-toolbar {
   display: flex;
   align-items: center;
-  padding: var(--space-4) var(--space-5);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-2) var(--space-5);
   gap: var(--space-4);
   flex-shrink: 0;
 }
@@ -344,7 +317,7 @@ input[type='range'] {
 .toolbar-group {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .toolbar-nav {
@@ -373,40 +346,29 @@ input[type='range'] {
   border-radius: var(--radius);
   box-shadow: var(--shadow-menu);
   z-index: var(--z-menu);
-  padding: var(--space-2) 0;
+  padding: var(--space-2);
 }
 
 .overflow-menu.open {
   display: block;
 }
 
-.overflow-item {
-  display: block;
-  width: 100%;
-  padding: 10px var(--space-6);
-  border: none;
-  background: transparent;
-  color: var(--text);
-  font-size: var(--text-md);
-  text-align: left;
-  cursor: pointer;
-  transition: background var(--dur-fast);
-}
-
-.overflow-item:hover {
-  background: var(--accent-tint);
-  color: var(--accent);
-}
-
-.overflow-language {
+/* A menu row: the width of the menu, icon and name at the start, smaller
+   corners inside the menu's. Two classes, to win over the shared button rule below. */
+.overflow-menu .overflow-item {
   display: flex;
-  align-items: center;
-  gap: var(--space-4);
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: var(--radius-sm);
+  text-align: start;
+}
+
+.overflow-menu .overflow-language {
   cursor: default;
 }
 
-.overflow-language:hover {
-  background: transparent;
+.overflow-menu .overflow-item.overflow-language:hover {
+  background-image: none;
 }
 
 .overflow-language select {
@@ -416,45 +378,11 @@ input[type='range'] {
   border-radius: var(--radius);
   background: var(--surface-raised);
   color: var(--text);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   cursor: pointer;
 }
 
-.overflow-danger:hover {
-  background: var(--danger-tint);
-  color: var(--danger);
-}
-
-.toolbar-btn {
-  padding: var(--space-3) 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-raised);
-  color: var(--text);
-  cursor: pointer;
-  font-size: var(--text-md);
-  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.toolbar-btn:hover {
-  background: var(--accent-tint);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.btn-close-book {
-  color: var(--text-muted);
-  margin-left: var(--space-2);
-}
-
-.btn-close-book:hover {
-  border-color: var(--danger);
-  color: var(--danger);
-  background: var(--danger-tint);
-}
+/* .toolbar-btn and .btn-close-book (the reference pane's close button) are quiet buttons: see Buttons. */
 
 .book-title {
   flex: 1;
@@ -532,10 +460,8 @@ input[type='range'] {
 .ref-toolbar {
   display: flex;
   align-items: center;
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-2) var(--space-5);
   gap: var(--space-4);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 
@@ -556,13 +482,19 @@ input[type='range'] {
   position: relative;
 }
 
+/* No file open: the page's own colour, and a dashed drop zone inset from the edges. */
+.ref-viewer:has(> .ref-drop-zone) {
+  background: var(--bg);
+}
+
 .ref-drop-zone {
+  position: absolute;
+  inset: var(--space-8);
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 100%;
-  border: none;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
   background: none;
   font-family: inherit;
   cursor: pointer;
@@ -570,11 +502,17 @@ input[type='range'] {
   font-size: var(--text-base);
   text-align: center;
   line-height: 1.8;
-  transition: background 0.2s;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
 }
 
-.ref-drop-zone:hover,
+.ref-drop-zone:hover {
+  border-color: var(--border-control);
+  color: var(--text);
+}
+
+/* The accent only while a file is held over it. */
 .ref-drop-zone.drag-over {
+  border-color: var(--accent);
   background: var(--accent-tint);
   color: var(--accent);
 }
@@ -650,6 +588,38 @@ input[type='range'] {
   pointer-events: auto;
 }
 
+/* A right-to-left book's contents open from the right. */
+.toc-panel[dir='rtl'] {
+  left: auto;
+  right: 0;
+  border-right: none;
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-panel-right);
+  transform: translateX(100%);
+}
+
+.toc-panel[dir='rtl'].open {
+  transform: translateX(0);
+}
+
+/* From 1100 px an open side panel sits beside the text instead of over it. */
+@media (min-width: 1100px) {
+  .main-area:has(.toc-panel.open) .reader-area {
+    margin-left: 300px;
+  }
+  .main-area:has(.toc-panel.open[dir='rtl']) .reader-area {
+    margin-left: 0;
+    margin-right: 300px;
+  }
+  .main-area:has(.vocab-panel.open) .reader-area {
+    margin-right: 340px;
+  }
+  .toc-panel.open,
+  .vocab-panel.open {
+    box-shadow: none;
+  }
+}
+
 .toc-header {
   display: flex;
   justify-content: space-between;
@@ -700,23 +670,33 @@ input[type='range'] {
 }
 
 /* The disclosure button in front of an entry with children; an empty one keeps a leaf's label aligned. */
+/* A quiet button, narrower than the others so that the titles keep their room. */
 .toc-toggle {
   flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 24px;
   padding: 0;
   border: none;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--text-muted);
-  font-size: var(--text-sm);
   cursor: pointer;
 }
 
 button.toc-toggle:hover {
-  color: var(--accent);
+  color: var(--text);
+  background: var(--surface-hover);
 }
 
-.toc-toggle[aria-expanded="true"] {
+.toc-toggle[aria-expanded="true"] .icon {
   transform: rotate(90deg);
+}
+
+/* A closed branch's chevron points to the inline end: left in a right-to-left list. */
+.toc-panel[dir='rtl'] .toc-toggle:not([aria-expanded="true"]) .icon {
+  transform: scaleX(-1);
 }
 
 .toc-list.nested .toc-link {
@@ -730,13 +710,15 @@ button.toc-toggle:hover {
   width: 100%;
   padding: var(--space-4) var(--space-6);
   border: none;
+  /* The current entry's marker, on the inline-start side. */
+  border-inline-start: 3px solid transparent;
   background: none;
   text-align: start;
   font-family: inherit;
   color: var(--text-muted);
   font-size: var(--text-base);
   cursor: pointer;
-  transition: background var(--dur-fast), color var(--dur-fast), box-shadow var(--dur-fast);
+  transition: background var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast);
 }
 
 .toc-link:hover:enabled {
@@ -753,7 +735,7 @@ button.toc-toggle:hover {
 /* The entry that holds the shown section. */
 .toc-link.current {
   color: var(--accent);
-  box-shadow: inset 3px 0 0 var(--accent);
+  border-inline-start-color: var(--accent);
 }
 
 .toc-slider {
@@ -829,11 +811,13 @@ button.toc-toggle:hover {
 
 .modal-header h2 {
   font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--text);
 }
 
 .modal-body {
-  padding: var(--space-7);
+  padding: var(--space-8);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -842,16 +826,30 @@ button.toc-toggle:hover {
   color: var(--text-muted);
 }
 
-.modal-body strong {
-  color: var(--accent);
+/* The close button focused on opening, when the dialog was not opened from the keyboard (Modal.tsx). */
+.modal-header [data-quiet-focus]:focus-visible {
+  outline: none;
 }
 
-.modal-body label {
-  display: block;
-  margin-bottom: var(--space-5);
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--text);
+/* Settings and Help take the whole screen on a phone; the title bar stays put while the body scrolls. */
+@media (max-width: 600px) {
+  .modal-content.settings-content,
+  .modal-content.help-content {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+  }
+
+  .modal-header {
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
+  }
+
+  .modal-body {
+    padding: var(--space-6);
+  }
 }
 
 .input-full {
@@ -864,83 +862,240 @@ button.toc-toggle:hover {
   font-size: var(--text-base);
   background: var(--surface-raised);
   color: var(--text);
-  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+  transition: border-color var(--dur-fast);
 }
 
 .input-full:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-tint);
 }
 
 .input-full::placeholder {
   color: var(--text-muted);
 }
 
-.settings-section {
-  margin-bottom: var(--space-6);
-  padding-bottom: var(--space-6);
-  border-bottom: 1px solid var(--border);
+/* === Settings === */
+/* Sections 24 px apart, rows 16 px apart. */
+.settings-section + .settings-section {
+  margin-top: var(--space-8);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border);
 }
 
-.settings-section:last-of-type {
-  border-bottom: none;
-  margin-bottom: 0;
+.settings-section > * + * {
+  margin-top: var(--space-6);
 }
 
-.settings-section h3 {
-  font-size: var(--text-md);
-  font-weight: 700;
-  color: var(--accent);
-  margin-bottom: 10px;
+/* Section labels: 12/600, upper case, muted. */
+.settings-section > h3,
+.help-content h3 {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.settings-label {
-  display: block;
-  font-size: var(--text-md);
   color: var(--text-muted);
-  margin-bottom: var(--space-4);
 }
 
-/* The colour scheme: four options in a row; the chosen one has its radio dot, bold text and an accent edge. */
-.theme-choice {
-  border: none;
-  margin-bottom: var(--space-6);
+.settings-section > h3 + * {
+  margin-top: var(--space-4);
 }
 
-.theme-options {
+/* A setting: its name on the left, its control on the right, a muted line under them. */
+.setting-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-5);
+  row-gap: var(--space-1);
+  min-height: var(--target-min);
 }
 
-/* Two classes, to win over .modal-body label. */
-.theme-options .theme-option {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--target-min);
-  margin: 0;
-  padding: var(--space-4) var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-raised);
+.setting-row > :not(.setting-label, .setting-label-line, .switch, .settings-segmented, .settings-stepper, .settings-select) {
+  grid-column: 1 / -1;
+}
+
+/* The control goes under its name: the colour scheme, the dictionary's address. */
+.setting-stacked {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-4);
+}
+
+.setting-stacked > * {
+  grid-column: 1 / -1;
+}
+
+.setting-label {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.45;
   color: var(--text);
-  font-size: var(--text-md);
-  font-weight: 400;
+}
+
+label.setting-label {
   cursor: pointer;
 }
 
-.theme-options .theme-option:hover {
-  border-color: var(--border-control);
+.setting-label-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-4);
 }
 
-.theme-options .theme-option:has(input:checked) {
-  border-color: var(--accent);
+.setting-hint,
+.setting-detail,
+.settings-section .hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+/* A switch row: the hint or state line sits under the name, the switch beside both. */
+.setting-switch > .switch {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.setting-switch > .setting-hint {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.setting-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.setting-actions:empty {
+  display: none;
+}
+
+.setting-actions > button {
+  min-height: 32px;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+}
+
+/* The size, memory and start-up time of a word analyser: quieter than its state. */
+.setting-switch > .setting-detail {
+  grid-column: 1;
+  margin-top: var(--space-2);
+}
+
+/* The switch: a track and a thumb. */
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+
+.switch::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform var(--dur-fast), background var(--dur-fast);
+}
+
+.switch:checked {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+}
+
+.switch:checked::before {
+  transform: translateX(16px);
+  background: var(--on-accent-fill);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Joined options with radio semantics: line spacing, justification, colour scheme.
+   The same look as the shared .segmented (buttons with aria-pressed), drawn
+   here for radio buttons inside labels. */
+.settings-segmented {
+  display: flex;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+
+.settings-segment {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 38px;
+  padding: 0 var(--space-5);
+  color: var(--text);
+  font-size: var(--text-base);
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.settings-segment + .settings-segment {
+  border-left: 1px solid var(--border-control);
+}
+
+/* The radio button covers its option: a click anywhere on it chooses it. */
+.settings-segment > input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.settings-segment:hover {
+  background: var(--surface-hover);
+}
+
+.settings-segment:has(input:checked) {
+  background: var(--accent-fill);
+  color: var(--on-accent-fill);
   font-weight: 600;
+}
+
+.settings-segment:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -4px;
+  border-radius: var(--radius-sm);
+}
+
+.setting-stacked > .settings-segmented {
+  width: 100%;
+}
+
+.setting-stacked .settings-segment {
+  padding: var(--space-4) var(--space-2);
 }
 
 .theme-swatch {
@@ -953,110 +1108,354 @@ button.toc-toggle:hover {
   border-radius: var(--radius-sm);
   font-family: var(--font-book);
   font-size: var(--text-base);
+  font-weight: 400;
 }
 
-.analyser-row + .analyser-row {
-  margin-top: var(--space-5);
+.settings-select {
+  min-width: 140px;
+  max-width: 100%;
+  min-height: 40px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  cursor: pointer;
 }
 
-.analyser-row {
+/* "A−", the size, "A+". */
+.settings-stepper {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-5);
+  gap: var(--space-2);
 }
 
-.analyser-row > .btn-secondary {
-  padding: var(--space-1) 10px;
+.settings-stepper > button {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  font-family: var(--font-book);
+  font-size: var(--text-base);
+  color: var(--text);
 }
 
-.analyser-row > .hint {
-  flex-basis: 100%;
-  margin: 0;
+.settings-stepper > .settings-stepper-larger {
+  font-size: var(--text-xl);
 }
 
-.analyser-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-4);
+.settings-stepper > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.settings-stepper-value {
+  min-width: 2.5em;
+  text-align: center;
+  font-size: var(--text-base);
   font-weight: 600;
-  cursor: pointer;
-}
-
-/* A checkbox with its words: the whole row is the target, and a finger gets 44 px of it. */
-.settings-check {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  cursor: pointer;
-}
-@media (max-width: 600px) {
-  .settings-check,
-  .analyser-switch,
-  .vocab-book-toggle {
-    min-height: var(--target-min);
-  }
-}
-
-.analyser-state {
-  font-size: var(--text-md);
-  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .font-preview {
   padding: var(--space-5) var(--space-6);
-  margin-top: var(--space-4);
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--text);
-  line-height: 1.6;
-  transition: font-size var(--dur-fast) ease;
 }
 
+.setting-text-size > .font-preview {
+  margin-top: var(--space-4);
+}
+
+/* "Saved", for a moment, beside the dictionary field that was changed. */
+.settings-saved {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--known);
+}
+
+.settings-reset {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.settings-section .field-error {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* A finger gets 44 px for every control in Settings. */
+@media (max-width: 600px) {
+  .settings-segment,
+  .settings-select,
+  .settings-stepper > button,
+  .setting-actions > button {
+    min-height: var(--target-min);
+  }
+}
+
+@media (max-width: 600px) {
+  .vocab-book-toggle {
+    min-height: var(--target-min);
+  }
+}
+
+/* The main answer last on the right, so it comes first in the markup and in Tab order. */
 .modal-actions {
   display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  flex-wrap: wrap;
   gap: var(--space-4);
-  margin-top: var(--space-6);
+  margin-top: var(--space-8);
 }
 
-.btn-primary {
-  padding: var(--space-4) var(--space-7);
-  border: none;
+/* On a phone the answers fill the width, one above the other, the main one on top. */
+@media (max-width: 600px) {
+  .modal-actions {
+    flex-direction: column;
+  }
+
+  .modal-actions > button {
+    width: 100%;
+    min-height: var(--target-min);
+  }
+}
+
+/* === Buttons ===
+   Four kinds and a segmented control, each defined once. An existing class
+   takes a kind by being named in its selector list below; new code uses the
+   generic names:
+     .btn.btn-primary    accent fill, white text: the one main action
+     .btn.btn-secondary  raised surface, thin border
+     .btn.btn-quiet      no fill or border: toolbars, menus, close, text actions
+     .btn.btn-danger     secondary with danger-coloured text
+     .segmented          a row of joined options; the selected one has
+                         aria-pressed="true" (or .active) and the accent fill
+   40 px high, 44 px on a touch screen and at phone width; 8 px corners;
+   14 px text, 600 for primary and secondary, 400 for quiet. Hover and press
+   lay a tint over the button's own fill. Disabled: 40 % opacity, no hover.
+   A quiet toggle that is on (aria-pressed or aria-expanded) is filled with
+   the raised surface. Focus is the global ring (:focus-visible, above). */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-quiet,
+.btn-danger,
+.vocab-export-btn,
+.vocab-import-btn,
+.vb-show-more,
+.vb-refetch-btn,
+.hl-popup-retry,
+.undo-btn,
+.toolbar-btn,
+.icon-btn,
+.overflow-item,
+.toast-close,
+.hl-popup-close,
+.vocab-forget-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 0 var(--space-6);
+  border: 1px solid transparent;
   border-radius: var(--radius);
-  background: var(--accent-fill);
-  color: var(--on-accent-fill);
-  font-weight: 600;
-  cursor: pointer;
+  background-color: transparent;
+  color: var(--text);
+  font: inherit;
   font-size: var(--text-base);
-  transition: background var(--dur-fast), opacity var(--dur-fast);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+  /* The press tint is the feedback; the phone's own flash would be a second colour. */
+  -webkit-tap-highlight-color: transparent;
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: var(--accent-fill-hover);
+@media (pointer: coarse), (max-width: 600px) {
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-quiet,
+  .btn-danger,
+  .vocab-export-btn,
+  .vocab-import-btn,
+  .vb-show-more,
+  .vb-refetch-btn,
+  .hl-popup-retry,
+  .undo-btn,
+  .toolbar-btn,
+  .icon-btn,
+  .overflow-item,
+  .toast-close,
+  .hl-popup-close,
+  .vocab-forget-btn {
+    min-height: var(--target-min);
+  }
+
+  /* Inside the control's 1 px border. */
+  .segmented > button {
+    min-height: calc(var(--target-min) - 2px);
+  }
 }
 
-.btn-primary:disabled {
-  opacity: 0.7;
+/* Primary. */
+.btn-primary {
+  border-color: var(--accent-fill);
+  background-color: var(--accent-fill);
+  color: var(--on-accent-fill);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-primary:active:not(:disabled) {
+  border-color: var(--accent-fill-hover);
+  background-color: var(--accent-fill-hover);
+}
+
+/* Secondary, and danger, which is secondary with danger-coloured text. */
+.btn-secondary,
+.vocab-export-btn,
+.vocab-import-btn,
+.vb-show-more,
+.vb-refetch-btn,
+.hl-popup-retry,
+.undo-btn,
+.btn-danger,
+.vocab-forget-btn {
+  border-color: var(--border);
+  background-color: var(--surface-raised);
+}
+
+.btn-danger,
+.vocab-forget-btn,
+.overflow-danger {
+  color: var(--danger);
+}
+
+/* Quiet: no fill, no border, regular weight. */
+.btn-quiet,
+.toolbar-btn,
+.icon-btn,
+.overflow-item,
+.toast-close,
+.hl-popup-close {
+  font-weight: 400;
+}
+
+/* Hover and press: a tint over the fill, whatever the fill is. */
+:is(.btn, .btn-secondary, .btn-quiet, .vocab-export-btn, .vocab-import-btn, .vb-show-more, .vb-refetch-btn, .hl-popup-retry, .undo-btn,
+    .toolbar-btn, .icon-btn, .overflow-item, .toast-close, .hl-popup-close, .segmented > button):hover:not(:disabled, .btn-primary) {
+  background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+}
+
+:is(.btn, .btn-secondary, .btn-quiet, .vocab-export-btn, .vocab-import-btn, .vb-show-more, .vb-refetch-btn, .hl-popup-retry, .undo-btn,
+    .toolbar-btn, .icon-btn, .overflow-item, .toast-close, .hl-popup-close, .segmented > button):active:not(:disabled, .btn-primary) {
+  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
+}
+
+:is(.btn-secondary, .vocab-export-btn, .vocab-import-btn, .vb-show-more, .vb-refetch-btn, .hl-popup-retry, .undo-btn):hover:not(:disabled) {
+  border-color: var(--border-control);
+}
+
+:is(.btn-danger, .vocab-forget-btn, .overflow-danger):hover:not(:disabled),
+:is(.btn-danger, .vocab-forget-btn, .overflow-danger):active:not(:disabled) {
+  background-image: linear-gradient(var(--danger-tint), var(--danger-tint));
+}
+
+:is(.btn-danger, .vocab-forget-btn):hover:not(:disabled) {
+  border-color: var(--danger);
+}
+
+/* A quiet toggle that is on: Contents or Vocab with its panel open, More with its menu, Focus, Reference. */
+:is(.btn-quiet, .toolbar-btn, .icon-btn, .overflow-item):is([aria-pressed='true'], [aria-expanded='true']) {
+  background-color: var(--surface-raised);
+  color: var(--text);
+}
+
+:is(.btn, .btn-primary, .btn-secondary, .btn-quiet, .btn-danger, .vocab-export-btn, .vocab-import-btn, .vb-show-more, .vb-refetch-btn,
+    .hl-popup-retry, .undo-btn, .toolbar-btn, .icon-btn, .overflow-item, .toast-close, .hl-popup-close, .vocab-forget-btn,
+    .segmented > button):disabled {
+  opacity: 0.4;
   cursor: default;
 }
 
-.btn-secondary {
-  padding: var(--space-4) var(--space-7);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-raised);
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: var(--text-base);
-  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+/* Buttons that hold only an icon are square. */
+.icon-btn,
+.toast-close,
+.hl-popup-close,
+.modal-header .toolbar-btn,
+.toc-header .toolbar-btn,
+.vocab-close-btn,
+.btn-close-book {
+  min-width: 40px;
+  padding: 0;
 }
 
-.btn-secondary:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-tint);
+@media (pointer: coarse), (max-width: 600px) {
+  .icon-btn,
+  .toast-close,
+  .hl-popup-close,
+  .modal-header .toolbar-btn,
+  .toc-header .toolbar-btn,
+  .vocab-close-btn,
+  .btn-close-book {
+    min-width: var(--target-min);
+  }
+}
+
+/* An icon keeps its size beside text, and sits on the text's middle when inline in it. */
+.icon {
+  flex: none;
+  vertical-align: -0.2em;
+}
+
+/* Segmented. */
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background-color: var(--surface-raised);
+  overflow: hidden;
+}
+
+.segmented > button {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 38px;
+  padding: 0 var(--space-5);
+  border: none;
+  background-color: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+
+.segmented > button + button {
+  border-inline-start: 1px solid var(--border-control);
+}
+
+.segmented > button:is([aria-pressed='true'], .active) {
+  background-color: var(--accent-fill);
+  color: var(--on-accent-fill);
+  font-weight: 600;
+}
+
+.segmented > button:focus-visible {
+  outline-offset: -4px;
 }
 
 .hint {
@@ -1065,13 +1464,25 @@ button.toc-toggle:hover {
   margin-top: var(--space-4);
 }
 
+/* === Key chips ===
+   A key or a short piece of code, wherever it appears: the bottom bar's
+   hints, the review keys, Help's shortcuts, a settings hint. 12 px. */
+kbd,
 .hint code {
-  background: var(--surface-raised);
+  display: inline-block;
+  min-width: 1.75em;
+  padding: 0 var(--space-2);
   border: 1px solid var(--border);
-  padding: 1px 5px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
-  color: var(--accent);
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* === Combined Bottom Bar (stats + hints/review) === */
@@ -1082,8 +1493,6 @@ button.toc-toggle:hover {
   padding: 0 var(--space-7);
   max-height: 0;
   overflow: hidden;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
   font-size: var(--text-sm);
   color: var(--text-muted);
   flex-shrink: 0;
@@ -1098,13 +1507,13 @@ button.toc-toggle:hover {
 
 .bottom-bar-stats {
   display: flex;
-  gap: var(--space-4);
+  align-items: center;
+  gap: var(--space-5);
   flex-shrink: 0;
 }
 
 .bottom-bar-stats .stat {
-  padding: var(--space-1) var(--space-3);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   /* A count never breaks onto a second line; the chapter's name beside it gives way. */
   white-space: nowrap;
 }
@@ -1119,11 +1528,12 @@ button.toc-toggle:hover {
   text-overflow: ellipsis;
 }
 
-/* The chapter's name gives way first: it is cut short, the percentage stays. */
+/* At the inline end. The chapter's name gives way first: it is cut short, the percentage stays. */
 .bottom-bar-position {
   display: flex;
+  justify-content: flex-end;
   min-width: 0;
-  margin-left: auto;
+  margin-inline-start: auto;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -1141,42 +1551,33 @@ button.toc-toggle:hover {
   white-space: pre;
 }
 
-.bottom-bar-hints kbd,
-.bottom-bar-review kbd {
-  display: inline-block;
-  padding: 1px 5px;
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  font-family: monospace;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--text);
-}
-
 .bottom-bar-review {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.review-bar-label {
-  font-weight: 700;
-  color: var(--accent);
-  letter-spacing: 0.5px;
-  font-size: var(--text-xs);
+  gap: var(--space-5);
 }
 
 .review-bar-keys {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* The rest of the exit button's look is .review-btn's, below. */
+/* A quiet cross (.btn-quiet) at the end of the counts row, square, its icon level with the bar's edge. */
 .review-exit-btn {
-  transition: background var(--dur-fast), border-color var(--dur-fast);
   flex-shrink: 0;
+  width: var(--target-min);
+  height: var(--target-min);
+  margin-inline-end: calc(-1 * var(--space-4));
+  padding: 0;
+  color: var(--text-muted);
+}
+
+.review-exit-btn:hover {
+  color: var(--text);
 }
 
 /* Visual indicator when review mode is active */
@@ -1191,37 +1592,26 @@ button.toc-toggle:hover {
   transition: none;
 }
 
+/* Grades, then moves: one row on a wide screen, two on a phone (below). */
 .review-controls {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-5);
+  flex-shrink: 0;
+}
+
+/* The grades: one segmented control (.segmented), whose labels wear their words' marks. */
+.review-grades {
+  display: flex;
+}
+
+.review-moves {
+  display: flex;
+  gap: var(--space-4);
 }
 
 .review-btn {
-  min-height: var(--target-min);
-  min-width: var(--target-min);
-  padding: var(--space-2) 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface-raised);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-md);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.review-btn:hover {
-  background: var(--accent-tint);
-  border-color: var(--accent);
-}
-
-.review-btn.review-exit-btn {
-  margin-left: 0;
-  padding: var(--space-2) 10px;
-  border-color: var(--accent);
-  color: var(--accent);
+  white-space: nowrap;
 }
 
 .review-key-hints {
@@ -1232,13 +1622,6 @@ button.toc-toggle:hover {
   .review-key-hints {
     display: none;
   }
-
-  /* A finger needs 44 px. */
-  .undo-toast .toast-close,
-  .undo-btn {
-    min-width: var(--target-min);
-    min-height: var(--target-min);
-  }
 }
 
 /* === Help Modal === */
@@ -1246,89 +1629,105 @@ button.toc-toggle:hover {
   max-width: 600px;
 }
 
+/* Sections 24 px apart; their labels are styled with Settings' (above). */
+.help-content .modal-body > div + div {
+  margin-top: var(--space-8);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border);
+}
+
+.help-content h3 {
+  margin-bottom: var(--space-5);
+}
+
+.help-touch dl + h3 {
+  margin-top: var(--space-8);
+}
+
 .help-columns {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-6);
+  gap: var(--space-8);
 }
 
 .help-section h4 {
-  color: var(--accent);
-  font-size: var(--text-base);
   margin-bottom: var(--space-4);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text);
 }
 
+/* A term or key on the left, what it does on the right; a description never wraps under its term. */
 .help-keys {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-4) var(--space-5);
+  align-items: baseline;
   margin: 0;
 }
 
 .help-keys dt {
-  display: inline-block;
-  min-width: 90px;
-  font-family: monospace;
-  color: var(--text);
+  font-size: var(--text-base);
   font-weight: 600;
-  padding: var(--space-1) var(--space-3);
-  background: var(--surface-raised);
-  border-radius: 3px;
-  border: 1px solid var(--border);
-  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--text);
 }
 
 .help-keys dd {
-  display: inline;
-  margin: 0 0 var(--space-4);
-  color: var(--text-muted);
-  font-size: var(--text-md);
-}
-
-.help-keys dd::after {
-  content: '';
-  display: block;
-  margin-bottom: var(--space-3);
-}
-
-/* The how-to sections above the keyboard shortcuts. */
-.help-touch h3,
-.help-keyboard > h3 {
-  color: var(--accent);
+  margin: 0;
   font-size: var(--text-base);
-  margin-bottom: var(--space-4);
-  margin-top: var(--space-6);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.help-touch h3:first-child {
-  margin-top: 0;
-}
-
-.help-keyboard {
-  margin-top: var(--space-6);
-}
-
-.help-keyboard .help-section h4 {
-  font-size: var(--text-sm);
-  margin-bottom: var(--space-3);
-}
-
-.help-review p {
-  margin: 0 0 var(--space-4);
-  font-size: var(--text-md);
+  line-height: 1.45;
   color: var(--text-muted);
+}
+
+.help-review p,
+.modal-body .help-note {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.modal-body .help-note {
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+/* A touch screen with no pointer that hovers has no keyboard to speak of: the review section's touch instructions do the work. */
+@media (hover: none) and (pointer: coarse) {
+  .help-keyboard {
+    display: none;
+  }
 }
 
 .help-credits {
-  margin-top: var(--space-6);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
+  line-height: 1.4;
   color: var(--text-muted);
 }
 
 .help-credits ul {
-  margin: var(--space-2) 0 0;
+  margin: 0;
   padding-left: 18px;
+}
+
+.help-credits li + li {
+  margin-top: var(--space-2);
+}
+
+/* The word-data question: one short sentence, the figures on a muted line under it. */
+.modal-body .question-main {
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.modal-body .question-detail {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
 }
 
 
@@ -1381,40 +1780,56 @@ button.toc-toggle:hover {
   pointer-events: none;
 }
 
+/* Every toast, the error, the notice, the undo toast and the action toast: one floating surface. */
 .error-toast,
 .undo-toast,
 .notice-toast {
   pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
   max-width: min(100%, 520px);
-  padding: 10px var(--space-6);
-  border-radius: var(--radius);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-toast);
+  color: var(--text);
   font-size: var(--text-base);
+  line-height: 1.45;
   animation: toast-in var(--dur-panel) ease-out;
 }
 
+/* An error: a bar of the danger colour at the start, and the alert icon in it. */
 .error-toast {
-  background: var(--danger-fill);
-  color: var(--on-danger-fill);
-  padding: var(--space-5) var(--space-8);
-  font-weight: 600;
-  box-shadow: var(--shadow-toast-error);
-  text-align: center;
+  position: relative;
+  overflow: hidden;
+  padding-inline-start: calc(var(--space-5) + 4px);
+}
+
+/* Straight, and cut by the toast's corners. */
+.error-toast::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 4px;
+  background: var(--danger);
+}
+
+.error-toast .toast-icon {
+  color: var(--danger);
+}
+
+/* With buttons at the end, the close button sits near the edge. */
+.undo-toast {
+  padding-inline-end: var(--space-2);
 }
 
 @keyframes toast-in {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-.undo-toast,
-.notice-toast {
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  color: var(--text);
-  box-shadow: var(--shadow-toast);
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
 }
 
 /* The message takes the width, in two lines at most; the buttons stay at the right. */
@@ -1429,64 +1844,61 @@ button.toc-toggle:hover {
   overflow-wrap: anywhere;
 }
 
+/* Undo (or the action toast's button) is a secondary button, the cross a quiet one (see Buttons); the toast is the raised surface, so the button takes the plain one. */
 .undo-toast .undo-btn,
 .undo-toast .toast-close {
   flex-shrink: 0;
 }
 
 .undo-btn {
-  padding: var(--space-2) var(--space-5);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
-  background: var(--accent-tint);
-  color: var(--accent);
-  cursor: pointer;
-  font-size: var(--text-md);
-  font-weight: 600;
+  background-color: var(--surface);
   white-space: nowrap;
-  transition: background var(--dur-fast), color var(--dur-fast);
-}
-
-.undo-btn:hover {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.toast-close {
-  padding: var(--space-2) var(--space-3);
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: var(--text-md);
-}
-
-.toast-close:hover {
-  color: var(--text);
 }
 
 /* === Definition Popup === */
+/* A card beside the word on wider screens, a sheet on the bottom bar on phones; placed by DefinitionPopup.tsx, which sets its width and height. */
 .hl-popup {
   position: fixed;
   z-index: var(--z-popup);
+  width: min(360px, calc(100vw - 16px));
   background: var(--surface-raised);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-popup);
-  padding: var(--space-5) 30px var(--space-5) var(--space-6);
-  max-width: min(340px, calc(100vw - 20px));
-  min-width: 200px;
+  padding: var(--space-6);
+  font-family: var(--font-ui);
   font-size: var(--text-base);
-  line-height: 1.5;
-  font-family: system-ui, sans-serif;
+  line-height: 1.45;
   color: var(--text);
   /* The heading stays; the body scrolls when the inline max-height is reached. */
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
 }
+.hl-popup-sheet {
+  border-bottom: none;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding-bottom: var(--space-4);
+}
+/* A grab handle, for the look of a sheet only: closing is by the close button, a tap outside or Escape. */
+.hl-popup-sheet::before {
+  content: '';
+  position: absolute;
+  top: var(--space-3);
+  left: 50%;
+  width: 32px;
+  height: 4px;
+  margin-left: -16px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
 .hl-popup > .hl-popup-word {
   flex: none;
+}
+/* The first line keeps clear of the close button. */
+.hl-popup > .hl-popup-word,
+.hl-popup-body > :first-child {
+  padding-right: 40px;
 }
 .hl-popup-body {
   flex: 1 1 auto;
@@ -1503,53 +1915,29 @@ button.toc-toggle:hover {
   padding-bottom: var(--space-3);
   background: var(--surface-raised);
 }
+/* A quiet icon button (see Buttons), in the corner. */
 .hl-popup-close {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--text-base);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background var(--dur-fast), color var(--dur-fast);
-}
-.hl-popup-close:hover {
-  background: var(--surface-hover-strong);
-  color: var(--text);
-}
-/* On a touch screen the button is a 44 px target in the corner, the glyph as small; the popup's right padding keeps the heading clear of it. */
-@media (pointer: coarse) {
-  .hl-popup {
-    padding-right: var(--target-min);
-  }
-  .hl-popup-close {
-    top: 0;
-    right: 0;
-    width: var(--target-min);
-    height: var(--target-min);
-  }
+  /* Over the sticky headword, which reaches under it. */
+  z-index: 1;
+  top: 0;
+  right: 0;
 }
 .hl-popup-word {
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--text-lg);
-  margin-bottom: var(--space-3);
-  color: var(--accent);
+  line-height: 1.4;
+  margin-bottom: var(--space-4);
+  color: var(--text);
 }
 .hl-popup-phonetic {
   font-weight: 400;
   color: var(--text-muted);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
 }
 .hl-popup-source {
-  margin: var(--space-1) 0 var(--space-4);
-  font-size: var(--text-xs);
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-sm);
 }
 .hl-popup-lemma {
   font-weight: 400;
@@ -1575,19 +1963,10 @@ button.toc-toggle:hover {
   color: var(--text-muted);
   font-style: italic;
 }
+/* A secondary button (see Buttons), on the plain surface since the popup is the raised one. */
 .hl-popup-retry {
   margin-top: var(--space-4);
-  padding: var(--space-2) var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  cursor: pointer;
-}
-.hl-popup-retry:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+  background-color: var(--surface);
 }
 .hl-popup-forms {
   margin-top: var(--space-3);
@@ -1648,8 +2027,6 @@ button.toc-toggle:hover {
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-2) var(--space-4);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 
@@ -1670,10 +2047,6 @@ button.toc-toggle:hover {
     gap: var(--space-3);
   }
 
-  .header-label {
-    font-size: var(--text-xs);
-  }
-
   .icon-btn {
     font-size: var(--text-base);
   }
@@ -1687,11 +2060,7 @@ button.toc-toggle:hover {
   }
 
   .upload-content {
-    padding: var(--space-7);
-  }
-
-  .upload-icon {
-    font-size: 48px;
+    padding: var(--space-6);
   }
 
   /* Reader toolbar: one row of buttons, each an icon over its name, spread
@@ -1703,15 +2072,6 @@ button.toc-toggle:hover {
     justify-content: space-between;
   }
 
-  .toolbar-btn {
-    padding: var(--space-2) var(--space-4);
-    font-size: var(--text-sm);
-    min-height: var(--target-min);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
   .reader-toolbar .toolbar-group {
     gap: var(--space-2);
   }
@@ -1720,17 +2080,17 @@ button.toc-toggle:hover {
     flex: 0 0 auto;
   }
 
+  /* Quiet like everywhere, with the name under the icon. */
   .reader-toolbar .toolbar-btn {
     flex-direction: column;
     gap: var(--space-1);
     min-width: 48px;
     padding: var(--space-1) var(--space-2);
-    font-size: var(--text-lg);
     line-height: 1;
   }
 
   .reader-toolbar .btn-label {
-    font-size: 10px;
+    font-size: var(--text-xs);
     white-space: nowrap;
   }
 
@@ -1744,32 +2104,36 @@ button.toc-toggle:hover {
     display: none !important;
   }
   .bottom-bar-stats {
-    flex: 1;
-    justify-content: center;
+    gap: var(--space-4);
   }
+  .bottom-bar {
+    gap: var(--space-4);
+  }
+  /* Two rows under the counts: the grades, then the moves. */
   .bottom-bar-review {
     order: 3;
     flex: 1 1 100%;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-3);
-  }
-  .review-bar-label {
-    display: none;
   }
   .review-controls {
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+  }
+  .review-grades > .review-grade {
+    padding: 0 var(--space-2);
+  }
+  .review-moves {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-3);
   }
   .review-btn {
-    padding: var(--space-2) var(--space-1);
+    padding: 0 var(--space-2);
   }
-  .review-grade {
-    order: -1;
-  }
-  .review-controls .review-exit-btn {
-    grid-column: 1 / -1;
+  /* The counts row in review holds the exit button: no extra room above it. */
+  .bottom-bar.visible.review-active {
+    padding-top: 0;
+    row-gap: var(--space-2);
   }
 
   /* Room for the counts and the position at 320 px. */
@@ -1790,13 +2154,10 @@ button.toc-toggle:hover {
   }
 
   /* A toast takes the whole width between its margins. */
-  .undo-toast {
+  .error-toast,
+  .undo-toast,
+  .notice-toast {
     width: 100%;
-  }
-
-  .undo-toast .toast-close {
-    min-width: var(--target-min);
-    min-height: var(--target-min);
   }
 
   .help-columns {
@@ -1808,20 +2169,10 @@ button.toc-toggle:hover {
     gap: var(--space-3);
   }
 
-  /* Ensure 44px minimum touch target for focus bar buttons on mobile */
   .focus-bar .toolbar-btn {
-    min-height: var(--target-min);
     min-width: var(--target-min);
-    padding: var(--space-3) var(--space-4);
+    padding: 0 var(--space-4);
     gap: var(--space-2);
-    font-size: var(--text-base);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .focus-bar .btn-label {
-    font-size: var(--text-sm);
   }
 }
 
@@ -1834,30 +2185,49 @@ button.toc-toggle:hover {
 
 /* === Word corrections === */
 /* "Fix this word" at the bottom of the definition popup, and its list under Settings. */
-.word-fix-toggle {
-  display: block;
-  min-height: var(--target-min);
-  margin-top: var(--space-4);
-  padding: 0 var(--space-2);
+.word-fix-toggle,
+.word-fix-action {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: var(--space-3) var(--space-5);
   border: none;
+  border-radius: var(--radius);
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text);
   font: inherit;
-  font-size: var(--text-md);
-  text-decoration: underline;
+  font-size: var(--text-base);
+  text-align: left;
+  overflow-wrap: anywhere;
   cursor: pointer;
+  transition: background var(--dur-fast);
+}
+.word-fix-toggle {
+  color: var(--text-muted);
 }
 .word-fix-toggle:hover,
-.word-fix-toggle:focus-visible {
-  color: var(--accent);
+.word-fix-action:hover:not(:disabled) {
+  background: var(--surface-hover-strong);
+  color: var(--text);
 }
-/* "Fix this word" and "Name" side by side. */
+.word-fix-action:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+@media (pointer: coarse) {
+  .word-fix-toggle,
+  .word-fix-action {
+    min-height: var(--target-min);
+  }
+}
+/* "Fix this word" and "Name" side by side at the bottom, apart enough not to be mistaken; the text lines up with the popup's. */
 .word-fix-buttons {
   display: flex;
   flex-wrap: wrap;
-  column-gap: var(--space-5);
+  gap: var(--space-2) var(--space-6);
+  margin: var(--space-4) 0 0 calc(-1 * var(--space-5));
 }
-.word-fix > .word-fix-buttons > .word-fix-toggle {
+.word-fix > .word-fix-buttons {
   margin-top: 0;
 }
 /* The popup is the raised surface itself: its buttons stand out on the plain one. */
@@ -1868,26 +2238,26 @@ button.toc-toggle:hover {
 .hl-popup-name {
   display: block;
   margin-top: var(--space-4);
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-5);
+  font: inherit;
 }
+/* The fixes, one under another; each one's text lines up with the popup's, its fill reaching past it. */
 .word-fix {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
   border-top: 1px solid var(--border);
 }
-.word-fix-action,
+.word-fix > .word-fix-action {
+  margin: 0 calc(-1 * var(--space-5));
+}
 .word-fix-save {
   min-height: var(--target-min);
   padding: var(--space-3) var(--space-5);
   font: inherit;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.word-fix-action:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 .word-fix-part {
   display: flex;
@@ -1895,12 +2265,23 @@ button.toc-toggle:hover {
   gap: var(--space-3);
 }
 .word-fix-label {
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   font-weight: 600;
+  text-transform: uppercase;
   color: var(--text-muted);
 }
 .word-fix-hint {
-  margin-top: 0;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+/* "Split here" and, while it cannot be pressed, what to do first. */
+.word-fix-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-left: calc(-1 * var(--space-5));
 }
 .word-fix-chars {
   display: flex;

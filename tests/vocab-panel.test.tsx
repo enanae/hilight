@@ -16,7 +16,7 @@ vi.mock('../src/dictionary/lookup', () => ({
 
 vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
-  return { reader: { book: signal(null) }, markChapterKnown: vi.fn() };
+  return { reader: { book: signal(null), rtl: signal(false) }, markChapterKnown: vi.fn() };
 });
 
 const bookSignal = reader.book as ReadonlySignal<Book | null> as Signal<Book | null>;
@@ -48,8 +48,15 @@ function statusButton(word: string): HTMLElement {
   return screen.getByRole('button', { name: new RegExp(`^Status of ${word}: `) });
 }
 
-function filterButton(label: string): HTMLElement {
-  return screen.getByText(label, { selector: '.vocab-lvl-btn' });
+/** A status filter by its name; the others also show a count after it. */
+function filterButton(name: string): HTMLElement {
+  return screen.getByRole('button', { name: new RegExp(`^${name}( [0-9,]+)?$`) });
+}
+
+/** "Forget all", then "Yes, forget" in the question that replaces it. */
+function forgetAll(): void {
+  fireEvent.click(screen.getByText('Forget all'));
+  fireEvent.click(screen.getByRole('button', { name: 'Yes, forget' }));
 }
 
 function listedWords(): string[] {
@@ -94,9 +101,9 @@ describe('VocabPanel with saved words', () => {
 
   it('filters by level', async () => {
     await openPanel();
-    fireEvent.click(filterButton('~'));
+    fireEvent.click(filterButton('Learning'));
     await waitFor(() => expect(listedWords()).toEqual(['casa']));
-    fireEvent.click(filterButton('?'));
+    fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(screen.getByText(/only listed with/)).toBeTruthy());
   });
 
@@ -114,12 +121,12 @@ describe('VocabPanel with saved words', () => {
     expect(statusButton('casa').getAttribute('aria-label')).toBe('Status of casa: learning. Change');
     fireEvent.click(statusButton('casa'));
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(2));
-    await waitFor(() => expect(statusButton('casa').querySelector('.vb-badge')?.textContent).toBe('✓'));
+    await waitFor(() => expect(statusButton('casa').querySelector('.vb-badge')?.textContent).toBe('known'));
     expect(statusButton('casa').getAttribute('aria-label')).toBe('Status of casa: known. Change');
     fireEvent.click(statusButton('perro'));
     await waitFor(() => expect(vocabulary.level('es', 'perro')).toBe(0));
     // No longer saved, but listed as unknown until the list is rebuilt.
-    await waitFor(() => expect(statusButton('perro').querySelector('.vb-badge')?.textContent).toBe('?'));
+    await waitFor(() => expect(statusButton('perro').querySelector('.vb-badge')?.textContent).toBe('unknown'));
     expect(listedWords()).toEqual(['casa', 'perro']);
     await act(() => {
       panel.value = null;
@@ -132,23 +139,23 @@ describe('VocabPanel with saved words', () => {
 
   it('keeps a word that leaves the filter listed with its new status until the filter changes', async () => {
     await openPanel();
-    fireEvent.click(filterButton('~'));
+    fireEvent.click(filterButton('Learning'));
     await waitFor(() => expect(listedWords()).toEqual(['casa']));
     fireEvent.click(statusButton('casa'));
-    await waitFor(() => expect(statusButton('casa').querySelector('.vb-badge')?.textContent).toBe('✓'));
+    await waitFor(() => expect(statusButton('casa').querySelector('.vb-badge')?.textContent).toBe('known'));
     expect(listedWords()).toEqual(['casa']);
     // It can be changed again from there.
     fireEvent.click(statusButton('casa'));
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(0));
-    fireEvent.click(filterButton('✓'));
+    fireEvent.click(filterButton('Known'));
     await waitFor(() => expect(listedWords()).toEqual(['perro']));
-    fireEvent.click(filterButton('~'));
+    fireEvent.click(filterButton('Learning'));
     await waitFor(() => expect(screen.getByText('No words match the current filters.')).toBeTruthy());
   });
 
   it('starts with all statuses and no search when the language changes', async () => {
     await openPanel();
-    fireEvent.click(filterButton('✓'));
+    fireEvent.click(filterButton('Known'));
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'per' } });
     await waitFor(() => expect(listedWords()).toEqual(['perro']));
     await act(() => {
@@ -164,7 +171,7 @@ describe('VocabPanel with saved words', () => {
 
   it('forgets all words, and undo keeps a word changed since', async () => {
     await openPanel();
-    fireEvent.click(screen.getByText('Forget all'));
+    forgetAll();
     await waitFor(() => expect(vocabulary.saved('es')).toEqual([]));
     await vocabulary.set('es', [{ word: 'casa', level: 2 }]);
     await toasts.value.find((t) => t.kind === 'undo')?.undo?.();
@@ -188,7 +195,7 @@ describe('VocabPanel with saved words', () => {
   it('forgets all words, with undo', async () => {
     await openPanel();
     expect((screen.getByText('Forget in book') as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByText('Forget all'));
+    forgetAll();
     await waitFor(() => expect(vocabulary.saved('es')).toEqual([]));
     await waitFor(() => expect(screen.getByText(/No vocabulary saved yet/)).toBeTruthy());
     const toast = toasts.value.find((t) => t.kind === 'undo');
@@ -313,8 +320,8 @@ describe('VocabPanel with a book open', () => {
     expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(true);
     expect(listedWords()).toContain('grande');
     expect(listedWords()).not.toContain('lejos');
-    expect(statusButton('grande').querySelector('.vb-badge')?.textContent).toBe('?');
-    fireEvent.click(filterButton('?'));
+    expect(statusButton('grande').querySelector('.vb-badge')?.textContent).toBe('unknown');
+    fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(listedWords()).not.toContain('casa'));
   });
 
@@ -397,7 +404,7 @@ describe('VocabPanel with a book open', () => {
   it('starts with all statuses when another book is opened', async () => {
     await openPanel();
     await waitFor(() => screen.getByText('11 unique in book'));
-    fireEvent.click(filterButton('~'));
+    fireEvent.click(filterButton('Learning'));
     await waitFor(() => expect(listedWords()).toEqual(['casa']));
     await act(() => {
       panel.value = null;
@@ -487,5 +494,62 @@ describe('finding names from the vocabulary panel', () => {
       language.value = 'es';
     });
     expect(screen.queryByRole('button', { name: 'Find names in this book' })).toBeNull();
+  });
+});
+
+describe('the status filters and Forget all', () => {
+  beforeEach(() => saveWords([{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }, { word: 'gato', level: 2 }]));
+
+  it('name each status with the number of words listed with it', async () => {
+    await openPanel();
+    await waitFor(() => expect(listedWords()).toHaveLength(3));
+    expect(filterButton('All').textContent).toBe('All');
+    expect(filterButton('Unknown').textContent).toBe('Unknown 0');
+    expect(filterButton('Learning').textContent).toBe('Learning 1');
+    expect(filterButton('Known').textContent).toBe('Known 2');
+    // The counts follow the search.
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'per' } });
+    await waitFor(() => expect(filterButton('Known').textContent).toBe('Known 1'));
+  });
+
+  it('asks before forgetting all words, and Cancel forgets nothing', async () => {
+    await openPanel();
+    fireEvent.click(screen.getByText('Forget all'));
+    expect(screen.getByRole('status').textContent).toBe('Forget all 3 words?');
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('Cancel'));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('button', { name: 'Yes, forget' })).toBeNull();
+    expect(vocabulary.saved('es')).toHaveLength(3);
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('Forget all'));
+  });
+
+  it('takes the question back after a few seconds', async () => {
+    vi.useFakeTimers();
+    try {
+      await openPanel();
+      fireEvent.click(screen.getByText('Forget all'));
+      expect(screen.getByRole('button', { name: 'Yes, forget' })).toBeTruthy();
+      await act(() => void vi.advanceTimersByTime(5000));
+      expect(screen.queryByRole('button', { name: 'Yes, forget' })).toBeNull();
+      expect(screen.getByText('Forget all')).toBeTruthy();
+      expect(vocabulary.saved('es')).toHaveLength(3);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('the word list of a right-to-left book', () => {
+  afterEach(() => void ((reader as unknown as { rtl: { value: boolean } }).rtl.value = false));
+
+  it('runs right to left, and each word carries its language', async () => {
+    await saveWords([{ word: 'casa', level: 1 }]);
+    (reader as unknown as { rtl: { value: boolean } }).rtl.value = true;
+    await openPanel();
+    await waitFor(() => expect(listedWords()).toEqual(['casa']));
+    expect(document.querySelector('.vocab-list')?.getAttribute('dir')).toBe('rtl');
+    // The filters and buttons, the interface's own, keep their direction.
+    expect(document.querySelector('.vocab-filters')?.closest('[dir]')).toBeNull();
+    expect(document.querySelector('.vb-word-text')?.getAttribute('lang')).toBe('es');
   });
 });

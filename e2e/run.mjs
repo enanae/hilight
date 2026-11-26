@@ -28,7 +28,8 @@ const E2E = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(E2E, '..');
 const ARTIFACTS = join(E2E, '.artifacts');
 const FAILURES = join(ARTIFACTS, 'failures');
-const BUILD = join(ARTIFACTS, 'build');
+// HILIGHT_BUILD_DIR lets several runs build side by side without overwriting each other's files.
+const BUILD = process.env.HILIGHT_BUILD_DIR || join(ARTIFACTS, 'build');
 const BASE = '/hilight/';
 const TEST_TIMEOUT_MS = 90_000;
 const EXIT = { ok: 0, failed: 1, setup: 2, noChrome: 77 };

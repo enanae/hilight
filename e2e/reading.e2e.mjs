@@ -26,13 +26,43 @@ export const knownDefects = {};
 
 const popupLabel = (page) => page.evaluate(() => window.__e2e.popup()?.getAttribute('aria-label') ?? null);
 
+/**
+ * The open popup covers neither the pressed word nor the toolbar or the bottom
+ * bar, and is inside the viewport, once the word has been scrolled clear of a sheet.
+ */
+async function expectPopupClear(page, what = 'the popup') {
+  const shown = await page.waitFor(
+    () => {
+      const box = (r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+      const overlap = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      const popup = window.__e2e.popup();
+      const word = window.__e2e.root().querySelector('.hl-word.hl-pressed');
+      if (!popup || !word) return { open: false };
+      const p = box(popup.getBoundingClientRect());
+      const w = box(word.getBoundingClientRect());
+      if (overlap(p, w)) return null;
+      const bars = [...document.querySelectorAll('.reader-toolbar, #bottom-bar')].map((b) => box(b.getBoundingClientRect())).filter((r) => r.bottom > r.top);
+      return {
+        open: true,
+        popup: p,
+        inside: p.left >= 0 && p.top >= 0 && p.right <= innerWidth && p.bottom <= innerHeight,
+        covered: bars.filter((bar) => overlap(p, { ...bar, top: bar.top + 0.5, bottom: bar.bottom - 0.5 })),
+      };
+    },
+    { message: `${what} clear of the pressed word` },
+  );
+  assert.ok(shown.open, `${what} stays open`);
+  assert.ok(shown.inside, `${what} is inside the viewport: ${JSON.stringify(shown.popup)}`);
+  assert.deepEqual(shown.covered, [], `${what} covers no bar: ${JSON.stringify(shown.popup)}`);
+}
+
 export async function uploadScreenThenBook(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   const upload = await page.waitFor(() => {
     const area = document.querySelector('#upload-area');
-    return area && !area.classList.contains('hidden') && window.__e2e.button('Open an epub file') !== null;
-  }, { message: 'the upload screen with its "Open an epub file" button' });
+    return area && !area.classList.contains('hidden') && window.__e2e.button('Open an epub') !== null;
+  }, { message: 'the upload screen with its "Open an epub" button' });
   assert.ok(upload);
   await page.openBook(ctx.books.spanish);
   const shown = await page.evaluate(() => ({
@@ -87,6 +117,7 @@ export async function longPressShowsDefinition(ctx) {
       rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
       pressed: [...pressed].map((s) => s.textContent),
       outline: pressed[0] ? getComputedStyle(pressed[0]).outlineStyle : null,
+      sheet: popup.classList.contains('hl-popup-sheet'),
     };
   });
   assert.equal(state.label, 'Definition of casa');
@@ -94,6 +125,8 @@ export async function longPressShowsDefinition(ctx) {
   assert.deepEqual(state.pressed, ['casa'], 'the pressed word is marked');
   assert.notEqual(state.outline, 'none', 'the pressed word is outlined');
   assert.equal((await page.wordRect('casa', 0)).level, levelBefore, 'a long press does not change the level');
+  assert.ok(state.sheet, 'on a phone the popup is a sheet at the bottom');
+  await expectPopupClear(page);
 
   // A press outside the popup closes it; landing on a word, it does not change that word.
   const outside = await page.tapOutsidePopup();
@@ -123,6 +156,29 @@ function findGap() {
     return { x, y, middle: a.right + gap / 2, gap, near: words[i].textContent, far: words[i + 1].textContent, nearWord: words[i].dataset.word };
   }
   return null;
+}
+
+export async function popupOnDesktopKeepsClearAsItGrows(ctx) {
+  const page = await spanishBook(ctx, { width: 1280, height: 800, mobile: false });
+  for (const fraction of [0.3, 0.85]) {
+    // A word in the upper part of the screen gets the card below it; one low down, above it.
+    const rect = await page.evaluate((f) => {
+      const h = window.__e2e;
+      const span = h.words('casa')[0];
+      span.scrollIntoView({ block: 'center' });
+      const scroller = document.querySelector('.epub-scroller');
+      scroller.scrollBy(0, span.getBoundingClientRect().top - f * innerHeight);
+      return h.rect(span);
+    }, fraction);
+    await page.longPress(rect.x, rect.y);
+    await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the card with "house"' });
+    await expectPopupClear(page, `the card for a word at ${fraction * 100} % of the height`);
+    await page.clickButton('Fix this word', { within: '.hl-popup' });
+    await page.waitFor(() => document.querySelector('.hl-popup .word-fix'), { message: 'the fix controls open' });
+    await expectPopupClear(page, `the card with "Fix this word" open, for a word at ${fraction * 100} % of the height`);
+    await page.key('Escape');
+    await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed' });
+  }
 }
 
 export async function longPressInAGap(ctx) {
@@ -233,7 +289,7 @@ export async function reviewKeepsTheFocusedWordInView(ctx) {
   assert.deepEqual(outside, [], 'the focused word is inside the reader after every move');
   assert.ok(scrolled, 'review scrolled the text along');
 
-  await page.clickButton('Exit', { within: '.review-controls', partial: true });
+  await page.clickButton('Exit review', { within: '#bottom-bar' });
   const bar = await page.waitFor(() => {
     const b = document.querySelector('#bottom-bar');
     return !b.classList.contains('review-active') && document.querySelector('.review-controls') === null

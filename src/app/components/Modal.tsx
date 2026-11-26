@@ -1,6 +1,8 @@
 import type { ComponentChildren } from 'preact';
-import { useId, useRef } from 'preact/hooks';
+import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { keepTabInside, useFocusReturn } from '../focus';
+import { focusedByKeyboard } from '../input-modality';
+import { Icon } from './Icon';
 
 interface ModalProps {
   title: string;
@@ -14,15 +16,26 @@ interface ModalProps {
  * A dialog over a dimmed backdrop. Escape, the close button and a click on
  * the backdrop close it. Opening it moves focus to its close button, Tab
  * stays inside it, and closing it returns focus to the control that opened it.
+ * Unless it was opened from a control the keyboard had focused, the close
+ * button shows no focus ring until a key is pressed: opened by a pointer, a
+ * shortcut or a book opening, a ring there looks like a stray mark beside the
+ * title.
  */
 export function Modal({ title, class: extraClass, onClose, children }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
 
+  // Read while rendering, before focus moves into the dialog.
+  const [fromKeyboard] = useState(() => focusedByKeyboard(document.activeElement));
   useFocusReturn(true, dialog, closeButton);
+  useLayoutEffect(() => {
+    if (!fromKeyboard) closeButton.current?.setAttribute('data-quiet-focus', '');
+  }, []);
+  const showFocus = () => closeButton.current?.removeAttribute('data-quiet-focus');
 
   function onKeyDown(event: KeyboardEvent): void {
+    showFocus();
     if (event.key === 'Tab' && dialog.current) keepTabInside(event, dialog.current);
     if (event.key !== 'Escape') return;
     // Handled here so that it also works while a field inside has the focus.
@@ -36,8 +49,8 @@ export function Modal({ title, class: extraClass, onClose, children }: ModalProp
       <div class={extraClass ? `modal-content ${extraClass}` : 'modal-content'}>
         <div class="modal-header">
           <h2 id={titleId}>{title}</h2>
-          <button ref={closeButton} type="button" class="toolbar-btn" aria-label="Close" onClick={onClose}>
-            ✕
+          <button ref={closeButton} type="button" class="toolbar-btn" aria-label="Close" onClick={onClose} onBlur={showFocus}>
+            <Icon name="close" />
           </button>
         </div>
         <div class="modal-body">{children}</div>
