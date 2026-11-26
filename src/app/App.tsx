@@ -16,12 +16,13 @@ const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) 
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel));
 const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel));
+const PracticeView = lazyComponent(() => import('./components/PracticeView').then((m) => m.PracticeView));
 
 // A part whose code could not be fetched shows nothing: what asked for it is reset, unless something else was opened meanwhile.
 function closePanel(which: 'toc' | 'vocab'): void {
   if (panel.value === which) panel.value = null;
 }
-function closeModal(which: 'settings' | 'help' | 'analyser'): void {
+function closeModal(which: 'settings' | 'help' | 'analyser' | 'practice'): void {
   if (modal.value === which) modal.value = null;
 }
 
@@ -64,6 +65,7 @@ export function App() {
       {modal.value === 'settings' && <SettingsModal onFail={() => closeModal('settings')} />}
       {modal.value === 'help' && <HelpModal onFail={() => closeModal('help')} />}
       {modal.value === 'analyser' && <AnalyserQuestion onFail={() => closeModal('analyser')} />}
+      {modal.value === 'practice' && <PracticeView onFail={() => closeModal('practice')} />}
       <DefinitionPopup />
       <Toasts />
     </div>

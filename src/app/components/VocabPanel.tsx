@@ -17,7 +17,7 @@ import { correctionsOf, openCorrectionSettings } from '../corrections';
 import { BackupError, describeRestore, makeBackup, NOT_A_BACKUP, restoreBackup } from '../backup';
 import { useFocusReturn } from '../focus';
 import { suggestsNames } from '../names';
-import { language, languageName, levels, panel, showError, showNotice, showUndo, vocabularyVersion, wordSplitting } from '../state';
+import { language, languageName, levels, modal, panel, showError, showNotice, showUndo, vocabularyVersion, wordSplitting } from '../state';
 import { hasDefaultName, LevelMark, levelWord } from './LevelMark';
 import { WordDetail } from './vocab/WordDetail';
 import { WordList } from './vocab/WordList';
@@ -476,6 +476,10 @@ export function VocabPanel(): JSX.Element {
             `Showing ${formatCount(visible.length)} word${visible.length === 1 ? '' : 's'}` +
               (groupCount > 0 ? ` · ${formatCount(groupCount)} group${groupCount === 1 ? '' : 's'}` : '')}
         </div>
+        {/* Placeholder text, for the writer's review (story 22.1). */}
+        <button type="button" class="btn-secondary vocab-practice-btn" title="Practise your saved words with cards" onClick={() => (modal.value = 'practice')}>
+          Practice
+        </button>
         <button
           type="button"
           class="btn-secondary vocab-mark-page-btn"

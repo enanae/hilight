@@ -95,7 +95,7 @@ describe('App', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Settings' });
     const headings = [...dialog.querySelectorAll('.settings-section h3')].map((h) => h.textContent);
     // No book is open: the language section is about the default.
-    expect(headings.slice(0, 3)).toEqual(['Appearance', 'Word levels', 'Default language']);
+    expect(headings.slice(0, 4)).toEqual(['Appearance', 'Word levels', 'Practice', 'Default language']);
     expect(headings.at(-1)).toBe('Dictionary');
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');

@@ -1168,6 +1168,28 @@ First version, by decision:
 
 Open questions the prototype should answer: whether a correct answer should move a word toward "known" by itself; whether sentences from the book spoil the answer too often; and whether practice belongs in the vocabulary panel or deserves a place in the toolbar.
 
+### Planned: where each function sits, by how often it is needed (2026-11-26)
+
+From the owner: "Mark known" should not be always visible; it belongs in the More menu or the Vocabulary panel. The rest is a proposal from a walk through every function, counting taps on a phone from the reading screen. The frequencies are estimates; the app records no usage. Nothing here is built, and only the Mark known item has the owner's word.
+
+| Place | Now | Proposed |
+|---|---|---|
+| Toolbar: Mark known | Always visible; used at most once a chapter; changes hundreds of words in one tap; also at the foot of the Vocabulary panel | Out of the toolbar. The Vocabulary panel's copy, the K key and the undo stay |
+| Toolbar: text size, colour scheme | 3 taps each (More, Settings, the control) | An "Aa" button in the freed place, opening a small sheet with size, colour scheme and line spacing, the page visible behind it |
+| Toolbar: Focus | 2 taps (More, Focus) | Stays |
+| More: book language | 2 taps; a wrong tap marks the whole book anew; set once per book | To Settings, under "This book" |
+| Bottom bar: counts | Read-only | Each count opens the Vocabulary panel filtered to that level |
+| Bottom bar: position ("chapter · 0%") | Read-only | A tap opens Contents |
+| Bottom bar: keyboard hints | Tab, K, R, ? | Without K once Mark known leaves the toolbar |
+| Contents: slider "Jump through book / File N of M" | Repeats the list for books that have one; "File" is an internal word | Shown only when the book's contents list is short for its number of files, or at the foot of the panel; label to the writer |
+| Vocabulary: Back up | 3 taps, no reminder | A reminder after some number of new words |
+| Vocabulary: Practice | 2 taps; not reachable without an open book | See start screen |
+| Start screen | Only Settings is reachable | Links to Vocabulary and Practice |
+
+Found right as they are: the chapter list (2 taps), search, filters and a word's level in the vocabulary list (2 taps), Forget (3 taps), every review control (1 tap), and the popup's level, translation and close (1 tap) with "Fix this word" at 2.
+
+The toolbar would then read: Contents, title, Aa, Review, Vocab, More. More would hold Help, Reference, Focus, Underline unknown words, Settings, Open book, Close book.
+
 ### Later: one visual language for every element (requested 2026-11-26)
 
 The owner likes the drawn icons and finds the other elements on the page (dropdown menus, text fields, selects, and similar) cheap and placeholder-like next to them. The icons set the standard; everything else is brought up to it.
@@ -1188,6 +1210,18 @@ What the review measures, per element, against the icons' properties (1.75 unit 
 Elements to cover: buttons of the four kinds, the toolbar and its menu, dropdown menus, selects, text and search fields, the stepper, switches, joined options, checkboxes, the slider, list rows, badges and counts, key chips, toasts, the popup and its sheet, dialogs, panels and their headers, the chapter banners, and empty states.
 
 Method: the screenshot tool gains a page that shows every element in every state (a component sheet), so the comparison is made on real components and can be repeated after each change.
+
+Added 2026-11-26, from the owner looking at the Vocabulary panel, Settings and the More menu over a book page: the menus "look like two different designers had a go at them", with the reading screen the more finished of the two. What differs, as seen in desktop light screenshots:
+
+| Aspect | Reading page, toolbar, icons | Panels, dialogs, menus |
+|---|---|---|
+| Colour | Warm off-white, near-black text, two quiet marks | Pure white; every selected option and switch is a saturated violet fill, louder than anything on the page |
+| Borders | None | Nearly everything outlined: about twenty outlined rectangles in the Vocabulary panel |
+| Controls | Thin strokes, no fills | Two browser-default dropdowns (language, sort) and a default checkbox beside custom controls of another height, radius and weight |
+| Type | Literata 21 px, generous line height | System sans 12 to 14 px in three weights, plus an uppercase letter-spaced section label; list words in serif but small and crowded |
+| Space and shape | Open | 36 px rows, controls touching, corner radii that vary between filter, badges, buttons and dialog |
+
+Direction proposed, not yet approved by the owner: selected states as a slightly darker warm surface with dark text or an underline, with violet kept for "unknown word" only; panels and dialogs on the page's off-white with one hairline; no borders on badges, filters and fields (a faint fill for fields); custom controls in place of the two dropdowns and the checkbox; one label size and one hint size; sentence-case section headings; taller rows; list words at reading size. To be shown as before and after screenshots per panel, for the owner to accept one by one.
 
 ## Sprints 19, 20 and 21 result (2026-11-26)
 
@@ -1259,3 +1293,33 @@ Known weak points: two levels with the same style differ only by hue, which is h
 
 996 unit tests and 30 browser tests pass. The browser tests found one defect in the new chapter-button rows: after a reload the page came back about 57 px off, because the rows appeared after the position was set. The rows now take their room before the position is set. The five readers were not asked again in this round.
 
+
+## Story 22.1 result: practice with cards (2026-11-26)
+
+Built as planned, as a prototype. **Practice** at the bottom of the vocabulary panel opens a dialog that fills the screen on a phone. The first screen picks the levels (every level between Unknown and Known at first; Unknown is not offered, as unknown words are not saved) and gives the number due. A card shows the word, its reading from the word analyser, and a sentence with the word marked; the other side has the definitions as the popup lists them. Meaning first shows the definitions with the word blanked out in them and in the sentence. Space or Enter reveals, 1 is "did not know", 2 "knew it", Escape closes. A card whose word has no definition, or whose lookup failed, offers Skip (and Try again when offline) and is not scheduled.
+
+| Point | Result |
+|---|---|
+| Scheduling | Five boxes, due after 1, 3, 7, 16 and 35 days; a miss goes back to the first box. A missed word comes again three cards later in the same session. Only a word's first answer in a session moves it, so a word missed and then known on its second showing stays missed and comes first in the next session. `src/practice/schedule.ts`, pure, time passed in. |
+| Storage | localStorage key `hilight-practice`: per language, per word, `{ "box": 0-5, "due": <ms>, "missed": true }` (missed only when set). Through `readStored` and `writeStored`, so without storage it works until the page is closed. Records of words no longer saved are ignored, and dropped when a session starts. Not in the backup. |
+| Sentence | The chapter on screen, when the word is in it, else the sentence of the word's last lookup. |
+| Settings | Settings → Practice: direction (word first, meaning first, mixed, which alternates card by card), sentence on or off, cards per session (10, 20, 30 or 50; 20 at first), and "Answers change levels" (off at first; when on, knowing a word in the last box marks it Known, and nothing else changes a level). |
+| Tests | 16 unit tests for the schedule and the store, 17 component tests (reveal, grading, the missed card's return, the end, the level picker, twenty cards, meaning first, mixed, sentence off, no definition, offline, the level setting, records of forgotten words, Escape, the settings), one browser test at 375 × 812 (a session in both directions from the vocabulary panel, a miss, the missed word first next time, buttons 44 px or taller). 1,038 unit tests and 31 browser tests pass. |
+| Screens | `npm run screens -- --only practice`: start screen, card, card revealed, meaning first, end of the session, at phone and desktop size. |
+
+Known weak points:
+
+- For an inflected form the definitions are those of its dictionary form ("hablaba": "to speak"), so with meaning first the reader thinks of "hablar" while the card wants "hablaba"; the blank in the sentence is what tells them the form.
+- The sentence is the first one in the chapter that holds the word, which can be a heading ("Capítulo uno: La casa del río").
+- The level picker counts words due; the vocabulary panel's filters count saved words, so the same level shows two numbers.
+- On a wide screen the dialog changes height between the start screen, the cards and the end.
+- The level picker's choice is not remembered between openings; practice records and settings are not in the backup.
+- The Practice button takes one more row at the bottom of the vocabulary panel on a phone, so the list shows one word fewer.
+- A word whose stored level is no longer configured and is shown as unknown is not offered.
+- All new text is placeholder text for the writer.
+
+The three open questions, as far as building it answers them (no reader has used it yet):
+
+1. Whether a correct answer should move a word toward known by itself: it stays off by default. A word reaches the last box after about two months of correct answers (1 + 3 + 7 + 16 + 35 days), so with the setting on, few words would change for a long time; with it off, a word practised to the last box still carries its Learning mark in the book. That disagreement is the reason to ask readers.
+2. Whether sentences from the book spoil the answer: in the word-first direction the rest of the sentence is a clue to the meaning, which is the point of context but makes "knew it" easier to claim; in the meaning-first direction the word is blanked, and that sentence is the only thing that names the form asked for. Headings and short sentences give less away than prose. Not measured.
+3. Whether practice belongs in the vocabulary panel or the toolbar: it does not use the panel's filters, search or list, and it takes two taps (Vocab, then Practice). The panel was the cheapest place for a prototype. If readers practise daily, a place in the toolbar's More menu would be one tap fewer without crowding the bar.

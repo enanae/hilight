@@ -2050,6 +2050,31 @@ Everything here is placeholder text written by developers. None of it has been t
 
 With the default levels, the sentences that name a level read as they did after the rewrite. With other levels the app builds them from the reader's names: "Change its status: a → b → c", "Step through the {names} words", "{Names} to grade", "Mark as {name}", "All {name}", "Marked {n} words as {name}".
 
+### Practice (vocabulary panel, the practice dialog, Settings)
+
+| Text | Job |
+|---|---|
+| Practice | Button at the foot of the vocabulary panel; title of the dialog; section title in Settings. |
+| Practise your saved words with cards | Tooltip of that button. |
+| Levels to practise | Screen-reader name of the level picker on the start screen. |
+| No saved words in {Language} yet. | Start screen when nothing is saved. |
+| Nothing due. / {n} due. This session: {k} cards. | Start screen: how many words are due and how many this session takes. |
+| Start | Starts a session. |
+| {i} of {n} | Position in the session. |
+| Show answer | Turns the card; its key is Space. |
+| Did not know / Knew it | The two answers; keys 1 and 2. |
+| Looking up… | While the definition loads. |
+| No definition found. | The dictionary has no entry. |
+| Could not reach the dictionary. | Offline or too slow. |
+| Skip / Try again | On a card whose definition could not be shown. |
+| ___ (read as "hidden word") | Stands for the word on a card that asks for it. |
+| Session done. {n} words, {k} known, {m} missed. | End screen. |
+| Close / Practise again | End screen buttons. |
+| Direction: Word first / Meaning first / Mixed | Setting. |
+| Sentence on cards; hint: A sentence from the open book, or where you last looked the word up. | Setting. |
+| Cards per session | Setting: 10, 20, 30 or 50. |
+| Answers change levels; hint: Knowing a word in the last box marks it known. | Setting. |
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

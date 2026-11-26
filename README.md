@@ -41,6 +41,14 @@ Development commands are listed under [Development](#development).
 
 Settings → Word levels sets what the marks on the page mean. Between Unknown and Known you can have up to four levels of your own (the default has one, Learning), add, remove and reorder them, and rename any level, Unknown and Known included ("Learning 2" can become "Useful nouns"). Each level is marked with a coloured line, a coloured tint or coloured text, in one of eight colours made for the light, sepia and dark schemes, or any colour from the colour picker; Known can also stay unmarked. A tap moves a word through the levels in order, review grades with the digits 1 to 6 by position, and the counts, the vocabulary filters and the popup's status buttons follow the levels and their names. Removing a level that has saved words asks which level they move to, and can be undone. The setting covers every language, and backups include it.
 
+## Practice
+
+**Practice** at the bottom of the vocabulary panel turns the saved words of the current language into cards. The first screen picks which levels to practise (all levels between Unknown and Known at first) and says how many cards are due. A card shows the word, its reading where the word analyser gives one, and a sentence with the word marked: from the chapter on screen when the word is in it, else the sentence where the word was last looked up. Space, Enter or **Show answer** reveals the definitions as the popup shows them; then **Did not know** (1) or **Knew it** (2). A word never looked up is looked up when its card comes, so that needs a network; a card with no definition can be skipped. With "Meaning first" the definitions come first, with the word blanked out in them and in the sentence.
+
+Words move through five boxes. Knowing a word moves it to the next box, and it comes back after 1, 3, 7, 16 or 35 days. Missing it puts it back in the first box: it comes again three cards later in the same session, and first in the next session. Only the first answer to a word in a session moves it. Settings → Practice sets the direction (word first, meaning first, or the two in turn), whether cards show a sentence, the number of cards per session (20 at first), and whether knowing a word in the last box marks it Known (off at first). Practice never changes a level otherwise.
+
+Each word's box and due date are kept in this browser's local storage (`hilight-practice`, per language), not in backups. A record of a word that is no longer saved is ignored, and dropped at the next session.
+
 ## Vocabulary panel
 
 The 📚 Vocab button lists the saved words of the current language, or every word of the open book (a scan of the whole book, with a progress bar). It has:
@@ -192,6 +200,7 @@ npm run test:watch   # tests again on each change
 npm run typecheck    # tsc --noEmit
 npm run build        # typecheck, then build into dist/
 npm run preview      # serve dist/ locally
+| `src/practice/` | Practice with cards: the boxes and due dates (`schedule.ts`, pure, time passed in), where they are stored (`store.ts`), and the practice settings. The cards themselves are `src/app/components/PracticeView.tsx`. |
 ```
 
 `node scripts/make-test-epub.js` rebuilds the test epub.

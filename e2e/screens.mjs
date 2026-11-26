@@ -141,6 +141,11 @@ const CATALOG = [
   ['levels-six-settings', 'levels-six-settings', BOTH, 'Word levels with six levels.'],
   ['levels-ja', 'levels-ja', BOTH, 'Japanese, horizontal, with six levels.'],
   ['levels-ja-vertical', 'levels-ja-vertical', BOTH, 'Japanese, vertical text, with six levels.'],
+  ['practice-start', 'practice-start', BOTH, 'Practice: the start screen, from the vocabulary panel, with "casa" and "hablaba" saved as learning.'],
+  ['practice-front', 'practice-front', BOTH, 'Practice: a card, word first, with a sentence from the book.'],
+  ['practice-revealed', 'practice-revealed', BOTH, 'Practice: the same card revealed, with the two answer buttons.'],
+  ['practice-reverse', 'practice-reverse', BOTH, 'Practice: a card meaning first, the word hidden in the definitions.'],
+  ['practice-end', 'practice-end', BOTH, "Practice: the session's end."],
 ];
 const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
 
@@ -917,6 +922,59 @@ const SCENES = [
     },
   },
   {
+    name: 'practice',
+    keys: ['practice-start', 'practice-front', 'practice-revealed', 'practice-reverse', 'practice-end'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await ctx.chapterTop();
+      // The canned dictionary has entries for these two only.
+      for (const word of ['casa', 'hablaba']) {
+        // A tap moves the word one level on; as many as it takes to reach learning.
+        for (let i = 0; i < 6; i++) {
+          const rect = await page.wordRect(word, 0, { scroll: true });
+          if (!rect || rect.level === '1') break;
+          await page.click(rect.x, rect.y);
+          await page.waitFor((w, l) => window.__e2e.levelsOf(w)[0] !== l, { message: `"${word}" changed` }, word, rect.level);
+        }
+      }
+      // The other learning words the scenes saved have no canned definition: they are put off for a month, so the session has these two.
+      await page.evaluate(() => {
+        const others = [...new Set(window.__e2e.words().filter((s) => s.dataset.level === '1').map((s) => s.dataset.word))].filter((w) => w !== 'casa' && w !== 'hablaba');
+        const later = Date.now() + 30 * 86_400_000;
+        localStorage.setItem('hilight-practice', JSON.stringify({ es: Object.fromEntries(others.map((w) => [w, { box: 3, due: later }])) }));
+      });
+      await ctx.chapterTop();
+      await setPracticeDirection(page, 'mixed');
+      await page.clickButton('Vocab', { within: '.reader-toolbar' });
+      await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
+      await page.clickButton('Practice', { within: '#vocab-panel' });
+      await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });
+      await pause(page, 200);
+      await ctx.capture('practice-start');
+      await page.clickButton('Start', { within: '.practice' });
+      await page.waitFor(() => document.querySelector('.practice-reveal'), { message: 'the first card' });
+      await pause(page, 200);
+      await ctx.capture('practice-front');
+      await page.clickButton('Show answer', { within: '.practice', partial: true });
+      await page.waitFor(() => document.querySelector('.practice-knew') && document.querySelector('.practice-defs'), { timeout: 30_000, message: 'the answer' });
+      await pause(page, 200);
+      await ctx.capture('practice-revealed');
+      await page.clickButton('Knew it', { within: '.practice', partial: true });
+      await page.waitFor(() => document.querySelector('.practice-defs .practice-blank'), { timeout: 30_000, message: 'the second card, meaning first' });
+      await pause(page, 200);
+      await ctx.capture('practice-reverse');
+      await page.clickButton('Show answer', { within: '.practice', partial: true });
+      await page.clickButton('Knew it', { within: '.practice', partial: true });
+      await page.waitFor(() => document.querySelector('.practice-summary'), { message: "the session's end" });
+      await pause(page, 200);
+      await ctx.capture('practice-end');
+      await page.key('Escape');
+      await page.waitFor(() => document.querySelector('.modal') === null, { message: 'practice closed' });
+      await page.key('Escape');
+      await setPracticeDirection(page, 'word');
+    },
+  },
+  {
     name: 'narrow',
     keys: ['bottom-bar-320'],
     sizes: ['phone'],
@@ -988,6 +1046,21 @@ async function setVertical(page, on) {
   await page.clickButton('Close', { within: '.modal' });
   await page.waitFor(() => document.querySelector('.modal') === null && !window.__e2e.busy(), { message: 'Settings closed' });
   await pause(page, 300);
+}
+
+/** Settings → Practice → Direction ("word", "meaning" or "mixed"), then Settings closed. */
+async function setPracticeDirection(page, value) {
+  await openMenuItem(page, 'Settings');
+  const rect = await page.waitFor((v) => {
+    const input = document.querySelector(`.modal input[type="radio"][value="${v}"]`);
+    if (!input) return null;
+    input.closest('label').scrollIntoView({ block: 'center' });
+    return window.__e2e.rect(input.closest('label'));
+  }, { message: `the practice direction "${value}"` }, value);
+  await page.click(rect.x, rect.y);
+  await page.waitFor((v) => document.querySelector(`.modal input[type="radio"][value="${v}"]`).checked, { message: `direction ${value}` }, value);
+  await page.clickButton('Close', { within: '.modal' });
+  await page.waitFor(() => document.querySelector('.modal') === null, { message: 'Settings closed' });
 }
 
 // ─── Word levels ───────────────────────────────────────────────────────

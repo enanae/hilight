@@ -1,0 +1,155 @@
+/* === Practice (PracticeView.tsx, story 22.1) ===
+   A dialog: the start screen, one card at a time, the session's end. The
+   answer buttons sit at the bottom of the dialog; on a phone the dialog fills
+   the screen, as Settings does. Only existing tokens and button kinds. */
+
+.practice-content .modal-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.practice {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.practice-position,
+.practice-note,
+.practice-due {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+.practice-position {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.practice-due,
+.practice-summary {
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-body .practice-summary {
+  margin: 0;
+  color: var(--text);
+}
+
+/* The card: what to recall, and under a line what was revealed. */
+.practice-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 160px;
+}
+
+.practice-card:focus {
+  outline: none;
+}
+
+.practice-word {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.practice-reading {
+  font-size: var(--text-lg);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.modal-body .practice-reading {
+  margin: 0;
+}
+
+.modal-body .practice-sentence {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  line-height: 1.5;
+  color: var(--text);
+}
+
+/* The word in its sentence: the tint the book gives the sentence of an open definition. */
+.practice-mark {
+  background-color: var(--accent-tint);
+  color: inherit;
+  border-radius: var(--radius-sm);
+}
+
+/* Where the hidden word stands, in a definition or the sentence. */
+.practice-blank {
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.practice-back {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+
+.practice-defs {
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+
+/* At the bottom of the dialog, the main answer on the right. */
+.practice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  margin-top: auto;
+}
+
+/* The main answer last on the right, as in the other dialogs, and first in the markup. */
+.practice-end-actions {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+
+.practice-actions kbd {
+  font-weight: 400;
+}
+
+/* The answer buttons share the width. */
+.practice-actions > .practice-reveal,
+.practice-actions > .practice-missed,
+.practice-actions > .practice-knew {
+  flex: 1 1 0;
+}
+
+/* Key chips only where a keyboard is likely. */
+@media (hover: none), (pointer: coarse) {
+  .practice-actions kbd {
+    display: none;
+  }
+}
+
+/* On the accent fill: the chip keeps its own surface. */
+.practice-actions .btn-primary kbd {
+  color: var(--text);
+}
+
+@media (max-width: 600px) {
+  .modal.practice-content {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+  }
+
+  .practice-actions > button {
+    flex: 1 1 0;
+    min-height: var(--target-min);
+  }
+}

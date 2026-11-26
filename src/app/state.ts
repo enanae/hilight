@@ -335,7 +335,7 @@ export const textLengthStore: TextLengthStore = {
 /** The side panels exclude each other. */
 export const panel = signal<'toc' | 'vocab' | null>(null);
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
-export const modal = signal<'settings' | 'help' | 'analyser' | null>(null);
+export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | null>(null);
 /** Focus mode hides the header and toolbar. */
 export const focusMode = signal(false);
 export const referenceOpen = signal(false);

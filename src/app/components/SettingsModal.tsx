@@ -27,6 +27,7 @@ import {
   type Justify,
   type LineSpacing,
 } from '../state';
+import { CARD_COUNTS, practiceCards, practiceDirection, practiceSentence, practiceSetsLevel, type Direction } from '../../practice/settings';
 import { CorrectionSettings } from './CorrectionSettings';
 import { LanguageSelect } from './Header';
 import { Modal } from './Modal';
@@ -91,6 +92,7 @@ export function SettingsModal() {
         />
       </SettingsSection>
       <WordLevelSettings />
+      <PracticeSettings />
       <SettingsSection title={book ? 'This book' : 'Default language'}>
         <div class="setting-row">
           <label class="setting-label" for="settings-lang">
@@ -108,6 +110,36 @@ export function SettingsModal() {
       <CorrectionSettings />
       <DictionarySettings key={language.value} languageCode={language.value} languageName={languageName(language.value)} />
     </Modal>
+  );
+}
+
+const DIRECTION_OPTIONS: { value: Direction; label: string }[] = [
+  { value: 'word', label: 'Word first' },
+  { value: 'meaning', label: 'Meaning first' },
+  { value: 'mixed', label: 'Mixed' },
+];
+
+const CARD_OPTIONS = CARD_COUNTS.map((n) => ({ value: String(n), label: String(n) }));
+
+/** Practice with cards (story 22.1). Placeholder text, for the writer's review. */
+function PracticeSettings() {
+  return (
+    <SettingsSection title="Practice">
+      <SegmentedChoice label="Direction" options={DIRECTION_OPTIONS} value={practiceDirection.value} onChange={(v) => (practiceDirection.value = v)} stacked />
+      <SwitchRow
+        label="Sentence on cards"
+        checked={practiceSentence.value}
+        onChange={(on) => (practiceSentence.value = on)}
+        hint="A sentence from the open book, or where you last looked the word up."
+      />
+      <SegmentedChoice label="Cards per session" options={CARD_OPTIONS} value={String(practiceCards.value)} onChange={(v) => (practiceCards.value = Number(v))} />
+      <SwitchRow
+        label="Answers change levels"
+        checked={practiceSetsLevel.value}
+        onChange={(on) => (practiceSetsLevel.value = on)}
+        hint="Knowing a word in the last box marks it known."
+      />
+    </SettingsSection>
   );
 }
 
