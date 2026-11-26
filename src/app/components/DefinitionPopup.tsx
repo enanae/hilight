@@ -6,7 +6,8 @@ import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition } from '../actions';
 import { lastInput } from '../input-modality';
-import { definition, language, type DefinitionPopup as DefinitionPopupState } from '../state';
+import type { Encounter } from '../encounters';
+import { definition, language, showLastSeen, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { Icon } from './Icon';
 import { NameButton, WordFix } from './WordFix';
 import { StatusChoice } from './StatusChoice';
@@ -547,6 +548,7 @@ export function DefinitionPopup() {
         )}
         <WordStatus word={popup.word} />
         <SentenceTranslation key={`${popup.word}@${popup.anchor.left},${popup.anchor.top}`} onResize={settle} />
+        {popup.lastSeen && showLastSeen.value && <LastSeen seen={popup.lastSeen} />}
         <WordFix popup={popup} onResize={settle} />
       </div>
       {/* Says when the lookup has finished; empty while it runs, so that opening says nothing extra. */}
@@ -764,5 +766,22 @@ function Definitions(props: { class: string; definitions: Definition[] }) {
         );
       })}
     </ul>
+  );
+}
+
+/** The sentence in which the word was looked up the time before, with its book and day. */
+function LastSeen({ seen }: { seen: Encounter }) {
+  const day = new Date(seen.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  return (
+    <div class="hl-popup-last-seen">
+      <div class="hl-popup-phonetic hl-popup-source">Last looked up</div>
+      <p class="hl-popup-last-sentence" lang={language.value} dir="auto">
+        {seen.sentence}
+      </p>
+      <div class="hl-popup-phonetic">
+        {seen.book ? <><bdi>{seen.book}</bdi> · </> : null}
+        {day}
+      </div>
+    </div>
   );
 }

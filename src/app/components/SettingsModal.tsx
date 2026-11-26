@@ -18,7 +18,7 @@ import {
   language,
   languageName,
   lineSpacing,
-  markUnknown,
+  markUnknown, showLastSeen,
   modal,
   toolbarBottom,
   verticalText,
@@ -67,7 +67,13 @@ export function SettingsModal() {
           label="Underline unknown words"
           checked={markUnknown.value}
           onChange={(on) => (markUnknown.value = on)}
-          hint="Off: only words you are learning are marked."
+          hint="When off, only words you are learning are highlighted—you can still tap any word."
+        />
+        <SwitchRow
+          label="Show last lookup"
+          checked={showLastSeen.value}
+          onChange={(on) => (showLastSeen.value = on)}
+          hint="In a definition: the sentence where you last looked the word up, from any book."
         />
         <SwitchRow
           label="Vertical text"

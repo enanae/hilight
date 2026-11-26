@@ -5,6 +5,7 @@
 import { computed, effect, signal } from '@preact/signals';
 import type { TextLengthStore } from '../reader/text-lengths';
 import { languageOfScript } from '../text/script';
+import type { Encounter } from './encounters';
 import { onStorageProblem, readStored, writeStored, type StorageProblem } from '../storage';
 import type { Book, DictionaryEntry, LookupResult } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
@@ -146,6 +147,8 @@ const storedJustify = readStored('hilight-justify');
 export const justify = signal<Justify>(isJustify(storedJustify) ? storedJustify : 'auto');
 /** Off: only learning words are marked in the book; every word still answers a tap. */
 export const markUnknown = signal(readStored('hilight-mark-unknown') !== 'off');
+/** Whether the definition shows the sentence in which the word was last looked up. */
+export const showLastSeen = signal(readStored('hilight-last-seen') !== 'off');
 /** Share of the width the book gets while the reference pane is open. */
 export const referenceSplit = signal(storedNumber('hilight-ref-split', 0.5, 0.25, 0.75));
 /** 'book': show a book set top to bottom that way (see Book.vertical); 'off': always in horizontal lines. */
@@ -172,6 +175,7 @@ effect(() => void writeStored('hilight-toolbar-bottom', toolbarBottom.value ? 'o
 effect(() => void writeStored('hilight-line-spacing', lineSpacing.value));
 effect(() => void writeStored('hilight-justify', justify.value));
 effect(() => void writeStored('hilight-mark-unknown', markUnknown.value ? 'on' : 'off'));
+effect(() => void writeStored('hilight-last-seen', showLastSeen.value ? 'on' : 'off'));
 effect(() => void writeStored('hilight-ref-split', referenceSplit.value.toFixed(3)));
 
 // ─── The language chosen for each book, kept in localStorage ────────
@@ -355,6 +359,8 @@ export interface DefinitionPopup {
   partEntries?: DictionaryEntry[];
   /** Where the word stands in its block of text, for the controls that correct its splitting (see WordFix). */
   context?: WordContext;
+  /** Where this word's definition was opened the time before, when that was another sentence. */
+  lastSeen?: Encounter;
   /** Null while the lookup is running. */
   result: LookupResult | null;
 }

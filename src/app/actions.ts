@@ -9,6 +9,8 @@ import type { Book, Level } from '../types';
 import { clearBook, loadBook, saveBook, saveBookPosition } from '../vocab/db';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { offerAnalyser } from './analysers';
+import { lastEncounter, recordEncounter } from './encounters';
+import { sentenceAround } from './sentence';
 import { formatCount } from './format';
 import {
   appLanguage,
@@ -299,7 +301,18 @@ export function defineWord(span: HTMLElement): void {
   if (parts && parts.length > 1) popup.parts = parts;
   const context = wordContext(pieces);
   if (context) popup.context = context;
+  noteEncounter(span, word, popup);
   showDefinition(popup, false);
+}
+
+/** Put the word's previous lookup on the popup, then remember this one in its place. */
+function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPopup, 'result'>): void {
+  const lang = language.value;
+  const sentence = sentenceAround(span, lang)?.text;
+  const previous = lastEncounter(lang, word);
+  // Opening the same word in the same sentence again says nothing new.
+  if (previous && previous.sentence !== sentence) popup.lastSeen = previous;
+  if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now() });
 }
 
 /** How much of the block's text around a word WordContext keeps. */
