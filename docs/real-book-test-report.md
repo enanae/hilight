@@ -1249,6 +1249,44 @@ From the owner: after a long click to get a definition, pressing 2 or 3 should m
 | More menu: "Underline unknown words" is a checkbox in a list of commands | Remove it from the menu (see the row above for where the choice then lives). |
 | Desktop, reading: a beige strip down the left and right edges of the window, beside a near-white page | Not a fault of the app. Seen in the Claude desktop app's built-in browser, which shows the page 780 px wide inside an 800 px pane and paints the 10 px on each side in the colour the page had when it loaded; after a change of colour scheme the two differ until a reload. The app's own outermost elements change colour with the scheme (checked on the live page). Nothing to fix; worth one look in Chrome and Safari during the edge-case sprint. |
 
+### Planned, after phrase selection: one status for all forms of a word (two sprints; requested 2026-11-28)
+
+From the owner: forms of the same word ("drage", "dragen"; "podo", "poder") do not share a level. A form shows as unknown until it has been looked up, because only a lookup tells the app its dictionary form; and even after the lookup the forms do not always get the same level.
+
+How it works today, in languages without word data (all but Japanese, Korean and Chinese): a level is stored per printed form. A lookup stores "this form belongs to that dictionary form" in a cache, which the popup and the vocabulary panel's grouping use, and nothing else.
+
+**Sprint F1: the level belongs to the dictionary form (11 points)**
+
+| Story | Points | Done when |
+|---|---|---|
+| F1.1 Decide and write down the model: a level is stored on the dictionary form where one is known, and every printed form with that dictionary form shows it. A form with no known dictionary form keeps its own level, as today | 1 | A page in the report with the rules below, agreed by the owner. |
+| F1.2 Marking: setting a level on any form sets it on the dictionary form; every form of it on the page changes at once. The popup says which form the level belongs to ("drage", shown on "dragen") | 3 | Tap "dragen" to learning: "drage" and "dragene" on the page turn learning in the same frame. |
+| F1.3 A form with more than one dictionary form ("dragen": the noun drage, and an old form of the verb dra): it follows the first sense the dictionary gives, and the popup lets the reader choose another; the choice is kept as a correction | 3 | The level never comes from a sense the reader has not seen in the popup. |
+| F1.4 Words saved before the change: when a saved form's dictionary form becomes known, its level moves to the dictionary form. Where two forms of one word have different levels, the one further along in the reader's order wins, as when word data converts saved words. One undo | 2 | No saved word is lost; the frozen stored-format test still passes, with a new sample added for the new shape. |
+| F1.5 Counts, review, practice, the vocabulary panel and the backup count a word once, by dictionary form | 2 | "6 learning" counts words, not forms. |
+
+**Sprint F2: knowing the dictionary form without a lookup (10 points)**
+
+| Story | Points | Done when |
+|---|---|---|
+| F2.1 Measure first: for the owner's Norwegian and Spanish books, how many forms on a page get their dictionary form from (a) lookups already made, (b) fetch-ahead as it is, (c) simple ending rules | 1 | A table per language; decides the rest. |
+| F2.2 Fetch-ahead also asks for forms whose dictionary form is unknown, whatever their level shows, and marks them when the answer arrives (a quiet change, no jump in the layout) | 2 | After ten seconds on a page, at least the share of forms measured in F2.1(b) follow their word's level. |
+| F2.3 A table of forms per language, built from Wiktionary's own data ahead of time and offered as an optional download like the word data for Japanese (a few MB per language): every form on the page knows its dictionary form at once, offline | 5 | With the table, a page of the Norwegian book has no form waiting for a lookup. Size and build time recorded. |
+| F2.4 Without the table and before any answer: endings a language is known for (Norwegian -en, -et, -ene, -er; Spanish verb endings) propose a dictionary form only when that form is already a saved word, shown as "probably", and confirmed or dropped when the lookup answers | 2 | No form is marked from a guess that the dictionary later contradicts without the mark being withdrawn. |
+
+Open questions for F1.1: whether a level set on one form should ever stay on that form alone (a reader who knows "poder" but wants "podo" kept as learning); and whether names and joined words keep their own rules.
+
+### Planned for later: choosing a level by direction on a phone (requested 2026-11-28)
+
+From the owner: with several levels, tapping through to the wanted one takes many taps on a phone. Wanted: a round chooser like the ones a game controller's stick drives, and the gesture must be distinct from the one that selects a phrase.
+
+| Story | Points | Done when |
+|---|---|---|
+| R.1 Decide the gesture, with the phrase gesture on the table at the same time (phrase selection, sprint A): a press held on a word opens a ring of the levels around the finger; sliding toward a level and lifting sets it; lifting in the middle opens the definition as a long press does today. Phrase selection then needs another start, for example a drag that begins along the line before the hold time is up | 2 | One written table of gestures (tap, hold, hold and slide, drag) with no two meaning the same thing; tried on a phone by the owner as a prototype. |
+| R.2 The ring: up to six levels placed around the finger, each with its own mark and name, the current one shown; kept on screen near an edge; readable in all three colour schemes; no motion beyond a short fade for readers who asked for less | 3 | Chooses any of six levels in one gesture at 375 px, also on the first and last word of a line. |
+| R.3 The same chooser from the keyboard and for a mouse is not needed (digits and the popup's buttons exist); a screen reader gets the popup's buttons | 1 | Nothing is reachable only through the ring. |
+| R.4 A tap still moves a word one level along, as today, or a setting turns that off for readers who only want the ring | 1 | |
+
 ### Later: one visual language for every element (requested 2026-11-26)
 
 The owner likes the drawn icons and finds the other elements on the page (dropdown menus, text fields, selects, and similar) cheap and placeholder-like next to them. The icons set the standard; everything else is brought up to it.
