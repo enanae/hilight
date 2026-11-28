@@ -4,6 +4,7 @@
  * where this one is. Device state (caches, the stored book, timings) is left
  * out. An older export file, a JSON array of word rows, also restores.
  */
+import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
@@ -272,6 +273,15 @@ const SETTINGS: Setting[] = [
     clean: (v) => (isTheme(v) ? v : undefined),
     apply: (v) => {
       theme.value = v as Theme;
+    },
+  },
+  {
+    name: 'fetchAhead',
+    key: FETCH_AHEAD_KEY,
+    format: 'text',
+    clean: (v) => (isFetchAheadValue(v) ? v : undefined),
+    apply: (v) => {
+      fetchAheadSetting.value = v as FetchAheadValue;
     },
   },
   {

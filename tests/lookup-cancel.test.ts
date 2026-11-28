@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
+import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { deleteDefinitionsFrom, getDefinition, putDefinition } from '../src/vocab/db';
 
 vi.mock('../src/vocab/db', () => ({
@@ -47,6 +48,7 @@ beforeEach(() => {
   vi.mocked(putDefinition).mockClear();
   forgetMisses();
   forgetCompounds();
+  forgetRemembered();
 });
 
 describe('the deletion of old cached definitions', () => {

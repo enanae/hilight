@@ -1,10 +1,19 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { reader, toggleFocusMode } from '../actions';
+import { opening, type OpeningStep } from '../opening';
 import { LINE_SPACINGS, focusMode, fontSize, justify, lineSpacing, markUnknown, referenceOpen, referenceSplit } from '../state';
 import { AnalyserProgress, BottomBar } from './BottomBar';
 import { Icon } from './Icon';
 import { ReferencePane } from './ReferencePane';
 import { Toolbar } from './Toolbar';
+
+/** Placeholder text, for the writer's review: what the reader waits for while a book opens. */
+export const OPENING_STEPS: Record<OpeningStep, string> = {
+  unpack: 'Unpacking the book…',
+  read: 'Reading the chapter…',
+};
+/** Placeholder text, for the writer's review: beside the line that fills while a long chapter's words are marked. */
+export const MARKING_WORDS = 'Marking words…';
 
 /**
  * The reading screen. It stays mounted while no book is open (hidden), so
@@ -40,14 +49,43 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
               {/* The book's stylesheet reads the reader's settings from these (book-theme.css, book-words.css). */}
               <div ref={host} data-unknown={markUnknown.value ? undefined : 'hide'} data-justify={justify.value === 'auto' ? undefined : justify.value} />
             </div>
-            <div class={reader.busy.value ? 'hl-loading-overlay visible' : 'hl-loading-overlay'} aria-hidden="true">
-              <div class="hl-loading-spinner" />
-            </div>
+            <Waiting />
           </div>
           <BottomBar />
         </div>
         {referenceOpen.value && <ReferencePane />}
       </div>
     </div>
+  );
+}
+
+/**
+ * What the page shows while it waits. While a section or a book loads, the page on screen dims at
+ * once (style.css) and a spinner with the step joins it after 200 ms, so that a short wait shows none.
+ * With no book on screen yet (the last book being restored), the book's title and the step show from
+ * the start, in place of the text. While a long section's words are marked after it is shown, a line
+ * at the top fills, also only after 200 ms.
+ */
+function Waiting() {
+  const open = opening.value;
+  const loading = reader.busy.value || open !== null;
+  // Optional: the tests' stand-in readers have no marking.
+  const marking = reader.marking?.value === true;
+  const first = open?.first === true;
+  return (
+    <>
+      {/* For the browser tests: the reader is loading or marking (e2e/lib/page.mjs, busy). */}
+      <div class={`hl-loading-overlay${loading ? ' visible' : ''}${first ? ' first' : ''}`} aria-live="polite" data-hl-busy={loading || marking ? '' : undefined}>
+        {first && open.title && <p class="hl-opening-title">{open.title}</p>}
+        <div class="hl-loading-spinner" aria-hidden="true" />
+        {open && <p class="hl-loading-step">{OPENING_STEPS[open.step]}</p>}
+      </div>
+      {marking && (
+        <div class="hl-marking" role="progressbar" aria-label={MARKING_WORDS} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((reader.markProgress?.value ?? 0) * 100)}>
+          <div class="hl-marking-line" style={{ transform: `scaleX(${reader.markProgress?.value ?? 0})` }} />
+          <span class="hl-marking-label">{MARKING_WORDS}</span>
+        </div>
+      )}
+    </>
   );
 }

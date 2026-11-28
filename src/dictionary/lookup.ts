@@ -1,11 +1,11 @@
 import type { DictionaryEntry, LookupResult } from '../types';
-import { deleteDefinitionsFrom, getDefinition, putDefinition } from '../vocab/db';
+import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
+import { cachedEntry, changeForeground, memoryKey, remember, remembers, sourceOf } from './definition-memory';
 import { compoundSplits } from './compounds';
 import { customUrl, parseCustom } from './custom';
 import { fallbackForms } from './fallback-forms';
 import { fetchJson } from './fetch-json';
 import { type Limit, limiter } from './limit';
-import { getDictionarySetting } from './settings';
 import { entryFrom, lemmaOf } from './wiktionary';
 import { fetchBySearch, fetchWiktionary } from './wiktionary-lookup';
 
@@ -16,8 +16,6 @@ const MAX_FALLBACKS = 3;
 const MAX_PART_LOOKUPS = 12;
 /** Part lookups open at once. Most of them are misses, each costing two requests, and Wiktionary refuses bursts. */
 const PART_CONCURRENT = 2;
-/** The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, so entries cached in the old shape are fetched again. */
-const WIKTIONARY_SOURCE = 'wiktionary:2';
 /** Earlier cache keys for Wiktionary entries; what is stored under them is deleted at the first lookup. */
 const OLD_WIKTIONARY_SOURCES = ['wiktionary'];
 let oldSourcesDeleted = false;
@@ -45,13 +43,7 @@ function follow(signal: AbortSignal | undefined): { controller: AbortController;
   return { controller, release: () => signal?.removeEventListener('abort', abort) };
 }
 
-async function cached(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
-  try {
-    return await getDefinition(language, word, source);
-  } catch {
-    return null;
-  }
-}
+const cached = cachedEntry;
 
 /** Definitions of an inflected form's lemma; best effort, so a failure leaves the entry as it is. */
 async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined): Promise<void> {
@@ -204,6 +196,16 @@ export function forgetCompounds(): void {
   compounds.clear();
 }
 
+/** A limit that also counts each request it lets through. */
+function counted(limit: Limit, onRequest: (() => void) | undefined): Limit {
+  if (!onRequest) return limit;
+  return (task) =>
+    limit(() => {
+      onRequest();
+      return task();
+    });
+}
+
 /**
  * Look a word up in the language's dictionary. A cached entry from the same
  * source is returned without a request unless `fresh` is set. When the word
@@ -219,31 +221,42 @@ export function forgetCompounds(): void {
  * the dictionary form found is returned with `via: 'search'` (see
  * searchLookup). At most 5 requests are open at once. `signal` cancels every
  * request; a cancelled lookup returns offline and caches and remembers
- * nothing it had not finished.
+ * nothing it had not finished. `background`: a lookup ahead of need
+ * (fetch-ahead.ts), not counted in foregroundLookups. `onRequest` is called
+ * for each request the lookup sends.
  */
 export async function lookupWord(
   language: string,
   word: string,
-  options: { fresh?: boolean; signal?: AbortSignal } = {},
+  options: { fresh?: boolean; signal?: AbortSignal; background?: boolean; onRequest?: () => void } = {},
 ): Promise<LookupResult> {
+  const counts = options.background !== true;
+  if (counts) changeForeground(1);
   try {
     return await find(language, word, options);
   } finally {
+    if (counts) changeForeground(-1);
     deleteOldSourcesLater();
   }
 }
 
-async function find(language: string, word: string, { fresh = false, signal }: { fresh?: boolean; signal?: AbortSignal | undefined }): Promise<LookupResult> {
-  const custom = getDictionarySetting(language);
-  const source = custom ? `custom:${custom.customUrl}` : WIKTIONARY_SOURCE;
+async function find(
+  language: string,
+  word: string,
+  { fresh = false, signal, onRequest }: { fresh?: boolean; signal?: AbortSignal | undefined; onRequest?: (() => void) | undefined },
+): Promise<LookupResult> {
+  const { source, template } = sourceOf(language);
+  const key = memoryKey(source, language, word);
 
   if (!fresh) {
-    const hit = await cached(language, word, source);
-    if (hit) return { ok: true, entry: hit };
+    const hit = remembers(key) ?? (await cached(language, word, source));
+    if (hit) {
+      remember(key, hit);
+      return { ok: true, entry: hit };
+    }
   }
 
-  const template = custom?.customUrl ?? null;
-  const limit = limiter(MAX_CONCURRENT);
+  const limit = counted(limiter(MAX_CONCURRENT), onRequest);
   const notFound = (r: LookupResult) => !r.ok && r.reason === 'not-found' && !signal?.aborted;
   let result = await firstSettled([formLookup(language, word, template, limit)], signal);
   if (notFound(result)) {
@@ -263,6 +276,7 @@ async function find(language: string, word: string, { fresh = false, signal }: {
   if (!result.ok) return result;
   await addLemmaDefinitions(language, result.entry, limit, signal);
   if (signal?.aborted) return CANCELLED;
+  remember(key, result.entry);
   putDefinition(language, word, source, result.entry).catch(() => {});
   return result;
 }

@@ -1,0 +1,192 @@
+/**
+ * Connects fetch-ahead.ts to the page: the words on screen, read from the
+ * word spans in the book's shadow root (scanned again when the page settles
+ * and when spans are added, so that words marked late are picked up), the
+ * reader's scrolling and chapter changes, the network, the tab's visibility,
+ * the reader's own lookups and the setting. Lookups go through lookupWord,
+ * so every route (fallback forms, search, compounds) is cached the same way
+ * as a popup's.
+ */
+import { reviewable } from '../reader/review';
+import { foregroundLookups, isDefinitionCached, onForegroundLookups } from './definition-memory';
+import { createFetchAhead, fetchAheadAllowed, type ConnectionInfo, type FetchAhead, type FetchAheadClock, type LookupOutcome } from './fetch-ahead';
+import { lookupWord } from './lookup';
+import { isOnline, lastConnectionFailure, onNetworkChange } from './network';
+import { fetchAheadSetting } from './settings';
+
+/** What the page tells fetch-ahead; supplied by the app, which owns the reader. */
+export interface FetchAheadPage {
+  language(): string;
+  /** The reader's scroller (outside the book's shadow root); null while there is none. */
+  scroller(): HTMLElement | null;
+  /** The text runs top to bottom in columns from right to left. */
+  vertical(): boolean;
+  /** Hear when another book or chapter is shown; returns a function that stops listening. */
+  onChapter(listener: () => void): () => void;
+}
+
+/** The most candidate words taken from one screen; more than the per-page cap, as cached ones are skipped. */
+const MAX_CANDIDATES = 60;
+/** How long spans must stop being added before the words are read again. */
+const MUTATION_SETTLE_MS = 300;
+/** After a connection failure while the browser still says online, one try is allowed again after this long. */
+const PROBE_AFTER_MS = 60_000;
+
+const clock: FetchAheadClock = {
+  now: () => Date.now(),
+  setTimeout: (run, ms) => setTimeout(run, ms),
+  clearTimeout: (timer) => clearTimeout(timer as ReturnType<typeof setTimeout>),
+};
+
+function connection(): (ConnectionInfo & EventTarget) | undefined {
+  return (navigator as Navigator & { connection?: ConnectionInfo & EventTarget }).connection;
+}
+
+/**
+ * The words review would stop at that are on screen in `scroller`, in
+ * reading order, as the popup looks them up (a span's lookup form, else its
+ * word). The first word on screen is found by halving, so a long chapter
+ * costs a few measurements, not one per word.
+ */
+export function wordsOnScreen(scroller: HTMLElement, vertical: boolean): string[] {
+  const root = scroller.querySelector(':scope > div')?.shadowRoot;
+  if (!root) return [];
+  const spans = [...root.querySelectorAll<HTMLElement>('.hl-word:not([data-cont])')];
+  const view = scroller.getBoundingClientRect();
+  if (view.width <= 0 || view.height <= 0) return [];
+  // Before the screen: above it, or in vertical text to its right; after it: below, or to its left.
+  const before = (r: DOMRect) => (vertical ? r.left >= view.right : r.bottom <= view.top);
+  const after = (r: DOMRect) => (vertical ? r.right <= view.left : r.top >= view.bottom);
+  let low = 0;
+  let high = spans.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (before(spans[middle]!.getBoundingClientRect())) low = middle + 1;
+    else high = middle;
+  }
+  const words: string[] = [];
+  const seen = new Set<string>();
+  for (let i = low; i < spans.length && words.length < MAX_CANDIDATES; i++) {
+    const span = spans[i]!;
+    const r = span.getBoundingClientRect();
+    if (after(r)) break;
+    // A hidden span (a collapsed element) takes no room and is not on screen.
+    if (r.width === 0 && r.height === 0) continue;
+    if (!reviewable(span, false)) continue;
+    const word = span.dataset.lookup ?? span.dataset.word;
+    if (word && !seen.has(word)) {
+      seen.add(word);
+      words.push(word);
+    }
+  }
+  return words;
+}
+
+/** A word together with its language, as the scheduler's key. */
+const keyOf = (language: string, word: string) => `${language}\n${word}`;
+const split = (key: string) => {
+  const at = key.indexOf('\n');
+  return { language: key.slice(0, at), word: key.slice(at + 1) };
+};
+
+/** Start fetching ahead on the page; returns a function that stops it. */
+export function startFetchAhead(page: FetchAheadPage): () => void {
+  /** The words last read from the page, until it moves or changes. */
+  let words: string[] | null = null;
+  const read = (): string[] => {
+    if (words) return words;
+    const scroller = page.scroller();
+    const language = page.language();
+    words = scroller ? wordsOnScreen(scroller, page.vertical()).map((word) => keyOf(language, word)) : [];
+    return words;
+  };
+
+  const fetchAhead: FetchAhead = createFetchAhead({
+    clock,
+    words: read,
+    isCached: (key) => {
+      const { language, word } = split(key);
+      return isDefinitionCached(language, word);
+    },
+    lookup: async (key, signal, onRequest): Promise<LookupOutcome> => {
+      const { language, word } = split(key);
+      const result = await lookupWord(language, word, { signal, background: true, onRequest });
+      if (result.ok) return 'found';
+      return result.reason === 'not-found' ? 'missing' : 'failed';
+    },
+    conditions: () => {
+      const info = connection();
+      const browserOnline = navigator.onLine !== false;
+      return {
+        allowed: fetchAheadAllowed(fetchAheadSetting.value, info),
+        saveData: info?.saveData === true,
+        // A failed request says offline even where the browser says online; after a while one try is allowed again.
+        online: isOnline() || (browserOnline && Date.now() - lastConnectionFailure() >= PROBE_AFTER_MS),
+        hidden: document.visibilityState === 'hidden',
+        foreground: foregroundLookups() > 0,
+      };
+    },
+  });
+
+  const moved = () => {
+    words = null;
+    fetchAhead.moved();
+  };
+  const check = () => fetchAhead.check();
+
+  // The scroller's scroll events do not bubble: caught on the way down.
+  const onScroll = (event: Event) => {
+    const scroller = page.scroller();
+    if (scroller && event.target === scroller) moved();
+  };
+  window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+  window.addEventListener('resize', moved);
+  document.addEventListener('visibilitychange', check);
+  const info = connection();
+  info?.addEventListener?.('change', check);
+
+  // Spans added to the page (a chapter marked in slices, a language change): read the words again once it settles.
+  let observed: ShadowRoot | null = null;
+  let settle: ReturnType<typeof setTimeout> | undefined;
+  const observer =
+    typeof MutationObserver === 'undefined'
+      ? null
+      : new MutationObserver(() => {
+          clearTimeout(settle);
+          settle = setTimeout(() => {
+            words = null;
+            check();
+          }, MUTATION_SETTLE_MS);
+        });
+  const observe = () => {
+    const root = page.scroller()?.querySelector(':scope > div')?.shadowRoot ?? null;
+    if (!observer || root === observed) return;
+    observer.disconnect();
+    observed = root;
+    if (root) observer.observe(root, { childList: true, subtree: true });
+  };
+
+  const stops = [
+    page.onChapter(() => {
+      words = null;
+      observe();
+      fetchAhead.chapterChanged();
+    }),
+    onNetworkChange(check),
+    onForegroundLookups(check),
+    fetchAheadSetting.subscribe(check),
+  ];
+  observe();
+  moved();
+
+  return () => {
+    fetchAhead.stop();
+    for (const stop of stops) stop();
+    observer?.disconnect();
+    clearTimeout(settle);
+    window.removeEventListener('scroll', onScroll, { capture: true });
+    window.removeEventListener('resize', moved);
+    document.removeEventListener('visibilitychange', check);
+    info?.removeEventListener?.('change', check);
+  };
+}

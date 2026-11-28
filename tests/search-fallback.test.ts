@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchLemmas, forgetCompounds, lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
+import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { listsForm, SEARCH_LANGUAGES, searchCandidates } from '../src/dictionary/wiktionary-search';
 import { putDefinition } from '../src/vocab/db';
 
@@ -89,6 +90,7 @@ beforeEach(() => {
   vi.mocked(putDefinition).mockReset().mockResolvedValue();
   forgetMisses();
   forgetCompounds();
+  forgetRemembered();
 });
 
 describe('choosing a search result', () => {
@@ -146,7 +148,9 @@ describe('lookupWord through the search', () => {
     routeFetch(routes(['паюсный', 'мальчик', 'маленький']));
     expect(await lookupWord('ru', 'маленьком')).toMatchObject({ ok: true, entry: { word: 'маленький', via: 'search' } });
 
+    // The first answer is kept for the session too; the second ask starts afresh.
     forgetMisses();
+    forgetRemembered();
     routeFetch(routes(['мальчик', 'малыш', 'маленький']));
     expect(await lookupWord('ru', 'маленьком')).toEqual({ ok: false, reason: 'not-found' });
     // Besides the word's own page.

@@ -124,14 +124,22 @@ const TOP_DEPTH = 4;
 function probeBookStyles(content: HTMLElement): void {
   const view = content.ownerDocument.defaultView;
   if (!view || !content.isConnected) return;
+  // Every element is read before any is marked: a mark changes the styles, and the next read
+  // would lay the whole section out again (a margin's computed value needs the layout).
+  const keepAlign: HTMLElement[] = [];
+  const gap: HTMLElement[] = [];
   for (const el of content.querySelectorAll<HTMLElement>(ALIGNED)) {
     const style = view.getComputedStyle(el);
     const align = style.textAlign;
     const farSide = style.direction === 'rtl' ? 'left' : 'right';
-    if (align === 'center' || align === '-webkit-center' || align === 'end' || align === farSide) el.dataset.hlKeepAlign = '';
-    if (el.localName === 'p' && exceeds(style, [style.marginBlockStart, style.marginBlockEnd], MAX_PARAGRAPH_GAP_EM)) el.dataset.hlGap = '';
+    if (align === 'center' || align === '-webkit-center' || align === 'end' || align === farSide) keepAlign.push(el);
+    if (el.localName === 'p' && exceeds(style, [style.marginBlockStart, style.marginBlockEnd], MAX_PARAGRAPH_GAP_EM)) gap.push(el);
   }
-  capTop(content, view, Number.parseFloat(view.getComputedStyle(content).fontSize) || 16, 0);
+  const top: HTMLElement[] = [];
+  capTop(content, view, Number.parseFloat(view.getComputedStyle(content).fontSize) || 16, 0, top);
+  for (const el of keepAlign) el.dataset.hlKeepAlign = '';
+  for (const el of gap) el.dataset.hlGap = '';
+  for (const el of top) el.dataset.hlTop = '';
   content.dataset.hlProbed = '';
 }
 
@@ -158,14 +166,14 @@ function exceeds(style: CSSStyleDeclaration, lengths: (string | undefined)[], em
 }
 
 /** Mark the elements before and around a section's first text that leave more than 2em of the text's size above it. */
-function capTop(parent: Element, view: Window, size: number, depth: number): void {
+function capTop(parent: Element, view: Window, size: number, depth: number, marked: HTMLElement[]): void {
   for (const child of parent.children) {
     const style = view.getComputedStyle(child);
     if (exceeds(style, [style.marginBlockStart, style.paddingBlockStart], MAX_TOP_EM, true, size)) {
-      (child as HTMLElement).dataset.hlTop = '';
+      marked.push(child as HTMLElement);
     }
     if (child.textContent?.trim() || child.matches('img, svg') || child.querySelector('img, svg')) {
-      if (depth < TOP_DEPTH) capTop(child, view, size, depth + 1);
+      if (depth < TOP_DEPTH) capTop(child, view, size, depth + 1, marked);
       return;
     }
   }

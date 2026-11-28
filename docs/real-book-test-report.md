@@ -1234,6 +1234,21 @@ From the owner: after a long click to get a definition, pressing 2 or 3 should m
 
 9 points. Tab is not used for any of this (see the Safari defect: Tab goes to the address bar there). Today most keys close the popup, so the digits and arrows are handled before that rule.
 
+### Notes for a fix sprint, after the planned ones (from the owner, 2026-11-26)
+
+| Seen | Note |
+|---|---|
+| In review, "This is a name" in the popup marks the word as a name and leaves review | Review should stay on, and move to the next word, since a name is no longer a word to grade. |
+| "This is a name" has no key | Give it one, in the popup and in review. |
+| Norwegian "drage" is learning but "dragen" (definite form of the same noun) shows as unknown; the same with Spanish "podo" and "poder" | In languages without word data, each printed form is its own vocabulary entry. The dictionary form is known only after a lookup of that form, and a status is not carried from one form to another. To decide: carry a status to every form whose dictionary form is known to be the same (from lookups already made, and from the fetch-ahead of story 23.9), show such forms with the dictionary form's status, and say in the popup which form the status belongs to. Needs care where one printed form has two dictionary forms ("dragen": the noun drage, and an old verb form). |
+| Norwegian "militærledelsen", split by the reader into militær + ledelsen: under "Fix this word" the popup offers both "Undo: militærledelsen is split into militær + ledelsen" and "Join with previous word: militærledelsen" | The two do the same thing. After a split, the join that would only reverse it should not be offered; the undo line is enough. The undo line also shows with a heavy line above and below it that looks like a fault. |
+| The same popup: the word "ledelsen" at the top overlaps the dictionary form "ledelse" under it when the sheet is scrolled | The heading that stays in place has no solid background, or the form scrolls under it. |
+| "militærledelsen" before the split: "No definition found", though the parts "militær" and "ledelse" both have entries | The compound lookup for Norwegian did not find the split when the last part is an inflected form (ledelsen, definite of ledelse). It should try the last part's dictionary form. |
+| Word levels in Settings: the colour circles do not match the mark. Learning's chosen circle is dark brown while its highlight is pale yellow | Each colour has three shades (line, tint, text) and the circles always show the text shade. The circles should show the shade of the chosen style: the tint for Highlight, the line for Underline, the text shade for Text. |
+| "No mark" can only be chosen for Known | Offer it for every level. With "No mark" on Unknown, the separate switch "Underline unknown words" says the same thing twice and can go, in Settings too; a reader who had it off gets Unknown set to "No mark". |
+| More menu: "Underline unknown words" is a checkbox in a list of commands | Remove it from the menu (see the row above for where the choice then lives). |
+| Desktop, reading: a beige strip down the left and right edges of the window, beside a near-white page | Not a fault of the app. Seen in the Claude desktop app's built-in browser, which shows the page 780 px wide inside an 800 px pane and paints the 10 px on each side in the colour the page had when it loaded; after a change of colour scheme the two differ until a reload. The app's own outermost elements change colour with the scheme (checked on the live page). Nothing to fix; worth one look in Chrome and Safari during the edge-case sprint. |
+
 ### Later: one visual language for every element (requested 2026-11-26)
 
 The owner likes the drawn icons and finds the other elements on the page (dropdown menus, text fields, selects, and similar) cheap and placeholder-like next to them. The icons set the standard; everything else is brought up to it.
@@ -1264,6 +1279,8 @@ Added 2026-11-26, from the owner looking at the Vocabulary panel, Settings and t
 | Controls | Thin strokes, no fills | Two browser-default dropdowns (language, sort) and a default checkbox beside custom controls of another height, radius and weight |
 | Type | Literata 21 px, generous line height | System sans 12 to 14 px in three weights, plus an uppercase letter-spaced section label; list words in serif but small and crowded |
 | Space and shape | Open | 36 px rows, controls touching, corner radii that vary between filter, badges, buttons and dialog |
+
+The definition popup belongs in this review too (owner, 2026-11-26: "not the prettiest"): the boxed status buttons, the key hint row, "Translate sentence", "Fix this word" and "This is a name" are five different kinds of control stacked in one small sheet, with uneven gaps and weights.
 
 Direction proposed, not yet approved by the owner: selected states as a slightly darker warm surface with dark text or an underline, with violet kept for "unknown word" only; panels and dialogs on the page's off-white with one hairline; no borders on badges, filters and fields (a faint fill for fields); custom controls in place of the two dropdowns and the checkbox; one label size and one hint size; sentence-case section headings; taller rows; list words at reading size. To be shown as before and after screenshots per panel, for the owner to accept one by one.
 
@@ -1465,4 +1482,115 @@ What this says about the sprint's stories:
 ## Focus after closing a dialog (2026-11-26)
 
 Seen by the owner: after practice was closed with Escape, Tab moved along the toolbar and did not start review. The shortcuts leave Tab, Enter and Space to a button "reached from the keyboard", and focus handed back to the Vocab button by the closing dialog counted as that. Now only a control the reader walked to with Tab counts (and the same control again when something opened from it closes). Escape on such a control, with nothing open, gives focus back to the page.
+
+
+## Sprint 23, lookups part: result (2026-11-26)
+
+Stories 23.5, 23.6, 23.8 and 23.9. Measured with `npm run e2e -- waits lookups` on the slowed phone (4x slower processor, slow 4G, dictionary delayed 800 ms where the row says so). All new text is placeholder text for the writer.
+
+| Row | Before | After |
+|---|---|---|
+| 5 definition popup, dictionary delayed 800 ms | feedback 47 ms, done 880 ms; the sheet grows 219 to 272 px (53 px) | feedback 54 ms, done 884 ms; the sheet goes from 298 to 272 px (26 px, one line) |
+| 6e Practice from the start screen, first open | nothing for 910 ms, then the dialog | the dialog's frame at 68 ms, the dialog at 853 ms |
+| 10c lookup while offline | 48 ms, "Could not connect" | 44 ms, the same line, and one offline notice per offline period |
+| Fetch-ahead target: a word on screen for more than 5 s | (no fetch-ahead) | 25 ms from the end of the long-press hold to the definition |
+
+| Story | Result |
+|---|---|
+| 23.5 | The popup, the vocabulary detail and the practice card show grey bars in the room of a headword and three definition lines, in the entry's own classes, so the room matches a typical entry. The bars appear after 150 ms and pulse slowly; with reduced motion they do not pulse. A screen reader hears "Looking up…" (popup, card) or "Loading definition…" (vocabulary). An entry the session has already read or stored is shown in the first frame, without bars: lookups now keep a memory of entries (`src/dictionary/definition-memory.ts`, at most 1,000). |
+| 23.8 | After 5 s without an answer the popup says "The dictionary is slow to answer." with Keep waiting and Stop. Stop shows the existing slow-answer message with Try again; Keep waiting lets the request run, and when its 8-second limit ends it (fetch-json.ts) it is tried once more by itself. Whether the dictionary can be reached is kept in `src/dictionary/network.ts`: the browser's online state and events, overruled by a request that fails to connect and set back by any answer. Going offline shows one notice, taken away when the connection is back; each failed lookup keeps its own quiet line in the popup. |
+| 23.6 | Settings, Help and Practice show their frame (title bar and close button, bars in the body) while their code is fetched (`lazy.tsx`, `frame` option; two one-line changes in `App.tsx`). The code is also fetched at the first idle moment after the page loads, on the start screen too, where the browser has `requestIdleCallback`. |
+| 23.9 | `src/dictionary/fetch-ahead.ts` (pure, 15 unit tests) and `fetch-ahead-page.ts` (the page). Words on screen that review would stop at, in reading order, skipping cached words and words not found earlier in the session; two lookups at once; only after the page has been still for 1.5 s; none while scrolling, while the reader's own lookup runs (its running lookups are cancelled), while the tab is hidden, offline or with data saver on; cancelled on a chapter change; 12 words per page, 300 requests per session, 60 s pause after a failed request. Words are read from the `.hl-word` spans in the book's shadow root and read again when spans are added, so words marked late are picked up. Settings > Dictionary > "Look up words ahead": Off, On Wi-Fi (default), Always; in the backup as `fetchAhead`. Translated sentences were already kept for the session; the memory now keeps at most 200. |
+
+On the Spanish test book's first phone screen, fetch-ahead looked up 12 words with 23 requests (a word with no entry costs two), never more than two requests at once.
+
+Open points:
+
+- "On Wi-Fi" follows the kind of connection where the browser gives it (Chrome on Android). Desktop Chrome gives only the speed, so there it means "on a fast connection"; Chrome calls the slowed test connection "3g", so the target was measured with the setting on Always. Safari and Firefox give neither, and On Wi-Fi works as Always; the setting's hint says which applies.
+- In the target measurement the press came about 10 s after the page settled: "casa" was asked for within 6 s, and the test waits until the answer is in. On a slow connection only the first few words of a screen are ready after 5 s, because a word with no entry costs two requests one after the other.
+- The popup's room is that of a typical entry; a long entry still grows the card, and an entry with one short definition shrinks it by up to two lines.
+- The frame and the dialog are two dialog elements, so the dialog is replaced when its code arrives; focus goes back to the close button.
+- Practice cards and the vocabulary detail do not offer Keep waiting or Stop; they show their own failure line as before.
+
+## Sprint 23, reader part: result (2026-11-27)
+
+Stories 23.2 (start), 23.3 (opening a book and changing chapter) and the reader's half of 23.4 (Mark known and chapter buttons pressed twice).
+
+### Where the time went
+
+Measured with timing marks in the reader and a browser trace, on large.epub's 30,000-word section, processor slowed four times. Before the change one task took 2.7 s:
+
+| Work | Slowed 4× | Full speed |
+|---|---|---|
+| Reading the section from the file (unzip, parse, DOMPurify) | 70 ms | 20 ms |
+| Inserting the HTML and reading the book's styles (`probeBookStyles`) | 1,460 ms | 465 ms |
+| Wrapping the words: finding blocks 4, splitting into words 50 to 60, making spans 190 to 230, putting them in the page 305 to 315 | 590 ms | 140 to 190 ms |
+| Style for the 30,000 new spans | 220 ms | 50 to 75 ms |
+| Layout | 170 to 235 ms | 45 to 60 ms |
+| Words, parts and counts (`divide`) | 40 ms | 15 ms |
+| Drawing the frame | 120 ms | 40 ms |
+
+The style probe was most of it: it marked each paragraph while reading the next one's margins, and a margin's computed value needs a layout, so the whole section was laid out once per marked paragraph. It now reads every element first and marks after, and costs 67 ms once (slowed).
+
+### What changed
+
+- **A chapter is shown first, its words marked after** (`src/reader/reader.ts`, `markWords`). A word's mark takes no room, so the text is inserted unmarked, put at its place, and the blocks on screen plus a screen's worth either side are marked before the browser draws it. The other blocks are marked in slices (`src/reader/slices.ts`), those after the screen first. A section under about 3,000 words (20,000 characters of HTML) is marked at once, before its place is set, as before.
+- **Slices**: 12 ms of work, then a yield (`scheduler.yield`, else `scheduler.postTask`, else a `MessageChannel` message, else `setTimeout`); after 40 ms without a frame the next slice waits for one, because a yield alone let the work run ahead of the drawing. A large level change (Mark known: 25,000 spans) is painted 1,000 spans per frame, since there the cost is the style work the change causes.
+- **Feedback**: the page on screen dims at once; the spinner and the step appear only after 200 ms (CSS delay), so a chapter change under 200 ms shows no spinner. The reader waits until the dimmed page has been drawn before it starts, and lets a frame through between reading a long section and showing it. A "Next chapter" button stays coloured while its chapter loads.
+- **Cancelling**: each navigation stops the marking and repainting of the section before it; closing the book and changing the language do too.
+- **Opening a book**: the reading screen comes at once, with the steps "Unpacking the book…" and "Reading the chapter…"; once the first screen is shown, a line along the top fills while the rest is marked, with "Marking words…" under its end, from 200 ms on.
+- **Start (23.2)**: `index.html` has a frame that paints before the script: the start screen's header, or, when a book was open at the end of the last visit, the reading screen's bars with that book's title and "Unpacking the book…". The title is kept in localStorage (`hilight-last-title`). The app then shows the same, so the start screen is never shown to a reader who had a book open. A reload that finds the book gone, or unreadable, forgets the title and shows the start screen.
+- **Pressed twice (23.4)**: a second Mark known while one is working does nothing; "Marking words as known…" shows when the work takes over 60 ms. A second Next or Previous while a chapter loads does nothing; a chapter picked in the contents meanwhile replaces it.
+- A race found on the way: a book opened while the app was still looking for the stored one had its kept title wiped when the look found nothing. Fixed; a unit test covers it.
+
+### Who reads the word spans while marking runs
+
+| Caller | While marking |
+|---|---|
+| Counts in the bottom bar, the part's label | No counts until marking ends; the label is the section's when it is one part |
+| Review (Tab, ▶ Review), review crossing into the next section | Finishes the marking at once, then starts |
+| Popup keys N / P / Shift+digit (`wordBeside`) | Finishes the marking at once, then looks |
+| Mark known | Waits for the marking, reads the words in slices, then marks |
+| A level change (tap, popup) | Painted on the spans made so far; spans made later get the new level when they are made |
+| Vocabulary "In this book" | Reads the book file, not the spans: not affected |
+| Practice sentence from the shown section | Finds the word if its block is marked, else uses the last lookup's sentence |
+| Fetch ahead (other half of the sprint) | Reads the spans on screen, which are marked first, and reads again when spans are added |
+| Browser tests | `busy()` is true while loading or marking (`data-hl-busy`) |
+
+### Before and after
+
+Waits test, phone profile (375 × 812, processor slowed four times, slow 4G) unless marked desktop; ms. "Before" is the median of three runs before any change. "After" is the median of the runs listed below them; the machine was shared with another agent's test runs and its load varied (load average 2 to 36), so the after numbers carry more noise than the before numbers.
+
+| Wait | Before: feedback / first screen / done | After: feedback / first screen / done | Longest gap between frames, before → after |
+|---|---|---|---|
+| 1 First visit, nothing cached | 2,212 / – / 2,185 | 1,028 to 1,068 (the frame) / – / 2,333 to 2,412 | 106 → 158 to 224 |
+| 2 Start with a stored book | 76 / – / 145 (61 px shift) | 86 to 120 / – / 253 to 351 (0 px shift) | 29 → 45 to 58 |
+| 2 desktop | 48 / – / 60 (57 px shift) | 32 to 60 / – / 66 to 141 (0 px) | 18 → 19 to 24 |
+| 3c Open a book whose first section has 30,000 words | 1,905 / 1,905 / 1,905 | 25 / 455 / 1,456 | 1,716 → 199 |
+| 4a / 4b Small chapter change | 91 / 79 | 80 / 75 (done 147 / 125, no spinner) | 37 → 34 |
+| 4c 30,000-word section via Contents | 2,203 / 2,203 / 2,203 | 83 / 398 / 1,413 | 2,144 → 157 |
+| 4d the same via Next chapter | 2,190 / 2,190 / 2,190 | 77 / 390 / 1,354 | 2,138 → 148 |
+| 4c desktop | 530 / 530 / 530 | 34 / 263 / 341 | 525 → 126 |
+| 8 Mark known, 30,000 words | 497 / – / 497 | 78 to 167 (the "working" message) / – / 150 to 200 for the message with Undo, 365 to 647 until every span is painted | 368 → 53 to 151 |
+
+"First screen" is the first frame with the section's first words on screen marked; "done" is every word marked. After runs: three targeted runs for the long sections, four for the start; Mark known alone after its last change.
+
+Against the targets: feedback under 100 ms for 4c, 4d and 3c is met; the first screen under 500 ms is met (390 to 455 ms); the longest gap under 200 ms is met for 4c and 4d and just met for 3c (199 ms). The floor is two pieces of work that cannot be split without changing the epub reader or the layout: reading and sanitising the section (70 ms slowed, in `src/epub/`) and the first style and layout of 30,000 words of unmarked text with the screenful marked (130 to 140 ms slowed). `content-visibility: auto` would cut the layout but makes the height of the section an estimate, which breaks restoring a place by fraction; it was not used.
+
+The start with a stored book now takes longer to its last frame on the slowed phone (145 → 253 to 351 ms), but shows the title from the first paint and nothing moves; the first visit paints the frame at about 1 s instead of 2.2 s. That 1 s is the stylesheet: it still blocks the first paint, and moving it would need a change to the build (`vite.config.ts`), which this sprint did not make.
+
+### Browser tests
+
+New: `large:largeSectionShowsInSlices` (the old chapter stays dimmed, the first screen is marked before the rest, frames keep coming, and a reload half-way down the section comes back within 30 px) and `storage:reloadShowsTheBookNotTheStartScreen`. Two margin taps moved from 4 px to 12 px inside the edge (`storage`, `reading:pagingByMarginTaps`): with the reading screen shown before the text arrives, the scroller's overlay scrollbar shows for a moment after the text is put in, and in the test browser it takes a tap in the outer few pixels. The waits test records the first screenful of the long section as its "frame".
+
+### Open
+
+- One more waits run on the final build gave the same picture (3c 25 / 440 / 1,492, gap 198; 4c 82 / 394 / 1,731, gap 147), except 4d once at 658 ms to the first screen with a 316 ms gap, and Mark known's first frame at 167 ms; these vary from run to run on this machine.
+- The last full browser run: 63 passed, 4 failed, all four by the stop described next (`keyboard:keyboardDialogFocus`, `reading:uploadScreenThenBook`, `waits:phone4Chapters`, `waits:phone9Restore`); no assertion failed.
+- In the full runs of this sprint, single browser tests stopped for about 15 minutes each (the test times out at 90 s, then closing its tab waits): different tests in each run, among them tests that never open a long section or any book (`waits:phone1ColdStart`, `keyboard:keyboardDialogFocus`, `reading:uploadScreenThenBook`). Run alone, each passed. This did not happen in the three runs before the sprint's changes, from either half. The cause was not found.
+- Wording to review: "Unpacking the book…", "Reading the chapter…", "Marking words…", "Marking words as known…".
+
+## Sprint 23 checked together (2026-11-28)
+
+1,137 unit tests and 67 browser tests pass on the two halves together. Full browser runs on 2026-11-27 had single tests stop for about fifteen minutes each, a different test each time. A debugger attached to such a run found Chrome's own "About Chrome" page open in the test browser, and Chrome's updater process restarting in the same rhythm (Chrome 158 with an update to 159 waiting). With the updater no longer running, a full run took 132 s with no stop. The cause was the browser updating itself, not the app. Story 23.7 (sizes between phone and desktop) is still to do.
 

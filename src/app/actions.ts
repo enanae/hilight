@@ -14,6 +14,7 @@ import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
 import { sentenceAround } from './sentence';
 import { formatCount } from './format';
+import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './opening';
 import {
   appLanguage,
   bookKey,
@@ -31,9 +32,11 @@ import {
   rememberedLanguage,
   rememberedPosition,
   rememberPosition,
+  dismissToast,
   showError,
   showNotice,
   showUndo,
+  toasts,
   textLengthStore,
   verticalText,
   vocabularyVersion,
@@ -101,22 +104,36 @@ async function switchLanguage(code: string): Promise<void> {
 
 // ─── Opening and closing books ───────────────────────────────────────
 
+/** How many files the reader has chosen; restoreLastBook gives way to one chosen while it reads the database. */
+let fileOpens = 0;
+
 /** Open a file the user chose or dropped. */
 export async function openBookFile(file: File): Promise<void> {
+  fileOpens++;
   if (!file.name.toLowerCase().endsWith('.epub')) {
     showError('That file is not an epub book. Please choose a file ending in .epub.');
     return;
   }
+  opening.value = { title: null, step: 'unpack', first: reader.book.value === null };
   const book = await readEpub(file);
-  if (!book) return;
+  if (!book) {
+    opening.value = null;
+    return;
+  }
+  opening.value = { title: book.title, step: 'read', first: opening.value?.first ?? true };
   // The book open now is left where the reader is.
   saveReadingPosition();
-  await switchLanguage(await bookLanguage(book));
-  // A book read before opens where it was left.
-  const key = bookKey(book);
-  const remembered = key === null ? null : rememberedPosition(key);
-  const at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : undefined;
-  await showBook(book, at);
+  let at: { sectionIndex: number; scrollFraction: number } | undefined;
+  try {
+    await switchLanguage(await bookLanguage(book));
+    // A book read before opens where it was left.
+    const key = bookKey(book);
+    const remembered = key === null ? null : rememberedPosition(key);
+    at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : undefined;
+    await showBook(book, at);
+  } finally {
+    opening.value = null;
+  }
   // Kept so that a reload can resume the book; failing to keep it is harmless.
   saveBook({ file, name: file.name, sectionIndex: at?.sectionIndex ?? 0, scrollFraction: at?.scrollFraction ?? 0 }).catch(() => {});
 }
@@ -167,13 +184,38 @@ export const RESTORE_FAILED = 'Could not reopen your last book. Open the file ag
  * or the record is damaged) is forgotten, and the upload screen stays.
  */
 export async function restoreLastBook(): Promise<void> {
+  const opens = fileOpens;
+  const title = lastTitle();
+  // Forgotten only while it is the title seen at the start: another tab may have kept a newer one meanwhile.
+  const forget = () => {
+    if (lastTitle() === title) forgetLastTitle();
+  };
   const saved = await loadBook().catch(() => null);
-  if (!saved) return;
+  // A file the reader chose meanwhile wins; its opening and its title are left alone.
+  if (fileOpens !== opens) return;
+  if (!saved) {
+    // The title was kept but the book was not (storage was cleared, or the record never written): the start screen.
+    opening.value = null;
+    forget();
+    return;
+  }
+  opening.value = { title: opening.value?.title ?? null, step: 'unpack', first: true };
   const book = await readEpub(saved.file, RESTORE_FAILED);
   if (!book) {
+    opening.value = null;
+    forget();
     clearBook().catch(() => {});
     return;
   }
+  opening.value = { title: book.title, step: 'read', first: opening.value?.first ?? true };
+  try {
+    await showSavedBook(book, saved);
+  } finally {
+    opening.value = null;
+  }
+}
+
+async function showSavedBook(book: Book, saved: { sectionIndex: number; scrollFraction: number }): Promise<void> {
   // The per-book place is written at once when the page is hidden; the stored book's record is written in the
   // background and may not have finished before the page went away, so it can be older.
   const key = bookKey(book);
@@ -197,7 +239,12 @@ async function showBook(book: Book, at?: { sectionIndex: number; scrollFraction:
   panel.value = null;
   definition.value = null;
   dismissUndo();
-  await reader.open(book, language.value, at);
+  try {
+    await reader.open(book, language.value, at);
+  } finally {
+    opening.value = null;
+  }
+  rememberLastTitle(book.title);
   // The panel may have been opened while the book was loading.
   panel.value = null;
   // The book is shown with the browser's splitting until the analyser, if any, has loaded.
@@ -213,6 +260,8 @@ export function closeBook(): void {
   focusMode.value = false;
   referenceOpen.value = false;
   dismissUndo();
+  opening.value = null;
+  forgetLastTitle();
   clearBook().catch(() => {});
 }
 
@@ -440,10 +489,38 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
   });
 }
 
+/** How long Mark known may take before a message says it is working. */
+const WORKING_NOTICE_MS = 60;
+/** Placeholder text, for the writer's review: shown while Mark known works on a long chapter. */
+export const MARKING_KNOWN_NOTICE = 'Marking words as known…';
+
+/** The Mark known in progress; a second press meanwhile does nothing. */
+let markingKnown: Promise<void> | null = null;
+
 /** Only unknown words become known; words at the reader's own levels stay, so "tap what I do not know, then mark the rest" works. */
-export async function markChapterKnown(): Promise<void> {
+export function markChapterKnown(): Promise<void> {
+  if (markingKnown) return markingKnown;
+  const run = markKnownNow();
+  markingKnown = run;
+  const done = () => {
+    if (markingKnown === run) markingKnown = null;
+  };
+  run.then(done, done);
+  return run;
+}
+
+async function markKnownNow(): Promise<void> {
   const lang = language.value;
-  const { previous, kept } = await reader.markSectionKnown();
+  // A long chapter takes a while (its words may still be being marked): a message says so, unless the work is over first.
+  const working = setTimeout(() => showNotice(MARKING_KNOWN_NOTICE), WORKING_NOTICE_MS);
+  let result: Awaited<ReturnType<typeof reader.markSectionKnown>>;
+  try {
+    result = await reader.markSectionKnown();
+  } finally {
+    clearTimeout(working);
+    for (const toast of toasts.value) if (toast.message === MARKING_KNOWN_NOTICE) dismissToast(toast);
+  }
+  const { previous, kept } = result;
   if (previous.length === 0) return;
   const words = previous.length === 1 ? '1 word' : `${formatCount(previous.length)} words`;
   const keptNote = kept === 0 ? '' : `, ${keptText(formatCount(kept), levels.value)}`;

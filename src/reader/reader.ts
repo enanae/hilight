@@ -4,16 +4,18 @@
  * vocabulary, and turns gestures and commands into navigation and grades.
  */
 import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/signals-core';
+import { blockOf, type TextRun } from '../text/blocks';
 import { tokenize } from '../text/tokenizer';
 import { DEFAULT_LEVELS, displayLevel, nextLevel, type LevelConfig } from '../levels/config';
 import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, scrollAxis, smoothScroll } from './axis';
 import { listenForWordGestures } from './gestures';
-import { highlightWords, isVocabularySpan, paintLevels, unwrapWords, wordSpans } from './highlighter';
+import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { createReviewSession, reviewable, type ReviewMove, type ReviewSession } from './review';
 import { createSectionView, type SectionView } from './section-view';
+import { afterFrame, frameStep, runSliced, type SliceOptions, type SlicedJob } from './slices';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 
 export interface ReaderElements {
@@ -37,6 +39,10 @@ export interface ReaderOptions {
   textLengths?: TextLengthStore;
   /** The reader's levels, in order: a tap moves a word to the next, and the counts follow them. The default's when absent. */
   levels?: ReadonlySignal<LevelConfig>;
+  /** How long work done in slices (marking words, repainting levels) runs between yields; the browser's defaults when absent (tests pass their own). */
+  slices?: Pick<SliceOptions, 'budgetMs' | 'yieldTo' | 'now'>;
+  /** Resolves once the browser has drawn the frame that shows a navigation has started (afterFrame when absent). */
+  frame?: () => Promise<void>;
 }
 
 /** Word spans by the level they are shown as (see displayLevel): every configured level's id, 0 when it has none. */
@@ -45,8 +51,16 @@ export type WordCounts = Readonly<Partial<Record<Level, number>>>;
 export interface Reader {
   readonly book: ReadonlySignal<Book | null>;
   readonly sectionIndex: ReadonlySignal<number>;
-  /** A section is being loaded. */
+  /** A section is being loaded; the section on screen is the one before it. */
   readonly busy: ReadonlySignal<boolean>;
+  /**
+   * The shown section's words are still being marked, a slice at a time:
+   * those on screen first, the rest after. The counts, the parts and the
+   * part label are set when it ends; until then they are those of no words.
+   */
+  readonly marking: ReadonlySignal<boolean>;
+  /** How much of the shown section's text is marked, 0..1, while marking. */
+  readonly markProgress: ReadonlySignal<number>;
   /** Word spans in the part of the shown section on screen (see partLabel), by the level they are shown as; names and grammar words are not counted. */
   readonly counts: ReadonlySignal<WordCounts>;
   /**
@@ -87,8 +101,14 @@ export interface Reader {
   pageBack(): Promise<void>;
   /** Where the reader is, for saving: section and scroll position as a fraction 0..1. */
   position(): { sectionIndex: number; scrollFraction: number };
-  /** Set every unknown word (level 0) of the part on screen to known; words at the reader's own levels and names stay. Returns the previous levels (for undo) and how many words at the reader's levels were left alone. */
+  /**
+   * Set every unknown word (level 0) of the part on screen to known; words at the reader's own levels and names stay.
+   * Waits for the marking to end, and reads the words a slice at a time. Returns the previous levels (for undo) and
+   * how many words at the reader's levels were left alone; nothing when another section was shown meanwhile.
+   */
   markSectionKnown(): Promise<{ previous: WordLevel[]; kept: number }>;
+  /** Resolves when the shown section's words are all marked and painted (at once when they are). */
+  whenMarked(): Promise<void>;
   /** Move a word span's level on to the next in the configured order: unknown, the reader's levels, known, unknown. */
   cycle(span: HTMLElement): Promise<void>;
   /** Set a word span's level, as a tap does (the definition popup's status control). */
@@ -118,6 +138,14 @@ const WHEEL_LINE_PX = 40;
 const END_SLACK_PX = 5;
 /** How many words after the binary search's result firstVisibleWord tries, to find one on screen. */
 const FIRST_WORD_STEPS = 200;
+/** A section with more HTML than this (about 3,000 words) is shown a frame after it is read, and its words are marked in slices. */
+const LONG_SECTION_CHARS = 20_000;
+/** Level changes to at most this many spans are painted at once; more are painted in slices. */
+const PAINT_AT_ONCE = 2000;
+/** Spans painted per frame in a sliced repaint: the style work of a changed span, not the script, is the cost. */
+const PAINT_STEP = 1000;
+/** Words read per step while Mark known collects the unknown words of a long part. */
+const COLLECT_STEP = 2000;
 
 /** Every configured level at 0. */
 function noCounts(levels: LevelConfig): WordCounts {
@@ -137,11 +165,13 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, verticalText: verticalSetting, onReviewCrossed, textLengths, levels: levelSetting }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, verticalText: verticalSetting, onReviewCrossed, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
   const busy = signal(false);
+  const marking = signal(false);
+  const markProgress = signal(1);
   const counts = signal<WordCounts>(noCounts(levels()));
   const partLabel = signal<string | null>(null);
   const progress = signal<number | null>(null);
@@ -168,6 +198,13 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
   /** The part on screen, and the part review walks. */
   let partIndex = 0;
   let reviewPart = 0;
+  /** The marking of the shown section's words that is still running, and the level repaint that is (see repaint). */
+  let markJob: SlicedJob | null = null;
+  let paintJob: SlicedJob | null = null;
+  /** The shown section's word spans (every piece) by word, filled as they are made (see markWords). */
+  let spansByWord = new Map<string, HTMLElement[]>();
+  /** The next / previous section press being loaded; a second press meanwhile does nothing. */
+  let stepping: Promise<void> | null = null;
 
   function hasContent(b: Book, index: number): Promise<boolean> {
     let result = hasContentCache.get(index);
@@ -200,10 +237,19 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     const token = ++navigation;
     busy.value = true;
     try {
+      // The dimmed page and the pressed control are drawn before the work starts: a long section's
+      // work fills the main thread, and nothing would show that the press was taken until it ends.
+      // With no section on screen yet there is nothing to dim, and the app shows the opening itself.
+      if (shown && laidOut()) await drawFrame();
       const index = await target;
       if (index === null || token !== navigation) return false;
       const section = await b.section(index);
       if (token !== navigation) return false;
+      // Reading a long section and showing it are each a long piece of work: a frame between them.
+      if (section.html.length > LONG_SECTION_CHARS && laidOut()) {
+        await drawFrame();
+        if (token !== navigation) return false;
+      }
       shown = { section, arrival };
       sectionIndex.value = index;
       render();
@@ -228,22 +274,200 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
 
   const axis = () => scrollAxis(vertical.value);
 
+  /** Whether the page is laid out (it is not while hidden, nor in jsdom). */
+  function laidOut(): boolean {
+    if (!mounted) return false;
+    const box = mounted.scroller.getBoundingClientRect();
+    return box.width > 0 || box.height > 0;
+  }
+
+  /**
+   * Show the section: its text first, unmarked (a word's mark takes no room, so marking moves
+   * nothing), at its place; then its words are marked (see markWords).
+   */
   function render(): void {
+    stopMarking();
     if (mounted && shown) {
       const { view } = mounted;
       applyLayout();
       view.show(shown.section);
       // The book's language, so that a screen reader picks its voice and the browser its fonts and hyphenation.
       view.content.lang = language;
-      highlightWords(view.content, language, (word) => vocabulary.level(language, word));
+      // A section marked at once is marked before its place is set: words wrapped after it would make the
+      // browser's scroll anchoring move the page, and show its scrollbar, which then takes taps at the edge.
+      const atOnce = marksAtOnce();
+      if (atOnce) markWords();
       const first = view.content.firstElementChild;
       rtl.value = first !== null && getComputedStyle(first).direction === 'rtl';
       // Before the position is set: the rows take their room at once (see hideBanners), so the text does not shift afterwards.
       void showBanners();
       scrollTo(shown.arrival);
-      divide();
+      if (!atOnce) markWords();
     }
     updateProgress();
+  }
+
+  /** Drop the marking and the repaint in progress, and what was found from the spans. */
+  function stopMarking(): void {
+    markJob?.cancel();
+    markJob = null;
+    paintJob?.cancel();
+    paintJob = null;
+    spansByWord = new Map();
+    words = { spans: [], parts: [] };
+    partIndex = -1;
+    batch(() => {
+      marking.value = false;
+      markProgress.value = 1;
+    });
+  }
+
+  /**
+   * Wrap the shown section's words in spans. The blocks of text on screen, and a screen's
+   * worth before and after them, are marked at once, before the browser draws the section;
+   * the others in slices after it, those after the screen first. A page that is not laid out,
+   * and a section of ordinary length, is marked at once. The words and parts are found (divide) when all are marked.
+   */
+  function markWords(): void {
+    if (!mounted) return;
+    const runs = wordRuns(mounted.view.content);
+    const lang = language;
+    const levelOf = (word: string) => vocabulary.level(lang, word);
+    const index = spansByWord;
+    const remember = (span: HTMLElement) => {
+      const word = span.dataset.word ?? '';
+      const list = index.get(word);
+      if (list) list.push(span);
+      else index.set(word, [span]);
+    };
+    const [from, to] = runsOnScreen(runs);
+    for (let i = from; i < to; i++) markRun(runs[i]!, lang, levelOf, remember);
+    const rest = [...runs.slice(to), ...runs.slice(0, from)];
+    if (rest.length === 0) {
+      marked();
+      return;
+    }
+    const total = runs.length;
+    // Until every word is found there are no counts, and the label is the section's when it is one part.
+    const parts = sectionParts(mounted.view.content, [], book.value ? entriesIn(book.value.toc, sectionIndex.value) : []);
+    batch(() => {
+      marking.value = true;
+      markProgress.value = (to - from) / total;
+      counts.value = noCounts(untracked(levels));
+      partLabel.value = parts.length === 1 ? (parts[0]?.label ?? null) : null;
+    });
+    const job = runSliced(rest.length, (i) => markRun(rest[i]!, lang, levelOf, remember), {
+      ...slices,
+      onProgress: (done) => {
+        if (markJob === job) markProgress.value = (to - from + done) / total;
+      },
+    });
+    markJob = job;
+    void job.done.then((completed) => {
+      if (markJob !== job) return;
+      markJob = null;
+      if (completed) marked();
+    });
+  }
+
+  /** Every word of the shown section is marked: find its words and parts, and count them. */
+  function marked(): void {
+    batch(() => {
+      marking.value = false;
+      markProgress.value = 1;
+      divide();
+    });
+  }
+
+  /** Finish the marking and the repaint now, in one piece, for a caller that needs every word. */
+  function settle(): void {
+    const job = markJob;
+    if (job) {
+      markJob = null;
+      job.finish();
+      marked();
+    }
+    const paint = paintJob;
+    if (paint) {
+      paintJob = null;
+      paint.finish();
+      countWords();
+    }
+  }
+
+  /** A section of ordinary length, or one on a page not laid out, is marked at once: finding what is on screen would cost a layout of its own. */
+  function marksAtOnce(): boolean {
+    return !laidOut() || (shown?.section.html.length ?? 0) <= LONG_SECTION_CHARS;
+  }
+
+  /** The runs to mark before the section is drawn, as a range [from, to): those on screen and a screen's worth either side. */
+  function runsOnScreen(runs: TextRun[]): [number, number] {
+    if (!mounted || marksAtOnce()) return [0, runs.length];
+    const { scroller, view } = mounted;
+    const box = scroller.getBoundingClientRect();
+    const rectOf = (run: TextRun) => {
+      const parent = run.nodes[0]?.parentElement;
+      return parent ? blockOf(parent, view.content).getBoundingClientRect() : null;
+    };
+    const v = vertical.value;
+    // Along the block direction: the top in horizontal text, the right edge in vertical text.
+    const screen = v ? box.width : box.height;
+    const before = (rect: DOMRect | null) => !!rect && (v ? rect.left >= box.right + screen : rect.bottom <= box.top - screen);
+    const after = (rect: DOMRect | null) => !!rect && (v ? rect.right <= box.left - screen : rect.top >= box.bottom + screen);
+    let low = 0;
+    let high = runs.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (before(rectOf(runs[middle]!))) low = middle + 1;
+      else high = middle;
+    }
+    let to = low;
+    while (to < runs.length && !after(rectOf(runs[to]!))) to++;
+    return [low, to];
+  }
+
+  /** Paint new levels on the spans of the changed words; a change to many spans is painted in slices, then counted. */
+  function repaint(entries: WordLevel[]): void {
+    if (!mounted) return;
+    // The writes of an earlier change come first, so that a later change to the same word wins.
+    if (paintJob) {
+      const earlier = paintJob;
+      paintJob = null;
+      earlier.finish();
+    }
+    const levelsByWord = new Map(entries.map((entry) => [entry.word, String(entry.level)]));
+    const targets: HTMLElement[] = [];
+    const add = (span: HTMLElement) => {
+      const level = levelsByWord.get(span.dataset.word ?? '');
+      if (level !== undefined && span.dataset.level !== level) targets.push(span);
+    };
+    // Spans still to be made while words are being marked get their level when they are made.
+    for (const word of levelsByWord.keys()) spansByWord.get(word)?.forEach(add);
+    const paint = (span: HTMLElement) => {
+      const level = levelsByWord.get(span.dataset.word ?? '');
+      if (level !== undefined) span.dataset.level = level;
+    };
+    if (targets.length <= PAINT_AT_ONCE) {
+      targets.forEach(paint);
+      countWords();
+      return;
+    }
+    const job = runSliced(Math.ceil(targets.length / PAINT_STEP), (i) => targets.slice(i * PAINT_STEP, (i + 1) * PAINT_STEP).forEach(paint), {
+      budgetMs: 0,
+      yieldTo: slices?.yieldTo ?? frameStep,
+      now: slices?.now,
+    });
+    paintJob = job;
+    void job.done.then((completed) => {
+      if (paintJob !== job) return;
+      paintJob = null;
+      if (completed) countWords();
+    });
+  }
+
+  /** Resolves when the shown section is marked and painted. */
+  async function whenMarked(): Promise<void> {
+    for (let job = markJob ?? paintJob; job; job = markJob ?? paintJob) await job.done;
   }
 
   function updateProgress(): void {
@@ -378,6 +602,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     const { start, end, startNext, endPrevious } = mounted;
     for (const button of [start, end, startNext, endPrevious]) {
       button.hidden = true;
+      button.removeAttribute('aria-busy');
       if (button.parentElement) button.parentElement.hidden = rows;
     }
   }
@@ -452,14 +677,32 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     button.hidden = true;
     // Out of the Tab order: Shift+Tab from the text would jump to the chapter's end. Paging and the arrows reach the next chapter.
     button.tabIndex = -1;
-    button.addEventListener('click', onClick);
+    button.addEventListener('click', () => {
+      // Shown as pressed until the section it leads to is shown (showBanners hides it then).
+      button.setAttribute('aria-busy', 'true');
+      onClick();
+    });
     return button;
+  }
+
+  /** The next (1) or previous (-1) section with words; a press while one is loading does nothing. */
+  function step(dir: 1 | -1): Promise<void> {
+    if (stepping) return stepping;
+    const loading = show(sectionWithWords(sectionIndex.value + dir, dir), dir === 1 ? 'top' : 'bottom').then(() => {});
+    stepping = loading;
+    const done = () => {
+      if (stepping === loading) stepping = null;
+    };
+    loading.then(done, done);
+    return loading;
   }
 
   const reader: Reader = {
     book,
     sectionIndex,
     busy,
+    marking,
+    markProgress,
     counts,
     partLabel,
     progress,
@@ -533,8 +776,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       scroller.addEventListener('wheel', onWheel, { passive: false });
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
-        paintLevels(mounted.view.content, change.entries);
-        countWords();
+        repaint(change.entries);
       });
       render();
 
@@ -549,12 +791,12 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
         stopGestures();
         unsubscribe();
         review.exit();
+        stopMarking();
         start.remove();
         end.remove();
         view.clear();
         mounted = null;
         lastTapped = null;
-        words = { spans: [], parts: [] };
       };
     },
 
@@ -580,6 +822,7 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
 
     close() {
       review.exit();
+      stopMarking();
       navigation++;
       measuring?.abort();
       measuring = null;
@@ -589,7 +832,6 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       lastTapped = null;
       mounted?.view.clear();
       hideBanners(true);
-      words = { spans: [], parts: [] };
       partIndex = 0;
       batch(() => {
         book.value = null;
@@ -610,11 +852,11 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       // The spans are replaced, so a focused word or a remembered tap would point at nothing.
       review.exit();
       lastTapped = null;
+      stopMarking();
       const { content } = mounted.view;
       content.lang = language;
       unwrapWords(content);
-      highlightWords(content, language, (word) => vocabulary.level(language, word));
-      divide();
+      markWords();
       void showBanners();
     },
 
@@ -646,12 +888,12 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
       await show(index, fragment ? { fragment } : 'top');
     },
 
-    async nextSection() {
-      await show(sectionWithWords(sectionIndex.value + 1, 1), 'top');
+    nextSection() {
+      return step(1);
     },
 
-    async previousSection() {
-      await show(sectionWithWords(sectionIndex.value - 1, -1), 'bottom');
+    previousSection() {
+      return step(-1);
     },
 
     async pageForward() {
@@ -679,21 +921,35 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     },
 
     async markSectionKnown() {
-      if (!mounted) return { previous: [], kept: 0 };
+      const nothing = { previous: [], kept: 0 };
+      if (!mounted) return nothing;
+      const token = navigation;
+      const stale = () => !mounted || token !== navigation;
+      await whenMarked();
+      if (stale()) return nothing;
       updatePart();
+      const spans = partSpans(partIndex);
+      const lang = language;
       const unknown = new Set<string>();
       const kept = new Set<string>();
-      for (const span of partSpans(partIndex)) {
-        const word = span.dataset.word;
-        if (!word || !isVocabularySpan(span)) continue;
-        const level = Number(span.dataset.level) || UNKNOWN;
-        // Only words never given a level: one at any of the reader's levels stays, even one shown as unknown.
-        if (level === UNKNOWN) unknown.add(word);
-        else if (level !== KNOWN) kept.add(word);
-      }
-      const previous = unknown.size === 0 ? [] : await vocabulary.set(language, [...unknown].map((word) => ({ word, level: KNOWN })));
+      const collect = (i: number) => {
+        for (const span of spans.slice(i * COLLECT_STEP, (i + 1) * COLLECT_STEP)) {
+          const word = span.dataset.word;
+          if (!word || !isVocabularySpan(span)) continue;
+          const level = Number(span.dataset.level) || UNKNOWN;
+          // Only words never given a level: one at any of the reader's levels stays, even one shown as unknown.
+          if (level === UNKNOWN) unknown.add(word);
+          else if (level !== KNOWN) kept.add(word);
+        }
+      };
+      const steps = Math.ceil(spans.length / COLLECT_STEP);
+      if (steps <= 1) collect(0);
+      else if (!(await runSliced(steps, collect, slices).done) || stale()) return nothing;
+      const previous = unknown.size === 0 ? [] : await vocabulary.set(lang, [...unknown].map((word) => ({ word, level: KNOWN })));
       return { previous, kept: kept.size };
     },
+
+    whenMarked,
 
     cycle(span) {
       return setLevel(span, nextLevel(levels(), Number(span.dataset.level) || 0));
@@ -719,12 +975,16 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
           ? await show(sectionWithWords(sectionIndex.value + 1, 1), 'top')
           : await show(sectionWithWords(sectionIndex.value - 1, -1), 'bottom');
       if (!shownNow || !mounted) return;
+      // Review walks every word of the new section: the marking is finished first.
+      settle();
       if (reviewFrom(dir === 1 ? 0 : words.parts.length - 1, dir)) crossed();
       else review.exit();
     },
 
     startReview() {
       if (!mounted) return false;
+      // Review walks every word of the part: the marking is finished first.
+      settle();
       // Start where the reader is: at the word they last tapped if it is still on screen, else at the first word on screen.
       // Review stays in the part (chapter) that holds that word, then goes on to the next (see reviewMove).
       const tapped = lastTapped && onScreen(lastTapped) ? lastTapped : null;
@@ -734,6 +994,8 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
     },
 
     wordBeside(from, dir) {
+      // The next word may not be marked yet: the marking is finished first.
+      settle();
       const at = words.spans.indexOf(from);
       if (at < 0) return null;
       const part = words.parts.length > 1 ? words.parts[partAt(words.parts, at)] : undefined;

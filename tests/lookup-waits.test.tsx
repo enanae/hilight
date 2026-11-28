@@ -1,0 +1,114 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DefinitionPopup, OFFLINE_MESSAGE } from '../src/app/components/DefinitionPopup';
+import { WordDetail } from '../src/app/components/vocab/WordDetail';
+import { definition, language, toasts } from '../src/app/state';
+import { forgetRemembered, isDefinitionCached } from '../src/dictionary/definition-memory';
+import { noteRequest, resetNetworkState } from '../src/dictionary/network';
+import type { DictionaryEntry } from '../src/types';
+import { putDefinition } from '../src/vocab/db';
+
+const ENTRY: DictionaryEntry = {
+  word: 'casa',
+  phonetic: '',
+  definitions: [
+    { partOfSpeech: 'Noun', text: 'house' },
+    { partOfSpeech: 'Noun', text: 'home' },
+  ],
+};
+
+beforeEach(() => {
+  definition.value = null;
+  toasts.value = [];
+  language.value = 'es';
+  forgetRemembered();
+  resetNetworkState();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+function open(word = 'casa') {
+  render(<DefinitionPopup />);
+  act(() => {
+    definition.value = { word, anchor: new DOMRect(20, 100, 40, 20), result: null };
+  });
+  return screen.getByRole('dialog');
+}
+
+describe('placeholders while a definition loads', () => {
+  it('reserve the room of a headword and three definition lines in the entry\'s own classes, and tell a screen reader', () => {
+    const popup = open();
+    const placeholder = popup.querySelector('.hl-popup-loading.hl-placeholder')!;
+    expect(placeholder).not.toBeNull();
+    expect(placeholder.querySelector('.hl-popup-word .hl-ph-line')).not.toBeNull();
+    expect(placeholder.querySelectorAll('ul.hl-popup-defs > li .hl-ph-line')).toHaveLength(3);
+    expect(placeholder.querySelector('.visually-hidden')?.textContent).toBe('Looking up…');
+  });
+
+  it('are not shown for an entry this session has already read from the cache', async () => {
+    await putDefinition('es', 'casa', 'wiktionary:2', ENTRY);
+    expect(await isDefinitionCached('es', 'casa')).toBe(true);
+    const popup = open();
+    expect(popup.querySelector('.hl-ph-line')).toBeNull();
+    expect(popup.textContent).toContain('house');
+  });
+
+  it('take the vocabulary detail\'s room too, and are skipped there for a remembered entry', async () => {
+    const { container, unmount } = render(<WordDetail language="es" word="nube" book={null} hasLemma onLemma={() => {}} />);
+    expect(container.querySelector('.vb-detail-placeholder .hl-ph-line')).not.toBeNull();
+    expect(container.textContent).toContain('Loading definition…');
+    unmount();
+    await putDefinition('es', 'casa', 'wiktionary:2', ENTRY);
+    await isDefinitionCached('es', 'casa');
+    const shown = render(<WordDetail language="es" word="casa" book={null} hasLemma onLemma={() => {}} />);
+    expect(shown.container.querySelector('.hl-ph-line')).toBeNull();
+    expect(shown.container.textContent).toContain('house');
+  });
+});
+
+describe('a slow lookup', () => {
+  it('says so after 5 s and offers to keep waiting or stop; Stop shows the slow-answer message with Try again', () => {
+    vi.useFakeTimers();
+    const popup = open();
+    act(() => void vi.advanceTimersByTime(4900));
+    expect(popup.textContent).not.toContain('slow to answer');
+    act(() => void vi.advanceTimersByTime(200));
+    expect(popup.textContent).toContain('The dictionary is slow to answer.');
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(definition.value?.result).toEqual({ ok: false, reason: 'timeout' });
+    expect(popup.textContent).toContain('taking too long');
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+  });
+
+  it('Keep waiting hides the message and keeps the placeholders', () => {
+    vi.useFakeTimers();
+    const popup = open();
+    act(() => void vi.advanceTimersByTime(5000));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep waiting' }));
+    expect(popup.textContent).not.toContain('slow to answer');
+    expect(popup.querySelector('.hl-ph-line')).not.toBeNull();
+    act(() => void vi.advanceTimersByTime(10_000));
+    expect(popup.textContent).not.toContain('slow to answer');
+  });
+});
+
+describe('offline', () => {
+  it('is said once per offline period, and the notice goes when the connection is back', () => {
+    render(<DefinitionPopup />);
+    act(() => noteRequest('unreachable'));
+    act(() => noteRequest('unreachable'));
+    act(() => noteRequest('unreachable'));
+    expect(toasts.value.filter((t) => t.message === OFFLINE_MESSAGE)).toHaveLength(1);
+    act(() => noteRequest('answered'));
+    expect(toasts.value.filter((t) => t.message === OFFLINE_MESSAGE)).toHaveLength(0);
+    // A new offline period says it again, once.
+    act(() => void window.dispatchEvent(new Event('offline')));
+    act(() => noteRequest('unreachable'));
+    expect(toasts.value.filter((t) => t.message === OFFLINE_MESSAGE)).toHaveLength(1);
+    act(() => void window.dispatchEvent(new Event('online')));
+    expect(toasts.value).toHaveLength(0);
+  });
+});

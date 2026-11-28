@@ -1,0 +1,289 @@
+import { describe, expect, it } from 'vitest';
+import {
+  connectionKnowledge,
+  createFetchAhead,
+  fetchAheadAllowed,
+  type FetchAheadConditions,
+  type FetchAheadOptions,
+  type LookupOutcome,
+} from '../src/dictionary/fetch-ahead';
+
+/** A clock whose time moves only when told; timers run in order as it passes them. */
+function fakeClock() {
+  let now = 0;
+  let id = 0;
+  const timers = new Map<number, { at: number; run: () => void }>();
+  return {
+    now: () => now,
+    setTimeout(run: () => void, ms: number) {
+      timers.set(++id, { at: now + ms, run });
+      return id;
+    },
+    clearTimeout(timer: unknown) {
+      timers.delete(timer as number);
+    },
+    async advance(ms: number) {
+      const end = now + ms;
+      for (;;) {
+        const due = [...timers.entries()].filter(([, t]) => t.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
+        if (!due) break;
+        timers.delete(due[0]);
+        now = due[1].at;
+        due[1].run();
+        await settle();
+      }
+      now = end;
+      await settle();
+    },
+  };
+}
+
+/** Let promise callbacks run. */
+async function settle(): Promise<void> {
+  for (let i = 0; i < 20; i++) await Promise.resolve();
+}
+
+/** A page of words, a cache, and lookups that answer when the test says. */
+function setup(words: string[], options: Partial<FetchAheadOptions> = {}, { cached = [] as string[], requestsPerLookup = 1 } = {}) {
+  const clock = fakeClock();
+  const conditions: FetchAheadConditions = { allowed: true, online: true, hidden: false, saveData: false, foreground: false };
+  const cache = new Set(cached);
+  const started: string[] = [];
+  const pending = new Map<string, { answer: (o: LookupOutcome) => void; signal: AbortSignal }>();
+  let onScreen = [...words];
+  const fetchAhead = createFetchAhead(
+    {
+      clock,
+      words: () => onScreen,
+      isCached: async (word) => cache.has(word),
+      lookup: (word, signal, onRequest) => {
+        started.push(word);
+        for (let i = 0; i < requestsPerLookup; i++) onRequest();
+        return new Promise<LookupOutcome>((resolve) => {
+          pending.set(word, {
+            answer: (outcome) => {
+              pending.delete(word);
+              if (outcome === 'found') cache.add(word);
+              resolve(outcome);
+            },
+            signal,
+          });
+        });
+      },
+      conditions: () => conditions,
+    },
+    options,
+  );
+  return {
+    clock,
+    conditions,
+    fetchAhead,
+    started,
+    pending,
+    setWords: (next: string[]) => (onScreen = next),
+    async answerAll(outcome: LookupOutcome = 'found') {
+      for (const p of [...pending.values()]) p.answer(outcome);
+      await settle();
+    },
+  };
+}
+
+const WORDS = Array.from({ length: 20 }, (_, i) => `w${i}`);
+
+describe('fetch-ahead', () => {
+  it('starts only after the page has been still for 1.5 s, in reading order, two at a time', async () => {
+    const t = setup(WORDS);
+    t.fetchAhead.moved();
+    await t.clock.advance(1400);
+    expect(t.started).toEqual([]);
+    await t.clock.advance(100);
+    expect(t.started).toEqual(['w0', 'w1']);
+    expect(t.fetchAhead.stats().running).toBe(2);
+    t.pending.get('w0')!.answer('found');
+    await settle();
+    expect(t.started).toEqual(['w0', 'w1', 'w2']);
+    expect(t.fetchAhead.stats().peak).toBe(2);
+  });
+
+  it('never runs more than two lookups at once over a whole page', async () => {
+    const t = setup(WORDS);
+    t.fetchAhead.moved();
+    await t.clock.advance(1500);
+    for (let i = 0; i < 10; i++) {
+      expect(t.fetchAhead.stats().running).toBeLessThanOrEqual(2);
+      await t.answerAll();
+    }
+    expect(t.fetchAhead.stats().peak).toBe(2);
+  });
+
+  it('skips cached words and words already missed this session', async () => {
+    const t = setup(['a', 'b', 'c', 'd'], {}, { cached: ['a', 'c'] });
+    t.fetchAhead.moved();
+    await t.clock.advance(1500);
+    expect(t.started).toEqual(['b', 'd']);
+    t.pending.get('b')!.answer('missing');
+    t.pending.get('d')!.answer('found');
+    await settle();
+    // Back on the same words later: nothing is asked again.
+    t.fetchAhead.moved();
+    await t.clock.advance(1500);
+    expect(t.started).toEqual(['b', 'd']);
+  });
+
+  it('pauses while the reader scrolls, and starts again 1.5 s after the last movement', async () => {
+    const t = setup(WORDS);
+    t.fetchAhead.moved();
+    await t.clock.advance(1000);
+    t.fetchAhead.moved();
+    await t.clock.advance(1000);
+    t.fetchAhead.moved();
+    await t.clock.advance(1000);
+    expect(t.started).toEqual([]);
+    await t.clock.advance(500);
+    expect(t.started).toEqual(['w0', 'w1']);
+    // A scroll while two run: they finish, nothing new starts until still again.
+    t.fetchAhead.moved();
+    await t.answerAll();
+    expect(t.started).toEqual(['w0', 'w1']);
+    await t.clock.advance(1500);
+    expect(t.started).toEqual(['w0', 'w1', 'w2', 'w3']);
+  });
+
+  it('gives way to the reader\'s own lookup: cancels its lookups and starts none while it runs', async () => {
+    const t = setup(WORDS);
+    t.fetchAhead.moved();
+    await t.clock.advance(1500);
+    const first = t.pending.get('w0')!;
+    t.conditions.foreground = true;
+    t.fetchAhead.check();
+    await settle();
+    expect(first.signal.aborted).toBe(true);
+    expect(t.fetchAhead.stats().running).toBe(0);
+    await t.clock.advance(5000);
+    expect(t.started).toEqual(['w0', 'w1']);
+    t.conditions.foreground = false;
+    t.fetchAhead.check();
+    await settle();
+    // The cancelled words are taken up again.
+    expect(t.started).toEqual(['w0', 'w1', 'w0', 'w1']);
+  });
+
+  it('starts nothing while the tab is hidden, offline, with data saver on, or when the setting does not allow it', async () => {
+    for (const blocked of ['hidden', 'online', 'saveData', 'allowed'] as const) {
+      const t = setup(WORDS);
+      if (blocked === 'online' || blocked === 'allowed') t.conditions[blocked] = false;
+      else t.conditions[blocked] = true;
+      t.fetchAhead.moved();
+      await t.clock.advance(10_000);
+      expect(t.started, blocked).toEqual([]);
+      if (blocked === 'online' || blocked === 'allowed') t.conditions[blocked] = true;
+      else t.conditions[blocked] = false;
+      t.fetchAhead.check();
+      await settle();
+      expect(t.started, blocked).toEqual(['w0', 'w1']);
+    }
+  });
+
+  it('cancels its lookups on a chapter change and waits for the new page to be still', async () => {
+    const t = setup(WORDS);
+    t.fetchAhead.moved();
+    await t.clock.advance(1500);
+    const running = [...t.pending.values()];
+    t.setWords(['x0', 'x1', 'x2']);
+    t.fetchAhead.chapterChanged();
+    await settle();
+    expect(running.every((p) => p.signal.aborted)).toBe(true);
+    await t.clock.advance(1499);
+    expect(t.started).toEqual(['w0', 'w1']);
+    await t.clock.advance(1);
+    expect(t.started).toEqual(['w0', 'w1', 'x0', 'x1']);
+  });
+
+  it('looks up at most 12 words per page', async () => {
+    const t = setup(WORDS);
+    t.fetchAhead.moved();
+    await t.clock.advance(1500);
+    for (let i = 0; i < 12; i++) await t.answerAll();
+    expect(t.started).toHaveLength(12);
+    // A new page (after a scroll) has its own 12.
+    t.fetchAhead.moved();
+    await t.clock.advance(1500);
+    for (let i = 0; i < 12; i++) await t.answerAll();
+    expect(t.started).toHaveLength(20);
+  });
+
+  it('stops at 300 requests in the session', async () => {
+    const many = Array.from({ length: 400 }, (_, i) => `m${i}`);
+    const t = setup(many, { perPage: 1000 }, { requestsPerLookup: 3 });
+    t.fetchAhead.moved();
+    await t.clock.advance(1500);
+    for (let i = 0; i < 200; i++) await t.answerAll();
+    // A lookup that is running when the count is reached may add its requests beyond it; here each sends its three at once.
+    expect(t.fetchAhead.stats().requests).toBe(300);
+    expect(t.started.length).toBe(100);
+    t.fetchAhead.moved();
+    await t.clock.advance(60_000);
+    expect(t.started.length).toBe(100);
+  });
+
+  it('pauses 60 s after a failed lookup (no connection, or too many requests)', async () => {
+    const t = setup(WORDS);
+    t.fetchAhead.moved();
+    await t.clock.advance(1500);
+    t.pending.get('w0')!.answer('failed');
+    t.pending.get('w1')!.answer('found');
+    await settle();
+    expect(t.started).toEqual(['w0', 'w1']);
+    await t.clock.advance(59_999);
+    expect(t.started).toEqual(['w0', 'w1']);
+    await t.clock.advance(1);
+    // The failed word is tried again.
+    expect(t.started).toEqual(['w0', 'w1', 'w0', 'w2']);
+  });
+
+  it('picks up words marked after the page settled when asked to check again', async () => {
+    const t = setup(['a']);
+    t.fetchAhead.moved();
+    await t.clock.advance(1500);
+    await t.answerAll();
+    expect(t.started).toEqual(['a']);
+    t.setWords(['a', 'b', 'c']);
+    t.fetchAhead.check();
+    await settle();
+    expect(t.started).toEqual(['a', 'b', 'c']);
+  });
+
+  it('does nothing after stop', async () => {
+    const t = setup(WORDS);
+    t.fetchAhead.moved();
+    await t.clock.advance(1500);
+    const running = [...t.pending.values()];
+    t.fetchAhead.stop();
+    expect(running.every((p) => p.signal.aborted)).toBe(true);
+    t.fetchAhead.moved();
+    await t.clock.advance(5000);
+    expect(t.started).toEqual(['w0', 'w1']);
+  });
+});
+
+describe('the "Look up words ahead" setting', () => {
+  it('Off never, Always always', () => {
+    expect(fetchAheadAllowed('off', { type: 'wifi' })).toBe(false);
+    expect(fetchAheadAllowed('always', { type: 'cellular' })).toBe(true);
+  });
+
+  it('On Wi-Fi follows the kind of connection where the browser gives it', () => {
+    expect(fetchAheadAllowed('wifi', { type: 'wifi' })).toBe(true);
+    expect(fetchAheadAllowed('wifi', { type: 'ethernet' })).toBe(true);
+    expect(fetchAheadAllowed('wifi', { type: 'cellular', effectiveType: '4g' })).toBe(false);
+  });
+
+  it('On Wi-Fi follows the speed where only that is given, and is Always where nothing is', () => {
+    expect(connectionKnowledge({ effectiveType: '4g' })).toBe('speed');
+    expect(fetchAheadAllowed('wifi', { effectiveType: '4g' })).toBe(true);
+    expect(fetchAheadAllowed('wifi', { effectiveType: '3g' })).toBe(false);
+    expect(connectionKnowledge(undefined)).toBe('none');
+    expect(connectionKnowledge({ type: 'unknown' })).toBe('none');
+    expect(fetchAheadAllowed('wifi', undefined)).toBe(true);
+  });
+});

@@ -56,7 +56,8 @@ const PAGE_HELPERS = `(() => {
       return buttons.find((b) => label(b) === name) ?? (partial ? buttons.find((b) => label(b).includes(name)) : null) ?? null;
     },
     popup: () => document.querySelector('.hl-popup[role="dialog"]'),
-    busy: () => document.querySelector('.hl-loading-overlay.visible') !== null,
+    /** A section or a book is loading, or the shown section's words are still being marked. */
+    busy: () => document.querySelector('[data-hl-busy]') !== null,
   };
   Object.defineProperty(window, '__e2e', { value: h, configurable: true });
 })();`;

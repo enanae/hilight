@@ -154,6 +154,8 @@ const CATALOG = [
   ['start-vocab', 'start-vocab', BOTH, 'The vocabulary panel opened from the start screen, no book open.'],
   ['start-practice', 'start-practice', BOTH, 'Practice opened from the start screen, no book open.'],
   ['popup-keys', 'popup-keys', BOTH, 'The definition popup after a key for the next word (desktop: N, the next word below the screen) or the previous one (phone: P, above it): the line saying so, and on desktop the key hint.'],
+  ['popup-loading', 'popup-loading', BOTH, 'The definition popup while its lookup runs: grey bars in the room of a typical entry.'],
+  ['popup-loading-large', 'popup-loading-large', ['phone'], "The same on a phone at the sheet's large height."],
 ];
 const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
 
@@ -529,6 +531,33 @@ const SCENES = [
         });
         await ctx.capture('popup-fix', { note: `"${name}"${inside ? '' : '; the popup reaches past the edge of the screen'}` });
       } else ctx.skip('popup-fix', 'no popup for a name was reached');
+      await closePopup(page);
+    },
+  },
+  {
+    // The popup while its lookup runs (sprint 23): grey bars in the room of a typical entry. The dictionary's answers are
+    // held back in the page, so the popup stays waiting; on a phone also at the sheet's large height.
+    name: 'popup-loading',
+    keys: ['popup-loading', 'popup-loading-large'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await page.evaluate(() => {
+        const orig = window.fetch.bind(window);
+        window.fetch = (input, init) => (String(input?.url ?? input).includes('wiktionary.org') ? new Promise(() => {}) : orig(input, init));
+      });
+      const word = await firstPresent(page, ['mano', 'puerta', 'noche', 'calle', 'casa']);
+      const rect = await page.wordRect(word, 0, { scroll: true });
+      await pause(page, 200);
+      const fresh = await page.wordRect(word, 0);
+      await page.longPress(fresh.x, fresh.y);
+      await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-ph-line') !== null, { message: 'the placeholders' });
+      await pause(page, 600);
+      await ctx.capture('popup-loading', { note: `"${word}" (rect ${Math.round(rect.y)})` });
+      if (await page.evaluate(() => document.querySelector('.hl-popup-handle') !== null)) {
+        await page.clickButton('Expand definition', { within: '.hl-popup' });
+        await pause(page, 500);
+        await ctx.capture('popup-loading-large', { note: `"${word}", the sheet's large height` });
+      } else ctx.skip('popup-loading-large', 'the card has one height');
       await closePopup(page);
     },
   },

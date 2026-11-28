@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeLanguage, closeBook, markChapterKnown, reader } from '../src/app/actions';
+import { changeLanguage, closeBook, MARKING_KNOWN_NOTICE, markChapterKnown, reader } from '../src/app/actions';
 import { language, toasts } from '../src/app/state';
 import { vocabulary } from '../src/vocab/vocabulary';
 
@@ -73,6 +73,37 @@ describe('markChapterKnown', () => {
     await changeLanguage('fr');
     expect(message()).toBeUndefined();
     language.value = 'en';
+  });
+
+  it('ignores a second press while the first is working, and takes a press after it ends', async () => {
+    let finish!: (value: { previous: { word: string; level: 0 }[]; kept: number }) => void;
+    mark.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const first = markChapterKnown();
+    const second = markChapterKnown();
+    expect(second).toBe(first);
+    expect(mark).toHaveBeenCalledTimes(1);
+    finish({ previous: [{ word: 'a', level: 0 }], kept: 0 });
+    await first;
+    mark.mockResolvedValue({ previous: [], kept: 0 });
+    await markChapterKnown();
+    expect(mark).toHaveBeenCalledTimes(2);
+  });
+
+  it('says it is working when the work takes a while, and takes the message away when it ends', async () => {
+    vi.useFakeTimers();
+    try {
+      let finish!: (value: { previous: { word: string; level: 0 }[]; kept: number }) => void;
+      mark.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+      const run = markChapterKnown();
+      expect(toasts.value).toEqual([]);
+      vi.advanceTimersByTime(100);
+      expect(toasts.value.map((t) => t.message)).toEqual([MARKING_KNOWN_NOTICE]);
+      finish({ previous: [{ word: 'a', level: 0 }], kept: 0 });
+      await run;
+      expect(toasts.value.map((t) => t.message)).toEqual(['Marked 1 word as known']);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows nothing when no word changed', async () => {

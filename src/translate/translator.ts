@@ -77,8 +77,21 @@ export async function removeTranslationData(): Promise<void> {
 
 /** One translator per language pair, kept for the page's life. */
 const translators = new Map<string, Promise<BrowserTranslator>>();
-/** Sentences already translated, by pair and text. */
+/** Sentences already translated, by pair and text, for the page's life: opening the same sentence again translates nothing. */
 const translated = new Map<string, string>();
+/** The most sentences kept; the one used longest ago goes first. */
+const TRANSLATED_MAX = 200;
+
+function keep(key: string, result: string): void {
+  translated.delete(key);
+  translated.set(key, result);
+  if (translated.size > TRANSLATED_MAX) translated.delete(translated.keys().next().value!);
+}
+
+/** How many translated sentences are kept, for tests. */
+export function translatedCount(): number {
+  return translated.size;
+}
 
 /**
  * Translate a text, by the first route of translationSupport that can.
@@ -90,11 +103,14 @@ export async function translate(text: string, from: string, to: string, onProgre
   const pair = `${code(from)}>${code(to)}`;
   const key = `${pair}\n${text}`;
   const known = translated.get(key);
-  if (known !== undefined) return known;
+  if (known !== undefined) {
+    keep(key, known);
+    return known;
+  }
   if ((await browserSupport(from, to)) === 'none') {
     if (!modelBase()) throw new Error('This browser has no translator for this pair');
     const result = await (await onDevice()).translateOnDevice(text, from, to, onProgress);
-    translated.set(key, result);
+    keep(key, result);
     return result;
   }
   const api = browserTranslator()!;
@@ -112,7 +128,7 @@ export async function translate(text: string, from: string, to: string, onProgre
     translator.catch(() => translators.delete(pair));
   }
   const result = await (await translator).translate(text);
-  translated.set(key, result);
+  keep(key, result);
   return result;
 }
 

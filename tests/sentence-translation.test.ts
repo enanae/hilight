@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { markSentence, sentenceAround } from '../src/app/sentence';
 import { highlightWords } from '../src/reader/highlighter';
-import { targetLanguage, translate, translationLink, translationSupport } from '../src/translate/translator';
+import { targetLanguage, translate, translatedCount, translationLink, translationSupport } from '../src/translate/translator';
 
 function page(html: string): HTMLElement {
   const root = document.createElement('div');
@@ -70,6 +70,19 @@ describe('the browser translator', () => {
     expect(progress).toEqual([0.5]);
     expect(create).toHaveBeenCalledOnce();
     expect(translateOnce).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps at most 200 translated sentences, dropping the one used longest ago', async () => {
+    const translateOnce = vi.fn(async (text: string) => `EN(${text})`);
+    vi.stubGlobal('Translator', { availability: async () => 'available', create: async () => ({ translate: translateOnce }) });
+    for (let i = 0; i < 205; i++) await translate(`Frase ${i}.`, 'es', 'it');
+    expect(translatedCount()).toBeLessThanOrEqual(200);
+    translateOnce.mockClear();
+    // The last one is kept; the first was dropped and is translated again.
+    await translate('Frase 204.', 'es', 'it');
+    expect(translateOnce).not.toHaveBeenCalled();
+    await translate('Frase 0.', 'es', 'it');
+    expect(translateOnce).toHaveBeenCalledOnce();
   });
 
   it('rejects without a translator', async () => {

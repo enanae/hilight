@@ -29,6 +29,27 @@
 </head>
 <body>
   <div id="app"></div>
+  <!-- The page's frame until the app's script has run (style.css, "Frame before the script"): the start
+       screen's header, or, when a book was open at the end of the last visit, the reading screen with
+       that book's title. The script under it picks which; src/app/opening.ts keeps the title. -->
+  <div id="boot-frame" aria-hidden="true">
+    <div class="app-header boot-header"><span class="logo">hilight</span></div>
+    <div class="boot-book">
+      <div class="boot-toolbar"><span class="boot-title"></span></div>
+      <div class="boot-page"><p class="hl-opening-title boot-title"></p><p class="hl-loading-step">Unpacking the book…</p></div>
+      <div class="boot-bottom"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var title = null;
+      try { title = localStorage.getItem('hilight-last-title'); } catch (e) {}
+      if (title === null) return;
+      document.documentElement.setAttribute('data-boot', 'book');
+      var places = document.querySelectorAll('#boot-frame .boot-title');
+      for (var i = 0; i < places.length; i++) places[i].textContent = title;
+    })();
+  </script>
   <noscript>
     <p style="padding:2em;font-family:sans-serif">hilight needs JavaScript enabled in your browser to run.</p>
   </noscript>

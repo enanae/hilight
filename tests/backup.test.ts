@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { BackupError, describeRestore, makeBackup, restoreBackup } from '../src/app/backup';
 import { correctionList, corrections } from '../src/app/corrections';
 import { FONT_SIZE, fontSize, justify, language, lineSpacing, markUnknown, theme, toolbarBottom, verticalText } from '../src/app/state';
+import { fetchAheadSetting } from '../src/dictionary/settings';
 import { putLemmas } from '../src/vocab/db';
 import { vocabulary } from '../src/vocab/vocabulary';
 
@@ -185,6 +186,17 @@ describe('a backup', () => {
     expect(localStorage.getItem('hilight-vertical')).toBeNull();
     expect(localStorage.getItem('hilight-theme')).toBeNull();
     expect(localStorage.length).toBe(2);
+  });
+
+  it('keeps and restores the "Look up words ahead" setting, and ignores a value it does not know', async () => {
+    localStorage.setItem('hilight-fetch-ahead', 'always');
+    expect((await makeBackup()).settings.fetchAhead).toBe('always');
+    fetchAheadSetting.value = 'wifi';
+    await restoreBackup({ app: 'hilight', backup: 1, words: [], settings: { fetchAhead: 'off' } });
+    expect(fetchAheadSetting.value).toBe('off');
+    expect(localStorage.getItem('hilight-fetch-ahead')).toBe('off');
+    await restoreBackup({ app: 'hilight', backup: 1, words: [], settings: { fetchAhead: 'sometimes' } });
+    expect(fetchAheadSetting.value).toBe('off');
   });
 
   it('clamps a font size from a file to the allowed range', async () => {

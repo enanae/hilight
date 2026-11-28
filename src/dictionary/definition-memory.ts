@@ -1,0 +1,91 @@
+/**
+ * What this session knows about definitions without waiting: entries read
+ * from the cache (IndexedDB) or looked up, kept in memory so that a popup can
+ * show a cached entry in its first frame; and how many lookups the reader
+ * asked for are running, so that fetch-ahead.ts gives way to them. Apart from
+ * lookup.ts so that the components and fetch-ahead can use it while tests
+ * replace lookupWord.
+ */
+import type { DictionaryEntry } from '../types';
+import { getDefinition } from '../vocab/db';
+import { getDictionarySetting } from './settings';
+
+/** The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, so entries cached in the old shape are fetched again. */
+export const WIKTIONARY_SOURCE = 'wiktionary:2';
+
+/** Where a language's definitions come from: the cache's source key, and the custom address when there is one. */
+export function sourceOf(language: string): { source: string; template: string | null } {
+  const custom = getDictionarySetting(language);
+  return { source: custom ? `custom:${custom.customUrl}` : WIKTIONARY_SOURCE, template: custom?.customUrl ?? null };
+}
+
+/** The cached entry of a word from IndexedDB, or null; a storage failure counts as not cached. */
+export async function cachedEntry(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
+  try {
+    return await getDefinition(language, word, source);
+  } catch {
+    return null;
+  }
+}
+
+/** How many entries the memory keeps; the one used longest ago goes first. */
+const REMEMBERED_MAX = 1000;
+const remembered = new Map<string, DictionaryEntry>();
+
+export const memoryKey = (source: string, language: string, word: string) => `${source}\n${language}\n${word}`;
+
+export function remembers(key: string): DictionaryEntry | null {
+  return remembered.get(key) ?? null;
+}
+
+export function remember(key: string, entry: DictionaryEntry): void {
+  remembered.delete(key);
+  remembered.set(key, entry);
+  if (remembered.size > REMEMBERED_MAX) remembered.delete(remembered.keys().next().value!);
+}
+
+/**
+ * The cached entry of a word if this session has already read or stored it,
+ * without waiting: what lookupWord would return from its cache. Null when
+ * the session has not seen it (it may still be in IndexedDB).
+ */
+export function peekDefinition(language: string, word: string): DictionaryEntry | null {
+  return remembers(memoryKey(sourceOf(language).source, language, word));
+}
+
+/** Whether the word's entry is cached; a cached entry is also put in memory, so that peekDefinition finds it. */
+export async function isDefinitionCached(language: string, word: string): Promise<boolean> {
+  const { source } = sourceOf(language);
+  const key = memoryKey(source, language, word);
+  if (remembered.has(key)) return true;
+  const hit = await cachedEntry(language, word, source);
+  if (hit) remember(key, hit);
+  return hit !== null;
+}
+
+/** Forget the memory of definitions, for tests. */
+export function forgetRemembered(): void {
+  remembered.clear();
+}
+
+/** Lookups running that the reader asked for (not fetch-ahead's), and who wants to hear when that number changes. */
+let foreground = 0;
+const foregroundListeners = new Set<(running: number) => void>();
+
+export function changeForeground(by: 1 | -1): void {
+  foreground += by;
+  for (const listener of [...foregroundListeners]) listener(foreground);
+}
+
+/** How many lookups the reader asked for are running (popup, vocabulary detail, practice card). */
+export function foregroundLookups(): number {
+  return foreground;
+}
+
+/** Hear when a lookup the reader asked for starts or ends. */
+export function onForegroundLookups(listener: (running: number) => void): () => void {
+  foregroundListeners.add(listener);
+  return () => {
+    foregroundListeners.delete(listener);
+  };
+}

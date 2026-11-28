@@ -264,6 +264,11 @@
     color: var(--text);
   }
 }
+/* Pressed, and while the section it leads to loads (reader.ts sets aria-busy). */
+.hl-banner:active,
+.hl-banner[aria-busy='true'] {
+  color: var(--accent);
+}
 /* Below the start row the text starts at once: with the heading's own
    space above it, about 48 px between the row and the heading. */
 :host(:not([data-writing='vertical-rl'])) .hl-banner-row-start:not([hidden]) + .book-content {

@@ -8,6 +8,7 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { peekDefinition } from '../../dictionary/definition-memory';
 import { lookupWord } from '../../dictionary/lookup';
 import { partOfSpeechLabel } from '../../dictionary/wiktionary';
 import { displayLevel, readerLevels } from '../../levels/config';
@@ -92,7 +93,9 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
   // A card's definition is looked up when it comes, and the next card's ahead of it.
   function look(target: string | undefined, fresh = false): void {
     if (target === undefined || (!fresh && lookups.current.has(target))) return;
-    lookups.current.set(target, null);
+    // An entry this session already has in memory is there at once, without placeholders.
+    const entry = fresh ? null : peekDefinition(lang, target);
+    lookups.current.set(target, entry ? { ok: true, entry } : null);
     setLooked((n) => n + 1);
     void lookupWord(lang, target, { fresh }).then((result) => {
       lookups.current.set(target, result);
@@ -273,7 +276,7 @@ function Card(props: {
   );
   const definitions =
     result === null ? (
-      <p class="practice-note">Looking up…</p>
+      <CardPlaceholder />
     ) : result.ok ? (
       <CardDefinitions entry={result.entry} hide={hidden ? [word, result.entry.word, result.entry.lemma ?? ''] : []} />
     ) : (
@@ -369,6 +372,22 @@ function withHidden(text: string, hide: string[]): JSX.Element | string {
         ),
       )}
     </>
+  );
+}
+
+/** The room of a typical card's definitions, as grey bars (style.css, .hl-ph-line); a screen reader hears "Looking up". */
+function CardPlaceholder() {
+  return (
+    <div class="practice-defs hl-placeholder">
+      <span class="visually-hidden">Looking up…</span>
+      <ul class="hl-popup-defs hl-ph-list" aria-hidden="true">
+        {['90%', '75%', '55%'].map((width) => (
+          <li key={width}>
+            <span class="hl-ph-line" style={{ width }} />
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

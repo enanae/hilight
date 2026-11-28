@@ -2120,6 +2120,23 @@ Missing and still to be written when built: a control in Settings for removing t
 | Mark word, then the next word | Help row for Shift with a digit. |
 | Close the definition | Help row for Escape. |
 
+### Waiting and loading (sprint 23)
+
+| Text | Job |
+|---|---|
+| Unpacking the book… | Step shown while a book file is opened; also in the frame the page shows before the app has started. |
+| Reading the chapter… | Step while the chapter to show is read. |
+| Marking words… | Label by the progress line while a long chapter's words are marked. |
+| Marking words as known… | Message when Mark known takes more than a moment. |
+| The dictionary is slow to answer. | Line in the popup after five seconds without an answer. |
+| Keep waiting / Stop | The two buttons under it. |
+| You are offline. Reading and marking still work, and so do definitions you have looked up before and practice with those words. | Notice shown once each time the connection is lost. |
+| Looking up… / Loading definition… / Loading… | Now read only by screen readers, behind the grey placeholder lines. |
+| Look up words ahead: Off / On Wi-Fi / Always | Setting under Dictionary. |
+| Looks up a few unknown words on the page before you ask, so their definitions open at once. Not with data saver on. | Its hint. |
+| This browser tells only how fast the connection is, so On Wi-Fi means on a fast connection. | Added to the hint where that is the case. |
+| This browser does not tell how it is connected, so On Wi-Fi works as Always. | Added to the hint where that is the case. |
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

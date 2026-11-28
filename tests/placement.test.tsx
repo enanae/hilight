@@ -7,6 +7,7 @@
  */
 import type { Signal } from '@preact/signals';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
+import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
 import { reader } from '../src/app/actions';
@@ -193,7 +194,7 @@ describe('the book language', () => {
     book.value = fakeBook;
     render(<App />);
     await act(() => void (modal.value = 'settings'));
-    const dialog = await screen.findByRole('dialog', { name: 'Settings' });
+    const dialog = await findDialog('Settings');
     const first = dialog.querySelector('.settings-section h3');
     expect(first?.textContent).toBe('This book');
     expect(within(dialog).getByRole('combobox', { name: 'Book language' })).toBeTruthy();
@@ -202,7 +203,7 @@ describe('the book language', () => {
   it('is "Default language", not first, with no book open', async () => {
     render(<App />);
     await act(() => void (modal.value = 'settings'));
-    const dialog = await screen.findByRole('dialog', { name: 'Settings' });
+    const dialog = await findDialog('Settings');
     const headings = [...dialog.querySelectorAll('.settings-section h3')].map((h) => h.textContent);
     expect(headings).not.toContain('This book');
     expect(headings).toContain('Default language');
@@ -241,7 +242,7 @@ describe('practice settings from the practice dialog', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Practice settings' }));
     expect(modal.value).toBe('settings');
     expect(settingsFromPractice.value).toBe(true);
-    const dialog = await screen.findByRole('dialog', { name: 'Settings' });
+    const dialog = await findDialog('Settings');
     await act(() => void fireEvent.click(within(dialog).getByRole('button', { name: 'Close' })));
     expect(modal.value).toBe('practice');
     expect(settingsFromPractice.value).toBe(false);

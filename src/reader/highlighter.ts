@@ -3,7 +3,7 @@
  * normalised form and its level. The stylesheet colours a span by its
  * data-level attribute alone.
  */
-import { NOT_TEXT, textRuns } from '../text/blocks';
+import { NOT_TEXT, textRuns, type TextRun } from '../text/blocks';
 import { tokenize, wordKey } from '../text/tokenizer';
 import type { Level, WordLevel } from '../types';
 
@@ -23,55 +23,65 @@ const SKIPPED = `${NOT_TEXT}, .hl-word`;
  * piece of a grammar word (Token.isGrammar) data-grammar.
  */
 export function highlightWords(root: ParentNode, language: string, levelOf: (word: string) => Level): void {
-  const doc = (root as Node).ownerDocument ?? (root as Document);
-  for (const run of textRuns(root as Node, SKIPPED)) {
-    // What each text node becomes: plain strings and word spans, in order.
-    const pieces: (string | HTMLElement)[][] = run.nodes.map(() => []);
-    let position = 0;
-    let n = 0;
-    for (const token of tokenize(run.text, language)) {
-      const word = token.isWord ? wordKey(token, language) : '';
-      const end = position + token.text.length;
-      let first = true;
-      while (position < end) {
-        while (n < run.nodes.length && run.offsets[n]! + run.nodes[n]!.data.length <= position) n++;
-        const nodeStart = run.offsets[n];
-        if (nodeStart === undefined) break;
-        if (nodeStart > position) {
-          // A space that stands for a <br> or a piece of code: it belongs to no node.
-          position = Math.min(end, nodeStart);
-          continue;
-        }
-        const sliceEnd = Math.min(end, nodeStart + run.nodes[n]!.data.length);
-        const text = run.text.slice(position, sliceEnd);
-        if (word) {
-          const span = doc.createElement('span');
-          span.className = 'hl-word';
-          span.dataset.word = word;
-          span.dataset.level = String(levelOf(word));
-          if (token.isName) span.dataset.name = '';
-          if (token.isGrammar) span.dataset.grammar = '';
-          if (!first) span.dataset.cont = '';
-          else {
-            if (token.reading) span.dataset.reading = token.reading;
-            if (token.gloss) span.dataset.gloss = token.gloss;
-            if (token.lookup) span.dataset.lookup = token.lookup;
-            if (token.parts && token.parts.length > 1) span.dataset.parts = token.parts.join(' ');
-          }
-          span.textContent = text;
-          pieces[n]!.push(span);
-          first = false;
-        } else {
-          pieces[n]!.push(text);
-        }
-        position = sliceEnd;
+  for (const run of wordRuns(root)) markRun(run, language, levelOf);
+}
+
+/** The blocks of text under root whose words highlightWords wraps, in document order; each can be marked on its own (markRun). */
+export function wordRuns(root: ParentNode): TextRun[] {
+  return textRuns(root as Node, SKIPPED);
+}
+
+/** Wrap the words of one block of text (see highlightWords), telling onSpan of each span made. A run whose nodes left the tree is skipped. */
+export function markRun(run: TextRun, language: string, levelOf: (word: string) => Level, onSpan?: (span: HTMLElement) => void): void {
+  const doc = run.nodes[0]?.ownerDocument;
+  if (!doc || !run.nodes[0]!.parentNode) return;
+  // What each text node becomes: plain strings and word spans, in order.
+  const pieces: (string | HTMLElement)[][] = run.nodes.map(() => []);
+  let position = 0;
+  let n = 0;
+  for (const token of tokenize(run.text, language)) {
+    const word = token.isWord ? wordKey(token, language) : '';
+    const end = position + token.text.length;
+    let first = true;
+    while (position < end) {
+      while (n < run.nodes.length && run.offsets[n]! + run.nodes[n]!.data.length <= position) n++;
+      const nodeStart = run.offsets[n];
+      if (nodeStart === undefined) break;
+      if (nodeStart > position) {
+        // A space that stands for a <br> or a piece of code: it belongs to no node.
+        position = Math.min(end, nodeStart);
+        continue;
       }
-      position = end;
+      const sliceEnd = Math.min(end, nodeStart + run.nodes[n]!.data.length);
+      const text = run.text.slice(position, sliceEnd);
+      if (word) {
+        const span = doc.createElement('span');
+        span.className = 'hl-word';
+        span.dataset.word = word;
+        span.dataset.level = String(levelOf(word));
+        if (token.isName) span.dataset.name = '';
+        if (token.isGrammar) span.dataset.grammar = '';
+        if (!first) span.dataset.cont = '';
+        else {
+          if (token.reading) span.dataset.reading = token.reading;
+          if (token.gloss) span.dataset.gloss = token.gloss;
+          if (token.lookup) span.dataset.lookup = token.lookup;
+          if (token.parts && token.parts.length > 1) span.dataset.parts = token.parts.join(' ');
+        }
+        span.textContent = text;
+        onSpan?.(span);
+        pieces[n]!.push(span);
+        first = false;
+      } else {
+        pieces[n]!.push(text);
+      }
+      position = sliceEnd;
     }
-    run.nodes.forEach((node, i) => {
-      if (pieces[i]!.some((piece) => typeof piece !== 'string')) node.replaceWith(...pieces[i]!);
-    });
+    position = end;
   }
+  run.nodes.forEach((node, i) => {
+    if (pieces[i]!.some((piece) => typeof piece !== 'string')) node.replaceWith(...pieces[i]!);
+  });
 }
 
 /** Undo highlightWords: unwrap the spans and merge the text nodes. */

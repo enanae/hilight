@@ -2075,13 +2075,101 @@ kbd,
 }
 
 
-/* === Loading Overlay === */
+/* === Frame before the script ===
+   index.html's #boot-frame shows until the app has rendered into #app: the start screen's header,
+   or with html[data-boot='book'] the reading screen's bars with the last book's title and the step,
+   at the heights the app's own bars have, so that nothing moves when the app takes over. */
+#boot-frame {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+#app:not(:empty) + #boot-frame,
+#boot-frame .boot-book,
+[data-boot='book'] #boot-frame .boot-header {
+  display: none;
+}
+
+[data-boot='book'] #boot-frame .boot-book {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.boot-header {
+  min-height: 57px;
+}
+
+.boot-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 49px;
+  border-bottom: 1px solid var(--border);
+}
+
+.boot-toolbar .boot-title {
+  font-weight: 600;
+  font-size: var(--text-base);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 50%;
+}
+
+.boot-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-7);
+}
+
+.boot-bottom {
+  height: 33px;
+  border-top: 1px solid var(--border);
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .boot-header {
+    min-height: 61px;
+  }
+
+  .boot-toolbar {
+    height: 53px;
+  }
+
+  .boot-bottom {
+    height: 31px;
+  }
+}
+
+@media (max-width: 600px) {
+  .boot-toolbar .boot-title {
+    display: none;
+  }
+}
+
+/* === Loading Overlay ===
+   While a section or a book loads, the veil dims the page on screen at once; the spinner and the
+   step join it after 200 ms, so that a short wait shows only the dimming (ReaderArea.tsx, Waiting).
+   With no book on screen yet (.first) the title and the step show from the start, on the page's
+   own background. */
 .hl-loading-overlay {
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-7);
   background: var(--veil);
   z-index: 5;
   opacity: 0;
@@ -2092,6 +2180,75 @@ kbd,
 .hl-loading-overlay.visible {
   opacity: 1;
   pointer-events: auto;
+}
+
+.hl-loading-overlay.first {
+  background: var(--bg);
+  transition: none;
+}
+
+.hl-loading-overlay > .hl-loading-spinner,
+.hl-loading-overlay > .hl-loading-step {
+  opacity: 0;
+}
+
+.hl-loading-overlay.visible > .hl-loading-spinner,
+.hl-loading-overlay.visible > .hl-loading-step {
+  opacity: 1;
+  transition: opacity 0s 200ms;
+}
+
+.hl-loading-overlay.first > .hl-loading-step {
+  transition: none;
+}
+
+.hl-opening-title {
+  max-width: 34em;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.hl-loading-step {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* While a long section's words are marked after it is shown: a line along the top that fills, and
+   a short label under its end, both from 200 ms on. Taps go through to the text. */
+.hl-marking {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  animation: hl-after-wait 0s linear 200ms forwards;
+}
+
+.hl-marking-line {
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+.hl-marking-label {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-4);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+@keyframes hl-after-wait {
+  to { opacity: 1; }
 }
 
 .hl-loading-spinner {
@@ -2340,6 +2497,55 @@ kbd,
 .hl-popup-loading, .hl-popup-empty {
   color: var(--text-muted);
   font-style: italic;
+}
+/* Sprint 23 (lookups): grey bars in the room an entry will take (EntryPlaceholder in DefinitionPopup.tsx,
+   the vocabulary detail and the practice card). They appear after 150 ms, so a cached entry that arrives
+   at once does not flash them, then pulse slowly and faintly; with reduced motion they stay still. */
+.hl-ph-list {
+  list-style: none;
+}
+.hl-ph-line {
+  display: inline-block;
+  max-width: 100%;
+  height: 0.75em;
+  vertical-align: middle;
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover-strong);
+  opacity: 0;
+  animation: hl-ph-show 1ms linear 150ms forwards, hl-ph-pulse 1.6s ease-in-out 150ms infinite alternate;
+}
+@keyframes hl-ph-show {
+  to { opacity: 1; }
+}
+@keyframes hl-ph-pulse {
+  from { opacity: 1; }
+  to { opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-ph-line {
+    animation: hl-ph-show 1ms linear 150ms forwards !important;
+  }
+}
+/* A dialog's frame while its code is fetched (lazy.tsx): bars in the body, at the width of a small dialog. */
+.modal-frame .modal-body {
+  min-width: min(480px, calc(100vw - 2 * var(--space-6)));
+}
+.modal-frame-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-height: 160px;
+}
+.modal-frame-body .hl-ph-line {
+  height: 1em;
+}
+.hl-popup-slow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.hl-popup-slow .hl-popup-empty {
+  margin: var(--space-4) 0 0;
 }
 /* A secondary button on a raised surface (see Buttons). */
 .hl-popup-retry {

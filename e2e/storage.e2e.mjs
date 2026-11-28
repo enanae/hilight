@@ -13,7 +13,8 @@ async function openSpanish(ctx) {
 
 async function marginTap(page, side) {
   const box = await page.evaluate(() => window.__e2e.rect(window.__e2e.scroller()));
-  await page.click(side === 'right' ? box.right - 4 : box.left + 4, box.top + box.height / 2);
+  // 12 px in: the outer few pixels can be the scroller's overlay scrollbar for a moment after a jump, which takes the tap.
+  await page.click(side === 'right' ? box.right - 12 : box.left + 12, box.top + box.height / 2);
 }
 
 export const knownDefects = {};
@@ -108,4 +109,36 @@ export async function offlineReload(ctx) {
   assert.ok(shown.toolbar, 'the app is shown');
   assert.ok(shown.text, 'the book is shown');
   await page.setOffline(false);
+}
+
+/** Sprint 23: a reload with a book stored shows the reading screen with the title from the start; the start screen never shows. */
+export async function reloadShowsTheBookNotTheStartScreen(ctx) {
+  const page = await openSpanish(ctx);
+  await page.waitFor(() => localStorage.getItem('hilight-last-title') !== null, { message: "the book's title kept for the next start" });
+  await sleep(300);
+  const { identifier } = await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `(() => {
+      const seen = { start: false, titleBeforeText: false, texts: 0 };
+      window.__start = seen;
+      const look = () => {
+        const upload = document.querySelector('#upload-area');
+        if (upload && window.__e2e?.visible(upload)) seen.start = seen.start || { at: performance.now(), boot: document.documentElement.dataset.boot ?? null, stored: localStorage.getItem('hilight-last-title') };
+        const text = window.__e2e?.root()?.querySelector('.hl-word');
+        const boot = document.querySelector('#boot-frame .boot-title');
+        const title = document.querySelector('.hl-opening-title, #book-title');
+        if (!text && ((boot && boot.textContent && window.__e2e?.visible(boot)) || (title && title.textContent))) seen.titleBeforeText = true;
+        if (!text) requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    })();`,
+  });
+  try {
+    await page.reload();
+    await page.waitForBook();
+  } finally {
+    await page.session.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  }
+  const seen = await page.evaluate(() => window.__start);
+  assert.equal(seen.start, false, `the start screen was not shown (${JSON.stringify(seen.start)})`);
+  assert.ok(seen.titleBeforeText, "the book's title showed before its text");
 }

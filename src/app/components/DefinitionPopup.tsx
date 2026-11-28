@@ -1,5 +1,9 @@
+import { effect, untracked } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { peekDefinition } from '../../dictionary/definition-memory';
+import { startFetchAhead } from '../../dictionary/fetch-ahead-page';
+import { onNetworkChange } from '../../dictionary/network';
 import { partOfSpeechLabel } from '../../dictionary/wiktionary';
 import type { Definition, DictionaryEntry, LookupResult } from '../../types';
 import { isVocabularySpan } from '../../reader/highlighter';
@@ -7,7 +11,7 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition } from '../actions';
 import { lastInput } from '../input-modality';
 import type { Encounter } from '../encounters';
-import { definition, language, levels, showLastSeen, type DefinitionPopup as DefinitionPopupState } from '../state';
+import { definition, dismissToast, language, levels, showLastSeen, showNotice, toasts, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { popupNote, type PopupNote } from '../popup-keys';
 import { sectionNoun } from '../../reader/reader';
 import { Icon } from './Icon';
@@ -468,6 +472,52 @@ export function DefinitionPopup() {
     settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, velocity, rest: d.rest, large: placement.large }), shownPose);
   };
 
+  // An entry this session has already read or stored shows in the first frame, without placeholders.
+  const result = popup ? (popup.result ?? peekedResult(popup)) : null;
+
+  /** The popup whose lookup has run past SLOW_MS. */
+  const [slowFor, setSlowFor] = useState<DefinitionPopupState | null>(null);
+  /** The word for which the reader chose Keep waiting, and whether its one automatic retry has been used. */
+  const kept = useRef<{ anchor: DOMRect; retried: boolean } | null>(null);
+  useEffect(() => {
+    if (!popup || result) return;
+    const timer = setTimeout(() => setSlowFor(popup), SLOW_MS);
+    return () => clearTimeout(timer);
+  }, [popup, result !== null]);
+  // Keep waiting: the request's own time limit (fetch-json.ts) ends in "taking too long"; that is retried once by itself.
+  useEffect(() => {
+    const keep = kept.current;
+    if (!popup || !keep || keep.anchor !== popup.anchor || keep.retried) return;
+    if (result && !result.ok && result.reason === 'timeout') {
+      keep.retried = true;
+      retryDefinition();
+    }
+  }, [result]);
+  const slow = popup !== null && result === null && slowFor === popup && kept.current?.anchor !== popup.anchor;
+  const keepWaiting = () => {
+    if (!popup) return;
+    kept.current = { anchor: popup.anchor, retried: false };
+    setSlowFor(null);
+  };
+
+  useOfflineNotice();
+  // Definitions of the words on screen looked up ahead, so that a long press finds them cached (fetch-ahead.ts).
+  useEffect(
+    () =>
+      startFetchAhead({
+        language: () => language.value,
+        scroller: () => document.querySelector<HTMLElement>('.epub-scroller'),
+        vertical: () => reader.vertical?.value === true,
+        onChapter: (listener) =>
+          effect(() => {
+            void reader.book?.value;
+            void reader.sectionIndex?.value;
+            untracked(listener);
+          }),
+      }),
+    [],
+  );
+
   if (!popup) return null;
   const heading = popup.printed !== undefined || popup.reading !== undefined || popup.lookup !== undefined;
   // Placed before it is drawn; until then, under the word. A bottom edge is measured from the bottom of the layout viewport.
@@ -534,10 +584,10 @@ export function DefinitionPopup() {
             })}
           </ul>
         )}
-        {popup.result ? (
+        {result ? (
           <Result
             nameButton={<NameButton popup={popup} large />}
-            result={popup.result}
+            result={result}
             word={popup.lookup ?? popup.word}
             printed={popup.context?.printed ?? popup.printed ?? popup.word}
             headword={!heading}
@@ -546,7 +596,23 @@ export function DefinitionPopup() {
             onResize={settle}
           />
         ) : (
-          <div class="hl-popup-loading">Looking up…</div>
+          <>
+            <EntryPlaceholder headword={!heading} />
+            {slow && (
+              // Placeholder text, for the writer.
+              <div class="hl-popup-slow">
+                <p class="hl-popup-empty">The dictionary is slow to answer.</p>
+                <div class="hl-popup-slow-actions">
+                  <button type="button" class="hl-popup-retry" onClick={keepWaiting}>
+                    Keep waiting
+                  </button>
+                  <button type="button" class="hl-popup-retry" onClick={() => stopWaiting(popup)}>
+                    Stop
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
         )}
         <WordStatus word={popup.word} />
         {popupNote.value && <p class="hl-popup-step">{stepText(popupNote.value)}</p>}
@@ -557,8 +623,78 @@ export function DefinitionPopup() {
       </div>
       {/* Says when the lookup has finished; empty while it runs, so that opening says nothing extra. */}
       <div class="visually-hidden" aria-live="polite">
-        {popupNote.value ? stepText(popupNote.value) : popup.result && lookupOutcome(popup.result)}
+        {popupNote.value ? stepText(popupNote.value) : result ? lookupOutcome(result) : slow ? SLOW_MESSAGE : null}
       </div>
+    </div>
+  );
+}
+
+/** After this long without an answer the popup says the dictionary is slow, and offers to keep waiting or stop. */
+const SLOW_MS = 5000;
+/** Placeholder text, for the writer. */
+const SLOW_MESSAGE = 'The dictionary is slow to answer.';
+/** Said once per offline period, as a notice. Placeholder text, for the writer. */
+export const OFFLINE_MESSAGE =
+  'You are offline. Reading and marking still work, and so do definitions you have looked up before and practice with those words.';
+
+/** The cached entry of the popup's word, if this session has it in memory (see peekDefinition). */
+function peekedResult(popup: DefinitionPopupState): LookupResult | null {
+  const entry = peekDefinition(language.value, popup.lookup ?? popup.word);
+  return entry ? { ok: true, entry } : null;
+}
+
+/** Stop waiting for a slow lookup: the popup says it took too long and offers Try again; a late answer is still cached. */
+function stopWaiting(popup: DefinitionPopupState): void {
+  if (definition.value === popup) definition.value = { ...popup, result: { ok: false, reason: 'timeout' } };
+}
+
+/**
+ * One notice when the dictionary cannot be reached, saying what still works;
+ * not again until the connection has come back, and taken away when it does.
+ * Each failed lookup still says so in its own popup.
+ */
+function useOfflineNotice(): void {
+  useEffect(() => {
+    let said = false;
+    return onNetworkChange((online) => {
+      if (!online) {
+        if (!said) showNotice(OFFLINE_MESSAGE);
+        said = true;
+        return;
+      }
+      said = false;
+      for (const toast of toasts.value) if (toast.message === OFFLINE_MESSAGE) dismissToast(toast);
+    });
+  }, []);
+}
+
+/**
+ * The room a typical entry takes while it is looked up: the headword (when no
+ * heading names the word) and three definition lines, in the entry's own
+ * classes so that the room matches, drawn as grey bars. The bars show only
+ * after a moment (style.css), so an entry that comes from the cache does not
+ * flash them; a screen reader hears "Looking up".
+ */
+export function EntryPlaceholder({ headword }: { headword: boolean }) {
+  return (
+    <div class="hl-popup-loading hl-placeholder">
+      <span class="visually-hidden">Looking up…</span>
+      {headword && (
+        <div class="hl-popup-word" aria-hidden="true">
+          <span class="hl-ph-line" style={{ width: '35%' }} />
+        </div>
+      )}
+      <ul class="hl-popup-defs hl-ph-list" aria-hidden="true">
+        <li>
+          <span class="hl-ph-line" style={{ width: '90%' }} />
+        </li>
+        <li>
+          <span class="hl-ph-line" style={{ width: '75%' }} />
+        </li>
+        <li>
+          <span class="hl-ph-line" style={{ width: '55%' }} />
+        </li>
+      </ul>
     </div>
   );
 }

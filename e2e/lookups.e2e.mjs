@@ -1,0 +1,169 @@
+/**
+ * Lookups on a slow or missing network (sprint 23, stories 23.8 and 23.9):
+ * the network cut while a lookup runs, fetch-ahead filling the cache with
+ * no more than two lookups at once, and how fast a definition shows for a
+ * word that has been on screen for more than five seconds on a slowed phone.
+ * The canned dictionary has entries for "casa", "hablaba" and "hablar" only;
+ * every other word is answered "not found".
+ */
+import assert from 'node:assert/strict';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+export const knownDefects = {};
+
+/**
+ * A stand-in for the page's Wiktionary requests: counts them and how many run
+ * at once, can hold them until the test cuts the connection, can delay them,
+ * and can fail them as a dropped connection does.
+ */
+const FETCH_SCRIPT = `(() => {
+  const orig = window.fetch.bind(window);
+  const s = (window.__dict = { count: 0, words: new Set(), running: 0, peak: 0, hold: false, fail: false, delayMs: 0, held: [] });
+  window.fetch = (input, init) => {
+    const url = String(input && input.url ? input.url : input);
+    if (!url.includes('wiktionary.org')) return orig(input, init);
+    s.count++;
+    const at = url.indexOf('/page/definition/');
+    if (at >= 0) s.words.add(decodeURIComponent(url.slice(at + 17).split('?')[0]));
+    s.running++;
+    s.peak = Math.max(s.peak, s.running);
+    const done = (p) => p.finally(() => s.running--);
+    if (s.fail) return done(Promise.reject(new TypeError('Failed to fetch')));
+    if (s.hold) return done(new Promise((resolve, reject) => s.held.push(reject)));
+    return done(new Promise((r) => setTimeout(r, s.delayMs)).then(() => orig(input, init)));
+  };
+  window.__cut = () => {
+    s.fail = true;
+    for (const reject of s.held.splice(0)) reject(new TypeError('Failed to fetch'));
+  };
+})();`;
+
+/** Every notice shown, counted as it appears (a toast can come and go between two looks). */
+const NOTICE_COUNTER = `(() => {
+  window.__notices = [];
+  new MutationObserver(() => {
+    for (const el of document.querySelectorAll('.notice-toast')) {
+      if (el.__counted) continue;
+      el.__counted = true;
+      window.__notices.push(el.textContent);
+    }
+  }).observe(document, { childList: true, subtree: true });
+})();`;
+
+async function openPage(ctx, size = {}) {
+  const page = await ctx.newPage(size);
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: FETCH_SCRIPT });
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: NOTICE_COUNTER });
+  await page.goto(ctx.appUrl);
+  return page;
+}
+
+const popupText = (page) => page.evaluate(() => window.__e2e.popup()?.textContent.replace(/\s+/g, ' ').trim() ?? null);
+const offlineNotices = (page) => page.evaluate(() => window.__notices.filter((t) => /offline/i.test(t)).length);
+
+export async function networkCutMidLookup(ctx) {
+  const page = await openPage(ctx);
+  await page.openBook(ctx.books.spanish);
+  await page.evaluate(() => (window.__dict.hold = true));
+  const casa = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(casa.x, casa.y);
+  // Waiting: grey bars, no "could not connect" yet.
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-ph-line') !== null, { message: 'the placeholders' });
+  assert.equal(await offlineNotices(page), 0);
+
+  await page.setOffline(true);
+  await page.evaluate(() => window.__cut());
+  await page.waitFor(() => /Could not connect/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the popup says it could not connect' });
+  assert.ok(await page.evaluate(() => window.__e2e.button('Try again', '.hl-popup') !== null), 'Try again is offered');
+  await page.waitFor(() => window.__notices.some((t) => /offline/i.test(t)), { message: 'the offline notice' });
+
+  // A second lookup while offline: its own quiet line, no second notice.
+  await page.tapOutsidePopup();
+  const hablaba = await page.wordRect('hablaba', 0, { scroll: true });
+  await page.longPress(hablaba.x, hablaba.y);
+  await page.waitFor(() => /Could not connect/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the second popup says it could not connect' });
+  await sleep(300);
+  assert.equal(await offlineNotices(page), 1, 'offline is said once');
+
+  // Back online: the notice goes, and Try again finds the definition.
+  await page.evaluate(() => Object.assign(window.__dict, { fail: false, hold: false }));
+  await page.setOffline(false);
+  await page.waitFor(() => !document.querySelector('.notice-toast') || !/offline/i.test(document.querySelector('.notice-toast').textContent), {
+    message: 'the offline notice is taken away',
+  });
+  await page.clickButton('Try again', { within: '.hl-popup' });
+  await page.waitFor(() => /speak|hablar/i.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the definition after Try again' });
+  assert.equal(await offlineNotices(page), 1);
+}
+
+export async function fetchAheadFillsTheCache(ctx) {
+  const page = await openPage(ctx);
+  await page.evaluate(() => (window.__dict.delayMs = 300));
+  await page.openBook(ctx.books.spanish);
+  const casa = await page.wordRect('casa', 0, { scroll: true });
+  assert.ok(casa, '"casa" is on the first screen');
+  // Still for 1.5 s, then two at a time; a dozen lookups at most on this page.
+  await sleep(1200);
+  assert.equal(await page.evaluate(() => window.__dict.count), 0, 'nothing before the page has been still for 1.5 s');
+  await page.waitFor(() => window.__dict.count > 0, { timeout: 5000, message: 'fetch-ahead starts' });
+  await sleep(6000);
+  const stats = await page.evaluate(() => ({ count: window.__dict.count, words: window.__dict.words.size, peak: window.__dict.peak }));
+  ctx.measure('fetch-ahead | words looked up on the first page (Spanish test book, phone)', stats.words, 'words');
+  ctx.measure('fetch-ahead | dictionary requests for them (a word with no entry costs two)', stats.count, 'requests');
+  ctx.measure('fetch-ahead | most requests at once', stats.peak, '');
+  assert.ok(stats.peak <= 2, `at most two at once (was ${stats.peak})`);
+  assert.ok(stats.words <= 12, `at most 12 words on a page (was ${stats.words})`);
+
+  // From the cache: with the network failing, the definition still shows, without placeholders.
+  await page.evaluate(() => (window.__dict.fail = true));
+  await page.longPress(casa.x, casa.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the popup' });
+  assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.hl-ph-line')), null, 'no placeholders for a cached word');
+  assert.match(await popupText(page), /house/);
+}
+
+export async function fetchAheadTargetOnASlowedPhone(ctx) {
+  const page = await openPage(ctx);
+  // Chrome reports the emulated slow 4G as effectiveType "3g", which "On Wi-Fi" treats as slow: the setting is Always here.
+  await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'always'));
+  await page.reload();
+  await page.openBook(ctx.books.spanish);
+  // "casa" is among the first words on the first screen (the chapter's title), so it is among the first looked up.
+  const casa = await page.wordRect('casa', 0);
+  assert.ok(casa, '"casa" is on the first screen');
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.session.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: (1.6 * 1e6) / 8, uploadThroughput: (750 * 1e3) / 8 });
+  await page.evaluate(() => (window.__dict.delayMs = 800));
+  // On screen, untouched, for more than five seconds; then until fetch-ahead has asked for it and the answer is in.
+  await sleep(6000);
+  const askedBy6s = await page.evaluate(() => window.__dict.words.has('casa'));
+  const order = await page.evaluate(() => [...window.__dict.words]);
+  ctx.measure('fetch-ahead target | words asked for in the first 6 s on the slowed phone, in order', order.join(' '), '');
+  ctx.measure('fetch-ahead target | "casa" asked for within 6 s', String(askedBy6s), '');
+  await page.waitFor(() => window.__dict.words.has('casa'), { timeout: 30_000, message: 'fetch-ahead asks for "casa"' });
+  await sleep(4000);
+  await page.evaluate(() => {
+    window.__shown = null;
+    window.addEventListener(
+      'pointerdown',
+      () => {
+        const start = performance.now();
+        const step = () => {
+          const p = window.__e2e.popup();
+          if (p && !p.querySelector('.hl-popup-loading') && /house/.test(p.textContent)) window.__shown = performance.now() - start;
+          else requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      },
+      { capture: true, once: true },
+    );
+  });
+  await page.longPress(casa.x, casa.y, { ms: 1200 });
+  const shown = await page.waitFor(() => window.__shown, { timeout: 20_000, message: 'the definition' });
+  // The press itself takes the long-press time (gestures.ts, 500 ms) before the popup can open.
+  const hold = 500;
+  ctx.measure('fetch-ahead target | long press to definition shown, slowed phone, word on screen 6 s (includes the long-press hold)', Math.round(shown), 'ms');
+  ctx.measure('fetch-ahead target | the same, less the hold', Math.round(shown - hold), 'ms');
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  assert.ok(shown - hold < 100, `under 100 ms after the hold (was ${Math.round(shown - hold)} ms)`);
+}

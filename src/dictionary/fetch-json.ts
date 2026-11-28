@@ -1,3 +1,5 @@
+import { noteRequest } from './network';
+
 const TIMEOUT_MS = 8000;
 
 export type Fetched =
@@ -24,11 +26,15 @@ export async function fetchJson(url: string, signal?: AbortSignal): Promise<Fetc
   signal?.addEventListener('abort', abort);
   try {
     const res = await fetch(url, { signal: controller.signal });
+    noteRequest('answered');
     if (!res.ok) return { kind: 'status', status: res.status };
     return { kind: 'data', data: await res.json() };
   } catch (err) {
     if (timedOut) return { kind: 'timeout' };
-    return err instanceof SyntaxError ? { kind: 'invalid' } : { kind: 'offline' };
+    if (err instanceof SyntaxError) return { kind: 'invalid' };
+    // A request cancelled through the signal says nothing about the network.
+    if (!signal?.aborted) noteRequest('unreachable');
+    return { kind: 'offline' };
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener('abort', abort);

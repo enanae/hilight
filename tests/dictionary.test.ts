@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { customUrl, parseCustom } from '../src/dictionary/custom';
 import { compoundSplits } from '../src/dictionary/compounds';
 import { fetchLemmas, forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
 import { entryFrom, lemmaOf, sectionsFor, wiktionaryUrl } from '../src/dictionary/wiktionary';
@@ -147,6 +148,7 @@ beforeEach(() => {
   vi.mocked(putDefinition).mockReset().mockResolvedValue();
   forgetMisses();
   forgetCompounds();
+  forgetRemembered();
 });
 
 describe('wiktionary parsing', () => {

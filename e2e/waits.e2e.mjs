@@ -15,7 +15,8 @@
  *             style on what was touched, a DOM change anywhere (also in the
  *             book's shadow root), the named frame (popup, dialog) or, for a
  *             page load, the first contentful paint.
- *   frame     the first frame of the thing that answers (popup, dialog, panel).
+ *   frame     the first frame of the thing that answers (popup, dialog, panel);
+ *             for the 30,000-word section, its first screenful with words marked.
  *   done      the first frame with the final content.
  *   shift     the largest movement in px of stable elements (bars, scroller,
  *             popup) between the feedback frame and 600 ms after done: the
@@ -326,6 +327,13 @@ const BARS = [
 const TEXT_SHOWN = fn(() => window.__e2e.words().length > 0 && !window.__e2e.busy());
 const TEXT_SHOWN_FAST = fn(() => !!window.__e2e.root()?.querySelector('.hl-word') && !window.__e2e.busy());
 const LARGE_SHOWN = fn(() => !!window.__e2e.root()?.querySelector('#larga') && !window.__e2e.busy() && window.__e2e.root().querySelectorAll('.hl-word').length > 25_000);
+/** The first screenful of the 30,000-word section is shown with its words marked (the rest may still be being marked). */
+const LARGE_FIRST_SCREEN = fn(() => {
+  const root = window.__e2e.root();
+  if (!root?.querySelector('#larga')) return false;
+  const word = root.querySelector('.hl-word');
+  return !!word && window.__e2e.inView(word, true);
+});
 const SCROLL_TOP = { name: 'scrollTop', count: false, get: fn(() => ({ top: window.__e2e.scroller().scrollTop, left: 0, height: 0, width: 0 })) };
 
 async function openFrom(page, path) {
@@ -433,7 +441,7 @@ export async function desktop2Restore(ctx) {
 
 // ─── 3. Opening a book from the file input ───────────────────────────
 
-async function openFileWait(ctx, size, id, path, { warm, done, limit = 60_000 }) {
+async function openFileWait(ctx, size, id, path, { warm, done, frame, limit = 60_000 }) {
   const page = await open(ctx, size, { cacheDisabled: !warm });
   if (warm) {
     await page.goto(ctx.appUrl);
@@ -442,7 +450,7 @@ async function openFileWait(ctx, size, id, path, { warm, done, limit = 60_000 })
   }
   await page.waitFor(() => !!document.querySelector('#upload-area .upload-browse'), { message: 'the start screen' });
   await throttle(page, true);
-  const r = await measureAction(page, { event: 'change', done, tracked: [...BARS, { name: 'startScreen', get: fn(() => document.querySelector('#upload-area')), count: false }], limit }, () =>
+  const r = await measureAction(page, { event: 'change', done, frame, tracked: [...BARS, { name: 'startScreen', get: fn(() => document.querySelector('#upload-area')), count: false }], limit }, () =>
     page.setInputFiles('input[type="file"][accept*=".epub"]', [path]),
   );
   const got = record(ctx, size, id, r);
@@ -460,6 +468,7 @@ export async function phone3OpenBigSection(ctx) {
   await openFileWait(ctx, PHONE, '3c open a book whose first section has ~30,000 words, warm', bigFirstBook(ctx), {
     warm: true,
     done: fn(() => !!window.__e2e.root()?.querySelector('#larga') && !window.__e2e.busy() && window.__e2e.root().querySelectorAll('.hl-word').length > 25_000),
+    frame: LARGE_FIRST_SCREEN,
     limit: 80_000,
   });
 }
@@ -507,7 +516,7 @@ async function chapterWaits(ctx, size, throttled, { large }) {
   } else {
     await page.clickButton('Contents', { within: '.reader-toolbar' });
     await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
-    const viaContents = await pressButton(page, { done: LARGE_SHOWN, tracked: [...BARS, SCROLL_TOP], limit: 80_000 }, 'La parte larga', { within: '#toc-panel' });
+    const viaContents = await pressButton(page, { done: LARGE_SHOWN, frame: LARGE_FIRST_SCREEN, tracked: [...BARS, SCROLL_TOP], limit: 80_000 }, 'La parte larga', { within: '#toc-panel' });
     sane('large via contents', record(ctx, size, '4c chapter change via Contents into the 30,000-word section', viaContents), 80_000);
   }
 }
@@ -533,7 +542,7 @@ export async function phone4LargeNext(ctx) {
     },
     { timeout: 10_000, message: 'the Next chapter button above the text' },
   );
-  const r = await measureAction(page, { event: 'pointerdown', done: LARGE_SHOWN, tracked: [...BARS, SCROLL_TOP], limit: 80_000 }, () => page.click(next.x, next.y));
+  const r = await measureAction(page, { event: 'pointerdown', done: LARGE_SHOWN, frame: LARGE_FIRST_SCREEN, tracked: [...BARS, SCROLL_TOP], limit: 80_000 }, () => page.click(next.x, next.y));
   sane('large via next', record(ctx, PHONE, '4d chapter change via Next chapter into the 30,000-word section', r), 80_000);
 }
 export async function desktop4Chapters(ctx) {

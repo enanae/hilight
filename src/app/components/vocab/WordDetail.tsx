@@ -2,6 +2,7 @@
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { peekDefinition } from '../../../dictionary/definition-memory';
 import { fetchLemmas, lookupWord } from '../../../dictionary/lookup';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import type { Book, DictionaryEntry, LookupResult } from '../../../types';
@@ -22,8 +23,14 @@ interface Props {
   onLemma: (word: string, lemma: string | null) => void;
 }
 
+/** The word's cached entry if this session has it in memory, so that it shows without placeholders. */
+function peeked(language: string, word: string): LookupResult | null {
+  const entry = peekDefinition(language, word);
+  return entry ? { ok: true, entry } : null;
+}
+
 export function WordDetail({ language, word, book, hasLemma, onLemma }: Props): JSX.Element {
-  const [result, setResult] = useState<LookupResult | null>(null);
+  const [result, setResult] = useState<LookupResult | null>(() => peeked(language, word));
   const [examples, setExamples] = useState<string[] | null>(null);
   // Each Re-fetch increments this; a positive value bypasses the caches.
   const [attempt, setAttempt] = useState(0);
@@ -33,7 +40,7 @@ export function WordDetail({ language, word, book, hasLemma, onLemma }: Props): 
     // Cancelled when the detail closes or shows another word.
     const controller = new AbortController();
     const { signal } = controller;
-    setResult(null);
+    setResult(attempt > 0 ? null : peeked(language, word));
     lookupWord(language, word, { fresh: attempt > 0, signal }).then((found) => signal.aborted || setResult(found));
     if (attempt > 0 || !hasLemma) {
       fetchLemmas(language, [word], { signal }).then((lemmas) => {
@@ -57,7 +64,7 @@ export function WordDetail({ language, word, book, hasLemma, onLemma }: Props): 
   return (
     <div class="vb-word-detail">
       {result === null ? (
-        <div class="vb-detail-loading">Loading definition…</div>
+        <DefinitionPlaceholder />
       ) : result.ok ? (
         <Definition entry={result.entry} />
       ) : (
@@ -88,6 +95,27 @@ export function WordDetail({ language, word, book, hasLemma, onLemma }: Props): 
       >
         <Icon name="refresh" size={16} /> Re-fetch
       </button>
+    </div>
+  );
+}
+
+/**
+ * The room a definition takes while it loads: the headword and three
+ * definition lines as grey bars (style.css, .hl-ph-line), in the classes of
+ * the definition itself; a screen reader hears "Loading definition".
+ */
+function DefinitionPlaceholder(): JSX.Element {
+  return (
+    <div class="vb-detail-defs vb-detail-placeholder">
+      <span class="visually-hidden">Loading definition…</span>
+      <span class="vb-detail-headword" aria-hidden="true">
+        <span class="hl-ph-line" style={{ width: '6em' }} />
+      </span>
+      {['90%', '75%', '55%'].map((width) => (
+        <div class="vb-detail-def" key={width} aria-hidden="true">
+          <span class="hl-ph-line" style={{ width }} />
+        </div>
+      ))}
     </div>
   );
 }

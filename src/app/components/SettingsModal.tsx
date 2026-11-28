@@ -1,6 +1,7 @@
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
-import { getDictionarySetting, setDictionarySetting } from '../../dictionary/settings';
+import { connectionKnowledge, type ConnectionInfo } from '../../dictionary/fetch-ahead';
+import { fetchAheadSetting, getDictionarySetting, setDictionarySetting, type FetchAheadValue } from '../../dictionary/settings';
 import { analyserFor } from '../../text/analysers/index';
 import { reader } from '../actions';
 import { analyserAnswer, analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../analysers';
@@ -292,6 +293,37 @@ function SavedNote({ shown }: { shown: boolean }) {
   );
 }
 
+const FETCH_AHEAD_OPTIONS: { value: FetchAheadValue; label: string }[] = [
+  { value: 'off', label: 'Off' },
+  { value: 'wifi', label: 'On Wi-Fi' },
+  { value: 'always', label: 'Always' },
+];
+
+/**
+ * Settings → Look up words ahead (fetch-ahead.ts). The hint says how "On
+ * Wi-Fi" is decided in this browser. Placeholder text, for the writer.
+ */
+function FetchAheadChoice() {
+  const info = (navigator as Navigator & { connection?: ConnectionInfo }).connection;
+  const known = connectionKnowledge(info);
+  const wifiNote =
+    known === 'type'
+      ? ''
+      : known === 'speed'
+        ? ' This browser tells only how fast the connection is, so On Wi-Fi means on a fast connection.'
+        : ' This browser does not tell how it is connected, so On Wi-Fi works as Always.';
+  return (
+    <SegmentedChoice
+      label="Look up words ahead"
+      options={FETCH_AHEAD_OPTIONS}
+      value={fetchAheadSetting.value}
+      onChange={(v) => (fetchAheadSetting.value = v)}
+      stacked
+      hint={`Looks up a few unknown words on the page before you ask, so their definitions open at once. Not with data saver on.${wifiNote}`}
+    />
+  );
+}
+
 /**
  * The dictionary of the current language. A change applies at once: the
  * provider when it is chosen, the custom address when the field is left or
@@ -350,6 +382,7 @@ function DictionarySettings(props: { languageCode: string; languageName: string 
 
   return (
     <SettingsSection title="Dictionary">
+      <FetchAheadChoice />
       <div class="setting-row">
         <div class="setting-label-line">
           <label class="setting-label" for={providerId}>

@@ -354,7 +354,8 @@ export async function pagingByMarginTaps(ctx) {
   assert.equal(await scrollTop(), start, `a tap just after "${nearLine.word}" at the end of a line does not page`);
 
   // In the margin, away from text: the right edge of the screen, mid-height.
-  const x = Math.min(page.width, geometry.content.right) - 4;
+  // 12 px in: the outer few pixels can be the scroller's overlay scrollbar for a moment after the page was filled, which takes the tap.
+  const x = Math.min(page.width, geometry.content.right) - 12;
   const y = (geometry.box.top + geometry.box.bottom) / 2;
   await page.click(x, y);
   const after = await page.waitFor((s) => window.__e2e.scroller().scrollTop > s + 100 && window.__e2e.scroller().scrollTop, { message: 'the page moved forward' }, start);

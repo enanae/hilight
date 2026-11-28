@@ -119,3 +119,73 @@ export async function largeSectionTimings(ctx) {
     assert.ok(ms < CEILING_MS, `${what} took ${Math.round(ms)} ms, over the ${CEILING_MS} ms ceiling`);
   }
 }
+
+/**
+ * Sprint 23: on a phone-like processor (4× slower) the old chapter stays on
+ * screen, dimmed, while the 30,000-word section is read; the section then
+ * shows with the words on screen marked while the rest are still being
+ * marked; frames keep coming; and a reload in the middle of it comes back to
+ * the same place.
+ */
+export async function largeSectionShowsInSlices(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.large);
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  const entry = await page.waitFor(() => window.__e2e.button('La parte larga', '#toc-panel') && window.__e2e.rect(window.__e2e.button('La parte larga', '#toc-panel')), { message: 'the contents entry' });
+  await page.evaluate(() => {
+    const seen = { frames: 0, blank: 0, dimmedBeforeShown: false, firstShown: null, markedOnScreen: null, wordsWhenShown: null, partialSeen: false, maxGap: 0, done: false };
+    window.__slices = seen;
+    addEventListener('click', () => {
+      let last = performance.now();
+      const start = last;
+      const step = () => {
+        const now = performance.now();
+        seen.maxGap = Math.max(seen.maxGap, now - last);
+        last = now;
+        seen.frames++;
+        const h = window.__e2e;
+        const content = h.content();
+        if (!content?.textContent.trim()) seen.blank++;
+        const large = h.root()?.querySelector('#larga');
+        if (!large && document.querySelector('.hl-loading-overlay.visible')) seen.dimmedBeforeShown = true;
+        if (large && seen.firstShown === null) {
+          seen.firstShown = now - start;
+          const word = h.root().querySelector('.hl-word');
+          seen.markedOnScreen = !!word && h.inView(word, true);
+          seen.wordsWhenShown = h.words().length;
+        }
+        if (large && h.busy() && h.words().length < 25_000) seen.partialSeen = true;
+        if (large && !h.busy() && h.words().length > 25_000) seen.done = true;
+        else requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, { capture: true, once: true });
+  });
+  await page.click(entry.x, entry.y);
+  const seen = await page.waitFor(() => window.__slices.done && window.__slices, { timeout: 60_000, message: 'the large section marked' });
+  ctx.measure('CPU slowed 4×: first screen of the 30,000-word section', seen.firstShown);
+  ctx.measure('CPU slowed 4×: words marked when it was first shown', seen.wordsWhenShown, 'words');
+  ctx.measure('CPU slowed 4×: longest gap between frames until all were marked', seen.maxGap);
+  assert.equal(seen.blank, 0, 'the page was never blank: the old chapter stayed until the new one was shown');
+  assert.ok(seen.dimmedBeforeShown, 'the old chapter was dimmed while the new one was read');
+  assert.ok(seen.markedOnScreen, 'the first word on screen was marked when the section was first shown');
+  assert.ok(seen.partialSeen && seen.wordsWhenShown < 25_000, `the rest was marked after the section was shown (${seen.wordsWhenShown} words at first)`);
+  // Loose: several times the target, so that a slow machine does not fail the run.
+  assert.ok(seen.maxGap < 1000, `frames kept coming (longest gap ${Math.round(seen.maxGap)} ms)`);
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+
+  // Half-way down, then a reload: the same place, though the section is marked screen first.
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = (s.scrollHeight - s.clientHeight) / 2;
+  });
+  await page.waitFor(() => window.__e2e.firstVisible() !== null, { message: 'a word on screen' });
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+  await page.reload();
+  await page.waitFor(() => window.__e2e.root()?.querySelector('#larga') && !window.__e2e.busy() && window.__e2e.words().length > 25_000, { timeout: 60_000, message: 'the large section again' });
+  const after = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+  assert.ok(Math.abs(after - before) < 30, `the place is kept (${Math.round(before)} before, ${Math.round(after)} after)`);
+}

@@ -49,6 +49,23 @@ describe('lazyComponent', () => {
     expect(load).toHaveBeenCalledTimes(2);
   });
 
+  it('shows a dialog frame with its title and close button while the code is on its way, then the dialog', async () => {
+    let arrive: (c: typeof Hello) => void = () => {};
+    const load = vi.fn(() => new Promise<typeof Hello>((resolve) => (arrive = resolve)));
+    const onClose = vi.fn();
+    const Lazy = lazyComponent(load, { frame: { title: 'Settings', onClose } });
+    const { container } = render(<Lazy name="Ane" />);
+    const frame = container.querySelector('dialog.modal-frame');
+    expect(frame?.querySelector('h2')?.textContent).toBe('Settings');
+    expect(frame?.querySelectorAll('.hl-ph-line').length).toBeGreaterThan(0);
+    expect(frame?.textContent).toContain('Loading');
+    screen.getByRole('button', { name: 'Close' }).click();
+    expect(onClose).toHaveBeenCalledOnce();
+    arrive(Hello);
+    expect(await screen.findByText('Hello Ane')).toBeTruthy();
+    expect(container.querySelector('dialog.modal-frame')).toBeNull();
+  });
+
   it('preloads the code of every lazy part when the browser is idle', async () => {
     const load = vi.fn(async () => Hello);
     lazyComponent(load);

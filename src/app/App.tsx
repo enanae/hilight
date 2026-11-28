@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { openBookFile, reader } from './actions';
+import { opening } from './opening';
 import { DefinitionPopup } from './components/DefinitionPopup';
 import { Header } from './components/Header';
 import { ReaderArea } from './components/ReaderArea';
@@ -11,12 +12,14 @@ import { focusMode, modal, panel, toolbarBottom } from './state';
 
 // What a reader needs to open a book and read stays in the main chunk. The rest
 // is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
-const SettingsModal = lazyComponent(() => import('./components/SettingsModal').then((m) => m.SettingsModal));
-const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) => m.HelpModal));
+// Settings, Help and Practice show their frame at once while their code is still on its way (lazy.tsx).
+const closeFrame = () => (modal.value = null);
+const SettingsModal = lazyComponent(() => import('./components/SettingsModal').then((m) => m.SettingsModal), { frame: { title: 'Settings', onClose: closeFrame } });
+const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) => m.HelpModal), { frame: { title: 'Help', onClose: closeFrame } });
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel));
 const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel));
-const PracticeView = lazyComponent(() => import('./components/PracticeView').then((m) => m.PracticeView));
+const PracticeView = lazyComponent(() => import('./components/PracticeView').then((m) => m.PracticeView), { frame: { title: 'Practice', onClose: closeFrame } });
 
 // A part whose code could not be fetched shows nothing: what asked for it is reset, unless something else was opened meanwhile.
 function closePanel(which: 'toc' | 'vocab'): void {
@@ -29,7 +32,8 @@ function closeModal(which: 'settings' | 'help' | 'analyser' | 'practice'): void 
 /** The whole interface: the start screen or the reader, plus panels, dialogs, popup and toasts. */
 export function App() {
   const fileInput = useRef<HTMLInputElement>(null);
-  const hasBook = reader.book.value !== null;
+  // A book being opened shows the reading screen at once, with its title and the step (see opening).
+  const hasBook = reader.book.value !== null || opening.value !== null;
 
   useEffect(() => {
     document.addEventListener('keydown', handleKeydown);

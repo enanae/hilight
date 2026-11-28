@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { closeBook, reader, toggleFocusMode } from '../actions';
+import { opening } from '../opening';
 import { focusMode, levels, markUnknown, modal, panel, referenceOpen, togglePanel } from '../state';
 import { levelWord, listOf } from './LevelMark';
 import { Icon } from './Icon';
@@ -49,8 +50,9 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
         </button>
       </div>
       {/* In the middle column of the toolbar's grid (style.css), centred over the text, not between the button groups. */}
-      <span id="book-title" class="book-title" title={reader.book.value?.title}>
-        {reader.book.value?.title}
+      <span id="book-title" class="book-title" title={reader.book.value?.title ?? opening.value?.title ?? undefined}>
+        {/* While the last book is restored, its title is known before the book is read. */}
+        {reader.book.value?.title ?? opening.value?.title}
       </span>
       <div class="toolbar-end">
       <div class="toolbar-group toolbar-actions">

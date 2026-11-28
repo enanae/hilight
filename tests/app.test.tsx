@@ -1,4 +1,5 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeLanguage, retryDefinition, toggleFocusMode } from '../src/app/actions';
 import { App } from '../src/app/App';
@@ -73,7 +74,9 @@ describe('App', () => {
     render(<App />);
     // The header's button; the toolbar's menu has a Settings item too.
     fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Settings' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Settings' });
+    // The frame shows first while the dialog's code arrives (lazy.tsx).
+    await screen.findByRole('button', { name: 'Larger text' });
+    const dialog = screen.getByRole('dialog', { name: 'Settings' });
     act(() => void (fontSize.value = 18));
     const larger = within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Larger text' });
     fireEvent.click(larger);
@@ -92,7 +95,7 @@ describe('App', () => {
   it('lists the settings in sections, the line spacing and justification as radio groups', async () => {
     render(<App />);
     act(() => void (modal.value = 'settings'));
-    const dialog = await screen.findByRole('dialog', { name: 'Settings' });
+    const dialog = await findDialog('Settings');
     const headings = [...dialog.querySelectorAll('.settings-section h3')].map((h) => h.textContent);
     // No book is open: the language section is about the default.
     expect(headings.slice(0, 4)).toEqual(['Appearance', 'Word levels', 'Practice', 'Default language']);
@@ -114,7 +117,7 @@ describe('App', () => {
   it('shows the book language in the settings dialog, and changing it calls changeLanguage', async () => {
     render(<App />);
     act(() => void (modal.value = 'settings'));
-    const dialog = await screen.findByRole('dialog', { name: 'Settings' });
+    const dialog = await findDialog('Settings');
     const select = within(dialog).getByRole<HTMLSelectElement>('combobox', { name: 'Book language' });
     expect(select.value).toBe('en');
     fireEvent.change(select, { target: { value: 'ko' } });
@@ -181,7 +184,12 @@ describe('App', () => {
   it('lists every shortcut in the help dialog', async () => {
     render(<App />);
     fireEvent.keyDown(document.body, { key: '?' });
-    const dialog = await screen.findByRole('dialog', { name: 'Help' });
+    // The frame shows first while the dialog's code arrives (lazy.tsx).
+    const dialog = await waitFor(() => {
+      const found = screen.getByRole('dialog', { name: 'Help' });
+      expect(found.classList.contains('modal-frame')).toBe(false);
+      return found;
+    });
     for (const shortcut of SHORTCUTS) expect(dialog.textContent).toContain(shortcut.help);
   });
 
@@ -199,7 +207,7 @@ describe('App', () => {
   it('explains the toolbar, review mode and the fix-this-word link in the help dialog, shortcuts last before the credits', async () => {
     render(<App />);
     fireEvent.keyDown(document.body, { key: '?' });
-    const dialog = await screen.findByRole('dialog', { name: 'Help' });
+    const dialog = await findDialog('Help');
     const headings = [...dialog.querySelectorAll('h3')].map((h) => h.textContent);
     expect(headings.slice(0, 3)).toEqual(['How to use', 'Toolbar', 'Review']);
     expect(headings.indexOf('Keyboard shortcuts')).toBe(headings.indexOf('Credits') - 1);
@@ -216,7 +224,7 @@ describe('App', () => {
     render(<App />);
     language.value = 'ar';
     act(() => void (modal.value = 'settings'));
-    const dialog = await screen.findByRole('dialog', { name: 'Settings' });
+    const dialog = await findDialog('Settings');
     // Set in the book's own stylesheet, inside the preview's shadow root.
     const preview = dialog.querySelector<HTMLElement>('.font-preview')!.shadowRoot!.querySelector<HTMLElement>('.book-content')!;
     expect(preview.lang).toBe('ar');

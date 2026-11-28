@@ -93,7 +93,7 @@ Definitions come from the English Wiktionary. When the word as written has no en
 - **Search**: for Russian, Hindi, Finnish and Turkish, a word with no entry is searched for in Wiktionary's index of inflection tables, so that маленьком shows маленький. The popup then says "Matched from a related word form—double-check that this is the right meaning". The search was right for 12 to 19 of 20 missed forms in these languages and wrong for at most one; it found nothing useful for Norwegian, German and Arabic and is off there (`SEARCH_LANGUAGES` in `src/dictionary/wiktionary-search.ts`).
 - **Compounds**: for Norwegian, Danish, Swedish and German, a word with no entry at all is cut into two words that have entries (krigsakademiet into krig and akademi), and both are shown.
 
-Each of these steps costs requests, so a word with no entry takes longer to answer than one with an entry. Definitions are kept in the browser, so a word looked up once is shown without a network afterwards. You can replace Wiktionary with another dictionary for a language (see Dictionary setup).
+Each of these steps costs requests, so a word with no entry takes longer to answer than one with an entry. Definitions are kept in the browser, so a word looked up once is shown without a network afterwards. **Settings > Dictionary > Look up words ahead** (Off, On Wi-Fi, Always; On Wi-Fi at first) looks up a few unknown words on screen once the page has been still for 1.5 s, two at a time and at most 12 per page and 300 requests per session, never with data saver on; where the browser does not say how it is connected, On Wi-Fi works as Always. You can replace Wiktionary with another dictionary for a language (see Dictionary setup).
 
 ## Languages
 

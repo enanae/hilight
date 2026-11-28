@@ -1,14 +1,23 @@
 import { h, type ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { Modal } from './components/Modal';
 import { showError } from './state';
 
 /** Starts every registered loader, so that the first use of a lazy part finds its code already fetched. */
 const loaders: (() => Promise<unknown>)[] = [];
 
+/** A dialog's frame, shown while its code is fetched: its title and how it closes. */
+export interface DialogFrame {
+  title: string;
+  onClose(): void;
+}
+
 /**
  * A component whose code is fetched the first time it is rendered, and kept
- * after that. Until the code has arrived it renders nothing. The wrapper
- * takes two extra props. `when` (default true): the component is not
+ * after that. Until the code has arrived it renders nothing, or, for a dialog
+ * given a `frame`, the dialog's frame (title bar and close button) with grey
+ * bars in its body, so that the tap that opened it is answered at once. The
+ * wrapper takes two extra props. `when` (default true): the component is not
  * rendered, nor its code fetched, until `when` has been true once, and it
  * stays mounted from then on. `onFail`: called when the code could not be
  * fetched, so that the caller can reset what asked for the part; the next
@@ -18,6 +27,7 @@ const loaders: (() => Promise<unknown>)[] = [];
  */
 export function lazyComponent<P extends object>(
   load: () => Promise<ComponentType<P>>,
+  options: { frame?: DialogFrame } = {},
 ): ComponentType<P & { when?: boolean; onFail?: () => void }> {
   let component: ComponentType<P> | null = null;
   let pending: Promise<unknown> | null = null;
@@ -33,6 +43,7 @@ export function lazyComponent<P extends object>(
       },
     ));
   loaders.push(start);
+  preloadWhenIdle();
 
   return function Lazy({ when = true, onFail, ...props }) {
     const wanted = useRef(false);
@@ -53,15 +64,50 @@ export function lazyComponent<P extends object>(
       );
     }, [when]);
 
-    return wanted.current && component ? h(component, props as unknown as P) : null;
+    if (!wanted.current) return null;
+    if (component) return h(component, props as unknown as P);
+    return options.frame ? h(FramePlaceholder, options.frame) : null;
   };
+}
+
+/** A dialog's title bar and close button over a body of grey bars (style.css, .hl-ph-line), for a screen reader "Loading". */
+function FramePlaceholder({ title, onClose }: DialogFrame) {
+  return (
+    <Modal title={title} class="modal-frame" onClose={onClose}>
+      <div class="modal-frame-body">
+        {/* Placeholder text, for the writer. */}
+        <span class="visually-hidden">Loading…</span>
+        {['70%', '90%', '60%', '80%'].map((width) => (
+          <span key={width} class="hl-ph-line" aria-hidden="true" style={{ width }} />
+        ))}
+      </div>
+    </Modal>
+  );
+}
+
+/** Starts every loader; each fetches its code once, and a failed one is tried again on the next call. */
+function startAll(): void {
+  for (const start of loaders) start().catch(() => {});
 }
 
 /** Fetches the code of every lazy part once the browser is idle, ignoring failures: a later use tries again. */
 export function preloadLazyParts(): void {
-  const run = () => {
-    for (const start of loaders) start().catch(() => {});
-  };
-  if ('requestIdleCallback' in window) window.requestIdleCallback(run);
-  else setTimeout(run, 1000);
+  if ('requestIdleCallback' in window) window.requestIdleCallback(startAll);
+  else setTimeout(startAll, 1000);
+}
+
+let idleScheduled = false;
+
+/**
+ * The first idle moment after the page has loaded starts the loaders, also
+ * on the start screen and before a stored book is restored (main.tsx calls
+ * preloadLazyParts only after that). Only where the browser has
+ * requestIdleCallback; elsewhere preloadLazyParts does it.
+ */
+function preloadWhenIdle(): void {
+  if (idleScheduled || typeof window === 'undefined' || !('requestIdleCallback' in window)) return;
+  idleScheduled = true;
+  const schedule = () => window.requestIdleCallback(startAll, { timeout: 3000 });
+  if (document.readyState === 'complete') schedule();
+  else window.addEventListener('load', schedule, { once: true });
 }

@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
 import { PracticeView } from '../src/app/components/PracticeView';
@@ -74,7 +75,7 @@ async function save(words: string[], level: 1 | 2 | 3 = 1): Promise<void> {
 
 async function open(props: Parameters<typeof PracticeView>[0] = {}) {
   render(<PracticeView now={now} sentenceFor={() => null} {...props} />);
-  await screen.findByRole('dialog', { name: 'Practice' });
+  await findDialog('Practice');
 }
 
 function currentWord(): string | null {
@@ -99,7 +100,7 @@ describe('practice', () => {
     const button = await screen.findByRole('button', { name: 'Practice' });
     await act(() => void fireEvent.click(button));
     expect(modal.value).toBe('practice');
-    expect(await screen.findByRole('dialog', { name: 'Practice' })).toBeTruthy();
+    expect(await findDialog('Practice')).toBeTruthy();
   });
 
   it('offers the levels after unknown, the reader\'s own picked, with the number due', async () => {
