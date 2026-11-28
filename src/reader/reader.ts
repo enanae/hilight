@@ -10,7 +10,7 @@ import { DEFAULT_LEVELS, displayLevel, nextLevel, type LevelConfig } from '../le
 import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, scrollAxis, smoothScroll } from './axis';
-import { listenForWordGestures } from './gestures';
+import { listenForWordGestures, type WordGestureHandlers } from './gestures';
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { createReviewSession, reviewable, type ReviewMove, type ReviewSession } from './review';
@@ -27,6 +27,10 @@ export interface ReaderOptions {
   vocabulary: Vocabulary;
   /** Called when the reader asks for a word's definition (long press, right-click). */
   onDefine(span: HTMLElement): void;
+  /** A drag across words, Shift+click, and a drag the browser took over (see WordGestureHandlers). */
+  onSelect?: WordGestureHandlers['onSelect'];
+  onSelectCancel?: WordGestureHandlers['onSelectCancel'];
+  onExtend?: WordGestureHandlers['onExtend'];
   /** The reader's setting to show books that ask for vertical text that way; the reader follows it (see setVerticalText). */
   verticalText?: ReadonlySignal<boolean>;
   /**
@@ -165,7 +169,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, verticalText: verticalSetting, onReviewCrossed, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, verticalText: verticalSetting, onReviewCrossed, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -737,6 +741,9 @@ export function createReader({ vocabulary, onDefine, verticalText: verticalSetti
           void reader.cycle(span);
         },
         onDefine,
+        ...(onSelect && { onSelect }),
+        ...(onSelectCancel && { onSelectCancel }),
+        ...(onExtend && { onExtend }),
         // The edge the text runs towards pages forward.
         onEdgeTap: (edge) => void (edge === forwardEdge(rtl.value, vertical.value) ? reader.pageForward() : reader.pageBack()),
         onLink: followLink,

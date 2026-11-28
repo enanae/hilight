@@ -1,6 +1,7 @@
 import './styles/style.css';
 import './styles/vocab-panel.css';
 import './styles/practice.css';
+import './styles/sizes.css';
 import { effect, untracked } from '@preact/signals';
 import { render } from 'preact';
 import { App } from './app/App';

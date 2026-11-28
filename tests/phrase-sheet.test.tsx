@@ -1,0 +1,198 @@
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
+import { defineWord } from '../src/app/actions';
+import { handleKeydown } from '../src/app/shortcuts';
+import { definition, language } from '../src/app/state';
+import { closePopup, MAX_PHRASE_WORDS, openPhrase, phrase, phraseRange, phraseText } from '../src/phrases/selection';
+import { highlightWords } from '../src/reader/highlighter';
+import type { DictionaryEntry, LookupResult } from '../src/types';
+
+const route = vi.hoisted(() => ({
+  translationSupport: vi.fn(async (): Promise<unknown> => 'ready'),
+  translate: vi.fn(async (text: string) => `[${text}]`),
+  translationLink: () => 'https://translate.example/',
+  targetLanguage: () => 'en',
+}));
+vi.mock('../src/translate/translator', () => route);
+
+const dictionary = vi.hoisted(() => ({
+  meanings: {} as Record<string, string>,
+  running: 0,
+  most: 0,
+  calls: [] as string[],
+}));
+vi.mock('../src/dictionary/lookup', () => ({
+  lookupWord: vi.fn(async (_lang: string, word: string): Promise<LookupResult> => {
+    dictionary.calls.push(word);
+    dictionary.running++;
+    dictionary.most = Math.max(dictionary.most, dictionary.running);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    dictionary.running--;
+    const meaning = dictionary.meanings[word];
+    if (!meaning) return { ok: false, reason: 'not-found' };
+    const entry: DictionaryEntry = { word, phonetic: '', definitions: [{ partOfSpeech: 'noun', text: meaning }] };
+    return { ok: true, entry };
+  }),
+}));
+
+let root: HTMLElement;
+
+function book(...paragraphs: string[]): HTMLElement[] {
+  root = document.createElement('div');
+  root.innerHTML = paragraphs.map((p) => `<p>${p}</p>`).join('');
+  document.body.append(root);
+  highlightWords(root, 'es', () => 0);
+  return [...root.querySelectorAll<HTMLElement>('.hl-word')];
+}
+
+beforeEach(() => {
+  language.value = 'es';
+  dictionary.meanings = { el: 'the', gato: 'cat', duerme: 'sleeps', mucho: 'a lot' };
+  dictionary.running = 0;
+  dictionary.most = 0;
+  dictionary.calls = [];
+  route.translationSupport.mockImplementation(async () => 'ready');
+});
+
+afterEach(() => {
+  act(() => closePopup());
+  cleanup();
+  root?.remove();
+  vi.clearAllMocks();
+});
+
+describe('phraseRange', () => {
+  it('runs either way round, in reading order', () => {
+    const words = book('El gato duerme mucho.');
+    expect(phraseRange(words[2]!, words[0]!).words).toEqual(words.slice(0, 3));
+    expect(phraseText(words.slice(1, 4))).toBe('gato duerme mucho');
+  });
+
+  it(`stops at ${MAX_PHRASE_WORDS} words, counted from the word it started on`, () => {
+    const words = book(Array.from({ length: 15 }, (_, i) => `w${i}`).join(' '));
+    const forward = phraseRange(words[0]!, words[14]!);
+    expect(forward.words).toEqual(words.slice(0, 12));
+    expect(forward.limit).toBe('words');
+    const back = phraseRange(words[14]!, words[0]!);
+    expect(back.words).toEqual(words.slice(3, 15));
+    expect(back.focus).toBe(words[3]);
+  });
+
+  it('stays in the block it started in', () => {
+    const words = book('El gato duerme.', 'Y sueña mucho.');
+    const range = phraseRange(words[1]!, words[4]!);
+    expect(range.words).toEqual(words.slice(1, 3));
+    expect(range.limit).toBe('block');
+    expect(phraseRange(words[4]!, words[1]!).words).toEqual(words.slice(3, 5));
+  });
+
+  it('keeps the punctuation inside the phrase', () => {
+    const words = book('Sí, claro, gato.');
+    expect(phraseText(words)).toBe('Sí, claro, gato');
+  });
+});
+
+describe('the phrase sheet', () => {
+  function open(from: number, to: number, ...paragraphs: string[]): HTMLElement[] {
+    const words = book(...paragraphs);
+    act(() => void openPhrase(words[from]!, words[to]!));
+    render(<DefinitionPopup />);
+    return words;
+  }
+
+  it('shows the phrase, its translation, and one line per word with its first meaning', async () => {
+    const words = open(0, 2, 'El gato duerme mucho.');
+    expect(screen.getByRole('dialog', { name: 'Phrase: El gato duerme' })).toBeTruthy();
+    await screen.findByText('[El gato duerme]');
+    expect(route.translate).toHaveBeenCalledWith('El gato duerme', 'es', 'en', expect.any(Function));
+    await screen.findByText('sleeps');
+    expect(screen.getByText('the')).toBeTruthy();
+    expect(screen.getByText('cat')).toBeTruthy();
+    expect(document.querySelectorAll('.phrase-word')).toHaveLength(3);
+    // The words are tinted on the page while the sheet is open, and not after.
+    expect(words.slice(0, 3).every((w) => w.classList.contains('hl-phrase'))).toBe(true);
+    expect(words[3]!.classList.contains('hl-phrase')).toBe(false);
+    act(() => closePopup());
+    expect(words.some((w) => w.classList.contains('hl-phrase'))).toBe(false);
+  });
+
+  it('looks the words up at most two at a time', async () => {
+    dictionary.meanings = {};
+    open(0, 9, 'uno dos tres cuatro cinco seis siete ocho nueve diez');
+    await waitFor(() => expect(dictionary.calls).toHaveLength(10));
+    await waitFor(() => expect(screen.getAllByText('No definition found')).toHaveLength(8));
+    expect(dictionary.most).toBe(2);
+    // Eight lines at first, the rest on request.
+    fireEvent.click(screen.getByText('2 more words'));
+    expect(document.querySelectorAll('.phrase-word')).toHaveLength(10);
+  });
+
+  it('asks before a download, as for a sentence', async () => {
+    route.translationSupport.mockImplementation(async () => ({ kind: 'ask', downloadMb: 42, memoryMb: 196 }));
+    open(0, 1, 'El gato duerme.');
+    await screen.findByText(/Download size: 42 MB/);
+    expect(route.translate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Download and translate'));
+    await screen.findByText('[El gato]');
+  });
+
+  it('offers a link where nothing can translate', async () => {
+    route.translationSupport.mockImplementation(async () => 'none');
+    open(0, 1, 'El gato duerme.');
+    await screen.findByText('Open the phrase in Google Translate');
+  });
+
+  it("opens a word's definition from its line, and goes back to the phrase", async () => {
+    const words = open(0, 2, 'El gato duerme.');
+    fireEvent.click(await screen.findByText('cat'));
+    expect(definition.value?.word).toBe('gato');
+    await screen.findByRole('dialog', { name: 'Definition of gato' });
+    fireEvent.click(screen.getByText('← Back to the phrase'));
+    await screen.findByRole('dialog', { name: 'Phrase: El gato duerme' });
+    expect(words[1]!.classList.contains('hl-phrase')).toBe(true);
+  });
+
+  it('closes the phrase when the word opened from it is closed', async () => {
+    open(0, 2, 'El gato duerme.');
+    fireEvent.click(await screen.findByText('cat'));
+    act(() => void (definition.value = null));
+    expect(phrase.value).toBeNull();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('says so when the phrase was cut at 12 words or at the end of the paragraph', () => {
+    const many = Array.from({ length: 14 }, (_, i) => `w${i}`).join(' ');
+    open(0, 13, many);
+    expect(screen.getByText('A phrase can have up to 12 words.')).toBeTruthy();
+    cleanup();
+    open(1, 4, 'El gato duerme.', 'Y sueña mucho.');
+    expect(screen.getByText('A phrase stays within one paragraph.')).toBeTruthy();
+  });
+});
+
+describe('Shift with an arrow', () => {
+  const key = (k: string) => act(() => handleKeydown(new KeyboardEvent('keydown', { key: k, shiftKey: true, cancelable: true })));
+
+  it("grows a word's definition into a phrase word by word, and shrinks it back to the word", () => {
+    const words = book('El gato duerme mucho.');
+    render(<DefinitionPopup />);
+    act(() => defineWord(words[1]!));
+    key('ArrowRight');
+    expect(phrase.value?.text).toBe('gato duerme');
+    expect(definition.value).toBeNull();
+    key('ArrowRight');
+    expect(phrase.value?.text).toBe('gato duerme mucho');
+    // The end of the paragraph: the sheet says so.
+    key('ArrowRight');
+    expect(phrase.value?.limit).toBe('block');
+    expect(screen.getByText('A phrase stays within one paragraph.')).toBeTruthy();
+    key('ArrowLeft');
+    key('ArrowLeft');
+    expect(phrase.value).toBeNull();
+    expect(definition.value?.word).toBe('gato');
+    // Back past the word it started on: a phrase before it.
+    key('ArrowLeft');
+    expect(phrase.value?.text).toBe('El gato');
+  });
+});

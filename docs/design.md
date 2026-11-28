@@ -105,6 +105,21 @@ The bottom bar's counts, its saved count and its position ("chapter · 12%") are
 
 The reader's toolbar is at the top. A setting ("Toolbar at the bottom", off by default) moves it, on screens under 600 px, to the bottom under the counts row, with no line between the two, so they read as one bar within reach of the thumb; the text keeps its height, the More menu opens upward, and the definition sheet sits above both.
 
+Breakpoints. The layout has two designed sizes, a phone (up to 600 px wide) and a desktop (1024 px and wider); the sizes between them (a tablet, a phone on its side, a narrow window) use the desktop's layout with these changes (`src/styles/sizes.css`, checked at 667 × 375, 768 × 1024, 900 × 700 and 1024 × 768 with `npm run screens -- --sizes phone-landscape,tablet,desktop-narrow,desktop-1024`):
+
+| Width or height | What changes |
+|---|---|
+| up to 600 px | The phone layout: the definition is a sheet, Settings and Help fill the screen, the toolbar's title and the reference pane are left out, review's grades and moves are rows under the counts |
+| 601 to 719 px | The bottom bar's key hints (Tab review, R reference, ? help) are left out; they no longer fit beside the counts and the position |
+| 601 to 999 px, with more than three levels | The same, up to 999 px, since the counts are wider |
+| 601 to 1099 px | In review the grades and the three moves take a row under the counts (side by side if they fit), the key hints beside them are left out |
+| 1100 to 1399 px, with five or six levels | The same, because those grades are about 500 px wide |
+| up to 1023 px, reference pane open | The book's column is under 520 px: its text is ragged, as on a phone, since justified text in a column that narrow spreads into gaps |
+| height 500 px or less (a phone on its side) | The start screen's column starts under the header; in the vocabulary panel the search and filters scroll with the list |
+| height 320 px or less (the keyboard open on a phone on its side) | The vocabulary panel's footer (Practice, Mark unknown words) is left out until the keyboard closes |
+
+The definition is a sheet when the window is under 600 px wide and a card from 600 px, whatever the height. In landscape a full-width sheet would cover half of a 375 px screen and its large height 90 %; a card 360 px wide at most 60 % of the height, beside the word, leaves the text readable. A test (`layout.e2e.mjs`) checks that the card leaves at least a third of the page at 667 × 375 and 768 × 1024.
+
 ## Popup
 
 On a phone the definition is a sheet at the bottom of the screen, the screen's full width with 12 px top corners, at most half the screen high, above the bottom bar, with 16 px under its last line plus the device's safe area; the pressed word is scrolled into the upper half. On wider screens it is a card 360 px wide, 8 px from the pressed word's outline: below the word when the room there takes the card at its largest or is more than the room above, else above. The side is chosen from the room alone, not from the content, so the card does not jump when the definition arrives; it never covers the word or the toolbar.

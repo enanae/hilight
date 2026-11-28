@@ -8,7 +8,7 @@ import { partOfSpeechLabel } from '../../dictionary/wiktionary';
 import type { Definition, DictionaryEntry, LookupResult } from '../../types';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
-import { pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition } from '../actions';
+import { pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
 import { lastInput } from '../input-modality';
 import type { Encounter } from '../encounters';
 import { definition, dismissToast, language, levels, showLastSeen, showNotice, toasts, type DefinitionPopup as DefinitionPopupState } from '../state';
@@ -18,6 +18,8 @@ import { Icon } from './Icon';
 import { NameButton, WordFix } from './WordFix';
 import { StatusChoice } from './StatusChoice';
 import { SentenceTranslation } from './SentenceTranslation';
+import { PhraseBack, PhraseSheet } from './PhraseSheet';
+import { closePopup, phraseRect, shownPhrase } from '../../phrases/selection';
 
 /** The space between the popup and the word, the bars and the screen's edges. */
 const GAP = 8;
@@ -140,7 +142,8 @@ export function placeCard(pressed: Box, room: Box, area: Box, height: number, ve
   return below ? { left, width, maxHeight, top: word.bottom + GAP } : { left, width, maxHeight, bottom: word.top - GAP };
 }
 
-const close = () => (definition.value = null);
+/** Closes the definition, or the phrase's sheet shown in its place. */
+const close = closePopup;
 
 /** The part of the page on screen: smaller than the window while a phone's keyboard is open, or zoomed in. */
 function visibleArea(): Box {
@@ -203,13 +206,19 @@ function swallowNextClick(): void {
  */
 export function DefinitionPopup() {
   const popup = definition.value;
+  // A phrase's sheet (src/phrases/) uses the same surface, placed next to its words.
+  const phrase = popup ? null : shownPhrase();
+  const surface = popup ? { anchor: popup.anchor, vertical: popup.vertical === true } : phrase ? { anchor: phrase.anchorRect, vertical: phrase.vertical } : null;
+  /** Where the word or the phrase is on screen now, and the scroller that holds it. */
+  const liveRect = () => (popup ? pressedWordRect() : phrase ? phraseRect(phrase.words) : null);
+  const liveScroller = () => (popup ? pressedWordScroller() : phrase?.anchor.isConnected ? scrollerOf(phrase.anchor) : null);
   const element = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   /** `large`: the sheet's large height. */
   const [placement, setPlacement] = useState<(Placement & { sheet: boolean; large?: number }) | null>(null);
   /** The sheet's height, for the word it was chosen for: back to the default for another word. */
   const [sized, setSized] = useState<{ anchor: DOMRect; height: SheetHeight } | null>(null);
-  const sheetHeight: SheetHeight = popup && sized?.anchor === popup.anchor ? sized.height : 'default';
+  const sheetHeight: SheetHeight = surface && sized?.anchor === surface.anchor ? sized.height : 'default';
   /** The sheet under the finger: its height, and how far it is pushed down below the default height. */
   const [pose, setPose] = useState<{ height: number; shift: number } | null>(null);
   /** The pose a change of height starts from, animated to the new height once drawn. */
@@ -231,11 +240,11 @@ export function DefinitionPopup() {
   const place = () => {
     const el = element.current;
     const inner = body.current;
-    if (!popup || !el || !inner) return;
+    if (!surface || !el || !inner) return;
     // The height the content needs, also while the body scrolls.
     const needed = el.getBoundingClientRect().height + inner.scrollHeight - inner.clientHeight;
     // The word, measured again in case the page moved under it (a turned phone).
-    const word = pressedWordRect() ?? popup.anchor;
+    const word = liveRect() ?? surface.anchor;
     const area = visibleArea();
     const room = roomBetweenBars(area);
     const sheet = asSheet();
@@ -244,15 +253,15 @@ export function DefinitionPopup() {
       const placed = placeSheet(room, area, ownScroll.current ? null : word);
       setPlacement({ ...placed, sheet, large: largeSheetHeight(room, area, placed.maxHeight) });
     } else {
-      setPlacement({ ...placeCard(word, room, area, needed, popup.vertical), sheet });
+      setPlacement({ ...placeCard(word, room, area, needed, surface.vertical), sheet });
     }
   };
 
   /** On a phone, scroll the word into the visible part above the sheet, if the sheet would cover it. */
   const reveal = () => {
-    const scroller = pressedWordScroller();
-    const word = pressedWordRect();
-    if (!popup || !asSheet() || !scroller || !word) return;
+    const scroller = liveScroller();
+    const word = liveRect();
+    if (!surface || !asSheet() || !scroller || !word) return;
     const area = visibleArea();
     const room = roomBetweenBars(area);
     const sheetTop = room.bottom - placeSheet(room, area).maxHeight;
@@ -284,8 +293,8 @@ export function DefinitionPopup() {
     place();
     keepFocus();
   };
-  useLayoutEffect(reveal, [popup?.anchor]);
-  useLayoutEffect(settle, [popup]);
+  useLayoutEffect(reveal, [surface?.anchor]);
+  useLayoutEffect(settle, [popup ?? phrase]);
   const latestPlace = useRef(place);
   latestPlace.current = place;
 
@@ -300,7 +309,7 @@ export function DefinitionPopup() {
     if (!takeFocus.current || !element.current) return;
     takeFocus.current = false;
     element.current.focus({ preventScroll: true });
-  }, [popup?.anchor]);
+  }, [surface?.anchor]);
 
   useEffect(() => {
     const onFocusIn = (event: FocusEvent) => {
@@ -332,7 +341,7 @@ export function DefinitionPopup() {
   }, []);
 
   useEffect(() => {
-    if (!popup) return;
+    if (!surface) return;
     const replace = () => {
       revealFocus.current = true;
       latestPlace.current();
@@ -346,14 +355,16 @@ export function DefinitionPopup() {
       view?.removeEventListener('resize', replace);
       view?.removeEventListener('scroll', replace);
     };
-  }, [popup !== null]);
+  }, [surface !== null]);
 
   useEffect(() => {
-    if (!popup) return;
+    if (!surface) return;
     const inside = (event: Event) => element.current !== null && event.composedPath().includes(element.current);
     const onPointerDown = (event: PointerEvent) => {
       if (inside(event)) return;
       const target = event.composedPath()[0];
+      // Shift+click on a word extends the word or phrase to it (gestures.ts, extendSelection).
+      if (event.shiftKey && target instanceof Element && target.closest('.hl-word')) return;
       if (target instanceof Element && target.closest('.hl-word')) swallowNextClick();
       close();
     };
@@ -369,7 +380,7 @@ export function DefinitionPopup() {
       window.removeEventListener('pointerdown', onPointerDown, true);
       window.removeEventListener('scroll', onScroll, true);
     };
-  }, [popup !== null]);
+  }, [surface !== null]);
 
   // The default height, measured for drags that start at the large height; a change of height animated from where it started.
   useLayoutEffect(() => {
@@ -392,7 +403,7 @@ export function DefinitionPopup() {
   /** Take the sheet to a height, or close it, from how it stands now (`from`, or as drawn). */
   const settleSheet = (to: SheetHeight | 'closed', from?: { height: number; shift: number }) => {
     const el = element.current;
-    if (!popup || !el) return;
+    if (!surface || !el) return;
     const start = from ?? { height: el.getBoundingClientRect().height, shift: 0 };
     setPose(null);
     if (to === 'closed') {
@@ -406,7 +417,7 @@ export function DefinitionPopup() {
       return;
     }
     settleFrom.current = start;
-    setSized({ anchor: popup.anchor, height: to });
+    setSized({ anchor: surface.anchor, height: to });
   };
 
   /** A drag of the handle or the heading, from pointerdown to its release. */
@@ -518,11 +529,11 @@ export function DefinitionPopup() {
     [],
   );
 
-  if (!popup) return null;
-  const heading = popup.printed !== undefined || popup.reading !== undefined || popup.lookup !== undefined;
+  if (!surface) return null;
+  const heading = popup !== null && (popup.printed !== undefined || popup.reading !== undefined || popup.lookup !== undefined);
   // Placed before it is drawn; until then, under the word. A bottom edge is measured from the bottom of the layout viewport.
   const style = !placement
-    ? { left: `${popup.anchor.left}px`, top: `${popup.anchor.bottom + GAP}px` }
+    ? { left: `${surface.anchor.left}px`, top: `${surface.anchor.bottom + GAP}px` }
     : {
         left: `${placement.left}px`,
         width: `${placement.width}px`,
@@ -537,7 +548,7 @@ export function DefinitionPopup() {
       class={placement?.sheet ? 'hl-popup hl-popup-sheet' : 'hl-popup'}
       role="dialog"
       tabIndex={-1}
-      aria-label={`Definition of ${popup.printed ?? popup.word}`}
+      aria-label={popup ? `Definition of ${popup.printed ?? popup.word}` : `Phrase: ${phrase?.text ?? ''}`}
       style={style}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -549,7 +560,7 @@ export function DefinitionPopup() {
         <button
           type="button"
           class="hl-popup-handle"
-          aria-label="Expand definition"
+          aria-label={popup ? 'Expand definition' : 'Expand phrase'}
           aria-expanded={sheetHeight === 'large'}
           onClick={() => {
             if (performance.now() - dragged.current > CLICK_AFTER_DRAG_MS) settleSheet(sheetHeight === 'large' ? 'default' : 'large');
@@ -564,11 +575,18 @@ export function DefinitionPopup() {
           }}
         />
       )}
-      <button type="button" class="hl-popup-close" aria-label="Close definition" onClick={close}>
+      <button type="button" class="hl-popup-close" aria-label={popup ? 'Close definition' : 'Close phrase'} onClick={close}>
         <Icon name="close" />
       </button>
+      {!popup ? (
+        <div ref={body} class="hl-popup-body">
+          <PhraseSheet phrase={phrase!} onResize={settle} />
+        </div>
+      ) : (
+      <>
       {heading && <Heading popup={popup} />}
       <div ref={body} class="hl-popup-body">
+        <PhraseBack />
         {/* The source names the block under it. */}
         {popup.gloss && popup.glossSource && <div class="hl-popup-phonetic hl-popup-source">{popup.glossSource}</div>}
         {popup.gloss && (
@@ -625,6 +643,8 @@ export function DefinitionPopup() {
       <div class="visually-hidden" aria-live="polite">
         {popupNote.value ? stepText(popupNote.value) : result ? lookupOutcome(result) : slow ? SLOW_MESSAGE : null}
       </div>
+      </>
+      )}
     </div>
   );
 }

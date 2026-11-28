@@ -30,6 +30,29 @@ A sketch was shown and accepted: the selected words tinted on the page; a sheet 
 
 Open in sprint A: which element the selection is drawn with (the `.hl-sentence` tint works for a start), and how the sheet behaves when the selection is longer than the screen.
 
+### Sprint A: done (2026-11-28)
+
+What was built differs from the stories above where the owner's later request (the level ring, below in the test report) needed it. Details and measurements are in `docs/real-book-test-report.md`, "Phrase selection, sprint A: result".
+
+| Story | State | What was decided |
+|---|---|---|
+| A.1 | Done, with a different start | A phrase starts with a drag along the line that begins before the hold time is up, not with a long press followed by a drag: "hold, then slide" is kept for the level ring. The selection snaps to whole words, stays in one block, and stops at 12 words; the sheet says which limit was hit. A tap elsewhere or Escape clears it. No scrolling while dragging near the screen's edge: with 12 words in one block it was not needed. Browser tests: touch and mouse over three words, scrolling, tap, long press, Arabic right to left, vertical Japanese. |
+| A.2 | Done in part | The sheet shows the phrase and translates it at once by the sentence route (`SentenceTranslation` with a `phrase` text: browser translator, then the on-device engine with its download question, then the link). The phrase is translated on its own; translating it inside its sentence was not tried. |
+| A.3 | Done | One line per word in order: the word in its level's mark, the dictionary form where it differs, the first meaning. Eight lines, the rest under "N more words". Names and grammar words have no line; words marked known show the word alone and are not looked up; Chinese and Japanese lines use the analyser's gloss at once. Lookups go two at a time, from the cache first, and stop when the sheet closes. A line opens that word's definition, which has "Back to the phrase". |
+| A.4 | Not done | "Whole sentence" and "Join as one word" were left for later: the sheet of this sprint has no actions. |
+
+The gestures on a word, as one table (A.1 and the ring's R.1):
+
+| Gesture | Touch | Mouse | Keyboard |
+|---|---|---|---|
+| Tap / click | The word moves one level along | The same | (Review's digits, the popup's digits) |
+| Hold still 500 ms | The definition | The same, and right-click | Enter in review, D |
+| Hold, then slide | Kept free for the level ring (R.1); today a slide after the hold does nothing more | Not used | |
+| Drag starting on a word, past 10 px before 500 ms | Mostly along the line: selects a phrase. Mostly across the line: scrolls (the browser's own scrolling) | Any direction: selects a phrase | Shift with the forward / back arrow, with a definition or phrase open |
+| Shift+click | | Extends the open word or phrase to the clicked word | |
+
+Two ways to start a phrase were tried in the browser tests' touch emulation: (a) the drag along the line above, and (b) with a word's definition open, a tap on another word extends to it. Both selected the phrase. (a) is one motion; (b) took a long press and a second tap, and it changes what a tap on the page means while the popup is open (today it closes the popup). (a) needs `touch-action: pan-y` on the text (`pan-x` in vertical text): with the browser's default the sideways drag was taken by the browser and cancelled. (a) was chosen; Shift+click and Shift+arrow come from (b) for a mouse and the keyboard.
+
 ## Sprint B: save phrases (10 points)
 
 | Story | Points | Done when |

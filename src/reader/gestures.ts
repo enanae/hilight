@@ -1,6 +1,15 @@
 /**
- * Taps, long presses, right-clicks and link clicks on a section's content,
- * turned into word-level calls.
+ * Taps, long presses, right-clicks, link clicks and selecting drags on a
+ * section's content, turned into word-level calls. The gestures, which
+ * docs/phrase-selection-plan.md lists as one table:
+ *
+ * - tap or click: the word moves one level along;
+ * - press held still for 500 ms, or right-click: the word's definition
+ *   (a later "hold, then slide" chooser of levels starts from this hold);
+ * - drag starting on a word, moving more than 10 px before the hold time is
+ *   up: a finger or pen mostly along the line selects words (a phrase), mostly
+ *   across the line scrolls; a mouse selects in any direction;
+ * - Shift+click: extends an open word or phrase to the clicked word.
  */
 import { blockOf } from '../text/blocks';
 
@@ -16,10 +25,40 @@ export interface WordGestureHandlers {
   onEdgeTap(edge: 'left' | 'right'): void;
   /** Click on a link inside the content; its default navigation is prevented. */
   onLink(href: string): void;
+  /**
+   * A drag across words (see classifyDrag): `from` is the word it started on,
+   * `to` the word under the pointer now; called again each time `to` changes,
+   * and once more with `done` when the pointer lifts.
+   */
+  onSelect?(from: HTMLElement, to: HTMLElement, done: boolean): void;
+  /** The browser took a selecting drag over (pointercancel): the selection so far is dropped. */
+  onSelectCancel?(): void;
+  /** Shift+click on a word. Returns whether it was taken; if not, it counts as a click. */
+  onExtend?(span: HTMLElement): boolean;
 }
 
 const LONG_PRESS_MS = 500;
 const MOVE_TOLERANCE_PX = 10;
+
+/** What a press that has moved is: still too short to tell, a selecting drag, or not ours (a finger scrolling). */
+export type DragKind = 'undecided' | 'select' | 'scroll';
+
+/**
+ * Decide a moving press from how far it has moved (dx, dy) since it came
+ * down. Under MOVE_TOLERANCE_PX it is undecided (a tap or a hold). A mouse
+ * selects in any direction: it does not scroll by dragging. A finger or pen
+ * selects only when it moves mostly along the line (sideways in horizontal
+ * text, up or down in vertical text); a move mostly across the line is
+ * scrolling, which the browser does (touch-action in book-words.css lets it
+ * scroll only across the lines).
+ */
+export function classifyDrag(dx: number, dy: number, { vertical, pointer }: { vertical: boolean; pointer: string }): DragKind {
+  if (Math.hypot(dx, dy) <= MOVE_TOLERANCE_PX) return 'undecided';
+  if (pointer === 'mouse') return 'select';
+  const along = Math.abs(vertical ? dy : dx);
+  const across = Math.abs(vertical ? dx : dy);
+  return along > across ? 'select' : 'scroll';
+}
 const EDGE_FRACTION = 0.15;
 /**
  * Vertical columns run to the screen's edges, so the 15 % zones hold
@@ -142,16 +181,68 @@ export function listenForWordGestures(
   handlers: WordGestureHandlers,
   visible: () => DOMRect = () => content.getBoundingClientRect(),
 ): () => void {
-  let press: { x: number; y: number; timer: ReturnType<typeof setTimeout> } | null = null;
+  let press: { x: number; y: number; target: EventTarget | null; pointer: string; id: number; timer: ReturnType<typeof setTimeout> } | null = null;
+  // A selecting drag under way: the word it started on and the word under the pointer.
+  let drag: { id: number; from: HTMLElement; to: HTMLElement } | null = null;
   // Where the last finger came down, for the click that follows it (see fingerOnWord).
   let touchDown: { x: number; y: number } | null = null;
-  // Set by a long press until the next pointerdown: the click and the touch
-  // contextmenu that follow it belong to the same gesture.
+  // Set by a long press or a selecting drag until the next pointerdown: the
+  // click and the touch contextmenu that follow it belong to the same gesture.
   let longPressed = false;
 
   function cancelPress(): void {
     if (press) clearTimeout(press.timer);
     press = null;
+  }
+
+  const isVertical = () => content.ownerDocument.defaultView?.getComputedStyle(content).writingMode?.startsWith('vertical') ?? false;
+
+  /** The word under a point inside the content, or null. */
+  function wordAtPoint(x: number, y: number): HTMLElement | null {
+    const root = content.getRootNode() as Document | ShadowRoot;
+    if (typeof root.elementFromPoint !== 'function') return null;
+    const element = root.elementFromPoint(x, y);
+    return element && content.contains(element) ? wordAt(element) : null;
+  }
+
+  /** A press that has moved past the tolerance: a drag starting on a word along the line selects; anything else is left alone. */
+  function startDrag(event: PointerEvent): void {
+    const started = press!;
+    cancelPress();
+    if (!handlers.onSelect) return;
+    const kind = classifyDrag(event.clientX - started.x, event.clientY - started.y, { vertical: isVertical(), pointer: started.pointer });
+    if (kind !== 'select') return;
+    const from = wordNear(content, started.target, started.x, started.y);
+    if (!from) return;
+    drag = { id: started.id, from, to: from };
+    // A mouse leaving the content keeps sending its moves here; a finger does so by itself.
+    if (started.pointer === 'mouse') {
+      try {
+        content.setPointerCapture?.(started.id);
+      } catch {
+        // The pointer is already gone.
+      }
+    }
+    handlers.onSelect(from, from, false);
+    moveDrag(event);
+  }
+
+  function moveDrag(event: PointerEvent): void {
+    if (!drag) return;
+    // In the gap between two words the selection stays where it was.
+    const span = wordAtPoint(event.clientX, event.clientY);
+    if (!span || span === drag.to) return;
+    drag.to = span;
+    handlers.onSelect?.(drag.from, span, false);
+  }
+
+  function endDrag(event: PointerEvent): void {
+    if (!drag || drag.id !== event.pointerId) return;
+    const { from, to } = drag;
+    drag = null;
+    longPressed = true;
+    if (event.type === 'pointercancel') handlers.onSelectCancel?.();
+    else handlers.onSelect?.(from, to, true);
   }
 
   function define(span: HTMLElement): void {
@@ -162,6 +253,9 @@ export function listenForWordGestures(
 
   function onPointerDown(event: PointerEvent): void {
     cancelPress();
+    // A second finger (a pinch) ends a selection under way.
+    if (drag) handlers.onSelectCancel?.();
+    drag = null;
     longPressed = false;
     if (event.button !== 0) return;
     const { target, clientX: x, clientY: y } = event;
@@ -172,15 +266,33 @@ export function listenForWordGestures(
       if (span) define(span);
       else cancelPress();
     }, LONG_PRESS_MS);
-    press = { x, y, timer };
+    // Shift+click extends a selection; it never starts a drag of its own.
+    press = { x, y, target, pointer: event.shiftKey ? '' : event.pointerType || 'mouse', id: event.pointerId, timer };
   }
 
   function onPointerMove(event: PointerEvent): void {
-    if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > MOVE_TOLERANCE_PX) cancelPress();
+    if (drag) {
+      if (drag.id === event.pointerId) moveDrag(event);
+      return;
+    }
+    if (press && press.id === event.pointerId && classifyDrag(event.clientX - press.x, event.clientY - press.y, { vertical: false, pointer: 'mouse' }) !== 'undecided') {
+      if (press.pointer) startDrag(event);
+      else cancelPress();
+    }
+  }
+
+  function onPointerEnd(event: PointerEvent): void {
+    cancelPress();
+    endDrag(event);
   }
 
   function onClick(event: MouseEvent): void {
     if (longPressed) {
+      event.preventDefault();
+      return;
+    }
+    const extended = event.shiftKey ? wordAt(event.target) : null;
+    if (extended && handlers.onExtend?.(extended)) {
       event.preventDefault();
       return;
     }
@@ -224,14 +336,15 @@ export function listenForWordGestures(
   const listeners = [
     ['pointerdown', onPointerDown],
     ['pointermove', onPointerMove],
-    ['pointerup', cancelPress],
-    ['pointercancel', cancelPress],
+    ['pointerup', onPointerEnd],
+    ['pointercancel', onPointerEnd],
     ['click', onClick],
     ['contextmenu', onContextMenu],
   ] as const;
   for (const [type, listener] of listeners) content.addEventListener(type, listener as EventListener);
   return () => {
     cancelPress();
+    drag = null;
     for (const [type, listener] of listeners) content.removeEventListener(type, listener as EventListener);
   };
 }

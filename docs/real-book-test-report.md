@@ -1662,3 +1662,67 @@ New: `large:largeSectionShowsInSlices` (the old chapter stays dimmed, the first 
 
 1,137 unit tests and 67 browser tests pass on the two halves together. Full browser runs on 2026-11-27 had single tests stop for about fifteen minutes each, a different test each time. A debugger attached to such a run found Chrome's own "About Chrome" page open in the test browser, and Chrome's updater process restarting in the same rhythm (Chrome 158 with an update to 159 waiting). With the updater no longer running, a full run took 132 s with no stop. The cause was the browser updating itself, not the app. Story 23.7 (sizes between phone and desktop) is still to do.
 
+
+## Phrase selection, sprint A: result (2026-11-28)
+
+Stories A.1 to A.3 of `docs/phrase-selection-plan.md`, with the gesture decided together with the planned level ring (R.1 above). The plan now holds the table of gestures and what was decided per story.
+
+### The gesture
+
+A phrase starts with a drag that begins on a word and moves more than 10 px before the 500 ms hold time is up. A finger or pen selects when it moves mostly along the line, and the page scrolls when it moves mostly across; in vertical text the two swap. A mouse selects in any direction. A press held still still defines the word, and "hold, then slide" stays free for the ring. The browser is told to scroll the text only across the lines (`touch-action: pan-y pinch-zoom`, `pan-x` in vertical text, in `book-words.css`); without that, Chrome took a sideways drag for itself and cancelled it, so no phrase was selected. The book text already had `user-select: none`, so neither a mouse drag nor a held finger starts the browser's own text selection.
+
+The other way tried in the touch emulation, a tap on a second word while the first word's definition is open, also worked (a three-word phrase in about 1 s, against about 0.5 s for the drag, both at the tests' pace), and the end of the first paragraph was still above the sheet. It was not chosen because it changes what a tap on the page means while the popup is open: today such a tap closes the popup, and with this way it would extend instead. Its keyboard and mouse parts were kept: Shift+click, and Shift with the forward or back arrow.
+
+### What was built
+
+- `src/reader/gestures.ts`: `classifyDrag` (pure) and the drag in the word gestures: `onSelect(from, to, done)` while the pointer moves and when it lifts, `onSelectCancel` when the browser takes the drag (or a second finger comes), `onExtend` for Shift+click. The click that ends a drag changes nothing. `reader.ts` passes these through.
+- `src/phrases/selection.ts`: the phrase (one block, at most 12 words, counted from the word it started on; a word cut by markup counts once), its text as printed, its tint on the page (`.hl-phrase`, the sentence's tint), and the state shared by the sheet and the definition popup ("viewing" a word, Back).
+- `src/app/components/PhraseSheet.tsx`: the sheet's body. `DefinitionPopup.tsx` draws it on the same surface (bottom sheet with two heights on a phone, card on wider screens), placed next to the phrase, closed the same ways. `SentenceTranslation.tsx` takes a `phrase` text and then translates at once without its button; the routes and the download question are unchanged.
+- Keys: `handlePhraseKey` in `popup-keys.ts`, Shift with the arrow that points the way the text runs (left in right-to-left and vertical text; down and up along a column). Back to one word, that word's definition opens again. Listed in Help and in the shortcut table.
+
+### Tests
+
+- Unit: `tests/phrase-gestures.test.ts` (tap, hold, drag along the line, drag across it, a gap between words, vertical text, mouse, cancel, Shift+click) and `tests/phrase-sheet.test.tsx` (the 12-word and one-block limits and their messages, translation done, the download question, the link, the lines with their meanings, two lookups at most at once, eight lines then "2 more words", opening a word and going back, closing, Shift+arrow growing and shrinking).
+- Browser (`e2e/phrases.e2e.mjs`): at phone size with touch, three words dragged over give a sheet with three lines and no scroll; a finger moving up from a word scrolls the page by more than 100 px and selects nothing, and then a tap still changes a word and a long press still defines one; Arabic selects in reading order; vertical Japanese selects down a column and scrolls sideways. On a desktop, a mouse drag, a line opened and Back, Escape, a click, a held press, Shift+arrow and Shift+click.
+- Screens: a `phrases` scene (`70-phrase-sheet`, `71-phrase-word`), looked at in light at phone and desktop size.
+- Counts: 1,165 unit tests pass (28 new). The full browser run: 72 of 73 passed, with the five new tests and one new test from the work on in-between sizes done at the same time; `storage:reloadShowsTheBookNotTheStartScreen` failed once ("the book's title showed before its text") and passed twice when run alone.
+
+### Open
+
+- Touch is proven only in Chrome's touch emulation. On a real phone: whether Safari on iOS honours `pan-y` the same way for a drag that starts sideways; whether a slightly sideways scroll start now selects words more often than readers expect; and whether a reader zoomed in by pinching misses sideways panning on the text, which `pan-y` turns off there.
+- The tint is the sentence's background colour. On a word with a tint level (learning) it shows only above the tint, and it does not cover the spaces between words.
+- A long press inside the phrase does not offer the phrase (sprint C). No scrolling while dragging near the screen's edge.
+- In the headless test browser, the browser translator says the pair can be downloaded but never finishes, so the screenshots show "Getting Spanish to English ready: 0%".
+- Wording to review (placeholders): the sheet's name "Phrase: …", "Expand phrase", "Close phrase", "A phrase can have up to 12 words.", "A phrase stays within one paragraph.", "Open the phrase in Google Translate", "N more words", "No definition found" and "Could not look this word up" on a line, "← Back to the phrase", Help's "Slide along the line from a word" with its description, and the shortcut "Add the next / previous word, to translate a phrase".
+
+## Story 23.7 result: sizes between phone and desktop (2026-11-28)
+
+Captured at 667 × 375 (phone on its side), 768 × 1024, 900 × 700 and 1024 × 768 with `npm run screens -- --sizes phone-landscape,tablet,desktop-narrow,desktop-1024` (not part of the default run; the first and the last two use the desktop's scenes, the first the phone's). The Aa sheet, popups, Settings, Help, Practice, the panels and vertical Japanese were looked at at 667 and 768; 900 and 1024 were looked at for reading, review, the popup and the reference pane. Every in-between rule is in the new `src/styles/sizes.css`, which lists the breakpoints at its top and in `docs/design.md`.
+
+| Size | Found | Changed |
+|---|---|---|
+| 667 × 375 | Review bar: the controls ran past the right edge ("Next" cut off) and the chapter position was printed over "Previous" and "Definition"; with six levels the bar scrolled sideways by 346 px | Review's grades and moves take their own row under the counts from 601 px up (about 1100 px with three or four levels, 1400 px with five or six) |
+| 667 × 375 | Bottom bar's key hints cut in the middle ("? h…") | Hints are left out under 720 px (under 1000 px with more than three levels) |
+| 667 × 375 | Start screen: "Open an epub" half below the edge | Less space above the column when the window is under 500 px high |
+| 667 × 375 | Vocabulary panel: search, filters and the footer left room for two list rows | Under 500 px high the search and filters scroll with the list; under 320 px (keyboard open) the footer is left out |
+| 667 × 375 | Settings, Help, Practice, Contents, the Aa card, the toolbar | Nothing: the dialogs scroll inside with the close button in the header; the toolbar title is cut short ("El reloj de la …") as designed |
+| 768 × 1024 | Review bar as above (three levels: position over the moves; six levels: grades past the right edge) | Same rule |
+| 768 × 1024 | Reference pane open: the book's column is 384 px wide and justified, so a heading and lines spread into gaps ("Capítulo        uno:") | With the pane open and a window under 1024 px the text is ragged (`--book-narrow-align`, `sizes.css`, read in `book-theme.css`). The pane stays from 601 px |
+| 768 × 1024 | Settings is a 480 px card in the middle (not edge to edge); the popup is a card; the vocabulary panel is 340 px at the right | Nothing |
+| 900 × 700, 1024 × 768 | Same review overflow; with six levels the hints were cut by 6 px at 900 px | Same rules |
+| 1280 × 800, six levels | In review "Next" touched the chapter position (7 px gap) | Same rule, up to 1399 px: this one screen changed on purpose |
+| 1440 to 1699 px, five or six levels | Measured, not captured: the levels' names beside the counts overlap the controls | In review the names are left out up to 1699 px, as they are under 1440 |
+
+The definition popup: unchanged. It is a sheet under 600 px wide and a card from 600 px, whatever the height. At 667 × 375 a full-width sheet would cover half the screen and, pulled up, 90 %; the card is at most 360 px wide and 60 % of the height and sits beside the word, so the text beside it stays readable. The new test checks that it leaves a third of the page at 667 × 375 and 768 × 1024. The focus-mode exit button was looked at: it lies over the last word of the text's first line at every size (a faint button that takes no room, by design); not changed.
+
+With the keyboard open on a phone on its side (emulated 667 × 200, taken by resizing the window): the vocabulary search stays in view and the list has room after the footer is dropped. In "Fix this word" the popup is 115 px high, and its input lies 400 px down inside the popup's own scroll area; the browser scrolls it into view when it is tapped, but the first thing seen is "No definition found" and "This is a name". Not changed.
+
+Test: `layout:sizesBetweenPhoneAndDesktop` (at 667 × 375 and 768 × 1024, three and six levels: toolbar and bottom bar do not scroll sideways, no control reaches past the window or overlaps another, in reading and in review; the close button and the body of Settings and Help are inside the window; the popup is at most two thirds of the height). It fails on the old styles at its first check and passes now. The test removes the six-level setting from storage at its end: left behind, it made the next file's phone test (`phrases:phoneScrollTapAndHoldStillWork`) fail, which means `ctx.newPage` does not clear `hilight-levels` between tests.
+
+Pixels, before and after on a copy of the committed source (the other work in progress could not be built at the time): at 375 × 812 and 1280 × 800 every capture is identical except `desktop/53-levels-six-review` (the intended change above) and a few that differ between any two runs without a change (`desktop/04`, `10`, `20`, `phone/13`, `23`, `40`, `52`, `55`, `66`: a spinner, the random words tapped, a toast's timing).
+
+Not captured or not looked at: Practice's card screens (the scene could not reach the first card at any size, also before the change), the review popup at 667, the popup-key hints, the phrase sheet, Chinese (no book), the reference pane at 667 (the scene is for the desktop; the pane shows from 601 px, so a phone on its side gets two columns of about 330 px, not looked at), Arabic and vertical Japanese at 900 and 1024, Help at 768, the start screen at 768 and above.
+
+Labels that do not fit: the chapter name beside the position at 768 with the reference pane open ("L… · 0%"), and "Mark unknown words in this chapter as known", which takes two lines in the vocabulary panel's 340 px at every size. Not shortened.
+
+Tests: `tsc` clean; 1,165 unit tests pass; 73 browser tests pass (67 before, one new, five from the phrase work in progress).

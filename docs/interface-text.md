@@ -2137,6 +2137,23 @@ Missing and still to be written when built: a control in Settings for removing t
 | This browser tells only how fast the connection is, so On Wi-Fi means on a fast connection. | Added to the hint where that is the case. |
 | This browser does not tell how it is connected, so On Wi-Fi works as Always. | Added to the hint where that is the case. |
 
+### Phrases (several words selected at once)
+
+| Text | Job |
+|---|---|
+| Phrase: {the words} | Screen-reader name of the sheet. |
+| Expand phrase / Close phrase | The sheet's handle and close button. |
+| A phrase can have up to 12 words. | Shown when a selection reaches the limit. |
+| A phrase stays within one paragraph. | Shown when a selection reaches the paragraph's end. |
+| Open the phrase in Google Translate | Link when nothing on the device can translate. |
+| {n} more words / 1 more word | Shows the word lines after the first eight. |
+| No definition found / Could not look this word up | On a word's line in the sheet. |
+| ← Back to the phrase | At the top of a word's definition opened from the sheet. |
+| Slide along the line from a word: Select several words (up to 12, in one paragraph) to translate them as a phrase. With a mouse, drag across the words. | Help entry. |
+| Shift+← →: Add the next / previous word, to translate a phrase | Row in the shortcut table. |
+
+Labels that do not fit at sizes between phone and desktop: the chapter name beside the position is cut to one letter at 768 px with the reference pane open; "Mark unknown words in this chapter as known" takes two lines in the vocabulary panel.
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

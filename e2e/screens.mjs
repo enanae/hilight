@@ -6,6 +6,7 @@
  *
  *   npm run screens -- [--out <dir>] [--book-es <epub>] [--book-ja <epub>] [--book-zh <epub>] [--book-ar <epub>]
  *                      [--live-dictionary] [--no-fonts] [--reuse] [--only <scene,...>] [--sizes phone,desktop]
+ *                      (--sizes also takes phone-landscape, tablet, desktop-narrow, desktop-1024: the in-between sizes, never in the default run)
  *                      [--theme light|sepia|dark] [--contrast more|less] [--forced-colors]
  *
  * --out              where to write (default e2e/.artifacts/screens): <out>/phone/, <out>/desktop/, <out>/index.md
@@ -14,7 +15,8 @@
  * --no-fonts         answer Google Fonts with nothing (the fallback typefaces), as the tests do, for runs to compare pixel by pixel
  * --reuse            serve the last e2e build (e2e/.artifacts/build) without building
  * --only             only these scenes (see SCENES), for trying one out
- * --sizes            only these sizes
+ * --sizes            only these sizes; the default is phone and desktop. In between: phone-landscape (667 × 375), tablet (768 × 1024),
+ *                     desktop-narrow (900 × 700), desktop-1024 (1024 × 768). Their scenes are the phone's (phone-landscape) or the desktop's
  * --theme            the colour scheme, stored before the app loads; else System, which is light in headless Chrome
  * --contrast         emulate prefers-contrast (more or less)
  * --forced-colors    emulate forced-colors: active (Windows high contrast)
@@ -78,7 +80,15 @@ function parseArgs(argv) {
 const SIZES = {
   phone: { width: 375, height: 812, mobile: true, label: 'Phone, 375 × 812 CSS px at scale 2, touch' },
   desktop: { width: 1280, height: 800, mobile: false, label: 'Desktop, 1280 × 800 at scale 1, mouse' },
+  // The sizes in between (story 23.7), only with --sizes. `like` says which of the two sets of scenes they run: the
+  // phone's (it has the phone-only scenes) or the desktop's (it has the reference pane).
+  'phone-landscape': { width: 667, height: 375, mobile: true, like: 'phone', extra: true, label: 'Phone on its side, 667 × 375 at scale 2, touch' },
+  tablet: { width: 768, height: 1024, mobile: true, like: 'desktop', extra: true, label: 'Tablet upright, 768 × 1024 at scale 2, touch' },
+  'desktop-narrow': { width: 900, height: 700, mobile: false, like: 'desktop', extra: true, label: 'Narrow desktop window, 900 × 700 at scale 1, mouse' },
+  'desktop-1024': { width: 1024, height: 768, mobile: false, like: 'desktop', extra: true, label: 'Small desktop, 1024 × 768 at scale 1, mouse' },
 };
+/** The set of scenes a size runs: phone or desktop. */
+const family = (size) => SIZES[size].like ?? size;
 const BOTH = ['phone', 'desktop'];
 
 /**
@@ -156,6 +166,8 @@ const CATALOG = [
   ['popup-keys', 'popup-keys', BOTH, 'The definition popup after a key for the next word (desktop: N, the next word below the screen) or the previous one (phone: P, above it): the line saying so, and on desktop the key hint.'],
   ['popup-loading', 'popup-loading', BOTH, 'The definition popup while its lookup runs: grey bars in the room of a typical entry.'],
   ['popup-loading-large', 'popup-loading-large', ['phone'], "The same on a phone at the sheet's large height."],
+  ['phrase-sheet', 'phrase-sheet', BOTH, 'Three words selected by sliding a finger along the line (desktop: a mouse drag): tinted on the page, and their sheet with the translation and one line per word.'],
+  ['phrase-word', 'phrase-word', BOTH, "The second word's definition opened from the phrase's sheet, with the way back to the phrase."],
 ];
 const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
 
@@ -745,7 +757,7 @@ const SCENES = [
       // A few words on, so that the focus ring is inside the text rather than on its first word.
       for (let i = 0; i < 4; i++) await page.clickButton('Next', { within: '.review-controls', partial: true });
       await ctx.capture('review');
-      if (ctx.size === 'phone') {
+      if (family(ctx.size) === 'phone') {
         const clip = await page.evaluate(() => window.__e2e.rect(document.querySelector('#bottom-bar')));
         await ctx.capture('review-buttons', { clip: { x: 0, y: clip.top, width: ctx.width, height: clip.height } });
       }
@@ -1084,6 +1096,67 @@ const SCENES = [
       await page.waitFor(() => document.querySelector('.modal') === null, { message: 'practice closed' });
       await page.key('Escape');
       await setPracticeDirection(page, 'word');
+    },
+  },
+  {
+    // Phrase selection, sprint A: three words selected by a finger sliding along the line (a mouse drag on a desktop),
+    // their sheet, and one word's definition opened from it.
+    name: 'phrases',
+    keys: ['phrase-sheet', 'phrase-word'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await ctx.chapterTop();
+      // Three neighbouring words on one line of a paragraph on screen, below its top bars.
+      const run = await page.evaluate(() => {
+        const h = window.__e2e;
+        const words = h.words();
+        for (let i = 0; i + 2 < words.length; i++) {
+          const three = words.slice(i, i + 3);
+          const rects = three.map((s) => s.getBoundingClientRect());
+          if (!three.every((s) => h.inView(s)) || three[0].closest('p') === null || three[0].closest('h1, h2, h3')) continue;
+          if (rects.some((r) => Math.abs(r.top - rects[0].top) > 2) || rects[0].top < 120) continue;
+          return three.map((s) => h.rect(s));
+        }
+        return null;
+      });
+      if (!run) {
+        ctx.skip('phrase-sheet', 'no three words on one line on screen');
+        ctx.skip('phrase-word', 'no phrase');
+        return;
+      }
+      const [a, , c] = run;
+      const points = Array.from({ length: 13 }, (_, i) => ({ x: a.x + ((c.x - a.x) * i) / 12, y: a.y }));
+      if (page.mobile) {
+        await page.touch('touchStart', [points[0]]);
+        for (const p of points.slice(1)) {
+          await pause(page, 16);
+          await page.touch('touchMove', [p]);
+        }
+        await page.touch('touchEnd', []);
+      } else {
+        await page.mouse('mouseMoved', a.x, a.y);
+        await page.mouse('mousePressed', a.x, a.y, { button: 'left', buttons: 1, clickCount: 1 });
+        for (const p of points.slice(1)) {
+          await pause(page, 16);
+          await page.mouse('mouseMoved', p.x, p.y, { button: 'left', buttons: 1 });
+        }
+        await page.mouse('mouseReleased', c.x, c.y, { button: 'left', buttons: 0, clickCount: 1 });
+      }
+      await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label')?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+      // The lines' lookups and the translation (or its link) settle.
+      await page.waitFor(() => {
+        const p = window.__e2e.popup();
+        return p && !p.querySelector('.phrase-word .hl-placeholder') && !/Translating/.test(p.textContent);
+      }, { timeout: 30_000, message: 'the lines looked up' });
+      await pause(page, 300);
+      const label = await page.evaluate(() => window.__e2e.popup().getAttribute('aria-label'));
+      await ctx.capture('phrase-sheet', { note: label });
+      const line = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelectorAll('.phrase-word')[1]));
+      await page.click(line.x, line.y);
+      await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label')?.startsWith('Definition of '), { message: "a word's definition from the sheet" });
+      await waitForLookup(page);
+      await ctx.capture('phrase-word', { note: 'the second word, with the way back to the phrase' });
+      await closePopup(page);
     },
   },
   {
@@ -1436,7 +1509,7 @@ async function main() {
     };
 
     for (const size of Object.keys(SIZES)) {
-      if (options.sizes && !options.sizes.includes(size)) continue;
+      if (options.sizes ? !options.sizes.includes(size) : SIZES[size].extra) continue;
       const dir = join(options.out, size);
       mkdirSync(dir, { recursive: true });
       const sizeStarted = Date.now();
@@ -1445,7 +1518,8 @@ async function main() {
 
       for (const scene of SCENES) {
         const sizes = scene.sizes ?? BOTH;
-        if (!sizes.includes(size)) continue;
+        if (!sizes.includes(family(size))) continue;
+        if (SIZES[size].extra && (scene.narrow || scene.name === 'toolbar-bottom')) continue;
         if (!sceneWanted(scene, options.only)) continue;
         const dims = scene.narrow ?? SIZES[size];
         let page;
@@ -1543,7 +1617,7 @@ async function main() {
           console.log(`  ${size}: scene ${scene.name} failed: ${reason}`);
           for (const key of scene.keys) {
             const [, , keySizes] = CATALOG[CATALOG_INDEX.get(key)];
-            if (!done.has(key) && keySizes.includes(size)) ctx.skip(key, `could not be reached: ${reason}`);
+            if (!done.has(key) && keySizes.includes(family(size))) ctx.skip(key, `could not be reached: ${reason}`);
           }
           // Start the next scene from a reloaded page, which reopens the last book.
           await page.reload({ timeout: 30_000 }).catch(() => {});

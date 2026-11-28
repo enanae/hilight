@@ -3,6 +3,7 @@ import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
 import { createReader, sectionNoun } from '../reader/reader';
+import { closePhrase, openPhrase, previewPhrase, shownPhrase } from '../phrases/selection';
 import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
@@ -48,6 +49,10 @@ import {
 export const reader = createReader({
   vocabulary,
   onDefine: defineWord,
+  // A drag across words tints them as it goes and opens the phrase's sheet when it ends (src/phrases/).
+  onSelect: (from, to, done) => (done ? void openPhrase(from, to) : previewPhrase(from, to)),
+  onSelectCancel: () => closePhrase(),
+  onExtend: (span) => extendSelection(span),
   verticalText: computed(() => verticalText.value === 'book'),
   // Review goes on into the next chapter by itself; the reader is told where it is now.
   onReviewCrossed: (label, dir) =>
@@ -342,6 +347,17 @@ export function scrollerOf(span: HTMLElement): HTMLElement | null {
   const root = span.getRootNode();
   const start = root instanceof ShadowRoot ? root.host : span;
   return start.closest<HTMLElement>('.epub-scroller');
+}
+
+/**
+ * Shift+click, or Shift with an arrow, on `span`: `from` (the open phrase's
+ * first word, else the open word) becomes a phrase ending at `span`; back to
+ * that word's definition when only it is left. False when neither is open.
+ */
+export function extendSelection(span: HTMLElement, from: HTMLElement | null = shownPhrase()?.anchor ?? pressedWordSpan()): boolean {
+  if (!from) return false;
+  if (!openPhrase(from, span)) defineWord(from);
+  return true;
 }
 
 /** Show the definition popup for a word span and look the word up. */

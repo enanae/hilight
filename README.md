@@ -30,6 +30,7 @@ Development commands are listed under [Development](#development).
 ## Reading
 
 - **Tap** a word to move it along unknown, learning, known and back. **Long-press** it (or right-click with a mouse) to open its definition.
+- **A phrase**: slide a finger along the line from a word (with a mouse, drag across the words) to select up to 12 words of one paragraph. A sheet shows the phrase, its translation (as for a sentence, below) and one line per word with its first meaning; a line opens that word's definition, with a way back. With a definition open, Shift+click or Shift with the forward or back arrow does the same from the keyboard. Moving a finger across the lines still scrolls.
 - **Contents** (the toolbar's ☰ Contents, or a tap on the chapter and percentage at the right of the bottom bar) lists the chapters and jumps to one. A slider in the panel goes to any section.
 - **Text** (the toolbar's Aa) opens a small sheet with the text size, colour scheme and line spacing, the same settings as in Settings; the page stays in view behind it, so each change shows at once.
 - **The counts** in the bottom bar open the vocabulary panel showing the words of that level; the saved count opens it showing all words.

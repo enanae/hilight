@@ -1,4 +1,4 @@
-/** Vertical Japanese (desktop size) and right-to-left Arabic (phone size). */
+/** Vertical Japanese (desktop size), right-to-left Arabic (phone size) and the sizes between the phone and the desktop. */
 import assert from 'node:assert/strict';
 
 const DESKTOP = { width: 1000, height: 700, mobile: false };
@@ -153,4 +153,108 @@ export async function rightToLeftArabic(ctx) {
   await page.click(box.left + 4, box.top + box.height / 2);
   const after = await page.waitFor((s) => window.__e2e.scroller().scrollTop > s + 100 && window.__e2e.scroller().scrollTop, { message: 'a tap in the left margin paged forward' }, start);
   assert.ok(after > start);
+}
+
+// ─── Sizes between the phone and the desktop (story 23.7) ──────────────
+
+const SIX_LEVELS = [
+  { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+  { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+  { id: 3, name: 'Useful nouns', color: '#c2185b', style: 'text' },
+  { id: 4, name: 'Almost there', color: 'blue', style: 'highlight' },
+  { id: 5, name: 'Tricky', color: 'red', style: 'underline' },
+  { id: 2, name: 'Known', color: 'green', style: 'none' },
+];
+
+/**
+ * In the page: whether a bar's controls stay inside its row. A bar must not scroll sideways, none of its buttons may
+ * stand beyond the window's edges, and no two may overlap. Returns the complaints, empty when all is well.
+ */
+function barProblems(selector, controls) {
+  const bar = document.querySelector(selector);
+  const problems = [];
+  if (bar.scrollWidth > bar.clientWidth + 1) problems.push(`scrolls sideways by ${bar.scrollWidth - bar.clientWidth} px`);
+  const boxes = [...bar.querySelectorAll(controls)].map((el) => ({ name: (el.getAttribute('aria-label') || el.textContent || el.className).trim().slice(0, 24), r: el.getBoundingClientRect() })).filter((b) => b.r.width > 0 && b.r.height > 0);
+  for (const b of boxes) if (b.r.left < -1 || b.r.right > innerWidth + 1) problems.push(`"${b.name}" reaches past the window (${Math.round(b.r.left)} to ${Math.round(b.r.right)} of ${innerWidth})`);
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i].r;
+      const b = boxes[j].r;
+      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) problems.push(`"${boxes[i].name}" and "${boxes[j].name}" overlap`);
+    }
+  }
+  return problems;
+}
+const TOOLBAR_CONTROLS = '.toolbar-btn, .book-title';
+const BOTTOM_CONTROLS = '.stat-btn, .bottom-bar-position, .bottom-bar-hints, .review-grade, .review-btn, .review-filter-btn, .review-exit-btn';
+
+async function assertBars(page, where) {
+  const toolbar = await page.evaluate(barProblems, '.reader-toolbar', TOOLBAR_CONTROLS);
+  assert.deepEqual(toolbar, [], `${where}: the toolbar fits its row`);
+  const bottom = await page.evaluate(barProblems, '#bottom-bar', BOTTOM_CONTROLS);
+  assert.deepEqual(bottom, [], `${where}: the bottom bar fits its row`);
+}
+
+/** The toolbar and bottom bar fit, a dialog's close button is on screen, and the definition leaves a third of the page. */
+export async function sizesBetweenPhoneAndDesktop(ctx) {
+  for (const size of [{ width: 667, height: 375, mobile: true }, { width: 768, height: 1024, mobile: true }]) {
+    for (const levels of [3, 6]) {
+      const where = `${size.width} × ${size.height}, ${levels} levels`;
+      const page = await ctx.newPage(size);
+      await page.goto(ctx.appUrl);
+      if (levels === 6) {
+        await page.evaluate((json) => localStorage.setItem('hilight-levels', json), JSON.stringify(SIX_LEVELS));
+        await page.reload();
+      }
+      await page.waitFor(() => window.__e2e.button('Open an epub'), { message: 'the start screen' });
+      await page.openBook(ctx.books.spanish);
+      await assertBars(page, `${where}, reading`);
+
+      // Review's controls: the grades and the three moves.
+      await page.clickButton('Review', { within: '.reader-toolbar' });
+      await page.waitFor(() => window.__e2e.root().querySelector('.hl-focused'), { message: 'a focused word' });
+      await assertBars(page, `${where}, in review`);
+      await page.clickButton('Exit review', { within: '#bottom-bar' });
+      if (levels === 6) {
+        await page.evaluate(() => localStorage.removeItem('hilight-levels'));
+        await page.close();
+        continue;
+      }
+
+      // A dialog's close button, and the dialog itself, are inside the window.
+      for (const name of ['Settings', 'Help']) {
+        await page.clickButton('More', { within: '.reader-toolbar' });
+        await page.clickButton(name, { within: '#overflow-menu', partial: true });
+        const dialog = await page.waitFor(() => {
+          const modal = document.querySelector('.modal[open]');
+          const close = modal?.querySelector('[aria-label="Close"]');
+          if (!close) return null;
+          const c = close.getBoundingClientRect();
+          const m = modal.getBoundingClientRect();
+          return { close: [c.left, c.top, c.right, c.bottom], modal: [m.left, m.top, m.right, m.bottom], width: innerWidth, height: innerHeight };
+        }, { message: `${name} open` });
+        assert.ok(dialog.close[0] >= 0 && dialog.close[1] >= 0 && dialog.close[2] <= dialog.width && dialog.close[3] <= dialog.height, `${where}: the close button of ${name} is inside the window (${dialog.close.map(Math.round)})`);
+        assert.ok(dialog.modal[1] >= 0 && dialog.modal[3] <= dialog.height + 1, `${where}: ${name} is no taller than the window (${dialog.modal.map(Math.round)})`);
+        await page.key('Escape');
+        await page.waitFor(() => document.querySelector('.modal[open]') === null, { message: `${name} closed` });
+      }
+
+      // The definition (a card from 600 px wide, capped at 60 % of the height) leaves at least a third of the page.
+      const target = await page.evaluate(() => {
+        const h = window.__e2e;
+        const span = h.words().find((s) => h.inView(s) && s.textContent.length >= 4);
+        return h.rect(span);
+      });
+      await page.longPress(target.x, target.y);
+      await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the definition popup' });
+      await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));
+      const popup = await page.evaluate(() => {
+        const r = window.__e2e.popup().getBoundingClientRect();
+        return { height: r.height, top: r.top, bottom: r.bottom, window: innerHeight };
+      });
+      assert.ok(popup.height <= popup.window * (2 / 3), `${where}: the popup is ${Math.round(popup.height)} of ${popup.window} px tall: a third of the page stays free`);
+      assert.ok(popup.top >= 0 && popup.bottom <= popup.window, `${where}: the popup is inside the window`);
+      await page.close();
+    }
+  }
 }

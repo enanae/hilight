@@ -1,0 +1,203 @@
+/**
+ * Phrase selection (src/phrases/, gestures.ts): a finger sliding along a line
+ * from a word, or a mouse dragging, selects words and opens the phrase's
+ * sheet; a finger moving across the lines still scrolls; a tap still changes
+ * a word and a long press still defines it. Phone size with touch unless a
+ * test says desktop.
+ */
+import assert from 'node:assert/strict';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const DESKTOP = { width: 1280, height: 800, mobile: false };
+
+export const knownDefects = {};
+
+async function openBook(ctx, path, size = {}) {
+  const page = await ctx.newPage(size);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(path);
+  return page;
+}
+
+/** The centres of `count` neighbouring words of one block, from the nth word on screen that starts such a run; with their texts. */
+async function wordsInARow(page, count, { from = 'Marta' } = {}) {
+  return page.evaluate(
+    (n, start) => {
+      const h = window.__e2e;
+      const words = h.words();
+      const first = words.findIndex((s) => h.inView(s) && (start === '' || s.textContent === start));
+      const run = words.slice(first, first + n);
+      return run.map((s) => ({ ...h.rect(s), text: s.textContent, level: s.dataset.level }));
+    },
+    count,
+    from,
+  );
+}
+
+/** Points every `step` px from a to b. */
+function path(a, b, step = 8) {
+  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
+  return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n }));
+}
+
+/** A finger put down at the first point, moved through the others a frame apart, lifted at the last. */
+async function fingerDrag(page, points, frameMs = 16) {
+  await page.touch('touchStart', [points[0]]);
+  for (const p of points.slice(1)) {
+    await sleep(frameMs);
+    await page.touch('touchMove', [p]);
+  }
+  await sleep(frameMs);
+  await page.touch('touchEnd', []);
+  await sleep(80);
+}
+
+async function mouseDrag(page, points, { shift = false } = {}) {
+  const modifiers = shift ? 8 : 0;
+  await page.mouse('mouseMoved', points[0].x, points[0].y, { modifiers });
+  await page.mouse('mousePressed', points[0].x, points[0].y, { button: 'left', buttons: 1, clickCount: 1, modifiers });
+  for (const p of points.slice(1)) {
+    await sleep(16);
+    await page.mouse('mouseMoved', p.x, p.y, { button: 'left', buttons: 1, modifiers });
+  }
+  const last = points.at(-1);
+  await page.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1, modifiers });
+  await sleep(80);
+}
+
+/** The sheet's name and its word lines, once it shows a phrase. */
+async function phraseSheet(page, message = 'the phrase sheet') {
+  return page.waitFor(
+    () => {
+      const popup = window.__e2e.popup();
+      const label = popup?.getAttribute('aria-label') ?? '';
+      if (!label.startsWith('Phrase: ')) return null;
+      const r = popup.getBoundingClientRect();
+      return {
+        label,
+        lines: [...popup.querySelectorAll('.phrase-word')].map((b) => b.querySelector('.level-mark')?.textContent ?? ''),
+        tinted: [...window.__e2e.root().querySelectorAll('.hl-word.hl-phrase')].map((s) => s.textContent),
+        inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5,
+      };
+    },
+    { message },
+  );
+}
+
+const scrollTop = (page) => page.evaluate(() => window.__e2e.scroller().scrollTop);
+
+export async function phoneDragAlongALineSelectsThreeWords(ctx) {
+  const page = await openBook(ctx, ctx.books.spanish);
+  const [a, , c] = await wordsInARow(page, 3);
+  assert.equal(Math.round(a.y), Math.round(c.y), 'the three words are on one line');
+  const top = await scrollTop(page);
+  await fingerDrag(page, path(a, c));
+  const sheet = await phraseSheet(page);
+  assert.equal(sheet.label, 'Phrase: Marta vivía en');
+  assert.deepEqual(sheet.lines, ['Marta', 'vivía', 'en']);
+  assert.deepEqual(sheet.tinted, ['Marta', 'vivía', 'en']);
+  assert.ok(sheet.inside, 'the sheet is on screen');
+  const after = await wordsInARow(page, 3);
+  assert.deepEqual(after.map((w) => w.level), [a.level, a.level, a.level], 'no word changed its level');
+  assert.ok(Math.abs((await scrollTop(page)) - top) < 2, 'the page did not scroll');
+  // A tap on the page outside the sheet closes it and takes the tint away.
+  await page.tapOutsidePopup();
+  assert.equal(await page.evaluate(() => window.__e2e.root().querySelectorAll('.hl-phrase').length), 0, 'no tint left');
+}
+
+export async function phoneScrollTapAndHoldStillWork(ctx) {
+  const page = await openBook(ctx, ctx.books.spanish);
+  const [word] = await wordsInARow(page, 1, { from: 'casa' });
+  const top = await scrollTop(page);
+  // A finger on a word moving up the screen scrolls the page down.
+  await fingerDrag(page, path(word, { x: word.x + 6, y: word.y - 300 }, 15));
+  await page.waitFor((t) => window.__e2e.scroller().scrollTop > t + 100, { message: 'the page scrolled by the finger' }, top);
+  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no sheet after a scroll');
+  assert.equal(await page.evaluate(() => window.__e2e.root().querySelectorAll('.hl-phrase').length), 0, 'no tint after a scroll');
+  // A tap still moves a word along.
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  await page.click(rect.x, rect.y);
+  await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: 'casa moved to learning by a tap' }, rect.word);
+  // A press held still still defines.
+  const held = await page.wordRect('casa', 0);
+  await page.longPress(held.x, held.y);
+  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'the definition of casa' });
+}
+
+export async function phoneRightToLeftSelectsInReadingOrder(ctx) {
+  const page = await openBook(ctx, ctx.books.arabic);
+  const run = await wordsInARow(page, 3, { from: '' });
+  assert.ok(run[0].x > run[2].x, 'Arabic runs right to left');
+  await fingerDrag(page, path(run[0], run[2]));
+  const sheet = await phraseSheet(page);
+  assert.deepEqual(sheet.lines, run.map((w) => w.text), 'the lines in reading order');
+  assert.ok(sheet.label.startsWith(`Phrase: ${run[0].text}`), sheet.label);
+}
+
+export async function phoneVerticalTextSelectsDownAColumn(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' }));
+    localStorage.setItem('hilight-vertical', 'book');
+  });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.japanese);
+  const vertical = await page.waitFor(() => getComputedStyle(window.__e2e.scroller()).writingMode, { message: 'the writing mode' });
+  if (vertical !== 'vertical-rl') {
+    // The setting's storage key is not the one guessed: the rest of this test needs vertical text.
+    throw new Error(`vertical text not on (writing mode ${vertical})`);
+  }
+  const run = await wordsInARow(page, 3, { from: '' });
+  assert.ok(run[2].y > run[0].y && Math.abs(run[2].x - run[0].x) < 4, 'three words down one column');
+  await fingerDrag(page, path(run[0], run[2]));
+  const sheet = await phraseSheet(page);
+  assert.deepEqual(sheet.lines, run.map((w) => w.text));
+  await page.tapOutsidePopup().catch(() => {});
+  // Sideways from a word scrolls the columns.
+  const left = await page.evaluate(() => window.__e2e.scroller().scrollLeft);
+  const [w] = await wordsInARow(page, 1, { from: '' });
+  await fingerDrag(page, path(w, { x: w.x + 250, y: w.y + 5 }, 15));
+  await page.waitFor((l) => Math.abs(window.__e2e.scroller().scrollLeft - l) > 100, { message: 'the columns scrolled sideways' }, left);
+  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no sheet after a sideways scroll');
+}
+
+export async function desktopMouseDragClickHoldAndKeys(ctx) {
+  const page = await openBook(ctx, ctx.books.spanish, DESKTOP);
+  const [a, , c] = await wordsInARow(page, 3, { from: 'una' });
+  await mouseDrag(page, path(a, c));
+  const sheet = await phraseSheet(page);
+  assert.equal(sheet.label, 'Phrase: una casa pequeña');
+  assert.deepEqual(sheet.lines, ['una', 'casa', 'pequeña']);
+  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the line for casa with its meaning' });
+  assert.equal(await page.evaluate(() => window.getSelection()?.toString() ?? ''), '', 'the browser selected no text');
+  // A click on the line opens the word; Back returns to the phrase.
+  await page.clickButton('casa', { within: '.hl-popup', partial: true });
+  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'the definition of casa' });
+  await page.clickButton('← Back to the phrase', { within: '.hl-popup' });
+  await phraseSheet(page, 'the sheet again after Back');
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'Escape closed the sheet' });
+
+  // A click still moves a word along; a held press still defines.
+  // The second "casa": the first is in the chapter's heading.
+  const word = await page.wordRect('casa', 1);
+  await page.click(word.x, word.y);
+  await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: 'casa to learning by a click' }, word.word);
+  await page.longPress(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'a held press defines casa' });
+
+  // Shift with the forward arrow adds the next words; Shift+click goes to a word further on.
+  await page.key('ArrowRight', { shift: true });
+  await page.key('ArrowRight', { shift: true });
+  assert.equal((await phraseSheet(page, 'the sheet from Shift+arrow')).label, 'Phrase: casa pequeña junto');
+  const far = (await wordsInARow(page, 4, { from: 'pequeña' }))[3];
+  await page.mouse('mouseMoved', far.x, far.y);
+  await page.mouse('mousePressed', far.x, far.y, { button: 'left', buttons: 1, clickCount: 1, modifiers: 8 });
+  await page.mouse('mouseReleased', far.x, far.y, { button: 'left', buttons: 0, clickCount: 1, modifiers: 8 });
+  await sleep(80);
+  const extended = await phraseSheet(page, 'the sheet after Shift+click');
+  assert.equal(extended.label, 'Phrase: casa pequeña junto al río');
+}

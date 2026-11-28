@@ -187,3 +187,25 @@
 .hl-word.hl-sentence {
   background-color: var(--accent-tint);
 }
+
+/* === Phrase selection (src/phrases/, gestures.ts) === */
+/* A finger scrolls the page only across the lines: a finger moving along a
+   line from a word is left to the page, which selects a phrase with it. In
+   vertical text the lines run down, so the page scrolls sideways. Pinch zoom
+   stays. */
+.book-content {
+  touch-action: pan-y pinch-zoom;
+}
+:host([data-writing='vertical-rl']) .book-content {
+  touch-action: pan-x pinch-zoom;
+}
+/* The words of a phrase being chosen, or whose sheet is open: the sentence's
+   tint (the id outranks the background reset of the word rules above). */
+#hilight-book .hl-word.hl-phrase {
+  background-color: var(--accent-tint);
+}
+@media (forced-colors: active) {
+  #hilight-book .hl-word.hl-phrase {
+    outline: 1px solid Highlight;
+  }
+}

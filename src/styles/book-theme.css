@@ -47,7 +47,8 @@
    words; Chinese and Japanese justified at every size. */
 @media (min-width: 600px) {
   .book-content {
-    --book-align: justify;
+    /* --book-narrow-align: set to start by sizes.css for a column under 520 px (beside the reference pane); it inherits from the page. */
+    --book-align: var(--book-narrow-align, justify);
     -webkit-hyphens: auto;
     hyphens: auto;
     hyphenate-limit-chars: 10 4 4;

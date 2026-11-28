@@ -3350,3 +3350,77 @@ kbd,
     border: 0;
   }
 }
+
+/* === Phrase sheet (PhraseSheet.tsx), in the definition popup's place === */
+/* The phrase as printed wraps like text, not like a headword. */
+.phrase-text {
+  overflow-wrap: anywhere;
+}
+/* One line per word: a quiet full-width button, its text in line with the popup's. */
+.phrase-words {
+  list-style: none;
+  margin: var(--space-5) calc(-1 * var(--space-5)) 0;
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--border);
+}
+.phrase-word {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 36px;
+  padding: var(--space-3) var(--space-5);
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  text-align: start;
+  cursor: pointer;
+  transition: background var(--dur-fast);
+}
+@media (hover: hover) {
+  .phrase-word:hover {
+    background: var(--surface-hover-strong);
+  }
+}
+@media (pointer: coarse) {
+  .phrase-word {
+    min-height: var(--target-min);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phrase-word {
+    transition: none;
+  }
+}
+.phrase-word-head {
+  font-weight: 600;
+}
+.phrase-word-head .hl-popup-lemma {
+  font-weight: 400;
+}
+/* The first meaning, on at most two lines. */
+.phrase-word-meaning {
+  display: -webkit-box;
+  width: 100%;
+  overflow: hidden;
+  color: var(--text-muted);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.phrase-word-meaning .hl-ph-line {
+  display: block;
+}
+/* "Back to the phrase" above a word's definition. */
+.phrase-back {
+  display: block;
+  max-width: 100%;
+  margin-bottom: var(--space-4);
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -10,7 +10,9 @@
 import { effect, signal } from '@preact/signals';
 import { smoothScroll } from '../reader/axis';
 import { isVocabularySpan } from '../reader/highlighter';
-import { defineWord, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
+import { blockWords, phrase, shownPhrase } from '../phrases/selection';
+import { blockOf } from '../text/blocks';
+import { defineWord, extendSelection, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
 import { definition, levels } from './state';
 
 /** What the popup says after a step key: the word is further on / back, or there is none in that direction in this part. */
@@ -80,6 +82,41 @@ function popupKey(event: KeyboardEvent): PopupKey | null {
   }
   const along = vertical ? VERTICAL_STEPS[event.key] : undefined;
   return along ? { key: event.key, dir: along } : null;
+}
+
+/** The step along the text of an arrow key: 1 the way the text runs, -1 back; null for another key. */
+function arrowStep(key: string): 1 | -1 | null {
+  const vertical = reader.vertical?.value === true;
+  if (key === 'ArrowLeft' || key === 'ArrowRight') return key === (reader.rtl.value || vertical ? 'ArrowLeft' : 'ArrowRight') ? 1 : -1;
+  return (vertical ? VERTICAL_STEPS[key] : undefined) ?? null;
+}
+
+/**
+ * Shift with the forward / back arrow while a word's definition or a phrase's
+ * sheet is open: the phrase's far end moves one word along the text (from a
+ * word, a phrase of two starts), within the block and up to 12 words; back to
+ * one word, that word's definition opens again. Returns whether the key was taken.
+ */
+export function handlePhraseKey(event: KeyboardEvent): boolean {
+  if (!event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return false;
+  const dir = arrowStep(event.key);
+  if (dir === null) return false;
+  const shown = shownPhrase();
+  const word = shown ? null : definition.value ? popupWord() : null;
+  const end = shown?.focus ?? word;
+  if (!end) return false;
+  event.preventDefault();
+  clearPopupStep();
+  const words = blockWords(blockOf(end));
+  const next = words[words.indexOf(end) + dir];
+  if (!next) {
+    // The block ends here: the sheet says so.
+    if (shown) phrase.value = { ...shown, limit: 'block' };
+    else popupNote.value = dir === 1 ? 'last' : 'first';
+    return true;
+  }
+  extendSelection(next, shown?.anchor ?? word);
+  return true;
 }
 
 /** The popup's word: the first piece of a word cut by markup, as review and the reader's word list have it. */

@@ -297,6 +297,7 @@ describe('the popup keys in help and in the popup', () => {
       ['1 / 2 / 3', 'Mark word as unknown / learning / known and close'],
       ['← → / N / P', 'Definition of the next / previous word'],
       ['Shift+1 / 2 / 3', 'Mark word, then the next word'],
+      ['Shift+← →', 'Add the next / previous word, to translate a phrase'],
       ['Esc', 'Close the definition'],
     ]);
   });

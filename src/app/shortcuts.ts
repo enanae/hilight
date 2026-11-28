@@ -16,7 +16,8 @@ import {
   toggleFocusMode,
 } from './actions';
 import { focusedByKeyboard } from './input-modality';
-import { clearPopupStep, handlePopupKey } from './popup-keys';
+import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
+import { closePopup, shownPhrase } from '../phrases/selection';
 import { lowerName } from '../levels/config';
 import { definition, levels, modal, panel, referenceOpen, togglePanel } from './state';
 
@@ -109,6 +110,11 @@ export const SHORTCUTS: Shortcut[] = [
       return `Shift+${levelDigits()}`;
     },
     help: 'Mark word, then the next word',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'Definition', keys: [], label: 'Shift+← →',
+    help: 'Add the next / previous word, to translate a phrase',
     run: () => {},
   },
   {
@@ -293,11 +299,11 @@ export function handleKeydown(event: KeyboardEvent): void {
   const popup = event.target instanceof Element ? event.target.closest<HTMLElement>('.hl-popup') : null;
   if (popup) {
     if (isTextEntry(event.target)) clearPopupStep();
-    else if (handlePopupKey(event)) return;
+    else if (handlePhraseKey(event) || handlePopupKey(event)) return;
     if (event.key === 'Tab') tabInsidePopup(event, popup);
-    else if (event.key === 'Escape') definition.value = null;
+    else if (event.key === 'Escape') closePopup();
     else if (!isTextEntry(event.target) && !['Enter', ' '].includes(event.key) && !event.ctrlKey && !event.metaKey) {
-      definition.value = null;
+      closePopup();
     }
     return;
   }
@@ -305,15 +311,16 @@ export function handleKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' && (event.target as Element).closest('#toc-panel, #vocab-panel')) panel.value = null;
     return;
   }
-  if (definition.value) {
-    if (handlePopupKey(event)) return;
+  // The definition popup, or a phrase's sheet in its place.
+  if (definition.value || shownPhrase()) {
+    if (handlePhraseKey(event) || handlePopupKey(event)) return;
     const shown = document.querySelector<HTMLElement>('.hl-popup');
     if (event.key === 'Tab' && shown) {
       event.preventDefault();
       shown.focus();
       return;
     }
-    definition.value = null;
+    closePopup();
     return;
   }
   if (modal.value) {

@@ -29,6 +29,8 @@ export function HelpModal() {
           <dd>{`Change its status: ${words.join(' → ')}`}</dd>
           <dt>Press and hold (or right-click)</dt>
           <dd>Open the dictionary definition for that word</dd>
+          <dt>Slide along the line from a word</dt>
+          <dd>Select several words (up to 12, in one paragraph) to translate them as a phrase. With a mouse, drag across the words.</dd>
           <dt>Scroll</dt>
           <dd>Read through the current {noun}</dd>
           <dt>Fix this word</dt>

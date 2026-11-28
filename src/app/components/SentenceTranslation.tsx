@@ -16,9 +16,11 @@ type State =
 /**
  * A button in the definition popup that translates the sentence the word is
  * in. The sentence's words are marked on the page while its translation shows.
- * `onResize` re-places the popup when the translation appears.
+ * `onResize` re-places the popup when the translation appears. With `phrase`
+ * (the phrase sheet, src/phrases/) that text is translated instead, at once,
+ * without the button; its words carry their own mark.
  */
-export function SentenceTranslation({ onResize }: { onResize(): void }) {
+export function SentenceTranslation({ onResize, phrase }: { onResize(): void; phrase?: string }) {
   const [state, setState] = useState<State>({ kind: 'idle' });
   const [sentence, setSentence] = useState<Sentence | null>(null);
   const from = language.value;
@@ -26,16 +28,20 @@ export function SentenceTranslation({ onResize }: { onResize(): void }) {
   // A phone's share sheet lists its translation apps, which keep their own offline languages.
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
+  const noun = phrase === undefined ? 'sentence' : 'phrase';
   // The mark goes with the popup.
   useEffect(() => () => markSentence(null), []);
   useEffect(onResize, [state.kind]);
+  useEffect(() => {
+    if (phrase !== undefined) void run();
+  }, []);
 
   async function run(): Promise<void> {
-    const span = pressedWordSpan();
-    const found = span && sentenceAround(span, from);
+    const span = phrase === undefined ? pressedWordSpan() : null;
+    const found = phrase !== undefined ? { text: phrase, spans: [] } : span && sentenceAround(span, from);
     if (!found) return;
     setSentence(found);
-    markSentence(found);
+    if (phrase === undefined) markSentence(found);
     const support = await translationSupport(from, to);
     if (support === 'none') {
       setState({ kind: 'link' });
@@ -59,7 +65,7 @@ export function SentenceTranslation({ onResize }: { onResize(): void }) {
     }
   }
 
-  if (state.kind === 'idle') {
+  if (state.kind === 'idle' && phrase === undefined) {
     return (
       <button type="button" class="word-fix-toggle sentence-translate" onClick={() => void run()}>
         Translate sentence
@@ -68,6 +74,7 @@ export function SentenceTranslation({ onResize }: { onResize(): void }) {
   }
   return (
     <div class="sentence-translation" role="status">
+      {state.kind === 'idle' && <p class="hint">Translating...</p>}
       {state.kind === 'working' && (
         <p class="hint">
           {state.progress === null ? 'Translating...' : `Getting ${languageName(from)} to ${languageName(to)} ready: ${Math.round(state.progress * 100)}%`}
@@ -101,7 +108,7 @@ export function SentenceTranslation({ onResize }: { onResize(): void }) {
         <p class="hint">
           This browser cannot translate {languageName(from)} here.{' '}
           <a href={translationLink(sentence.text, from, to)} target="_blank" rel="noopener noreferrer">
-            Open the sentence in Google Translate
+            Open the {noun} in Google Translate
           </a>
           {canShare && (
             <>
