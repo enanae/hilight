@@ -1274,6 +1274,8 @@ How it works today, in languages without word data (all but Japanese, Korean and
 | F2.3 A table of forms per language, built from Wiktionary's own data ahead of time and offered as an optional download like the word data for Japanese (a few MB per language): every form on the page knows its dictionary form at once, offline | 5 | With the table, a page of the Norwegian book has no form waiting for a lookup. Size and build time recorded. |
 | F2.4 Without the table and before any answer: endings a language is known for (Norwegian -en, -et, -ene, -er; Spanish verb endings) propose a dictionary form only when that form is already a saved word, shown as "probably", and confirmed or dropped when the lookup answers | 2 | No form is marked from a guess that the dictionary later contradicts without the mark being withdrawn. |
 
+Asked by the owner on 2026-11-28: a dictionary downloaded to the device, so that lookups do not go to Wiktionary each time. This is the same data as story F2.3 with the definitions kept as well as the forms: one build per language from Wiktionary's published extracts, offered as an optional download, looked up first, with Wiktionary online as the fallback for words it lacks. If taken, F2.3 grows from 5 to about 8 points and the download from a few MB to an estimated 5 to 30 MB per language (to be measured in F2.1 before deciding).
+
 Open questions for F1.1: whether a level set on one form should ever stay on that form alone (a reader who knows "poder" but wants "podo" kept as learning); and whether names and joined words keep their own rules.
 
 ### Planned for later: choosing a level by direction on a phone (requested 2026-11-28)
@@ -1286,6 +1288,34 @@ From the owner: with several levels, tapping through to the wanted one takes man
 | R.2 The ring: up to six levels placed around the finger, each with its own mark and name, the current one shown; kept on screen near an edge; readable in all three colour schemes; no motion beyond a short fade for readers who asked for less | 3 | Chooses any of six levels in one gesture at 375 px, also on the first and last word of a line. |
 | R.3 The same chooser from the keyboard and for a mouse is not needed (digits and the popup's buttons exist); a screen reader gets the popup's buttons | 1 | Nothing is reachable only through the ring. |
 | R.4 A tap still moves a word one level along, as today, or a setting turns that off for readers who only want the ring | 1 | |
+
+### Planned: one word-by-word mode in place of two (requested 2026-11-28)
+
+From the owner: review mode and the stepping that starts from a long press ("almost review mode") do similar things in different ways. Keep the one that starts from a word's definition, make it good, and drop the other.
+
+What the two do today:
+
+| | Review mode | Stepping from the definition |
+|---|---|---|
+| Starts | Review button, Tab or Enter; at the first word on screen | Long press, right-click, or Enter on a word; at that word |
+| Shows | An outline on the word; a bar at the bottom with the levels | The definition popup with the levels, translation and "Fix this word" |
+| Moves | Arrows, Tab; goes on into the next chapter by itself; scrolls at once | N, P, arrows; stays in the chapter; asks before scrolling off screen |
+| Marks | Digit marks and moves on; Space repeats the last grade | Digit marks and closes; Shift+digit marks and moves on |
+| Ends | Escape, the bar's cross | Escape, any other key, a click outside |
+
+The one mode, called "the word mode" here until the writer names it:
+
+| Story | Points | Done when |
+|---|---|---|
+| W.1 One mode: a word is in focus and its definition is open. It starts from a long press, right-click or Enter on a word, and from the Review button and its key, which start it at the first word on screen that is not known. Review mode's separate bar, outline-only state and code are removed; what the bar offered (levels, previous, next, "all words", close) is in the popup | 5 | No second mode exists in the code or in Help. Every review test is rewritten for the one mode or deleted with a reason. |
+| W.2 The mode ends only when the reader ends it: Escape, the close button, a click on the page outside a word. Marking a word, "This is a name", "Fix this word" and translating a sentence keep it open; "This is a name" moves to the next word, since a name has nothing more to mark | 2 | The owner's case: "This is a name" in the mode leaves the mode on. |
+| W.3 Moving: next and previous along the text (arrows, N, P), and up and down by line (the other pair of arrows), without leaving the mode; a setting or a toggle in the popup for "stop on every word" against "only words not known". Crossing into the next chapter is allowed after one press that says so. A click or long press on another word moves the mode there | 3 | Arrow keys in all four directions move the focus in horizontal, right-to-left and vertical text. |
+| W.4 Marking: a digit marks and stays (the popup shows the new level); Shift+digit, or a setting "move on after marking", marks and moves. Space repeats the last level given | 2 | A reader who knows most words can go mark, move, mark with one key each; a reader who wants to read each definition is never moved without asking. |
+| W.5 Selecting more than one word from the keyboard while in the mode: Shift with an arrow extends the focus to a phrase, and one key takes the whole sentence; the popup then shows the phrase as phrase selection does (sprint A) | 2 | Built on sprint A's phrase sheet; no second way of showing a phrase. |
+| W.6 On a phone: the sheet is the mode. Previous and next as buttons in the sheet; the page scrolls so the focused word stays visible above the sheet; a swipe on the sheet's top edge to the left or right as a second way to move, if it does not fight the handle | 3 | Twenty words in a row can be marked with one thumb. |
+| W.7 Help, the shortcut table, the bottom bar's hints and the toolbar button describe one mode; wording is placeholder text for the writer, including the mode's name | 1 | |
+
+18 points. Open, to settle when it is built: whether the Review button keeps its name; whether the popup should have a compact form (levels and move buttons only) for readers who do not want the definition open while going through known words fast.
 
 ### Later: one visual language for every element (requested 2026-11-26)
 
