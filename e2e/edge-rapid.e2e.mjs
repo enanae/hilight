@@ -12,12 +12,7 @@
 import assert from 'node:assert/strict';
 import { DESKTOP, PHONE, define, firstVisibleIndex, openApp, pressedIndex, sleep, snap } from './edge-lib.mjs';
 
-export const knownDefects = {
-  holdingSpaceInTheWordModeMarksDozensOfWords:
-    "Space in the word-by-word mode marks the word and moves on (popup-keys.ts handlePopupKey, case ' '). The handler does not look at event.repeat, so holding the key walks through the text marking every word it passes.",
-  holdingShiftDigitInTheWordModeMarksDozensOfWords:
-    'Shift with a digit marks the word and moves on (popup-keys.ts handlePopupKey, digit branch). event.repeat is not checked, so holding the keys marks every word in turn.',
-};
+export const knownDefects = {};
 
 /** Hold a key: a keyDown, then repeats flagged autoRepeat as the keyboard sends them, then one keyUp. */
 async function hold(page, { key, code, keyCode, text = key, shift = false }, repeats) {
@@ -97,7 +92,7 @@ export async function holdingADigitMarksTheWordOnce(ctx) {
 }
 
 /** Space held down in the word mode: at most one word is marked and passed. */
-export async function holdingSpaceInTheWordModeMarksDozensOfWords(ctx) {
+export async function holdingSpaceInTheWordModeMarksOneWord(ctx) {
   const page = await openApp(ctx);
   await define(page, 'casa');
   await page.key('2');
@@ -108,7 +103,7 @@ export async function holdingSpaceInTheWordModeMarksDozensOfWords(ctx) {
 }
 
 /** Shift+digit held down in the word mode: the same. */
-export async function holdingShiftDigitInTheWordModeMarksDozensOfWords(ctx) {
+export async function holdingShiftDigitInTheWordModeMarksOneWord(ctx) {
   const page = await openApp(ctx);
   await define(page, 'casa');
   const before = await levels(page);

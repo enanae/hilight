@@ -116,6 +116,8 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
   const digit = digitOf(event);
   if (digit !== null) {
     event.preventDefault();
+    // A held key marks one word: its repeats would mark every word the mode moves on to.
+    if (event.repeat) return true;
     clearWordModeNote();
     markFocused(digit, event.shiftKey);
     return true;
@@ -123,6 +125,7 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
   if (event.key === ' ') {
     if (onControl(event) || event.shiftKey) return false;
     event.preventDefault();
+    if (event.repeat) return true;
     repeatLastLevel();
     return true;
   }

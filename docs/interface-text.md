@@ -2236,6 +2236,24 @@ Placeholders from the build; none of this wording is final.
 | Forms of "{word}" had different levels; it now has the one further along / Forms of {n} words had different levels; each now has the one further along | Message with Undo, when saved forms of one word had different levels. |
 | Imported {n} words | Unchanged text; now counts a word once, by dictionary form. |
 
+### The rebuilt popup, and the edge-case fixes (2026-11-30)
+
+Placeholders from the build; none of this wording is final.
+
+| Text | Job |
+|---|---|
+| Whole sentence | Row in the popup's "⋯" menu (key S). Replaces "Translate sentence", which is removed. |
+| On / Off | Written on the "All words" row of that menu. |
+| More | Name of the "⋯" button in the popup (the toolbar's label, reused). |
+| Back | Name of the back control while "Fix this word" is open. |
+| Phrase saved as {level name as the reader wrote it} | Was "Phrase saved as learning". |
+| Back to the phrase | Was "← Back to the phrase"; now with an icon. |
+| This book has no text to read. | Message when a book with no text is chosen or dropped. |
+| Only one book opens at a time. Opened the first. | Notice when several files are chosen or dropped. |
+| Close open panels and dialogs; leave focus mode | Help's line for Esc. |
+
+Removed: "Translate sentence"; the line of keys in the popup; the "All words" button's tooltip "Also stop on known words (A)". "Split" and "Dictionary form" are no longer in upper case.
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

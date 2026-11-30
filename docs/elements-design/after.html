@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>After: five elements under the proposed rules</title>
+<style>
+/* The app's real light-theme token values (src/styles/theme-tokens.css), plus the new ones the rules add (marked NEW). */
+:root{
+ --bg:#fbfaf7;--surface:#fbfaf7;/* NEW: light surface equals the page */ --surface-raised:#f2f0eb;
+ --selected:#e6e2d8;/* NEW: selected = a darker warm fill */
+ --surface-hover:rgba(0,0,0,.045);--text:#1f1d1a;--text-muted:#6b665e;--border:#e3dfd6;--border-faint:rgba(0,0,0,.05);--border-control:#8d877d;
+ --accent:#6849cf;--unknown:#6d4ad1;--unknown-line:rgba(124,92,214,.45);--learning:#865c00;--learning-bg:#fbe3a0;--known:#27714e;--danger:#b8342a;
+ --mark-blue-tint:#dbe6f5;--mark-blue-line:rgba(56,122,208,.45);--mark-blue-text:#2a66b5;--mark-teal-tint:#c8ecec;--mark-teal-text:#217171;--mark-teal-line:rgba(42,145,145,.45);
+ --mark-green-tint:#d0ecde;--mark-green-text:#27714e;--mark-green-line:rgba(50,143,96,.45);--mark-amber-text:#865c00;--mark-amber-tint:#fbe3a0;--mark-amber-line:rgba(166,119,9,.45);
+ --mark-orange-tint:#f8e1d2;--mark-orange-text:#a54d12;--mark-orange-line:rgba(201,94,22,.45);--mark-red-tint:#f6e1e0;--mark-red-text:#c0322d;--mark-red-line:rgba(211,72,67,.45);
+ --mark-grey-tint:#e6e5e4;--mark-grey-text:#6a665e;--mark-grey-line:rgba(128,123,113,.45);--mark-violet-tint:#e8e3f6;--mark-violet-text:#6d4ad1;--mark-violet-line:rgba(124,92,214,.45);
+ --shadow:0 6px 20px rgba(40,30,10,.12);
+ --font-ui:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--font-book:'Literata',Georgia,'Iowan Old Style','Times New Roman',serif;--font-mono:ui-monospace,'SF Mono',Menlo,monospace;
+ --r-sm:4px;--r:8px;--r-lg:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px 64px;background:#ece8de;color:var(--text);font:14px/1.45 var(--font-ui)}
+.wrap{max-width:1500px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:17px;margin:40px 0 4px}p.lead{max-width:72ch;color:#4d493f;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,max-content);justify-content:start;gap:20px 28px;align-items:start}
+@media (max-width:1000px){.grid{grid-template-columns:minmax(0,max-content)}.crop,.after{max-width:100%}.crop img{max-width:none}body{padding:16px 8px 48px}}
+.cell h4{margin:0 0 6px;font-size:12px;font-weight:600;color:#4d493f}
+.crop{position:relative;overflow:hidden;border:1px solid #c9c2b2;background:#fff;border-radius:6px}
+.crop img{position:absolute;display:block;max-width:none}
+/* after frames are the real size */
+.after{background:var(--bg);color:var(--text);border:1px solid #c9c2b2;border-radius:6px;overflow:hidden;position:relative}
+button{font:inherit;color:inherit}
+/* ---- shared pieces under the rules ---- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:var(--r);border:1px solid transparent;background:transparent;font-size:14px;font-weight:600;cursor:pointer}
+.phone .btn{min-height:44px}
+.btn.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn.secondary{background:var(--surface-raised);border-color:var(--border)}
+.btn.quiet{font-weight:400}
+.btn.icon{min-width:40px;padding:0}.phone .btn.icon{min-width:44px}
+.btn.danger{color:var(--danger)}
+.link{background:none;border:0;padding:0;min-height:44px;color:var(--text);text-decoration:underline;text-decoration-color:var(--border-control);text-underline-offset:.2em;font-size:14px;cursor:pointer}
+.seg{display:flex;border:1px solid var(--border-control);border-radius:var(--r);overflow:hidden;background:transparent}
+.seg>*{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 6px;font-size:14px;font-weight:400;text-align:center;line-height:1.2;border-left:1px solid var(--border-control)}
+.phone .seg>*{min-height:44px}
+.seg>*:first-child{border-left:0}
+.seg>.on{background:var(--selected);font-weight:600}
+.seg.small>*{flex-direction:column;gap:0;min-height:44px;padding:2px 4px;line-height:1.2}
+.seg small{font-size:12px;color:var(--text-muted);font-weight:400}
+.mark-u{text-decoration:underline;text-decoration-color:var(--unknown-line);text-decoration-thickness:1.5px;text-underline-offset:.22em}
+.mark-l{background:linear-gradient(var(--learning-bg),var(--learning-bg)) 0 100%/100% 60% no-repeat}
+.field{width:100%;min-height:40px;padding:0 12px;border:1px solid var(--border-control);border-radius:var(--r);background:var(--surface-raised);font-size:14px;color:var(--text)}
+.phone .field{min-height:44px}
+.hdr{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 4px 0 16px;border-bottom:1px solid var(--border)}
+.hdr b{font-size:16px;font-weight:600}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hint{font-size:12px;color:var(--text-muted);line-height:1.4}
+kbd{font:12px/1.5 var(--font-mono);padding:0 4px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface-raised);min-width:1.75em;text-align:center;display:inline-block}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 16px}
+.sep{border-top:1px solid var(--border-faint)}
+.sw{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--border-control);position:relative;flex:none}
+.phone .sw{width:32px;height:32px}
+.sw.on{outline:2px solid var(--text);outline-offset:2px}
+.switch{width:40px;height:24px;border-radius:999px;border:1px solid var(--border-control);background:var(--surface-raised);position:relative;flex:none}
+.switch::before{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--text-muted)}
+.switch.on{background:var(--text);border-color:var(--text)}.switch.on::before{left:19px;background:var(--bg)}
+.phone{width:375px}.desk-panel{width:340px}.desk-dialog{width:480px}
+.menu{position:absolute;right:8px;top:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:4px;min-width:200px}
+.menu .item{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:var(--r);font-size:14px}
+.phone .menu .item{min-height:44px}
+.menu hr{border:0;border-top:1px solid var(--border-faint);margin:4px 8px}
+/* section heading */
+.sh{font-size:14px;font-weight:600;margin:0 0 8px}
+.setting{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;min-height:44px}
+.setting .l{font-size:14px;font-weight:600}.setting .hint{grid-column:1}
+.setting.stack{grid-template-columns:1fr;row-gap:8px}
+.vrow{display:flex;align-items:center;min-height:44px;padding:0 8px 0 16px;gap:8px}
+.vrow .w{font:16px/1.3 var(--font-book);flex:0 1 auto}
+.vrow .m{margin-left:auto;font-size:12px;color:var(--text-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stbtn{background:none;border:0;min-height:44px;min-width:60px;padding:0 4px;font-size:12px;color:var(--text-muted);text-align:right}
+.dots{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lvl{border-top:1px solid var(--border-faint);padding:12px 0;display:grid;gap:12px}
+.pv{font:18px/1.6 var(--font-book);padding:0 4px;white-space:nowrap}
+.state{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;font-size:14px;background:var(--surface-raised);border-top:1px solid var(--border)}
+.notes{max-width:90ch;font-size:13px;color:#4d493f;margin:8px 0 0}
+.notes li{margin:2px 0}
+</style></head><body><div class="wrap">
+<h1>After: the five elements that change most</h1>
+<p class="lead">Each element at phone and desktop width, the current state beside the proposed one. The "after" frames are drawn in HTML with the app's light-theme token values; the new tokens are marked NEW in the stylesheet. Light theme only. No script. The "before" crops are the screenshots in <code>before-img/</code>. Interface text is the current text, unchanged.</p>
+
+<!-- 1. MORE MENU -->
+<h2>1. The More menu</h2>
+<ul class="notes"><li>One radius family: menu 12, rows 8 (concentric with 4 px padding). Rows 44 px on touch, 40 px with a pointer.</li><li>Two groups with a hairline: commands for the view (Focus, Reference, Open book) and the app (Settings, Help). "Close book" is no longer red: it loses nothing.</li><li>Menu on <code>--surface</code>, which in light is the page's own colour.</li></ul>
+<div class="grid">
+ <div class="cell"><h4>Before, phone</h4><div class="crop" style="width:375px;height:250px"><img src="before-img/light-phone-extra-04-more-menu.png" style="width:375px;left:0;top:0"></div></div>
+ <div class="cell"><h4>After, phone</h4><div class="after phone" style="height:250px">
+  <div class="hdr" style="height:52px;border:0"><span style="display:flex;gap:6px;align-items:center;margin-left:-4px" class="btn quiet"><svg class="ico" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Contents</span><span class="btn quiet" style="background:var(--surface-raised)">···</span></div>
+  <div class="menu" style="top:50px;right:8px;min-width:210px">
+   <div class="item"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4h6v16H4zM14 4h6v16h-6z"/></svg>Focus</div>
+   <div class="item"><svg class="ico" viewBox="0 0 24 24"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/></svg>Open book</div><hr>
+   <div class="item"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Settings</div>
+   <div class="item"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5M12 17h.01"/></svg>Help</div><hr>
+   <div class="item"><svg class="ico" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Close book</div>
+  </div></div></div>
+ <div class="cell"><h4>Before, desktop</h4><div class="crop" style="width:340px;height:300px"><img src="before-img/light-desktop-extra-04-more-menu.png" style="left:-940px;top:0"></div></div>
+ <div class="cell"><h4>After, desktop</h4><div class="after" style="width:340px;height:300px">
+  <div class="hdr" style="justify-content:flex-end;gap:4px;border:0"><span class="btn quiet" style="background:var(--surface-raised)">··· More</span></div>
+  <div class="menu" style="top:48px;right:8px;min-width:200px">
+   <div class="item"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4h6v16H4zM14 4h6v16h-6z"/></svg>Focus</div>
+   <div class="item"><svg class="ico" viewBox="0 0 24 24"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/></svg>Reference</div>
+   <div class="item"><svg class="ico" viewBox="0 0 24 24"><path d="M3 5h8v14H3zM13 5h8v14h-8z"/></svg>Open book</div><hr>
+   <div class="item"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></svg>Settings</div>
+   <div class="item"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>Help</div><hr>
+   <div class="item"><svg class="ico" viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Close book</div>
+  </div></div></div>
+</div>
+
+<!-- 2. VOCABULARY -->
+<h2>2. The Vocabulary panel: Words and Phrases</h2>
+<ul class="notes"><li>Words / Phrases and the level filters are the same segmented control: hairline box, the selected segment a darker warm fill with 600 weight. No violet fill.</li><li>The sort and "In this book" move into one quiet row: a text button that opens the sort choices and a drawn switch in place of the native checkbox and select. Search field 44 px with 14 px text.</li><li>The status badge becomes a plain text button (no border); the word's own mark already shows the status. Rows 44 px, words 16 px serif.</li><li>Footer: summary line, then "Practice" (secondary). "Mark unknown words in this chapter as known" moves into the More menu with the Forget actions; it does not sit beside the main action.</li></ul>
+<div class="grid">
+ <div class="cell"><h4>Before, phone (Words)</h4><div class="crop" style="width:375px;height:620px"><img src="before-img/light-phone-extra-08-vocab-words.png" style="width:375px;left:0;top:0"></div></div>
+ <div class="cell"><h4>After, phone (Words)</h4><div class="after phone" style="height:620px;display:flex;flex-direction:column">
+  <div class="hdr"><b>Vocabulary</b><span style="display:flex"><span class="btn icon quiet">···</span><span class="btn icon quiet">✕</span></span></div>
+  <div style="padding:12px 16px;display:grid;gap:12px">
+   <div class="seg"><span class="on">Words</span><span>Phrases</span></div>
+   <div class="field" style="display:flex;align-items:center;color:var(--text-muted)">Search words…</div>
+   <div class="seg small"><span class="on">All<small>312</small></span><span><span class="mark-u">Unknown</span><small>312</small></span><span><span class="mark-l">Learning</span><small>0</small></span><span>Known<small>0</small></span></div>
+   <div style="display:flex;align-items:center;gap:8px;min-height:44px"><span class="switch on"></span><span>In this book</span><span class="hint" style="margin-left:auto">312 unique words</span></div>
+   <button class="link" style="text-align:left;min-height:32px;font-size:12px;color:var(--text-muted)">Most frequent ▾</button>
+  </div>
+  <div style="flex:1;overflow:hidden;border-top:1px solid var(--border)">
+   <div class="vrow"><span style="color:var(--text-muted)">›</span><span class="w mark-u">la</span><span class="m">×41</span><button class="stbtn">unknown</button></div><div class="sep"></div>
+   <div class="vrow"><span style="color:var(--text-muted)">›</span><span class="w mark-u">y</span><span class="m">×26</span><button class="stbtn">unknown</button></div><div class="sep"></div>
+   <div class="vrow"><span style="color:var(--text-muted)">›</span><span class="w mark-l">casa</span><span class="m">×7</span><button class="stbtn">learning</button></div><div class="sep"></div>
+   <div class="vrow"><span style="color:var(--text-muted)">›</span><span class="w mark-u">de</span><span class="m">×24</span><button class="stbtn">unknown</button></div><div class="sep"></div>
+   <div class="vrow"><span style="color:var(--text-muted)">›</span><span class="w mark-u">el</span><span class="m">×24</span><button class="stbtn">unknown</button></div>
+  </div>
+  <div class="state" style="justify-content:space-between"><span class="hint">Showing 312 words</span><button class="btn secondary">Practice</button></div></div></div>
+ <div class="cell"><h4>Before, desktop (Words)</h4><div class="crop" style="width:340px;height:620px"><img src="before-img/light-desktop-extra-08-vocab-words.png" style="left:-940px;top:0"></div></div>
+ <div class="cell"><h4>After, desktop (Words)</h4><div class="after desk-panel" style="height:620px;display:flex;flex-direction:column">
+  <div class="hdr"><b>Vocabulary</b><span style="display:flex"><span class="btn icon quiet">···</span><span class="btn icon quiet">✕</span></span></div>
+  <div style="padding:12px 16px;display:grid;gap:12px">
+   <div class="seg"><span class="on">Words</span><span>Phrases</span></div>
+   <div class="field" style="display:flex;align-items:center;color:var(--text-muted)">Search words…</div>
+   <div class="seg small"><span class="on">All<small>312</small></span><span><span class="mark-u">Unknown</span><small>312</small></span><span><span class="mark-l">Learning</span><small>0</small></span><span>Known<small>0</small></span></div>
+   <div style="display:flex;align-items:center;gap:8px"><span class="switch on"></span><span>In this book</span><span class="hint" style="margin-left:auto">312 unique words</span></div>
+  </div>
+  <div style="flex:1;overflow:hidden;border-top:1px solid var(--border)">
+   <div class="vrow" style="min-height:40px"><span style="color:var(--text-muted)">›</span><span class="w mark-u">la</span><span class="m">×41</span><button class="stbtn" style="min-height:40px">unknown</button></div><div class="sep"></div>
+   <div class="vrow" style="min-height:40px"><span style="color:var(--text-muted)">›</span><span class="w mark-u">y</span><span class="m">×26</span><button class="stbtn" style="min-height:40px">unknown</button></div><div class="sep"></div>
+   <div class="vrow" style="min-height:40px"><span style="color:var(--text-muted)">›</span><span class="w mark-l">casa</span><span class="m">×7</span><button class="stbtn" style="min-height:40px">learning</button></div><div class="sep"></div>
+   <div class="vrow" style="min-height:40px"><span style="color:var(--text-muted)">›</span><span class="w mark-u">de</span><span class="m">×24</span><button class="stbtn" style="min-height:40px">unknown</button></div>
+  </div>
+  <div class="state" style="justify-content:space-between"><span class="hint">Showing 312 words</span><button class="btn secondary">Practice</button></div></div></div>
+
+ <div class="cell"><h4>Before, phone (Phrases)</h4><div class="crop" style="width:375px;height:360px"><img src="before-img/light-phone-extra-09-vocab-phrases.png" style="width:375px;left:0;top:0"></div></div>
+ <div class="cell"><h4>After, phone (Phrases)</h4><div class="after phone" style="height:360px">
+  <div class="hdr"><b>Vocabulary</b><span style="display:flex"><span class="btn icon quiet">···</span><span class="btn icon quiet">✕</span></span></div>
+  <div style="padding:12px 16px;display:grid;gap:12px">
+   <div class="seg"><span>Words</span><span class="on">Phrases</span></div>
+   <div class="field" style="display:flex;align-items:center;color:var(--text-muted)">Search phrases…</div>
+   <div class="seg small"><span class="on">All<small>2</small></span><span><span class="mark-u">Unknown</span><small>0</small></span><span><span class="mark-l">Learning</span><small>1</small></span><span>Known<small>1</small></span></div>
+  </div>
+  <div style="border-top:1px solid var(--border)">
+   <div style="padding:8px 16px;min-height:58px;display:flex;gap:8px"><div style="flex:1"><div style="font:600 16px/1.3 var(--font-book)">vivía en una</div><div class="hint" style="font-size:14px">Marta vivía en una casa pequeña junto al río.</div></div><button class="stbtn" style="align-self:flex-start">known</button></div><div class="sep"></div>
+   <div style="padding:8px 16px;min-height:58px;display:flex;gap:8px"><div style="flex:1"><div style="font:600 16px/1.3 var(--font-book)"><span class="mark-l">Marta vivía en</span></div><div class="hint" style="font-size:14px">Marta vivía en una casa pequeña junto al río.</div></div><button class="stbtn" style="align-self:flex-start">learning</button></div>
+  </div></div></div>
+ <div class="cell"><h4>Before, desktop (Phrases)</h4><div class="crop" style="width:340px;height:360px"><img src="before-img/light-desktop-extra-09-vocab-phrases.png" style="left:-940px;top:0"></div></div>
+ <div class="cell"><h4>After, desktop (Phrases)</h4><div class="after desk-panel" style="height:360px">
+  <div class="hdr"><b>Vocabulary</b><span style="display:flex"><span class="btn icon quiet">···</span><span class="btn icon quiet">✕</span></span></div>
+  <div style="padding:12px 16px;display:grid;gap:12px">
+   <div class="seg"><span>Words</span><span class="on">Phrases</span></div>
+   <div class="field" style="display:flex;align-items:center;color:var(--text-muted)">Search phrases…</div>
+   <div class="seg small"><span class="on">All<small>2</small></span><span><span class="mark-u">Unknown</span><small>0</small></span><span><span class="mark-l">Learning</span><small>1</small></span><span>Known<small>1</small></span></div>
+  </div>
+  <div style="border-top:1px solid var(--border)">
+   <div style="padding:8px 16px;display:flex;gap:8px"><div style="flex:1"><div style="font:600 16px/1.3 var(--font-book)">vivía en una</div><div class="hint" style="font-size:14px">Marta vivía en una casa pequeña junto al río.</div></div><button class="stbtn" style="align-self:flex-start;min-height:40px">known</button></div><div class="sep"></div>
+   <div style="padding:8px 16px;display:flex;gap:8px"><div style="flex:1"><div style="font:600 16px/1.3 var(--font-book)"><span class="mark-l">Marta vivía en</span></div><div class="hint" style="font-size:14px">Marta vivía en una casa pequeña junto al río.</div></div><button class="stbtn" style="align-self:flex-start;min-height:40px">learning</button></div>
+  </div></div></div>
+</div>
+
+<!-- 3. SETTINGS WORD LEVELS -->
+<h2>3. Settings: word levels</h2>
+<ul class="notes"><li>The colour circles show what the mark draws: Highlight shows the tint (Learning, amber: pale yellow, as on the page), Underline shows the line colour, Text the text colour. The circle row below is Learning set to Highlight.</li><li>"No mark" is a fourth style on every level. With "No mark" the colours are hidden. The "Underline unknown words" switch is gone from Appearance: Unknown set to No mark does the same.</li><li>One list: levels separated by hairlines instead of a bordered card each; name field and preview on one line; "Move up / down / Remove" collapse into one quiet "More" row, so the controls per level are: name, style, colour.</li><li>The style control is the one segmented control; each segment shows "Aa" in its own style.</li></ul>
+<div class="grid">
+ <div class="cell"><h4>Before, phone</h4><div class="crop" style="width:375px;height:640px"><img src="before-img/light-phone-extra-18-settings-03-word-levels.png" style="width:375px;left:0;top:0"></div></div>
+ <div class="cell"><h4>After, phone</h4><div class="after phone" style="height:640px;overflow:hidden">
+  <div class="hdr" style="height:56px"><b>Settings</b><span class="btn icon quiet">✕</span></div>
+  <div style="padding:16px">
+   <div class="sh">Word levels</div><div class="hint" style="margin-bottom:8px">How each level is marked in the book, and what it is called. Tap a word to move it to the next level.</div>
+   <div class="lvl" style="border-top:0">
+    <div style="display:flex;gap:8px;align-items:center"><span class="pv"><span class="mark-u">veloz</span></span><span class="field" style="display:flex;align-items:center;flex:1">Unknown</span></div>
+    <div class="seg"><span class="on"><u style="text-decoration-color:var(--unknown-line)">Aa</u> Underline</span><span><span style="background:linear-gradient(#e0dccf,#e0dccf) 0 100%/100% 60% no-repeat">Aa</span> Highlight</span><span>Aa Text</span><span style="color:var(--text-muted)">No mark</span></div>
+    <div class="dots"><span class="sw" style="background:var(--mark-violet-line);"></span><span class="sw" style="background:var(--mark-blue-line)"></span><span class="sw" style="background:var(--mark-teal-line)"></span><span class="sw" style="background:var(--mark-green-line)"></span><span class="sw" style="background:var(--mark-amber-line)"></span><span class="sw" style="background:var(--mark-orange-line)"></span><span class="sw" style="background:var(--mark-red-line)"></span></div>
+   </div>
+   <div class="lvl">
+    <div style="display:flex;gap:8px;align-items:center"><span class="pv"><span class="mark-l">veloz</span></span><span class="field" style="display:flex;align-items:center;flex:1">Learning</span></div>
+    <div class="seg"><span>Aa Underline</span><span class="on"><span style="background:linear-gradient(#e0dccf,#e0dccf) 0 100%/100% 60% no-repeat">Aa</span> Highlight</span><span>Aa Text</span><span style="color:var(--text-muted)">No mark</span></div>
+    <div class="dots"><span class="sw" style="background:var(--mark-violet-tint)"></span><span class="sw" style="background:var(--mark-blue-tint)"></span><span class="sw" style="background:var(--mark-teal-tint)"></span><span class="sw" style="background:var(--mark-green-tint)"></span><span class="sw on" style="background:var(--mark-amber-tint)"></span><span class="sw" style="background:var(--mark-orange-tint)"></span><span class="sw" style="background:var(--mark-red-tint)"></span></div>
+   </div>
+   <div class="lvl">
+    <div style="display:flex;gap:8px;align-items:center"><span class="pv" style="color:var(--mark-teal-text)">veloz</span><span class="field" style="display:flex;align-items:center;flex:1">Learning 2</span></div>
+    <div class="seg"><span>Aa Underline</span><span>Aa Highlight</span><span class="on">Aa Text</span><span style="color:var(--text-muted)">No mark</span></div>
+    <div class="dots"><span class="sw" style="background:var(--mark-violet-text)"></span><span class="sw" style="background:var(--mark-blue-text)"></span><span class="sw on" style="background:var(--mark-teal-text)"></span><span class="sw" style="background:var(--mark-green-text)"></span><span class="sw" style="background:var(--mark-amber-text)"></span><span class="sw" style="background:var(--mark-orange-text)"></span><span class="sw" style="background:var(--mark-red-text)"></span></div>
+   </div></div></div></div>
+ <div class="cell"><h4>Before, desktop</h4><div class="crop" style="width:480px;height:640px"><img src="before-img/light-desktop-extra-18-settings-03-word-levels.png" style="left:-400px;top:0"></div></div>
+ <div class="cell"><h4>After, desktop</h4><div class="after desk-dialog" style="height:640px;overflow:hidden">
+  <div class="hdr" style="height:56px;padding-left:24px"><b>Settings</b><span class="btn icon quiet">✕</span></div>
+  <div style="padding:16px 24px">
+   <div class="sh">Word levels</div><div class="hint" style="margin-bottom:8px">How each level is marked in the book, and what it is called. Tap a word to move it to the next level.</div>
+   <div class="lvl" style="border-top:0">
+    <div style="display:flex;gap:8px;align-items:center"><span class="pv"><span class="mark-u">veloz</span></span><span class="field" style="display:flex;align-items:center;flex:1">Unknown</span></div>
+    <div class="seg"><span class="on"><u style="text-decoration-color:var(--unknown-line)">Aa</u> Underline</span><span><span style="background:linear-gradient(#e0dccf,#e0dccf) 0 100%/100% 60% no-repeat">Aa</span> Highlight</span><span>Aa Text</span><span style="color:var(--text-muted)">No mark</span></div>
+    <div class="dots"><span class="sw" style="background:var(--mark-violet-line)"></span><span class="sw" style="background:var(--mark-blue-line)"></span><span class="sw" style="background:var(--mark-teal-line)"></span><span class="sw" style="background:var(--mark-green-line)"></span><span class="sw" style="background:var(--mark-amber-line)"></span><span class="sw" style="background:var(--mark-orange-line)"></span><span class="sw" style="background:var(--mark-red-line)"></span><span class="sw" style="background:var(--mark-grey-line)"></span><button class="btn secondary" style="min-height:32px">Other colour…</button></div>
+   </div>
+   <div class="lvl">
+    <div style="display:flex;gap:8px;align-items:center"><span class="pv"><span class="mark-l">veloz</span></span><span class="field" style="display:flex;align-items:center;flex:1">Learning</span></div>
+    <div class="seg"><span>Aa Underline</span><span class="on"><span style="background:linear-gradient(#e0dccf,#e0dccf) 0 100%/100% 60% no-repeat">Aa</span> Highlight</span><span>Aa Text</span><span style="color:var(--text-muted)">No mark</span></div>
+    <div class="dots"><span class="sw" style="background:var(--mark-violet-tint)"></span><span class="sw" style="background:var(--mark-blue-tint)"></span><span class="sw" style="background:var(--mark-teal-tint)"></span><span class="sw" style="background:var(--mark-green-tint)"></span><span class="sw on" style="background:var(--mark-amber-tint)"></span><span class="sw" style="background:var(--mark-orange-tint)"></span><span class="sw" style="background:var(--mark-red-tint)"></span><span class="sw" style="background:var(--mark-grey-tint)"></span><button class="btn secondary" style="min-height:32px">Other colour…</button></div>
+   </div>
+   <div class="lvl"><div style="display:flex;gap:8px;align-items:center"><span class="pv" style="color:var(--mark-green-text)">veloz</span><span class="field" style="display:flex;align-items:center;flex:1">Known</span></div>
+    <div class="seg"><span>Aa Underline</span><span>Aa Highlight</span><span>Aa Text</span><span class="on" style="">No mark</span></div></div>
+  </div></div></div>
+</div>
+
+<!-- 4. PRACTICE CARD -->
+<h2>4. The Practice card</h2>
+<ul class="notes"><li>The word is set in the book's face (serif, 24 px / 600) like every other word of the book in the interface, with its own mark under it (the learning tint, as on the page).</li><li>In the sentence the target word wears its level's mark instead of a violet tint.</li><li>"Show answer" is the one primary button (ink fill). After the reveal, "Missed it" is secondary and "Knew it" primary.</li><li>The card is a section of the dialog, not a bordered box: header, position line, card, footer with the answers pinned at the bottom. The toast stack sits above the footer, not over it.</li></ul>
+<div class="grid">
+ <div class="cell"><h4>Before, phone</h4><div class="crop" style="width:375px;height:560px"><img src="before-img/light-phone-extra-13-practice-card.png" style="width:375px;left:0;top:0"></div></div>
+ <div class="cell"><h4>After, phone</h4><div class="after phone" style="height:560px;display:flex;flex-direction:column">
+  <div class="hdr" style="height:56px"><b>Practice</b><span class="btn icon quiet">✕</span></div>
+  <div style="padding:16px;flex:1;display:flex;flex-direction:column;gap:12px">
+   <div class="hint">1 of 3</div>
+   <div style="font:600 24px/1.25 var(--font-book)"><span class="mark-l">casa</span></div>
+   <div style="font:16px/1.5 var(--font-book)">Capítulo uno: La <span class="mark-l">casa</span> del río</div>
+   <div style="margin-top:auto;display:grid;gap:8px"><button class="btn primary">Show answer</button></div>
+  </div></div></div>
+ <div class="cell"><h4>Before, desktop</h4><div class="crop" style="width:480px;height:380px"><img src="before-img/light-desktop-extra-13-practice-card.png" style="left:-400px;top:-210px"></div></div>
+ <div class="cell"><h4>After, desktop (answer shown)</h4><div class="after desk-dialog" style="height:380px;display:flex;flex-direction:column">
+  <div class="hdr" style="height:56px;padding-left:24px"><b>Practice</b><span class="btn icon quiet">✕</span></div>
+  <div style="padding:16px 24px;flex:1;display:flex;flex-direction:column;gap:12px">
+   <div class="hint">1 of 3</div>
+   <div style="font:600 24px/1.25 var(--font-book)"><span class="mark-l">casa</span></div>
+   <div style="font:16px/1.5 var(--font-book)">Capítulo uno: La <span class="mark-l">casa</span> del río</div>
+   <div style="border-top:1px solid var(--border);padding-top:12px;font-size:14px;color:var(--text-muted)">house; home. (noun)</div>
+  </div>
+  <div style="display:flex;gap:8px;padding:12px 24px;border-top:1px solid var(--border)"><button class="btn secondary" style="flex:1">Missed it <kbd>1</kbd></button><button class="btn primary" style="flex:1">Knew it <kbd style="color:var(--text)">2</kbd></button></div></div></div>
+</div>
+
+<!-- 5. HELP -->
+<h2>5. Help and the shortcut table</h2>
+<ul class="notes"><li>One two-column table for every section: the label column is the same width (160 px) in all of them, so descriptions start at the same x. On a phone the label sits above its description.</li><li>Section headings in sentence case, 14 px / 600, in the text colour (not an uppercase 12 px label); the gap between sections is 24 px with no hairline.</li><li>Keys are key chips, in the label column.</li><li>The same frame as every dialog: 16 px title, hairline, body.</li></ul>
+<div class="grid">
+ <div class="cell"><h4>Before, phone</h4><div class="crop" style="width:375px;height:620px"><img src="before-img/light-phone-extra-24-help.png" style="width:375px;left:0;top:0"></div></div>
+ <div class="cell"><h4>After, phone</h4><div class="after phone" style="height:620px;overflow:hidden">
+  <div class="hdr" style="height:56px"><b>Help</b><span class="btn icon quiet">✕</span></div>
+  <div style="padding:16px;display:grid;gap:16px">
+   <div class="sh" style="margin:0">How to use</div>
+   <div style="display:grid;gap:12px">
+    <div><b>Tap a word</b><div class="hint" style="font-size:14px">Change its status: unknown → learning → Learning 2 → known.</div></div>
+    <div><b>Press and hold (or right-click)</b><div class="hint" style="font-size:14px">Open the dictionary definition for that word, and go on word by word from there.</div></div>
+    <div><b>Slide along the line from a word</b><div class="hint" style="font-size:14px">Select several words (up to 12, in one paragraph) to translate them as a phrase.</div></div>
+   </div>
+   <div class="sh" style="margin:12px 0 0">Toolbar</div>
+   <div style="display:grid;gap:12px">
+    <div><b>Contents</b><div class="hint" style="font-size:14px">Jump to another chapter in the book</div></div>
+    <div><b>Text</b><div class="hint" style="font-size:14px">Change the text size, colour scheme and line spacing</div></div>
+   </div></div></div></div>
+ <div class="cell"><h4>Before, desktop</h4><div class="crop" style="width:600px;height:640px"><img src="before-img/light-desktop-extra-24-help.png" style="left:-340px;top:0"></div></div>
+ <div class="cell"><h4>After, desktop</h4><div class="after" style="width:600px;height:640px;overflow:hidden">
+  <div class="hdr" style="height:56px;padding-left:24px"><b>Help</b><span class="btn icon quiet">✕</span></div>
+  <div style="padding:16px 24px;display:grid;gap:12px">
+   <div class="sh" style="margin:0">How to use</div>
+   <div style="display:grid;grid-template-columns:160px 1fr;gap:10px 16px;align-items:baseline">
+    <b>Tap a word</b><span style="color:var(--text-muted)">Change its status: unknown → learning → Learning 2 → known.</span>
+    <b>Press and hold</b><span style="color:var(--text-muted)">Open the dictionary definition for that word, and go on word by word from there.</span>
+    <b>Slide along the line</b><span style="color:var(--text-muted)">Select several words (up to 12, in one paragraph) to translate them as a phrase.</span>
+    <b>Fix this word</b><span style="color:var(--text-muted)">At the bottom of a definition: join two words together, split a word apart, change its base dictionary form, or mark it as a name.</span>
+   </div>
+   <div class="sh" style="margin:12px 0 0">Toolbar</div>
+   <div style="display:grid;grid-template-columns:160px 1fr;gap:10px 16px;align-items:baseline">
+    <b>Contents</b><span style="color:var(--text-muted)">Jump to another chapter in the book</span>
+    <b>Text</b><span style="color:var(--text-muted)">Change the text size, colour scheme and line spacing</span>
+    <b>Vocab</b><span style="color:var(--text-muted)">Browse your saved vocabulary, save a backup file, or restore a previous backup</span>
+   </div>
+   <div class="sh" style="margin:12px 0 0">Keyboard</div>
+   <div style="display:grid;grid-template-columns:160px 1fr;gap:10px 16px;align-items:baseline">
+    <span><kbd>Tab</kbd></span><span style="color:var(--text-muted)">Word by word</span>
+    <span><kbd>R</kbd></span><span style="color:var(--text-muted)">Reference</span>
+    <span><kbd>?</kbd></span><span style="color:var(--text-muted)">Help</span>
+   </div></div></div></div>
+</div>
+</div></body></html>

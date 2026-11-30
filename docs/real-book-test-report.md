@@ -1941,3 +1941,34 @@ Xcode is installed on the owner's Mac, so the iOS simulator can be driven (iPhon
 Seen on the way: in the phrase sheet, the download question for on-device translation fills the sheet, so the level buttons are cut off at its lower edge (known, part of the popup rebuild).
 
 Not yet done in the simulator: the word-by-word mode with one thumb, the sheet handle, the on-screen keyboard over text fields, rotation, add to home screen, an update with a book open, right-to-left and vertical books.
+
+## Popup rebuilt as layout A; edge-case fixes merged (2026-11-30)
+
+Checked together: type check clean, 1,248 unit tests, 163 browser tests (94 from before the edge-case tests, 69 edge-case tests). In the full run `edge-files:secondBookChosenWhileTheFirstLoads` failed once (20 s) and passed alone (2.8 s): a second timing flake beside `layout:verticalMarginTapPagesForward`. The full run now takes about 390 s.
+
+**Popup (D.3, D.4).** Header with the word as printed, a "⋯" menu and close; the definition scrolls; the level grid (three in a row, 2×2, 3+2, 2×3; nothing clipped at 375 px or on desktop), Previous and Next and one state line stay put below it. The menu holds Whole sentence, This is a name, Fix this word, All words; "This is a name" is also a visible link under "No definition found". Each key is a chip on its control, hidden on touch screens. One undo offer: in the state line while the popup is on the word, handed to the usual toast when the reader moves on. "Fix this word" replaces the body. "Whole sentence" opens the sentence as a phrase with no word limit, its punctuation kept, and replaces "Translate sentence"; a one-word sentence shows its translation but no level row, since a saved phrase has two or more words. Differences from the drawing: "Last looked up" is at the end of the scrolling part; the phrase text scrolls with the sheet; the word lines keep "N more words". Not done: Escape in the Fix view closes the popup instead of going back; no collapsed "Words (n)". Two faults the new layout caused were fixed in the build: a long press near the bottom of the screen released onto the level row and marked the word (a click whose press began before the popup appeared is now ignored), and a very low wide window scrolls the card as one.
+
+**Edge cases.** All nine defects are fixed: held Space and Shift+digit mark one word; crossing skips chapters with no word to stop at; a book with no text is refused with a message; a file dropped anywhere is taken, dragged text is left alone; shortcuts ignore key repeats except paging; a shortcut closes the More menu first; Tab or a click on a word closes the Text sheet or More menu before anything else; a button pressed with Enter or Space after tabbing to it no longer keeps Tab on the toolbar when its dialog closes; Escape leaves focus mode. No recorded defects remain in the suite.
+
+## Menus, panels and dialogs: design review (2026-11-30)
+
+Before screenshots, measured findings, rules and drawn "after" versions of five elements: `docs/elements-design/after.html`; scripts `e2e/elements-audit.mjs` and `e2e/elements-summary.mjs`. Main findings: violet carries nine meanings besides "unknown word" (selection, tabs, switches, primary button, links, focus); 25 distinct button looks; four implementations of "choose one" at four heights; three frame types with no common header; control heights from 18 to 58 px and type sizes from 11 to 24; native checkbox and select beside drawn controls in the vocabulary panel; on a phone a toast covers the Practice dialog's Start button; colour circles show the text shade whatever the mark style; "No mark" only for Known; Help's two tables have different column widths; no text pair is below 4.5:1, disabled controls and the focus-mode exit button are.
+
+Rules proposed (adopting the popup's patterns): mark colours only where they name a level; selection is a neutral fill plus weight; three button kinds (primary as an ink fill, secondary, quiet) plus links, 40 px with a pointer and 44 on touch; one segmented control; radii 4, 8, 12; type 12, 14, 16; one frame (header 48 px, body, optional footer); one setting row; one list row; one state line and toast.
+
+| Story | Points |
+|---|---|
+| S1 Tokens | 2 |
+| S2 One button set and one focus ring | 3 |
+| S3 One segmented control | 5 |
+| S4 One frame, setting row and list row | 5 |
+| S5 More menu and Text sheet | 2 |
+| S6 Vocabulary panel | 5 |
+| S7 Word levels in Settings: circles show the drawn shade, "No mark" for every level, the underline switch removed with a migration | 3 |
+| S8 Practice | 3 |
+| S9 Help | 2 |
+| S10 Toasts and the focus-mode exit | 2 |
+| S11 Touch targets | 2 |
+| S12 Retake the screenshots | 1 |
+
+35 points. For the owner to decide before S1: the primary button as an ink fill or kept violet, and whether panels take the page's own background colour.
