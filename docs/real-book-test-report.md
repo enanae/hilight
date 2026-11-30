@@ -1352,6 +1352,21 @@ The definition popup belongs in this review too (owner, 2026-11-26: "not the pre
 
 Direction proposed, not yet approved by the owner: selected states as a slightly darker warm surface with dark text or an underline, with violet kept for "unknown word" only; panels and dialogs on the page's off-white with one hairline; no borders on badges, filters and fields (a faint fill for fields); custom controls in place of the two dropdowns and the checkbox; one label size and one hint size; sentence-case section headings; taller rows; list words at reading size. To be shown as before and after screenshots per panel, for the owner to accept one by one.
 
+### Planned: a design round on the definition popup (requested 2026-11-30)
+
+From the owner: the definition popup has become cluttered and visually untidy, most of all in edge cases of settings and of what the reader has just done. The round should be critical about where each thing sits, in what order, whether it belongs there at all, at what size, and whether the visual expression is coherent and signals the right thing; and it should bring the popup in line with the rest of the app. Part of the element review above, as its own piece of work because the popup is now also the word-by-word mode.
+
+What the popup can hold today, to be judged item by item: the word and its dictionary form; definitions (several senses, several sources, split compounds with headings); "No definition found" / "Could not connect" with "Try again"; "This is a name"; the level buttons (three to six levels); Previous, "All words", Next; the key line (desktop); chapter-edge and end-of-book lines; "Translate sentence" with its download question, progress and result; "Fix this word" with join, split, dictionary form and undo; "Back to the phrase"; the last-looked-up line; on a phone the handle and close button.
+
+| Story | Points | Done when |
+|---|---|---|
+| D.1 An inventory in screenshots: every state above at phone and desktop size, light and dark, with three and with six levels, long and missing definitions, right-to-left and vertical books, each setting that changes the popup switched both ways | 2 | One contact sheet the owner can look through. |
+| D.2 A proposal: what stays visible, what moves behind one "more" control, what leaves the popup; one order; sizes and weights by how often a thing is used; one way to show a state line (edge of chapter, saved, undo). Two or three drawn alternatives for the owner to choose from | 3 | The owner picks one. |
+| D.3 Build the chosen layout for word and phrase alike (the phrase sheet follows the same rules) | 5 | The inventory's screenshots retaken; no state overflows or overlaps at 375 px. |
+| D.4 The fix-sprint notes that are about the popup go here: overlapping headings for split words, a split word offering both Undo and Join, the Undo line of a saved phrase, the Words / Phrases contrast | 2 | |
+
+12 points. Needs the owner's choice between D.2 and D.3.
+
 ### Planned: a sprint of edge cases (requested 2026-11-26), after the element review
 
 Testing only at first: each story ends in a list of what broke, and fixes are planned from that list. By then the app has levels, practice, phrases, notes, fetch-ahead and on-device translation, so the cases are about how these meet.
