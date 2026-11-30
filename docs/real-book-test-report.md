@@ -1874,3 +1874,19 @@ Coverage on the first 20,000 running words of two of the owner's books (read in 
 Checked lookups: podía, puedo → poder; fue → ir, ser; dio, dieron → dar; cuenta → cuenta, contar; darse → dar; dándole → dar; dárselo absent; dragen, dragene, drager → drage; gikk → gå, gange; større → stor; militærledelsen absent (compound).
 
 For the app: a printed Arabic word must have its vowel marks stripped before the lookup (the table's keys are stripped; `normalizeWord` does not strip). Arabic coverage on a book was not measured. The licence notice is not written. Where the files are hosted is not decided.
+
+## Norwegian with Norsk ordbank added (2026-11-30)
+
+Norsk ordbank (Bokmål, dump of 2022-02-01, CC BY, 15 MB) was downloaded with the owner's approval and compared on the same 20,000 running words of the same Norwegian book. Measured.
+
+| Build | Forms | Running words found | Misses that are not names | Reader's download |
+|---|---|---|---|---|
+| Wiktionary only | 62,474 | 92.2 % | 5.5 % | 133 kB |
+| Ordbank only | 466,419 | 95.1 % | 2.9 % | 904 kB |
+| Ordbank, with Wiktionary for what it lacks | 472,241 | 95.5 % | 2.6 % | 925 kB as two files |
+
+Of what is still not found, 1.2 % of running words split into two known words (a compound fallback, which `src/dictionary/compounds.ts` already does through online lookups and could do from the table), and 0.4 % are a known word plus genitive -s ("verdens"). The rest is names, English and technical words.
+
+Decided: ordbank as the base for Bokmål and a small Wiktionary supplement, as two files with their own licences (CC BY 4.0, CC BY-SA 4.0), joined in the browser. A draft notice exists (`~/hilight-data/NOTICE.txt`); it needs a reader who knows licences.
+
+A problem for the order of candidates, found here: ordbank lists "dragen" and "drager" as base words of their own, so with "the form's own entry first" the form "dragen" would follow "dragen" and not "drage", the owner's own example. The order in the app must therefore prefer a base word the reader has already given a level, then the candidate with the larger family of forms, and only then the form itself.
