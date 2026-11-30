@@ -2052,3 +2052,28 @@ Actions needed: marking a first page 7 (A) and 8 with 3 wrong (B); the meaning o
 | 15 | "Set aside" is not explained; a count reads "9 words" where one is a phrase | B, A | |
 
 Worked without trouble: place, marks, text size and level looks survive closing and reopening; marking a name; "This is a name" offered at once when a word has no definition; text size and colour scheme change at once; selecting a phrase with a finger.
+
+## Sprint U1, test readers C, D and E (2026-11-30)
+
+C: intermediate Japanese on a phone, wants vertical text. D: learning Arabic on a phone. E: Norwegian on a laptop with the keyboard only, on a real Norwegian book of the owner's (read in place). Sessions and 218 screenshots: scratchpad `readers/c-d-e/` (temporary). Translation could not be judged here either.
+
+Actions: marking a first page 9 taps (C), 4 (D), 2 keys (E); a meaning 1 long press with up to 5 s of waiting (C), 1 (D), 1 key (E); twenty words 40 taps (C), 26 (D), one key each (E, ten words done); saving a phrase 16 actions before success (C), 2 (D), 16 keys of which 11 Tabs (E).
+
+| # | Finding | Who | How bad |
+|---|---|---|---|
+| 1 | Saving a phrase cannot be discovered: found only through Help; holding and then dragging opens a word's sheet | C | 16 actions |
+| 2 | The vocabulary panel's "⋯" menu cannot be used from the keyboard: no item takes focus, arrows do nothing, Tab leaves it; a backup could not be made | E | Blocked |
+| 3 | Practice cannot be reached with a book open (34 Tabs went past it; no key; C and D closed the book) | C, D, E | Same as readers A and B |
+| 4 | Right to left: the arrow between a word's forms in the sentence list does not mirror, so it reads base form to printed form | D | Defect |
+| 5 | The sheet's height jumps when the definition arrives; the "⋯" and close buttons move under the finger | C, D (two misses each) | Same as reader B |
+| 6 | Vertical text is a switch at the foot of Settings' first screen; the book opens horizontal although the epub declares vertical | C | |
+| 7 | Whole-sentence translation stays at "ready: 0%" in all three languages | C, D, E | Probably the test browser; no message either way |
+| 8 | The phrase sheet has no number chips on its level buttons and the number keys do nothing there; Learning is the eleventh Tab stop | E | |
+| 9 | Help's shortcut list is below the fold; arrow and Page Down keys do not scroll it until one more Tab; Space on the focused Close closes it | E | |
+| 10 | "Review" is taken for practice | C | Same as A and B |
+
+Lower: no backup confirmation, and "saved" does not count phrases; a toast covers the vocabulary panel's footer on a phone for over a minute; Arabic headwords are left-aligned in the popup, the sentence rows and the practice card; an Arabic noun with the article shows a verb first; Japanese particles are counted as unknown (733 at the start); in vertical text taps at the edges do not page, progress jumps from 3 % to 25 %, and the focused word is half under the sheet; keyboard focus lands on the page body after Contents and the panels, "Shift+Tab to the toolbar" goes to the bottom bar, the Text button needed nine Shift+Tabs, and Text size, Settings and Back up have no key; the focus box is split on drop-cap and heading words, and a stale box stays around a saved phrase; a missed practice card grows the counter from "of 3" to "4 of 4". Opening the vocabulary panel fetches a dictionary entry for every saved word, and the first Tab and the sentence view fetch neighbours: more than half the dictionary requests in these sessions were not asked for by the reader.
+
+### What all five readers agree on
+
+Hit by three or more readers: Practice cannot be found with a book open; "Review" reads as practice; the sheet's height changes under the finger; a backup gives no confirmation; translation that cannot start says nothing. Hit by two: saving a phrase is not discoverable or not named; how to get a meaning (hold) is learned by accident; counts are unlabelled. These are fixed first.
