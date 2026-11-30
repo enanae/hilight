@@ -1367,6 +1367,8 @@ What the popup can hold today, to be judged item by item: the word and its dicti
 
 12 points. Needs the owner's choice between D.2 and D.3.
 
+Noted by the owner on 2026-11-30 for D.2: the key line "1–3 mark (with Shift: and next) · Space same again · N next · P previous · I name · S sentence" is unclear, "I name · S sentence" most of all: a key beside one bare word does not say what happens. To consider in place of one line of keys: each key shown on the control it belongs to (I on "This is a name", S on a "whole sentence" control, N and P on Next and Previous, the digits on the level buttons), and the line removed.
+
 ### Planned: a sprint of edge cases (requested 2026-11-26), after the element review
 
 Testing only at first: each story ends in a list of what broke, and fixes are planned from that list. By then the app has levels, practice, phrases, notes, fetch-ahead and on-device translation, so the cases are about how these meet.
