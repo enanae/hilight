@@ -134,13 +134,18 @@ describe('fetchFiles', () => {
     expect((await storedOf([file.url])).size).toBe(1);
   });
 
-  it('does not try when the device is offline', async () => {
+  it('tries even when the browser says the device is offline, and says offline only when the request fails', async () => {
+    const file = { url: 'https://models.example/d.bin', size: good.length, sha256: await hex(good) };
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    // The flag is wrong (seen in iOS Safari): the request goes out and succeeds.
     const fetch = vi.fn(async () => new Response(good));
     vi.stubGlobal('fetch', fetch);
-    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
-    const file = { url: 'https://models.example/d.bin', size: good.length, sha256: await hex(good) };
-    await expect(fetchFiles([file])).rejects.toMatchObject({ reason: 'offline', message: 'This device is offline. Connect to the internet and try again.' });
-    expect(fetch).not.toHaveBeenCalled();
+    await fetchFiles([file]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    // The flag is right: the request fails, and the message says offline.
+    const other = { ...file, url: 'https://models.example/e.bin' };
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Load failed'); }));
+    await expect(fetchFiles([other])).rejects.toMatchObject({ reason: 'offline', message: 'This device is offline. Connect to the internet and try again.' });
     vi.restoreAllMocks();
   });
 
