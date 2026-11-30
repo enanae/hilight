@@ -1972,3 +1972,12 @@ Rules proposed (adopting the popup's patterns): mark colours only where they nam
 | S12 Retake the screenshots | 1 |
 
 35 points. For the owner to decide before S1: the primary button as an ink fill or kept violet, and whether panels take the page's own background colour.
+
+## iOS Safari in the simulator, second round: an update with a book open, and the rebuilt popup (2026-11-30)
+
+| Check | Result |
+|---|---|
+| An update with a book open: the Spanish test book open at 43 %, "A new version of HiLight is ready", "Reload to update" | The book reopened by itself at 43 % after the reload. This is the case in which the owner got "Could not reopen your last book"; the version being replaced already stored the book's bytes apart from the reading place. The text sat about three lines lower than before the reload: to look at. |
+| Long press on a word | The rebuilt popup opened as a sheet with the word, its definitions from Wiktionary, the level row and Previous / Next, all on screen. |
+| Next, then a level | Moved to "Sabía"; Learning marked it; the bottom bar showed 1 saved and the state line "Status of saber, shared by its forms". |
+| The "⋯" menu by touch | Opened with its four rows. |
