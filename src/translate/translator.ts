@@ -9,6 +9,8 @@
  *    download;
  * 3. none: the caller offers a link to a translation site instead.
  */
+import { removeStored, storedData, type StoredData } from './files';
+export { TranslationDownloadError } from './files';
 import { modelBase } from './model-base';
 
 interface BrowserTranslator {
@@ -70,9 +72,19 @@ export async function translationSupport(from: string, to: string): Promise<Tran
   }
 }
 
-/** Stop on-device translation and delete its stored engine and models (nothing calls this yet; for Settings later). */
+/** What is stored on this device for on-device translation: how many files and how many bytes. */
+export function translationDataOnDevice(): Promise<StoredData> {
+  return storedData();
+}
+
+/**
+ * Stop on-device translation and delete its stored engine and models, and
+ * nothing else (the cache holds only those). Works the same when this build
+ * names no model address: the files of an earlier build may still be there.
+ */
 export async function removeTranslationData(): Promise<void> {
   if (modelBase()) await (await onDevice()).removeOnDeviceData();
+  else await removeStored();
 }
 
 /** One translator per language pair, kept for the page's life. */

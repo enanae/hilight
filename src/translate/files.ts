@@ -7,6 +7,39 @@
  */
 export const TRANSLATION_CACHE = 'hilight-translation-data';
 
+/** Why a download failed. */
+export type DownloadFailure =
+  /** The device says it has no connection. */
+  | 'offline'
+  /** The server holding the files did not answer. */
+  | 'unreachable'
+  /** The server answered with an error status. */
+  | 'server'
+  /** The connection ended before the whole file arrived. */
+  | 'interrupted'
+  /** A file arrived whole but is not the one expected. */
+  | 'mismatch';
+
+/** What the reader is told, per failure. Plain placeholders, for the writer. */
+export const DOWNLOAD_FAILURE_MESSAGES: Record<DownloadFailure, string> = {
+  offline: 'This device is offline. Connect to the internet and try again.',
+  unreachable: 'Could not reach the server that holds the translation files. Check your connection and try again.',
+  server: 'The server that holds the translation files could not send them. Try again later.',
+  interrupted: 'The download stopped before it finished. Try again.',
+  mismatch: 'The downloaded files were not the ones expected. Try again later.',
+};
+
+/** A download of translation files that failed. `message` is for the reader; `detail` is for the console. */
+export class TranslationDownloadError extends Error {
+  constructor(
+    readonly reason: DownloadFailure,
+    readonly detail: string,
+  ) {
+    super(DOWNLOAD_FAILURE_MESSAGES[reason]);
+    this.name = 'TranslationDownloadError';
+  }
+}
+
 export interface ExpectedFile {
   url: string;
   size: number;
@@ -22,17 +55,64 @@ async function openCache(): Promise<Cache | null> {
   }
 }
 
-/** Which of the files are stored on this device. */
-export async function storedOf(urls: string[]): Promise<Set<string>> {
+/** The size of a stored response: the length it was stored with, else what it holds. */
+async function sizeOf(response: Response): Promise<number> {
+  const header = Number(response.headers.get('Content-Length'));
+  return Number.isSafeInteger(header) && header > 0 ? header : (await response.clone().blob()).size;
+}
+
+async function discard(url: string): Promise<void> {
+  try {
+    await (await openCache())?.delete(url);
+  } catch {
+    // Housekeeping only.
+  }
+}
+
+/**
+ * Which of the files are stored on this device. A file given with its
+ * expected size counts only when what is stored has that size; one that has
+ * not is deleted, so that a damaged entry never looks like a finished download.
+ */
+export async function storedOf(files: (string | ExpectedFile)[]): Promise<Set<string>> {
   const found = new Set<string>();
   try {
     const cache = await openCache();
     if (!cache) return found;
-    for (const url of urls) if ((await cache.match(url)) !== undefined) found.add(url);
+    for (const file of files) {
+      const url = typeof file === 'string' ? file : file.url;
+      const hit = await cache.match(url);
+      if (hit === undefined) continue;
+      if (typeof file !== 'string' && (await sizeOf(hit)) !== file.size) await discard(url);
+      else found.add(url);
+    }
   } catch {
     // Treated as not stored.
   }
   return found;
+}
+
+export interface StoredData {
+  files: number;
+  bytes: number;
+}
+
+/** How many translation files are on this device and how many bytes they take; none when there is no cache. */
+export async function storedData(): Promise<StoredData> {
+  const result = { files: 0, bytes: 0 };
+  try {
+    if (typeof caches === 'undefined' || !(await caches.has(TRANSLATION_CACHE))) return result;
+    const cache = await caches.open(TRANSLATION_CACHE);
+    for (const request of await cache.keys()) {
+      const hit = await cache.match(request);
+      if (!hit) continue;
+      result.files++;
+      result.bytes += await sizeOf(hit);
+    }
+  } catch {
+    // What could not be read is not counted.
+  }
+  return result;
 }
 
 /** Delete every stored translation file. */
@@ -56,10 +136,15 @@ export async function pruneStored(keep: string[]): Promise<void> {
   }
 }
 
-async function readStored(url: string): Promise<ArrayBuffer | null> {
+/** A stored file's bytes, or null when it is not stored or is not the expected size (it is deleted then, and fetched again). */
+async function readStored(file: ExpectedFile): Promise<ArrayBuffer | null> {
   try {
-    const hit = await (await openCache())?.match(url);
-    return hit ? await hit.arrayBuffer() : null;
+    const hit = await (await openCache())?.match(file.url);
+    if (!hit) return null;
+    const bytes = await hit.arrayBuffer();
+    if (bytes.byteLength === file.size) return bytes;
+    await discard(file.url);
+    return null;
   } catch {
     return null;
   }
@@ -67,9 +152,12 @@ async function readStored(url: string): Promise<ArrayBuffer | null> {
 
 async function store(url: string, bytes: ArrayBuffer): Promise<void> {
   try {
-    await (await openCache())?.put(url, new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream' } }));
+    const headers = { 'Content-Type': 'application/octet-stream', 'Content-Length': String(bytes.byteLength) };
+    await (await openCache())?.put(url, new Response(bytes, { headers }));
   } catch {
     // Not stored (no space, or no permission): it works this time and is fetched again next time.
+    // Nothing of it is left behind.
+    await discard(url);
   }
 }
 
@@ -82,11 +170,13 @@ async function sha256(bytes: ArrayBuffer): Promise<string> {
  * The files' bytes, in order: each from the cache when stored there, else
  * fetched, checked and stored. `onProgress` gets the fraction 0..1 of the
  * bytes still to fetch that have arrived; it is not called when everything
- * is stored. Throws when a fetch fails, ends early, or brings a file of
- * another size or hash; nothing of that file is stored then.
+ * is stored. Throws a TranslationDownloadError when a fetch fails, ends
+ * early, or brings a file of another size or hash. A file is stored only
+ * once it has arrived whole and been checked, so after a failure the files
+ * stored are complete ones and the others are fetched again next time.
  */
-export async function fetchFiles(files: ExpectedFile[], onProgress?: (fraction: number) => void): Promise<ArrayBuffer[]> {
-  const found = await Promise.all(files.map((file) => readStored(file.url)));
+export async function fetchFiles(files: ExpectedFile[], onProgress?: (fraction: number) => void, signal?: AbortSignal): Promise<ArrayBuffer[]> {
+  const found = await Promise.all(files.map((file) => readStored(file)));
   const missing = files.filter((_, i) => found[i] === null);
   const total = missing.reduce((sum, file) => sum + file.size, 0);
   let done = 0;
@@ -97,7 +187,9 @@ export async function fetchFiles(files: ExpectedFile[], onProgress?: (fraction: 
       result.push(stored);
       continue;
     }
-    const bytes = await fetchChecked(file, (received) => onProgress?.(Math.min(1, (done + received) / total)));
+    const bytes = await fetchChecked(file, (received) => onProgress?.(Math.min(1, (done + received) / total)), signal);
+    // Stopped meanwhile (the data was removed, or another language pair began): nothing more is stored.
+    signal?.throwIfAborted();
     done += file.size;
     await store(file.url, bytes);
     result.push(bytes);
@@ -105,32 +197,49 @@ export async function fetchFiles(files: ExpectedFile[], onProgress?: (fraction: 
   return result;
 }
 
-async function fetchChecked(file: ExpectedFile, onReceived: (bytes: number) => void): Promise<ArrayBuffer> {
-  const response = await fetch(file.url);
-  if (!response.ok) throw new Error(`Download of ${file.url} failed: HTTP ${response.status}`);
-  let bytes: ArrayBuffer;
-  if (response.body) {
-    const reader = response.body.getReader();
-    const chunks: Uint8Array[] = [];
-    let received = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      received += value.length;
-      onReceived(Math.min(received, file.size));
-    }
-    const joined = new Uint8Array(received);
-    let offset = 0;
-    for (const chunk of chunks) {
-      joined.set(chunk, offset);
-      offset += chunk.length;
-    }
-    bytes = joined.buffer;
-  } else {
-    bytes = await response.arrayBuffer();
+const isOffline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
+
+async function fetchChecked(file: ExpectedFile, onReceived: (bytes: number) => void, signal?: AbortSignal): Promise<ArrayBuffer> {
+  if (isOffline()) throw new TranslationDownloadError('offline', `Download of ${file.url} not started: the device is offline`);
+  let response: Response;
+  try {
+    response = await fetch(file.url, { signal });
+  } catch (error) {
+    throw new TranslationDownloadError(isOffline() ? 'offline' : 'unreachable', `Download of ${file.url} failed: ${String(error)}`);
   }
-  if (bytes.byteLength !== file.size) throw new Error(`Download of ${file.url} incomplete: ${bytes.byteLength} of ${file.size} bytes`);
-  if ((await sha256(bytes)) !== file.sha256) throw new Error(`Download of ${file.url} does not match its SHA-256`);
+  if (!response.ok) throw new TranslationDownloadError('server', `Download of ${file.url} failed: HTTP ${response.status}`);
+  let bytes: ArrayBuffer;
+  try {
+    if (response.body) {
+      const reader = response.body.getReader();
+      const chunks: Uint8Array[] = [];
+      let received = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.length;
+        onReceived(Math.min(received, file.size));
+      }
+      const joined = new Uint8Array(received);
+      let offset = 0;
+      for (const chunk of chunks) {
+        joined.set(chunk, offset);
+        offset += chunk.length;
+      }
+      bytes = joined.buffer;
+    } else {
+      bytes = await response.arrayBuffer();
+    }
+  } catch (error) {
+    throw new TranslationDownloadError(isOffline() ? 'offline' : 'interrupted', `Download of ${file.url} interrupted: ${String(error)}`);
+  }
+  if (bytes.byteLength < file.size) {
+    throw new TranslationDownloadError('interrupted', `Download of ${file.url} incomplete: ${bytes.byteLength} of ${file.size} bytes`);
+  }
+  if (bytes.byteLength !== file.size) {
+    throw new TranslationDownloadError('mismatch', `Download of ${file.url} is larger than expected: ${bytes.byteLength} of ${file.size} bytes`);
+  }
+  if ((await sha256(bytes)) !== file.sha256) throw new TranslationDownloadError('mismatch', `Download of ${file.url} does not match its SHA-256`);
   return bytes;
 }
