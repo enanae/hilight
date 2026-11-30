@@ -7,6 +7,8 @@ import { modelBase } from '../../translate/model-base';
 import { removeTranslationData, translationDataOnDevice } from '../../translate/translator';
 import { reader } from '../actions';
 import { analyserAnswer, analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../analysers';
+import { formTableBytes, formTableLoads, formTablesEnabled, formTablesManifest, refreshFormTables, removeFormTableData, setFormTablesEnabled } from '../form-tables';
+import type { TableFile } from '../../forms/download';
 import {
   LANGUAGES,
   analyserDownloaded,
@@ -92,6 +94,7 @@ export function SettingsModal() {
       {!book && <LanguageSection book={false} />}
       <AnalyserSettings />
       <TranslationDataSettings />
+      <FormTableSettings />
       <CorrectionSettings />
       <DictionarySettings key={language.value} languageCode={language.value} languageName={languageName(language.value)} />
     </Modal>
@@ -376,6 +379,106 @@ function TranslationDataSettings() {
         </div>
       </div>
     </SettingsSection>
+  );
+}
+
+/** "1.4 MB", "0.7 MB": the tables are near 1 MB, where "about 1 MB" would say little. */
+function megabytes(bytes: number): string {
+  return `${(bytes / 1e6).toFixed(1)} MB`;
+}
+
+/**
+ * The tables of word forms (src/app/form-tables.ts), per language that has
+ * one: a switch for using it, whether it is on this device and its size, a
+ * way to remove it after one confirmation, and the sources and licences of
+ * the tables. Shown once the list of tables is known (read when Settings
+ * opens). Placeholder text, for the writer.
+ */
+function FormTableSettings() {
+  useEffect(() => void refreshFormTables(), []);
+  const manifest = formTablesManifest.value;
+  if (!manifest) return null;
+  const entries = Object.entries(manifest.languages);
+  if (entries.length === 0) return null;
+  const files = entries.flatMap(([, { files }]) => files);
+  return (
+    <SettingsSection title="Word forms">
+      <p class="setting-hint">Lets every form of a word show the word's status without a lookup. Downloaded when you open a book in the language.</p>
+      {entries.map(([code, { files }]) => (
+        <FormTableRow key={code} code={code} files={files} />
+      ))}
+      <details class="setting-detail form-table-sources">
+        <summary>Sources and licences</summary>
+        {[...new Map(files.map((file) => [`${file.credit}\n${file.changes}`, file])).values()].map((file) => (
+          <p key={file.path} class="setting-detail">
+            {file.credit} Licence:{' '}
+            <a href={file.licenceUrl} target="_blank" rel="noopener noreferrer">
+              {file.licence}
+            </a>
+            . Changes: {file.changes}
+          </p>
+        ))}
+        <p class="setting-detail">
+          <a href={`${import.meta.env.BASE_URL}forms/${manifest.notice}`} target="_blank" rel="noopener noreferrer">
+            Full notice
+          </a>
+        </p>
+      </details>
+    </SettingsSection>
+  );
+}
+
+function FormTableRow({ code, files }: { code: string; files: TableFile[] }) {
+  const [confirming, setConfirming] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const name = languageName(code);
+  const bytes = formTableBytes.value[code] ?? 0;
+  const total = files.reduce((sum, file) => sum + file.bytes, 0);
+  const load = formTableLoads.value[code];
+  const enabled = formTablesEnabled(code);
+  const state =
+    load === 'loading'
+      ? `Downloading (${megabytes(total)}).`
+      : bytes > 0
+        ? `On this device: ${megabytes(bytes)}.${load === 'failed' ? ' Could not be read; tried again when you open a book.' : ''}`
+        : load === 'failed'
+          ? `Not on this device: the download failed. Tried again when you open a ${name} book.`
+          : `Not on this device (${megabytes(total)}).`;
+
+  async function remove(): Promise<void> {
+    setRemoving(true);
+    try {
+      await removeFormTableData(code);
+    } finally {
+      setRemoving(false);
+      setConfirming(false);
+    }
+  }
+
+  return (
+    <SwitchRow
+      label={`${name} word forms`}
+      checked={enabled}
+      onChange={(on) => setFormTablesEnabled(code, on, reader.book.value ? language.value : undefined)}
+      hint={confirming ? `Remove ${megabytes(bytes)} of ${name} word forms? Turns them off.` : state}
+      actions={
+        bytes > 0 &&
+        (confirming ? (
+          <>
+            <button type="button" class="btn-quiet" disabled={removing} onClick={() => void remove()}>
+              Remove
+            </button>
+            <button type="button" class="btn-quiet" disabled={removing} onClick={() => setConfirming(false)}>
+              Cancel
+            </button>
+          </>
+        ) : (
+          <button type="button" class="btn-quiet" onClick={() => setConfirming(true)}>
+            Remove
+          </button>
+        ))
+      }
+    />
   );
 }
 

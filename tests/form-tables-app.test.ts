@@ -1,0 +1,359 @@
+// Tables of word forms in the app (sprint F2): download, failure and retry, removal, and the first move of saved words.
+import { IDBFactory } from 'fake-indexeddb';
+import { gunzipSync, gzipSync, strToU8 } from 'fflate';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as db from '../src/vocab/db';
+import { closeDatabases, getWords, putWords } from '../src/vocab/db';
+import { loadTableTexts, readManifest, removeTableFiles, storedBytes, type FormsManifest, type FormsStorage, type TableFile } from '../src/forms/download';
+import { formTable, setFormTable } from '../src/forms/registry';
+import { parseFormTable, type FormTable } from '../src/forms/table';
+import { formTableLoads, formTablesManifest, offerFormTable, removeFormTableData, setFormTablesEnabled, useFormsStorage, formTableBytes } from '../src/app/form-tables';
+import { createFormStore, type FormTables } from '../src/phrases/forms';
+import { lookUpForms } from '../src/forms/registry';
+import { createVocabulary } from '../src/vocab/vocabulary';
+import type { VocabChange } from '../src/types';
+import { NORWEGIAN, NORWEGIAN_WIKTIONARY, SPANISH } from './fixtures/form-tables';
+
+const BASE = 'http://test/hilight/forms/';
+
+/** A Cache API stand-in, in memory. */
+class MemoryCache {
+  entries = new Map<string, Uint8Array>();
+  failPuts = 0;
+  async match(request: RequestInfo | URL): Promise<Response | undefined> {
+    const bytes = this.entries.get(String(request instanceof Request ? request.url : request));
+    return bytes ? new Response(bytes as BodyInit) : undefined;
+  }
+  async put(request: RequestInfo | URL, response: Response): Promise<void> {
+    if (this.failPuts > 0) {
+      this.failPuts--;
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    }
+    this.entries.set(String(request), new Uint8Array(await response.arrayBuffer()));
+  }
+  async delete(request: RequestInfo | URL): Promise<boolean> {
+    return this.entries.delete(String(request instanceof Request ? request.url : request));
+  }
+  async keys(): Promise<Request[]> {
+    return [...this.entries.keys()].map((url) => new Request(url));
+  }
+  tableFiles(): string[] {
+    return [...this.entries.keys()].filter((url) => !url.endsWith('index.json')).sort();
+  }
+}
+
+/** The first 16 hex digits of the SHA-256, as the app checks it (none where the test's browser stand-in has no crypto.subtle: the app skips the check too). */
+async function sha(bytes: Uint8Array): Promise<string> {
+  if (!globalThis.crypto?.subtle) return '';
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as BufferSource));
+  return [...digest.slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function tableFile(path: string, text: string): Promise<{ file: TableFile; bytes: Uint8Array }> {
+  const bytes = gzipSync(strToU8(text));
+  const t = parseFormTable(text);
+  return {
+    bytes,
+    file: {
+      path,
+      bytes: bytes.length,
+      sha256: await sha(bytes),
+      forms: 0,
+      pairs: t.size.pairs,
+      lemmas: t.size.lemmas,
+      source: 'test',
+      licence: 'CC BY-SA 4.0',
+      licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      credit: 'Test credit.',
+      changes: 'Test changes.',
+    },
+  };
+}
+
+/** The server: a manifest and its files; `offline` refuses everything, `cut` sends a file short, `fail` refuses one path. */
+async function server() {
+  const es = await tableFile('forms.es.txt.gz', SPANISH);
+  const wiktionary = await tableFile('forms.nb.wiktionary.txt.gz', NORWEGIAN_WIKTIONARY);
+  const ordbank = await tableFile('forms.nb.ordbank.txt.gz', NORWEGIAN);
+  const manifest: FormsManifest = {
+    format: 1,
+    built: '2026-11-30',
+    notice: 'NOTICE.txt',
+    languages: { es: { files: [es.file] }, nb: { files: [wiktionary.file, ordbank.file] } },
+  };
+  const files = new Map([es, wiktionary, ordbank].map(({ file, bytes }) => [file.path, bytes]));
+  const state = { offline: false, cut: null as string | null, fail: null as string | null, requests: [] as string[] };
+  const cache = new MemoryCache();
+  const storage: FormsStorage = {
+    base: BASE,
+    open: async () => cache as unknown as Cache,
+    gunzip: async (bytes) => new TextDecoder().decode(gunzipSync(bytes)),
+    fetch: async (url) => {
+      state.requests.push(url);
+      if (state.offline) throw new TypeError('Failed to fetch');
+      const path = new URL(url).pathname.split('/').pop()!;
+      if (path === 'index.json') return new Response(JSON.stringify(manifest));
+      if (path === state.fail) return new Response('', { status: 503 });
+      const bytes = files.get(path);
+      if (!bytes) return new Response('', { status: 404 });
+      return new Response((path === state.cut ? bytes.slice(0, bytes.length >> 1) : bytes) as BodyInit);
+    },
+  };
+  return { manifest, storage, cache, state };
+}
+
+beforeEach(async () => {
+  await closeDatabases();
+  indexedDB = new IDBFactory();
+  localStorage.clear();
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  useFormsStorage(null);
+  setFormTable('es', null);
+  setFormTable('nb', null);
+  setFormTablesEnabled('es', true);
+  setFormTablesEnabled('nb', true);
+  formTableLoads.value = {};
+  vi.restoreAllMocks();
+});
+
+describe('downloading a table', () => {
+  it('stores nothing when one of a language\'s files fails, and stores both on the next try', async () => {
+    const { manifest, storage, cache, state } = await server();
+    const files = manifest.languages.nb!.files;
+    state.fail = 'forms.nb.ordbank.txt.gz';
+    await expect(loadTableTexts(storage, files, { download: true })).rejects.toThrow();
+    expect(cache.tableFiles()).toEqual([]);
+    state.fail = null;
+    const texts = await loadTableTexts(storage, files, { download: true });
+    expect(texts).toEqual([NORWEGIAN_WIKTIONARY, NORWEGIAN]);
+    expect(cache.tableFiles()).toHaveLength(2);
+    expect(await storedBytes(storage, files)).toBe(files[0]!.bytes + files[1]!.bytes);
+  });
+
+  it('stores nothing from a download that was cut short', async () => {
+    const { manifest, storage, cache, state } = await server();
+    state.cut = 'forms.es.txt.gz';
+    await expect(loadTableTexts(storage, manifest.languages.es!.files, { download: true })).rejects.toThrow(/received/);
+    expect(cache.tableFiles()).toEqual([]);
+  });
+
+  it('leaves nothing half-stored when the device refuses the second file, and works this time all the same', async () => {
+    const { manifest, storage, cache } = await server();
+    cache.failPuts = 0;
+    const files = manifest.languages.nb!.files;
+    // The first put works, the second is refused.
+    const put = cache.put.bind(cache);
+    let calls = 0;
+    cache.put = async (request, response) => {
+      if (++calls === 2) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+      return put(request, response);
+    };
+    expect(await loadTableTexts(storage, files, { download: true })).toEqual([NORWEGIAN_WIKTIONARY, NORWEGIAN]);
+    expect(cache.tableFiles()).toEqual([]);
+  });
+
+  it('reads from the device afterwards, without the network, and is removed on request', async () => {
+    const { manifest, storage, cache, state } = await server();
+    const files = manifest.languages.es!.files;
+    expect(await readManifest(storage)).toEqual(manifest);
+    await loadTableTexts(storage, files, { download: true });
+    state.offline = true;
+    state.requests = [];
+    expect(await readManifest(storage)).toEqual(manifest);
+    expect(await loadTableTexts(storage, files, { download: false })).toEqual([SPANISH]);
+    expect(state.requests).toEqual([`${BASE}index.json`]);
+    await removeTableFiles(storage, files);
+    expect(cache.tableFiles()).toEqual([]);
+    expect(await storedBytes(storage, files)).toBe(0);
+  });
+
+  it('knows no tables when offline before the first download', async () => {
+    const { storage, state } = await server();
+    state.offline = true;
+    expect(await readManifest(storage)).toBeNull();
+  });
+});
+
+describe('the table of a book\'s language', () => {
+  it('is fetched and used when a book opens; a failure is silent and tried again at the next book', async () => {
+    const { storage, state } = await server();
+    useFormsStorage(storage);
+    state.fail = 'forms.es.txt.gz';
+    await offerFormTable('es');
+    expect(formTable('es')).toBeNull();
+    expect(formTableLoads.value.es).toBe('failed');
+    state.fail = null;
+    await offerFormTable('es-ES');
+    expect(formTable('es')?.candidates('podía')).toEqual(['poder']);
+    expect(formTableLoads.value.es).toBe('on');
+    expect(formTableBytes.value.es).toBeGreaterThan(0);
+  });
+
+  it('is silent offline with no table, and leaves a language without one as it is', async () => {
+    const { storage, state } = await server();
+    useFormsStorage(storage);
+    state.offline = true;
+    await offerFormTable('es');
+    expect(formTable('es')).toBeNull();
+    expect(formTableLoads.value.es).toBeUndefined();
+    state.offline = false;
+    await offerFormTable('fr');
+    expect(formTable('fr')).toBeNull();
+    expect(formTableLoads.value.fr).toBeUndefined();
+  });
+
+  it('joins Norwegian\'s two files, Wiktionary\'s first', async () => {
+    const { storage } = await server();
+    useFormsStorage(storage);
+    await offerFormTable('nb');
+    expect(formTable('nb')?.candidates('dragen')).toEqual(['drage', 'dragen']);
+    expect(formTable('nb')?.candidates('ledelsen')).toEqual(['ledelse']);
+  });
+
+  it('is not fetched or used when turned off; turned on again it loads for the book shown', async () => {
+    const { storage, state } = await server();
+    useFormsStorage(storage);
+    await offerFormTable('es');
+    setFormTablesEnabled('es', false);
+    expect(formTable('es')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('hilight-form-tables')!)).toEqual({ es: 'off' });
+    state.requests = [];
+    await offerFormTable('es');
+    expect(state.requests).toEqual([]);
+    setFormTablesEnabled('es', true, 'es');
+    await vi.waitFor(() => expect(formTable('es')).not.toBeNull());
+  });
+
+  it('is removed from the device on request, and then turned off', async () => {
+    const { storage, cache } = await server();
+    useFormsStorage(storage);
+    await offerFormTable('es');
+    expect(formTablesManifest.value).not.toBeNull();
+    await removeFormTableData('es');
+    expect(cache.tableFiles()).toEqual([]);
+    expect(formTable('es')).toBeNull();
+    expect(formTableBytes.value.es).toBe(0);
+    expect(JSON.parse(localStorage.getItem('hilight-form-tables')!)).toEqual({ es: 'off' });
+  });
+});
+
+describe('saved words when a table arrives (first run for existing readers)', () => {
+  /** A table of `n` verbs with 6 forms each: verb{i}ar, verb{i}o, verb{i}as, ... */
+  function bigTable(n: number): string {
+    const lines = ['#hilight-forms 1 lemma-edits'];
+    const lemmas = Array.from({ length: n }, (_, i) => `v${String(i).padStart(5, '0')}ar`).sort();
+    for (const lemma of lemmas) lines.push(`${lemma} 6o 6as 6a 6amos 6an 6aba`);
+    return lines.join('\n') + '\n';
+  }
+
+  function setUp(table: FormTable | null) {
+    let current = table;
+    let listener: ((language: string) => void) | null = null;
+    const tables: FormTables = {
+      answer: (language, word) => (current && language === 'es' ? lookUpForms(current, language, word) : null),
+      formsOf: (_language, lemma) => current?.formsOf(lemma) ?? [],
+      subscribe: (l) => {
+        listener = l;
+        return () => {};
+      },
+    };
+    const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables });
+    const vocab = createVocabulary({ forms: store });
+    const changes: VocabChange[] = [];
+    vocab.subscribe((change) => changes.push(change));
+    return {
+      vocab,
+      changes,
+      arrive(next: FormTable) {
+        current = next;
+        listener?.('es');
+      },
+    };
+  }
+
+  it('moves thousands of saved forms in one write, after the safety copy, with one undo for conflicts', { timeout: 30_000 }, async () => {
+    const verbs = 3000;
+    const rows = [];
+    for (let i = 0; i < verbs; i++) {
+      const stem = `v${String(i).padStart(5, '0')}`;
+      // Two saved forms per verb; every tenth verb also has its own row at another level (a conflict).
+      rows.push({ language: 'es', word: `${stem}o`, level: 1 as const }, { language: 'es', word: `${stem}amos`, level: 1 as const });
+      if (i % 10 === 0) rows.push({ language: 'es', word: `${stem}ar`, level: 2 as const });
+    }
+    await putWords(rows);
+    const table = parseFormTable(bigTable(verbs));
+    const { vocab, changes, arrive } = setUp(null);
+    await vocab.load('es');
+    // The safety copy is taken when the words are first read, before any move.
+    const kept = JSON.parse(localStorage.getItem('hilight-words-before-forms:es')!);
+    expect(kept.words).toHaveLength(rows.length);
+    const writes = vi.spyOn(db, 'writeWords');
+    const started = performance.now();
+    arrive(table);
+    const ms = performance.now() - started;
+    // The in-memory database stands in for IndexedDB; its write of 8,700 operations is slow under a parallel test run.
+    await vi.waitFor(async () => expect((await getWords('es')).length).toBe(verbs), { timeout: 20_000, interval: 100 });
+    console.log(`first-run move of ${rows.length} saved forms (${verbs} words): ${ms.toFixed(0)} ms in the page, one write of ${writes.mock.calls[0]?.[1].length} rows and ${writes.mock.calls[0]?.[2].length} deletions`);
+    expect(writes).toHaveBeenCalledTimes(1);
+    expect(vocab.level('es', 'v00000o')).toBe(2);
+    expect(vocab.level('es', 'v00001as')).toBe(1);
+    const moved = changes.filter((change) => change.all);
+    expect(moved).toHaveLength(1);
+    expect(moved[0]!.merged).toHaveLength(verbs / 10);
+    expect(ms).toBeLessThan(2000);
+  });
+
+  it('leaves the stored rows as they were when the write is refused, and moves them at the next load', async () => {
+    await putWords([
+      { language: 'es', word: 'podía', level: 1 },
+      { language: 'es', word: 'puedo', level: 2 },
+    ]);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const refused = vi.spyOn(db, 'writeWords').mockRejectedValue(new DOMException('The quota has been exceeded.', 'QuotaExceededError'));
+    const first = setUp(null);
+    await first.vocab.load('es');
+    first.arrive(parseFormTable(SPANISH));
+    await new Promise((r) => setTimeout(r, 20));
+    // Shown moved in this session; stored as before.
+    expect(first.vocab.level('es', 'podía')).toBe(2);
+    expect(Object.fromEntries((await getWords('es')).map((r) => [r.word, r.level]))).toEqual({ podía: 1, puedo: 2 });
+    refused.mockRestore();
+    const second = setUp(parseFormTable(SPANISH));
+    await second.vocab.load('es');
+    expect(Object.fromEntries((await getWords('es')).map((r) => [r.word, r.level]))).toEqual({ poder: 2 });
+  });
+
+  it('gives a printed form its word\'s level at once, without a lookup', async () => {
+    await putWords([{ language: 'es', word: 'poder', level: 2 }]);
+    const { vocab, arrive } = setUp(null);
+    await vocab.load('es');
+    expect(vocab.level('es', 'pudo')).toBe(0);
+    arrive(parseFormTable(SPANISH));
+    expect(vocab.level('es', 'pudo')).toBe(2);
+    expect(vocab.levelWord('es', 'pudo')).toBe('poder');
+    // Marking a form sets the word, and the change names the forms to repaint.
+    await vocab.set('es', [{ word: 'puedo', level: 1 }]);
+    expect(vocab.saved('es')).toEqual([{ word: 'poder', level: 1 }]);
+  });
+
+  it('moves a form between candidates predictably: to the one given a level further along', async () => {
+    const { vocab, arrive, changes } = setUp(null);
+    await vocab.load('es');
+    arrive(parseFormTable(SPANISH));
+    // fue follows ir (d) until ser gets a level.
+    await vocab.set('es', [{ word: 'fue', level: 1 }]);
+    expect(vocab.saved('es')).toEqual([{ word: 'ir', level: 1 }]);
+    await vocab.set('es', [{ word: 'es', level: 2 }]);
+    expect(vocab.levelWord('es', 'fue')).toBe('ser');
+    expect(vocab.level('es', 'fue')).toBe(2);
+    // The page is told to repaint fue with ser's change.
+    expect(changes.at(-1)!.forms).toContain('fue');
+    // ir's row is kept; fue goes back to ir when ser is forgotten.
+    await vocab.set('es', [{ word: 'ser', level: 0 }]);
+    expect(vocab.levelWord('es', 'fue')).toBe('ir');
+    expect(vocab.level('es', 'fue')).toBe(1);
+  });
+});

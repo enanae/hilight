@@ -1,0 +1,70 @@
+/**
+ * The form tables in use, per language (primary subtag), and the lookups the
+ * rest of the app makes in them: a word's dictionary forms as the table gives
+ * them, with one rule for words the table lacks, the Norwegian genitive -s
+ * ("verdens" is "verden" + s when "verden" is in the table).
+ */
+import { primary, tableKey, type FormTable } from './table';
+
+const tables = new Map<string, FormTable>();
+const listeners = new Set<(language: string) => void>();
+
+/** The table in use for a language, or null. */
+export function formTable(language: string): FormTable | null {
+  return tables.get(primary(language)) ?? null;
+}
+
+/** Use this table for a language from now on (null: none); listeners hear of it. */
+export function setFormTable(language: string, table: FormTable | null): void {
+  const key = primary(language);
+  if ((tables.get(key) ?? null) === table) return;
+  if (table) tables.set(key, table);
+  else tables.delete(key);
+  for (const listener of [...listeners]) listener(key);
+}
+
+/** Hear when a language's table is added or removed. */
+export function onFormTable(listener: (language: string) => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** Languages whose genitive is the word + s (Norwegian Bokmål). */
+const GENITIVE_S = new Set(['nb']);
+
+export interface TableAnswer {
+  /** The word the answer is about: the word, or for a genitive its stem ("verden" for "verdens"). */
+  self: string;
+  /** The dictionary forms the table gives for it, in the table's order (may include `self`). */
+  candidates: string[];
+  /** Found as a genitive: `self` is the stem. */
+  genitive?: true;
+}
+
+/**
+ * What the language's table says about a word: its dictionary forms, or for
+ * a genitive -s of a word in the table, that word's. Null when there is no
+ * table or the table does not have the word.
+ */
+export function lookUpForms(table: FormTable, language: string, word: string): TableAnswer | null {
+  const key = tableKey(language, word);
+  if (!key) return null;
+  const found = table.candidates(key);
+  if (found !== null) return { self: key, candidates: found };
+  if (GENITIVE_S.has(primary(language)) && key.length > 3 && key.endsWith('s')) {
+    const stem = key.slice(0, -1);
+    const stemFound = table.candidates(stem);
+    if (stemFound !== null) return { self: stem, candidates: stemFound, genitive: true };
+  }
+  return null;
+}
+
+/** The dictionary form to look up for a word the table knows (directly or as a genitive): the table's first, else the word; null when the table lacks it. */
+export function tableForm(language: string, word: string): string | null {
+  const table = formTable(language);
+  const answer = table && lookUpForms(table, language, word);
+  if (!answer) return null;
+  return answer.candidates[0] ?? answer.self;
+}

@@ -2686,7 +2686,8 @@ kbd,
   align-items: center;
   justify-content: space-between;
   gap: 0 var(--space-4);
-  margin-top: var(--space-3);
+  /* Above the level row: the level row and Previous / Next stay last, at the same height whether this line is there or not. */
+  margin-bottom: var(--space-3);
   font-size: var(--text-md);
   line-height: 1.4;
   color: var(--text);

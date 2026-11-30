@@ -16,6 +16,7 @@ import { clearBook, loadBook, saveBook, saveBookPosition } from '../vocab/db';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from '../practice/store';
 import { offerAnalyser } from './analysers';
+import { offerFormTable } from './form-tables';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
 import { sentenceAround } from './sentence';
@@ -128,7 +129,10 @@ export async function changeLanguage(code: string): Promise<void> {
   const key = book && bookKey(book);
   if (key) rememberBookLanguage(key, code);
   await switchLanguage(code);
-  if (book) offerAnalyser(code);
+  if (book) {
+    offerAnalyser(code);
+    void offerFormTable(code);
+  }
 }
 
 async function switchLanguage(code: string): Promise<void> {
@@ -316,6 +320,8 @@ async function showBook(book: Book, at?: { sectionIndex: number; scrollFraction:
   panel.value = null;
   // The book is shown with the browser's splitting until the analyser, if any, has loaded.
   offerAnalyser(language.value);
+  // Fetched in the background; the page takes the forms' levels when it is in use.
+  void offerFormTable(language.value);
 }
 
 export function closeBook(): void {

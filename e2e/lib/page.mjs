@@ -103,7 +103,7 @@ export class Page {
    * @param {{ targetId: string, sessionId: string, mobile: boolean, width: number, height: number, origin: string, fixtures: object,
    *   live?: { fonts?: boolean, wiktionary?: boolean } }} options  `live`: hosts let through to the network (see network.mjs); none in the tests.
    */
-  constructor(connection, { targetId, sessionId, mobile, width, height, origin, fixtures, live = {} }) {
+  constructor(connection, { targetId, sessionId, mobile, width, height, origin, fixtures, live = {}, formTables = 'none' }) {
     this.connection = connection;
     this.targetId = targetId;
     this.session = connection.session(sessionId);
@@ -113,6 +113,8 @@ export class Page {
     this.origin = origin;
     this.fixtures = fixtures;
     this.live = live;
+    /** Which tables of word forms the app gets: 'none', 'small' or 'real' (see network.mjs). */
+    this.formTables = formTables;
     /** Requests let through to the network because of `live`. */
     this.liveRequests = [];
     /** Console errors, uncaught exceptions and error log entries, in order. */
@@ -145,6 +147,7 @@ export class Page {
         unexpected: this.unexpectedRequests,
         live: this.live,
         liveLog: this.liveRequests,
+        formTables: this.formTables,
       }).catch((error) => {
         // The tab may have closed meanwhile.
         if (!String(error).includes('closed')) this.errors.push(`interception: ${error.message}`);

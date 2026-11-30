@@ -1,0 +1,22 @@
+HiLight word-form tables (files forms.<lang>.txt.gz, forms.nb.wiktionary.txt.gz and forms.nb.ordbank.txt.gz)
+
+1. Wiktionary data
+   The word-form pairs in forms.nb.wiktionary.txt.gz, forms.es.txt.gz and forms.ar.txt.gz are derived from
+   English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history,
+   through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as
+   Machine-Readable Structured Data", LREC 2022), export of 2026-10.
+   Licence: Creative Commons Attribution-ShareAlike 4.0 International
+   (https://creativecommons.org/licenses/by-sa/4.0/).
+   Changes: only the pairs of an inflected form and its dictionary form were kept; spellings were
+   lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were
+   re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0.
+
+2. Norsk ordbank (Bokmal)
+   forms.nb.ordbank.txt.gz is derived from Norsk ordbank bokmal, dump of 1 February 2022, Sprakbanken,
+   Nasjonalbiblioteket (https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-5/).
+   Licence: Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/).
+   Changes: only form-to-base-word pairs of single words were kept (from fullformsliste.txt and
+   lemma.txt); spellings were lower-cased and normalised; the pairs were re-encoded in a compact format.
+
+The two Norwegian files are separate works; each keeps its own licence. The app reads both and joins
+them in memory.

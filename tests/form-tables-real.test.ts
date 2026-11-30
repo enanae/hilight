@@ -1,0 +1,95 @@
+// @vitest-environment node
+// The real tables in public/forms/, read as the app reads them (in index.json's order), and the dictionary form each test word follows.
+// @ts-expect-error: Node's modules have no type declarations in this project (no @types/node); the test runs in Node.
+import { readFileSync } from 'node:fs';
+import { gunzipSync, strFromU8 } from 'fflate';
+import { IDBFactory } from 'fake-indexeddb';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { closeDatabases, getWords, putWords } from '../src/vocab/db';
+import { createVocabulary } from '../src/vocab/vocabulary';
+import { joinTables, parseFormTable } from '../src/forms/table';
+import { lookUpForms } from '../src/forms/registry';
+import { createFormStore, type FormTables } from '../src/phrases/forms';
+import type { FormTable } from '../src/forms/table';
+import type { FormsManifest } from '../src/forms/download';
+
+const DIR = new URL('../public/forms/', import.meta.url);
+const read = (name: string): Uint8Array => new Uint8Array(readFileSync(new URL(name, DIR)) as ArrayLike<number>);
+const manifest = JSON.parse(strFromU8(read('index.json'))) as FormsManifest;
+
+function load(language: string): FormTable {
+  return joinTables(manifest.languages[language]!.files.map((file) => parseFormTable(strFromU8(gunzipSync(read(file.path))))));
+}
+
+function storeFor(tables: Record<string, FormTable>) {
+  const source: FormTables = {
+    answer: (language, word) => (tables[language] ? lookUpForms(tables[language], language, word) : null),
+    formsOf: (language, lemma) => tables[language]?.formsOf(lemma) ?? [],
+    subscribe: () => () => {},
+  };
+  return createFormStore({ read: async () => new Map(), write: async () => {}, tables: source });
+}
+
+beforeEach(async () => {
+  await closeDatabases();
+  indexedDB = new IDBFactory();
+});
+
+describe('the real tables', () => {
+  const store = storeFor({ es: load('es'), nb: load('nb') });
+  const answers = (language: string, words: string[]) =>
+    Object.fromEntries(words.map((word) => [word, `${store.formOf(language, word)}  [${store.candidates(language, word).join(', ')}]`]));
+
+  it('give Spanish words the table\'s own first candidate', () => {
+    const es = answers('es', ['casa', 'como', 'para', 'entre', 'vino', 'fue', 'podía', 'cuenta', 'casas', 'dio']);
+    console.log('es', es);
+    expect(Object.fromEntries(Object.entries(es).map(([w, a]) => [w, a.split('  ')[0]]))).toEqual({
+      casa: 'casa',
+      como: 'como',
+      para: 'para',
+      entre: 'entre',
+      vino: 'vino',
+      fue: 'ir',
+      podía: 'poder',
+      cuenta: 'cuenta',
+      casas: 'casa',
+      dio: 'dar',
+    });
+  });
+
+  it('give Norwegian words Wiktionary\'s first candidate where it knows them, else the word bank\'s', () => {
+    const nb = answers('nb', ['hus', 'verden', 'verdens', 'gikk', 'dragen', 'dragene', 'drager', 'bøkene', 'større', 'intelligente']);
+    console.log('nb', nb);
+    expect(Object.fromEntries(Object.entries(nb).map(([w, a]) => [w, a.split('  ')[0]]))).toEqual({
+      hus: 'hus',
+      verden: 'verden',
+      verdens: 'verden',
+      gikk: 'gå',
+      dragen: 'drage',
+      dragene: 'drage',
+      drager: 'drage',
+      bøkene: 'bok',
+      større: 'stor',
+      intelligente: 'intelligent',
+    });
+  });
+
+  it('leave saved words that are dictionary forms in their own right where they are at the first move', async () => {
+    await putWords(
+      [
+        ['casa', 2],
+        ['casas', 1],
+        ['como', 1],
+        ['vino', 1],
+        ['para', 2],
+        ['fue', 1],
+        ['podía', 1],
+      ].map(([word, level]) => ({ language: 'es', word: word as string, level: level as 1 | 2 })),
+    );
+    const vocab = createVocabulary({ forms: storeFor({ es: load('es') }) });
+    await vocab.load('es');
+    const rows = Object.fromEntries((await getWords('es')).map((r) => [r.word, r.level]));
+    console.log('es rows after the first move', rows);
+    expect(rows).toEqual({ casa: 2, como: 1, vino: 1, para: 2, ir: 1, poder: 1 });
+  });
+});

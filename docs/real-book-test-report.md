@@ -1981,3 +1981,20 @@ Rules proposed (adopting the popup's patterns): mark colours only where they nam
 | Long press on a word | The rebuilt popup opened as a sheet with the word, its definitions from Wiktionary, the level row and Previous / Next, all on screen. |
 | Next, then a level | Moved to "Sabía"; Learning marked it; the bottom bar showed 1 saved and the state line "Status of saber, shared by its forms". |
 | The "⋯" menu by touch | Opened with its four rows. |
+
+## Sprint F2 result: form tables in the app (2026-11-30)
+
+Checked: type check clean, 1,289 unit tests, 169 browser tests in the builder's full run (374 s); the tables, popup, forms and word-mode tests rerun before the push.
+
+- **Shipped with the site** under `public/forms/` (3.1 MB: Spanish 1.37 MB, Norwegian word bank 904 kB and Wiktionary 133 kB, Arabic 709 kB, a manifest and the notice), not in the service worker's precache list; fetched when a book in the language opens, checked by size and SHA-256, kept in a cache of their own (`hilight-form-tables`), decompressed in the page. `tools/forms-index.mjs` writes the manifest.
+- **Cost, real Spanish table:** 184 ms from fetch to in use; about 18 MB of memory, nearly all outside the JS heap (one string plus typed-array indexes). Indexing runs in slices.
+- **Using it:** one more source for the form store; a form takes its word's level with no lookup; nothing is copied into the lemma cache. Arabic words have their vowel marks stripped before the lookup.
+- **Choosing between candidates:** the reader's correction; then a candidate the reader has given a level; then what a lookup of this word gave; then the table's first candidate. The first version of this sprint used "the larger family of forms" in fourth place, as specified, and that sent common words to verbs (casa → casar, como → comer, vino → venir; several thousand forms per language); it was replaced before shipping. For Norwegian the Wiktionary table is asked first and the word bank second, because the word bank lists some inflected forms as base words (dragen beside drage). Checked on the real tables: casa → casa, como → como, para → para, vino → vino, fue → ir (ser offered), podía → poder, casas → casa, dio → dar; hus → hus, verden → verden, verdens → verden, gikk → gå, dragen, dragene, drager → drage, bøkene → bok, større → stor.
+- **"Status follows"** lists the table's candidates and now also the word itself.
+- **Genitive -s and compounds** (Norwegian) resolve from the table: militærledelsen → militær + ledelse.
+- **First run:** 6,300 saved forms of 3,000 words moved in one transaction in 38 ms, one undo for conflicts; the safety copy is taken before.
+- **Timings, 30,000-word section, with the real table:** show 345 ms (333 before); CPU slowed 4× 1,237 ms (1,248); Mark known 365 ms (325) after repainting only words printed on the page (it had been 909 ms). The phone chapter change into that section varied between runs (1.5 to 2.5 s); not explained.
+- **Popup:** the state line now sits above the level row, so the level buttons and Previous / Next keep their height whether the line is there or not (the owner's report); a browser test compares the positions.
+- **Fetch-ahead** also asks for words shown as known whose dictionary form is unknown, where a language has no table.
+
+Open: the licence notice needs a reader who knows licences; how GitHub Pages serves the files was not checked (the page does not depend on it); Arabic and Norwegian tables not tried on a real book in the app; Arabic spans with vowel marks may be missed when their word's level changes; nothing tried on the owner's stored data.

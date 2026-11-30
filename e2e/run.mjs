@@ -23,6 +23,7 @@ import { Connection } from './lib/cdp.mjs';
 import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { Page } from './lib/page.mjs';
 import { writeBooks } from './fixtures/books.mjs';
+import { writeFormTables } from './fixtures/form-tables.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(E2E, '..');
@@ -204,6 +205,8 @@ async function main() {
   if (flags.has('--dist')) outDir = join(ROOT, 'dist');
   else if (!flags.has('--reuse') || !existsSync(join(BUILD, 'index.html'))) build();
   if (!existsSync(join(outDir, 'index.html'))) throw new Error(`${outDir} has no index.html`);
+  // The small table of word forms that pages made with formTables: 'small' get (not into dist/).
+  if (!flags.has('--dist')) writeFormTables(join(outDir, 'e2e-forms'));
 
   const server = previewServer(outDir, await freePort());
   cleanups.push(() => server.stop());
@@ -237,10 +240,11 @@ async function main() {
       fixtures,
       server,
       /** A new tab with fresh storage for the app's origin. */
-      async newPage({ width = 375, height = 812, mobile = width < 600 } = {}) {
+      /** `formTables`: 'none' (public/forms/ answers 404; the default, or HILIGHT_E2E_FORMS), 'small' (e2e-forms/) or 'real'. */
+      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none' } = {}) {
         const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank' });
         const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
-        const page = new Page(connection, { targetId, sessionId, mobile, width, height, origin: server.origin, fixtures });
+        const page = new Page(connection, { targetId, sessionId, mobile, width, height, origin: server.origin, fixtures, formTables });
         pages.push(page);
         await page.init();
         await page.clearStorage();

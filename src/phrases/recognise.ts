@@ -38,10 +38,11 @@ export function createChunkSource(store: PhraseStore, forms: FormStore, settleMs
     if (ready.has(language)) announce(language);
   });
 
-  forms.subscribe((language, words) => {
+  forms.subscribe((language, words, all) => {
     const patterns = cache.get(language);
     if (!ready.has(language) || !patterns) return;
-    const matters = words.some((word) => patterns.words.has(word) || patterns.forms.has(forms.formOf(language, word)));
+    // A table of forms came or went: every saved phrase may match differently.
+    const matters = all === true || words.some((word) => patterns.words.has(word) || patterns.forms.has(forms.formOf(language, word)));
     if (!matters || timers.has(language)) return;
     timers.set(
       language,

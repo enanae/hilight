@@ -268,12 +268,19 @@ export function splitWord(language: string, text: string, parts: string[]): void
 }
 
 /** Save and look a printed word up under a form the reader typed; the printed word itself, or nothing, removes the form. */
-export function setDictionaryForm(language: string, printed: string, form: string): void {
+export function setDictionaryForm(language: string, printed: string, form: string, { itself = false }: { itself?: boolean } = {}): void {
   const word = normalizeWord(printed, language);
   const lemma = normalizeWord(form, language);
   if (!word) return;
   const existing = correctionList(language).find((c): c is Extract<Correction, { kind: 'form' }> => c.kind === 'form' && c.printed === word);
   const removed = existing ? [existing] : [];
+  // Chosen in the popup over the other dictionary forms a table of forms gives: the word keeps a status of its own (src/vocab/level-forms.ts).
+  if (itself && lemma === word) {
+    if (existing?.form === word) return;
+    // Placeholder text, for the writer.
+    change(language, { removed, added: [{ kind: 'form', printed: word, form: word }] }, `${word} now has a status of its own`);
+    return;
+  }
   if (!lemma || lemma === word) {
     if (existing) change(language, { removed, added: [] }, `${word} is no longer looked up as ${existing.form}`);
     return;

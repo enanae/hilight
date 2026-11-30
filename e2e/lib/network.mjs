@@ -1,6 +1,9 @@
 /**
  * Answers for every request a tab makes (Fetch domain, request stage).
- * The app's own origin goes to the preview server. Wiktionary is answered from
+ * The app's own origin goes to the preview server, except its tables of word
+ * forms (/hilight/forms/): by `formTables`, answered with a list of no tables
+ * ('none', the default, so tests run as without tables), sent to the small test table that run.mjs
+ * writes into the build as e2e-forms/ ('small'), or let through ('real'). Wiktionary is answered from
  * e2e/fixtures/wiktionary.json, Google Fonts with an empty answer. Anything
  * else is failed and recorded, so that a test that would use the network fails.
  * The screenshot tool (screens.mjs) can let fonts and Wiktionary through: see `live`.
@@ -21,6 +24,8 @@ function fulfill(session, requestId, status, body, headers = JSON_HEADERS) {
 }
 
 const DEFINITION_PATH = '/api/rest_v1/page/definition/';
+const FORMS_PATH = '/hilight/forms/';
+const SMALL_FORMS_PATH = '/hilight/e2e-forms/';
 
 /** The canned answer for a Wiktionary URL: [status, body]. */
 export function wiktionaryAnswer(url, fixtures) {
@@ -50,13 +55,19 @@ function nextLiveSlot() {
  * to `liveLog`. The tests leave both off.
  * @param {{ origin: string, fixtures: object, unexpected: string[], live?: { fonts?: boolean, wiktionary?: boolean }, liveLog?: string[] }} context
  */
-export async function answerRequest(session, event, { origin, fixtures, unexpected, live = {}, liveLog = [] }) {
+export async function answerRequest(session, event, { origin, fixtures, unexpected, live = {}, liveLog = [], formTables = 'none' }) {
   const { requestId, request } = event;
   let url;
   try {
     url = new URL(request.url);
   } catch {
     return session.send('Fetch.continueRequest', { requestId });
+  }
+  if (url.origin === origin && url.pathname.startsWith(FORMS_PATH) && formTables !== 'real') {
+    if (formTables === 'small') return session.send('Fetch.continueRequest', { requestId, url: url.href.replace(FORMS_PATH, SMALL_FORMS_PATH) });
+    // A list with no tables, so that nothing is fetched and nothing is logged as a failed load.
+    if (url.pathname.endsWith('/index.json')) return fulfill(session, requestId, 200, { format: 1, built: '', notice: 'NOTICE.txt', languages: {} });
+    return fulfill(session, requestId, 404, 'Not found', [{ name: 'Content-Type', value: 'text/plain' }]);
   }
   if (url.origin === origin || url.protocol === 'data:' || url.protocol === 'blob:') {
     return session.send('Fetch.continueRequest', { requestId });

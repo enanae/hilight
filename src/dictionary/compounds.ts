@@ -106,3 +106,22 @@ export function compoundSplits(language: string, word: string): CompoundSplit[] 
   for (let at = MIN_PART; at <= lower.length - MIN_PART; at++) add(lower.slice(0, at), at);
   return splits;
 }
+
+/**
+ * The likeliest split whose two parts a table of forms knows, as the
+ * dictionary forms to look up ("militærledelsen": militær + ledelse, the
+ * second part an inflected form), or null. `formOfPart` gives a part's
+ * dictionary form from the table, null when the table lacks it. Tried before
+ * the splits of compoundSplits are looked up one by one.
+ */
+export function tableSplit(language: string, word: string, formOfPart: (part: string) => string | null): { first: string; head: string } | null {
+  for (const { first, heads } of compoundSplits(language, word)) {
+    const firstForm = formOfPart(first);
+    if (!firstForm) continue;
+    for (const head of heads) {
+      const headForm = formOfPart(head);
+      if (headForm) return { first: firstForm, head: headForm };
+    }
+  }
+  return null;
+}

@@ -6,7 +6,10 @@
  * - every word of a language with word data (Japanese, Korean, Chinese): its
  *   saved form is already the dictionary form the analyser gives, and saved
  *   words are moved by that conversion (src/app/analysers.ts), not here;
- * - words the reader joined, and names, as the reader's corrections list them.
+ * - words the reader joined, and names, as the reader's corrections list them;
+ * - words the reader chose to keep as their own dictionary form (a dictionary-form
+ *   correction to the word itself, made in the popup's "Status follows" when a
+ *   table of forms gives the word other dictionary forms).
  *
  * A word the reader gave a dictionary form by hand needs nothing here: the
  * correction makes that form its saved form (src/text/corrections.ts).
@@ -25,7 +28,7 @@ function keepsOwnLevel(language: string, word: string): boolean {
   const corrections = correctionsFor(language);
   if (!corrections) return false;
   let words = ownLevel.get(corrections);
-  if (!words) ownLevel.set(corrections, (words = new Set([...corrections.joins, ...corrections.names])));
+  if (!words) ownLevel.set(corrections, (words = new Set([...corrections.joins, ...corrections.names, ...corrections.forms.filter((f) => f.printed === f.form).map((f) => f.printed)])));
   return words.has(word);
 }
 
@@ -44,5 +47,7 @@ export const levelForms: WordForms = {
   keep: (language, word) => {
     if (follows(language)) forms.keep(language, word);
   },
-  subscribe: (listener) => forms.subscribe((language, words) => follows(language) && listener(language, words)),
+  subscribe: (listener) => forms.subscribe((language, words, all) => follows(language) && listener(language, words, all)),
+  relatedForms: (language, form) => (follows(language) ? forms.relatedForms(language, form).filter((word) => !keepsOwnLevel(language, word)) : []),
+  useLevels: (rankOf) => forms.useLevels(rankOf),
 };

@@ -496,7 +496,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       earlier.finish();
     }
     const lang = language;
-    const levelsByWord = new Map(changed.map((word) => [word, String(vocabulary.level(lang, word))]));
+    // Only words with spans on the page: a change names every form of a word a table knows (a verb has a hundred), most not printed here.
+    const levelsByWord = new Map(changed.filter((word) => spansByWord.has(word)).map((word) => [word, String(vocabulary.level(lang, word))]));
     const targets: HTMLElement[] = [];
     const add = (span: HTMLElement) => {
       const level = levelsByWord.get(span.dataset.word ?? '');
@@ -878,7 +879,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       scroller.addEventListener('wheel', onWheel, { passive: false });
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
-        repaint([...change.entries.map((entry) => entry.word), ...(change.forms ?? [])]);
+        repaint(change.all ? [...spansByWord.keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])]);
       });
       const stopChunks = chunks?.subscribe((changed) => {
         if (changed === language) rechunk();

@@ -57,6 +57,8 @@ export interface VocabChange {
   moved?: { from: string; to: string }[];
   /** Words whose forms had different levels when they were joined: the app offers one undo. */
   merged?: LevelMerge[];
+  /** Any word's shown level may have changed (a table of forms came or went): show every word again. */
+  all?: boolean;
 }
 
 // ─── Books ───────────────────────────────────────────────────────────

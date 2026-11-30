@@ -39,8 +39,12 @@ export interface WordForms {
   load(language: string): Promise<void>;
   /** Make the word's dictionary form survive a reload. */
   keep(language: string, word: string): void;
-  /** Hear of words whose dictionary form became known or changed. */
-  subscribe(listener: (language: string, words: string[]) => void): () => void;
+  /** Hear of words whose dictionary form became known or changed; `all` when any word's may have (a table of forms came or went). */
+  subscribe(listener: (language: string, words: string[], all?: boolean) => void): () => void;
+  /** Words that may show this dictionary form's level whichever word they follow now (repainted when it changes); formsOf when absent. */
+  relatedForms?(language: string, form: string): string[];
+  /** Tell the forms how far along each word's level is (undefined: no level), for choosing between dictionary forms. */
+  useLevels?(rankOf: (language: string, word: string) => number | undefined): void;
 }
 
 export interface Vocabulary {
@@ -98,6 +102,12 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
   function notify(change: VocabChange): void {
     for (const listener of [...listeners]) listener(change);
   }
+
+  // Which candidate a form follows can depend on the levels the reader has given (see src/phrases/forms.ts, rule (b)).
+  forms?.useLevels?.((language, word) => {
+    const level = loaded.get(language)?.get(word);
+    return level === undefined ? undefined : rank(level);
+  });
 
   /** The language's words in memory, read first when they are not (or could not be). */
   function wordsOf(language: string): Promise<Map<string, Level>> {
@@ -205,7 +215,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
   function formsShowing(language: string, words: Iterable<string>, except: ReadonlySet<string>): string[] {
     if (!forms) return [];
     const result = new Set<string>();
-    for (const word of words) for (const form of forms.formsOf(language, word)) if (!except.has(form)) result.add(form);
+    for (const word of words) for (const form of forms.relatedForms?.(language, word) ?? forms.formsOf(language, word)) if (!except.has(form)) result.add(form);
     return [...result];
   }
 
@@ -216,7 +226,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
    * had different levels, the one further along wins. Returns the change to
    * announce, or null when nothing moved.
    */
-  function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>): Required<Omit<VocabChange, 'language'>> | null {
+  function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>): Required<Omit<VocabChange, 'language' | 'all'>> | null {
     if (!forms) return null;
     const groups = new Map<string, string[]>();
     for (const word of candidates) {
@@ -253,8 +263,31 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     return { entries, forms: formsShowing(language, groups.keys(), new Set(entries.map((e) => e.word))), moved, merged };
   }
 
+  /**
+   * Any word's dictionary form may have changed (a table of forms came or
+   * went): every saved printed form whose dictionary form is known now moves
+   * to it, in one write (one transaction), and every word on the page is
+   * shown again. After a read in flight, which may have missed the change.
+   */
+  function formsChangedAll(language: string): void {
+    const run = () => {
+      const words = loaded.get(language);
+      if (!words || unread.has(language)) return;
+      const tidied = consolidate(language, words, [...words.keys()]);
+      if (tidied) void flush(language);
+      notify({ language, entries: tidied?.entries ?? [], all: true, ...(tidied && { moved: tidied.moved, merged: tidied.merged }) });
+    };
+    const pending = reading.get(language);
+    if (pending) void pending.then(run, () => {});
+    else run();
+  }
+
   /** Dictionary forms became known: levels of those printed forms move, and the forms on the page take their word's level. */
-  forms?.subscribe((language, learned) => {
+  forms?.subscribe((language, learned, all) => {
+    if (all) {
+      formsChangedAll(language);
+      return;
+    }
     const words = loaded.get(language);
     if (!words || unread.has(language) || reading.has(language)) return;
     // What each word showed before: its own row, as it had none followed before (a changed form is rare and not told apart).
@@ -301,7 +334,8 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
         touch(key, level);
         if (key === word || !forms) continue;
         // One level per word: its forms keep none of their own, and the form that led here is known after a reload.
-        for (const form of forms.formsOf(language, key)) if (words.has(form)) touch(form, 0);
+        // Only forms with a row of their own are asked which word they follow (a table gives a verb a hundred forms).
+        for (const form of forms.relatedForms?.(language, key) ?? forms.formsOf(language, key)) if (words.has(form) && keyOf(language, form) === key) touch(form, 0);
         forms.keep(language, word);
       }
       const changed = [...changes].filter(([, { before, after }]) => before !== after);

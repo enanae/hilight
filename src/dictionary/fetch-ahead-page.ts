@@ -5,8 +5,13 @@
  * reader's scrolling and chapter changes, the network, the tab's visibility,
  * the reader's own lookups and the setting. Lookups go through lookupWord,
  * so every route (fallback forms, search, compounds) is cached the same way
- * as a popup's.
+ * as a popup's. Where the language has no table of forms, words whose
+ * dictionary form is not known are asked for too, whatever level they show,
+ * so that they take their word's level when the answer comes.
  */
+import { formTable } from '../forms/registry';
+import { forms } from '../phrases/forms';
+import { isVocabularySpan } from '../reader/highlighter';
 import { stopsAt } from '../reader/word-stops';
 import { foregroundLookups, isDefinitionCached, onForegroundLookups } from './definition-memory';
 import { createFetchAhead, fetchAheadAllowed, type ConnectionInfo, type FetchAhead, type FetchAheadClock, type LookupOutcome } from './fetch-ahead';
@@ -45,10 +50,11 @@ function connection(): (ConnectionInfo & EventTarget) | undefined {
 /**
  * The words the word-by-word mode stops at that are on screen in `scroller`, in
  * reading order, as the popup looks them up (a span's lookup form, else its
- * word). The first word on screen is found by halving, so a long chapter
- * costs a few measurements, not one per word.
+ * word); then the other words on screen that `alsoAsk` accepts (words shown as
+ * known whose dictionary form is not known yet). The first word on screen is
+ * found by halving, so a long chapter costs a few measurements, not one per word.
  */
-export function wordsOnScreen(scroller: HTMLElement, vertical: boolean): string[] {
+export function wordsOnScreen(scroller: HTMLElement, vertical: boolean, alsoAsk?: (span: HTMLElement, word: string) => boolean): string[] {
   const root = scroller.querySelector(':scope > div')?.shadowRoot;
   if (!root) return [];
   const spans = [...root.querySelectorAll<HTMLElement>('.hl-word:not([data-cont])')];
@@ -65,21 +71,22 @@ export function wordsOnScreen(scroller: HTMLElement, vertical: boolean): string[
     else high = middle;
   }
   const words: string[] = [];
+  const later: string[] = [];
   const seen = new Set<string>();
-  for (let i = low; i < spans.length && words.length < MAX_CANDIDATES; i++) {
+  for (let i = low; i < spans.length && words.length + later.length < MAX_CANDIDATES; i++) {
     const span = spans[i]!;
     const r = span.getBoundingClientRect();
     if (after(r)) break;
     // A hidden span (a collapsed element) takes no room and is not on screen.
     if (r.width === 0 && r.height === 0) continue;
-    if (!stopsAt(span, false)) continue;
     const word = span.dataset.lookup ?? span.dataset.word;
-    if (word && !seen.has(word)) {
-      seen.add(word);
-      words.push(word);
-    }
+    if (!word || seen.has(word)) continue;
+    if (stopsAt(span, false)) words.push(word);
+    else if (alsoAsk && isVocabularySpan(span) && alsoAsk(span, word)) later.push(word);
+    else continue;
+    seen.add(word);
   }
-  return words;
+  return [...words, ...later];
 }
 
 /** A word together with its language, as the scheduler's key. */
@@ -97,16 +104,21 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
     if (words) return words;
     const scroller = page.scroller();
     const language = page.language();
-    words = scroller ? wordsOnScreen(scroller, page.vertical()).map((word) => keyOf(language, word)) : [];
+    // Without a table of forms, words shown as known whose dictionary form is not known are asked for too, after the others, so that they take their word's level.
+    const formUnknown = formTable(language) ? undefined : (_span: HTMLElement, word: string) => !forms.known(language, word);
+    words = scroller ? wordsOnScreen(scroller, page.vertical(), formUnknown).map((word) => keyOf(language, word)) : [];
     return words;
   };
 
   const fetchAhead: FetchAhead = createFetchAhead({
     clock,
     words: read,
-    isCached: (key) => {
+    isCached: async (key) => {
       const { language, word } = split(key);
-      return isDefinitionCached(language, word);
+      const cached = await isDefinitionCached(language, word);
+      // A cached entry costs no request: reading it makes the word's dictionary form known (src/phrases/forms.ts).
+      if (cached && !forms.known(language, word)) void lookupWord(language, word, { background: true }).catch(() => {});
+      return cached;
     },
     lookup: async (key, signal, onRequest): Promise<LookupOutcome> => {
       const { language, word } = split(key);

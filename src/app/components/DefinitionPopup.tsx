@@ -8,7 +8,7 @@ import { partOfSpeechLabel } from '../../dictionary/wiktionary';
 import type { Definition, DictionaryEntry, LookupResult } from '../../types';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
-import { entryForms } from '../../phrases/forms';
+import { entryForms, forms } from '../../phrases/forms';
 import { normalizeWord } from '../../text/tokenizer';
 import { setDictionaryForm } from '../corrections';
 import { pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
@@ -860,6 +860,8 @@ function WordControls({ word, entry }: { word: string; entry: DictionaryEntry | 
   const note = wordModeNote.value;
   return (
     <div class="hl-popup-controls">
+      {/* First, so that the level row and Previous / Next keep their place at the bottom whether it is there or not. */}
+      <StateLine first={note ? stepText(note) : null} text={marks ? statusOwner(word, entry) : null} />
       {marks && (
         <StatusChoice
           class="hl-popup-status"
@@ -870,7 +872,6 @@ function WordControls({ word, entry }: { word: string; entry: DictionaryEntry | 
         />
       )}
       <WordMoves />
-      <StateLine first={note ? stepText(note) : null} text={marks ? statusOwner(word, entry) : null} />
     </div>
   );
 }
@@ -886,7 +887,12 @@ function WordControls({ word, entry }: { word: string; entry: DictionaryEntry | 
 function statusOwner(word: string, entry: DictionaryEntry | null): ComponentChildren {
   const lang = language.value;
   const owner = vocabulary.levelWord(lang, word);
-  const offered = entry ? [...new Set(entryForms(word, entry).map((form) => normalizeWord(form, lang)))] : [];
+  // The word as printed: a word saved under a corrected dictionary form is corrected again from its printed form.
+  const span = pressedWordSpan();
+  const printed = (span && span.dataset.word === word && normalizeWord(span.textContent ?? '', lang)) || word;
+  const fromEntry = entry ? entryForms(word, entry).map((form) => normalizeWord(form, lang)) : [];
+  // The table of forms' candidates too (the printed word itself among them when the table lists it as a dictionary form).
+  const offered = [...new Set([...fromEntry, ...forms.candidates(lang, printed)])];
   if (offered.length > 1) {
     const current = offered.includes(owner) ? owner : offered[0];
     return (
@@ -900,7 +906,7 @@ function statusOwner(word: string, entry: DictionaryEntry | null): ComponentChil
             lang={lang}
             aria-pressed={form === current}
             onClick={() => {
-              if (form !== current) setDictionaryForm(lang, word, form);
+              if (form !== current) setDictionaryForm(lang, printed, form, { itself: form === printed });
             }}
           >
             {form}

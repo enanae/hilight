@@ -1,0 +1,160 @@
+/**
+ * Tables of word forms in the running app (src/forms/): when a book opens in
+ * a language that has one, it is fetched in the background without asking
+ * (about 1 MB), kept on the device, and used: every printed form the table
+ * knows shows its word's level at once (src/phrases/forms.ts).
+ *
+ * Settings shows per language whether the table is on the device and its
+ * size, with a switch that turns its use off and a button that removes it.
+ * Without a table, or with it off, everything works as before. A failed or
+ * interrupted download stores nothing and is tried again at the next book
+ * opened in the language; offline with no table nothing is said.
+ */
+import { signal } from '@preact/signals';
+import { defaultStorage, filesFor, loadTableTexts, readManifest, removeTableFiles, storedBytes, type FormsManifest, type FormsStorage, type TableFile } from '../forms/download';
+import { formTable, setFormTable } from '../forms/registry';
+import { joinTables, parseFormTableInSlices, primary } from '../forms/table';
+import { readStored, writeStored } from '../storage';
+
+/** localStorage: the languages whose table the reader turned off, { "es": "off" }. */
+export const FORM_TABLES_KEY = 'hilight-form-tables';
+
+export type FormTableLoad = 'loading' | 'on' | 'failed';
+
+function storedOff(): Record<string, true> {
+  try {
+    const parsed: unknown = JSON.parse(readStored(FORM_TABLES_KEY) ?? '{}');
+    if (typeof parsed !== 'object' || parsed === null) return {};
+    return Object.fromEntries(Object.entries(parsed).filter(([, v]) => v === 'off').map(([k]) => [k, true as const]));
+  } catch {
+    return {};
+  }
+}
+
+/** Languages whose table is turned off. */
+export const formTablesOff = signal<Record<string, true>>(storedOff());
+/** What each language's table is doing in this session (absent: nothing yet). */
+export const formTableLoads = signal<Record<string, FormTableLoad>>({});
+/** Bytes of each language's table stored on this device, as last checked. */
+export const formTableBytes = signal<Record<string, number>>({});
+/** The list of tables, as last read (null: none known). */
+export const formTablesManifest = signal<FormsManifest | null>(null);
+/** How long the last load of each language's table took from the device or the network until it was in use, ms. */
+export const formTableTimes: Record<string, number> = {};
+
+let storage: FormsStorage | null = null;
+const store = () => (storage ??= defaultStorage());
+
+/** For tests: the cache, network and decompression to use. */
+export function useFormsStorage(replacement: FormsStorage | null): void {
+  storage = replacement;
+  attempts.clear();
+}
+
+function setLoad(language: string, load: FormTableLoad | null): void {
+  const next = { ...formTableLoads.value };
+  if (load) next[language] = load;
+  else delete next[language];
+  formTableLoads.value = next;
+}
+
+const attempts = new Map<string, Promise<void>>();
+
+/** Whether the reader has the language's table turned on (the default). */
+export function formTablesEnabled(language: string): boolean {
+  return !formTablesOff.value[primary(language)];
+}
+
+/**
+ * For a book shown in this language: fetch and use its table, unless it is in
+ * use already, turned off, or the language has none. Does not wait. Returns
+ * the attempt, for tests.
+ */
+export function offerFormTable(language: string): Promise<void> {
+  const lang = primary(language);
+  if (!formTablesEnabled(lang) || formTable(lang)) return Promise.resolve();
+  let attempt = attempts.get(lang);
+  if (!attempt) {
+    attempt = loadFormTable(lang).finally(() => attempts.delete(lang));
+    attempts.set(lang, attempt);
+  }
+  return attempt;
+}
+
+async function loadFormTable(language: string): Promise<void> {
+  const manifest = await readManifest(store());
+  if (manifest) formTablesManifest.value = manifest;
+  const files = filesFor(manifest, language);
+  if (!files) return;
+  const started = performance.now();
+  setLoad(language, 'loading');
+  try {
+    const texts = await loadTableTexts(store(), files, { download: true });
+    if (!texts || !formTablesEnabled(language)) {
+      setLoad(language, null);
+      return;
+    }
+    // Indexed in slices: the page stays responsive while a book's first section is being marked.
+    const parts = [];
+    for (const text of texts) parts.push(await parseFormTableInSlices(text));
+    if (!formTablesEnabled(language)) {
+      setLoad(language, null);
+      return;
+    }
+    const table = joinTables(parts);
+    formTableTimes[language] = performance.now() - started;
+    try {
+      performance.measure(`hilight forms ${language}`, { start: started });
+    } catch {
+      // Only for measuring.
+    }
+    setFormTable(language, table);
+    setLoad(language, 'on');
+  } catch (error) {
+    // Silent: offline, or the download was cut. Nothing was stored; the next book opened in the language tries again.
+    console.warn('[hilight] the table of word forms could not be loaded:', error);
+    setLoad(language, 'failed');
+  }
+  await refreshFormTableBytes(language, files);
+}
+
+async function refreshFormTableBytes(language: string, files: TableFile[]): Promise<void> {
+  const bytes = await storedBytes(store(), files);
+  formTableBytes.value = { ...formTableBytes.value, [language]: bytes };
+}
+
+/** For Settings: read the list of tables (the server's, else the kept copy) and how much of each is on the device. */
+export async function refreshFormTables(): Promise<void> {
+  const manifest = await readManifest(store());
+  if (manifest) formTablesManifest.value = manifest;
+  const known = manifest ?? formTablesManifest.value;
+  if (!known) return;
+  await Promise.all(Object.entries(known.languages).map(([language, { files }]) => refreshFormTableBytes(language, files)));
+}
+
+/** The switch: keep the answer; off stops using the table at once (its file stays), on loads it now when `showing` is its language. */
+export function setFormTablesEnabled(language: string, enabled: boolean, showing?: string): void {
+  const lang = primary(language);
+  const off = { ...formTablesOff.value };
+  if (enabled) delete off[lang];
+  else off[lang] = true;
+  formTablesOff.value = off;
+  const stored = Object.fromEntries(Object.keys(off).map((k) => [k, 'off']));
+  writeStored(FORM_TABLES_KEY, JSON.stringify(stored));
+  if (!enabled) {
+    setFormTable(lang, null);
+    setLoad(lang, null);
+  } else if (showing !== undefined && primary(showing) === lang) {
+    void offerFormTable(lang);
+  }
+}
+
+/** Remove a language's table from the device; its use is turned off too, so that the next book does not fetch it again. */
+export async function removeFormTableData(language: string): Promise<void> {
+  const lang = primary(language);
+  setFormTablesEnabled(lang, false);
+  const files = filesFor(formTablesManifest.value, lang);
+  if (!files) return;
+  await removeTableFiles(store(), files);
+  await refreshFormTableBytes(lang, files);
+}

@@ -1,0 +1,248 @@
+// Tables of word forms (sprint F2): reading them, choosing between dictionary forms, and their use for levels.
+import { IDBFactory } from 'fake-indexeddb';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { closeDatabases } from '../src/vocab/db';
+import { joinTables, parseFormTable, tableKey } from '../src/forms/table';
+import { lookUpForms, setFormTable, tableForm } from '../src/forms/registry';
+import { tableSplit } from '../src/dictionary/compounds';
+import { createFormStore, type FormTables } from '../src/phrases/forms';
+import type { FormTable } from '../src/forms/table';
+import { ARABIC, NORWEGIAN, NORWEGIAN_SUPPLEMENT, NORWEGIAN_WIKTIONARY, SPANISH } from './fixtures/form-tables';
+
+beforeEach(async () => {
+  await closeDatabases();
+  indexedDB = new IDBFactory();
+  localStorage.clear();
+});
+
+describe('a table file', () => {
+  const es = parseFormTable(SPANISH);
+
+  it('gives a form its dictionary forms in the table\'s order', () => {
+    expect(es.candidates('fue')).toEqual(['ir', 'ser']);
+    expect(es.candidates('como')).toEqual(['como', 'comer']);
+    expect(es.candidates('podía')).toEqual(['poder']);
+    expect(es.candidates('podemos')).toEqual(['poder']);
+    expect(es.candidates('casa')).toEqual(['casa', 'casar']);
+  });
+
+  it('knows a dictionary form with no other, and nothing else', () => {
+    expect(es.candidates('de')).toEqual([]);
+    expect(es.candidates('poder')).toEqual([]);
+    expect(es.candidates('xyz')).toBeNull();
+    expect(es.candidates('')).toBeNull();
+    // A prefix of a dictionary form is not one.
+    expect(es.candidates('pod')).toBeNull();
+  });
+
+  it('counts families and lists a dictionary form\'s forms', () => {
+    expect(es.family('poder')).toBe(5);
+    expect(es.family('casa')).toBe(2);
+    expect(es.family('de')).toBe(0);
+    expect(es.family('nada')).toBe(0);
+    expect(es.formsOf('ir')).toEqual(['fue', 'va', 'voy', 'iba']);
+    expect(es.formsOf('casa')).toEqual(['casas']);
+    expect(es.size).toEqual({ pairs: 24, lemmas: 8 });
+  });
+
+  it('reads a last line without a newline, and refuses a file that is not a table', () => {
+    const t = parseFormTable('#hilight-forms 1 lemma-edits\nhus 3et');
+    expect(t.candidates('huset')).toEqual(['hus']);
+    expect(t.candidates('hus')).toEqual([]);
+    expect(() => parseFormTable('<html>')).toThrow();
+  });
+
+  it('joins Norwegian\'s two tables, the word bank\'s candidates first, families counted over both', () => {
+    const nb = joinTables([parseFormTable(NORWEGIAN), parseFormTable(NORWEGIAN_SUPPLEMENT)]);
+    expect(nb.candidates('dragen')).toEqual(['dragen', 'drage']);
+    expect(nb.candidates('noder')).toEqual(['node']);
+    expect(nb.candidates('utsagn')).toEqual([]);
+    expect(nb.candidates('nope')).toBeNull();
+    expect(nb.family('drage')).toBe(3);
+    expect(nb.size.lemmas).toBe(8);
+  });
+});
+
+describe('the table key', () => {
+  it('is NFC and lower case', () => {
+    expect(tableKey('es', 'Podía')).toBe('podía');
+  });
+
+  it('strips Arabic vowel marks, superscript alef and tatweel, as the table was built', () => {
+    expect(tableKey('ar', 'كُتُب')).toBe('كتب');
+    expect(tableKey('ar', 'كتـــب')).toBe('كتب');
+    expect(tableKey('ar', 'هٰذا')).toBe('هذا');
+    const ar = parseFormTable(ARABIC);
+    expect(lookUpForms(ar, 'ar', 'كُتُبٌ')).toEqual({ self: 'كتب', candidates: ['كتاب'] });
+  });
+});
+
+describe('the Norwegian genitive -s', () => {
+  const nb = parseFormTable(NORWEGIAN);
+  it('is the stem when the stem is in the table', () => {
+    expect(lookUpForms(nb, 'nb', 'verdens')).toEqual({ self: 'verden', candidates: [], genitive: true });
+    expect(lookUpForms(nb, 'nb', 'husets')).toEqual({ self: 'huset', candidates: ['hus'], genitive: true });
+  });
+  it('is not guessed for other languages or unknown stems', () => {
+    expect(lookUpForms(nb, 'nb', 'xyzs')).toBeNull();
+    expect(lookUpForms(parseFormTable(SPANISH), 'es', 'casass')).toBeNull();
+  });
+});
+
+/** A forms store with these tables and levels, as the vocabulary gives them (rank: higher is further along). */
+function storeWith(tables: Record<string, FormTable>, levels: Record<string, Record<string, number>> = {}) {
+  let current = tables;
+  const listeners = new Set<(language: string) => void>();
+  const source: FormTables = {
+    answer: (language, word) => (current[language] ? lookUpForms(current[language], language, word) : null),
+    formsOf: (language, lemma) => current[language]?.formsOf(lemma) ?? [],
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+  const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables: source });
+  store.useLevels((language, word) => levels[language]?.[word]);
+  return {
+    store,
+    levels,
+    replace(next: Record<string, FormTable>) {
+      current = next;
+      for (const listener of listeners) listener(Object.keys({ ...tables, ...next })[0]!);
+    },
+  };
+}
+
+describe('choosing between dictionary forms', () => {
+  const es = parseFormTable(SPANISH);
+  const nb = parseFormTable(NORWEGIAN);
+
+  it('(b) follows a candidate the reader has given a level, the one further along', () => {
+    const { store, levels } = storeWith({ es });
+    levels.es = { ser: 1 };
+    expect(store.formOf('es', 'fue')).toBe('ser');
+    levels.es = { ser: 1, ir: 2 };
+    expect(store.formOf('es', 'fue')).toBe('ir');
+    levels.es = { ser: 3, ir: 2 };
+    expect(store.formOf('es', 'fue')).toBe('ser');
+  });
+
+  it('(b) comes before (c): a level outweighs what a lookup gave', () => {
+    const { store, levels } = storeWith({ es });
+    store.learn('es', 'fue', 'ser');
+    expect(store.formOf('es', 'fue')).toBe('ser');
+    levels.es = { ir: 1 };
+    expect(store.formOf('es', 'fue')).toBe('ir');
+  });
+
+  it('(c) follows what a lookup of this very word gave', () => {
+    const { store } = storeWith({ es });
+    expect(store.formOf('es', 'fue')).toBe('ir');
+    store.learn('es', 'fue', 'ser');
+    expect(store.formOf('es', 'fue')).toBe('ser');
+    expect(store.formOf('es', 'casa')).toBe('casa');
+    store.learn('es', 'casa', 'casar');
+    expect(store.formOf('es', 'casa')).toBe('casar');
+  });
+
+  it('(d) takes the table\'s first candidate: the word itself when it is a dictionary form in its own right', () => {
+    const { store } = storeWith({ es, nb });
+    expect(store.formOf('es', 'fue')).toBe('ir');
+    expect(store.formOf('es', 'casa')).toBe('casa');
+    expect(store.formOf('es', 'como')).toBe('como');
+    expect(store.formOf('es', 'casas')).toBe('casa');
+    // The word bank alone lists dragen first as a word of its own.
+    expect(store.formOf('nb', 'dragen')).toBe('dragen');
+  });
+
+  it('(d) for Norwegian takes Wiktionary\'s first candidate where it knows the form, else the word bank\'s', () => {
+    const joined = joinTables([parseFormTable(NORWEGIAN_WIKTIONARY), parseFormTable(NORWEGIAN)]);
+    const { store } = storeWith({ nb: joined });
+    expect(store.formOf('nb', 'dragen')).toBe('drage');
+    expect(store.candidates('nb', 'dragen')).toEqual(['drage', 'dragen']);
+    expect(store.formOf('nb', 'dragene')).toBe('drage');
+    // Not in Wiktionary's table: the word bank's.
+    expect(store.formOf('nb', 'ledelsen')).toBe('ledelse');
+  });
+
+  it('leaves a word that is only its own dictionary form, or not in the table, as it is', () => {
+    const { store } = storeWith({ es });
+    expect(store.formOf('es', 'de')).toBe('de');
+    expect(store.formOf('es', 'nada')).toBe('nada');
+    expect(store.formOf('fr', 'été')).toBe('été');
+  });
+
+  it('follows a chosen form to its own dictionary form, so a level is stored where it is shown', () => {
+    // x is a form of y, and y a form of z.
+    const { store } = storeWith({ es: parseFormTable('#hilight-forms 1 lemma-edits\ny 0x\nz 0y\n') });
+    expect(store.formOf('es', 'x')).toBe('z');
+  });
+
+  it('(a) a correction to the word itself keeps it apart, through the app\'s level forms', async () => {
+    const { levelForms } = await import('../src/vocab/level-forms');
+    const { setCorrections } = await import('../src/text/corrections');
+    setFormTable('nb', joinTables([parseFormTable(NORWEGIAN_WIKTIONARY), nb]));
+    try {
+      expect(levelForms.formOf('nb', 'dragen')).toBe('drage');
+      setCorrections('nb', { joins: [], splits: [], forms: [{ printed: 'dragen', form: 'dragen' }], names: [] });
+      expect(levelForms.formOf('nb', 'dragen')).toBe('dragen');
+      expect(levelForms.formsOf('nb', 'drage')).not.toContain('dragen');
+    } finally {
+      setCorrections('nb', null);
+      setFormTable('nb', null);
+    }
+  });
+
+  it('lists the table\'s candidates and the lookup\'s answer for the popup', () => {
+    const { store } = storeWith({ es, nb });
+    expect(store.candidates('nb', 'dragen')).toEqual(['dragen', 'drage']);
+    store.learn('es', 'fue', 'irse');
+    expect(store.candidates('es', 'fue')).toEqual(['ir', 'ser', 'irse']);
+    expect(store.candidates('nb', 'verdens')).toEqual(['verden']);
+    expect(store.candidates('es', 'nada')).toEqual([]);
+  });
+
+  it('knows a word\'s form from the table, and every form that may show a word\'s level', () => {
+    const { store } = storeWith({ es });
+    expect(store.known('es', 'podía')).toBe(true);
+    expect(store.known('es', 'de')).toBe(true);
+    expect(store.known('es', 'nada')).toBe(false);
+    expect(store.formsOf('es', 'poder').sort()).toEqual(['podemos', 'podía', 'pudo', 'puede', 'puedo']);
+    // fue follows ir (d): it is a form of ir, and may show ser's level, so it is repainted with either.
+    expect(store.formsOf('es', 'ser')).not.toContain('fue');
+    expect(store.relatedForms('es', 'ser')).toContain('fue');
+  });
+
+  it('tells listeners when a table comes or goes, for every word', () => {
+    const { store, replace } = storeWith({});
+    const heard: [string, string[], boolean | undefined][] = [];
+    store.subscribe((language, words, all) => heard.push([language, words, all]));
+    expect(store.formOf('es', 'podía')).toBe('podía');
+    replace({ es });
+    expect(heard).toEqual([['es', [], true]]);
+    expect(store.formOf('es', 'podía')).toBe('poder');
+  });
+
+  it('answers fast enough for every word of a long section', () => {
+    const { store } = storeWith({ es });
+    const words = ['fue', 'podía', 'casa', 'de', 'nada', 'como', 'puedo', 'era'];
+    const started = performance.now();
+    for (let i = 0; i < 30_000; i++) store.formOf('es', words[i % words.length]!);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+});
+
+describe('compounds from the table', () => {
+  afterEach(() => setFormTable('nb', null));
+
+  it('split into two words the table knows, the last part an inflected form', () => {
+    setFormTable('nb', parseFormTable(NORWEGIAN));
+    expect(tableSplit('nb', 'militærledelsen', (part) => tableForm('nb', part))).toEqual({ first: 'militær', head: 'ledelse' });
+    expect(tableForm('nb', 'militærledelsen')).toBeNull();
+  });
+
+  it('are not guessed when a part is missing', () => {
+    setFormTable('nb', parseFormTable(NORWEGIAN));
+    expect(tableSplit('nb', 'maskinlæring', (part) => tableForm('nb', part))).toBeNull();
+  });
+});

@@ -10,8 +10,9 @@
  *   'skip-waiting'.
  * - Activate: delete the caches of earlier versions.
  * - Fetch: the page itself and the listed files come from the cache, falling
- *   back to the network. Everything else (the analyser files, which the page
- *   stores in its own cache; dictionaries; fonts) is left to the browser.
+ *   back to the network. Everything else (the analyser files and the tables
+ *   of word forms, which the page stores in caches of its own; dictionaries;
+ *   fonts) is left to the browser.
  */
 const CACHE = '__CACHE_NAME__';
 const PREFIX = '__CACHE_PREFIX__';

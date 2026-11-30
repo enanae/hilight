@@ -17,6 +17,12 @@ const BUNDLE = [
 ];
 
 describe('precacheFiles', () => {
+  it('leaves out the tables of word forms, which the page fetches and keeps itself', () => {
+    // public/forms/ is a folder: the plugin reads public/ one level deep, so it sees "forms" only.
+    const files = precacheFiles(BUNDLE, ['icon.svg', 'forms', 'forms/index.json', 'forms/forms.es.txt.gz', 'forms/NOTICE.txt']);
+    expect(files.filter((file) => file.startsWith('forms'))).toEqual([]);
+  });
+
   it('keeps the page, scripts, styles, manifest and icons, sorted', () => {
     expect(precacheFiles(BUNDLE, ['icon.svg', 'icon-192.png', 'manifest.webmanifest', 'test-multilingual.epub'])).toEqual([
       'assets/chinese-DsrTfHeL.js',

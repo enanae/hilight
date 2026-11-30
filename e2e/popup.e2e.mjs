@@ -1,7 +1,9 @@
 /**
  * The definition popup's layout (story D.3, layout A): a header with the word,
- * a "⋯" menu and the close button; the definition, which scrolls; under it the
- * levels, Previous and Next and one state line, which do not. Phone size
+ * a "⋯" menu and the close button; the definition, which scrolls; under it
+ * one state line, the levels, and Previous and Next, which do not. The state
+ * line comes first so that the levels and Previous / Next stay at the same
+ * height whether it is there or not. Phone size
  * (375 × 812, touch) and desktop size (1000 × 700, mouse).
  */
 import assert from 'node:assert/strict';
@@ -235,4 +237,41 @@ export async function oneUndoOffer(ctx) {
   await page.waitFor(() => !/treated as one word/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: 'the undo used' });
   assert.ok(await page.evaluate(() => window.__e2e.words('casa').length > 0), 'the word is on its own again');
   assert.equal(await toasts(), 0, 'still no toast');
+}
+
+/** The state line sits above the levels: on a phone, stepping from a word with it to a word without it leaves Previous / Next where they were. */
+export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
+  const page = await openBook(ctx, PHONE, { 'hilight-fetch-ahead': 'off' });
+  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
+  await page.clickButton('La montaña', { within: '#toc-panel' });
+  await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'La montaña shown' });
+  const layout = () =>
+    page.evaluate(() => {
+      const popup = window.__e2e.popup();
+      const state = popup.querySelector('.hl-popup-controls .hl-popup-state');
+      const levels = popup.querySelector('.hl-popup-status');
+      return {
+        word: popup.getAttribute('aria-label'),
+        state: state?.textContent ?? null,
+        stateAbove: state && levels ? state.getBoundingClientRect().bottom <= levels.getBoundingClientRect().top + 0.5 : null,
+        moves: popup.querySelector('.hl-popup-moves').getBoundingClientRect().top,
+        levels: levels?.getBoundingClientRect().top ?? null,
+      };
+    });
+  await define(page, 'mostraba');
+  await page.waitFor(() => /Status of mostrar/.test(window.__e2e.popup()?.querySelector('.hl-popup-state')?.textContent ?? ''), { message: 'the state line on mostraba' });
+  const withLine = await layout();
+  assert.equal(withLine.stateAbove, true, 'the state line is above the levels');
+  // Previous moves the popup to the word before (in "el suelo no mostraba"), which has no entry and no state line.
+  await page.clickButton('Previous', { within: '.hl-popup' });
+  await page.waitFor(() => !/mostraba/.test(window.__e2e.popup()?.getAttribute('aria-label') ?? 'mostraba') && !window.__e2e.popup().querySelector('.hl-popup-loading'), {
+    message: 'the popup on the word before',
+    timeout: 8000,
+  });
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  const without = await layout();
+  assert.equal(without.state, null, `no state line on the word before (${without.word})`);
+  assert.ok(Math.abs(without.moves - withLine.moves) < 0.5, `Previous / Next at the same height (${withLine.moves} with the line, ${without.moves} without)`);
+  assert.ok(Math.abs(without.levels - withLine.levels) < 0.5, `the levels at the same height (${withLine.levels}, ${without.levels})`);
 }

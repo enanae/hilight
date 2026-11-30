@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+/**
+ * Writes public/forms/index.json, the list of the tables of word forms the app
+ * fetches (src/forms/download.ts): per language, its files in load order with
+ * size, hash, counts, source and licence lines (from public/forms/NOTICE.txt).
+ *
+ *   node tools/forms-index.mjs
+ *
+ * Rebuilding the tables (outside this repo, in ~/hilight-data):
+ *   1. python3 build_forms.py over the Wiktextract export (kaikki.org) writes
+ *      out/forms.{es,ar,nb}.txt; the Bokmål word bank tables are made by
+ *      nb_compare.py from Norsk ordbank (out_nb/forms.nb.ordbank.txt) beside
+ *      Wiktionary's (out_nb/forms.nb.wiktionary.txt). decode_forms.py --check
+ *      proves a file round-trips.
+ *   2. Gzip each into public/forms/ with `gzip -9 -n -c <file> > public/forms/<file>.gz`
+ *      (-n: no name or time in the header, so an unchanged table gives the same bytes).
+ *   3. Run this script, and update `built`, the export dates in SOURCES and
+ *      NOTICE.txt when they change.
+ * A changed file gets a new hash, so the app fetches it again and drops the old one.
+ */
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+
+const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'forms');
+const BUILT = '2026-11-30';
+
+const SOURCES = {
+  wiktionary: {
+    source: 'English Wiktionary, through the Wiktextract export (export of 2026-10)',
+    licence: 'CC BY-SA 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    credit:
+      'Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry\'s page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable Structured Data", LREC 2022), export of 2026-10.',
+    changes:
+      'Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0.',
+  },
+  ordbank: {
+    source: 'Norsk ordbank bokmål, dump of 1 February 2022, Språkbanken, Nasjonalbiblioteket',
+    licence: 'CC BY 4.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
+    credit: 'Derived from Norsk ordbank bokmal, dump of 1 February 2022, Sprakbanken, Nasjonalbiblioteket (https://www.nb.no/sprakbanken/ressurskatalog/oai-nb-no-sbr-5/).',
+    changes: 'Only form-to-base-word pairs of single words were kept (from fullformsliste.txt and lemma.txt); spellings were lower-cased and normalised; the pairs were re-encoded in a compact format.',
+  },
+};
+
+/**
+ * Per language, the files in load order. Norwegian: Wiktionary's table first,
+ * so that its first candidate decides where it knows the form (the word bank
+ * lists some inflected forms, "dragen", as base words of their own); then the
+ * word bank's.
+ */
+const LANGUAGES = {
+  es: [['forms.es.txt.gz', 'wiktionary']],
+  ar: [['forms.ar.txt.gz', 'wiktionary']],
+  nb: [
+    ['forms.nb.wiktionary.txt.gz', 'wiktionary'],
+    ['forms.nb.ordbank.txt.gz', 'ordbank'],
+  ],
+};
+
+const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
+
+/** Counts as the app reads the file (src/forms/table.ts): distinct forms with a dictionary form, form–dictionary-form pairs, lines. */
+function counts(text) {
+  const lines = text.split('\n');
+  if (lines[0] !== '#hilight-forms 1 lemma-edits') throw new Error('not a forms table');
+  const forms = new Set();
+  let pairs = 0;
+  let lemmas = 0;
+  for (const line of lines.slice(1)) {
+    if (!line) continue;
+    lemmas++;
+    const [lemma, ...edits] = line.split(' ');
+    for (const edit of edits) {
+      pairs++;
+      const bar = edit.indexOf('|');
+      forms.add(lemma.slice(0, B36.indexOf(edit[0])) + edit.slice(1, bar < 0 ? undefined : bar));
+    }
+  }
+  return { forms: forms.size, pairs, lemmas };
+}
+
+function file(path, source) {
+  const bytes = readFileSync(join(DIR, path));
+  return {
+    path,
+    bytes: bytes.length,
+    sha256: createHash('sha256').update(bytes).digest('hex').slice(0, 16),
+    ...counts(gunzipSync(bytes).toString('utf8')),
+    ...SOURCES[source],
+  };
+}
+
+const manifest = {
+  format: 1,
+  built: BUILT,
+  notice: 'NOTICE.txt',
+  languages: Object.fromEntries(Object.entries(LANGUAGES).map(([code, files]) => [code, { files: files.map(([path, source]) => file(path, source)) }])),
+};
+writeFileSync(join(DIR, 'index.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+for (const [code, { files }] of Object.entries(manifest.languages)) {
+  for (const f of files) console.log(`${code} ${f.path}: ${f.bytes} bytes, ${f.forms} forms, ${f.pairs} pairs, ${f.lemmas} lines`);
+}

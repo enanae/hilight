@@ -1,0 +1,311 @@
+/**
+ * A table of word forms (built outside the app, see public/forms/NOTICE.txt):
+ * for each printed form, the dictionary forms it can belong to, in the table's
+ * order. The file is kept as the one string it arrives as; the index is two
+ * typed arrays, so a table of a million forms costs the text plus a few
+ * megabytes, not a million strings.
+ *
+ * The file ("#hilight-forms 1 lemma-edits"): a header line, then one line per
+ * dictionary form, sorted: the form, then its other forms as edits separated
+ * by spaces. An edit is one base-36 digit k (the number of letters shared
+ * with the dictionary form, at most 35) and the rest of the form, with "|r"
+ * after it when the form has several dictionary forms (r: this one's place in
+ * the form's list). A line with no edits is a word that has no other form.
+ *
+ * Index:
+ * - `lines`: where each line starts, for finding a dictionary form by halving
+ *   (the lines are sorted by code point, which for these scripts is the order
+ *   of UTF-16 code units JavaScript compares);
+ * - `slots`: an open-addressed hash table of the edits, keyed by the form the
+ *   edit spells; a slot holds the edit's offset in the text plus one.
+ *
+ * Lookups compare characters in place and make strings only for an answer.
+ */
+
+const HEADER = '#hilight-forms 1 lemma-edits';
+const SPACE = 32;
+const NEWLINE = 10;
+const BAR = 124;
+
+export interface FormTable {
+  /**
+   * The dictionary forms the table gives for a form, in its order; [] when it
+   * lists the word as a dictionary form with no other dictionary form; null
+   * when the word is not in the table. `key` is normalised as the table was
+   * built (see tableKey).
+   */
+  candidates(key: string): string[] | null;
+  /** How many forms the table lists for a dictionary form (0 when it lists none). */
+  family(lemma: string): number;
+  /** Forms that list this dictionary form among theirs (not the form itself). */
+  formsOf(lemma: string): string[];
+  /** Pairs of a form and a dictionary form, and dictionary forms (lines). */
+  readonly size: { pairs: number; lemmas: number };
+}
+
+/** Digit value of a base-36 character, or -1. */
+function digit(code: number): number {
+  if (code >= 48 && code <= 57) return code - 48;
+  if (code >= 97 && code <= 122) return code - 87;
+  return -1;
+}
+
+/** FNV-1a over UTF-16 code units, continued from `hash`. */
+function mix(hash: number, code: number): number {
+  return Math.imul(hash ^ code, 16777619) >>> 0;
+}
+const FNV_START = 2166136261;
+
+function hashOf(word: string): number {
+  let h = FNV_START;
+  for (let i = 0; i < word.length; i++) h = mix(h, word.charCodeAt(i));
+  return h;
+}
+
+/** Read a table file at once; throws on a file that is not one. Indexing the 8 MB Spanish table takes about 0.1 s on a laptop. */
+export function parseFormTable(text: string): FormTable {
+  const steps = indexTable(text);
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
+}
+
+/** Give the browser a turn: scheduler.yield where there is one, else a task. */
+const pause = (): Promise<void> => {
+  const scheduler = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  return scheduler?.yield ? scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0));
+};
+
+/** Read a table file in slices of about `sliceMs`, giving the page a turn between them, so that reading never holds the page for long. */
+export async function parseFormTableInSlices(text: string, sliceMs = 8): Promise<FormTable> {
+  const steps = indexTable(text);
+  let started = performance.now();
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+    if (performance.now() - started >= sliceMs) {
+      await pause();
+      started = performance.now();
+    }
+  }
+}
+
+/** The indexing, stopping at every few thousand lines (and every 256 K characters of the first pass) so a caller can give the page a turn. */
+function* indexTable(text: string): Generator<void, FormTable, void> {
+  if (!text.startsWith(HEADER)) throw new Error('Not a forms table');
+  const end = text.length;
+
+  // Count lines and edits first, so the arrays are allocated once.
+  let lineCount = 0;
+  let spaceCount = 0;
+  let firstLine = text.indexOf('\n') + 1;
+  if (firstLine === 0) firstLine = end;
+  for (let i = firstLine; i < end; i++) {
+    const c = text.charCodeAt(i);
+    if (c === NEWLINE) lineCount++;
+    else if (c === SPACE) spaceCount++;
+    if ((i & 0x3ffff) === 0) yield;
+  }
+  if (end > firstLine && text.charCodeAt(end - 1) !== NEWLINE) lineCount++;
+
+  const lines = new Uint32Array(lineCount + 1);
+  // At least half again as many slots as edits (filled at most two thirds, about half for Spanish).
+  let size = 1;
+  while (size < spaceCount * 1.5) size <<= 1;
+  const slots = new Uint32Array(Math.max(size, 2));
+  const mask = slots.length - 1;
+
+  let line = 0;
+  let pos = firstLine;
+  while (pos < end) {
+    if ((line & 1023) === 1023) yield;
+    let lineEnd = text.indexOf('\n', pos);
+    if (lineEnd < 0) lineEnd = end;
+    lines[line++] = pos;
+    let at = text.indexOf(' ', pos);
+    const lemmaEnd = at < 0 || at > lineEnd ? lineEnd : at;
+    while (at >= 0 && at < lineEnd) {
+      const edit = at + 1;
+      const k = digit(text.charCodeAt(edit));
+      let h = FNV_START;
+      for (let i = 0; i < k && pos + i < lemmaEnd; i++) h = mix(h, text.charCodeAt(pos + i));
+      let i = edit + 1;
+      for (; i < lineEnd; i++) {
+        const c = text.charCodeAt(i);
+        if (c === SPACE || c === BAR) break;
+        h = mix(h, c);
+      }
+      let slot = h & mask;
+      while (slots[slot] !== 0) slot = (slot + 1) & mask;
+      slots[slot] = edit + 1;
+      at = text.indexOf(' ', edit);
+    }
+    pos = lineEnd + 1;
+  }
+  // One past the last line's newline (or past the end when the file has none), so that line n ends at lines[n + 1] - 1.
+  lines[line] = pos;
+  const lineTotal = line;
+
+  /** The line holding text offset `offset`. */
+  function lineAt(offset: number): number {
+    let low = 0;
+    let high = lineTotal - 1;
+    while (low < high) {
+      const middle = (low + high + 1) >> 1;
+      if (lines[middle]! <= offset) low = middle;
+      else high = middle - 1;
+    }
+    return low;
+  }
+
+  /** The end of the dictionary form at the start of line `n`. */
+  function lemmaEndOf(n: number): number {
+    const start = lines[n]!;
+    const stop = lines[n + 1]! - 1;
+    for (let i = start; i < stop; i++) if (text.charCodeAt(i) === SPACE) return i;
+    return stop;
+  }
+
+  /** Compare `word` with line n's dictionary form: <0, 0, >0. */
+  function compareLemma(word: string, n: number): number {
+    const start = lines[n]!;
+    const stop = lemmaEndOf(n);
+    const length = stop - start;
+    const shared = Math.min(word.length, length);
+    for (let i = 0; i < shared; i++) {
+      const d = word.charCodeAt(i) - text.charCodeAt(start + i);
+      if (d !== 0) return d;
+    }
+    return word.length - length;
+  }
+
+  /** The line whose dictionary form is `word`, or -1. */
+  function findLemma(word: string): number {
+    let low = 0;
+    let high = lineTotal - 1;
+    while (low <= high) {
+      const middle = (low + high) >> 1;
+      const d = compareLemma(word, middle);
+      if (d === 0) return middle;
+      if (d < 0) high = middle - 1;
+      else low = middle + 1;
+    }
+    return -1;
+  }
+
+  /** Whether the edit at `edit` spells `word`, with line n's dictionary form; its rank (0 when none) or -1. */
+  function editRank(word: string, edit: number, n: number): number {
+    const k = digit(text.charCodeAt(edit));
+    if (k < 0 || word.length < k) return -1;
+    const start = lines[n]!;
+    for (let i = 0; i < k; i++) if (word.charCodeAt(i) !== text.charCodeAt(start + i)) return -1;
+    let i = edit + 1;
+    let w = k;
+    const stop = lines[n + 1]! - 1;
+    for (; i < stop; i++) {
+      const c = text.charCodeAt(i);
+      if (c === SPACE || c === BAR) break;
+      if (w >= word.length || word.charCodeAt(w) !== c) return -1;
+      w++;
+    }
+    if (w !== word.length) return -1;
+    if (i < stop && text.charCodeAt(i) === BAR) {
+      let rank = 0;
+      for (i++; i < stop; i++) {
+        const c = text.charCodeAt(i);
+        if (c < 48 || c > 57) break;
+        rank = rank * 10 + c - 48;
+      }
+      return rank;
+    }
+    return 0;
+  }
+
+  const lemmaOf = (n: number) => text.slice(lines[n]!, lemmaEndOf(n));
+
+  return {
+    size: { pairs: spaceCount, lemmas: lineTotal },
+
+    candidates(key) {
+      const found: { rank: number; lemma: string }[] = [];
+      let slot = hashOf(key) & mask;
+      while (slots[slot] !== 0) {
+        const edit = slots[slot]! - 1;
+        const n = lineAt(edit);
+        const rank = editRank(key, edit, n);
+        if (rank >= 0) found.push({ rank, lemma: lemmaOf(n) });
+        slot = (slot + 1) & mask;
+      }
+      if (found.length > 0) {
+        found.sort((a, b) => a.rank - b.rank || (a.lemma < b.lemma ? -1 : a.lemma > b.lemma ? 1 : 0));
+        return found.map((f) => f.lemma);
+      }
+      return findLemma(key) >= 0 ? [] : null;
+    },
+
+    family(lemma) {
+      const n = findLemma(lemma);
+      if (n < 0) return 0;
+      let count = 0;
+      const stop = lines[n + 1]! - 1;
+      for (let i = lines[n]!; i < stop; i++) if (text.charCodeAt(i) === SPACE) count++;
+      return count;
+    },
+
+    formsOf(lemma) {
+      const n = findLemma(lemma);
+      if (n < 0) return [];
+      const stop = lines[n + 1]! - 1;
+      const result: string[] = [];
+      for (const part of text.slice(lemmaEndOf(n) + 1, stop).split(' ')) {
+        if (!part) continue;
+        const k = digit(part.charCodeAt(0));
+        const bar = part.indexOf('|');
+        const form = lemma.slice(0, k) + part.slice(1, bar < 0 ? undefined : bar);
+        if (form !== lemma) result.push(form);
+      }
+      return result;
+    },
+  };
+}
+
+/**
+ * Tables read together, in order (Norwegian: Norsk ordbank, then the
+ * Wiktionary supplement): a form's dictionary forms are the first table's,
+ * then the others' not already given; a family is counted over all tables.
+ */
+export function joinTables(tables: FormTable[]): FormTable {
+  if (tables.length === 1) return tables[0]!;
+  return {
+    size: tables.reduce((sum, t) => ({ pairs: sum.pairs + t.size.pairs, lemmas: sum.lemmas + t.size.lemmas }), { pairs: 0, lemmas: 0 }),
+    candidates(key) {
+      let result: string[] | null = null;
+      for (const table of tables) {
+        const found = table.candidates(key);
+        if (found === null) continue;
+        if (result === null) result = [];
+        // Listed as a dictionary form in one table and as a form of others in another: it is both.
+        const own = found.length === 0 ? [key] : found;
+        for (const lemma of own) if (!result.includes(lemma)) result.push(lemma);
+      }
+      if (result && result.length === 1 && result[0] === key) return [];
+      return result;
+    },
+    family: (lemma) => tables.reduce((sum, table) => sum + table.family(lemma), 0),
+    formsOf: (lemma) => [...new Set(tables.flatMap((table) => table.formsOf(lemma)))],
+  };
+}
+
+/** Arabic vowel marks (U+064B to U+0652), superscript alef (U+0670) and tatweel (U+0640), which the tables leave out. */
+const ARABIC_MARKS = /[ً-ْٰـ]/g;
+
+/** A word as the tables were built: NFC, lower case; Arabic without vowel marks and tatweel. */
+export function tableKey(language: string, word: string): string {
+  const lower = word.normalize('NFC').toLocaleLowerCase(language).trim();
+  return primary(language) === 'ar' ? lower.replace(ARABIC_MARKS, '').normalize('NFC') : lower;
+}
+
+export function primary(language: string): string {
+  return language.toLowerCase().split('-')[0] ?? '';
+}

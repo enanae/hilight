@@ -2254,6 +2254,20 @@ Placeholders from the build; none of this wording is final.
 
 Removed: "Translate sentence"; the line of keys in the popup; the "All words" button's tooltip "Also stop on known words (A)". "Split" and "Dictionary form" are no longer in upper case.
 
+### Word forms (Settings), sprint F2
+
+Placeholders from the build; none of this wording is final.
+
+| Text | Job |
+|---|---|
+| Word forms | Section heading in Settings. |
+| Lets every form of a word show the word's status without a lookup. Downloaded when you open a book in the language. | Hint under the heading. |
+| {Language} word forms | Label of each language's switch. |
+| Downloading ({n} MB). / On this device: {n} MB. / Not on this device ({n} MB). / Not on this device: the download failed. Tried again when you open a {Language} book. / (added) Could not be read; tried again when you open a book. | State line per language. |
+| Remove | Button per language. Confirmation: "Remove {n} MB of {Language} word forms? Turns them off." with Remove / Cancel. |
+| Sources and licences | Fold under the list; one line per source "{credit} Licence: {licence}. Changes: {changes}" and a "Full notice" link. |
+| {word} now has a status of its own | Undo message in the popup after choosing the word itself under "Status follows". |
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

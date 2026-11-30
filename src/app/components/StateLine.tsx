@@ -4,7 +4,8 @@ import { clearPopupUndo, popupUndo } from '../popup-undo';
 /**
  * The popup's one state line (word and phrase alike): the edge of a chapter,
  * what an action just did with its Undo, which word a status belongs to, why a
- * phrase was cut short. One thing at a time, in one place under the level row;
+ * phrase was cut short. One thing at a time, in one place above the level row (so the level row
+ * and Previous / Next keep their height from word to word);
  * the text wraps and is never cut. `text` is shown when no undo is offered;
  * `first` is shown even then (it is newer: the step just taken).
  */

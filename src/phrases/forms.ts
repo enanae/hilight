@@ -12,11 +12,33 @@
  * entry are added to the lemma cache, so that they are there after a reload.
  * A word whose form is not known stands for itself.
  *
+ * A table of forms for the language (src/forms/, downloaded when a book in
+ * the language opens) is one more source, read in place and never copied into
+ * the lemma cache. When a word has several dictionary forms, the one it
+ * follows is chosen in this order (the reader's own correction, rule (a), is
+ * applied before: the corrected word is the one asked about):
+ *  (b) a candidate the reader has given a level (see useLevels), the one
+ *      further along when several have, the first in the table's order on a tie;
+ *  (c) what a lookup of this very word gave (the lemma cache, or this session's lookups);
+ *  (d) the table's own first candidate, which is the word itself when the
+ *      word is a dictionary form in its own right (the tables list a form's own
+ *      entry first; for Norwegian the Wiktionary table comes before the word
+ *      bank's, see public/forms/index.json).
+ * A word the table does not know is itself. The candidates of (b) are the
+ * table's (without the word itself) and the lookup's answer. The choice is
+ * made again whenever it is asked for, so a word whose choice came from (b) or
+ * (d) follows a candidate as soon as the reader gives that candidate a level
+ * further along than the one it follows. The answer is
+ * followed while it changes (at most a few steps), so that a word's
+ * dictionary form is one whose own dictionary form is itself, and a level is
+ * never stored on a word that would show another word's level.
+ *
  * Word levels follow the same forms (src/vocab/level-forms.ts): a level is
  * stored on a word's dictionary form, and formsOf() names the printed forms
  * that show it.
  */
 import { onRemembered } from '../dictionary/definition-memory';
+import { formTable, lookUpForms, onFormTable, type TableAnswer } from '../forms/registry';
 import { getLemmas, putLemmas } from '../vocab/db';
 import type { DictionaryEntry } from '../types';
 
@@ -31,21 +53,66 @@ export interface FormStore {
   load(language: string): Promise<void>;
   /** Record a word's dictionary form; `keep` also stores it in the lemma cache. Listeners hear of it when it is new. */
   learn(language: string, word: string, form: string, keep?: boolean): void;
-  /** Hear of words whose form became known or changed, per language. Returns a function that stops listening. */
-  subscribe(listener: (language: string, words: string[]) => void): () => void;
+  /**
+   * Hear of words whose form became known or changed, per language; `all`
+   * when any word's may have (a table of forms added or removed). Returns a
+   * function that stops listening.
+   */
+  subscribe(listener: (language: string, words: string[], all?: boolean) => void): () => void;
+  /** Whether the word's dictionary form is known: from a lookup, the lemma cache or the table (also when it is the word itself). */
+  known(language: string, word: string): boolean;
+  /** The dictionary forms the word could follow: the table's (the word itself included when the table lists it) and a lookup's answer, in that order. */
+  candidates(language: string, word: string): string[];
+  /** Words that may show this dictionary form's level, whichever they follow now (for repainting). */
+  relatedForms(language: string, form: string): string[];
+  /** How far along each word's level is (undefined: no level), for rule (b). */
+  useLevels(rankOf: (language: string, word: string) => number | undefined): void;
 }
+
+/** The table answers kept per language before the memo is emptied: the words of the books read, not the table. */
+const MEMO_LIMIT = 50_000;
+/** How many times a dictionary form's own dictionary form is followed. */
+const MAX_STEPS = 4;
+
+export interface FormTables {
+  /** The language's table's answer for a word, or null (no table, or not in it). */
+  answer(language: string, word: string): TableAnswer | null;
+  formsOf(language: string, lemma: string): string[];
+  /** Hear when a language's table changes. */
+  subscribe(listener: (language: string) => void): () => void;
+}
+
+/** The tables in use (src/forms/registry.ts). */
+export const registryTables: FormTables = {
+  answer: (language, word) => {
+    const table = formTable(language);
+    return table ? lookUpForms(table, language, word) : null;
+  },
+  formsOf: (language, lemma) => formTable(language)?.formsOf(lemma) ?? [],
+  subscribe: onFormTable,
+};
 
 export function createFormStore({
   read = (language) => getLemmas(language),
   write = (language, lemmas) => putLemmas(language, lemmas),
-}: { read?: (language: string) => Promise<Map<string, string | null>>; write?: (language: string, lemmas: Map<string, string | null>) => Promise<void> } = {}): FormStore {
+  tables = null,
+}: {
+  read?: (language: string) => Promise<Map<string, string | null>>;
+  write?: (language: string, lemmas: Map<string, string | null>) => Promise<void>;
+  tables?: FormTables | null;
+} = {}): FormStore {
   const forms = new Map<string, Map<string, string>>();
+  /** Per language: words a lookup said are their own dictionary form. */
+  const itself = new Map<string, Set<string>>();
+  /** Per language: the table's answers for the words asked about so far (null: not in the table). */
+  const memo = new Map<string, Map<string, TableAnswer | null>>();
+  let rankOf: (language: string, word: string) => number | undefined = () => undefined;
   /** Per language: each dictionary form's words, the reverse of `forms`. */
   const reverse = new Map<string, Map<string, Set<string>>>();
   /** Per language: the words whose form has been written to the lemma cache by keep() or learn(). */
   const kept = new Map<string, Set<string>>();
   const loading = new Map<string, Promise<void>>();
-  const listeners = new Set<(language: string, words: string[]) => void>();
+  const listeners = new Set<(language: string, words: string[], all: boolean) => void>();
 
   const of = (language: string) => {
     let map = forms.get(language);
@@ -76,14 +143,104 @@ export function createFormStore({
       words.add(word);
     }
   };
-  const notify = (language: string, words: string[]) => {
-    if (words.length > 0) for (const listener of [...listeners]) listener(language, words);
+  const notify = (language: string, words: string[], all = false) => {
+    if (words.length > 0 || all) for (const listener of [...listeners]) listener(language, words, all);
+  };
+  const itselfOf = (language: string) => {
+    let set = itself.get(language);
+    if (!set) itself.set(language, (set = new Set()));
+    return set;
   };
 
-  return {
-    formOf: (language, word) => forms.get(language)?.get(word) ?? word,
+  function tableAnswer(language: string, word: string): TableAnswer | null {
+    if (!tables) return null;
+    let answers = memo.get(language);
+    if (!answers) memo.set(language, (answers = new Map()));
+    let answer = answers.get(word);
+    if (answer === undefined) {
+      if (answers.size >= MEMO_LIMIT) answers.clear();
+      answer = tables.answer(language, word);
+      answers.set(word, answer);
+    }
+    return answer;
+  }
 
-    formsOf: (language, form) => [...(reverse.get(language)?.get(form) ?? [])],
+  /** One step of the order (b) to (d); without a table, the lookup's answer or the word. */
+  function choose(language: string, word: string): string {
+    const looked = forms.get(language)?.get(word);
+    const answer = tableAnswer(language, word);
+    if (!answer) return looked ?? word;
+    const others = answer.candidates.filter((c) => c !== answer.self && c !== word);
+    if (looked !== undefined && !others.includes(looked)) others.push(looked);
+    // (b) a candidate the reader has given a level, the one further along.
+    let best: string | undefined;
+    let bestRank = -Infinity;
+    for (const candidate of others) {
+      const rank = rankOf(language, candidate);
+      if (rank !== undefined && rank > bestRank) {
+        best = candidate;
+        bestRank = rank;
+      }
+    }
+    if (best !== undefined) return best;
+    // (c) what a lookup of this word gave.
+    if (looked !== undefined) return looked;
+    if (itself.get(language)?.has(word)) return word;
+    // (d) the table's first candidate; the word itself (for a genitive, its stem) when that is the first.
+    const first = answer.candidates[0];
+    return first === undefined || first === answer.self ? (answer.genitive ? answer.self : word) : first;
+  }
+
+  function formOf(language: string, word: string): string {
+    let current = word;
+    const seen = [word];
+    for (let step = 0; step < MAX_STEPS; step++) {
+      const next = choose(language, current);
+      if (next === current || seen.includes(next)) break;
+      seen.push(next);
+      current = next;
+    }
+    return current;
+  }
+
+  tables?.subscribe((language) => {
+    memo.delete(language);
+    notify(language, [], true);
+  });
+
+  return {
+    formOf,
+
+    formsOf(language, form) {
+      const learned = [...(reverse.get(language)?.get(form) ?? [])].filter((word) => formOf(language, word) === form);
+      if (!tables) return learned;
+      const result = new Set(learned);
+      for (const word of tables.formsOf(language, form)) if (word !== form && formOf(language, word) === form) result.add(word);
+      return [...result];
+    },
+
+    relatedForms(language, form) {
+      const result = new Set(reverse.get(language)?.get(form) ?? []);
+      if (tables) for (const word of tables.formsOf(language, form)) if (word !== form) result.add(word);
+      return [...result];
+    },
+
+    known(language, word) {
+      return forms.get(language)?.has(word) === true || itself.get(language)?.has(word) === true || tableAnswer(language, word) !== null;
+    },
+
+    candidates(language, word) {
+      const answer = tableAnswer(language, word);
+      const result = answer ? [...answer.candidates] : [];
+      if (answer?.genitive && !result.includes(answer.self)) result.unshift(answer.self);
+      const looked = forms.get(language)?.get(word);
+      if (looked !== undefined && !result.includes(looked)) result.push(looked);
+      return result;
+    },
+
+    useLevels(levels) {
+      rankOf = levels;
+    },
 
     keep(language, word) {
       const form = forms.get(language)?.get(word);
@@ -103,6 +260,7 @@ export function createFormStore({
             const map = of(language);
             const changed: string[] = [];
             for (const [word, lemma] of lemmas) {
+              if (lemma === word) itselfOf(language).add(word);
               // A form learned this session meanwhile is newer than the cache's.
               if (lemma && lemma !== word && !map.has(word)) {
                 link(language, word, lemma);
@@ -121,7 +279,17 @@ export function createFormStore({
 
     learn(language, word, form, keep = false) {
       const map = of(language);
-      if ((map.get(word) ?? word) === form) return;
+      if (form === word) {
+        const own = itselfOf(language);
+        const before = formOf(language, word);
+        own.add(word);
+        if (map.has(word)) link(language, word, word);
+        // A table's choice for the word gives way to the lookup's answer that it is its own dictionary form.
+        if (before !== word) notify(language, [word]);
+        return;
+      }
+      if (map.get(word) === form) return;
+      itself.get(language)?.delete(word);
       link(language, word, form);
       keptOf(language).delete(word);
       if (keep) {
@@ -161,7 +329,7 @@ export function entryForms(word: string, entry: DictionaryEntry): string[] {
   return offered;
 }
 
-export const forms: FormStore = createFormStore();
+export const forms: FormStore = createFormStore({ tables: registryTables });
 
 onRemembered((language, word, entry) => {
   // An inflected form's lemma is kept (the lemma cache holds the same answer, see lemmaOf in wiktionary.ts).

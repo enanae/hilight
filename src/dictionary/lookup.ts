@@ -1,7 +1,8 @@
 import type { DictionaryEntry, LookupResult } from '../types';
 import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
 import { cachedEntry, changeForeground, memoryKey, remember, remembers, sourceOf } from './definition-memory';
-import { compoundSplits } from './compounds';
+import { tableForm } from '../forms/registry';
+import { compoundSplits, tableSplit } from './compounds';
 import { customUrl, parseCustom } from './custom';
 import { fallbackForms } from './fallback-forms';
 import { fetchJson } from './fetch-json';
@@ -116,7 +117,9 @@ async function entryOf(form: string, lookup: Lookup, signal: AbortSignal): Promi
 
 /**
  * The entries of the two parts of a compound without an entry of its own
- * (krigsakademiet: krig, akademi), or null. The splits are tried likeliest
+ * (krigsakademiet: krig, akademi), or null. A split whose two parts the
+ * language's table of forms knows comes first, with the parts' dictionary
+ * forms (militærledelsen: militær, ledelse); then the splits are tried likeliest
  * first (see compounds.ts) and the first whose two parts both have an entry
  * wins; a part that is itself a compound without an entry (lerretsryggsekk)
  * does not count, so a split needs both. At most 12 forms are looked up, all
@@ -148,7 +151,12 @@ async function compoundParts(word: string, lookup: Lookup, signal: AbortSignal |
     }
     return entry;
   };
-  const splits = compoundSplits(lookup.language, word).map(({ first, heads }) => ({ first: start(first), heads: heads.map(start) }));
+  // A split whose parts the language's table of forms knows is looked up first.
+  const fromTable = tableSplit(lookup.language, word, (part) => tableForm(lookup.language, part));
+  const splits = [
+    ...(fromTable ? [{ first: start(fromTable.first), heads: [start(fromTable.head)] }] : []),
+    ...compoundSplits(lookup.language, word).map(({ first, heads }) => ({ first: start(first), heads: heads.map(start) })),
+  ];
   let parts: DictionaryEntry[] | null = null;
   try {
     for (const split of splits) {

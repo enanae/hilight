@@ -95,9 +95,10 @@ export function PhraseSheet({
         {!saved && !single && <PhraseWords key={phrase.words.map((w) => w.dataset.word).join(' ')} words={phrase.words} onResize={onResize} />}
       </div>
       <div class="hl-popup-controls">
+        {/* First, so that the level row and Previous / Next keep their place at the bottom whether it is there or not. */}
+        <StateLine first={note} text={phrase.limit ? limitText(phrase.limit) : null} />
         {!single && <PhraseStatus phrase={phrase} translation={row ? { current: row.translation } : translation} onResize={onResize} />}
         {moves}
-        <StateLine first={note} text={phrase.limit ? limitText(phrase.limit) : null} />
       </div>
     </>
   );
