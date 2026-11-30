@@ -32,6 +32,8 @@ export interface SavedPhrase {
   notSame?: string[];
   /** Places of words set aside as surroundings (aside.ts, a trial); absent when none. */
   aside?: number[];
+  /** The reader's note on the phrase; absent when none. */
+  note?: string;
 }
 
 /** Another shape of a saved expression, kept with it: the words matched on the page. */

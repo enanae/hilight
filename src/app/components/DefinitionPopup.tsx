@@ -16,7 +16,7 @@ import { lastInput } from '../input-modality';
 import type { Encounter } from '../encounters';
 import { definition, dismissToast, language, showLastSeen, showNotice, toasts, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { markWith, moveAfterMark, stepWord, stopAtKnown, takeSentence, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
-import { popupUndo } from '../popup-undo';
+import { offerUndo, popupUndo } from '../popup-undo';
 import { sectionNoun } from '../../reader/reader';
 import { Icon } from './Icon';
 import { FixView, NameLink, nameLabel, offersNameOnMiss } from './WordFix';
@@ -24,6 +24,9 @@ import { PopupMenu, type PopupMenuItem } from './PopupMenu';
 import { StateLine } from './StateLine';
 import { StatusChoice } from './StatusChoice';
 import { PhraseBack, PhraseSheet } from './PhraseSheet';
+import { NoteField } from './NoteField';
+import { notes } from '../../notes/notes';
+import { notesVersion } from '../../notes/store';
 import { LikePhrase } from './LikePhrase';
 import { partialAround } from '../../phrases/chunks';
 import { chunksDrawn } from '../../phrases/recognise';
@@ -739,6 +742,7 @@ export function DefinitionPopup() {
                     )}
                   </>
                 )}
+                <WordNote word={popup.word} anchor={popup.anchor} onResize={settle} />
                 {popup.lastSeen && showLastSeen.value && <LastSeen seen={popup.lastSeen} />}
               </>
             )}
@@ -781,6 +785,31 @@ const SLOW_MESSAGE = 'The dictionary is slow to answer.';
 /** Said once per offline period, as a notice. Placeholder text, for the writer. */
 export const OFFLINE_MESSAGE =
   'You are offline. Reading and marking still work, and so do definitions you have looked up before and practice with those words.';
+
+/**
+ * The reader's note on the word, under its definition (NoteField.tsx): kept
+ * under the word's dictionary form, so every form of the word shows it. A
+ * note removed (saved empty) offers its undo in the state line.
+ */
+function WordNote({ word, anchor, onResize }: { word: string; anchor: DOMRect; onResize(): void }) {
+  const lang = language.value;
+  notesVersion.value;
+  useEffect(() => {
+    void notes.load(lang).then(() => notesVersion.value++);
+  }, [lang]);
+  return (
+    <NoteField
+      text={notes.get(lang, word)}
+      resetKey={anchor}
+      onResize={onResize}
+      onSave={(text) =>
+        void notes.set(lang, word, text).then((before) => {
+          if (before && !text.trim()) offerUndo('Note removed', () => notes.set(lang, word, before));
+        })
+      }
+    />
+  );
+}
 
 /** The cached entry of the popup's word, if this session has it in memory (see peekDefinition). */
 function peekedResult(popup: DefinitionPopupState): LookupResult | null {

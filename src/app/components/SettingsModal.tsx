@@ -26,6 +26,7 @@ import {
   type AnalyserTiming,
   type Justify,
 } from '../state';
+import { phraseWordCards } from '../../practice/phrase-words';
 import { CARD_COUNTS, practiceCards, practiceDirection, practicePhrases, practiceSentence, practiceSetsLevel, type Direction, type PhraseOrder } from '../../practice/settings';
 import { LineSpacingChoice, TextSize } from './AppearanceControls';
 import { CorrectionSettings } from './CorrectionSettings';
@@ -165,6 +166,22 @@ function PracticeSettings() {
         hint="A sentence from the open book, or where you last looked the word up."
       />
       <SegmentedChoice label="Saved phrases" options={PHRASE_OPTIONS} value={practicePhrases.value} onChange={(v) => (practicePhrases.value = v)} />
+      {/* The cards of a "Words in phrases" session (src/practice/phrase-words.ts). */}
+      {(
+        [
+          ['gap', 'Words in phrases: gap', 'A saved phrase with one word left out, its translation as the hint.'],
+          ['meaning', 'Words in phrases: meaning', 'A saved phrase with the word marked: what it means there.'],
+          ['side', 'Words in phrases: side by side', 'All your saved phrases with the word, for a word in two or more.'],
+        ] as const
+      ).map(([kind, label, hint]) => (
+        <SwitchRow
+          key={kind}
+          label={label}
+          checked={phraseWordCards.value.includes(kind)}
+          onChange={(on) => (phraseWordCards.value = on ? [...phraseWordCards.value, kind] : phraseWordCards.value.filter((k) => k !== kind))}
+          hint={hint}
+        />
+      ))}
       <SegmentedChoice label="Cards per session" options={CARD_OPTIONS} value={String(practiceCards.value)} onChange={(v) => (practiceCards.value = Number(v))} />
       <SwitchRow
         label="Answers change levels"

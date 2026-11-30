@@ -153,3 +153,64 @@
     min-height: var(--target-min);
   }
 }
+
+/* === Words in phrases (PhraseWordCard.tsx) === */
+
+/* The session type on the start screen: the segmented control of Settings, the dialog's width. */
+.practice-type {
+  align-self: stretch;
+}
+.practice-type > button {
+  flex: 1 1 0;
+  min-height: var(--target-min);
+}
+
+/* A phrase set as the card's word (a paragraph here, so that it keeps its marks): the word's colour, no margin. */
+.modal-body p.practice-word {
+  margin: 0;
+  color: var(--text);
+}
+
+/* The question a card asks, above what it shows. */
+.modal-body .practice-prompt {
+  font-size: var(--text-md);
+}
+
+/* A word's saved phrases, one under another, each with its translation once turned. */
+.practice-side-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.practice-side-list > li {
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--border);
+}
+
+.modal-body .practice-translation-text {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text);
+}
+.modal-body .practice-back-label {
+  font-size: var(--text-sm);
+}
+
+/* The phrase's translation and the word's dictionary meaning, beside each other where there is room. */
+.practice-side-by-side {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-5);
+}
+@media (min-width: 480px) {
+  .practice-side-by-side {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.practice-side-by-side .practice-defs {
+  margin: var(--space-2) 0 0;
+}

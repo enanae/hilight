@@ -234,19 +234,28 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * arrives after the place is set, or any other late change of layout, moves
    * the text under a fixed offset; Chrome's scroll anchoring makes up for it,
    * Safari has none, and the same fraction then shows other lines.
+   * A place at the very end of the section (a reload there, or a step back
+   * into the previous section) keeps the end in view instead, with the row of
+   * chapter buttons under the text: keeping the first word there let a
+   * reflow push the text and that row down off the screen.
    */
   function holdPlace(): void {
     releasePlace?.();
     if (!mounted || !laidOut()) return;
     const { scroller, view } = mounted;
-    const word = firstVisibleWord();
-    if (!word) return;
-    const lineOf = () => linePosition(word.getBoundingClientRect(), vertical.value).line;
+    const atEnd = axis().range(scroller) - axis().offset(scroller) < 1;
+    const word = atEnd ? null : firstVisibleWord();
+    if (!atEnd && !word) return;
+    const lineOf = () => (word ? linePosition(word.getBoundingClientRect(), vertical.value).line : 0);
     const at = lineOf();
     const keep = () => {
-      if (!word.isConnected) return release();
-      const moved = lineOf() - at;
       const a = axis();
+      if (atEnd) {
+        if (a.range(scroller) - a.offset(scroller) >= 1) a.setOffset(scroller, a.range(scroller));
+        return;
+      }
+      if (!word?.isConnected) return release();
+      const moved = lineOf() - at;
       if (Math.abs(moved) >= 1) a.setOffset(scroller, a.offset(scroller) + moved);
     };
     const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(keep);
@@ -392,7 +401,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       scrollTo(shown.arrival);
       if (!atOnce) markWords();
       // Once the words on screen are marked (a long section marks them first), the first of them is kept in place.
-      if (typeof shown.arrival === 'object' && 'fraction' in shown.arrival) holdPlace();
+      if (shown.arrival === 'bottom' || (typeof shown.arrival === 'object' && 'fraction' in shown.arrival)) holdPlace();
     }
     updateProgress();
   }

@@ -38,6 +38,8 @@ interface Props {
   onMark: (group: WordGroup, level: Level) => void;
   /** The detail shown under the expanded word. */
   detail: (word: string) => JSX.Element;
+  /** Whether the word has a note (marked with a small icon); none when absent. */
+  hasNote?: (word: string) => boolean;
 }
 
 /** A list (ul) so that a screen reader says how many items it has; a group is an item holding a list of its words. */
@@ -104,7 +106,7 @@ function GroupView({ group, onMark, ...rowProps }: Omit<Props, 'groups'> & { gro
 
 type RowProps = Omit<Props, 'groups' | 'onMark'> & { entry: WordLevel; flat?: boolean };
 
-function WordRow({ entry, flat, language, counts, expanded, onExpand, onCycle, detail }: RowProps): JSX.Element {
+function WordRow({ entry, flat, language, counts, expanded, onExpand, onCycle, detail, hasNote }: RowProps): JSX.Element {
   const open = expanded === entry.word;
   const count = counts?.get(entry.word);
   const name = levelWord(levels.value, entry.level);
@@ -125,6 +127,12 @@ function WordRow({ entry, flat, language, counts, expanded, onExpand, onCycle, d
           <LevelMark level={entry.level} class="vb-word-text" lang={language}>
             {entry.word}
           </LevelMark>
+          {hasNote?.(entry.word) && (
+            <span class="vb-note-mark" title="Has a note">
+              <Icon name="note" size={16} />
+              <span class="visually-hidden">Has a note</span>
+            </span>
+          )}
           {count !== undefined && <span class="vb-occurrences">×{formatCount(count)}</span>}
         </button>
         <button

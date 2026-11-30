@@ -9,12 +9,26 @@ import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
 import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { vocabulary } from '../vocab/vocabulary';
+import { notes } from '../notes/notes';
+import { storedNotes, type NoteRow } from '../notes/store';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, migrateUnderlineSwitch, validLevels, withUnknownMark, type LevelConfig } from '../levels/config';
 import type { Corrections } from '../text/corrections';
 import { isStoredLevel, type VocabRow } from '../types';
 import { countCorrections, mergeCorrections, parseAllCorrections } from './corrections';
 import { formatCount } from './format';
-import { cleanLookups, cleanPractice, mergeLookups, mergePractice, storedLookups, storedPractice, type Lookups, type PracticeRecords } from './backup-records';
+import {
+  cleanLookups,
+  cleanPractice,
+  mergeLookups,
+  mergePhraseWordPractice,
+  mergePractice,
+  storedLookups,
+  storedPhraseWordPractice,
+  storedPractice,
+  type Lookups,
+  type PracticeRecords,
+} from './backup-records';
+import { cleanKinds, kindsText, PHRASE_WORD_CARDS_KEY, phraseWordCards } from '../practice/phrase-words';
 import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
 import { CARD_COUNTS, DIRECTIONS, practiceCards, practiceDirection, practiceSentence, practiceSetsLevel, type Direction } from '../practice/settings';
 import { backupMade } from './backup-reminder';
@@ -58,6 +72,10 @@ export interface Backup {
   lookups?: Lookups;
   /** Each word's place in practice, per language. Absent likewise. */
   practice?: PracticeRecords;
+  /** The places of the cards of words in phrases, per language, by card key. Absent likewise. */
+  phraseWordPractice?: PracticeRecords;
+  /** Notes on words, by language and the word they are kept under. Absent likewise. Notes on phrases are in their rows. */
+  notes?: NoteRow[];
   /** Setting name (see SETTINGS) to its cleaned value. */
   settings: Record<string, unknown>;
 }
@@ -68,9 +86,11 @@ export interface RestoreSummary {
   words: number;
   languages: number;
   phrases: number;
+  /** Notes on words taken from the file (new, or joined to a note here); absent counts as none. */
+  notes?: number;
   /** Words whose last lookup came from the file. */
   lookups: number;
-  /** Practice records taken from the file. */
+  /** Practice records taken from the file (those of words in phrases included). */
   practice: number;
   corrections: number;
   /** Settings written. */
@@ -177,9 +197,10 @@ function readJson(key: string): unknown {
 
 /**
  * Every localStorage key a backup holds, and no other: add a setting here and
- * it is backed up and restored. The last lookups (hilight-encounters) and the
- * practice records (hilight-practice) are kept in the file's `lookups` and
- * `practice`, not here, because they merge word by word. Left out on purpose:
+ * it is backed up and restored. The last lookups (hilight-encounters), the
+ * practice records (hilight-practice) and the records of the cards of words in
+ * phrases (hilight-practice-phrase-words) are kept in the file's `lookups`,
+ * `practice` and `phraseWordPractice`, not here, because they merge word by word. Left out on purpose:
  *   hilight-analyser-timings            how long this device took to start an analyser
  *   hilight-analysers-converted         see below
  *   hilight-book-text-lengths           measured again from the book (see text-lengths.ts)
@@ -359,6 +380,15 @@ const SETTINGS: Setting[] = [
     },
   },
   {
+    name: 'practicePhraseWordCards',
+    key: PHRASE_WORD_CARDS_KEY,
+    format: 'text',
+    clean: (v) => (v === 'none' ? v : typeof v === 'string' && cleanKinds(v) ? kindsText(cleanKinds(v)!) : undefined),
+    apply: (v) => {
+      phraseWordCards.value = v === 'none' ? [] : (cleanKinds(v) ?? []);
+    },
+  },
+  {
     name: 'language',
     key: 'hilight-lang',
     format: 'text',
@@ -417,13 +447,30 @@ export async function makeBackup(): Promise<Backup> {
   const phraseRows = (await storedPhrases().catch(() => [])).filter((row) => !codes.has(row.language));
   await Promise.all([...codes].map((code) => phraseStore.load(code)));
   for (const code of codes) phraseRows.push(...phraseStore.exportRows(code));
-  return { app: 'hilight', backup: 1, created: new Date().toISOString(), words, phrases: phraseRows, lookups: storedLookups(), practice: storedPractice(), settings };
+  // And for notes.
+  const noteRows = (await storedNotes().catch(() => [])).filter((row) => !codes.has(row.language));
+  await Promise.all([...codes].map((code) => notes.load(code)));
+  for (const code of codes) noteRows.push(...notes.exportRows(code));
+  return {
+    app: 'hilight',
+    backup: 1,
+    created: new Date().toISOString(),
+    words,
+    phrases: phraseRows,
+    notes: noteRows,
+    lookups: storedLookups(),
+    practice: storedPractice(),
+    phraseWordPractice: storedPhraseWordPractice(),
+    settings,
+  };
 }
 
 /**
  * Put a parsed file back: words are merged (a restored level replaces the
  * stored one for the same word, other words stay), phrases likewise (a restored
- * phrase replaces the stored one with the same words), corrections and the
+ * phrase replaces the stored one with the same words, its note joined to the
+ * stored one's), notes on words are joined to the notes here (both texts kept
+ * when they differ), corrections and the
  * books' languages and reading places are merged likewise (see their
  * `merge`), last lookups and practice records are merged word by word and the
  * newer one stays (see backup-records.ts), each other setting present in the file replaces the stored one,
@@ -431,7 +478,7 @@ export async function makeBackup(): Promise<Backup> {
  */
 export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
   if (Array.isArray(data)) {
-    return { kind: 'words', ...(await importWords(data)), phrases: 0, lookups: 0, practice: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false };
+    return { kind: 'words', ...(await importWords(data)), phrases: 0, notes: 0, lookups: 0, practice: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false };
   }
   if (!isObject(data) || data.app !== 'hilight' || typeof data.backup !== 'number') throw new BackupError(NOT_A_BACKUP);
   if (data.backup !== 1) throw new BackupError('That backup was made by a newer or incompatible version of HiLight.');
@@ -442,9 +489,11 @@ export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
     ...(await importWords(Array.isArray(data.words) ? data.words : [])),
     // A file made before phrases existed has no field: nothing to merge.
     phrases: await phraseStore.importRows(Array.isArray(data.phrases) ? data.phrases : []),
+    // Notes are joined to the notes here: a word with a different note keeps both texts.
+    notes: await notes.importRows(Array.isArray(data.notes) ? inKnownLanguage(data.notes) : []),
     // Likewise for what was kept later: a file without the field has nothing to merge.
     lookups: mergeLookups(cleanLookups(data.lookups, isLanguage)),
-    practice: mergePractice(cleanPractice(data.practice, isLanguage)),
+    practice: mergePractice(cleanPractice(data.practice, isLanguage)) + mergePhraseWordPractice(cleanPractice(data.phraseWordPractice, isLanguage)),
     corrections: 0,
     settings: 0,
     reload: false,
@@ -494,6 +543,7 @@ export function describeRestore(summary: RestoreSummary): string {
   const parts: string[] = [];
   if (summary.words > 0) parts.push(`${plural(summary.words, 'word')} in ${plural(summary.languages, 'language')}`);
   if (summary.phrases > 0) parts.push(plural(summary.phrases, 'phrase'));
+  if (summary.notes) parts.push(plural(summary.notes, 'note'));
   if (summary.lookups > 0) parts.push(plural(summary.lookups, 'lookup'));
   if (summary.practice > 0) parts.push(plural(summary.practice, 'practice record'));
   if (summary.corrections > 0) parts.push(plural(summary.corrections, 'correction'));

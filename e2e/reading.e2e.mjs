@@ -499,3 +499,94 @@ export async function placeKeptAfterAReloadWhenTheTextReflowsLate(ctx) {
   await new Promise((resolve) => setTimeout(resolve, 300));
   assert.notEqual(await first(), before, 'without the hold, the same reflow shows other lines');
 }
+
+/** The scroller's offset and range, the first word on screen, and whether the bottom row of chapter buttons is on screen. */
+function endState(page) {
+  return page.evaluate(() => {
+    const h = window.__e2e;
+    const s = h.scroller();
+    const root = document.querySelector('.epub-scroller > div')?.shadowRoot;
+    const row = root?.querySelector('.hl-banner-row-end');
+    const box = s.getBoundingClientRect();
+    const r = row?.getBoundingClientRect();
+    return {
+      offset: Math.round(s.scrollTop),
+      range: Math.round(s.scrollHeight - s.clientHeight),
+      first: h.words().indexOf(h.firstVisible()),
+      rowShown: !!r && !row.hidden && r.height > 0 && r.top >= box.top && r.bottom <= box.bottom + 1,
+    };
+  });
+}
+
+/** Tap one of the chapter buttons in the book's shadow root. */
+async function tapBanner(page, selector) {
+  const rect = await page.waitFor(
+    (sel) => {
+      const b = document.querySelector('.epub-scroller > div')?.shadowRoot?.querySelector(`${sel}:not([hidden])`);
+      return b ? window.__e2e.rect(b) : null;
+    },
+    { message: `the button ${selector}` },
+    selector,
+  );
+  await page.click(rect.x, rect.y);
+}
+
+/**
+ * Reloaded at the very end of a chapter (the bottom row "Next chapter →" on
+ * screen), the page comes back at the end, with the row on screen: the row's
+ * room is there when the saved fraction is turned back into an offset. With
+ * the browser's scroll anchoring as Chrome has it, and turned off as in Safari.
+ */
+async function endOfChapterKeptAfterAReload(ctx, anchoring) {
+  const page = await ctx.newPage();
+  if (!anchoring) {
+    await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '.epub-scroller { overflow-anchor: none !important }'; document.head.append(s); });`,
+    });
+  }
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => document.querySelector('.epub-scroller > div')?.shadowRoot?.querySelector('.hl-end-banner:not([hidden])'), { message: 'the Next chapter button' });
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight;
+  });
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  const before = await endState(page);
+  assert.equal(before.offset, before.range, 'scrolled to the very end');
+  assert.ok(before.rowShown, 'the bottom row is on screen before the reload');
+  await page.reload();
+  await page.waitForBook();
+  await page.waitFor(() => document.querySelector('.epub-scroller > div')?.shadowRoot?.querySelector('.hl-end-banner:not([hidden])'), { message: 'the Next chapter button after the reload' });
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  const after = await endState(page);
+  assert.deepEqual(after, before, 'the end of the chapter is shown as before the reload');
+  // A late reflow (a web font arriving, as on a phone; here the line spacing) keeps the end in view, not the first word on screen.
+  await page.evaluate(() => window.__e2e.scroller().style.setProperty('--hl-line-factor', '1.4'));
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  const reflowed = await endState(page);
+  assert.equal(reflowed.offset, reflowed.range, `still at the end after a late reflow (${reflowed.range - reflowed.offset} px short)`);
+  assert.ok(reflowed.rowShown, 'the bottom row is still on screen after a late reflow');
+  await page.evaluate(() => window.__e2e.scroller().style.removeProperty('--hl-line-factor'));
+  await new Promise((resolve) => setTimeout(resolve, 3200));
+  // Back into this chapter from the next one lands at its end too, with the row on screen.
+  await page.evaluate(() => window.__e2e.scroller().scrollTop = 0);
+  await tapBanner(page, '.hl-start-next');
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words('sombrero').length > 0, { message: 'the next chapter' });
+  await page.evaluate(() => window.__e2e.scroller().scrollTop = 0);
+  await tapBanner(page, '.hl-start-banner');
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words('sombrero').length === 0, { message: 'back in the first chapter' });
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  const back = await endState(page);
+  assert.equal(back.offset, back.range, 'stepping back lands at the end of the chapter');
+  assert.ok(back.rowShown, 'with the bottom row on screen');
+}
+
+export async function endOfChapterKeptAfterAReloadWithScrollAnchoring(ctx) {
+  await endOfChapterKeptAfterAReload(ctx, true);
+}
+
+export async function endOfChapterKeptAfterAReloadWithoutScrollAnchoring(ctx) {
+  await endOfChapterKeptAfterAReload(ctx, false);
+}

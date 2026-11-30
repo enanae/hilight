@@ -11,7 +11,7 @@ import { displayLevel } from '../../levels/config';
 import { peekDefinition } from '../../dictionary/definition-memory';
 import { limiter } from '../../dictionary/limit';
 import { lookupWord } from '../../dictionary/lookup';
-import { phraseId, phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
+import { phraseId, phraseStore, phrasesVersion, setPhraseNote, type SavedPhrase } from '../../phrases/store';
 import { backToPhrase, phrase as phraseSignal, piecesOf, viewPhraseWord, type Phrase, type PhraseLimit } from '../../phrases/selection';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { normalizeWord } from '../../text/tokenizer';
@@ -31,6 +31,7 @@ import { Icon } from './Icon';
 import { StateLine } from './StateLine';
 import { StatusChoice } from './StatusChoice';
 import { PhraseTranslation } from './PhraseTranslation';
+import { NoteField } from './NoteField';
 
 /** Lines shown before "N more words". */
 const SHOWN_LINES = 8;
@@ -101,6 +102,8 @@ export function PhraseSheet({
             onTranslated={(text) => (translation.current = text)}
           />
         )}
+        {/* The note on a saved phrase, kept in its row; a phrase not saved has none. */}
+        {!single && <PhraseNote phrase={phrase} onResize={onResize} />}
         {!saved && !single && (
           <PhraseWords key={phrase.words.map((w) => w.dataset.word).join(' ')} words={phrase.words} onResize={onResize} aside={aside} />
         )}
@@ -175,6 +178,37 @@ function useAside(phrase: Phrase): Aside | null {
 }
 
 /**
+ * The id whose status and note the sheet shows. A chunk shows a saved phrase
+ * whose words may be another inflection of the ones on the page; once that is
+ * forgotten, the status is the page's words' own.
+ */
+function statusId(phrase: Phrase, lang: string): string {
+  const pageId = phraseId(phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean));
+  return phrase.saved?.id ?? (phrase.savedId && phraseStore.get(lang, phrase.savedId) ? phrase.savedId : pageId);
+}
+
+/** The note on the phrase, once it is saved (NoteField.tsx); a note removed offers its undo in the state line. */
+function PhraseNote({ phrase, onResize }: { phrase: Phrase; onResize(): void }) {
+  phrasesVersion.value;
+  const lang = phrase.saved?.language ?? language.value;
+  const id = statusId(phrase, lang);
+  const row = phraseStore.get(lang, id);
+  if (!row) return null;
+  return (
+    <NoteField
+      text={row.note ?? null}
+      resetKey={phrase.anchorRect}
+      onResize={onResize}
+      onSave={(text) =>
+        void setPhraseNote(phraseStore, lang, id, text).then((before) => {
+          if (before && !text.trim()) offerUndo('Note removed', () => setPhraseNote(phraseStore, lang, id, before));
+        })
+      }
+    />
+  );
+}
+
+/**
  * The phrase's status, as a word's in its popup. A level other than Unknown
  * saves the phrase (its words keep their own statuses); Unknown forgets it.
  * The undo shows in the sheet's state line (popup-undo.ts), not as a toast.
@@ -187,10 +221,7 @@ function PhraseStatus({ phrase, translation, aside, onResize }: { phrase: Phrase
     void phraseStore.load(lang).then(() => setReady(true));
   }, [lang]);
   useLayoutEffect(onResize, [ready]);
-  // A chunk shows a saved phrase whose words may be another inflection of the ones on the page; once that is
-  // forgotten, the status is the page's words' own.
-  const pageId = phraseId(phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean));
-  const id = phrase.saved?.id ?? (phrase.savedId && phraseStore.get(lang, phrase.savedId) ? phrase.savedId : pageId);
+  const id = statusId(phrase, lang);
   const current = phraseStore.get(lang, id);
   if (!ready) return null;
 

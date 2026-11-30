@@ -16,14 +16,16 @@
  * the language opens) is one more source, read in place and never copied into
  * the lemma cache. When a word has several dictionary forms, the one it
  * follows is chosen in this order (the reader's own correction, rule (a), is
- * applied before: the corrected word is the one asked about):
+ * applied before: the corrected word is the one asked about). A word whose
+ * table lists the word itself first is a dictionary form in its own right
+ * (Spanish "la", "una", "casa", "como"): it is itself, and nothing below moves
+ * it, so a level on "ella" never tints the article "la". For any other word:
  *  (b) a candidate the reader has given a level (see useLevels), the one
  *      further along when several have, the first in the table's order on a tie;
  *  (c) what a lookup of this very word gave (the lemma cache, or this session's lookups);
- *  (d) the table's own first candidate, which is the word itself when the
- *      word is a dictionary form in its own right (the tables list a form's own
- *      entry first; for Norwegian the Wiktionary table comes before the word
- *      bank's, see public/forms/index.json).
+ *  (d) the table's own first candidate (for Norwegian the Wiktionary table
+ *      comes before the word bank's, see public/forms/index.json, so the first
+ *      candidate is the Wiktionary table's where it knows the word).
  * A word the table does not know is itself. The candidates of (b) are the
  * table's (without the word itself) and the lookup's answer. The choice is
  * made again whenever it is asked for, so a word whose choice came from (b) or
@@ -170,6 +172,10 @@ export function createFormStore({
     const looked = forms.get(language)?.get(word);
     const answer = tableAnswer(language, word);
     if (!answer) return looked ?? word;
+    // A headword of its own ("la", "una", "casa": the table lists the word's own entry first) is itself: no level
+    // given to another candidate ("ella", "uno") and no lookup moves it. "Status follows" still offers the others.
+    const first = answer.candidates[0];
+    if (first !== undefined && first === answer.self) return answer.genitive ? answer.self : word;
     const others = answer.candidates.filter((c) => c !== answer.self && c !== word);
     if (looked !== undefined && !others.includes(looked)) others.push(looked);
     // (b) a candidate the reader has given a level, the one further along.
@@ -186,9 +192,8 @@ export function createFormStore({
     // (c) what a lookup of this word gave.
     if (looked !== undefined) return looked;
     if (itself.get(language)?.has(word)) return word;
-    // (d) the table's first candidate; the word itself (for a genitive, its stem) when that is the first.
-    const first = answer.candidates[0];
-    return first === undefined || first === answer.self ? (answer.genitive ? answer.self : word) : first;
+    // (d) the table's first candidate.
+    return first ?? word;
   }
 
   function formOf(language: string, word: string): string {

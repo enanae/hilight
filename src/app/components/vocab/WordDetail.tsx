@@ -1,4 +1,4 @@
-/** The detail under a word row: definition, examples from the book, and a re-fetch button. */
+/** The detail under a word row: the reader's note, the definition, examples from the book, and a re-fetch button. */
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -21,6 +21,8 @@ interface Props {
   hasLemma: boolean;
   /** Called with a newly resolved dictionary form (null: Wiktionary has no entry). */
   onLemma: (word: string, lemma: string | null) => void;
+  /** The reader's note on the word, or null. */
+  note?: string | null;
 }
 
 /** The word's cached entry if this session has it in memory, so that it shows without placeholders. */
@@ -29,7 +31,7 @@ function peeked(language: string, word: string): LookupResult | null {
   return entry ? { ok: true, entry } : null;
 }
 
-export function WordDetail({ language, word, book, hasLemma, onLemma }: Props): JSX.Element {
+export function WordDetail({ language, word, book, hasLemma, onLemma, note = null }: Props): JSX.Element {
   const [result, setResult] = useState<LookupResult | null>(() => peeked(language, word));
   const [examples, setExamples] = useState<string[] | null>(null);
   // Each Re-fetch increments this; a positive value bypasses the caches.
@@ -63,6 +65,14 @@ export function WordDetail({ language, word, book, hasLemma, onLemma }: Props): 
 
   return (
     <div class="vb-word-detail">
+      {note && (
+        <div class="vb-detail-note">
+          <span class="vb-detail-note-label">Note</span>
+          <span class="vb-note-text" dir="auto">
+            {note}
+          </span>
+        </div>
+      )}
       {result === null ? (
         <DefinitionPlaceholder />
       ) : result.ok ? (

@@ -9,6 +9,8 @@ import { loadVocabulary, reader, restoreLastBook, saveReadingPosition } from './
 import { expectLastBook } from './app/opening';
 // Registers the reader's word corrections before any text is split.
 import './app/corrections';
+// A note follows a dictionary form given by hand.
+import './app/note-corrections';
 import { preloadLazyParts } from './app/lazy';
 import { keepStoredData } from './app/persist';
 import { registerServiceWorker } from './app/service-worker';

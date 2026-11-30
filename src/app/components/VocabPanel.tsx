@@ -26,6 +26,8 @@ import { PhraseList } from './vocab/PhraseList';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { forms } from '../../phrases/forms';
 import { openSavedPhrase } from '../../phrases/selection';
+import { notes } from '../../notes/notes';
+import { notesVersion } from '../../notes/store';
 
 /** Groups rendered at first and added by each "Show more". */
 const PAGE = 300;
@@ -178,6 +180,14 @@ export function VocabPanel(): JSX.Element {
     return () => controller.abort();
   }, [open, lang]);
 
+  // Notes on words: listed with the saved words (a word needs no level to have one), and found by the search.
+  const noteVer = notesVersion.value;
+  useEffect(() => {
+    if (open) void notes.load(lang).then(() => notesVersion.value++);
+  }, [open, lang]);
+  const noteQuery = search.trim().toLowerCase();
+  const noteMatches = (word: string) => noteQuery !== '' && (notes.get(lang, word)?.toLowerCase().includes(noteQuery) ?? false);
+
   // Names are not vocabulary: the book scan leaves them out, and saved words that are names are not listed.
   const names = correctionsOf(lang).names;
   // As in CorrectionSettings, which offers the search.
@@ -187,13 +197,19 @@ export function VocabPanel(): JSX.Element {
       // A pinned word set back to unknown is no longer saved, but stays listed.
       const saved = vocabulary.saved(lang);
       const listed = new Set(saved.map((w) => w.word));
-      const all = [...saved, ...[...pinned].filter((word) => !listed.has(word)).map((word) => ({ word, level: vocabulary.level(lang, word) }))];
+      const extra = [...pinned, ...notes.list(lang).map((row) => row.word)];
+      const all = [...saved];
+      for (const word of extra) {
+        if (listed.has(word)) continue;
+        listed.add(word);
+        all.push({ word, level: vocabulary.level(lang, word) });
+      }
       if (names.length === 0) return all;
       const nameSet = new Set(names);
       return all.filter((w) => !nameSet.has(w.word));
     }
     return bookWords ? Array.from(bookWords.keys(), (word) => ({ word, level: vocabulary.level(lang, word) })) : [];
-  }, [bookMode, bookWords, lang, version, pinned, names]);
+  }, [bookMode, bookWords, lang, version, pinned, names, noteVer]);
 
   // Saved phrases of this language, newest first (loaded when the panel opens).
   const phraseVer = phrasesVersion.value;
@@ -202,7 +218,7 @@ export function VocabPanel(): JSX.Element {
   }, [open, lang]);
   const phraseQuery = search.trim().toLowerCase();
   const phraseMatches = (p: SavedPhrase) =>
-    !phraseQuery || [p.text, p.translation, p.sentence].some((t) => t?.toLowerCase().includes(phraseQuery));
+    !phraseQuery || [p.text, p.translation, p.sentence, p.note].some((t) => t?.toLowerCase().includes(phraseQuery));
   const savedPhrases = useMemo(() => phraseStore.list(lang), [lang, phraseVer]);
   const visiblePhrases = useMemo(
     () => savedPhrases.filter((p) => (filter === 'all' || displayLevel(config, p.level) === filter) && phraseMatches(p)),
@@ -224,9 +240,9 @@ export function VocabPanel(): JSX.Element {
   const visible = useMemo(
     () =>
       words.filter(
-        (w) => (filter === 'all' || displayLevel(config, w.level) === filter || pinned.has(w.word)) && (!query || w.word.includes(query)),
+        (w) => (filter === 'all' || displayLevel(config, w.level) === filter || pinned.has(w.word)) && (!query || w.word.includes(query) || noteMatches(w.word)),
       ),
-    [words, filter, query, pinned, config],
+    [words, filter, query, noteQuery, pinned, config, noteVer],
   );
   // The number under each status filter: the words that match the search with that status, each word once
   // however many of its forms are listed (forms share their dictionary form's level, vocabulary.ts).
@@ -234,7 +250,7 @@ export function VocabPanel(): JSX.Element {
     const tally = new Map<Level, number>();
     const counted = new Set<string>();
     for (const w of words) {
-      if (query && !w.word.includes(query)) continue;
+      if (query && !w.word.includes(query) && !noteMatches(w.word)) continue;
       const key = vocabulary.levelWord(lang, w.word);
       if (counted.has(key)) continue;
       counted.add(key);
@@ -242,7 +258,7 @@ export function VocabPanel(): JSX.Element {
       tally.set(shown, (tally.get(shown) ?? 0) + 1);
     }
     return tally;
-  }, [words, query, config, lang]);
+  }, [words, query, noteQuery, config, lang, noteVer]);
   // A filter for a level that was removed falls back to All.
   useEffect(() => {
     if (filter !== 'all' && !config.some((level) => level.id === filter)) setFilter('all');
@@ -496,8 +512,9 @@ export function VocabPanel(): JSX.Element {
               onExpand={(word) => setExpanded(expanded === word ? null : word)}
               onCycle={cycle}
               onMark={markGroup}
+              hasNote={(word) => notes.get(lang, word) !== null}
               detail={(word) => (
-                <WordDetail language={lang} word={word} book={book} hasLemma={lemmas.has(word)} onLemma={rememberLemma} />
+                <WordDetail language={lang} word={word} book={book} hasLemma={lemmas.has(word)} onLemma={rememberLemma} note={notes.get(lang, word)} />
               )}
             />
             {groups.length > limit && (

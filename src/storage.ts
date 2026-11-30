@@ -12,9 +12,10 @@
  * full: a localStorage write was refused for want of space.
  * words-not-saved: a change to saved words could not be written.
  * phrases-not-saved: a change to saved phrases could not be written.
+ * notes-not-saved: a change to notes on words could not be written.
  * blocked: another tab holds an older version of the database open.
  */
-export type StorageProblem = 'unavailable' | 'full' | 'words-not-saved' | 'phrases-not-saved' | 'blocked';
+export type StorageProblem = 'unavailable' | 'full' | 'words-not-saved' | 'phrases-not-saved' | 'notes-not-saved' | 'blocked';
 
 const reported = new Set<StorageProblem>();
 const listeners = new Set<(problem: StorageProblem) => void>();

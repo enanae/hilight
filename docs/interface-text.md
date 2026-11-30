@@ -2286,6 +2286,29 @@ Removed: the "Underline unknown words" switch in Settings and its hint ("When of
 
 Stale, for the writer: Help's "Slide along the line from a word" still says a phrase is translated; "Whole sentence" in the popup's menu is not mentioned in Help's touch section.
 
+### Notes; words in phrases (2026-11-30)
+
+Placeholders from the build; none of this wording is final.
+
+| Text | Job |
+|---|---|
+| Add a note / Note / Your note / Save / Cancel / Edit note | The note in the definition popup and the phrase sheet ("Your note" is the field's placeholder). |
+| Note removed | State line with Undo after saving an empty note. |
+| Could not save your notes—download a backup in Vocabulary before closing this tab. | Message when the browser refuses to store a note. |
+| Note / Has a note | In a word's detail in the vocabulary panel; tooltip and screen-reader text of the note icon on a row. |
+| {n} notes / 1 note | Part of the restore notice. |
+| Saved words / Words in phrases | The two kinds of session on the practice start screen. |
+| Cards for the words you do not know yet, inside the phrases you saved. | Under "Words in phrases". |
+| No kind of card is on. Choose them in Practice settings. | When all three card kinds are switched off. |
+| Which word is missing? | Gap card. |
+| What does "{word}" mean here? / The phrase / {word} in the dictionary / Looking up… | Meaning-in-place card, front and back. |
+| What does "{word}" mean in each? / No translation was saved with this phrase. | Side-by-side card. |
+| This card's phrase is no longer saved. | A card whose phrase was removed meanwhile. |
+| Words in phrases: gap. Hint: A saved phrase with one word left out, its translation as the hint. | Settings, Practice. |
+| Words in phrases: meaning. Hint: A saved phrase with the word marked: what it means there. | Settings, Practice. |
+| Words in phrases: side by side. Hint: All your saved phrases with the word, for a word in two or more. | Settings, Practice. |
+| Session done. {N words / N phrases / N words and M phrases / N cards}, K known, M missed. | End of a session (was always "N words"). |
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

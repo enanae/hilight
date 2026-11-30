@@ -140,9 +140,10 @@ describe('choosing between dictionary forms', () => {
     expect(store.formOf('es', 'fue')).toBe('ir');
     store.learn('es', 'fue', 'ser');
     expect(store.formOf('es', 'fue')).toBe('ser');
+    // A headword of its own ("casa" is the table's first candidate for itself) is not moved by a lookup.
     expect(store.formOf('es', 'casa')).toBe('casa');
     store.learn('es', 'casa', 'casar');
-    expect(store.formOf('es', 'casa')).toBe('casar');
+    expect(store.formOf('es', 'casa')).toBe('casa');
   });
 
   it('(d) takes the table\'s first candidate: the word itself when it is a dictionary form in its own right', () => {

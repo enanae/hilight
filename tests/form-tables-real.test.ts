@@ -92,4 +92,36 @@ describe('the real tables', () => {
     console.log('es rows after the first move', rows);
     expect(rows).toEqual({ casa: 2, como: 1, vino: 1, para: 2, ir: 1, poder: 1 });
   });
+
+  it('keep a headword of its own as itself whatever level another candidate has; other forms follow the candidate with a level', () => {
+    const levelled = storeFor({ es: load('es'), nb: load('nb') });
+    const ranks = new Map<string, number>();
+    levelled.useLevels((language, word) => ranks.get(`${language}:${word}`));
+    const report = (language: string, word: string) => `${levelled.formOf(language, word)}  [${levelled.candidates(language, word).join(', ')}]`;
+    console.log('with levels', { la: report('es', 'la'), una: report('es', 'una'), fue: report('es', 'fue'), dragen: report('nb', 'dragen') });
+
+    ranks.set('es:ella', 1);
+    expect(levelled.formOf('es', 'la')).toBe('la');
+    ranks.set('es:uno', 1);
+    expect(levelled.formOf('es', 'una')).toBe('una');
+    ranks.set('es:ser', 1);
+    expect(levelled.formOf('es', 'fue')).toBe('ser');
+    expect(levelled.formOf('es', 'casas')).toBe('casa');
+    expect(levelled.formOf('nb', 'dragen')).toBe('drage');
+    ranks.set('nb:dragen', 2);
+    expect(levelled.formOf('nb', 'dragen')).toBe('drage');
+  });
+
+  it('do not move a saved "la" into a saved "ella" at the first move', async () => {
+    await putWords([
+      { language: 'es', word: 'ella', level: 1 },
+      { language: 'es', word: 'la', level: 2 },
+      { language: 'es', word: 'una', level: 2 },
+      { language: 'es', word: 'uno', level: 1 },
+    ]);
+    const vocab = createVocabulary({ forms: storeFor({ es: load('es') }) });
+    await vocab.load('es');
+    const rows = Object.fromEntries((await getWords('es')).map((r) => [r.word, r.level]));
+    expect(rows).toEqual({ ella: 1, la: 2, una: 2, uno: 1 });
+  });
 });

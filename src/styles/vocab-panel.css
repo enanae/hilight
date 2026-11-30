@@ -625,3 +625,30 @@
     min-height: var(--target-min);
   }
 }
+
+/* A word or phrase with a note (NoteField.tsx): a small icon on its row, the note in the word's detail and under a phrase's translation. */
+.vb-note-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: var(--space-3);
+  color: var(--text-muted);
+}
+.vb-phrase-head .vb-note-mark {
+  margin-inline-start: auto;
+}
+.vb-note-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.vb-detail-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+.vb-detail-note-label {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}

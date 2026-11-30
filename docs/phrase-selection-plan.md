@@ -115,6 +115,16 @@ The owner: "it would be nice if in the definition menu you could add a short not
 
 N.1 does not depend on phrase selection and can be done first.
 
+### Notes: done (2026-11-30)
+
+| Story | State | What was decided |
+|---|---|---|
+| N.1 | Done | A new database `hilight-notes` v1 (`src/notes/db.ts`, one store keyed by language and word); `hilight-vocab` is untouched. `src/notes/store.ts` is built as the phrase store (in memory per language, written through, a failed write kept and reported once as the new storage problem `notes-not-saved`, with the words' and phrases' "download a backup" notice). A note is kept under the word a level follows (`levelForms.formOf`, `src/notes/notes.ts`), so a note written on "mostraba" is kept under "mostrar" and shows on "mostraban". When a word's dictionary form becomes known or changes (the forms' own notice, as for levels in F1, and when a language is read), its note moves to the new form; a note meeting another note there is joined to it on a new line (a text inside the other is kept once). A dictionary form typed in Fix this word moves the note kept under the printed word to that form, and the correction's undo moves it back (`src/app/note-corrections.ts`); a note kept under a form other forms share stays. In the popup (`NoteField.tsx`) the note is in the scrolling part, under the definition and above "Last looked up": "Add a note" when there is none, else "Note", the text and "Edit note"; writing shows a field with Save and Cancel. Enter saves, Shift+Enter is a new line, Escape cancels (and does not close the popup); other keys reach only the field. Leaving the word while writing (Next, a tap on the page) saves what was written. Saving it empty removes the note, with "Note removed" and Undo in the state line. The menu keeps its four rows. On a phone the sheet grows upwards from its bottom edge, so the level row and Previous / Next keep their place while the field opens (browser test); the field is inside the form the popup already scrolls into view when the keyboard takes part of the screen. A note changes no level; a word without a level can have one. The vocabulary panel shows the note at the top of a word's detail. |
+| N.2 | Done | The phrase row's optional `note` (no version change; `cleanPhrase` keeps it, older rows read as before). The sheet shows it under the translation, for a saved phrase only: a phrase not saved has no row to keep it in, so the note appears once a status is chosen. |
+| N.3 | Done | The backup has a `notes` array (word notes; phrase notes are in their rows). A file without it restores as before. Restore merges: a restored note on a word or phrase that has a different note here keeps both texts, joined. The restore notice adds "N notes". The panel's search finds words and phrases by their note's text; a row with a note has a small note icon (words and phrases); a phrase row also shows the note's text. Words that have a note but no level are listed with the saved words. Tests: `tests/notes-store.test.ts`, `tests/notes-store-failure.test.ts`, `tests/notes-backup.test.ts`, browser tests in `e2e/notes.e2e.mjs`. |
+
+Not done in N: the note on a word is not shown on the word in the book (no mark on the page), and the dictionary-form undo moves a note back only within the session that made the correction. On a long entry "Add a note" is below the sheet's default height and is reached by scrolling the definition, as the story places it in the scrolling part.
+
 ## Practising a word inside its phrases (asked for 2026-11-30)
 
 The owner: use the saved phrases that contain a word as their own kind of practice session, so a word that occurs in several saved phrases is practised for what it means in each of them, and not only for what it means in general.
@@ -130,6 +140,18 @@ What this resembles in language teaching, from memory and not checked against so
 | P.5 A session type "Phrases" in practice, with a setting for which of the three cards it uses; the word's own level is not changed by these cards | 2 | |
 
 10 points. Depends on sprint B's store and on C.2 (phrases in practice). Open: which word is blanked when a phrase has several words not yet known (one card per such word, or the reader chooses when saving).
+
+### Practising a word inside its phrases: done (2026-11-30)
+
+| Story | State | What was decided |
+|---|---|---|
+| P.1 | Done | `src/phrases/word-index.ts` builds the index from a dictionary form (the form a level follows) to its places in the saved phrases and their variants; `word-index-live.ts` keeps one per language and builds it again after a phrase is saved, changed, removed or read, or a dictionary form becomes known. |
+| P.2 | Done | `src/practice/phrase-words.ts`. One gap card per phrase and word, for the phrase's content words (not grammar words, `grammar-words.ts`, nor words set aside) that are not known, the less known first (the reader's order of levels), at most three per phrase. The front asks "Which word is missing?" over the phrase with the word blanked, or its sentence when sentences are on and the phrase is found in it; the hint is the translation, or for a phrase saved without one its sentence (blanked too). The back fills the word in and gives its dictionary form where it differs. |
+| P.3 | Done | Only for a phrase saved with a translation. "What does “word” mean here?" over the phrase with the word marked (and its sentence when sentences are on); the back shows "The phrase" with the translation and "word in the dictionary" with its first meanings, beside each other on a wide screen and one under the other on a phone. |
+| P.4 | Done | One card per word found in two or more saved phrases (a variant counts for its phrase), not a grammar word and not known: "What does “word” mean in each?" over every phrase with the word marked; the translations appear under each when turned. |
+| P.5 | Done | The practice start screen has "Saved words" / "Words in phrases" when the language has saved phrases. Settings → Practice has three switches for the kinds (default: gap and side by side; `hilight-practice-phrase-word-cards`). Records under the new key `hilight-practice-phrase-words` (by card: kind, form and phrase id), in the backup as `phraseWordPractice` (merged card by card, the later review wins) with the setting as `practicePhraseWordCards`. These cards change no level and no other record. The session's end now names what was practised: "3 words", "2 phrases", "3 words and 2 phrases", or "5 cards" for words in phrases. Tests: `tests/phrase-words.test.tsx`, the browser test `notes:wordsInPhrasesSessionWithAGapCardAndASideBySideCard`. |
+
+Not done in P: a card's key holds the word's dictionary form, so a word whose form becomes known after its cards were answered gets new cards (the old records stay until their phrase is removed). The level chips of the start screen do not filter these cards. The records of whole-phrase cards (`hilight-practice-phrase-records`) and the "Saved phrases" setting are still not in the backup (from sprint C, unchanged here).
 
 ## A saved expression met again in another shape (asked 2026-11-30)
 

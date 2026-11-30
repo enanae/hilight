@@ -15,6 +15,7 @@ import { isStoredLevel } from '../types';
 import { DatabaseBlockedError } from '../vocab/db';
 import { deletePhrases, getAllPhrases, getPhrases, putPhrases, type PhraseVariant, type SavedPhrase } from './db';
 import { cleanAside } from './aside';
+import { cleanNoteText, joinNotes } from '../notes/store';
 
 export type { PhraseVariant, SavedPhrase } from './db';
 
@@ -47,6 +48,8 @@ export function cleanPhrase(value: unknown): SavedPhrase | null {
   if (notSame.length > 0) clean.notSame = notSame;
   const aside = cleanAside(row.aside, (words as string[]).length);
   if (aside) clean.aside = aside;
+  const note = typeof row.note === 'string' ? cleanNoteText(row.note) : '';
+  if (note) clean.note = note;
   return clean;
 }
 
@@ -75,7 +78,7 @@ export interface PhraseStore {
   put(row: SavedPhrase): Promise<SavedPhrase | null>;
   /** Forget a phrase. Returns what was removed, or null when it was not saved. */
   remove(language: string, id: string): Promise<SavedPhrase | null>;
-  /** Store rows from a backup: a row replaces the stored phrase with its id, others stay. Skips malformed rows. Returns the number stored. */
+  /** Store rows from a backup: a row replaces the stored phrase with its id (its note joined to the stored one), others stay. Skips malformed rows. Returns the number stored. */
   importRows(rows: unknown): Promise<number>;
   /** The rows of a loaded language, as a backup holds them. */
   exportRows(language: string): SavedPhrase[];
@@ -203,7 +206,14 @@ export function createPhraseStore(): PhraseStore {
       }
       let stored = 0;
       for (const [language, group] of byLanguage) {
-        await change(language, group.map((row) => [row.id, row]));
+        // A note on a phrase that has one here is joined to it: both texts are kept when they differ.
+        const here = await phrasesOf(language);
+        const merged = group.map((row): SavedPhrase => {
+          const note = here.get(row.id)?.note;
+          if (!note) return row;
+          return { ...row, note: row.note ? joinNotes(note, row.note) : note };
+        });
+        await change(language, merged.map((row) => [row.id, row]));
         stored += group.length;
       }
       return stored;
@@ -221,6 +231,21 @@ export function createPhraseStore(): PhraseStore {
 }
 
 export const phraseStore: PhraseStore = createPhraseStore();
+
+/** Write a saved phrase's note; empty text removes it. Returns the note it replaced, or null (also when the phrase is not saved). */
+export async function setPhraseNote(store: PhraseStore, language: string, id: string, text: string): Promise<string | null> {
+  await store.load(language);
+  const row = store.get(language, id);
+  if (!row) return null;
+  const previous = row.note ?? null;
+  const note = cleanNoteText(text);
+  if ((note || null) === previous) return previous;
+  const next: SavedPhrase = { ...row };
+  if (note) next.note = note;
+  else delete next.note;
+  await store.put(next);
+  return previous;
+}
 
 /** Changes whenever saved phrases change; read it to re-render on changes. */
 export const phrasesVersion = signal(0);

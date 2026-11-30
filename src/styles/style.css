@@ -2678,6 +2678,58 @@ kbd,
 .hl-popup-name {
   margin-left: calc(-1 * var(--space-4));
 }
+/* The reader's note on a word or a phrase (NoteField.tsx), under the definition or the translation: "Add a note",
+   the note with "Edit note", or the field with Save and Cancel. The links line up with the text, as above. */
+.hl-note {
+  margin-top: var(--space-4);
+}
+.hl-note-label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+}
+.hl-note-text {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hl-note-add,
+.hl-note-edit {
+  margin-left: calc(-1 * var(--space-4));
+}
+.hl-note-add {
+  margin-top: var(--space-2);
+}
+.hl-note-input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: calc(2 * var(--target-min));
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* 16px keeps iOS from zooming in on focus */
+  line-height: 1.4;
+  resize: vertical;
+}
+.hl-note-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.hl-note-input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.hl-note-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
 /* The word's status, under the body (StatusChoice): the popup's full width, 44 px rows. */
 .hl-popup-status {
   margin-top: var(--space-4);
