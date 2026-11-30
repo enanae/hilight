@@ -46,14 +46,24 @@ export interface SavedBook {
   scrollFraction: number;
 }
 
+/** The record under LAST_BOOK: the place, and in records of earlier versions the file too. */
+interface StoredBook {
+  file?: Blob;
+  name: string;
+  sectionIndex: number;
+  scrollFraction: number;
+}
+
 interface LibrarySchema extends DBSchema {
   books: {
     key: string;
-    value: SavedBook;
+    value: StoredBook | ArrayBuffer;
   };
 }
 
 const LAST_BOOK = 'last';
+/** The open book's bytes, apart from its place so that saving the place never rewrites them. */
+const LAST_BOOK_DATA = 'last-data';
 
 /**
  * Lemma rows written before this tag existed may record a failed fetch as
@@ -266,22 +276,53 @@ export async function deleteDefinitionsFrom(sources: readonly string[]): Promise
 
 // ─── Last opened book ────────────────────────────────────────────────
 
+/**
+ * The book is kept as two records: its bytes under LAST_BOOK_DATA, written
+ * once when the book is opened, and its name and place under LAST_BOOK,
+ * rewritten whenever the place changes. Earlier versions kept the File itself
+ * inside the LAST_BOOK record and rewrote it with every change of place;
+ * Safari can lose a stored File rewritten while the page is going away, which
+ * showed as "Could not reopen your last book" after a reload. Such a record is
+ * still read, and moved to the new form the first time it is.
+ */
 export async function saveBook(book: SavedBook): Promise<void> {
-  await (await library()).put('books', book, LAST_BOOK);
+  const bytes = await book.file.arrayBuffer();
+  const tx = (await library()).transaction('books', 'readwrite');
+  void tx.store.put(bytes, LAST_BOOK_DATA);
+  void tx.store.put({ name: book.name, sectionIndex: book.sectionIndex, scrollFraction: book.scrollFraction }, LAST_BOOK);
+  await tx.done;
 }
 
 export async function loadBook(): Promise<SavedBook | null> {
-  return (await (await library()).get('books', LAST_BOOK)) ?? null;
+  const tx = (await library()).transaction('books', 'readonly');
+  const [record, bytes] = await Promise.all([tx.store.get(LAST_BOOK), tx.store.get(LAST_BOOK_DATA)]);
+  await tx.done;
+  if (!record || !('name' in record)) return null;
+  const place = { name: record.name, sectionIndex: record.sectionIndex, scrollFraction: record.scrollFraction };
+  if (bytes && !('name' in bytes)) return { ...place, file: new Blob([bytes], { type: 'application/epub+zip' }) };
+  if (!record.file) return null;
+  // The earlier form. Moved when its file can still be read; returned as it is when not, and the caller reports it.
+  const file = record.file;
+  try {
+    const copy = await file.arrayBuffer();
+    void saveBook({ ...place, file: new Blob([copy], { type: 'application/epub+zip' }) }).catch(() => {});
+    return { ...place, file: new Blob([copy], { type: 'application/epub+zip' }) };
+  } catch {
+    return { ...place, file };
+  }
 }
 
 /** Remember where the reader is in the saved book; does nothing when no book is saved. */
 export async function saveBookPosition(sectionIndex: number, scrollFraction: number): Promise<void> {
   const tx = (await library()).transaction('books', 'readwrite');
   const book = await tx.store.get(LAST_BOOK);
-  if (book) await tx.store.put({ ...book, sectionIndex, scrollFraction }, LAST_BOOK);
+  if (book && 'name' in book) await tx.store.put({ ...book, sectionIndex, scrollFraction }, LAST_BOOK);
   await tx.done;
 }
 
 export async function clearBook(): Promise<void> {
-  await (await library()).delete('books', LAST_BOOK);
+  const tx = (await library()).transaction('books', 'readwrite');
+  void tx.store.delete(LAST_BOOK);
+  void tx.store.delete(LAST_BOOK_DATA);
+  await tx.done;
 }

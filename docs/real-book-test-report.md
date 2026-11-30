@@ -1767,3 +1767,11 @@ B.1 to B.4 done; details in `docs/phrase-selection-plan.md`. Phrases live in a n
 Open: the undo toast is hidden under the sheet (the inline Undo line is what shows); keeping the translation when saving has no browser test (no translator in headless Chrome); a phrase opened from the panel has no word lines and does not scroll the book to it; the pressed Words / Phrases button has low contrast (for the element review); dark theme and desktop width not looked at.
 
 Fixed when the two were put together: the Words / Phrases switch shared the level filter buttons' class, so two placement tests found "Words" pressed; it has its own class now.
+
+## "Could not reopen your last book" after an update (2026-11-30)
+
+The owner sees this message each time the live page is updated, and has to choose the file again. Not reproduced: Chrome reopens the book in every browser test that reloads. The stored record held the chosen File itself, and every save of the reading place read that record and wrote it back whole, File included, also while the page was going away for the reload. Safari keeps a stored File as a file of its own and is known to lose it in such rewrites; this is the suspected cause, not a proven one.
+
+Changed: the book's bytes are stored once, as plain bytes, under their own key (`last-data` in `hilight-library`), and the place under `last` no longer carries the file. A record of the earlier form is still read and is moved to the new form the first time it is read. The database name, version and store are unchanged. If the message still appears after two further updates, the cause is elsewhere and the next step is to show the browser's own error text in the message.
+
+Unchanged and questionable: when the stored book cannot be read, the app deletes it. With bytes stored this way a failed read should no longer happen for a file that opened once.

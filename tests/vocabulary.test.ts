@@ -249,6 +249,36 @@ describe('saved book', () => {
     expect(await loadBook()).toBeNull();
   });
 
+  it('keeps the book\'s bytes apart from its place, and does not rewrite them when the place changes', async () => {
+    await saveBook({ file: new Blob(['epub bytes']), name: 'a.epub', sectionIndex: 0, scrollFraction: 0 });
+    const raw = async () => {
+      await closeDatabases();
+      const db = await openDB('hilight-library', 1);
+      const rows = { last: await db.get('books', 'last'), data: await db.get('books', 'last-data') };
+      db.close();
+      return rows;
+    };
+    const before = await raw();
+    expect(before.last).toEqual({ name: 'a.epub', sectionIndex: 0, scrollFraction: 0 });
+    expect(before.data.byteLength).toBe(10);
+    await saveBookPosition(3, 0.5);
+    const after = await raw();
+    expect(after.last).toEqual({ name: 'a.epub', sectionIndex: 3, scrollFraction: 0.5 });
+    expect(after.data.byteLength).toBe(10);
+    expect(await (await loadBook())!.file.text()).toBe('epub bytes');
+  });
+
+  // The test database does not give a stored Blob back as a Blob, so the move to the new form cannot run here:
+  // this checks that the earlier form is still returned, which is also the path taken when its file cannot be read.
+  it('still returns a book stored by an earlier version (the file inside the record)', async () => {
+    const db = await openDB('hilight-library', 1, { upgrade: (d) => void d.createObjectStore('books') });
+    await db.put('books', { file: new Blob(['old epub']), name: 'old.epub', sectionIndex: 2, scrollFraction: 0.25 }, 'last');
+    db.close();
+    const book = await loadBook();
+    expect(book).toMatchObject({ name: 'old.epub', sectionIndex: 2, scrollFraction: 0.25 });
+    expect(book?.file).toBeTruthy();
+  });
+
   it('ignores a position update when no book is saved', async () => {
     await saveBookPosition(2, 0.1);
     expect(await loadBook()).toBeNull();
