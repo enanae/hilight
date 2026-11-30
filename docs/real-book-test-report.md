@@ -1890,3 +1890,38 @@ Of what is still not found, 1.2 % of running words split into two known words (a
 Decided: ordbank as the base for Bokmål and a small Wiktionary supplement, as two files with their own licences (CC BY 4.0, CC BY-SA 4.0), joined in the browser. A draft notice exists (`~/hilight-data/NOTICE.txt`); it needs a reader who knows licences.
 
 A problem for the order of candidates, found here: ordbank lists "dragen" and "drager" as base words of their own, so with "the form's own entry first" the form "dragen" would follow "dragen" and not "drage", the owner's own example. The order in the app must therefore prefer a base word the reader has already given a level, then the candidate with the larger family of forms, and only then the form itself.
+
+## Planned: three sprints of testing how the app is used, with fixes (requested 2026-11-30)
+
+From the owner: after the planned features, a few sprints of UX and UI testing and of testing how readers behave, each followed by improvements and fixes. They come after the popup rebuild, the second forms sprint, the partial phrase matches and the menus and panels alignment, so that what is tested is the app in the shape it is meant to keep.
+
+Kinds of evidence, and what each can and cannot show: (a) test readers played by agents driving the built app in a phone-sized browser, each with a background and tasks, can show where a first-time reader gets stuck, what they misread and what they never find; they cannot show how a thumb feels or what Safari does. (b) The owner's own use, recorded on the device with their consent, shows what is actually used and how often; one person. (c) A short script the owner, or someone the owner asks, runs on a real phone covers touch, Safari and the on-screen keyboard. (d) Automatic checks (contrast, target sizes, focus order, a screen reader's reading order from the accessibility tree) cover what can be measured.
+
+**Sprint U1: first use and the core loop (13 points)**
+
+| Story | Points | Done when |
+|---|---|---|
+| U1.1 Five test readers again, on the current app at phone size and one on desktop with keyboard only: a beginner in Spanish, an intermediate reader of Norwegian, a reader of Japanese (vertical text), a reader of Arabic (right to left), and one who has never used such an app. Each gets no instructions beyond the start screen, then tasks: open a book, mark words for a page, look one up, go word by word for twenty words, save a phrase, find it again, practise, change a level's look, back up | 5 | Per reader: what they did, where they hesitated or went wrong, what they said they expected. A list of findings ranked by how many readers hit each. |
+| U1.2 Time and taps for the ten most frequent actions, counted from those sessions and from the browser tests, before and after | 2 | A table; the three most expensive actions named. |
+| U1.3 Fix the findings that more than one reader hit, and the cheapest of the rest | 5 | Each fix has a test; the readers who hit it are run again on that task. |
+| U1.4 The texts readers misread go to the writer's list with what was misread | 1 | |
+
+**Sprint U2: reading for a long time (12 points)**
+
+| Story | Points | Done when |
+|---|---|---|
+| U2.1 A use record on the device, off by default, switched on in Settings: counts of actions (taps on words, lookups, levels set, words stepped, phrases saved, practice sessions, panels opened, undo used, errors shown), per day, kept in the browser only, never sent anywhere, with a button to save it as a file and one to delete it | 3 | The owner can read a week of their own use as a small table. |
+| U2.2 Long sessions by test readers: a whole chapter read and marked at the reader's own pace, a return the next day (reload, restored place, due practice), a second book in another language, an update of the app in between | 3 | Findings about tiredness, repetition, things that get in the way the fiftieth time and not the first. |
+| U2.3 Interruptions and mistakes: wrong taps and their undo, a level set by accident, a phrase saved by accident, the wrong book opened, leaving and coming back mid-lookup, the phone rotated, the sheet dragged | 2 | Every mistake has a way back within two taps, or a finding. |
+| U2.4 Fixes from U2.1 to U2.3 | 4 | |
+
+**Sprint U3: everyone and every device (12 points)**
+
+| Story | Points | Done when |
+|---|---|---|
+| U3.1 Measured accessibility: contrast of every text and mark in the three colour schemes, target sizes, focus order and visible focus on every surface, names and roles in the accessibility tree, reading order of the popup and the phrase sheet, reduced motion, 200 % zoom, 320 px width | 3 | A table of failures with file and selector; none left at the level of "cannot be used". |
+| U3.2 A reader using only a screen reader's view (the accessibility tree, no pixels) does the U1.1 tasks | 3 | Findings; the popup and the word-by-word mode can be used without sight, or it is written down exactly where not. |
+| U3.3 A fifteen-minute script for a real phone, written for the owner or someone they ask: touch gestures (tap, hold, slide for a phrase onto the next line, sheet handle, scroll that starts sideways), Safari's Tab behaviour on a Mac, the on-screen keyboard over the note and dictionary-form fields, adding to the home screen, an update with a book open, offline use. Each step says what should happen and has a box for what did | 2 | The script exists as a page in the repo; results are entered in the report when it has been run. |
+| U3.4 Fixes from U3.1 to U3.3 | 4 | |
+
+37 points. After each sprint the findings not fixed are listed with a reason. What these sprints cannot replace: several real people reading for weeks. If the app is shared with others, U2.1's record is the cheapest way to learn from them without collecting anything from them.
