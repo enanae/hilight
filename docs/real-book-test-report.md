@@ -1856,3 +1856,21 @@ Checked and working: every surface closing by Escape, its button or a click outs
 Questions for the owner: (1) after tabbing to Vocab and closing Practice, should Tab stay on the toolbar or go to the words; (2) Tab with the Text sheet open: into the sheet, start the words, or close the sheet; (3) should Contents and Vocabulary close on a click on the text; (4) a click on a word while the More menu is open both closes the menu and changes the word's level; (5) a click on a word inside a link follows the link and never changes its level; (6) two files at once: only the first opens, silently; (7) may Space and Shift+digit repeat on purpose when held; (8) should Escape leave focus mode.
 
 Not tested: real touch, Safari, storage full or refused, two tabs, network loss mid-lookup, screen readers, 320 px width, 200 % zoom, the on-screen keyboard, a real file drop.
+
+## Form tables built from Wiktionary's export: measurements (2026-11-30)
+
+For stories F2.1 and F2.3. Built outside the repo (`~/hilight-data/`, script `build_forms.py`, one pass of about 112 s over the 3.08 GB export, never unpacked). All numbers measured.
+
+| | Base words with forms | Forms | Forms with several base words | Table, gzipped |
+|---|---|---|---|---|
+| Spanish | 90,289 | 1,076,936 | 3.9 % | 1.37 MB |
+| Norwegian Bokmål | 19,952 | 62,474 | 5.1 % | 133 kB |
+| Arabic | 17,171 | 273,542 | 13 % | 709 kB |
+
+The encoding chosen groups forms under their base word as suffix edits; it decodes with a short loop and round-trips exactly. A list of words that have no other form (grammar words such as "og", "ikke") is part of the file and matters: it adds 18 to 23 points of running words.
+
+Coverage on the first 20,000 running words of two of the owner's books (read in place): Spanish novel 94.3 % of running words found; of the 5.7 % not found, 5.5 points are names and 0.2 are other words (invented words, verbs with two attached pronouns). Norwegian textbook 92.3 % found; 2.3 points names, 5.5 points other words: compounds ("maskinlæring"), a genitive ("verdens") and plain gaps ("intelligent", "noder", "utsagn"). Wiktionary alone is not enough for Norwegian; Norsk ordbank (14.6 MB, CC BY 4.0) is recommended as its base, with this table as a supplement. Not downloaded.
+
+Checked lookups: podía, puedo → poder; fue → ir, ser; dio, dieron → dar; cuenta → cuenta, contar; darse → dar; dándole → dar; dárselo absent; dragen, dragene, drager → drage; gikk → gå, gange; større → stor; militærledelsen absent (compound).
+
+For the app: a printed Arabic word must have its vowel marks stripped before the lookup (the table's keys are stripped; `normalizeWord` does not strip). Arabic coverage on a book was not measured. The licence notice is not written. Where the files are hosted is not decided.
