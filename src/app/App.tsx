@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { openBookFile, reader } from './actions';
+import { openBookFiles, reader } from './actions';
 import { opening } from './opening';
 import { DefinitionPopup } from './components/DefinitionPopup';
 import { Header } from './components/Header';
@@ -40,14 +40,33 @@ export function App() {
     return () => document.removeEventListener('keydown', handleKeydown);
   }, []);
 
+  // A file dropped anywhere in the window opens as if chosen. Dragged text and links are not files: left alone.
+  useEffect(() => {
+    const hasFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') === true;
+    const over = (event: DragEvent) => {
+      if (hasFiles(event)) event.preventDefault();
+    };
+    const drop = (event: DragEvent) => {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      openBookFiles([...(event.dataTransfer?.files ?? [])]);
+    };
+    window.addEventListener('dragover', over);
+    window.addEventListener('drop', drop);
+    return () => {
+      window.removeEventListener('dragover', over);
+      window.removeEventListener('drop', drop);
+    };
+  }, []);
+
   /** One file chooser for the start screen and the toolbar's "Open book". */
   const chooseBook = () => fileInput.current?.click();
 
   function onFileChosen(event: Event): void {
     const input = event.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
+    const files = [...(input.files ?? [])];
     input.value = '';
-    if (file) void openBookFile(file);
+    openBookFiles(files);
   }
 
   return (
@@ -63,6 +82,7 @@ export function App() {
         ref={fileInput}
         type="file"
         accept=".epub,application/epub+zip,application/octet-stream"
+        multiple
         hidden
         onChange={onFileChosen}
       />

@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeLanguage, retryDefinition, toggleFocusMode } from '../src/app/actions';
+import { changeLanguage, openBookFiles, retryDefinition, toggleFocusMode } from '../src/app/actions';
 import { App } from '../src/app/App';
 import { SHORTCUTS } from '../src/app/shortcuts';
 import { FONT_SIZE, definition, fontSample, fontSize, justify, language, lineSpacing, modal, panel, showError, showNotice, showUndo, toasts, verticalText } from '../src/app/state';
@@ -21,6 +21,7 @@ vi.mock('../src/app/actions', async () => {
     },
     changeLanguage: vi.fn(async () => {}),
     openBookFile: vi.fn(async () => {}),
+    openBookFiles: vi.fn(),
     closeBook: vi.fn(),
     markChapterKnown: vi.fn(async () => {}),
     toggleFocusMode: vi.fn(),
@@ -67,6 +68,33 @@ describe('App', () => {
     expect(container.querySelector('.upload-area')?.classList.contains('hidden')).toBe(false);
     expect(container.querySelector('.reader-area')?.classList.contains('open')).toBe(false);
     expect(screen.getByRole('link', { name: 'Project Gutenberg' })).toBeTruthy();
+  });
+
+  describe('a file dropped on the window', () => {
+    const drop = (types: string[], files: File[] = []) => {
+      const event = new Event('drop', { bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'dataTransfer', { value: { types, files } });
+      document.body.dispatchEvent(event);
+      return event;
+    };
+
+    it('opens the files, wherever it lands, and keeps the browser from taking the file', () => {
+      render(<App />);
+      const files = [new File(['x'], 'a.epub'), new File(['y'], 'b.epub')];
+      const event = drop(['Files'], files);
+      expect(event.defaultPrevented).toBe(true);
+      expect(openBookFiles).toHaveBeenCalledWith(files);
+    });
+
+    it('leaves dragged text and links alone', () => {
+      vi.mocked(openBookFiles).mockClear();
+      render(<App />);
+      for (const types of [['text/plain'], ['text/uri-list', 'text/plain']]) {
+        const event = drop(types);
+        expect(event.defaultPrevented).toBe(false);
+      }
+      expect(openBookFiles).not.toHaveBeenCalled();
+    });
   });
 
   it('opens the settings dialog from the header, and its stepper sets the text size within its range', async () => {

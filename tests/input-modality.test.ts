@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { focusedByKeyboard } from '../src/app/input-modality';
 
-const key = (name: string) => window.dispatchEvent(new KeyboardEvent('keydown', { key: name }));
+const key = (name: string, target: EventTarget = window) => void target.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true }));
 const pointer = () => window.dispatchEvent(new Event('pointerdown'));
 
 function button(): HTMLButtonElement {
@@ -47,15 +47,38 @@ describe('which control counts as reached from the keyboard', () => {
     expect(focusedByKeyboard(vocab)).toBe(false);
   });
 
-  it('counts the control again when the reader had tabbed to it before opening', () => {
+  it('does not count the control again after the reader tabbed to it and pressed it', () => {
     const vocab = button();
     const inside = button();
     key('Tab');
     vocab.focus();
-    key('Enter');
+    key('Enter', vocab);
     inside.focus();
     expect(focusedByKeyboard(inside)).toBe(false);
     key('Escape');
+    vocab.focus();
+    expect(focusedByKeyboard(vocab)).toBe(false);
+  });
+
+  it('does not count it after Space either', () => {
+    const vocab = button();
+    key('Tab');
+    vocab.focus();
+    key(' ', vocab);
+    vocab.blur();
+    key('Escape');
+    vocab.focus();
+    expect(focusedByKeyboard(vocab)).toBe(false);
+  });
+
+  it('counts the control the reader tabbed to and did not press, also after focus left and came back', () => {
+    const vocab = button();
+    const other = button();
+    key('Tab');
+    vocab.focus();
+    // Enter on another control does not undo it.
+    key('Enter', other);
+    other.focus();
     vocab.focus();
     expect(focusedByKeyboard(vocab)).toBe(true);
   });

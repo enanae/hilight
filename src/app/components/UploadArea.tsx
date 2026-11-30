@@ -2,7 +2,6 @@ import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import { isDefaultLevels, STYLE_WORDS, readerLevels, type LevelConfig } from '../../levels/config';
 import { KNOWN, UNKNOWN, type Level } from '../../types';
-import { openBookFile } from '../actions';
 import { levels, modal, openVocabulary } from '../state';
 import { LevelMark, levelWord } from './LevelMark';
 
@@ -16,26 +15,20 @@ export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): 
   const config = levels.value;
   const middle = readerLevels(config)[0]?.id ?? KNOWN;
 
-  function onDrop(event: DragEvent): void {
-    event.preventDefault();
-    setDragOver(false);
-    const file = event.dataTransfer?.files[0];
-    if (file) void openBookFile(file);
-  }
+  // Only the highlight is the start screen's: the window opens what is dropped (App.tsx).
 
   return (
     <div
       id="upload-area"
       class={`upload-area${hidden ? ' hidden' : ''}${dragOver ? ' drag-over' : ''}`}
       onDragOver={(e) => {
-        e.preventDefault();
-        setDragOver(true);
+        if (e.dataTransfer?.types.includes('Files')) setDragOver(true);
       }}
       onDragLeave={(e) => {
         // Leaving for one of the area's own children is not leaving the area.
         if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) setDragOver(false);
       }}
-      onDrop={onDrop}
+      onDrop={() => setDragOver(false)}
     >
       <div class="upload-content">
         <h2 class="upload-headline">Read books in the language you are learning</h2>
