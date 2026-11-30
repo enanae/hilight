@@ -131,6 +131,20 @@ What this resembles in language teaching, from memory and not checked against so
 
 10 points. Depends on sprint B's store and on C.2 (phrases in practice). Open: which word is blanked when a phrase has several words not yet known (one card per such word, or the reader chooses when saving).
 
+## A saved expression met again in another shape (asked 2026-11-30)
+
+The owner saved "sin darse cuenta" and later read "no se dio cuenta". Nothing on the page says the expression has been met before; only "cuenta" carries its own word level. Sprint C's rule (the same dictionary forms, in the same order, adjacent) does not match: "sin" is absent, and "darse" is one word in the saved phrase while the page has "se" and "dio" apart and in the other order.
+
+What the reader recognises is the core of the expression ("dar(se) cuenta"), not the words saved around it. Proposed, in three parts:
+
+| Story | Points | Done when |
+|---|---|---|
+| V.1 A partial match: two or more content words of a saved phrase (not grammar words) with the same dictionary forms, in the saved order, adjacent or with only grammar words between them. A verb saved with an attached pronoun ("darse") counts as its verb ("dar"), taken from the dictionary's own "reflexive of" link, not from a rule per language | 3 | "dio cuenta" is found from "sin darse cuenta"; "la cuenta" alone is not; the 30,000-word section's timing is printed and stays close to the full-match figure. |
+| V.2 It is drawn more weakly than a full match and differently in shape, since it is a guess: a dotted line in the phrase's level under the matched words, the words keeping their own marks. The popup of either word, and the sheet when the words are selected, says "Like your phrase: sin darse cuenta" with a way to open it | 2 | A reader can tell at a glance: full chunk = the phrase as saved; dotted = part of a saved phrase. |
+| V.3 The reader settles it once: "Same expression" stores this shape as a variant of the saved phrase (its own words and sentence kept with the phrase; from then on it is a full chunk, and it appears under the phrase in the vocabulary panel and in practice as a second example); "Not the same" stops the suggestion for that pair of words | 3 | After "Same expression" on "dio cuenta", "se dieron cuenta" is a full chunk too. Variants are in the backup. |
+
+8 points. After the forms sprints, since the matching uses dictionary forms. Open: whether a reader should also be able to mark, when saving, which words are the expression and which are only its surroundings (tap "sin" to set it aside), which would make V.1 exact for phrases saved that way.
+
 ## Risks
 
 - The gesture. Long-press-then-drag must not fight scrolling or the browser's own text selection; this is why A.1 is five points and has browser tests first.
