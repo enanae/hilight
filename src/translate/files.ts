@@ -197,7 +197,13 @@ export async function fetchFiles(files: ExpectedFile[], onProgress?: (fraction: 
   return result;
 }
 
-const isOffline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
+/**
+ * Whether the browser says the device is offline. Only believed on a page: these downloads run in a worker,
+ * and Safari's workers report `navigator.onLine` as false while the device is online (seen in iOS Safari:
+ * "This device is offline" on a working connection), so in a worker the request is made and its failure
+ * is what counts.
+ */
+const isOffline = (): boolean => typeof document !== 'undefined' && typeof navigator !== 'undefined' && navigator.onLine === false;
 
 async function fetchChecked(file: ExpectedFile, onReceived: (bytes: number) => void, signal?: AbortSignal): Promise<ArrayBuffer> {
   if (isOffline()) throw new TranslationDownloadError('offline', `Download of ${file.url} not started: the device is offline`);
