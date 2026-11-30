@@ -1834,3 +1834,25 @@ The rules are in the section above. Checked: type check clean, 1,212 unit tests,
 - Second frozen sample: `tests/fixtures/stored-format-2.json`.
 
 Open: the popup cannot choose "the word itself" when the dictionary's first line is a form of another word; entries cached earlier offer one dictionary form until fetched again; the lookup history is not moved to the dictionary form; the bottom bar counts occurrences on the page, the vocabulary panel counts words; nothing was tried on the owner's real stored data or in Safari.
+
+## Edge cases: tests and defects (2026-11-30)
+
+68 new browser tests (`e2e/edge-*.e2e.mjs`, on branch `worktree-agent-a06f4c57c6b747c57`, to be merged after the popup rebuild): 58 pass, 10 record a defect. Headless Chrome only, synthetic key repeat and drag events. Restricted to behaviour that does not depend on how levels are stored.
+
+| # | Defect | Likely place |
+|---|---|---|
+| 1 | Holding Space in the word mode marks and moves at every key repeat: 61 words changed by one held key | `handlePopupKey`, `src/app/popup-keys.ts`: no check of `event.repeat` |
+| 2 | Holding Shift+digit does the same (65 words) | the same, digit branch |
+| 3 | Crossing into a chapter with no word to stop at (pictures only, or all known) closes the popup; N and Tab then do nothing | `crossFrom` in `src/reader/reader.ts`, `cross()` in `src/app/word-mode.ts` |
+| 4 | An epub with no text opens to an empty screen with no message | `openBookFile` / `showBook`, `src/app/actions.ts` |
+| 5 | A file dropped while a book is open is not taken by the app (only the start screen handles drops, which says "anywhere on this page") | `UploadArea.tsx` |
+| 6 | K held down shows two "Marked N words as known" messages with two Undo buttons | K in `src/app/shortcuts.ts` |
+| 7 | T, V, ?, F, R pressed with the More menu open leave the menu open behind what they opened | `handleKeydown`, `Toolbar.tsx` |
+| 8 | The Text sheet (opened by a click) and the word mode can be open together | the Tab rule in `shortcuts.ts` |
+| 9 | The owner's case in one variant: Vocab reached with Tab, Practice opened and closed with Escape twice, then Tab goes to More and does not start the words. Opened by mouse or by a letter key, it works | `src/app/input-modality.ts`, by its written rule |
+
+Checked and working: every surface closing by Escape, its button or a click outside, with Tab starting the words afterwards; typing in the search and dictionary-form fields; triple taps, late releases, a held N or plain digit; the word mode at the ends of a book, over empty and number-only chapters, split words, links, footnotes; resize, rotate, text size and theme with a popup open; phrase drags backwards, past the paragraph, over 12 words, across a link or picture; zero-byte, renamed, truncated and empty-zip files; a second book chosen while the first loads; a 20,000-word paragraph; reload and Back/Forward with surfaces open.
+
+Questions for the owner: (1) after tabbing to Vocab and closing Practice, should Tab stay on the toolbar or go to the words; (2) Tab with the Text sheet open: into the sheet, start the words, or close the sheet; (3) should Contents and Vocabulary close on a click on the text; (4) a click on a word while the More menu is open both closes the menu and changes the word's level; (5) a click on a word inside a link follows the link and never changes its level; (6) two files at once: only the first opens, silently; (7) may Space and Shift+digit repeat on purpose when held; (8) should Escape leave focus mode.
+
+Not tested: real touch, Safari, storage full or refused, two tabs, network loss mid-lookup, screen readers, 320 px width, 200 % zoom, the on-screen keyboard, a real file drop.
