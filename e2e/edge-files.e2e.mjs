@@ -1,0 +1,289 @@
+/**
+ * Edge cases: odd files and books, files dropped or chosen in unusual ways,
+ * a second book while the first loads, one huge paragraph, and the page
+ * reloaded or left by the browser's Back and Forward with a surface open.
+ *
+ * Intended behaviour: a file that is not a book gives one message and changes
+ * nothing (the start screen stays, or the book being read stays); a book
+ * with no text says so; the page says a book file can be dropped anywhere on
+ * it; the last book chosen is the one shown and the one restored; a reload
+ * returns to the book at its place with nothing left open.
+ */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { writeEdgeBooks } from './edge-books.mjs';
+import { DESKTOP, PHONE, active, define, openApp, sleep, snap } from './edge-lib.mjs';
+
+export const knownDefects = {
+  droppedFileOnTheReadingScreenIsNotTakenAndTheBrowserMayLeaveTheApp:
+    'The start screen says "drag and drop a book file anywhere on this page", but only #upload-area handles dragover and drop (UploadArea.tsx). With a book open nothing prevents the browser\'s own handling, so a dropped file is opened or downloaded by the browser in place of the app.',
+};
+
+const FILE_INPUT = 'input[type="file"][accept*=".epub"]';
+
+const toasts = (page) =>
+  page.evaluate(() => [...new Set([...document.querySelectorAll('.error-toast, .app > .toast-area > *')].map((e) => e.textContent.trim()).filter(Boolean))]);
+
+async function books(ctx) {
+  return writeEdgeBooks(ctx.tempDir());
+}
+
+/** Files that are not books, on the start screen: one message each, the start screen stays, and a good book opens afterwards. */
+export async function badFilesOnTheStartScreen(ctx) {
+  const files = await books(ctx);
+  const page = await openApp(ctx, DESKTOP, { noBook: true });
+  const problems = [];
+  for (const name of ['zero.epub', 'not-an-epub.epub', 'truncated.epub', 'empty-zip.epub', 'notes.txt']) {
+    await page.setInputFiles(FILE_INPUT, [files[name]]);
+    const shown = await page.waitFor(async () => {
+      const t = [...document.querySelectorAll('.error-toast')].map((e) => e.textContent.trim());
+      return t.length ? t : null;
+    }, { message: `a message for ${name}` }).catch(() => null);
+    if (!shown) problems.push(`${name}: no message`);
+    const s = await page.evaluate(() => ({ start: !document.querySelector('#upload-area.hidden'), reader: document.querySelector('#reader-area.open') !== null, busy: window.__e2e.busy() }));
+    if (!s.start || s.reader || s.busy) problems.push(`${name}: ${JSON.stringify(s)}`);
+    await sleep(300);
+  }
+  assert.deepEqual(problems, []);
+  await page.setInputFiles(FILE_INPUT, [files['one-word.epub']]);
+  await page.waitForBook();
+  assert.equal(await page.evaluate(() => window.__e2e.words().length), 1, 'a good book opens after the bad ones');
+}
+
+/** A bad file chosen while a book is open: a message, and the book stays where it was, readable. */
+export async function badFileWhileReadingKeepsTheBook(ctx) {
+  const files = await books(ctx);
+  const page = await openApp(ctx);
+  await page.evaluate(() => window.__e2e.scroller().scrollTo(0, 600));
+  await sleep(300);
+  const top = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+  const words = await page.evaluate(() => window.__e2e.words().length);
+  for (const name of ['zero.epub', 'not-an-epub.epub', 'truncated.epub']) {
+    await page.setInputFiles(FILE_INPUT, [files[name]]);
+    await page.waitFor(() => document.querySelector('.error-toast'), { message: `a message for ${name}` });
+    await sleep(300);
+  }
+  const s = await page.evaluate(() => ({ words: window.__e2e.words().length, top: window.__e2e.scroller().scrollTop, busy: window.__e2e.busy(), title: document.querySelector('#book-title')?.textContent }));
+  assert.equal(s.words, words, 'the same words are on the page');
+  assert.ok(Math.abs(s.top - top) < 2, `the reading position did not move (${top} -> ${s.top})`);
+  assert.ok(!s.busy, 'not left loading');
+  assert.equal(s.title, 'El reloj de la montaña');
+  await page.key('Tab');
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the book still answers Tab' });
+}
+
+/** Two files chosen at once (the file input takes one): the first opens, the second is ignored, and nothing breaks. */
+export async function twoFilesChosenAtOnce(ctx) {
+  const files = await books(ctx);
+  const page = await openApp(ctx, DESKTOP, { noBook: true });
+  await page.setInputFiles(FILE_INPUT, [files['one-word.epub'], files['no-meta.epub']]);
+  await page.waitForBook();
+  assert.equal(await page.evaluate(() => window.__e2e.words().length), 1, 'the first file');
+  assert.deepEqual(page.errors, []);
+}
+
+/** A file dragged onto the start screen: two files at once open the first; the page does not navigate away. */
+export async function twoFilesDroppedOnTheStartScreen(ctx) {
+  const files = await books(ctx);
+  const page = await openApp(ctx, DESKTOP, { noBook: true });
+  const payload = ['one-word.epub', 'no-meta.epub'].map((n) => readFileSync(files[n]).toString('base64'));
+  const result = await page.evaluate((list) => {
+    const dt = new DataTransfer();
+    list.forEach((b64, i) => dt.items.add(new File([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], `book${i}.epub`)));
+    const area = document.querySelector('#upload-area');
+    const over = new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true });
+    area.dispatchEvent(over);
+    const drop = new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true });
+    area.dispatchEvent(drop);
+    return { overPrevented: over.defaultPrevented, dropPrevented: drop.defaultPrevented };
+  }, payload);
+  assert.deepEqual(result, { overPrevented: true, dropPrevented: true });
+  await page.waitForBook();
+  assert.equal(await page.evaluate(() => window.__e2e.words().length), 1, 'the first dropped book opened');
+}
+
+/** A book file dropped while a book is open: the page takes it (as it says it will), or at least stops the browser opening the file itself. */
+export async function droppedFileOnTheReadingScreenIsNotTakenAndTheBrowserMayLeaveTheApp(ctx) {
+  const files = await books(ctx);
+  const page = await openApp(ctx);
+  const b64 = readFileSync(files['one-word.epub']).toString('base64');
+  const result = await page.evaluate((data) => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], 'dropped.epub'));
+    const target = document.querySelector('.epub-scroller');
+    const over = new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true });
+    target.dispatchEvent(over);
+    const drop = new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true });
+    target.dispatchEvent(drop);
+    return { overPrevented: over.defaultPrevented, dropPrevented: drop.defaultPrevented };
+  }, b64);
+  assert.ok(result.overPrevented && result.dropPrevented, `the page takes the drop (${JSON.stringify(result)}); otherwise the browser opens the file in this tab`);
+}
+
+/** A second book chosen while the first is still loading: the second is the one shown, and the one that comes back after a reload. */
+export async function secondBookChosenWhileTheFirstLoads(ctx) {
+  const files = await books(ctx);
+  const page = await openApp(ctx, DESKTOP, { noBook: true });
+  await page.setInputFiles(FILE_INPUT, [ctx.books.large]);
+  await page.setInputFiles(FILE_INPUT, [files['one-word.epub']]);
+  await page.waitFor(() => window.__e2e.words().length === 1 && !window.__e2e.busy(), { timeout: 20_000, message: 'the second book alone on the page' });
+  await sleep(2500);
+  const title = () => page.evaluate(() => document.querySelector('#book-title')?.textContent);
+  assert.equal(await title(), 'Libro de prueba', 'still the second book once the first had time to finish');
+  assert.equal(await page.evaluate(() => window.__e2e.words().length), 1);
+  await page.reload();
+  await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout: 15_000, message: 'a book restored' });
+  assert.equal(await title(), 'Libro de prueba', 'the reload brings back the second book, not the first');
+}
+
+/** The first chosen is the small book and the second the large one: the large one wins and stays after the small one has long finished. */
+export async function largeBookChosenAfterASmallOne(ctx) {
+  const files = await books(ctx);
+  const page = await openApp(ctx, DESKTOP, { noBook: true });
+  await page.setInputFiles(FILE_INPUT, [files['one-word.epub']]);
+  await page.setInputFiles(FILE_INPUT, [ctx.books.large]);
+  await page.waitFor(() => document.querySelector('#book-title')?.textContent === 'El libro largo' && window.__e2e.words().length > 50 && !window.__e2e.busy(), { timeout: 30_000, message: 'the large book shown' });
+  await sleep(1500);
+  assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'El libro largo');
+}
+
+/** One paragraph of 20,000 words: it opens, Tab starts the mode at once, N walks on, a press in the middle works, and the page does not hang. */
+export async function oneHugeParagraph(ctx) {
+  const files = await books(ctx);
+  const started = Date.now();
+  const page = await openApp(ctx, DESKTOP, { book: files['huge-paragraph.epub'] });
+  ctx.measure('a 20,000-word paragraph: open', Date.now() - started);
+  assert.equal(await page.evaluate(() => window.__e2e.words().length), 20000);
+  const t = Date.now();
+  await page.key('Tab');
+  await page.waitFor(() => window.__e2e.popup() !== null, { timeout: 5000, message: 'Tab starts the mode' });
+  ctx.measure('a 20,000-word paragraph: Tab', Date.now() - t);
+  for (let i = 0; i < 20; i++) await page.key('n');
+  assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the mode is on after 20 steps');
+  await page.key('Escape');
+  // A long press on a word in the middle of the scrolled text.
+  await page.evaluate(() => window.__e2e.scroller().scrollTo(0, window.__e2e.scroller().scrollHeight / 2));
+  await sleep(500);
+  const mid = await page.evaluate(() => {
+    const h = window.__e2e;
+    const span = h.words().find((s) => h.inView(s));
+    const r = h.rect(span);
+    return { x: r.x, y: r.y };
+  });
+  await page.longPress(mid.x, mid.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'a press in the middle opens a definition' });
+  await page.key('K'.toLowerCase());
+  assert.deepEqual(page.errors.filter((e) => !e.includes('Failed to load resource')), []);
+}
+
+/** A book with no title, no language and no contents list opens, with a stand-in title, and its words can be worked. */
+export async function bookWithoutTitleLanguageOrContents(ctx) {
+  const files = await books(ctx);
+  const page = await openApp(ctx, DESKTOP, { book: files['no-meta.epub'] });
+  assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'Untitled');
+  await page.key('Tab');
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'Tab starts the mode' });
+  await page.key('Escape');
+  await page.key('t');
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel opens' });
+  assert.deepEqual(page.errors.filter((e) => !e.includes('Failed to load resource')), []);
+}
+
+// ─── Reload, Back and Forward with each surface open ───────────────────
+
+const OPEN = {
+  help: async (page) => page.key('?'),
+  settings: async (page) => {
+    await page.clickButton('More', { within: '.reader-toolbar' });
+    await page.clickButton('Settings');
+  },
+  contents: async (page) => page.key('t'),
+  vocabulary: async (page) => page.key('v'),
+  text: async (page) => page.clickButton('Text', { within: '.reader-toolbar' }),
+  more: async (page) => page.clickButton('More', { within: '.reader-toolbar' }),
+  definition: async (page) => define(page, 'casa', 1),
+  phrase: async (page) => {
+    await define(page, 'casa', 1);
+    await page.key('ArrowRight', { shift: true });
+    await page.waitFor(() => /^Phrase: /.test(window.__e2e.popup()?.getAttribute('aria-label') ?? ''), { message: 'phrase' });
+  },
+  practice: async (page) => {
+    await page.key('v');
+    await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'vocabulary' });
+    await sleep(400);
+    await page.clickButton('Practice', { within: '#vocab-panel' });
+    await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'practice' });
+  },
+};
+
+/** Reload with each surface open: the book comes back at its place with nothing open, and Tab starts the words. */
+export async function reloadWithEachSurfaceOpen(ctx) {
+  const page = await openApp(ctx);
+  const problems = [];
+  for (const [name, open] of Object.entries(OPEN)) {
+    await page.evaluate(() => window.__e2e.scroller().scrollTo(0, 400));
+    await sleep(300);
+    await open(page);
+    // The reading position is kept a second after scrolling stops, and when the page is left.
+    await sleep(1500);
+    const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+    await page.reload();
+    try {
+      await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout: 10_000, message: 'book restored' });
+    } catch (error) {
+      problems.push(`${name}: ${error.message}`);
+      break;
+    }
+    await sleep(300);
+    const s = await snap(page);
+    if (s.toc || s.vocab || s.text || s.menu || s.dialog || s.popup) problems.push(`${name}: something is open after the reload: ${JSON.stringify(s)}`);
+    const after = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+    if (Math.abs(after - before) > 40) problems.push(`${name}: position ${before} -> ${after}`);
+    await page.key('Tab');
+    const started = await page.waitFor(() => window.__e2e.popup() !== null, { timeout: 3000 }).catch(() => false);
+    if (!started) problems.push(`${name}: Tab did not start the words after the reload (focus ${await active(page)})`);
+    await page.key('Escape');
+  }
+  assert.deepEqual(problems, []);
+}
+
+/** Leave the app with Back and come Forward with a surface open: the book is there, not the start screen, and nothing is stuck half open. */
+export async function backAndForwardWithASurfaceOpen(ctx) {
+  const problems = [];
+  for (const name of ['help', 'vocabulary', 'definition', 'text']) {
+    const page = await openApp(ctx);
+    await OPEN[name](page);
+    await sleep(500);
+    await page.evaluate(() => setTimeout(() => history.back(), 0));
+    await page.waitFor(() => location.href === 'about:blank', { timeout: 8000, message: 'left the app' }).catch(() => problems.push(`${name}: Back did not leave the app`));
+    await page.session.send('Runtime.evaluate', { expression: 'history.forward()' }).catch(() => {});
+    await sleep(500);
+    try {
+      await page.waitFor(() => location.href.includes('/hilight/') && window.__e2e && window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout: 12_000, message: 'back in the app with the book' });
+    } catch (error) {
+      problems.push(`${name}: ${error.message}`);
+      continue;
+    }
+    const s = await snap(page);
+    if (!s.bookOpen) problems.push(`${name}: the book is not open`);
+    if (s.dialog && name !== 'help') problems.push(`${name}: a dialog came back: ${s.dialog}`);
+    // Whether the page was restored whole (back-forward cache) or reloaded, a key must still do something sensible.
+    await page.key('Escape');
+    await page.key('Escape');
+    await page.key('Tab');
+    const ok = await page.waitFor(() => window.__e2e.popup() !== null, { timeout: 3000 }).catch(() => false);
+    if (!ok) problems.push(`${name}: Tab does not start the words after Forward (focus ${await active(page)})`);
+  }
+  assert.deepEqual(problems, []);
+}
+
+/** The app opened on a phone, a book opened, the page reloaded three times in a row: the same book each time and no duplicate reader. */
+export async function repeatedReloads(ctx) {
+  const page = await openApp(ctx, PHONE);
+  for (let i = 0; i < 3; i++) {
+    await page.reload();
+    await page.waitFor(() => window.__e2e.words().length > 0 && !window.__e2e.busy(), { timeout: 10_000, message: 'book restored' });
+    assert.equal(await page.evaluate(() => document.querySelectorAll('.epub-scroller').length), 1, 'one reader');
+  }
+  assert.deepEqual(page.errors.filter((e) => !e.includes('Failed to load resource')), []);
+}
