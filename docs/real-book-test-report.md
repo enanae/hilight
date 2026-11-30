@@ -1777,3 +1777,21 @@ The owner sees this message each time the live page is updated, and has to choos
 Changed: the book's bytes are stored once, as plain bytes, under their own key (`last-data` in `hilight-library`), and the place under `last` no longer carries the file. A record of the earlier form is still read and is moved to the new form the first time it is read. The database name, version and store are unchanged. If the message still appears after two further updates, the cause is elsewhere and the next step is to show the browser's own error text in the message.
 
 Unchanged and questionable: when the stored book cannot be read, the app deletes it. With bytes stored this way a failed read should no longer happen for a file that opened once.
+
+## Functions that exist twice: audit (2026-11-30)
+
+Asked for by the owner, whose example was "Translate sentence" beside selecting a sentence as a phrase. A read-only pass over every function and every way of reaching it. Nine findings; nothing removed yet.
+
+| Finding | What differs | Proposed |
+|---|---|---|
+| The mode is "Word by word" in the popup, shortcut table, bottom bar and Settings, and still "Review" on the toolbar button, in Help and in one Settings hint | Only the name | One name (the writer's); keep the button, the only touch route to "start at the top of the page" |
+| Help's hand-written "Keys" line repeats part of the generated shortcut table and omits several keys | | Remove the line |
+| "Translate sentence" and taking the sentence as a phrase (S) use the same translation route | S stops at 12 words; the phrase text drops opening quotes and final punctuation; S does nothing on a one-word sentence; S has no touch route; only the phrase route can save the sentence | Merge into sentence selection once four things exist: no word cap when a whole sentence is taken, the sentence text with its punctuation, a touch "Whole sentence" control (A.4, never built), a decision on saving very long phrases. Then remove the button |
+| "Underline unknown words" in both the More menu and Settings | | Drop the menu item (the owner asked for this already) |
+| "Stop on every word" in the popup, on A and in Settings; Text sheet and Settings sharing controls; "Find names" from Settings and the vocabulary panel; bottom-bar counts beside toolbar buttons; Tab/Enter beside arrows and N/P | Each pair serves a different situation | Keep |
+
+No setting was found that no longer changes anything. Stale leftovers to delete: styles and comments for a removed language selector in the More menu, an unused `inWordMode` export, a `.help-review` class, and passages of `docs/interface-text.md` that still describe review mode and grade buttons.
+
+## Forms table: research (2026-11-30)
+
+For story F2.3. Read-only; nothing built or downloaded. Recommended: English Wiktionary through the Wiktextract export at kaikki.org (one 2.9 GB file for all languages), one file per language of forms only, built by a script in a separate data repository served by its own GitHub Pages site; definitions as a second optional file later. Estimated 1 to 3.5 MB per language compressed. Wiktionary has about 77,000 Bokmål words against Norsk ordbank's 155,000 base words (CC BY 4.0), so coverage on the owner's Norwegian book is to be measured before choosing the source for Norwegian. Forms with several base words are kept in order. Licence: CC BY-SA, with credit, licence name and share-alike; the drafted notice needs a reader who knows licences. Japanese needs no table.
