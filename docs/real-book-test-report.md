@@ -1925,3 +1925,19 @@ Kinds of evidence, and what each can and cannot show: (a) test readers played by
 | U3.4 Fixes from U3.1 to U3.3 | 4 | |
 
 37 points. After each sprint the findings not fixed are listed with a reason. What these sprints cannot replace: several real people reading for weeks. If the app is shared with others, U2.1's record is the cheapest way to learn from them without collecting anything from them.
+
+## First checks in iOS Safari, in the simulator (2026-11-30)
+
+Xcode is installed on the owner's Mac, so the iOS simulator can be driven (iPhone 16, iOS 18.2, Safari, the live page). The project's test books were copied into the simulator's Files app and opened through the app's own file chooser.
+
+| Check | Result |
+|---|---|
+| The live page loads; "Open an epub" opens the system file chooser; the Spanish test book opens | Works. The chooser took a few seconds to appear the first time. |
+| A phrase selected by sliding along a line and then down onto the next line | Works: "pequeña junto al / río. Cada mañana" was selected across the line break, the page did not scroll, the outline was drawn as two boxes, the phrase sheet opened. This is the fault the owner reported on their phone, with the touchmove fix in place. |
+| A plain vertical swipe starting on a word | Scrolls. |
+| A swipe that starts on a word and drifts sideways (about 15 % off vertical) | Scrolls; no words selected. |
+| One fast swipe made straight after closing the phrase sheet | Did nothing (no scroll, no selection). Not repeated; to look at again. |
+
+Seen on the way: in the phrase sheet, the download question for on-device translation fills the sheet, so the level buttons are cut off at its lower edge (known, part of the popup rebuild).
+
+Not yet done in the simulator: the word-by-word mode with one thumb, the sheet handle, the on-screen keyboard over text fields, rotation, add to home screen, an update with a book open, right-to-left and vertical books.
