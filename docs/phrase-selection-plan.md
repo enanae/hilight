@@ -143,7 +143,9 @@ What the reader recognises is the core of the expression ("dar(se) cuenta"), not
 | V.2 It is drawn more weakly than a full match and differently in shape, since it is a guess: a dotted line in the phrase's level under the matched words, the words keeping their own marks. The popup of either word, and the sheet when the words are selected, says "Like your phrase: sin darse cuenta" with a way to open it | 2 | A reader can tell at a glance: full chunk = the phrase as saved; dotted = part of a saved phrase. |
 | V.3 The reader settles it once: "Same expression" stores this shape as a variant of the saved phrase (its own words and sentence kept with the phrase; from then on it is a full chunk, and it appears under the phrase in the vocabulary panel and in practice as a second example); "Not the same" stops the suggestion for that pair of words | 3 | After "Same expression" on "dio cuenta", "se dieron cuenta" is a full chunk too. Variants are in the backup. |
 
-8 points. After the forms sprints, since the matching uses dictionary forms. Open: whether a reader should also be able to mark, when saving, which words are the expression and which are only its surroundings (tap "sin" to set it aside), which would make V.1 exact for phrases saved that way.
+| V.4 To try out (owner, 2026-11-30): when saving a phrase, the reader can tap a word in the sheet to set it aside as surroundings ("sin"). The expression is then the remaining words, and it matches in full wherever they occur. Built so that it can be removed again if it adds little | 2 | The owner has tried it on their own book and said keep or drop. |
+
+10 points. After the forms sprints, since the matching uses dictionary forms. The owner agreed to the dotted line (V.2) on 2026-11-30.
 
 ## Risks
 
