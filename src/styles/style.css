@@ -2463,6 +2463,27 @@ kbd,
   min-height: var(--target-min);
   padding: 0 var(--space-3);
 }
+/* Which word the status belongs to, under the status (StatusOwner): quiet text, and the dictionary forms to choose from. */
+.hl-popup-owner {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.hl-popup-owner[role='group'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.hl-popup-owner-form {
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+}
+.hl-popup-owner-form[aria-pressed='true'] {
+  color: var(--text);
+  font-weight: 600;
+}
 /* The word-by-word mode's moves (word-mode.ts): Previous and Next at the ends, "All words" between them. */
 .hl-popup-moves {
   display: flex;

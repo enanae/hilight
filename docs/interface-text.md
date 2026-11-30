@@ -2225,6 +2225,17 @@ Placeholders from the build; none of this wording is final.
 
 Removed: "Underline unknown words" in the More menu (the setting stays in Settings); the hand-written "Keys" line in Help's "Word by word" section (the shortcut table has them).
 
+### One status for all forms of a word (sprint F1)
+
+Placeholders from the build; none of this wording is final.
+
+| Text | Job |
+|---|---|
+| Status of {word}, shared by its forms | Under the level buttons in the definition, when the level belongs to another word than the one printed ("mostrar", shown on "mostraba"). |
+| Status follows | Label of a row of buttons, one per dictionary form, when the entry gives more than one ("era": era, ser). Also the group's screen-reader name. |
+| Forms of "{word}" had different levels; it now has the one further along / Forms of {n} words had different levels; each now has the one further along | Message with Undo, when saved forms of one word had different levels. |
+| Imported {n} words | Unchanged text; now counts a word once, by dictionary form. |
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

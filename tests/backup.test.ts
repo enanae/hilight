@@ -455,3 +455,37 @@ describe('phrases in a backup', () => {
     expect(describeRestore(summary)).not.toContain('phrase');
   });
 });
+
+describe('a backup and levels that follow dictionary forms (F1.4, F1.5)', () => {
+  it('holds a word once, on its dictionary form, and restores into itself', async () => {
+    const { forms } = await import('../src/phrases/forms');
+    forms.learn('es', 'mostraba', 'mostrar');
+    forms.learn('es', 'mostraban', 'mostrar');
+    await vocabulary.set('es', [{ word: 'mostraba', level: 1 }]);
+    const backup = await makeBackup();
+    expect(backup.words.filter((row) => row.language === 'es')).toEqual([{ language: 'es', word: 'mostrar', level: 1 }]);
+    await freshProfile();
+    const summary = await restoreBackup(JSON.parse(JSON.stringify(backup)));
+    expect(summary.words).toBe(1);
+    expect(vocabulary.level('es', 'mostraban')).toBe(1);
+    expect(await saved('es')).toEqual({ mostrar: 1 });
+  });
+
+  it('restores a backup made before the change: forms join under their word, counted once', async () => {
+    const { forms } = await import('../src/phrases/forms');
+    forms.learn('es', 'casas', 'casa');
+    const summary = await restoreBackup({
+      app: 'hilight',
+      backup: 1,
+      created: '2026-11-20T10:00:00.000Z',
+      words: [
+        { language: 'es', word: 'casas', level: 2 },
+        { language: 'es', word: 'casa', level: 1 },
+        { language: 'es', word: 'perro', level: 1 },
+      ],
+    });
+    expect(summary.words).toBe(2);
+    expect(describeRestore(summary)).toContain('2 words');
+    expect(await saved('es')).toEqual({ casa: 2, perro: 1 });
+  });
+});

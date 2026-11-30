@@ -101,7 +101,7 @@ const SPANISH_A_DEFINITIONS = [
   { partOfSpeech: 'Preposition', text: 'to' },
   { partOfSpeech: 'Preposition', text: 'by' },
   { partOfSpeech: 'Preposition', text: 'at' },
-  { partOfSpeech: 'Verb', text: 'third-person singular present indicative of haber', formOf: true },
+  { partOfSpeech: 'Verb', text: 'third-person singular present indicative of haber', formOf: true, lemma: 'haber' },
 ];
 
 interface Routes {
@@ -234,8 +234,8 @@ describe('wiktionary parsing', () => {
     const yafkhar: unknown = JSON.parse(readFileSync('tests/fixtures/wiktionary-ar-yafkhar.json', 'utf8'));
     const entry = parseWiktionary(yafkhar, 'ar', 'يفخر');
     expect(entry?.definitions).toEqual([
-      { partOfSpeech: 'Verb', text: 'inflection of فَخَرَ (faḵara)', formOf: true },
-      { partOfSpeech: 'Verb', text: 'inflection of فَخِرَ (faḵira)', formOf: true },
+      { partOfSpeech: 'Verb', text: 'inflection of فَخَرَ (faḵara)', formOf: true, lemma: 'فخر' },
+      { partOfSpeech: 'Verb', text: 'inflection of فَخِرَ (faḵira)', formOf: true, lemma: 'فخر' },
     ]);
     // The page the link leads to, without vowel marks, so that the lookup of the meaning finds it.
     expect(entry?.lemma).toBe('فخر');
@@ -324,7 +324,7 @@ describe('wiktionary page parsing', () => {
   it('sets the lemma when the first definition is a form-of reference', () => {
     const html = `${heading(2, 'Spanish')}${heading(4, 'Noun')}<p><strong class="headword">casas</strong></p><ol><li><span class="form-of-definition use-with-mention">plural of <span class="form-of-definition-link"><i class="Latn mention" lang="es"><a href="/wiki/casa#Spanish">casa</a></i></span></span></li></ol>`;
     const entry = entryFrom(sectionsFromPageHtml(textAnswer(html)), 'casas');
-    expect(entry).toEqual({ word: 'casas', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'plural of casa', formOf: true }], lemma: 'casa' });
+    expect(entry).toEqual({ word: 'casas', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'plural of casa', formOf: true, lemma: 'casa' }], lemma: 'casa' });
   });
 
   it('takes at most 3 definitions per part of speech and 6 in all', () => {

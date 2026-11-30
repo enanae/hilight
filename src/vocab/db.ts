@@ -198,6 +198,17 @@ export async function putWords(rows: VocabRow[]): Promise<void> {
   await Promise.all([...rows.map((row) => tx.store.put(row)), tx.done]);
 }
 
+/**
+ * Store some of a language's words and delete others in one transaction: all
+ * of it is written or none of it. A level moved from a printed form to its
+ * dictionary form is a put and a delete, and must not end with the delete alone.
+ */
+export async function writeWords(language: string, rows: VocabRow[], deleted: string[]): Promise<void> {
+  if (rows.length === 0 && deleted.length === 0) return;
+  const tx = (await vocab()).transaction('words', 'readwrite');
+  await Promise.all([...rows.map((row) => tx.store.put(row)), ...deleted.map((word) => tx.store.delete([language, word])), tx.done]);
+}
+
 export async function deleteWords(language: string, words: string[]): Promise<void> {
   if (words.length === 0) return;
   const tx = (await vocab()).transaction('words', 'readwrite');

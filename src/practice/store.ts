@@ -52,3 +52,21 @@ export function prune(language: string, saved: ReadonlySet<string>, key = PRACTI
   const kept = Object.fromEntries(Object.entries(current).filter(([word]) => saved.has(word)));
   if (Object.keys(kept).length !== Object.keys(current).length) write(stored(key), language, kept, key);
 }
+
+/**
+ * Saved levels of printed forms moved to their dictionary form (vocabulary.ts):
+ * each form's record goes to its dictionary form, unless that has a record of
+ * its own; the form's record is dropped either way.
+ */
+export function moveRecords(language: string, moves: readonly { from: string; to: string }[]): void {
+  const current = records(language);
+  let changed = false;
+  for (const { from, to } of moves) {
+    const record = current[from];
+    if (!record) continue;
+    if (!current[to]) current[to] = record;
+    delete current[from];
+    changed = true;
+  }
+  if (changed) write(stored(), language, current);
+}

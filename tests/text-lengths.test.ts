@@ -29,6 +29,7 @@ function fakeBook(texts = TEXTS, title = 'Lengths'): Book {
 const vocabulary = {
   load: async () => {},
   level: () => 0,
+  levelWord: (_language: string, word: string) => word,
   saved: () => [],
   set: async () => [],
   importRows: async () => 0,

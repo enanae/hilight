@@ -25,6 +25,11 @@ vi.mock('../src/vocab/db', () => {
       if (db.failWrites) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
       for (const word of words) db.stored.delete(key(language, word));
     }),
+    writeWords: vi.fn(async (language: string, rows: { language: string; word: string; level: number }[], words: string[]) => {
+      if (db.failWrites) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+      for (const row of rows) db.stored.set(key(row.language, row.word), row.level);
+      for (const word of words) db.stored.delete(key(language, word));
+    }),
   };
 });
 

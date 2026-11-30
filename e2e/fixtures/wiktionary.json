@@ -13,6 +13,24 @@
         }
       ]
     },
+    "era": {
+      "es": [
+        {
+          "partOfSpeech": "Noun",
+          "language": "Spanish",
+          "definitions": [{ "definition": "era, age" }]
+        },
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            {
+              "definition": "<span class=\"form-of-definition use-with-mention\">first/third-person singular imperfect indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/ser#Spanish\" title=\"ser\">ser</a></i></span></span>"
+            }
+          ]
+        }
+      ]
+    },
     "hablaba": {
       "es": [
         {

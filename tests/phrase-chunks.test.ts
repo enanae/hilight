@@ -182,6 +182,7 @@ describe('the reader draws chunks', () => {
     return {
       load: async () => {},
       level: () => 0,
+      levelWord: (_language: string, word: string) => word,
       saved: () => [],
       set: async () => [],
       importRows: async () => 0,

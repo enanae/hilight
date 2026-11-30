@@ -8,6 +8,9 @@ import { partOfSpeechLabel } from '../../dictionary/wiktionary';
 import type { Definition, DictionaryEntry, LookupResult } from '../../types';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
+import { entryForms } from '../../phrases/forms';
+import { normalizeWord } from '../../text/tokenizer';
+import { setDictionaryForm } from '../corrections';
 import { pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
 import { lastInput } from '../input-modality';
 import type { Encounter } from '../encounters';
@@ -644,7 +647,7 @@ export function DefinitionPopup() {
             )}
           </>
         )}
-        <WordStatus word={popup.word} />
+        <WordStatus word={popup.word} entry={result?.ok ? result.entry : null} />
         <WordMoves />
         {wordModeNote.value && <p class="hl-popup-step">{stepText(wordModeNote.value)}</p>}
         <KeyHint word={popup.word} />
@@ -752,18 +755,63 @@ function sheetStyle(
  * moves on to the next word with the "move on after marking" setting. Absent for a name or a grammar word, which
  * have no status, and when the word is not on the page any more.
  */
-function WordStatus({ word }: { word: string }) {
+function WordStatus({ word, entry }: { word: string; entry: DictionaryEntry | null }) {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   const span = pressedWordSpan();
   if (!span || span.dataset.word !== word || !isVocabularySpan(span)) return null;
   return (
-    <StatusChoice
-      class="hl-popup-status"
-      label="Word status"
-      current={vocabulary.level(language.value, word)}
-      onChoose={(level) => markWith(level, moveAfterMark.value)}
-    />
+    <>
+      <StatusChoice
+        class="hl-popup-status"
+        label="Word status"
+        current={vocabulary.level(language.value, word)}
+        onChoose={(level) => markWith(level, moveAfterMark.value)}
+      />
+      <StatusOwner word={word} entry={entry} />
+    </>
+  );
+}
+
+/**
+ * Which word the status belongs to, when it is not the word as printed: its
+ * dictionary form, whose status every form of it shows ("Status of drage").
+ * When the entry gives the word more than one dictionary form ("dragen": drage,
+ * dra), the reader chooses which one the status follows; the choice is kept as a
+ * correction (the word is then saved and looked up as that form). Placeholder
+ * text, for the writer.
+ */
+function StatusOwner({ word, entry }: { word: string; entry: DictionaryEntry | null }) {
+  const lang = language.value;
+  const owner = vocabulary.levelWord(lang, word);
+  const offered = entry ? [...new Set(entryForms(word, entry).map((form) => normalizeWord(form, lang)))] : [];
+  if (offered.length > 1) {
+    const current = offered.includes(owner) ? owner : offered[0];
+    return (
+      <div class="hl-popup-owner" role="group" aria-label="Status follows">
+        <span>Status follows</span>
+        {offered.map((form) => (
+          <button
+            key={form}
+            type="button"
+            class="btn btn-quiet hl-popup-owner-form"
+            lang={lang}
+            aria-pressed={form === current}
+            onClick={() => {
+              if (form !== current) setDictionaryForm(lang, word, form);
+            }}
+          >
+            {form}
+          </button>
+        ))}
+      </div>
+    );
+  }
+  if (owner === word) return null;
+  return (
+    <p class="hl-popup-owner">
+      Status of <span lang={lang}>{owner}</span>, shared by its forms
+    </p>
   );
 }
 

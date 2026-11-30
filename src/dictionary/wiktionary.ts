@@ -146,7 +146,9 @@ export function entryFrom(sections: Section[], word: string): DictionaryEntry | 
       first ??= line;
       if (line.lemma && line.nested > 0) i += line.nested;
       if (!line.text) continue;
-      definitions.push(line.formOf ? { partOfSpeech, text: line.text, formOf: true } : { partOfSpeech, text: line.text });
+      definitions.push(
+        line.formOf ? { partOfSpeech, text: line.text, formOf: true, ...(line.lemma && { lemma: line.lemma }) } : { partOfSpeech, text: line.text },
+      );
       taken++;
     }
   }

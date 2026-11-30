@@ -11,7 +11,7 @@ import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { vocabulary } from '../vocab/vocabulary';
 import { LEVELS_KEY, validLevels, type LevelConfig } from '../levels/config';
 import type { Corrections } from '../text/corrections';
-import type { VocabRow } from '../types';
+import { isStoredLevel, type VocabRow } from '../types';
 import { countCorrections, mergeCorrections, parseAllCorrections } from './corrections';
 import { formatCount } from './format';
 import { cleanLookups, cleanPractice, mergeLookups, mergePractice, storedLookups, storedPractice, type Lookups, type PracticeRecords } from './backup-records';
@@ -373,11 +373,20 @@ function inKnownLanguage(rows: unknown[]): unknown[] {
   return rows.filter((row) => isObject(row) && isLanguage(row.language));
 }
 
-/** Import word rows from a file: how many were stored, and in how many languages. */
+/**
+ * Import word rows from a file: how many words were stored, and in how many
+ * languages. Rows of a word's forms (from a file made before levels followed
+ * dictionary forms) are joined under it as the languages load, and count once.
+ */
 async function importWords(rows: unknown[]): Promise<{ words: number; languages: number }> {
   const known = inKnownLanguage(rows);
-  const words = await vocabulary.importRows(known);
-  return { words, languages: words === 0 ? 0 : new Set(known.map((row) => (row as { language: string }).language)).size };
+  const stored = await vocabulary.importRows(known);
+  if (stored === 0) return { words: 0, languages: 0 };
+  const valid = known.filter((row): row is VocabRow => isObject(row) && typeof row.word === 'string' && isStoredLevel(row.level));
+  const languages = new Set(valid.map((row) => row.language));
+  await Promise.all([...languages].map((code) => vocabulary.load(code)));
+  const words = new Set(valid.map((row) => `${row.language}\n${vocabulary.levelWord(row.language, row.word)}`)).size;
+  return { words, languages: languages.size };
 }
 
 function readSetting({ key, format }: Setting): unknown {

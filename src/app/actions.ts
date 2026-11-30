@@ -14,6 +14,7 @@ import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
 import type { Book } from '../types';
 import { clearBook, loadBook, saveBook, saveBookPosition } from '../vocab/db';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
+import { moveRecords } from '../practice/store';
 import { offerAnalyser } from './analysers';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
@@ -82,6 +83,21 @@ const reminderBusy = () => modal.value !== null || defining.value;
 /** The backup code is fetched with the vocabulary panel's; the reminder's button fetches it if needed. */
 const backUpNow = () => void import('./backup').then((m) => m.downloadBackup());
 vocabulary.subscribe(({ entries }) => countChanges(entries.length, reminderBusy, backUpNow));
+
+// ─── Levels joined under a dictionary form (vocabulary.ts) ───────────
+
+vocabulary.subscribe(({ language: lang, moved, merged }) => {
+  // A form's place in practice goes with its level, unless the dictionary form has one of its own.
+  if (moved && moved.length > 0) moveRecords(lang, moved);
+  if (!merged || merged.length === 0) return;
+  const n = merged.length;
+  // Placeholder text, for the writer.
+  const message =
+    n === 1
+      ? `Forms of “${merged[0]!.word}” had different levels; it now has the one further along`
+      : `Forms of ${formatCount(n)} words had different levels; each now has the one further along`;
+  showUndo(message, undoSet(vocabulary, lang, merged.map(({ word, earlier }) => ({ word, level: earlier }))));
+});
 // A reminder held back by a dialog or the word-by-word mode comes when both are over.
 effect(() => {
   void modal.value;

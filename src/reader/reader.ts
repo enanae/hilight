@@ -26,7 +26,8 @@ export interface ReaderElements {
 }
 
 export interface ReaderOptions {
-  vocabulary: Vocabulary;
+  /** The saved levels: read per word, set by a tap or a key, and heard when they change. */
+  vocabulary: Pick<Vocabulary, 'level' | 'set' | 'subscribe'>;
   /** Called when the reader asks for a word's definition (long press, right-click). */
   onDefine(span: HTMLElement): void;
   /** A drag across words, Shift+click, and a drag the browser took over (see WordGestureHandlers). */
@@ -456,8 +457,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     return [low, to];
   }
 
-  /** Paint new levels on the spans of the changed words; a change to many spans is painted in slices, then counted. */
-  function repaint(entries: WordLevel[]): void {
+  /**
+   * Paint new levels on the spans of the changed words; a change to many spans is painted in slices, then counted.
+   * Each word is painted with the level it shows now (a printed form shows its dictionary form's).
+   */
+  function repaint(changed: string[]): void {
     if (!mounted) return;
     // The writes of an earlier change come first, so that a later change to the same word wins.
     if (paintJob) {
@@ -465,7 +469,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       paintJob = null;
       earlier.finish();
     }
-    const levelsByWord = new Map(entries.map((entry) => [entry.word, String(entry.level)]));
+    const lang = language;
+    const levelsByWord = new Map(changed.map((word) => [word, String(vocabulary.level(lang, word))]));
     const targets: HTMLElement[] = [];
     const add = (span: HTMLElement) => {
       const level = levelsByWord.get(span.dataset.word ?? '');
@@ -847,7 +852,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       scroller.addEventListener('wheel', onWheel, { passive: false });
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
-        repaint(change.entries);
+        repaint([...change.entries.map((entry) => entry.word), ...(change.forms ?? [])]);
       });
       const stopChunks = chunks?.subscribe((changed) => {
         if (changed === language) rechunk();

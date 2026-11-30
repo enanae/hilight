@@ -7,9 +7,9 @@ import type { TextLengthStore } from '../reader/text-lengths';
 import { languageOfScript } from '../text/script';
 import type { Encounter } from './encounters';
 import { onStorageProblem, readStored, writeStored, type StorageProblem } from '../storage';
-import { LEVELS_KEY, parseLevels, type LevelConfig } from '../levels/config';
+import { LEVELS_KEY, levelRank, parseLevels, type LevelConfig } from '../levels/config';
 import type { Book, DictionaryEntry, Level, LookupResult } from '../types';
-import { vocabulary } from '../vocab/vocabulary';
+import { setLevelOrder, vocabulary } from '../vocab/vocabulary';
 
 export const LANGUAGES = [
   { code: 'en', name: 'English' },
@@ -150,6 +150,8 @@ export const justify = signal<Justify>(isJustify(storedJustify) ? storedJustify 
 export const markUnknown = signal(readStored('hilight-mark-unknown') !== 'off');
 /** The reader's word levels (see levels/config.ts): one configuration for every language; a value that is not one gives the default. */
 export const levels = signal<LevelConfig>(storedLevels());
+// When the forms of one word had different levels, the one further along in the reader's order is kept (vocabulary.ts).
+setLevelOrder((level) => levelRank(levels.peek(), level));
 /** Whether the definition shows the sentence in which the word was last looked up. */
 export const showLastSeen = signal(readStored('hilight-last-seen') !== 'off');
 /** Share of the width the book gets while the reference pane is open. */

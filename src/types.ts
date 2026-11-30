@@ -34,10 +34,29 @@ export interface VocabRow {
   level: StoredLevel;
 }
 
+/** A word whose forms had different levels when they were joined under its dictionary form. */
+export interface LevelMerge {
+  /** The dictionary form. */
+  word: string;
+  /** The level it has now: the one further along. */
+  level: Level;
+  /** The level furthest back among them, which an undo gives the word. */
+  earlier: Level;
+  /** The printed forms whose levels moved to it. */
+  forms: string[];
+}
+
 /** Sent to subscribers after levels changed in one language. */
 export interface VocabChange {
   language: string;
+  /** The stored rows that changed, with their new levels (0: no row any more). */
   entries: WordLevel[];
+  /** Other words whose shown level may have changed: printed forms that show a changed word's level. Read it with level(). */
+  forms?: string[];
+  /** Printed forms whose levels moved to their dictionary form. */
+  moved?: { from: string; to: string }[];
+  /** Words whose forms had different levels when they were joined: the app offers one undo. */
+  merged?: LevelMerge[];
 }
 
 // ─── Books ───────────────────────────────────────────────────────────
@@ -93,6 +112,8 @@ export interface Definition {
   text: string;
   /** Set when the line names a grammatical form of another word ("plural of casa") instead of a meaning. */
   formOf?: true;
+  /** With formOf: the word it is a form of ("casa"), when the line links to it. Absent in entries cached before it was kept. */
+  lemma?: string;
 }
 
 export interface DictionaryEntry {

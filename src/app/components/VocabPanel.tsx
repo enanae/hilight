@@ -24,6 +24,7 @@ import { WordDetail } from './vocab/WordDetail';
 import { WordList } from './vocab/WordList';
 import { PhraseList } from './vocab/PhraseList';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
+import { forms } from '../../phrases/forms';
 import { openSavedPhrase } from '../../phrases/selection';
 
 /** Groups rendered at first and added by each "Show more". */
@@ -168,6 +169,8 @@ export function VocabPanel(): JSX.Element {
         return fetchLemmas(lang, missing, { signal: controller.signal }).then((found) => {
           if (controller.signal.aborted || found.size === 0) return;
           putLemmas(lang, found).catch(() => {});
+          // The saved levels follow the forms found (vocabulary.ts).
+          for (const [word, lemma] of found) if (lemma) forms.learn(lang, word, lemma);
           setLemmas((current) => new Map([...current, ...found]));
         });
       })
@@ -225,24 +228,37 @@ export function VocabPanel(): JSX.Element {
       ),
     [words, filter, query, pinned, config],
   );
-  // The number under each status filter: the words that match the search with that status.
+  // The number under each status filter: the words that match the search with that status, each word once
+  // however many of its forms are listed (forms share their dictionary form's level, vocabulary.ts).
   const levelCounts = useMemo(() => {
     const tally = new Map<Level, number>();
+    const counted = new Set<string>();
     for (const w of words) {
       if (query && !w.word.includes(query)) continue;
+      const key = vocabulary.levelWord(lang, w.word);
+      if (counted.has(key)) continue;
+      counted.add(key);
       const shown = displayLevel(config, w.level);
       tally.set(shown, (tally.get(shown) ?? 0) + 1);
     }
     return tally;
-  }, [words, query, config]);
+  }, [words, query, config, lang]);
   // A filter for a level that was removed falls back to All.
   useEffect(() => {
     if (filter !== 'all' && !config.some((level) => level.id === filter)) setFilter('all');
   }, [config, filter]);
   const counts = bookMode ? bookWords : null;
   const groups = useMemo(
-    () => groupWords(visible, lemmas, counts ? { counts, order } : undefined),
-    [visible, lemmas, counts, order],
+    () => {
+      // The forms the saved levels follow group words too, where the panel's own lemmas do not know them.
+      const known = new Map(lemmas);
+      for (const w of visible) {
+        const key = vocabulary.levelWord(lang, w.word);
+        if (key !== w.word && !known.get(w.word)) known.set(w.word, key);
+      }
+      return groupWords(visible, known, counts ? { counts, order } : undefined);
+    },
+    [visible, lemmas, counts, order, lang],
   );
   const groupCount = useMemo(() => groups.filter((g) => g.words.length > 1).length, [groups]);
 
@@ -291,6 +307,7 @@ export function VocabPanel(): JSX.Element {
     if (lemmas.get(word) === lemma && lemmas.has(word)) return;
     setLemmas((current) => new Map(current).set(word, lemma));
     putLemmas(lang, new Map([[word, lemma]])).catch(() => {});
+    if (lemma) forms.learn(lang, word, lemma);
   }
 
   const exportWords = downloadBackup;

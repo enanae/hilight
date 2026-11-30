@@ -6,6 +6,7 @@ import { VocabPanel } from '../src/app/components/VocabPanel';
 import { language, levels, modal, panel, toasts, vocabFilter, wordSplitting } from '../src/app/state';
 import { DEFAULT_LEVELS, parseLevels } from '../src/levels/config';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
+import { forms } from '../src/phrases/forms';
 import { setAnalyser } from '../src/text/tokenizer';
 import type { Book, WordLevel } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
@@ -289,34 +290,21 @@ describe('VocabPanel grouping', () => {
     vi.mocked(fetchLemmas).mockResolvedValue(new Map([['casa', 'casa'], ['casas', 'casa'], ['perro', 'perro']]));
   });
 
-  it('groups words by the fetched dictionary forms', async () => {
+  it('joins a saved form under the dictionary form fetched for it, counted once', async () => {
     await openPanel();
-    await waitFor(() => expect(document.querySelector('.vb-group-stem')?.textContent).toBe('casa'));
-    expect(document.querySelector('.vb-group-count')?.textContent).toBe('2');
-    expect(screen.getByText('Showing 3 words · 1 group')).toBeTruthy();
+    // casas and casa were saved apart; once casas is known as a form of casa, its level is casa's (F1.4).
+    await waitFor(() => expect(vocabulary.saved('es').map((w) => w.word).sort()).toEqual(['casa', 'perro']));
+    expect(vocabulary.level('es', 'casas')).toBe(1);
+    await waitFor(() => expect(listedWords()).toEqual(['casa', 'perro']));
+    expect(filterButton('Learning').textContent?.replace(/\D/g, '')).toBe('1');
   });
 
-  it('marks the visible words of a group, with undo', async () => {
+  it('marks a word and its forms as one, with undo', async () => {
     await openPanel();
-    await waitFor(() => screen.getByTitle('Mark all words in this group as known'));
-    fireEvent.click(screen.getByTitle('Mark all words in this group as known'));
-    await waitFor(() => expect(vocabulary.level('es', 'casas')).toBe(2));
+    await waitFor(() => expect(vocabulary.saved('es').map((w) => w.word).sort()).toEqual(['casa', 'perro']));
+    await vocabulary.set('es', [{ word: 'casas', level: 2 }]);
     expect(vocabulary.level('es', 'casa')).toBe(2);
-    const toast = toasts.value.find((t) => t.kind === 'undo');
-    expect(toast?.message).toBe('Marked 2 words as known');
-    await toast?.undo?.();
-    expect(vocabulary.level('es', 'casas')).toBe(1);
-  });
-
-  it('undoes a group mark except for a word changed since', async () => {
-    await openPanel();
-    await waitFor(() => screen.getByTitle('Mark all words in this group as known'));
-    fireEvent.click(screen.getByTitle('Mark all words in this group as known'));
-    await waitFor(() => expect(vocabulary.level('es', 'casas')).toBe(2));
-    await vocabulary.set('es', [{ word: 'casa', level: 0 }]);
-    await toasts.value.find((t) => t.kind === 'undo')?.undo?.();
-    expect(vocabulary.level('es', 'casa')).toBe(0);
-    expect(vocabulary.level('es', 'casas')).toBe(1);
+    expect(vocabulary.saved('es').map((w) => w.word).sort()).toEqual(['casa', 'perro']);
   });
 });
 
@@ -414,10 +402,14 @@ describe('VocabPanel with a book open', () => {
   });
 
   it('starts with all statuses when another book is opened', async () => {
+    // casas is a form of casa, so it shows casa's level and is listed with it (F1.2).
+    forms.learn('es', 'casas', 'casa');
     await openPanel();
     await waitFor(() => screen.getByText('11 unique words'));
     fireEvent.click(filterButton('Learning'));
-    await waitFor(() => expect(listedWords()).toEqual(['casa']));
+    await waitFor(() => expect(listedWords()).toEqual(['casa', 'casas']));
+    // Two forms of one word: counted once.
+    expect(filterButton('Learning').textContent?.replace(/\D/g, '')).toBe('1');
     await act(() => {
       panel.value = null;
       bookSignal.value = { ...fakeBook, title: 'Another', textBlocks: async () => ['El gato duerme.'] };

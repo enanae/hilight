@@ -1809,3 +1809,28 @@ Checked together after merging: type check clean, 1,193 unit tests, 86 browser t
 - **Translation data** can be removed in Settings; a failed download gives its reason with "Try again" and stores nothing partial. Tested against stand-ins for the cache and the network only.
 - **Audit items done:** the More menu's "Underline unknown words" and Help's duplicate key line are removed.
 - **Popup inventory (D.1):** `e2e/popup-inventory.mjs` captures 37 states, 86 screenshots. Seen going wrong: on a phone the right edge of the status buttons, Previous/Next and Fix's Save is clipped whenever the sheet scrolls; with six levels on desktop the status row shows four and cuts the fifth; with four levels on a phone the empty cell of the status grid is filled grey; the lower controls fall below the fold in long states; a chapter-edge line is cut mid-sentence; a join and a saved phrase each show two undo offers (inline and toast); five button styles in one popup with differing left edges; "All words" on is barely distinguishable from off; the key line wraps to three lines; "Send it to an app on this phone" appears on desktop Chrome; low contrast for grey lines in the dark theme.
+
+## One status for all forms of a word: the rules (F1.1)
+
+Decided by the owner on 2026-11-30, built in sprint F1. "Dictionary form" is the form a dictionary entry gives for a printed word ("drage" for "dragen", "poder" for "podo"); a printed word's dictionary form is known once a lookup, the vocabulary panel's fetch of forms, or the lemma cache has given it.
+
+1. **One level per word.** A level set on any form is stored on the word's dictionary form, and every printed form with that dictionary form shows it. A level never stays on a single form of a word whose dictionary form is known. (Stored as a row of the existing `words` store keyed by the dictionary form, the same shape as before. A later exception for one form could be a row on the printed form with a field saying so; none is built or written.)
+2. **Unknown dictionary form.** A printed form whose dictionary form is not known keeps a level of its own, as before. When its dictionary form becomes known, the level moves to the dictionary form (rule 4).
+3. **Words outside the rule.** Names, grammar words, words the reader joined, and every word of a language with word data (Japanese, Korean, Chinese) keep the rules they had: their own level. A word the reader split gives words that are ordinary words. A word the reader gave a dictionary form by hand is saved as that form, as before.
+4. **Words saved before.** When a saved form's dictionary form becomes known (on opening the app, when a lookup answers, or when a backup is restored), its level moves to the dictionary form. Where the dictionary form and its forms had different levels, the level further along in the reader's order of levels wins, as when word data converts saved words. One undo is offered for all the words joined at once; it gives each of them the level furthest back among those it had. The move is written in one step: if it fails, the stored rows stay as they were and give the same levels the next time.
+5. **More than one dictionary form.** A form with several dictionary forms follows the first the dictionary gives (the first line of its entry). The popup lists the others; the reader's choice is kept as a correction, and the word is then saved and looked up as that form.
+6. **The popup** says which word the status belongs to when it is not the printed form ("Status of drage, shared by its forms").
+7. **Counting.** Saved-word counts, the vocabulary panel's counts, practice cards and the backup count a word once, by its dictionary form. The bottom bar's level counts stay counts of occurrences on the page.
+
+## Sprint F1 result: one status for all forms of a word (2026-11-30)
+
+The rules are in the section above. Checked: type check clean, 1,212 unit tests, 89 browser tests. In the full browser run `layout:verticalMarginTapPagesForward` failed once (5.2 s) and passed three times alone (0.6 s): recorded as a timing flake, not explained.
+
+- Same `words` store and row shape, no version bump. A word's level is the row keyed by its dictionary form; which printed forms belong to it comes from the existing lemma cache.
+- On first load per language, each saved form whose dictionary form is known moves to it (the level further along wins, one Undo for conflicts); the write and the delete are one transaction, and a failed write leaves the old rows.
+- Added after the build: before any move, the rows as first read are copied once to localStorage under `hilight-words-before-forms:{language}`. The app never reads it; it exists so the earlier state can be restored by hand.
+- Marking any form repaints every known form in the same frame (browser test checks every animation frame). A dictionary form arriving later changes only `data-level`; nothing moves.
+- Timings on the 30,000-word section are within run-to-run variation of before.
+- Second frozen sample: `tests/fixtures/stored-format-2.json`.
+
+Open: the popup cannot choose "the word itself" when the dictionary's first line is a form of another word; entries cached earlier offer one dictionary form until fetched again; the lookup history is not moved to the dictionary form; the bottom bar counts occurrences on the page, the vocabulary panel counts words; nothing was tried on the owner's real stored data or in Safari.
