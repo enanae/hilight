@@ -112,6 +112,7 @@ const SPANISH_CHAPTER_THREE = [
   'Afuera empezó a nevar con fuerza. Los hermanos encendieron un fuego con ramas secas y esperaron, sentados en el suelo de madera, a que el reloj volviera a moverse.',
   'Al amanecer el reloj dio cuatro campanadas. Una puerta escondida en la pared se abrió despacio y dejó ver una escalera que bajaba hacia la oscuridad.',
   'Marta tomó la linterna y Tomás la caja vacía. Bajaron juntos, contando los escalones en voz baja, hasta que dejaron de oír el viento.',
+  'Las paredes de piedra no mostraban señales de vida, y el suelo no mostraba señales de pasos.',
 ];
 
 function spanish() {

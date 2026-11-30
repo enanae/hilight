@@ -22,7 +22,7 @@ import {
   type AnalyserTiming,
   type Justify,
 } from '../state';
-import { CARD_COUNTS, practiceCards, practiceDirection, practiceSentence, practiceSetsLevel, type Direction } from '../../practice/settings';
+import { CARD_COUNTS, practiceCards, practiceDirection, practicePhrases, practiceSentence, practiceSetsLevel, type Direction, type PhraseOrder } from '../../practice/settings';
 import { LineSpacingChoice, TextSize } from './AppearanceControls';
 import { CorrectionSettings } from './CorrectionSettings';
 import { LanguageSelect } from './Header';
@@ -140,6 +140,12 @@ const DIRECTION_OPTIONS: { value: Direction; label: string }[] = [
   { value: 'mixed', label: 'Mixed' },
 ];
 
+const PHRASE_OPTIONS: { value: PhraseOrder; label: string }[] = [
+  { value: 'after', label: 'After words' },
+  { value: 'mixed', label: 'Mixed' },
+  { value: 'off', label: 'Off' },
+];
+
 const CARD_OPTIONS = CARD_COUNTS.map((n) => ({ value: String(n), label: String(n) }));
 
 /** Practice with cards (story 22.1). Placeholder text, for the writer's review. */
@@ -158,6 +164,7 @@ function PracticeSettings() {
         onChange={(on) => (practiceSentence.value = on)}
         hint="A sentence from the open book, or where you last looked the word up."
       />
+      <SegmentedChoice label="Saved phrases" options={PHRASE_OPTIONS} value={practicePhrases.value} onChange={(v) => (practicePhrases.value = v)} />
       <SegmentedChoice label="Cards per session" options={CARD_OPTIONS} value={String(practiceCards.value)} onChange={(v) => (practiceCards.value = Number(v))} />
       <SwitchRow
         label="Answers change levels"

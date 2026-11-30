@@ -144,7 +144,7 @@
   padding-block-start: 0 !important;
 }
 #hilight-book,
-#hilight-book *:not(.hl-word) {
+#hilight-book *:not(.hl-word, .hl-chunk) {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
@@ -154,7 +154,7 @@
 /* Books draw rules beside headings and boxes round notes in their own
    colours; with the colour reset they become grey bars. Tables, rules and
    code listings keep theirs. */
-#hilight-book *:not(table, thead, tbody, tfoot, tr, td, th, caption, hr, pre, .hl-word) {
+#hilight-book *:not(table, thead, tbody, tfoot, tr, td, th, caption, hr, pre, .hl-word, .hl-chunk) {
   border-width: 0 !important;
 }
 /* Books size text in rem or em, which would compound or ignore the reader's size. */

@@ -590,6 +590,9 @@ export function DefinitionPopup() {
       {!popup ? (
         <div ref={body} class="hl-popup-body">
           <PhraseSheet phrase={phrase!} onResize={settle} />
+          {/* A chunk the word-by-word mode stopped on: the mode's moves, as under a word. */}
+          {phrase?.stop && <WordMoves />}
+          {phrase?.stop && wordModeNote.value && <p class="hl-popup-step">{stepText(wordModeNote.value)}</p>}
         </div>
       ) : (
       <>

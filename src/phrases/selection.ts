@@ -8,6 +8,7 @@ import { effect, signal } from '@preact/signals';
 import { blockOf, textRuns } from '../text/blocks';
 import { definition } from '../app/state';
 import type { SavedPhrase } from './db';
+import { clearOutline, drawOutline } from './outline';
 
 /** The most words a phrase holds. */
 export const MAX_PHRASE_WORDS = 12;
@@ -33,6 +34,12 @@ export interface Phrase {
   viewing: boolean;
   /** A saved phrase opened from the vocabulary panel: it is not tied to words on the page (`words` is empty), and the sheet shows what was saved. */
   saved?: SavedPhrase;
+  /** A chunk (a saved phrase on the page) opened by a long press on one of its words: that word, which the sheet offers on its own. */
+  pressed?: HTMLElement;
+  /** The id of the saved phrase a chunk shows, which may differ from its words' (another inflection). */
+  savedId?: string;
+  /** A stop of the word-by-word mode (a chunk it stepped onto): the sheet has the mode's moves. */
+  stop?: boolean;
 }
 
 /** The phrase whose sheet is open (or that a word's definition was opened from), or null. */
@@ -143,11 +150,19 @@ export function phraseRect(words: HTMLElement[]): DOMRect | null {
 
 let marked: HTMLElement[] = [];
 
-/** Tint the words on the page (book-words.css, .hl-phrase); an empty list removes the tint. */
+/**
+ * Mark the words on the page: each piece gets the class .hl-phrase (which
+ * draws nothing by itself) and the whole run one outline (outline.ts). An
+ * empty list removes both.
+ */
 export function markPhrase(words: HTMLElement[]): void {
   for (const span of marked) span.classList.remove(PHRASE_CLASS);
   marked = piecesOf(words);
   for (const span of marked) span.classList.add(PHRASE_CLASS);
+  const first = marked[0];
+  const last = marked.at(-1);
+  if (first && last && first.isConnected) drawOutline(first, last);
+  else clearOutline();
 }
 
 /** Build the phrase from `from` to `to` (see phraseRange). */
@@ -163,8 +178,8 @@ export function makePhrase(from: HTMLElement, to: HTMLElement): Phrase {
  * that was open closes. Returns the phrase, or null when it is a single word
  * (nothing is shown then, and an open phrase closes).
  */
-export function openPhrase(from: HTMLElement, to: HTMLElement): Phrase | null {
-  const next = makePhrase(from, to);
+export function openPhrase(from: HTMLElement, to: HTMLElement, extra: Pick<Phrase, 'pressed' | 'stop' | 'savedId'> = {}): Phrase | null {
+  const next = { ...makePhrase(from, to), ...extra };
   if (next.words.length < 2) {
     closePhrase();
     return null;

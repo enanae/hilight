@@ -13,40 +13,42 @@ import { readStored, writeStored } from '../storage';
 import { isRecord, type PracticeRecord } from './schedule';
 
 export const PRACTICE_KEY = 'hilight-practice';
+/** The saved phrases' places in practice, in the same shape by phrase id (its words joined by a space). */
+export const PHRASE_PRACTICE_KEY = 'hilight-practice-phrase-records';
 
 type Stored = Record<string, Record<string, PracticeRecord>>;
 
-function stored(): Stored {
+function stored(key = PRACTICE_KEY): Stored {
   try {
-    const parsed: unknown = JSON.parse(readStored(PRACTICE_KEY) ?? '{}');
+    const parsed: unknown = JSON.parse(readStored(key) ?? '{}');
     return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed) ? (parsed as Stored) : {};
   } catch {
     return {};
   }
 }
 
-/** The valid records of a language, by word. */
-export function records(language: string): Record<string, PracticeRecord> {
-  const words = stored()[language];
+/** The valid records of a language, by word (by phrase id with PHRASE_PRACTICE_KEY). */
+export function records(language: string, key = PRACTICE_KEY): Record<string, PracticeRecord> {
+  const words = stored(key)[language];
   const result: Record<string, PracticeRecord> = Object.create(null);
   if (typeof words !== 'object' || words === null) return result;
   for (const [word, record] of Object.entries(words)) if (isRecord(record)) result[word] = record;
   return result;
 }
 
-function write(all: Stored, language: string, words: Record<string, PracticeRecord>): void {
-  writeStored(PRACTICE_KEY, JSON.stringify({ ...all, [language]: words }));
+function write(all: Stored, language: string, words: Record<string, PracticeRecord>, key = PRACTICE_KEY): void {
+  writeStored(key, JSON.stringify({ ...all, [language]: words }));
 }
 
-/** Store one word's record. */
-export function saveRecord(language: string, word: string, record: PracticeRecord): void {
-  const all = stored();
-  write(all, language, { ...records(language), [word]: record });
+/** Store one word's record (a phrase's with PHRASE_PRACTICE_KEY). */
+export function saveRecord(language: string, word: string, record: PracticeRecord, key = PRACTICE_KEY): void {
+  const all = stored(key);
+  write(all, language, { ...records(language, key), [word]: record }, key);
 }
 
 /** Drop the records of words that are not in `saved` (forgotten or removed since). */
-export function prune(language: string, saved: ReadonlySet<string>): void {
-  const current = records(language);
+export function prune(language: string, saved: ReadonlySet<string>, key = PRACTICE_KEY): void {
+  const current = records(language, key);
   const kept = Object.fromEntries(Object.entries(current).filter(([word]) => saved.has(word)));
-  if (Object.keys(kept).length !== Object.keys(current).length) write(stored(), language, kept);
+  if (Object.keys(kept).length !== Object.keys(current).length) write(stored(key), language, kept, key);
 }

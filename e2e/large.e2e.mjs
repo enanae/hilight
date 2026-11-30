@@ -189,3 +189,77 @@ export async function largeSectionShowsInSlices(ctx) {
   const after = await page.evaluate(() => window.__e2e.scroller().scrollTop);
   assert.ok(Math.abs(after - before) < 30, `the place is kept (${Math.round(before)} before, ${Math.round(after)} after)`);
 }
+
+/** Phrases of the test text, many of them common, saved before the section is shown (sprint C.1: chunks). */
+const SAVED_PHRASES = [
+  'marta vivía en', 'una casa pequeña', 'junto al río', 'cada mañana', 'la ventana', 'su hermano', 'en el taller', 'la carta',
+  'de la casa', 'en silencio', 'el viento', 'la caja', 'en la', 'de la', 'y el', 'por la', 'a la', 'con una', 'no mostraba señales', 'el reloj',
+];
+
+/**
+ * Sprint C.1: with 20 saved phrases, several of them common ("de la", "en la"), the 30,000-word section is
+ * shown and its chunks drawn. The times are printed beside those without phrases above; only the ceiling is asserted.
+ */
+export async function largeSectionWithSavedPhrases(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.evaluate(async (phrases) => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('hilight-phrases', 1);
+      request.onupgradeneeded = () => {
+        const store = request.result.createObjectStore('phrases', { keyPath: ['language', 'id'] });
+        store.createIndex('by_language', 'language');
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const tx = db.transaction('phrases', 'readwrite');
+    for (const id of phrases) {
+      tx.objectStore('phrases').put({ language: 'es', id, text: id, words: id.split(' '), translation: null, sentence: null, book: null, level: 1, saved: new Date().toISOString() });
+    }
+    await new Promise((resolve) => (tx.oncomplete = resolve));
+    db.close();
+  }, SAVED_PHRASES);
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.large);
+  // The phrases are read with the first section: its "Marta vivía en" is a chunk.
+  await page.waitFor(() => window.__e2e.root()?.querySelector('.hl-chunk'), { message: 'a chunk in the first section' });
+
+  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
+  const entry = await page.buttonCenter('La parte larga', { within: '#toc-panel' });
+  const showResult = await watch(page, 'click', () => window.__e2e.root().querySelector('#larga') !== null && !window.__e2e.busy() && window.__e2e.words().length > 25_000);
+  await page.click(entry.x, entry.y);
+  const show = await showResult();
+  const drawn = await page.evaluate(() => new Set([...window.__e2e.root().querySelectorAll('.hl-chunk')].map((c) => c.dataset.chunk)).size);
+  ctx.measure(`show the 30,000-word section with ${SAVED_PHRASES.length} saved phrases (${drawn.toLocaleString('en-US')} chunks)`, show);
+  assert.ok(drawn > 500, `the common phrases are drawn (${drawn} chunks)`);
+  assert.ok(show < CEILING_MS, `showing took ${Math.round(show)} ms, over the ${CEILING_MS} ms ceiling`);
+
+  // The same with the CPU slowed down four times: the first screen with its chunks, and all of it.
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.clickButton('Introducción', { within: '#toc-panel' });
+  await page.waitFor(() => window.__e2e.root().querySelector('#larga') === null && !window.__e2e.busy(), { timeout: 15_000, message: 'back in the first section' });
+  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  const slowEntry = await page.waitFor(() => window.__e2e.button('La parte larga', '#toc-panel') && window.__e2e.rect(window.__e2e.button('La parte larga', '#toc-panel')), { message: 'the contents entry' });
+  await page.evaluate(() => {
+    window.__first = null;
+    addEventListener('click', () => {
+      const start = performance.now();
+      const step = () => {
+        if (window.__e2e.root()?.querySelector('#larga') && window.__e2e.root().querySelector('.hl-chunk')) window.__first = performance.now() - start;
+        else requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }, { capture: true, once: true });
+  });
+  const slowShowResult = await watch(page, 'click', () => window.__e2e.root().querySelector('#larga') !== null && !window.__e2e.busy() && window.__e2e.words().length > 25_000, 30_000);
+  await page.click(slowEntry.x, slowEntry.y);
+  const slowShow = await slowShowResult();
+  const first = await page.waitFor(() => window.__first !== null && window.__first, { message: 'the first screen with chunks' });
+  ctx.measure('CPU slowed 4×, with the saved phrases: first screen of the section, chunks drawn', first);
+  ctx.measure('CPU slowed 4×, with the saved phrases: all of it marked', slowShow);
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+}

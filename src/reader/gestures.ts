@@ -182,8 +182,8 @@ export function listenForWordGestures(
   visible: () => DOMRect = () => content.getBoundingClientRect(),
 ): () => void {
   let press: { x: number; y: number; target: EventTarget | null; pointer: string; id: number; timer: ReturnType<typeof setTimeout> } | null = null;
-  // A selecting drag under way: the word it started on and the word under the pointer.
-  let drag: { id: number; from: HTMLElement; to: HTMLElement } | null = null;
+  // A selecting drag under way: the word it started on, the word under the pointer, and whether a finger or pen makes it.
+  let drag: { id: number; from: HTMLElement; to: HTMLElement; touch: boolean } | null = null;
   // Where the last finger came down, for the click that follows it (see fingerOnWord).
   let touchDown: { x: number; y: number } | null = null;
   // Set by a long press or a selecting drag until the next pointerdown: the
@@ -214,7 +214,7 @@ export function listenForWordGestures(
     if (kind !== 'select') return;
     const from = wordNear(content, started.target, started.x, started.y);
     if (!from) return;
-    drag = { id: started.id, from, to: from };
+    drag = { id: started.id, from, to: from, touch: started.pointer !== 'mouse' };
     // A mouse leaving the content keeps sending its moves here; a finger does so by itself.
     if (started.pointer === 'mouse') {
       try {
@@ -286,6 +286,20 @@ export function listenForWordGestures(
     endDrag(event);
   }
 
+  /**
+   * While a finger selects, the page must not scroll: the finger may go down
+   * to the next line, which touch-action (book-words.css) leaves to the
+   * browser's scrolling. Chrome keeps a pan it did not start at the first
+   * move from starting later; Safari starts one as soon as the finger moves
+   * across the lines. Only a cancelled touchmove stops it there (pointer
+   * events cannot), so every touchmove of a selecting drag is cancelled. The
+   * pointermove of the same movement comes first, so the move that starts
+   * the drag is cancelled too.
+   */
+  function onTouchMove(event: TouchEvent): void {
+    if (drag?.touch && event.cancelable) event.preventDefault();
+  }
+
   function onClick(event: MouseEvent): void {
     if (longPressed) {
       event.preventDefault();
@@ -342,9 +356,12 @@ export function listenForWordGestures(
     ['contextmenu', onContextMenu],
   ] as const;
   for (const [type, listener] of listeners) content.addEventListener(type, listener as EventListener);
+  // Not passive: it cancels the touch's scrolling (see onTouchMove).
+  content.addEventListener('touchmove', onTouchMove, { passive: false });
   return () => {
     cancelPress();
     drag = null;
     for (const [type, listener] of listeners) content.removeEventListener(type, listener as EventListener);
+    content.removeEventListener('touchmove', onTouchMove);
   };
 }

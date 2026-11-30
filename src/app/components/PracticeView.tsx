@@ -13,8 +13,9 @@ import { lookupWord } from '../../dictionary/lookup';
 import { partOfSpeechLabel } from '../../dictionary/wiktionary';
 import { displayLevel, readerLevels } from '../../levels/config';
 import { answer, answerCard, counts, dueWords, fromLastBox, skipCard, startSession, type Session } from '../../practice/schedule';
-import { cardDirection, practiceCards, practiceDirection, practiceSentence, practiceSetsLevel } from '../../practice/settings';
-import { prune, records, saveRecord } from '../../practice/store';
+import { cardDirection, mixCards, practiceCards, practiceDirection, practicePhrases, practiceSentence, practiceSetsLevel } from '../../practice/settings';
+import { PHRASE_PRACTICE_KEY, prune, records, saveRecord } from '../../practice/store';
+import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { hasAnalyser, tokenize, wordKey } from '../../text/tokenizer';
 import { KNOWN, type Definition, type DictionaryEntry, type Level, type LookupResult } from '../../types';
 import { vocabulary } from '../../vocab/vocabulary';
@@ -45,6 +46,11 @@ function readingOf(word: string, lang: string): string | undefined {
   return reading && reading !== word ? reading : undefined;
 }
 
+/** A card's item is a saved word, or a saved phrase as this prefix and its id (no word holds a line break). */
+const PHRASE_ITEM = 'phrase\n';
+const phraseItem = (id: string) => PHRASE_ITEM + id;
+const phraseIdOf = (item: string) => (item.startsWith(PHRASE_ITEM) ? item.slice(PHRASE_ITEM.length) : null);
+
 interface Props {
   /** The time, injectable for tests. */
   now?: () => number;
@@ -65,8 +71,12 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
   const [, setLooked] = useState(0);
 
   useEffect(() => void vocabulary.load(lang), [lang]);
+  phrasesVersion.value;
+  useEffect(() => void phraseStore.load(lang).then(() => phrasesVersion.value++), [lang]);
 
   const saved = vocabulary.saved(lang);
+  const phraseOrder = practicePhrases.value;
+  const savedPhrases = phraseOrder === 'off' ? [] : phraseStore.list(lang);
   const byLevel = useMemo(() => {
     const map = new Map<Level, string[]>();
     for (const { word, level } of saved) {
@@ -76,12 +86,17 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
     return map;
   }, [saved.length, config, vocabularyVersion.value]);
   const stored = useMemo(() => records(lang), [lang, answers, session === null]);
+  const storedPhrases = useMemo(() => records(lang, PHRASE_PRACTICE_KEY), [lang, answers, session === null]);
   const candidates = config.filter((l) => picked.has(l.id)).flatMap((l) => byLevel.get(l.id) ?? []);
-  const due = dueWords(candidates, stored, now());
+  // Phrases of the levels picked, oldest saved first.
+  const phraseCandidates = [...savedPhrases].reverse().filter((p) => picked.has(displayLevel(config, p.level))).map((p) => p.id);
+  const due = mixCards(dueWords(candidates, stored, now()), dueWords(phraseCandidates, storedPhrases, now()).map(phraseItem), phraseOrder);
 
   function start(): void {
     const words = new Set(saved.map((s) => s.word));
     if (words.size > 0) prune(lang, words);
+    const phrases = new Set(phraseStore.list(lang).map((p) => p.id));
+    if (phrases.size > 0) prune(lang, phrases, PHRASE_PRACTICE_KEY);
     lookups.current.clear();
     setRevealed(false);
     setSession(startSession(due, practiceCards.value));
@@ -92,7 +107,8 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
 
   // A card's definition is looked up when it comes, and the next card's ahead of it.
   function look(target: string | undefined, fresh = false): void {
-    if (target === undefined || (!fresh && lookups.current.has(target))) return;
+    // A phrase's card shows what was saved with it: nothing to look up.
+    if (target === undefined || phraseIdOf(target) !== null || (!fresh && lookups.current.has(target))) return;
     // An entry this session already has in memory is there at once, without placeholders.
     const entry = fresh ? null : peekDefinition(lang, target);
     lookups.current.set(target, entry ? { ok: true, entry } : null);
@@ -110,9 +126,15 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
   function grade(correct: boolean): void {
     if (!session || word === undefined || !revealed) return;
     if (counts(session)) {
-      const before = records(lang)[word];
-      saveRecord(lang, word, answer(before, correct, now()));
-      if (correct && practiceSetsLevel.value && fromLastBox(before)) void vocabulary.set(lang, [{ word, level: KNOWN }]);
+      const phrase = phraseIdOf(word);
+      if (phrase !== null) {
+        // A phrase's answers move it through the boxes; its level stays.
+        saveRecord(lang, phrase, answer(records(lang, PHRASE_PRACTICE_KEY)[phrase], correct, now()), PHRASE_PRACTICE_KEY);
+      } else {
+        const before = records(lang)[word];
+        saveRecord(lang, word, answer(before, correct, now()));
+        if (correct && practiceSetsLevel.value && fromLastBox(before)) void vocabulary.set(lang, [{ word, level: KNOWN }]);
+      }
       setAnswers((n) => n + 1);
     }
     setRevealed(false);
@@ -152,7 +174,7 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
     body = (
       <StartScreen
         lang={lang}
-        savedCount={saved.length}
+        savedCount={saved.length + savedPhrases.length}
         picked={picked}
         dueByLevel={(id) => dueWords(byLevel.get(id) ?? [], stored, now()).length}
         due={due.length}
@@ -167,6 +189,26 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
     );
   } else if (word === undefined) {
     body = <SessionEnd session={session} onAgain={() => setSession(null)} onClose={close} />;
+  } else if (phraseIdOf(word) !== null) {
+    const id = phraseIdOf(word)!;
+    const row = phraseStore.get(lang, id);
+    if (!row) {
+      // Forgotten during the session.
+      body = <SessionEnd session={session} onAgain={() => setSession(null)} onClose={close} />;
+    } else {
+      body = (
+        <PhraseCard
+          key={`${word}:${session.shown}`}
+          row={row}
+          position={`${session.shown + 1} of ${session.shown + session.queue.length}`}
+          direction={cardDirection(practiceDirection.value, session.shown)}
+          showSentence={practiceSentence.value}
+          revealed={revealed}
+          onReveal={() => setRevealed(true)}
+          onGrade={grade}
+        />
+      );
+    }
   } else {
     const total = session.shown + session.queue.length;
     body = (
@@ -329,6 +371,99 @@ function Card(props: {
         )}
       </div>
     </>
+  );
+}
+
+/**
+ * A saved phrase's card: the phrase, and on the back the translation saved
+ * with it (or, the other way round, the translation first). The sentence it
+ * came from, with the phrase in it, when the setting shows sentences.
+ * Placeholder text, for the writer.
+ */
+function PhraseCard(props: {
+  row: SavedPhrase;
+  position: string;
+  direction: 'word' | 'meaning';
+  showSentence: boolean;
+  revealed: boolean;
+  onReveal(): void;
+  onGrade(correct: boolean): void;
+}) {
+  const { row, direction, revealed } = props;
+  const reveal = useRef<HTMLButtonElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    (revealed ? card : reveal).current?.focus({ preventScroll: true });
+  }, [revealed]);
+  // Without a translation there is only one side: the phrase first.
+  const meaningFirst = direction === 'meaning' && row.translation !== null;
+  const phrase = (
+    <div class="practice-word practice-phrase" lang={row.language} dir="auto">
+      {row.text}
+    </div>
+  );
+  const translation = <p class="practice-note practice-translation">{row.translation ?? 'No translation was saved with this phrase.'}</p>;
+  const sentence = props.showSentence && row.sentence && row.sentence !== row.text ? <PhraseSentence text={row.sentence} phrase={row.text} lang={row.language} blank={meaningFirst && !revealed} /> : null;
+  return (
+    <>
+      <p class="practice-position">{props.position}</p>
+      <div ref={card} class="practice-card" tabIndex={-1}>
+        {meaningFirst ? (
+          <>
+            {translation}
+            {sentence}
+            {revealed && <div class="practice-back">{phrase}</div>}
+          </>
+        ) : (
+          <>
+            {phrase}
+            {sentence}
+            {revealed && <div class="practice-back">{translation}</div>}
+          </>
+        )}
+      </div>
+      <div class="practice-actions">
+        {!revealed ? (
+          <button ref={reveal} type="button" class="btn-primary practice-reveal" onClick={props.onReveal}>
+            Show answer <kbd>Space</kbd>
+          </button>
+        ) : (
+          <>
+            <button type="button" class="btn-secondary practice-missed" onClick={() => props.onGrade(false)}>
+              Did not know <kbd>1</kbd>
+            </button>
+            <button type="button" class="btn-primary practice-knew" onClick={() => props.onGrade(true)}>
+              Knew it <kbd>2</kbd>
+            </button>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** The sentence a phrase came from, with the phrase marked, or blanked out while it is the answer. */
+function PhraseSentence({ text, phrase, lang, blank }: { text: string; phrase: string; lang: string; blank: boolean }) {
+  const at = text.indexOf(phrase);
+  if (at < 0) {
+    return (
+      <p class="practice-sentence" lang={lang} dir="auto">
+        {text}
+      </p>
+    );
+  }
+  return (
+    <p class="practice-sentence" lang={lang} dir="auto">
+      {text.slice(0, at)}
+      {blank ? (
+        <span class="practice-blank" aria-label="hidden phrase">
+          ___
+        </span>
+      ) : (
+        <mark class="practice-mark">{phrase}</mark>
+      )}
+      {text.slice(at + phrase.length)}
+    </p>
   );
 }
 

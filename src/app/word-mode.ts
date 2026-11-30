@@ -14,10 +14,11 @@
 import { effect, signal } from '@preact/signals';
 import { smoothScroll } from '../reader/axis';
 import { isVocabularySpan } from '../reader/highlighter';
-import { firstPiece, openPhrase } from '../phrases/selection';
+import { firstPiece, openPhrase, shownPhrase } from '../phrases/selection';
+import { chunkWordsAround } from '../phrases/chunks';
 import { blockOf, textRuns } from '../text/blocks';
 import type { Level } from '../types';
-import { defineWord, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
+import { defineWord, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
 import { addName, removeName, storedName } from './corrections';
 import { sentenceAround } from './sentence';
 import { definition, language, levels, showNotice } from './state';
@@ -100,11 +101,31 @@ export function startWordMode(): boolean {
   return true;
 }
 
-/** Open a word's definition: at once when it is on screen, or on a phone (the sheet scrolls it into view); else scrolled to first. */
+/**
+ * Open a word's definition, or the sheet of the saved phrase drawn around it
+ * (a chunk is one stop): at once when it is on screen, or on a phone (the
+ * sheet scrolls it into view); else scrolled to first.
+ */
 function open(span: HTMLElement, onScreen: boolean): void {
-  if (onScreen || (window.innerWidth < SHEET_BELOW_WIDTH && reader.vertical?.value !== true)) defineWord(span);
+  if (onScreen || (window.innerWidth < SHEET_BELOW_WIDTH && reader.vertical?.value !== true)) openStop(span);
   else goTo(span);
 }
+
+function openStop(span: HTMLElement): void {
+  if (!openChunk(span, true)) defineWord(span);
+}
+
+/** Where a step starts from: the word in focus, or the end of the chunk the mode stopped on that the step leaves by. */
+function stepFrom(dir: 1 | -1): HTMLElement | null {
+  const word = definition.value ? focusedWord() : null;
+  if (word) return word;
+  const stop = shownPhrase();
+  if (!stop?.stop) return null;
+  return (dir === 1 ? stop.words.at(-1) : stop.words[0]) ?? null;
+}
+
+/** Whether the mode is on a chunk (a saved phrase on the page) as one stop. */
+export const onChunkStop = (): boolean => shownPhrase()?.stop === true;
 
 /** The next (1) or previous (-1) word along the text; at the chapter's edge the popup says so, and a second press goes on. */
 export function stepWord(dir: 1 | -1): void {
@@ -117,15 +138,18 @@ export function stepLine(dir: 1 | -1): void {
 }
 
 function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null): void {
-  const from = focusedWord();
-  if (!definition.value || !from) return;
+  const from = stepFrom(dir);
+  if (!from) return;
   if (crossing === dir) {
     clearWordModeNote();
     void cross(from, dir);
     return;
   }
   clearWordModeNote();
-  const found = find(from);
+  let found = find(from);
+  // A word in focus inside a chunk (opened on its own from the chunk's sheet): its neighbours in the chunk are passed over.
+  const around = definition.value ? chunkWordsAround(from) : null;
+  while (found && around?.words.includes(firstPiece(found.span))) found = find(found.span);
   if (found) {
     open(found.span, found.onScreen);
     return;
@@ -140,7 +164,7 @@ async function cross(from: HTMLElement, dir: 1 | -1): Promise<void> {
   const found = await reader.crossFrom(from, dir, stopAtKnown.value);
   if (!found) {
     // The popup's word is still on the page when the book has no further section; if it is not, the mode ends.
-    if (definition.value && from.isConnected) wordModeNote.value = dir === 1 ? 'book-end' : 'book-start';
+    if ((definition.value || onChunkStop()) && from.isConnected) wordModeNote.value = dir === 1 ? 'book-end' : 'book-start';
     else definition.value = null;
     return;
   }
@@ -295,7 +319,7 @@ function goTo(span: HTMLElement): void {
     scroller?.removeEventListener('scrollend', show);
     // After the last scroll event of the frame.
     requestAnimationFrame(() => {
-      if (span.isConnected && !definition.value) defineWord(span);
+      if (span.isConnected && !definition.value) openStop(span);
     });
   };
   const timer = setTimeout(show, behavior === 'smooth' && scroller ? SCROLL_WAIT_MS : 0);

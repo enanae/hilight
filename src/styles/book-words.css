@@ -179,6 +179,85 @@
   background-color: var(--accent-tint);
 }
 
+/* === Saved phrases drawn as chunks (src/phrases/chunks.ts) === */
+/* A saved phrase where it occurs: one mark in the phrase's level (its
+   data-level gives the same custom properties as a word's) over all its
+   words and the spaces between them. The words inside draw no mark of their
+   own, whatever their levels, names included; their outline when in focus
+   stays. A level whose mark is a line gets one unbroken line under the whole
+   phrase, spaces included, where a row of words has a gap at each space; a
+   tint, one tint; coloured text, the whole phrase coloured; a level with no
+   mark, nothing, and the words inside lose their marks too. Like a word's
+   mark it takes no room. The rules below repeat the word rules above for
+   each script and writing mode, with the gaps between words left out. */
+#hilight-book .hl-chunk {
+  --mark-line-paint: var(--mark-line);
+  color: var(--mark-text, var(--text)) !important;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  text-decoration-line: var(--mark-decoration, none);
+  text-decoration-style: solid;
+  text-decoration-color: var(--mark-line, transparent);
+  text-decoration-thickness: var(--unknown-line-width);
+  text-underline-offset: 0.22em;
+  text-decoration-skip-ink: auto;
+  background: none no-repeat;
+  background-image: var(--mark-tint-image, none);
+  background-size: 100% 60%;
+  background-position: 0 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+#hilight-book .hl-chunk:lang(ar) {
+  text-underline-offset: 0.28em;
+}
+#hilight-book .hl-chunk .hl-word {
+  color: inherit !important;
+  text-decoration-line: none !important;
+  background-image: none !important;
+}
+#hilight-book .hl-chunk:is(:lang(zh), :lang(ja)) {
+  text-decoration-line: none;
+  background-image: var(--mark-line-image, none), var(--mark-tint-image, none);
+  background-size: 100% var(--unknown-line-width), 100% 60%;
+  background-position: 0 100%, 0 100%;
+}
+:host([data-writing='vertical-rl']) #hilight-book .hl-chunk {
+  --mark-line-paint: color-mix(in srgb, var(--mark-line) 60%, transparent);
+  text-decoration-line: none;
+  background-image: var(--mark-line-image, none), var(--mark-tint-image, none);
+  background-size: 1px 100%, 100% 100%;
+  background-position: 0 0, 0 0;
+}
+@media (prefers-contrast: more) {
+  #hilight-book .hl-chunk {
+    background-image: var(--mark-edge-image, none), var(--mark-tint-image, none);
+    background-size: 100% 1.5px, 100% 60%;
+    background-position: 0 100%, 0 100%;
+  }
+  #hilight-book .hl-chunk:is(:lang(zh), :lang(ja)) {
+    background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-tint-image, none);
+    background-size: 100% var(--unknown-line-width), 100% 1.5px, 100% 60%;
+    background-position: 0 100%, 0 100%, 0 100%;
+  }
+  :host([data-writing='vertical-rl']) #hilight-book .hl-chunk {
+    background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-tint-image, none);
+    background-size: 1px 100%, 1.5px 100%, 100% 100%;
+    background-position: 0 0, 0 0, 0 0;
+  }
+}
+@media (forced-colors: active) {
+  #hilight-book .hl-chunk,
+  #hilight-book .hl-chunk:is(:lang(zh), :lang(ja)),
+  :host([data-writing='vertical-rl']) #hilight-book .hl-chunk {
+    text-decoration-line: var(--mark-forced-line, none);
+    text-decoration-style: var(--mark-forced-style, solid);
+    text-decoration-color: var(--mark-forced-colour, CanvasText);
+    text-decoration-thickness: var(--mark-forced-width, 1px);
+  }
+}
+
 /* === Phrase selection (src/phrases/, gestures.ts) === */
 /* A finger scrolls the page only across the lines: a finger moving along a
    line from a word is left to the page, which selects a phrase with it. In
@@ -190,13 +269,34 @@
 :host([data-writing='vertical-rl']) .book-content {
   touch-action: pan-x pinch-zoom;
 }
-/* The words of a phrase being chosen, or whose sheet is open: the sentence's
-   tint (the id outranks the background reset of the word rules above). */
-#hilight-book .hl-word.hl-phrase {
-  background-color: var(--accent-tint);
+/* The phrase being chosen, or whose sheet is open: one outline around all of
+   it, spaces included, in the line of the word in focus (.hl-pressed above),
+   drawn as an SVG over the text by src/phrases/outline.ts. The overlay's box
+   has no size and takes no room; the scroller is its containing block, so
+   it scrolls with the text. */
+.hl-phrase-outline {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.book-content .hl-phrase-outline svg {
+  max-width: none !important;
+  max-inline-size: none !important;
+  max-height: none !important;
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2px;
+  stroke-linejoin: round;
 }
 @media (forced-colors: active) {
-  #hilight-book .hl-word.hl-phrase {
-    outline: 1px solid Highlight;
+  .hl-phrase-outline svg {
+    forced-color-adjust: none;
+    stroke: CanvasText;
   }
 }

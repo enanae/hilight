@@ -43,6 +43,7 @@ export function PhraseSheet({ phrase, onResize }: { phrase: Phrase; onResize(): 
         {phrase.text}
       </div>
       {phrase.limit && <p class="hl-popup-step">{limitText(phrase.limit)}</p>}
+      {phrase.pressed && <JustTheWord word={phrase.pressed} />}
       <SentenceTranslation key={phrase.text} phrase={phrase.text} onResize={onResize} onTranslated={(text) => (translation.current = text)} />
       <PhraseStatus phrase={phrase} translation={translation} onResize={onResize} />
       <PhraseWords key={phrase.words.map((w) => w.dataset.word).join(' ')} words={phrase.words} onResize={onResize} />
@@ -105,7 +106,10 @@ function PhraseStatus({ phrase, translation, onResize }: { phrase: Phrase; trans
     void phraseStore.load(lang).then(() => setReady(true));
   }, [lang]);
   useLayoutEffect(onResize, [ready, undo]);
-  const id = phrase.saved?.id ?? phraseId(phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean));
+  // A chunk shows a saved phrase whose words may be another inflection of the ones on the page; once that is
+  // forgotten, the status is the page's words' own.
+  const pageId = phraseId(phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean));
+  const id = phrase.saved?.id ?? (phrase.savedId && phraseStore.get(lang, phrase.savedId) ? phrase.savedId : pageId);
   const current = phraseStore.get(lang, id);
   if (!ready) return null;
 
@@ -146,6 +150,20 @@ function PhraseStatus({ phrase, translation, onResize }: { phrase: Phrase; trans
         </p>
       )}
     </>
+  );
+}
+
+/**
+ * A saved phrase opened by a long press on one of its words (a chunk on the
+ * page): the word pressed, on its own; its definition has "Back to the
+ * phrase". Placeholder text, for the writer.
+ */
+function JustTheWord({ word }: { word: HTMLElement }) {
+  const printed = piecesOf([word]).map((piece) => piece.textContent ?? '').join('');
+  return (
+    <button type="button" class="hl-popup-more phrase-just-word" onClick={() => viewPhraseWord(word, defineWord)}>
+      Only “{printed}” →
+    </button>
   );
 }
 

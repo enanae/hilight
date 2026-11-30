@@ -1374,7 +1374,7 @@ function writeIndex(options, results, timing, liveRequests) {
     '',
     options.live
       ? `Dictionary: live answers from en.wiktionary.org (${liveRequests} requests).`
-      : 'Dictionary: canned answers (e2e/fixtures/wiktionary.json): only "casa", "hablaba" and "hablar" have entries.',
+      : 'Dictionary: canned answers (e2e/fixtures/wiktionary.json): only "casa", "hablaba", "hablar", "mostraba", "mostraban" and "mostrar" have entries.',
     options.fonts ? 'Fonts: Google Fonts loaded from the network.' : 'Fonts: none loaded (--no-fonts): the fallback typefaces.',
     `Colour scheme: ${options.theme ?? 'System (light in headless Chrome)'}.`,
     '',

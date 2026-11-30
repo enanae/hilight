@@ -18,6 +18,7 @@ import {
   clearWordModeNote,
   focusedWord,
   markFocused,
+  onChunkStop,
   repeatLastLevel,
   stepLine,
   stepWord,
@@ -109,7 +110,8 @@ function onControl(event: KeyboardEvent): boolean {
  * nothing else).
  */
 export function handlePopupKey(event: KeyboardEvent): boolean {
-  if (!definition.value) return false;
+  // A chunk the mode stopped on takes the keys that move on; the others are a word's.
+  if (!definition.value && !onChunkStop()) return false;
   if (event.ctrlKey || event.metaKey || event.altKey) return false;
   const digit = digitOf(event);
   if (digit !== null) {

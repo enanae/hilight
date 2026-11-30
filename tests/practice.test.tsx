@@ -7,8 +7,9 @@ import { language, levels, modal, panel } from '../src/app/state';
 import { lookupWord } from '../src/dictionary/lookup';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { DAY_MS } from '../src/practice/schedule';
-import { practiceCards, practiceDirection, practiceSentence, practiceSetsLevel } from '../src/practice/settings';
-import { PRACTICE_KEY, records, saveRecord } from '../src/practice/store';
+import { PRACTICE_PHRASES_KEY, practiceCards, practiceDirection, practicePhrases, practiceSentence, practiceSetsLevel } from '../src/practice/settings';
+import { PHRASE_PRACTICE_KEY, PRACTICE_KEY, records, saveRecord } from '../src/practice/store';
+import { phraseStore } from '../src/phrases/store';
 import type { LookupResult } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
 
@@ -331,5 +332,71 @@ describe('practice settings', () => {
     expect(level.checked).toBe(false);
     await act(() => void fireEvent.click(level));
     expect(practiceSetsLevel.value).toBe(true);
+  });
+});
+
+describe('phrases in practice', () => {
+  const phrase = (words: string[], translation: string | null, saved: string) => ({
+    language: 'es',
+    id: words.join(' '),
+    text: words.join(' '),
+    words,
+    translation,
+    sentence: `Y el suelo ${words.join(' ')} de pasos.`,
+    book: null,
+    level: 1 as const,
+    saved,
+  });
+
+  beforeEach(async () => {
+    practiceSentence.value = false;
+    await phraseStore.put(phrase(['no', 'mostraba', 'señales'], 'showed no signs', '2026-11-01T00:00:00Z'));
+    await phraseStore.put(phrase(['de', 'vez'], null, '2026-11-02T00:00:00Z'));
+  });
+
+  afterEach(async () => {
+    for (const row of phraseStore.list('es')) await phraseStore.remove('es', row.id);
+    practicePhrases.value = 'after';
+  });
+
+  const cardText = () => document.querySelector('.practice-card')?.textContent ?? '';
+
+  it('come after the words by default: the phrase, then the translation saved with it; answers go to their own records', async () => {
+    await save(['casa']);
+    await open();
+    expect(screen.getByRole('status').textContent).toBe('3 due. This session: 3 cards.');
+    await startSession();
+    expect(currentWord()).toBe('casa');
+    await answerWithKeys('2');
+    expect(currentWord()).toBe('no mostraba señales');
+    await act(() => void fireEvent.keyDown(document.activeElement ?? document.body, { key: ' ' }));
+    expect(cardText()).toContain('showed no signs');
+    await act(() => void fireEvent.keyDown(document.body, { key: '1' }));
+    expect(records('es', PHRASE_PRACTICE_KEY)['no mostraba señales']).toEqual({ box: 0, due: NOW, missed: true });
+    expect(records('es')['no mostraba señales']).toBeUndefined();
+    expect(currentWord()).toBe('de vez');
+    await act(() => void fireEvent.keyDown(document.activeElement ?? document.body, { key: ' ' }));
+    expect(cardText()).toContain('No translation was saved with this phrase.');
+    expect(vocabulary.level('es', 'mostraba')).toBe(0);
+  });
+
+  it('mixed: a word and a phrase in turn; off: words alone', async () => {
+    await save(['casa', 'perro']);
+    practicePhrases.value = 'mixed';
+    await open();
+    await startSession();
+    const seen: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      seen.push(currentWord()!);
+      await answerWithKeys('2');
+    }
+    expect(seen).toEqual(['casa', 'no mostraba señales', 'perro', 'de vez']);
+    cleanup();
+    practicePhrases.value = 'off';
+    localStorage.removeItem(PRACTICE_KEY);
+    localStorage.removeItem(PHRASE_PRACTICE_KEY);
+    await open();
+    expect(screen.getByRole('status').textContent).toBe('2 due. This session: 2 cards.');
+    expect(localStorage.getItem(PRACTICE_PHRASES_KEY)).toBe('off');
   });
 });

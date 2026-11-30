@@ -3,7 +3,7 @@
  * the network cut while a lookup runs, fetch-ahead filling the cache with
  * no more than two lookups at once, and how fast a definition shows for a
  * word that has been on screen for more than five seconds on a slowed phone.
- * The canned dictionary has entries for "casa", "hablaba" and "hablar" only;
+ * The canned dictionary has entries for "casa", "hablaba" and "hablar" (and "mostraba", "mostraban", "mostrar" for phrases-chunks) only;
  * every other word is answered "not found".
  */
 import assert from 'node:assert/strict';

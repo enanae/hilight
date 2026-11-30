@@ -1,0 +1,259 @@
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { chunkBlock, chunkPatterns, chunkWordsAround, findChunks, unwrapChunks, type ChunkPatterns } from '../src/phrases/chunks';
+import { createFormStore } from '../src/phrases/forms';
+import { lineFragments, outlineShapes, roundedPath } from '../src/phrases/outline';
+import { createChunkSource } from '../src/phrases/recognise';
+import type { PhraseChange, PhraseStore, SavedPhrase } from '../src/phrases/store';
+import { highlightWords, wordSpans } from '../src/reader/highlighter';
+import { createReader } from '../src/reader/reader';
+import type { Book, Section, VocabChange } from '../src/types';
+import type { Vocabulary } from '../src/vocab/vocabulary';
+
+beforeAll(() => {
+  globalThis.CSS ??= { escape: (value: string) => value } as typeof CSS;
+});
+
+function row(words: string[], level: 1 | 2 | 3 = 1, saved = '2026-11-30T10:00:00Z'): SavedPhrase {
+  return { language: 'es', id: words.join(' '), text: words.join(' '), words, translation: null, sentence: null, book: null, level, saved };
+}
+
+const LEMMAS: Record<string, string> = { mostraba: 'mostrar', mostraban: 'mostrar', mostró: 'mostrar', señal: 'señal', señales: 'señal' };
+const lemma = (word: string) => LEMMAS[word] ?? word;
+
+const keys = (text: string) => text.split(' ');
+
+describe('findChunks', () => {
+  it('finds a saved phrase in another inflection, by dictionary forms in order', () => {
+    const patterns = chunkPatterns([row(['no', 'mostraba', 'señales'])], lemma)!;
+    expect(findChunks(keys('las paredes no mostraban señales de vida'), patterns)).toEqual([{ start: 2, end: 4, pattern: expect.objectContaining({ id: 'no mostraba señales' }) }]);
+    // Another order, or a word between, is not the phrase.
+    expect(findChunks(keys('no señales mostraban'), patterns)).toEqual([]);
+    expect(findChunks(keys('no mostraban ya señales'), patterns)).toEqual([]);
+  });
+
+  it('without the forms, only the words as saved match', () => {
+    const patterns = chunkPatterns([row(['no', 'mostraba', 'señales'])], (w) => w)!;
+    expect(findChunks(keys('no mostraban señales'), patterns)).toEqual([]);
+    expect(findChunks(keys('no mostraba señales'), patterns)).toHaveLength(1);
+  });
+
+  it('where occurrences overlap, the longer phrase wins, then the one that starts earlier', () => {
+    const patterns = chunkPatterns([row(['de', 'la', 'casa']), row(['la', 'casa', 'de', 'marta']), row(['marta', 'vivía'])], lemma)!;
+    const found = findChunks(keys('en la casa de marta vivía'), patterns);
+    expect(found.map((m) => [m.start, m.end, m.pattern.id])).toEqual([[1, 4, 'la casa de marta']]);
+    const two = chunkPatterns([row(['a', 'b']), row(['b', 'c'])], lemma)!;
+    expect(findChunks(keys('a b c'), two).map((m) => m.pattern.id)).toEqual(['a b']);
+    // Not overlapping: both.
+    expect(findChunks(keys('a b x b c'), two).map((m) => m.pattern.id)).toEqual(['a b', 'b c']);
+  });
+
+  it('of two saved phrases on the same words, the one saved with the printed words, then the older', () => {
+    const patterns = chunkPatterns([row(['no', 'mostraba', 'señales'], 1, '2026-01-01'), row(['no', 'mostraban', 'señales'], 2, '2026-02-01')], lemma)!;
+    expect(findChunks(keys('no mostraban señales'), patterns)[0]!.pattern.id).toBe('no mostraban señales');
+    expect(findChunks(keys('no mostró señales'), patterns)[0]!.pattern.id).toBe('no mostraba señales');
+  });
+
+  it('has no patterns without saved phrases', () => {
+    expect(chunkPatterns([], lemma)).toBeNull();
+  });
+});
+
+describe('chunks on the page', () => {
+  function page(html: string): HTMLElement {
+    const root = document.createElement('div');
+    root.className = 'book-content';
+    root.innerHTML = html;
+    highlightWords(root, 'es', () => 0);
+    return root;
+  }
+  /** Match block by block, as the reader does. */
+  function chunkAll(root: HTMLElement, patterns: ChunkPatterns): void {
+    for (const block of root.querySelectorAll('p')) chunkBlock([...block.querySelectorAll<HTMLElement>('.hl-word')], patterns);
+  }
+  const drawn = (root: HTMLElement) => {
+    const byChunk = new Map<string, string[]>();
+    for (const el of root.querySelectorAll<HTMLElement>('.hl-chunk')) {
+      const list = byChunk.get(el.dataset.chunk!) ?? [];
+      list.push(el.textContent ?? '');
+      byChunk.set(el.dataset.chunk!, list);
+    }
+    return [...byChunk.values()].map((pieces) => pieces.join(''));
+  };
+
+  it('wraps the words and the spaces between them in one element with the phrase’s level; the words keep theirs', () => {
+    const root = page('<p>Las paredes no mostraban señales de vida.</p>');
+    chunkAll(root, chunkPatterns([row(['no', 'mostraba', 'señales'], 3)], lemma)!);
+    const chunk = root.querySelector<HTMLElement>('.hl-chunk')!;
+    expect(chunk.textContent).toBe('no mostraban señales');
+    expect(chunk.dataset.level).toBe('3');
+    expect(chunk.dataset.phrase).toBe('no mostraba señales');
+    expect([...chunk.querySelectorAll<HTMLElement>('.hl-word')].map((s) => s.dataset.level)).toEqual(['0', '0', '0']);
+    expect(root.textContent).toBe('Las paredes no mostraban señales de vida.');
+  });
+
+  it('stays within one block of text', () => {
+    const root = page('<p>Las paredes no</p><p>mostraban señales de vida.</p>');
+    chunkAll(root, chunkPatterns([row(['no', 'mostraba', 'señales'])], lemma)!);
+    expect(root.querySelector('.hl-chunk')).toBeNull();
+  });
+
+  it('crosses markup as several pieces of one chunk, found together from any word', () => {
+    const root = page('<p>Las paredes <em>no mostraban</em> señales de vida.</p>');
+    chunkAll(root, chunkPatterns([row(['no', 'mostraba', 'señales'])], lemma)!);
+    expect(drawn(root)).toEqual(['no mostraban señales']);
+    expect(root.querySelectorAll('.hl-chunk').length).toBeGreaterThan(1);
+    const senales = wordSpans(root).find((s) => s.textContent === 'señales')!;
+    expect(chunkWordsAround(senales)!.words.map((s) => s.textContent)).toEqual(['no', 'mostraban', 'señales']);
+    expect(root.querySelector('em')!.textContent).toBe('no mostraban');
+    unwrapChunks(root);
+    expect(root.querySelector('.hl-chunk')).toBeNull();
+    expect(root.innerHTML).toContain('<em>');
+    expect(root.textContent).toBe('Las paredes no mostraban señales de vida.');
+  });
+});
+
+describe('the chunk source', () => {
+  afterEach(() => vi.useRealTimers());
+
+  function fakeStore(rows: SavedPhrase[]) {
+    const listeners = new Set<(change: PhraseChange) => void>();
+    let list = rows;
+    const store = {
+      load: async () => {},
+      get: (_l: string, id: string) => list.find((r) => r.id === id),
+      list: () => list,
+      put: async () => null,
+      remove: async () => null,
+      importRows: async () => 0,
+      exportRows: () => list,
+      subscribe: (listener: (change: PhraseChange) => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+    } satisfies PhraseStore;
+    const change = (next: SavedPhrase[]) => {
+      list = next;
+      for (const l of listeners) l({ language: 'es', ids: [] });
+    };
+    return { store, change };
+  }
+
+  it('is read first, then says so; a phrase saved or removed is announced', async () => {
+    const { store, change } = fakeStore([row(['no', 'mostraba', 'señales'])]);
+    const source = createChunkSource(store, createFormStore({ read: async () => new Map(), write: async () => {} }));
+    const heard: string[] = [];
+    source.subscribe((language) => heard.push(language));
+    expect(source.patterns('es')).toBeNull();
+    await vi.waitFor(() => expect(heard).toEqual(['es']));
+    expect(source.patterns('es')?.byFirst.get('no')).toHaveLength(1);
+    change([]);
+    expect(heard).toEqual(['es', 'es']);
+    expect(source.patterns('es')).toBeNull();
+  });
+
+  it('a dictionary form that arrives later is announced once, when it could make an occurrence', async () => {
+    vi.useFakeTimers();
+    const { store } = fakeStore([row(['no', 'mostraba', 'señales'])]);
+    const write = vi.fn(async () => {});
+    const forms = createFormStore({ read: async () => new Map([['mostraba', 'mostrar']]), write });
+    const source = createChunkSource(store, forms, 50);
+    const heard: string[] = [];
+    source.subscribe((language) => heard.push(language));
+    source.patterns('es');
+    await vi.runAllTimersAsync();
+    expect(heard).toEqual(['es']);
+    const patterns = source.patterns('es')!;
+    expect(findChunks(keys('no mostraban señales'), patterns)).toEqual([]);
+    // A form of no use to any phrase is not announced.
+    forms.learn('es', 'casas', 'casa', true);
+    // Two that matter, close together: one announcement.
+    forms.learn('es', 'mostraban', 'mostrar', true);
+    forms.learn('es', 'mostró', 'mostrar');
+    await vi.advanceTimersByTimeAsync(60);
+    expect(heard).toEqual(['es', 'es']);
+    expect(findChunks(keys('no mostraban señales'), source.patterns('es')!)).toHaveLength(1);
+    expect(write).toHaveBeenCalledWith('es', new Map([['mostraban', 'mostrar']]));
+    expect(write).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('the reader draws chunks', () => {
+  function fakeVocabulary(): Vocabulary {
+    return {
+      load: async () => {},
+      level: () => 0,
+      saved: () => [],
+      set: async () => [],
+      importRows: async () => 0,
+      exportRows: () => [],
+      subscribe: (_listener: (change: VocabChange) => void) => () => {},
+    };
+  }
+
+  it('as the section is shown, and again when a form arrives', async () => {
+    const book = {
+      title: 'T',
+      author: 'A',
+      language: 'es',
+      toc: [],
+      sectionCount: 1,
+      section: async (index: number): Promise<Section> => ({ index, html: '<p>El suelo no mostraba señales. Las paredes no mostraban señales.</p>', css: '' }),
+      textBlocks: async () => ['El suelo no mostraba señales. Las paredes no mostraban señales.'],
+      resolve: () => null,
+      close: () => {},
+    } satisfies Book;
+    const forms = createFormStore({ read: async () => new Map([['mostraba', 'mostrar']]), write: async () => {} });
+    const rows = [row(['no', 'mostraba', 'señales'])];
+    const store = {
+      load: async () => {},
+      get: () => undefined,
+      list: () => rows,
+      put: async () => null,
+      remove: async () => null,
+      importRows: async () => 0,
+      exportRows: () => rows,
+      subscribe: () => () => {},
+    } satisfies PhraseStore;
+    const reader = createReader({ vocabulary: fakeVocabulary(), onDefine: () => {}, chunks: createChunkSource(store, forms, 0), frame: async () => {} });
+    const scroller = document.createElement('div');
+    const host = document.createElement('div');
+    scroller.append(host);
+    document.body.append(scroller);
+    const detach = reader.mount({ scroller, host });
+    await reader.open(book, 'es');
+    const content = host.shadowRoot!.querySelector('.book-content')!;
+    const texts = () => [...content.querySelectorAll('.hl-chunk')].map((c) => c.textContent);
+    await vi.waitFor(() => expect(texts()).toEqual(['no mostraba señales']));
+    forms.learn('es', 'mostraban', 'mostrar');
+    await vi.waitFor(() => expect(texts()).toEqual(['no mostraba señales', 'no mostraban señales']));
+    detach();
+    scroller.remove();
+  });
+});
+
+describe('the selection outline', () => {
+  it('joins lines that overlap along the line into one shape, and leaves apart those that do not', () => {
+    const line = (left: number, right: number, top: number) => ({ left, right, top, bottom: top + 20 });
+    // The end of one line and the start of the next, overlapping: one shape.
+    const joined = outlineShapes(lineFragments([line(100, 300, 0), line(0, 150, 30)], false), 0);
+    expect(joined).toHaveLength(1);
+    // (A point may repeat where an edge has no length; roundedPath drops it.)
+    expect(joined[0]).toEqual([[100, 0], [300, 0], [300, 25], [150, 25], [150, 25], [150, 50], [0, 50], [0, 25], [100, 25]]);
+    // Not overlapping: two.
+    expect(outlineShapes(lineFragments([line(200, 300, 0), line(0, 50, 30)], false), 0)).toHaveLength(2);
+    // Boxes of one line are joined first.
+    expect(lineFragments([line(0, 40, 0), line(45, 90, 1)], false)).toEqual([{ a0: 0, a1: 90, b0: 0, b1: 21 }]);
+  });
+
+  it('runs down the columns in vertical text, from right to left', () => {
+    const column = (x: number, top: number, bottom: number) => ({ left: x, right: x + 20, top, bottom });
+    const lines = lineFragments([column(100, 50, 300), column(70, 0, 80)], true);
+    expect(lines.map((l) => -l.b1)).toEqual([100, 70]);
+  });
+
+  it('draws rounded corners and drops points on straight edges', () => {
+    const d = roundedPath([[0, 0], [5, 0], [10, 0], [10, 10], [0, 10]], 2);
+    expect(d.match(/Q/g)).toHaveLength(4);
+    expect(d.endsWith('Z')).toBe(true);
+  });
+});

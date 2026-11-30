@@ -38,10 +38,27 @@ export function remembers(key: string): DictionaryEntry | null {
   return remembered.get(key) ?? null;
 }
 
+/** Who hears of every entry read or looked up: the language, the word it was asked for, the entry. */
+const entryListeners = new Set<(language: string, word: string, entry: DictionaryEntry) => void>();
+
 export function remember(key: string, entry: DictionaryEntry): void {
   remembered.delete(key);
   remembered.set(key, entry);
   if (remembered.size > REMEMBERED_MAX) remembered.delete(remembered.keys().next().value!);
+  const [, language, word] = key.split('\n');
+  if (language !== undefined && word !== undefined) for (const listener of [...entryListeners]) listener(language, word, entry);
+}
+
+/**
+ * Hear of every entry this session reads from the cache or looks up, with the
+ * word it was asked for (the saved phrases learn dictionary forms from it,
+ * src/phrases/forms.ts). Returns a function that stops listening.
+ */
+export function onRemembered(listener: (language: string, word: string, entry: DictionaryEntry) => void): () => void {
+  entryListeners.add(listener);
+  return () => {
+    entryListeners.delete(listener);
+  };
 }
 
 /**

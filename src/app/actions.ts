@@ -3,7 +3,11 @@ import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
 import { createReader } from '../reader/reader';
-import { closePhrase, openPhrase, previewPhrase, shownPhrase } from '../phrases/selection';
+import { closePhrase, firstPiece, openPhrase, previewPhrase, shownPhrase } from '../phrases/selection';
+import { chunkWordsAround } from '../phrases/chunks';
+import { forms } from '../phrases/forms';
+import { createChunkSource } from '../phrases/recognise';
+import { phraseStore } from '../phrases/store';
 import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
@@ -48,7 +52,11 @@ import {
 
 export const reader = createReader({
   vocabulary,
-  onDefine: defineWord,
+  // A long press on a word of a saved phrase on the page offers the phrase first (its sheet has the word on its own).
+  onDefine: (span) => {
+    if (!openChunk(span)) defineWord(span);
+  },
+  chunks: createChunkSource(phraseStore, forms),
   // A drag across words tints them as it goes and opens the phrase's sheet when it ends (src/phrases/).
   onSelect: (from, to, done) => (done ? void openPhrase(from, to) : previewPhrase(from, to)),
   onSelectCancel: () => closePhrase(),
@@ -364,6 +372,18 @@ export function extendSelection(span: HTMLElement, from: HTMLElement | null = sh
   if (!from) return false;
   if (!openPhrase(from, span)) defineWord(from);
   return true;
+}
+
+/**
+ * Open the sheet of the saved phrase drawn around a word span (a chunk), with
+ * that word offered on its own; `stop`: as a stop of the word-by-word mode.
+ * False when the word is in no chunk.
+ */
+export function openChunk(span: HTMLElement, stop = false): boolean {
+  const chunk = chunkWordsAround(span);
+  if (!chunk) return false;
+  const pressed = firstPiece(span);
+  return openPhrase(chunk.words[0]!, chunk.words.at(-1)!, { pressed, savedId: chunk.id, ...(stop && { stop }) }) !== null;
 }
 
 /** Show the definition popup for a word span and look the word up. */

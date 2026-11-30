@@ -5,6 +5,8 @@
  */
 import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/signals-core';
 import { blockOf, type TextRun } from '../text/blocks';
+import { chunkBlock, unwrapChunks, CHUNK_CLASS } from '../phrases/chunks';
+import type { ChunkSource } from '../phrases/recognise';
 import { tokenize } from '../text/tokenizer';
 import { DEFAULT_LEVELS, displayLevel, nextLevel, type LevelConfig } from '../levels/config';
 import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
@@ -45,6 +47,8 @@ export interface ReaderOptions {
   slices?: Pick<SliceOptions, 'budgetMs' | 'yieldTo' | 'now'>;
   /** Resolves once the browser has drawn the frame that shows a navigation has started (afterFrame when absent). */
   frame?: () => Promise<void>;
+  /** The saved phrases, drawn as chunks where they occur (src/phrases/chunks.ts); none when absent. */
+  chunks?: ChunkSource;
 }
 
 /** Word spans by the level they are shown as (see displayLevel): every configured level's id, 0 when it has none. */
@@ -179,7 +183,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, verticalText: verticalSetting, onTapWord, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, verticalText: verticalSetting, onTapWord, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame, chunks }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -352,8 +356,22 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (list) list.push(span);
       else index.set(word, [span]);
     };
+    // Each block's saved phrases are drawn as soon as its words are marked, with the patterns of the moment.
+    const mark = (run: TextRun) => {
+      const patterns = chunks?.patterns(lang) ?? null;
+      if (!patterns) {
+        markRun(run, lang, levelOf, remember);
+        return;
+      }
+      const made: HTMLElement[] = [];
+      markRun(run, lang, levelOf, (span) => {
+        remember(span);
+        made.push(span);
+      });
+      chunkBlock(made, patterns);
+    };
     const [from, to] = runsOnScreen(runs);
-    for (let i = from; i < to; i++) markRun(runs[i]!, lang, levelOf, remember);
+    for (let i = from; i < to; i++) mark(runs[i]!);
     const rest = [...runs.slice(to), ...runs.slice(0, from)];
     if (rest.length === 0) {
       marked();
@@ -368,7 +386,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       counts.value = noCounts(untracked(levels));
       partLabel.value = parts.length === 1 ? (parts[0]?.label ?? null) : null;
     });
-    const job = runSliced(rest.length, (i) => markRun(rest[i]!, lang, levelOf, remember), {
+    const job = runSliced(rest.length, (i) => mark(rest[i]!), {
       ...slices,
       onProgress: (done) => {
         if (markJob === job) markProgress.value = (to - from + done) / total;
@@ -475,6 +493,34 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       paintJob = null;
       if (completed) countWords();
     });
+  }
+
+  /**
+   * Draw the saved phrases of the shown section anew (they or the dictionary
+   * forms changed): every chunk is taken away, and the words marked so far are
+   * matched again, block by block; words still to be marked are matched when
+   * they are. Nothing is touched when there were no chunks and are no phrases.
+   */
+  function rechunk(): void {
+    if (!mounted || !chunks) return;
+    const { content } = mounted.view;
+    const patterns = chunks.patterns(language);
+    const had = content.querySelector(`.${CHUNK_CLASS}`) !== null;
+    if (!patterns && !had) return;
+    if (had) unwrapChunks(content);
+    if (!patterns) return;
+    let block: Element | null = null;
+    let pieces: HTMLElement[] = [];
+    for (const span of content.querySelectorAll<HTMLElement>('.hl-word')) {
+      const own = blockOf(span, content);
+      if (own !== block) {
+        if (pieces.length > 1) chunkBlock(pieces, patterns);
+        block = own;
+        pieces = [];
+      }
+      pieces.push(span);
+    }
+    if (pieces.length > 1) chunkBlock(pieces, patterns);
   }
 
   /** Resolves when the shown section is marked and painted. */
@@ -803,6 +849,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         if (change.language !== language || !mounted) return;
         repaint(change.entries);
       });
+      const stopChunks = chunks?.subscribe((changed) => {
+        if (changed === language) rechunk();
+      });
       render();
 
       return () => {
@@ -815,6 +864,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         cancelAnimationFrame(frame);
         stopGestures();
         unsubscribe();
+        stopChunks?.();
         stopMarking();
         start.remove();
         end.remove();
@@ -877,6 +927,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       stopMarking();
       const { content } = mounted.view;
       content.lang = language;
+      unwrapChunks(content);
       unwrapWords(content);
       markWords();
       void showBanners();

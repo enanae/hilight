@@ -38,6 +38,40 @@
         }
       ]
     }
+,
+    "mostraba": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            { "definition": "<span class=\"form-of-definition use-with-mention\">first/third-person singular imperfect indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/mostrar#Spanish\" title=\"mostrar\">mostrar</a></i></span></span>" }
+          ]
+        }
+      ]
+    },
+    "mostraban": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            { "definition": "<span class=\"form-of-definition use-with-mention\">third-person plural imperfect indicative of <span class=\"form-of-definition-link\"><i class=\"Latn mention\" lang=\"es\"><a rel=\"mw:WikiLink\" href=\"/wiki/mostrar#Spanish\" title=\"mostrar\">mostrar</a></i></span></span>" }
+          ]
+        }
+      ]
+    },
+    "mostrar": {
+      "es": [
+        {
+          "partOfSpeech": "Verb",
+          "language": "Spanish",
+          "definitions": [
+            { "definition": "to <a rel=\"mw:WikiLink\" href=\"/wiki/show\" title=\"show\">show</a>", "examples": [] }
+          ]
+        }
+      ]
+    }
   },
   "notFound": {
     "type": "https://mediawiki.org/wiki/HyperSwitch/errors/not_found",

@@ -9,6 +9,8 @@ import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };
+/** A folder to write screenshots into, when set. */
+const SHOTS = process.env.PHRASE_SHOTS ?? '';
 
 export const knownDefects = {};
 
@@ -104,6 +106,58 @@ export async function phoneDragAlongALineSelectsThreeWords(ctx) {
   // A tap on the page outside the sheet closes it and takes the tint away.
   await page.tapOutsidePopup();
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelectorAll('.hl-phrase').length), 0, 'no tint left');
+}
+
+/**
+ * The owner's phone (Safari) scrolled the page when a finger selecting along a line went down to the next one.
+ * The finger here slides along the end of a line, then down and back onto the next line: the selection follows it,
+ * every touchmove of the drag is cancelled (what stops Safari's scrolling; Chrome's emulation would not scroll
+ * anyway), the page stays, and one outline is drawn over both lines.
+ */
+export async function phoneSelectionGoesOnToTheNextLine(ctx) {
+  const page = await openBook(ctx, ctx.books.spanish);
+  const run = await page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words();
+    // A word on screen that ends its line, with two words before it on that line and two after it in the same block.
+    for (let i = 2; i + 2 < words.length; i++) {
+      const [a, b, c, d, e] = words.slice(i - 2, i + 3);
+      if (![a, b, c, d, e].every((w) => h.inView(w)) || a.parentElement.closest('p') !== e.parentElement.closest('p')) continue;
+      const [ra, rc, rd, re] = [a, c, d, e].map(h.rect);
+      if (Math.abs(ra.y - rc.y) < 2 && rd.y > rc.y + 5 && Math.abs(rd.y - re.y) < 2) return [a, b, c, d, e].map((w) => ({ ...h.rect(w), text: w.textContent }));
+    }
+    return null;
+  });
+  assert.ok(run, 'a line break inside a paragraph on screen');
+  await page.evaluate(() => {
+    window.__moves = { all: 0, cancelled: 0 };
+    addEventListener('touchmove', (e) => {
+      window.__moves.all++;
+      if (e.defaultPrevented) window.__moves.cancelled++;
+    });
+  });
+  const top = await scrollTop(page);
+  // Along the line to its last word, then down-left onto the second word of the next line.
+  const [a, , c, , e] = run;
+  const points = [...path(a, c), ...path(c, { x: e.x, y: e.y }).slice(1)];
+  await fingerDrag(page, points);
+  const sheet = await phraseSheet(page);
+  const expected = run.map((w) => w.text);
+  assert.deepEqual(sheet.tinted, expected, 'the selection followed the finger onto the next line');
+  assert.ok(sheet.label.startsWith(`Phrase: ${expected[0]}`) && sheet.label.endsWith(expected.at(-1)), sheet.label);
+  assert.ok(Math.abs((await scrollTop(page)) - top) < 2, 'the page did not scroll');
+  const moves = await page.evaluate(() => window.__moves);
+  // The first moves, under 10 px, come before the drag is known to be one.
+  assert.ok(moves.cancelled >= moves.all - 3 && moves.cancelled > 10, `the drag's touchmoves were cancelled: ${JSON.stringify(moves)}`);
+  const outline = await page.evaluate(() => {
+    const svg = window.__e2e.root().querySelector('.hl-phrase-outline svg');
+    return svg ? { paths: svg.querySelectorAll('path').length, ...window.__e2e.rect(svg) } : null;
+  });
+  assert.ok(outline && outline.paths >= 1, 'an outline is drawn');
+  assert.ok(outline.top <= a.top && outline.bottom >= e.bottom, `the outline covers both lines: ${JSON.stringify(outline)}`);
+  if (SHOTS) await page.screenshot(`${SHOTS}/selection-two-lines-phone.png`);
+  await page.tapOutsidePopup();
+  assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('.hl-phrase-outline')), null, 'the outline goes with the sheet');
 }
 
 export async function phoneScrollTapAndHoldStillWork(ctx) {
