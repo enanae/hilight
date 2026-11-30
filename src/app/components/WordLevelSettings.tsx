@@ -10,6 +10,7 @@ import {
   CURATED_COLOURS,
   DEFAULT_LEVELS,
   isDefaultLevels,
+  LEVEL_STYLES,
   MAX_READER_LEVELS,
   moveLevel,
   updateLevel,
@@ -17,7 +18,7 @@ import {
   type LevelDef,
   type LevelStyle,
 } from '../../levels/config';
-import { contrastRatio, parseColour, TEXT_CONTRAST } from '../../levels/marks';
+import { colourValues, contrastRatio, parseColour, TEXT_CONTRAST } from '../../levels/marks';
 import { KNOWN, UNKNOWN, type Level } from '../../types';
 import { formatCount } from '../format';
 import { fontSample, language, levels, theme } from '../state';
@@ -43,6 +44,15 @@ function sampleWord(code: string): { word: string; lang: string } {
   const words = text.split(/\s+/).map((w) => w.replace(/[.,!?。]/g, ''));
   const word = /^(ja|zh|th)$/.test(lang) ? [...text].slice(0, 2).join('') : (words.find((w) => [...w].length >= 4) ?? words[0] ?? text);
   return { word, lang };
+}
+
+/**
+ * The shade of a colour that the level's style draws: the tint for Highlight, the line for Underline, the text
+ * shade for Text (and for "No mark", which draws nothing, so the circle keeps the colour's name shade).
+ */
+function shown(colour: LevelDef['color'], style: LevelStyle): string {
+  const { line, tint, text } = colourValues(colour);
+  return style === 'highlight' ? tint : style === 'underline' ? line : text;
 }
 
 /** A CSS colour value as #rrggbb, or undefined. */
@@ -178,7 +188,7 @@ function NameField({ id, level }: { id: string; level: LevelDef }) {
 
 function StyleChoice({ level, onChange }: { level: LevelDef; onChange(style: LevelStyle): void }) {
   const id = useId();
-  const styles: LevelStyle[] = level.id === KNOWN ? ['underline', 'highlight', 'text', 'none'] : ['underline', 'highlight', 'text'];
+  const styles: readonly LevelStyle[] = LEVEL_STYLES;
   return (
     <div class="level-field" role="radiogroup" aria-label={`Style of ${level.name}`}>
       <div class="settings-segmented level-styles">
@@ -206,12 +216,12 @@ function ColourChoice({ level, onChange }: { level: LevelDef; onChange(color: Le
     <div class="level-field">
       <div class="level-colours" role="radiogroup" aria-label={`Colour of ${level.name}`}>
         {CURATED_COLOURS.map((colour) => (
-          <label key={colour} class="level-swatch" title={COLOUR_NAMES[colour]} style={{ '--swatch': `var(--mark-${colour}-text)` }}>
+          <label key={colour} class="level-swatch" title={COLOUR_NAMES[colour]} style={{ '--swatch': shown(colour, level.style) }}>
             <input type="radio" name={id} value={colour} aria-label={COLOUR_NAMES[colour]} checked={level.color === colour} onChange={() => onChange(colour)} />
           </label>
         ))}
         {custom && (
-          <label class="level-swatch" title={custom} style={{ '--swatch': custom }}>
+          <label class="level-swatch" title={custom} style={{ '--swatch': shown(custom as LevelDef['color'], level.style) }}>
             <input type="radio" name={id} value={custom} aria-label={`Your colour ${custom}`} checked onChange={() => onChange(custom)} />
           </label>
         )}

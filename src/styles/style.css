@@ -3310,7 +3310,7 @@ kbd,
   gap: var(--space-3);
 }
 
-/* A curated colour: a circle of its text colour; the chosen one ringed. */
+/* A colour: a circle of the shade the level's style draws (tint, line or text; set in WordLevelSettings.tsx); the chosen one ringed. */
 .level-swatch {
   position: relative;
   width: 28px;

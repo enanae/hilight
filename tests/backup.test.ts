@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BackupError, describeRestore, makeBackup, restoreBackup } from '../src/app/backup';
 import { correctionList, corrections } from '../src/app/corrections';
-import { FONT_SIZE, fontSize, justify, language, lineSpacing, markUnknown, theme, toolbarBottom, verticalText } from '../src/app/state';
+import { DEFAULT_LEVELS } from '../src/levels/config';
+import { FONT_SIZE, fontSize, justify, language, levels, lineSpacing, markUnknown, theme, toolbarBottom, verticalText } from '../src/app/state';
 import { fetchAheadSetting } from '../src/dictionary/settings';
 import { putLemmas } from '../src/vocab/db';
 import { vocabulary } from '../src/vocab/vocabulary';
@@ -21,7 +22,7 @@ async function freshProfile(): Promise<void> {
   fontSize.value = FONT_SIZE.default;
   lineSpacing.value = 'normal';
   justify.value = 'auto';
-  markUnknown.value = true;
+  levels.value = DEFAULT_LEVELS;
   toolbarBottom.value = false;
   verticalText.value = 'off';
   theme.value = 'system';
@@ -137,9 +138,43 @@ describe('a backup', () => {
 
     expect(summary).toMatchObject({ kind: 'backup', words: 3, languages: 2, corrections: 4, reload: true });
     expect(describeRestore(summary)).toBe('Restored 3 words in 2 languages, 4 corrections and your settings. Reload the page to apply settings.');
-    // A second backup of the restored profile holds the same.
+    // A second backup of the restored profile holds the same, and now also the configuration that says "No mark" for Unknown.
     const after = await makeBackup();
-    expect({ ...after, created: '' }).toEqual({ ...before, created: '' });
+    const { levels: restoredLevels, ...restSettings } = after.settings;
+    expect((restoredLevels as { style: string }[])[0]!.style).toBe('none');
+    expect({ ...after, settings: restSettings, created: '' }).toEqual({ ...before, created: '' });
+  });
+
+  it('restores a backup made before the Unknown level could be "No mark" to the same look', async () => {
+    const before = (markUnknownValue: 'on' | 'off', extra: Record<string, unknown> = {}) => ({
+      app: 'hilight', backup: 1, created: '', words: [], settings: { markUnknown: markUnknownValue, ...extra },
+    });
+    // Switch off, no configuration in the file: the device's own configuration, with Unknown unmarked.
+    await restoreBackup(before('off'));
+    expect(markUnknown.value).toBe(false);
+    expect(levels.value[0]).toMatchObject({ name: 'Unknown', style: 'none' });
+    expect(levels.value[1]).toMatchObject({ name: 'Learning', style: 'highlight' });
+    expect(localStorage.getItem('hilight-mark-unknown')).toBe('off');
+    // Switch on, no configuration: marked again.
+    await restoreBackup(before('on'));
+    expect(markUnknown.value).toBe(true);
+    expect(levels.value[0]!.style).toBe('underline');
+    expect(localStorage.getItem('hilight-mark-unknown')).toBe('on');
+    // Switch off with a configuration that underlines unknown words: the configuration is kept, Unknown unmarked.
+    const own = [
+      { id: 0, name: 'Strange', color: 'teal', style: 'underline' },
+      { id: 1, name: 'Nouns', color: 'red', style: 'text' },
+      { id: 2, name: 'Known', color: 'green', style: 'none' },
+    ];
+    await restoreBackup(before('off', { levels: own }));
+    expect(levels.value).toEqual([{ ...own[0], style: 'none' }, own[1], own[2]]);
+    expect(markUnknown.value).toBe(false);
+    // A backup of this version agrees with itself.
+    const made = await makeBackup();
+    await freshProfile();
+    await restoreBackup(JSON.parse(JSON.stringify(made)));
+    expect(levels.value[0]).toMatchObject({ name: 'Strange', style: 'none' });
+    expect(markUnknown.value).toBe(false);
   });
 
   it('merges words: a restored level replaces the stored one, other words stay', async () => {
