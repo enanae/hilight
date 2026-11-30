@@ -17,8 +17,6 @@ export const knownDefects = {
     "Space in the word-by-word mode marks the word and moves on (popup-keys.ts handlePopupKey, case ' '). The handler does not look at event.repeat, so holding the key walks through the text marking every word it passes.",
   holdingShiftDigitInTheWordModeMarksDozensOfWords:
     'Shift with a digit marks the word and moves on (popup-keys.ts handlePopupKey, digit branch). event.repeat is not checked, so holding the keys marks every word in turn.',
-  holdingKInTheTextMarksTheChapterOnceNotRepeatedly:
-    'K marks the whole chapter as known; held down it runs again for every repeat and stacks messages and undo steps (shortcuts.ts, K shortcut has no event.repeat check).',
 };
 
 /** Hold a key: a keyDown, then repeats flagged autoRepeat as the keyboard sends them, then one keyUp. */
@@ -124,9 +122,8 @@ export async function holdingKInTheTextMarksTheChapterOnceNotRepeatedly(ctx) {
   const page = await openApp(ctx);
   await hold(page, { key: 'k', code: 'KeyK', keyCode: 75 }, 8);
   await page.waitFor(() => !window.__e2e.busy(), { message: 'marking done' });
-  const notices = await page.evaluate(() => [...document.querySelectorAll('.app > .toast-area *')].map((e) => e.textContent.trim()).filter(Boolean));
-  const undo = await page.evaluate(() => document.querySelectorAll('.app > .toast-area button').length);
-  assert.ok(undo <= 1 && new Set(notices).size <= 2, `one message and one undo, not a stack: ${JSON.stringify(notices)}, ${undo} buttons`);
+  const toasts = await page.evaluate(() => [...document.querySelectorAll('.app > .toast-area > *')].map((e) => e.textContent.trim()).filter((t) => t.startsWith('Marked')));
+  assert.equal(toasts.length, 1, `one message, not a stack: ${JSON.stringify(toasts)}`);
 }
 
 /** Tab held down in the text: the first press starts the mode, the repeats walk along the popup's controls; nothing is marked and nothing breaks. */

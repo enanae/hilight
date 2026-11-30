@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as actions from '../src/app/actions';
 import { handleKeydown } from '../src/app/shortcuts';
 import { startWordMode } from '../src/app/word-mode';
-import { definition, modal, panel } from '../src/app/state';
+import { closeLightSurfaces, menuOpen, textSheetOpen } from '../src/app/light-surfaces';
+import { definition, focusMode, modal, panel } from '../src/app/state';
 import type { Book } from '../src/types';
 
 vi.mock('../src/app/actions', async () => {
@@ -191,6 +192,113 @@ describe('handleKeydown', () => {
     expect(reader.pageBack).toHaveBeenCalledTimes(2);
     press(' ');
     expect(reader.pageForward).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('a key held down', () => {
+  it('runs a moving key for every repeat', () => {
+    press('ArrowRight', { repeat: true });
+    press(' ', { repeat: true });
+    press('ArrowLeft', { repeat: true });
+    expect(reader.pageForward).toHaveBeenCalledTimes(2);
+    expect(reader.pageBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs every other shortcut once: K, T, V, F, R, W, ? and the word mode start ignore repeats', () => {
+    for (const key of ['k', 't', 'v', 'f', 'r', 'w', '?', 'Tab', 'Enter']) press(key, { repeat: true });
+    expect(actions.markChapterKnown).not.toHaveBeenCalled();
+    expect(actions.toggleFocusMode).not.toHaveBeenCalled();
+    expect(actions.closeBook).not.toHaveBeenCalled();
+    expect(startWordMode).not.toHaveBeenCalled();
+    expect(panel.value).toBeNull();
+    expect(modal.value).toBeNull();
+    press('k');
+    expect(actions.markChapterKnown).toHaveBeenCalledOnce();
+  });
+
+  it('closes one layer per press of Escape, not one per repeat', () => {
+    panel.value = 'toc';
+    press('Escape', { repeat: true });
+    expect(panel.value).toBe('toc');
+    press('Escape');
+    expect(panel.value).toBeNull();
+  });
+});
+
+describe('Escape and focus mode', () => {
+  beforeEach(() => {
+    focusMode.value = false;
+  });
+
+  it('leaves focus mode when nothing else is open', () => {
+    focusMode.value = true;
+    press('Escape');
+    expect(focusMode.value).toBe(false);
+  });
+
+  it('closes a panel first and keeps focus mode', () => {
+    focusMode.value = true;
+    panel.value = 'vocab';
+    press('Escape');
+    expect(panel.value).toBeNull();
+    expect(focusMode.value).toBe(true);
+    press('Escape');
+    expect(focusMode.value).toBe(false);
+  });
+});
+
+describe('Escape on a toolbar button with nothing open', () => {
+  it('lets go of the button', () => {
+    const toolbar = document.createElement('div');
+    toolbar.className = 'reader-toolbar';
+    const button = document.createElement('button');
+    toolbar.append(button);
+    document.body.replaceChildren(toolbar);
+    button.focus();
+    press('Escape', {}, button);
+    expect(document.activeElement).not.toBe(button);
+  });
+});
+
+describe('the More menu and the Text sheet', () => {
+  beforeEach(closeLightSurfaces);
+  afterEach(closeLightSurfaces);
+
+  it('closes the menu before what a shortcut key opens', () => {
+    menuOpen.value = true;
+    press('t');
+    expect(menuOpen.value).toBe(false);
+    expect(panel.value).toBe('toc');
+    menuOpen.value = true;
+    press('?');
+    expect(menuOpen.value).toBe(false);
+    expect(modal.value).toBe('help');
+  });
+
+  it('closes the Text sheet on Tab and does not start the words; a second Tab starts them', () => {
+    textSheetOpen.value = true;
+    expect(press('Tab').defaultPrevented).toBe(true);
+    expect(textSheetOpen.value).toBe(false);
+    expect(startWordMode).not.toHaveBeenCalled();
+    press('Tab');
+    expect(startWordMode).toHaveBeenCalledOnce();
+  });
+
+  it('does the same on Enter and with the menu', () => {
+    textSheetOpen.value = true;
+    press('Enter');
+    menuOpen.value = true;
+    press('Enter');
+    expect(textSheetOpen.value || menuOpen.value).toBe(false);
+    expect(startWordMode).not.toHaveBeenCalled();
+  });
+
+  it('leaves them open on Shift+Tab, which moves along the toolbar, and on arrows, which turn the page behind the sheet', () => {
+    textSheetOpen.value = true;
+    press('Tab', { shiftKey: true });
+    press('ArrowRight');
+    expect(textSheetOpen.value).toBe(true);
+    expect(reader.pageForward).toHaveBeenCalledOnce();
   });
 });
 

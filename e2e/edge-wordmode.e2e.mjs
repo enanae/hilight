@@ -17,14 +17,7 @@ import { join } from 'node:path';
 import { epubBytes, writeEdgeBooks } from './edge-books.mjs';
 import { DESKTOP, PHONE, active, define, openApp, pressedIndex, sleep, snap } from './edge-lib.mjs';
 
-export const knownDefects = {
-  crossingIntoAChapterWithoutWordsEndsTheMode:
-    'From the last word of the chapter before a pictures-only chapter, the second N moves the reader into the picture chapter and the mode ends there, silently; N and Tab then do nothing. (reader.ts crossFrom shows sectionWithWords(...) and returns stopFrom(0) = null; word-mode.ts cross() then sets definition to null.) The Next chapter button and Space pass such a chapter over.',
-  crossingIntoAChapterOfKnownWordsEndsTheMode:
-    'The same when the next chapter has only known words (the mode skips known words): crossFrom shows that chapter, finds no stop, and the mode ends there. It should go on to the next chapter that has a stop.',
-  aBookWithoutTextSaysNothing:
-    'A book of pictures only opens to an empty reading screen with no message; Tab, Review and Contents give no hint that there is nothing to read (actions.ts openBookFile / showBook: no check for a book whose sections have no words).',
-};
+export const knownDefects = {};
 
 const step = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-step')?.textContent ?? null);
 const label = (page) => page.evaluate(() => window.__e2e.popup()?.getAttribute('aria-label') ?? null);
@@ -114,7 +107,7 @@ export async function modePassesEmptyAndNumberChapters(ctx) {
 }
 
 /** From the last word before a pictures-only chapter: the mode goes on to the chapter after it. */
-export async function crossingIntoAChapterWithoutWordsEndsTheMode(ctx) {
+export async function crossingIntoAChapterWithoutWordsGoesOn(ctx) {
   const books = await booksIn(ctx);
   const page = await openApp(ctx, DESKTOP, { book: books['odd-chapters.epub'] });
   await page.key('Tab');
@@ -138,7 +131,7 @@ export async function crossingIntoAChapterWithoutWordsEndsTheMode(ctx) {
 }
 
 /** The same with a chapter whose words are all known (the mode skips known words). */
-export async function crossingIntoAChapterOfKnownWordsEndsTheMode(ctx) {
+export async function crossingIntoAChapterOfKnownWordsGoesOn(ctx) {
   const dir = ctx.tempDir();
   const paragraph = 'Marta vivía en una casa pequeña junto al río. Cada mañana abría la ventana.';
   const other = 'Tomás arreglaba relojes viejos mientras llovía sobre el pueblo.';
@@ -178,15 +171,16 @@ export async function crossingIntoAChapterOfKnownWordsEndsTheMode(ctx) {
   assert.ok(s.text.includes('remitente'), 'it went on to chapter three');
 }
 
-/** A book with no text at all: the reader is told so (any visible message will do). */
-export async function aBookWithoutTextSaysNothing(ctx) {
+/** A book with no text at all is not opened: the reader is told so and the start screen stays. */
+export async function aBookWithoutTextIsNotOpenedAndSaysSo(ctx) {
   const books = await booksIn(ctx);
-  const page = await openApp(ctx, DESKTOP, { book: books['pictures.epub'], noWords: true });
-  await page.key('Tab');
-  await sleep(400);
+  const page = await openApp(ctx, DESKTOP, { noBook: true });
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [books['pictures.epub']]);
+  await page.waitFor(() => document.querySelector('.error-toast'), { message: 'a message' });
+  assert.ok(await page.evaluate(() => !document.querySelector('#upload-area.hidden') && document.querySelector('#reader-area.open') === null), 'the start screen stays');
   const said = await page.evaluate(() => {
     const area = document.querySelector('#reader-area');
-    const messages = [...document.querySelectorAll('.toast-area *, [role="status"], [role="alert"]')].map((e) => e.textContent.trim()).filter(Boolean);
+    const messages = [...document.querySelectorAll('.toast-area *, [role="status"], [role="alert"], .error-toast')].map((e) => e.textContent.trim()).filter(Boolean);
     const inText = window.__e2e.root()?.innerText ?? '';
     return { messages, inText: inText.replace(/\s+/g, ' ').trim(), page: area?.innerText.replace(/\s+/g, ' ') ?? '' };
   });

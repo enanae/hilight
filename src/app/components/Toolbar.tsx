@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { closeBook, reader, toggleFocusMode } from '../actions';
+import { menuOpen as menuOpenSignal } from '../light-surfaces';
 import { opening } from '../opening';
 import { focusMode, levels, modal, panel, referenceOpen, togglePanel } from '../state';
 import { levelWord, listOf } from './LevelMark';
@@ -13,8 +14,11 @@ import { startWordMode } from '../word-mode';
  * are those names. On a narrow screen the title is left out.
  */
 export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const menuOpen = menuOpenSignal.value;
+  const setMenuOpen = (open: boolean) => (menuOpenSignal.value = open);
   const menuWrap = useRef<HTMLDivElement>(null);
+  // The toolbar goes with the book: its menu does not stay open for the next one.
+  useEffect(() => () => void (menuOpenSignal.value = false), []);
 
   useEffect(() => {
     if (!menuOpen) return;

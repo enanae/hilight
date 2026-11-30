@@ -6,12 +6,13 @@
  */
 import { sectionNoun } from '../reader/reader';
 import { closeBook, markChapterKnown, reader, toggleFocusMode } from './actions';
+import { closeLightSurfaces, menuOpen, textSheetOpen } from './light-surfaces';
 import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
 import { startWordMode } from './word-mode';
 import { closePopup, shownPhrase } from '../phrases/selection';
 import { lowerName } from '../levels/config';
-import { definition, levels, modal, panel, referenceOpen, togglePanel } from './state';
+import { definition, focusMode, levels, modal, panel, referenceOpen, togglePanel } from './state';
 
 /** 'Word by word': the mode's name is placeholder text, for the writer. */
 export type ShortcutSection = 'Reading' | 'Word by word' | 'General';
@@ -28,6 +29,8 @@ export interface Shortcut {
   /** A letter key: ignored with Ctrl or Cmd, so browser shortcuts keep working. */
   letter?: boolean;
   needsClosedPanels?: boolean;
+  /** Keeps running while the key is held (moving keys). Any other shortcut runs once per press: key repeats are ignored. */
+  repeats?: boolean;
   /** Does nothing while no book is open. */
   needsBook?: boolean;
   run(event: KeyboardEvent): unknown;
@@ -49,12 +52,12 @@ function forwardArrow(): string {
 export const SHORTCUTS: Shortcut[] = [
   {
     mode: 'reading', section: 'Reading', keys: ['ArrowLeft', 'ArrowRight'], label: '← →',
-    help: 'Previous / next page', needsClosedPanels: true, needsBook: true,
+    help: 'Previous / next page', needsClosedPanels: true, needsBook: true, repeats: true,
     run: (e) => (e.key === forwardArrow() ? reader.pageForward() : reader.pageBack()),
   },
   {
     mode: 'reading', section: 'Reading', keys: [' '], label: 'Space',
-    help: 'Next page (Shift+Space: previous page)', needsClosedPanels: true, needsBook: true,
+    help: 'Next page (Shift+Space: previous page)', needsClosedPanels: true, needsBook: true, repeats: true,
     run: (e) => {
       e.preventDefault();
       return e.shiftKey ? reader.pageBack() : reader.pageForward();
@@ -174,8 +177,10 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'General', keys: ['Escape'], label: 'Esc',
-    help: 'Close open panels and dialogs',
+    help: 'Close open panels and dialogs; leave focus mode',
     run: () => {
+      // With no panel or dialog to close, Escape leaves focus mode.
+      if (panel.value === null && modal.value === null && focusMode.value) focusMode.value = false;
       panel.value = null;
       modal.value = null;
     },
@@ -197,6 +202,11 @@ const CONTROL_KEYS = new Set(['Tab', 'Enter', ' ']);
 function isKeyboardControl(target: EventTarget | null): boolean {
   if (!(target instanceof Element) || !focusedByKeyboard(target)) return false;
   return target.closest('button, a[href], summary, [tabindex]:not([tabindex="-1"])') !== null;
+}
+
+/** A toolbar button: focus returned there after a dialog closed counts as the page's (see input-modality.ts), and Escape still lets go of it. */
+function isToolbarButton(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest('.reader-toolbar button') !== null;
 }
 
 function matches(shortcut: Shortcut, event: KeyboardEvent): boolean {
@@ -249,6 +259,8 @@ function tabInsidePopup(event: KeyboardEvent, popup: HTMLElement): void {
  */
 export function handleKeydown(event: KeyboardEvent): void {
   if (MODIFIERS.has(event.key)) return;
+  // Held down, Escape would close one layer after another.
+  if (event.key === 'Escape' && event.repeat) return;
   const popup = event.target instanceof Element ? event.target.closest<HTMLElement>('.hl-popup') : null;
   if (popup) {
     if (isTextEntry(event.target)) clearPopupStep();
@@ -278,7 +290,7 @@ export function handleKeydown(event: KeyboardEvent): void {
     return;
   }
   // Escape with nothing open, on a control the reader tabbed to: back to the page, so that Tab and Enter mean the text again.
-  if (event.key === 'Escape' && panel.value === null && isKeyboardControl(event.target)) (event.target as HTMLElement).blur();
+  if (event.key === 'Escape' && panel.value === null && (isKeyboardControl(event.target) || isToolbarButton(event.target))) (event.target as HTMLElement).blur();
   if (CONTROL_KEYS.has(event.key) && isKeyboardControl(event.target)) return;
   const mode = 'reading';
   const panelOpen = panel.value !== null;
@@ -286,5 +298,17 @@ export function handleKeydown(event: KeyboardEvent): void {
   const shortcut = SHORTCUTS.find(
     (s) => s.mode === mode && matches(s, event) && !(s.needsClosedPanels && panelOpen) && !(s.needsBook && !hasBook),
   );
-  shortcut?.run(event);
+  if (!shortcut) return;
+  // Held down, a key that is not a moving key runs once: a toggle would flicker, K would mark the chapter again.
+  if (event.repeat && !shortcut.repeats) return;
+  // The More menu and the Text sheet close before what a key opens, and Tab or Enter with one open only closes it.
+  if ((menuOpen.value || textSheetOpen.value) && !(event.key === 'Tab' && event.shiftKey)) {
+    const wordsKey = (event.key === 'Tab' && !event.shiftKey) || event.key === 'Enter';
+    if (wordsKey || menuOpen.value) closeLightSurfaces();
+    if (wordsKey) {
+      event.preventDefault();
+      return;
+    }
+  }
+  shortcut.run(event);
 }

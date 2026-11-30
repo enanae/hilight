@@ -14,10 +14,7 @@ import { readFileSync } from 'node:fs';
 import { writeEdgeBooks } from './edge-books.mjs';
 import { DESKTOP, PHONE, active, define, openApp, sleep, snap } from './edge-lib.mjs';
 
-export const knownDefects = {
-  droppedFileOnTheReadingScreenIsNotTakenAndTheBrowserMayLeaveTheApp:
-    'The start screen says "drag and drop a book file anywhere on this page", but only #upload-area handles dragover and drop (UploadArea.tsx). With a book open nothing prevents the browser\'s own handling, so a dropped file is opened or downloaded by the browser in place of the app.',
-};
+export const knownDefects = {};
 
 const FILE_INPUT = 'input[type="file"][accept*=".epub"]';
 
@@ -102,14 +99,25 @@ export async function twoFilesDroppedOnTheStartScreen(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.words().length), 1, 'the first dropped book opened');
 }
 
-/** A book file dropped while a book is open: the page takes it (as it says it will), or at least stops the browser opening the file itself. */
-export async function droppedFileOnTheReadingScreenIsNotTakenAndTheBrowserMayLeaveTheApp(ctx) {
+/** A book file dropped while a book is open: the page takes it and opens it. Dragged text is left alone; two files open the first and say so. */
+export async function droppedFileOnTheReadingScreenOpensTheBook(ctx) {
   const files = await books(ctx);
   const page = await openApp(ctx);
   const b64 = readFileSync(files['one-word.epub']).toString('base64');
+  // Dragged text or a link is not a file: not taken, so the browser keeps its own handling.
+  const text = await page.evaluate(() => {
+    const dt = new DataTransfer();
+    dt.setData('text/plain', 'casa');
+    const drop = new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true });
+    document.querySelector('.epub-scroller').dispatchEvent(drop);
+    return drop.defaultPrevented;
+  });
+  assert.equal(text, false, 'dragged text is left alone');
   const result = await page.evaluate((data) => {
     const dt = new DataTransfer();
-    dt.items.add(new File([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], 'dropped.epub'));
+    const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+    dt.items.add(new File([bytes], 'dropped.epub'));
+    dt.items.add(new File([bytes], 'second.epub'));
     const target = document.querySelector('.epub-scroller');
     const over = new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true });
     target.dispatchEvent(over);
@@ -117,7 +125,9 @@ export async function droppedFileOnTheReadingScreenIsNotTakenAndTheBrowserMayLea
     target.dispatchEvent(drop);
     return { overPrevented: over.defaultPrevented, dropPrevented: drop.defaultPrevented };
   }, b64);
-  assert.ok(result.overPrevented && result.dropPrevented, `the page takes the drop (${JSON.stringify(result)}); otherwise the browser opens the file in this tab`);
+  assert.ok(result.overPrevented && result.dropPrevented, `the page takes the drop (${JSON.stringify(result)})`);
+  await page.waitFor(() => window.__e2e.words().length === 1 && !window.__e2e.busy(), { timeout: 15_000, message: 'the dropped book is open' });
+  assert.match(await page.evaluate(() => document.querySelector('.app').textContent), /Only one book opens at a time/, 'two files: the notice');
 }
 
 /** A second book chosen while the first is still loading: the second is the one shown, and the one that comes back after a reload. */

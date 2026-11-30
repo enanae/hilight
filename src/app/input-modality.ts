@@ -7,8 +7,9 @@
  * Focus that the app itself moves does not count: a dialog closed with
  * Escape hands focus back to the button that opened it, and the reader, who
  * never tabbed there, still means the page with Tab and Enter. It counts
- * again when focus comes back to the control the reader last tabbed to (they
- * opened something from the toolbar by keyboard and closed it).
+ * again when focus comes back to the control the reader last tabbed to and
+ * did not press: pressing it (Enter or Space) opens something, and when that
+ * closes and focus returns, Tab means the page again.
  */
 let last: 'keyboard' | 'pointer' = 'pointer';
 /** The element that last took focus while the keyboard was in use; null after a pointer focused something. */
@@ -34,6 +35,8 @@ window.addEventListener(
   (event) => {
     last = 'keyboard';
     tabbed = event.key === 'Tab';
+    // Pressing the control that was tabbed to opens something: it is no longer a control the reader is walking along.
+    if ((event.key === 'Enter' || event.key === ' ') && event.target === tabTarget) tabTarget = null;
   },
   true,
 );

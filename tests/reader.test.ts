@@ -573,6 +573,46 @@ describe('a section that holds two chapters', () => {
   });
 });
 
+describe('crossing into a section with no word to stop at', () => {
+  const PICTURE = { html: '<p><img src="x.png" alt=""></p>', blocks: [] };
+  const sections = [
+    { html: '<p>alpha beta</p>', blocks: ['alpha beta'] },
+    PICTURE,
+    { html: '<p>hello hello</p>', blocks: ['hello hello'] },
+    { html: '<p>gamma delta</p>', blocks: ['gamma delta'] },
+  ];
+
+  it('goes on past a picture and a section of known words, in both directions, without showing them', async () => {
+    const { book } = fakeBook(sections);
+    await reader.open(book, 'en');
+    const next = await reader.crossFrom(span('beta'), 1);
+    expect(reader.sectionIndex.value).toBe(3);
+    expect(next?.span.textContent).toBe('gamma');
+    const back = await reader.crossFrom(span('gamma'), -1);
+    expect(reader.sectionIndex.value).toBe(0);
+    expect(back?.span.textContent).toBe('beta');
+  });
+
+  it('stops at known words when they are included', async () => {
+    const { book } = fakeBook(sections);
+    await reader.open(book, 'en');
+    const next = await reader.crossFrom(span('beta'), 1, true);
+    expect(reader.sectionIndex.value).toBe(2);
+    expect(next?.span.textContent).toBe('hello');
+  });
+
+  it('stays on the last word at the end of the book, and on the first at its start', async () => {
+    const { book } = fakeBook([sections[0]!, PICTURE, sections[2]!]);
+    await reader.open(book, 'en');
+    const word = span('beta');
+    expect(await reader.crossFrom(word, 1)).toBeNull();
+    expect(reader.sectionIndex.value).toBe(0);
+    expect(span('beta')).toBe(word);
+    expect(await reader.crossFrom(word, -1)).toBeNull();
+    expect(reader.sectionIndex.value).toBe(0);
+  });
+});
+
 describe('where the word-by-word mode starts, and crossing sections', () => {
   it('starts at the word last tapped', async () => {
     const { book } = fakeBook();

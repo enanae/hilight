@@ -247,6 +247,32 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     return null;
   }
 
+  /** Whether a section has a word the word-by-word mode stops at; found on an inert copy, so that nothing on screen changes. */
+  async function hasStop(b: Book, index: number, includeKnown: boolean): Promise<boolean> {
+    const lang = language;
+    const copy = document.implementation.createHTMLDocument('').createElement('div');
+    copy.innerHTML = (await b.section(index)).html;
+    let found = false;
+    for (const run of wordRuns(copy)) {
+      markRun(run, lang, (word) => vocabulary.level(lang, word), (span) => {
+        if (stopsAt(span, includeKnown)) found = true;
+      });
+      if (found) return true;
+    }
+    return false;
+  }
+
+  /** The first section from index `from` on, in direction dir, with a word to stop at, or null. */
+  async function sectionWithStop(from: number, dir: 1 | -1, includeKnown: boolean): Promise<number | null> {
+    const b = book.value;
+    let index = await sectionWithWords(from, dir);
+    while (b && index !== null) {
+      if (await hasStop(b, index, includeKnown)) return index;
+      index = await sectionWithWords(index + dir, dir);
+    }
+    return null;
+  }
+
   /** Load and show a section; returns whether it was shown (false when stale or when there is no target). */
   async function show(target: number | null | Promise<number | null>, arrival: Arrival): Promise<boolean> {
     const b = book.value;
@@ -1077,10 +1103,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (!around) return null;
       const inSection = stopFrom(around.part + dir, dir, includeKnown);
       if (inSection) return inSection;
-      const shownNow =
-        dir === 1
-          ? await show(sectionWithWords(sectionIndex.value + 1, 1), 'top')
-          : await show(sectionWithWords(sectionIndex.value - 1, -1), 'bottom');
+      // On to the next section that has a stop; none: nothing is shown, and the mode stays on its word.
+      const target = sectionWithStop(sectionIndex.value + dir, dir, includeKnown);
+      const shownNow = await show(target, dir === 1 ? 'top' : 'bottom');
       if (!shownNow || !mounted) return null;
       settle();
       return stopFrom(dir === 1 ? 0 : words.parts.length - 1, dir, includeKnown);

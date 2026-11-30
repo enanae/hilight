@@ -21,6 +21,7 @@ import { lastEncounter, recordEncounter } from './encounters';
 import { sentenceAround } from './sentence';
 import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './opening';
+import { closeLightSurfaces } from './light-surfaces';
 import {
   appLanguage,
   bookKey,
@@ -65,6 +66,8 @@ export const reader = createReader({
   verticalText: computed(() => verticalText.value === 'book'),
   // In the word-by-word mode (a definition or a phrase's sheet open), a tap on a word moves the mode there.
   onTapWord: (span) => {
+    // A tap on the page while the More menu or the Text sheet is open only closes it.
+    if (closeLightSurfaces()) return true;
     if (!definition.value && !shownPhrase()) return false;
     closePhrase();
     defineWord(span);
@@ -142,6 +145,17 @@ async function switchLanguage(code: string): Promise<void> {
 /** How many files the reader has chosen; restoreLastBook gives way to one chosen while it reads the database. */
 let fileOpens = 0;
 
+/** Placeholder text, for the writer: said when more than one file is dropped or chosen at once. */
+export const ONE_BOOK_AT_A_TIME = 'Only one book opens at a time. Opened the first.';
+
+/** Open the first of the files the user chose or dropped; with more than one, a notice says the others were left. */
+export function openBookFiles(files: ArrayLike<File>): void {
+  const first = files[0];
+  if (!first) return;
+  void openBookFile(first);
+  if (files.length > 1) showNotice(ONE_BOOK_AT_A_TIME);
+}
+
 /** Open a file the user chose or dropped. */
 export async function openBookFile(file: File): Promise<void> {
   fileOpens++;
@@ -153,6 +167,12 @@ export async function openBookFile(file: File): Promise<void> {
   const book = await readEpub(file);
   if (!book) {
     opening.value = null;
+    return;
+  }
+  if (!(await bookHasText(book))) {
+    // The book stays closed (or the one open stays open): there is nothing here to read.
+    opening.value = null;
+    showError(NO_TEXT);
     return;
   }
   opening.value = { title: book.title, step: 'read', first: opening.value?.first ?? true };
@@ -171,6 +191,18 @@ export async function openBookFile(file: File): Promise<void> {
   }
   // Kept so that a reload can resume the book; failing to keep it is harmless.
   saveBook({ file, name: file.name, sectionIndex: at?.sectionIndex ?? 0, scrollFraction: at?.scrollFraction ?? 0 }).catch(() => {});
+}
+
+/** Placeholder text, for the writer: what a book with no text in any section is told. */
+export const NO_TEXT = 'This book has no text to read.';
+
+/** Whether any section of the book has a letter in it (a book of pictures only has none). */
+async function bookHasText(book: Book): Promise<boolean> {
+  for (let i = 0; i < book.sectionCount; i++) {
+    const blocks = await book.textBlocks(i).catch(() => []);
+    if (blocks.some((block) => /[\p{L}\p{N}]/u.test(block))) return true;
+  }
+  return false;
 }
 
 /** The language to open a book in (see chooseBookLanguage); says so when the text overrides the book's tag. */

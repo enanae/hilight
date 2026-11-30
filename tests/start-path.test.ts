@@ -5,10 +5,10 @@
  * before the script runs, makes the same choice.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { closeBook, openBookFile, restoreLastBook } from '../src/app/actions';
+import { closeBook, NO_TEXT, ONE_BOOK_AT_A_TIME, openBookFile, openBookFiles, restoreLastBook } from '../src/app/actions';
 import { OPENING_STEPS } from '../src/app/components/ReaderArea';
 import { expectLastBook, LAST_TITLE_KEY, opening } from '../src/app/opening';
-import { language } from '../src/app/state';
+import { language, toasts } from '../src/app/state';
 import { openEpub } from '../src/epub/epub';
 import type { Book } from '../src/types';
 import { loadBook } from '../src/vocab/db';
@@ -50,7 +50,7 @@ const book = (title: string): Book => ({
   language: 'en',
   toc: [],
   sectionCount: 3,
-  textBlocks: async () => [],
+  textBlocks: async () => ['Hola mundo'],
   section: async () => ({ index: 0, html: '', css: '' }),
   resolve: () => null,
   close: () => {},
@@ -160,5 +160,38 @@ describe("index.html's frame before the script", () => {
   it("says the step the app's first screen says, so that nothing changes when the app takes over", () => {
     paint();
     expect(document.querySelector('#boot-frame .hl-loading-step')?.textContent).toBe(OPENING_STEPS.unpack);
+  });
+});
+
+describe('a book with no text, and several files at once', () => {
+  beforeEach(() => {
+    toasts.value = [];
+    vi.mocked(openEpub).mockClear();
+  });
+
+  it('is not opened: the reader is told, and the start screen stays', async () => {
+    vi.mocked(openEpub).mockResolvedValue({ ...book('Fotos'), textBlocks: async () => ['   ', '...'] });
+    await openBookFile(new File(['x'], 'fotos.epub'));
+    expect(toasts.value.map((t) => t.message)).toEqual([NO_TEXT]);
+    expect(opening.value).toBeNull();
+    expect(localStorage.getItem(LAST_TITLE_KEY)).toBeNull();
+    expect(seen.opening).toEqual([]);
+  });
+
+  it('opens the first of two files and says that only one opens', async () => {
+    vi.mocked(openEpub).mockResolvedValue(book('Primero'));
+    openBookFiles([new File(['x'], 'uno.epub'), new File(['y'], 'dos.epub')]);
+    expect(toasts.value.map((t) => t.message)).toEqual([ONE_BOOK_AT_A_TIME]);
+    await vi.waitFor(() => expect(localStorage.getItem(LAST_TITLE_KEY)).toBe('Primero'));
+    expect(vi.mocked(openEpub)).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes one file without a notice, and none without one', async () => {
+    openBookFiles([]);
+    expect(vi.mocked(openEpub)).not.toHaveBeenCalled();
+    vi.mocked(openEpub).mockResolvedValue(book('Solo'));
+    openBookFiles([new File(['x'], 'solo.epub')]);
+    expect(toasts.value).toEqual([]);
+    await vi.waitFor(() => expect(localStorage.getItem(LAST_TITLE_KEY)).toBe('Solo'));
   });
 });

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
+import { textSheetOpen } from '../light-surfaces';
 import { LineSpacingChoice, TextSize } from './AppearanceControls';
 import { ThemeChoice } from './ThemeChoice';
 
@@ -11,9 +12,11 @@ import { ThemeChoice } from './ThemeChoice';
  * closes it; focus inside it goes back to the button.
  */
 export function TextButton() {
-  const [open, setOpen] = useState(false);
+  const open = textSheetOpen.value;
+  const setOpen = (value: boolean) => (textSheetOpen.value = value);
   const wrap = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => () => void (textSheetOpen.value = false), []);
 
   useEffect(() => {
     if (!open) return;

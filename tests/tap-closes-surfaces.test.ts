@@ -1,0 +1,37 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { closeLightSurfaces, menuOpen, textSheetOpen } from '../src/app/light-surfaces';
+import { definition } from '../src/app/state';
+
+const { captured } = vi.hoisted(() => ({ captured: { onTapWord: undefined as undefined | ((span: HTMLElement) => boolean) } }));
+vi.mock('../src/reader/reader', () => ({
+  createReader: (options: { onTapWord: (span: HTMLElement) => boolean }) => {
+    captured.onTapWord = options.onTapWord;
+    return { book: { value: null }, close: vi.fn(), setLanguage: vi.fn() };
+  },
+}));
+await import('../src/app/actions');
+
+const word = () => document.createElement('span');
+
+beforeEach(() => {
+  closeLightSurfaces();
+  definition.value = null;
+});
+
+describe('a tap on a word while the More menu or the Text sheet is open', () => {
+  it('only closes the menu, and does not change the word', () => {
+    menuOpen.value = true;
+    expect(captured.onTapWord!(word())).toBe(true);
+    expect(menuOpen.value).toBe(false);
+  });
+
+  it('only closes the Text sheet', () => {
+    textSheetOpen.value = true;
+    expect(captured.onTapWord!(word())).toBe(true);
+    expect(textSheetOpen.value).toBe(false);
+  });
+
+  it('leaves an ordinary tap to the reader when nothing is open', () => {
+    expect(captured.onTapWord!(word())).toBe(false);
+  });
+});

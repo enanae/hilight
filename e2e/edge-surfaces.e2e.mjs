@@ -20,14 +20,7 @@
 import assert from 'node:assert/strict';
 import { DESKTOP, PHONE, active, anyOpen, clearAll, define, firstVisibleIndex, openApp, pressedIndex, sleep, snap, tabTo } from './edge-lib.mjs';
 
-export const knownDefects = {
-  letterShortcutsLeaveTheMoreMenuOpen:
-    'T, V, ?, F and R run while the More menu is open and the menu stays open behind the panel or dialog it opened (src/app/shortcuts.ts handleKeydown does not know the menu; Toolbar.tsx closes it only on Escape and clicks).',
-  textSheetAndWordModeOpenTogether:
-    'Tab with the Text sheet open (it was opened with a click) starts the word-by-word mode and leaves the sheet open: two surfaces at once, and Escape closes the sheet first (src/app/shortcuts.ts: the Tab rule has no look at the Text sheet or the More menu).',
-  practiceClosedAfterTabbingToVocabLeavesTabOnTheToolbar:
-    "The owner's case, reached by Tab: Tab to Vocab, Space, Practice, Escape, Escape. Focus goes back to the Vocab button, which counts as tabbed to, so Tab walks the toolbar instead of starting the words. This follows the rule in src/app/input-modality.ts; whether it is wanted is a question for the owner.",
-};
+export const knownDefects = {};
 
 // ─── Ways to open and close each surface ───────────────────────────────
 
@@ -210,25 +203,29 @@ export async function escapePressedManyTimes(ctx) {
   assert.ok(!anyOpen(s), `everything is closed: ${JSON.stringify(s)}`);
   assert.ok(before && s.bookOpen, 'the book is still open');
   assert.deepEqual(page.errors.filter((e) => !e.includes('Failed to load resource')), [], 'no console error (the canned 404s of unknown words are not errors)');
-  // Escape with the focus mode on does not leave it (F does; see Help).
+  // Escape with the focus mode on and nothing else open leaves it.
   await page.key('f');
+  assert.ok((await snap(page)).focusMode, 'F entered the focus mode');
   await page.key('Escape');
-  assert.ok((await snap(page)).focusMode, 'Escape does not end the focus mode');
+  await settle();
+  assert.ok(!(await snap(page)).focusMode, 'Escape left the focus mode');
 }
 
-/** More menu: a click on a word closes it. (Whether that click also changes the word is a question for the owner.) */
+/** More menu: a click on a word only closes it. */
 export async function moreMenuClosesOnAClickInTheText(ctx) {
   const page = await openApp(ctx);
   await page.clickButton('More', { within: '.reader-toolbar' });
   await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'menu open' });
+  const levelsBefore = await page.evaluate(() => window.__e2e.levelsOf('casa'));
   const word = await page.wordRect('casa', 1, { scroll: true });
   await page.click(word.x, word.y);
   await settle();
   assert.ok(!(await snap(page)).menu, 'a click on a word closed the menu');
+  assert.deepEqual(await page.evaluate(() => window.__e2e.levelsOf('casa')), levelsBefore, 'and did not change the word');
 }
 
 /** Letter shortcuts typed while the More menu is open: the menu should go when something else opens. */
-export async function letterShortcutsLeaveTheMoreMenuOpen(ctx) {
+export async function letterShortcutsCloseTheMoreMenu(ctx) {
   const page = await openApp(ctx);
   await page.clickButton('More', { within: '.reader-toolbar' });
   await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'menu open' });
@@ -244,14 +241,41 @@ export async function letterShortcutsLeaveTheMoreMenuOpen(ctx) {
 }
 
 /** Tab with the Text sheet open (opened by a click): the sheet and the word mode are not both open. */
-export async function textSheetAndWordModeOpenTogether(ctx) {
+export async function tabWithTheTextSheetOpenClosesItFirst(ctx) {
   const page = await openApp(ctx);
   await page.clickButton('Text', { within: '.reader-toolbar' });
   await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'sheet open' });
   await page.key('Tab');
   await settle();
   const s = await snap(page);
-  assert.ok(!(s.text && s.popup), `the Text sheet and the definition popup are both open (focus ${s.focus})`);
+  assert.ok(!s.text && !s.popup, `the sheet closed and no word mode started (${JSON.stringify(s)})`);
+  await page.key('Tab');
+  await settle();
+  const second = await snap(page);
+  assert.ok(second.popup && !second.text, 'a second Tab starts the words');
+}
+
+/** A click on a word with the Text sheet or the More menu open: only the surface closes; the word keeps its level. */
+export async function aClickOnAWordWithASheetOpenOnlyClosesIt(ctx) {
+  const page = await openApp(ctx);
+  const before = await page.evaluate(() => window.__e2e.levelsOf('cenaron'));
+  for (const button of ['Text', 'More']) {
+    await page.clickButton(button, { within: '.reader-toolbar' });
+    await settle();
+    assert.ok(await page.evaluate(() => document.querySelector('#text-sheet.open, #overflow-menu.open') !== null), `${button} open`);
+    // A word below the sheet's card.
+    const word = await page.wordRect('cenaron', 0, { scroll: true });
+    await page.click(word.x, word.y);
+    await settle();
+    const s = await snap(page);
+    assert.ok(!s.text && !s.menu, `${button}: closed`);
+    assert.deepEqual(await page.evaluate(() => window.__e2e.levelsOf('cenaron')), before, `${button}: the word kept its level`);
+  }
+  // Nothing open: the same click changes the level.
+  const word = await page.wordRect('cenaron', 0, { scroll: true });
+  await page.click(word.x, word.y);
+  await settle();
+  assert.notDeepEqual(await page.evaluate(() => window.__e2e.levelsOf('cenaron')), before, 'with nothing open a click changes the level');
 }
 
 /** The Text sheet's own controls are reached with Tab when the sheet was opened from the keyboard. */
@@ -321,7 +345,7 @@ export async function practiceClosedAfterShortcutKeyThenTabStartsTheWords(ctx) {
 }
 
 /** The owner's case as seen: Tab to Vocab, Space, Tab to Practice, Space, Escape, Escape, Tab. */
-export async function practiceClosedAfterTabbingToVocabLeavesTabOnTheToolbar(ctx) {
+export async function practiceClosedAfterTabbingToVocabThenTabStartsTheWords(ctx) {
   const page = await openApp(ctx);
   assert.ok(await tabTo(page, 'btn-vocab', { shift: true }), 'Shift+Tab reaches Vocab');
   await page.key(' ');
