@@ -69,7 +69,7 @@ export function HelpModal() {
         <p class="help-note">Once loaded, HiLight works offline—you only need an internet connection when looking up a new word's definition.</p>
       </div>
       {/* Placeholder text, for the writer, including the mode's name. */}
-      <div class="help-touch help-review">
+      <div class="help-touch help-word-mode">
         <h3>Word by word</h3>
         <p>
           {`One word at a time, with its definition open. Start it by pressing and holding a word, or with Review or Tab, which start at the first ${listOf(notKnown, 'or')} word on screen. Words marked ${known} are skipped unless "All words" is on. It stays on until you close the definition, press Esc, or tap the page outside a word.`}

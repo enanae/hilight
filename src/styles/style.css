@@ -1026,8 +1026,7 @@ input[type='range'] {
 }
 
 /* Section labels: 12/600, upper case, muted. */
-.settings-section > h3,
-.help-content h3 {
+.settings-section > h3 {
   font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1.4;
@@ -1914,15 +1913,17 @@ kbd,
   max-width: 600px;
 }
 
-/* Sections 24 px apart; their labels are styled with Settings' (above). */
+/* Sections 24 px apart, with no line between them; their headings in sentence case, 14/600, in the text colour. */
 .help-content .modal-body > div + div {
   margin-top: var(--space-8);
-  padding-top: var(--space-8);
-  border-top: 1px solid var(--border);
 }
 
 .help-content h3 {
-  margin-bottom: var(--space-5);
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
 }
 
 .help-touch dl + h3 {
@@ -1931,21 +1932,21 @@ kbd,
 
 .help-columns {
   display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: var(--space-8);
 }
 
 .help-section h4 {
-  margin-bottom: var(--space-4);
+  margin: 0 0 var(--space-4);
   font-size: var(--text-base);
   font-weight: 600;
-  color: var(--text);
+  color: var(--text-muted);
 }
 
-/* A term or key on the left, what it does on the right; a description never wraps under its term. */
+/* One table for every section, the touch instructions and the keyboard's: a term or key on the left in a column of one
+   width, what it does on the right, so that every description starts at the same place. On a phone the term sits above. */
 .help-keys {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: 160px minmax(0, 1fr);
   gap: var(--space-4) var(--space-5);
   align-items: baseline;
   margin: 0;
@@ -1965,7 +1966,7 @@ kbd,
   color: var(--text-muted);
 }
 
-.help-review p,
+.help-word-mode p,
 .modal-body .help-note {
   margin: 0 0 var(--space-5);
   font-size: var(--text-base);
@@ -2900,8 +2901,13 @@ kbd,
     width: 100%;
   }
 
-  .help-columns {
-    grid-template-columns: 1fr;
+  .help-keys {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .help-keys dt:not(:first-child) {
+    margin-top: var(--space-5);
   }
 
   .focus-bar .toolbar-btn {
