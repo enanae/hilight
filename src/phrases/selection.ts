@@ -8,7 +8,7 @@ import { effect, signal } from '@preact/signals';
 import { blockOf, textRuns } from '../text/blocks';
 import { definition } from '../app/state';
 import type { SavedPhrase } from './db';
-import { clearOutline, drawOutline } from './outline';
+import { clearOutline, drawOutline, quietOutline } from './outline';
 
 /** The most words a phrase holds. */
 export const MAX_PHRASE_WORDS = 12;
@@ -237,6 +237,9 @@ export function backToPhrase(): void {
   phrase.value = { ...p, viewing: false };
   definition.value = null;
 }
+
+// While one of the phrase's words is open, the phrase's outline steps back for the word's ring.
+effect(() => quietOutline(phrase.value?.viewing === true));
 
 // A word's definition opened from the sheet that closes any other way than "Back" closes the phrase too.
 effect(() => {

@@ -294,6 +294,11 @@
   stroke-width: 2px;
   stroke-linejoin: round;
 }
+/* One of the phrase's words is open: the phrase keeps a thin muted line, the word has the dark ring. */
+.book-content .hl-phrase-outline-quiet svg {
+  stroke: var(--text-muted);
+  stroke-width: 1px;
+}
 @media (forced-colors: active) {
   .hl-phrase-outline svg {
     forced-color-adjust: none;

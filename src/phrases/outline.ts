@@ -125,6 +125,14 @@ function onResize(): void {
   drawn?.redraw();
 }
 
+/**
+ * Draw the outline quietly (a thin, muted line) while one of the phrase's
+ * words is the thing in focus, so that the word's own ring is the only dark one.
+ */
+export function quietOutline(quiet: boolean): void {
+  drawn?.element.classList.toggle('hl-phrase-outline-quiet', quiet);
+}
+
 /** Remove the outline. */
 export function clearOutline(): void {
   if (!drawn) return;
