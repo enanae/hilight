@@ -174,11 +174,6 @@
   }
 }
 
-/* The sentence being translated: its words get a faint tint; the pressed word keeps its outline. */
-.hl-word.hl-sentence {
-  background-color: var(--accent-tint);
-}
-
 /* === Saved phrases drawn as chunks (src/phrases/chunks.ts) === */
 /* A saved phrase where it occurs: one mark in the phrase's level (its
    data-level gives the same custom properties as a word's) over all its

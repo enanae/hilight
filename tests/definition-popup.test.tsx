@@ -212,7 +212,8 @@ describe('DefinitionPopup', () => {
       };
     });
     const popup = screen.getByRole('dialog');
-    fireEvent.click(within(popup).getByRole('button', { name: 'Fix this word' }));
+    fireEvent.click(within(popup).getByRole('button', { name: 'More' }));
+    fireEvent.click(within(popup).getByRole('menuitem', { name: 'Fix this word' }));
     const split = within(popup).getByRole('button', { name: 'Split here' });
     expect(split).toHaveProperty('disabled', true);
     expect(split.getAttribute('aria-describedby') && document.getElementById(split.getAttribute('aria-describedby')!)?.textContent).toBe('Tap a gap first');

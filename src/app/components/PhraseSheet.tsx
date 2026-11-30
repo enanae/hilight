@@ -1,10 +1,13 @@
 /**
  * The phrase's sheet, in the definition popup's place (DefinitionPopup.tsx
- * draws the sheet or card around it): the phrase as printed, its translation,
- * and one line per word in order, each opening that word's definition.
+ * draws the sheet or card around it), built as a word's popup is: the phrase
+ * as printed, its translation, and one line per word in order, each opening
+ * that word's definition; under them the status and the one state line.
  * Placeholder text throughout, for the writer.
  */
+import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { displayLevel } from '../../levels/config';
 import { peekDefinition } from '../../dictionary/definition-memory';
 import { limiter } from '../../dictionary/limit';
 import { lookupWord } from '../../dictionary/lookup';
@@ -16,11 +19,14 @@ import { KNOWN, type DictionaryEntry, type LookupResult } from '../../types';
 import { vocabulary } from '../../vocab/vocabulary';
 import { defineWord, pressedWordSpan, reader } from '../actions';
 import { sentenceAround } from '../sentence';
-import { language, levels, showUndo } from '../state';
+import { language, levels } from '../state';
+import { offerUndo } from '../popup-undo';
 import type { Level } from '../../types';
 import { LevelMark, levelWord } from './LevelMark';
+import { Icon } from './Icon';
+import { StateLine } from './StateLine';
 import { StatusChoice } from './StatusChoice';
-import { SentenceTranslation } from './SentenceTranslation';
+import { PhraseTranslation } from './PhraseTranslation';
 
 /** Lines shown before "N more words". */
 const SHOWN_LINES = 8;
@@ -32,42 +38,67 @@ export function limitText(limit: PhraseLimit): string {
   return limit === 'words' ? 'A phrase can have up to 12 words.' : 'A phrase stays within one paragraph.';
 }
 
-export function PhraseSheet({ phrase, onResize }: { phrase: Phrase; onResize(): void }) {
+/**
+ * The sheet's two parts: `bodyRef`'s part scrolls (the phrase, its translation,
+ * its words) and the control part stays under it (the status, the
+ * word-by-word mode's moves when the mode stopped on the phrase, and the state
+ * line). `moves`: those moves; `note`: the mode's step text, newest in the state line.
+ */
+export function PhraseSheet({
+  phrase,
+  onResize,
+  bodyRef,
+  moves,
+  note,
+}: {
+  phrase: Phrase;
+  onResize(): void;
+  bodyRef: Ref<HTMLDivElement>;
+  moves?: ComponentChildren;
+  note?: string | null;
+}) {
   useLayoutEffect(onResize, [phrase.limit, phrase.words]);
   // The translation shown, kept with the phrase when it is saved.
   const translation = useRef<string | null>(null);
-  if (phrase.saved) return <SavedSheet phrase={phrase} saved={phrase.saved} onResize={onResize} />;
+  const saved = phrase.saved;
+  // A sentence of one word is not a phrase to save (a phrase has two words or more): its word is offered on its own.
+  const single = !saved && phrase.words.length < 2;
+  const row = saved ? (phrasesVersion.value, phraseStore.get(saved.language, saved.id) ?? saved) : null;
+  useLayoutEffect(onResize, [row?.translation, row?.sentence]);
+  const lang = row?.language ?? language.value;
+  const only = phrase.pressed ?? (single ? phrase.words[0] : undefined);
   return (
     <>
-      <div class="hl-popup-word phrase-text" lang={language.value} dir="auto">
-        {phrase.text}
+      <div ref={bodyRef} class="hl-popup-body">
+        <div class="hl-popup-word phrase-text" lang={lang} dir="auto">
+          {row?.text ?? phrase.text}
+        </div>
+        {only && <JustTheWord word={only} />}
+        {row ? (
+          <>
+            {row.translation && <p class="sentence-translation-text">{row.translation}</p>}
+            {row.sentence && (
+              <p class="phrase-sentence" lang={row.language} dir="auto">
+                {row.sentence}
+              </p>
+            )}
+          </>
+        ) : (
+          <PhraseTranslation
+            key={phrase.text}
+            text={phrase.text}
+            noun={phrase.sentence ? 'sentence' : 'phrase'}
+            onResize={onResize}
+            onTranslated={(text) => (translation.current = text)}
+          />
+        )}
+        {!saved && !single && <PhraseWords key={phrase.words.map((w) => w.dataset.word).join(' ')} words={phrase.words} onResize={onResize} />}
       </div>
-      {phrase.limit && <p class="hl-popup-step">{limitText(phrase.limit)}</p>}
-      {phrase.pressed && <JustTheWord word={phrase.pressed} />}
-      <SentenceTranslation key={phrase.text} phrase={phrase.text} onResize={onResize} onTranslated={(text) => (translation.current = text)} />
-      <PhraseStatus phrase={phrase} translation={translation} onResize={onResize} />
-      <PhraseWords key={phrase.words.map((w) => w.dataset.word).join(' ')} words={phrase.words} onResize={onResize} />
-    </>
-  );
-}
-
-/** A phrase opened from the vocabulary panel: what was saved, and its status. */
-function SavedSheet({ phrase, saved, onResize }: { phrase: Phrase; saved: SavedPhrase; onResize(): void }) {
-  phrasesVersion.value;
-  const row = phraseStore.get(saved.language, saved.id) ?? saved;
-  useLayoutEffect(onResize, [row.translation, row.sentence]);
-  return (
-    <>
-      <div class="hl-popup-word phrase-text" lang={row.language} dir="auto">
-        {row.text}
+      <div class="hl-popup-controls">
+        {!single && <PhraseStatus phrase={phrase} translation={row ? { current: row.translation } : translation} onResize={onResize} />}
+        {moves}
+        <StateLine first={note} text={phrase.limit ? limitText(phrase.limit) : null} />
       </div>
-      {row.translation && <p class="sentence-translation-text">{row.translation}</p>}
-      {row.sentence && (
-        <p class="phrase-sentence" lang={row.language} dir="auto">
-          {row.sentence}
-        </p>
-      )}
-      <PhraseStatus phrase={phrase} translation={{ current: row.translation }} onResize={onResize} />
     </>
   );
 }
@@ -94,18 +125,16 @@ function rowFor(phrase: Phrase, translation: string | null, level: SavedPhrase['
 /**
  * The phrase's status, as a word's in its popup. A level other than Unknown
  * saves the phrase (its words keep their own statuses); Unknown forgets it.
- * An undo notice puts it back as it was.
+ * The undo shows in the sheet's state line (popup-undo.ts), not as a toast.
  */
 function PhraseStatus({ phrase, translation, onResize }: { phrase: Phrase; translation: { current: string | null }; onResize(): void }) {
   phrasesVersion.value;
   const lang = language.value;
   const [ready, setReady] = useState(false);
-  /** What the last change said and how to take it back; shown in the sheet, since the toast of showUndo is under it. */
-  const [undo, setUndo] = useState<{ message: string; run(): Promise<unknown> } | null>(null);
   useEffect(() => {
     void phraseStore.load(lang).then(() => setReady(true));
   }, [lang]);
-  useLayoutEffect(onResize, [ready, undo]);
+  useLayoutEffect(onResize, [ready]);
   // A chunk shows a saved phrase whose words may be another inflection of the ones on the page; once that is
   // forgotten, the status is the page's words' own.
   const pageId = phraseId(phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean));
@@ -117,40 +146,19 @@ function PhraseStatus({ phrase, translation, onResize }: { phrase: Phrase; trans
     const before = phraseStore.get(lang, id) ?? null;
     if (level === 0) {
       const removed = await phraseStore.remove(lang, id);
-      if (removed) announce('Phrase forgotten', () => phraseStore.put(removed));
+      if (removed) offerUndo('Phrase forgotten', () => phraseStore.put(removed));
       return;
     }
     if (before?.level === level) return;
     const row = before ? { ...before, level: level as SavedPhrase['level'] } : rowFor(phrase, translation.current, level as SavedPhrase['level']);
     if (!row) return;
     await phraseStore.put(row);
-    announce(`Phrase saved as ${levelWord(levels.value, level)}`, () => (before ? phraseStore.put(before) : phraseStore.remove(lang, id)));
+    // The level's name as the reader wrote it, as on its button.
+    const name = levels.value.find((l) => l.id === displayLevel(levels.value, level))?.name ?? levelWord(levels.value, level);
+    offerUndo(`Phrase saved as ${name}`, () => (before ? phraseStore.put(before) : phraseStore.remove(lang, id)));
   }
 
-  function announce(message: string, run: () => Promise<unknown>): void {
-    showUndo(message, run);
-    setUndo({
-      message,
-      run: async () => {
-        await run();
-        setUndo(null);
-      },
-    });
-  }
-
-  return (
-    <>
-      <StatusChoice class="hl-popup-status" label="Phrase status" current={current?.level ?? 0} onChoose={(level) => void choose(level)} />
-      {undo && (
-        <p class="hl-popup-step phrase-undo" role="status">
-          {undo.message}{' '}
-          <button type="button" class="word-fix-toggle" onClick={() => void undo.run()}>
-            Undo
-          </button>
-        </p>
-      )}
-    </>
-  );
+  return <StatusChoice class="hl-popup-status" label="Phrase status" current={current?.level ?? 0} keys={false} onChoose={(level) => void choose(level)} />;
 }
 
 /**
@@ -161,20 +169,21 @@ function PhraseStatus({ phrase, translation, onResize }: { phrase: Phrase; trans
 function JustTheWord({ word }: { word: HTMLElement }) {
   const printed = piecesOf([word]).map((piece) => piece.textContent ?? '').join('');
   return (
-    <button type="button" class="hl-popup-more phrase-just-word" onClick={() => viewPhraseWord(word, defineWord)}>
+    <button type="button" class="popup-link phrase-just-word" onClick={() => viewPhraseWord(word, defineWord)}>
       Only “{printed}” →
     </button>
   );
 }
 
-/** "Back to phrase", at the top of the definition of a word opened from the phrase's sheet. */
+/** "Back to the phrase", in the header of the definition of a word opened from the phrase's sheet. */
 export function PhraseBack() {
   const p = phraseSignal.value;
   const span = pressedWordSpan();
   if (!p?.viewing || !span || !p.words.includes(span)) return null;
   return (
-    <button type="button" class="hl-popup-more phrase-back" onClick={backToPhrase}>
-      ← Back to the phrase
+    <button type="button" class="popup-link phrase-back" onClick={backToPhrase}>
+      <Icon name="chevron-left" size={16} />
+      Back to the phrase
     </button>
   );
 }
@@ -229,7 +238,7 @@ function PhraseWords({ words, onResize }: { words: HTMLElement[]; onResize(): vo
         ))}
       </ul>
       {hidden > 0 && (
-        <button type="button" class="hl-popup-more" onClick={() => setAll(true)}>
+        <button type="button" class="popup-link" onClick={() => setAll(true)}>
           {hidden} more {hidden === 1 ? 'word' : 'words'}
         </button>
       )}

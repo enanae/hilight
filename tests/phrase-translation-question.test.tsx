@@ -1,8 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SentenceTranslation } from '../src/app/components/SentenceTranslation';
+import { PhraseTranslation } from '../src/app/components/PhraseTranslation';
 import { language } from '../src/app/state';
-import { highlightWords } from '../src/reader/highlighter';
 
 const route = vi.hoisted(() => ({
   translationSupport: vi.fn(async (): Promise<unknown> => ({ kind: 'ask', downloadMb: 42.1, memoryMb: 196 })),
@@ -12,31 +11,21 @@ const route = vi.hoisted(() => ({
   }),
   translationLink: () => 'https://translate.example/',
   targetLanguage: () => 'en',
+  TranslationDownloadError: class TranslationDownloadError extends Error {},
 }));
 vi.mock('../src/translate/translator', () => route);
 
-const span = vi.hoisted(() => ({ current: null as HTMLElement | null }));
-vi.mock('../src/app/actions', () => ({ pressedWordSpan: () => span.current }));
-
-function pressWord(): void {
-  const root = document.createElement('div');
-  root.innerHTML = '<p>El gato duerme.</p>';
-  document.body.append(root);
-  highlightWords(root, 'es', () => 0);
-  span.current = root.querySelector<HTMLElement>('.hl-word');
-}
 
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
 });
 
-describe('SentenceTranslation before an on-device download', () => {
+describe('PhraseTranslation before an on-device download', () => {
   it('asks first, with the size and memory, then translates after a yes', async () => {
     language.value = 'es';
-    pressWord();
-    render(<SentenceTranslation onResize={() => {}} />);
-    fireEvent.click(screen.getByText('Translate sentence'));
+    render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
     await screen.findByText(/Download size: 42.1 MB/);
     expect(screen.getByText(/about 196 MB of memory/)).toBeTruthy();
     expect(route.translate).not.toHaveBeenCalled();
@@ -47,11 +36,36 @@ describe('SentenceTranslation before an on-device download', () => {
 
   it('offers the link instead after a no', async () => {
     language.value = 'es';
-    pressWord();
-    render(<SentenceTranslation onResize={() => {}} />);
-    fireEvent.click(screen.getByText('Translate sentence'));
+    render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
     fireEvent.click(await screen.findByText('No thanks'));
     await waitFor(() => expect(screen.getByText('Open the sentence in Google Translate')).toBeTruthy());
     expect(route.translate).not.toHaveBeenCalled();
+  });
+});
+
+describe('PhraseTranslation when it cannot translate here', () => {
+  it('says why a download failed, and Try again tries again', async () => {
+    language.value = 'es';
+    route.translationSupport.mockResolvedValueOnce('download');
+    route.translate.mockRejectedValueOnce(new route.TranslationDownloadError('The download stopped.'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
+    await screen.findByText('The download stopped.');
+    expect(screen.getByText('Open the sentence in Google Translate')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await screen.findByText('The cat sleeps.');
+  });
+
+  it('offers to send the text to an app only on a touch device with a share sheet, not on a desktop browser', async () => {
+    language.value = 'es';
+    vi.stubGlobal('navigator', { ...navigator, share: vi.fn(async () => {}) });
+    for (const coarse of [false, true]) {
+      route.translationSupport.mockResolvedValueOnce('none');
+      vi.stubGlobal('matchMedia', (query: string) => ({ matches: coarse && query === '(pointer: coarse)', media: query, addEventListener() {}, removeEventListener() {} }));
+      render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
+      await screen.findByText('Open the sentence in Google Translate');
+      expect(screen.queryByText('Send it to an app on this phone') !== null).toBe(coarse);
+      cleanup();
+    }
   });
 });

@@ -531,6 +531,7 @@ const SCENES = [
       const name = await tries('popup-name', ['Tomás', 'Dursley', 'Dumbledore', 'Hagrid', 'Grunnings', 'Privet', 'Petunia', 'Vernon'], () =>
         window.__e2e.button('This is a name', '.hl-popup') !== null && window.__e2e.popup().querySelector('.hl-popup-empty') !== null);
       if (name) {
+        await page.clickButton('More', { within: '.hl-popup' });
         await page.clickButton('Fix this word', { within: '.hl-popup' });
         await page.waitFor(() => document.querySelector('.hl-popup .word-fix'), { message: 'the word fix part open' });
         await settle(page);
@@ -581,7 +582,7 @@ const SCENES = [
       const last = await lastWordOfChapter(page);
       await waitForLookup(page);
       await page.key('n');
-      await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-step'), { message: 'the line about the end of the chapter' });
+      await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-state'), { message: 'the line about the end of the chapter' });
       await settle(page);
       await ctx.capture('popup-keys', { note: `"${last.text}", then N` });
       await closePopup(page);

@@ -1680,7 +1680,9 @@ label.setting-label {
 
 /* === Key chips ===
    A key or a short piece of code, wherever it appears: the bottom bar's
-   hints, the popup's keys, Help's shortcuts, a settings hint. 12 px. */
+   hints, the popup's controls, Help's shortcuts, a settings hint. 12 px.
+   On a control (.key-chip: the popup's moves, menu rows and levels) the key
+   that works it, shown only where a keyboard is likely, as on the practice card. */
 kbd,
 .hint code {
   display: inline-block;
@@ -1697,6 +1699,17 @@ kbd,
   text-align: center;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.key-chip {
+  flex: none;
+  background: var(--surface);
+  font-weight: 400;
+}
+@media (hover: none), (pointer: coarse) {
+  .key-chip {
+    display: none;
+  }
 }
 
 /* === Combined Bottom Bar (stats + hints) === */
@@ -1846,10 +1859,79 @@ kbd,
   white-space: pre;
 }
 
-/* The word's status (StatusChoice: the status in the popup): boxed, not filled,
-   since choosing a status is an action on the word and not a filter that stays. */
+/* The word's status (StatusChoice: the status in the popup and the phrase's sheet): one grid of options with
+   one-pixel hairlines between them (the grid's own colour shows through its gaps). Three in a row; four as two by
+   two; five as three and two; six as two rows of three, so no cell is empty and no option is cut. The current
+   status has a darker fill and heavier text, not the accent: choosing a status is an action on the word, not a
+   filter that stays. */
+.status-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background-color: var(--border-control);
+  overflow: hidden;
+}
+.status-choice-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.status-choice-5 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.status-choice-5 > button {
+  grid-column: span 2;
+}
+.status-choice-5 > button:nth-child(n + 4) {
+  grid-column: span 3;
+}
+.status-choice > button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 38px;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background-color: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.status-choice > button:focus-visible {
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .status-choice > button:hover {
+    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+  }
+}
+.status-choice > button:active,
 .status-choice > .current {
-  box-shadow: inset 0 0 0 2px var(--border-control);
+  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
+}
+.status-choice > .current {
+  font-weight: 600;
+}
+/* The digit that marks with the option, in its corner (where a keyboard is used: see Key chips). */
+.status-choice .status-key {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1;
 }
 
 /* === Help Modal === */
@@ -2241,7 +2323,10 @@ kbd,
 }
 
 /* === Definition Popup === */
-/* A card beside the word on wider screens, a sheet on the bottom bar on phones; placed by DefinitionPopup.tsx, which sets its width and height. */
+/* A card beside the word on wider screens, a sheet on the bottom bar on phones; placed by DefinitionPopup.tsx, which
+   sets its width and height. Three parts: the header (the word, the "⋯" menu; the close button in the corner), the
+   body, which scrolls (the definition), and the controls under it, which do not (the levels, Previous and Next, the
+   state line). The controls stay in the same place on a phone's sheet, whatever the definition's length. */
 .hl-popup {
   position: fixed;
   z-index: var(--z-popup);
@@ -2250,12 +2335,11 @@ kbd,
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-popup);
-  padding: var(--space-6);
+  padding: var(--space-4) var(--space-6) var(--space-6);
   font-family: var(--font-ui);
   font-size: var(--text-base);
   line-height: 1.45;
   color: var(--text);
-  /* The heading stays; the body scrolls when the inline max-height is reached. */
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -2265,11 +2349,12 @@ kbd,
   border-inline: none;
   border-bottom: none;
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  padding-top: var(--space-6);
+  padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
 }
 /* The sheet's handle (DefinitionPopup.tsx): a tap switches between the two heights, a drag moves the sheet.
    A 120 × 24 px target in the sheet's top padding, with the 32 × 4 px bar drawn in it. The handle and the
-   heading take the drag themselves (touch-action: none); the body scrolls as before. */
+   header take the drag themselves (touch-action: none); the body scrolls as before. */
 .hl-popup-handle {
   position: absolute;
   z-index: 1;
@@ -2296,47 +2381,147 @@ kbd,
   border-radius: var(--radius-pill);
   background: var(--border-control);
 }
-.hl-popup-sheet > .hl-popup-word,
-.hl-popup-sheet .hl-popup-body > .hl-popup-word:first-child {
+.hl-popup-sheet .hl-popup-head,
+.hl-popup-sheet .hl-popup-body > .phrase-text:first-child {
   touch-action: none;
 }
-.hl-popup > .hl-popup-word {
+/* The header: the word (with the way back to a phrase above it), then the menu; the close button sits in the
+   corner beside them. In "Fix this word": the way back and the title. */
+.hl-popup-head {
   flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  margin-bottom: var(--space-2);
+  padding-right: 36px;
 }
-/* The first line keeps clear of the close button. */
-.hl-popup > .hl-popup-word,
-.hl-popup-body > :first-child {
-  padding-right: 40px;
+.hl-popup-head-main {
+  flex: 1;
+  min-width: 0;
 }
+.hl-popup-head .hl-popup-word {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.hl-popup-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  font-size: var(--text-lg);
+}
+/* The header's icon buttons (menu, close, back): 44 × 44, no fill until hovered or pressed. */
+.hl-popup-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  .hl-popup-icon:hover {
+    background-color: var(--surface-hover);
+  }
+}
+.hl-popup-icon:active,
+.hl-popup-icon[aria-expanded='true'] {
+  background-color: var(--surface-hover-strong);
+}
+.hl-popup-back {
+  margin-left: calc(-1 * var(--space-5));
+}
+.hl-popup-close {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-4);
+  right: var(--space-2);
+  min-width: var(--target-min);
+}
+.hl-popup-sheet .hl-popup-close {
+  top: var(--space-6);
+}
+/* The menu, below its button at the header's end (or above it where the screen ends first). */
+.hl-popup-menu-wrap {
+  position: relative;
+  flex: none;
+  align-self: flex-start;
+}
+.hl-popup-menu.overflow-menu {
+  position: absolute;
+  top: 100%;
+  right: -40px;
+  width: max-content;
+  min-width: 240px;
+  max-width: min(300px, calc(100vw - 32px));
+  z-index: 3;
+}
+.hl-popup-menu.hl-popup-menu-up {
+  top: auto;
+  bottom: 100%;
+  margin: 0 0 var(--space-2);
+}
+.hl-popup-menu .overflow-item {
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--target-min);
+  padding: 0 var(--space-5);
+}
+.hl-popup-menu-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hl-popup-menu-state {
+  color: var(--text-muted);
+  font-size: var(--text-md);
+}
+.hl-popup-menu-item[aria-checked='true'] .hl-popup-menu-state {
+  color: var(--text);
+  font-weight: 600;
+}
+/* The body scrolls. It reaches into the popup's side padding, which it keeps as its own, so that its scrollbar
+   runs along the popup's edge and covers nothing. */
 .hl-popup-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  /* The last control ("Save") scrolls clear of the popup's edge. */
-  padding-bottom: var(--space-2);
+  margin-inline: calc(-1 * var(--space-6));
+  padding: 0 var(--space-6) var(--space-2);
   /* The scrollbar's track takes the popup's surface: no line at the body's edge. */
-  scrollbar-color: var(--border) transparent;
+  scrollbar-color: var(--border-control) transparent;
 }
 .hl-popup-body::-webkit-scrollbar-track {
   background: transparent;
 }
-/* Without a heading above the body, the entry's headword stays in view. */
-.hl-popup-body > .hl-popup-word:first-child {
-  position: sticky;
-  top: 0;
-  margin-bottom: 0;
-  padding-bottom: var(--space-3);
-  background: var(--surface-raised);
+/* A phrase's text at the top of its sheet keeps clear of the close button. */
+.hl-popup-body > .phrase-text:first-child {
+  padding-right: 36px;
 }
-/* A quiet icon button (see Buttons), in the corner. */
-.hl-popup-close {
-  position: absolute;
-  /* Over the sticky headword, which reaches under it. */
-  z-index: 1;
-  top: 0;
-  right: 0;
+/* The part that does not scroll. */
+.hl-popup-controls {
+  flex: none;
+}
+/* Too low for that part beside a little of the body (a wide window that is very low): the whole popup scrolls, as one. */
+.hl-popup-cramped {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.hl-popup-cramped > .hl-popup-body {
+  flex: none;
+  overflow: visible;
+}
+.hl-popup-controls:empty {
+  display: none;
 }
 .hl-popup-word {
   font-weight: 600;
@@ -2344,6 +2529,15 @@ kbd,
   line-height: 1.4;
   margin-bottom: var(--space-4);
   color: var(--text);
+}
+/* A headword inside the body: another word's entry (the dictionary form), a part of a compound. One style. */
+.hl-popup-entry-word {
+  margin: var(--space-4) 0 var(--space-2);
+  font-weight: 600;
+  color: var(--text);
+}
+.hl-popup-body > .hl-popup-entry-word:first-child {
+  margin-top: 0;
 }
 .hl-popup-phonetic {
   font-weight: 400;
@@ -2375,7 +2569,7 @@ kbd,
 }
 .hl-popup-related {
   margin-top: var(--space-4);
-  padding-top: var(--space-4);
+  padding-top: var(--space-1);
   border-top: 1px solid var(--border);
 }
 .hl-popup-loading, .hl-popup-empty {
@@ -2426,12 +2620,13 @@ kbd,
 .hl-popup-slow-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: 0 var(--space-4);
+  margin-left: calc(-1 * var(--space-4));
 }
 .hl-popup-slow .hl-popup-empty {
   margin: var(--space-4) 0 0;
 }
-/* A secondary button on a raised surface (see Buttons). */
+/* "Try again": the popup's one secondary button (see Buttons). */
 .hl-popup-retry {
   margin-top: var(--space-4);
 }
@@ -2440,84 +2635,99 @@ kbd,
   color: var(--text-muted);
   font-size: var(--text-md);
 }
-.hl-popup-more {
-  padding: 0;
+/* A plain link of the popup and the phrase's sheet: the text colour, underlined in the control colour, a 44 px
+   target; the one style besides the secondary button and the level control. Inline in running text it keeps the
+   text's height. */
+.popup-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
   border: none;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--accent);
+  color: var(--text);
   font: inherit;
-  font-size: var(--text-md);
+  font-size: var(--text-base);
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: var(--border-control);
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) {
-  .hl-popup-more:hover {
-    text-decoration: underline;
+  .popup-link:hover {
+    text-decoration-color: currentColor;
   }
 }
-/* The word's status, under the definitions (StatusChoice): the popup's full width, 44 px targets. */
+.popup-link:active {
+  background-color: var(--surface-hover);
+}
+/* A link on its own line lines its text up with the text above it. */
+.hl-popup-body > .popup-link,
+.hl-popup-name {
+  margin-left: calc(-1 * var(--space-4));
+}
+/* The word's status, under the body (StatusChoice): the popup's full width, 44 px rows. */
 .hl-popup-status {
-  display: flex;
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
 }
 .hl-popup-status > button {
-  min-height: var(--target-min);
-  padding: 0 var(--space-3);
+  min-height: calc(var(--target-min) - 2px);
 }
-/* Which word the status belongs to, under the status (StatusOwner): quiet text, and the dictionary forms to choose from. */
+/* The one state line (StateLine.tsx), under the level row and the moves: a chapter's edge, an action with its
+   Undo, which word a status belongs to. It wraps; it is never cut. */
+.hl-popup-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  margin-top: var(--space-3);
+  font-size: var(--text-md);
+  line-height: 1.4;
+  color: var(--text);
+}
+.hl-popup-state-undo > span {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+.hl-popup-state .popup-link {
+  margin-right: calc(-1 * var(--space-4));
+  font-size: var(--text-md);
+}
 .hl-popup-owner {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 .hl-popup-owner[role='group'] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: 0 var(--space-1);
 }
 .hl-popup-owner-form {
-  min-height: var(--target-min);
-  padding: 0 var(--space-3);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
+  color: var(--text-muted);
 }
 .hl-popup-owner-form[aria-pressed='true'] {
   color: var(--text);
   font-weight: 600;
+  text-decoration: none;
 }
-/* The word-by-word mode's moves (word-mode.ts): Previous and Next at the ends, "All words" between them. */
+/* The word-by-word mode's moves (word-mode.ts): Previous and Next, side by side, as wide as each other. */
 .hl-popup-moves {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
+  gap: var(--space-4);
+  margin-top: var(--space-4);
 }
-/* "All words" is a quiet toggle (filled while on, as the button kinds say), smaller than the moves beside it. */
-.hl-popup-all {
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  font-weight: 400;
-}
-.hl-popup-all[aria-pressed='true'] {
-  color: var(--text);
-}
-/* At the edge of a chapter or the book (word-mode.ts). */
-.hl-popup-step {
-  margin: var(--space-4) 0 0;
-  font-size: var(--text-md);
-  color: var(--text);
-}
-/* The popup's keys as key chips, quiet, under the status. */
-.hl-popup-keys {
-  margin: var(--space-3) 0 0;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-/* Key chips only where a keyboard is likely, as on the practice card. */
-@media (hover: none), (pointer: coarse) {
-  .hl-popup-keys {
-    display: none;
-  }
+.hl-popup-move {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
 }
 
 /* === Scrollbar === */
@@ -2759,71 +2969,51 @@ kbd,
 }
 
 /* === Word corrections === */
-/* "Fix this word" at the bottom of the definition popup, and its list under Settings. */
-.word-fix-toggle,
+/* "Fix this word", in place of the popup's body (WordFix.tsx), and its list under Settings. */
 .word-fix-action {
-  display: flex;
-  align-items: center;
-  min-height: 36px;
-  padding: var(--space-3) var(--space-5);
+  /* A block, not a flex box: the space after "Join with next word:" would be dropped at the end of a flex item. */
+  display: block;
+  width: 100%;
+  min-height: var(--target-min);
+  padding: 11px 0;
+  line-height: 22px;
   border: none;
-  border-radius: var(--radius);
   background: transparent;
   color: var(--text);
   font: inherit;
   font-size: var(--text-base);
-  text-align: left;
+  text-align: start;
   overflow-wrap: anywhere;
   cursor: pointer;
-  transition: background var(--dur-fast);
+  -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) {
-  .word-fix-toggle:hover,
   .word-fix-action:hover:not(:disabled) {
-    background: var(--surface-hover-strong);
-    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--border-control);
+    text-underline-offset: 3px;
   }
+}
+.word-fix-action:active:not(:disabled) {
+  background-color: var(--surface-hover);
 }
 .word-fix-action:disabled {
   opacity: 0.4;
   cursor: default;
 }
-@media (pointer: coarse) {
-  .word-fix-toggle,
-  .word-fix-action {
-    min-height: var(--target-min);
-  }
-}
-/* "Fix this word" and "Name": one quiet row at the start, 8 px apart; the first text lines up with the popup's. */
-.word-fix-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: var(--space-2) var(--space-4);
-  margin: var(--space-4) 0 0 calc(-1 * var(--space-5));
-}
-.word-fix > .word-fix-buttons {
-  margin-top: 0;
-}
-/* "This is a name" under "No definition found": a secondary button on a raised surface (see Buttons). */
+/* "This is a name" under "No definition found": a plain link (.popup-link), right under the message. */
 .hl-popup-name {
-  display: block;
-  margin-top: var(--space-4);
-  min-height: var(--target-min);
-  padding: var(--space-3) var(--space-5);
-  font: inherit;
+  margin-top: var(--space-2);
 }
-/* The fixes, one under another; each one's text lines up with the popup's, its fill reaching past it. */
+/* The fixes, one under another: the undo and the joins as plain rows with a hairline between them, then Split and
+   the dictionary form, each under its label. */
 .word-fix {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  margin-top: var(--space-5);
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--border);
+  gap: var(--space-6);
 }
-.word-fix > .word-fix-action {
-  margin: 0 calc(-1 * var(--space-5));
+.word-fix-rows > .word-fix-action + .word-fix-action {
+  border-top: 1px solid var(--border);
 }
 .word-fix-save {
   min-height: var(--target-min);
@@ -2838,7 +3028,6 @@ kbd,
 .word-fix-label {
   font-size: var(--text-sm);
   font-weight: 600;
-  text-transform: uppercase;
   color: var(--text-muted);
 }
 .word-fix-hint {
@@ -2852,7 +3041,9 @@ kbd,
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  margin-left: calc(-1 * var(--space-5));
+}
+.word-fix-split {
+  min-height: var(--target-min);
 }
 .word-fix-chars {
   display: flex;
@@ -2998,14 +3189,17 @@ kbd,
   font-variant-numeric: tabular-nums;
 }
 
-/* === Sentence translation (in the definition popup) === */
-.sentence-translate { display: block; margin-top: var(--space-4); }
-.sentence-translation { margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--border); }
-.sentence-translation-text { margin: 0; font-size: var(--text-base); line-height: 1.5; color: var(--text); }
-.sentence-translation a { color: var(--accent); }
+/* === The translation of a phrase or a sentence (PhraseTranslation.tsx, in the phrase's sheet) === */
+.phrase-translation { margin-top: var(--space-2); }
+.phrase-translation .hint { margin: 0; }
+.phrase-translation .question-main { margin: 0 0 var(--space-3); }
+.phrase-translation .question-detail { margin: 0 0 var(--space-4); font-size: var(--text-md); color: var(--text-muted); }
+.phrase-translation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); margin-left: calc(-1 * var(--space-4)); }
+.phrase-translation-actions > .btn-secondary { margin-left: var(--space-4); }
+.sentence-translation-text { margin: 0; font-family: var(--font-book); font-size: var(--text-base); line-height: 1.5; color: var(--text); }
 
 /* === The word's last lookup (in the definition popup) === */
-.hl-popup-last-seen { margin-top: var(--space-5); padding-top: var(--space-5); border-top: 1px solid var(--border); }
+.hl-popup-last-seen { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--border); }
 .hl-popup-last-sentence { margin: var(--space-2) 0; font-family: var(--font-book); font-size: var(--text-base); line-height: 1.5; color: var(--text); }
 
 /* === Word levels (Settings) ===
@@ -3201,28 +3395,6 @@ kbd,
   }
 }
 
-/* === More than three levels ===
-   The status control (the popup) wraps into rows of three on a
-   phone, its rows divided as its segments are. */
-@media (max-width: 600px) {
-  .status-choice.status-choice-many {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1px;
-    background-color: var(--border-control);
-  }
-  .status-choice.status-choice-many > button {
-    min-width: 0;
-    border-inline-start: none;
-    background-color: var(--surface-raised);
-  }
-  /* A long name wraps inside its option rather than widening it. */
-  .status-choice.status-choice-many > button {
-    white-space: normal;
-    text-align: center;
-  }
-}
-
 /* The counts: the middle levels' names give way first, below 900 px. */
 @media (max-width: 899px) {
   .stats-many .stat-middle .stat-name {
@@ -3301,15 +3473,11 @@ kbd,
 .phrase-word-meaning .hl-ph-line {
   display: block;
 }
-/* "Back to the phrase" above a word's definition. */
+/* "Back to the phrase", above the word in the header of a word opened from the phrase's sheet. */
 .phrase-back {
-  display: block;
-  max-width: 100%;
-  margin-bottom: var(--space-4);
-  overflow: hidden;
-  text-align: start;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-height: 32px;
+  margin-left: calc(-1 * var(--space-4));
+  font-size: var(--text-md);
 }
 
 /* === Saved phrases (PhraseSheet.tsx, vocab/PhraseList.tsx) === */
@@ -3360,11 +3528,3 @@ kbd,
   overflow-wrap: anywhere;
 }
 
-/* The line after a phrase is saved: the message and its Undo on one row. */
-.phrase-undo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
-}

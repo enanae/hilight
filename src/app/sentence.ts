@@ -1,7 +1,5 @@
-/** The sentence around the word whose definition is open: its text, and a mark on its words. */
+/** The sentence around a word: its text as printed, and its words. */
 import { blockOf, textRuns } from '../text/blocks';
-
-const SENTENCE_CLASS = 'hl-sentence';
 
 export interface Sentence {
   text: string;
@@ -40,13 +38,4 @@ export function sentenceAround(span: HTMLElement, language: string): Sentence | 
     if (offset >= start && offset < end && parent?.classList.contains('hl-word')) spans.push(parent);
   });
   return { text, spans };
-}
-
-let marked: HTMLElement[] = [];
-
-/** Show which sentence is meant; null removes the mark. */
-export function markSentence(sentence: Sentence | null): void {
-  for (const span of marked) span.classList.remove(SENTENCE_CLASS);
-  marked = sentence?.spans ?? [];
-  for (const span of marked) span.classList.add(SENTENCE_CLASS);
 }

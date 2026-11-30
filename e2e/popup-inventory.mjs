@@ -426,8 +426,11 @@ const SCENES = [
     async run(page, t) {
       await define(page, 'casa', 1);
       await waitForLookup(page);
-      await t.cap('', 'A word with a short definition', '"casa": two short senses. The row of Previous / All words / Next, the status buttons and "Translate sentence" are the popup\'s usual lower part.');
-      await t.cap('translate-before', 'Translate sentence: before', 'The same popup; the "Translate sentence" button before it is pressed.');
+      await t.cap('', 'A word with a short definition', '"casa": the header (word, ⋯, close), two short senses, the levels and Previous / Next.');
+      await page.clickButton('More', { within: '.hl-popup' });
+      await page.waitFor(() => document.querySelector('.hl-popup [role="menu"]'), { message: 'the menu' });
+      await pause(page, 200);
+      await t.cap('menu', 'The ⋯ menu open', 'Whole sentence, This is a name, Fix this word, All words (off); key chips only where a keyboard is used.');
     },
   },
   {
@@ -479,7 +482,7 @@ const SCENES = [
     async run(page, t) {
       await define(page, 'Tomás');
       await waitForLookup(page);
-      await t.cap('', 'No definition found', '"Tomás": the large "This is a name" button sits under the message; "Fix this word" is closed below.');
+      await t.cap('', 'No definition found', '"Tomás": "This is a name" as a plain link right under the message; the menu has the rest.');
     },
   },
   {
@@ -488,12 +491,15 @@ const SCENES = [
       await define(page, 'Tomás');
       await waitForLookup(page);
       await page.clickButton('This is a name', { within: '.hl-popup' });
-      await pause(page, 500);
+      await page.waitFor(() => /is now marked as a name/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: 'the undo in the state line' });
+      await waitForLookup(page);
+      await t.cap('undo', 'After "This is a name"', 'The mode moved on to the next word; the state line offers the undo ("Tomás is now marked as a name · Undo"), and no toast does.');
       await closePopup(page).catch(() => {});
       await define(page, 'Tomás');
       await waitForLookup(page);
-      await page.waitFor(() => /is a name/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the "is a name" line' });
-      await t.cap('', 'A word marked as a name', '"Tomás" after "This is a name" and opened again: the Undo button names the word.');
+      await page.clickButton('More', { within: '.hl-popup' });
+      await page.waitFor(() => /is a name/.test(document.querySelector('.hl-popup [role="menu"]')?.textContent ?? ''), { message: 'the "is a name" row' });
+      await t.cap('', 'A word marked as a name', '"Tomás" opened again: the menu row names the word ("Undo: Tomás is a name").');
     },
   },
   {
@@ -537,15 +543,11 @@ const SCENES = [
     async run(page, t) {
       await define(page, 'casa', 1);
       await waitForLookup(page);
+      await page.clickButton('More', { within: '.hl-popup' });
       await page.clickButton('Fix this word', { within: '.hl-popup' });
       await page.waitFor(() => document.querySelector('.hl-popup .word-fix'), { message: 'the fix part open' });
-      await pause(page, 400);
-      await t.cap('', '"Fix this word" open', '"casa" between two words: joins with the previous, next and next two words, Split, Dictionary form, and the name button.');
-      if (page.mobile) {
-        await page.evaluate(() => window.__e2e.button('Expand definition', '.hl-popup').click());
-        await pause(page, 500);
-        await t.cap('expanded', '"Fix this word" open, large sheet', 'Phone only: the same at the sheet\'s large height.');
-      }
+      await pause(page, 500);
+      await t.cap('', '"Fix this word" open', '"casa" between two words: in place of the body, with the way back; joins with the previous, next and next two words, Split, Dictionary form. On a phone at the large height.');
     },
   },
   {
@@ -553,9 +555,12 @@ const SCENES = [
     async run(page, t) {
       await define(page, 'casa', 1);
       await waitForLookup(page);
+      await page.clickButton('More', { within: '.hl-popup' });
       await page.clickButton('Fix this word', { within: '.hl-popup' });
       await page.clickButton('Join with next word', { within: '.hl-popup', partial: true });
       await pause(page, 700);
+      await waitForLookup(page);
+      await t.cap('state', 'After a join', 'The joined word, its undo in the state line ("... is now treated as one word · Undo"), no toast.');
       if (!(await page.evaluate(() => window.__e2e.popup() !== null))) {
         // The mode ended with the join: open the joined word again.
         const word = await page.evaluate(() => window.__e2e.words().find((s) => s.dataset.word?.includes(' '))?.textContent ?? null);
@@ -564,10 +569,31 @@ const SCENES = [
       }
       await waitForLookup(page);
       const open = await page.evaluate(() => document.querySelector('.hl-popup .word-fix') !== null);
-      if (!open) await page.clickButton('Fix this word', { within: '.hl-popup' });
+      if (!open) {
+        await page.clickButton('More', { within: '.hl-popup' });
+        await page.clickButton('Fix this word', { within: '.hl-popup' });
+      }
       await page.waitFor(() => /Undo:/.test(document.querySelector('.hl-popup .word-fix')?.textContent ?? ''), { message: 'the Undo line of the correction' });
       await pause(page, 400);
       await t.cap('', '"Fix this word" open, with Undo offered', 'After "Join with next word": the same word, now joined, offers "Undo: ... is treated as one word" first.');
+    },
+  },
+  {
+    id: 'fix-split', group: 'Fix this word', book: 'de',
+    async run(page, t) {
+      await define(page, 'Sommerregen');
+      await waitForLookup(page);
+      await page.clickButton('More', { within: '.hl-popup' });
+      await page.clickButton('Fix this word', { within: '.hl-popup' });
+      await page.clickButton('Split between r and r', { within: '.hl-popup' });
+      await page.clickButton('Split here', { within: '.hl-popup' });
+      await pause(page, 700);
+      await waitForLookup(page);
+      await page.clickButton('More', { within: '.hl-popup' });
+      await page.clickButton('Fix this word', { within: '.hl-popup' });
+      await page.waitFor(() => /Undo:/.test(document.querySelector('.hl-popup .word-fix')?.textContent ?? ''), { message: 'the Undo line of the split' });
+      await pause(page, 400);
+      await t.cap('', 'A split word: one undo, no join back', 'German "Sommerregen" split into Sommer + regen, the first part opened: "Undo: ... is split into ..." and no "Join with next word" that would only do the same.');
     },
   },
   // ── Levels
@@ -592,7 +618,7 @@ const SCENES = [
     async run(page, t) {
       await define(page, 'casa', 1);
       await waitForLookup(page);
-      await t.cap('', 'Six levels (the most)', 'The status buttons wrap.');
+      await t.cap('', 'Six levels (the most)', 'Two rows of three, every level whole.');
     },
   },
   // ── Word-by-word mode
@@ -602,7 +628,7 @@ const SCENES = [
       await define(page, 'Capítulo');
       await waitForLookup(page);
       await page.key('p');
-      await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-step'), { message: 'the line about the start of the chapter' });
+      await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-state'), { message: 'the line about the start of the chapter' });
       await settle(page);
       await t.cap('', 'Start of the chapter', 'P on the first word: "Start of this chapter. Press again ...".');
     },
@@ -612,7 +638,7 @@ const SCENES = [
     async run(page, t) {
       await defineLastWord(page);
       await page.key('n');
-      await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-step'), { message: 'the line about the end of the chapter' });
+      await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-state'), { message: 'the line about the end of the chapter' });
       await settle(page);
       await t.cap('', 'End of the chapter', 'N on the last word: the line says the chapter ends and that a second press goes on.');
     },
@@ -635,50 +661,53 @@ const SCENES = [
     async run(page, t) {
       await define(page, 'casa', 1);
       await waitForLookup(page);
-      await t.cap('', '"All words" on', 'The setting "Stop on every word" is on: the button in the middle row is pressed. (Off is the default, shown in the first row.)');
+      await page.clickButton('More', { within: '.hl-popup' });
+      await pause(page, 200);
+      await t.cap('', '"All words" on', 'The setting "Stop on every word" is on: the menu row says On. (Off is the default, shown under "The ⋯ menu open".)');
     },
   },
-  // ── Translate sentence
+  // ── Whole sentence
   {
-    id: 'translate-ask', group: 'Translate sentence', translator: 'none',
+    id: 'translate-ask', group: 'Whole sentence', translator: 'none', dark: true,
     async run(page, t) {
       await define(page, 'casa', 1);
       await waitForLookup(page);
-      await page.clickButton('Translate sentence', { within: '.hl-popup' });
-      await page.waitFor(() => document.querySelector('.hl-popup .sentence-translation .question-main'), { message: 'the download question' });
-      await pause(page, 300);
-      await t.cap('', 'Translate sentence: the download question', 'No browser translator: the on-device engine asks before a one-time download. Nothing is downloaded.');
-      if (page.mobile) {
-        await page.evaluate(() => window.__e2e.button('Expand definition', '.hl-popup').click());
-        await pause(page, 500);
-        await t.cap('expanded', 'Translate sentence: the download question, large sheet', 'Phone only: at the default height the buttons of the question are below the fold.');
-      }
+      await page.clickButton('More', { within: '.hl-popup' });
+      await page.clickButton('Whole sentence', { within: '.hl-popup' });
+      await page.waitFor(() => document.querySelector('.hl-popup .phrase-translation .question-main'), { message: 'the download question' });
+      await pause(page, 400);
+      await t.cap('', 'Whole sentence: the download question', 'From the menu: the sentence in the phrase sheet. No browser translator: the on-device engine asks before a one-time download (nothing is downloaded). The sheet at its default height.');
       await page.evaluate(() => window.__e2e.button('No thanks', '.hl-popup').click());
-      await page.waitFor(() => document.querySelector('.hl-popup .sentence-translation a'), { message: 'the fallback link' });
-      await pause(page, 300);
-      await t.cap('link', 'Translate sentence: the fallback link', '"No thanks" gives the link to a translation site (on a phone with a share sheet, also "Send it to an app on this phone").');
+      await page.waitFor(() => document.querySelector('.hl-popup .phrase-translation a'), { message: 'the fallback link' });
+      await pause(page, 500);
+      await t.cap('link', 'Whole sentence: the fallback link', '"No thanks" gives the link to a translation site (on a phone with a share sheet, also "Send it to an app on this phone"); the sheet is back at its usual height.');
     },
   },
   {
-    id: 'translate-progress', group: 'Translate sentence', translator: 'progress',
+    id: 'translate-progress', group: 'Whole sentence', translator: 'progress',
     async run(page, t) {
       await define(page, 'casa', 1);
       await waitForLookup(page);
-      await page.clickButton('Translate sentence', { within: '.hl-popup' });
+      await page.key('s');
       await page.waitFor(() => /ready: 45%/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the progress line' });
       await pause(page, 300);
-      await t.cap('', 'Translate sentence: progress', 'The browser is downloading the language pair (a stand-in at 45%).');
+      await t.cap('', 'Whole sentence: progress', 'S (or the menu row): the browser is downloading the language pair (a stand-in at 45%).');
     },
   },
   {
-    id: 'translate-result', group: 'Translate sentence', translator: 'ready',
+    id: 'translate-result', group: 'Whole sentence', translator: 'ready',
     async run(page, t) {
-      await define(page, 'casa', 1);
+      await define(page, 'ventana');
       await waitForLookup(page);
-      await page.clickButton('Translate sentence', { within: '.hl-popup' });
+      await page.clickButton('More', { within: '.hl-popup' });
+      await page.clickButton('Whole sentence', { within: '.hl-popup' });
       await page.waitFor(() => document.querySelector('.hl-popup .sentence-translation-text'), { message: 'the translation' });
-      await pause(page, 400);
-      await t.cap('', 'Translate sentence: a result', 'The translation (a stand-in translator) under the buttons; the sentence is marked on the page.');
+      await pause(page, 500);
+      await t.cap('', 'Whole sentence: a sentence of 15 words, translated', '"ventana": the whole sentence with its punctuation (more than the 12 words of a dragged phrase), the translation (a stand-in), the levels; the per-word lines stop at 8 with "7 more words".');
+      await page.clickButton('Learning', { within: '.hl-popup-status', partial: true });
+      await page.waitFor(() => /Phrase saved as/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the saved line' });
+      await pause(page, 300);
+      await t.cap('saved', 'Whole sentence: saved', 'The sentence saved as a phrase at Learning: the state line with Undo.');
     },
   },
   // ── Last looked up
@@ -715,17 +744,17 @@ const SCENES = [
       await page.evaluate(() => window.__e2e.popup().querySelectorAll('.phrase-word')[1].click());
       await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label')?.startsWith('Definition of '), { message: "a word's definition from the sheet" });
       await waitForLookup(page);
-      await t.cap('back', 'Opened from a phrase', 'The second word\'s definition with "Back to the phrase" above it.');
+      await t.cap('back', 'Opened from a phrase', 'The second word\'s definition with "Back to the phrase" above the word in the header.');
     },
   },
   {
-    id: 'phrase-saved', group: 'Phrases',
+    id: 'phrase-saved', group: 'Phrases', dark: true,
     async run(page, t) {
       await selectPhrase(page);
       await page.clickButton('Learning', { within: '.hl-popup-status', partial: true });
       await page.waitFor(() => /Phrase saved as/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the saved line' });
       await pause(page, 400);
-      await t.cap('', 'The phrase sheet, saved', '"Learning" pressed: the line "Phrase saved as Learning" with its Undo button in the sheet (and the undo toast under it).');
+      await t.cap('', 'The phrase sheet, saved', '"Learning" pressed: the state line "Phrase saved as Learning" with its Undo, and no toast.');
     },
   },
   // ── Other books

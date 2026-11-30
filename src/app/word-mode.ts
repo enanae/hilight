@@ -4,8 +4,8 @@
  * right-click or Enter on a word, and from the Review button and Tab, which
  * start at the first word on screen the mode stops at. It ends only when the
  * reader ends it: Escape, the popup's close button, or a click on the page
- * outside a word. Marking, "This is a name", "Fix this word" and translating
- * a sentence keep it on.
+ * outside a word. Marking, "This is a name" and "Fix this word" keep it on;
+ * "Whole sentence" opens the sentence's sheet in its place.
  *
  * Two settings, kept in localStorage: whether it stops on every word or only
  * on words not known (`stopAtKnown`), and whether marking a word moves on to
@@ -14,7 +14,7 @@
 import { effect, signal } from '@preact/signals';
 import { smoothScroll } from '../reader/axis';
 import { isVocabularySpan } from '../reader/highlighter';
-import { firstPiece, openPhrase, shownPhrase } from '../phrases/selection';
+import { firstPiece, openSentence, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { blockOf, textRuns } from '../text/blocks';
 import type { Level } from '../types';
@@ -22,6 +22,7 @@ import { defineWord, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces 
 import { addName, removeName, storedName } from './corrections';
 import { sentenceAround } from './sentence';
 import { definition, language, levels, showNotice } from './state';
+import { undoInPopup } from './popup-undo';
 import { readStored, writeStored } from '../storage';
 
 /** Stored as 'on' when the mode also stops on known words. */
@@ -246,6 +247,14 @@ function spanAt(place: Place): HTMLElement | null {
  * same place in the text, or, with `next`, on the next word after it.
  */
 export function keepWordAfter(change: () => void, then: 'same' | 'next' = 'same'): void {
+  // The undo it raises shows in the popup that opens after it, and keeps that popup on its word too.
+  undoInPopup(
+    () => reopenAfter(change, then),
+    (undo) => async () => keepWordAfter(() => void undo()),
+  );
+}
+
+function reopenAfter(change: () => void, then: 'same' | 'next'): void {
   const word = focusedWord();
   const place = word ? placeOf(word) : null;
   change();
@@ -286,16 +295,16 @@ export function toggleName(): void {
   keepWordAfter(() => addName(lang, context.printed, popup.word), 'next');
 }
 
-/** The sentence around the word in focus as a phrase (sprint A's sheet; at most 12 words, from the word on). */
+/**
+ * "Whole sentence" (also S): the sentence around the word in focus, opened as
+ * a phrase in the phrase's sheet, which translates it. All of it, however
+ * long, with its punctuation and quotes; a sentence of one word too.
+ */
 export function takeSentence(): void {
   const word = focusedWord();
   if (!word) return;
   const sentence = sentenceAround(word, language.value);
-  const spans = sentence?.spans ?? [];
-  const first = spans[0];
-  const last = spans.at(-1);
-  if (!first || !last || first === last) return;
-  openPhrase(firstPiece(first), firstPiece(last));
+  if (sentence) openSentence(sentence.spans, sentence.text);
 }
 
 /** How long a smooth scroll may take before the word's popup opens anyway. */

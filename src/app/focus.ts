@@ -22,7 +22,7 @@ function focusables(root: Element): HTMLElement[] {
  */
 function returnTarget(opener: Element | null): HTMLElement | null {
   if (!(opener instanceof HTMLElement) || !opener.isConnected || opener === document.body) return null;
-  if (opener.closest('.overflow-menu')) return document.getElementById('btn-overflow');
+  if (opener.closest('.overflow-menu:not(.hl-popup-menu)')) return document.getElementById('btn-overflow');
   return opener;
 }
 

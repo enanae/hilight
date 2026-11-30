@@ -10,13 +10,15 @@ export interface StatusOption {
 }
 
 /**
- * The reader's levels, in order, as one segmented control (.segmented), the
- * current status boxed (.status-choice > .current); each option's name wears
- * the mark its words get in the book: the definition
+ * The reader's levels, in order, as one grid of options with hairlines between
+ * them (.status-choice, style.css): three in a row, four as two by two, five
+ * as three and two, six as two rows of three, so that every option is whole
+ * and no cell is empty. The current status has a darker fill and heavier text;
+ * each option's name wears the mark its words get in the book: the definition
  * popup's status. `current` is a stored id (one the configuration does not
- * have boxes the level it is shown as). `label`: the group's accessible name,
- * when the control is a group of its own; `title`: a button's tooltip. With
- * more than three levels the options wrap on a narrow screen (style.css).
+ * have shows as the level it is shown as). `label`: the group's accessible name,
+ * when the control is a group of its own; `title`: a button's tooltip.
+ * `keys`: each option carries its digit as a key chip (shown where a keyboard is used).
  */
 export function StatusChoice(props: {
   current: number | null;
@@ -25,22 +27,28 @@ export function StatusChoice(props: {
   buttonClass?: string;
   label?: string;
   title?(option: StatusOption): string;
+  keys?: boolean;
 }) {
-  const { onChoose, buttonClass, label, title } = props;
+  const { onChoose, buttonClass, label, title, keys } = props;
   const config = levels.value;
   const current = props.current === null ? null : displayLevel(config, props.current);
-  const many = config.length > 3 ? ' status-choice-many' : '';
   return (
-    <div class={`segmented status-choice${many} ${props.class}`} role={label ? 'group' : undefined} aria-label={label}>
+    <div class={`status-choice status-choice-${config.length} ${props.class}`} role={label ? 'group' : undefined} aria-label={label}>
       {config.map((level, i) => (
         <button
           key={level.id}
           type="button"
           class={[buttonClass, level.id === current ? 'current' : ''].filter(Boolean).join(' ') || undefined}
           aria-current={level.id === current ? 'true' : undefined}
+          aria-keyshortcuts={keys ? String(i + 1) : undefined}
           title={title?.({ level, key: String(i + 1) })}
           onClick={() => onChoose(level.id)}
         >
+          {keys && (
+            <kbd class="key-chip status-key" aria-hidden="true">
+              {i + 1}
+            </kbd>
+          )}
           <LevelMark level={level.id}>{level.name}</LevelMark>
         </button>
       ))}

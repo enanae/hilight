@@ -487,8 +487,16 @@ export function showNotice(message: string): void {
   showToast({ kind: 'notice', message });
 }
 
+/**
+ * Where an undo goes instead of a toast while it is set: the definition
+ * popup's state line, for an action taken in the popup (popup-undo.ts), so
+ * that the same undo is not offered twice.
+ */
+export const undoTarget: { current: ((message: string, undo: () => Promise<unknown>) => void) | null } = { current: null };
+
 export function showUndo(message: string, undo: () => Promise<unknown>): void {
-  showToast({ kind: 'undo', message, undo });
+  if (undoTarget.current) undoTarget.current(message, undo);
+  else showToast({ kind: 'undo', message, undo });
 }
 
 /** Drop the undo toast, for when another book or language makes it meaningless. */

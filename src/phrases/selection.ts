@@ -40,6 +40,8 @@ export interface Phrase {
   savedId?: string;
   /** A stop of the word-by-word mode (a chunk it stepped onto): the sheet has the mode's moves. */
   stop?: boolean;
+  /** A whole sentence taken at once ("Whole sentence"): not cut at MAX_PHRASE_WORDS, and possibly of one word. */
+  sentence?: boolean;
 }
 
 /** The phrase whose sheet is open (or that a word's definition was opened from), or null. */
@@ -165,12 +167,42 @@ export function markPhrase(words: HTMLElement[]): void {
   else clearOutline();
 }
 
+/** Whether a word is set in vertical text. */
+const isVertical = (word: HTMLElement) => word.ownerDocument.defaultView?.getComputedStyle(word).writingMode?.startsWith('vertical') ?? false;
+
 /** Build the phrase from `from` to `to` (see phraseRange). */
 export function makePhrase(from: HTMLElement, to: HTMLElement): Phrase {
   const { words, focus, limit } = phraseRange(from, to);
   const anchor = firstPiece(from);
-  const vertical = anchor.ownerDocument.defaultView?.getComputedStyle(anchor).writingMode?.startsWith('vertical') ?? false;
-  return { anchor, focus, words, limit, text: phraseText(words), anchorRect: phraseRect(words) ?? anchor.getBoundingClientRect(), vertical, viewing: false };
+  return { anchor, focus, words, limit, text: phraseText(words), anchorRect: phraseRect(words) ?? anchor.getBoundingClientRect(), vertical: isVertical(anchor), viewing: false };
+}
+
+/**
+ * Show the sheet for a whole sentence ("Whole sentence", S in the word-by-word
+ * mode): the words of `spans` (pieces count once), however many, and `text`,
+ * the sentence as printed with its punctuation and quotes. A sentence of one
+ * word is shown too. The definition that was open closes. Null when there are no words.
+ */
+export function openSentence(spans: HTMLElement[], text: string): Phrase | null {
+  const words = [...new Set(spans.map(firstPiece))];
+  const first = words[0];
+  const last = words.at(-1);
+  if (!first || !last) return null;
+  const next: Phrase = {
+    anchor: first,
+    focus: last,
+    words,
+    limit: null,
+    text,
+    anchorRect: phraseRect(words) ?? first.getBoundingClientRect(),
+    vertical: isVertical(first),
+    viewing: false,
+    sentence: true,
+  };
+  definition.value = null;
+  markPhrase(words);
+  phrase.value = next;
+  return next;
 }
 
 /**

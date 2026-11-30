@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { markSentence, sentenceAround } from '../src/app/sentence';
+import { sentenceAround } from '../src/app/sentence';
 import { highlightWords } from '../src/reader/highlighter';
 import { targetLanguage, translate, translatedCount, translationLink, translationSupport } from '../src/translate/translator';
 
@@ -14,7 +14,6 @@ const word = (root: HTMLElement, text: string) => [...root.querySelectorAll<HTML
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  markSentence(null);
 });
 
 describe('sentenceAround', () => {
@@ -25,18 +24,19 @@ describe('sentenceAround', () => {
     expect(found.spans.map((s) => s.textContent)).toEqual(['La', 'casa', 'es', 'muy', 'grande', 'creo']);
   });
 
+  it('keeps opening quotes and the closing punctuation, and finds a sentence of one word', () => {
+    const root = page('<p>«¿Dónde está?» Sí. Bien.</p>');
+    expect(sentenceAround(word(root, 'está'), 'es')!.text).toBe('«¿Dónde está?»');
+    const one = sentenceAround(word(root, 'Sí'), 'es')!;
+    expect(one.text).toBe('Sí.');
+    expect(one.spans.map((s) => s.textContent)).toEqual(['Sí']);
+  });
+
   it('stays inside the word\'s own paragraph', () => {
     const root = page('<p>El gato duerme</p><p>Otra cosa.</p>');
     expect(sentenceAround(word(root, 'gato'), 'es')!.text).toBe('El gato duerme');
   });
 
-  it('marks the sentence and takes the mark away again', () => {
-    const root = page('<p>El gato duerme. La casa es grande.</p>');
-    markSentence(sentenceAround(word(root, 'casa'), 'es'));
-    expect([...root.querySelectorAll('.hl-sentence')].map((s) => s.textContent)).toEqual(['La', 'casa', 'es', 'grande']);
-    markSentence(null);
-    expect(root.querySelector('.hl-sentence')).toBeNull();
-  });
 });
 
 describe('the browser translator', () => {

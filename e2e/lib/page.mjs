@@ -48,11 +48,17 @@ const PAGE_HELPERS = `(() => {
       const style = getComputedStyle(el);
       return r.width > 0 && r.height > 0 && style.visibility !== 'hidden' && style.display !== 'none';
     },
-    /** A visible button whose accessible name (aria-label, else text) is name, or contains it with partial = true. */
+    /** The text a screen reader takes as an element's name: its text without the parts hidden from it (a key chip). */
+    text: (el) => {
+      const copy = el.cloneNode(true);
+      for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
+      return copy.textContent ?? '';
+    },
+    /** A visible button or menu row whose accessible name (aria-label, else text) is name, or contains it with partial = true. */
     button: (name, within = document, partial = false) => {
       const scope = typeof within === 'string' ? document.querySelector(within) : within;
-      const label = (b) => (b.getAttribute('aria-label') ?? b.textContent ?? '').replace(/\\s+/g, ' ').trim();
-      const buttons = [...(scope?.querySelectorAll('button, [role="button"], [role="switch"]') ?? [])].filter(h.visible);
+      const label = (b) => (b.getAttribute('aria-label') ?? h.text(b)).replace(/\\s+/g, ' ').trim();
+      const buttons = [...(scope?.querySelectorAll('button, [role="button"], [role="switch"], [role^="menuitem"]') ?? [])].filter(h.visible);
       return buttons.find((b) => label(b) === name) ?? (partial ? buttons.find((b) => label(b).includes(name)) : null) ?? null;
     },
     popup: () => document.querySelector('.hl-popup[role="dialog"]'),

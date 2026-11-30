@@ -1,0 +1,89 @@
+/**
+ * The one undo offer of an action taken in the definition popup or the
+ * phrase's sheet ("This is a name", "Fix this word", a phrase's status). It
+ * shows in the popup's state line, and no toast is raised for it. When the
+ * reader goes on to another word or closes the popup, the offer moves to an
+ * undo toast, so that it is never offered twice at once and never lost.
+ *
+ * An offer belongs to the popup shown once the action is done: a correction
+ * opens the word again (or the next word, for a name), which is the popup that
+ * shows the offer.
+ */
+import { effect, signal } from '@preact/signals';
+import { phrase } from '../phrases/selection';
+import { definition, showUndo, undoTarget } from './state';
+
+export interface PopupUndo {
+  message: string;
+  undo(): Promise<unknown>;
+}
+
+/** The offer shown in the popup's state line, or null. */
+export const popupUndo = signal<PopupUndo | null>(null);
+
+/** The popup the offer belongs to (its word's box, or the phrase's), and whether the popup that will show it is still to open. */
+let bound: object | null = null;
+let awaiting = false;
+/** Set while an action re-opens the word: the popups shown meanwhile do not move the offer to a toast. */
+let holding = false;
+
+/** What identifies the popup on screen: the word's box, or the phrase's; null when none is open. */
+function surface(): object | null {
+  const p = phrase.value;
+  return definition.value?.anchor ?? (p && !p.viewing ? p.anchorRect : null);
+}
+
+/** Offer an undo in the popup open now. */
+export function offerUndo(message: string, undo: () => Promise<unknown>): void {
+  popupUndo.value = { message, undo };
+  bound = surface();
+  awaiting = bound === null;
+}
+
+/** Take the offer back, once used. */
+export function clearPopupUndo(): void {
+  popupUndo.value = null;
+  bound = null;
+  awaiting = false;
+}
+
+/**
+ * Run an action of the popup that re-opens the word (keepWordAfter): an undo
+ * it raises goes to the popup shown afterwards, not to a toast. `wrap` turns
+ * the undo into one that keeps the popup on its word as well.
+ */
+export function undoInPopup(run: () => void, wrap: (undo: () => Promise<unknown>) => () => Promise<unknown> = (undo) => undo): void {
+  const before = undoTarget.current;
+  holding = true;
+  undoTarget.current = (message, undo) => {
+    popupUndo.value = { message, undo: wrap(undo) };
+    awaiting = true;
+  };
+  try {
+    run();
+  } finally {
+    undoTarget.current = before;
+    holding = false;
+    if (popupUndo.peek() && awaiting) {
+      bound = surface();
+      awaiting = bound === null;
+    }
+  }
+}
+
+// Another word, another phrase, or none: the offer moves to a toast.
+effect(() => {
+  const key = surface();
+  const offer = popupUndo.peek();
+  if (!offer || holding) return;
+  if (awaiting) {
+    if (key !== null) {
+      bound = key;
+      awaiting = false;
+    }
+    return;
+  }
+  if (key === bound) return;
+  clearPopupUndo();
+  showUndo(offer.message, offer.undo);
+});

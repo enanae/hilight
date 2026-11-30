@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineWord, reader } from '../src/app/actions';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
@@ -7,7 +7,8 @@ import { definition, language, levels } from '../src/app/state';
 import { DEFAULT_LEVELS, parseLevels } from '../src/levels/config';
 import { vocabulary } from '../src/vocab/vocabulary';
 import { moveAfterMark, stopAtKnown } from '../src/app/word-mode';
-import { shownPhrase } from '../src/phrases/selection';
+import { openPhrase, shownPhrase } from '../src/phrases/selection';
+import { highlightWords } from '../src/reader/highlighter';
 
 /** The span of the word whose popup is open, and the word after it in the book. */
 let pressed: HTMLElement;
@@ -258,14 +259,16 @@ describe('moving in the word-by-word mode', () => {
     expect(definition.value).not.toBeNull();
   });
 
-  it('stops on known words too with A, or the "All words" button', () => {
+  it('stops on known words too with A, or the "All words" row of the menu, which says whether it is on', () => {
     const popup = open();
     press({ key: 'a', code: 'KeyA' });
     expect(stopAtKnown.value).toBe(true);
     press({ key: 'n', code: 'KeyN' });
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, true);
-    const all = [...popup.querySelectorAll('button')].find((b) => b.textContent === 'All words')!;
-    expect(all.getAttribute('aria-pressed')).toBe('true');
+    act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'More' })));
+    const all = within(popup).getByRole('menuitemcheckbox', { name: /All words/ });
+    expect(all.getAttribute('aria-checked')).toBe('true');
+    expect(all.textContent).toBe('All wordsOnA');
     act(() => void fireEvent.click(all));
     expect(stopAtKnown.value).toBe(false);
   });
@@ -342,14 +345,56 @@ describe('a name and a sentence in the word-by-word mode', () => {
   });
 
 
-  it('S opens the sentence as a phrase', () => {
+  /** A paragraph of highlighted words; the pressed word is the one at `at`. */
+  function paragraph(html: string, at: number): HTMLElement[] {
     const p = document.createElement('p');
-    p.innerHTML = '<span class="hl-word" data-word="la">La</span> <span class="hl-word" data-word="casa">casa</span> <span class="hl-word" data-word="roja">roja</span>. <span class="hl-word" data-word="otra">Otra</span>.';
+    p.innerHTML = html;
     document.body.append(p);
-    pressed = p.querySelectorAll<HTMLElement>('.hl-word')[1]!;
+    highlightWords(p, 'es', () => 0);
+    const words = [...p.querySelectorAll<HTMLElement>('.hl-word')];
+    pressed = words[at]!;
+    return words;
+  }
+
+  it('S opens the whole sentence as a phrase, with its punctuation and opening quotes', () => {
+    paragraph('Antes. «La casa roja, dijo.» Otra.', 2);
     open();
     press({ key: 's', code: 'KeyS' });
-    expect(shownPhrase()?.text).toBe('La casa roja');
+    expect(shownPhrase()?.text).toBe('«La casa roja, dijo.»');
+    expect(shownPhrase()?.words.map((w) => w.textContent)).toEqual(['La', 'casa', 'roja', 'dijo']);
+  });
+
+  it('takes a sentence longer than 12 words whole, where a drag stops at 12', () => {
+    const sentence = 'Uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince.';
+    const words = paragraph(`${sentence} Otra.`, 0);
+    open();
+    press({ key: 's', code: 'KeyS' });
+    expect(shownPhrase()?.words).toHaveLength(15);
+    expect(shownPhrase()?.text).toBe(sentence);
+    expect(shownPhrase()?.limit).toBeNull();
+    // A selection made by extending is still cut at 12 words.
+    act(() => void openPhrase(words[0]!, words[14]!));
+    expect(shownPhrase()?.words).toHaveLength(12);
+    expect(shownPhrase()?.limit).toBe('words');
+  });
+
+  it('takes a sentence of one word', () => {
+    paragraph('Antes de todo. ¡Sí! Después.', 3);
+    open();
+    press({ key: 's', code: 'KeyS' });
+    expect(shownPhrase()?.text).toBe('¡Sí!');
+    expect(shownPhrase()?.words.map((w) => w.textContent)).toEqual(['Sí']);
+  });
+
+  it('offers the whole sentence as the menu row "Whole sentence", for touch', () => {
+    paragraph('La casa roja. Otra.', 1);
+    const popup = open();
+    act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'More' })));
+    const row = within(popup).getByRole('menuitem', { name: 'Whole sentence' });
+    expect(row.getAttribute('aria-keyshortcuts')).toBe('S');
+    act(() => void fireEvent.click(row));
+    expect(shownPhrase()?.text).toBe('La casa roja.');
+    expect(definition.value).toBeNull();
   });
 });
 
@@ -370,12 +415,113 @@ describe('the keys in help and in the popup', () => {
     ]);
   });
 
-  it('shows a line of key chips, without the digits for a name', () => {
+  it('puts each key on its control as a key chip, with no line of keys, and no digits for a name', () => {
     const popup = open();
-    expect(popup.querySelector('.hl-popup-keys')?.textContent).toBe('1–3 mark (with Shift: and next) · Space same again · N next · P previous · I name · S sentence');
+    expect(popup.querySelector('.hl-popup-keys')).toBeNull();
+    const chips = (root: Element) => [...root.querySelectorAll('kbd.key-chip')].map((k) => k.textContent);
+    expect(chips(popup.querySelector('.hl-popup-status')!)).toEqual(['1', '2', '3']);
+    expect(chips(popup.querySelector('.hl-popup-moves')!)).toEqual(['P', 'N']);
+    act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'More' })));
+    expect(chips(within(popup).getByRole('menu'))).toEqual(['S', 'A']);
     cleanup();
     rendered = false;
     pressed.dataset.name = '';
-    expect(open().querySelector('.hl-popup-keys')?.textContent).toBe('N next · P previous · I name · S sentence');
+    const name = open();
+    expect(name.querySelector('.hl-popup-status')).toBeNull();
+    expect(chips(name.querySelector('.hl-popup-moves')!)).toEqual(['P', 'N']);
+  });
+});
+
+/** The rows of the popup's open menu, plain and setting rows alike. */
+const menuRows = (popup: HTMLElement) => [...popup.querySelectorAll<HTMLElement>('[role^="menuitem"]')];
+
+describe("the popup's menu", () => {
+  it('opens from the keyboard on its first row, moves with the arrows without stepping to another word, and Escape closes it before the popup', () => {
+    const popup = open();
+    const button = within(popup).getByRole('button', { name: 'More' });
+    expect(button.getAttribute('aria-haspopup')).toBe('menu');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    button.focus();
+    // Enter on a button is a click without a pointer (detail 0).
+    act(() => void fireEvent.click(button, { detail: 0 }));
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    const rows = menuRows(popup);
+    expect(rows.map((r) => r.textContent)).toEqual(['Whole sentenceS', 'All wordsOffA']);
+    expect(document.activeElement).toBe(rows[0]);
+    press({ key: 'ArrowDown', code: 'ArrowDown' }, rows[0]);
+    expect(document.activeElement).toBe(rows[1]);
+    press({ key: 'ArrowDown', code: 'ArrowDown' }, rows[1]);
+    expect(document.activeElement).toBe(rows[0]);
+    press({ key: 'ArrowUp', code: 'ArrowUp' }, rows[0]);
+    expect(document.activeElement).toBe(rows[1]);
+    expect(mocked.wordBeside).not.toHaveBeenCalled();
+    expect(mocked.wordOnLine).not.toHaveBeenCalled();
+    press({ key: 'Escape', code: 'Escape' }, rows[1]);
+    expect(within(popup).queryByRole('menu')).toBeNull();
+    expect(definition.value).not.toBeNull();
+    expect(document.activeElement).toBe(button);
+    press({ key: 'Escape', code: 'Escape' }, button);
+    expect(definition.value).toBeNull();
+  });
+
+  it('opens with the down arrow on its button, and closes on Tab back to the button', () => {
+    const popup = open();
+    const button = within(popup).getByRole('button', { name: 'More' });
+    press({ key: 'ArrowDown', code: 'ArrowDown' }, button);
+    const rows = menuRows(popup);
+    expect(document.activeElement).toBe(rows[0]);
+    expect(mocked.wordOnLine).not.toHaveBeenCalled();
+    press({ key: 'Tab', code: 'Tab' }, rows[0]);
+    expect(within(popup).queryByRole('menu')).toBeNull();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('opened by a pointer, closes on Escape from the page or a press outside it, and the popup stays', () => {
+    const popup = open();
+    const button = within(popup).getByRole('button', { name: 'More' });
+    const tap = () =>
+      act(() => {
+        fireEvent.pointerDown(button);
+        fireEvent.click(button, { detail: 1 });
+      });
+    tap();
+    expect(within(popup).getByRole('menu')).toBeTruthy();
+    expect(document.activeElement).not.toBe(menuRows(popup)[0]);
+    press({ key: 'Escape', code: 'Escape' });
+    expect(within(popup).queryByRole('menu')).toBeNull();
+    expect(definition.value).not.toBeNull();
+    tap();
+    act(() => void fireEvent.pointerDown(popup.querySelector('.hl-popup-body')!));
+    expect(within(popup).queryByRole('menu')).toBeNull();
+    expect(definition.value).not.toBeNull();
+  });
+
+  it('keeps the letter keys working while it is open: S takes the sentence', () => {
+    const p = document.createElement('p');
+    p.innerHTML = 'La casa roja.';
+    document.body.append(p);
+    highlightWords(p, 'es', () => 0);
+    pressed = p.querySelectorAll<HTMLElement>('.hl-word')[1]!;
+    const popup = open();
+    act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'More' }), { detail: 0 }));
+    press({ key: 's', code: 'KeyS' }, menuRows(popup)[0]!);
+    expect(shownPhrase()?.text).toBe('La casa roja.');
+  });
+});
+
+describe('a press that began before the popup', () => {
+  it('does not work a control: lifting the finger of the long press that opened the popup over a level chooses nothing', async () => {
+    const popup = open();
+    const known = within(popup).getByRole('button', { name: /Known/ });
+    // The release of a long press: a click inside the popup without a press there.
+    act(() => void fireEvent.click(known, { detail: 1 }));
+    await Promise.resolve();
+    expect(mocked.setLevel).not.toHaveBeenCalled();
+    // A tap that begins on the button works it.
+    act(() => {
+      fireEvent.pointerDown(known);
+      fireEvent.click(known, { detail: 1 });
+    });
+    expect(mocked.setLevel).toHaveBeenCalledWith(pressed, 2);
   });
 });

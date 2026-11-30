@@ -38,7 +38,7 @@ function focus(page) {
       rect: span ? h.rect(span) : null,
       open: popup !== null,
       label: popup?.getAttribute('aria-label') ?? null,
-      step: popup?.querySelector('.hl-popup-step')?.textContent ?? null,
+      step: popup?.querySelector('.hl-popup-state')?.textContent ?? null,
     };
   });
 }
@@ -191,7 +191,7 @@ export async function crossingAChapterNeedsOneMorePress(ctx) {
   });
   const from = await define(page, last.text, last.nth);
   await page.key('n');
-  await page.waitFor(() => /End of this chapter/.test(window.__e2e.popup()?.querySelector('.hl-popup-step')?.textContent ?? ''), { message: 'the popup says the chapter ends' });
+  await page.waitFor(() => /End of this chapter/.test(window.__e2e.popup()?.querySelector('.hl-popup-state')?.textContent ?? ''), { message: 'the popup says the chapter ends' });
   const still = await focus(page);
   assert.equal(still.index, from.index, 'the first press stays on the word');
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('#cap2')), null, 'still in chapter 1');
@@ -216,7 +216,8 @@ export async function shiftArrowAndSentenceKeyOpenThePhrase(ctx) {
     const l = window.__e2e.popup()?.getAttribute('aria-label') ?? '';
     return l.startsWith('Phrase: ') ? l : null;
   }, { message: 'S opened the sentence as a phrase' });
-  assert.equal(label, 'Phrase: Marta vivía en una casa pequeña junto al río');
+  // The whole sentence, with its full stop ("Whole sentence" keeps the punctuation for the translation).
+  assert.equal(label, 'Phrase: Marta vivía en una casa pequeña junto al río.');
 }
 
 /** On a phone the sheet is the mode: Previous and Next in it, and the word in focus stays visible above it, 45 words in a row (past the sheet's top, so the page must scroll). */

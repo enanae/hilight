@@ -14,13 +14,15 @@ import { setDictionaryForm } from '../corrections';
 import { pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
 import { lastInput } from '../input-modality';
 import type { Encounter } from '../encounters';
-import { definition, dismissToast, language, levels, showLastSeen, showNotice, toasts, type DefinitionPopup as DefinitionPopupState } from '../state';
-import { markWith, moveAfterMark, stepWord, stopAtKnown, wordModeNote, type WordModeNote } from '../word-mode';
+import { definition, dismissToast, language, showLastSeen, showNotice, toasts, type DefinitionPopup as DefinitionPopupState } from '../state';
+import { markWith, moveAfterMark, stepWord, stopAtKnown, takeSentence, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
+import { popupUndo } from '../popup-undo';
 import { sectionNoun } from '../../reader/reader';
 import { Icon } from './Icon';
-import { NameButton, WordFix } from './WordFix';
+import { FixView, NameLink, nameLabel, offersNameOnMiss } from './WordFix';
+import { PopupMenu, type PopupMenuItem } from './PopupMenu';
+import { StateLine } from './StateLine';
 import { StatusChoice } from './StatusChoice';
-import { SentenceTranslation } from './SentenceTranslation';
 import { PhraseBack, PhraseSheet } from './PhraseSheet';
 import { closePopup, phraseRect, shownPhrase } from '../../phrases/selection';
 
@@ -50,6 +52,8 @@ const CARD_SHARE = 0.6;
 const OUTLINE_REACH = 4;
 /** Narrower than this beside a column of vertical text, the card goes above or below the word instead. */
 const CARD_LEAST_WIDTH = 240;
+/** The least height the popup's body keeps beside the parts that do not scroll: about two lines. */
+const LEAST_BODY = 48;
 /** How many definitions of each part of a compound are shown. */
 const PART_DEFINITIONS = 3;
 /** How many form-of lines ("plural of casa") are shown before "N more forms". */
@@ -171,6 +175,19 @@ function roomBetweenBars(area: Box): Box {
   return { left: area.left, right: area.right, top, bottom };
 }
 
+/** The height of the popup's parts that do not scroll: its padding and border, its header and the controls under the body, and the body's own padding. */
+function fixedHeight(el: HTMLElement, inner: HTMLElement): number {
+  const px = (value: string) => parseFloat(value) || 0;
+  const style = getComputedStyle(el);
+  const body = getComputedStyle(inner);
+  let height = px(style.paddingTop) + px(style.paddingBottom) + px(style.borderTopWidth) + px(style.borderBottomWidth) + px(body.paddingTop) + px(body.paddingBottom);
+  for (const part of el.querySelectorAll<HTMLElement>(':scope > .hl-popup-head, :scope > .hl-popup-controls')) {
+    const own = getComputedStyle(part);
+    height += part.getBoundingClientRect().height + px(own.marginTop) + px(own.marginBottom);
+  }
+  return height;
+}
+
 /** The height of the layout viewport, which a fixed element's `bottom` is measured from. */
 const layoutHeight = () => document.documentElement.clientHeight || window.innerHeight;
 
@@ -205,7 +222,8 @@ export function DefinitionPopup() {
   const element = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   /** `large`: the sheet's large height. */
-  const [placement, setPlacement] = useState<(Placement & { sheet: boolean; large?: number }) | null>(null);
+  /** `cramped`: too low for the parts that do not scroll, so the whole popup scrolls. */
+  const [placement, setPlacement] = useState<(Placement & { sheet: boolean; large?: number; cramped?: boolean }) | null>(null);
   /** The sheet's height, for the word it was chosen for: back to the default for another word. */
   const [sized, setSized] = useState<{ anchor: DOMRect; height: SheetHeight } | null>(null);
   const sheetHeight: SheetHeight = surface && sized?.anchor === surface.anchor ? sized.height : 'default';
@@ -231,19 +249,27 @@ export function DefinitionPopup() {
     const el = element.current;
     const inner = body.current;
     if (!surface || !el || !inner) return;
-    // The height the content needs, also while the body scrolls.
-    const needed = el.getBoundingClientRect().height + inner.scrollHeight - inner.clientHeight;
+    // The height the content needs, also while the body scrolls (or the whole popup, when cramped).
+    const needed = placement?.cramped ? el.scrollHeight : el.getBoundingClientRect().height + inner.scrollHeight - inner.clientHeight;
+    // The parts that do not scroll: the popup's padding, the header and the controls under the body.
+    const fixed = fixedHeight(el, inner);
     // The word, measured again in case the page moved under it (a turned phone).
     const word = liveRect() ?? surface.anchor;
     const area = visibleArea();
     const room = roomBetweenBars(area);
     const sheet = asSheet();
     // While the reader scrolls the word up, the sheet keeps its full height.
+    // The sheet is never shorter than the parts that do not scroll (the header, the levels, Previous and Next) and a
+    // little of the body. A card keeps clear of its word instead; where its side of the word is too short for those
+    // parts, the whole card scrolls (cramped), as a wide window that is very low (a phone on its side) needs.
+    const least = fixed + LEAST_BODY;
     if (sheet) {
       const placed = placeSheet(room, area, ownScroll.current ? null : word);
-      setPlacement({ ...placed, sheet, large: largeSheetHeight(room, area, placed.maxHeight) });
+      const maxHeight = Math.max(placed.maxHeight, Math.min(least, room.bottom - room.top - GAP));
+      setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large: largeSheetHeight(room, area, maxHeight) });
     } else {
-      setPlacement({ ...placeCard(word, room, area, needed, surface.vertical), sheet });
+      const placed = placeCard(word, room, area, needed, surface.vertical);
+      setPlacement({ ...placed, sheet, cramped: placed.maxHeight < least });
     }
   };
 
@@ -439,13 +465,28 @@ export function DefinitionPopup() {
   /** When the last drag ended, so that the click that follows a drag on the handle does not change the height again. */
   const dragged = useRef(-Infinity);
 
+  /**
+   * Whether the press that ends in a click began inside the popup. The finger of a long press that opened the
+   * popup is still down when it appears, perhaps over one of its buttons: lifting it there is not a choice.
+   */
+  const pressedInside = useRef(false);
+  const onClickCapture = (event: MouseEvent) => {
+    const pressed = pressedInside.current;
+    pressedInside.current = false;
+    // A click from the keyboard (Enter or Space) has no pointer behind it.
+    if (event.detail === 0 || pressed) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
   const onPointerDown = (event: PointerEvent) => {
+    pressedInside.current = true;
     const el = element.current;
     const target = event.target instanceof Element ? event.target : null;
     if (!el || !placement?.sheet || placement.large === undefined || !event.isPrimary || event.button !== 0) return;
-    // The handle, and the heading above the body or the headword at the top of it (sticky, so it reads as a heading).
-    const handle = target?.closest('.hl-popup-handle, .hl-popup > .hl-popup-word, .hl-popup-body > .hl-popup-word:first-child');
-    if (!handle) return;
+    // The handle, and the header above the body or a phrase at the top of it, but not the buttons in the header.
+    const handle = target?.closest('.hl-popup-handle, .hl-popup-head, .hl-popup-body > .phrase-text:first-child');
+    if (!handle || (!handle.classList.contains('hl-popup-handle') && target?.closest('button, a'))) return;
     const start = el.getBoundingClientRect().height;
     const rest = sheetHeight === 'default' ? start : Math.min(restHeight.current || placement.maxHeight, placement.maxHeight);
     drag.current = { id: event.pointerId, from: sheetHeight, startX: event.clientX, startY: event.clientY, onHandle: handle.classList.contains('hl-popup-handle'), start, rest, moved: false, samples: [{ y: event.clientY, t: event.timeStamp }], pose: null };
@@ -523,6 +564,21 @@ export function DefinitionPopup() {
     setSlowFor(null);
   };
 
+  /** The word whose "Fix this word" is open in place of the body. */
+  const [fixFor, setFixFor] = useState<DOMRect | null>(null);
+  const fixing = popup !== null && fixFor === popup.anchor;
+  /** Open or close "Fix this word": on a phone at the sheet's large height, and back to the default height after. */
+  const openFix = (on: boolean) => {
+    if (!popup) return;
+    setFixFor(on ? popup.anchor : null);
+    if (placement?.sheet) settleSheet(on ? 'large' : 'default');
+  };
+  // Focus inside the popup goes to the way back, or back to the menu's button.
+  useLayoutEffect(() => {
+    settle();
+    if (focusInside.current) element.current?.querySelector<HTMLElement>(fixing ? '.hl-popup-back' : '.hl-popup-menu-btn')?.focus({ preventScroll: true });
+  }, [fixing]);
+
   useOfflineNotice();
   // Definitions of the words on screen looked up ahead, so that a long press finds them cached (fetch-ahead.ts).
   useEffect(
@@ -542,7 +598,6 @@ export function DefinitionPopup() {
   );
 
   if (!surface) return null;
-  const heading = popup !== null && (popup.printed !== undefined || popup.reading !== undefined || popup.lookup !== undefined);
   // Placed before it is drawn; until then, under the word. A bottom edge is measured from the bottom of the layout viewport.
   const style = !placement
     ? { left: `${surface.anchor.left}px`, top: `${surface.anchor.bottom + GAP}px` }
@@ -557,12 +612,13 @@ export function DefinitionPopup() {
   return (
     <div
       ref={element}
-      class={placement?.sheet ? 'hl-popup hl-popup-sheet' : 'hl-popup'}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.cramped && 'hl-popup-cramped'].filter(Boolean).join(' ')}
       role="dialog"
       tabIndex={-1}
       aria-label={popup ? `Definition of ${popup.printed ?? popup.word}` : `Phrase: ${phrase?.text ?? ''}`}
       style={style}
       onPointerDown={onPointerDown}
+      onClickCapture={onClickCapture}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
@@ -587,82 +643,120 @@ export function DefinitionPopup() {
           }}
         />
       )}
-      <button type="button" class="hl-popup-close" aria-label={popup ? 'Close definition' : 'Close phrase'} onClick={close}>
+      <button type="button" class="hl-popup-icon hl-popup-close" aria-label={popup ? 'Close definition' : 'Close phrase'} onClick={close}>
         <Icon name="close" />
       </button>
       {!popup ? (
-        <div ref={body} class="hl-popup-body">
-          <PhraseSheet phrase={phrase!} onResize={settle} />
-          {/* A chunk the word-by-word mode stopped on: the mode's moves, as under a word. */}
-          {phrase?.stop && <WordMoves />}
-          {phrase?.stop && wordModeNote.value && <p class="hl-popup-step">{stepText(wordModeNote.value)}</p>}
-        </div>
+        <PhraseSheet
+          phrase={phrase!}
+          onResize={settle}
+          bodyRef={body}
+          // A chunk the word-by-word mode stopped on: the mode's moves, as under a word.
+          moves={phrase?.stop ? <WordMoves /> : null}
+          note={phrase?.stop && wordModeNote.value ? stepText(wordModeNote.value) : null}
+        />
       ) : (
-      <>
-      {heading && <Heading popup={popup} />}
-      <div ref={body} class="hl-popup-body">
-        <PhraseBack />
-        {/* The source names the block under it. */}
-        {popup.gloss && popup.glossSource && <div class="hl-popup-phonetic hl-popup-source">{popup.glossSource}</div>}
-        {popup.gloss && (
-          <ul class="hl-popup-defs">
-            {popup.gloss.split('\n').map((line, i) => {
-              const tab = line.indexOf('\t');
-              return (
-                <li key={i}>
-                  {tab >= 0 && <><span class="hl-popup-phonetic">{line.slice(0, tab)}</span> </>}
-                  {line.slice(tab + 1)}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {result ? (
-          <Result
-            nameButton={<NameButton popup={popup} large />}
-            result={result}
-            word={popup.lookup ?? popup.word}
-            printed={popup.context?.printed ?? popup.printed ?? popup.word}
-            headword={!heading}
-            gloss={popup.gloss === undefined ? null : glossSenses(popup.gloss)}
-            partEntries={popup.partEntries ?? []}
-            onResize={settle}
-          />
-        ) : (
-          <>
-            <EntryPlaceholder headword={!heading} />
-            {slow && (
-              // Placeholder text, for the writer.
-              <div class="hl-popup-slow">
-                <p class="hl-popup-empty">The dictionary is slow to answer.</p>
-                <div class="hl-popup-slow-actions">
-                  <button type="button" class="hl-popup-retry" onClick={keepWaiting}>
-                    Keep waiting
-                  </button>
-                  <button type="button" class="hl-popup-retry" onClick={() => stopWaiting(popup)}>
-                    Stop
-                  </button>
+        <>
+          <div class="hl-popup-head">
+            {fixing ? (
+              <>
+                <button type="button" class="hl-popup-icon hl-popup-back" aria-label="Back" title="Back" onClick={() => openFix(false)}>
+                  <Icon name="chevron-left" />
+                </button>
+                <div class="hl-popup-title">Fix this word</div>
+              </>
+            ) : (
+              <>
+                <div class="hl-popup-head-main">
+                  <PhraseBack />
+                  <Heading popup={popup} phonetic={headPhonetic(popup, result)} />
                 </div>
-              </div>
+                <PopupMenu resetKey={popup.anchor} items={menuItems(popup, () => openFix(true))} />
+              </>
             )}
-          </>
-        )}
-        <WordStatus word={popup.word} entry={result?.ok ? result.entry : null} />
-        <WordMoves />
-        {wordModeNote.value && <p class="hl-popup-step">{stepText(wordModeNote.value)}</p>}
-        <KeyHint word={popup.word} />
-        <SentenceTranslation key={`${popup.word}@${popup.anchor.left},${popup.anchor.top}`} onResize={settle} />
-        {popup.lastSeen && showLastSeen.value && <LastSeen seen={popup.lastSeen} />}
-        <WordFix popup={popup} onResize={settle} />
-      </div>
-      {/* Says when the lookup has finished; empty while it runs, so that opening says nothing extra. */}
-      <div class="visually-hidden" aria-live="polite">
-        {wordModeNote.value ? stepText(wordModeNote.value) : result ? lookupOutcome(result) : slow ? SLOW_MESSAGE : null}
-      </div>
-      </>
+          </div>
+          <div ref={body} class="hl-popup-body">
+            {fixing ? (
+              <FixView popup={popup} />
+            ) : (
+              <>
+                {/* The source names the block under it. */}
+                {popup.gloss && popup.glossSource && <div class="hl-popup-phonetic hl-popup-source">{popup.glossSource}</div>}
+                {popup.gloss && (
+                  <ul class="hl-popup-defs">
+                    {popup.gloss.split('\n').map((line, i) => {
+                      const tab = line.indexOf('\t');
+                      return (
+                        <li key={i}>
+                          {tab >= 0 && <><span class="hl-popup-phonetic">{line.slice(0, tab)}</span> </>}
+                          {line.slice(tab + 1)}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {result ? (
+                  <Result
+                    nameLink={offersNameOnMiss(popup) ? <NameLink /> : null}
+                    result={result}
+                    word={popup.lookup ?? popup.word}
+                    printed={popup.context?.printed ?? popup.printed ?? popup.word}
+                    gloss={popup.gloss === undefined ? null : glossSenses(popup.gloss)}
+                    partEntries={popup.partEntries ?? []}
+                    onResize={settle}
+                  />
+                ) : (
+                  <>
+                    <EntryPlaceholder headword={false} />
+                    {slow && (
+                      // Placeholder text, for the writer.
+                      <div class="hl-popup-slow">
+                        <p class="hl-popup-empty">The dictionary is slow to answer.</p>
+                        <div class="hl-popup-slow-actions">
+                          <button type="button" class="popup-link" onClick={keepWaiting}>
+                            Keep waiting
+                          </button>
+                          <button type="button" class="popup-link" onClick={() => stopWaiting(popup)}>
+                            Stop
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+                {popup.lastSeen && showLastSeen.value && <LastSeen seen={popup.lastSeen} />}
+              </>
+            )}
+          </div>
+          {!fixing && <WordControls word={popup.word} entry={result?.ok ? result.entry : null} />}
+          {/* Says when the lookup has finished; empty while it runs, so that opening says nothing extra. */}
+          <div class="visually-hidden" aria-live="polite">
+            {wordModeNote.value ? stepText(wordModeNote.value) : popupUndo.value ? popupUndo.value.message : result ? lookupOutcome(result) : slow ? SLOW_MESSAGE : null}
+          </div>
+        </>
       )}
     </div>
   );
+}
+
+/**
+ * The menu's rows (PopupMenu.tsx): the whole sentence as a phrase, "This is a
+ * name" (unless it is offered under "No definition found"), "Fix this word",
+ * and whether the word-by-word mode stops on every word.
+ */
+function menuItems(popup: DefinitionPopupState, fix: () => void): PopupMenuItem[] {
+  const items: PopupMenuItem[] = [{ id: 'hl-menu-sentence', label: 'Whole sentence', key: 'S', run: takeSentence }];
+  const name = nameLabel(popup);
+  if (name !== null && !offersNameOnMiss(popup)) items.push({ id: 'hl-menu-name', label: name, key: 'I', run: toggleName });
+  if (popup.context) items.push({ id: 'hl-menu-fix', label: 'Fix this word', run: fix });
+  items.push({ id: 'hl-menu-all', label: 'All words', key: 'A', checked: stopAtKnown.value, run: () => (stopAtKnown.value = !stopAtKnown.value) });
+  return items;
+}
+
+/** The entry's pronunciation, shown in the heading when the entry is the heading's word. */
+function headPhonetic(popup: DefinitionPopupState, result: LookupResult | null): string {
+  if (!result?.ok) return '';
+  return result.entry.word === (popup.lookup ?? popup.word) ? result.entry.phonetic : '';
 }
 
 /** After this long without an answer the popup says the dictionary is slow, and offers to keep waiting or stop. */
@@ -751,25 +845,33 @@ function sheetStyle(
 }
 
 /**
- * The word's status, Unknown, Learning or Known; the popup stays open, or
- * moves on to the next word with the "move on after marking" setting. Absent for a name or a grammar word, which
- * have no status, and when the word is not on the page any more.
+ * The part under the body that does not scroll: the word's status, Previous
+ * and Next, and the one state line. The status (Unknown, Learning, Known and
+ * the reader's other levels) marks the word; the popup stays open, or moves on
+ * to the next word with the "move on after marking" setting. It is absent for
+ * a name or a grammar word, which have no status, and when the word is not on
+ * the page any more.
  */
-function WordStatus({ word, entry }: { word: string; entry: DictionaryEntry | null }) {
+function WordControls({ word, entry }: { word: string; entry: DictionaryEntry | null }) {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   const span = pressedWordSpan();
-  if (!span || span.dataset.word !== word || !isVocabularySpan(span)) return null;
+  const marks = span !== null && span.dataset.word === word && isVocabularySpan(span);
+  const note = wordModeNote.value;
   return (
-    <>
-      <StatusChoice
-        class="hl-popup-status"
-        label="Word status"
-        current={vocabulary.level(language.value, word)}
-        onChoose={(level) => markWith(level, moveAfterMark.value)}
-      />
-      <StatusOwner word={word} entry={entry} />
-    </>
+    <div class="hl-popup-controls">
+      {marks && (
+        <StatusChoice
+          class="hl-popup-status"
+          label="Word status"
+          keys
+          current={vocabulary.level(language.value, word)}
+          onChoose={(level) => markWith(level, moveAfterMark.value)}
+        />
+      )}
+      <WordMoves />
+      <StateLine first={note ? stepText(note) : null} text={marks ? statusOwner(word, entry) : null} />
+    </div>
   );
 }
 
@@ -778,10 +880,10 @@ function WordStatus({ word, entry }: { word: string; entry: DictionaryEntry | nu
  * dictionary form, whose status every form of it shows ("Status of drage").
  * When the entry gives the word more than one dictionary form ("dragen": drage,
  * dra), the reader chooses which one the status follows; the choice is kept as a
- * correction (the word is then saved and looked up as that form). Placeholder
- * text, for the writer.
+ * correction (the word is then saved and looked up as that form). Null when
+ * there is nothing to say. Placeholder text, for the writer.
  */
-function StatusOwner({ word, entry }: { word: string; entry: DictionaryEntry | null }) {
+function statusOwner(word: string, entry: DictionaryEntry | null): ComponentChildren {
   const lang = language.value;
   const owner = vocabulary.levelWord(lang, word);
   const offered = entry ? [...new Set(entryForms(word, entry).map((form) => normalizeWord(form, lang)))] : [];
@@ -794,7 +896,7 @@ function StatusOwner({ word, entry }: { word: string; entry: DictionaryEntry | n
           <button
             key={form}
             type="button"
-            class="btn btn-quiet hl-popup-owner-form"
+            class="popup-link hl-popup-owner-form"
             lang={lang}
             aria-pressed={form === current}
             onClick={() => {
@@ -809,36 +911,32 @@ function StatusOwner({ word, entry }: { word: string; entry: DictionaryEntry | n
   }
   if (owner === word) return null;
   return (
-    <p class="hl-popup-owner">
+    <span class="hl-popup-owner">
       Status of <span lang={lang}>{owner}</span>, shared by its forms
-    </p>
+    </span>
   );
 }
 
 /**
  * The word-by-word mode's moves, in the popup and the phone's sheet: the
- * previous and next word, and whether it stops on every word. Placeholder
- * text, for the writer.
+ * previous and next word, each with its key. Placeholder text, for the writer.
  */
 function WordMoves() {
-  const all = stopAtKnown.value;
-  const known = levels.value.at(-1)!.name.toLowerCase();
   return (
     <div class="hl-popup-moves" role="group" aria-label="Word by word">
-      <button type="button" class="btn btn-secondary hl-popup-move" title="Previous word (P)" onClick={() => stepWord(-1)}>
-        <span aria-hidden="true">‹</span> Previous
+      <button type="button" class="btn btn-secondary hl-popup-move" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
+        <Icon name="chevron-left" size={16} />
+        Previous
+        <kbd class="key-chip" aria-hidden="true">
+          P
+        </kbd>
       </button>
-      <button
-        type="button"
-        class="btn btn-quiet hl-popup-all"
-        title={`Also stop on ${known} words (A)`}
-        aria-pressed={all}
-        onClick={() => (stopAtKnown.value = !all)}
-      >
-        All words
-      </button>
-      <button type="button" class="btn btn-secondary hl-popup-move" title="Next word (N)" onClick={() => stepWord(1)}>
-        Next <span aria-hidden="true">›</span>
+      <button type="button" class="btn btn-secondary hl-popup-move" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
+        Next
+        <kbd class="key-chip" aria-hidden="true">
+          N
+        </kbd>
+        <Icon name="chevron-right" size={16} />
       </button>
     </div>
   );
@@ -859,43 +957,26 @@ function stepText(note: WordModeNote): string {
   }
 }
 
-/**
- * The mode's keys as key chips: the level digits (only for a word with a
- * status), the moves, the name and the sentence. Hidden on a touch screen
- * (style.css). Placeholder text, for the writer.
- */
-function KeyHint({ word }: { word: string }) {
-  const span = pressedWordSpan();
-  const marks = span !== null && span.dataset.word === word && isVocabularySpan(span);
-  const count = levels.value.length;
-  return (
-    <p class="hl-popup-keys">
-      {marks && (
-        <>
-          <kbd>1</kbd>–<kbd>{count}</kbd> mark (with <kbd>Shift</kbd>: and next) · <kbd>Space</kbd> same again ·{' '}
-        </>
-      )}
-      <kbd>N</kbd> next · <kbd>P</kbd> previous · <kbd>I</kbd> name · <kbd>S</kbd> sentence
-    </p>
-  );
-}
-
 /** Short, and unlike any text shown, so the popup's own message is read where it stands. */
 function lookupOutcome(result: LookupResult): string {
   return result.ok ? 'Definition loaded.' : 'No definition found.';
 }
 
 /**
+ * The popup's heading, the word as printed: "casa", with the entry's
+ * pronunciation when the entry is this word; or
  * "言い聞かせた · いいきかせた → 言い聞かせる · いいきかせる": the printed form,
  * its reading, and the dictionary form that is looked up, with its reading. A separate lookup form follows the
  * word in brackets: "电话 (電話) · diànhuà"; one that is the same as the word is not repeated.
  */
-function Heading({ popup }: { popup: DefinitionPopupState }) {
-  const shown = popup.printed ?? popup.word;
+function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: string }) {
+  // As printed: "Tomás", not the saved "tomás".
+  const shown = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   return (
     // The word is in the book's language, so a screen reader reads it with that voice.
     <div class="hl-popup-word" lang={language.value}>
       {shown}
+      {phonetic && popup.printed === undefined && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
       {popup.lookup && popup.lookup !== shown && <> ({popup.lookup})</>}
       {popup.reading && <> <span class="hl-popup-phonetic">· {popup.reading}</span></>}
       {popup.printed !== undefined && (
@@ -903,6 +984,7 @@ function Heading({ popup }: { popup: DefinitionPopupState }) {
           {' '}
           <span class="hl-popup-lemma">→ {popup.word}</span>
           {popup.wordReading && <> <span class="hl-popup-phonetic">· {popup.wordReading}</span></>}
+          {phonetic && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
         </>
       )}
     </div>
@@ -932,23 +1014,21 @@ export function repeatsGloss(text: string, gloss: Set<string>): boolean {
 
 /**
  * `word`: the word looked up; `printed`: the word as the book prints it, named when nothing was found.
- * `headword`: whether to name the entry's word; false when the heading above already does.
  * `gloss`: the senses of the analyser's gloss, already on screen: a miss says nothing, and a definition that repeats it is left out.
  * `partEntries`: the entries of a compound's parts, shown when the compound itself was not found.
  * `onResize`: re-places the popup when more form-of lines are shown.
- * `nameButton`: "This is a name", under "No definition found" (most names are not in a dictionary).
+ * `nameLink`: "This is a name", under "No definition found" (most names are not in a dictionary).
  */
 function Result(props: {
-  nameButton: ComponentChildren;
+  nameLink: ComponentChildren;
   result: LookupResult;
   word: string;
   printed: string;
-  headword: boolean;
   gloss: Set<string> | null;
   partEntries: DictionaryEntry[];
   onResize(): void;
 }) {
-  const { nameButton, result, word, printed, headword, gloss, partEntries, onResize } = props;
+  const { nameLink, result, word, printed, gloss, partEntries, onResize } = props;
   if (!result.ok) {
     if (result.reason === 'not-found') {
       if (gloss) return null;
@@ -958,7 +1038,7 @@ function Result(props: {
             <div class="hl-popup-empty">
               No dictionary entry for "<strong>{printed}</strong>" as a whole. Here are its parts:
             </div>
-            {nameButton}
+            {nameLink}
             {partEntries.map((entry) => (
               <Entry key={entry.word} headword={entry.word} phonetic={entry.phonetic} definitions={entry.definitions.slice(0, PART_DEFINITIONS)} />
             ))}
@@ -970,7 +1050,7 @@ function Result(props: {
           <div class="hl-popup-empty">
             No definition found for "<strong>{printed}</strong>"
           </div>
-          {nameButton}
+          {nameLink}
         </>
       );
     }
@@ -988,7 +1068,8 @@ function Result(props: {
   // What the gloss above already says is not said twice; an entry left with nothing to add is not named either.
   const fresh = (d: Definition) => !gloss || !repeatsGloss(d.text, gloss);
   const senses = entry.definitions.filter((d) => !d.formOf && fresh(d));
-  const showHeadword = (headword || entry.word !== word || entry.phonetic !== '') && (senses.length > 0 || !gloss);
+  // The heading names the word looked up; an entry for another word (found through a form of it) is named above its senses.
+  const showHeadword = entry.word !== word && (senses.length > 0 || !gloss);
   const forms = entry.definitions.filter((d) => d.formOf);
   const lemmaDefinitions = entry.lemma && entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []).filter(fresh) : [];
   return (
@@ -1016,7 +1097,7 @@ function Forms({ forms, onResize }: { forms: Definition[]; onResize(): void }) {
     <>
       <Definitions class="hl-popup-defs hl-popup-forms" definitions={shown} />
       {hidden > 0 && (
-        <button type="button" class="hl-popup-more" onClick={() => setAll(true)}>
+        <button type="button" class="popup-link" onClick={() => setAll(true)}>
           {hidden} more {hidden === 1 ? 'form' : 'forms'}
         </button>
       )}
@@ -1028,7 +1109,7 @@ function Entry({ headword, phonetic, definitions }: { headword: string | null; p
   return (
     <>
       {headword !== null && (
-        <div class="hl-popup-word">
+        <div class="hl-popup-entry-word">
           {headword}
           {phonetic && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
         </div>

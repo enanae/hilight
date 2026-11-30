@@ -1,10 +1,14 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import 'fake-indexeddb/auto';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
 import { defineWord } from '../src/app/actions';
 import { handleKeydown } from '../src/app/shortcuts';
-import { definition, language } from '../src/app/state';
-import { closePopup, MAX_PHRASE_WORDS, openPhrase, phrase, phraseRange, phraseText } from '../src/phrases/selection';
+import { definition, language, toasts } from '../src/app/state';
+import { clearPopupUndo, popupUndo } from '../src/app/popup-undo';
+import { sentenceAround } from '../src/app/sentence';
+import { closePopup, MAX_PHRASE_WORDS, openPhrase, openSentence, phrase, phraseRange, phraseText } from '../src/phrases/selection';
+import { phraseStore } from '../src/phrases/store';
 import { highlightWords } from '../src/reader/highlighter';
 import type { DictionaryEntry, LookupResult } from '../src/types';
 
@@ -148,7 +152,7 @@ describe('the phrase sheet', () => {
     fireEvent.click(await screen.findByText('cat'));
     expect(definition.value?.word).toBe('gato');
     await screen.findByRole('dialog', { name: 'Definition of gato' });
-    fireEvent.click(screen.getByText('← Back to the phrase'));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the phrase' }));
     await screen.findByRole('dialog', { name: 'Phrase: El gato duerme' });
     expect(words[1]!.classList.contains('hl-phrase')).toBe(true);
   });
@@ -168,6 +172,52 @@ describe('the phrase sheet', () => {
     cleanup();
     open(1, 4, 'El gato duerme.', 'Y sueña mucho.');
     expect(screen.getByText('A phrase stays within one paragraph.')).toBeTruthy();
+  });
+});
+
+describe('a whole sentence in the phrase sheet', () => {
+  function sentence(at: number, ...paragraphs: string[]): HTMLElement[] {
+    const words = book(...paragraphs);
+    const found = sentenceAround(words[at]!, 'es')!;
+    act(() => void openSentence(found.spans, found.text));
+    render(<DefinitionPopup />);
+    return words;
+  }
+
+  beforeEach(() => {
+    toasts.value = [];
+    clearPopupUndo();
+  });
+
+  it('translates a sentence of more than 12 words with its punctuation, and saves it whole, with its undo in the sheet only', async () => {
+    const text = '«Uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince.»';
+    sentence(3, `${text} Otra.`);
+    await screen.findByText(`[${text}]`);
+    expect(route.translate).toHaveBeenCalledWith(text, 'es', 'en', expect.any(Function));
+    // Not cut, so nothing says it was.
+    expect(screen.queryByText('A phrase can have up to 12 words.')).toBeNull();
+    expect(screen.getByText('7 more words')).toBeTruthy();
+    const status = await screen.findByRole('group', { name: 'Phrase status' });
+    fireEvent.click(within(status).getByRole('button', { name: 'Learning' }));
+    await waitFor(() => expect(popupUndo.value?.message).toBe('Phrase saved as Learning'));
+    const saved = phraseStore.list('es');
+    expect(saved).toHaveLength(1);
+    expect(saved[0]!.words).toHaveLength(15);
+    expect(saved[0]!.text).toBe(text);
+    expect(saved[0]!.translation).toBe(`[${text}]`);
+    expect(document.querySelector('.hl-popup-state')?.textContent).toBe('Phrase saved as LearningUndo');
+    expect(toasts.value).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    await waitFor(() => expect(phraseStore.list('es')).toHaveLength(0));
+    expect(toasts.value).toEqual([]);
+  });
+
+  it('shows a sentence of one word with its translation and the word on its own, and no phrase status', async () => {
+    const words = sentence(1, 'Antes. ¡Sí! Después.');
+    await screen.findByText('[¡Sí!]');
+    expect(screen.queryByRole('group', { name: 'Phrase status' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Only “Sí” →' }));
+    expect(definition.value?.word).toBe(words[1]!.dataset.word);
   });
 });
 
