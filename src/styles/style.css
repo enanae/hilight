@@ -463,8 +463,10 @@ input[type='range'] {
   row-gap: var(--space-6);
 }
 
-.text-sheet .setting-row:not(.setting-stacked) > .settings-segmented {
-  width: 200px;
+/* Its two joined controls, the colour scheme and the line spacing, have one width (the sheet's) and one height. */
+.text-sheet .settings-segment {
+  height: 61px;
+  padding-block: 0;
 }
 
 /* A menu row: the width of the menu, icon and name at the start, smaller
@@ -477,39 +479,12 @@ input[type='range'] {
   text-align: start;
 }
 
-.overflow-menu .overflow-language {
-  cursor: default;
+/* The toolbar's More menu: rows at 8 px inside a frame at 12 px, concentric with its 4 px padding. */
+.toolbar-overflow-wrap .overflow-menu {
+  border-radius: var(--radius-lg);
 }
-
-/* A menu row that is a setting: a check in the icon's place when on, the place kept empty when off. The menu grows to keep its name on one line. */
-.overflow-menu:has(.overflow-check) {
-  width: max-content;
-}
-
-.overflow-check {
-  white-space: nowrap;
-}
-
-.overflow-check-box {
-  display: inline-flex;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
-.overflow-menu .overflow-item.overflow-language:hover {
-  background-image: none;
-}
-
-.overflow-language select {
-  flex: 1;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--border-control);
+.toolbar-overflow-wrap .overflow-menu .overflow-item {
   border-radius: var(--radius);
-  background: var(--surface-raised);
-  color: var(--text);
-  font-size: var(--text-base);
-  cursor: pointer;
 }
 
 /* .toolbar-btn and .btn-close-book (the reference pane's close button) are quiet buttons: see Buttons. */
@@ -2889,10 +2864,6 @@ kbd,
     border-width: 1px 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding: var(--space-6) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
-  }
-
-  .text-sheet .setting-row:not(.setting-stacked) > .settings-segmented {
-    width: 220px;
   }
 
   /* Keyboard hints are useless on touch devices. */

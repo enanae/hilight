@@ -127,7 +127,7 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           <button type="button" id="btn-open-book" class="overflow-item" title="Open another epub book (your place here is saved)" onClick={item(onOpenBook)}>
             <Icon name="open-book" /> Open book
           </button>
-          <button type="button" id="btn-close-book" class="overflow-item overflow-danger" title="Close this book and return to the start screen (W)" onClick={item(closeBook)}>
+          <button type="button" id="btn-close-book" class="overflow-item" title="Close this book and return to the start screen (W)" onClick={item(closeBook)}>
             <Icon name="close-book" /> Close book
           </button>
         </div>
