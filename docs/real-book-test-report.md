@@ -2026,3 +2026,29 @@ Menu fixes (S5, S7, S9, S10, S11): colour circles show the shade the mark draws;
 Fixed when merging: the menu fixes had made each bottom-bar count's touch area at least 44 px wide; the counts stand closer than that, so the areas lay over each other and a tap on one count went to its neighbour. The width is back to the middle of the gap at each side; the areas are still 44 px tall.
 
 Left: S1 to S4, S6, S8 wait for the owner's two answers (primary button as an ink fill or violet; panels in the page's colour); the dead `data-unknown='hide'` rules in `book-words.css`; the before/after sheet for the menu fixes was looked at only in part.
+
+## Sprint U1, test readers A and B on a phone (2026-11-30)
+
+Two readers played by an agent acting only on screenshots of the built app at 375 px, with real dictionary lookups: A, a beginner in Spanish, on the test book; B, someone who has never used such an app, on the test book and then a real Spanish novel of the owner's (read in place). Sessions and screenshots: scratchpad `readers/a-b/` (temporary). Translation could not be judged: the test browser blocked the model host.
+
+Actions needed: marking a first page 7 (A) and 8 with 3 wrong (B); the meaning of a word 2 and 3; twenty words in a row 38 and 45 taps; saving a phrase 3, finding it again 3.
+
+| # | Finding | Who | How bad |
+|---|---|---|---|
+| 1 | Sentence translation stays at "Getting Spanish to English ready: 0%" with no message when the files cannot be fetched; practice then says no translation was saved | A, B | Blocked (in this test browser) |
+| 2 | A meaning needs a hold of about half a second; a shorter touch marks the word; the hint is on the start screen only | B blocked, A slowed | |
+| 3 | Practice cannot be reached with a book open: Review is the word-by-word walk, More and the vocabulary panel's menu do not list it, Help does not mention it; it is on the start screen after closing the book | A, B | Slowed, about 14 actions of searching |
+| 4 | Nothing says "save" for a phrase: choosing a level is the save; the ends of a selection cannot be moved | A, B | Slowed |
+| 5 | A backup gives no confirmation | A, B | Trust |
+| 6 | A tap on a word marks it when the sheet is closed and only moves the sheet when it is open; no undo for a stray mark | B | Slowed |
+| 7 | Marking one word changes others without saying so: "ella" set to Learning tinted every "la"; "una" tinted "uno" | A, B | Trust. A fault in the order of candidates, being fixed: a word that is a headword of its own keeps its own level |
+| 8 | The sheet changes height when the definition arrives, so the "⋯" button moves under the finger (y 562, 493, 543, 414 in four screenshots) | B | A tap missed |
+| 9 | The numbers mean different things in different places: the bottom bar counts occurrences on the page, the vocabulary panel counts words, practice counts due cards; none is labelled | A, B | Annoyed |
+| 10 | "Go to the next word after marking" and "Toolbar at the bottom" are off and deep in Settings; a one-thumb reader needs both | A | Twice the taps per word |
+| 11 | Start screen: the sample sentence looks tappable and is not; "epub" is explained after the button; nothing says the book stays on the device | B | |
+| 12 | A real book opens on its cover; Contents highlights the cover entry while the page shown is the next file | B | Defect |
+| 13 | Meanings out of context: "mañana" as tomorrow in "cada mañana"; a name glossed as an animal; a practice card listing six senses and no sentence although sentences are on | A, B | |
+| 14 | The "Phrase saved" toast stays over the vocabulary panel and covers a button | A, B | |
+| 15 | "Set aside" is not explained; a count reads "9 words" where one is a phrase | B, A | |
+
+Worked without trouble: place, marks, text size and level looks survive closing and reopening; marking a name; "This is a name" offered at once when a word has no definition; text size and colour scheme change at once; selecting a phrase with a finger.
