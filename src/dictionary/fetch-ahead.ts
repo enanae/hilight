@@ -7,7 +7,7 @@
  *
  * The rules:
  * - Words come from `words()`, in reading order: the words on screen that
- *   review would stop at. A word already cached, already looked up, or not
+ *   the word-by-word mode stops at. A word already cached, already looked up, or not
  *   found in the dictionary earlier in this session is skipped.
  * - At most `inFlight` (2) lookups run at once, and only once the page has
  *   been still for `stillMs` (1.5 s): `moved()` (a scroll, a chapter change)

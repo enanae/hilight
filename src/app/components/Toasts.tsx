@@ -42,7 +42,7 @@ export function Toasts() {
   const area = useRef<HTMLDivElement>(null);
   const action = actionToast.value;
 
-  // The bottom bar grows with the review buttons and appears with a book; the stack keeps above it.
+  // The bottom bar appears with a book; the stack keeps above it.
   // The bar is rendered before the stack (see App) and stays mounted.
   useEffect(() => {
     const bar = document.getElementById('bottom-bar');

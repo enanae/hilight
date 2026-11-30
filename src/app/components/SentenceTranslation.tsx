@@ -18,9 +18,10 @@ type State =
  * in. The sentence's words are marked on the page while its translation shows.
  * `onResize` re-places the popup when the translation appears. With `phrase`
  * (the phrase sheet, src/phrases/) that text is translated instead, at once,
- * without the button; its words carry their own mark.
+ * without the button; its words carry their own mark. `onTranslated` hears the translation
+ * once there is one (the phrase sheet keeps it when the phrase is saved).
  */
-export function SentenceTranslation({ onResize, phrase }: { onResize(): void; phrase?: string }) {
+export function SentenceTranslation({ onResize, phrase, onTranslated }: { onResize(): void; phrase?: string; onTranslated?(text: string): void }) {
   const [state, setState] = useState<State>({ kind: 'idle' });
   const [sentence, setSentence] = useState<Sentence | null>(null);
   const from = language.value;
@@ -59,6 +60,7 @@ export function SentenceTranslation({ onResize, phrase }: { onResize(): void; ph
     try {
       const text = await translate(found.text, from, to, (progress) => setState({ kind: 'working', progress: progress < 1 ? progress : null }));
       setState({ kind: 'done', text });
+      onTranslated?.(text);
     } catch (error) {
       console.error('[hilight] sentence translation failed:', error);
       setState({ kind: 'link' });

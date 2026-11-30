@@ -7,7 +7,7 @@
  * so every route (fallback forms, search, compounds) is cached the same way
  * as a popup's.
  */
-import { reviewable } from '../reader/review';
+import { stopsAt } from '../reader/word-stops';
 import { foregroundLookups, isDefinitionCached, onForegroundLookups } from './definition-memory';
 import { createFetchAhead, fetchAheadAllowed, type ConnectionInfo, type FetchAhead, type FetchAheadClock, type LookupOutcome } from './fetch-ahead';
 import { lookupWord } from './lookup';
@@ -43,7 +43,7 @@ function connection(): (ConnectionInfo & EventTarget) | undefined {
 }
 
 /**
- * The words review would stop at that are on screen in `scroller`, in
+ * The words the word-by-word mode stops at that are on screen in `scroller`, in
  * reading order, as the popup looks them up (a span's lookup form, else its
  * word). The first word on screen is found by halving, so a long chapter
  * costs a few measurements, not one per word.
@@ -72,7 +72,7 @@ export function wordsOnScreen(scroller: HTMLElement, vertical: boolean): string[
     if (after(r)) break;
     // A hidden span (a collapsed element) takes no room and is not on screen.
     if (r.width === 0 && r.height === 0) continue;
-    if (!reviewable(span, false)) continue;
+    if (!stopsAt(span, false)) continue;
     const word = span.dataset.lookup ?? span.dataset.word;
     if (word && !seen.has(word)) {
       seen.add(word);

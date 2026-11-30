@@ -2,7 +2,7 @@
  * A reminder to back up: once 200 words have been saved or changed since the
  * last backup (or since first use), one toast with a "Back up" button. It
  * comes at most once per 200 changes, never while a dialog is open or during
- * review (it waits until both are over), and a finished backup starts the
+ * the word-by-word mode (it waits until both are over), and a finished backup starts the
  * count again. The count is kept in localStorage, so it survives reloads.
  */
 import { readStored, writeStored } from '../storage';
@@ -44,7 +44,7 @@ let shown: ActionToast | null = null;
 
 /**
  * Count `n` changed words, then show the reminder if it is due and `busy()`
- * (a dialog open, review running) is false. `backUp` starts the download.
+ *  (a dialog open, the word-by-word mode on) is false. `backUp` starts the download.
  */
 export function countChanges(n: number, busy: () => boolean, backUp: () => void): void {
   if (n <= 0) return;

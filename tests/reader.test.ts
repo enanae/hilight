@@ -66,7 +66,6 @@ function fakeVocabulary(initial: Record<string, Level> = {}) {
 
 let vocabulary: ReturnType<typeof fakeVocabulary>;
 let onDefine: ReturnType<typeof vi.fn<(span: HTMLElement) => void>>;
-let onReviewCrossed: ReturnType<typeof vi.fn<(label: string | null, dir: 1 | -1) => void>>;
 let reader: Reader;
 let host: HTMLElement;
 let scroller: HTMLElement;
@@ -81,8 +80,7 @@ const fire = (target: Element, type: string, init: MouseEventInit = {}) =>
 beforeEach(() => {
   vocabulary = fakeVocabulary({ hello: 2 });
   onDefine = vi.fn();
-  onReviewCrossed = vi.fn();
-  reader = createReader({ vocabulary, onDefine, onReviewCrossed });
+  reader = createReader({ vocabulary, onDefine });
   scroller = document.createElement('div');
   host = document.createElement('div');
   scroller.append(host);
@@ -151,13 +149,11 @@ describe('opening and showing sections', () => {
     expect(end.hidden).toBe(true);
   });
 
-  it('close ends review, closes the book and empties the view', async () => {
+  it('close closes the book and empties the view', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en');
-    reader.startReview();
     reader.close();
     expect(book.close).toHaveBeenCalled();
-    expect(reader.review.active.value).toBe(false);
     expect(reader.book.value).toBeNull();
     expect(content().childNodes).toHaveLength(0);
     expect(reader.counts.value).toEqual({ 0: 0, 1: 0, 2: 0 });
@@ -380,8 +376,8 @@ describe('words and levels', () => {
   it('markSectionKnown leaves learning words alone and counts them', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en');
-    await reader.grade(span('today'), 1);
-    await reader.grade(span('site'), 1);
+    await reader.setLevel(span('today'), 1);
+    await reader.setLevel(span('site'), 1);
     const { previous, kept } = await reader.markSectionKnown();
     expect(previous.map((p) => p.word)).toEqual(['world', 'onward']);
     expect(previous.every((p) => p.level === 0)).toBe(true);
@@ -410,7 +406,7 @@ describe('words and levels', () => {
       expect(span('world').dataset.level).toBe('0');
       expect(span('Hello').dataset.level).toBe('2');
       expect(reader.counts.value).toEqual({ 0: 0, 1: 0, 2: 3 });
-      expect(reader.startReview()).toBe(false);
+      expect(reader.firstStop()).toBeNull();
     } finally {
       setCorrections('en', null);
     }
@@ -435,18 +431,30 @@ describe('words and levels', () => {
       const { previous } = await reader.markSectionKnown();
       expect(previous.map((p) => p.word)).toEqual(['today', 'onward', 'site']);
       expect(span('world').dataset.level).toBe('0');
-      expect(reader.startReview()).toBe(false);
+      expect(reader.firstStop()).toBeNull();
     } finally {
       setAnalyser('en', null);
     }
   });
 
-  it('grade sets the level and remembers it as the last grade', async () => {
-    const { book } = fakeBook();
-    await reader.open(book, 'en');
-    await reader.grade(span('site'), 1);
-    expect(reader.review.lastGrade).toBe(1);
-    expect(span('site').dataset.level).toBe('1');
+  it('a tap the word-by-word mode takes does not change the level', async () => {
+    const onTapWord = vi.fn(() => true);
+    const other = createReader({ vocabulary, onDefine, onTapWord });
+    const otherScroller = document.createElement('div');
+    const otherHost = document.createElement('div');
+    otherScroller.append(otherHost);
+    document.body.append(otherScroller);
+    const stop = other.mount({ scroller: otherScroller, host: otherHost });
+    try {
+      await other.open(fakeBook().book, 'en');
+      const today = wordSpans(otherHost.shadowRoot!.querySelector<HTMLElement>('.book-content')!).find((s) => s.textContent === 'today')!;
+      fire(today, 'click');
+      expect(onTapWord).toHaveBeenCalledWith(today);
+      expect(vocabulary.set).not.toHaveBeenCalled();
+    } finally {
+      stop();
+      otherScroller.remove();
+    }
   });
 });
 
@@ -479,7 +487,7 @@ describe('a section that holds two chapters', () => {
     screenFrom('Two');
     await vi.waitFor(() => expect(reader.partLabel.value).toBe('Chapter 2'));
     expect(reader.counts.value).toEqual({ 0: 3, 1: 0, 2: 0 });
-    await reader.grade(span('gamma'), 1);
+    await reader.setLevel(span('gamma'), 1);
     expect(reader.counts.value).toEqual({ 0: 2, 1: 1, 2: 0 });
     await reader.nextSection();
     expect(reader.partLabel.value).toBe('Chapter 3');
@@ -494,39 +502,19 @@ describe('a section that holds two chapters', () => {
     expect(reader.counts.value).toEqual({ 0: 0, 1: 0, 2: 3 });
   });
 
-  it('reviews the chapter on screen, then the next chapter in the same section, then the next section', async () => {
+  it('crosses from the end of a chapter into the next one in the same section, then into the next section, and back', async () => {
     await open();
     screenFrom('beta');
-    reader.startReview();
-    expect(reader.review.focused()?.textContent).toBe('beta');
-    await reader.reviewMove('next');
-    expect(reader.review.focused()?.textContent).toBe('Two');
-    await reader.reviewMove('prev');
-    expect(reader.review.focused()?.textContent).toBe('beta');
-    await reader.reviewMove('next');
-    for (let i = 0; i < 3; i++) await reader.reviewMove('next');
+    expect(reader.firstStop()?.span).toBe(span('beta'));
+    expect(reader.wordBeside(span('beta'), 1)).toBeNull();
+    expect(await reader.crossFrom(span('beta'), 1)).toEqual({ span: span('Two'), label: 'Chapter 2' });
+    expect(await reader.crossFrom(span('Two'), -1)).toEqual({ span: span('beta'), label: 'Chapter 1' });
+    const next = await reader.crossFrom(span('delta'), 1);
     expect(reader.sectionIndex.value).toBe(1);
-    expect(reader.review.focused()?.textContent).toBe('Three');
-    await reader.reviewMove('prev');
+    expect(next).toEqual({ span: span('Three'), label: 'Chapter 3' });
+    const back = await reader.crossFrom(span('Three'), -1);
     expect(reader.sectionIndex.value).toBe(0);
-    expect(reader.review.focused()?.textContent).toBe('delta');
-  });
-
-  it('says when review moves on into another chapter or section, and not for moves within one', async () => {
-    await open();
-    screenFrom('alpha');
-    reader.startReview();
-    await reader.reviewMove('next');
-    expect(onReviewCrossed).not.toHaveBeenCalled();
-    await reader.reviewMove('next');
-    expect(onReviewCrossed).toHaveBeenLastCalledWith('Chapter 2', 1);
-    await reader.reviewMove('prev');
-    expect(onReviewCrossed).toHaveBeenLastCalledWith('Chapter 1', -1);
-    for (let i = 0; i < 4; i++) await reader.reviewMove('next');
-    expect(reader.sectionIndex.value).toBe(1);
-    expect(onReviewCrossed).toHaveBeenLastCalledWith('Chapter 3', 1);
-    // Into Chapter 2, back, into Chapter 2 again, into Chapter 3.
-    expect(onReviewCrossed).toHaveBeenCalledTimes(4);
+    expect(back?.span).toBe(span('delta'));
   });
 
   it('keeps the last chapter when no word is on screen below it (a picture at the end), so Mark known marks that one', async () => {
@@ -542,7 +530,7 @@ describe('a section that holds two chapters', () => {
     expect(previous.map((p) => p.word)).toEqual(['two', 'gamma', 'delta']);
   });
 
-  it('finds the word beside a word as review would, within its chapter, and says whether it is on screen', async () => {
+  it('finds the word beside a word as the word-by-word mode would, within its chapter, and says whether it is on screen', async () => {
     await open();
     await vocabulary.set('en', [{ word: 'beta', level: 2 }]);
     screenFrom('alpha');
@@ -556,31 +544,40 @@ describe('a section that holds two chapters', () => {
     expect(reader.wordBeside(span('One'), 1)).toEqual({ span: span('alpha'), onScreen: true });
     expect(reader.wordBeside(span('Two'), 1)).toEqual({ span: span('gamma'), onScreen: false });
     expect(reader.wordBeside(span('Two'), -1)).toBeNull();
-    // With known words included, as review's A switches.
-    reader.review.toggleFilter();
-    expect(reader.wordBeside(span('alpha'), 1)?.span).toBe(span('beta'));
-    reader.review.toggleFilter();
+    // With known words included, as "All words" switches.
+    expect(reader.wordBeside(span('alpha'), 1, true)?.span).toBe(span('beta'));
     // A span that is not a word of the shown section.
     expect(reader.wordBeside(document.createElement('span'), 1)).toBeNull();
   });
 
-  it('skips a chapter with nothing to review', async () => {
+  it('skips a chapter with no word to stop at', async () => {
     await open();
     await vocabulary.set('en', ['two', 'gamma', 'delta'].map((word) => ({ word, level: 2 as const })));
-    reader.startReview();
-    for (let i = 0; i < 3; i++) await reader.reviewMove('next');
+    const next = await reader.crossFrom(span('beta'), 1);
     expect(reader.sectionIndex.value).toBe(1);
-    expect(reader.review.focused()?.textContent).toBe('Three');
+    expect(next?.span.textContent).toBe('Three');
+  });
+
+  it('finds the word on the next or previous line, nearest along the line, within the chapter', async () => {
+    await open();
+    vi.spyOn(scroller, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 400, 400));
+    // One: line 0. alpha beta: line 1. Two: line 2. gamma delta: line 3.
+    const place: Record<string, [number, number]> = { One: [0, 0], alpha: [0, 20], beta: [100, 20], Two: [0, 40], gamma: [0, 60], delta: [100, 60] };
+    for (const s of wordSpans(content())) vi.spyOn(s, 'getBoundingClientRect').mockReturnValue(new DOMRect(place[s.textContent!]![0], place[s.textContent!]![1], 30, 10));
+    expect(reader.wordOnLine(span('One'), 1)?.span).toBe(span('alpha'));
+    expect(reader.wordOnLine(span('beta'), -1)?.span).toBe(span('One'));
+    // Chapter 1 ends after beta.
+    expect(reader.wordOnLine(span('beta'), 1)).toBeNull();
+    expect(reader.wordOnLine(span('Two'), 1)?.span).toBe(span('gamma'));
   });
 });
 
-describe('review across sections', () => {
+describe('where the word-by-word mode starts, and crossing sections', () => {
   it('starts at the word last tapped', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en');
     fire(span('today'), 'click');
-    expect(reader.startReview()).toBe(true);
-    expect(reader.review.focused()?.textContent).toBe('today');
+    expect(reader.firstStop()?.span.textContent).toBe('today');
   });
 
   it('starts at the first word on screen when a later word sits higher (columns, floats)', async () => {
@@ -590,22 +587,20 @@ describe('review across sections', () => {
     // aa is above the screen, bb in a second column below it, cc and dd on screen.
     const tops: Record<string, number> = { aa: -50, bb: 300, cc: 20, dd: 40 };
     for (const s of wordSpans(content())) vi.spyOn(s, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, tops[s.textContent!], 30, 10));
-    expect(reader.startReview()).toBe(true);
-    expect(reader.review.focused()?.textContent).toBe('cc');
+    expect(reader.firstStop()?.span.textContent).toBe('cc');
   });
 
   it('continues into the next section with words, and back into the previous one', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en');
-    reader.startReview();
-    expect(reader.review.focused()?.textContent).toBe('world');
-    for (let i = 0; i < 3; i++) await reader.reviewMove('next');
-    expect(reader.review.focused()?.textContent).toBe('site');
-    await reader.reviewMove('next');
+    expect(reader.firstStop()?.span.textContent).toBe('world');
+    expect(reader.wordBeside(span('site'), 1)).toBeNull();
+    const next = await reader.crossFrom(span('site'), 1);
     expect(reader.sectionIndex.value).toBe(2);
-    expect(reader.review.focused()?.textContent).toBe('again');
-    await reader.reviewMove('prev');
+    expect(next?.span.textContent).toBe('again');
+    const back = await reader.crossFrom(next!.span, -1);
     expect(reader.sectionIndex.value).toBe(0);
-    expect(reader.review.focused()?.textContent).toBe('site');
+    expect(back?.span.textContent).toBe('site');
   });
 });
+

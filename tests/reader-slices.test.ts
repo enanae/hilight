@@ -302,11 +302,10 @@ describe('callers while a long section is being marked', { timeout: 20_000 }, ()
     expect(markedParagraphs()).toHaveLength(PARAGRAPHS);
   });
 
-  it('review starts on every word of the section: the marking is finished first', () => {
-    expect(reader.startReview()).toBe(true);
+  it('the word-by-word mode starts on every word of the section: the marking is finished first', () => {
+    expect(reader.firstStop()).not.toBeNull();
     expect(reader.marking.value).toBe(false);
     expect(reader.counts.value).toEqual({ 0: PARAGRAPHS * WORDS, 1: 0, 2: 0 });
-    reader.review.exit();
   });
 
   it('a level set on a word not yet marked shows when the word is marked', async () => {

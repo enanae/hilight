@@ -65,6 +65,18 @@ Two ways to start a phrase were tried in the browser tests' touch emulation: (a)
 
 Decided with the owner: phrases are a category of their own; saving a phrase does not save its words.
 
+### Sprint B: done (2026-11-30), except B.5
+
+| Story | State | What was decided |
+|---|---|---|
+| B.1 | Done | `src/phrases/store.ts` (in-memory per language, written through, same failure behaviour as `vocabulary.ts`) over a new database `hilight-phrases` v1 (`src/phrases/db.ts`); `hilight-vocab` and `hilight-library` are untouched. A row holds language, id (the words' saved forms joined by a space, so the same words in the same order are one phrase), the phrase as printed, its words, translation, sentence, book title, level and date. A failed write is reported once as the new storage problem `phrases-not-saved` and written with the next change. Tests: `tests/phrase-store.test.ts`, `tests/phrase-store-failure.test.ts`. |
+| B.2 | Done | The sheet has the status control of the word popup (Unknown, then the reader's levels, Known). A level other than Unknown saves the phrase with the translation shown at that moment; Unknown forgets it. Words' statuses are never touched. Undo: an inline line in the sheet ("Phrase saved as learning", Undo) and the usual undo toast, which sits under the sheet (the popup's z-index is above the toast's), so the inline line is the one a reader sees. The word popup itself has no undo for a status change; this one does. |
+| B.3 | Done | Words / Phrases switch at the top of the vocabulary panel. A phrase row: phrase in its level's mark, status name, translation, sentence; a tap opens the sheet (`openSavedPhrase`: no words on the page, so the sheet shows what was saved, not the word lines). Search covers phrase, translation and sentence; the status filters count phrases. The book row, names row, Practice and Mark-known buttons are hidden under Phrases. Phrases are not in `savedCount`, the bottom bar or the word list. |
+| B.4 | Done | The backup has a `phrases` array; a file without it restores as before. A restored phrase replaces the stored one with the same words; other phrases stay. The restore notice adds "N phrases". |
+| B.5 | Not done | Left for the writer's pass after sprint C and the other session's popup work. |
+
+Not done in B: a saved phrase opened from the panel has no word lines and no live translation; the book's own page is not scrolled to it.
+
 ## Sprint C: phrases in the book (9 points)
 
 | Story | Points | Done when |
@@ -72,6 +84,12 @@ Decided with the owner: phrases are a category of their own; saving a phrase doe
 | C.1 A saved phrase is recognised where it occurs again: the same dictionary forms, in the same order, adjacent, within one block. It gets a mark that can be told apart from the word marks without colour alone (a thin bracket under the whole phrase; the words inside keep their own marks). A long-press on a word inside it offers the phrase first. | 5 | "no mostraban señales" is marked after "no mostraba señales" was saved; a 30,000-word section still shows in well under a second (the browser tests print this). |
 | C.2 Phrases in review and in the practice cards, after words or mixed, as a setting. | 2 | |
 | C.3 A reader test of the whole feature at phone size in Spanish, Japanese and Arabic, and fixes. | 2 | Results in the test report. |
+
+Changed by the owner on 2026-11-30, and these replace what C.1 says about the mark:
+
+- A saved phrase is shown as one chunk wherever it occurs: one highlight in the phrase's level across all its words and the spaces between them, in place of the words' own marks. This holds also when some of its words are known. The purpose is to see at a glance which whole chunks have been met before. The words keep their own levels in storage; only the drawing changes. Still to decide when built: how a chunk at a level whose mark is an underline differs from a row of underlined words (the mark must run under the spaces too), and what is drawn where two saved phrases overlap.
+- The selection itself (while choosing words, and while the sheet is open) is drawn as the dark outline used for the word whose definition is open, as one outline around the whole phrase, also over a line break. The tint of sprint A goes.
+- Fault on the owner's phone: when a selection reaches the end of a line and the finger moves down to continue on the next line, the page scrolls instead. Once a selection has started, the page must not scroll until the finger lifts. Sprint A allowed vertical movement to the browser for the whole touch (`touch-action: pan-y`); the test browser did not scroll here, the phone's does. To check in the iOS simulator's Safari as well as in the browser tests.
 
 Left for later: phrases whose words are not adjacent ("no ... ni"), and suggested phrases.
 
@@ -86,6 +104,22 @@ The owner: "it would be nice if in the definition menu you could add a short not
 | N.3 Notes in the backup file, in search in the vocabulary panel, and marked in the list (a small icon on rows that have one). | 2 | |
 
 N.1 does not depend on phrase selection and can be done first.
+
+## Practising a word inside its phrases (asked for 2026-11-30)
+
+The owner: use the saved phrases that contain a word as their own kind of practice session, so a word that occurs in several saved phrases is practised for what it means in each of them, and not only for what it means in general.
+
+What this resembles in language teaching, from memory and not checked against sources for this note: cloze deletion cards (Anki's cloze type; Clozemaster is built on them), "sentence mining" among immersion learners (one unknown item per saved sentence), the lexical approach (Michael Lewis: vocabulary is learned as chunks and collocations), and concordance lines in data-driven learning (several real occurrences of one word side by side, the learner works out what differs).
+
+| Story | Points | Done when |
+|---|---|---|
+| P.1 An index from a dictionary form to the saved phrases that contain it, kept up to date as phrases are saved and removed | 1 | |
+| P.2 A card with a gap: the saved phrase (or its sentence) with one word blanked, the phrase's translation as the hint; the reader recalls the word, turns the card, grades it. Scheduled per phrase and gap, apart from the word's own schedule | 3 | A word in three phrases gives three cards, each with its own due date. |
+| P.3 A card for meaning in place: the phrase with the word marked; the reader recalls what the word means here; the back shows the phrase's translation and the word's general dictionary meaning beside it | 2 | |
+| P.4 A side-by-side card for a word in two or more saved phrases: all its phrases listed, translations hidden until turned | 2 | Only offered when a word has at least two phrases. |
+| P.5 A session type "Phrases" in practice, with a setting for which of the three cards it uses; the word's own level is not changed by these cards | 2 | |
+
+10 points. Depends on sprint B's store and on C.2 (phrases in practice). Open: which word is blanked when a phrase has several words not yet known (one card per such word, or the reader chooses when saving).
 
 ## Risks
 

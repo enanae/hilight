@@ -2,12 +2,12 @@
 import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
-import { createReader, sectionNoun } from '../reader/reader';
+import { createReader } from '../reader/reader';
 import { closePhrase, openPhrase, previewPhrase, shownPhrase } from '../phrases/selection';
 import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
-import type { Book, Level } from '../types';
+import type { Book } from '../types';
 import { clearBook, loadBook, saveBook, saveBookPosition } from '../vocab/db';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { offerAnalyser } from './analysers';
@@ -54,24 +54,30 @@ export const reader = createReader({
   onSelectCancel: () => closePhrase(),
   onExtend: (span) => extendSelection(span),
   verticalText: computed(() => verticalText.value === 'book'),
-  // Review goes on into the next chapter by itself; the reader is told where it is now.
-  onReviewCrossed: (label, dir) =>
-    showNotice(label ? `Moved to “${label}”` : `Moved to the ${dir === 1 ? 'next' : 'previous'} ${sectionNoun(reader.book.value)}`),
+  // In the word-by-word mode (a definition or a phrase's sheet open), a tap on a word moves the mode there.
+  onTapWord: (span) => {
+    if (!definition.value && !shownPhrase()) return false;
+    closePhrase();
+    defineWord(span);
+    return true;
+  },
+  inFocus: () => pressedWordSpan(),
   textLengths: textLengthStore,
   levels,
 });
 
 // ─── The backup reminder (backup-reminder.ts) ────────────────────────
 
-/** Not while a dialog is open or during review. */
-const reminderBusy = () => modal.value !== null || reader.review?.active?.value === true;
+/** Not while a dialog is open or a word's definition (the word-by-word mode). */
+const defining = computed(() => definition.value !== null);
+const reminderBusy = () => modal.value !== null || defining.value;
 /** The backup code is fetched with the vocabulary panel's; the reminder's button fetches it if needed. */
 const backUpNow = () => void import('./backup').then((m) => m.downloadBackup());
 vocabulary.subscribe(({ entries }) => countChanges(entries.length, reminderBusy, backUpNow));
-// A reminder held back by a dialog or review comes when both are over.
+// A reminder held back by a dialog or the word-by-word mode comes when both are over.
 effect(() => {
   void modal.value;
-  void reader.review?.active?.value;
+  void defining.value;
   untracked(() => remindIfDue(reminderBusy, backUpNow));
 });
 
@@ -549,29 +555,4 @@ function keptText(count: string, config: LevelConfig): string {
   if (middle.length === 1) return `${count} ${lowerName(middle[0]!)} kept`;
   // Placeholder text, for the writer's review.
   return `${count} kept at your levels`;
-}
-
-// ─── Review mode ─────────────────────────────────────────────────────
-
-export function exitReview(): void {
-  definition.value = null;
-  reader.review.exit();
-}
-
-export async function gradeFocused(level: Level): Promise<void> {
-  const span = reader.review.focused();
-  if (!span) return;
-  await reader.grade(span, level);
-}
-
-/** Give the focused word the last grade again and move on. */
-export async function repeatGradeAndAdvance(): Promise<void> {
-  const last = reader.review.lastGrade;
-  if (last !== null) await gradeFocused(last);
-  await reader.reviewMove('next');
-}
-
-export function defineFocused(): void {
-  const span = reader.review.focused();
-  if (span) defineWord(span);
 }

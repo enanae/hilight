@@ -5,6 +5,7 @@ import { focusMode, levels, markUnknown, modal, panel, referenceOpen, togglePane
 import { levelWord, listOf } from './LevelMark';
 import { Icon } from './Icon';
 import { TextButton } from './TextSheet';
+import { startWordMode } from '../word-mode';
 
 /**
  * The reader's toolbar: contents, title, section actions and the overflow
@@ -58,11 +59,11 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
       <div class="toolbar-group toolbar-actions">
         {/* Mark known is in the vocabulary panel and on the K key; its place here is the text sheet's. */}
         <TextButton />
-        <button type="button" id="btn-review" class="toolbar-btn" title={`Step through ${listOf(levels.value.slice(0, -1).map((level) => levelWord(levels.value, level.id)))} words one by one (Tab)`} aria-label="Review"
+        <button type="button" id="btn-review" class="toolbar-btn" title={`Go through the ${listOf(levels.value.slice(0, -1).map((level) => levelWord(levels.value, level.id)))} words one by one, with their definitions (Tab)`} aria-label="Review"
           onClick={(event) => {
-            // Review moves a ring over the words with Tab. Pressed from the keyboard, the button would keep Tab for itself.
+            // The word-by-word mode's keys work from the page. Pressed from the keyboard, the button would keep Tab and Space for itself.
             event.currentTarget.blur();
-            reader.startReview();
+            startWordMode();
           }}
         >
           <Icon name="review" /><span class="btn-label">Review</span>

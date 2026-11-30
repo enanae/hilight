@@ -1,0 +1,45 @@
+/**
+ * Where the word-by-word mode stops (src/app/word-mode.ts): which words, and
+ * the word on the next or previous line.
+ */
+import { KNOWN } from '../types';
+import { linePosition } from './axis';
+import { isVocabularySpan } from './highlighter';
+
+/** Word centres closer than this across the lines are on the same line. */
+const LINE_TOLERANCE_PX = 5;
+
+/** Whether the mode stops at a word span: names and grammar words never, known words only when they are included. */
+export function stopsAt(span: HTMLElement, includeKnown: boolean): boolean {
+  return isVocabularySpan(span) && (includeKnown || span.dataset.level !== String(KNOWN));
+}
+
+/**
+ * The word on the next (dir 1) or previous (dir -1) line that is nearest
+ * along the line to `from`, among the spans `eligible` accepts. In vertical
+ * text a line is a column, and the next one is to the left.
+ */
+export function wordOnAdjacentLine(
+  spans: HTMLElement[],
+  from: HTMLElement,
+  dir: 1 | -1,
+  vertical: boolean,
+  eligible: (span: HTMLElement) => boolean,
+): HTMLElement | null {
+  const start = linePosition(from.getBoundingClientRect(), vertical);
+  let best: { span: HTMLElement; line: number; distance: number } | null = null;
+  for (const span of spans) {
+    if (span === from || !eligible(span)) continue;
+    const { line, along } = linePosition(span.getBoundingClientRect(), vertical);
+    if ((line - start.line) * dir <= LINE_TOLERANCE_PX) continue;
+    const distance = Math.abs(along - start.along);
+    if (
+      !best ||
+      (best.line - line) * dir > LINE_TOLERANCE_PX ||
+      (Math.abs(best.line - line) <= LINE_TOLERANCE_PX && distance < best.distance)
+    ) {
+      best = { span, line, distance };
+    }
+  }
+  return best?.span ?? null;
+}

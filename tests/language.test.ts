@@ -39,7 +39,6 @@ vi.mock('../src/reader/reader', async () => {
       }),
       position: () => position.value,
       close: () => void (openBook.value = null),
-      review: { exit: () => {} },
       setLanguage: vi.fn(),
     }),
   };

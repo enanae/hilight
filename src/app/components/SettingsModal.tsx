@@ -28,6 +28,7 @@ import { CorrectionSettings } from './CorrectionSettings';
 import { LanguageSelect } from './Header';
 import { Modal } from './Modal';
 import { SegmentedChoice, ThemeChoice } from './ThemeChoice';
+import { moveAfterMark, stopAtKnown } from '../word-mode';
 import { WordLevelSettings } from './WordLevelSettings';
 
 /** How long "Saved" shows beside a dictionary field after a change. */
@@ -84,6 +85,7 @@ export function SettingsModal() {
         />
       </SettingsSection>
       <WordLevelSettings />
+      <WordModeSettings />
       <PracticeSettings />
       {!book && <LanguageSection book={false} />}
       <AnalyserSettings />
@@ -108,6 +110,26 @@ function LanguageSection({ book }: { book: boolean }) {
             : 'Used when opening a book that does not specify its language.'}
         </p>
       </div>
+    </SettingsSection>
+  );
+}
+
+/** The word-by-word mode (word-mode.ts). Placeholder text, for the writer, including the mode's name. */
+function WordModeSettings() {
+  return (
+    <SettingsSection title="Word by word">
+      <SwitchRow
+        label="Stop on every word"
+        checked={stopAtKnown.value}
+        onChange={(on) => (stopAtKnown.value = on)}
+        hint="When off, known words are skipped. Also “All words” in a definition, or the A key."
+      />
+      <SwitchRow
+        label="Go to the next word after marking"
+        checked={moveAfterMark.value}
+        onChange={(on) => (moveAfterMark.value = on)}
+        hint="When off, the definition stays on the word you marked; Shift with a number marks and goes on."
+      />
     </SettingsSection>
   );
 }

@@ -1,0 +1,83 @@
+/**
+ * The saved phrases' own IndexedDB database, apart from `hilight-vocab` and
+ * `hilight-library` so that their versions and stores stay as they were.
+ * One store, keyed by language and the phrase's id (its words, see store.ts).
+ */
+import { type DBSchema, type IDBPDatabase } from 'idb';
+import { DatabaseBlockedError, DatabaseTimeoutError, open } from '../vocab/db';
+import type { StoredLevel } from '../types';
+
+/** A saved phrase. Its words are the reader's word keys (what words are saved under), in order. */
+export interface SavedPhrase {
+  language: string;
+  /** The words joined by a space: the same words in the same order are the same phrase. */
+  id: string;
+  /** The phrase as printed. */
+  text: string;
+  /** Its words' saved forms, in order. */
+  words: string[];
+  /** The translation shown when it was saved, or null when there was none. */
+  translation: string | null;
+  /** The sentence it came from, or null. */
+  sentence: string | null;
+  /** The title of the book it came from, or null. */
+  book: string | null;
+  /** Reader-defined level ids, as for words (never 0: an unknown phrase is not saved). */
+  level: StoredLevel;
+  /** When it was first saved, as an ISO date and time. */
+  saved: string;
+}
+
+interface PhraseSchema extends DBSchema {
+  phrases: {
+    key: [string, string];
+    value: SavedPhrase;
+    indexes: { by_language: string };
+  };
+}
+
+let phraseDb: Promise<IDBPDatabase<PhraseSchema>> | null = null;
+
+function phrases(): Promise<IDBPDatabase<PhraseSchema>> {
+  phraseDb ??= open<PhraseSchema>(
+    'hilight-phrases',
+    1,
+    (db) => {
+      const store = db.createObjectStore('phrases', { keyPath: ['language', 'id'] });
+      store.createIndex('by_language', 'language');
+    },
+    () => (phraseDb = null),
+  ).catch((error: unknown) => {
+    if (!(error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError)) phraseDb = null;
+    throw error;
+  });
+  return phraseDb;
+}
+
+/** Close the connection so the next call reopens it. For tests that replace the database. */
+export async function closePhraseDatabase(): Promise<void> {
+  const pending = phraseDb;
+  phraseDb = null;
+  (await pending?.catch(() => null))?.close();
+}
+
+export async function getPhrases(language: string): Promise<SavedPhrase[]> {
+  return (await phrases()).getAllFromIndex('phrases', 'by_language', language);
+}
+
+/** The saved phrases of every language, for a backup. */
+export async function getAllPhrases(): Promise<SavedPhrase[]> {
+  return (await phrases()).getAll('phrases');
+}
+
+export async function putPhrases(rows: SavedPhrase[]): Promise<void> {
+  if (rows.length === 0) return;
+  const tx = (await phrases()).transaction('phrases', 'readwrite');
+  await Promise.all([...rows.map((row) => tx.store.put(row)), tx.done]);
+}
+
+export async function deletePhrases(language: string, ids: string[]): Promise<void> {
+  if (ids.length === 0) return;
+  const tx = (await phrases()).transaction('phrases', 'readwrite');
+  await Promise.all([...ids.map((id) => tx.store.delete([language, id])), tx.done]);
+}

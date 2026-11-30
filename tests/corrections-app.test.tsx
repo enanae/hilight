@@ -43,14 +43,15 @@ afterEach(() => {
 });
 
 describe('Fix this word', () => {
-  it('joins a word with the next one and closes the popup', async () => {
+  it('joins a word with the next one and keeps the definition open at the same place', async () => {
     language.value = 'zh';
     const [luo] = page('<p><span class="hl-word" data-word="骆">骆</span><span class="hl-word" data-word="闻">闻</span>说</p>');
     const popup = await fix(luo!);
     expect(popup.queryByRole('button', { name: /Join with previous/ })).toBeNull();
     fireEvent.click(popup.getByRole('button', { name: 'Join with next word: 骆闻' }));
     expect(corrections.value.zh?.joins).toEqual(['骆闻']);
-    expect(definition.value).toBeNull();
+    // The word-by-word mode stays on (no reader re-splits this page, so the same span is defined again).
+    expect(definition.value?.word).toBe('骆');
     expect(toasts.value.at(-1)?.message).toBe('骆闻 is now treated as one word');
   });
 
@@ -84,7 +85,7 @@ describe('Fix this word', () => {
     expect(gap.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(splitHere);
     expect(corrections.value.ko?.splits).toEqual([{ text: '대학생이', parts: ['대학생', '이'] }]);
-    expect(definition.value).toBeNull();
+    expect(definition.value).not.toBeNull();
   });
 
   it('saves the dictionary form typed in the field, and typing there neither closes the popup nor runs shortcuts', async () => {
@@ -104,7 +105,7 @@ describe('Fix this word', () => {
     fireEvent.input(field, { target: { value: '팔' } });
     fireEvent.click(popup.getByRole('button', { name: 'Save' }));
     expect(corrections.value.ko?.forms).toEqual([{ printed: '팔을', form: '팔' }]);
-    expect(definition.value).toBeNull();
+    expect(definition.value).not.toBeNull();
   });
 
   it('undoes the correction a word came from', async () => {
@@ -125,13 +126,13 @@ describe('Fix this word', () => {
     expect(popup.getByRole('button', { name: 'Undo: 대학생이 is split into 대학생 + 이' })).toBeTruthy();
   });
 
-  it('sets a word aside as a name, closes the popup, and offers to undo it there next time', async () => {
+  it('sets a word aside as a name, keeps the word-by-word mode on, and offers to undo it there next time', async () => {
     language.value = 'en';
     const [albus] = page('<p><span class="hl-word" data-word="albus">Albus</span> said</p>');
     const popup = await fix(albus!);
     fireEvent.click(popup.getByRole('button', { name: 'This is a name' }));
     expect(corrections.value.en?.names).toEqual(['albus']);
-    expect(definition.value).toBeNull();
+    expect(definition.value).not.toBeNull();
     expect(toasts.value.at(-1)?.message).toBe('Albus is now marked as a name');
     cleanup();
     const [again] = page('<p><span class="hl-word" data-word="albus" data-name="">Albus</span> said</p>');
@@ -165,11 +166,11 @@ describe('Fix this word', () => {
     await popup.findByText('a wish');
     const name = popup.getByRole('button', { name: 'This is a name' });
     expect(name.textContent).toBe('This is a name');
-    expect(name.title).toBe('Ignore this word as a person or place name');
+    expect(name.title).toBe('Ignore this word as a person or place name (I), then go to the next word');
     expect(popup.getByRole('button', { name: 'Fix this word' }).getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(name);
     expect(corrections.value.en?.names).toEqual(['hope']);
-    expect(definition.value).toBeNull();
+    expect(definition.value).not.toBeNull();
   });
 
   it('keeps a Korean name under the dictionary form the printed word starts with', async () => {

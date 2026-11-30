@@ -508,6 +508,7 @@ export const STORAGE_MESSAGES: Record<StorageProblem, string> = {
   unavailable: "Private browsing or browser settings are blocking storage—your progress won't be saved when you close this tab.",
   full: "Your browser's storage is full, so new changes may not be saved.",
   'words-not-saved': 'Could not save your words—download a backup in Vocabulary before closing this tab.',
+  'phrases-not-saved': 'Could not save your phrases—download a backup in Vocabulary before closing this tab.',
   blocked: 'Close any other open hilight tabs, then reload this page to load your saved words.',
 };
 
@@ -515,7 +516,7 @@ export const STORAGE_MESSAGES: Record<StorageProblem, string> = {
 onStorageProblem((problem) => {
   const message = STORAGE_MESSAGES[problem];
   // Unsaved words stay at risk until backed up, so that message waits for the reader.
-  if (problem === 'words-not-saved') actionToast.value = { message, label: 'Open vocabulary', run: () => (panel.value = 'vocab') };
+  if (problem === 'words-not-saved' || problem === 'phrases-not-saved') actionToast.value = { message, label: 'Open vocabulary', run: () => (panel.value = 'vocab') };
   else showNotice(message);
 });
 

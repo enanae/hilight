@@ -9,7 +9,7 @@ import { levelWord, listOf } from './LevelMark';
 import { Modal } from './Modal';
 
 /**
- * How to use the app: touch and toolbar instructions, review mode, then the
+ * How to use the app: touch and toolbar instructions, the word-by-word mode, then the
  * keyboard shortcuts (generated from SHORTCUTS), which a touch screen without
  * a pointer that hovers does not show (style.css).
  */
@@ -28,7 +28,7 @@ export function HelpModal() {
           <dt>Tap a word</dt>
           <dd>{`Change its status: ${words.join(' → ')}`}</dd>
           <dt>Press and hold (or right-click)</dt>
-          <dd>Open the dictionary definition for that word</dd>
+          <dd>Open the dictionary definition for that word, and go on word by word from there</dd>
           <dt>Slide along the line from a word</dt>
           <dd>Select several words (up to 12, in one paragraph) to translate them as a phrase. With a mouse, drag across the words.</dd>
           <dt>Scroll</dt>
@@ -51,7 +51,7 @@ export function HelpModal() {
           <dt>Text</dt>
           <dd>Change the text size, colour scheme and line spacing</dd>
           <dt>Review</dt>
-          <dd>{`Step through the ${listOf(notKnown)} words on screen one by one`}</dd>
+          <dd>{`Go word by word from the first ${listOf(notKnown, 'or')} word on screen`}</dd>
           <dt>Vocab</dt>
           <dd>Browse your saved vocabulary, save a backup file, or restore a previous backup</dd>
           <dt>More</dt>
@@ -68,18 +68,19 @@ export function HelpModal() {
         </dl>
         <p class="help-note">Once loaded, hilight works offline—you only need an internet connection when looking up a new word's definition.</p>
       </div>
+      {/* Placeholder text, for the writer, including the mode's name. */}
       <div class="help-touch help-review">
-        <h3>Review</h3>
+        <h3>Word by word</h3>
         <p>
-          {`Review mode highlights one ${listOf(notKnown, 'or')} word at a time so you can grade how well you know it (words marked ${known} are skipped). Press Review or Tab to begin.`}
+          {`One word at a time, with its definition open. Start it by pressing and holding a word, or with Review or Tab, which start at the first ${listOf(notKnown, 'or')} word on screen. Words marked ${known} are skipped unless "All words" is on. It stays on until you close the definition, press Esc, or tap the page outside a word.`}
         </p>
         <dl class="help-keys">
           <dt>Touch</dt>
           <dd>
-            {`Use the buttons at the bottom: Previous and Next to move, ${config.map((level) => level.name).join(' / ')} to grade, Definition to look up the word, and × to exit`}
+            {`In the definition: ${config.map((level) => level.name).join(' / ')} to mark the word, Previous and Next to move (or swipe sideways on the handle at the top), and × to stop. Tap another word to go there.`}
           </dd>
           <dt>Keys</dt>
-          <dd>{`Arrow keys or Tab to move, ${config.map((_, i) => i + 1).join(' ')} to grade, D for the definition, Esc to exit`}</dd>
+          <dd>{`${config.map((_, i) => i + 1).join(' ')} to mark (with Shift: and go on), Space for the same level again, the arrow keys or N and P to move, Esc to stop`}</dd>
         </dl>
       </div>
       <div class="help-keyboard">

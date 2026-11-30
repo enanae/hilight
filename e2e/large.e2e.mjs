@@ -90,15 +90,15 @@ export async function largeSectionTimings(ctx) {
   const tap = await tapResult();
   ctx.measure(`tap to repaint (${occurrences} occurrences)`, tap);
 
-  // Starting review.
+  // Starting the word-by-word mode from Review.
   const review = await page.buttonCenter('Review', { within: '.reader-toolbar' });
-  const startResult = await watch(page, 'click', () => window.__e2e.root().querySelector('.hl-focused') !== null);
+  const startResult = await watch(page, 'click', () => window.__e2e.root().querySelector('.hl-pressed') !== null && window.__e2e.popup() !== null);
   await page.click(review.x, review.y);
   const start = await startResult();
-  ctx.measure('start review', start);
+  ctx.measure('start word by word', start);
 
   // The same with the CPU slowed down four times, a rough stand-in for a mid-range phone (not asserted).
-  await page.clickButton('Exit review', { within: '#bottom-bar' });
+  await page.clickButton('Close definition', { within: '.hl-popup' });
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.clickButton('Contents', { within: '.reader-toolbar' });
   await page.clickButton('Introducción', { within: '#toc-panel' });

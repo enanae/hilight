@@ -221,7 +221,7 @@ describe('DefinitionPopup', () => {
     expect(popup.textContent).not.toContain('Tap a gap first');
   });
 
-  it('stays open while its body scrolls, and closes on a scroll outside it', () => {
+  it('stays open while its body or the page scrolls (the word-by-word mode ends only when the reader ends it), and closes on a press outside it', () => {
     const popup = show({ word: 'casa', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'house' }] });
     const body = popup.querySelector('.hl-popup-body');
     if (!body) throw new Error('no body');
@@ -230,6 +230,13 @@ describe('DefinitionPopup', () => {
     fireEvent.pointerDown(body);
     expect(definition.value).not.toBeNull();
     fireEvent.scroll(document);
+    expect(definition.value).not.toBeNull();
+    // A press on a word leaves it to the reader's tap (it moves the mode there); a press elsewhere closes.
+    const word = Object.assign(document.createElement('span'), { className: 'hl-word' });
+    document.body.append(word);
+    fireEvent.pointerDown(word);
+    expect(definition.value).not.toBeNull();
+    fireEvent.pointerDown(document.body);
     expect(definition.value).toBeNull();
   });
 });

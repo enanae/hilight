@@ -13,10 +13,10 @@ import { forwardEdge, scrollAxis, smoothScroll } from './axis';
 import { listenForWordGestures, type WordGestureHandlers } from './gestures';
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
-import { createReviewSession, reviewable, type ReviewMove, type ReviewSession } from './review';
 import { createSectionView, type SectionView } from './section-view';
 import { afterFrame, frameStep, runSliced, type SliceOptions, type SlicedJob } from './slices';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
+import { stopsAt, wordOnAdjacentLine } from './word-stops';
 
 export interface ReaderElements {
   scroller: HTMLElement;
@@ -33,12 +33,10 @@ export interface ReaderOptions {
   onExtend?: WordGestureHandlers['onExtend'];
   /** The reader's setting to show books that ask for vertical text that way; the reader follows it (see setVerticalText). */
   verticalText?: ReadonlySignal<boolean>;
-  /**
-   * Called when review moves on into another contents entry or section, with
-   * the label of the part it is now in (null when no entry names it) and the
-   * direction: 1 forward, -1 back.
-   */
-  onReviewCrossed?(label: string | null, dir: 1 | -1): void;
+  /** A tap on a word, before the reader changes its level: returns true when it took the tap (the word-by-word mode moves there). */
+  onTapWord?(span: HTMLElement): boolean;
+  /** The word in focus (the word-by-word mode's), brought back into view when vertical text reflows. */
+  inFocus?(): HTMLElement | null;
   /** Keeps the measured text lengths of a book between visits, so that its percentage is there at once. */
   textLengths?: TextLengthStore;
   /** The reader's levels, in order: a tap moves a word to the next, and the counts follow them. The default's when absent. */
@@ -72,7 +70,7 @@ export interface Reader {
    * no entry points into the shown section. When a section holds several
    * chapters (two or more contents entries point into it), it is divided at
    * their elements into parts, and the part on screen is the one that holds
-   * the first word on screen; "Mark known", review and the counts work on that part.
+   * the first word on screen; "Mark known", the word-by-word mode and the counts work on that part.
    */
   readonly partLabel: ReadonlySignal<string | null>;
   /**
@@ -86,12 +84,11 @@ export interface Reader {
   readonly rtl: ReadonlySignal<boolean>;
   /** The book is shown top to bottom, lines running right to left, and the page scrolls to the left. */
   readonly vertical: ReadonlySignal<boolean>;
-  readonly review: ReviewSession;
 
   /** Attach to the page; call once the elements exist. Returns a detach function. */
   mount(elements: ReaderElements): () => void;
   open(book: Book, language: string, at?: { sectionIndex: number; scrollFraction: number }): Promise<void>;
-  /** Close the book (book.close()) and end review. */
+  /** Close the book (book.close()). */
   close(): void;
   /** Re-highlight the shown section in another language. */
   setLanguage(language: string): void;
@@ -117,17 +114,30 @@ export interface Reader {
   cycle(span: HTMLElement): Promise<void>;
   /** Set a word span's level, as a tap does (the definition popup's status control). */
   setLevel(span: HTMLElement, level: Level): Promise<void>;
-  /** Set a word span's level and remember it as the last grade. */
-  grade(span: HTMLElement, level: Level): Promise<void>;
-  /** Review movement that crosses into the neighbouring section at either end and continues there. */
-  reviewMove(move: ReviewMove): Promise<void>;
-  startReview(): boolean;
   /**
-   * The word after (dir 1) or before (dir -1) `from` that review would stop
-   * at, in the part (chapter) that holds `from`, and whether it is on screen.
+   * Where the word-by-word mode starts: the word last tapped if it is still on
+   * screen and one it stops at, else the first word on screen it stops at (see
+   * stopsAt; `includeKnown` adds known words), else the next one after the
+   * screen. Null when the section has none from there on.
+   */
+  firstStop(includeKnown?: boolean): { span: HTMLElement; onScreen: boolean } | null;
+  /**
+   * The word after (dir 1) or before (dir -1) `from` that the word-by-word mode
+   * stops at, in the part (chapter) that holds `from`, and whether it is on screen.
    * Null at the part's end, or when `from` is not a word of the shown section.
    */
-  wordBeside(from: HTMLElement, dir: 1 | -1): { span: HTMLElement; onScreen: boolean } | null;
+  wordBeside(from: HTMLElement, dir: 1 | -1, includeKnown?: boolean): { span: HTMLElement; onScreen: boolean } | null;
+  /** The same on the next (dir 1) or previous (dir -1) line, nearest along the line; in vertical text a line is a column. */
+  wordOnLine(from: HTMLElement, dir: 1 | -1, includeKnown?: boolean): { span: HTMLElement; onScreen: boolean } | null;
+  /**
+   * Past the end (dir 1) or start (dir -1) of the part that holds `from`: the
+   * first (last) word to stop at in the next (previous) part of the section
+   * with one, else in the neighbouring section, which is shown. Returns that
+   * word and the label of its part, or null when there is none.
+   */
+  crossFrom(from: HTMLElement, dir: 1 | -1, includeKnown?: boolean): Promise<{ span: HTMLElement; label: string | null } | null>;
+  /** Mark every word of the shown section now, in one piece (a caller that needs every span). */
+  finishMarking(): void;
 }
 
 /** Where to scroll once a section is shown. */
@@ -169,7 +179,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, verticalText: verticalSetting, onReviewCrossed, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, verticalText: verticalSetting, onTapWord, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -181,7 +191,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   const progress = signal<number | null>(null);
   const rtl = signal(false);
   const vertical = signal(false);
-  const review = createReviewSession(() => vertical.value);
 
   let language = '';
   /** The reader's setting; the book decides whether it applies. */
@@ -195,13 +204,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   /** Characters of text per section of the open book, once measured; the measuring in progress. */
   let sectionLengths: number[] | null = null;
   let measuring: AbortController | null = null;
-  /** The word last tapped, where review starts. */
+  /** The word last tapped, where the word-by-word mode starts. */
   let lastTapped: HTMLElement | null = null;
   /** The shown section's word spans in document order, and its parts as ranges of them; rebuilt with the spans. */
   let words: { spans: HTMLElement[]; parts: Part[] } = { spans: [], parts: [] };
-  /** The part on screen, and the part review walks. */
+  /** The part on screen. */
   let partIndex = 0;
-  let reviewPart = 0;
   /** The marking of the shown section's words that is still running, and the level repaint that is (see repaint). */
   let markJob: SlicedJob | null = null;
   let paintJob: SlicedJob | null = null;
@@ -539,14 +547,24 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     countWords();
   }
 
-  /** Review the first part from index `first` on, in direction dir, that has a word to review; false when none has. */
-  function reviewFrom(first: number, dir: 1 | -1): boolean {
+  /** The first (dir 1) or last (dir -1) word to stop at in the first part from index `first` on, in direction dir, that has one. */
+  function stopFrom(first: number, dir: 1 | -1, includeKnown: boolean): { span: HTMLElement; label: string | null } | null {
     for (let i = first; i >= 0 && i < Math.max(1, words.parts.length); i += dir) {
-      if (!partSpans(i).some((span) => reviewable(span, review.includeKnown.value))) continue;
-      reviewPart = i;
-      return review.enter(() => partSpans(reviewPart), { from: dir === 1 ? 'start' : 'end' });
+      const spans = partSpans(i);
+      const span = (dir === 1 ? spans : [...spans].reverse()).find((s) => stopsAt(s, includeKnown));
+      if (span) return { span, label: words.parts[i]?.label ?? null };
     }
-    return false;
+    return null;
+  }
+
+  /** The spans of the part that holds `from`, or null when `from` is not a word of the shown section. */
+  function partAround(from: HTMLElement): { spans: HTMLElement[]; at: number; part: number } | null {
+    const at = words.spans.indexOf(from);
+    if (at < 0) return null;
+    const part = words.parts.length > 1 ? partAt(words.parts, at) : 0;
+    const range = words.parts.length > 1 ? words.parts[part] : undefined;
+    const first = range?.from ?? 0;
+    return { spans: words.spans.slice(first, range?.to ?? words.spans.length), at: at - first, part };
   }
 
   function countWords(): void {
@@ -712,7 +730,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     progress,
     rtl,
     vertical,
-    review,
 
     mount({ scroller, host }) {
       const view = createSectionView(host);
@@ -735,6 +752,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
       const stopGestures = listenForWordGestures(view.content, {
         onTap: (span) => {
+          if (onTapWord?.(span)) return;
           // A name or a grammar word has no status to change; a long press still defines it.
           if (!isVocabularySpan(span)) return;
           lastTapped = span;
@@ -751,7 +769,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // Progress follows scrolling at most once per frame.
       let frame = 0;
       // Vertical text is measured from its right edge, the browser's scroll position from the left one. When the
-      // scroller's height changes (the review buttons appear), the columns reflow, the text gets wider, and the
+      // scroller's height changes (a bar appears or goes), the columns reflow, the text gets wider, and the
       // browser keeps the distance to the left edge: the view lands thousands of pixels from where it was. The
       // offset before the change is put back, and the word in focus is brought into view again.
       let lastOffset = 0;
@@ -761,7 +779,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
           : new ResizeObserver(() => {
               if (!vertical.value) return;
               axis().setOffset(scroller, lastOffset);
-              review.focused()?.scrollIntoView?.({ block: 'center' });
+              inFocus?.()?.scrollIntoView?.({ block: 'center' });
             });
       resized?.observe(scroller);
       const onScroll = () => {
@@ -797,7 +815,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         cancelAnimationFrame(frame);
         stopGestures();
         unsubscribe();
-        review.exit();
         stopMarking();
         start.remove();
         end.remove();
@@ -828,7 +845,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     close() {
-      review.exit();
       stopMarking();
       navigation++;
       measuring?.abort();
@@ -856,8 +872,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       language = newLanguage;
       hasContentCache = new Map();
       if (!mounted || !shown) return;
-      // The spans are replaced, so a focused word or a remembered tap would point at nothing.
-      review.exit();
+      // The spans are replaced, so a remembered tap would point at nothing.
       lastTapped = null;
       stopMarking();
       const { content } = mounted.view;
@@ -964,56 +979,58 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     setLevel,
 
-    grade(span, level) {
-      review.lastGrade = level;
-      return setLevel(span, level);
+    firstStop(includeKnown = false) {
+      if (!mounted) return null;
+      // The mode walks every word of the part: the marking is finished first.
+      settle();
+      const tapped = lastTapped && lastTapped.isConnected && onScreen(lastTapped) && stopsAt(lastTapped, includeKnown) ? lastTapped : null;
+      if (tapped) return { span: tapped, onScreen: true };
+      const first = firstVisibleWord(words.spans);
+      const from = first ? words.spans.indexOf(first) : 0;
+      for (let i = Math.max(0, from); i < words.spans.length; i++) {
+        const span = words.spans[i]!;
+        if (stopsAt(span, includeKnown)) return { span, onScreen: onScreen(span) };
+      }
+      return null;
     },
 
-    async reviewMove(move) {
-      if (!review.active.value) return;
-      const result = review.move(move);
-      if (result === 'moved') return;
-      // On to the next part of this section with a word to review, then into the neighbouring section.
-      const dir = result === 'end' ? 1 : -1;
-      const crossed = () => onReviewCrossed?.(words.parts[reviewPart]?.label ?? null, dir);
-      if (reviewFrom(reviewPart + dir, dir)) return crossed();
+    wordBeside(from, dir, includeKnown = false) {
+      // The next word may not be marked yet: the marking is finished first.
+      settle();
+      const around = partAround(from);
+      if (!around) return null;
+      const { spans, at } = around;
+      for (let i = at + dir; i >= 0 && i < spans.length; i += dir) {
+        const span = spans[i]!;
+        if (stopsAt(span, includeKnown)) return { span, onScreen: onScreen(span) };
+      }
+      return null;
+    },
+
+    wordOnLine(from, dir, includeKnown = false) {
+      settle();
+      const around = partAround(from);
+      if (!around) return null;
+      const span = wordOnAdjacentLine(around.spans, from, dir, vertical.value, (s) => stopsAt(s, includeKnown));
+      return span ? { span, onScreen: onScreen(span) } : null;
+    },
+
+    async crossFrom(from, dir, includeKnown = false) {
+      settle();
+      const around = partAround(from);
+      if (!around) return null;
+      const inSection = stopFrom(around.part + dir, dir, includeKnown);
+      if (inSection) return inSection;
       const shownNow =
         dir === 1
           ? await show(sectionWithWords(sectionIndex.value + 1, 1), 'top')
           : await show(sectionWithWords(sectionIndex.value - 1, -1), 'bottom');
-      if (!shownNow || !mounted) return;
-      // Review walks every word of the new section: the marking is finished first.
+      if (!shownNow || !mounted) return null;
       settle();
-      if (reviewFrom(dir === 1 ? 0 : words.parts.length - 1, dir)) crossed();
-      else review.exit();
+      return stopFrom(dir === 1 ? 0 : words.parts.length - 1, dir, includeKnown);
     },
 
-    startReview() {
-      if (!mounted) return false;
-      // Review walks every word of the part: the marking is finished first.
-      settle();
-      // Start where the reader is: at the word they last tapped if it is still on screen, else at the first word on screen.
-      // Review stays in the part (chapter) that holds that word, then goes on to the next (see reviewMove).
-      const tapped = lastTapped && onScreen(lastTapped) ? lastTapped : null;
-      const near = tapped ?? firstVisibleWord(words.spans);
-      reviewPart = partOf(near);
-      return review.enter(() => partSpans(reviewPart), { near });
-    },
-
-    wordBeside(from, dir) {
-      // The next word may not be marked yet: the marking is finished first.
-      settle();
-      const at = words.spans.indexOf(from);
-      if (at < 0) return null;
-      const part = words.parts.length > 1 ? words.parts[partAt(words.parts, at)] : undefined;
-      const first = part?.from ?? 0;
-      const end = part?.to ?? words.spans.length;
-      for (let i = at + dir; i >= first && i < end; i += dir) {
-        const span = words.spans[i]!;
-        if (reviewable(span, review.includeKnown.value)) return { span, onScreen: onScreen(span) };
-      }
-      return null;
-    },
+    finishMarking: settle,
   };
   // Another configuration shows some words as another level: the counts follow.
   if (levelSetting) {

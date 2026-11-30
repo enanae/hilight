@@ -4,11 +4,9 @@
    vocab-panel.css and practice.css; each rule says the widest or shortest screen it is for.
 
    Breakpoints in use across the app:
-     600 px   phone layout: sheets, full-screen Settings and Help, the reference pane hidden, review in rows
+     600 px   phone layout: sheets, full-screen Settings and Help, the reference pane hidden
      719 px   the bottom bar's key hints (Tab, R, ?) no longer fit beside the counts and the position
      1023 px  with the reference pane open, the book's column is under 520 px: ragged text, as on a phone
-     1099 px  review's controls no longer fit on the counts' row
-     1399 px  the same with five or six levels (the grades are wider)
      height 500 px (a phone on its side)  start screen and panels give back height */
 
 /* --- The bottom bar's key hints --- */
@@ -22,69 +20,6 @@
 @media (max-width: 999px) {
   .bottom-bar:has(.stats-many) .bottom-bar-hints {
     display: none;
-  }
-}
-
-/* --- Review: the controls on their own row under the counts, as on a phone --- */
-/* One row needs the counts, the grades, the three moves, the position, "All words" and the cross side by side:
-   about 1100 px with three or four levels (the grades are 250 to 350 px) and 1400 px with five or six (500 px). Narrower, the grades and the
-   moves take a row of their own, beside each other when they fit and one above the other when not. */
-@media (min-width: 601px) and (max-width: 1099px) {
-  .bottom-bar.review-active .bottom-bar-review {
-    order: 3;
-    flex: 1 1 100%;
-  }
-  .bottom-bar.review-active .review-controls {
-    flex: 1 1 0;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    row-gap: var(--space-4);
-  }
-  .bottom-bar.review-active .review-key-hints {
-    display: none;
-  }
-  .bottom-bar.visible.review-active {
-    padding-top: 0;
-    row-gap: var(--space-2);
-  }
-  .review-active .bottom-bar-position {
-    flex: 1 1 0;
-  }
-}
-@media (min-width: 1100px) and (max-width: 1399px) {
-  .bottom-bar.review-active:has(.review-grade:nth-child(5)) .bottom-bar-review {
-    order: 3;
-    flex: 1 1 100%;
-  }
-  .bottom-bar.review-active:has(.review-grade:nth-child(5)) .review-controls {
-    flex: 1 1 0;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    row-gap: var(--space-4);
-  }
-  .bottom-bar.review-active:has(.review-grade:nth-child(5)) .review-key-hints {
-    display: none;
-  }
-  .bottom-bar.visible.review-active:has(.review-grade:nth-child(5)) {
-    padding-top: 0;
-    row-gap: var(--space-2);
-  }
-  .review-active:has(.review-grade:nth-child(5)) .bottom-bar-position {
-    flex: 1 1 0;
-  }
-}
-/* Five or six levels' names beside the counts need 513 px against 179 for the numbers: up to 1699 px, review shows numbers only. */
-@media (min-width: 1440px) and (max-width: 1699px) {
-  .review-active:has(.review-grade:nth-child(5)) .stat-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
   }
 }
 

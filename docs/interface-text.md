@@ -2154,6 +2154,47 @@ Missing and still to be written when built: a control in Settings for removing t
 
 Labels that do not fit at sizes between phone and desktop: the chapter name beside the position is cut to one letter at 768 px with the reference pane open; "Mark unknown words in this chapter as known" takes two lines in the vocabulary panel.
 
+### Saved phrases (sprint B)
+
+Placeholders from the build; none of this wording is final.
+
+| Text | Job |
+|---|---|
+| Phrase status | Screen-reader name of the status control in the phrase sheet. |
+| Phrase saved as {status name} / Phrase forgotten | Line in the sheet after a status is chosen, and the undo message. |
+| Undo | Button on that line. |
+| Words / Phrases | The switch at the top of the vocabulary panel. Its screen-reader name is "Show". |
+| Search phrases… | Placeholder of the search field under Phrases. |
+| Showing {n} phrases / Showing 1 phrase | Summary line at the bottom of the list. |
+| Open this phrase | Tooltip on a phrase row. |
+| No phrases saved yet. Select several words in the book and choose a status for the phrase. | Empty list. |
+| No phrases matching "{text}" in this filter. / No phrases match the current filters. | Empty list after a search or filter. |
+| Phrases are not saved as unknown. | Empty list under the Unknown filter. |
+| {n} phrases / 1 phrase | Part of the restore notice, as in "Restored 2 words in 1 language, 1 phrase and …". |
+| Could not save your phrases—download a backup in Vocabulary before closing this tab. | Message when the browser refuses to store a phrase. |
+
+### Word by word (the one mode that replaced review)
+
+Placeholders from the build; none of this wording is final. The mode's name, "Word by word", is itself a placeholder; the toolbar button is still called Review.
+
+| Text | Job |
+|---|---|
+| ‹ Previous / Next › | Buttons in the definition. Tooltips "Previous word (P)", "Next word (N)". |
+| All words | Toggle in the definition. Tooltip "Also stop on known words (A)". |
+| Word by word | Screen-reader name of that row of buttons; heading in Help, the shortcut table and Settings. |
+| End of this chapter. Press again to go on to the next chapter. / Start of this chapter. Press again to go back to the previous chapter. | Shown in the definition at a chapter's edge ("section" where the app already says section). |
+| No next word in this book. / No previous word in this book. | At the book's ends. |
+| Moved to the next chapter / Moved to the previous chapter | Notice after crossing, when the chapter has no name. |
+| 1–3 mark (with Shift: and next) · Space same again · N next · P previous · I name · S sentence | Key line in the definition on desktop. |
+| Ignore this word as a person or place name (I), then go to the next word | Tooltip of "This is a name". |
+| Tab word by word · R reference · ? help | Bottom bar hint. |
+| Go through the {unknown or learning} words one by one, with their definitions (Tab) | Tooltip of the Review button. |
+| Go through the words one by one, with their definitions (Shift+Tab: move to toolbar) | Tab / Enter row in the shortcut table. |
+| Mark word as … / Mark word, then go to the next word / Mark with the same level as last time, then go to the next word / Next / previous word / Word on the line below / above / Select the whole sentence / This is a name (then the next word) / Stop on every word, or skip known words / Stop going word by word | Rows in the shortcut table. |
+| Help: section "Word by word" (a paragraph, a Touch line, a Keys line); "Press and hold" now ends "…, and go on word by word from there"; the Review entry reads "Go word by word from the first … word on screen" | Help. |
+| Stop on every word. Hint: When off, known words are skipped. Also "All words" in a definition, or the A key. | Settings switch. |
+| Go to the next word after marking. Hint: When off, the definition stays on the word you marked; Shift with a number marks and goes on. | Settings switch. |
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

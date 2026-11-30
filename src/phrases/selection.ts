@@ -7,6 +7,7 @@
 import { effect, signal } from '@preact/signals';
 import { blockOf, textRuns } from '../text/blocks';
 import { definition } from '../app/state';
+import type { SavedPhrase } from './db';
 
 /** The most words a phrase holds. */
 export const MAX_PHRASE_WORDS = 12;
@@ -30,6 +31,8 @@ export interface Phrase {
   vertical: boolean;
   /** One of its words' definitions is open from the sheet, which comes back when that closes with "Back". */
   viewing: boolean;
+  /** A saved phrase opened from the vocabulary panel: it is not tied to words on the page (`words` is empty), and the sheet shows what was saved. */
+  saved?: SavedPhrase;
 }
 
 /** The phrase whose sheet is open (or that a word's definition was opened from), or null. */
@@ -168,6 +171,21 @@ export function openPhrase(from: HTMLElement, to: HTMLElement): Phrase | null {
   }
   definition.value = null;
   markPhrase(next.words);
+  phrase.value = next;
+  return next;
+}
+
+/**
+ * Show the sheet of a saved phrase, from the vocabulary panel. It has no words
+ * on the page; the card is placed in the middle of the screen (a phone's sheet
+ * is at the bottom whatever the anchor).
+ */
+export function openSavedPhrase(row: SavedPhrase): Phrase {
+  const anchor = document.createElement('span');
+  const middle = new DOMRect(window.innerWidth / 2, window.innerHeight / 3, 0, 0);
+  const next: Phrase = { anchor, focus: anchor, words: [], limit: null, text: row.text, anchorRect: middle, vertical: false, viewing: false, saved: row };
+  definition.value = null;
+  markPhrase([]);
   phrase.value = next;
   return next;
 }

@@ -3,7 +3,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { forwardEdge, linePosition, scrollAxis } from '../src/reader/axis';
 import { highlightWords, wordSpans } from '../src/reader/highlighter';
 import { createReader, type Reader } from '../src/reader/reader';
-import { createReviewSession } from '../src/reader/review';
+import { wordOnAdjacentLine } from '../src/reader/word-stops';
 import type { Book, Section } from '../src/types';
 import type { Vocabulary } from '../src/vocab/vocabulary';
 
@@ -80,7 +80,7 @@ describe('the scroll axis', () => {
   });
 });
 
-describe('review in vertical text', () => {
+describe('the word on the next line in vertical text', () => {
   // Two columns of two words: "a b" on the right, "c d" on the left.
   const BOXES: Record<string, DOMRect> = {
     a: new DOMRect(200, 0, 20, 20),
@@ -89,22 +89,18 @@ describe('review in vertical text', () => {
     d: new DOMRect(150, 30, 20, 20),
   };
 
-  it('moves between columns with up and down, keeping the place along the column', () => {
+  it('goes to the column on the left for the next line, keeping the place along the column', () => {
     const root = document.createElement('div');
     root.innerHTML = '<p>a b c d</p>';
     highlightWords(root, 'en', () => 0);
-    for (const span of wordSpans(root)) {
-      vi.spyOn(span, 'getBoundingClientRect').mockReturnValue(BOXES[span.textContent ?? '']!);
-    }
-    const review = createReviewSession(() => true);
-    review.enter(root);
-    review.move('next');
-    expect(review.focused()?.textContent).toBe('b');
-    expect(review.move('down')).toBe('moved');
-    expect(review.focused()?.textContent).toBe('d');
-    expect(review.move('down')).toBe('end');
-    review.move('up');
-    expect(review.focused()?.textContent).toBe('b');
+    const spans = wordSpans(root);
+    for (const span of spans) vi.spyOn(span, 'getBoundingClientRect').mockReturnValue(BOXES[span.textContent ?? '']!);
+    const word = (text: string) => spans.find((s) => s.textContent === text)!;
+    const all = () => true;
+    expect(wordOnAdjacentLine(spans, word('b'), 1, true, all)).toBe(word('d'));
+    expect(wordOnAdjacentLine(spans, word('d'), 1, true, all)).toBeNull();
+    expect(wordOnAdjacentLine(spans, word('d'), -1, true, all)).toBe(word('b'));
+    expect(wordOnAdjacentLine(spans, word('a'), 1, true, (s) => s !== word('c'))).toBe(word('d'));
   });
 });
 

@@ -22,6 +22,9 @@ import { language, languageName, levels, modal, panel, showError, showNotice, sh
 import { hasDefaultName, LevelMark, levelWord } from './LevelMark';
 import { WordDetail } from './vocab/WordDetail';
 import { WordList } from './vocab/WordList';
+import { PhraseList } from './vocab/PhraseList';
+import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
+import { openSavedPhrase } from '../../phrases/selection';
 
 /** Groups rendered at first and added by each "Show more". */
 const PAGE = 300;
@@ -70,6 +73,8 @@ export function VocabPanel(): JSX.Element {
   const splitting = wordSplitting.value.count;
   const config = levels.value;
 
+  // Words or saved phrases; phrases are never counted with words.
+  const [kind, setKind] = useState<'words' | 'phrases'>('words');
   const [search, setSearch] = useState('');
   // In state.ts, so that the bottom bar's counts can open the panel filtered.
   const filter = vocabFilter.value;
@@ -186,6 +191,30 @@ export function VocabPanel(): JSX.Element {
     }
     return bookWords ? Array.from(bookWords.keys(), (word) => ({ word, level: vocabulary.level(lang, word) })) : [];
   }, [bookMode, bookWords, lang, version, pinned, names]);
+
+  // Saved phrases of this language, newest first (loaded when the panel opens).
+  const phraseVer = phrasesVersion.value;
+  useEffect(() => {
+    if (open) void phraseStore.load(lang).then(() => phrasesVersion.value++);
+  }, [open, lang]);
+  const phraseQuery = search.trim().toLowerCase();
+  const phraseMatches = (p: SavedPhrase) =>
+    !phraseQuery || [p.text, p.translation, p.sentence].some((t) => t?.toLowerCase().includes(phraseQuery));
+  const savedPhrases = useMemo(() => phraseStore.list(lang), [lang, phraseVer]);
+  const visiblePhrases = useMemo(
+    () => savedPhrases.filter((p) => (filter === 'all' || displayLevel(config, p.level) === filter) && phraseMatches(p)),
+    [savedPhrases, filter, phraseQuery, config],
+  );
+  const phraseLevelCounts = useMemo(() => {
+    const tally = new Map<Level, number>();
+    for (const p of savedPhrases) {
+      if (!phraseMatches(p)) continue;
+      const shown = displayLevel(config, p.level);
+      tally.set(shown, (tally.get(shown) ?? 0) + 1);
+    }
+    return tally;
+  }, [savedPhrases, phraseQuery, config]);
+  const showingPhrases = kind === 'phrases';
 
   const query = normalizeWord(search, lang);
   // A word stored at a level the configuration does not have is listed under the level it is shown as.
@@ -347,11 +376,25 @@ export function VocabPanel(): JSX.Element {
       {/* Search and the status filters stay at the top while the rest scrolls under them. */}
       <div class={'vocab-scroll' + (scrolled ? ' scrolled' : '')} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}>
       <div class="vocab-filters">
+        {/* Placeholder text, for the writer. */}
+        <div class="segmented vocab-level-btns vocab-kind" role="group" aria-label="Show">
+          {(['words', 'phrases'] as const).map((k) => (
+            <button
+              type="button"
+              key={k}
+              class={'vocab-kind-btn' + (kind === k ? ' active' : '')}
+              aria-pressed={kind === k}
+              onClick={() => refilter(() => setKind(k))}
+            >
+              {k === 'words' ? 'Words' : 'Phrases'}
+            </button>
+          ))}
+        </div>
         <input
           type="search"
           class="vocab-search input-full"
-          placeholder="Search words…"
-          aria-label="Search words"
+          placeholder={showingPhrases ? 'Search phrases…' : 'Search words…'}
+          aria-label={showingPhrases ? 'Search phrases' : 'Search words'}
           value={search}
           onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
         />
@@ -373,7 +416,7 @@ export function VocabPanel(): JSX.Element {
                   <LevelMark level={f.value} class="vocab-lvl-name">
                     {f.name}
                   </LevelMark>{' '}
-                  <span class="vocab-lvl-count">{formatCount(levelCounts.get(f.value) ?? 0)}</span>
+                  <span class="vocab-lvl-count">{formatCount((showingPhrases ? phraseLevelCounts : levelCounts).get(f.value) ?? 0)}</span>
                 </>
               )}
             </button>
@@ -381,7 +424,7 @@ export function VocabPanel(): JSX.Element {
         </div>
       </div>
       {/* Without a book (opened from the start screen) the row would only say so: it is left out. */}
-      {book && (
+      {book && !showingPhrases && (
       <div class="vocab-book-row">
           <label class="vocab-book-toggle">
             <input
@@ -418,7 +461,13 @@ export function VocabPanel(): JSX.Element {
       )}
       {/* A right-to-left book's words run and align right, their counts on the left. */}
       <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
-        {visible.length === 0 ? (
+        {showingPhrases ? (
+          visiblePhrases.length === 0 ? (
+            <div class="vb-empty">{phraseEmpty(savedPhrases.length, filter, phraseQuery)}</div>
+          ) : (
+            <PhraseList phrases={visiblePhrases} language={lang} onOpen={openSavedPhrase} />
+          )
+        ) : visible.length === 0 ? (
           <div class="vb-empty">{emptyMessage(bookMode, scan, words.length, filter, query, book !== null)}</div>
         ) : (
           <>
@@ -443,7 +492,7 @@ export function VocabPanel(): JSX.Element {
         )}
       </div>
       </div>
-      {(names.length > 0 || findNames) && (
+      {!showingPhrases && (names.length > 0 || findNames) && (
         <div class="vocab-names-row">
           {names.length > 0 && (
             <button type="button" class="vb-show-more vocab-names-btn" title="View or undo ignored names in Settings → Word corrections" onClick={openCorrectionSettings}>
@@ -456,15 +505,17 @@ export function VocabPanel(): JSX.Element {
       {/* The summary and the one frequent action; Back up, Import and Forget are in the header's More menu. */}
       <div class="vocab-actions">
         <div class="vocab-summary" title="Words matching your current filters">
-          {visible.length > 0 &&
+          {showingPhrases
+            ? visiblePhrases.length > 0 && `Showing ${formatCount(visiblePhrases.length)} phrase${visiblePhrases.length === 1 ? '' : 's'}`
+            : visible.length > 0 &&
             `Showing ${formatCount(visible.length)} word${visible.length === 1 ? '' : 's'}` +
               (groupCount > 0 ? ` · ${formatCount(groupCount)} group${groupCount === 1 ? '' : 's'}` : '')}
         </div>
         {/* Placeholder text, for the writer's review (story 22.1). */}
-        <button type="button" class="btn-secondary vocab-practice-btn" title="Practise your saved words with cards" onClick={() => (modal.value = 'practice')}>
+        {!showingPhrases && <button type="button" class="btn-secondary vocab-practice-btn" title="Practise your saved words with cards" onClick={() => (modal.value = 'practice')}>
           Practice
-        </button>
-        {book && (
+        </button>}
+        {book && !showingPhrases && (
           <button
             type="button"
             class="btn-secondary vocab-mark-page-btn"
@@ -654,6 +705,14 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
       Find names in this book
     </button>
   );
+}
+
+/** Why the phrase list is empty. Placeholder text, for the writer. */
+function phraseEmpty(total: number, filter: Filter, query: string): string {
+  if (total === 0) return 'No phrases saved yet. Select several words in the book and choose a status for the phrase.';
+  if (query) return `No phrases matching “${query}” in this filter.`;
+  if (filter === 0) return 'Phrases are not saved as unknown.';
+  return 'No phrases match the current filters.';
 }
 
 /** Why the list is empty. */

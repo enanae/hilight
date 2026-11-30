@@ -86,7 +86,7 @@ export class DatabaseTimeoutError extends Error {}
  * version, so that this tab does not block it in turn. `forget` drops the
  * module's promise, so the next call opens again.
  */
-function open<T>(name: string, version: number, upgrade: OpenDBCallbacks<T>['upgrade'], forget: () => void): Promise<IDBPDatabase<T>> {
+export function open<T>(name: string, version: number, upgrade: OpenDBCallbacks<T>['upgrade'], forget: () => void): Promise<IDBPDatabase<T>> {
   return new Promise((resolve, reject) => {
     let gaveUp = false;
     const giveUp = (error: Error) => () => {

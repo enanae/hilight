@@ -115,12 +115,11 @@ const CATALOG = [
   ['settings', 'settings', BOTH, 'Settings, from the top to the end, one capture per screenful.'],
   ['help', 'help', BOTH, 'Help, from the top to the end, one capture per screenful.'],
   ['word-data-question', 'word-data-question', BOTH, 'The question whether to download the Japanese word data, on opening the Japanese book.'],
-  ['review', 'review', BOTH, 'Review mode: a word in focus and the review bar.'],
-  ['review-popup', 'review-popup', BOTH, 'Review mode with the definition popup of the focused word.'],
-  ['review-buttons', 'review-buttons', ['phone'], "The review bar's buttons, cropped to the bottom bar."],
+  ['review', 'review', BOTH, 'The word-by-word mode, started from Review and moved on four words with Next: the word in focus and its definition with the moves.'],
+  ['review-marked', 'review-marked', BOTH, 'The word-by-word mode after 2 (desktop) or the Learning button (phone): the word marked, the definition still on it.'],
   ['toast-undo', 'toast-undo', BOTH, 'The undo toast after "Mark known" (the K key).'],
   ['toast-backup', 'toast-backup', BOTH, 'The backup reminder, after 200 words were changed since the last backup.'],
-  ['toast-notice', 'toast-notice', BOTH, 'A notice: review moved into the next chapter.'],
+  ['toast-notice', 'toast-notice', BOTH, 'A notice: the word-by-word mode moved into the next chapter.'],
   ['toast-error', 'toast-error', BOTH, 'An error: a file that is not an epub was chosen.'],
   ['ja-horizontal', 'ja-horizontal', BOTH, 'Japanese, read horizontally.'],
   ['ja-vertical', 'ja-vertical', BOTH, 'Japanese with vertical text on.'],
@@ -146,10 +145,10 @@ const CATALOG = [
   ['levels-settings-four', 'levels-settings-four', BOTH, 'Word levels with four levels: unknown underlined, Learning tinted, "Useful nouns" in a custom colour as coloured text, known plain.'],
   ['levels-reading', 'levels-reading', BOTH, 'Reading with those four levels, words at each of them.'],
   ['levels-popup', 'levels-popup', BOTH, 'The popup\'s status control with four levels.'],
-  ['levels-review', 'levels-review', BOTH, 'Review with four levels: the grades and the counts.'],
+  ['levels-review', 'levels-review', BOTH, 'The word-by-word mode with four levels: the level buttons and the counts.'],
   ['levels-vocab', 'levels-vocab', BOTH, 'The vocabulary panel\'s filters with four levels (chips).'],
   ['levels-six-reading', 'levels-six-reading', BOTH, 'Reading with six levels (the most): underline, tint, coloured text in several colours.'],
-  ['levels-six-review', 'levels-six-review', BOTH, 'Review with six levels: the grades and the counts on one screen.'],
+  ['levels-six-review', 'levels-six-review', BOTH, 'The word-by-word mode with six levels: the level buttons and the counts on one screen.'],
   ['levels-six-settings', 'levels-six-settings', BOTH, 'Word levels with six levels.'],
   ['levels-ja', 'levels-ja', BOTH, 'Japanese, horizontal, with six levels.'],
   ['levels-ja-vertical', 'levels-ja-vertical', BOTH, 'Japanese, vertical text, with six levels.'],
@@ -163,7 +162,7 @@ const CATALOG = [
   ['start-links', 'start-links', BOTH, "The start screen's Vocabulary and Practice links."],
   ['start-vocab', 'start-vocab', BOTH, 'The vocabulary panel opened from the start screen, no book open.'],
   ['start-practice', 'start-practice', BOTH, 'Practice opened from the start screen, no book open.'],
-  ['popup-keys', 'popup-keys', BOTH, 'The definition popup after a key for the next word (desktop: N, the next word below the screen) or the previous one (phone: P, above it): the line saying so, and on desktop the key hint.'],
+  ['popup-keys', 'popup-keys', BOTH, 'The word-by-word mode at the last word of chapter 1 after N: the line saying the chapter ends, and on desktop the key hint.'],
   ['popup-loading', 'popup-loading', BOTH, 'The definition popup while its lookup runs: grey bars in the room of a typical entry.'],
   ['popup-loading-large', 'popup-loading-large', ['phone'], "The same on a phone at the sheet's large height."],
   ['phrase-sheet', 'phrase-sheet', BOTH, 'Three words selected by sliding a finger along the line (desktop: a mouse drag): tinted on the page, and their sheet with the translation and one line per word.'],
@@ -264,7 +263,7 @@ async function waitForOpenBook(page, timeout = 30_000) {
 
 const pause = (page, ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
 
-/** Close whatever is open over the reader: menu, popup, dialog, panel, review, focus mode. */
+/** Close whatever is open over the reader: menu, popup (the word-by-word mode), dialog, panel, focus mode. */
 async function calm(page) {
   for (let i = 0; i < 4; i++) {
     const open = await page.evaluate(() => ({
@@ -272,7 +271,6 @@ async function calm(page) {
       modal: document.querySelector('.modal') !== null,
       panel: document.querySelector('#toc-panel.open, #vocab-panel.open') !== null,
       menu: document.querySelector('#overflow-menu.open') !== null,
-      review: document.querySelector('.review-controls') !== null,
     }));
     if (!Object.values(open).some(Boolean)) break;
     await page.key('Escape');
@@ -574,68 +572,19 @@ const SCENES = [
     },
   },
   {
-    // The popup's keys (popup-keys.ts). On a phone the sheet scrolls the next word up from under it, so the word stays on
-    // screen and N opens it: the phone shows P from the first word on screen instead.
+    // The word-by-word mode's keys (popup-keys.ts): N at the last word of a chapter says so before going on.
     name: 'popup-keys',
     keys: ['popup-keys'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
-      const forward = !page.mobile;
-      // The test book's chapter fits on a desktop screen: larger text until it does not (put back at the end).
-      let larger = 0;
-      const fits = () => page.evaluate(() => window.__e2e.scroller().scrollHeight <= window.__e2e.scroller().clientHeight + 40);
-      if (await fits()) {
-        await page.clickButton('Text', { within: '.reader-toolbar' });
-        await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet open' });
-        while (larger < 5 && (await fits())) {
-          await page.clickButton('Larger text', { within: '#text-sheet' });
-          larger++;
-          await pause(page, 200);
-        }
-        await page.key('Escape');
-        await page.waitFor(() => !document.querySelector('#text-sheet.open'), { message: 'the Text sheet closed' });
-      }
-      // A line at the screen's bottom edge (the first line below it), or for P a line of the chapter's middle at its top
-      // edge: the line beyond it is then wholly off screen.
-      await page.evaluate((fwd) => {
-        const h = window.__e2e;
-        const words = h.words();
-        const below = words.find((w) => !h.inView(w, true) && w.getBoundingClientRect().top > h.scroller().getBoundingClientRect().top);
-        (fwd ? below : words[Math.floor(words.length / 2)])?.scrollIntoView({ block: fwd ? 'end' : 'start' });
-      }, forward);
-      await pause(page, 300);
-      const target = await page.evaluate((fwd) => {
-        const h = window.__e2e;
-        const words = h.words();
-        const eligible = (s) => s.dataset.name === undefined && s.dataset.grammar === undefined && s.dataset.level !== '2';
-        const beside = (i) => {
-          for (let j = i + (fwd ? 1 : -1); j >= 0 && j < words.length; j += fwd ? 1 : -1) if (eligible(words[j])) return words[j];
-          return null;
-        };
-        const order = words.map((_, i) => i);
-        if (fwd) order.reverse();
-        const at = order.find((i) => eligible(words[i]) && h.inView(words[i]) && beside(i) && !h.inView(beside(i), true));
-        if (at === undefined) {
-          const s = h.scroller();
-          return { debug: `${s.scrollTop}/${s.scrollHeight}/${s.clientHeight}, ${words.filter((w) => h.inView(w)).length} of ${words.length} in view, ${words.filter(eligible).length} eligible` };
-        }
-        return { text: words[at].textContent, nth: h.words(words[at].textContent).indexOf(words[at]) };
-      }, forward);
-      if (target.debug) return ctx.skip('popup-keys', `no word on screen with the ${forward ? 'next' : 'previous'} word off screen (${target.debug})`);
-      const rect = await page.wordRect(target.text, target.nth);
-      await page.longPress(rect.x, rect.y);
-      await page.waitFor(() => window.__e2e.popup() !== null, { message: `the popup for "${target.text}"` });
+      await ctx.chapterTop();
+      const last = await lastWordOfChapter(page);
       await waitForLookup(page);
-      await page.key(forward ? 'n' : 'p');
-      await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-step'), { message: 'the line about the word off screen' });
+      await page.key('n');
+      await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-step'), { message: 'the line about the end of the chapter' });
       await settle(page);
-      await ctx.capture('popup-keys', { note: `"${target.text}", then ${forward ? 'N' : 'P'}${larger ? `; text ${larger} steps larger` : ''}` });
+      await ctx.capture('popup-keys', { note: `"${last.text}", then N` });
       await closePopup(page);
-      if (larger) {
-        await page.clickButton('Text', { within: '.reader-toolbar' });
-        for (let i = 0; i < larger; i++) await page.clickButton('Smaller text', { within: '#text-sheet' });
-        await page.key('Escape');
-      }
     },
   },
   {
@@ -744,7 +693,7 @@ const SCENES = [
   },
   {
     name: 'review',
-    keys: ['review', 'review-popup', 'review-buttons'],
+    keys: ['review', 'review-marked'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await ctx.chapterTop();
@@ -753,20 +702,20 @@ const SCENES = [
         s.scrollTop = (s.scrollHeight - s.clientHeight) * 0.2;
       });
       await page.clickButton('Review', { within: '.reader-toolbar' });
-      await page.waitFor(() => window.__e2e.root().querySelector('.hl-focused'), { message: 'a focused word' });
-      // A few words on, so that the focus ring is inside the text rather than on its first word.
-      for (let i = 0; i < 4; i++) await page.clickButton('Next', { within: '.review-controls', partial: true });
-      await ctx.capture('review');
-      if (family(ctx.size) === 'phone') {
-        const clip = await page.evaluate(() => window.__e2e.rect(document.querySelector('#bottom-bar')));
-        await ctx.capture('review-buttons', { clip: { x: 0, y: clip.top, width: ctx.width, height: clip.height } });
+      await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-moves'), { message: 'the word-by-word mode on' });
+      // A few words on, so that the word in focus is inside the text rather than its first word.
+      for (let i = 0; i < 4; i++) {
+        await page.clickButton('Next', { within: '.hl-popup-moves', partial: true });
+        await pause(page, 150);
       }
-      await page.clickButton('Definition', { within: '.review-controls' });
-      await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the popup in review' });
       await waitForLookup(page);
-      await ctx.capture('review-popup');
+      await settle(page);
+      await ctx.capture('review');
+      if (family(ctx.size) === 'phone') await page.clickButton('Learning', { within: '.hl-popup-status', partial: true });
+      else await page.key('2');
+      await pause(page, 200);
+      await ctx.capture('review-marked');
       await closePopup(page);
-      await page.clickButton('Exit review', { within: '#bottom-bar' });
     },
   },
   {
@@ -792,26 +741,18 @@ const SCENES = [
       await ctx.capture('toast-error');
       await page.waitFor(() => !document.querySelector('.error-toast'), { timeout: 8000, message: 'the error toast gone' });
 
-      // Review to the end of the chapter: the step into the next one is said by a notice.
-      await page.evaluate(() => {
-        const s = window.__e2e.scroller();
-        s.scrollTop = s.scrollHeight;
-      });
-      await pause(page, 300);
-      await page.clickButton('Review', { within: '.reader-toolbar' });
-      await page.waitFor(() => window.__e2e.root().querySelector('.hl-focused'), { message: 'a focused word' });
-      let crossed = false;
-      for (let i = 0; i < 120 && !crossed; i++) {
-        await page.key('ArrowDown');
-        crossed = await page.evaluate(() => document.querySelector('.notice-toast') !== null);
-      }
+      // The word-by-word mode past the end of the chapter: the step into the next one is said by a notice.
+      await lastWordOfChapter(page);
+      await page.key('n');
+      await page.key('n');
+      const crossed = await page.waitFor(() => document.querySelector('.notice-toast') !== null, { timeout: 5000, message: 'the notice' }).catch(() => false);
       if (!crossed) {
-        ctx.skip('toast-notice', 'review did not reach the next chapter within 120 moves');
+        ctx.skip('toast-notice', 'the word-by-word mode did not reach the next chapter');
       } else {
         await page.waitFor(() => !window.__e2e.busy(), { message: 'the next chapter shown' });
         await ctx.capture('toast-notice', { note: await page.evaluate(() => `"${document.querySelector('.notice-toast').textContent}"`) });
       }
-      await page.clickButton('Exit review', { within: '#bottom-bar' });
+      await closePopup(page);
     },
   },
   {
@@ -1362,14 +1303,33 @@ async function wordLevelsSection(page) {
   await pause(page, 200);
 }
 
-/** Review a few words in, captured. */
+/** The word-by-word mode a few words in, captured. */
 async function reviewCapture(page, ctx, key) {
   await ctx.chapterTop();
   await page.clickButton('Review', { within: '.reader-toolbar' });
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-focused'), { message: 'a focused word' });
-  for (let i = 0; i < 3; i++) await page.clickButton('Next', { within: '.review-controls', partial: true });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-moves'), { message: 'the word-by-word mode on' });
+  for (let i = 0; i < 3; i++) {
+    await page.clickButton('Next', { within: '.hl-popup-moves', partial: true });
+    await pause(page, 150);
+  }
+  await settle(page);
   await ctx.capture(key);
-  await page.clickButton('Exit review', { within: '#bottom-bar' });
+  await closePopup(page);
+}
+
+/** Long press the last word of the shown chapter that the word-by-word mode stops at, and wait for its definition. */
+async function lastWordOfChapter(page) {
+  const last = await page.evaluate(() => {
+    const words = window.__e2e.words();
+    const span = words.filter((s) => s.dataset.name === undefined && s.dataset.grammar === undefined && s.dataset.level !== '2').at(-1);
+    span.scrollIntoView({ block: 'center' });
+    return { text: span.textContent, nth: window.__e2e.words(span.textContent).indexOf(span) };
+  });
+  await pause(page, 300);
+  const rect = await page.wordRect(last.text, last.nth);
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: `the popup for "${last.text}"` });
+  return last;
 }
 
 // ─── The run ───────────────────────────────────────────────────────────

@@ -42,7 +42,7 @@ describe('the backup reminder', () => {
     expect(toast()?.message).toBe('450 words changed since your last backup.');
   });
 
-  it('waits while a dialog is open or review runs, and comes when that is over', () => {
+  it('waits while a dialog is open or the word-by-word mode is on, and comes when that is over', () => {
     busy = true;
     countChanges(300, isBusy, backUp);
     expect(toast()).toBeNull();

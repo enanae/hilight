@@ -164,7 +164,7 @@ input[type='range'] {
 }
 
 /* === Word marks outside the book ===
-   The marks of book-words.css on interface text: the review grades, the
+   The marks of book-words.css on interface text: the level buttons, the
    counts, the vocabulary badges, Settings and the start screen's example.
    A .level-mark with data-level wears that level's mark, from the same
    generated rules as the book's words (src/levels/marks.ts); an element
@@ -1680,7 +1680,7 @@ label.setting-label {
 
 /* === Key chips ===
    A key or a short piece of code, wherever it appears: the bottom bar's
-   hints, the review keys, Help's shortcuts, a settings hint. 12 px. */
+   hints, the popup's keys, Help's shortcuts, a settings hint. 12 px. */
 kbd,
 .hint code {
   display: inline-block;
@@ -1699,7 +1699,7 @@ kbd,
   white-space: nowrap;
 }
 
-/* === Combined Bottom Bar (stats + hints/review) === */
+/* === Combined Bottom Bar (stats + hints) === */
 .bottom-bar {
   display: flex;
   align-items: center;
@@ -1741,7 +1741,6 @@ kbd,
   white-space: pre;
 }
 
-/* Also during review on screens under 1440 px, where the review controls and their key hints need the row. */
 @media (max-width: 479px) {
   .stat-name {
     position: absolute;
@@ -1757,17 +1756,6 @@ kbd,
 }
 
 @media (max-width: 1439px) {
-  .review-active .stat-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
-  }
 }
 
 /* Below 360 px the saved count gives its room to the chapter's name. */
@@ -1818,14 +1806,6 @@ kbd,
     height: var(--target-min);
   }
 
-  /* In review the counts' row is 44 px tall (the exit button's), with the grades right under it: the area keeps to the row. */
-  .review-active .stat-btn::after,
-  .review-active .bottom-bar-position::after {
-    bottom: auto;
-    top: 50%;
-    transform: translateY(-50%);
-  }
-
   /* The bar lets the areas reach over its upper edge; it still clips sideways. */
   .bottom-bar.visible {
     overflow: clip visible;
@@ -1866,106 +1846,10 @@ kbd,
   white-space: pre;
 }
 
-.bottom-bar-review {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-}
-
-.review-bar-keys {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* A quiet cross (.btn-quiet) at the end of the counts row, square, its icon level with the bar's edge. */
-.review-exit-btn {
-  flex-shrink: 0;
-  width: var(--target-min);
-  height: var(--target-min);
-  margin-inline-end: calc(-1 * var(--space-4));
-  padding: 0;
-  color: var(--text-muted);
-}
-
-@media (hover: hover) {
-  .review-exit-btn:hover {
-    color: var(--text);
-  }
-}
-
-/* "All words" (the A key), before the cross: quiet and muted while off; boxed, as the focused word's grade is, while on. */
-.review-filter-btn {
-  flex-shrink: 0;
-  padding: 0 var(--space-4);
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-}
-
-.review-filter-btn[aria-pressed='true'] {
-  color: var(--text);
-  box-shadow: inset 0 0 0 2px var(--border-control);
-}
-
-/* Visual indicator when review mode is active */
-.bottom-bar.review-active {
-  border-top-color: var(--accent);
-}
-
-/* The review controls are taller than the stats, and sit in the flow below the text, so the focused word is never covered. */
-.bottom-bar.visible.review-active {
-  max-height: none;
-  flex-wrap: wrap;
-  transition: none;
-}
-
-/* Grades, then moves: one row on a wide screen, two on a phone (below). */
-.review-controls {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  flex-shrink: 0;
-}
-
-/* The grades: one segmented control (.segmented), whose labels wear their words' marks. */
-.review-grades {
-  display: flex;
-}
-
-/* The word's status (StatusChoice: the focused word's grade in review, the status in the popup): boxed, not filled,
+/* The word's status (StatusChoice: the status in the popup): boxed, not filled,
    since choosing a status is an action on the word and not a filter that stays. */
 .status-choice > .current {
   box-shadow: inset 0 0 0 2px var(--border-control);
-}
-
-/* The hints give up "Space repeat grade" rather than being cut short. */
-@media (max-width: 1439px) {
-  .review-key-space {
-    display: none;
-  }
-}
-
-.review-moves {
-  display: flex;
-  gap: var(--space-4);
-}
-
-.review-btn {
-  white-space: nowrap;
-}
-
-.review-key-hints {
-  color: var(--text-muted);
-}
-
-@media (pointer: coarse) {
-  .review-key-hints {
-    display: none;
-  }
 }
 
 /* === Help Modal === */
@@ -2579,7 +2463,24 @@ kbd,
   min-height: var(--target-min);
   padding: 0 var(--space-3);
 }
-/* After N, P, an arrow or Shift with a digit (popup-keys.ts): where the next word is, or that there is none. */
+/* The word-by-word mode's moves (word-mode.ts): Previous and Next at the ends, "All words" between them. */
+.hl-popup-moves {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+/* "All words" is a quiet toggle (filled while on, as the button kinds say), smaller than the moves beside it. */
+.hl-popup-all {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.hl-popup-all[aria-pressed='true'] {
+  color: var(--text);
+}
+/* At the edge of a chapter or the book (word-mode.ts). */
 .hl-popup-step {
   margin: var(--space-4) 0 0;
   font-size: var(--text-md);
@@ -2624,7 +2525,7 @@ kbd,
 /* === Focus Mode === */
 .app.focus-mode .app-header,
 .app.focus-mode .reader-toolbar,
-.app.focus-mode .bottom-bar:not(.review-active) {
+.app.focus-mode .bottom-bar {
   max-height: 0 !important;
   padding: 0 !important;
   border: none !important;
@@ -2762,9 +2663,8 @@ kbd,
     width: 220px;
   }
 
-  /* Keyboard hints are useless on touch devices. The review controls stay, on their own rows. */
-  .bottom-bar-hints,
-  .review-key-hints {
+  /* Keyboard hints are useless on touch devices. */
+  .bottom-bar-hints {
     display: none !important;
   }
   .bottom-bar-stats {
@@ -2773,40 +2673,6 @@ kbd,
   .bottom-bar {
     gap: var(--space-4);
   }
-  /* Two rows under the counts: the grades, then the moves. */
-  .bottom-bar-review {
-    order: 3;
-    flex: 1 1 100%;
-  }
-  .review-controls {
-    flex: 1;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-4);
-  }
-  .review-grades > .review-grade {
-    padding: 0 var(--space-2);
-  }
-  .review-moves {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .review-btn {
-    padding: 0 var(--space-2);
-  }
-  /* The counts row in review holds the exit button: no extra room above it. */
-  .bottom-bar.visible.review-active {
-    padding-top: 0;
-    row-gap: var(--space-2);
-  }
-  /* The position takes what the counts and the cross leave, so the cross never wraps onto a row of its own. */
-  .review-active .bottom-bar-position {
-    flex: 1 1 0;
-  }
-  .review-active .position-label {
-    max-width: 40vw;
-  }
-
   /* 16 px at both ends, the same as the text's margins. */
   .bottom-bar.visible {
     padding: var(--space-3) var(--space-6);
@@ -3315,7 +3181,7 @@ kbd,
 }
 
 /* === More than three levels ===
-   The status control (review, the popup) wraps into rows of three on a
+   The status control (the popup) wraps into rows of three on a
    phone, its rows divided as its segments are. */
 @media (max-width: 600px) {
   .status-choice.status-choice-many {
@@ -3423,4 +3289,61 @@ kbd,
   text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* === Saved phrases (PhraseSheet.tsx, vocab/PhraseList.tsx) === */
+.phrase-sentence {
+  margin: var(--space-4) 0 0;
+  color: var(--text-muted);
+  font-style: italic;
+}
+.vocab-kind {
+  display: flex;
+  margin-bottom: var(--space-3);
+}
+.vocab-kind > button {
+  flex: 1;
+  min-height: var(--target-min);
+}
+.vb-phrase-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-3) calc(var(--space-4) + 8px);
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.vb-phrase-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+}
+.vb-phrase-text {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.vb-phrase-translation {
+  color: var(--text);
+}
+.vb-phrase-sentence {
+  color: var(--text-muted);
+  font-size: var(--text-md);
+  overflow-wrap: anywhere;
+}
+
+/* The line after a phrase is saved: the message and its Undo on one row. */
+.phrase-undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
 }

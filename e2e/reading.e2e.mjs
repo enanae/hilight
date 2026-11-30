@@ -1,6 +1,7 @@
 /**
  * Reading on a phone (375 × 812): opening a book, taps, long presses,
- * mark known, review, contents, paging and names, with the Spanish book.
+ * mark known, contents, paging and names, with the Spanish book (the
+ * word-by-word mode is in wordmode.e2e.mjs).
  */
 import assert from 'node:assert/strict';
 import { ONLY_IN_CHAPTER_THREE, ONLY_IN_CHAPTER_TWO } from './fixtures/books.mjs';
@@ -129,7 +130,18 @@ export async function longPressShowsDefinition(ctx) {
   assert.ok(state.sheet, 'on a phone the popup is a sheet at the bottom');
   await expectPopupClear(page);
 
-  // A press outside the popup closes it; landing on a word, it does not change that word.
+  // A tap on another word moves the word-by-word mode there, without changing the word's level.
+  const other = await page.evaluate(() => {
+    const h = window.__e2e;
+    const p = h.popup().getBoundingClientRect();
+    const span = h.words().find((s) => h.inView(s) && s.textContent !== 'casa' && s.dataset.name === undefined && (s.getBoundingClientRect().bottom < p.top - 20));
+    return span ? { ...h.rect(span), index: h.words().indexOf(span), level: span.dataset.level, text: span.textContent } : null;
+  });
+  await page.click(other.x, other.y);
+  await page.waitFor((t) => window.__e2e.popup()?.getAttribute('aria-label') === `Definition of ${t.toLowerCase()}` || window.__e2e.popup()?.getAttribute('aria-label')?.includes(t), { message: 'the tap moved the popup to the other word' }, other.text);
+  assert.equal(await page.evaluate((i) => window.__e2e.words()[i].dataset.level, other.index), other.level, 'the tap that moved the popup did not change the word');
+
+  // A tap on the page outside the popup and outside any word closes it.
   const outside = await page.tapOutsidePopup();
   await page.evaluate(() => new Promise((r) => setTimeout(r, 200)));
   assert.equal(await page.evaluate((i) => window.__e2e.words()[i].dataset.level, outside.index), outside.level, 'the tap that closed the popup did not change the word under it');
@@ -245,60 +257,6 @@ export async function markKnownMarksOnlyTheChapterOnScreen(ctx) {
   await page.clickButton('Undo', { within: '.toast-area' });
   await page.waitFor(() => window.__e2e.levelsOf('abrigo')[0] === '0', { message: 'Undo applied' });
   assert.deepEqual(await snapshot(), before, 'Undo restores every level');
-}
-
-export async function reviewKeepsTheFocusedWordInView(ctx) {
-  const page = await spanishBook(ctx);
-  await page.clickButton('Review', { within: '.reader-toolbar' });
-  const first = await page.waitFor(() => {
-    const f = window.__e2e.root().querySelector('.hl-focused');
-    return f ? { text: f.textContent, inView: window.__e2e.inView(f) } : null;
-  }, { message: 'a focused word' });
-  assert.ok(first.inView, 'review starts at a word on screen');
-  const firstVisible = await page.evaluate(() => window.__e2e.firstVisible().textContent);
-  assert.equal(first.text, firstVisible, 'review starts at the first word on screen');
-
-  const focused = () =>
-    page.evaluate(() => {
-      const h = window.__e2e;
-      const f = h.root().querySelector('.hl-focused');
-      return f ? { index: h.words().indexOf(f), level: f.dataset.level, inView: h.inView(f), text: f.textContent } : null;
-    });
-  // A grade button grades and moves on.
-  let current = await focused();
-  await page.clickButton('Known', { within: '.review-controls', partial: true });
-  await page.waitFor((i) => {
-    const f = window.__e2e.root().querySelector('.hl-focused');
-    return f && window.__e2e.words().indexOf(f) !== i;
-  }, { message: 'the focus moved after grading' }, current.index);
-  const graded = await page.evaluate((i) => window.__e2e.words()[i].dataset.level, current.index);
-  assert.equal(graded, '2', 'the grade button set the word to known');
-
-  // Through the next screens: the focused word stays inside the reader after each move.
-  const outside = [];
-  let scrolled = false;
-  const startTop = await page.evaluate(() => window.__e2e.scroller().scrollTop);
-  for (let i = 0; i < 70; i++) {
-    current = await focused();
-    if (!current.inView) outside.push(`${current.text} (#${current.index}) after ${i} moves`);
-    await page.clickButton(i % 5 === 0 ? 'Learning' : 'Next', { within: '.review-controls', partial: true, timeout: 2000 });
-    await page.waitFor((j) => {
-      const f = window.__e2e.root().querySelector('.hl-focused');
-      return f && window.__e2e.words().indexOf(f) !== j;
-    }, { message: 'the focus moved' }, current.index);
-  }
-  scrolled = (await page.evaluate(() => window.__e2e.scroller().scrollTop)) > startTop;
-  assert.deepEqual(outside, [], 'the focused word is inside the reader after every move');
-  assert.ok(scrolled, 'review scrolled the text along');
-
-  await page.clickButton('Exit review', { within: '#bottom-bar' });
-  const bar = await page.waitFor(() => {
-    const b = document.querySelector('#bottom-bar');
-    return !b.classList.contains('review-active') && document.querySelector('.review-controls') === null
-      ? { hints: window.__e2e.visible(b.querySelector('.bottom-bar-hints')), focused: window.__e2e.root().querySelectorAll('.hl-focused').length }
-      : null;
-  }, { message: 'the review bar gone' });
-  assert.equal(bar.focused, 0, 'no word is focused after leaving');
 }
 
 export async function contentsGoesToTheSecondChapterOfAFile(ctx) {

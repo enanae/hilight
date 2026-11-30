@@ -5,6 +5,7 @@ import { FONT_SIZE, fontSize, justify, language, lineSpacing, markUnknown, theme
 import { fetchAheadSetting } from '../src/dictionary/settings';
 import { putLemmas } from '../src/vocab/db';
 import { vocabulary } from '../src/vocab/vocabulary';
+import { phraseStore, type SavedPhrase } from '../src/phrases/store';
 
 const CORRECTIONS = {
   es: { joins: ['casa blanca'], splits: [], forms: [{ printed: 'casas', form: 'casa' }], names: ['Albus'] },
@@ -236,7 +237,7 @@ describe('a file that is not a backup', () => {
 
 describe('describeRestore', () => {
   it('names only what the backup held', () => {
-    const base = { kind: 'backup', words: 0, languages: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false } as const;
+    const base = { kind: 'backup', words: 0, languages: 0, phrases: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false } as const;
     expect(describeRestore({ ...base, words: 1240, languages: 3, corrections: 14, settings: 2 })).toBe(
       'Restored 1,240 words in 3 languages, 14 corrections and your settings.',
     );
@@ -408,5 +409,48 @@ describe('custom dictionary addresses in a backup', () => {
     expect(describeRestore({ ...summary, reload: true })).toBe(
       'Restored your settings. Reload the page to apply settings. Custom dictionary links were skipped—set them in Settings.',
     );
+  });
+});
+
+
+const PHRASE: SavedPhrase = {
+  language: 'es', id: 'no mostraba señales', text: 'no mostraba señales', words: ['no', 'mostraba', 'señales'],
+  translation: 'showed no signs', sentence: 'No mostraba señales.', book: 'Libro', level: 1, saved: '2026-11-29T10:00:00.000Z',
+};
+
+describe('phrases in a backup', () => {
+  beforeEach(async () => {
+    await phraseStore.load('es');
+    for (const p of phraseStore.list('es')) await phraseStore.remove('es', p.id);
+  });
+
+  it('make the round trip, and a word\'s status is not touched', async () => {
+    await phraseStore.put({ ...PHRASE });
+    await vocabulary.set('es', [{ word: 'mostraba', level: 2 }]);
+    const file = JSON.parse(JSON.stringify(await makeBackup()));
+    expect(file.phrases).toEqual([PHRASE]);
+
+    await phraseStore.remove('es', PHRASE.id);
+    const summary = await restoreBackup(file);
+    expect(summary.phrases).toBe(1);
+    expect(describeRestore(summary)).toContain('1 phrase');
+    expect(phraseStore.get('es', PHRASE.id)).toEqual(PHRASE);
+    expect(await saved('es')).toEqual({ mostraba: 2 });
+  });
+
+  it('merge: other saved phrases stay, a restored one replaces the same phrase', async () => {
+    await phraseStore.put({ ...PHRASE, level: 1 });
+    await phraseStore.put({ ...PHRASE, id: 'casa blanca', text: 'casa blanca', words: ['casa', 'blanca'] });
+    await restoreBackup({ app: 'hilight', backup: 1, created: '', words: [], phrases: [{ ...PHRASE, level: 2 }], settings: {} });
+    expect(phraseStore.get('es', PHRASE.id)?.level).toBe(2);
+    expect(phraseStore.get('es', 'casa blanca')).toBeDefined();
+  });
+
+  it('are absent from a backup made before phrases existed, which still restores', async () => {
+    await phraseStore.put({ ...PHRASE });
+    const summary = await restoreBackup({ app: 'hilight', backup: 1, created: '2026-11-20T00:00:00Z', words: [{ language: 'es', word: 'casa', level: 1 }], settings: {} });
+    expect(summary).toMatchObject({ kind: 'backup', words: 1, phrases: 0 });
+    expect(phraseStore.list('es')).toHaveLength(1);
+    expect(describeRestore(summary)).not.toContain('phrase');
   });
 });

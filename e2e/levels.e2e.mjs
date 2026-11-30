@@ -2,7 +2,7 @@
  * The reader's own word levels, set through Settings → Word levels on a
  * phone: a fourth level in coloured text with a custom colour. Taps go
  * through every level, each level's mark differs on the page, marks take no
- * room, the popup and review name the levels, and the counts fit one line.
+ * room, the popup names the levels and the digits mark with them, and the counts fit one line.
  */
 import assert from 'node:assert/strict';
 import { assertNoMovement, layoutsByState } from './marks.e2e.mjs';
@@ -134,14 +134,12 @@ export async function levelsSetInSettingsCycleAndShow(ctx) {
   await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '3', { message: 'the word at Useful nouns' }, word);
   await page.clickButton('Close definition', { within: '.hl-popup' });
 
-  // Review's grades name the levels; the digit 3 grades with the third.
+  // From Review (the word-by-word mode), the digit 3 marks with the third level.
   await page.clickButton('Review', { within: '.reader-toolbar' });
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-focused'), { message: 'a focused word' });
-  const grades = await page.evaluate(() => [...document.querySelectorAll('.review-grades button')].map((b) => b.textContent));
-  assert.deepEqual(grades, ['Unknown', 'Learning', 'Useful nouns', 'Known'], 'review grades with every level');
-  const focused = await page.evaluate(() => window.__e2e.root().querySelector('.hl-focused').dataset.word);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-pressed') && window.__e2e.popup(), { message: 'a word in focus' });
+  const focused = await page.evaluate(() => window.__e2e.root().querySelector('.hl-pressed').dataset.word);
   await page.key('3');
-  await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '3', { message: 'graded with 3' }, focused);
+  await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '3', { message: 'marked with 3' }, focused);
 }
 
 export async function marksTakeNoRoomWithFourLevels(ctx) {

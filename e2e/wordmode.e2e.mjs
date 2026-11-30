@@ -1,0 +1,257 @@
+/**
+ * The word-by-word mode (src/app/word-mode.ts, popup-keys.ts): one word in
+ * focus with its definition open, started from a long press or the Review
+ * button, ended only by Escape, the close button or a tap outside a word.
+ * Desktop size unless a test says phone.
+ */
+import assert from 'node:assert/strict';
+
+const DESKTOP = { width: 1000, height: 700, mobile: false };
+
+export const knownDefects = {};
+
+async function openBook(ctx, path, size = DESKTOP, before = null) {
+  const page = await ctx.newPage(size);
+  await page.goto(ctx.appUrl);
+  if (before) {
+    await page.evaluate(before);
+    await page.reload();
+  }
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(path);
+  return page;
+}
+
+/** The word in focus: its index among the word spans, text, level, box, and the popup's label and step line. */
+function focus(page) {
+  return page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words();
+    const index = words.findIndex((s) => s.classList.contains('hl-pressed'));
+    const span = words[index];
+    const popup = h.popup();
+    return {
+      index,
+      text: span?.textContent ?? null,
+      level: span?.dataset.level ?? null,
+      name: span ? span.dataset.name !== undefined : false,
+      rect: span ? h.rect(span) : null,
+      open: popup !== null,
+      label: popup?.getAttribute('aria-label') ?? null,
+      step: popup?.querySelector('.hl-popup-step')?.textContent ?? null,
+    };
+  });
+}
+
+/** Wait until the word in focus is another than `index` (and the popup is open); returns it. */
+async function movedFrom(page, index, message) {
+  await page.waitFor((i) => {
+    const words = window.__e2e.words();
+    const at = words.findIndex((s) => s.classList.contains('hl-pressed'));
+    return at >= 0 && at !== i && window.__e2e.popup() !== null;
+  }, { message }, index);
+  return focus(page);
+}
+
+/** Long press a word (scrolled into the middle first) and wait for its definition. */
+async function define(page, text, nth = 0) {
+  const rect = await page.wordRect(text, nth, { scroll: true });
+  assert.ok(rect, `the word ${text}`);
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor((t) => window.__e2e.words().some((s) => s.classList.contains('hl-pressed') && s.textContent === t) && window.__e2e.popup() !== null, { message: `the definition of ${text}` }, text);
+  return focus(page);
+}
+
+/** The owner's case: "This is a name" in the mode leaves it on and moves to the next word; the I key does the same. */
+export async function nameKeepsTheModeOnAndMovesOn(ctx) {
+  const page = await openBook(ctx, ctx.books.spanish);
+  const marta = await define(page, 'Marta');
+  await page.key('i');
+  const after = await movedFrom(page, marta.index, 'I moved on from Marta');
+  assert.ok(after.index > marta.index, `the next word after Marta (${after.text})`);
+  assert.ok(after.open, 'the mode is still on');
+  assert.equal(await page.evaluate(() => window.__e2e.words('Marta')[0].dataset.name), '', 'Marta is a name now');
+
+  // Tomás may lie under the card: the mode is ended first, then started again on him.
+  await page.key('Escape');
+  const tomas = await define(page, 'Tomás');
+  await page.clickButton('This is a name', { within: '.hl-popup' });
+  const next = await movedFrom(page, tomas.index, 'the button moved on from Tomás');
+  assert.ok(next.index > tomas.index && next.open, `the mode moved to ${next.text} and stays on`);
+}
+
+/** A digit marks and stays; Shift with a digit marks and moves; Space gives the last level again and moves. Started from the Review button. */
+export async function digitsMarkAndStayShiftAndSpaceMove(ctx) {
+  const page = await openBook(ctx, ctx.books.spanish);
+  await page.clickButton('Review', { within: '.reader-toolbar' });
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'Review opened a definition' });
+  const first = await focus(page);
+  const firstVisible = await page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible()));
+  assert.equal(first.index, firstVisible, 'Review starts at the first word on screen (none is known yet)');
+
+  await page.key('2');
+  await page.waitFor((i) => window.__e2e.words()[i].dataset.level === '1', { message: '2 made the word learning' }, first.index);
+  const stayed = await focus(page);
+  assert.equal(stayed.index, first.index, 'a digit stays on the word');
+  assert.ok(stayed.open);
+
+  await page.key('3', { shift: true });
+  await page.waitFor((i) => window.__e2e.words()[i].dataset.level === '2', { message: 'Shift+3 made the word known' }, first.index);
+  const second = await movedFrom(page, first.index, 'Shift+3 moved on');
+  assert.ok(second.index > first.index);
+
+  await page.key(' ');
+  await page.waitFor((i) => window.__e2e.words()[i].dataset.level === '2', { message: 'Space gave the last level (known)' }, second.index);
+  const third = await movedFrom(page, second.index, 'Space moved on');
+  assert.ok(third.index > second.index);
+
+  // Another key leaves the mode on; Escape ends it.
+  await page.key('k');
+  assert.ok((await focus(page)).open, 'K does nothing while the mode is on');
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'Escape ended the mode' });
+}
+
+/** Up / down and along the line in horizontal text. */
+export async function arrowsInHorizontalText(ctx) {
+  const page = await openBook(ctx, ctx.books.spanish);
+  const casa = await define(page, 'casa');
+  await page.key('ArrowRight');
+  const right = await movedFrom(page, casa.index, 'right arrow');
+  assert.ok(right.index > casa.index, 'right goes forward');
+  await page.key('ArrowLeft');
+  const left = await movedFrom(page, right.index, 'left arrow');
+  assert.equal(left.index, casa.index, 'left comes back');
+  await page.key('ArrowDown');
+  const down = await movedFrom(page, left.index, 'down arrow');
+  assert.ok(down.rect.top > left.rect.bottom - 2, `down goes to a lower line (${left.rect.top} → ${down.rect.top})`);
+  await page.key('ArrowUp');
+  const up = await movedFrom(page, down.index, 'up arrow');
+  assert.ok(Math.abs(up.rect.top - left.rect.top) < 4, 'up comes back to the first line');
+}
+
+/** In right-to-left text the left arrow goes forward. */
+export async function arrowsInRightToLeftText(ctx) {
+  const page = await openBook(ctx, ctx.books.arabic);
+  const start = await page.evaluate(() => {
+    const h = window.__e2e;
+    return h.words().filter((s) => h.inView(s))[3].textContent;
+  });
+  const from = await define(page, start);
+  await page.key('ArrowLeft');
+  const left = await movedFrom(page, from.index, 'left arrow');
+  assert.ok(left.index > from.index, 'left goes forward in right-to-left text');
+  await page.key('ArrowRight');
+  const right = await movedFrom(page, left.index, 'right arrow');
+  assert.ok(right.index < left.index, 'right goes back');
+  await page.key('ArrowDown');
+  const down = await movedFrom(page, right.index, 'down arrow');
+  assert.ok(down.rect.top > right.rect.bottom - 2, 'down goes to the next line');
+  await page.key('ArrowUp');
+  const up = await movedFrom(page, down.index, 'up arrow');
+  assert.ok(up.rect.top < down.rect.top - 2, 'up goes back a line');
+}
+
+/** In vertical text down and up go along the column, left to the next column and right to the one before. */
+export async function arrowsInVerticalText(ctx) {
+  const page = await openBook(ctx, ctx.books.japanese, DESKTOP, () => {
+    localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' }));
+    localStorage.setItem('hilight-vertical', 'book');
+  });
+  const vertical = await page.waitFor(() => getComputedStyle(window.__e2e.scroller()).writingMode, { message: 'the writing mode' });
+  assert.equal(vertical, 'vertical-rl');
+  const start = await page.evaluate(() => {
+    const h = window.__e2e;
+    return h.words().filter((s) => h.inView(s))[2].textContent;
+  });
+  const from = await define(page, start);
+  await page.key('ArrowDown');
+  const down = await movedFrom(page, from.index, 'down arrow');
+  assert.ok(down.index > from.index, 'down goes forward along the column');
+  await page.key('ArrowUp');
+  const up = await movedFrom(page, down.index, 'up arrow');
+  assert.ok(up.index < down.index, 'up goes back');
+  await page.key('ArrowLeft');
+  const left = await movedFrom(page, up.index, 'left arrow');
+  assert.ok(left.rect.x < up.rect.x - 2, `left goes to the next column, on the left (${up.rect.x} → ${left.rect.x})`);
+  await page.key('ArrowRight');
+  const right = await movedFrom(page, left.index, 'right arrow');
+  assert.ok(right.rect.x > left.rect.x + 2, 'right goes back a column');
+}
+
+/** At the end of a chapter the popup says so; one more press goes on into the next chapter. */
+export async function crossingAChapterNeedsOneMorePress(ctx) {
+  const page = await openBook(ctx, ctx.books.spanish);
+  // The last word of chapter 1 (the first file) that the mode stops at.
+  const last = await page.evaluate(() => {
+    const words = window.__e2e.words();
+    const stops = words.filter((s) => s.dataset.name === undefined && s.dataset.grammar === undefined && s.dataset.level !== '2');
+    const span = stops.at(-1);
+    return { text: span.textContent, nth: window.__e2e.words(span.textContent).indexOf(span) };
+  });
+  const from = await define(page, last.text, last.nth);
+  await page.key('n');
+  await page.waitFor(() => /End of this chapter/.test(window.__e2e.popup()?.querySelector('.hl-popup-step')?.textContent ?? ''), { message: 'the popup says the chapter ends' });
+  const still = await focus(page);
+  assert.equal(still.index, from.index, 'the first press stays on the word');
+  assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('#cap2')), null, 'still in chapter 1');
+  await page.key('n');
+  await page.waitFor(() => window.__e2e.root().querySelector('#cap2') !== null && window.__e2e.popup() !== null && window.__e2e.words().some((s) => s.classList.contains('hl-pressed')), { message: 'the second press went on into chapter 2' });
+  const there = await focus(page);
+  assert.equal(there.index, 0, `the mode is on the first word of chapter 2 (${there.text})`);
+}
+
+/** Shift with an arrow, and S for the sentence, open sprint A's phrase sheet. */
+export async function shiftArrowAndSentenceKeyOpenThePhrase(ctx) {
+  const page = await openBook(ctx, ctx.books.spanish);
+  // The second "casa": the first is in the chapter's heading.
+  await define(page, 'casa', 1);
+  await page.key('ArrowRight', { shift: true });
+  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: casa pequeña', { message: 'Shift+right made a phrase of two words' });
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'Escape closed the phrase' });
+  await define(page, 'casa', 1);
+  await page.key('s');
+  const label = await page.waitFor(() => {
+    const l = window.__e2e.popup()?.getAttribute('aria-label') ?? '';
+    return l.startsWith('Phrase: ') ? l : null;
+  }, { message: 'S opened the sentence as a phrase' });
+  assert.equal(label, 'Phrase: Marta vivía en una casa pequeña junto al río');
+}
+
+/** On a phone the sheet is the mode: Previous and Next in it, and the word in focus stays visible above it, 45 words in a row (past the sheet's top, so the page must scroll). */
+export async function phoneSheetMovesAndKeepsTheWordAboveIt(ctx) {
+  const page = await openBook(ctx, ctx.books.spanish, {});
+  await page.clickButton('Review', { within: '.reader-toolbar' });
+  await page.waitFor(() => window.__e2e.popup()?.classList.contains('hl-popup-sheet'), { message: 'Review opened the sheet' });
+  assert.ok(await page.buttonCenter('Previous', { within: '.hl-popup', partial: true }), 'a Previous button in the sheet');
+  const hidden = [];
+  let current = await focus(page);
+  const startTop = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+  for (let i = 0; i < 45; i++) {
+    if (i % 4 === 1) await page.clickButton('Learning', { within: '.hl-popup-status', partial: true });
+    await page.clickButton('Next', { within: '.hl-popup-moves', partial: true, timeout: 3000 });
+    const next = await movedFrom(page, current.index, `Next ${i + 1}`);
+    // The sheet scrolls the word up above it; a smooth scroll takes a moment.
+    const clear = await page
+      .waitFor(() => {
+        const h = window.__e2e;
+        const span = h.root().querySelector('.hl-pressed');
+        const sheet = h.popup()?.getBoundingClientRect();
+        const box = h.scroller().getBoundingClientRect();
+        const r = span?.getBoundingClientRect();
+        return r && sheet && r.top >= box.top && r.bottom <= sheet.top ? true : null;
+      }, { timeout: 2000, message: 'the word above the sheet' })
+      .catch(() => false);
+    if (!clear) hidden.push(`${next.text} (#${next.index})`);
+    assert.ok(next.index > current.index, 'Next goes forward');
+    current = next;
+  }
+  assert.deepEqual(hidden, [], 'the word in focus is visible above the sheet after every Next');
+  assert.ok((await page.evaluate(() => window.__e2e.scroller().scrollTop)) > startTop, 'the page scrolled along');
+  const levels = await page.evaluate(() => window.__e2e.words().filter((s) => s.dataset.level === '1').length);
+  assert.ok(levels >= 7, `the Learning button marked words on the way (${levels})`);
+  await page.clickButton('Previous', { within: '.hl-popup-moves', partial: true });
+  const back = await movedFrom(page, current.index, 'Previous');
+  assert.ok(back.index < current.index, 'Previous goes back');
+}

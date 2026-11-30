@@ -19,12 +19,10 @@ vi.mock('../src/app/actions', async () => {
       rtl: signal(false),
       counts: signal({ 0: 0, 1: 0, 2: 0 }),
       partLabel: signal<string | null>(null),
-      review: { active: signal(false) },
       goTo: vi.fn(async () => {}),
-      startReview: vi.fn(),
+      firstStop: vi.fn(() => null),
     },
     closeBook: vi.fn(),
-    exitReview: vi.fn(),
     markChapterKnown: vi.fn(async () => {}),
     toggleFocusMode: vi.fn(),
   };

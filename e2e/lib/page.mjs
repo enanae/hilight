@@ -354,22 +354,35 @@ export class Page {
   }
 
   /**
-   * Close the definition popup by a tap outside it, on a word on screen away
-   * from it. Returns that word; the app swallows the tap's click, so its level
-   * should not change (checked by the caller if it matters).
+   * Close the definition popup (the word-by-word mode) by a tap on the page
+   * outside it and outside any word: in the space between two words on one
+   * line, away from the popup and the screen's edges (an edge tap pages). A
+   * tap on a word would move the mode there instead (in vertical text, the
+   * space between two words of a column). Returns the word before
+   * that space, whose level the tap should not change.
    */
   async tapOutsidePopup() {
     const target = await this.evaluate(() => {
       const h = window.__e2e;
       const p = h.popup().getBoundingClientRect();
-      const span = h.words().find((s) => {
-        if (!h.inView(s)) return false;
-        const r = s.getBoundingClientRect();
-        return r.bottom < p.top - 20 || r.top > p.bottom + 20;
-      });
-      return span ? { ...h.rect(span), index: h.words().indexOf(span), level: span.dataset.level } : null;
+      const box = h.scroller().getBoundingClientRect();
+      const words = h.words().filter((s) => h.inView(s));
+      for (let i = 0; i + 1 < words.length; i++) {
+        const a = words[i].getBoundingClientRect();
+        const b = words[i + 1].getBoundingClientRect();
+        // Side by side on a line, or one under the other in a column of vertical text.
+        const across = Math.abs(a.top - b.top) < 4 && b.left - a.right >= 3;
+        const down = Math.abs(a.left - b.left) < 4 && b.top - a.bottom >= 3;
+        const sameLine = across || down;
+        const x = across ? (a.right + b.left) / 2 : (a.left + a.right) / 2;
+        const y = across ? (a.top + a.bottom) / 2 : (a.bottom + b.top) / 2;
+        const away = y < p.top - 20 || y > p.bottom + 20 || x < p.left - 20 || x > p.right + 20;
+        const middle = x > box.left + box.width * 0.2 && x < box.right - box.width * 0.2;
+        if (sameLine && away && middle) return { x, y, index: h.words().indexOf(words[i]), level: words[i].dataset.level };
+      }
+      return null;
     });
-    if (!target) throw new Error('tapOutsidePopup: no word on screen outside the popup');
+    if (!target) throw new Error('tapOutsidePopup: no space between words on screen outside the popup');
     await this.click(target.x, target.y);
     await this.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed by a tap outside it' });
     return target;

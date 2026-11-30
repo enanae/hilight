@@ -1,0 +1,303 @@
+/**
+ * The word-by-word mode: one word is in focus and its definition is open (the
+ * definition popup, or a phone's sheet). It starts from a long press,
+ * right-click or Enter on a word, and from the Review button and Tab, which
+ * start at the first word on screen the mode stops at. It ends only when the
+ * reader ends it: Escape, the popup's close button, or a click on the page
+ * outside a word. Marking, "This is a name", "Fix this word" and translating
+ * a sentence keep it on.
+ *
+ * Two settings, kept in localStorage: whether it stops on every word or only
+ * on words not known (`stopAtKnown`), and whether marking a word moves on to
+ * the next (`moveAfterMark`). The keys are in popup-keys.ts.
+ */
+import { effect, signal } from '@preact/signals';
+import { smoothScroll } from '../reader/axis';
+import { isVocabularySpan } from '../reader/highlighter';
+import { firstPiece, openPhrase } from '../phrases/selection';
+import { blockOf, textRuns } from '../text/blocks';
+import type { Level } from '../types';
+import { defineWord, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
+import { addName, removeName, storedName } from './corrections';
+import { sentenceAround } from './sentence';
+import { definition, language, levels, showNotice } from './state';
+import { readStored, writeStored } from '../storage';
+
+/** Stored as 'on' when the mode also stops on known words. */
+export const STOP_AT_KNOWN_KEY = 'hilight-word-mode-all-words';
+/** Stored as 'on' when marking a word moves on to the next. */
+export const MOVE_AFTER_MARK_KEY = 'hilight-word-mode-move-on';
+
+/** The mode stops on every word, known ones too; off: only on words not known. */
+export const stopAtKnown = signal(readStored(STOP_AT_KNOWN_KEY) === 'on');
+/** Marking a word (a digit, a level button in the popup) moves on to the next word. */
+export const moveAfterMark = signal(readStored(MOVE_AFTER_MARK_KEY) === 'on');
+effect(() => void writeStored(STOP_AT_KNOWN_KEY, stopAtKnown.value ? 'on' : 'off'));
+effect(() => void writeStored(MOVE_AFTER_MARK_KEY, moveAfterMark.value ? 'on' : 'off'));
+
+/**
+ * What the popup says after a step: the end ('last') or start ('first') of the
+ * chapter was reached and the same direction again goes on into the next or
+ * previous one; or the book has no further word that way.
+ */
+export type WordModeNote = 'last' | 'first' | 'book-end' | 'book-start';
+
+export const wordModeNote = signal<WordModeNote | null>(null);
+
+/** The direction a second press crosses the chapter's edge in, after a 'last' / 'first' note. */
+let crossing: 1 | -1 | null = null;
+
+export function clearWordModeNote(): void {
+  crossing = null;
+  wordModeNote.value = null;
+}
+
+// Another word's popup, or none, ends the waiting step; a lookup arriving for the same word does not.
+let shownAnchor: DOMRect | null = null;
+effect(() => {
+  const anchor = definition.value?.anchor ?? null;
+  if (anchor === shownAnchor) return;
+  shownAnchor = anchor;
+  clearWordModeNote();
+});
+// A click anywhere but on the popup's own move buttons is another action. Not at pointerdown: the line going would
+// move the sheet's top, and its buttons with it, between the press and the click.
+window.addEventListener(
+  'click',
+  (event) => {
+    if (!wordModeNote.value) return;
+    const target = event.composedPath()[0];
+    if (target instanceof Element && target.closest('.hl-popup-moves')) return;
+    clearWordModeNote();
+  },
+  true,
+);
+
+/** The level given last in this session, for Space ("the same again"). */
+let lastLevel: Level | null = null;
+
+/** Whether the mode is on: a word's definition is open. */
+export const inWordMode = (): boolean => definition.value !== null;
+
+/** The word in focus: the first piece of a word cut by markup, as the reader's word list has it. */
+export function focusedWord(): HTMLElement | null {
+  const span = pressedWordSpan();
+  return span ? (wordPieces(span)[0] ?? span) : null;
+}
+
+/** Below this window width the popup is a sheet at the bottom (DefinitionPopup.tsx). */
+const SHEET_BELOW_WIDTH = 600;
+
+/**
+ * Start the mode from the Review button, Tab or Enter: at the word last tapped
+ * if it is on screen, else at the first word on screen it stops at. Returns
+ * false when the section has no such word from there on.
+ */
+export function startWordMode(): boolean {
+  const found = reader.firstStop(stopAtKnown.value);
+  if (!found) return false;
+  open(found.span, found.onScreen);
+  return true;
+}
+
+/** Open a word's definition: at once when it is on screen, or on a phone (the sheet scrolls it into view); else scrolled to first. */
+function open(span: HTMLElement, onScreen: boolean): void {
+  if (onScreen || (window.innerWidth < SHEET_BELOW_WIDTH && reader.vertical?.value !== true)) defineWord(span);
+  else goTo(span);
+}
+
+/** The next (1) or previous (-1) word along the text; at the chapter's edge the popup says so, and a second press goes on. */
+export function stepWord(dir: 1 | -1): void {
+  step(dir, (from) => reader.wordBeside(from, dir, stopAtKnown.value));
+}
+
+/** The nearest word on the next (1) or previous (-1) line; in vertical text the next column is to the left. */
+export function stepLine(dir: 1 | -1): void {
+  step(dir, (from) => reader.wordOnLine(from, dir, stopAtKnown.value));
+}
+
+function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null): void {
+  const from = focusedWord();
+  if (!definition.value || !from) return;
+  if (crossing === dir) {
+    clearWordModeNote();
+    void cross(from, dir);
+    return;
+  }
+  clearWordModeNote();
+  const found = find(from);
+  if (found) {
+    open(found.span, found.onScreen);
+    return;
+  }
+  crossing = dir;
+  wordModeNote.value = dir === 1 ? 'last' : 'first';
+}
+
+/** On into the next or previous chapter, after the press that said so. */
+async function cross(from: HTMLElement, dir: 1 | -1): Promise<void> {
+  const section = reader.sectionIndex.value;
+  const found = await reader.crossFrom(from, dir, stopAtKnown.value);
+  if (!found) {
+    // The popup's word is still on the page when the book has no further section; if it is not, the mode ends.
+    if (definition.value && from.isConnected) wordModeNote.value = dir === 1 ? 'book-end' : 'book-start';
+    else definition.value = null;
+    return;
+  }
+  if (reader.sectionIndex.value !== section || found.label) {
+    // Placeholder text, for the writer.
+    showNotice(found.label ? `Moved to “${found.label}”` : `Moved to the ${dir === 1 ? 'next' : 'previous'} chapter`);
+  }
+  const box = scrollerOf(found.span)?.getBoundingClientRect();
+  const rect = found.span.getBoundingClientRect();
+  const visible = !box || (rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right);
+  open(found.span, visible);
+}
+
+/**
+ * Mark the word in focus with the level at place `place` (1 for the first) of
+ * the reader's levels. It stays on the word, unless `move` or the "move on
+ * after marking" setting says to go on to the next word. A name or a grammar
+ * word has no level: the key does nothing.
+ */
+export function markFocused(place: number, move = false): void {
+  const level = levels.value[place - 1];
+  if (level) markWith(level.id, move || moveAfterMark.value);
+}
+
+/** Give the focused word the level given last again, and move on. */
+export function repeatLastLevel(): void {
+  if (lastLevel === null) {
+    stepWord(1);
+    return;
+  }
+  markWith(lastLevel, true);
+}
+
+/** Set the focused word's level (also the popup's level buttons); `move`: then the next word. */
+export function markWith(level: Level, move: boolean): void {
+  const word = focusedWord();
+  if (!word || !isVocabularySpan(word)) return;
+  lastLevel = level;
+  const stored = reader.setLevel(word, level);
+  // The step waits for the level, so that a later copy of the same word, now known, is passed over.
+  if (move) void stored.then(() => stepWord(1));
+}
+
+/** Where a word is in its block of text, to find it again after the block's words are split anew. */
+interface Place {
+  block: Element;
+  offset: number;
+}
+
+function placeOf(span: HTMLElement): Place | null {
+  const node = span.firstChild;
+  if (!(node instanceof Text)) return null;
+  const block = blockOf(span);
+  const run = textRuns(block).find((r) => r.nodes.includes(node));
+  if (!run) return null;
+  return { block, offset: run.offsets[run.nodes.indexOf(node)]! };
+}
+
+/** The word span at a place, after the words were split anew: the span whose text covers the offset. */
+function spanAt(place: Place): HTMLElement | null {
+  if (!place.block.isConnected) return null;
+  reader.finishMarking();
+  for (const run of textRuns(place.block)) {
+    for (let i = 0; i < run.nodes.length; i++) {
+      const node = run.nodes[i]!;
+      const start = run.offsets[i]!;
+      if (place.offset >= start && place.offset < start + node.data.length) {
+        const parent = node.parentElement;
+        return parent?.classList.contains('hl-word') ? firstPiece(parent) : null;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Apply a correction to the word in focus ("Fix this word", "This is a
+ * name"), which splits the chapter's words anew, and keep the mode on: on the
+ * same place in the text, or, with `next`, on the next word after it.
+ */
+export function keepWordAfter(change: () => void, then: 'same' | 'next' = 'same'): void {
+  const word = focusedWord();
+  const place = word ? placeOf(word) : null;
+  change();
+  const span = place ? spanAt(place) : null;
+  if (!span) {
+    definition.value = null;
+    return;
+  }
+  if (then === 'same') {
+    defineWord(span);
+    return;
+  }
+  const found = reader.wordBeside(span, 1, stopAtKnown.value);
+  if (found) open(found.span, found.onScreen);
+  else {
+    // The last word of the chapter was a name: its definition stays, and the popup says there is no next word here.
+    defineWord(span);
+    crossing = 1;
+    wordModeNote.value = 'last';
+  }
+}
+
+/**
+ * "This is a name" for the word in focus (also its key): the word is set
+ * aside as a name and the mode moves to the next word, since a name has
+ * nothing more to mark. On a word that is a name already, the name is undone
+ * and the mode stays on it.
+ */
+export function toggleName(): void {
+  const popup = definition.value;
+  const context = popup?.context;
+  if (!popup || !context) return;
+  const lang = language.value;
+  if (storedName(lang, context.printed, popup.word) !== null) {
+    keepWordAfter(() => removeName(lang, context.printed, popup.word));
+    return;
+  }
+  keepWordAfter(() => addName(lang, context.printed, popup.word), 'next');
+}
+
+/** The sentence around the word in focus as a phrase (sprint A's sheet; at most 12 words, from the word on). */
+export function takeSentence(): void {
+  const word = focusedWord();
+  if (!word) return;
+  const sentence = sentenceAround(word, language.value);
+  const spans = sentence?.spans ?? [];
+  const first = spans[0];
+  const last = spans.at(-1);
+  if (!first || !last || first === last) return;
+  openPhrase(firstPiece(first), firstPiece(last));
+}
+
+/** How long a smooth scroll may take before the word's popup opens anyway. */
+const SCROLL_WAIT_MS = 1000;
+
+/**
+ * Scroll a word into the middle of the screen, then open its popup. The open
+ * popup closes first: it would stand at the old place while the page moves.
+ */
+function goTo(span: HTMLElement): void {
+  if (!span.isConnected) return;
+  definition.value = null;
+  const behavior = smoothScroll();
+  const scroller = scrollerOf(span);
+  span.scrollIntoView?.({ block: 'center', behavior });
+  let done = false;
+  const show = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    scroller?.removeEventListener('scrollend', show);
+    // After the last scroll event of the frame.
+    requestAnimationFrame(() => {
+      if (span.isConnected && !definition.value) defineWord(span);
+    });
+  };
+  const timer = setTimeout(show, behavior === 'smooth' && scroller ? SCROLL_WAIT_MS : 0);
+  if (behavior === 'smooth') scroller?.addEventListener('scrollend', show);
+}

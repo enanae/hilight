@@ -3,7 +3,7 @@ import type { Level } from '../../types';
 import { levels } from '../state';
 import { LevelMark } from './LevelMark';
 
-/** A level as an option of the control: its definition and the digit that grades with it in review (1 for the first). */
+/** A level as an option of the control: its definition and the digit that marks with it in the word-by-word mode (1 for the first). */
 export interface StatusOption {
   level: LevelDef;
   key: string;
@@ -12,7 +12,7 @@ export interface StatusOption {
 /**
  * The reader's levels, in order, as one segmented control (.segmented), the
  * current status boxed (.status-choice > .current); each option's name wears
- * the mark its words get in the book. Review's grades and the definition
+ * the mark its words get in the book: the definition
  * popup's status. `current` is a stored id (one the configuration does not
  * have boxes the level it is shown as). `label`: the group's accessible name,
  * when the control is a group of its own; `title`: a button's tooltip. With

@@ -25,7 +25,6 @@ vi.mock('../src/reader/reader', async () => {
       }),
       position: () => ({ sectionIndex: 0, scrollFraction: 0 }),
       close: () => void (book.value = null),
-      review: { exit: () => {} },
       setLanguage: vi.fn(),
     }),
   };

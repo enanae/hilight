@@ -2,7 +2,7 @@
  * Where functions sit (docs/real-book-test-report.md, "Planned: where each
  * function sits"): the toolbar's Text sheet in place of Mark known, the
  * bottom bar's counts and position as buttons, the book language only in
- * Settings, the start screen's links, the review filter beside Exit, and the
+ * Settings, the start screen's links, and the
  * practice dialog's link to its settings.
  */
 import type { Signal } from '@preact/signals';
@@ -18,7 +18,6 @@ import type { Book } from '../src/types';
 
 vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
-  const includeKnown = signal(false);
   return {
     reader: {
       book: signal(null),
@@ -28,16 +27,8 @@ vi.mock('../src/app/actions', async () => {
       counts: signal({ 0: 12, 1: 3, 2: 40 }),
       partLabel: signal('Capítulo uno'),
       rtl: signal(false),
-      review: {
-        active: signal(false),
-        includeKnown,
-        focusMoved: signal(null),
-        focused: () => null,
-        toggleFilter: vi.fn(() => (includeKnown.value = !includeKnown.value)),
-      },
       mount: vi.fn(() => () => {}),
-      startReview: vi.fn(),
-      reviewMove: vi.fn(async () => {}),
+      firstStop: vi.fn(() => null),
     },
     changeLanguage: vi.fn(async () => {}),
     openBookFile: vi.fn(async () => {}),
@@ -45,9 +36,6 @@ vi.mock('../src/app/actions', async () => {
     markChapterKnown: vi.fn(async () => {}),
     toggleFocusMode: vi.fn(),
     retryDefinition: vi.fn(),
-    exitReview: vi.fn(),
-    gradeFocused: vi.fn(async () => {}),
-    defineFocused: vi.fn(),
     wordPieces: (span: HTMLElement) => [span],
     pressedWordRect: () => null,
     pressedWordSpan: () => null,
@@ -56,7 +44,6 @@ vi.mock('../src/app/actions', async () => {
 });
 
 const book = reader.book as unknown as Signal<Book | null>;
-const reviewing = reader.review.active as unknown as Signal<boolean>;
 const fakeBook = { title: 'Test', author: '', language: 'es', toc: [], sectionCount: 3 } as unknown as Book;
 
 beforeAll(async () => {
@@ -68,7 +55,6 @@ beforeAll(async () => {
 afterEach(() => {
   cleanup();
   book.value = null;
-  reviewing.value = false;
   panel.value = null;
   modal.value = null;
   vocabFilter.value = 'all';
@@ -138,7 +124,7 @@ describe('the bottom bar', () => {
   it('has no K in its key hints', () => {
     book.value = fakeBook;
     render(<BottomBar />);
-    expect(document.querySelector('.bottom-bar-hints')?.textContent).toBe('Tab review · R reference · ? help');
+    expect(document.querySelector('.bottom-bar-hints')?.textContent).toBe('Tab word by word · R reference · ? help');
   });
 
   it('opens the vocabulary panel filtered to a count’s level, and unfiltered from the saved count', () => {
@@ -172,20 +158,6 @@ describe('the bottom bar', () => {
       return found;
     });
     expect(pressed.textContent).toMatch(/^Known/);
-  });
-});
-
-describe('the review filter', () => {
-  it('sits beside Exit in review and switches between all words and words not yet known', () => {
-    book.value = fakeBook;
-    reviewing.value = true;
-    render(<BottomBar />);
-    const all = screen.getByRole('button', { name: 'All words' });
-    expect(all.getAttribute('aria-pressed')).toBe('false');
-    expect(all.nextElementSibling?.getAttribute('aria-label')).toBe('Exit review');
-    fireEvent.click(all);
-    expect(reader.review.toggleFilter).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('button', { name: 'All words' }).getAttribute('aria-pressed')).toBe('true');
   });
 });
 

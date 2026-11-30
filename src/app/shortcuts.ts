@@ -1,31 +1,24 @@
 /**
  * The keyboard shortcuts. One table drives both the keyboard and the help
- * dialog: a shortcut runs in reading mode or in review mode, and
- * needsClosedPanels keeps it from running while a side panel is open.
+ * dialog: a shortcut runs while reading; the word-by-word mode's keys
+ * (popup-keys.ts) are listed here for the help dialog only. needsClosedPanels
+ * keeps a shortcut from running while a side panel is open.
  */
 import { sectionNoun } from '../reader/reader';
-import type { ReviewMove } from '../reader/review';
-import {
-  closeBook,
-  defineFocused,
-  exitReview,
-  gradeFocused,
-  markChapterKnown,
-  reader,
-  repeatGradeAndAdvance,
-  toggleFocusMode,
-} from './actions';
+import { closeBook, markChapterKnown, reader, toggleFocusMode } from './actions';
 import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
+import { startWordMode } from './word-mode';
 import { closePopup, shownPhrase } from '../phrases/selection';
 import { lowerName } from '../levels/config';
 import { definition, levels, modal, panel, referenceOpen, togglePanel } from './state';
 
-export type ShortcutSection = 'Reading' | 'Definition' | 'Review' | 'General';
+/** 'Word by word': the mode's name is placeholder text, for the writer. */
+export type ShortcutSection = 'Reading' | 'Word by word' | 'General';
 
 export interface Shortcut {
-  /** 'popup': listed in help only; popup-keys.ts handles these keys while the definition popup is open. */
-  mode: 'reading' | 'review' | 'popup';
+  /** 'popup': listed in help only; popup-keys.ts handles these keys while a word's definition is open. */
+  mode: 'reading' | 'popup';
   section: ShortcutSection;
   /** KeyboardEvent.key values that trigger it. */
   keys: string[];
@@ -40,9 +33,9 @@ export interface Shortcut {
   run(event: KeyboardEvent): unknown;
 }
 
-export const SHORTCUT_SECTIONS: ShortcutSection[] = ['Reading', 'Definition', 'Review', 'General'];
+export const SHORTCUT_SECTIONS: ShortcutSection[] = ['Reading', 'Word by word', 'General'];
 
-/** "1 / 2 / 3": one digit per configured level, as review grades with them. */
+/** "1 / 2 / 3": one digit per configured level. */
 const levelDigits = () => levels.value.map((_, i) => i + 1).join(' / ');
 
 /** The shown book is laid out top to bottom (a stand-in reader may lack the signal). */
@@ -51,18 +44,6 @@ const vertical = () => reader.vertical?.value === true;
 /** The arrow that points the way the text runs: left in a right-to-left section and in vertical text. */
 function forwardArrow(): string {
   return reader.rtl.value || vertical() ? 'ArrowLeft' : 'ArrowRight';
-}
-
-/** In vertical text up and down move along a column, left and right between columns. */
-const VERTICAL_REVIEW_MOVES: Record<string, ReviewMove> = { ArrowUp: 'prev', ArrowDown: 'next', ArrowLeft: 'down', ArrowRight: 'up' };
-
-function reviewMove(e: KeyboardEvent): ReviewMove {
-  if (e.key === 'Tab') return e.shiftKey ? 'prev' : 'next';
-  const alongColumns = vertical() ? VERTICAL_REVIEW_MOVES[e.key] : undefined;
-  if (alongColumns) return alongColumns;
-  if (e.key === 'ArrowUp') return 'up';
-  if (e.key === 'ArrowDown') return 'down';
-  return e.key === forwardArrow() ? 'next' : 'prev';
 }
 
 export const SHORTCUTS: Shortcut[] = [
@@ -81,101 +62,73 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'Reading', keys: ['Tab', 'Enter'], label: 'Tab / Enter',
-    help: 'Start review mode (Shift+Tab: move to toolbar)', needsClosedPanels: true, needsBook: true,
+    help: 'Go through the words one by one, with their definitions (Shift+Tab: move to toolbar)', needsClosedPanels: true, needsBook: true,
     run: (e) => {
       // Shift+Tab is left to the browser, so the buttons can be reached from the text.
       if (e.key === 'Tab' && e.shiftKey) return;
-      // With no word to review (a cover), Tab moves focus as usual.
-      if (reader.startReview() || e.key !== 'Tab') e.preventDefault();
+      // With no word to stop at (a cover), Tab moves focus as usual.
+      if (startWordMode() || e.key !== 'Tab') e.preventDefault();
     },
   },
   {
-    mode: 'popup', section: 'Definition', keys: [],
+    mode: 'popup', section: 'Word by word', keys: [],
     get label() {
       return levelDigits();
     },
     get help() {
-      return `Mark word as ${levels.value.map(lowerName).join(' / ')} and close`;
+      return `Mark word as ${levels.value.map(lowerName).join(' / ')}`;
     },
     run: () => {},
   },
   {
-    mode: 'popup', section: 'Definition', keys: [], label: '← → / N / P',
-    help: 'Definition of the next / previous word',
-    run: () => {},
-  },
-  {
-    mode: 'popup', section: 'Definition', keys: [],
+    mode: 'popup', section: 'Word by word', keys: [],
     get label() {
       return `Shift+${levelDigits()}`;
     },
-    help: 'Mark word, then the next word',
+    help: 'Mark word, then go to the next word',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'Definition', keys: [], label: 'Shift+← →',
+    mode: 'popup', section: 'Word by word', keys: [], label: 'Space',
+    help: 'Mark with the same level as last time, then go to the next word',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'Word by word', keys: [], label: '← → / N / P',
+    help: 'Next / previous word',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'Word by word', keys: [], label: '↑ ↓',
+    help: 'Word on the line below / above',
+    run: () => {},
+  },
+  {
+    mode: 'popup', section: 'Word by word', keys: [], label: 'Shift+← →',
     help: 'Add the next / previous word, to translate a phrase',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'Definition', keys: [], label: 'Esc',
-    help: 'Close the definition',
+    mode: 'popup', section: 'Word by word', keys: [], label: 'S',
+    help: 'Select the whole sentence',
     run: () => {},
   },
   {
-    mode: 'review', section: 'Review', keys: ['n', 'N'], label: 'N / Shift+N',
-    help: 'Next / previous word',
-    run: (e) => reader.reviewMove(e.key === 'n' ? 'next' : 'prev'),
+    mode: 'popup', section: 'Word by word', keys: [], label: 'I',
+    help: 'This is a name (then the next word)',
+    run: () => {},
   },
   {
-    mode: 'review', section: 'Review', keys: ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Tab'],
-    label: '← → ↑ ↓ / Tab', help: 'Move between words (Shift+Tab: previous word)',
-    run: (e) => {
-      e.preventDefault();
-      return reader.reviewMove(reviewMove(e));
-    },
-  },
-  {
-    // One digit per level, by its place in the order: 1 unknown, the last known.
-    mode: 'review', section: 'Review', keys: ['1', '2', '3', '4', '5', '6'],
-    get label() {
-      return levels.value.map((_, i) => i + 1).join(' / ');
-    },
+    mode: 'popup', section: 'Word by word', keys: [], label: 'A',
     get help() {
-      return `Grade word as ${levels.value.map(lowerName).join(' / ')}`;
+      return `Stop on every word, or skip ${lowerName(levels.value.at(-1)!)} words`;
     },
-    run: (e) => {
-      const level = levels.value[Number(e.key) - 1];
-      if (level) return gradeFocused(level.id);
-    },
+    run: () => {},
   },
   {
-    mode: 'review', section: 'Review', keys: ['d', 'Enter'], label: 'D / Enter',
-    help: 'Show dictionary definition',
-    run: () => defineFocused(),
-  },
-  {
-    mode: 'review', section: 'Review', keys: [' '], label: 'Space',
-    help: 'Repeat last grade and move to next word',
-    run: (e) => {
-      e.preventDefault();
-      return repeatGradeAndAdvance();
-    },
-  },
-  {
-    mode: 'review', section: 'Review', keys: ['a'], label: 'A',
-    get help() {
-      return `Switch between all words and only ${levels.value.slice(0, -1).map(lowerName).join('/')} words`;
-    },
-    run: () => reader.review.toggleFilter(),
-  },
-  {
-    mode: 'review', section: 'Review', keys: ['Escape'], label: 'Esc',
-    help: 'Exit review mode',
-    run: (e) => {
-      e.preventDefault();
-      exitReview();
-    },
+    mode: 'popup', section: 'Word by word', keys: [], label: 'Esc',
+    help: 'Stop going word by word',
+    run: () => {},
   },
   {
     mode: 'reading', section: 'General', keys: ['t', 'T'], label: 'T',
@@ -282,14 +235,14 @@ function tabInsidePopup(event: KeyboardEvent, popup: HTMLElement): void {
 }
 
 /**
- * Apply a key press, in order. While the definition popup is open, its own
- * keys (popup-keys.ts: level digits, the arrows, N and P) come first, wherever
- * focus is, except in a text field. Inside the definition popup: Tab and Shift+Tab
- * go round its controls, Escape closes it, Enter and Space work its buttons,
- * keys typed into its field are left alone, and any other key closes it as a
- * key outside it does. Keys typed into another form field are left alone.
- * While the popup is open, Tab and Shift+Tab move into it; any other key
- * closes it and does nothing else. An open dialog only reacts to Escape (and
+ * Apply a key press, in order. While a word's definition is open (the
+ * word-by-word mode), its keys (popup-keys.ts) come first, wherever focus is,
+ * except in a text field. Inside the popup: Tab and Shift+Tab go round its
+ * controls, Escape closes it, Enter and Space work its buttons, and keys typed
+ * into its field are left alone. Keys typed into another form field are left
+ * alone. While the popup or a phrase's sheet is open, Tab and Shift+Tab move
+ * into it, Escape closes it, and any other key does nothing: the mode ends
+ * only when the reader ends it. An open dialog only reacts to Escape (and
  * ? for help). Escape in a side panel's field closes the panel. Tab, Enter
  * and Space on a button or link focused from the keyboard are left to it. Otherwise the
  * shortcut of the current mode runs.
@@ -302,9 +255,6 @@ export function handleKeydown(event: KeyboardEvent): void {
     else if (handlePhraseKey(event) || handlePopupKey(event)) return;
     if (event.key === 'Tab') tabInsidePopup(event, popup);
     else if (event.key === 'Escape') closePopup();
-    else if (!isTextEntry(event.target) && !['Enter', ' '].includes(event.key) && !event.ctrlKey && !event.metaKey) {
-      closePopup();
-    }
     return;
   }
   if (isTextEntry(event.target)) {
@@ -320,7 +270,7 @@ export function handleKeydown(event: KeyboardEvent): void {
       shown.focus();
       return;
     }
-    closePopup();
+    if (event.key === 'Escape') closePopup();
     return;
   }
   if (modal.value) {
@@ -330,7 +280,7 @@ export function handleKeydown(event: KeyboardEvent): void {
   // Escape with nothing open, on a control the reader tabbed to: back to the page, so that Tab and Enter mean the text again.
   if (event.key === 'Escape' && panel.value === null && isKeyboardControl(event.target)) (event.target as HTMLElement).blur();
   if (CONTROL_KEYS.has(event.key) && isKeyboardControl(event.target)) return;
-  const mode = reader.review.active.value ? 'review' : 'reading';
+  const mode = 'reading';
   const panelOpen = panel.value !== null;
   const hasBook = reader.book.value !== null;
   const shortcut = SHORTCUTS.find(

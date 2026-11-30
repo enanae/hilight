@@ -186,7 +186,7 @@ function barProblems(selector, controls) {
   return problems;
 }
 const TOOLBAR_CONTROLS = '.toolbar-btn, .book-title';
-const BOTTOM_CONTROLS = '.stat-btn, .bottom-bar-position, .bottom-bar-hints, .review-grade, .review-btn, .review-filter-btn, .review-exit-btn';
+const BOTTOM_CONTROLS = '.stat-btn, .bottom-bar-position, .bottom-bar-hints';
 
 async function assertBars(page, where) {
   const toolbar = await page.evaluate(barProblems, '.reader-toolbar', TOOLBAR_CONTROLS);
@@ -210,11 +210,19 @@ export async function sizesBetweenPhoneAndDesktop(ctx) {
       await page.openBook(ctx.books.spanish);
       await assertBars(page, `${where}, reading`);
 
-      // Review's controls: the grades and the three moves.
+      // The word-by-word mode, started from Review: the bars are as when reading, and the popup's moves fit it.
       await page.clickButton('Review', { within: '.reader-toolbar' });
-      await page.waitFor(() => window.__e2e.root().querySelector('.hl-focused'), { message: 'a focused word' });
-      await assertBars(page, `${where}, in review`);
-      await page.clickButton('Exit review', { within: '#bottom-bar' });
+      await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-moves'), { message: 'the mode on, with its moves' });
+      await assertBars(page, `${where}, word by word`);
+      const moves = await page.evaluate(() => {
+        const popup = window.__e2e.popup().getBoundingClientRect();
+        return [...document.querySelectorAll('.hl-popup-moves button')].filter((b) => {
+          const r = b.getBoundingClientRect();
+          return r.left < popup.left - 1 || r.right > popup.right + 1 || r.width === 0;
+        }).map((b) => b.textContent);
+      });
+      assert.deepEqual(moves, [], `${where}: the popup's moves are inside it`);
+      await page.clickButton('Close definition', { within: '.hl-popup' });
       if (levels === 6) {
         await page.evaluate(() => localStorage.removeItem('hilight-levels'));
         await page.close();

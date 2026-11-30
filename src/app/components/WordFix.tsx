@@ -2,17 +2,16 @@ import { Fragment } from 'preact';
 import { useId, useLayoutEffect, useState } from 'preact/hooks';
 import { normalizeWord } from '../../text/tokenizer';
 import {
-  addName,
   correctionBehind,
   describeCorrection,
   joinWords,
   removeCorrection,
-  removeName,
   setDictionaryForm,
   splitWord,
   storedName,
 } from '../corrections';
-import { definition, language, type DefinitionPopup, type NeighbourWord, type WordContext } from '../state';
+import { language, type DefinitionPopup, type NeighbourWord, type WordContext } from '../state';
+import { keepWordAfter, toggleName } from '../word-mode';
 
 /** What may stand between two words that are joined: nothing, or one space, hyphen or apostrophe. */
 const JOINABLE = /^[\s\-‐‑'’]?$/u;
@@ -25,10 +24,9 @@ function characters(word: string): string[] {
   return Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(word), (part) => part.segment);
 }
 
-/** Do something to the word's corrections, then close the popup. */
+/** Do something to the word's corrections; the word-by-word mode stays on, at the same place in the text. */
 function act(change: () => void): void {
-  change();
-  definition.value = null;
+  keepWordAfter(change);
 }
 
 /**
@@ -61,17 +59,17 @@ export function NameButton({ popup, large = false }: { popup: DefinitionPopup; l
   const name = storedName(lang, printed, popup.word);
   if (large) {
     return name === null ? (
-      <button type="button" class="btn-secondary word-fix-action hl-popup-name" onClick={() => act(() => addName(lang, printed, popup.word))}>
+      <button type="button" class="btn-secondary word-fix-action hl-popup-name" onClick={toggleName}>
         This is a name
       </button>
     ) : null;
   }
   return name !== null ? (
-    <button type="button" class="word-fix-toggle" onClick={() => act(() => removeName(lang, printed, popup.word))}>
+    <button type="button" class="word-fix-toggle" onClick={toggleName}>
       Undo: {name} is a name
     </button>
   ) : (
-    <button type="button" class="word-fix-toggle" title="Ignore this word as a person or place name" onClick={() => act(() => addName(lang, printed, popup.word))}>
+    <button type="button" class="word-fix-toggle" title="Ignore this word as a person or place name (I), then go to the next word" onClick={toggleName}>
       This is a name
     </button>
   );
@@ -209,10 +207,8 @@ function FormControl({ printed, current, language }: { printed: string; current:
 
   function save(event: Event): void {
     event.preventDefault();
-    if (normalizeWord(form, language) === current) {
-      definition.value = null;
-      return;
-    }
+    // The same form again changes nothing.
+    if (normalizeWord(form, language) === current) return;
     act(() => setDictionaryForm(language, printed, form));
   }
 

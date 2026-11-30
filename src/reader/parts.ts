@@ -2,7 +2,7 @@
  * Chapters inside one spine section. Some books keep several chapters in one
  * file, told apart only by the fragments of their contents entries. The
  * section is divided at those entries' elements into parts; "Mark known",
- * review and the word counts work on one part.
+ * the word-by-word mode and the word counts work on one part.
  */
 import type { TocItem } from '../types';
 

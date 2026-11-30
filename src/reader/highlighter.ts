@@ -103,7 +103,7 @@ export function paintLevels(root: ParentNode, entries: WordLevel[]): void {
   }
 }
 
-/** Whether a word span is vocabulary: not a name or a grammar word, so it has a status, is counted and reviewed. */
+/** Whether a word span is vocabulary: not a name or a grammar word, so it has a status, is counted, and the word-by-word mode stops at it. */
 export function isVocabularySpan(span: HTMLElement): boolean {
   return span.dataset.name === undefined && span.dataset.grammar === undefined;
 }

@@ -1,4 +1,4 @@
-/** The keyboard at desktop size: reaching the toolbar, the contents panel, and review by keys. */
+/** The keyboard at desktop size: reaching the toolbar, the contents panel, and the word-by-word mode by keys. */
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,7 +10,7 @@ export async function keyboardToolbarContentsAndReview(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
 
-  // From the text, Shift+Tab goes back to the toolbar (a plain Tab starts review, see Help); Tab then moves along it.
+  // From the text, Shift+Tab goes back to the toolbar (a plain Tab starts the word-by-word mode, see Help); Tab then moves along it.
   let reached = false;
   for (let i = 0; i < 25 && !reached; i++) {
     await page.key('Tab', { shift: true });
@@ -34,30 +34,33 @@ export async function keyboardToolbarContentsAndReview(ctx) {
   await page.key('t');
   await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: '"t" closed the contents' });
 
-  // Focus away from the buttons (a click on the count bar's key hints; the counts are buttons), then Tab starts review and 3 grades the word in focus.
+  // Focus away from the buttons (a click on the count bar's key hints; the counts are buttons), then Tab starts the
+  // word-by-word mode and 3 marks the word in focus, which stays in focus.
   const bar = await page.evaluate(() => window.__e2e.rect(document.querySelector('#bottom-bar .bottom-bar-hints')));
   await page.click(bar.x, bar.y);
   await page.key('Tab');
+  const pressedIndex = () => window.__e2e.words().findIndex((s) => s.classList.contains('hl-pressed'));
   const focused = await page.waitFor(() => {
-    const f = window.__e2e.root().querySelector('.hl-focused');
-    return f ? { index: window.__e2e.words().indexOf(f), level: f.dataset.level, inView: window.__e2e.inView(f) } : null;
-  }, { message: 'Tab started review' });
+    const f = window.__e2e.root().querySelector('.hl-pressed');
+    return f && window.__e2e.popup() ? { index: window.__e2e.words().indexOf(f), level: f.dataset.level, inView: window.__e2e.inView(f, true) } : null;
+  }, { message: 'Tab started the word-by-word mode' });
   assert.equal(focused.level, '0');
   assert.ok(focused.inView, 'the word in focus is on screen');
   await page.key('3');
   await page.waitFor((i) => window.__e2e.words()[i].dataset.level === '2', { message: '3 made the word known' }, focused.index);
+  assert.equal(await page.evaluate(pressedIndex), focused.index, '3 stays on the word');
   await page.key('ArrowRight');
   await page.waitFor((i) => {
-    const f = window.__e2e.root().querySelector('.hl-focused');
+    const f = window.__e2e.root().querySelector('.hl-pressed');
     return f && window.__e2e.words().indexOf(f) > i;
   }, { message: 'the right arrow moved to the next word' }, focused.index);
   await page.key('Escape');
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-focused') === null && document.querySelector('.review-controls') === null, { message: 'Escape left review' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-pressed') === null && window.__e2e.popup() === null, { message: 'Escape ended the mode' });
 }
 
 /**
  * Marking from the keyboard with the definition open (popup-keys.ts): after a
- * long press, 2 marks the word and closes the popup without moving the page;
+ * long press, 2 marks the word and stays on it without moving the page;
  * N opens the next word that is not known; Shift+3 marks that one and opens
  * the one after it. The Shift+3 is sent as a German layout sends it ("§" on
  * the key Digit3): the key's place decides, not the character.
@@ -79,11 +82,11 @@ export async function keyboardMarksFromDefinition(ctx) {
   const casa = await longPressCasa();
   const before = await scrollTop();
   await page.key('2');
-  await page.waitFor((i) => window.__e2e.popup() === null && window.__e2e.words()[i].dataset.level === '1', { message: '2 marked casa as learning and closed the popup' }, casa);
+  await page.waitFor((i) => window.__e2e.popup() !== null && window.__e2e.words()[i].dataset.level === '1', { message: '2 marked casa as learning and stayed' }, casa);
+  assert.equal(await pressedIndex(), casa, 'the popup stays on casa');
   assert.equal(await scrollTop(), before, 'the page did not scroll');
 
-  await longPressCasa();
-  // The next word review would stop at: not a name, not a grammar word, not known.
+  // The next word the mode stops at: not a name, not a grammar word, not known.
   const expected = await page.evaluate((from) => {
     const words = window.__e2e.words();
     return words.findIndex((s, i) => i > from && s.dataset.name === undefined && s.dataset.grammar === undefined && s.dataset.level !== '2');

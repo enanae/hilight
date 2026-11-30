@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as actions from '../src/app/actions';
 import { handleKeydown } from '../src/app/shortcuts';
+import { startWordMode } from '../src/app/word-mode';
 import { definition, modal, panel } from '../src/app/state';
 import type { Book } from '../src/types';
 
@@ -10,18 +11,12 @@ vi.mock('../src/app/actions', async () => {
     reader: {
       book: signal(null),
       rtl: signal(false),
-      review: { active: signal(false), toggleFilter: vi.fn() },
       pageForward: vi.fn(async () => {}),
       pageBack: vi.fn(async () => {}),
-      startReview: vi.fn(() => true),
-      reviewMove: vi.fn(async () => {}),
+      setLevel: vi.fn(async () => {}),
     },
     closeBook: vi.fn(),
-    defineFocused: vi.fn(),
-    exitReview: vi.fn(),
-    gradeFocused: vi.fn(async () => {}),
     markChapterKnown: vi.fn(async () => {}),
-    repeatGradeAndAdvance: vi.fn(async () => {}),
     toggleFocusMode: vi.fn(),
     // The definition popup's keys (popup-keys.ts); no word is pressed here.
     defineWord: vi.fn(),
@@ -31,15 +26,17 @@ vi.mock('../src/app/actions', async () => {
   };
 });
 
+vi.mock('../src/app/word-mode', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/app/word-mode')>()),
+  startWordMode: vi.fn(() => true),
+}));
+
 // The mock's signals are writable; the real reader exposes them read-only.
 const reader = actions.reader as unknown as {
   book: { value: Book | null };
   rtl: { value: boolean };
-  review: { active: { value: boolean }; toggleFilter(): void };
   pageForward(): Promise<void>;
   pageBack(): Promise<void>;
-  startReview(): boolean;
-  reviewMove(move: string): Promise<void>;
 };
 
 function press(key: string, init: KeyboardEventInit = {}, target: EventTarget = document.body): KeyboardEvent {
@@ -52,7 +49,6 @@ function press(key: string, init: KeyboardEventInit = {}, target: EventTarget = 
 beforeEach(() => {
   vi.clearAllMocks();
   reader.book.value = {} as Book;
-  reader.review.active.value = false;
   reader.rtl.value = false;
   definition.value = null;
   modal.value = null;
@@ -73,15 +69,16 @@ describe('handleKeydown', () => {
     expect(actions.markChapterKnown).not.toHaveBeenCalled();
   });
 
-  it('closes an open definition popup and does nothing else with the key', () => {
+  it('keeps a definition open (the word-by-word mode) on another key, which does nothing else, and closes it on Escape', () => {
     definition.value = { word: 'casa', anchor: new DOMRect(), result: null };
     press('k');
-    expect(definition.value).toBeNull();
+    expect(definition.value).not.toBeNull();
     expect(actions.markChapterKnown).not.toHaveBeenCalled();
-    // The arrows are the popup's own keys now (popup-keys.ts): they do not page.
-    definition.value = { word: 'casa', anchor: new DOMRect(), result: null };
+    // The arrows are the mode's own keys (popup-keys.ts): they do not page.
     press('ArrowRight');
     expect(reader.pageForward).not.toHaveBeenCalled();
+    press('Escape');
+    expect(definition.value).toBeNull();
   });
 
   describe('with the definition popup on the page', () => {
@@ -121,7 +118,7 @@ describe('handleKeydown', () => {
       expect(definition.value).not.toBeNull();
     });
 
-    it('works its buttons with Enter and Space, leaves its field alone, and closes on Escape or another key', () => {
+    it('works its buttons with Enter and Space, leaves its field alone, closes on Escape and stays on another key', () => {
       const { close, input } = showPopup();
       press('Enter', {}, close);
       press(' ', {}, close);
@@ -131,12 +128,8 @@ describe('handleKeydown', () => {
       press('Escape', {}, input);
       expect(definition.value).toBeNull();
       showPopup();
-      reader.review.active.value = true;
-      // A digit is the popup's (it marks the popup's word, here none), never review's grade.
-      press('1', {}, close);
-      expect(actions.gradeFocused).not.toHaveBeenCalled();
       press('x', {}, close);
-      expect(definition.value).toBeNull();
+      expect(definition.value).not.toBeNull();
     });
   });
 
@@ -172,20 +165,6 @@ describe('handleKeydown', () => {
     expect(actions.closeBook).toHaveBeenCalledOnce();
   });
 
-  it('uses the review shortcuts while reviewing', () => {
-    reader.review.active.value = true;
-    const tab = press('Tab', { shiftKey: true });
-    expect(reader.reviewMove).toHaveBeenCalledWith('prev');
-    expect(tab.defaultPrevented).toBe(true);
-    press('2');
-    expect(actions.gradeFocused).toHaveBeenCalledWith(1);
-    press('Enter');
-    expect(actions.defineFocused).toHaveBeenCalledOnce();
-    expect(reader.startReview).not.toHaveBeenCalled();
-    press('Escape');
-    expect(actions.exitReview).toHaveBeenCalledOnce();
-  });
-
   it('closes panels and dialogs on Escape in reading mode', () => {
     panel.value = 'toc';
     press('Escape');
@@ -196,7 +175,7 @@ describe('handleKeydown', () => {
     reader.book.value = null;
     press('Tab');
     press('ArrowRight');
-    expect(reader.startReview).not.toHaveBeenCalled();
+    expect(startWordMode).not.toHaveBeenCalled();
     expect(reader.pageForward).not.toHaveBeenCalled();
     press('?');
     expect(modal.value).toBe('help');
@@ -213,18 +192,6 @@ describe('handleKeydown', () => {
     press(' ');
     expect(reader.pageForward).toHaveBeenCalledTimes(2);
   });
-
-  it('mirrors the left and right arrows in review mode in a right-to-left section', () => {
-    reader.review.active.value = true;
-    const moves = () => {
-      vi.mocked(reader.reviewMove).mockClear();
-      for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'n']) press(key);
-      return vi.mocked(reader.reviewMove).mock.calls.map(([move]) => move);
-    };
-    expect(moves()).toEqual(['prev', 'next', 'up', 'down', 'next']);
-    reader.rtl.value = true;
-    expect(moves()).toEqual(['next', 'prev', 'up', 'down', 'next']);
-  });
 });
 
 describe('handleKeydown with a focused control', () => {
@@ -240,7 +207,7 @@ describe('handleKeydown with a focused control', () => {
   it('leaves Tab, Enter and Space to a button focused from the keyboard, and still runs letter shortcuts from it', () => {
     const button = focusedButton('keyboard');
     for (const key of ['Tab', 'Enter', ' ']) expect(press(key, {}, button).defaultPrevented).toBe(false);
-    expect(reader.startReview).not.toHaveBeenCalled();
+    expect(startWordMode).not.toHaveBeenCalled();
     expect(reader.pageForward).not.toHaveBeenCalled();
     press('k', {}, button);
     expect(actions.markChapterKnown).toHaveBeenCalledOnce();
@@ -251,27 +218,24 @@ describe('handleKeydown with a focused control', () => {
     expect(press(' ', {}, button).defaultPrevented).toBe(true);
     expect(reader.pageForward).toHaveBeenCalledOnce();
     press('Tab', {}, button);
-    expect(reader.startReview).toHaveBeenCalledOnce();
-    reader.review.active.value = true;
-    press(' ', {}, button);
-    expect(actions.repeatGradeAndAdvance).toHaveBeenCalledOnce();
+    expect(startWordMode).toHaveBeenCalledOnce();
     press('Enter', {}, button);
-    expect(actions.defineFocused).toHaveBeenCalledOnce();
+    expect(startWordMode).toHaveBeenCalledTimes(2);
   });
 
-  it('lets Tab move focus when there is no word to review, as on a cover', () => {
-    vi.mocked(reader.startReview).mockReturnValueOnce(false);
+  it('lets Tab move focus when there is no word to stop at, as on a cover', () => {
+    vi.mocked(startWordMode).mockReturnValueOnce(false);
     expect(press('Tab').defaultPrevented).toBe(false);
-    expect(reader.startReview).toHaveBeenCalledOnce();
+    expect(startWordMode).toHaveBeenCalledOnce();
     expect(press('Tab').defaultPrevented).toBe(true);
   });
 
   it('leaves Shift+Tab from the page to the browser in reading mode, so the buttons can be reached', () => {
     const tab = press('Tab', { shiftKey: true });
     expect(tab.defaultPrevented).toBe(false);
-    expect(reader.startReview).not.toHaveBeenCalled();
+    expect(startWordMode).not.toHaveBeenCalled();
     press('Tab');
-    expect(reader.startReview).toHaveBeenCalledOnce();
+    expect(startWordMode).toHaveBeenCalledOnce();
   });
 
   it('closes a side panel on Escape typed into its field', () => {

@@ -5,19 +5,17 @@ import type { LevelConfig, LevelDef } from '../../levels/config';
 import { analyserStates, focusMode, language, languageName, levels, openVocabulary, panel, savedCount, togglePanel } from '../state';
 import { formatCount } from '../format';
 import { hasDefaultName, LevelMark, levelWord } from './LevelMark';
-import { ReviewBar, ReviewExit, ReviewFilter } from './ReviewBar';
 
-/** Word counts of the shown section, the number of saved words, the key hints or the review bar, and the position in the book. */
+/** Word counts of the shown section, the number of saved words, the key hints, and the position in the book. */
 export function BottomBar() {
   const counts = reader.counts.value;
   const config = levels.value;
-  const reviewing = reader.review.active.value;
   const book = reader.book.value;
   const noun = sectionNoun(book);
 
   return (
     // A right-to-left book's bar is mirrored: the counts at the right, the position at the left.
-    <div id="bottom-bar" class={reviewing ? 'bottom-bar visible review-active' : 'bottom-bar visible'} dir={book !== null && reader.rtl.value ? 'rtl' : undefined}>
+    <div id="bottom-bar" class="bottom-bar visible" dir={book !== null && reader.rtl.value ? 'rtl' : undefined}>
       {/* Each count wears its words' mark: a line, a tint, coloured text, nothing; its name follows where there is room
           (style.css; with more than three levels the middle levels' names go first), and is always there for screen readers. */}
       <div class={config.length > 3 ? 'bottom-bar-stats stats-many' : 'bottom-bar-stats'}>
@@ -47,16 +45,11 @@ export function BottomBar() {
         </button>
         <AnalyserProgress inBottomBar />
       </div>
-      {reviewing ? (
-        <ReviewBar />
-      ) : (
-        <div class="bottom-bar-hints" dir="ltr">
-          <kbd>Tab</kbd> review · <kbd>R</kbd> reference · <kbd>?</kbd> help
-        </div>
-      )}
+      {/* Placeholder text, for the writer: "word by word" names the mode until the writer does. */}
+      <div class="bottom-bar-hints" dir="ltr">
+        <kbd>Tab</kbd> word by word · <kbd>R</kbd> reference · <kbd>?</kbd> help
+      </div>
       {book && <Position sectionCount={book.sectionCount} />}
-      {reviewing && <ReviewFilter />}
-      {reviewing && <ReviewExit />}
     </div>
   );
 }

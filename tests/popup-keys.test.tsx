@@ -6,6 +6,8 @@ import { handleKeydown, SHORTCUTS } from '../src/app/shortcuts';
 import { definition, language, levels } from '../src/app/state';
 import { DEFAULT_LEVELS, parseLevels } from '../src/levels/config';
 import { vocabulary } from '../src/vocab/vocabulary';
+import { moveAfterMark, stopAtKnown } from '../src/app/word-mode';
+import { shownPhrase } from '../src/phrases/selection';
 
 /** The span of the word whose popup is open, and the word after it in the book. */
 let pressed: HTMLElement;
@@ -30,8 +32,13 @@ vi.mock('../src/app/actions', async (importOriginal) => {
       rtl: signal(false),
       vertical: signal(false),
       // The popup's status buttons call this too: it stores the level in the vocabulary.
+      sectionIndex: signal(0),
       setLevel: vi.fn(async (span: HTMLElement, level: number) => void (await vocab.set(lang.value, [{ word: span.dataset.word!, level: level as 0 }]))),
       wordBeside: vi.fn(),
+      wordOnLine: vi.fn(),
+      crossFrom: vi.fn(async () => null),
+      firstStop: vi.fn(),
+      finishMarking: vi.fn(),
     },
   };
 });
@@ -41,6 +48,8 @@ const mocked = reader as unknown as {
   vertical: { value: boolean };
   setLevel: ReturnType<typeof vi.fn>;
   wordBeside: ReturnType<typeof vi.fn>;
+  wordOnLine: ReturnType<typeof vi.fn>;
+  crossFrom: ReturnType<typeof vi.fn>;
 };
 
 const entry = { word: 'casa', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'house' }] };
@@ -72,11 +81,14 @@ function wordSpan(word: string): HTMLElement {
 beforeEach(async () => {
   language.value = 'es';
   levels.value = DEFAULT_LEVELS;
+  moveAfterMark.value = false;
+  stopAtKnown.value = false;
   await vocabulary.load('es');
   await vocabulary.set('es', [{ word: 'casa', level: 0 }]);
   pressed = wordSpan('casa');
   next = wordSpan('perro');
   mocked.wordBeside.mockReturnValue({ span: next, onScreen: true });
+  mocked.wordOnLine.mockReturnValue({ span: next, onScreen: true });
   mocked.rtl.value = false;
   mocked.vertical.value = false;
   document.addEventListener('keydown', handleKeydown);
@@ -92,19 +104,18 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-describe('a level digit in the definition popup', () => {
-  it("sets the word's level as the status buttons do and closes the popup, with three levels", async () => {
+describe('a level digit in the word-by-word mode', () => {
+  it("sets the word's level as the status buttons do and stays on the word, with three levels", async () => {
     open();
     press({ key: '2', code: 'Digit2' });
     expect(mocked.setLevel).toHaveBeenCalledWith(pressed, 1);
-    expect(definition.value).toBeNull();
+    expect(definition.value?.word).toBe('casa');
     await vi.waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(1));
+    expect(defineWord).not.toHaveBeenCalled();
 
-    open();
     press({ key: '3', code: 'Digit3' });
     expect(mocked.setLevel).toHaveBeenLastCalledWith(pressed, 2);
     // No fourth level: the key does nothing, and the popup stays.
-    open();
     press({ key: '4', code: 'Digit4' });
     expect(mocked.setLevel).toHaveBeenCalledTimes(2);
     expect(definition.value).not.toBeNull();
@@ -121,10 +132,8 @@ describe('a level digit in the definition popup', () => {
     open();
     press({ key: '4', code: 'Digit4' });
     expect(mocked.setLevel).toHaveBeenLastCalledWith(pressed, 4);
-    open();
     press({ key: '5', code: 'Digit5' });
     expect(mocked.setLevel).toHaveBeenLastCalledWith(pressed, 2);
-    open();
     press({ key: '3', code: 'Numpad3' });
     expect(mocked.setLevel).toHaveBeenLastCalledWith(pressed, 3);
   });
@@ -134,10 +143,9 @@ describe('a level digit in the definition popup', () => {
     press({ key: 'End', code: 'Numpad1' }, popup);
     press({ key: '1', code: 'Digit1', metaKey: true }, popup);
     expect(mocked.setLevel).not.toHaveBeenCalled();
-    open();
     press({ key: '1', code: 'Digit1' }, screen.getByRole('dialog'));
     expect(mocked.setLevel).toHaveBeenCalledWith(pressed, 0);
-    expect(definition.value).toBeNull();
+    expect(definition.value).not.toBeNull();
   });
 
   it('types into a text field inside the popup', () => {
@@ -165,64 +173,6 @@ describe('a level digit in the definition popup', () => {
     expect(definition.value).not.toBeNull();
   });
 
-  it('Escape closes the popup without marking', () => {
-    open();
-    press({ key: 'Escape', code: 'Escape' });
-    expect(definition.value).toBeNull();
-    expect(mocked.setLevel).not.toHaveBeenCalled();
-  });
-});
-
-describe('the next and previous word from the definition popup', () => {
-  it('opens the next word with N or the forward arrow, and the previous with P or the back arrow, starting from the popup word', () => {
-    open();
-    press({ key: 'n', code: 'KeyN' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1);
-    expect(defineWord).toHaveBeenLastCalledWith(next);
-    press({ key: 'ArrowRight', code: 'ArrowRight' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1);
-    press({ key: 'p', code: 'KeyP' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1);
-    press({ key: 'ArrowLeft', code: 'ArrowLeft' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1);
-    expect(defineWord).toHaveBeenCalledTimes(4);
-    // Up and down are not the popup's in horizontal text: they close it, as before.
-    press({ key: 'ArrowDown', code: 'ArrowDown' });
-    expect(mocked.wordBeside).toHaveBeenCalledTimes(4);
-    expect(definition.value).toBeNull();
-  });
-
-  it('mirrors the arrows in right-to-left text, and goes along the column with up and down in vertical text', () => {
-    mocked.rtl.value = true;
-    open();
-    press({ key: 'ArrowLeft', code: 'ArrowLeft' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1);
-    press({ key: 'ArrowRight', code: 'ArrowRight' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1);
-    mocked.rtl.value = false;
-    mocked.vertical.value = true;
-    press({ key: 'ArrowLeft', code: 'ArrowLeft' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1);
-    press({ key: 'ArrowDown', code: 'ArrowDown' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1);
-    press({ key: 'ArrowUp', code: 'ArrowUp' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1);
-    press({ key: 'ArrowRight', code: 'ArrowRight' });
-    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1);
-    expect(definition.value).not.toBeNull();
-  });
-
-  it('says so at the end of the chapter and stays on the word', () => {
-    mocked.wordBeside.mockReturnValue(null);
-    const popup = open();
-    press({ key: 'n', code: 'KeyN' });
-    expect(popup.textContent).toContain('No next word in this chapter.');
-    press({ key: 'p', code: 'KeyP' });
-    expect(popup.textContent).toContain('No previous word in this chapter.');
-    expect(defineWord).not.toHaveBeenCalled();
-    expect(definition.value?.word).toBe('casa');
-  });
-
   it('Shift with a digit marks the word, then opens the next, whatever the layout puts on the key', async () => {
     open();
     // A US keyboard sends "@" for Shift+2, a German one '"': the key's place decides.
@@ -230,84 +180,202 @@ describe('the next and previous word from the definition popup', () => {
     expect(mocked.setLevel).toHaveBeenCalledWith(pressed, 1);
     // The step waits for the level to be stored.
     await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
-    expect(mocked.wordBeside).toHaveBeenCalledWith(pressed, 1);
+    expect(mocked.wordBeside).toHaveBeenCalledWith(pressed, 1, false);
     press({ key: '§', code: 'Digit3', shiftKey: true });
     expect(mocked.setLevel).toHaveBeenLastCalledWith(pressed, 2);
     await vi.waitFor(() => expect(defineWord).toHaveBeenCalledTimes(2));
   });
-});
 
-describe('a next word that is not on screen', () => {
-  beforeEach(() => {
-    mocked.wordBeside.mockReturnValue({ span: next, onScreen: false });
-    next.scrollIntoView = vi.fn();
-  });
-
-  it('is not scrolled to on the first press: the popup says where it is, and the same key again goes there', async () => {
-    const popup = open();
-    press({ key: 'n', code: 'KeyN' });
-    expect(next.scrollIntoView).not.toHaveBeenCalled();
-    expect(defineWord).not.toHaveBeenCalled();
-    expect(popup.textContent).toContain('The next word is further down. Press again to go there.');
-    press({ key: 'n', code: 'KeyN' });
-    expect(next.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }));
-    // The old popup closes while the page moves; the next word's opens once it has stopped.
-    expect(definition.value).toBeNull();
+  it('a plain digit moves on too with the setting "move on after marking"', async () => {
+    moveAfterMark.value = true;
+    open();
+    press({ key: '1', code: 'Digit1' });
     await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
   });
 
-  it('says further up for the previous word, and further left in vertical text', () => {
-    const popup = open();
-    press({ key: 'p', code: 'KeyP' });
-    expect(popup.textContent).toContain('The previous word is further up. Press again to go there.');
-    mocked.vertical.value = true;
-    press({ key: 'n', code: 'KeyN' });
-    expect(popup.textContent).toContain('The next word is further left. Press again to go there.');
-  });
-
-  it('forgets the waiting step on any other key or a click', () => {
-    const popup = open();
-    press({ key: 'n', code: 'KeyN' });
-    // Another key that also goes forward is a first press of its own.
-    press({ key: 'ArrowRight', code: 'ArrowRight' });
-    press({ key: 'n', code: 'KeyN' });
-    expect(next.scrollIntoView).not.toHaveBeenCalled();
-    act(() => void fireEvent.click(popup));
-    expect(popup.textContent).not.toContain('Press again');
-    press({ key: 'n', code: 'KeyN' });
-    expect(next.scrollIntoView).not.toHaveBeenCalled();
-    expect(popup.textContent).toContain('Press again');
-  });
-
-  it('Shift with a digit marks at once and goes on the second press without marking again', () => {
+  it('Space gives the last level again and moves on', async () => {
     open();
-    press({ key: '!', code: 'Digit1', shiftKey: true });
-    return vi.waitFor(() => expect(screen.getByRole('dialog').textContent).toContain('Press again')).then(() => {
-      press({ key: '!', code: 'Digit1', shiftKey: true });
-      expect(mocked.setLevel).toHaveBeenCalledTimes(1);
-      expect(next.scrollIntoView).toHaveBeenCalled();
-    });
+    press({ key: '2', code: 'Digit2' });
+    press({ key: ' ', code: 'Space' });
+    expect(mocked.setLevel).toHaveBeenCalledTimes(2);
+    expect(mocked.setLevel).toHaveBeenLastCalledWith(pressed, 1);
+    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
+    // Space on a button inside the popup presses the button instead.
+    press({ key: ' ', code: 'Space' }, screen.getAllByRole('button')[0]!);
+    expect(mocked.setLevel).toHaveBeenCalledTimes(2);
+  });
+
+  it('Escape ends the mode without marking; another key leaves it on', () => {
+    open();
+    press({ key: 'x', code: 'KeyX' });
+    press({ key: 'Enter', code: 'Enter' });
+    expect(definition.value).not.toBeNull();
+    press({ key: 'Escape', code: 'Escape' });
+    expect(definition.value).toBeNull();
+    expect(mocked.setLevel).not.toHaveBeenCalled();
   });
 });
 
-describe('the popup keys in help and in the popup', () => {
-  it('are listed in the shortcut table under Definition, with digits for the configured levels', () => {
-    const rows = SHORTCUTS.filter((s) => s.section === 'Definition').map((s) => [s.label, s.help]);
+describe('moving in the word-by-word mode', () => {
+  it('opens the next word with N or the forward arrow, and the previous with P or the back arrow; down and up change line', () => {
+    open();
+    press({ key: 'n', code: 'KeyN' });
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
+    expect(defineWord).toHaveBeenLastCalledWith(next);
+    press({ key: 'ArrowRight', code: 'ArrowRight' });
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
+    press({ key: 'p', code: 'KeyP' });
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
+    press({ key: 'ArrowLeft', code: 'ArrowLeft' });
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
+    press({ key: 'ArrowDown', code: 'ArrowDown' });
+    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, 1, false);
+    press({ key: 'ArrowUp', code: 'ArrowUp' });
+    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, -1, false);
+    expect(defineWord).toHaveBeenCalledTimes(6);
+    expect(definition.value).not.toBeNull();
+  });
+
+  it('mirrors left and right in right-to-left text; in vertical text goes along the column with down and up, and between columns with left and right', () => {
+    mocked.rtl.value = true;
+    open();
+    press({ key: 'ArrowLeft', code: 'ArrowLeft' });
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
+    press({ key: 'ArrowRight', code: 'ArrowRight' });
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
+    press({ key: 'ArrowDown', code: 'ArrowDown' });
+    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, 1, false);
+    mocked.rtl.value = false;
+    mocked.vertical.value = true;
+    press({ key: 'ArrowDown', code: 'ArrowDown' });
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
+    press({ key: 'ArrowUp', code: 'ArrowUp' });
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
+    press({ key: 'ArrowLeft', code: 'ArrowLeft' });
+    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, 1, false);
+    press({ key: 'ArrowRight', code: 'ArrowRight' });
+    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, -1, false);
+    expect(definition.value).not.toBeNull();
+  });
+
+  it('stops on known words too with A, or the "All words" button', () => {
+    const popup = open();
+    press({ key: 'a', code: 'KeyA' });
+    expect(stopAtKnown.value).toBe(true);
+    press({ key: 'n', code: 'KeyN' });
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, true);
+    const all = [...popup.querySelectorAll('button')].find((b) => b.textContent === 'All words')!;
+    expect(all.getAttribute('aria-pressed')).toBe('true');
+    act(() => void fireEvent.click(all));
+    expect(stopAtKnown.value).toBe(false);
+  });
+
+  it('has Previous and Next buttons in the popup', () => {
+    const popup = open();
+    const button = (text: string) => [...popup.querySelectorAll('button')].find((b) => b.textContent?.includes(text))!;
+    act(() => void fireEvent.click(button('Next')));
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
+    act(() => void fireEvent.click(button('Previous')));
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
+  });
+
+  it('says so at the end of the chapter, and the same direction again goes on into the next one', async () => {
+    mocked.wordBeside.mockReturnValue(null);
+    const popup = open();
+    press({ key: 'n', code: 'KeyN' });
+    expect(popup.textContent).toContain('End of this chapter. Press again to go on to the next chapter.');
+    expect(mocked.crossFrom).not.toHaveBeenCalled();
+    expect(definition.value?.word).toBe('casa');
+    mocked.crossFrom.mockResolvedValueOnce({ span: next, label: 'Capítulo dos' });
+    // Another key that goes forward is the same direction.
+    press({ key: 'ArrowRight', code: 'ArrowRight' });
+    expect(mocked.crossFrom).toHaveBeenCalledWith(pressed, 1, false);
+    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
+  });
+
+  it('a press the other way, or a click, forgets the waiting crossing', () => {
+    mocked.wordBeside.mockReturnValue(null);
+    const popup = open();
+    press({ key: 'n', code: 'KeyN' });
+    press({ key: 'p', code: 'KeyP' });
+    expect(popup.textContent).toContain('Start of this chapter.');
+    act(() => void fireEvent.click(popup));
+    expect(popup.textContent).not.toContain('Press again');
+    press({ key: 'n', code: 'KeyN' });
+    expect(mocked.crossFrom).not.toHaveBeenCalled();
+  });
+
+  it('says when the book has no next word', async () => {
+    mocked.wordBeside.mockReturnValue(null);
+    const popup = open();
+    press({ key: 'n', code: 'KeyN' });
+    press({ key: 'n', code: 'KeyN' });
+    await vi.waitFor(() => expect(popup.textContent).toContain('No next word in this book.'));
+  });
+
+  it('scrolls a next word that is not on screen into view at once, then opens it', async () => {
+    mocked.wordBeside.mockReturnValue({ span: next, onScreen: false });
+    next.scrollIntoView = vi.fn();
+    open();
+    press({ key: 'n', code: 'KeyN' });
+    expect(next.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }));
+    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
+  });
+});
+
+describe('a name and a sentence in the word-by-word mode', () => {
+  it('I sets the word aside as a name and moves on to the next word; the mode stays on', async () => {
+    const { corrections } = await import('../src/app/corrections');
+    const p = document.createElement('p');
+    p.append(pressed, ' ', next);
+    document.body.append(p);
+    render(<DefinitionPopup />);
+    rendered = true;
+    act(() => {
+      definition.value = { word: 'casa', anchor: new DOMRect(20, 100, 40, 20), result: { ok: true, entry }, context: { printed: 'casa', before: '', after: ' perro' } };
+    });
+    press({ key: 'i', code: 'KeyI' });
+    expect(corrections.value.es?.names).toEqual(['casa']);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
+    expect(defineWord).toHaveBeenCalledWith(next);
+    act(() => void (corrections.value = {}));
+  });
+
+
+  it('S opens the sentence as a phrase', () => {
+    const p = document.createElement('p');
+    p.innerHTML = '<span class="hl-word" data-word="la">La</span> <span class="hl-word" data-word="casa">casa</span> <span class="hl-word" data-word="roja">roja</span>. <span class="hl-word" data-word="otra">Otra</span>.';
+    document.body.append(p);
+    pressed = p.querySelectorAll<HTMLElement>('.hl-word')[1]!;
+    open();
+    press({ key: 's', code: 'KeyS' });
+    expect(shownPhrase()?.text).toBe('La casa roja');
+  });
+});
+
+describe('the keys in help and in the popup', () => {
+  it('are listed in the shortcut table under the mode, with digits for the configured levels', () => {
+    const rows = SHORTCUTS.filter((s) => s.section === 'Word by word').map((s) => [s.label, s.help]);
     expect(rows).toEqual([
-      ['1 / 2 / 3', 'Mark word as unknown / learning / known and close'],
-      ['← → / N / P', 'Definition of the next / previous word'],
-      ['Shift+1 / 2 / 3', 'Mark word, then the next word'],
+      ['1 / 2 / 3', 'Mark word as unknown / learning / known'],
+      ['Shift+1 / 2 / 3', 'Mark word, then go to the next word'],
+      ['Space', 'Mark with the same level as last time, then go to the next word'],
+      ['← → / N / P', 'Next / previous word'],
+      ['↑ ↓', 'Word on the line below / above'],
       ['Shift+← →', 'Add the next / previous word, to translate a phrase'],
-      ['Esc', 'Close the definition'],
+      ['S', 'Select the whole sentence'],
+      ['I', 'This is a name (then the next word)'],
+      ['A', 'Stop on every word, or skip known words'],
+      ['Esc', 'Stop going word by word'],
     ]);
   });
 
   it('shows a line of key chips, without the digits for a name', () => {
     const popup = open();
-    expect(popup.querySelector('.hl-popup-keys')?.textContent).toBe('1–3 mark · N next · P previous');
+    expect(popup.querySelector('.hl-popup-keys')?.textContent).toBe('1–3 mark (with Shift: and next) · Space same again · N next · P previous · I name · S sentence');
     cleanup();
     rendered = false;
     pressed.dataset.name = '';
-    expect(open().querySelector('.hl-popup-keys')?.textContent).toBe('N next · P previous');
+    expect(open().querySelector('.hl-popup-keys')?.textContent).toBe('N next · P previous · I name · S sentence');
   });
 });

@@ -16,9 +16,8 @@ vi.mock('../src/app/actions', async () => {
       busy: signal(false),
       counts: signal({ 0: 0, 1: 0, 2: 0 }),
       partLabel: signal(null),
-      review: { active: signal(false), includeKnown: signal(false), focused: () => null },
       mount: vi.fn(() => () => {}),
-      startReview: vi.fn(),
+      firstStop: vi.fn(() => null),
     },
     changeLanguage: vi.fn(async () => {}),
     openBookFile: vi.fn(async () => {}),
@@ -98,7 +97,7 @@ describe('App', () => {
     const dialog = await findDialog('Settings');
     const headings = [...dialog.querySelectorAll('.settings-section h3')].map((h) => h.textContent);
     // No book is open: the language section is about the default.
-    expect(headings.slice(0, 4)).toEqual(['Appearance', 'Word levels', 'Practice', 'Default language']);
+    expect(headings.slice(0, 4)).toEqual(['Appearance', 'Word levels', 'Word by word', 'Practice']);
     expect(headings.at(-1)).toBe('Dictionary');
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');
@@ -204,15 +203,15 @@ describe('App', () => {
     panel.value = null;
   });
 
-  it('explains the toolbar, review mode and the fix-this-word link in the help dialog, shortcuts last before the credits', async () => {
+  it('explains the toolbar, the word-by-word mode and the fix-this-word link in the help dialog, shortcuts last before the credits', async () => {
     render(<App />);
     fireEvent.keyDown(document.body, { key: '?' });
     const dialog = await findDialog('Help');
     const headings = [...dialog.querySelectorAll('h3')].map((h) => h.textContent);
-    expect(headings.slice(0, 3)).toEqual(['How to use', 'Toolbar', 'Review']);
+    expect(headings.slice(0, 3)).toEqual(['How to use', 'Toolbar', 'Word by word']);
     expect(headings.indexOf('Keyboard shortcuts')).toBe(headings.indexOf('Credits') - 1);
     // The shortcut sections are headings under "Keyboard shortcuts", one level down.
-    expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'Definition', 'Review', 'General']);
+    expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'Word by word', 'General']);
     // The toolbar's terms are its buttons' visible names.
     const terms = [...dialog.querySelectorAll('.help-touch dt')].map((t) => t.textContent);
     for (const label of ['Contents', 'Text', 'Review', 'Vocab', 'More', 'Fix this word']) expect(terms).toContain(label);

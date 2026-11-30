@@ -12,7 +12,7 @@ import { pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDef
 import { lastInput } from '../input-modality';
 import type { Encounter } from '../encounters';
 import { definition, dismissToast, language, levels, showLastSeen, showNotice, toasts, type DefinitionPopup as DefinitionPopupState } from '../state';
-import { popupNote, type PopupNote } from '../popup-keys';
+import { markWith, moveAfterMark, stepWord, stopAtKnown, wordModeNote, type WordModeNote } from '../word-mode';
 import { sectionNoun } from '../../reader/reader';
 import { Icon } from './Icon';
 import { NameButton, WordFix } from './WordFix';
@@ -36,6 +36,8 @@ const FLICK_SPEED = 0.5;
 const DRAG_SLOP = 6;
 /** How long the sheet takes to settle at a height, or to leave. */
 const SETTLE_MS = 200;
+/** A sideways swipe on the handle longer than this, and mostly sideways, steps to the next or previous word. */
+const SWIPE_PX = 48;
 /** A click on the handle this soon after a drag ended is the drag's own click. */
 const CLICK_AFTER_DRAG_MS = 400;
 const CARD_WIDTH = 360;
@@ -152,7 +154,7 @@ function visibleArea(): Box {
   return { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
 }
 
-/** The visible area less the toolbar above the reader and the bottom bar (with the review buttons) below it. */
+/** The visible area less the toolbar above the reader and the bottom bar below it. */
 function roomBetweenBars(area: Box): Box {
   let { top, bottom } = area;
   const middle = (area.top + area.bottom) / 2;
@@ -181,25 +183,10 @@ function focusedElement(): HTMLElement | null {
   return active instanceof HTMLElement && active !== document.body ? active : null;
 }
 
-/** Stop the click that ends a press, so that tapping a word to close the popup does not also change its level. */
-function swallowNextClick(): void {
-  const swallow = (event: Event) => {
-    event.stopPropagation();
-    event.preventDefault();
-    stop();
-  };
-  const stop = () => {
-    window.removeEventListener('click', swallow, true);
-    window.removeEventListener('pointercancel', stop, true);
-  };
-  window.addEventListener('click', swallow, true);
-  window.addEventListener('pointercancel', stop, true);
-}
-
 /**
  * The dictionary entry of a word, next to the word, placed again when the
- * visible area changes. It closes on its close button, a press outside it, a
- * scroll outside it, or a key press (see shortcuts.ts). Its body scrolls when
+ * visible area changes. It is the word-by-word mode (word-mode.ts): it closes
+ * on its close button, a press outside it that is not on a word, or Escape. Its body scrolls when
  * the entry is taller than the room. A non-modal dialog: opened from the
  * keyboard it takes focus, opened by a pointer it leaves focus where it is
  * until Tab moves it in; on closing, focus goes back to where it was.
@@ -363,20 +350,29 @@ export function DefinitionPopup() {
     const onPointerDown = (event: PointerEvent) => {
       if (inside(event)) return;
       const target = event.composedPath()[0];
-      // Shift+click on a word extends the word or phrase to it (gestures.ts, extendSelection).
-      if (event.shiftKey && target instanceof Element && target.closest('.hl-word')) return;
-      if (target instanceof Element && target.closest('.hl-word')) swallowNextClick();
+      // A press on a word leaves the word-by-word mode on: a tap or a long press moves it there, Shift+click
+      // extends the word or phrase to it, and a drag selects a phrase (gestures.ts, actions.ts).
+      if (target instanceof Element && target.closest('.hl-word')) return;
       close();
     };
+    // A scroll does not end the mode: the card follows its word while the word is in the room between the bars.
+    let frame = 0;
     const onScroll = (event: Event) => {
-      // The reader scrolling the word clear of the sheet (see reveal) is no reason to close.
+      // The reader scrolling the word clear of the sheet (see reveal) places the sheet when it ends.
       if (ownScroll.current !== null && event.target === ownScroll.current) return;
-      // A phone scrolls the page to show a focused field above its keyboard; that is no reason to close.
-      if (!inside(event) && !element.current?.contains(document.activeElement)) close();
+      if (inside(event)) return;
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        if (asSheet()) return;
+        const word = liveRect();
+        const room = roomBetweenBars(visibleArea());
+        if (word && word.bottom > room.top && word.top < room.bottom) latestPlace.current();
+      });
     };
     window.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('scroll', onScroll, true);
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener('pointerdown', onPointerDown, true);
       window.removeEventListener('scroll', onScroll, true);
     };
@@ -424,7 +420,10 @@ export function DefinitionPopup() {
   const drag = useRef<{
     id: number;
     from: SheetHeight;
+    startX: number;
     startY: number;
+    /** Whether the press began on the handle itself, where a sideways swipe steps to another word. */
+    onHandle: boolean;
     /** The sheet's height when the drag started, and its default height. */
     start: number;
     rest: number;
@@ -446,7 +445,7 @@ export function DefinitionPopup() {
     if (!handle) return;
     const start = el.getBoundingClientRect().height;
     const rest = sheetHeight === 'default' ? start : Math.min(restHeight.current || placement.maxHeight, placement.maxHeight);
-    drag.current = { id: event.pointerId, from: sheetHeight, startY: event.clientY, start, rest, moved: false, samples: [{ y: event.clientY, t: event.timeStamp }], pose: null };
+    drag.current = { id: event.pointerId, from: sheetHeight, startX: event.clientX, startY: event.clientY, onHandle: handle.classList.contains('hl-popup-handle'), start, rest, moved: false, samples: [{ y: event.clientY, t: event.timeStamp }], pose: null };
     try {
       handle.setPointerCapture(event.pointerId);
     } catch {
@@ -473,7 +472,17 @@ export function DefinitionPopup() {
     const d = drag.current;
     if (!d || d.id !== event.pointerId) return;
     drag.current = null;
-    if (!d.moved) return;
+    if (!d.moved) {
+      // A swipe along the handle, not up or down: to the next word (leftwards) or the previous one, mirrored in right-to-left text.
+      const dx = event.clientX - d.startX;
+      const dy = event.clientY - d.startY;
+      if (event.type === 'pointerup' && d.onHandle && popup && Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > 2 * Math.abs(dy)) {
+        dragged.current = performance.now();
+        const leftwards = dx < 0;
+        stepWord(leftwards !== (reader.rtl.value === true) ? 1 : -1);
+      }
+      return;
+    }
     dragged.current = performance.now();
     const shownPose = d.pose ?? { height: d.start, shift: 0 };
     if (event.type === 'pointercancel' || placement?.large === undefined) return settleSheet(d.from, shownPose);
@@ -633,7 +642,8 @@ export function DefinitionPopup() {
           </>
         )}
         <WordStatus word={popup.word} />
-        {popupNote.value && <p class="hl-popup-step">{stepText(popupNote.value)}</p>}
+        <WordMoves />
+        {wordModeNote.value && <p class="hl-popup-step">{stepText(wordModeNote.value)}</p>}
         <KeyHint word={popup.word} />
         <SentenceTranslation key={`${popup.word}@${popup.anchor.left},${popup.anchor.top}`} onResize={settle} />
         {popup.lastSeen && showLastSeen.value && <LastSeen seen={popup.lastSeen} />}
@@ -641,7 +651,7 @@ export function DefinitionPopup() {
       </div>
       {/* Says when the lookup has finished; empty while it runs, so that opening says nothing extra. */}
       <div class="visually-hidden" aria-live="polite">
-        {popupNote.value ? stepText(popupNote.value) : result ? lookupOutcome(result) : slow ? SLOW_MESSAGE : null}
+        {wordModeNote.value ? stepText(wordModeNote.value) : result ? lookupOutcome(result) : slow ? SLOW_MESSAGE : null}
       </div>
       </>
       )}
@@ -735,8 +745,8 @@ function sheetStyle(
 }
 
 /**
- * The word's status, Unknown, Learning or Known, set as a tap on the word
- * sets it; the popup stays open. Absent for a name or a grammar word, which
+ * The word's status, Unknown, Learning or Known; the popup stays open, or
+ * moves on to the next word with the "move on after marking" setting. Absent for a name or a grammar word, which
  * have no status, and when the word is not on the page any more.
  */
 function WordStatus({ word }: { word: string }) {
@@ -749,30 +759,59 @@ function WordStatus({ word }: { word: string }) {
       class="hl-popup-status"
       label="Word status"
       current={vocabulary.level(language.value, word)}
-      onChoose={(level) => void reader.setLevel(span, level)}
+      onChoose={(level) => markWith(level, moveAfterMark.value)}
     />
   );
 }
 
-/** What the popup says after N, P, an arrow or Shift with a digit (popup-keys.ts). Placeholder text, for the writer. */
-function stepText(note: PopupNote): string {
-  const vertical = reader.vertical?.value === true;
+/**
+ * The word-by-word mode's moves, in the popup and the phone's sheet: the
+ * previous and next word, and whether it stops on every word. Placeholder
+ * text, for the writer.
+ */
+function WordMoves() {
+  const all = stopAtKnown.value;
+  const known = levels.value.at(-1)!.name.toLowerCase();
+  return (
+    <div class="hl-popup-moves" role="group" aria-label="Word by word">
+      <button type="button" class="btn btn-secondary hl-popup-move" title="Previous word (P)" onClick={() => stepWord(-1)}>
+        <span aria-hidden="true">‹</span> Previous
+      </button>
+      <button
+        type="button"
+        class="btn btn-quiet hl-popup-all"
+        title={`Also stop on ${known} words (A)`}
+        aria-pressed={all}
+        onClick={() => (stopAtKnown.value = !all)}
+      >
+        All words
+      </button>
+      <button type="button" class="btn btn-secondary hl-popup-move" title="Next word (N)" onClick={() => stepWord(1)}>
+        Next <span aria-hidden="true">›</span>
+      </button>
+    </div>
+  );
+}
+
+/** What the popup says at the end of a chapter or of the book (word-mode.ts). Placeholder text, for the writer. */
+function stepText(note: WordModeNote): string {
   const noun = sectionNoun(reader.book.value);
   switch (note) {
-    case 'ahead':
-      return `The next word is further ${vertical ? 'left' : 'down'}. Press again to go there.`;
-    case 'behind':
-      return `The previous word is further ${vertical ? 'right' : 'up'}. Press again to go there.`;
     case 'last':
-      return `No next word in this ${noun}.`;
+      return `End of this ${noun}. Press again to go on to the next ${noun}.`;
     case 'first':
-      return `No previous word in this ${noun}.`;
+      return `Start of this ${noun}. Press again to go back to the previous ${noun}.`;
+    case 'book-end':
+      return 'No next word in this book.';
+    case 'book-start':
+      return 'No previous word in this book.';
   }
 }
 
 /**
- * The popup's keys as key chips: the level digits (only for a word with a
- * status) and N / P. Hidden on a touch screen (style.css).
+ * The mode's keys as key chips: the level digits (only for a word with a
+ * status), the moves, the name and the sentence. Hidden on a touch screen
+ * (style.css). Placeholder text, for the writer.
  */
 function KeyHint({ word }: { word: string }) {
   const span = pressedWordSpan();
@@ -782,10 +821,10 @@ function KeyHint({ word }: { word: string }) {
     <p class="hl-popup-keys">
       {marks && (
         <>
-          <kbd>1</kbd>–<kbd>{count}</kbd> mark ·{' '}
+          <kbd>1</kbd>–<kbd>{count}</kbd> mark (with <kbd>Shift</kbd>: and next) · <kbd>Space</kbd> same again ·{' '}
         </>
       )}
-      <kbd>N</kbd> next · <kbd>P</kbd> previous
+      <kbd>N</kbd> next · <kbd>P</kbd> previous · <kbd>I</kbd> name · <kbd>S</kbd> sentence
     </p>
   );
 }

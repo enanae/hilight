@@ -7,6 +7,7 @@
 import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
+import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { vocabulary } from '../vocab/vocabulary';
 import { LEVELS_KEY, validLevels, type LevelConfig } from '../levels/config';
 import type { Corrections } from '../text/corrections';
@@ -48,6 +49,8 @@ export interface Backup {
   /** ISO date and time. */
   created: string;
   words: VocabRow[];
+  /** Saved phrases. Absent from backups made before phrases existed. */
+  phrases: SavedPhrase[];
   /** Setting name (see SETTINGS) to its cleaned value. */
   settings: Record<string, unknown>;
 }
@@ -57,6 +60,7 @@ export interface RestoreSummary {
   kind: 'backup' | 'words';
   words: number;
   languages: number;
+  phrases: number;
   corrections: number;
   /** Settings written. */
   settings: number;
@@ -331,19 +335,24 @@ export async function makeBackup(): Promise<Backup> {
   await Promise.all([...codes].map((code) => vocabulary.load(code)));
   for (const code of codes) rows.push(...vocabulary.exportRows(code));
   const words = rows.map(({ language, word, level }) => ({ language, word, level }));
-  return { app: 'hilight', backup: 1, created: new Date().toISOString(), words, settings };
+  // The same for phrases.
+  const phraseRows = (await storedPhrases().catch(() => [])).filter((row) => !codes.has(row.language));
+  await Promise.all([...codes].map((code) => phraseStore.load(code)));
+  for (const code of codes) phraseRows.push(...phraseStore.exportRows(code));
+  return { app: 'hilight', backup: 1, created: new Date().toISOString(), words, phrases: phraseRows, settings };
 }
 
 /**
  * Put a parsed file back: words are merged (a restored level replaces the
- * stored one for the same word, other words stay), corrections and the
+ * stored one for the same word, other words stay), phrases likewise (a restored
+ * phrase replaces the stored one with the same words), corrections and the
  * books' languages and reading places are merged likewise (see their
  * `merge`), each other setting present in the file replaces the stored one,
  * and custom dictionary addresses are left out. Throws BackupError for a file that is neither.
  */
 export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
   if (Array.isArray(data)) {
-    return { kind: 'words', ...(await importWords(data)), corrections: 0, settings: 0, reload: false, dictionariesSkipped: false };
+    return { kind: 'words', ...(await importWords(data)), phrases: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false };
   }
   if (!isObject(data) || data.app !== 'hilight' || typeof data.backup !== 'number') throw new BackupError(NOT_A_BACKUP);
   if (data.backup !== 1) throw new BackupError('That backup was made by a newer or incompatible version of hilight.');
@@ -352,6 +361,8 @@ export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
   const summary: RestoreSummary = {
     kind: 'backup',
     ...(await importWords(Array.isArray(data.words) ? data.words : [])),
+    // A file made before phrases existed has no field: nothing to merge.
+    phrases: await phraseStore.importRows(Array.isArray(data.phrases) ? data.phrases : []),
     corrections: 0,
     settings: 0,
     reload: false,
@@ -385,6 +396,7 @@ export function describeRestore(summary: RestoreSummary): string {
   }
   const parts: string[] = [];
   if (summary.words > 0) parts.push(`${plural(summary.words, 'word')} in ${plural(summary.languages, 'language')}`);
+  if (summary.phrases > 0) parts.push(plural(summary.phrases, 'phrase'));
   if (summary.corrections > 0) parts.push(plural(summary.corrections, 'correction'));
   if (summary.settings > 0) parts.push('your settings');
   const skipped = summary.dictionariesSkipped ? ' Custom dictionary links were skipped—set them in Settings.' : '';

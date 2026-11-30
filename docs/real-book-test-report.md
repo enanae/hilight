@@ -1726,3 +1726,29 @@ Not captured or not looked at: Practice's card screens (the scene could not reac
 Labels that do not fit: the chapter name beside the position at 768 with the reference pane open ("L… · 0%"), and "Mark unknown words in this chapter as known", which takes two lines in the vocabulary panel's 340 px at every size. Not shortened.
 
 Tests: `tsc` clean; 1,165 unit tests pass; 73 browser tests pass (67 before, one new, five from the phrase work in progress).
+
+## One word-by-word mode, and saved phrases: result (2026-11-30)
+
+Built side by side by two agents on separate files and checked together: type check clean, 1,154 unit tests, 82 browser tests (165 s). The unit count is lower than before (1,165) because the review session's and review bar's tests were deleted with the code; their cases moved into `tests/popup-keys.test.tsx` and `tests/reader.test.ts`. One unit run in four printed an unhandled error attributed to `tests/storage-failure.test.tsx` with all tests passing; it did not recur in three further runs or when the file ran alone. Not explained.
+
+### The word mode (stories W.1 to W.7)
+
+| Story | State | What was decided |
+|---|---|---|
+| W.1 | Done | Review's session, bar, outline-only state and styles are removed (`src/reader/review.ts`, `ReviewBar.tsx` deleted; new `src/app/word-mode.ts`, `src/reader/word-stops.ts`). The mode is "a word's definition is open". Review and Tab start at the word last tapped if it is on screen, otherwise at the first not-known word on screen. Levels, Previous, "All words", Next and close are in the popup. No compact popup. |
+| W.2 | Done | Ends on Escape, the close button, or a tap on the page outside a word. Other keys do nothing; scrolling no longer closes the popup. A tap or long press on another word moves the mode there without changing that word's level. "This is a name" (button or I) marks and moves on. "Fix this word" keeps the mode on the same place in the text. |
+| W.3 | Done | N, P and the arrows along the text; the other arrow pair by line (by column in vertical text). A chapter's edge says so and one more press crosses. "Stop on every word" under `hilight-word-mode-all-words` (popup toggle, A, Settings). A next word off screen is scrolled to at once; only crossing a chapter asks. |
+| W.4 | Done | A digit marks and stays; Shift+digit marks and moves; setting `hilight-word-mode-move-on` makes plain digits and the level buttons move on; Space repeats the last level and moves on. |
+| W.5 | Done | Shift+arrow extends to a phrase and S takes the sentence, both through sprint A's selection and sheet (12 words, one paragraph). |
+| W.6 | In part | Previous and Next in the sheet; the focused word stays above the sheet (browser test over 45 words). A sideways swipe on the sheet's handle steps too, untested. |
+| W.7 | Done | Help, shortcut table, bottom bar hint, toolbar tooltip and Settings describe one mode in placeholder text. |
+
+Open: the handle swipe and everything touch on a real phone; undoing a correction from its toast does not move the open popup to the word's new span; on desktop a word under the popup card cannot be pressed; a crossing into a section with no word to stop at ends the mode; the two new settings are not in the backup.
+
+### Saved phrases (sprint B)
+
+B.1 to B.4 done; details in `docs/phrase-selection-plan.md`. Phrases live in a new database, `hilight-phrases` v1; `hilight-vocab` and `hilight-library` are unchanged (`src/vocab/db.ts` only exports its `open()` helper for reuse). A new storage-problem kind, `phrases-not-saved`, has its own message. A backup without phrases still imports.
+
+Open: the undo toast is hidden under the sheet (the inline Undo line is what shows); keeping the translation when saving has no browser test (no translator in headless Chrome); a phrase opened from the panel has no word lines and does not scroll the book to it; the pressed Words / Phrases button has low contrast (for the element review); dark theme and desktop width not looked at.
+
+Fixed when the two were put together: the Words / Phrases switch shared the level filter buttons' class, so two placement tests found "Words" pressed; it has its own class now.
