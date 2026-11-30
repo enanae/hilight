@@ -2087,3 +2087,14 @@ Checked: type check clean, 1,340 unit tests; the builder's full browser run 187 
 - **A headword keeps its own level.** Found by the test readers: "ella" set to Learning tinted every "la". A form that is the table's own first candidate now stays itself whatever other candidates have levels. On the real tables: la stays la with a level on ella; una stays una; fue follows ser when only ser has a level; casas → casa; dragen → drage.
 - **Reading place at a chapter's end.** Seen in iOS Safari as text sitting two to three lines lower after a reload from the very end of a chapter. Not reproduced in Chrome as such; with a late reflow the three-second hold of the first visible word pushed the end below the screen. When the restored place is the section's end, the end is now held in view. Not confirmed in iOS Safari; a first occurrence there predates the hold, so the cause may be only partly found.
 - **Translation on an iPhone.** In iOS Safari (simulator) "Download and translate" answered "This device is offline" on a working connection: the browser's offline flag was wrong there. The download is now always attempted, and the flag only words a failure that has happened.
+
+## iOS Safari in the simulator, fourth round: translation on the device; the end of a chapter (2026-11-30)
+
+| Check | Result |
+|---|---|
+| "Whole sentence" on a 17-word sentence | Opened as a phrase, outlined across five lines, no word limit. |
+| "Download and translate" before the fix | "This device is offline. Connect to the internet and try again." on a working connection, twice (once after a first fix that only distrusted the flag inside the worker). |
+| After the second fix (always attempt; the flag only words a failure) | The 42.1 MB download ran with a rising percentage and finished in about two minutes; the sentence was translated on the device. |
+| An update from the very end of a chapter, with the end-of-chapter fix in the new version | The place was kept (43 %, the "Next chapter" row still in view). One occurrence; the same reload shifted the text in earlier versions. |
+
+Seen on the way: in the phrase sheet the lower edge of "Download and translate" is cut by the level row; the outline of a long sentence leaves an empty box where a short line ends.
