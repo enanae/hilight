@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { reader, toggleFocusMode } from '../actions';
 import { opening, type OpeningStep } from '../opening';
-import { LINE_SPACINGS, focusMode, fontSize, justify, lineSpacing, markUnknown, referenceOpen, referenceSplit } from '../state';
+import { LINE_SPACINGS, focusMode, fontSize, justify, lineSpacing, referenceOpen, referenceSplit } from '../state';
 import { AnalyserProgress, BottomBar } from './BottomBar';
 import { Icon } from './Icon';
 import { ReferencePane } from './ReferencePane';
@@ -47,7 +47,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
             {/* Focused by a click in the text, so that Shift+Tab goes from there to the toolbar; not a Tab stop of its own. */}
             <div ref={scroller} class="epub-scroller" tabIndex={-1}>
               {/* The book's stylesheet reads the reader's settings from these (book-theme.css, book-words.css). */}
-              <div ref={host} data-unknown={markUnknown.value ? undefined : 'hide'} data-justify={justify.value === 'auto' ? undefined : justify.value} />
+              <div ref={host} data-justify={justify.value === 'auto' ? undefined : justify.value} />
             </div>
             <Waiting />
           </div>

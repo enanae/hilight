@@ -17,7 +17,7 @@ import {
   justify,
   language,
   languageName,
-  markUnknown, showLastSeen,
+  showLastSeen,
   closeSettings,
   settingsFromPractice,
   toolbarBottom,
@@ -61,12 +61,6 @@ export function SettingsModal() {
           value={justify.value}
           onChange={(v) => (justify.value = v)}
           hint="Automatic: uneven right edge on phones, aligned on both edges on wider screens. Chinese and Japanese are always aligned on both edges."
-        />
-        <SwitchRow
-          label="Underline unknown words"
-          checked={markUnknown.value}
-          onChange={(on) => (markUnknown.value = on)}
-          hint="When off, only words you are learning are highlighted—you can still tap any word."
         />
         <SwitchRow
           label="Show last lookup"

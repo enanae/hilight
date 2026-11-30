@@ -5,6 +5,9 @@ import {
   DEFAULT_LEVELS,
   displayLevel,
   isDefaultLevels,
+  migrateUnderlineSwitch,
+  unknownIsMarked,
+  withUnknownMark,
   levelRank,
   moveLevel,
   nextLevel,
@@ -53,13 +56,13 @@ describe('parsing a stored configuration', () => {
     expect(parseLevels([unknown, L(2, 'a', 'blue', 'text'), known])).toBe(DEFAULT_LEVELS);
   });
 
-  it('refuses bad colours and styles, and "no mark" on any level but known', () => {
+  it('refuses bad colours and styles, and accepts "no mark" on any level', () => {
     for (const color of ['purple', '#fff', '#12345g', 'rgb(1,2,3)', 7]) {
       expect(parseLevels([unknown, L(1, 'a', color as string, 'text'), known]), String(color)).toBe(DEFAULT_LEVELS);
     }
     expect(parseLevels([unknown, L(1, 'a', 'blue', 'bold'), known])).toBe(DEFAULT_LEVELS);
-    expect(parseLevels([unknown, L(1, 'a', 'blue', 'none'), known])).toBe(DEFAULT_LEVELS);
-    expect(parseLevels([L(0, 'a', 'blue', 'none'), known])).toBe(DEFAULT_LEVELS);
+    expect(parseLevels([unknown, L(1, 'a', 'blue', 'none'), known])[1]!.style).toBe('none');
+    expect(parseLevels([L(0, 'a', 'blue', 'none'), known])[0]!.style).toBe('none');
     expect(parseLevels([unknown, L(2, 'Known', 'blue', 'underline')])[1]!.style).toBe('underline');
   });
 
@@ -128,7 +131,7 @@ describe('the order', () => {
 
   it('renames and restyles, refusing a change that is not allowed', () => {
     expect(updateLevel(FOUR, 3, { name: '  Kitchen ' })[2]!.name).toBe('Kitchen');
-    expect(updateLevel(FOUR, 3, { style: 'none' })).toBe(FOUR);
+    expect(updateLevel(FOUR, 3, { style: 'none' })[2]!.style).toBe('none');
     expect(updateLevel(FOUR, 2, { style: 'text', color: '#123456' })[3]).toEqual({ id: 2, name: 'Known', color: '#123456', style: 'text' });
   });
 
@@ -198,5 +201,33 @@ describe('the contrast of a custom colour used as text', () => {
     expect(contrastRatio('#c2185b', '#141416')!).toBeLessThan(4.5);
     expect(contrastRatio('rgb(20, 20, 22)', '#ffff00')!).toBeGreaterThan(4.5);
     expect(contrastRatio('nonsense', '#ffffff')).toBeNull();
+  });
+});
+
+describe('the old switch "Underline unknown words"', () => {
+  it('turned off gives Unknown "No mark" and changes nothing else', () => {
+    const custom: LevelConfig = [
+      { id: 0, name: 'New', color: 'blue', style: 'highlight' },
+      { id: 1, name: 'Nouns', color: '#c2185b', style: 'text' },
+      { id: 2, name: 'Known', color: 'green', style: 'none' },
+    ];
+    const migrated = migrateUnderlineSwitch(custom, 'off');
+    expect(migrated[0]).toEqual({ id: 0, name: 'New', color: 'blue', style: 'none' });
+    expect(migrated.slice(1)).toEqual(custom.slice(1));
+    expect(unknownIsMarked(migrated)).toBe(false);
+    expect(migrateUnderlineSwitch(DEFAULT_LEVELS, 'off')[0]!.style).toBe('none');
+  });
+
+  it('is a no-op the second time, and when the switch was on, absent or not understood', () => {
+    const once = migrateUnderlineSwitch(DEFAULT_LEVELS, 'off');
+    expect(migrateUnderlineSwitch(once, 'off')).toBe(once);
+    for (const stored of ['on', null, undefined, 'sideways']) expect(migrateUnderlineSwitch(DEFAULT_LEVELS, stored)).toBe(DEFAULT_LEVELS);
+  });
+
+  it('turned back on gives Unknown its default style', () => {
+    const off = withUnknownMark(DEFAULT_LEVELS, false);
+    expect(unknownIsMarked(off)).toBe(false);
+    expect(withUnknownMark(off, true)).toEqual(DEFAULT_LEVELS);
+    expect(withUnknownMark(DEFAULT_LEVELS, true)).toBe(DEFAULT_LEVELS);
   });
 });

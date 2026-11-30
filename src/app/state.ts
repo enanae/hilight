@@ -7,7 +7,7 @@ import type { TextLengthStore } from '../reader/text-lengths';
 import { languageOfScript } from '../text/script';
 import type { Encounter } from './encounters';
 import { onStorageProblem, readStored, writeStored, type StorageProblem } from '../storage';
-import { LEVELS_KEY, levelRank, parseLevels, type LevelConfig } from '../levels/config';
+import { LEVELS_KEY, MARK_UNKNOWN_KEY, levelRank, migrateUnderlineSwitch, parseLevels, unknownIsMarked, type LevelConfig } from '../levels/config';
 import type { Book, DictionaryEntry, Level, LookupResult } from '../types';
 import { setLevelOrder, vocabulary } from '../vocab/vocabulary';
 
@@ -146,10 +146,14 @@ const storedSpacing = readStored('hilight-line-spacing');
 export const lineSpacing = signal<LineSpacing>(isLineSpacing(storedSpacing) ? storedSpacing : 'normal');
 const storedJustify = readStored('hilight-justify');
 export const justify = signal<Justify>(isJustify(storedJustify) ? storedJustify : 'auto');
-/** Off: only learning words are marked in the book; every word still answers a tap. */
-export const markUnknown = signal(readStored('hilight-mark-unknown') !== 'off');
 /** The reader's word levels (see levels/config.ts): one configuration for every language; a value that is not one gives the default. */
 export const levels = signal<LevelConfig>(storedLevels());
+/**
+ * Whether unknown words have a mark: false when the Unknown level is "No mark". This was a switch of its own
+ * ("Underline unknown words"); its stored value is still read once at load (see storedLevels) and still written
+ * (below), so an older version of the app shows the same.
+ */
+export const markUnknown = computed(() => unknownIsMarked(levels.value));
 // When the forms of one word had different levels, the one further along in the reader's order is kept (vocabulary.ts).
 setLevelOrder((level) => levelRank(levels.peek(), level));
 /** Whether the definition shows the sentence in which the word was last looked up. */
@@ -179,7 +183,7 @@ effect(() => {
 });
 effect(() => void writeStored('hilight-line-spacing', lineSpacing.value));
 effect(() => void writeStored('hilight-justify', justify.value));
-effect(() => void writeStored('hilight-mark-unknown', markUnknown.value ? 'on' : 'off'));
+effect(() => void writeStored(MARK_UNKNOWN_KEY, markUnknown.value ? 'on' : 'off'));
 effect(() => void writeStored('hilight-last-seen', showLastSeen.value ? 'on' : 'off'));
 effect(() => void writeStored('hilight-ref-split', referenceSplit.value.toFixed(3)));
 effect(() => {
@@ -190,9 +194,9 @@ effect(() => {
 
 function storedLevels(): LevelConfig {
   try {
-    return parseLevels(JSON.parse(readStored(LEVELS_KEY) ?? 'null'));
+    return migrateUnderlineSwitch(parseLevels(JSON.parse(readStored(LEVELS_KEY) ?? 'null')), readStored(MARK_UNKNOWN_KEY));
   } catch {
-    return parseLevels(null);
+    return migrateUnderlineSwitch(parseLevels(null), readStored(MARK_UNKNOWN_KEY));
   }
 }
 

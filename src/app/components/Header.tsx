@@ -2,10 +2,7 @@ import { changeLanguage } from '../actions';
 import { LANGUAGES, language, modal } from '../state';
 import { Icon } from './Icon';
 
-/**
- * The book-language selector. The settings dialog and the toolbar's menu
- * each show one.
- */
+/** The book-language selector, shown in the settings dialog. */
 export function LanguageSelect(props: { id: string; class?: string }) {
   return (
     <select
@@ -27,8 +24,7 @@ export function LanguageSelect(props: { id: string; class?: string }) {
 /**
  * Logo and the settings button. Shown on the start screen only (style.css
  * hides it while a book is open), so it has no language selector: a book's
- * language is chosen when it opens, and Settings and the toolbar's menu can
- * change it.
+ * language is chosen when it opens, and Settings can change it.
  */
 export function Header() {
   return (

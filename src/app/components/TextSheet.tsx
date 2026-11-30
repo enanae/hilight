@@ -66,7 +66,7 @@ export function TextButton() {
           <>
             <TextSize preview={false} />
             <ThemeChoice />
-            <LineSpacingChoice />
+            <LineSpacingChoice stacked />
           </>
         )}
       </div>

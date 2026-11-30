@@ -9,7 +9,7 @@ import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
 import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { vocabulary } from '../vocab/vocabulary';
-import { LEVELS_KEY, validLevels, type LevelConfig } from '../levels/config';
+import { LEVELS_KEY, MARK_UNKNOWN_KEY, migrateUnderlineSwitch, validLevels, withUnknownMark, type LevelConfig } from '../levels/config';
 import type { Corrections } from '../text/corrections';
 import { isStoredLevel, type VocabRow } from '../types';
 import { countCorrections, mergeCorrections, parseAllCorrections } from './corrections';
@@ -256,13 +256,12 @@ const SETTINGS: Setting[] = [
     },
   },
   {
+    // Still kept in a backup (and written by this version) so that an older version restores the same look; the
+    // Unknown level's style says it now, so a restored value is applied to the configuration after the loop below.
     name: 'markUnknown',
-    key: 'hilight-mark-unknown',
+    key: MARK_UNKNOWN_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      markUnknown.value = v === 'on';
-    },
   },
   {
     name: 'toolbarBottom',
@@ -468,7 +467,22 @@ export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
     else summary.settings++;
     if (setting.apply?.(value) === true) summary.reload = true;
   }
+  restoreUnknownMark(given);
   return summary;
+}
+
+/**
+ * A backup from before the Unknown level could be "No mark" holds the old switch ('off') and a configuration
+ * that still underlines unknown words (or none): after restoring, unknown words must look as they did. A
+ * backup from this version agrees with itself and is left as it is; one with the switch on and no
+ * configuration of its own marks unknown words again on a device where they had no mark.
+ */
+function restoreUnknownMark(given: Record<string, unknown>): void {
+  const mark = given.markUnknown;
+  if (mark !== 'on' && mark !== 'off') return;
+  if (mark === 'off') levels.value = migrateUnderlineSwitch(levels.value, 'off');
+  else if (validLevels(given.levels) === null) levels.value = withUnknownMark(levels.value, true);
+  writeStored(MARK_UNKNOWN_KEY, markUnknown.value ? 'on' : 'off');
 }
 
 /** The notice for a finished restore. */

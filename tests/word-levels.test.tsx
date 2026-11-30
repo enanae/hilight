@@ -177,8 +177,8 @@ describe('the interface with the reader\'s levels', () => {
       expect(names.map((n) => n.value)).toEqual(['Unknown', 'Learning', 'Useful nouns', 'Known']);
       expect(screen.getByRole('radiogroup', { name: 'Style of Useful nouns' })).toBeTruthy();
       expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Your colour #c2185b' }).checked).toBe(true);
-      // "No mark" only for known.
-      expect(screen.getAllByRole('radio', { name: /No mark/ })).toHaveLength(1);
+      // "No mark" for every level.
+      expect(screen.getAllByRole('radio', { name: /No mark/ })).toHaveLength(4);
       // Unknown and known cannot be moved or removed.
       expect(screen.getAllByRole('button', { name: /^Remove / }).map((b) => b.getAttribute('aria-label'))).toEqual(['Remove Learning', 'Remove Useful nouns']);
       expect((screen.getByRole('button', { name: 'Move Learning up' }) as HTMLButtonElement).disabled).toBe(true);

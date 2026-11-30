@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { actionToast, dismissToast, holdToast, releaseToast, showError, toasts } from '../state';
 import type { ActionToast, Toast } from '../state';
 import { Icon } from './Icon';
@@ -32,6 +32,33 @@ function holdWhileUsed(toast: Toast) {
   };
 }
 
+/** What a dialog or panel pins at its bottom edge: the toasts keep above these (Practice's Start and answers, the vocabulary panel's summary and button). */
+const PINNED_FOOTERS = '.modal[open] .practice-actions, .vocab-panel.open .vocab-actions';
+/** The space kept between a toast and the footer it sits above. */
+const FOOTER_GAP = 12;
+
+/**
+ * How far from the bottom of the window the stack must sit to clear a pinned footer under it: the distance from
+ * the footer's top edge to the window's bottom plus a gap, or 0 where the stack would not touch a footer.
+ * `bottom` is where the stack would sit without it (above the count bar).
+ */
+export function footerLift(area: HTMLElement, bottom: number): number {
+  const toasts = [...area.children].map((child) => child.getBoundingClientRect()).filter((r) => r.width > 0);
+  if (toasts.length === 0) return 0;
+  const height = area.offsetHeight;
+  const left = Math.min(...toasts.map((r) => r.left));
+  const right = Math.max(...toasts.map((r) => r.right));
+  const top = window.innerHeight - bottom - height;
+  let lift = 0;
+  for (const footer of document.querySelectorAll(PINNED_FOOTERS)) {
+    const r = footer.getBoundingClientRect();
+    const across = r.left < right && r.right > left;
+    const down = r.bottom > top && r.top < window.innerHeight - bottom;
+    if (r.height > 0 && across && down) lift = Math.max(lift, window.innerHeight - r.top + FOOTER_GAP);
+  }
+  return lift;
+}
+
 function act(toast: ActionToast): void {
   actionToast.value = null;
   toast.run();
@@ -53,6 +80,21 @@ export function Toasts() {
     lift();
     return () => observer.disconnect();
   }, []);
+
+  // A dialog's or panel's pinned footer (Practice's Start, say) is never under the stack: the stack goes above it.
+  useLayoutEffect(() => {
+    const place = () => {
+      const el = area.current;
+      if (!el) return;
+      el.style.removeProperty('--footer-lift');
+      const bottom = window.innerHeight - el.getBoundingClientRect().bottom;
+      const lift = footerLift(el, bottom);
+      if (lift > 0) el.style.setProperty('--footer-lift', `${Math.round(lift)}px`);
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  });
 
   return (
     <div ref={area} class="toast-area">

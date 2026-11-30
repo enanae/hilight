@@ -13,7 +13,7 @@
  */
 import { KNOWN, UNKNOWN, type Level } from '../types';
 
-/** A line under the word, a tint over its lower part, coloured text; "none" leaves the word plain (known only). */
+/** A line under the word, a tint over its lower part, coloured text; "none" leaves the word plain (any level). */
 export const LEVEL_STYLES = ['underline', 'highlight', 'text', 'none'] as const;
 export type LevelStyle = (typeof LEVEL_STYLES)[number];
 
@@ -71,7 +71,7 @@ function parseLevel(value: unknown, position: 'first' | 'middle' | 'last'): Leve
   const { id, name, color, style } = value as Record<string, unknown>;
   const expected = position === 'first' ? id === UNKNOWN : position === 'last' ? id === KNOWN : READER_LEVEL_IDS.includes(id as never);
   if (!expected || typeof name !== 'string' || !isLevelColour(color)) return null;
-  if (!LEVEL_STYLES.includes(style as LevelStyle) || (style === 'none' && id !== KNOWN)) return null;
+  if (!LEVEL_STYLES.includes(style as LevelStyle)) return null;
   return { id: id as Level, name: cleanName(name, id as Level), color: (color.startsWith('#') ? color.toLowerCase() : color) as LevelColour, style: style as LevelStyle };
 }
 
@@ -80,7 +80,7 @@ function parseLevel(value: unknown, position: 'first' | 'middle' | 'last'): Leve
  * of 2 to 6 well-formed levels, unknown (id 0) first and known (id 2) last,
  * the others with distinct ids from 1, 3, 4, 5, gives the default. Names are
  * trimmed and cut to NAME_MAX characters; colours are a curated name or
- * #rrggbb; styles one of the three, "none" for known only.
+ * #rrggbb; styles one of underline, highlight, text or none.
  */
 export function parseLevels(value: unknown): LevelConfig {
   return validLevels(value) ?? DEFAULT_LEVELS;
@@ -183,7 +183,37 @@ export function moveLevel(levels: LevelConfig, id: Level, by: -1 | 1): LevelConf
   return next;
 }
 
-/** The configuration with one level changed; unchanged when the change is not allowed (no mark on a level other than known). */
+/** The configuration with one level changed; unchanged when the result is not a valid configuration. */
 export function updateLevel(levels: LevelConfig, id: Level, change: Partial<Omit<LevelDef, 'id'>>): LevelConfig {
   return validLevels(levels.map((level) => (level.id === id ? { ...level, ...change } : level))) ?? levels;
+}
+
+// ─── The switch "Underline unknown words", which the Unknown level's style replaced ───
+
+/** What the reader's old switch is written as: 'on' while unknown words have a mark, 'off' while the Unknown level is "No mark". */
+export const MARK_UNKNOWN_KEY = 'hilight-mark-unknown';
+
+/** The style Unknown has when its mark is switched back on from "No mark" (the one it has by default). */
+const UNKNOWN_MARKED_STYLE: LevelStyle = DEFAULT_LEVELS[0]!.style;
+
+/** Whether unknown words wear a mark under a configuration: what the old switch meant. */
+export function unknownIsMarked(levels: LevelConfig): boolean {
+  return levels[0]?.style !== 'none';
+}
+
+/** The configuration with unknown words marked (in the style unknown has by default if it had none) or with no mark. */
+export function withUnknownMark(levels: LevelConfig, marked: boolean): LevelConfig {
+  if (marked === unknownIsMarked(levels)) return levels;
+  return updateLevel(levels, UNKNOWN, { style: marked ? UNKNOWN_MARKED_STYLE : 'none' });
+}
+
+/**
+ * Where a reader who had the old switch off gets "No mark" on Unknown: the
+ * stored switch value ('off') applied to a configuration that still marks
+ * unknown words. Nothing else changes (names, colours and the other levels
+ * stay). Run on every load and after a restore; once applied the
+ * configuration already says it, so it does nothing the second time.
+ */
+export function migrateUnderlineSwitch(levels: LevelConfig, storedSwitch: string | null | undefined): LevelConfig {
+  return storedSwitch === 'off' ? withUnknownMark(levels, false) : levels;
 }

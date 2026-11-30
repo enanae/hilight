@@ -99,7 +99,7 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           <Icon name="more" /><span class="btn-label">More</span>
         </button>
         <div id="overflow-menu" class={menuOpen ? 'overflow-menu open' : 'overflow-menu'}>
-          <button type="button" id="btn-help" class="overflow-item" title="How to read, review, and use shortcuts (?)" onClick={item(() => (modal.value = 'help'))}>
+          <button type="button" id="btn-help" class="overflow-item" title="How to read, go word by word, and use shortcuts (?)" onClick={item(() => (modal.value = 'help'))}>
             <Icon name="help" /> Help
           </button>
           <button
@@ -127,7 +127,7 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           <button type="button" id="btn-open-book" class="overflow-item" title="Open another epub book (your place here is saved)" onClick={item(onOpenBook)}>
             <Icon name="open-book" /> Open book
           </button>
-          <button type="button" id="btn-close-book" class="overflow-item overflow-danger" title="Close this book and return to the start screen (W)" onClick={item(closeBook)}>
+          <button type="button" id="btn-close-book" class="overflow-item" title="Close this book and return to the start screen (W)" onClick={item(closeBook)}>
             <Icon name="close-book" /> Close book
           </button>
         </div>

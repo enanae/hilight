@@ -61,6 +61,55 @@ describe('the reading settings', () => {
   });
 });
 
+describe('the switch "Underline unknown words", now the Unknown level having no mark', () => {
+  it('stored off: Unknown is "No mark" at load, the rest of the configuration is kept, the old key stays readable', async () => {
+    localStorage.setItem('hilight-mark-unknown', 'off');
+    localStorage.setItem('hilight-levels', JSON.stringify([
+      { id: 0, name: 'Strange', color: 'teal', style: 'highlight' },
+      { id: 1, name: 'Nouns', color: 'red', style: 'text' },
+      { id: 2, name: 'Known', color: 'green', style: 'none' },
+    ]));
+    const state = await freshState();
+    expect(state.levels.value).toEqual([
+      { id: 0, name: 'Strange', color: 'teal', style: 'none' },
+      { id: 1, name: 'Nouns', color: 'red', style: 'text' },
+      { id: 2, name: 'Known', color: 'green', style: 'none' },
+    ]);
+    expect(state.markUnknown.value).toBe(false);
+    expect(localStorage.getItem('hilight-mark-unknown')).toBe('off');
+    expect(JSON.parse(localStorage.getItem('hilight-levels')!)[0].style).toBe('none');
+  });
+
+  it('stored off with no configuration of its own: the default levels with Unknown unmarked, stored', async () => {
+    localStorage.setItem('hilight-mark-unknown', 'off');
+    const state = await freshState();
+    expect(state.levels.value[0]).toMatchObject({ name: 'Unknown', color: 'violet', style: 'none' });
+    expect(state.levels.value[1]).toMatchObject({ name: 'Learning', style: 'highlight' });
+    expect(JSON.parse(localStorage.getItem('hilight-levels')!)[0].style).toBe('none');
+  });
+
+  it('happens once: choosing a style for Unknown afterwards marks it, and the old key follows', async () => {
+    localStorage.setItem('hilight-mark-unknown', 'off');
+    let state = await freshState();
+    state.levels.value = state.levels.value.map((l) => (l.id === 0 ? { ...l, style: 'underline' as const } : l));
+    expect(state.markUnknown.value).toBe(true);
+    expect(localStorage.getItem('hilight-mark-unknown')).toBe('on');
+    state = await freshState();
+    expect(state.levels.value[0]!.style).toBe('underline');
+    expect(state.markUnknown.value).toBe(true);
+  });
+
+  it('stored on or absent changes nothing and stores no configuration', async () => {
+    for (const stored of ['on', null]) {
+      localStorage.clear();
+      if (stored) localStorage.setItem('hilight-mark-unknown', stored);
+      const state = await freshState();
+      expect(state.levels.value[0]!.style).toBe('underline');
+      expect(localStorage.getItem('hilight-levels')).toBeNull();
+    }
+  });
+});
+
 describe('the toolbar position', () => {
   it('is at the top for a new reader, and at the bottom once stored so', async () => {
     let state = await freshState();

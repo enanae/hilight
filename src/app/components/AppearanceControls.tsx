@@ -16,8 +16,8 @@ const LINE_SPACING_OPTIONS: { value: LineSpacing; label: string }[] = [
 ];
 
 /** Tight, Normal, Loose. */
-export function LineSpacingChoice() {
-  return <SegmentedChoice label="Line spacing" options={LINE_SPACING_OPTIONS} value={lineSpacing.value} onChange={(v) => (lineSpacing.value = v)} />;
+export function LineSpacingChoice({ stacked = false }: { stacked?: boolean }) {
+  return <SegmentedChoice label="Line spacing" options={LINE_SPACING_OPTIONS} value={lineSpacing.value} onChange={(v) => (lineSpacing.value = v)} stacked={stacked} />;
 }
 
 /** "A−", the size, "A+", and, with `preview`, under them a sample sentence set as the book is. */

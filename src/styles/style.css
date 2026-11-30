@@ -463,8 +463,10 @@ input[type='range'] {
   row-gap: var(--space-6);
 }
 
-.text-sheet .setting-row:not(.setting-stacked) > .settings-segmented {
-  width: 200px;
+/* Its two joined controls, the colour scheme and the line spacing, have one width (the sheet's) and one height. */
+.text-sheet .settings-segment {
+  height: 61px;
+  padding-block: 0;
 }
 
 /* A menu row: the width of the menu, icon and name at the start, smaller
@@ -477,39 +479,12 @@ input[type='range'] {
   text-align: start;
 }
 
-.overflow-menu .overflow-language {
-  cursor: default;
+/* The toolbar's More menu: rows at 8 px inside a frame at 12 px, concentric with its 4 px padding. */
+.toolbar-overflow-wrap .overflow-menu {
+  border-radius: var(--radius-lg);
 }
-
-/* A menu row that is a setting: a check in the icon's place when on, the place kept empty when off. The menu grows to keep its name on one line. */
-.overflow-menu:has(.overflow-check) {
-  width: max-content;
-}
-
-.overflow-check {
-  white-space: nowrap;
-}
-
-.overflow-check-box {
-  display: inline-flex;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
-.overflow-menu .overflow-item.overflow-language:hover {
-  background-image: none;
-}
-
-.overflow-language select {
-  flex: 1;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--border-control);
+.toolbar-overflow-wrap .overflow-menu .overflow-item {
   border-radius: var(--radius);
-  background: var(--surface-raised);
-  color: var(--text);
-  font-size: var(--text-base);
-  cursor: pointer;
 }
 
 /* .toolbar-btn and .btn-close-book (the reference pane's close button) are quiet buttons: see Buttons. */
@@ -1051,8 +1026,7 @@ input[type='range'] {
 }
 
 /* Section labels: 12/600, upper case, muted. */
-.settings-section > h3,
-.help-content h3 {
+.settings-section > h3 {
   font-size: var(--text-sm);
   font-weight: 600;
   line-height: 1.4;
@@ -1373,7 +1347,23 @@ label.setting-label {
   .settings-segment,
   .settings-select,
   .settings-stepper > button,
-  .setting-actions > button {
+  .setting-actions > button,
+  .level-name.input-full {
+    min-height: var(--target-min);
+  }
+}
+
+/* A finger gets 44 px for the vocabulary panel's search field and sort control and for Contents' links. The sheet's segments
+   are 61 px, Settings' own 44 (above). */
+@media (pointer: coarse), (max-width: 600px) {
+  .vocab-panel .vocab-search,
+  .vocab-panel .vocab-order {
+    min-height: var(--target-min);
+  }
+
+  .toc-link {
+    display: flex;
+    align-items: center;
     min-height: var(--target-min);
   }
 }
@@ -1814,7 +1804,10 @@ kbd,
   .bottom-bar-position::after {
     content: '';
     position: absolute;
-    inset-inline: calc(-1 * var(--space-2));
+    /* Centred on the count, 4 px wider than it each side, and at least 44 px wide (a number alone is narrower). */
+    left: 50%;
+    translate: -50% 0;
+    width: max(calc(100% + 2 * var(--space-2)), var(--target-min));
     bottom: calc(-1 * var(--space-3));
     height: var(--target-min);
   }
@@ -1939,15 +1932,17 @@ kbd,
   max-width: 600px;
 }
 
-/* Sections 24 px apart; their labels are styled with Settings' (above). */
+/* Sections 24 px apart, with no line between them; their headings in sentence case, 14/600, in the text colour. */
 .help-content .modal-body > div + div {
   margin-top: var(--space-8);
-  padding-top: var(--space-8);
-  border-top: 1px solid var(--border);
 }
 
 .help-content h3 {
-  margin-bottom: var(--space-5);
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
 }
 
 .help-touch dl + h3 {
@@ -1956,21 +1951,21 @@ kbd,
 
 .help-columns {
   display: grid;
-  grid-template-columns: 1fr 1fr;
   gap: var(--space-8);
 }
 
 .help-section h4 {
-  margin-bottom: var(--space-4);
+  margin: 0 0 var(--space-4);
   font-size: var(--text-base);
   font-weight: 600;
-  color: var(--text);
+  color: var(--text-muted);
 }
 
-/* A term or key on the left, what it does on the right; a description never wraps under its term. */
+/* One table for every section, the touch instructions and the keyboard's: a term or key on the left in a column of one
+   width, what it does on the right, so that every description starts at the same place. On a phone the term sits above. */
 .help-keys {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: 160px minmax(0, 1fr);
   gap: var(--space-4) var(--space-5);
   align-items: baseline;
   margin: 0;
@@ -1990,7 +1985,7 @@ kbd,
   color: var(--text-muted);
 }
 
-.help-review p,
+.help-word-mode p,
 .modal-body .help-note {
   margin: 0 0 var(--space-5);
   font-size: var(--text-base);
@@ -2238,7 +2233,8 @@ kbd,
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(var(--bar-height, 0px) + 16px + env(safe-area-inset-bottom, 0px));
+  /* Above the bar, and above a pinned footer where one is under the stack (--footer-lift, set by Toasts.tsx). */
+  bottom: max(calc(var(--bar-height, 0px) + 16px + env(safe-area-inset-bottom, 0px)), var(--footer-lift, 0px));
   z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
@@ -2293,29 +2289,41 @@ kbd,
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* The message takes the width, in two lines at most (three on a phone); the buttons stay at the right. */
+/* The message takes the width and wraps; it is never cut. The buttons stay at the right. */
 .toast-message {
   flex: 1;
   min-width: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 600px) {
-  .toast-message {
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-  }
-}
-
-/* Undo (or the action toast's button) is a secondary button on a raised surface, the cross a quiet one (see Buttons). */
+/* Undo (or the action toast's button) and the cross are quiet buttons: the action is bold text, with no border or fill until pointed at. */
 .undo-toast .undo-btn,
 .undo-toast .toast-close {
   flex-shrink: 0;
+}
+
+.undo-toast .undo-btn {
+  padding: 0 var(--space-5);
+  border-color: transparent;
+  background-color: transparent;
+  background-image: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .undo-toast .undo-btn:hover:not(:disabled) {
+    border-color: transparent;
+    background-color: transparent;
+    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+  }
+}
+
+.undo-toast .undo-btn:active:not(:disabled) {
+  border-color: transparent;
+  background-color: transparent;
+  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 
 .undo-btn {
@@ -2786,7 +2794,8 @@ kbd,
   justify-content: center;
   border-radius: 50%;
   background: var(--bg);
-  opacity: 0.4;
+  /* Faint, but its icon keeps at least 3:1 against the page (checked in e2e/menus.e2e.mjs). */
+  opacity: 0.7;
   transition: opacity 0.15s;
 }
 
@@ -2891,10 +2900,6 @@ kbd,
     padding: var(--space-6) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
   }
 
-  .text-sheet .setting-row:not(.setting-stacked) > .settings-segmented {
-    width: 220px;
-  }
-
   /* Keyboard hints are useless on touch devices. */
   .bottom-bar-hints {
     display: none !important;
@@ -2929,8 +2934,13 @@ kbd,
     width: 100%;
   }
 
-  .help-columns {
-    grid-template-columns: 1fr;
+  .help-keys {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .help-keys dt:not(:first-child) {
+    margin-top: var(--space-5);
   }
 
   .focus-bar .toolbar-btn {
@@ -2965,7 +2975,7 @@ kbd,
 
   /* Toasts lift above the toolbar too: Toasts.tsx measures the count bar; the toolbar's row is 44 px buttons and 4 px above and below. */
   .app.toolbar-bottom:not(.focus-mode):has(.reader-area.open) .toast-area {
-    bottom: calc(var(--bar-height, 0px) + 52px + 16px + env(safe-area-inset-bottom, 0px));
+    bottom: max(calc(var(--bar-height, 0px) + 52px + 16px + env(safe-area-inset-bottom, 0px)), var(--footer-lift, 0px));
   }
 }
 
@@ -3310,7 +3320,7 @@ kbd,
   gap: var(--space-3);
 }
 
-/* A curated colour: a circle of its text colour; the chosen one ringed. */
+/* A colour: a circle of the shade the level's style draws (tint, line or text; set in WordLevelSettings.tsx); the chosen one ringed. */
 .level-swatch {
   position: relative;
   width: 28px;
