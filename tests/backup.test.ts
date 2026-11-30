@@ -186,7 +186,8 @@ describe('a backup', () => {
     expect(localStorage.getItem('hilight-text-size')).toBeNull();
     expect(localStorage.getItem('hilight-vertical')).toBeNull();
     expect(localStorage.getItem('hilight-theme')).toBeNull();
-    expect(localStorage.length).toBe(2);
+    // The reminder's count of changed words is the app's own bookkeeping of the restored word, not a restored setting.
+    expect(Object.keys(localStorage).filter((k) => k !== 'hilight-backup-reminder').sort()).toEqual(['hilight-analysers', 'hilight-book-languages']);
   });
 
   it('keeps and restores the "Look up words ahead" setting, and ignores a value it does not know', async () => {
@@ -237,7 +238,7 @@ describe('a file that is not a backup', () => {
 
 describe('describeRestore', () => {
   it('names only what the backup held', () => {
-    const base = { kind: 'backup', words: 0, languages: 0, phrases: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false } as const;
+    const base = { kind: 'backup', words: 0, languages: 0, phrases: 0, lookups: 0, practice: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false } as const;
     expect(describeRestore({ ...base, words: 1240, languages: 3, corrections: 14, settings: 2 })).toBe(
       'Restored 1,240 words in 3 languages, 14 corrections and your settings.',
     );
