@@ -5,13 +5,13 @@
  */
 import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/signals-core';
 import { blockOf, type TextRun } from '../text/blocks';
-import { chunkBlock, unwrapChunks, CHUNK_CLASS } from '../phrases/chunks';
+import { chunkBlock, unwrapChunks, DRAWN_SELECTOR } from '../phrases/chunks';
 import type { ChunkSource } from '../phrases/recognise';
 import { tokenize } from '../text/tokenizer';
 import { DEFAULT_LEVELS, displayLevel, nextLevel, type LevelConfig } from '../levels/config';
 import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
-import { forwardEdge, scrollAxis, smoothScroll } from './axis';
+import { forwardEdge, linePosition, scrollAxis, smoothScroll } from './axis';
 import { listenForWordGestures, type WordGestureHandlers } from './gestures';
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
@@ -157,6 +157,8 @@ const WHEEL_LINE_PX = 40;
 const END_SLACK_PX = 5;
 /** How many words after the binary search's result firstVisibleWord tries, to find one on screen. */
 const FIRST_WORD_STEPS = 200;
+/** How long a restored place is kept while the page settles (see holdPlace). */
+const HOLD_PLACE_MS = 3000;
 /** A section with more HTML than this (about 3,000 words) is shown a frame after it is read, and its words are marked in slices. */
 const LONG_SECTION_CHARS = 20_000;
 /** Level changes to at most this many spans are painted at once; more are painted in slices. */
@@ -222,6 +224,48 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let spansByWord = new Map<string, HTMLElement[]>();
   /** The next / previous section press being loaded; a second press meanwhile does nothing. */
   let stepping: Promise<void> | null = null;
+  /** Stops keeping a restored place (see holdPlace). */
+  let releasePlace: (() => void) | null = null;
+
+  /**
+   * After a place is restored by its fraction (a reload, an update), keep the
+   * first word on screen where it is while the page settles, for HOLD_PLACE_MS
+   * or until the reader scrolls, taps or presses a key. A web font that
+   * arrives after the place is set, or any other late change of layout, moves
+   * the text under a fixed offset; Chrome's scroll anchoring makes up for it,
+   * Safari has none, and the same fraction then shows other lines.
+   */
+  function holdPlace(): void {
+    releasePlace?.();
+    if (!mounted || !laidOut()) return;
+    const { scroller, view } = mounted;
+    const word = firstVisibleWord();
+    if (!word) return;
+    const lineOf = () => linePosition(word.getBoundingClientRect(), vertical.value).line;
+    const at = lineOf();
+    const keep = () => {
+      if (!word.isConnected) return release();
+      const moved = lineOf() - at;
+      const a = axis();
+      if (Math.abs(moved) >= 1) a.setOffset(scroller, a.offset(scroller) + moved);
+    };
+    const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(keep);
+    resized?.observe(view.content);
+    void document.fonts?.ready.then(() => {
+      if (releasePlace === release) keep();
+    });
+    const inputs = ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const;
+    const timer = setTimeout(() => release(), HOLD_PLACE_MS);
+    function release(): void {
+      if (releasePlace !== release) return;
+      releasePlace = null;
+      clearTimeout(timer);
+      resized?.disconnect();
+      for (const type of inputs) scroller.removeEventListener(type, release, true);
+    }
+    for (const type of inputs) scroller.addEventListener(type, release, { capture: true, passive: true });
+    releasePlace = release;
+  }
 
   function hasContent(b: Book, index: number): Promise<boolean> {
     let result = hasContentCache.get(index);
@@ -344,8 +388,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       rtl.value = first !== null && getComputedStyle(first).direction === 'rtl';
       // Before the position is set: the rows take their room at once (see hideBanners), so the text does not shift afterwards.
       void showBanners();
+      releasePlace?.();
       scrollTo(shown.arrival);
       if (!atOnce) markWords();
+      // Once the words on screen are marked (a long section marks them first), the first of them is kept in place.
+      if (typeof shown.arrival === 'object' && 'fraction' in shown.arrival) holdPlace();
     }
     updateProgress();
   }
@@ -537,7 +584,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (!mounted || !chunks) return;
     const { content } = mounted.view;
     const patterns = chunks.patterns(language);
-    const had = content.querySelector(`.${CHUNK_CLASS}`) !== null;
+    const had = content.querySelector(DRAWN_SELECTOR) !== null;
     if (!patterns && !had) return;
     if (had) unwrapChunks(content);
     if (!patterns) return;
@@ -897,6 +944,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         stopGestures();
         unsubscribe();
         stopChunks?.();
+        releasePlace?.();
         stopMarking();
         start.remove();
         end.remove();

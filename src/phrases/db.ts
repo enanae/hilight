@@ -26,6 +26,25 @@ export interface SavedPhrase {
   level: StoredLevel;
   /** When it was first saved, as an ISO date and time. */
   saved: string;
+  /** Other shapes the reader said are the same expression ("Same expression"); absent when none. */
+  variants?: PhraseVariant[];
+  /** Runs of dictionary forms (joined by a space) the reader said are not the same expression ("Not the same"); absent when none. */
+  notSame?: string[];
+  /** Places of words set aside as surroundings (aside.ts, a trial); absent when none. */
+  aside?: number[];
+}
+
+/** Another shape of a saved expression, kept with it: the words matched on the page. */
+export interface PhraseVariant {
+  /** As printed, from its first word matched to its last. */
+  text: string;
+  /** The matched words' saved forms, and their dictionary forms, in order. */
+  words: string[];
+  forms: string[];
+  /** The sentence it was found in, or null. */
+  sentence: string | null;
+  /** When it was kept, as an ISO date and time. */
+  added: string;
 }
 
 interface PhraseSchema extends DBSchema {

@@ -18,6 +18,10 @@ import { normalizeWord } from '../../text/tokenizer';
 import { KNOWN, type DictionaryEntry, type LookupResult } from '../../types';
 import { vocabulary } from '../../vocab/vocabulary';
 import { defineWord, pressedWordSpan, reader } from '../actions';
+import { partialAround } from '../../phrases/chunks';
+import { chunksDrawn } from '../../phrases/recognise';
+import { asideAfter } from '../../phrases/aside';
+import { LikePhrase, selectionPartial } from './LikePhrase';
 import { sentenceAround } from '../sentence';
 import { language, levels } from '../state';
 import { offerUndo } from '../popup-undo';
@@ -67,6 +71,11 @@ export function PhraseSheet({
   useLayoutEffect(onResize, [row?.translation, row?.sentence]);
   const lang = row?.language ?? language.value;
   const only = phrase.pressed ?? (single ? phrase.words[0] : undefined);
+  // The words selected are a partial match of a saved phrase: said in the state line, as in a word's popup.
+  chunksDrawn.value;
+  const like = saved || single ? null : selectionPartial(phrase.words, partialAround);
+  // Words set aside as surroundings (aside.ts, a trial): kept with the saved phrase, or here until it is saved.
+  const aside = useAside(phrase);
   return (
     <>
       <div ref={bodyRef} class="hl-popup-body">
@@ -92,12 +101,14 @@ export function PhraseSheet({
             onTranslated={(text) => (translation.current = text)}
           />
         )}
-        {!saved && !single && <PhraseWords key={phrase.words.map((w) => w.dataset.word).join(' ')} words={phrase.words} onResize={onResize} />}
+        {!saved && !single && (
+          <PhraseWords key={phrase.words.map((w) => w.dataset.word).join(' ')} words={phrase.words} onResize={onResize} aside={aside} />
+        )}
       </div>
       <div class="hl-popup-controls">
         {/* First, so that the level row and Previous / Next keep their place at the bottom whether it is there or not. */}
-        <StateLine first={note} text={phrase.limit ? limitText(phrase.limit) : null} />
-        {!single && <PhraseStatus phrase={phrase} translation={row ? { current: row.translation } : translation} onResize={onResize} />}
+        <StateLine first={note} text={phrase.limit ? limitText(phrase.limit) : like ? <LikePhrase match={like} /> : null} />
+        {!single && <PhraseStatus phrase={phrase} translation={row ? { current: row.translation } : translation} aside={aside?.places ?? []} onResize={onResize} />}
         {moves}
       </div>
     </>
@@ -105,12 +116,13 @@ export function PhraseSheet({
 }
 
 /** The saved row for a phrase of the page: its words' saved forms, the translation, the sentence and the book. */
-function rowFor(phrase: Phrase, translation: string | null, level: SavedPhrase['level']): SavedPhrase | null {
+function rowFor(phrase: Phrase, translation: string | null, level: SavedPhrase['level'], aside: number[]): SavedPhrase | null {
   const lang = language.value;
   const words = phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean);
   if (words.length < 2) return null;
   const book = reader.book.value?.title ?? null;
   return {
+    ...(aside.length > 0 && words.length === phrase.words.length && { aside }),
     language: lang,
     id: phraseId(words),
     text: phrase.text,
@@ -123,12 +135,51 @@ function rowFor(phrase: Phrase, translation: string | null, level: SavedPhrase['
   };
 }
 
+/** The words set aside in the sheet (aside.ts): their places among the phrase's words, and a way to set one aside or bring it back. */
+interface Aside {
+  places: number[];
+  toggle(place: number): void;
+}
+
+/**
+ * Words set aside, for a phrase of the page whose saved row (if any) has its
+ * words: the saved row's, changed in the store; before saving, the sheet's
+ * own, saved with the phrase. Null where the trial does not apply (a chunk of
+ * another inflection or a variant, a saved phrase opened from the panel).
+ */
+function useAside(phrase: Phrase): Aside | null {
+  const [local, setLocal] = useState<number[]>([]);
+  phrasesVersion.value;
+  if (phrase.saved || phrase.words.length < 3) return null;
+  const lang = language.value;
+  const pageId = phraseId(phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean));
+  if (phrase.savedId && phrase.savedId !== pageId && phraseStore.get(lang, phrase.savedId)) return null;
+  const stored = phraseStore.get(lang, pageId);
+  const length = phrase.words.length;
+  if (stored && stored.words.length !== length) return null;
+  const places = stored ? (stored.aside ?? []) : local;
+  return {
+    places,
+    toggle(place) {
+      const next = asideAfter(places, place, length);
+      if (!stored) {
+        setLocal(next);
+        return;
+      }
+      const row: SavedPhrase = { ...stored };
+      if (next.length > 0) row.aside = next;
+      else delete row.aside;
+      void phraseStore.put(row);
+    },
+  };
+}
+
 /**
  * The phrase's status, as a word's in its popup. A level other than Unknown
  * saves the phrase (its words keep their own statuses); Unknown forgets it.
  * The undo shows in the sheet's state line (popup-undo.ts), not as a toast.
  */
-function PhraseStatus({ phrase, translation, onResize }: { phrase: Phrase; translation: { current: string | null }; onResize(): void }) {
+function PhraseStatus({ phrase, translation, aside, onResize }: { phrase: Phrase; translation: { current: string | null }; aside: number[]; onResize(): void }) {
   phrasesVersion.value;
   const lang = language.value;
   const [ready, setReady] = useState(false);
@@ -151,7 +202,7 @@ function PhraseStatus({ phrase, translation, onResize }: { phrase: Phrase; trans
       return;
     }
     if (before?.level === level) return;
-    const row = before ? { ...before, level: level as SavedPhrase['level'] } : rowFor(phrase, translation.current, level as SavedPhrase['level']);
+    const row = before ? { ...before, level: level as SavedPhrase['level'] } : rowFor(phrase, translation.current, level as SavedPhrase['level'], aside);
     if (!row) return;
     await phraseStore.put(row);
     // The level's name as the reader wrote it, as on its button.
@@ -192,7 +243,7 @@ export function PhraseBack() {
 /** One word's line: the entry once looked up, or the analyser's gloss; null while waiting. */
 type Line = { entry: DictionaryEntry | null; gloss?: string; missing?: boolean };
 
-function PhraseWords({ words, onResize }: { words: HTMLElement[]; onResize(): void }) {
+function PhraseWords({ words, onResize, aside }: { words: HTMLElement[]; onResize(): void; aside: Aside | null }) {
   // Names and grammar words (Japanese particles) have no line; they are in the phrase above.
   const shown = words.filter(isVocabularySpan);
   const [all, setAll] = useState(false);
@@ -232,11 +283,28 @@ function PhraseWords({ words, onResize }: { words: HTMLElement[]; onResize(): vo
   return (
     <>
       <ul class="phrase-words">
-        {visible.map((span, i) => (
-          <li key={i}>
-            <WordLine span={span} line={lines.get(span) ?? null} />
-          </li>
-        ))}
+        {visible.map((span, i) => {
+          const place = words.indexOf(span);
+          const isAside = aside?.places.includes(place) === true;
+          // Setting this word aside would leave fewer than two words.
+          const locked = !isAside && aside !== null && words.length - aside.places.length <= 2;
+          return (
+            <li key={i} class={isAside ? 'phrase-word-aside' : undefined}>
+              <WordLine span={span} line={lines.get(span) ?? null} />
+              {aside && (
+                <button
+                  type="button"
+                  class="popup-link phrase-word-set-aside"
+                  aria-pressed={isAside}
+                  disabled={locked}
+                  onClick={() => aside.toggle(place)}
+                >
+                  {isAside ? 'Bring back' : 'Set aside'}
+                </button>
+              )}
+            </li>
+          );
+        })}
       </ul>
       {hidden > 0 && (
         <button type="button" class="popup-link" onClick={() => setAll(true)}>

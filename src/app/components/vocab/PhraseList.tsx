@@ -1,4 +1,4 @@
-/** The vocabulary panel's list of saved phrases: the phrase, its translation and its sentence; a tap opens its sheet. */
+/** The vocabulary panel's list of saved phrases: the phrase, its translation and its sentence, and the other shapes kept with it; a tap opens its sheet. */
 import type { JSX } from 'preact';
 import { displayLevel } from '../../../levels/config';
 import type { SavedPhrase } from '../../../phrases/store';
@@ -24,6 +24,20 @@ export function PhraseList({ phrases, language, onOpen }: { phrases: SavedPhrase
                 {row.sentence}
               </span>
             )}
+            {/* Other shapes kept as the same expression (src/phrases/variants.ts). */}
+            {row.variants?.map((variant) => (
+              <span key={variant.forms.join(' ')} class="vb-phrase-variant">
+                Also as{' '}
+                <span lang={language} dir="auto">
+                  {variant.text}
+                </span>
+                {variant.sentence && (
+                  <span class="vb-phrase-sentence" lang={language} dir="auto">
+                    {variant.sentence}
+                  </span>
+                )}
+              </span>
+            ))}
           </button>
         </li>
       ))}

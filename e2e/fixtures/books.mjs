@@ -113,6 +113,9 @@ const SPANISH_CHAPTER_THREE = [
   'Al amanecer el reloj dio cuatro campanadas. Una puerta escondida en la pared se abrió despacio y dejó ver una escalera que bajaba hacia la oscuridad.',
   'Marta tomó la linterna y Tomás la caja vacía. Bajaron juntos, contando los escalones en voz baja, hasta que dejaron de oír el viento.',
   'Las paredes de piedra no mostraban señales de vida, y el suelo no mostraba señales de pasos.',
+  'Sin darse cuenta, Marta había dejado el mapa en la cabaña.',
+  'Tomás no se dio cuenta de nada hasta que se apagó la linterna.',
+  'Más tarde los dos se dieron cuenta de que estaban solos.',
 ];
 
 function spanish() {

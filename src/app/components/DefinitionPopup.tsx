@@ -24,6 +24,9 @@ import { PopupMenu, type PopupMenuItem } from './PopupMenu';
 import { StateLine } from './StateLine';
 import { StatusChoice } from './StatusChoice';
 import { PhraseBack, PhraseSheet } from './PhraseSheet';
+import { LikePhrase } from './LikePhrase';
+import { partialAround } from '../../phrases/chunks';
+import { chunksDrawn } from '../../phrases/recognise';
 import { closePopup, phraseRect, shownPhrase } from '../../phrases/selection';
 
 /** The space between the popup and the word, the bars and the screen's edges. */
@@ -578,6 +581,18 @@ export function DefinitionPopup() {
     settle();
     if (focusInside.current) element.current?.querySelector<HTMLElement>(fixing ? '.hl-popup-back' : '.hl-popup-menu-btn')?.focus({ preventScroll: true });
   }, [fixing]);
+  // Escape while "Fix this word" is open goes back to the word's definition; captured before the shortcuts (shortcuts.ts), which would close the popup.
+  useEffect(() => {
+    if (!fixing) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.repeat) return;
+      event.stopPropagation();
+      event.preventDefault();
+      openFix(false);
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [fixing]);
 
   useOfflineNotice();
   // Definitions of the words on screen looked up ahead, so that a long press finds them cached (fetch-ahead.ts).
@@ -858,10 +873,26 @@ function WordControls({ word, entry }: { word: string; entry: DictionaryEntry | 
   const span = pressedWordSpan();
   const marks = span !== null && span.dataset.word === word && isVocabularySpan(span);
   const note = wordModeNote.value;
+  // Part of a saved phrase in another shape: said in the state line, above which word the status follows.
+  chunksDrawn.value;
+  const like = span ? partialAround(span) : null;
+  const owner = marks ? statusOwner(word, entry) : null;
   return (
     <div class="hl-popup-controls">
       {/* First, so that the level row and Previous / Next keep their place at the bottom whether it is there or not. */}
-      <StateLine first={note ? stepText(note) : null} text={marks ? statusOwner(word, entry) : null} />
+      <StateLine
+        first={note ? stepText(note) : null}
+        text={
+          like ? (
+            <div class="hl-popup-state-stack">
+              <LikePhrase match={like} />
+              {owner}
+            </div>
+          ) : (
+            owner
+          )
+        }
+      />
       {marks && (
         <StatusChoice
           class="hl-popup-status"

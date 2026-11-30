@@ -404,6 +404,19 @@ function PhraseCard(props: {
   );
   const translation = <p class="practice-note practice-translation">{row.translation ?? 'No translation was saved with this phrase.'}</p>;
   const sentence = props.showSentence && row.sentence && row.sentence !== row.text ? <PhraseSentence text={row.sentence} phrase={row.text} lang={row.language} blank={meaningFirst && !revealed} /> : null;
+  // A second example: the shape last kept as the same expression (src/phrases/variants.ts), in its sentence when sentences are shown.
+  const variant = row.variants?.at(-1);
+  const hidden = meaningFirst && !revealed;
+  const second = !variant ? null : props.showSentence && variant.sentence ? (
+    <PhraseSentence text={variant.sentence} phrase={variant.text} lang={row.language} blank={hidden} />
+  ) : hidden ? null : (
+    <p class="practice-sentence practice-variant">
+      Also as{' '}
+      <span lang={row.language} dir="auto">
+        {variant.text}
+      </span>
+    </p>
+  );
   return (
     <>
       <p class="practice-position">{props.position}</p>
@@ -412,12 +425,14 @@ function PhraseCard(props: {
           <>
             {translation}
             {sentence}
+            {second}
             {revealed && <div class="practice-back">{phrase}</div>}
           </>
         ) : (
           <>
             {phrase}
             {sentence}
+            {second}
             {revealed && <div class="practice-back">{translation}</div>}
           </>
         )}

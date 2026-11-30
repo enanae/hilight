@@ -7,6 +7,7 @@
  * a saved phrase has). Several such arrivals close together are announced
  * once.
  */
+import { signal } from '@preact/signals';
 import { chunkPatterns, type ChunkPatterns } from './chunks';
 import type { FormStore } from './forms';
 import type { PhraseStore } from './store';
@@ -17,6 +18,13 @@ export interface ChunkSource {
   /** Hear when a language's patterns changed: the shown section is matched again. Returns a function that stops listening. */
   subscribe(listener: (language: string) => void): () => void;
 }
+
+/**
+ * Changes after a chunk source announced a change, once its listeners have run
+ * (the reader draws the shown section's chunks and partial matches again in
+ * the same turn): read it to re-render what depends on what is drawn.
+ */
+export const chunksDrawn = signal(0);
 
 /** How long arriving dictionary forms are gathered before the page is matched again. */
 export const FORMS_SETTLE_MS = 150;
@@ -32,6 +40,7 @@ export function createChunkSource(store: PhraseStore, forms: FormStore, settleMs
   const announce = (language: string) => {
     cache.delete(language);
     for (const listener of [...listeners]) listener(language);
+    queueMicrotask(() => chunksDrawn.value++);
   };
 
   store.subscribe(({ language }) => {
@@ -68,7 +77,7 @@ export function createChunkSource(store: PhraseStore, forms: FormStore, settleMs
         load(language);
         return null;
       }
-      if (!cache.has(language)) cache.set(language, chunkPatterns(store.list(language), (word) => forms.formOf(language, word)));
+      if (!cache.has(language)) cache.set(language, chunkPatterns(store.list(language), (word) => forms.formOf(language, word), language));
       return cache.get(language) ?? null;
     },
     subscribe(listener) {

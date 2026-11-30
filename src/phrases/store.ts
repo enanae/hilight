@@ -13,9 +13,10 @@ import { signal } from '@preact/signals';
 import { reportStorageProblem } from '../storage';
 import { isStoredLevel } from '../types';
 import { DatabaseBlockedError } from '../vocab/db';
-import { deletePhrases, getAllPhrases, getPhrases, putPhrases, type SavedPhrase } from './db';
+import { deletePhrases, getAllPhrases, getPhrases, putPhrases, type PhraseVariant, type SavedPhrase } from './db';
+import { cleanAside } from './aside';
 
-export type { SavedPhrase } from './db';
+export type { PhraseVariant, SavedPhrase } from './db';
 
 /** The id a phrase is saved under: its words' saved forms, in order. */
 export function phraseId(words: readonly string[]): string {
@@ -38,7 +39,25 @@ export function cleanPhrase(value: unknown): SavedPhrase | null {
   const book = row.book ?? null;
   if (!isTextOrNull(translation) || !isTextOrNull(sentence) || !isTextOrNull(book)) return null;
   const saved = typeof row.saved === 'string' ? row.saved : new Date(0).toISOString();
-  return { language, id: phraseId(words as string[]), text, words: words as string[], translation, sentence, book, level, saved };
+  const clean: SavedPhrase = { language, id: phraseId(words as string[]), text, words: words as string[], translation, sentence, book, level, saved };
+  // Fields added later (a saved expression in another shape): absent from older rows and backups.
+  const variants = Array.isArray(row.variants) ? row.variants.flatMap((v) => cleanVariant(v) ?? []) : [];
+  if (variants.length > 0) clean.variants = variants;
+  const notSame = Array.isArray(row.notSame) ? [...new Set(row.notSame.filter((k): k is string => typeof k === 'string' && k !== ''))] : [];
+  if (notSame.length > 0) clean.notSame = notSame;
+  const aside = cleanAside(row.aside, (words as string[]).length);
+  if (aside) clean.aside = aside;
+  return clean;
+}
+
+const isWordList = (value: unknown): value is string[] => Array.isArray(value) && value.every((w) => typeof w === 'string' && w !== '');
+
+/** A well-formed variant, cleaned; null for anything else. */
+function cleanVariant(value: unknown): PhraseVariant | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { text, words, forms, sentence, added } = value as Record<string, unknown>;
+  if (typeof text !== 'string' || !isWordList(words) || !isWordList(forms) || forms.length < 2 || words.length !== forms.length) return null;
+  return { text, words, forms, sentence: typeof sentence === 'string' ? sentence : null, added: typeof added === 'string' ? added : new Date(0).toISOString() };
 }
 
 export interface PhraseChange {

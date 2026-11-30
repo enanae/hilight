@@ -190,6 +190,9 @@ export async function popupOnDesktopKeepsClearAsItGrows(ctx) {
     await page.clickButton('Fix this word', { within: '.hl-popup' });
     await page.waitFor(() => document.querySelector('.hl-popup .word-fix'), { message: 'the fix controls open' });
     await expectPopupClear(page, `the card with "Fix this word" open, for a word at ${fraction * 100} % of the height`);
+    // Escape goes back from "Fix this word" to the word's definition; a second one closes the card.
+    await page.key('Escape');
+    await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.hl-popup .word-fix'), { message: 'back to the definition' });
     await page.key('Escape');
     await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed' });
   }
@@ -459,4 +462,40 @@ export async function popupSetsTheWordsStatus(ctx) {
   await desk.key('Enter');
   await desk.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '2'), { message: 'every "casa" known after Enter' }, word.word);
   assert.notEqual(await desk.evaluate(() => window.__e2e.popup()), null, 'the card stays open');
+}
+
+/**
+ * After a reload (an app update reloads the page) the first word on screen is
+ * the one before it, also when the text is laid out again just after the place
+ * is restored (a web font arriving late) in a browser without scroll anchoring,
+ * as Safari is: here anchoring is turned off and the line spacing changed just
+ * after the reload. Changed again once the place is no longer held, the text
+ * moves under the fixed offset, which is what Safari showed.
+ */
+export async function placeKeptAfterAReloadWhenTheTextReflowsLate(ctx) {
+  const page = await ctx.newPage();
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '.epub-scroller { overflow-anchor: none !important }'; document.head.append(s); });`,
+  });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = (s.scrollHeight - s.clientHeight) * 0.6;
+  });
+  // Saved a second after scrolling stops.
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  const first = () => page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible()));
+  const before = await first();
+  await page.reload();
+  await page.waitForBook();
+  await page.evaluate(() => window.__e2e.scroller().style.setProperty('--hl-line-factor', '1.4'));
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  assert.equal(await first(), before, 'the first word on screen is kept through a late reflow');
+  // Three seconds on the place is not held: a reflow moves the text (the browser keeps the offset).
+  await new Promise((resolve) => setTimeout(resolve, 3000));
+  await page.evaluate(() => window.__e2e.scroller().style.setProperty('--hl-line-factor', '1'));
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  assert.notEqual(await first(), before, 'without the hold, the same reflow shows other lines');
 }

@@ -11,12 +11,17 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-/** Words of the Spanish test book's first chapter: preguntaba/preguntó, bajaba/bajó, casa (casa, casar). Sorted by code point. */
+/**
+ * Words of the Spanish test book's first chapter: preguntaba/preguntó, bajaba/bajó, casa (casa, casar); and of the
+ * third chapter's last paragraphs (phrases-partial.e2e.mjs): darse, dio and dieron of dar, cuenta. Sorted by code point.
+ */
 export const SMALL_SPANISH = [
   '#hilight-forms 1 lemma-edits',
   'bajar 4ba 3ó',
   'casa 4|0 4s',
   'casar 4|1 4ba 4ban 4mos',
+  'cuenta',
+  'dar 3se 1io 1ieron',
   'preguntar 8ba 7ó',
 ].join('\n') + '\n';
 
@@ -36,9 +41,9 @@ export function writeFormTables(dir) {
             path: 'forms.es.txt.gz',
             bytes: bytes.length,
             sha256: createHash('sha256').update(bytes).digest('hex').slice(0, 16),
-            forms: 7,
-            pairs: 10,
-            lemmas: 4,
+            forms: 12,
+            pairs: 15,
+            lemmas: 6,
             source: 'Browser-test table',
             licence: 'CC BY-SA 4.0',
             licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',

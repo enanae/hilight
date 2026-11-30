@@ -3474,6 +3474,63 @@ kbd,
 .phrase-word-meaning .hl-ph-line {
   display: block;
 }
+/* A word's line with "Set aside" beside it (PhraseSheet.tsx, a trial): a word set aside is struck through and dimmed. */
+.phrase-words > li {
+  display: flex;
+  align-items: center;
+}
+.phrase-words > li > .phrase-word {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.phrase-word-set-aside {
+  flex: none;
+  margin-right: var(--space-3);
+  font-size: var(--text-md);
+  color: var(--text-muted);
+}
+.phrase-word-aside .phrase-word-head,
+.phrase-word-aside .phrase-word-meaning {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+.phrase-word-aside .phrase-word-set-aside {
+  color: var(--text);
+}
+/* Words that are part of a saved phrase in another shape (LikePhrase.tsx): the phrase, then the two answers. */
+.hl-popup-state-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+.hl-popup-like {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  width: 100%;
+}
+.hl-popup-like-text {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+.hl-popup-like-text .popup-link {
+  margin-right: 0;
+  padding: 0 var(--space-2);
+  font-weight: 600;
+}
+.hl-popup-like-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  /* The links' text lines up with the text above them. */
+  margin-left: calc(-1 * var(--space-4));
+}
+.hl-popup-like-actions .popup-link {
+  margin-right: 0;
+}
 /* "Back to the phrase", above the word in the header of a word opened from the phrase's sheet. */
 .phrase-back {
   min-height: 32px;
@@ -3524,6 +3581,17 @@ kbd,
   color: var(--text);
 }
 .vb-phrase-sentence {
+  color: var(--text-muted);
+  font-size: var(--text-md);
+  overflow-wrap: anywhere;
+}
+/* Another shape kept with the phrase: under its sentence, set in from the row's text. */
+.vb-phrase-variant {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px dotted var(--border);
   color: var(--text-muted);
   font-size: var(--text-md);
   overflow-wrap: anywhere;
