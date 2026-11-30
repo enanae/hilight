@@ -1998,3 +1998,13 @@ Checked: type check clean, 1,289 unit tests, 169 browser tests in the builder's 
 - **Fetch-ahead** also asks for words shown as known whose dictionary form is unknown, where a language has no table.
 
 Open: the licence notice needs a reader who knows licences; how GitHub Pages serves the files was not checked (the page does not depend on it); Arabic and Norwegian tables not tried on a real book in the app; Arabic spans with vowel marks may be missed when their word's level changes; nothing tried on the owner's stored data.
+
+## iOS Safari in the simulator, third round: the form tables and the state line (2026-11-30)
+
+| Check | Result |
+|---|---|
+| The live site serves `forms/forms.es.txt.gz` | 200, `application/gzip`, 1,365,440 bytes, no content encoding: the page decompresses it itself, as built. |
+| Reload, then update, with the Spanish test book open | The book reopened both times with the marked word kept. |
+| A form's word known without a lookup | Stepping to "relojes", the popup showed "Status of reloj, shared by its forms" while the definition was still loading: the dictionary form came from the table. |
+| The state line above the buttons | The level row and Previous / Next were at the same height on "que" (no line) and "relojes" (line shown). |
+| Reading place after a reload | Reproduced twice: each reload puts the text about three lines lower and the percentage drops (43 % → 39 %); it corrected itself to 43 % once the reader moved. Being looked at in the phrase sprint. |
