@@ -47,7 +47,7 @@ export async function onDeviceInfo(from: string, to: string): Promise<OnDeviceIn
   const steps = modelSteps(from, to);
   if (!steps || !canRunEngine()) return null;
   const files = [...engineFiles(), ...steps.flatMap(modelFiles)];
-  const stored = await storedOf(files.map((file) => file.url));
+  const stored = await storedOf(files);
   const missing = files.filter((file) => !stored.has(file.url)).reduce((sum, file) => sum + file.size, 0);
   return { downloadMb: Math.round(missing / 1e5) / 10, memoryMb: modelMemoryMb(steps) };
 }
@@ -57,6 +57,8 @@ interface Engine {
   worker: Worker;
   ready: Promise<void>;
   waiting: Map<number, { resolve(text: string): void; reject(error: Error): void }>;
+  /** Aborted when the engine is stopped, which ends its download. */
+  download: AbortController;
 }
 let engine: Engine | null = null;
 let nextId = 1;
@@ -70,6 +72,7 @@ export function engineMemoryBytes(): number {
 function stopEngine(): void {
   if (!engine) return;
   engine.worker.terminate();
+  engine.download.abort();
   for (const { reject } of engine.waiting.values()) reject(new Error('The translation engine was stopped'));
   engine = null;
 }
@@ -80,6 +83,7 @@ function startEngine(from: string, to: string, onProgress?: (fraction: number) =
   const worker = new Worker(new URL('./bergamot.worker.ts', import.meta.url));
   const waiting = new Map<number, { resolve(text: string): void; reject(error: Error): void }>();
   let started: { resolve(): void; reject(error: Error): void } | null = null;
+  const download = new AbortController();
   const ready = new Promise<void>((resolve, reject) => (started = { resolve, reject }));
   const fail = (error: Error) => {
     started?.reject(error);
@@ -107,7 +111,7 @@ function startEngine(from: string, to: string, onProgress?: (fraction: number) =
 
   void (async () => {
     const modelLists = steps.map(modelFiles);
-    const bytes = await fetchFiles([...engineFiles(), ...modelLists.flat()], onProgress);
+    const bytes = await fetchFiles([...engineFiles(), ...modelLists.flat()], onProgress, download.signal);
     const [glue, wasm, ...rest] = bytes;
     const models = steps.map((key, i) => ({
       from: engineCode(key.slice(0, 2)),
@@ -118,7 +122,7 @@ function startEngine(from: string, to: string, onProgress?: (fraction: number) =
     worker.postMessage(request, [wasm!, ...models.flatMap((model) => model.files.map((file) => file.bytes))]);
   })().catch((error: unknown) => fail(error instanceof Error ? error : new Error(String(error))));
 
-  return { pair: `${from}>${to}`, worker, ready, waiting };
+  return { pair: `${from}>${to}`, worker, ready, waiting, download };
 }
 
 /**

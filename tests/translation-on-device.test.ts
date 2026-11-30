@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchFiles, storedOf, TRANSLATION_CACHE } from '../src/translate/files';
+import { fetchFiles, storedData, storedOf, TRANSLATION_CACHE, TranslationDownloadError, type DownloadFailure } from '../src/translate/files';
 import { allModelKeys, modelBytes, modelFiles, modelMemoryMb, modelSteps } from '../src/translate/models';
-import { translate, translationSupport } from '../src/translate/translator';
+import { removeTranslationData, translate, translationDataOnDevice, translationSupport } from '../src/translate/translator';
 
 const onDevice = vi.hoisted(() => ({
   onDeviceInfo: vi.fn(async (): Promise<{ downloadMb: number; memoryMb: number } | null> => null),
@@ -71,7 +71,7 @@ function fakeCaches() {
       delete: async (request: RequestInfo | URL) => store.delete(key(request)),
     };
   };
-  return { stores, api: { open, delete: async (name: string) => stores.delete(name) } };
+  return { stores, api: { open, has: async (name: string) => stores.has(name), delete: async (name: string) => stores.delete(name) } };
 }
 
 async function hex(bytes: Uint8Array): Promise<string> {
@@ -104,17 +104,132 @@ describe('fetchFiles', () => {
 
   it('stores nothing for a file of the wrong hash, a short file or an error status', async () => {
     const hash = await hex(good);
-    const cases: [Response, RegExp][] = [
-      [new Response(new Uint8Array([9, 9, 9, 9, 9, 9, 9, 9])), /SHA-256/],
-      [new Response(good.slice(0, 5)), /incomplete/],
-      [new Response('missing', { status: 404 }), /HTTP 404/],
+    const cases: [Response, DownloadFailure, RegExp][] = [
+      [new Response(new Uint8Array([9, 9, 9, 9, 9, 9, 9, 9])), 'mismatch', /SHA-256/],
+      [new Response(good.slice(0, 5)), 'interrupted', /incomplete/],
+      [new Response(new Uint8Array(12)), 'mismatch', /larger/],
+      [new Response('missing', { status: 404 }), 'server', /HTTP 404/],
     ];
-    for (const [response, message] of cases) {
+    for (const [response, reason, detail] of cases) {
       vi.stubGlobal('fetch', async () => response);
       const file = { url: 'https://models.example/b.bin', size: good.length, sha256: hash };
-      await expect(fetchFiles([file])).rejects.toThrow(message);
+      const error = await fetchFiles([file]).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(TranslationDownloadError);
+      expect(error).toMatchObject({ reason });
+      expect((error as TranslationDownloadError).detail).toMatch(detail);
       expect((await storedOf([file.url])).size).toBe(0);
     }
+  });
+
+  it('says in plain words when the host cannot be reached, and tries again from the start next time', async () => {
+    const file = { url: 'https://models.example/c.bin', size: good.length, sha256: await hex(good) };
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    const error = (await fetchFiles([file]).catch((e: unknown) => e)) as TranslationDownloadError;
+    expect(error).toMatchObject({ reason: 'unreachable', message: 'Could not reach the server that holds the translation files. Check your connection and try again.' });
+    expect((await storedOf([file.url])).size).toBe(0);
+    vi.stubGlobal('fetch', async () => new Response(good));
+    await fetchFiles([file]);
+    expect((await storedOf([file.url])).size).toBe(1);
+  });
+
+  it('does not try when the device is offline', async () => {
+    const fetch = vi.fn(async () => new Response(good));
+    vi.stubGlobal('fetch', fetch);
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const file = { url: 'https://models.example/d.bin', size: good.length, sha256: await hex(good) };
+    await expect(fetchFiles([file])).rejects.toMatchObject({ reason: 'offline', message: 'This device is offline. Connect to the internet and try again.' });
+    expect(fetch).not.toHaveBeenCalled();
+    vi.restoreAllMocks();
+  });
+
+  it('keeps a file that arrived whole when a later one fails, stores nothing of the failed one, and completes on the next try', async () => {
+    const other = new Uint8Array([8, 7, 6, 5, 4, 3, 2, 1]);
+    const first = { url: 'https://models.example/e1.bin', size: good.length, sha256: await hex(good) };
+    const second = { url: 'https://models.example/e2.bin', size: other.length, sha256: await hex(other) };
+    // The second file's connection breaks after the first chunk.
+    const broken = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(other.slice(0, 3));
+      },
+      pull() {
+        throw new TypeError('network error');
+      },
+    });
+    vi.stubGlobal('fetch', async (url: string) => (url === first.url ? new Response(good) : new Response(broken)));
+    await expect(fetchFiles([first, second])).rejects.toMatchObject({ reason: 'interrupted' });
+    expect(await storedOf([first, second])).toEqual(new Set([first.url]));
+    const fetch = vi.fn(async () => new Response(other));
+    vi.stubGlobal('fetch', fetch);
+    await fetchFiles([first, second]);
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(await storedOf([first, second])).toEqual(new Set([first.url, second.url]));
+  });
+
+  it('does not count a stored file of the wrong size as downloaded, and fetches it again', async () => {
+    const file = { url: 'https://models.example/f.bin', size: good.length, sha256: await hex(good) };
+    const damaged = await caches.api.open(TRANSLATION_CACHE);
+    await damaged.put(file.url, new Response(good.slice(0, 4)));
+    expect(await storedOf([file.url])).toEqual(new Set([file.url]));
+    expect((await storedOf([file])).size).toBe(0);
+    expect(await damaged.match(file.url)).toBeUndefined();
+    await damaged.put(file.url, new Response(good.slice(0, 4)));
+    const fetch = vi.fn(async () => new Response(good));
+    vi.stubGlobal('fetch', fetch);
+    const [bytes] = await fetchFiles([file]);
+    expect(new Uint8Array(bytes!)).toEqual(good);
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it('stops storing once it is aborted', async () => {
+    const file = { url: 'https://models.example/g.bin', size: good.length, sha256: await hex(good) };
+    const stop = new AbortController();
+    vi.stubGlobal('fetch', async () => {
+      stop.abort();
+      return new Response(good);
+    });
+    await expect(fetchFiles([file], undefined, stop.signal)).rejects.toThrow();
+    expect((await storedOf([file.url])).size).toBe(0);
+  });
+});
+
+describe('the translation data on this device', () => {
+  const good = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
+  let caches: ReturnType<typeof fakeCaches>;
+  beforeEach(() => {
+    caches = fakeCaches();
+    vi.stubGlobal('caches', caches.api);
+  });
+
+  it('is none before anything is stored, and counts what a download stores', async () => {
+    expect(await storedData()).toEqual({ files: 0, bytes: 0 });
+    expect(caches.stores.has(TRANSLATION_CACHE)).toBe(false);
+    vi.stubGlobal('fetch', async () => new Response(good));
+    await fetchFiles([
+      { url: 'https://models.example/h1.bin', size: good.length, sha256: await hex(good) },
+      { url: 'https://models.example/h2.bin', size: good.length, sha256: await hex(good) },
+    ]);
+    expect(await translationDataOnDevice()).toEqual({ files: 2, bytes: 16 });
+  });
+
+  it('is removed on its own: other caches stay, and it works without a model address', async () => {
+    vi.stubEnv('VITE_TRANSLATION_MODELS', '');
+    const mine = await caches.api.open(TRANSLATION_CACHE);
+    await mine.put('https://models.example/i.bin', new Response(good));
+    const others = await caches.api.open('hilight-definitions');
+    await others.put('https://dict.example/x', new Response('definition'));
+    await removeTranslationData();
+    expect(await storedData()).toEqual({ files: 0, bytes: 0 });
+    expect(caches.stores.has(TRANSLATION_CACHE)).toBe(false);
+    expect([...caches.stores.keys()]).toEqual(['hilight-definitions']);
+    expect(onDevice.removeOnDeviceData).not.toHaveBeenCalled();
+  });
+
+  it('stops the engine as well when a model address is set', async () => {
+    vi.stubEnv('VITE_TRANSLATION_MODELS', 'https://models.example/');
+    await removeTranslationData();
+    expect(onDevice.removeOnDeviceData).toHaveBeenCalledOnce();
   });
 });
 

@@ -3,6 +3,8 @@ import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { connectionKnowledge, type ConnectionInfo } from '../../dictionary/fetch-ahead';
 import { fetchAheadSetting, getDictionarySetting, setDictionarySetting, type FetchAheadValue } from '../../dictionary/settings';
 import { analyserFor } from '../../text/analysers/index';
+import { modelBase } from '../../translate/model-base';
+import { removeTranslationData, translationDataOnDevice } from '../../translate/translator';
 import { reader } from '../actions';
 import { analyserAnswer, analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../analysers';
 import {
@@ -89,6 +91,7 @@ export function SettingsModal() {
       <PracticeSettings />
       {!book && <LanguageSection book={false} />}
       <AnalyserSettings />
+      <TranslationDataSettings />
       <CorrectionSettings />
       <DictionarySettings key={language.value} languageCode={language.value} languageName={languageName(language.value)} />
     </Modal>
@@ -307,6 +310,71 @@ function AnalyserSettings() {
           />
         );
       })}
+    </SettingsSection>
+  );
+}
+
+/** "about 58 MB", or "under 1 MB" for a small amount. */
+function sizeText(bytes: number): string {
+  const mb = Math.round(bytes / 1e6);
+  return mb < 1 ? 'under 1 MB' : `about ${mb} MB`;
+}
+
+/**
+ * The files of sentence translation on this device (src/translate/): whether
+ * any are stored, about how much, and a way to remove them after one
+ * confirmation. Shown when this build can download them or some are stored.
+ * Placeholder text, for the writer.
+ */
+function TranslationDataSettings() {
+  const [data, setData] = useState<{ files: number; bytes: number } | null>(null);
+  const [confirming, setConfirming] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const refresh = () => translationDataOnDevice().then(setData, () => setData({ files: 0, bytes: 0 }));
+  useEffect(() => void refresh(), []);
+  if (data === null || (data.files === 0 && !modelBase())) return null;
+  const stored = data.files > 0;
+
+  async function remove(): Promise<void> {
+    setRemoving(true);
+    try {
+      await removeTranslationData();
+    } finally {
+      setRemoving(false);
+      setConfirming(false);
+      await refresh();
+    }
+  }
+
+  return (
+    <SettingsSection title="Translation data">
+      <div class="setting-row">
+        <div class="setting-hint" role="status">
+          {confirming
+            ? `Remove ${sizeText(data.bytes)} of translation data? Translating a sentence on this device needs a new download afterwards.`
+            : stored
+              ? `On this device: ${sizeText(data.bytes)}. It lets sentences be translated without a connection.`
+              : 'Nothing is stored on this device.'}
+          {stored && (
+            <span class="setting-actions">
+              {confirming ? (
+                <>
+                  <button type="button" class="btn-quiet" disabled={removing} onClick={() => void remove()}>
+                    Remove
+                  </button>
+                  <button type="button" class="btn-quiet" disabled={removing} onClick={() => setConfirming(false)}>
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <button type="button" class="btn-quiet" onClick={() => setConfirming(true)}>
+                  Remove translation data
+                </button>
+              )}
+            </span>
+          )}
+        </div>
+      </div>
     </SettingsSection>
   );
 }
