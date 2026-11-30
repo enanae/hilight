@@ -5,7 +5,7 @@ import { Modal } from '../src/app/components/Modal';
 import { TocPanel } from '../src/app/components/TocPanel';
 import { Toasts } from '../src/app/components/Toasts';
 import { Toolbar } from '../src/app/components/Toolbar';
-import { focusMode, markUnknown, panel, referenceOpen, showError, showNotice, showUndo, toasts } from '../src/app/state';
+import { focusMode, panel, referenceOpen, showError, showNotice, showUndo, toasts } from '../src/app/state';
 import type { Book } from '../src/types';
 
 vi.mock('../src/app/actions', async () => {
@@ -147,21 +147,11 @@ describe('the toolbar', () => {
     expect(more.getAttribute('aria-controls')).toBe('overflow-menu');
   });
 
-  it('switches the line under unknown words from the menu, as a check item that leaves the menu open', async () => {
-    markUnknown.value = true;
+  // The setting is in Settings only: a check item among the menu's commands was removed at the owner's request.
+  it('has no check item for the line under unknown words in the menu', () => {
     render(<Toolbar onOpenBook={() => {}} />);
-    const more = screen.getByRole('button', { name: 'More' });
-    fireEvent.click(more);
-    const item = screen.getByRole('menuitemcheckbox', { name: 'Underline unknown words' });
-    expect(item.getAttribute('aria-checked')).toBe('true');
-    expect(item.querySelector('svg')).toBeTruthy();
-    await act(() => void fireEvent.click(item));
-    expect(markUnknown.value).toBe(false);
-    expect(item.getAttribute('aria-checked')).toBe('false');
-    expect(item.querySelector('svg')).toBeNull();
-    expect(more.getAttribute('aria-expanded')).toBe('true');
-    await act(() => void fireEvent.click(item));
-    expect(markUnknown.value).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    expect(screen.queryByRole('menuitemcheckbox')).toBeNull();
   });
 
   it('closes the menu on Escape and puts focus back on its button', async () => {

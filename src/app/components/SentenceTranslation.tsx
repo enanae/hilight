@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { targetLanguage, translate, translationLink, translationSupport } from '../../translate/translator';
+import { targetLanguage, translate, TranslationDownloadError, translationLink, translationSupport } from '../../translate/translator';
 import { pressedWordSpan } from '../actions';
 import { markSentence, sentenceAround, type Sentence } from '../sentence';
 import { language, languageName } from '../state';
@@ -11,7 +11,9 @@ type State =
   | { kind: 'working'; progress: number | null }
   | { kind: 'done'; text: string }
   /** The browser cannot translate this pair: a link to a translation site is offered. */
-  | { kind: 'link' };
+  | { kind: 'link' }
+  /** The download of the translation files failed: the reason, a way to try again, and the link. */
+  | { kind: 'failed'; message: string };
 
 /**
  * A button in the definition popup that translates the sentence the word is
@@ -63,7 +65,7 @@ export function SentenceTranslation({ onResize, phrase, onTranslated }: { onResi
       onTranslated?.(text);
     } catch (error) {
       console.error('[hilight] sentence translation failed:', error);
-      setState({ kind: 'link' });
+      setState(error instanceof TranslationDownloadError ? { kind: 'failed', message: error.message } : { kind: 'link' });
     }
   }
 
@@ -104,6 +106,17 @@ export function SentenceTranslation({ onResize, phrase, onTranslated }: { onResi
       {state.kind === 'done' && (
         <p class="sentence-translation-text" lang={to} dir="auto">
           {state.text}
+        </p>
+      )}
+      {state.kind === 'failed' && sentence && (
+        <p class="hint" role="status">
+          {state.message}{' '}
+          <button type="button" class="word-fix-toggle" onClick={() => void go(sentence, true)}>
+            Try again
+          </button>{' '}
+          <a href={translationLink(sentence.text, from, to)} target="_blank" rel="noopener noreferrer">
+            Open the {noun} in Google Translate
+          </a>
         </p>
       )}
       {state.kind === 'link' && sentence && (

@@ -79,8 +79,6 @@ export function HelpModal() {
           <dd>
             {`In the definition: ${config.map((level) => level.name).join(' / ')} to mark the word, Previous and Next to move (or swipe sideways on the handle at the top), and × to stop. Tap another word to go there.`}
           </dd>
-          <dt>Keys</dt>
-          <dd>{`${config.map((_, i) => i + 1).join(' ')} to mark (with Shift: and go on), Space for the same level again, the arrow keys or N and P to move, Esc to stop`}</dd>
         </dl>
       </div>
       <div class="help-keyboard">

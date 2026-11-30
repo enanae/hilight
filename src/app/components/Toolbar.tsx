@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { closeBook, reader, toggleFocusMode } from '../actions';
 import { opening } from '../opening';
-import { focusMode, levels, markUnknown, modal, panel, referenceOpen, togglePanel } from '../state';
+import { focusMode, levels, modal, panel, referenceOpen, togglePanel } from '../state';
 import { levelWord, listOf } from './LevelMark';
 import { Icon } from './Icon';
 import { TextButton } from './TextSheet';
@@ -110,20 +110,6 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           </button>
           <button type="button" id="btn-focus" class="overflow-item" title="Hide the top and bottom bars while reading (F)" aria-pressed={focusMode.value} onClick={item(toggleFocusMode)}>
             <Icon name="focus" /> Focus
-          </button>
-          {/* The setting from Settings, where the reader is: a check when on; the menu stays open, so the page can be seen changing. */}
-          <button
-            type="button"
-            id="btn-mark-unknown"
-            class="overflow-item overflow-check"
-            role="menuitemcheckbox"
-            aria-checked={markUnknown.value}
-            onClick={() => (markUnknown.value = !markUnknown.value)}
-          >
-            <span class="overflow-check-box" aria-hidden="true">
-              {markUnknown.value && <Icon name="check" />}
-            </span>{' '}
-            Underline unknown words
           </button>
           <button
             type="button"

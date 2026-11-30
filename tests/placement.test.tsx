@@ -69,7 +69,7 @@ describe('the toolbar', () => {
     expect(screen.queryByRole('button', { name: 'Mark known' })).toBeNull();
     expect(document.querySelector('#overflow-menu select')).toBeNull();
     const items = [...document.querySelectorAll('#overflow-menu .overflow-item')].map((el) => el.textContent?.trim());
-    expect(items).toEqual(['Help', 'Reference', 'Focus', 'Underline unknown words', 'Settings', 'Open book', 'Close book']);
+    expect(items).toEqual(['Help', 'Reference', 'Focus', 'Settings', 'Open book', 'Close book']);
   });
 });
 

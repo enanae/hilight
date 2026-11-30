@@ -2203,6 +2203,28 @@ Placeholder built from the owner's own description; the owner wants this to be f
 |---|---|
 | HiLight is my own little take on Vocab Tracker, a free browser extension that is itself inspired by LingQ. It adds a few features I find helpful and looks a little different. It only reads epub books; Vocab Tracker works on almost any website. | Paragraph on the start screen, under the Project Gutenberg line. "Vocab Tracker" links to its Chrome Web Store page, "LingQ" to lingq.com. |
 
+### Phrases in the book and in practice; translation data; backup (2026-11-30)
+
+Placeholders from the build; none of this wording is final.
+
+| Text | Job |
+|---|---|
+| Only "{word}" → | At the top of the phrase sheet opened by a long press on a word inside a saved phrase; opens the word's own definition. |
+| Saved phrases: After words / Mixed / Off | Settings, Practice. |
+| No translation was saved with this phrase. | Back of a phrase's practice card. |
+| hidden phrase | Screen-reader name of the gap in a phrase card's sentence. |
+| Translation data | Section in Settings. |
+| On this device: about {n} MB. It lets sentences be translated without a connection. / Nothing is stored on this device. | Under that heading ("under 1 MB" for small amounts). |
+| Remove translation data | Button. Confirmation: "Remove about {n} MB of translation data? Translating a sentence on this device needs a new download afterwards." with Remove / Cancel. |
+| This device is offline. Connect to the internet and try again. | Translation download failed: offline. Shown with "Try again" and the Google Translate link. |
+| Could not reach the server that holds the translation files. Check your connection and try again. | The same: host unreachable. |
+| The server that holds the translation files could not send them. Try again later. | The same: server error. |
+| The download stopped before it finished. Try again. | The same: interrupted. |
+| The downloaded files were not the ones expected. Try again later. | The same: wrong size or checksum. |
+| {n} lookups / {n} practice records | Parts of the restore notice. |
+
+Removed: "Underline unknown words" in the More menu (the setting stays in Settings); the hand-written "Keys" line in Help's "Word by word" section (the shortcut table has them).
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.
