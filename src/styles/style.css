@@ -1347,7 +1347,23 @@ label.setting-label {
   .settings-segment,
   .settings-select,
   .settings-stepper > button,
-  .setting-actions > button {
+  .setting-actions > button,
+  .level-name.input-full {
+    min-height: var(--target-min);
+  }
+}
+
+/* A finger gets 44 px for the vocabulary panel's search field and sort control and for Contents' links. The sheet's segments
+   are 61 px, Settings' own 44 (above). */
+@media (pointer: coarse), (max-width: 600px) {
+  .vocab-panel .vocab-search,
+  .vocab-panel .vocab-order {
+    min-height: var(--target-min);
+  }
+
+  .toc-link {
+    display: flex;
+    align-items: center;
     min-height: var(--target-min);
   }
 }
@@ -1788,7 +1804,10 @@ kbd,
   .bottom-bar-position::after {
     content: '';
     position: absolute;
-    inset-inline: calc(-1 * var(--space-2));
+    /* Centred on the count, 4 px wider than it each side, and at least 44 px wide (a number alone is narrower). */
+    left: 50%;
+    translate: -50% 0;
+    width: max(calc(100% + 2 * var(--space-2)), var(--target-min));
     bottom: calc(-1 * var(--space-3));
     height: var(--target-min);
   }
@@ -2214,7 +2233,8 @@ kbd,
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(var(--bar-height, 0px) + 16px + env(safe-area-inset-bottom, 0px));
+  /* Above the bar, and above a pinned footer where one is under the stack (--footer-lift, set by Toasts.tsx). */
+  bottom: max(calc(var(--bar-height, 0px) + 16px + env(safe-area-inset-bottom, 0px)), var(--footer-lift, 0px));
   z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
@@ -2269,29 +2289,41 @@ kbd,
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* The message takes the width, in two lines at most (three on a phone); the buttons stay at the right. */
+/* The message takes the width and wraps; it is never cut. The buttons stay at the right. */
 .toast-message {
   flex: 1;
   min-width: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 600px) {
-  .toast-message {
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-  }
-}
-
-/* Undo (or the action toast's button) is a secondary button on a raised surface, the cross a quiet one (see Buttons). */
+/* Undo (or the action toast's button) and the cross are quiet buttons: the action is bold text, with no border or fill until pointed at. */
 .undo-toast .undo-btn,
 .undo-toast .toast-close {
   flex-shrink: 0;
+}
+
+.undo-toast .undo-btn {
+  padding: 0 var(--space-5);
+  border-color: transparent;
+  background-color: transparent;
+  background-image: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .undo-toast .undo-btn:hover:not(:disabled) {
+    border-color: transparent;
+    background-color: transparent;
+    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+  }
+}
+
+.undo-toast .undo-btn:active:not(:disabled) {
+  border-color: transparent;
+  background-color: transparent;
+  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 
 .undo-btn {
@@ -2762,7 +2794,8 @@ kbd,
   justify-content: center;
   border-radius: 50%;
   background: var(--bg);
-  opacity: 0.4;
+  /* Faint, but its icon keeps at least 3:1 against the page (checked in e2e/menus.e2e.mjs). */
+  opacity: 0.7;
   transition: opacity 0.15s;
 }
 
@@ -2942,7 +2975,7 @@ kbd,
 
   /* Toasts lift above the toolbar too: Toasts.tsx measures the count bar; the toolbar's row is 44 px buttons and 4 px above and below. */
   .app.toolbar-bottom:not(.focus-mode):has(.reader-area.open) .toast-area {
-    bottom: calc(var(--bar-height, 0px) + 52px + 16px + env(safe-area-inset-bottom, 0px));
+    bottom: max(calc(var(--bar-height, 0px) + 52px + 16px + env(safe-area-inset-bottom, 0px)), var(--footer-lift, 0px));
   }
 }
 
