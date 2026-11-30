@@ -93,6 +93,8 @@ const SHAPES = {
   note: <path d="M6 3.5h8.5L19 8v12.5H6zM14.5 3.5V8H19M9 12.5h7M9 16h5" />,
   trash: <path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5" />,
   refresh: <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3l2.2 1.8M19.5 4v4.5H15" />,
+  // A card with a tick, and one behind it: practice with cards.
+  practice: <path d="M5 7h10.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 5 7zM7.5 4H19a1.5 1.5 0 0 1 1.5 1.5V16M7 13.5l2 2 4-4" />,
   alert: (
     <>
       <circle cx="12" cy="12" r="9" />

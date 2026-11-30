@@ -10,6 +10,7 @@ import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { entryForms, forms } from '../../phrases/forms';
 import { normalizeWord } from '../../text/tokenizer';
+import { formArrow } from '../../text/script';
 import { setDictionaryForm } from '../corrections';
 import { pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
 import { lastInput } from '../input-modality';
@@ -60,6 +61,12 @@ const OUTLINE_REACH = 4;
 const CARD_LEAST_WIDTH = 240;
 /** The least height the popup's body keeps beside the parts that do not scroll: about two lines. */
 const LEAST_BODY = 48;
+/**
+ * The room a word's sheet keeps for its body at the default height, whatever the body holds: the three lines
+ * of the placeholder, which a short definition fills. The header and the level row then stay where they are
+ * while the definition loads and from word to word; a longer entry scrolls inside.
+ */
+const SHEET_BODY = 96;
 /** How many definitions of each part of a compound are shown. */
 const PART_DEFINITIONS = 3;
 /** How many form-of lines ("plural of casa") are shown before "N more forms". */
@@ -86,13 +93,22 @@ export type Placement = {
  * the bottom of `room` (the visible area less the bars), at most half the
  * visible height. `word`, when given, is a word that could not be scrolled
  * clear of it (vertical text, the end of a chapter): the sheet is lowered
- * to stay below it, down to 30 % of the visible height.
+ * to stay below it, down to 30 % of the visible height. In vertical text
+ * (`vertical`) a word that would still be covered, with more room above it,
+ * gets the sheet at the top of the room instead.
  */
-export function placeSheet(room: Box, area: Box, word: Box | null = null): Placement {
+export function placeSheet(room: Box, area: Box, word: Box | null = null, vertical = false): Placement {
   const visible = area.bottom - area.top;
   let maxHeight = Math.min(SHEET_SHARE * visible, room.bottom - room.top - GAP);
   if (word && word.top >= room.top && word.bottom + GAP > room.bottom - maxHeight) {
-    maxHeight = Math.max(Math.min(SHEET_LEAST_SHARE * visible, maxHeight), room.bottom - word.bottom - GAP);
+    const lowered = Math.max(Math.min(SHEET_LEAST_SHARE * visible, maxHeight), room.bottom - word.bottom - GAP);
+    // A column of vertical text cannot be scrolled up: a word low in it that the lowered sheet would still cover
+    // gets the sheet at the top of the room instead, where there is more room above the word than below it.
+    const above = word.top - GAP - room.top;
+    if (vertical && word.bottom + GAP > room.bottom - lowered && above > room.bottom - word.bottom - GAP) {
+      return { left: area.left, width: area.right - area.left, top: room.top, maxHeight: Math.max(0, Math.min(maxHeight, above)) };
+    }
+    maxHeight = lowered;
   }
   return { left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight: Math.max(0, maxHeight) };
 }
@@ -181,6 +197,18 @@ function roomBetweenBars(area: Box): Box {
   return { left: area.left, right: area.right, top, bottom };
 }
 
+/** The height of the state line(s) among the controls, which come and go from word to word (a word's sheet keeps its height whether they are there or not). */
+function stateHeight(el: HTMLElement): number {
+  const controls = el.querySelector<HTMLElement>(':scope > .hl-popup-controls');
+  if (!controls?.querySelector(':scope > .hl-popup-state')) return 0;
+  const box = controls.getBoundingClientRect();
+  // What the controls take below the state line: the first part after it, with its own margin (the line's margin collapses into it).
+  const rest = [...controls.children].find((child) => !child.classList.contains('hl-popup-state'));
+  if (!rest) return box.height;
+  const without = box.bottom - rest.getBoundingClientRect().top + (parseFloat(getComputedStyle(rest).marginTop) || 0);
+  return Math.max(0, box.height - without);
+}
+
 /** The height of the popup's parts that do not scroll: its padding and border, its header and the controls under the body, and the body's own padding. */
 function fixedHeight(el: HTMLElement, inner: HTMLElement): number {
   const px = (value: string) => parseFloat(value) || 0;
@@ -229,7 +257,8 @@ export function DefinitionPopup() {
   const body = useRef<HTMLDivElement>(null);
   /** `large`: the sheet's large height. */
   /** `cramped`: too low for the parts that do not scroll, so the whole popup scrolls. */
-  const [placement, setPlacement] = useState<(Placement & { sheet: boolean; large?: number; cramped?: boolean }) | null>(null);
+  /** `rest`: a word's sheet's height at the default height (SHEET_BODY). */
+  const [placement, setPlacement] = useState<(Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean }) | null>(null);
   /** The sheet's height, for the word it was chosen for: back to the default for another word. */
   const [sized, setSized] = useState<{ anchor: DOMRect; height: SheetHeight } | null>(null);
   const sheetHeight: SheetHeight = surface && sized?.anchor === surface.anchor ? sized.height : 'default';
@@ -239,6 +268,9 @@ export function DefinitionPopup() {
   const settleFrom = useRef<{ height: number; shift: number } | null>(null);
   /** The sheet's height at the default height, measured when last drawn there. */
   const restHeight = useRef(0);
+  /** A word's sheet's default height so far while it stays open (see place). */
+  const restFloor = useRef(0);
+  if (!surface) restFloor.current = 0;
   /** What had focus when the popup opened. */
   const opener = useRef<HTMLElement | null>(null);
   /** Set when the popup opens from the keyboard, until it has taken focus. */
@@ -270,9 +302,18 @@ export function DefinitionPopup() {
     // parts, the whole card scrolls (cramped), as a wide window that is very low (a phone on its side) needs.
     const least = fixed + LEAST_BODY;
     if (sheet) {
-      const placed = placeSheet(room, area, ownScroll.current ? null : word);
-      const maxHeight = Math.max(placed.maxHeight, Math.min(least, room.bottom - room.top - GAP));
-      setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large: largeSheetHeight(room, area, maxHeight) });
+      const placed = placeSheet(room, area, ownScroll.current ? null : word, surface.vertical);
+      const maxHeight = 'top' in placed ? placed.maxHeight : Math.max(placed.maxHeight, Math.min(least, room.bottom - room.top - GAP));
+      // At the top of the room (a word low in a column of vertical text) the sheet has one height, its content's, and no handle.
+      if ('top' in placed) return setPlacement({ ...placed, sheet, cramped: maxHeight < least });
+      // A word's sheet has one height at the default height, not its content's: see SHEET_BODY. A phrase's follows its words.
+      // Nor the header's, which can take a second line once the entry names the word's pronunciation. While the sheet stays open it does not
+      // shrink either (a name has no level row): what is under the finger stays there from word to word.
+      const head = el.querySelector<HTMLElement>(':scope > .hl-popup-head');
+      const headExtra = head ? Math.max(0, head.getBoundingClientRect().height - (parseFloat(getComputedStyle(head).minHeight) || 0)) : 0;
+      const rest = popup ? Math.min(maxHeight, Math.max(restFloor.current, fixed - stateHeight(el) - headExtra + SHEET_BODY)) : undefined;
+      if (rest !== undefined) restFloor.current = rest;
+      setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large: largeSheetHeight(room, area, maxHeight), ...(rest !== undefined && { rest }) });
     } else {
       const placed = placeCard(word, room, area, needed, surface.vertical);
       setPlacement({ ...placed, sheet, cramped: placed.maxHeight < least });
@@ -317,6 +358,10 @@ export function DefinitionPopup() {
   };
   useLayoutEffect(reveal, [surface?.anchor]);
   useLayoutEffect(settle, [popup ?? phrase]);
+  // Measured again once drawn as a sheet: its padding is the sheet's, which the first measure, before placing, did not have.
+  useLayoutEffect(() => {
+    if (placement?.sheet) place();
+  }, [placement?.sheet]);
   const latestPlace = useRef(place);
   latestPlace.current = place;
 
@@ -630,7 +675,7 @@ export function DefinitionPopup() {
   return (
     <div
       ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.cramped && 'hl-popup-cramped'].filter(Boolean).join(' ')}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped'].filter(Boolean).join(' ')}
       role="dialog"
       tabIndex={-1}
       aria-label={popup ? `Definition of ${popup.printed ?? popup.word}` : `Phrase: ${phrase?.text ?? ''}`}
@@ -641,7 +686,7 @@ export function DefinitionPopup() {
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
     >
-      {placement?.sheet && (
+      {placement?.sheet && placement.large !== undefined && (
         // A tap, Enter or Space switches between the two heights; the arrow keys choose one.
         <button
           type="button"
@@ -874,18 +919,20 @@ export function EntryPlaceholder({ headword }: { headword: boolean }) {
 }
 
 /**
- * The sheet's height: at the default height as tall as its content (the
- * placement's maxHeight); at the large height that height; under the finger
+ * The sheet's height: at the default height a word's sheet's own height
+ * (rest), and a phrase's as tall as its content (up to the placement's
+ * maxHeight); at the large height that height; under the finger
  * the dragged height, pushed down by `shift` below the default height.
  */
 function sheetStyle(
-  placement: Placement & { sheet: boolean; large?: number },
+  placement: Placement & { sheet: boolean; large?: number; rest?: number },
   height: SheetHeight,
   pose: { height: number; shift: number } | null,
 ): Record<string, string> {
   if (!placement.sheet || placement.large === undefined) return {};
   if (pose) return { height: `${pose.height}px`, maxHeight: `${placement.large}px`, transform: pose.shift ? `translateY(${pose.shift}px)` : '' };
-  return height === 'large' ? { height: `${placement.large}px`, maxHeight: `${placement.large}px` } : {};
+  if (height === 'large') return { height: `${placement.large}px`, maxHeight: `${placement.large}px` };
+  return placement.rest === undefined ? {} : { height: `${placement.rest}px` };
 }
 
 /**
@@ -1040,7 +1087,8 @@ function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: s
   const shown = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   return (
     // The word is in the book's language, so a screen reader reads it with that voice.
-    <div class="hl-popup-word" lang={language.value}>
+    // Aligned and run by the word's language (right to left for Arabic).
+    <div class="hl-popup-word" lang={language.value} dir="auto">
       {shown}
       {phonetic && popup.printed === undefined && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
       {popup.lookup && popup.lookup !== shown && <> ({popup.lookup})</>}
@@ -1048,7 +1096,7 @@ function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: s
       {popup.printed !== undefined && (
         <>
           {' '}
-          <span class="hl-popup-lemma">→ {popup.word}</span>
+          <span class="hl-popup-lemma">{formArrow(language.value)} {popup.word}</span>
           {popup.wordReading && <> <span class="hl-popup-phonetic">· {popup.wordReading}</span></>}
           {phonetic && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
         </>
@@ -1175,7 +1223,7 @@ function Entry({ headword, phonetic, definitions }: { headword: string | null; p
   return (
     <>
       {headword !== null && (
-        <div class="hl-popup-entry-word">
+        <div class="hl-popup-entry-word" lang={language.value} dir="auto">
           {headword}
           {phonetic && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
         </div>

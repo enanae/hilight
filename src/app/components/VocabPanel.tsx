@@ -1,6 +1,6 @@
 /** The slide-in vocabulary panel: saved words or every word of the open book with its count, grouped by dictionary form. */
 import type { JSX } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fetchLemmas } from '../../dictionary/lookup';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel, nextLevel, type LevelConfig } from '../../levels/config';
@@ -16,9 +16,10 @@ import { markChapterKnown, reader } from '../actions';
 import { correctionsOf, openCorrectionSettings } from '../corrections';
 import { BackupError, describeRestore, downloadBackup, NOT_A_BACKUP, restoreBackup } from '../backup';
 import { useFocusReturn } from '../focus';
+import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '../menu-keys';
 import { canSuggestNames, suggestsNames } from '../names';
 import { nameSearchOf, startNameSearch } from '../name-search';
-import { language, languageName, levels, modal, panel, showError, showNotice, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
+import { language, languageName, levels, openPractice, panel, showError, showNotice, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { hasDefaultName, LevelMark, levelWord } from './LevelMark';
 import { WordDetail } from './vocab/WordDetail';
 import { WordList } from './vocab/WordList';
@@ -31,6 +32,9 @@ import { notesVersion } from '../../notes/store';
 
 /** Groups rendered at first and added by each "Show more". */
 const PAGE = 300;
+/** The most dictionary forms looked up in one visit of the panel, and how many at a time (the dictionary refuses bursts). */
+const LEMMA_BUDGET = 30;
+const LEMMA_BATCH = 2;
 
 type Filter = 'all' | Level;
 
@@ -156,29 +160,89 @@ export function VocabPanel(): JSX.Element {
     if (open && book && !scan) startScan(book);
   }, [open, book, lang, splitting]);
 
-  // Load the cached dictionary forms, then fetch the missing ones of the saved words in the background.
+  // Load the cached dictionary forms; the missing ones of saved words are fetched for the rows on screen (below).
+  const [lemmasLoaded, setLemmasLoaded] = useState(false);
+  const lemmasNow = useRef(lemmas);
+  lemmasNow.current = lemmas;
   useEffect(() => {
+    setLemmasLoaded(false);
     if (!open) return;
-    const controller = new AbortController();
+    let stale = false;
     setLemmas(new Map());
     getLemmas(lang)
       .catch(() => new Map<string, string | null>())
       .then((cached) => {
-        if (controller.signal.aborted) return;
+        if (stale) return;
         setLemmas(cached);
-        const missing = vocabulary.saved(lang).map((w) => w.word).filter((word) => !cached.has(word));
-        if (missing.length === 0 || !navigator.onLine) return;
-        return fetchLemmas(lang, missing, { signal: controller.signal }).then((found) => {
-          if (controller.signal.aborted || found.size === 0) return;
-          putLemmas(lang, found).catch(() => {});
-          // The saved levels follow the forms found (vocabulary.ts).
-          for (const [word, lemma] of found) if (lemma) forms.learn(lang, word, lemma);
-          setLemmas((current) => new Map([...current, ...found]));
-        });
-      })
-      .catch(() => {});
-    return () => controller.abort();
+        setLemmasLoaded(true);
+      });
+    return () => void (stale = true);
   }, [open, lang]);
+
+  // The dictionary forms of the saved words on screen, a few at a time, at most LEMMA_BUDGET a visit; stopped when the panel closes.
+  useEffect(() => {
+    if (!open || !lemmasLoaded) return;
+    const root = panelElement.current?.querySelector<HTMLElement>('.vocab-scroll');
+    if (!root) return;
+    const controller = new AbortController();
+    const asked = new Set<string>();
+    const queue: string[] = [];
+    let running = false;
+    let spent = 0;
+    const pump = async () => {
+      if (running) return;
+      running = true;
+      while (queue.length > 0 && spent < LEMMA_BUDGET && !controller.signal.aborted && navigator.onLine) {
+        const batch = queue.splice(0, Math.min(LEMMA_BATCH, LEMMA_BUDGET - spent));
+        spent += batch.length;
+        const found = await fetchLemmas(lang, batch, { signal: controller.signal }).catch(() => new Map<string, string | null>());
+        if (controller.signal.aborted) break;
+        if (found.size === 0) continue;
+        putLemmas(lang, found).catch(() => {});
+        // The saved levels follow the forms found (vocabulary.ts).
+        for (const [word, lemma] of found) if (lemma) forms.learn(lang, word, lemma);
+        setLemmas((current) => new Map([...current, ...found]));
+      }
+      running = false;
+    };
+    const want = (row: Element) => {
+      const word = (row as HTMLElement).dataset.word;
+      if (!word || asked.has(word) || lemmasNow.current.has(word) || vocabulary.level(lang, word) === 0) return;
+      asked.add(word);
+      queue.push(word);
+    };
+    const rows = () => root.querySelectorAll('.vb-item[data-word]');
+    if (typeof IntersectionObserver === 'undefined') {
+      // No way to tell what is on screen: the first rows.
+      [...rows()].slice(0, LEMMA_BUDGET).forEach(want);
+      void pump();
+      return () => controller.abort();
+    }
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) if (entry.isIntersecting) want(entry.target);
+        void pump();
+      },
+      { root },
+    );
+    const watched = new WeakSet<Element>();
+    const watch = () => {
+      for (const row of rows()) {
+        if (watched.has(row)) continue;
+        watched.add(row);
+        seen.observe(row);
+      }
+    };
+    watch();
+    // Rows added later (another filter, "Show more", a group opened) are watched too.
+    const added = new MutationObserver(watch);
+    added.observe(root, { childList: true, subtree: true });
+    return () => {
+      controller.abort();
+      seen.disconnect();
+      added.disconnect();
+    };
+  }, [open, lang, lemmasLoaded]);
 
   // Notes on words: listed with the saved words (a word needs no level to have one), and found by the search.
   const noteVer = notesVersion.value;
@@ -376,6 +440,11 @@ export function VocabPanel(): JSX.Element {
       <div class="vocab-header">
         <h2 id="vocab-panel-title" class="panel-title">Vocabulary</h2>
         <div class="vocab-header-actions">
+          {/* At the top, where it is seen without scrolling the list. Placeholder text, for the writer's review (story 22.1). */}
+          <button type="button" class="btn-secondary vocab-practice-btn" title="Practise your saved words with cards (L)" aria-keyshortcuts="L" onClick={openPractice}>
+            <Icon name="practice" size={18} />
+            Practice
+          </button>
           <VocabMenu
             open={menuOpen}
             onOpen={setMenuOpen}
@@ -545,10 +614,6 @@ export function VocabPanel(): JSX.Element {
             `Showing ${formatCount(visible.length)} word${visible.length === 1 ? '' : 's'}` +
               (groupCount > 0 ? ` · ${formatCount(groupCount)} group${groupCount === 1 ? '' : 's'}` : '')}
         </div>
-        {/* Placeholder text, for the writer's review (story 22.1). */}
-        {!showingPhrases && <button type="button" class="btn-secondary vocab-practice-btn" title="Practise your saved words with cards" onClick={() => (modal.value = 'practice')}>
-          Practice
-        </button>}
         {book && !showingPhrases && (
           <button
             type="button"
@@ -591,9 +656,21 @@ interface VocabMenuProps {
 function VocabMenu(props: VocabMenuProps): JSX.Element {
   const wrap = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const forgetRow = useRef<HTMLDivElement>(null);
   const asked = useRef(false);
   const { open, onOpen } = props;
+  /** Which item takes focus when the menu opens from the keyboard (menu-keys.ts). */
+  const focusOnOpen = useRef<MenuFocus | null>(null);
+  useLayoutEffect(() => {
+    const which = focusOnOpen.current;
+    focusOnOpen.current = null;
+    if (open && which) focusMenuItem(list.current, which);
+  }, [open]);
+  const close = (refocus: boolean) => {
+    if (refocus) button.current?.focus({ preventScroll: true });
+    onOpen(false);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -645,20 +722,34 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
         aria-label="More"
         aria-expanded={open}
         aria-controls="vocab-menu"
-        onClick={() => onOpen(!open)}
+        aria-haspopup="menu"
+        onClick={(event) => {
+          // From the keyboard (Enter or Space: a click without a pointer) the first item takes focus.
+          if (!open && event.detail === 0) focusOnOpen.current = 'first';
+          onOpen(!open);
+        }}
+        onKeyDown={(event) =>
+          menuButtonKeyDown(event, (which) => {
+            if (open) return focusMenuItem(list.current, which);
+            focusOnOpen.current = which;
+            onOpen(true);
+          })
+        }
       >
         <Icon name="more" />
       </button>
-      <div id="vocab-menu" class={open ? 'overflow-menu vocab-menu open' : 'overflow-menu vocab-menu'}>
+      <div ref={list} id="vocab-menu" class={open ? 'overflow-menu vocab-menu open' : 'overflow-menu vocab-menu'} role="menu" aria-label="More" onKeyDown={(event) => menuKeyDown(event, list.current, close)}>
         <button
           type="button"
           class="overflow-item vocab-export-item"
+          role="menuitem"
+          tabIndex={-1}
           title="Save all your words, corrections, and settings to a backup file"
           onClick={item(props.onBackUp)}
         >
           <Icon name="back-up" /> Back up
         </button>
-        <button type="button" class="overflow-item vocab-import-item" title="Restore a backup file or import a plain list of words" onClick={item(props.onImport)}>
+        <button type="button" class="overflow-item vocab-import-item" role="menuitem" tabIndex={-1} title="Restore a backup file or import a plain list of words" onClick={item(props.onImport)}>
           <Icon name="import" /> Import
         </button>
         <div ref={forgetRow} class="vocab-forget">
@@ -668,10 +759,10 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
                 Set all {words} back to unknown?
               </span>
               <span class="vocab-forget-answers">
-                <button type="button" class="btn-danger vocab-forget-btn vocab-forget-yes" onClick={props.onForgetAll}>
+                <button type="button" class="btn-danger vocab-forget-btn vocab-forget-yes" role="menuitem" tabIndex={-1} onClick={props.onForgetAll}>
                   Yes, forget
                 </button>
-                <button type="button" class="btn-secondary vocab-forget-cancel" onClick={props.onCancel}>
+                <button type="button" class="btn-secondary vocab-forget-cancel" role="menuitem" tabIndex={-1} onClick={props.onCancel}>
                   Cancel
                 </button>
               </span>
@@ -681,6 +772,8 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
               <button
                 type="button"
                 class="overflow-item overflow-danger"
+                role="menuitem"
+                tabIndex={-1}
                 title="Set all saved words from this book back to unknown"
                 disabled={props.inBookDisabled}
                 onClick={item(props.onForgetInBook)}
@@ -690,6 +783,8 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
               <button
                 type="button"
                 class="overflow-item overflow-danger vocab-forget-all"
+                role="menuitem"
+                tabIndex={-1}
                 title={`Set all saved words in ${languageName(language.value)} back to unknown`}
                 disabled={props.saved === 0}
                 onClick={props.onAsk}

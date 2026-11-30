@@ -12,6 +12,7 @@ const route = vi.hoisted(() => ({
   translationLink: () => 'https://translate.example/',
   targetLanguage: () => 'en',
   TranslationDownloadError: class TranslationDownloadError extends Error {},
+  stopTranslationDownload: vi.fn(async () => {}),
 }));
 vi.mock('../src/translate/translator', () => route);
 
@@ -66,6 +67,64 @@ describe('PhraseTranslation when it cannot translate here', () => {
       await screen.findByText('Open the sentence in Google Translate');
       expect(screen.queryByText('Send it to an app on this phone') !== null).toBe(coarse);
       cleanup();
+    }
+  });
+});
+
+describe('PhraseTranslation while files are fetched', () => {
+  it('says how many megabytes have arrived of how many', async () => {
+    language.value = 'es';
+    route.translationSupport.mockResolvedValueOnce('download');
+    let finish: (text: string) => void = () => {};
+    route.translate.mockImplementationOnce((_text: string, _from: string, _to: string, onProgress?: (p: number, b?: { received: number; total: number }) => void) => {
+      onProgress?.(0.08, { received: 3_200_000, total: 41_000_000 });
+      return new Promise<string>((resolve) => (finish = resolve));
+    });
+    render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
+    await screen.findByText(/Getting Spanish to English ready: 3\.2 of 41 MB/);
+    finish('The cat sleeps.');
+    await screen.findByText('The cat sleeps.');
+  });
+
+  it('stops after 15 seconds with nothing received, and offers Try again and the link', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      language.value = 'es';
+      route.translationSupport.mockResolvedValueOnce('download');
+      route.translate.mockImplementationOnce(() => new Promise<string>(() => {}));
+      render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
+      await screen.findByText(/ready: 0%/);
+      await vi.advanceTimersByTimeAsync(14_000);
+      expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+      await vi.advanceTimersByTimeAsync(1_500);
+      await screen.findByText('Could not reach the server that holds the translation files. Check your connection and try again.');
+      expect(route.stopTranslationDownload).toHaveBeenCalled();
+      expect(screen.getByText('Open the sentence in Google Translate')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      await screen.findByText('The cat sleeps.');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('does not stop a download whose bytes are arriving', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      language.value = 'es';
+      route.translationSupport.mockResolvedValueOnce('download');
+      let finish: (text: string) => void = () => {};
+      route.translate.mockImplementationOnce((_text: string, _from: string, _to: string, onProgress?: (p: number, b?: { received: number; total: number }) => void) => {
+        setTimeout(() => onProgress?.(0.01, { received: 400_000, total: 41_000_000 }), 5_000);
+        return new Promise<string>((resolve) => (finish = resolve));
+      });
+      render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(route.stopTranslationDownload).not.toHaveBeenCalled();
+      expect(screen.getByText(/0\.4 of 41 MB/)).toBeTruthy();
+      finish('The cat sleeps.');
+      await screen.findByText('The cat sleeps.');
+    } finally {
+      vi.useRealTimers();
     }
   });
 });

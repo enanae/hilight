@@ -350,6 +350,11 @@ export function togglePanel(which: 'toc' | 'vocab'): void {
   panel.value = panel.value === which ? null : which;
 }
 
+/** Open the practice dialog (the toolbar's More menu, the vocabulary panel, the L key and the start screen). */
+export function openPractice(): void {
+  modal.value = 'practice';
+}
+
 /** Settings opened from the practice dialog: shown at its Practice section, and closing it goes back to practice. */
 export const settingsFromPractice = signal(false);
 
@@ -441,6 +446,8 @@ export interface Toast {
   kind: 'error' | 'undo' | 'notice';
   message: string;
   undo?: () => Promise<unknown>;
+  /** How long it stays, when not its kind's time (TOAST_MS). */
+  ms?: number;
 }
 /** At most one toast of each kind is shown. */
 export const toasts = signal<Toast[]>([]);
@@ -455,7 +462,7 @@ const toastTimers = new Map<Toast, ReturnType<typeof setTimeout>>();
 
 function startTimer(toast: Toast): void {
   clearTimeout(toastTimers.get(toast));
-  toastTimers.set(toast, setTimeout(() => dismissToast(toast), TOAST_MS[toast.kind]));
+  toastTimers.set(toast, setTimeout(() => dismissToast(toast), toast.ms ?? TOAST_MS[toast.kind]));
 }
 
 function showToast(toast: Toast): void {
@@ -498,9 +505,10 @@ export function showNotice(message: string): void {
  */
 export const undoTarget: { current: ((message: string, undo: () => Promise<unknown>) => void) | null } = { current: null };
 
-export function showUndo(message: string, undo: () => Promise<unknown>): void {
+/** `ms`: how long the toast stays, when not the undo toast's usual time. */
+export function showUndo(message: string, undo: () => Promise<unknown>, ms?: number): void {
   if (undoTarget.current) undoTarget.current(message, undo);
-  else showToast({ kind: 'undo', message, undo });
+  else showToast({ kind: 'undo', message, undo, ...(ms !== undefined && { ms }) });
 }
 
 /** Drop the undo toast, for when another book or language makes it meaningless. */

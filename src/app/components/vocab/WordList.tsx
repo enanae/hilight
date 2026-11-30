@@ -111,7 +111,8 @@ function WordRow({ entry, flat, language, counts, expanded, onExpand, onCycle, d
   const count = counts?.get(entry.word);
   const name = levelWord(levels.value, entry.level);
   return (
-    <li class="vb-item">
+    // data-word: the panel looks up the dictionary form of the rows on screen (VocabPanel.tsx).
+    <li class="vb-item" data-word={entry.word}>
       <div class={'vb-word-row' + (flat ? ' vb-flat-row' : '')}>
         <button
           type="button"

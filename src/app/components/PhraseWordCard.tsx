@@ -6,6 +6,7 @@
  * the card's own record, never to a level. Placeholder text throughout, for
  * the writer.
  */
+import { formArrow } from '../../text/script';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { peekDefinition } from '../../dictionary/definition-memory';
@@ -161,9 +162,9 @@ export function PhraseWordCard(props: PhraseWordCardProps) {
           ) : null}
           {revealed && (
             <div class="practice-back">
-              <div class="practice-word" lang={lang}>
+              <div class="practice-word" lang={lang} dir="auto">
                 {printed}
-                {printed.toLowerCase() !== parsed.form.toLowerCase() && <span class="practice-reading"> → {parsed.form}</span>}
+                {printed.toLowerCase() !== parsed.form.toLowerCase() && <span class="practice-reading"> {formArrow(lang)} {parsed.form}</span>}
               </div>
             </div>
           )}

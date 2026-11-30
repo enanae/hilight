@@ -1,5 +1,6 @@
 /** The operations behind the buttons and shortcuts. */
 import { computed, effect, untracked } from '@preact/signals';
+import { heldForMeaning, slidForPhrase } from './first-hint';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
 import { createReader } from '../reader/reader';
@@ -10,8 +11,8 @@ import { createChunkSource } from '../phrases/recognise';
 import { phraseStore } from '../phrases/store';
 import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
-import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
-import type { Book } from '../types';
+import { displayLevel, lowerName, readerLevels, type LevelConfig } from '../levels/config';
+import type { Book, Level } from '../types';
 import { clearBook, loadBook, saveBook, saveBookPosition } from '../vocab/db';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from '../practice/store';
@@ -57,11 +58,15 @@ export const reader = createReader({
   vocabulary,
   // A long press on a word of a saved phrase on the page offers the phrase first (its sheet has the word on its own).
   onDefine: (span) => {
+    heldForMeaning();
     if (!openChunk(span)) defineWord(span);
   },
   chunks: createChunkSource(phraseStore, forms),
   // A drag across words tints them as it goes and opens the phrase's sheet when it ends (src/phrases/).
-  onSelect: (from, to, done) => (done ? void openPhrase(from, to) : previewPhrase(from, to)),
+  onSelect: (from, to, done) => {
+    if (!done) return previewPhrase(from, to);
+    if (openPhrase(from, to)) slidForPhrase();
+  },
   onSelectCancel: () => closePhrase(),
   onExtend: (span) => extendSelection(span),
   verticalText: computed(() => verticalText.value === 'book'),
@@ -74,9 +79,30 @@ export const reader = createReader({
     defineWord(span);
     return true;
   },
+  // A word marked by a tap can be put back for a few seconds; each tap's offer replaces the one before.
+  onTapMarked: (word, lang, before) => {
+    if (lang !== language.value || vocabulary.level(lang, word) === before) return;
+    showUndo(tapMarkedText(word, vocabulary.level(lang, word)), undoSet(vocabulary, lang, [{ word, level: before }]), TAP_UNDO_MS);
+  },
   inFocus: () => pressedWordSpan(),
   textLengths: textLengthStore,
   levels,
+});
+
+/** How long the undo of a tap stays: a few seconds, so that tapping word after word leaves no lingering toast. */
+export const TAP_UNDO_MS = 4000;
+
+/** What the undo toast says after a tap: "casa: learning". Placeholder text, for the writer. */
+function tapMarkedText(word: string, level: Level): string {
+  return `${word}: ${lowerName(levels.value.find((l) => l.id === displayLevel(levels.value, level)) ?? levels.value[0]!)}`;
+}
+
+// A tap's undo is about the page: it goes when a panel or a dialog opens over the page (it would sit on the panel's footer).
+effect(() => {
+  if (panel.value === null && modal.value === null) return;
+  untracked(() => {
+    for (const toast of toasts.value) if (toast.kind === 'undo' && toast.ms === TAP_UNDO_MS) dismissToast(toast);
+  });
 });
 
 // ─── The backup reminder (backup-reminder.ts) ────────────────────────

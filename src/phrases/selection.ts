@@ -120,6 +120,29 @@ export function phraseRange(from: HTMLElement, to: HTMLElement): { words: HTMLEl
   return { words: chosen, focus: words[b]!, limit };
 }
 
+/** Which end of a phrase moves: the first word or the last. */
+export type PhraseEnd = 'start' | 'end';
+
+/**
+ * The first and last words of a phrase with one word more (1) or fewer (-1)
+ * at one end, within its block and MAX_PHRASE_WORDS, and two words at least;
+ * null where that cannot be.
+ */
+export function phraseEndStep(words: HTMLElement[], end: PhraseEnd, change: 1 | -1): { first: HTMLElement; last: HTMLElement } | null {
+  const head = words[0];
+  const tail = words.at(-1);
+  if (!head || !tail) return null;
+  const all = blockWords(blockOf(head));
+  let a = all.indexOf(head);
+  let b = all.indexOf(tail);
+  if (a < 0 || b < 0) return null;
+  if (end === 'start') a -= change;
+  else b += change;
+  const count = b - a + 1;
+  if (a < 0 || b >= all.length || count < 2 || count > MAX_PHRASE_WORDS) return null;
+  return { first: all[a]!, last: all[b]! };
+}
+
 /**
  * The phrase as printed: the block's text from the start of its first word to
  * the end of its last, spaces collapsed, so that punctuation inside it stays.
@@ -235,6 +258,18 @@ export function openSavedPhrase(row: SavedPhrase): Phrase {
   markPhrase([]);
   phrase.value = next;
   return next;
+}
+
+/**
+ * Add a word at one end of the shown phrase, or drop one (phraseEndStep). The
+ * other end stays the selection's anchor. Returns whether the phrase changed.
+ */
+export function moveShownPhraseEnd(end: PhraseEnd, change: 1 | -1): boolean {
+  const shown = shownPhrase();
+  if (!shown || shown.saved) return false;
+  const step = phraseEndStep(shown.words, end, change);
+  if (!step) return false;
+  return end === 'start' ? openPhrase(step.last, step.first) !== null : openPhrase(step.first, step.last) !== null;
 }
 
 /** While a drag is under way: the words are tinted, no sheet yet. */

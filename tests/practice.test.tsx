@@ -116,12 +116,12 @@ describe('practice', () => {
     await open();
     const group = screen.getByRole('group', { name: 'Levels to practise' });
     const buttons = [...group.querySelectorAll('button')];
-    expect(buttons.map((b) => b.textContent)).toEqual(['Learning 2', 'Useful nouns 1', 'Known 1']);
+    expect(buttons.map((b) => b.textContent)).toEqual(['Learning 2 due now', 'Useful nouns 1 due now', 'Known 1 due now']);
     expect(buttons.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'true', 'false']);
-    expect(screen.getByRole('status').textContent).toBe('3 due. This session: 3 cards.');
+    expect(screen.getByRole('status').textContent).toBe('3 due now. This session: 3 cards.');
     await act(() => void fireEvent.click(buttons[2]!));
     await act(() => void fireEvent.click(buttons[0]!));
-    expect(screen.getByRole('status').textContent).toBe('2 due. This session: 2 cards.');
+    expect(screen.getByRole('status').textContent).toBe('2 due now. This session: 2 cards.');
     await startSession();
     const seen = new Set<string>();
     for (let i = 0; i < 2; i++) {
@@ -177,7 +177,7 @@ describe('practice', () => {
     // A day later: everything is due again, the missed word first.
     cleanup();
     await open({ now: () => NOW + DAY_MS });
-    expect(screen.getByRole('status').textContent).toBe('6 due. This session: 6 cards.');
+    expect(screen.getByRole('status').textContent).toBe('6 due now. This session: 6 cards.');
     await startSession();
     expect(currentWord()).toBe('a2');
   });
@@ -190,7 +190,7 @@ describe('practice', () => {
     await answerWithKeys('2');
     await answerWithKeys('2');
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Practise again' })));
-    expect(screen.getByRole('status').textContent).toBe('1 due. This session: 1 card.');
+    expect(screen.getByRole('status').textContent).toBe('1 due now. This session: 1 card.');
     await startSession();
     expect(currentWord()).toBe('a1');
   });
@@ -199,7 +199,7 @@ describe('practice', () => {
     practiceCards.value = 10;
     await save(Array.from({ length: 25 }, (_, i) => `w${i}`));
     await open();
-    expect(screen.getByRole('status').textContent).toBe('25 due. This session: 10 cards.');
+    expect(screen.getByRole('status').textContent).toBe('25 due now. This session: 10 cards.');
     await startSession();
     expect(screen.getByText('1 of 10')).toBeTruthy();
   });
@@ -297,7 +297,7 @@ describe('practice', () => {
     await save(['casa']);
     saveRecord('es', 'perro', { box: 0, due: NOW - 1, missed: true });
     await open();
-    expect(screen.getByRole('status').textContent).toBe('1 due. This session: 1 card.');
+    expect(screen.getByRole('status').textContent).toBe('1 due now. This session: 1 card.');
     await startSession();
     expect(currentWord()).toBe('casa');
     expect(JSON.parse(localStorage.getItem(PRACTICE_KEY)!).es.perro).toBeUndefined();
@@ -364,7 +364,7 @@ describe('phrases in practice', () => {
   it('come after the words by default: the phrase, then the translation saved with it; answers go to their own records', async () => {
     await save(['casa']);
     await open();
-    expect(screen.getByRole('status').textContent).toBe('3 due. This session: 3 cards.');
+    expect(screen.getByRole('status').textContent).toBe('3 due now. This session: 3 cards.');
     await startSession();
     expect(currentWord()).toBe('casa');
     await answerWithKeys('2');
@@ -396,7 +396,7 @@ describe('phrases in practice', () => {
     localStorage.removeItem(PRACTICE_KEY);
     localStorage.removeItem(PHRASE_PRACTICE_KEY);
     await open();
-    expect(screen.getByRole('status').textContent).toBe('2 due. This session: 2 cards.');
+    expect(screen.getByRole('status').textContent).toBe('2 due now. This session: 2 cards.');
     expect(localStorage.getItem(PRACTICE_PHRASES_KEY)).toBe('off');
   });
 });

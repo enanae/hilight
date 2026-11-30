@@ -71,7 +71,7 @@ async function choose(page, name) {
   await sleep(150);
   const rect = await page.waitFor(
     (n) => {
-      const b = [...(window.__e2e.popup()?.querySelectorAll('.status-choice button') ?? [])].find((x) => x.textContent.trim() === n);
+      const b = [...(window.__e2e.popup()?.querySelectorAll('.status-choice button') ?? [])].find((x) => window.__e2e.text(x).trim() === n);
       return b ? window.__e2e.rect(b) : null;
     },
     { message: `the ${name} button of the sheet` },

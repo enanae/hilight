@@ -2309,6 +2309,25 @@ Placeholders from the build; none of this wording is final.
 | Words in phrases: side by side. Hint: All your saved phrases with the word, for a word in two or more. | Settings, Practice. |
 | Session done. {N words / N phrases / N words and M phrases / N cards}, K known, M missed. | End of a session (was always "N words"). |
 
+### Fixes from the test readers (2026-11-30)
+
+Placeholders from the build; none of this wording is final.
+
+| Text | Job |
+|---|---|
+| Practice. Tooltip: Practise your saved words with cards (L) | First row of the More menu; button at the top of the vocabulary panel. |
+| L: Practise your saved words | Row in the shortcut table. |
+| Practise, open Help, … / In More, at the top of Vocab, or with the L key: practise your saved words with cards | Help's More line, and a new Practice line. |
+| Saved {file}: {n} words, {n} phrases and {n} notes. | Notice after a backup. |
+| Save phrase. Tooltip: Save the phrase as learning | Button in the phrase sheet before the phrase is saved. |
+| Start / End, with + and − named "Add the word before", "Drop the first word", "Drop the last word", "Add the word after" | The two ends of a selection in the phrase sheet. |
+| Getting {language} to {language} ready: {x} of {y} MB | The translation line while files download. |
+| Hold a word for its meaning. Slide along a line to select a phrase. Close button: Dismiss hint | The one-time hint above the bottom bar on a first book. |
+| {word}: {level} | Notice with Undo after a tap changes a word's level, as in "casa: learning". |
+| {n} unknown words in this chapter (counting every time a word appears) / {n} words marked "{level}" in this chapter (…) | Tooltip and screen-reader name of each count in the bottom bar. |
+| {n} saved · {p} phrases; named "{n} words and {p} phrases saved in {language}" | The saved count in the bottom bar. |
+| {n} due now / {n} due now. This session: … | Practice start screen. |
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

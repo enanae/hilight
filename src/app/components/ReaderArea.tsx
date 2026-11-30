@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { dismissHint, hintSeen, hintShown } from '../first-hint';
 import { reader, toggleFocusMode } from '../actions';
 import { opening, type OpeningStep } from '../opening';
 import { LINE_SPACINGS, focusMode, fontSize, justify, lineSpacing, referenceOpen, referenceSplit } from '../state';
@@ -51,6 +52,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
             </div>
             <Waiting />
           </div>
+          <FirstHint />
           <BottomBar />
         </div>
         {referenceOpen.value && <ReferencePane />}
@@ -87,5 +89,25 @@ function Waiting() {
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * The first visit's hint (first-hint.ts): one line between the text and the
+ * bottom bar, so it covers no text. Placeholder text, for the writer.
+ */
+function FirstHint() {
+  const shown = hintShown.value && reader.book.value !== null;
+  useEffect(() => {
+    if (shown) hintSeen();
+  }, [shown]);
+  if (!shown) return null;
+  return (
+    <div class="first-hint" role="note">
+      <p class="first-hint-text">Hold a word for its meaning. Slide along a line to select a phrase.</p>
+      <button type="button" class="hl-popup-icon first-hint-close" aria-label="Dismiss hint" title="Dismiss hint" onClick={dismissHint}>
+        <Icon name="close" size={18} />
+      </button>
+    </div>
   );
 }

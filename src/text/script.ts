@@ -42,3 +42,20 @@ export function languageOfScript(sample: string): string | null {
   }
   return null;
 }
+
+/** Languages written right to left (the app's and their usual neighbours). */
+const RIGHT_TO_LEFT = new Set(['ar', 'he', 'fa', 'ur', 'yi', 'ps', 'ckb', 'dv']);
+
+/** Whether a language (a primary subtag, "ar") is written right to left. */
+export function isRightToLeft(language: string): boolean {
+  return RIGHT_TO_LEFT.has(language.toLowerCase().split('-')[0] ?? '');
+}
+
+/**
+ * The arrow from a form as printed to its dictionary form ("casa → casas"),
+ * pointing the way the language is read: "←" in right-to-left text, where the
+ * printed form stands on the right.
+ */
+export function formArrow(language: string): '→' | '←' {
+  return isRightToLeft(language) ? '←' : '→';
+}

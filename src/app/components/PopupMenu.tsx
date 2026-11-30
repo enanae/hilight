@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from './Icon';
+import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '../menu-keys';
 
 /** A row of the popup's menu: what it says, its key (shown as a key chip), and, for a setting, whether it is on. */
 export interface PopupMenuItem {
@@ -31,10 +32,9 @@ export function PopupMenu({ items, resetKey }: { items: PopupMenuItem[]; resetKe
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   /** Which item takes focus when the menu opens from the keyboard. */
-  const focusOnOpen = useRef<'first' | 'last' | null>(null);
+  const focusOnOpen = useRef<MenuFocus | null>(null);
   const [upwards, setUpwards] = useState(false);
 
-  const itemsOf = () => [...(menu.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [])];
   const close = (refocus: boolean) => {
     setOpenFor(null);
     if (refocus) button.current?.focus({ preventScroll: true });
@@ -53,7 +53,7 @@ export function PopupMenu({ items, resetKey }: { items: PopupMenuItem[]; resetKe
     setUpwards(rect !== undefined && rect.bottom > (sheet ? Math.min(sheet.bottom, screen) : screen - 8));
     const which = focusOnOpen.current;
     focusOnOpen.current = null;
-    if (which) itemsOf()[which === 'first' ? 0 : itemsOf().length - 1]?.focus({ preventScroll: true });
+    if (which) focusMenuItem(menu.current, which);
   }, [open]);
 
   useEffect(() => {
@@ -80,27 +80,8 @@ export function PopupMenu({ items, resetKey }: { items: PopupMenuItem[]; resetKe
     };
   }, [open]);
 
-  const onMenuKeyDown = (event: KeyboardEvent) => {
-    const list = itemsOf();
-    const at = list.indexOf(document.activeElement as HTMLElement);
-    let to: number | null = null;
-    if (event.key === 'ArrowDown') to = (at + 1) % list.length;
-    else if (event.key === 'ArrowUp') to = (at - 1 + list.length) % list.length;
-    else if (event.key === 'Home') to = 0;
-    else if (event.key === 'End') to = list.length - 1;
-    else if (event.key === 'Tab') {
-      // Not the popup's own Tab (shortcuts.ts): the menu closes and focus is on its button again.
-      event.preventDefault();
-      event.stopPropagation();
-      close(true);
-      return;
-    }
-    if (to === null) return;
-    // The arrows also step to another word (popup-keys.ts); in the menu they move between its items.
-    event.preventDefault();
-    event.stopPropagation();
-    list[to]?.focus({ preventScroll: true });
-  };
+  // Tab is not the popup's own Tab (shortcuts.ts), and the arrows do not step to another word (popup-keys.ts): menu-keys.ts.
+  const onMenuKeyDown = (event: KeyboardEvent) => menuKeyDown(event, menu.current, close);
 
   return (
     <div class="hl-popup-menu-wrap">
@@ -117,14 +98,13 @@ export function PopupMenu({ items, resetKey }: { items: PopupMenuItem[]; resetKe
           if (!open && event.detail === 0) focusOnOpen.current = 'first';
           setOpenFor(open ? null : resetKey);
         }}
-        onKeyDown={(event) => {
-          if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-          event.preventDefault();
-          event.stopPropagation();
-          focusOnOpen.current = event.key === 'ArrowDown' ? 'first' : 'last';
-          if (open) itemsOf()[event.key === 'ArrowDown' ? 0 : itemsOf().length - 1]?.focus({ preventScroll: true });
-          else setOpenFor(resetKey);
-        }}
+        onKeyDown={(event) =>
+          menuButtonKeyDown(event, (which) => {
+            if (open) return focusMenuItem(menu.current, which);
+            focusOnOpen.current = which;
+            setOpenFor(resetKey);
+          })
+        }
       >
         <Icon name="more" />
       </button>

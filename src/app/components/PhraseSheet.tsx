@@ -7,14 +7,15 @@
  */
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { displayLevel } from '../../levels/config';
+import { displayLevel, readerLevels } from '../../levels/config';
 import { peekDefinition } from '../../dictionary/definition-memory';
 import { limiter } from '../../dictionary/limit';
 import { lookupWord } from '../../dictionary/lookup';
 import { phraseId, phraseStore, phrasesVersion, setPhraseNote, type SavedPhrase } from '../../phrases/store';
-import { backToPhrase, phrase as phraseSignal, piecesOf, viewPhraseWord, type Phrase, type PhraseLimit } from '../../phrases/selection';
+import { backToPhrase, moveShownPhraseEnd, phrase as phraseSignal, phraseEndStep, piecesOf, viewPhraseWord, type Phrase, type PhraseEnd, type PhraseLimit } from '../../phrases/selection';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { normalizeWord } from '../../text/tokenizer';
+import { formArrow } from '../../text/script';
 import { KNOWN, type DictionaryEntry, type LookupResult } from '../../types';
 import { vocabulary } from '../../vocab/vocabulary';
 import { defineWord, pressedWordSpan, reader } from '../actions';
@@ -25,6 +26,7 @@ import { LikePhrase, selectionPartial } from './LikePhrase';
 import { sentenceAround } from '../sentence';
 import { language, levels } from '../state';
 import { offerUndo } from '../popup-undo';
+import { phraseLevelChooser } from '../popup-keys';
 import type { Level } from '../../types';
 import { LevelMark, levelWord } from './LevelMark';
 import { Icon } from './Icon';
@@ -83,10 +85,16 @@ export function PhraseSheet({
         <div class="hl-popup-word phrase-text" lang={lang} dir="auto">
           {row?.text ?? phrase.text}
         </div>
+        {!saved && !single && phrase.words.length > 0 && <PhraseEnds words={phrase.words} />}
         {only && <JustTheWord word={only} />}
         {row ? (
           <>
-            {row.translation && <p class="sentence-translation-text">{row.translation}</p>}
+            {/* Saved while no translation could be made: translated now, and kept with the phrase. */}
+            {row.translation ? (
+              <p class="sentence-translation-text">{row.translation}</p>
+            ) : (
+              <PhraseTranslation key={row.text} text={row.text} noun="phrase" onResize={onResize} onTranslated={(text) => keepTranslation(row.language, row.id, text)} />
+            )}
             {row.sentence && (
               <p class="phrase-sentence" lang={row.language} dir="auto">
                 {row.sentence}
@@ -99,7 +107,11 @@ export function PhraseSheet({
             text={phrase.text}
             noun={phrase.sentence ? 'sentence' : 'phrase'}
             onResize={onResize}
-            onTranslated={(text) => (translation.current = text)}
+            onTranslated={(text) => {
+              translation.current = text;
+              // A phrase of the page already saved without a translation gets this one.
+              keepTranslation(lang, statusId(phrase, lang), text);
+            }}
           />
         )}
         {/* The note on a saved phrase, kept in its row; a phrase not saved has none. */}
@@ -116,6 +128,12 @@ export function PhraseSheet({
       </div>
     </>
   );
+}
+
+/** Store a translation on a saved phrase that has none (it was saved while none could be made); a phrase not saved, or translated already, is left alone. */
+function keepTranslation(lang: string, id: string, text: string): void {
+  const row = phraseStore.get(lang, id);
+  if (row && !row.translation) void phraseStore.put({ ...row, translation: text });
 }
 
 /** The saved row for a phrase of the page: its words' saved forms, the translation, the sentence and the book. */
@@ -221,6 +239,8 @@ function PhraseStatus({ phrase, translation, aside, onResize }: { phrase: Phrase
     void phraseStore.load(lang).then(() => setReady(true));
   }, [lang]);
   useLayoutEffect(onResize, [ready]);
+  // The number keys' choice (below) goes with the sheet.
+  useEffect(() => () => void (phraseLevelChooser.current = null), []);
   const id = statusId(phrase, lang);
   const current = phraseStore.get(lang, id);
   if (!ready) return null;
@@ -229,7 +249,7 @@ function PhraseStatus({ phrase, translation, aside, onResize }: { phrase: Phrase
     const before = phraseStore.get(lang, id) ?? null;
     if (level === 0) {
       const removed = await phraseStore.remove(lang, id);
-      if (removed) offerUndo('Phrase forgotten', () => phraseStore.put(removed));
+      if (removed) offerUndo('Phrase forgotten', () => phraseStore.put(removed), { lineOnly: true });
       return;
     }
     if (before?.level === level) return;
@@ -238,10 +258,57 @@ function PhraseStatus({ phrase, translation, aside, onResize }: { phrase: Phrase
     await phraseStore.put(row);
     // The level's name as the reader wrote it, as on its button.
     const name = levels.value.find((l) => l.id === displayLevel(levels.value, level))?.name ?? levelWord(levels.value, level);
-    offerUndo(`Phrase saved as ${name}`, () => (before ? phraseStore.put(before) : phraseStore.remove(lang, id)));
+    offerUndo(`Phrase saved as ${name}`, () => (before ? phraseStore.put(before) : phraseStore.remove(lang, id)), { lineOnly: true });
   }
 
-  return <StatusChoice class="hl-popup-status" label="Phrase status" current={current?.level ?? 0} keys={false} onChoose={(level) => void choose(level)} />;
+  // The number keys choose a level here as in a word's popup (popup-keys.ts).
+  phraseLevelChooser.current = (level) => void choose(level);
+
+  // Not saved yet: "Save phrase" saves it at the reader's first level after Unknown (Learning, by default); the levels choose another.
+  const config = levels.value;
+  const saveAt = readerLevels(config)[0]?.id ?? KNOWN;
+  return (
+    <>
+      {!current && (
+        <button type="button" class="btn btn-secondary phrase-save" title={`Save the phrase as ${levelWord(config, saveAt)}`} onClick={() => void choose(saveAt)}>
+          Save phrase
+        </button>
+      )}
+      <StatusChoice class="hl-popup-status" label="Phrase status" current={current?.level ?? 0} keys onChoose={(level) => void choose(level)} />
+    </>
+  );
+}
+
+/**
+ * The two ends of a phrase of the page, each with a control to take in the
+ * word beyond it (+) or let go of its last word (−), within the phrase's
+ * block and 12 words, and two words at least. In a right-to-left book the
+ * start is at the right. Placeholder text, for the writer.
+ */
+function PhraseEnds({ words }: { words: HTMLElement[] }) {
+  const end = (which: PhraseEnd, label: string, more: string, fewer: string) => {
+    const add = (
+      <button type="button" class="popup-link phrase-end-btn" aria-label={more} title={more} disabled={!phraseEndStep(words, which, 1)} onClick={() => moveShownPhraseEnd(which, 1)}>
+        +
+      </button>
+    );
+    const drop = (
+      <button type="button" class="popup-link phrase-end-btn" aria-label={fewer} title={fewer} disabled={!phraseEndStep(words, which, -1)} onClick={() => moveShownPhraseEnd(which, -1)}>
+        −
+      </button>
+    );
+    return (
+      <div class={`phrase-end phrase-end-${which}`} role="group" aria-label={label}>
+        {which === 'start' ? <>{add}{drop}<span class="phrase-end-label" aria-hidden="true">{label}</span></> : <><span class="phrase-end-label" aria-hidden="true">{label}</span>{drop}{add}</>}
+      </div>
+    );
+  };
+  return (
+    <div class="phrase-ends" dir={reader.rtl.value ? 'rtl' : undefined}>
+      {end('start', 'Start', 'Add the word before', 'Drop the first word')}
+      {end('end', 'End', 'Add the word after', 'Drop the last word')}
+    </div>
+  );
 }
 
 /**
@@ -373,9 +440,10 @@ function WordLine({ span, line }: { span: HTMLElement; line: Line | null }) {
   const waiting = line === null && level !== KNOWN;
   return (
     <button type="button" class="phrase-word" onClick={() => viewPhraseWord(span, defineWord)}>
-      <span class="phrase-word-head" lang={lang}>
+      {/* Aligned and run by the word's language; the arrow points from the printed form to the dictionary form, the way the line reads. */}
+      <span class="phrase-word-head" lang={lang} dir="auto">
         <LevelMark level={level}>{printed}</LevelMark>
-        {showLemma && <span class="hl-popup-lemma"> → {lemma}</span>}
+        {showLemma && <span class="hl-popup-lemma"> {formArrow(lang)} {lemma}</span>}
       </span>
       {meaning ? (
         <span class="phrase-word-meaning">{meaning}</span>

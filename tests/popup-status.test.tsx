@@ -103,7 +103,9 @@ describe("the sheet's handle", () => {
     const popup = open();
     const handle = within(popup).getByRole('button', { name: 'Expand definition' });
     expect(handle.getAttribute('aria-expanded')).toBe('false');
-    expect(popup.style.height).toBe('');
+    // At the default height a word's sheet has a height of its own, not its content's (jsdom measures nothing: the body's room alone, 96 px).
+    const rest = popup.style.height;
+    expect(rest).toBe('96px');
 
     act(() => void fireEvent.click(handle));
     expect(handle.getAttribute('aria-expanded')).toBe('true');
@@ -112,6 +114,7 @@ describe("the sheet's handle", () => {
 
     act(() => void fireEvent.click(handle));
     expect(handle.getAttribute('aria-expanded')).toBe('false');
+    expect(popup.style.height).toBe(rest);
 
     act(() => void fireEvent.keyDown(handle, { key: 'ArrowUp' }));
     expect(handle.getAttribute('aria-expanded')).toBe('true');

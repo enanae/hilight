@@ -37,12 +37,17 @@ async function selectThree(page) {
   await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
 }
 
-const current = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.status-choice .current')?.textContent ?? null);
+// The name without its key chip.
+const current = (page) =>
+  page.evaluate(() => {
+    const c = window.__e2e.popup()?.querySelector('.status-choice .current');
+    return c ? window.__e2e.text(c).trim() : null;
+  });
 
 async function choose(page, name) {
   const rect = await page.waitFor(
     (n) => {
-      const b = [...window.__e2e.popup().querySelectorAll('.status-choice button')].find((x) => x.textContent.trim() === n);
+      const b = [...window.__e2e.popup().querySelectorAll('.status-choice button')].find((x) => window.__e2e.text(x).trim() === n);
       return b ? window.__e2e.rect(b) : null;
     },
     { message: `the ${name} button of the sheet` },

@@ -2098,3 +2098,25 @@ Checked: type check clean, 1,340 unit tests; the builder's full browser run 187 
 | An update from the very end of a chapter, with the end-of-chapter fix in the new version | The place was kept (43 %, the "Next chapter" row still in view). One occurrence; the same reload shifted the text in earlier versions. |
 
 Seen on the way: in the phrase sheet the lower edge of "Download and translate" is cut by the level row; the outline of a long sentence leaves an empty box where a short line ends.
+
+## Fix round from the test readers' findings (2026-11-30)
+
+Thirteen items, all built. Checked: type check clean, 1,352 unit tests, 200 browser tests of which one is recorded as a known defect. The full browser run did not pass in one go: Chrome's updater was running on this Mac again (as on 2026-11-28) and the run took 58 minutes with eight tests failing after stalls of 2.5 to 16 minutes each; all eight passed when run alone (54 s together).
+
+1. Practice is the first row of the More menu, a button at the top of the vocabulary panel, and the L key.
+2. On a phone a word's sheet has a fixed default height (header, three lines of definition, level row, Previous / Next); the "⋯" button was at 517 px at first paint, after the definition arrived and after Next onto a long entry.
+3. A backup is followed by a notice naming the file and its counts.
+4. One shared module for menu keys (`src/app/menu-keys.ts`) serves the popup's menu, the vocabulary panel's and the toolbar's More: focus on the first item, arrows, Home, End, Escape and Tab. After a panel opened by a key closes, focus goes to the text.
+5. The phrase sheet has "Save phrase" before saving, + and − at each end of the selection, and number chips and keys on its level buttons.
+6. A one-time hint line above the bottom bar on the first book (`hilight-first-hint`).
+7. A tap that marks a word offers Undo for four seconds; each tap replaces the last notice.
+8. The translation line shows megabytes received; after 15 s with nothing received it ends in the failure message with "Try again". A saved phrase without a translation keeps one made later.
+9. Bottom-bar counts are named; the saved count names phrases; practice says "due now".
+10. Right to left: the arrow between forms points the other way and headwords, word lines and cards align by their language. Vertical text: the sheet goes to the top of the screen when the word is low in its column. The Japanese book opened horizontal because the setting's default is "off"; left as it is.
+11. The vocabulary panel looked up the dictionary form of every saved word on opening: 600 requests within three seconds for 300 words. Now only rows on screen, two at a time, at most 30 words a visit: 22 requests on opening, 60 for a visit scrolled to the end.
+12. A cover's Contents entry is no longer marked for the files after it.
+13. The "Phrase saved" undo stays in the sheet's state line and raises no notice.
+
+Known defect, recorded in `e2e/practice.e2e.mjs`: after a practice session on a phone, "Practise again" counts 2 due where 1 is expected. Suspected, not confirmed: a word learned during the session to be a form of another moves its practice record while the card's answer is being stored.
+
+Left for the owner: the name "Review"; the defaults of "Go to the next word after marking", "Toolbar at the bottom" and vertical text; the start screen; L as the key for Practice. The phrase sheet now carries many controls (ends, "Set aside" per word, "Save phrase", levels): to look at with the owner.

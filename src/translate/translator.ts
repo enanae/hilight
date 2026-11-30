@@ -9,7 +9,7 @@
  *    download;
  * 3. none: the caller offers a link to a translation site instead.
  */
-import { removeStored, storedData, type StoredData } from './files';
+import { removeStored, storedData, type DownloadProgress, type StoredData } from './files';
 export { TranslationDownloadError } from './files';
 import { modelBase } from './model-base';
 
@@ -111,7 +111,7 @@ export function translatedCount(): number {
  * the language pair, or while the on-device engine's files are fetched.
  * Rejects when no route can translate this pair.
  */
-export async function translate(text: string, from: string, to: string, onProgress?: (fraction: number) => void): Promise<string> {
+export async function translate(text: string, from: string, to: string, onProgress?: DownloadProgress): Promise<string> {
   const pair = `${code(from)}>${code(to)}`;
   const key = `${pair}\n${text}`;
   const known = translated.get(key);
@@ -142,6 +142,11 @@ export async function translate(text: string, from: string, to: string, onProgre
   const result = await (await translator).translate(text);
   keep(key, result);
   return result;
+}
+
+/** Stop a download of on-device translation files that has not started to arrive; the next translation starts it again. */
+export async function stopTranslationDownload(): Promise<void> {
+  if (modelBase()) (await onDevice()).stopOnDevice();
 }
 
 /** A page that shows the text translated, for browsers without a translator of their own. */

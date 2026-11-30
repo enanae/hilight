@@ -50,6 +50,7 @@ import {
   lineSpacing,
   markUnknown,
   showError,
+  showNotice,
   theme,
   THEME_KEY,
   toolbarBottom,
@@ -562,16 +563,31 @@ function localDate(): string {
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
-/** Make a backup and hand it to the browser as a download; the backup reminder starts counting again. */
+/**
+ * What a backup just made holds, said once it is handed to the browser:
+ * "Saved hilight-backup-2026-11-30.json: 25 words, 1 phrase and 2 notes."
+ * Words count every language's saved words; phrases and notes likewise.
+ * Placeholder text, for the writer.
+ */
+export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes'>, file: string): string {
+  const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
+  const parts = [plural(backup.words.length, 'word'), plural(backup.phrases.length, 'phrase'), plural(backup.notes?.length ?? 0, 'note')];
+  return `Saved ${file}: ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
+}
+
+/** Make a backup and hand it to the browser as a download, and say what it holds; the backup reminder starts counting again. */
 export async function downloadBackup(): Promise<void> {
   try {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(await makeBackup())], { type: 'application/json' }));
+    const backup = await makeBackup();
+    const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
     const link = document.createElement('a');
+    const file = `hilight-backup-${localDate()}.json`;
     link.href = url;
-    link.download = `hilight-backup-${localDate()}.json`;
+    link.download = file;
     link.click();
     URL.revokeObjectURL(url);
     backupMade();
+    showNotice(describeBackup(backup, file));
   } catch (error) {
     console.error('[vocab] backup failed:', error);
     showError('Could not create the backup file.');

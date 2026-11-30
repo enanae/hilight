@@ -3,7 +3,9 @@
  * phrase's sheet ("This is a name", "Fix this word", a phrase's status). It
  * shows in the popup's state line, and no toast is raised for it. When the
  * reader goes on to another word or closes the popup, the offer moves to an
- * undo toast, so that it is never offered twice at once and never lost.
+ * undo toast, so that it is never offered twice at once and never lost; a
+ * phrase's status is the exception (lineOnly): its offer ends with the sheet,
+ * and the toast would sit over the vocabulary panel where the phrase is found.
  *
  * An offer belongs to the popup shown once the action is done: a correction
  * opens the word again (or the next word, for a name), which is the popup that
@@ -16,6 +18,8 @@ import { definition, showUndo, undoTarget } from './state';
 export interface PopupUndo {
   message: string;
   undo(): Promise<unknown>;
+  /** Shown in the state line only: when the popup moves on or closes, the offer goes without a toast (a phrase's status, which the vocabulary panel can change again). */
+  lineOnly?: boolean;
 }
 
 /** The offer shown in the popup's state line, or null. */
@@ -33,9 +37,9 @@ function surface(): object | null {
   return definition.value?.anchor ?? (p && !p.viewing ? p.anchorRect : null);
 }
 
-/** Offer an undo in the popup open now. */
-export function offerUndo(message: string, undo: () => Promise<unknown>): void {
-  popupUndo.value = { message, undo };
+/** Offer an undo in the popup open now; `lineOnly`: never moved to a toast (see PopupUndo). */
+export function offerUndo(message: string, undo: () => Promise<unknown>, { lineOnly = false } = {}): void {
+  popupUndo.value = { message, undo, ...(lineOnly && { lineOnly }) };
   bound = surface();
   awaiting = bound === null;
 }
@@ -85,5 +89,5 @@ effect(() => {
   }
   if (key === bound) return;
   clearPopupUndo();
-  showUndo(offer.message, offer.undo);
+  if (!offer.lineOnly) showUndo(offer.message, offer.undo);
 });

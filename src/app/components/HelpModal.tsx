@@ -56,8 +56,11 @@ export function HelpModal() {
           <dd>Browse your saved vocabulary, save a backup file, or restore a previous backup</dd>
           <dt>More</dt>
           <dd>
-            Open Help, turn on Focus mode, open Settings, or close the book (plus Reference and Open book on wider screens)
+            Practise, open Help, turn on Focus mode, open Settings, or close the book (plus Reference and Open book on wider screens)
           </dd>
+          {/* Placeholder text, for the writer. */}
+          <dt>Practice</dt>
+          <dd>In More, at the top of Vocab, or with the L key: practise your saved words with cards</dd>
           <dt>Settings</dt>
           <dd>
             In More (or top-right on the start screen): adjust appearance, text layout, book language, word data, word corrections, and

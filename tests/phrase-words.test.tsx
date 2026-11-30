@@ -161,7 +161,7 @@ describe('a "Words in phrases" session', () => {
     await findDialog('Practice');
     fireEvent.click(await screen.findByRole('button', { name: 'Words in phrases' }));
     // blanca, piedra (piedra blanca); gris, piedra (piedra gris); piedra side by side.
-    expect(screen.getByRole('status').textContent).toBe('5 due. This session: 5 cards.');
+    expect(screen.getByRole('status').textContent).toBe('5 due now. This session: 5 cards.');
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
     const seen: string[] = [];
@@ -201,6 +201,6 @@ describe('a "Words in phrases" session', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Words in phrases' }));
     expect(screen.getByRole('status').textContent).toBe('Nothing due.');
     fireEvent.click(screen.getByRole('button', { name: 'Saved words' }));
-    expect(screen.getByRole('status').textContent).toMatch(/^3 due\./);
+    expect(screen.getByRole('status').textContent).toMatch(/^3 due now\./);
   });
 });

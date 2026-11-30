@@ -149,12 +149,13 @@ export async function keyboardDialogFocus(ctx) {
   assert.ok(reached, `Shift+Tab reaches More (focus is on ${await activeId(page)})`);
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'Enter opened the menu' });
+  // The menu opens on its first item; the arrows move between items (menu-keys.ts).
   reached = false;
   for (let i = 0; i < 10 && !reached; i++) {
-    await page.key('Tab');
+    await page.key('ArrowDown');
     reached = (await activeId(page)) === 'btn-overflow-settings';
   }
-  assert.ok(reached, `Tab reaches the menu's Settings item (focus is on ${await activeId(page)})`);
+  assert.ok(reached, `the down arrow reaches the menu's Settings item (focus is on ${await activeId(page)})`);
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('dialog[open]'), { message: 'the menu item opened Settings' });
   assert.ok(await inDialog(), 'focus is inside the dialog');

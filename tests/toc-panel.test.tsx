@@ -236,3 +236,39 @@ describe('the book heading', () => {
     expect(document.querySelector('.toc-book')).toBeNull();
   });
 });
+
+describe('a book that opens on a cover', () => {
+  // As the Spanish novel of the test readers: file 1 the cover (an image, its own entry), file 2 a blurb with no entry, file 3 the title page.
+  const coverBook = (): Book =>
+    ({
+      ...book([entry('Cubierta', 0), entry('Harry Potter', 2, [entry('1 El niño que vivió', 6)])], 23),
+      textBlocks: vi.fn(async (index: number) => (index === 0 ? [] : ['Some text.'])),
+    }) as Book;
+
+  it('marks no entry while the file after the cover is shown, and the cover entry on the cover', async () => {
+    reader.book.value = coverBook();
+    reader.sectionIndex.value = 1;
+    panel.value = 'toc';
+    render(<TocPanel />);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(current().map((b) => b.textContent)).toEqual([]);
+    await act(() => {
+      reader.sectionIndex.value = 0;
+    });
+    expect(current().map((b) => b.textContent)).toEqual(['Cubierta']);
+  });
+
+  it('still marks the entry before a section with none when that entry has text', async () => {
+    reader.book.value = coverBook();
+    // Section 7 is inside chapter 1, whose entry points at section 6.
+    reader.sectionIndex.value = 7;
+    panel.value = 'toc';
+    render(<TocPanel />);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(current().map((b) => b.textContent)).toEqual(['1 El niño que vivió']);
+  });
+});

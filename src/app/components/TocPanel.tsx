@@ -20,7 +20,12 @@ export function TocPanel() {
   const toc = book?.toc ?? [];
   // The entry last chosen here: several entries can share a section, and this tells them apart.
   const chosen = useRef<{ toc: TocItem[]; path: number[] } | null>(null);
-  const currentPath = pathTo(toc, reader.sectionIndex.value, chosen.current?.toc === toc ? chosen.current.path : null);
+  const section = reader.sectionIndex.value;
+  const foundPath = pathTo(toc, section, chosen.current?.toc === toc ? chosen.current.path : null);
+  // A section no entry points into belongs to the entry before it, unless that entry's section has no text (a cover):
+  // a cover's entry is not where the reader is when the next file (a blurb, say) is shown.
+  const behind = useCoverBehind(book, toc, foundPath, section);
+  const currentPath = behind ? null : foundPath;
   const currentKey = currentPath?.join('/') ?? null;
 
   // Keyed by the toc, so another book starts from its own initial state.
@@ -97,6 +102,26 @@ export function TocPanel() {
       </ul>
     </div>
   );
+}
+
+/**
+ * Whether `path` is an entry before the shown section (none points into it) whose own section has no text, a
+ * cover. Its text is read from the book (Book.textBlocks), so the answer comes a moment later; false until then.
+ */
+function useCoverBehind(book: Book | null, toc: TocItem[], path: number[] | null, section: number): boolean {
+  const at = path ? entryAt(toc, path)?.location?.sectionIndex : undefined;
+  const earlier = book !== null && at !== undefined && at < section ? at : null;
+  const [empty, setEmpty] = useState<{ book: Book; at: number; empty: boolean } | null>(null);
+  useEffect(() => {
+    if (earlier === null || !book) return;
+    let stale = false;
+    void Promise.resolve()
+      .then(() => book.textBlocks(earlier))
+      .then((blocks) => !stale && setEmpty({ book, at: earlier, empty: blocks.length === 0 }))
+      .catch(() => {});
+    return () => void (stale = true);
+  }, [book, earlier]);
+  return earlier !== null && empty?.book === book && empty.at === earlier && empty.empty;
 }
 
 /** Jumps on release (change), not while dragging (input), and shows the target meanwhile. */

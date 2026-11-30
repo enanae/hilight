@@ -13,7 +13,8 @@
 import { blockWords, phrase, shownPhrase } from '../phrases/selection';
 import { blockOf } from '../text/blocks';
 import { extendSelection, reader } from './actions';
-import { definition } from './state';
+import { definition, levels } from './state';
+import type { Level } from '../types';
 import {
   clearWordModeNote,
   focusedWord,
@@ -98,6 +99,22 @@ export function handlePhraseKey(event: KeyboardEvent): boolean {
   return true;
 }
 
+/** What the number keys do in a phrase's sheet: its level control's choice, set while the sheet shows one (PhraseSheet.tsx). */
+export const phraseLevelChooser: { current: ((level: Level) => void) | null } = { current: null };
+
+/** A digit while a phrase's sheet is open (not a chunk the word-by-word mode stopped on): the phrase's level, as in a word's popup. */
+function handlePhraseLevelKey(event: KeyboardEvent): boolean {
+  const shown = shownPhrase();
+  if (!shown || shown.stop || !phraseLevelChooser.current || event.ctrlKey || event.metaKey || event.altKey) return false;
+  const digit = digitOf(event);
+  if (digit === null) return false;
+  event.preventDefault();
+  if (event.repeat) return true;
+  const level = levels.value[digit - 1];
+  if (level) phraseLevelChooser.current(level.id);
+  return true;
+}
+
 /** Enter and Space on a control inside the popup press the control. */
 function onControl(event: KeyboardEvent): boolean {
   const target = event.target;
@@ -110,6 +127,7 @@ function onControl(event: KeyboardEvent): boolean {
  * nothing else).
  */
 export function handlePopupKey(event: KeyboardEvent): boolean {
+  if (handlePhraseLevelKey(event)) return true;
   // A chunk the mode stopped on takes the keys that move on; the others are a word's.
   if (!definition.value && !onChunkStop()) return false;
   if (event.ctrlKey || event.metaKey || event.altKey) return false;

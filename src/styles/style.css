@@ -2455,6 +2455,17 @@ kbd,
 .hl-popup-sheet .hl-popup-close {
   top: var(--space-6);
 }
+/* At the top of the room, under the toolbar (a word low in a column of vertical text): rounded at the bottom, no handle. */
+.hl-popup-sheet.hl-popup-sheet-top {
+  border-top: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-5);
+}
+.hl-popup-sheet.hl-popup-sheet-top .hl-popup-close {
+  top: var(--space-4);
+}
 /* The menu, below its button at the header's end (or above it where the screen ends first). */
 .hl-popup-menu-wrap {
   position: relative;
@@ -3518,6 +3529,9 @@ kbd,
   }
 }
 .phrase-word-head {
+  /* Across the row, so that a right-to-left word (dir="auto") stands at the right. */
+  align-self: stretch;
+  text-align: start;
   font-weight: 600;
 }
 .phrase-word-head .hl-popup-lemma {
@@ -3658,3 +3672,63 @@ kbd,
   overflow-wrap: anywhere;
 }
 
+
+/* The phrase's sheet before it is saved: "Save phrase" (a secondary button) across the sheet, above the levels. */
+.phrase-save {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--target-min);
+  margin-top: var(--space-4);
+}
+.phrase-save + .hl-popup-status {
+  margin-top: var(--space-3);
+}
+/* The two ends of a selection, under the phrase: "+ − Start" at the start, "End − +" at the end. */
+.phrase-ends {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 calc(-1 * var(--space-4)) var(--space-2);
+}
+.phrase-end {
+  display: flex;
+  align-items: center;
+}
+.phrase-end-label {
+  padding: 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-md);
+}
+.phrase-end-btn.popup-link {
+  justify-content: center;
+  min-width: var(--target-min);
+  padding: 0;
+  font-size: var(--text-lg);
+  text-decoration: none;
+}
+.phrase-end-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* The first visit's hint (ReaderArea.tsx): one line between the text and the bottom bar. */
+.first-hint {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) 0 var(--space-5);
+  border-top: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+}
+.first-hint-text {
+  flex: 1;
+  margin: var(--space-2) 0;
+}
+.app.focus-mode .first-hint {
+  display: none;
+}

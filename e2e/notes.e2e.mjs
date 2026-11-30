@@ -209,7 +209,7 @@ export async function noteOnASavedPhrase(ctx) {
   // A phrase not saved has no note.
   assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.hl-note-add')), null, 'no note before the phrase is saved');
   const learning = await page.waitFor(() => {
-    const b = [...window.__e2e.popup().querySelectorAll('.status-choice button')].find((x) => x.textContent.trim() === 'Learning');
+    const b = [...window.__e2e.popup().querySelectorAll('.status-choice button')].find((x) => window.__e2e.text(x).trim() === 'Learning');
     return b ? window.__e2e.rect(b) : null;
   }, { message: 'the Learning button' });
   await page.click(learning.x, learning.y);
@@ -285,7 +285,7 @@ export async function wordsInPhrasesSessionWithAGapCardAndASideBySideCard(ctx) {
   await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'the practice dialog' });
   await page.clickButton('Words in phrases', { within: '.practice' });
   const due = await page.waitFor(() => /due/.test(document.querySelector('.practice-due')?.textContent ?? '') && document.querySelector('.practice-due').textContent, { message: 'the number due' });
-  assert.match(due, /^\d+ due\./, `cards are due: ${due}`);
+  assert.match(due, /^\d+ due now\./, `cards are due: ${due}`);
   await shot(page, 'practice-start');
   await page.clickButton('Start', { within: '.practice' });
 

@@ -8,7 +8,7 @@
  * pair: a new pair stops the old worker and starts a fresh engine.
  */
 import type { WorkerReply, WorkerRequest } from './bergamot.worker';
-import { fetchFiles, pruneStored, removeStored, storedOf, type ExpectedFile } from './files';
+import { fetchFiles, pruneStored, removeStored, storedOf, type DownloadProgress, type ExpectedFile } from './files';
 import { allModelKeys, modelFiles, modelMemoryMb, modelSteps } from './models';
 
 const ENGINE_DIR = `${import.meta.env.BASE_URL}translation-engine/`;
@@ -77,7 +77,7 @@ function stopEngine(): void {
   engine = null;
 }
 
-function startEngine(from: string, to: string, onProgress?: (fraction: number) => void): Engine {
+function startEngine(from: string, to: string, onProgress?: DownloadProgress): Engine {
   const steps = modelSteps(from, to);
   if (!steps) throw new Error(`No models to translate ${from} into ${to}`);
   const worker = new Worker(new URL('./bergamot.worker.ts', import.meta.url));
@@ -131,7 +131,7 @@ function startEngine(from: string, to: string, onProgress?: (fraction: number) =
  * Rejects when a file cannot be fetched or checked, or the engine fails;
  * the next call then starts over.
  */
-export async function translateOnDevice(text: string, from: string, to: string, onProgress?: (fraction: number) => void): Promise<string> {
+export async function translateOnDevice(text: string, from: string, to: string, onProgress?: DownloadProgress): Promise<string> {
   const pair = `${from}>${to}`;
   if (engine?.pair !== pair) {
     stopEngine();
@@ -149,6 +149,11 @@ export async function translateOnDevice(text: string, from: string, to: string, 
   const request: WorkerRequest = { type: 'translate', id, text };
   current.worker.postMessage(request);
   return result;
+}
+
+/** Stop the engine and the download it waits for (a download that has not started to arrive); the next translation starts over. */
+export function stopOnDevice(): void {
+  stopEngine();
 }
 
 /** Stop the engine and delete every stored engine and model file. */

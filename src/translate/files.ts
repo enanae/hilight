@@ -40,6 +40,15 @@ export class TranslationDownloadError extends Error {
   }
 }
 
+/** How much of a download has arrived, in bytes, of how much is to come. */
+export interface DownloadBytes {
+  received: number;
+  total: number;
+}
+
+/** Hears a download's progress: the fraction 0..1, and the bytes behind it. */
+export type DownloadProgress = (fraction: number, bytes?: DownloadBytes) => void;
+
 export interface ExpectedFile {
   url: string;
   size: number;
@@ -169,13 +178,13 @@ async function sha256(bytes: ArrayBuffer): Promise<string> {
 /**
  * The files' bytes, in order: each from the cache when stored there, else
  * fetched, checked and stored. `onProgress` gets the fraction 0..1 of the
- * bytes still to fetch that have arrived; it is not called when everything
+ * bytes still to fetch that have arrived, and those bytes; it is not called when everything
  * is stored. Throws a TranslationDownloadError when a fetch fails, ends
  * early, or brings a file of another size or hash. A file is stored only
  * once it has arrived whole and been checked, so after a failure the files
  * stored are complete ones and the others are fetched again next time.
  */
-export async function fetchFiles(files: ExpectedFile[], onProgress?: (fraction: number) => void, signal?: AbortSignal): Promise<ArrayBuffer[]> {
+export async function fetchFiles(files: ExpectedFile[], onProgress?: DownloadProgress, signal?: AbortSignal): Promise<ArrayBuffer[]> {
   const found = await Promise.all(files.map((file) => readStored(file)));
   const missing = files.filter((_, i) => found[i] === null);
   const total = missing.reduce((sum, file) => sum + file.size, 0);
@@ -187,7 +196,7 @@ export async function fetchFiles(files: ExpectedFile[], onProgress?: (fraction: 
       result.push(stored);
       continue;
     }
-    const bytes = await fetchChecked(file, (received) => onProgress?.(Math.min(1, (done + received) / total)), signal);
+    const bytes = await fetchChecked(file, (received) => onProgress?.(Math.min(1, (done + received) / total), { received: done + received, total }), signal);
     // Stopped meanwhile (the data was removed, or another language pair began): nothing more is stored.
     signal?.throwIfAborted();
     done += file.size;

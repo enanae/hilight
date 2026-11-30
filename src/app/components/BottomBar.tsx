@@ -4,6 +4,7 @@ import { reader } from '../actions';
 import type { LevelConfig, LevelDef } from '../../levels/config';
 import { analyserStates, focusMode, language, languageName, levels, openVocabulary, panel, savedCount, togglePanel } from '../state';
 import { formatCount } from '../format';
+import { phraseStore, phrasesVersion } from '../../phrases/store';
 import { hasDefaultName, LevelMark, levelWord } from './LevelMark';
 
 /** Word counts of the shown section, the number of saved words, the key hints, and the position in the book. */
@@ -12,6 +13,13 @@ export function BottomBar() {
   const config = levels.value;
   const book = reader.book.value;
   const noun = sectionNoun(book);
+  // Saved phrases are counted apart from words.
+  const lang = language.value;
+  phrasesVersion.value;
+  useEffect(() => {
+    void phraseStore.load(lang).then(() => phrasesVersion.value++).catch(() => {});
+  }, [lang]);
+  const phrases = phraseStore.list(lang).length;
 
   return (
     // A right-to-left book's bar is mirrored: the counts at the right, the position at the left.
@@ -26,7 +34,8 @@ export function BottomBar() {
             key={level.id}
             class={i === 0 || i === config.length - 1 ? 'stat stat-level stat-btn' : 'stat stat-level stat-middle stat-btn'}
             data-level={level.id}
-            title={countTitle(config, level, noun)}
+            title={countTitle(config, level, noun, counts[level.id] ?? 0)}
+            aria-label={countTitle(config, level, noun, counts[level.id] ?? 0)}
             aria-controls="vocab-panel"
             onClick={() => openVocabulary(level.id)}
           >
@@ -37,11 +46,12 @@ export function BottomBar() {
         <button
           type="button"
           class="stat stat-saved stat-btn"
-          title={`Total learning and known words saved in ${languageName(language.value)}`}
+          title={savedTitle(savedCount.value, phrases, languageName(language.value))}
+          aria-label={savedTitle(savedCount.value, phrases, languageName(language.value))}
           aria-controls="vocab-panel"
           onClick={() => openVocabulary('all')}
         >
-          {formatCount(savedCount.value)} saved
+          {`${formatCount(savedCount.value)} saved${phrases > 0 ? ` · ${formatCount(phrases)} ${phrases === 1 ? 'phrase' : 'phrases'}` : ''}`}
         </button>
         <AnalyserProgress inBottomBar />
       </div>
@@ -54,12 +64,20 @@ export function BottomBar() {
   );
 }
 
-/** "Unknown words in this chapter (…)" with a default name; a name the reader chose is quoted. */
-function countTitle(config: LevelConfig, level: LevelDef, noun: string): string {
+/**
+ * "143 unknown words in this chapter (counting every time a word appears)" with a default name; a name the reader
+ * chose is quoted. The tooltip and the screen reader's name of a count. Placeholder text, for the writer's review.
+ */
+function countTitle(config: LevelConfig, level: LevelDef, noun: string, n: number): string {
   const counting = '(counting every time a word appears)';
-  if (hasDefaultName(config, level.id)) return `${level.name} words in this ${noun} ${counting}`;
-  // Placeholder text, for the writer's review.
-  return `Words marked “${level.name}” in this ${noun} ${counting}`;
+  if (hasDefaultName(config, level.id)) return `${formatCount(n)} ${level.name.toLowerCase()} ${n === 1 ? 'word' : 'words'} in this ${noun} ${counting}`;
+  return `${formatCount(n)} ${n === 1 ? 'word' : 'words'} marked “${level.name}” in this ${noun} ${counting}`;
+}
+
+/** "25 words and 1 phrase saved in Spanish": the saved count's tooltip and name. Placeholder text, for the writer. */
+function savedTitle(words: number, phrases: number, language: string): string {
+  const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
+  return `${plural(words, 'word')} and ${plural(phrases, 'phrase')} saved in ${language}`;
 }
 
 /**

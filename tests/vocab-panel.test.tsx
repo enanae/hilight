@@ -64,7 +64,7 @@ function openMenu(): void {
 function forgetAll(): void {
   openMenu();
   fireEvent.click(screen.getByText('Forget all'));
-  fireEvent.click(screen.getByRole('button', { name: 'Yes, forget' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Yes, forget' }));
 }
 
 function listedWords(): string[] {
@@ -263,7 +263,7 @@ describe('VocabPanel backup', () => {
       name = this.download;
     });
     await openPanel();
-    const button = screen.getByRole('button', { name: /Back up/ });
+    const button = screen.getByRole('menuitem', { name: /Back up/, hidden: true });
     expect(button.getAttribute('title')).toBe('Save all your words, corrections, and settings to a backup file');
     fireEvent.click(button);
     await waitFor(() => expect(click).toHaveBeenCalled());
@@ -522,8 +522,8 @@ describe('the status filters and Forget all', () => {
     fireEvent.click(screen.getByText('Forget all'));
     expect(screen.getByRole('status').textContent).toBe('Set all 3 words back to unknown?');
     await waitFor(() => expect(document.activeElement?.textContent).toBe('Cancel'));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('button', { name: 'Yes, forget' })).toBeNull();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Cancel' }));
+    expect(screen.queryByRole('menuitem', { name: 'Yes, forget' })).toBeNull();
     expect(vocabulary.saved('es')).toHaveLength(3);
     await waitFor(() => expect(document.activeElement?.textContent?.trim()).toBe('Forget all'));
     // The menu stayed open throughout.
@@ -544,9 +544,9 @@ describe('the status filters and Forget all', () => {
     try {
       await openPanel();
       fireEvent.click(screen.getByText('Forget all'));
-      expect(screen.getByRole('button', { name: 'Yes, forget' })).toBeTruthy();
+      expect(screen.getByRole('menuitem', { name: 'Yes, forget' })).toBeTruthy();
       await act(() => void vi.advanceTimersByTime(5000));
-      expect(screen.queryByRole('button', { name: 'Yes, forget' })).toBeNull();
+      expect(screen.queryByRole('menuitem', { name: 'Yes, forget' })).toBeNull();
       expect(screen.getByText('Forget all')).toBeTruthy();
       expect(vocabulary.saved('es')).toHaveLength(3);
     } finally {
@@ -599,9 +599,60 @@ describe('the More menu of the vocabulary panel', () => {
     openMenu();
     const input = document.querySelector('.vocab-import-input') as HTMLInputElement;
     const chooser = vi.spyOn(input, 'click').mockImplementation(() => {});
-    fireEvent.click(screen.getByRole('button', { name: /Import/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Import/ }));
     expect(chooser).toHaveBeenCalled();
     await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
+  });
+});
+
+describe('the More menu of the vocabulary panel, from the keyboard', () => {
+  beforeEach(() => saveWords([{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }]));
+
+  it('opens on its first item; the arrows, Home and End move; Escape and Tab close it and give focus back to its button', async () => {
+    await openPanel();
+    const more = screen.getByRole('button', { name: 'More' });
+    const menu = document.getElementById('vocab-menu')!;
+    more.focus();
+    // Enter or Space on a button: a click without a pointer (detail 0).
+    fireEvent.click(more, { detail: 0 });
+    await waitFor(() => expect(menu.classList.contains('open')).toBe(true));
+    const name = () => document.activeElement?.textContent?.trim();
+    await waitFor(() => expect(name()).toBe('Back up'));
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(name()).toBe('Import');
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(name()).toBe('Forget all');
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(name()).toBe('Back up');
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' });
+    expect(name()).toBe('Forget all');
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
+    expect(name()).toBe('Back up');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
+    expect(document.activeElement).toBe(more);
+    // The down arrow on the button opens it too; Tab closes it.
+    fireEvent.keyDown(more, { key: 'ArrowDown' });
+    await waitFor(() => expect(name()).toBe('Back up'));
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab' });
+    await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
+    expect(document.activeElement).toBe(more);
+  });
+});
+
+describe('a backup made from the panel', () => {
+  it('says which file it saved and how many words, phrases and notes it holds', async () => {
+    await saveWords([{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }]);
+    URL.createObjectURL = vi.fn(() => 'blob:backup');
+    URL.revokeObjectURL = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    await openPanel();
+    fireEvent.click(screen.getByRole('menuitem', { name: /Back up/, hidden: true }));
+    await waitFor(() => expect(toasts.value.some((t) => t.kind === 'notice')).toBe(true));
+    click.mockRestore();
+    const notice = toasts.value.find((t) => t.kind === 'notice')!.message;
+    expect(notice).toMatch(/^Saved hilight-backup-\d{4}-\d{2}-\d{2}\.json: \d+ words, \d+ phrases? and \d+ notes?\.$/);
+    expect(notice).toContain(' words,');
   });
 });
 

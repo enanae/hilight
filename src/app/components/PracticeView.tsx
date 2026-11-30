@@ -353,13 +353,14 @@ function StartScreen(props: {
             <LevelMark level={level.id} class="vocab-lvl-name">
               {level.name}
             </LevelMark>{' '}
-            <span class="vocab-lvl-count">{formatCount(props.dueByLevel(level.id))}</span>
+            {/* Placeholder text, for the writer: the count is of the cards due now, not of the words saved at the level. */}
+            <span class="vocab-lvl-count">{formatCount(props.dueByLevel(level.id))} due now</span>
           </button>
         ))}
       </div>
       )}
       <p class="practice-due" role="status">
-        {props.due === 0 ? 'Nothing due.' : `${formatCount(props.due)} due. This session: ${formatCount(size)} ${size === 1 ? 'card' : 'cards'}.`}
+        {props.due === 0 ? 'Nothing due.' : `${formatCount(props.due)} due now. This session: ${formatCount(size)} ${size === 1 ? 'card' : 'cards'}.`}
       </p>
       <div class="practice-actions">
         <button type="button" class="btn-primary practice-start" disabled={props.due === 0} onClick={props.onStart}>
@@ -399,7 +400,7 @@ function Card(props: {
   const failed = result !== null && !result.ok;
   const hidden = direction === 'meaning' && !revealed;
   const headword = (
-    <div class="practice-word" lang={lang}>
+    <div class="practice-word" lang={lang} dir="auto">
       {word}
       {reading && <span class="practice-reading"> · {reading}</span>}
     </div>

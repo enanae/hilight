@@ -38,6 +38,8 @@ export interface ReaderOptions {
   verticalText?: ReadonlySignal<boolean>;
   /** A tap on a word, before the reader changes its level: returns true when it took the tap (the word-by-word mode moves there). */
   onTapWord?(span: HTMLElement): boolean;
+  /** After a tap changed a word's level: the word, in the language it was marked in, and the level it had before. */
+  onTapMarked?(word: string, language: string, before: Level): void;
   /** The word in focus (the word-by-word mode's), brought back into view when vertical text reflows. */
   inFocus?(): HTMLElement | null;
   /** Keeps the measured text lengths of a book between visits, so that its percentage is there at once. */
@@ -186,7 +188,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, verticalText: verticalSetting, onTapWord, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame, chunks }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, verticalText: verticalSetting, onTapWord, onTapMarked, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame, chunks }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -890,7 +892,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
           // A name or a grammar word has no status to change; a long press still defines it.
           if (!isVocabularySpan(span)) return;
           lastTapped = span;
-          void reader.cycle(span);
+          const word = span.dataset.word;
+          const lang = language;
+          const before = word ? vocabulary.level(lang, word) : null;
+          void reader.cycle(span).then(() => {
+            if (word && before !== null) onTapMarked?.(word, lang, before);
+          });
         },
         onDefine,
         ...(onSelect && { onSelect }),

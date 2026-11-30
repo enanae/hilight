@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'preact/hooks';
-import { targetLanguage, translate, TranslationDownloadError, translationLink, translationSupport } from '../../translate/translator';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { DOWNLOAD_FAILURE_MESSAGES, type DownloadBytes } from '../../translate/files';
+import { stopTranslationDownload, targetLanguage, translate, TranslationDownloadError, translationLink, translationSupport } from '../../translate/translator';
 import { language, languageName } from '../state';
 
 type State =
   | { kind: 'idle' }
   /** Translating here first needs a download: the reader is asked before it starts. */
   | { kind: 'ask'; downloadMb: number; memoryMb: number }
-  | { kind: 'working'; progress: number | null }
+  /** `bytes`: how much of the files has arrived, when known. */
+  | { kind: 'working'; progress: number | null; bytes?: DownloadBytes }
   | { kind: 'done'; text: string }
   /** The browser cannot translate this pair: a link to a translation site is offered. */
   | { kind: 'link' }
@@ -20,6 +22,15 @@ type State =
  */
 function offersShare(): boolean {
   return typeof navigator !== 'undefined' && typeof navigator.share === 'function' && window.matchMedia?.('(pointer: coarse)').matches === true;
+}
+
+/** A download from which nothing has arrived after this long has not started: the sheet says so and offers Try again. */
+export const STALLED_MS = 15_000;
+
+/** Megabytes, with one decimal under 10. */
+function megabytes(bytes: number): string {
+  const mb = bytes / 1e6;
+  return mb < 10 ? mb.toFixed(1) : String(Math.round(mb));
 }
 
 /**
@@ -54,15 +65,39 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
     await go(support === 'download');
   }
 
+  /** The attempt under way; an earlier one's late answer is ignored (one stopped for want of any bytes, say). */
+  const attempt = useRef(0);
+  // Leaving the sheet ends the wait for a download that has not started.
+  useEffect(() => () => void attempt.current++, []);
+
   async function go(downloading: boolean): Promise<void> {
+    const id = ++attempt.current;
+    const current = () => attempt.current === id;
     setState({ kind: 'working', progress: downloading ? 0 : null });
+    // Nothing arrived after STALLED_MS: the download is stopped, and the sheet says it could not reach the files.
+    let arrived = false;
+    const stall = downloading
+      ? setTimeout(() => {
+          if (!current() || arrived) return;
+          attempt.current++;
+          void stopTranslationDownload().catch(() => {});
+          setState({ kind: 'failed', message: DOWNLOAD_FAILURE_MESSAGES.unreachable });
+        }, STALLED_MS)
+      : undefined;
     try {
-      const translated = await translate(text, from, to, (progress) => setState({ kind: 'working', progress: progress < 1 ? progress : null }));
+      const translated = await translate(text, from, to, (progress, bytes) => {
+        if (progress > 0 || (bytes?.received ?? 0) > 0) arrived = true;
+        if (current()) setState({ kind: 'working', progress: progress < 1 ? progress : null, ...(bytes && progress < 1 && { bytes }) });
+      });
+      if (!current()) return;
       setState({ kind: 'done', text: translated });
       onTranslated?.(translated);
     } catch (error) {
+      if (!current()) return;
       console.error('[hilight] translation failed:', error);
       setState(error instanceof TranslationDownloadError ? { kind: 'failed', message: error.message } : { kind: 'link' });
+    } finally {
+      clearTimeout(stall);
     }
   }
 
@@ -76,7 +111,9 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
       {(state.kind === 'idle' || (state.kind === 'working' && state.progress === null)) && <p class="hint">Translating...</p>}
       {state.kind === 'working' && state.progress !== null && (
         <p class="hint">
-          Getting {languageName(from)} to {languageName(to)} ready: {Math.round(state.progress * 100)}%
+          {/* Placeholder text, for the writer. */}
+          Getting {languageName(from)} to {languageName(to)} ready:{' '}
+          {state.bytes ? `${megabytes(state.bytes.received)} of ${megabytes(state.bytes.total)} MB` : `${Math.round(state.progress * 100)}%`}
         </p>
       )}
       {state.kind === 'ask' && (

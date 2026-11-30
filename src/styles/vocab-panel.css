@@ -45,6 +45,15 @@
   gap: var(--space-2);
 }
 
+/* Practice, at the top of the panel: a secondary button (.btn-secondary) that fits the 48 px header. */
+.vocab-header .vocab-practice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-4);
+}
+
 /* The More button: square, like the close button beside it. */
 .vocab-more-btn {
   min-width: 40px;

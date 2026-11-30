@@ -39,6 +39,15 @@ describe('placeSheet', () => {
     // A word clear of it already changes nothing.
     expect(placeSheet(PHONE_ROOM, PHONE, word(100)).maxHeight).toBe(406);
   });
+
+  it('goes to the top of the room in vertical text when a word low in its column would still be covered (test reader C)', () => {
+    // The column cannot be scrolled up: the word at 600 px would be under the lowered sheet.
+    expect(placeSheet(PHONE_ROOM, PHONE, word(600), true)).toEqual({ left: 0, width: 375, top: 52, maxHeight: 406 });
+    // Higher up, below the toolbar and the room above it is less than the room below: lowered at the bottom as in horizontal text.
+    expect(placeSheet(PHONE_ROOM, PHONE, word(400), true)).toMatchObject({ bottom: 756, maxHeight: 756 - 420 - 8 });
+    // Horizontal text keeps the lowered sheet at the bottom: its words are scrolled clear instead.
+    expect(placeSheet(PHONE_ROOM, PHONE, word(600), false)).toMatchObject({ bottom: 756 });
+  });
 });
 
 describe('the sheet at its two heights', () => {

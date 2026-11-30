@@ -21,9 +21,15 @@ function focusables(root: Element): HTMLElement[] {
  * the opener was an item of that menu (the menu is closed by then).
  */
 function returnTarget(opener: Element | null): HTMLElement | null {
-  if (!(opener instanceof HTMLElement) || !opener.isConnected || opener === document.body) return null;
+  // Opened by a key while reading (nothing had focus): back to the text, so that Tab goes on word by word and Shift+Tab reaches the toolbar.
+  if (!(opener instanceof HTMLElement) || !opener.isConnected || opener === document.body) return openText();
   if (opener.closest('.overflow-menu:not(.hl-popup-menu)')) return document.getElementById('btn-overflow');
   return opener;
+}
+
+/** The open book's text (the reader's scroller, which takes focus without being a Tab stop), or null with no book on screen. */
+function openText(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('.reader-area.open .epub-scroller');
 }
 
 /**

@@ -84,7 +84,7 @@ async function select(page, words, mobile = true) {
 async function choose(page, name) {
   const rect = await page.waitFor(
     (n) => {
-      const b = [...(window.__e2e.popup()?.querySelectorAll('.status-choice button') ?? [])].find((x) => x.textContent.trim() === n);
+      const b = [...(window.__e2e.popup()?.querySelectorAll('.status-choice button') ?? [])].find((x) => window.__e2e.text(x).trim() === n);
       return b ? window.__e2e.rect(b) : null;
     },
     { message: `the ${name} button of the sheet` },
@@ -118,6 +118,8 @@ async function saveTheExpression(page, { aside = [], mobile = true } = {}) {
       (w) => {
         const line = [...window.__e2e.popup().querySelectorAll('.phrase-words > li')].find((li) => li.querySelector('.phrase-word-head')?.textContent.startsWith(w));
         const button = line?.querySelector('.phrase-word-set-aside');
+        // The sheet's body scrolls: the line is brought into its view first.
+        button?.scrollIntoView({ block: 'nearest' });
         return button ? window.__e2e.rect(button) : null;
       },
       { message: `the "Set aside" button of ${word}` },
@@ -231,6 +233,8 @@ export async function phoneSettingAWordAsideMakesTheRestTheExpression(ctx) {
   await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of sin', { message: 'the definition of sin (outside the chunk)' });
   await page.key('Escape');
   await select(page, await wordsFrom(page, 'Sin', 3));
+  // In the sheet's scrolling body: brought into its view first.
+  await page.waitFor(() => window.__e2e.button('Bring back', document.querySelector('.hl-popup'))?.scrollIntoView({ block: 'nearest' }) ?? window.__e2e.button('Bring back', document.querySelector('.hl-popup')), { message: 'Bring back' });
   await page.clickButton('Bring back', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 2, { message: 'partial matches again' });
   assert.deepEqual(await drawn(page), { chunks: ['Sin darse cuenta'], partials: ['dieron cuenta', 'dio cuenta'] });

@@ -127,21 +127,22 @@ describe('the toolbar', () => {
     expect(contents.getAttribute('aria-expanded')).toBe('true');
     expect(vocab.getAttribute('aria-expanded')).toBe('false');
 
-    const focus = screen.getByRole('button', { name: 'Focus' });
-    const reference = screen.getByRole('button', { name: 'Reference' });
-    expect(focus.getAttribute('aria-pressed')).toBe('false');
+    // Menu rows that are on or off (menu-keys.ts): checkbox items of the menu.
+    const focus = screen.getByRole('menuitemcheckbox', { name: 'Focus', hidden: true });
+    const reference = screen.getByRole('menuitemcheckbox', { name: 'Reference', hidden: true });
+    expect(focus.getAttribute('aria-checked')).toBe('false');
     await act(() => {
       focusMode.value = true;
       referenceOpen.value = true;
     });
-    expect(focus.getAttribute('aria-pressed')).toBe('true');
-    expect(reference.getAttribute('aria-pressed')).toBe('true');
+    expect(focus.getAttribute('aria-checked')).toBe('true');
+    expect(reference.getAttribute('aria-checked')).toBe('true');
   });
 
   it('names the menu items without reading out their icons', () => {
     render(<Toolbar onOpenBook={() => {}} />);
-    for (const name of ['Help', 'Reference', 'Focus', 'Settings', 'Open book', 'Close book']) {
-      expect(screen.getByRole('button', { name })).toBeTruthy();
+    for (const name of ['Practice', 'Help', 'Reference', 'Focus', 'Settings', 'Open book', 'Close book']) {
+      expect(screen.getByRole(name === 'Reference' || name === 'Focus' ? 'menuitemcheckbox' : 'menuitem', { name, hidden: true })).toBeTruthy();
     }
     const more = screen.getByRole('button', { name: 'More' });
     expect(more.getAttribute('aria-controls')).toBe('overflow-menu');
@@ -151,7 +152,8 @@ describe('the toolbar', () => {
   it('has no check item for the line under unknown words in the menu', () => {
     render(<Toolbar onOpenBook={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    expect(screen.queryByRole('menuitemcheckbox')).toBeNull();
+    const checks = screen.queryAllByRole('menuitemcheckbox').map((item) => item.textContent?.trim());
+    expect(checks).toEqual(['Reference', 'Focus']);
   });
 
   it('closes the menu on Escape and puts focus back on its button', async () => {
@@ -159,7 +161,7 @@ describe('the toolbar', () => {
     const more = screen.getByRole('button', { name: 'More' });
     fireEvent.click(more);
     expect(more.getAttribute('aria-expanded')).toBe('true');
-    screen.getByRole('button', { name: 'Settings' }).focus();
+    screen.getByRole('menuitem', { name: 'Settings' }).focus();
     await act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     });

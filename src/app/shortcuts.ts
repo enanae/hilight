@@ -12,7 +12,7 @@ import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
 import { startWordMode } from './word-mode';
 import { closePopup, shownPhrase } from '../phrases/selection';
 import { lowerName } from '../levels/config';
-import { definition, focusMode, levels, modal, panel, referenceOpen, togglePanel } from './state';
+import { definition, focusMode, levels, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
 
 /** 'Word by word': the mode's name is placeholder text, for the writer. */
 export type ShortcutSection = 'Reading' | 'Word by word' | 'General';
@@ -152,6 +152,12 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => togglePanel('vocab'),
   },
   {
+    // Placeholder text, for the writer.
+    mode: 'reading', section: 'General', keys: ['l', 'L'], label: 'L',
+    help: 'Practise your saved words', letter: true,
+    run: () => openPractice(),
+  },
+  {
     mode: 'reading', section: 'General', keys: ['f', 'F'], label: 'F',
     help: 'Toggle focus mode', letter: true, needsBook: true,
     run: () => toggleFocusMode(),
@@ -273,6 +279,8 @@ export function handleKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' && (event.target as Element).closest('#toc-panel, #vocab-panel')) panel.value = null;
     return;
   }
+  // An item of an open menu: its keys are the menu's (menu-keys.ts), and Enter and Space press the item.
+  if (event.target instanceof Element && event.target.closest('[role="menu"]')) return;
   // The definition popup, or a phrase's sheet in its place.
   if (definition.value || shownPhrase()) {
     if (handlePhraseKey(event) || handlePopupKey(event)) return;
