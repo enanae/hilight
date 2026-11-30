@@ -509,7 +509,7 @@ export const STORAGE_MESSAGES: Record<StorageProblem, string> = {
   full: "Your browser's storage is full, so new changes may not be saved.",
   'words-not-saved': 'Could not save your words—download a backup in Vocabulary before closing this tab.',
   'phrases-not-saved': 'Could not save your phrases—download a backup in Vocabulary before closing this tab.',
-  blocked: 'Close any other open hilight tabs, then reload this page to load your saved words.',
+  blocked: 'Close any other open HiLight tabs, then reload this page to load your saved words.',
 };
 
 // Registered here, after the toasts: the reads above may already have reported a problem, which is passed on now.

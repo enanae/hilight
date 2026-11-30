@@ -242,7 +242,7 @@ describe('VocabPanel with saved words', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     fireEvent.change(input, { target: { files: [file] } });
     await waitFor(() =>
-      expect(toasts.value.find((t) => t.kind === 'error')?.message).toBe('That file is not a hilight backup or word list.'),
+      expect(toasts.value.find((t) => t.kind === 'error')?.message).toBe('That file is not a HiLight backup or word list.'),
     );
   });
 });

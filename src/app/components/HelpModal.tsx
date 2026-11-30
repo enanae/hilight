@@ -66,7 +66,7 @@ export function HelpModal() {
           <dt>Exit focus</dt>
           <dd>In focus mode, bring back the top and bottom bars</dd>
         </dl>
-        <p class="help-note">Once loaded, hilight works offline—you only need an internet connection when looking up a new word's definition.</p>
+        <p class="help-note">Once loaded, HiLight works offline—you only need an internet connection when looking up a new word's definition.</p>
       </div>
       {/* Placeholder text, for the writer, including the mode's name. */}
       <div class="help-touch help-review">

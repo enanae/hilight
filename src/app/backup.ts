@@ -73,7 +73,7 @@ export interface RestoreSummary {
 /** Thrown for a file that is not a backup or a word list; the message is for the reader. */
 export class BackupError extends Error {}
 
-export const NOT_A_BACKUP = 'That file is not a hilight backup or word list.';
+export const NOT_A_BACKUP = 'That file is not a HiLight backup or word list.';
 
 interface Setting {
   /** Its name in the file. */
@@ -355,7 +355,7 @@ export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
     return { kind: 'words', ...(await importWords(data)), phrases: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false };
   }
   if (!isObject(data) || data.app !== 'hilight' || typeof data.backup !== 'number') throw new BackupError(NOT_A_BACKUP);
-  if (data.backup !== 1) throw new BackupError('That backup was made by a newer or incompatible version of hilight.');
+  if (data.backup !== 1) throw new BackupError('That backup was made by a newer or incompatible version of HiLight.');
 
   const given = isObject(data.settings) ? data.settings : {};
   const summary: RestoreSummary = {

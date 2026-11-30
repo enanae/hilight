@@ -40,7 +40,7 @@ describe('a new version of the app', () => {
     const waiting = fakeWorker('installed');
     const { reload, fire } = fakes(waiting, true);
     expect(actionToast.value).toMatchObject({ message: UPDATE_MESSAGE, label: UPDATE_LABEL });
-    expect(UPDATE_MESSAGE).toBe('A new version of hilight is ready.');
+    expect(UPDATE_MESSAGE).toBe('A new version of HiLight is ready.');
     expect(UPDATE_LABEL).toBe('Reload to update');
     expect(waiting.postMessage).not.toHaveBeenCalled();
 

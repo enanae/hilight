@@ -13,7 +13,7 @@ describe('the message with a button', () => {
   it('stands beside the undo toast and runs its action once, on the click', () => {
     const run = vi.fn();
     showUndo('Done', async () => {});
-    actionToast.value = { message: 'A new version of hilight is ready.', label: 'Reload to update', run };
+    actionToast.value = { message: 'A new version of HiLight is ready.', label: 'Reload to update', run };
     render(<Toasts />);
     expect(screen.getByRole('button', { name: 'Undo' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reload to update' }));
@@ -24,7 +24,7 @@ describe('the message with a button', () => {
 
   it('can be dismissed without running', () => {
     const run = vi.fn();
-    actionToast.value = { message: 'A new version of hilight is ready.', label: 'Reload to update', run };
+    actionToast.value = { message: 'A new version of HiLight is ready.', label: 'Reload to update', run };
     render(<Toasts />);
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(run).not.toHaveBeenCalled();

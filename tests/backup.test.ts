@@ -225,7 +225,7 @@ describe('a file that is not a backup', () => {
   it.each([[null], ['text'], [42], [{}], [{ app: 'other', backup: 1 }], [{ app: 'hilight' }], [{ app: 'hilight', backup: '1' }]])(
     'is refused: %j',
     async (file) => {
-      await expect(restoreBackup(file)).rejects.toThrow(new BackupError('That file is not a hilight backup or word list.'));
+      await expect(restoreBackup(file)).rejects.toThrow(new BackupError('That file is not a HiLight backup or word list.'));
       await expect(restoreBackup(file)).rejects.toBeInstanceOf(BackupError);
     },
   );

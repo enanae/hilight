@@ -22,7 +22,7 @@ export function registerServiceWorker(): void {
   else window.addEventListener('load', register, { once: true });
 }
 
-export const UPDATE_MESSAGE = 'A new version of hilight is ready.';
+export const UPDATE_MESSAGE = 'A new version of HiLight is ready.';
 export const UPDATE_LABEL = 'Reload to update';
 
 /**

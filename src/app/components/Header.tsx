@@ -35,7 +35,7 @@ export function Header() {
     <header class="app-header">
       <div class="header-left">
         <h1 class="logo">
-          hilight<span class="version">v{__APP_VERSION__}</span>
+          HiLight<span class="version">v{__APP_VERSION__}</span>
         </h1>
         <span class="tagline">free epub reader for language learners</span>
       </div>
