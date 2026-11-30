@@ -35,7 +35,7 @@ export function HelpModal() {
           <dd>Read through the current {noun}</dd>
           <dt>Fix this word</dt>
           <dd>
-            At the bottom of a definition: join two words together, split a word apart, change its base dictionary form, or mark it as a
+            In a definition, under the ⋯ button: join two words together, split a word apart, change its base dictionary form, or mark it as a
             name. For Chinese books, Settings can scan the book for names automatically.
           </dd>
           <dt>This is a name</dt>

@@ -2268,6 +2268,24 @@ Placeholders from the build; none of this wording is final.
 | Sources and licences | Fold under the list; one line per source "{credit} Licence: {licence}. Changes: {changes}" and a "Full notice" link. |
 | {word} now has a status of its own | Undo message in the popup after choosing the word itself under "Status follows". |
 
+### A saved expression in another shape; menu fixes (2026-11-30)
+
+Placeholders from the build; none of this wording is final.
+
+| Text | Job |
+|---|---|
+| Like your phrase: {phrase} | State line in a word's popup, and in the phrase sheet when the matched words are selected. The phrase is a link to the saved phrase. |
+| Same expression / Not the same | The two answers in that line. |
+| Kept as the same expression / Not suggested here again | Undo messages after each. |
+| Set aside / Bring back | Button beside each word's line in the phrase sheet (a trial). |
+| Also as {variant} | Under a phrase in the vocabulary panel, with the variant's sentence; on a practice card when sentences are off. |
+| In a definition, under the ⋯ button: join two words together, … | Help, "Fix this word" (was "At the bottom of a definition: …"). |
+| How to read, go word by word, and use shortcuts (?) | Tooltip of Help in the More menu (was "How to read, review, and use shortcuts (?)"). |
+
+Removed: the "Underline unknown words" switch in Settings and its hint ("When off, only words you are learning are highlighted—you can still tap any word."); the choice is now "No mark" on the Unknown level.
+
+Stale, for the writer: Help's "Slide along the line from a word" still says a phrase is translated; "Whole sentence" in the popup's menu is not mentioned in Help's touch section.
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

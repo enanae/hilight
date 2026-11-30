@@ -2008,3 +2008,21 @@ Open: the licence notice needs a reader who knows licences; how GitHub Pages ser
 | A form's word known without a lookup | Stepping to "relojes", the popup showed "Status of reloj, shared by its forms" while the definition was still loading: the dictionary form came from the table. |
 | The state line above the buttons | The level row and Previous / Next were at the same height on "que" (no line) and "relojes" (line shown). |
 | Reading place after a reload | Reproduced twice: each reload puts the text about three lines lower and the percentage drops (43 % → 39 %); it corrected itself to 43 % once the reader moved. Being looked at in the phrase sprint. |
+
+## A saved expression in another shape (V.1 to V.4), and the menu fixes that did not wait (2026-11-30)
+
+Checked together after merging: type check clean, 1,316 unit tests, 182 browser tests. In the full run `lookups:fetchAheadFillsTheCache` failed once and passed alone (a fourth test that fails only under load), and `placement:aCountOpensTheVocabularyPanelFiltered` failed for a real reason, fixed below. Details of V.1 to V.4 are in `docs/phrase-selection-plan.md`.
+
+- **Partial match:** two or more content words of a saved phrase, same dictionary forms, saved order, only grammar words between (at most three), within a block; a full match wins; nothing from one content word or from the commonest words alone. Grammar words: the analyser's mark for Japanese; hand-written lists for Spanish, Norwegian, Arabic, English, French, German, Italian, Portuguese; one- and two-letter words elsewhere. The lists have not been tried on real books.
+- **Drawn** as a dotted line in the phrase's level colour under the matched words and the gap, lower than a word's own line; the words keep their marks. Faint at desktop size.
+- **Settled once:** "Same expression" stores a variant on the phrase (optional fields `variants`, `notSame`; no version bump; in the backup); "Not the same" stops the suggestion for that run of forms everywhere.
+- **Setting words aside (trial):** a button beside each word's line in the sheet; what to delete to remove it is listed in the plan.
+- **Escape in "Fix this word"** goes back to the definition.
+- **Reading place after a reload:** not reproduced in Chrome. Guarded on the likely cause (text reflowing after the place is restored, which Safari does not compensate for): the first visible word is held for three seconds or until the reader acts. Not yet confirmed in iOS Safari.
+- **Timings, 30,000-word section with 20 saved phrases, CPU slowed 4×:** all marked 1,886 → about 2,000 ms.
+
+Menu fixes (S5, S7, S9, S10, S11): colour circles show the shade the mark draws; "No mark" for every level; the "Underline unknown words" switch is removed, and a reader who had it off gets Unknown set to "No mark" (the old key is still read and written; a backup from before restores to the same look; an older app version cannot read "No mark" on a level other than Known and falls back to default levels); More menu radii and "Close book" no longer red; Help in one grid; toasts never cut, lifted above a dialog's pinned footer, with a quiet action; focus-mode exit at 0.7 opacity; 44 px targets for the search and sort fields, Contents links and the level-name field.
+
+Fixed when merging: the menu fixes had made each bottom-bar count's touch area at least 44 px wide; the counts stand closer than that, so the areas lay over each other and a tap on one count went to its neighbour. The width is back to the middle of the gap at each side; the areas are still 44 px tall.
+
+Left: S1 to S4, S6, S8 wait for the owner's two answers (primary button as an ink fill or violet; panels in the page's colour); the dead `data-unknown='hide'` rules in `book-words.css`; the before/after sheet for the menu fixes was looked at only in part.
