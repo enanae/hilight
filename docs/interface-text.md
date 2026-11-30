@@ -2201,7 +2201,7 @@ Placeholder built from the owner's own description; the owner wants this to be f
 
 | Text | Job |
 |---|---|
-| hilight is one person's take on Vocab Tracker, a free browser extension that is itself inspired by LingQ. It adds a few features I find helpful and looks a little different. It only reads epub books; Vocab Tracker works on almost any website. | Paragraph on the start screen, under the Project Gutenberg line. "Vocab Tracker" links to its Chrome Web Store page, "LingQ" to lingq.com. |
+| hilight is my own little take on Vocab Tracker, a free browser extension that is itself inspired by LingQ. It adds a few features I find helpful and looks a little different. It only reads epub books; Vocab Tracker works on almost any website. | Paragraph on the start screen, under the Project Gutenberg line. "Vocab Tracker" links to its Chrome Web Store page, "LingQ" to lingq.com. |
 
 ### Texts that do not fit, and texts that say more than the app does
 

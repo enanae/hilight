@@ -71,7 +71,7 @@ export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): 
         </p>
         {/* Where the app comes from, in the owner's words. Placeholder text, for the writer's review. */}
         <p class="upload-gutenberg upload-about">
-          hilight is one person's take on{' '}
+          hilight is my own little take on{' '}
           <a href="https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda" target="_blank" rel="noopener">
             Vocab Tracker
           </a>
