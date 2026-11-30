@@ -2195,6 +2195,14 @@ Placeholders from the build; none of this wording is final. The mode's name, "Wo
 | Stop on every word. Hint: When off, known words are skipped. Also "All words" in a definition, or the A key. | Settings switch. |
 | Go to the next word after marking. Hint: When off, the definition stays on the word you marked; Shift with a number marks and goes on. | Settings switch. |
 
+### Start screen: where the app comes from (2026-11-30)
+
+Placeholder built from the owner's own description; the owner wants this to be friendly and open. For the writer.
+
+| Text | Job |
+|---|---|
+| hilight is one person's take on Vocab Tracker, a free browser extension that is itself inspired by LingQ. It adds a few features I find helpful and looks a little different. It only reads epub books; Vocab Tracker works on almost any website. | Paragraph on the start screen, under the Project Gutenberg line. "Vocab Tracker" links to its Chrome Web Store page, "LingQ" to lingq.com. |
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

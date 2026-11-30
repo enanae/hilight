@@ -69,6 +69,19 @@ export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): 
             Project Gutenberg
           </a>
         </p>
+        {/* Where the app comes from, in the owner's words. Placeholder text, for the writer's review. */}
+        <p class="upload-gutenberg upload-about">
+          hilight is one person's take on{' '}
+          <a href="https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda" target="_blank" rel="noopener">
+            Vocab Tracker
+          </a>
+          , a free browser extension that is itself inspired by{' '}
+          <a href="https://www.lingq.com/" target="_blank" rel="noopener">
+            LingQ
+          </a>
+          . It adds a few features I find helpful and looks a little different. It only reads epub books; Vocab Tracker works on almost any
+          website.
+        </p>
         {/* Saved words and practice need no book. Placeholder text, for the writer's review. */}
         <p class="upload-links">
           <button type="button" class="upload-link" aria-controls="vocab-panel" onClick={() => openVocabulary('all')}>
