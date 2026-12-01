@@ -61,7 +61,7 @@ These come first because much of the work below waits on them. Each one is a cho
 | A5 | Defaults on a phone: "Go to the next word after marking" and "Toolbar at the bottom". **Decided 2026-12-01: both on by default.** Still open, smaller: should a book that declares vertical text open vertical? | D3 | Done |
 | A6 | The start screen: what it says and shows. **Decided 2026-12-01**, four parts: (1) introduce the idea; (2) say plainly what inspired it (Vocab Tracker and LingQ); (3) suggest a starter book in the reader's language that opens directly, plus a link to a free epub library; (4) something for returning readers, such as practice that is due and a choice between recent books. Built as D1 and D6 | D1, D6, C1 | Done |
 | A7 | The name: "HiLight" in the app, "hilight" in the README and repository. **Decided 2026-12-01: "HiLight"** everywhere readers see it (the repository and site address stay `hilight`). Still to do: a quick check that no other language app uses the name (H5) | C1, H5 | Done |
-| A8 | The phrase sheet still holds many controls. Look at it together once | B5 | Should |
+| A8 | The phrase sheet still holds many controls. **Decided 2026-12-01** from drawn suggestions (https://claude.ai/artifact/3oFboPfUALpBHzSaVX42ht): see B5 | B5 | Done |
 
 ### B. Design cohesion
 
@@ -70,8 +70,9 @@ These come first because much of the work below waits on them. Each one is a cho
 | B1 | Menus, panels and dialogs brought in line with the reading page and the popup: tokens, one button set and focus ring, one segmented control, one frame / setting row / list row, the vocabulary panel, practice, new screenshots (stories S1 to S4, S6, S8, S12) | `elements-design/`, report "Menus, panels and dialogs: design review" | 24 | Must |
 | B2 | `docs/design.md` matches the stylesheet again (its spacing scale is 4 to 48 px, the tokens are 2 to 24 px) and records the decisions in A | design-trends README | 1 | Should |
 | B3 | The app's colours outside the page match the tokens: the manifest's `theme_color` `#12121a` and `background_color` `#0a0a0f` are not the dark `--bg` `#141416`, so the phone's status bar and splash screen are a different black | `public/manifest.webmanifest` | 1 | Should |
-| B4 | "Save as" shows above a level row whose Unknown button looks pressed | report, 2026-12-01 | 1 | Should |
-| B5 | The phrase sheet, after A8 | report, 2026-11-30 | 2 | Should |
+| B4 | "Save as" shows above a level row whose Unknown button looks pressed. With A8, Unknown stays in the row, as in a word's popup (Unknown pressed means "not saved", for a word and a phrase alike), so the "Save as" caption goes instead | report, 2026-12-01 | 1 | Should |
+| B5 | The phrase sheet, as decided in A8. Principle (owner): going through a phrase must feel the same as going through a word in "Word by word", apart from the translation and moving the ends. So: (1) the translation first, larger, in the book's typeface, fixed under the phrase; (2) the Unknown button **stays** in the level row, as for a word; (3) one line per word, only for words not yet known, known ones counted; (4) Previous and Next as a slim row at the bottom, the same in the word popup; (5) drag handles on the outline in the text to move the ends, the + − row kept in the ⋯ menu for keyboards; (6) "Set words aside" removed for launch | A8 | 3 | Must |
+| B10 | **A word grows into a phrase** (owner, 2026-12-01): the word popup shows the same drag handles on the word's outline; dragging one past a neighbouring word turns the popup into the phrase sheet for those words, and dragging back to one word turns it into the word popup again. Word popup and phrase sheet then share one layout, so they look like one thing. Built with B5(5) | A8 | 3 | Should |
 | B6 | The dotted line under a partly matched phrase is faint at desktop size | report, V.1 to V.4 | 1 | Can wait |
 | B7 | A saved note sits one scroll below the visible part of the popup | report, 2026-12-01 | 1 | Can wait |
 | B8 | Remove the dead `data-unknown='hide'` rules in `book-words.css` | report | 1 | Can wait |
@@ -162,8 +163,8 @@ These are the first entries for the "In the pipeline" page (H7). None of them is
 
 | Priority | Items | Points, roughly |
 |---|---|---|
-| Must | 29 (5 of them decisions) | about 71 |
-| Should | 19 (3 of them decisions) | about 30 |
+| Must | 29 (5 of them decisions) | about 72 |
+| Should | 20 (3 of them decisions) | about 31 |
 | Can wait | 5 | about 9 |
 
 Of the Must points, 24 are B1, the menus and panels alignment. Every other item is three points or less.
