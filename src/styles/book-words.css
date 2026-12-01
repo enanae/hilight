@@ -296,3 +296,60 @@
     stroke: CanvasText;
   }
 }
+
+/* The handles at the ends of the word or the phrase in focus (src/phrases/end-handles.ts): a bar on the
+   outline's line, as tall as the line, with a 12 px dot above it at the start and below it at the end, as a
+   phone draws them around selected text. The overlay takes no room and scrolls with the text, as the
+   outline's. Nothing in it takes a press: end-handles.ts decides which presses are the handles'. */
+.hl-end-handles {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+.hl-end-handle {
+  position: absolute;
+  width: 0;
+}
+.hl-end-handle::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+}
+/* The dot is drawn by a pseudo-element: the book's rules take every background off its elements (book-theme.css). */
+.hl-end-handle-knob {
+  position: absolute;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+}
+.hl-end-handle-knob::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--text);
+  box-shadow: 0 0 0 2px var(--bg, Canvas);
+}
+.hl-end-handle-start .hl-end-handle-knob {
+  bottom: calc(100% - 1px);
+}
+.hl-end-handle-end .hl-end-handle-knob {
+  top: calc(100% - 1px);
+}
+@media (forced-colors: active) {
+  .hl-end-handle::before,
+  .hl-end-handle-knob::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+    box-shadow: 0 0 0 2px Canvas;
+  }
+}

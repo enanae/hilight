@@ -108,32 +108,11 @@ const drawn = (page) =>
     return out;
   });
 
-/** Save "Sin darse cuenta" as Learning from a drag over its words; with `aside`, set those words aside first. */
-async function saveTheExpression(page, { aside = [], mobile = true } = {}) {
+/** Save "Sin darse cuenta" as Learning from a drag over its words. */
+async function saveTheExpression(page, { mobile = true } = {}) {
   const words = await wordsFrom(page, 'Sin', 3);
   assert.deepEqual(words.map((w) => w.text), ['Sin', 'darse', 'cuenta']);
   await select(page, words, mobile);
-  if (aside.length > 0) {
-    // The "Set aside" links show once the menu's "Set words aside" is chosen.
-    assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-word-set-aside')), null, 'no "Set aside" before the menu');
-    await page.clickButton('More', { within: '.hl-popup' });
-    await page.clickButton('Set words aside', { within: '.hl-popup', partial: true });
-  }
-  for (const word of aside) {
-    const rect = await page.waitFor(
-      (w) => {
-        const line = [...window.__e2e.popup().querySelectorAll('.phrase-words > li')].find((li) => li.querySelector('.phrase-word-head')?.textContent.startsWith(w));
-        const button = line?.querySelector('.phrase-word-set-aside');
-        // The sheet's body scrolls: the line is brought into its view first.
-        button?.scrollIntoView({ block: 'nearest' });
-        return button ? window.__e2e.rect(button) : null;
-      },
-      { message: `the "Set aside" button of ${word}` },
-      word,
-    );
-    await page.click(rect.x, rect.y);
-    await page.waitFor((w) => [...window.__e2e.popup().querySelectorAll('.phrase-word-aside .phrase-word-head')].some((h) => h.textContent.startsWith(w)), { message: `${word} set aside` }, word);
-  }
   await choose(page, 'Learning');
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]'), { message: 'the saved phrase drawn as a chunk' });
 }
@@ -223,29 +202,6 @@ export async function phoneNotTheSameStopsTheSuggestionWithUndo(ctx) {
   await page.reload();
   await page.waitForBook();
   await page.waitFor(() => window.__e2e.root()?.querySelectorAll('.hl-partial').length >= 2, { timeout: 15_000, message: 'still suggested after a reload' });
-}
-
-export async function phoneSettingAWordAsideMakesTheRestTheExpression(ctx) {
-  const page = await openChapterThree(ctx);
-  await saveTheExpression(page, { aside: ['Sin'] });
-  await page.tapOutsidePopup();
-  // The expression is "darse cuenta": it matches in full wherever dar and cuenta follow each other.
-  await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-chunk').length >= 3, { message: 'the expression drawn in full' });
-  assert.deepEqual(await drawn(page), { chunks: ['darse cuenta', 'dieron cuenta', 'dio cuenta'], partials: [] });
-
-  // Brought back, the phrase is "Sin darse cuenta" again and the others are partial matches.
-  const sin = await page.wordRect('Sin', 0, { scroll: true });
-  await page.longPress(sin.x, sin.y);
-  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of Sin', { message: 'the definition of sin (outside the chunk)' });
-  await page.key('Escape');
-  await select(page, await wordsFrom(page, 'Sin', 3));
-  // In the sheet's scrolling body: brought into its view first.
-  // Each is named with its word ("Bring back darse"), so that a screen reader tells them apart.
-  await page.waitFor(() => window.__e2e.button('Bring back', document.querySelector('.hl-popup'), true)?.scrollIntoView({ block: 'nearest' }) ?? window.__e2e.button('Bring back', document.querySelector('.hl-popup'), true), { message: 'Bring back' });
-  assert.match(await page.evaluate(() => window.__e2e.button('Bring back', document.querySelector('.hl-popup'), true).getAttribute('aria-label')), /^Bring back \S+/);
-  await page.clickButton('Bring back', { within: '.hl-popup', partial: true });
-  await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 2, { message: 'partial matches again' });
-  assert.deepEqual(await drawn(page), { chunks: ['Sin darse cuenta'], partials: ['dieron cuenta', 'dio cuenta'] });
 }
 
 export async function desktopEscapeInFixThisWordGoesBackToTheWord(ctx) {

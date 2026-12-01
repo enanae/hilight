@@ -35,6 +35,8 @@ export function HelpModal() {
           <dd>On a phone: a ring of your levels opens around your finger. Slide to a level and lift to set it; lift in the middle to cancel.</dd>
           <dt>Slide along the line from a word</dt>
           <dd>Select several words (up to 12, in one paragraph) to translate them as a phrase. With a mouse, drag across the words.</dd>
+          <dt>Drag a dot at either end</dt>
+          <dd>When a word or a phrase is open, a dot marks each end. Drag one to take in more words or fewer; back to one word shows its definition.</dd>
           <dt>Scroll</dt>
           <dd>Read through the current {noun}</dd>
           <dt>Fix this word</dt>

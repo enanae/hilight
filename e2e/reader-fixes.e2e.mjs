@@ -368,7 +368,7 @@ export async function savePhraseByTouchWithItsEnds(ctx) {
     await page.clickButton('More', { within: '.hl-popup' });
     await page.waitFor(() => document.querySelector('.hl-popup [role="menu"]'), { message: 'the phrase menu' });
     const rows = await page.evaluate(() => [...document.querySelectorAll('.hl-popup [role="menu"] [role^="menuitem"]')].map((r) => r.querySelector('.hl-popup-menu-label').textContent));
-    assert.deepEqual(rows, ['Adjust the ends', 'Set words aside'], 'the phrase menu\'s rows');
+    assert.deepEqual(rows, ['Adjust the ends'], 'the phrase menu\'s rows');
     await shot(page, `phone-05-phrase-menu-${theme}`);
     await page.clickButton('Adjust the ends', { within: '.hl-popup' });
     await page.clickButton('Add the word before', { within: '.hl-popup' });

@@ -10,6 +10,7 @@ import { sentenceAround } from '../src/app/sentence';
 import { closePopup, MAX_PHRASE_WORDS, openPhrase, openSentence, phrase, phraseRange, phraseText } from '../src/phrases/selection';
 import { phraseStore } from '../src/phrases/store';
 import { highlightWords } from '../src/reader/highlighter';
+import { vocabulary } from '../src/vocab/vocabulary';
 import type { DictionaryEntry, LookupResult } from '../src/types';
 
 const route = vi.hoisted(() => ({
@@ -119,6 +120,30 @@ describe('the phrase sheet', () => {
     expect(words[3]!.classList.contains('hl-phrase')).toBe(false);
     act(() => closePopup());
     expect(words.some((w) => w.classList.contains('hl-phrase'))).toBe(false);
+  });
+
+  it('gives a line only to the words not known yet, and counts the known ones', async () => {
+    await vocabulary.set('es', [{ word: 'el', level: 2 }]);
+    try {
+      open(0, 2, 'El gato duerme mucho.');
+      await screen.findByText('sleeps');
+      expect([...document.querySelectorAll('.phrase-word .phrase-word-head')].map((head) => head.textContent)).toEqual(['gato', 'duerme']);
+      expect(screen.getByText('1 known word not listed')).toBeTruthy();
+      expect(dictionary.calls).not.toContain('el');
+    } finally {
+      await vocabulary.set('es', []);
+    }
+  });
+
+  it('shows the translation under the phrase, outside the part that scrolls', async () => {
+    open(0, 2, 'El gato duerme mucho.');
+    const translation = await screen.findByText('[El gato duerme]');
+    const lead = translation.closest('.hl-popup-lead');
+    expect(lead).toBeTruthy();
+    expect(lead!.closest('.hl-popup-body')).toBeNull();
+    expect(lead!.previousElementSibling?.classList.contains('hl-popup-head') || lead!.previousElementSibling?.classList.contains('hl-popup-icon')).toBe(true);
+    // The lines' lookups end before the next test counts its own.
+    await waitFor(() => expect(dictionary.running === 0 && document.querySelector('.phrase-word .hl-placeholder') === null).toBe(true));
   });
 
   it('looks the words up at most two at a time', async () => {

@@ -2921,17 +2921,18 @@ kbd,
   font-weight: 600;
   text-decoration: none;
 }
-/* The word-by-word mode's moves (word-mode.ts): Previous and Next, side by side, as wide as each other. */
+/* The word-by-word mode's moves (word-mode.ts): Previous at the start and Next at the end of one slim row,
+   links without a box, the same under a word and under a phrase. Each is still a whole target for a finger. */
 .hl-popup-moves {
   display: flex;
+  justify-content: space-between;
   gap: var(--space-4);
-  margin-top: var(--space-4);
+  margin: var(--space-2) calc(-1 * var(--space-4)) calc(-1 * var(--space-2));
 }
-.hl-popup-move {
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: var(--target-min);
-  padding: 0 var(--space-4);
+.hl-popup-move.popup-link {
+  gap: var(--space-2);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 /* === Scrollbar === */
@@ -3403,6 +3404,23 @@ kbd,
 .phrase-translation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); margin-left: calc(-1 * var(--space-4)); }
 .phrase-translation-actions > .btn-secondary { margin-left: var(--space-4); }
 .sentence-translation-text { margin: 0; font-family: var(--font-book); font-size: var(--text-base); line-height: 1.5; color: var(--text); }
+/* The translation leads the phrase's sheet (PopupLayout.tsx): under the phrase, at reading size, in the book's typeface,
+   and outside the part that scrolls. A long one (a whole sentence) scrolls within its own few lines; the download
+   question, with its buttons, is shown whole. */
+.hl-popup-lead {
+  flex: none;
+  margin-bottom: var(--space-2);
+}
+.hl-popup-lead .sentence-translation-text {
+  max-height: 6em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.hl-popup-lead .phrase-translation,
+.phrase-lead-inline .phrase-translation { margin-top: 0; }
+.hl-popup-lead .sentence-translation-text,
+.phrase-lead-inline .sentence-translation-text { font-size: var(--text-xl); line-height: 1.45; }
+.phrase-lead-inline { margin: var(--space-2) 0 var(--space-4); }
 
 /* === The word's last lookup (in the definition popup) === */
 .hl-popup-last-seen { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--border); }
@@ -3617,21 +3635,34 @@ kbd,
 .phrase-text {
   overflow-wrap: anywhere;
 }
-/* One line per word: a quiet full-width button, its text in line with the popup's. */
-.phrase-words {
-  list-style: none;
-  margin: var(--space-5) calc(-1 * var(--space-5)) 0;
-  padding: var(--space-3) 0 0;
+/* The words not known yet, under a hairline: one line per word, then how many known words are left out. */
+.phrase-words-part {
+  margin: var(--space-2) calc(-1 * var(--space-5)) 0;
+  padding-top: var(--space-2);
   border-top: 1px solid var(--border);
 }
+.phrase-words-part > .popup-link {
+  margin-left: var(--space-1);
+}
+.phrase-words {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.phrase-words-known {
+  margin: 0;
+  padding: var(--space-2) var(--space-5);
+  color: var(--text-muted);
+  font-size: var(--text-md);
+}
+/* One word's line: a quiet full-width button, the word then its meaning on one line, cut at the edge. */
 .phrase-word {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  align-items: baseline;
+  gap: var(--space-3);
   width: 100%;
   min-height: 36px;
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-2) var(--space-5);
   border: none;
   border-radius: var(--radius);
   background: transparent;
@@ -3658,48 +3689,26 @@ kbd,
   }
 }
 .phrase-word-head {
-  /* Across the row, so that a right-to-left word (dir="auto") stands at the right. */
-  align-self: stretch;
-  text-align: start;
+  flex: none;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
 }
-.phrase-word-head .hl-popup-lemma {
-  font-weight: 400;
-}
-/* The first meaning, on at most two lines. */
+/* "vivir: to live": the dictionary form and the first meaning, on one line. */
 .phrase-word-meaning {
-  display: -webkit-box;
-  width: 100%;
-  overflow: hidden;
-  color: var(--text-muted);
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-.phrase-word-meaning .hl-ph-line {
-  display: block;
-}
-/* A word's line with "Set aside" beside it (PhraseSheet.tsx, a trial): a word set aside is struck through and dimmed. */
-.phrase-words > li {
-  display: flex;
-  align-items: center;
-}
-.phrase-words > li > .phrase-word {
   flex: 1 1 auto;
   min-width: 0;
-}
-.phrase-word-set-aside {
-  flex: none;
-  margin-right: var(--space-3);
-  font-size: var(--text-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--text-muted);
 }
-.phrase-word-aside .phrase-word-head,
-.phrase-word-aside .phrase-word-meaning {
-  text-decoration: line-through;
-  opacity: 0.55;
-}
-.phrase-word-aside .phrase-word-set-aside {
-  color: var(--text);
+.phrase-word-meaning .hl-ph-line {
+  display: inline-block;
+  width: 70%;
+  vertical-align: middle;
 }
 /* Words that are part of a saved phrase in another shape (LikePhrase.tsx): the phrase, then the two answers. */
 .hl-popup-state-stack {

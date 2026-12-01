@@ -23,10 +23,12 @@ import { startTheme } from './app/theme';
 import { startMarkStrength } from './app/mark-strength';
 import { startUseRecord } from './app/use-record';
 import { startLevelMarks } from './app/word-levels';
+import { startEndHandles } from './app/end-handles';
 
 startTheme();
 startMarkStrength();
 startLevelMarks();
+startEndHandles();
 startUseRecord({ book: reader.book });
 registerServiceWorker();
 
