@@ -2206,7 +2206,7 @@ Same method as for B11, with no teaching at all (no hint line, no Help opened by
 
 All nine ended every task in the right state.
 
-**What the readers expected before they started.** 9 of 9: a tap shows the meaning. For a hold: options, marking or selecting (7 of 9). For a slide: scrolling, or selecting several words.
+**What the readers expected before they started.** 9 of 9: a tap shows the meaning. For a hold, most expected options, marking or selecting. For a slide: scrolling, or selecting several words.
 
 **What they tried first, and touches per task** (Kim, Lars, Noor):
 
@@ -2220,12 +2220,12 @@ All nine ended every task in the right state.
 
 **Findings.**
 
-1. **A tap is expected to show the meaning (9 of 9).** On Today and Phone style the first tap silently turned a word yellow; four readers did not notice it at all at screenshot size ("nothing visible happened"), five learned the cycle and two overshot it (a third tap sends a word back to new). On Tap opens the first tap opened the sheet, and all three then marked the sentences with its buttons, one press per word (25 to 28 touches, the fewest).
-2. **A phrase is first tried with hold, then slide (7 of 9 tried it first; 6 of 6 on the other two schemes and 2 of 3 on Tap opens).** On Phone style it worked at once for all three (1 to 2 touches). On Today and Tap opens it opened the ring instead; every reader then found the quick slide by trial, at 2 to 8 touches, and one reader's finger landed on Known in the ring by accident.
+1. **A tap is expected to show the meaning (9 of 9).** On Today and Phone style the first tap silently turned a word yellow; three readers did not notice it at all ("nothing visible happened"); three others learned the cycle and marked by tapping, and two of them overshot it (a third tap sends a word back to new). On Tap opens the first tap opened the sheet, and all three then marked the sentences with its buttons, one press per word (25 to 28 touches, the fewest).
+2. **A phrase is first tried with hold, then slide (8 of 9: 3 of 3 on Today, 3 of 3 on Phone style, 2 of 3 on Tap opens).** On Phone style it worked at once for all three (1 to 2 touches). On Today and Tap opens it opened the ring instead; every reader then found the quick slide by trial, at 2 to 8 touches, and one reader's finger landed on Known in the ring by accident.
 3. **A stray tap costs nothing on Tap opens (3 of 3).** On the other two it changed the word, which then took 2 to 4 touches to undo; nobody saw an undo, and two readers did not trust tapping on round the cycle and used the sheet's Unknown.
 4. **The ring was found only by accident, while looking for phrases.** Readers who had met it in task 3 used it in task 5 as a one-gesture "Known" (Today 3 of 3, Tap opens 2 of 3). On Phone style, where hold and slide along selects, nobody met the ring and nobody found "slide up": they used the sheet (2 touches).
 5. **Defect found and fixed: on Tap opens a hold near the right edge chose a level.** The ring is moved inwards near an edge, so the finger lifted where it came down was over a sector: Noor's "relojes" turned Learning by a plain hold. Now a ring opened by the hold alone and lifted without sliding chooses nothing.
-6. As in B11: marking one word changes every copy of it (surprised 5 readers), and the sheet's Next skips known words (three readers marked "tenía", the first word of the next sentence, by running past the end).
+6. As in B11: marking one word changes every copy of it (surprised 5 readers), and the sheet's Next skips known words (two readers marked "tenía", the first word of the next sentence, by running past the end).
 
 **Reading.** No scheme wins on every task. Tap opens matches what every reader expected of a tap, made the stray-tap task free, and was as fast or faster for marking; it loses the one-tap level change, which nobody in this test missed. Phone style is the only scheme on which the phrase worked at the first try for everyone, because hold-then-slide is what readers do. The ring is the hard part in all three: it is found by accident, and on Phone style not at all.
 
