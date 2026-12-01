@@ -73,6 +73,7 @@ These come first because much of the work below waits on them. Each one is a cho
 | B4 | "Save as" shows above a level row whose Unknown button looks pressed. With A8, Unknown stays in the row, as in a word's popup (Unknown pressed means "not saved", for a word and a phrase alike), so the "Save as" caption goes instead | report, 2026-12-01 | 1 | Should |
 | B5 | The phrase sheet, as decided in A8. Principle (owner): going through a phrase must feel the same as going through a word in "Word by word", apart from the translation and moving the ends. So: (1) the translation first, larger, in the book's typeface, fixed under the phrase; (2) the Unknown button **stays** in the level row, as for a word; (3) one line per word, only for words not yet known, known ones counted; (4) Previous and Next as a slim row at the bottom, the same in the word popup; (5) drag handles on the outline in the text to move the ends, the + − row kept in the ⋯ menu for keyboards; (6) "Set words aside" removed for launch | A8 | 3 | Must |
 | B10 | **A word grows into a phrase** (owner, 2026-12-01): the word popup shows the same drag handles on the word's outline; dragging one past a neighbouring word turns the popup into the phrase sheet for those words, and dragging back to one word turns it into the word popup again. Word popup and phrase sheet then share one layout, so they look like one thing. Built with B5(5) | A8 | 3 | Should |
+| B11 | **Unknown as a button, or no button at all: test both** (owner, 2026-12-01). Variant A: the Unknown button stays in the level row of words and phrases, pressed when nothing is saved. Variant B: no Unknown button; nothing is pressed until a level is chosen, and tapping the pressed level again clears it (the word or phrase is unknown again). Same rule for words and phrases in both. Build both behind a setting, then run the simulated readers (as in sprint U1) through the same tasks on each: mark words in Word by word, save a phrase, undo a level set by mistake, forget a saved phrase. Measure taps, mistakes and whether readers find the way back to unknown. What simulated readers cannot show: which one the owner prefers by feel, so the owner tries both on the phone as well. Decide before B5 is built | A8 | 4 | Must |
 | B6 | The dotted line under a partly matched phrase is faint at desktop size | report, V.1 to V.4 | 1 | Can wait |
 | B7 | A saved note sits one scroll below the visible part of the popup | report, 2026-12-01 | 1 | Can wait |
 | B8 | Remove the dead `data-unknown='hide'` rules in `book-words.css` | report | 1 | Can wait |
@@ -163,7 +164,7 @@ These are the first entries for the "In the pipeline" page (H7). None of them is
 
 | Priority | Items | Points, roughly |
 |---|---|---|
-| Must | 29 (5 of them decisions) | about 72 |
+| Must | 30 (5 of them decisions) | about 76 |
 | Should | 20 (3 of them decisions) | about 31 |
 | Can wait | 5 | about 9 |
 
