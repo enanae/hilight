@@ -1,0 +1,154 @@
+# Launch plan
+
+Written 2026-12-01, at commit `abcf291` on `main`. Agreed with the owner the same day: no new features until launch; polish first.
+
+This page has three parts. Part 1 says what "launch" means. Part 2 is the order of work. Part 3 is one checklist of everything that stands between today and launch, collected from `real-book-test-report.md`, `test-round-3.md`, `design-trends/README.md`, `interface-text.md`, `elements-design/` and a look at the code.
+
+## 1. What launch means
+
+**Kind of release.** A small public release. People who find the link can use it; there is no announcement campaign. That means: it must not lose anyone's words, it must not leave anyone stuck, it must say plainly what it sends over the network, and it must credit the data it uses. It does not need marketing pages, analytics or support staff.
+
+**Who it is for.** Adults learning a language by reading books in it, from beginner to advanced, on a phone or a computer. Many will not be native speakers of English, so the interface English has to be plain.
+
+**Where it lives.** GitHub Pages, as today (`https://<owner>.github.io/hilight/`), deployed by `.github/workflows/deploy.yml` on a push to `main`.
+
+**Devices and browsers we promise to support.** A promise means: tested before launch, and a fault there is a launch blocker.
+
+| Device | Browser | How it is tested |
+|---|---|---|
+| iPhone | Safari | The owner's own phone, and the iOS simulator in Xcode |
+| iPad | Safari | The iOS simulator in Xcode |
+| Android phone | Chrome | The Android emulator (Android Studio, free, runs on the Mac). Not tested at all so far |
+| Mac | Safari, Chrome, Firefox | The owner's Mac. Only Chrome is tested so far |
+| Windows, Linux | Chrome, Firefox, Edge | Not promised. Edge and Chrome share an engine with the tested Chrome |
+
+**How we test without outside testers.** Three kinds of evidence, each with a known blind spot:
+
+1. **The owner's own use** on a real phone, with real books. Shows how touch feels and what Safari really does. One person.
+2. **Simulated test readers**: an agent with a written background and tasks, driving the built app in a phone-sized browser and acting only on what it sees. Shows where a first-time reader gets stuck. Cannot feel a thumb or see Safari. Used before in sprint U1 (readers A to E, 2026-11-30).
+3. **Automatic checks**: browser tests, contrast and target-size measurement, the accessibility tree. Cover what can be measured.
+
+**Launch is ready when** every item marked *Must* in part 3 is done, and every *Should* is done or written down as postponed with a reason.
+
+## 2. Order of work
+
+The four steps agreed in the planning thread, adjusted to what already exists.
+
+| Step | What | State |
+|---|---|---|
+| 1 | Decide what launch means; one checklist | This page |
+| 2 | Find out what hurts, early | Partly done: five simulated readers and the owner's phone use already found and fixed the worst. What remains: the owner's 15-minute phone script (G1) and the decisions in part 3A, which unblock most of step 3 |
+| 3 | Make it feel like one product | Areas B, C and D below |
+| 4 | Make it hold up everywhere, then launch | Areas E, F, G and H below, ending with a last run of the simulated readers on the release build (G4) |
+
+Each step is cut into items of one sitting or less where possible, so that something is finished every session.
+
+## 3. The checklist
+
+**Priority.** *Must*: blocks launch. *Should*: do before launch unless time runs short. *Can wait*: after launch.
+**Size**, in the report's points: 1 = an hour or two, 3 = about a day, 5 = two to three days.
+
+### A. Decisions only the owner can make
+
+These come first because much of the work below waits on them. Each one is a choice, not a task.
+
+| # | Question | What waits on it | Priority |
+|---|---|---|---|
+| A1 | The main button: an ink-dark fill, or the violet it has now? | The menus and panels alignment (B1), about 23 points | Must |
+| A2 | Panels and dialogs: on the page's own warm background, or on white as now? | B1 | Must |
+| A3 | Keep the violet accent, or move to ink blue? (design-trends proposal 12, rated optional) | B1, the icon, the manifest colours | Should |
+| A4 | The name of "Review". All five simulated readers took it for practice | C1 | Must |
+| A5 | Defaults on a phone: "Go to the next word after marking" and "Toolbar at the bottom" (both off now; a one-thumb reader needs both). And: should a book that declares vertical text open vertical? | D3 | Should |
+| A6 | The start screen: what it says and shows. The text now is a placeholder in the owner's voice ("HiLight is my own little take on Vocab Tracker…") | D1, C1 | Must |
+| A7 | The name: "HiLight" in the app, "hilight" in the README and repository. One spelling, and a quick check that no other language app uses the name | C1, H5 | Must |
+| A8 | The phrase sheet still holds many controls. Look at it together once | B5 | Should |
+
+### B. Design cohesion
+
+| # | Item | Source | Size | Priority |
+|---|---|---|---|---|
+| B1 | Menus, panels and dialogs brought in line with the reading page and the popup: tokens, one button set and focus ring, one segmented control, one frame / setting row / list row, the vocabulary panel, practice, new screenshots (stories S1 to S4, S6, S8, S12) | `elements-design/`, report "Menus, panels and dialogs: design review" | 24 | Must |
+| B2 | `docs/design.md` matches the stylesheet again (its spacing scale is 4 to 48 px, the tokens are 2 to 24 px) and records the decisions in A | design-trends README | 1 | Should |
+| B3 | The app's colours outside the page match the tokens: the manifest's `theme_color` `#12121a` and `background_color` `#0a0a0f` are not the dark `--bg` `#141416`, so the phone's status bar and splash screen are a different black | `public/manifest.webmanifest` | 1 | Should |
+| B4 | "Save as" shows above a level row whose Unknown button looks pressed | report, 2026-12-01 | 1 | Should |
+| B5 | The phrase sheet, after A8 | report, 2026-11-30 | 2 | Should |
+| B6 | The dotted line under a partly matched phrase is faint at desktop size | report, V.1 to V.4 | 1 | Can wait |
+| B7 | A saved note sits one scroll below the visible part of the popup | report, 2026-12-01 | 1 | Can wait |
+| B8 | Remove the dead `data-unknown='hide'` rules in `book-words.css` | report | 1 | Can wait |
+
+### C. Words, tone and brand
+
+| # | Item | Source | Size | Priority |
+|---|---|---|---|---|
+| C1 | A writer's pass over every string added since the rewrite of 2026-11-26 (notes, the level ring, phrases and "Save as", practice of words in phrases, the use record, backup notices, translation download), checked against the glossary in `interface-text.md`, and the name decisions A4, A6, A7 applied everywhere | `interface-text.md` was read before these features existed | 3 | Must |
+| C2 | Help describes every gesture as it is now: tap, hold and lift, hold and slide (the ring), slide along a line (a phrase) | the ring arrived 2026-12-01 | 1 | Must |
+| C3 | The README split: a short page for readers (what it is, what it sends, how to install it on a phone) at the top, the developer material below or in its own file | README is written for developers | 2 | Should |
+| C4 | The icon and the start screen speak with the same voice as the reading page (follows A3, A6) | | 2 | Should |
+
+### D. Onboarding
+
+What a first-time reader gets today: the start screen and one hint line above the bottom bar on the first book. The simulated readers learned "hold for a meaning" by accident and found phrase saving only through Help. The level ring is a new gesture nobody is taught yet.
+
+| # | Item | Source | Size | Priority |
+|---|---|---|---|---|
+| D1 | A way in without a book: "Try a sample" opens a short built-in text in the reader's language choice (the test epub already holds five languages). Planned as story 6.5 and never built | `test-round-3.md` 6.5, reader B | 2 | Must |
+| D2 | First-run teaching of the four gestures, on the page, one at a time as the reader reaches them (tap, then hold, then slide, then hold-and-slide), each shown once and dismissed by doing it. No slideshow before reading | U1 findings 2 and 1 (readers B, C) | 3 | Must |
+| D3 | Phone defaults from A5 applied for new readers only | U1 finding 10 | 1 | Should |
+| D4 | Empty states say what to do: vocabulary panel with no words, practice with nothing due, a language with no saved words | | 1 | Should |
+| D5 | The first backup reminder is shown early enough to matter (see E1) | `backup-reminder.ts` | 1 | Must |
+
+### E. Edge cases and data safety
+
+| # | Item | Source | Size | Priority |
+|---|---|---|---|---|
+| E1 | **Words are never lost.** Safari deletes a website's stored data after about seven days without a visit, unless the site is added to the Home Screen. The app asks the browser to keep its data (`persist.ts`), which Safari may not honour. Check what happens in the simulator, then make the reminder to back up, or to add to the Home Screen, clear and timely on iPhone | Safari's storage rules | 2 | Must |
+| E2 | Storage full or refused, while marking, saving a book and restoring | edge-case sprint E.4, never run | 2 | Must |
+| E3 | Two tabs open on the same book, marking the same word | E.4 | 1 | Must |
+| E4 | Connection lost in the middle of a lookup, a word-data download and a translation-model download | E.6, never run | 2 | Must |
+| E5 | 320 px wide, 200 % browser zoom, the largest system text size, a phone on its side with the keyboard open | E.7, never run | 2 | Should |
+| E6 | Finish the accessibility audit (U3.1, started 2026-12-01, no result recorded) and fix what makes something unusable | report | 3 | Must |
+| E7 | A screen-reader pass over the core tasks (U3.2) | report | 3 | Should |
+| E8 | Spanish grammar-word lists, and the Arabic and Norwegian form tables, tried on a real book each | report, F2 and V.1 | 2 | Should |
+| E9 | "haya" follows the noun, not "haber" (needs word frequencies) | report, 2026-12-01 | 3 | Can wait |
+
+### F. Platforms and installation
+
+| # | Item | Size | Priority |
+|---|---|---|---|
+| F1 | Android Chrome in the emulator: the four gestures, the sheet, the on-screen keyboard over notes and fields, file opening, install to the home screen, offline | 3 | Must |
+| F2 | Safari on the Mac: keyboard use (Safari does not Tab to buttons by default), file drop, an update with a book open | 2 | Must |
+| F3 | Firefox on the Mac: a full pass of the core tasks | 1 | Should |
+| F4 | iPad in the simulator: the layout between phone and desktop, a finger and a keyboard together, both orientations | 2 | Should |
+| F5 | iPhone, the parts not yet done in the simulator: one-thumb word mode, rotation, add to Home Screen and opening from there, right-to-left and vertical books | 2 | Must |
+| F6 | Offline: open the installed app with no network, read, mark, practise; then reconnect and look up | 1 | Must |
+| F7 | Browser tests in WebKit and Firefox as well as Chrome, for the tests that do not depend on Chrome's debugging protocol, so that Safari regressions are caught without the simulator | 3 | Can wait |
+
+### G. Own testing and simulated readers
+
+| # | Item | Source | Size | Priority |
+|---|---|---|---|---|
+| G1 | A 15-minute script for the owner's own phone (U3.3): each step says what should happen and has a box for what did | report U3.3 | 1 to write | Must |
+| G2 | Simulated long sessions: a whole chapter, a return the next day, a second book in another language, an update in between (U2.2) | report | 3 | Should |
+| G3 | Simulated mistakes and interruptions: wrong taps and their undo, a level set by accident, the wrong book opened, leaving mid-lookup (U2.3) | report | 2 | Should |
+| G4 | Last check: readers A to E again on the release build, with first use as the focus, after D is done | | 3 | Must |
+
+### H. Launch pieces
+
+| # | Item | Size | Priority |
+|---|---|---|---|
+| H1 | **What the app sends, in plain words**, reachable from the start screen and Settings: words looked up go to Wiktionary; the font comes from Google Fonts; translation models and form tables are downloaded from GitHub Pages; the use record never leaves the device; nothing else is collected | 1 | Must |
+| H2 | **Credits in the app**: Wiktionary and Wiktextract (CC BY-SA 4.0), Norsk ordbank (CC BY 4.0), CC-CEDICT, IPADIC, ko-dic, Bergamot and its models (MPL 2.0 and the models' own licences), Literata (OFL). Have the licence notice in `public/forms/NOTICE.txt` read by someone who knows licences, as the report asked | 2 | Must |
+| H3 | **Fair use of Wiktionary.** With strangers using the app, lookups and fetch-ahead become real traffic. Read Wikimedia's rules for API clients (identifying the client, request rates) and check that the endpoints the app uses are ones Wikimedia intends to keep | 1 | Must |
+| H4 | A way to send feedback: a link to GitHub issues, or a short form, from Help and the start screen | 1 | Must |
+| H5 | Release housekeeping: a version number and a short list of what the release contains; stale branches (`master`, `rewrite`, two `claude/…`) removed or explained | 1 | Should |
+| H6 | Two browser tests that fail only under load (`edge-files:secondBookChosenWhileTheFirstLoads`, `layout:verticalMarginTapPagesForward`) made steady, so a red run means a real fault | 2 | Should |
+
+### Totals
+
+| Priority | Items | Points, roughly |
+|---|---|---|
+| Must | 26 (5 of them decisions) | about 61 |
+| Should | 20 (3 of them decisions) | about 29 |
+| Can wait | 5 | about 9 |
+
+Of the Must points, 24 are B1, the menus and panels alignment. Every other item is three points or less.
