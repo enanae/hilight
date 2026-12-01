@@ -2156,3 +2156,23 @@ Every test run had launched `/Applications/Google Chrome.app` headless. Two effe
 `e2e/lib/chrome.mjs` now prefers a Chrome for Testing: `CHROME_PATH`, then this project's copy under `~/Library/Caches/hilight-chrome-for-testing` (installed with `npx @puppeteer/browsers install chrome@stable --path …`, version 158.0.8127.88, downloaded with the owner's approval), then other tools' cached copies, and only last the installed Chrome, with a printed warning. Every script that launches a browser goes through this one function.
 
 A first full run on an older cached copy (version 145) lost the browser in one test and failed everything after it: not used further. On version 158 the full suite ran in one go without a stall: 217 of 219 passed in 626 s; `edge-surfaces:phoneSheetAndPanel` passed when run alone; `lookups:fetchAheadTargetOnASlowedPhone` timed the definition from the hold time, and since the level ring the definition opens when the finger lifts: the test now times from the lift (about 50 ms on the slowed phone, three runs). The updater's process count did not grow during the runs.
+
+## Measured accessibility audit (U3.1), 2026-12-01
+
+Script `e2e/a11y-audit.mjs`; three colour schemes at 375 × 667 and 1280 × 800, plus 320 px, 200 % and 400 % zoom, reduced motion, forced colours, and the accessibility tree. Measured on the code before the phone fixes of the same day, on a Chrome for Testing of version 145; raw records in the scratchpad (temporary). No screen reader was run: announcements are inferred from the accessibility tree and from changes to live regions.
+
+**Blocks a keyboard or screen-reader user**
+1. Contents: the "Jump through book" slider has no name.
+2. A level set in the word popup is not announced: the pressed button changes, nothing is spoken.
+3. Focus cannot be seen on the selected option of a segmented control (Settings, the vocabulary filters): the ring is drawn inside a fill of nearly its own colour, 1.0 to 2.0:1.
+
+**Hard to use**
+4. The phrase sheet's "Set aside" buttons all have the same name. 5. In Settings' word levels the name field, style options and colours repeat the same names for every level. 6. In the popup the close button is read before the word. 7. Notices, undo offers and status lines are inserted together with their text, which many screen readers announce late or not at all (only the error notice is an alert). 8. The translation progress line keeps announcing after its sheet has closed. 9. In forced colours the ring's sector under the finger shows a blank label. 10. On a narrow phone the phrase sheet's close button lies over a neighbouring control (measured before the sheet was thinned out). 11. The interface does not grow with the browser's own text size: its sizes are in pixels, and the app's text-size setting changes the book only. 12. Bottom-bar count names are cut at 320 and 375 px. 13. At 400 % zoom the More menu and the Text sheet are taller than the screen and cannot be scrolled. 14. At 200 % zoom the Text sheet's labels start left of the screen. 15. The reading page has one landmark and no top heading. 16. The book's title and chapter name in the bars, and the popup's label, are not marked with the book's language.
+
+**Below a threshold but usable**
+Text under 4.5:1: the "no mark" sample in Settings (2.4 to 3.4), the "Tinted" caption on the start screen (3.1 to 4.5), the key chip on a chosen level button (3.9), one count in the dark scheme (4.49); all other text passes in all three schemes. Word marks against the page: the unknown underline 1.9 light, 2.2 sepia, 3.2 dark; the learning tint 1.2, 1.3, 2.0 (the text on it passes; `prefers-contrast: more` already strengthens both). Borders of secondary buttons 1.3 to 1.4:1. Targets under 24 px on a phone: the three links on the start screen (16 px high) and two bottom-bar counts (16 px wide); level buttons are 42 px high.
+
+**Passed outright**
+Reduced motion stops every animation; closed panels hold nothing focusable; dialogs keep Tab inside and return focus to their opener; menus work from the keyboard, the vocabulary panel's included; no control lacks a name except the slider; no sideways scrolling at 320 px, 200 % or 400 %; focus rings elsewhere are 5.4 to 6.1:1; Tab order follows the visual order.
+
+Not measured: a vertical Japanese book (the popup did not open in that run); real screen-reader speech.
