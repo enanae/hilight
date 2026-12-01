@@ -130,7 +130,7 @@ What a first-time reader gets today: the start screen and one hint line above th
 
 | # | Item | Source | Size | Priority |
 |---|---|---|---|---|
-| G1 | A 15-minute script for the owner's own phone (U3.3): each step says what should happen and has a box for what did | report U3.3 | 1 to write | Must |
+| G1 | A 15-minute script for the owner's own phone (U3.3): each step says what should happen and has a box for what did. **Written 2026-12-01: `docs/phone-test-script.md`**; to be run by the owner | report U3.3 | 1 to write | Must |
 | G2 | Simulated long sessions: a whole chapter, a return the next day, a second book in another language, an update in between (U2.2) | report | 3 | Should |
 | G3 | Simulated mistakes and interruptions: wrong taps and their undo, a level set by accident, the wrong book opened, leaving mid-lookup (U2.3) | report | 2 | Should |
 | G4 | Last check: readers A to E again on the release build, with first use as the focus, after D is done | | 3 | Must |
