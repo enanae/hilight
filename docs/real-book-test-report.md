@@ -2193,3 +2193,40 @@ Sureness that it had worked, as the readers put it: A 90 % for the word, 95 % fo
 **Reading.** Both ways work and cost the same. A is self-explaining: nobody had to guess where unknown was. B was guessed correctly by every reader who used the row, but every one of them said they guessed. A's one real cost is the phrase: "Unknown" does not read as "remove" until the sheet says "Phrase forgotten". Six simulated readers are a small sample, and the simulation cannot judge feel or how the row looks; the owner tries both on the phone.
 
 **Decided by the owner (2026-12-01): the Unknown button stays, and it no longer moves on to the next word.** Unknown puts a word back as it was, which is a correction, so the popup stays on that word, whether Unknown is chosen with the button or with its number key, and whether "Go to the next word after marking" is on or off. The second way ("Tap level again") and the setting for it are removed. The phrase sheet keeps its new look without the "Save as" caption.
+
+## Three gesture schemes, nine naive simulated readers (launch plan A9, 2026-12-01)
+
+The three options of `docs/gestures.md`, behind a setting (Settings, Appearance, "Touch gestures"; `src/reader/gestures.ts`, `src/app/gesture-scheme.ts`):
+
+- **Today**: tap moves a word one level along; hold and lift gives the meaning; hold and slide opens the ring; a quick slide along the line selects a phrase.
+- **Phone style**: as today, but hold and slide *along the line* selects a phrase (as text is selected elsewhere on a phone), and hold and slide *up* opens the ring. The ring is drawn as today, not as a half ring.
+- **Tap opens**: tap gives the meaning (the sheet with its levels); a hold opens the ring at once, and lifting without sliding closes it; a quick slide along the line selects a phrase.
+
+Same method as for B11, with no teaching at all (no hint line, no Help opened by anyone). The rig now has `/down`, `/move` and `/up`, so that a reader can see what appears under a finger that is still down. Three personas (Kim, careful; Lars, ex-LingQ; Noor, one thumb, impatient), each once on each scheme, nine readers. "Go to the next word after marking" and "Toolbar at the bottom" on. Tasks: mark the first two sentences (13 known words given); find the meaning of "jardín"; get the translation of "un árbol viejo" (the translation model cannot be fetched in this test browser, so reaching the phrase's sheet counts); tap "hermano" once and undo whatever that did; mark "relojes" known in as few touches as possible.
+
+All nine ended every task in the right state.
+
+**What the readers expected before they started.** 9 of 9: a tap shows the meaning. For a hold: options, marking or selecting (7 of 9). For a slide: scrolling, or selecting several words.
+
+**What they tried first, and touches per task** (Kim, Lars, Noor):
+
+| | 1 Mark two sentences | 2 Meaning | 3 Phrase | 4 Stray tap undone | 5 Known, fewest |
+|---|---|---|---|---|---|
+| Today | tap ×3; 27, 38, 36 | tap, hold, hold; 3, 1, 1 | hold-slide ×2, tap; 6, 2, 8 | changed the word ×3; 4, 4, 4 | ring ×3; 1, 1, 1 |
+| Phone style | tap ×3; 27, 27, 41 | hold ×3; 1, 1, 1 | hold-slide ×3; **1, 1, 2** | changed the word ×2; 4, 2, 4 | slide ×3, none found the ring; 3, 3, 3 |
+| Tap opens | tap ×3; 28, 25, 25 | **tap ×3; 1, 1, 1** | hold ×2, slide; 7, 4, 3 | **changed nothing ×3**; 3, 2, 1 | ring ×2, hold; 1, 1, 5 |
+
+(Lars on Phone style tapped "hermano" with the sheet already open, so his tap only moved the sheet.)
+
+**Findings.**
+
+1. **A tap is expected to show the meaning (9 of 9).** On Today and Phone style the first tap silently turned a word yellow; four readers did not notice it at all at screenshot size ("nothing visible happened"), five learned the cycle and two overshot it (a third tap sends a word back to new). On Tap opens the first tap opened the sheet, and all three then marked the sentences with its buttons, one press per word (25 to 28 touches, the fewest).
+2. **A phrase is first tried with hold, then slide (7 of 9 tried it first; 6 of 6 on the other two schemes and 2 of 3 on Tap opens).** On Phone style it worked at once for all three (1 to 2 touches). On Today and Tap opens it opened the ring instead; every reader then found the quick slide by trial, at 2 to 8 touches, and one reader's finger landed on Known in the ring by accident.
+3. **A stray tap costs nothing on Tap opens (3 of 3).** On the other two it changed the word, which then took 2 to 4 touches to undo; nobody saw an undo, and two readers did not trust tapping on round the cycle and used the sheet's Unknown.
+4. **The ring was found only by accident, while looking for phrases.** Readers who had met it in task 3 used it in task 5 as a one-gesture "Known" (Today 3 of 3, Tap opens 2 of 3). On Phone style, where hold and slide along selects, nobody met the ring and nobody found "slide up": they used the sheet (2 touches).
+5. **Defect found and fixed: on Tap opens a hold near the right edge chose a level.** The ring is moved inwards near an edge, so the finger lifted where it came down was over a sector: Noor's "relojes" turned Learning by a plain hold. Now a ring opened by the hold alone and lifted without sliding chooses nothing.
+6. As in B11: marking one word changes every copy of it (surprised 5 readers), and the sheet's Next skips known words (three readers marked "tenía", the first word of the next sentence, by running past the end).
+
+**Reading.** No scheme wins on every task. Tap opens matches what every reader expected of a tap, made the stray-tap task free, and was as fast or faster for marking; it loses the one-tap level change, which nobody in this test missed. Phone style is the only scheme on which the phrase worked at the first try for everyone, because hold-then-slide is what readers do. The ring is the hard part in all three: it is found by accident, and on Phone style not at all.
+
+The combination these results point to: **tap opens the meaning; hold and slide along the line selects a phrase; hold and slide up (or hold still, then slide) opens the ring.** That is Tap opens with Phone style's hold. It was not tested as a whole; its weak spot is the same as Phone style's (a finger drifting up while selecting), and the ring would still need to be taught (D2). Nine simulated readers on screenshots are a small sample and cannot judge feel; the owner tries the schemes on the phone.

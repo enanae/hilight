@@ -285,7 +285,8 @@ export function listenForWordGestures(
   // A press not yet decided; `held`: the word a finger has held for LONG_PRESS_MS without moving (it defines on lifting, or opens the ring on sliding).
   let press: { x: number; y: number; target: EventTarget | null; pointer: string; id: number; timer: ReturnType<typeof setTimeout>; held?: HTMLElement } | null = null;
   // The ring of levels open under a finger.
-  let ring: { id: number } | null = null;
+  // `still`: where the finger came down, while a ring opened by the hold alone ('tap-opens') has not been slid in.
+  let ring: { id: number; still?: { x: number; y: number } } | null = null;
   // A selecting drag under way: the word it started on, the word under the pointer, and whether a finger or pen makes it.
   let drag: { id: number; from: HTMLElement; to: HTMLElement; touch: boolean } | null = null;
   // Where the last finger came down, for the click that follows it (see fingerOnWord).
@@ -309,7 +310,7 @@ export function listenForWordGestures(
     const span = started.held!;
     if (!handlers.onRingStart?.(span, started.x, started.y)) return false;
     cancelPress();
-    ring = { id: started.id };
+    ring = event ? { id: started.id } : { id: started.id, still: { x: started.x, y: started.y } };
     if (event) handlers.onRingMove?.(event.clientX, event.clientY);
     return true;
   }
@@ -327,9 +328,12 @@ export function listenForWordGestures(
 
   function endRing(event: PointerEvent): boolean {
     if (!ring || ring.id !== event.pointerId) return false;
+    // A ring opened by the hold alone and lifted where the finger came down chooses nothing, even
+    // when the ring was moved off the finger near an edge of the page (placeRing).
+    const unmoved = ring.still !== undefined && !slidAfterHold(event.clientX - ring.still.x, event.clientY - ring.still.y);
     ring = null;
     longPressed = true;
-    handlers.onRingEnd?.(event.type === 'pointercancel' ? null : { x: event.clientX, y: event.clientY });
+    handlers.onRingEnd?.(event.type === 'pointercancel' || unmoved ? null : { x: event.clientX, y: event.clientY });
     return true;
   }
 
@@ -423,7 +427,9 @@ export function listenForWordGestures(
 
   function onPointerMove(event: PointerEvent): void {
     if (ring) {
-      if (ring.id === event.pointerId) handlers.onRingMove?.(event.clientX, event.clientY);
+      if (ring.id !== event.pointerId) return;
+      if (ring.still && slidAfterHold(event.clientX - ring.still.x, event.clientY - ring.still.y)) delete ring.still;
+      handlers.onRingMove?.(event.clientX, event.clientY);
       return;
     }
     if (drag) {

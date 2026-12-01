@@ -250,9 +250,19 @@ describe('the gestures on a line of words', () => {
     expect(handlers.onRingStart).toHaveBeenCalledWith(words[1], 60, 10);
     pointer('pointerup', 60, 10);
     click(60, 10);
-    expect(handlers.onRingEnd).toHaveBeenCalledWith({ x: 60, y: 10 });
+    // Nothing is chosen, even where a ring moved off the finger near an edge would have a sector under it.
+    expect(handlers.onRingEnd).toHaveBeenCalledWith(null);
     expect(handlers.onDefine).not.toHaveBeenCalled();
     expect(handlers.onTap).not.toHaveBeenCalled();
+  });
+
+  it("'tap-opens' (on trial): a slide after the ring opened chooses where the finger lifts", () => {
+    scheme = 'tap-opens';
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    pointer('pointermove', 60, 60);
+    pointer('pointerup', 60, 60);
+    expect(handlers.onRingEnd).toHaveBeenCalledWith({ x: 60, y: 60 });
   });
 
   it('the same slide 1 ms before the hold time selects a phrase', () => {
