@@ -104,14 +104,17 @@
   background-image: none;
 }
 
-/* The word whose definition is open (or loading): the word in focus in the word-by-word mode. */
-.hl-word.hl-pressed {
+/* The word whose definition is open (or loading): the word in focus in the word-by-word mode. The same
+   outline on a word a finger has held for the hold time (gestures.ts): lifting opens its definition,
+   sliding the ring of levels. */
+.hl-word.hl-pressed,
+.hl-word.hl-held {
   outline: 2px solid var(--text);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
 /* Chinese and Japanese words have no space beside them: closer, so the box clears the next character. */
-.hl-word.hl-pressed:is(:lang(zh), :lang(ja)) {
+.hl-word:is(.hl-pressed, .hl-held):is(:lang(zh), :lang(ja)) {
   outline-offset: 1px;
 }
 /* The app's focus ring does not reach into the shadow root: the book's links get their own. */
@@ -169,7 +172,7 @@
   :host([data-unknown='hide']) #hilight-book .hl-word[data-level='0']:not([data-name]) {
     text-decoration: none;
   }
-  .hl-word.hl-pressed {
+  .hl-word:is(.hl-pressed, .hl-held) {
     outline-color: CanvasText;
   }
 }

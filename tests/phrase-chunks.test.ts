@@ -246,6 +246,31 @@ describe('the selection outline', () => {
     expect(lineFragments([line(0, 40, 0), line(45, 90, 1)], false)).toEqual([{ a0: 0, a1: 90, b0: 0, b1: 21 }]);
   });
 
+  it('follows each line\'s own text when the boxes of neighbouring lines overlap (five lines, a short third line)', () => {
+    // Line pitch 24 px, each box 28 px tall (a font's box taller than the line, as Safari gives with tight spacing).
+    const ends = [340, 350, 120, 345, 200];
+    const boxes = ends.flatMap((right, i) => {
+      const top = i * 24 - 2;
+      const left = i === 0 ? 150 : 0;
+      // Two words per line, the gap between them left out.
+      const middle = (left + right) / 2;
+      return [{ left, right: middle - 4, top, bottom: top + 28 }, { left: middle + 4, right, top, bottom: top + 28 }];
+    });
+    const lines = lineFragments(boxes, false);
+    expect(lines.map((l) => [l.a0, l.a1])).toEqual([[150, 340], [0, 350], [0, 120], [0, 345], [0, 200]]);
+    const shapes = outlineShapes(lines, 0);
+    expect(shapes).toHaveLength(1);
+    // The far side of the shape, line by line: no point past a line's last word while beside that line.
+    const shape = shapes[0]!;
+    for (const [i, line] of lines.entries()) {
+      const top = i === 0 ? line.b0 : (lines[i - 1]!.b1 + line.b0) / 2;
+      const bottom = i === lines.length - 1 ? line.b1 : (line.b1 + lines[i + 1]!.b0) / 2;
+      const beside = shape.filter(([, b]) => b > top + 0.5 && b < bottom - 0.5);
+      for (const [a] of beside) expect(a).toBeLessThanOrEqual(line.a1);
+      expect(shape.some(([a, b]) => a === line.a1 && b >= top && b <= bottom)).toBe(true);
+    }
+  });
+
   it('runs down the columns in vertical text, from right to left', () => {
     const column = (x: number, top: number, bottom: number) => ({ left: x, right: x + 20, top, bottom });
     const lines = lineFragments([column(100, 50, 300), column(70, 0, 80)], true);

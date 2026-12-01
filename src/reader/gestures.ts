@@ -3,9 +3,13 @@
  * section's content, turned into word-level calls. The gestures, which
  * docs/phrase-selection-plan.md lists as one table:
  *
- * - tap or click: the word moves one level along;
- * - press held still for 500 ms, or right-click: the word's definition
- *   (a later "hold, then slide" chooser of levels starts from this hold);
+ * - tap or click: the word moves one level along (classifyGesture lists the timings);
+ * - press held still for 500 ms, or right-click: the word's definition; a
+ *   mouse or pen gets it at once, a finger when it lifts (at 500 ms the word
+ *   gets its outline, so the reader sees the hold was taken);
+ * - a finger held still for 500 ms that then slides more than 12 px without
+ *   lifting: the ring of levels around the finger (onRingStart, onRingMove,
+ *   onRingEnd); lifting chooses;
  * - drag starting on a word, moving more than 10 px before the hold time is
  *   up: a finger or pen mostly along the line selects words (a phrase), mostly
  *   across the line scrolls; a mouse selects in any direction;
@@ -35,10 +39,24 @@ export interface WordGestureHandlers {
   onSelectCancel?(): void;
   /** Shift+click on a word. Returns whether it was taken; if not, it counts as a click. */
   onExtend?(span: HTMLElement): boolean;
+  /**
+   * A finger held on a word, then slid without lifting: the ring of levels
+   * opens around (x, y), where the finger came down. Returns whether it opened
+   * (a name has no level to choose): if not, lifting defines the word as a hold does.
+   */
+  onRingStart?(span: HTMLElement, x: number, y: number): boolean;
+  /** The finger moved while the ring is open. */
+  onRingMove?(x: number, y: number): void;
+  /** The finger lifted at (x, y) while the ring is open; null when the browser took the touch over (pointercancel). */
+  onRingEnd?(at: { x: number; y: number } | null): void;
 }
 
-const LONG_PRESS_MS = 500;
+export const LONG_PRESS_MS = 500;
 const MOVE_TOLERANCE_PX = 10;
+/** How far a finger held still for LONG_PRESS_MS must then slide to open the ring of levels. */
+export const RING_SLIDE_PX = 12;
+/** Marks the word a finger has held for LONG_PRESS_MS, until it lifts or slides (book-words.css). */
+const HELD_CLASS = 'hl-held';
 
 /** What a press that has moved is: still too short to tell, a selecting drag, or not ours (a finger scrolling). */
 export type DragKind = 'undecided' | 'select' | 'scroll';
@@ -59,6 +77,53 @@ export function classifyDrag(dx: number, dy: number, { vertical, pointer }: { ve
   const across = Math.abs(vertical ? dx : dy);
   return along > across ? 'select' : 'scroll';
 }
+/** Whether a finger held for LONG_PRESS_MS has slid far enough from where it came down to open the ring. */
+export function slidAfterHold(dx: number, dy: number): boolean {
+  return Math.hypot(dx, dy) > RING_SLIDE_PX;
+}
+
+/** What a press on a word is: see classifyGesture. 'held': a finger still down after the hold time, not yet moved. */
+export type Gesture = 'undecided' | 'tap' | 'define' | 'held' | 'ring' | 'select' | 'scroll';
+
+/**
+ * The gesture a press makes, from its samples (time in ms and position, the
+ * first where it came down) and whether it has lifted at the last one. The
+ * table of gestures in one place; the listener below follows it event by event:
+ *
+ * - moves more than 10 px before 500 ms: a drag (classifyDrag: select or scroll);
+ * - a mouse or pen still down at 500 ms: define, at once;
+ * - a finger still down at 500 ms is held; then sliding more than 12 px from
+ *   where it came down opens the ring, and lifting before that defines;
+ * - lifted before 500 ms without moving 10 px: a tap.
+ */
+export function classifyGesture(samples: readonly { t: number; x: number; y: number }[], { lifted, pointer, vertical = false }: { lifted: boolean; pointer: string; vertical?: boolean }): Gesture {
+  const [down, ...rest] = samples;
+  if (!down) return 'undecided';
+  const touch = pointer === 'touch';
+  let held = false;
+  for (const { t, x, y } of rest) {
+    const dx = x - down.x;
+    const dy = y - down.y;
+    if (!held && t - down.t >= LONG_PRESS_MS) {
+      if (!touch) return 'define';
+      held = true;
+    }
+    if (held) {
+      if (slidAfterHold(dx, dy)) return 'ring';
+    } else {
+      const kind = classifyDrag(dx, dy, { vertical, pointer });
+      if (kind !== 'undecided') return kind;
+    }
+  }
+  const last = samples.at(-1)!;
+  if (!held && last.t - down.t >= LONG_PRESS_MS) {
+    if (!touch) return 'define';
+    held = true;
+  }
+  if (lifted) return held ? 'define' : 'tap';
+  return held ? 'held' : 'undecided';
+}
+
 const EDGE_FRACTION = 0.15;
 /**
  * Vertical columns run to the screen's edges, so the 15 % zones hold
@@ -181,7 +246,10 @@ export function listenForWordGestures(
   handlers: WordGestureHandlers,
   visible: () => DOMRect = () => content.getBoundingClientRect(),
 ): () => void {
-  let press: { x: number; y: number; target: EventTarget | null; pointer: string; id: number; timer: ReturnType<typeof setTimeout> } | null = null;
+  // A press not yet decided; `held`: the word a finger has held for LONG_PRESS_MS without moving (it defines on lifting, or opens the ring on sliding).
+  let press: { x: number; y: number; target: EventTarget | null; pointer: string; id: number; timer: ReturnType<typeof setTimeout>; held?: HTMLElement } | null = null;
+  // The ring of levels open under a finger.
+  let ring: { id: number } | null = null;
   // A selecting drag under way: the word it started on, the word under the pointer, and whether a finger or pen makes it.
   let drag: { id: number; from: HTMLElement; to: HTMLElement; touch: boolean } | null = null;
   // Where the last finger came down, for the click that follows it (see fingerOnWord).
@@ -192,7 +260,26 @@ export function listenForWordGestures(
 
   function cancelPress(): void {
     if (press) clearTimeout(press.timer);
+    press?.held?.classList.remove(HELD_CLASS);
     press = null;
+  }
+
+  /** A held finger slid: the ring opens, if the word has levels to choose; otherwise the hold stays (lifting defines). */
+  function startRing(event: PointerEvent): void {
+    const started = press!;
+    const span = started.held!;
+    if (!handlers.onRingStart?.(span, started.x, started.y)) return;
+    cancelPress();
+    ring = { id: started.id };
+    handlers.onRingMove?.(event.clientX, event.clientY);
+  }
+
+  function endRing(event: PointerEvent): boolean {
+    if (!ring || ring.id !== event.pointerId) return false;
+    ring = null;
+    longPressed = true;
+    handlers.onRingEnd?.(event.type === 'pointercancel' ? null : { x: event.clientX, y: event.clientY });
+    return true;
   }
 
   const isVertical = () => content.ownerDocument.defaultView?.getComputedStyle(content).writingMode?.startsWith('vertical') ?? false;
@@ -252,6 +339,13 @@ export function listenForWordGestures(
   }
 
   function onPointerDown(event: PointerEvent): void {
+    // A second finger while the ring is open: the ring is left (as if lifted outside it); the press is not one.
+    if (ring) {
+      ring = null;
+      handlers.onRingEnd?.(null);
+      cancelPress();
+      return;
+    }
     cancelPress();
     // A second finger (a pinch) ends a selection under way.
     if (drag) handlers.onSelectCancel?.();
@@ -260,19 +354,32 @@ export function listenForWordGestures(
     if (event.button !== 0) return;
     const { target, clientX: x, clientY: y } = event;
     touchDown = event.pointerType === 'touch' ? { x, y } : null;
+    const pointer = event.shiftKey ? '' : event.pointerType || 'mouse';
     // The word is looked for when the press has lasted, so a tap costs nothing.
     const timer = setTimeout(() => {
       const span = wordNear(content, target, x, y);
-      if (span) define(span);
-      else cancelPress();
+      if (!span) cancelPress();
+      // A finger is held: the word shows it was taken, and lifting or sliding decides (classifyGesture).
+      else if (pointer === 'touch' && press) {
+        press.held = span;
+        span.classList.add(HELD_CLASS);
+      } else define(span);
     }, LONG_PRESS_MS);
     // Shift+click extends a selection; it never starts a drag of its own.
-    press = { x, y, target, pointer: event.shiftKey ? '' : event.pointerType || 'mouse', id: event.pointerId, timer };
+    press = { x, y, target, pointer, id: event.pointerId, timer };
   }
 
   function onPointerMove(event: PointerEvent): void {
+    if (ring) {
+      if (ring.id === event.pointerId) handlers.onRingMove?.(event.clientX, event.clientY);
+      return;
+    }
     if (drag) {
       if (drag.id === event.pointerId) moveDrag(event);
+      return;
+    }
+    if (press?.held) {
+      if (press.id === event.pointerId && slidAfterHold(event.clientX - press.x, event.clientY - press.y)) startRing(event);
       return;
     }
     if (press && press.id === event.pointerId && classifyDrag(event.clientX - press.x, event.clientY - press.y, { vertical: false, pointer: 'mouse' }) !== 'undecided') {
@@ -282,7 +389,11 @@ export function listenForWordGestures(
   }
 
   function onPointerEnd(event: PointerEvent): void {
+    if (endRing(event)) return;
+    const held = press && press.id === event.pointerId && event.type === 'pointerup' ? press.held : undefined;
     cancelPress();
+    // A finger held and lifted without sliding: the definition, now.
+    if (held) define(held);
     endDrag(event);
   }
 
@@ -297,7 +408,8 @@ export function listenForWordGestures(
    * the drag is cancelled too.
    */
   function onTouchMove(event: TouchEvent): void {
-    if (drag?.touch && event.cancelable) event.preventDefault();
+    // The same while a finger holds a word or the ring is open: a slide after the hold is the ring's, not the page's.
+    if ((drag?.touch || ring || press?.held) && event.cancelable) event.preventDefault();
   }
 
   function onClick(event: MouseEvent): void {
@@ -344,6 +456,8 @@ export function listenForWordGestures(
     const span = wordNear(content, event.target, event.clientX, event.clientY);
     if (!span) return;
     event.preventDefault();
+    // A finger's long press brings a contextmenu on some phones (Chrome on Android): the finger's own hold decides there.
+    if (ring || press?.pointer === 'touch') return;
     if (!longPressed) define(span);
   }
 
@@ -361,6 +475,8 @@ export function listenForWordGestures(
   return () => {
     cancelPress();
     drag = null;
+    if (ring) handlers.onRingEnd?.(null);
+    ring = null;
     for (const [type, listener] of listeners) content.removeEventListener(type, listener as EventListener);
     content.removeEventListener('touchmove', onTouchMove);
   };

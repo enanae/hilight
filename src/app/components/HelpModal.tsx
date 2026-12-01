@@ -29,6 +29,9 @@ export function HelpModal() {
           <dd>{`Change its status: ${words.join(' → ')}`}</dd>
           <dt>Press and hold (or right-click)</dt>
           <dd>Open the dictionary definition for that word, and go on word by word from there</dd>
+          {/* Placeholder text, for the writer. */}
+          <dt>Hold a word, then slide</dt>
+          <dd>On a phone: a ring of your levels opens around your finger. Slide to a level and lift to set it; lift in the middle to cancel.</dd>
           <dt>Slide along the line from a word</dt>
           <dd>Select several words (up to 12, in one paragraph) to translate them as a phrase. With a mouse, drag across the words.</dd>
           <dt>Scroll</dt>

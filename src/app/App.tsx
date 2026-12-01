@@ -5,6 +5,7 @@ import { DefinitionPopup } from './components/DefinitionPopup';
 import { Header } from './components/Header';
 import { ReaderArea } from './components/ReaderArea';
 import { Toasts } from './components/Toasts';
+import { LevelRing } from './components/LevelRing';
 import { UploadArea } from './components/UploadArea';
 import { lazyComponent } from './lazy';
 import { handleKeydown } from './shortcuts';
@@ -92,6 +93,7 @@ export function App() {
       {modal.value === 'practice' && <PracticeView onFail={() => closeModal('practice')} />}
       <DefinitionPopup />
       <Toasts />
+      <LevelRing />
     </div>
   );
 }

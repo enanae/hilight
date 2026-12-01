@@ -174,9 +174,12 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
         // A phrase's answers move it through the boxes; its level stays.
         saveRecord(lang, phrase, answer(records(lang, PHRASE_PRACTICE_KEY)[phrase], correct, now()), PHRASE_PRACTICE_KEY);
       } else {
-        const before = records(lang)[word];
-        saveRecord(lang, word, answer(before, correct, now()));
-        if (correct && practiceSetsLevel.value && fromLastBox(before)) void vocabulary.set(lang, [{ word, level: KNOWN }]);
+        // The word's level may have moved to its dictionary form since the session started (a lookup found it to
+        // be a form of another, and moveRecords moved its record): the answer goes where the level is now.
+        const saved = vocabulary.levelWord(lang, word);
+        const before = records(lang)[saved];
+        saveRecord(lang, saved, answer(before, correct, now()));
+        if (correct && practiceSetsLevel.value && fromLastBox(before)) void vocabulary.set(lang, [{ word: saved, level: KNOWN }]);
       }
       setAnswers((n) => n + 1);
     }

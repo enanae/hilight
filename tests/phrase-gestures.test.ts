@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { classifyDrag, listenForWordGestures, type WordGestureHandlers } from '../src/reader/gestures';
+import { classifyDrag, classifyGesture, listenForWordGestures, type WordGestureHandlers } from '../src/reader/gestures';
 
 describe('classifyDrag', () => {
   const touch = { vertical: false, pointer: 'touch' };
@@ -34,6 +34,46 @@ describe('classifyDrag', () => {
   });
 });
 
+describe('classifyGesture: the four gestures of a finger on a word, at their boundaries', () => {
+  const touch = { pointer: 'touch' };
+  /** Down at (100, 100) at t 0, then the given samples. */
+  const press = (...samples: [number, number, number][]) => [{ t: 0, x: 100, y: 100 }, ...samples.map(([t, x, y]) => ({ t, x, y }))];
+
+  it('a tap: lifted before 500 ms within 10 px', () => {
+    expect(classifyGesture(press([499, 100, 100]), { ...touch, lifted: true })).toBe('tap');
+    expect(classifyGesture(press([200, 110, 100], [300, 110, 100]), { ...touch, lifted: true })).toBe('tap');
+  });
+
+  it('a slide along the line that starts before 500 ms selects; across the line scrolls', () => {
+    expect(classifyGesture(press([499, 111, 100]), { ...touch, lifted: false })).toBe('select');
+    expect(classifyGesture(press([499, 100, 111]), { ...touch, lifted: false })).toBe('scroll');
+    // In vertical text a line runs down the screen.
+    expect(classifyGesture(press([499, 100, 111]), { ...touch, lifted: false, vertical: true })).toBe('select');
+  });
+
+  it('hold then lift: the definition, on lifting; still down it is only held', () => {
+    expect(classifyGesture(press([500, 100, 100]), { ...touch, lifted: false })).toBe('held');
+    expect(classifyGesture(press([500, 100, 100]), { ...touch, lifted: true })).toBe('define');
+    // Moved up to 10 px before the hold and 12 px in all after it: still a hold.
+    expect(classifyGesture(press([300, 108, 100], [600, 112, 100], [900, 112, 100]), { ...touch, lifted: true })).toBe('define');
+  });
+
+  it('hold then slide more than 12 px, in any direction: the ring', () => {
+    expect(classifyGesture(press([500, 100, 100], [520, 113, 100]), { ...touch, lifted: false })).toBe('ring');
+    expect(classifyGesture(press([500, 100, 100], [520, 100, 87]), { ...touch, lifted: false })).toBe('ring');
+    expect(classifyGesture(press([500, 100, 100], [520, 91, 109]), { ...touch, lifted: false })).toBe('ring');
+    // 12 px is not yet a slide.
+    expect(classifyGesture(press([500, 100, 100], [520, 112, 100]), { ...touch, lifted: false })).toBe('held');
+    // The same move 1 ms before the hold time is a phrase.
+    expect(classifyGesture(press([499, 113, 100]), { ...touch, lifted: false })).toBe('select');
+  });
+
+  it('a mouse or pen held 500 ms defines at once and has no ring', () => {
+    expect(classifyGesture(press([500, 100, 100]), { pointer: 'mouse', lifted: false })).toBe('define');
+    expect(classifyGesture(press([500, 100, 100], [520, 130, 100]), { pointer: 'pen', lifted: false })).toBe('define');
+  });
+});
+
 describe('the gestures on a line of words', () => {
   let content: HTMLElement;
   let words: HTMLElement[];
@@ -59,7 +99,18 @@ describe('the gestures on a line of words', () => {
     words = [...content.querySelectorAll<HTMLElement>('.hl-word')];
     Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: at });
     vi.spyOn(window, 'getComputedStyle').mockImplementation(() => ({ writingMode, fontSize: '16px' }) as CSSStyleDeclaration);
-    handlers = { onTap: vi.fn(), onDefine: vi.fn(), onEdgeTap: vi.fn(), onLink: vi.fn(), onSelect: vi.fn(), onSelectCancel: vi.fn(), onExtend: vi.fn(() => true) };
+    handlers = {
+      onTap: vi.fn(),
+      onDefine: vi.fn(),
+      onEdgeTap: vi.fn(),
+      onLink: vi.fn(),
+      onSelect: vi.fn(),
+      onSelectCancel: vi.fn(),
+      onExtend: vi.fn(() => true),
+      onRingStart: vi.fn(() => true),
+      onRingMove: vi.fn(),
+      onRingEnd: vi.fn(),
+    };
     stop = listenForWordGestures(content, handlers as unknown as WordGestureHandlers);
   });
 
@@ -104,6 +155,92 @@ describe('the gestures on a line of words', () => {
     expect(handlers.onDefine).toHaveBeenCalledWith(words[1]);
     expect(handlers.onTap).not.toHaveBeenCalled();
     expect(handlers.onSelect).not.toHaveBeenCalled();
+  });
+
+  it('a hold shows the word was taken at 500 ms and defines only when the finger lifts', () => {
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(499);
+    expect(words[1]!.classList.contains('hl-held')).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(words[1]!.classList.contains('hl-held')).toBe(true);
+    vi.advanceTimersByTime(2000);
+    expect(handlers.onDefine).not.toHaveBeenCalled();
+    pointer('pointerup', 60, 10);
+    expect(handlers.onDefine).toHaveBeenCalledWith(words[1]);
+    expect(words[1]!.classList.contains('hl-held')).toBe(false);
+  });
+
+  it('a mouse held still defines at 500 ms, with the button down', () => {
+    pointer('pointerdown', 60, 10, { pointerType: 'mouse' });
+    vi.advanceTimersByTime(500);
+    expect(handlers.onDefine).toHaveBeenCalledWith(words[1]);
+  });
+
+  it('hold, then slide more than 12 px: the ring opens where the finger came down and follows it; lifting ends it, nothing else happens', () => {
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    pointer('pointermove', 72, 10);
+    expect(handlers.onRingStart).not.toHaveBeenCalled();
+    pointer('pointermove', 60, 23);
+    expect(handlers.onRingStart).toHaveBeenCalledWith(words[1], 60, 10);
+    expect(handlers.onRingMove).toHaveBeenLastCalledWith(60, 23);
+    pointer('pointermove', 100, 80);
+    expect(handlers.onRingMove).toHaveBeenLastCalledWith(100, 80);
+    pointer('pointerup', 100, 80);
+    click(60, 10);
+    expect(handlers.onRingEnd).toHaveBeenCalledWith({ x: 100, y: 80 });
+    expect(handlers.onDefine).not.toHaveBeenCalled();
+    expect(handlers.onTap).not.toHaveBeenCalled();
+    expect(handlers.onSelect).not.toHaveBeenCalled();
+    expect(words[1]!.classList.contains('hl-held')).toBe(false);
+  });
+
+  it('the same slide 1 ms before the hold time selects a phrase', () => {
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(499);
+    pointer('pointermove', 110, 10);
+    expect(handlers.onSelect).toHaveBeenCalled();
+    vi.advanceTimersByTime(600);
+    expect(handlers.onRingStart).not.toHaveBeenCalled();
+  });
+
+  it('a word that refuses the ring (a name) is defined on lifting after the slide', () => {
+    handlers.onRingStart.mockReturnValue(false);
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    pointer('pointermove', 60, 40);
+    pointer('pointerup', 60, 40);
+    expect(handlers.onDefine).toHaveBeenCalledWith(words[1]);
+  });
+
+  it('cancels every touchmove while a finger holds a word and while the ring is open, so the page does not scroll', () => {
+    const touchmove = () => {
+      const event = new Event('touchmove', { bubbles: true, cancelable: true });
+      words[1]!.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    pointer('pointerdown', 60, 10);
+    expect(touchmove()).toBe(false);
+    vi.advanceTimersByTime(500);
+    expect(touchmove()).toBe(true);
+    pointer('pointermove', 60, 40);
+    expect(touchmove()).toBe(true);
+    pointer('pointerup', 60, 40);
+    expect(touchmove()).toBe(false);
+  });
+
+  it('a pointercancel or a second finger while the ring is open ends it with nothing chosen', () => {
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    pointer('pointermove', 60, 40);
+    pointer('pointercancel', 60, 40);
+    expect(handlers.onRingEnd).toHaveBeenLastCalledWith(null);
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    pointer('pointermove', 60, 40);
+    pointer('pointerdown', 160, 10, { pointerId: 2 });
+    expect(handlers.onRingEnd).toHaveBeenLastCalledWith(null);
+    expect(handlers.onRingEnd).toHaveBeenCalledTimes(2);
   });
 
   it('a finger dragging along the line selects word by word and ends the selection on lifting; no tap, no definition', () => {

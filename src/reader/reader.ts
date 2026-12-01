@@ -40,6 +40,10 @@ export interface ReaderOptions {
   onTapWord?(span: HTMLElement): boolean;
   /** After a tap changed a word's level: the word, in the language it was marked in, and the level it had before. */
   onTapMarked?(word: string, language: string, before: Level): void;
+  /** The ring of levels (see WordGestureHandlers): offered only for a word with a level (not a name or a grammar word). */
+  onRingStart?: WordGestureHandlers['onRingStart'];
+  onRingMove?: WordGestureHandlers['onRingMove'];
+  onRingEnd?: WordGestureHandlers['onRingEnd'];
   /** The word in focus (the word-by-word mode's), brought back into view when vertical text reflows. */
   inFocus?(): HTMLElement | null;
   /** Keeps the measured text lengths of a book between visits, so that its percentage is there at once. */
@@ -188,7 +192,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, verticalText: verticalSetting, onTapWord, onTapMarked, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame, chunks }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, verticalText: verticalSetting, onTapWord, onTapMarked, onRingStart, onRingMove, onRingEnd, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame, chunks }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -903,6 +907,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         ...(onSelect && { onSelect }),
         ...(onSelectCancel && { onSelectCancel }),
         ...(onExtend && { onExtend }),
+        ...(onRingStart && { onRingStart: (span: HTMLElement, x: number, y: number) => isVocabularySpan(span) && onRingStart(span, x, y) }),
+        ...(onRingMove && { onRingMove }),
+        ...(onRingEnd && { onRingEnd }),
         // The edge the text runs towards pages forward.
         onEdgeTap: (edge) => void (edge === forwardEdge(rtl.value, vertical.value) ? reader.pageForward() : reader.pageBack()),
         onLink: followLink,

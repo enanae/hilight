@@ -255,3 +255,103 @@ export async function desktopMouseDragClickHoldAndKeys(ctx) {
   const extended = await phraseSheet(page, 'the sheet after Shift+click');
   assert.equal(extended.label, 'Phrase: casa pequeña junto al río');
 }
+
+/**
+ * In iOS Safari (a shorter visible height than 812 px) the scrolling part of the phrase sheet ended in the middle of
+ * "Download and translate". With no browser translator, the whole sentence's sheet asks before the one-time download;
+ * at its default height the question, its button and "No thanks" are whole above the level row.
+ */
+export async function phoneDownloadQuestionIsWholeInTheSheet(ctx) {
+  for (const height of [812, 640, 560]) {
+    const page = await ctx.newPage({ width: 375, height });
+    await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `Object.defineProperty(globalThis, 'Translator', { value: undefined, configurable: true });`,
+    });
+    await page.goto(ctx.appUrl);
+    await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+    await page.openBook(ctx.books.spanish);
+    const rect = await page.wordRect('casa', 0, { scroll: true });
+    await page.longPress(rect.x, rect.y);
+    await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'the definition of casa' });
+    await page.clickButton('More', { within: '.hl-popup' });
+    await page.clickButton('Whole sentence', { within: '.hl-popup' });
+    await page.waitFor(() => document.querySelector('.hl-popup .phrase-translation .question-main'), { message: 'the download question' });
+    await sleep(400);
+    const seen = await page.evaluate(() => {
+      const popup = window.__e2e.popup();
+      const body = popup.querySelector('.hl-popup-body').getBoundingClientRect();
+      const box = (el) => el.getBoundingClientRect();
+      const download = window.__e2e.button('Download and translate', popup);
+      const noThanks = window.__e2e.button('No thanks', popup);
+      const question = popup.querySelector('.question-main');
+      return { body: { top: body.top, bottom: body.bottom }, parts: [question, download, noThanks].map((el) => ({ top: box(el).top, bottom: box(el).bottom })) };
+    });
+    for (const part of seen.parts) {
+      assert.ok(part.top >= seen.body.top - 0.5 && part.bottom <= seen.body.bottom + 0.5, `at ${height} px the question and its buttons are whole in the sheet: ${JSON.stringify(seen)}`);
+    }
+    if (SHOTS) await page.screenshot(`${SHOTS}/download-question-${height}.png`);
+    await page.close?.();
+  }
+}
+
+/**
+ * In iOS Safari the outline around a long sentence included the empty width after the last word of a short line.
+ * A sentence of several lines (large text): beside each line, the outline reaches no further than that line's
+ * last printed character (plus the outline's own 3 px and its line width).
+ */
+export async function phoneOutlineFollowsEachLineOfALongSentence(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-text-size', '30'));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  const rect = await page.wordRect('ventana', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of ventana', { message: 'the definition of ventana' });
+  await page.clickButton('More', { within: '.hl-popup' });
+  await page.clickButton('Whole sentence', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-phrase-outline svg path'), { message: 'the outline' });
+  await sleep(300);
+  const seen = await page.evaluate(() => {
+    const root = window.__e2e.root();
+    const words = [...root.querySelectorAll('.hl-word.hl-phrase')];
+    // Each line's printed characters (a comma after a line's last word included), by line: their right edge.
+    const whole = document.createRange();
+    whole.setStartBefore(words[0]);
+    whole.setEndAfter(words.at(-1));
+    const walker = document.createTreeWalker(whole.commonAncestorContainer, NodeFilter.SHOW_TEXT);
+    const boxes = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!whole.intersectsNode(node)) continue;
+      for (const run of node.data.matchAll(/\S+/gu)) {
+        const range = document.createRange();
+        range.setStart(node, run.index);
+        range.setEnd(node, run.index + run[0].length);
+        boxes.push(...range.getClientRects());
+      }
+    }
+    const lines = new Map();
+    for (const w of [{ getClientRects: () => boxes }]) {
+      for (const r of w.getClientRects()) {
+        const key = Math.round(r.top);
+        lines.set(key, { top: r.top, bottom: r.bottom, right: Math.max(lines.get(key)?.right ?? 0, r.right) });
+      }
+    }
+    // The outline's right edge beside the middle of each line, found by hit testing its painted stroke is not possible: read the path's points.
+    const svg = root.querySelector('.hl-phrase-outline svg');
+    const box = svg.getBoundingClientRect();
+    const d = [...svg.querySelectorAll('path')].map((p) => p.getAttribute('d')).join(' ');
+    const points = [...d.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => ({ x: box.left + Number(m[1]), y: box.top + Number(m[2]) }));
+    return { lines: [...lines.values()].sort((a, b) => a.top - b.top), points };
+  });
+  assert.ok(seen.lines.length >= 3, `the sentence runs over several lines (${seen.lines.length})`);
+  // The path's vertical edges: beside each line, the rightmost edge that spans its middle is at most 6 px past its last word.
+  const edges = seen.points.slice(1).map((p, i) => [seen.points[i], p]).filter(([a, b]) => Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) > 4);
+  for (const line of seen.lines) {
+    const mid = (line.top + line.bottom) / 2;
+    const far = Math.max(...edges.filter(([a, b]) => Math.min(a.y, b.y) <= mid && Math.max(a.y, b.y) >= mid).map(([a]) => a.x));
+    assert.ok(far <= line.right + 6, `beside the line at ${Math.round(line.top)}, the outline stays within its last word: ${far} > ${line.right}`);
+  }
+  if (SHOTS) await page.screenshot(`${SHOTS}/outline-long-sentence.png`);
+}

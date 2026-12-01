@@ -222,6 +222,23 @@ function fixedHeight(el: HTMLElement, inner: HTMLElement): number {
   return height;
 }
 
+/** Marks a part of the sheet's body that is shown whole at the default height (see wholeHeight). */
+export const SHEET_WHOLE_ATTRIBUTE = 'data-sheet-whole';
+
+/**
+ * The sheet's height that shows the body down to the lower edge of its part
+ * marked SHEET_WHOLE_ATTRIBUTE, given the height of the parts that do not
+ * scroll (`fixed`, the body's padding included); 0 when nothing is marked.
+ */
+function wholeHeight(inner: HTMLElement, fixed: number): number {
+  const part = inner.querySelector<HTMLElement>(`[${SHEET_WHOLE_ATTRIBUTE}]`);
+  if (!part) return 0;
+  const style = getComputedStyle(inner);
+  const top = inner.getBoundingClientRect().top + (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.paddingTop) || 0);
+  const below = part.getBoundingClientRect().bottom + parseFloat(getComputedStyle(part).marginBottom || '0') - top + inner.scrollTop;
+  return Math.ceil(fixed + below);
+}
+
 /** The height of the layout viewport, which a fixed element's `bottom` is measured from. */
 const layoutHeight = () => document.documentElement.clientHeight || window.innerHeight;
 
@@ -303,7 +320,10 @@ export function DefinitionPopup() {
     const least = fixed + LEAST_BODY;
     if (sheet) {
       const placed = placeSheet(room, area, ownScroll.current ? null : word, surface.vertical);
-      const maxHeight = 'top' in placed ? placed.maxHeight : Math.max(placed.maxHeight, Math.min(least, room.bottom - room.top - GAP));
+      let maxHeight = 'top' in placed ? placed.maxHeight : Math.max(placed.maxHeight, Math.min(least, room.bottom - room.top - GAP));
+      // A part of the body that must be whole at the default height (the phrase sheet's download question, with its
+      // buttons): the sheet grows down to its lower edge, up to the room there is.
+      if (!('top' in placed)) maxHeight = Math.max(maxHeight, Math.min(wholeHeight(inner, fixed), room.bottom - room.top - GAP));
       // At the top of the room (a word low in a column of vertical text) the sheet has one height, its content's, and no handle.
       if ('top' in placed) return setPlacement({ ...placed, sheet, cramped: maxHeight < least });
       // A word's sheet has one height at the default height, not its content's: see SHEET_BODY. A phrase's follows its words.

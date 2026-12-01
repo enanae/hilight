@@ -11,8 +11,6 @@
 
 /** Space between the text and the line, as the focused word's outline-offset (2 px) plus half the line's width. */
 const PAD_PX = 3;
-/** Fragments whose boxes are this close across the lines are on one line. */
-const SAME_LINE_PX = 2;
 
 const OUTLINE_CLASS = 'hl-phrase-outline';
 const SVG = 'http://www.w3.org/2000/svg';
@@ -26,8 +24,12 @@ interface Fragment {
 }
 
 /**
- * The fragments of boxes, one per line, in line order: boxes that overlap
- * across the lines are one line, and their extent along it is joined.
+ * The fragments of boxes, one per line, in line order: boxes whose middles
+ * across the lines are closer than half the shorter box's height are on one
+ * line, and their extent along it is joined. The boxes of neighbouring lines
+ * may overlap across the lines (a font's box can be taller than the line's
+ * height, as in Safari with tight spacing); their middles are a whole line
+ * apart, so they stay two lines.
  */
 export function lineFragments(rects: Iterable<{ left: number; right: number; top: number; bottom: number }>, vertical: boolean): Fragment[] {
   const lines: Fragment[] = [];
@@ -35,7 +37,8 @@ export function lineFragments(rects: Iterable<{ left: number; right: number; top
     if (r.right - r.left <= 0 || r.bottom - r.top <= 0) continue;
     // Vertical-rl: along the line is down the screen, lines follow each other leftwards (b grows as x falls).
     const f: Fragment = vertical ? { a0: r.top, a1: r.bottom, b0: -r.right, b1: -r.left } : { a0: r.left, a1: r.right, b0: r.top, b1: r.bottom };
-    const line = lines.find((l) => f.b0 < l.b1 - SAME_LINE_PX && f.b1 > l.b0 + SAME_LINE_PX);
+    const middle = (f.b0 + f.b1) / 2;
+    const line = lines.find((l) => Math.abs((l.b0 + l.b1) / 2 - middle) < Math.min(l.b1 - l.b0, f.b1 - f.b0) / 2);
     if (line) {
       line.a0 = Math.min(line.a0, f.a0);
       line.a1 = Math.max(line.a1, f.a1);
@@ -118,6 +121,34 @@ export function roundedPath(points: [number, number][], radius = RADIUS_PX): str
   return `${parts.join(' ')} Z`;
 }
 
+/**
+ * The boxes of the printed characters from the start of `first` to the end of
+ * `last`: one per run of characters that are not spaces, per line. A range's
+ * own boxes can include the space at the end of a line, which some browsers
+ * draw to the line's far edge (an empty box after a short line's last word);
+ * runs without spaces end at the last character on each line.
+ */
+export function textBoxes(first: HTMLElement, last: HTMLElement): DOMRect[] {
+  const doc = first.ownerDocument;
+  const whole = doc.createRange();
+  whole.setStartBefore(first);
+  whole.setEndAfter(last);
+  const root = whole.commonAncestorContainer;
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const boxes: DOMRect[] = [];
+  const range = doc.createRange();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    if (!whole.intersectsNode(node)) continue;
+    const text = node as Text;
+    for (const run of text.data.matchAll(/\S+/gu)) {
+      range.setStart(text, run.index);
+      range.setEnd(text, run.index + run[0].length);
+      boxes.push(...range.getClientRects());
+    }
+  }
+  return boxes;
+}
+
 /** The overlay drawn now, and what redraws it when the page is laid out anew. */
 let drawn: { element: HTMLElement; redraw: () => void } | null = null;
 
@@ -158,12 +189,9 @@ export function drawOutline(first: HTMLElement, last: HTMLElement): void {
   element.append(svg);
   content.append(element);
   const redraw = () => {
-    const range = doc.createRange();
-    range.setStartBefore(first);
-    range.setEndAfter(last);
-    if (typeof range.getClientRects !== 'function') return;
+    if (typeof doc.createRange().getClientRects !== 'function') return;
     const vertical = doc.defaultView?.getComputedStyle(first).writingMode?.startsWith('vertical') ?? false;
-    const shapes = outlineShapes(lineFragments(range.getClientRects(), vertical));
+    const shapes = outlineShapes(lineFragments(textBoxes(first, last), vertical));
     // The overlay's own corner, wherever its containing block puts it: the shapes are placed from there.
     const origin = element.getBoundingClientRect();
     const toScreen = ([a, b]: [number, number]): [number, number] => (vertical ? [-b, a] : [a, b]);

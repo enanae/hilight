@@ -107,7 +107,8 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
     </a>
   );
   return (
-    <div class="phrase-translation" role="status">
+    // The download question with its buttons is shown whole: the sheet grows for it (DefinitionPopup.tsx, wholeHeight).
+    <div class="phrase-translation" role="status" data-sheet-whole={state.kind === 'ask' ? '' : undefined}>
       {(state.kind === 'idle' || (state.kind === 'working' && state.progress === null)) && <p class="hint">Translating...</p>}
       {state.kind === 'working' && state.progress !== null && (
         <p class="hint">

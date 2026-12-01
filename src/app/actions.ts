@@ -24,6 +24,7 @@ import { sentenceAround } from './sentence';
 import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './opening';
 import { closeLightSurfaces } from './light-surfaces';
+import { closeRing, hoverRing, showRing, tapChangesLevel } from './level-ring';
 import {
   appLanguage,
   bookKey,
@@ -74,20 +75,48 @@ export const reader = createReader({
   onTapWord: (span) => {
     // A tap on the page while the More menu or the Text sheet is open only closes it.
     if (closeLightSurfaces()) return true;
-    if (!definition.value && !shownPhrase()) return false;
+    if (!definition.value && !shownPhrase()) return !tapChangesLevel.value;
     closePhrase();
     defineWord(span);
     return true;
   },
   // A word marked by a tap can be put back for a few seconds; each tap's offer replaces the one before.
-  onTapMarked: (word, lang, before) => {
-    if (lang !== language.value || vocabulary.level(lang, word) === before) return;
-    showUndo(tapMarkedText(word, vocabulary.level(lang, word)), undoSet(vocabulary, lang, [{ word, level: before }]), TAP_UNDO_MS);
+  onTapMarked: (word, lang, before) => offerTapUndo(word, lang, before),
+  // The ring of levels (hold a word, then slide; level-ring.ts): it opens around the finger, inside the reading area.
+  onRingStart: (span, x, y) => {
+    const area = scrollerOf(span)?.getBoundingClientRect();
+    const view = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+    const box = area ? { left: Math.max(area.left, view.left), top: Math.max(area.top, view.top), right: Math.min(area.right, view.right), bottom: Math.min(area.bottom, view.bottom) } : view;
+    ringWord = span;
+    showRing(x, y, box, Number(span.dataset.level) || 0, levels.value.length);
+    return true;
+  },
+  onRingMove: (x, y) => hoverRing(x, y),
+  // Lifting on a sector sets that level, as a tap does (all the word's forms with it), with the tap's undo.
+  onRingEnd: (at) => {
+    const span = ringWord;
+    ringWord = null;
+    const chosen = closeRing(at);
+    const level = chosen === null ? undefined : levels.value[chosen]?.id;
+    const word = span?.dataset.word;
+    if (!span || level === undefined || !word) return;
+    const lang = language.value;
+    const before = vocabulary.level(lang, word);
+    void reader.setLevel(span, level).then(() => offerTapUndo(word, lang, before));
   },
   inFocus: () => pressedWordSpan(),
   textLengths: textLengthStore,
   levels,
 });
+
+/** The word the ring of levels is open for. */
+let ringWord: HTMLElement | null = null;
+
+/** After a tap or the ring changed a word's level: its undo, for a few seconds; each offer replaces the one before. */
+function offerTapUndo(word: string, lang: string, before: Level): void {
+  if (lang !== language.value || vocabulary.level(lang, word) === before) return;
+  showUndo(tapMarkedText(word, vocabulary.level(lang, word)), undoSet(vocabulary, lang, [{ word, level: before }]), TAP_UNDO_MS);
+}
 
 /** How long the undo of a tap stays: a few seconds, so that tapping word after word leaves no lingering toast. */
 export const TAP_UNDO_MS = 4000;

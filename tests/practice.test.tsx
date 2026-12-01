@@ -8,7 +8,8 @@ import { lookupWord } from '../src/dictionary/lookup';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { DAY_MS } from '../src/practice/schedule';
 import { PRACTICE_PHRASES_KEY, practiceCards, practiceDirection, practicePhrases, practiceSentence, practiceSetsLevel } from '../src/practice/settings';
-import { PHRASE_PRACTICE_KEY, PRACTICE_KEY, records, saveRecord } from '../src/practice/store';
+import { PHRASE_PRACTICE_KEY, PRACTICE_KEY, moveRecords, records, saveRecord } from '../src/practice/store';
+import { forms } from '../src/phrases/forms';
 import { phraseStore } from '../src/phrases/store';
 import type { LookupResult } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
@@ -193,6 +194,38 @@ describe('practice', () => {
     expect(screen.getByRole('status').textContent).toBe('1 due now. This session: 1 card.');
     await startSession();
     expect(currentWord()).toBe('a1');
+  });
+
+  it('stores the answer of a word found during the session to be a form of another under that dictionary form', async () => {
+    // What actions.ts does when a level moves to a dictionary form.
+    const stop = vocabulary.subscribe(({ language: lang, moved }) => {
+      if (moved && moved.length > 0) moveRecords(lang, moved);
+    });
+    try {
+      await save(['casa', 'hablaba']);
+      // Looking "hablaba" up teaches that it is a form of "hablar" (the dictionary's form-of entry): its level moves there.
+      vi.mocked(lookupWord).mockImplementation(async (lang, word) => {
+        if (word === 'hablaba') forms.learn(lang, 'hablaba', 'hablar');
+        return found(word);
+      });
+      await open();
+      await startSession();
+      await waitFor(() => expect(vocabulary.level('es', 'hablar')).toBe(1));
+      // Miss the first card, know the other; the missed one comes back and is known.
+      const first = currentWord();
+      await answerWithKeys('1');
+      await answerWithKeys('2');
+      await answerWithKeys('2');
+      expect(screen.getByRole('status').textContent).toMatch(/^Session done\. 2 words, 1 known, 1 missed\./);
+      const kept = records('es');
+      expect(Object.keys(kept).sort()).toEqual(['casa', 'hablar']);
+      await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Practise again' })));
+      expect(screen.getByRole('status').textContent).toBe('1 due now. This session: 1 card.');
+      await startSession();
+      expect(vocabulary.levelWord('es', currentWord()!)).toBe(vocabulary.levelWord('es', first!));
+    } finally {
+      stop();
+    }
   });
 
   it('takes no more cards than the setting', async () => {

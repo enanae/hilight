@@ -34,6 +34,7 @@ import { LanguageSelect } from './Header';
 import { Modal } from './Modal';
 import { SegmentedChoice, ThemeChoice } from './ThemeChoice';
 import { moveAfterMark, stopAtKnown } from '../word-mode';
+import { tapChangesLevel } from '../level-ring';
 import { WordLevelSettings } from './WordLevelSettings';
 
 /** How long "Saved" shows beside a dictionary field after a change. */
@@ -68,6 +69,13 @@ export function SettingsModal() {
           checked={showLastSeen.value}
           onChange={(on) => (showLastSeen.value = on)}
           hint="In a definition: the sentence where you last looked the word up, from any book."
+        />
+        {/* Placeholder text, for the writer. */}
+        <SwitchRow
+          label="Tap a word to change its level"
+          checked={tapChangesLevel.value}
+          onChange={(on) => (tapChangesLevel.value = on)}
+          hint="When off, a tap leaves the word as it is. On a phone, hold a word and slide to choose its level; the definition has the levels too."
         />
         <SwitchRow
           label="Vertical text"

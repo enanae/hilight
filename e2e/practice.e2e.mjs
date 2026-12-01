@@ -7,12 +7,7 @@
  */
 import assert from 'node:assert/strict';
 
-export const knownDefects = {
-  // Seen after the vocabulary panel stopped looking up every saved word's dictionary form when it opens (reader fixes, item 11):
-  // "Practise again" counts 2 due where 1 (the missed word) is expected. Likely cause, not confirmed: "hablaba" is now found to be a
-  // form of "hablar" during the session, and the answer and the record's move to the dictionary form cross. To be investigated.
-  practiceSessionOnAPhone: 'a practice record and a dictionary form learned during the session cross (suspected): 2 due after the session where 1 is expected',
-};
+export const knownDefects = {};
 
 /** Tap each word once, to learning (the canned dictionary has entries for "casa" and "hablaba" only). */
 async function tapToLearning(page, words) {
