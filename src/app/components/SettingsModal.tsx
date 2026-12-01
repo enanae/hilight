@@ -35,11 +35,19 @@ import { Modal } from './Modal';
 import { SegmentedChoice, ThemeChoice } from './ThemeChoice';
 import { moveAfterMark, stopAtKnown } from '../word-mode';
 import { tapChangesLevel } from '../level-ring';
+import { gestureScheme } from '../gesture-scheme';
+import type { GestureScheme } from '../../reader/gestures';
 import { WordLevelSettings } from './WordLevelSettings';
 import { UseRecordSettings } from './UseRecordSettings';
 
 /** How long "Saved" shows beside a dictionary field after a change. */
 const SAVED_SHOWN_MS = 2000;
+
+const GESTURE_OPTIONS: { value: GestureScheme; label: string }[] = [
+  { value: 'ring', label: 'Today' },
+  { value: 'phone', label: 'Phone style' },
+  { value: 'tap-opens', label: 'Tap opens' },
+];
 
 const JUSTIFY_OPTIONS: { value: Justify; label: string }[] = [
   { value: 'auto', label: 'Automatic' },
@@ -70,6 +78,15 @@ export function SettingsModal() {
           checked={showLastSeen.value}
           onChange={(on) => (showLastSeen.value = on)}
           hint="In a definition: the sentence where you last looked the word up, from any book."
+        />
+        {/* On trial (launch plan A9). Placeholder text, for the writer. */}
+        <SegmentedChoice
+          label="Touch gestures"
+          options={GESTURE_OPTIONS}
+          value={gestureScheme.value}
+          onChange={(v) => (gestureScheme.value = v)}
+          stacked
+          hint="Today: tap for the next level, hold for the meaning, hold and slide for the ring. Phone style: hold and slide along a line selects a phrase, hold and slide up opens the ring. Tap opens: tap for the meaning, hold for the ring."
         />
         {/* Placeholder text, for the writer. */}
         <SwitchRow

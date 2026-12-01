@@ -25,6 +25,7 @@ import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './opening';
 import { closeLightSurfaces } from './light-surfaces';
 import { closeRing, hoverRing, showRing, tapChangesLevel } from './level-ring';
+import { gestureScheme } from './gesture-scheme';
 import {
   appLanguage,
   bookKey,
@@ -60,7 +61,7 @@ export const reader = createReader({
   // A long press on a word of a saved phrase on the page offers the phrase first (its sheet has the word on its own).
   onDefine: (span) => {
     heldForMeaning();
-    if (!openChunk(span)) defineWord(span);
+    showMeaning(span);
   },
   chunks: createChunkSource(phraseStore, forms),
   // A drag across words tints them as it goes and opens the phrase's sheet when it ends (src/phrases/).
@@ -75,6 +76,12 @@ export const reader = createReader({
   onTapWord: (span) => {
     // A tap on the page while the More menu or the Text sheet is open only closes it.
     if (closeLightSurfaces()) return true;
+    // On trial: a tap gives the meaning, as a hold does today.
+    if (gestureScheme.value === 'tap-opens') {
+      closePhrase();
+      showMeaning(span);
+      return true;
+    }
     if (!definition.value && !shownPhrase()) return !tapChangesLevel.value;
     closePhrase();
     defineWord(span);
@@ -99,10 +106,16 @@ export const reader = createReader({
     if (!span || level === undefined || !span.dataset.word) return;
     void reader.setLevel(span, level);
   },
+  gestureScheme: () => gestureScheme.value,
   inFocus: () => pressedWordSpan(),
   textLengths: textLengthStore,
   levels,
 });
+
+/** A word's meaning: the sheet of a saved phrase it is part of, else the word's own definition. */
+function showMeaning(span: HTMLElement): void {
+  if (!openChunk(span)) defineWord(span);
+}
 
 /** The word the ring of levels is open for. */
 let ringWord: HTMLElement | null = null;

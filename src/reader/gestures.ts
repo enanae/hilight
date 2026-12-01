@@ -14,6 +14,16 @@
  *   up: a finger or pen mostly along the line selects words (a phrase), mostly
  *   across the line scrolls; a mouse selects in any direction;
  * - Shift+click: extends an open word or phrase to the clicked word.
+ *
+ * Two other schemes for a finger are on trial (launch plan A9, docs/gestures.md),
+ * chosen by the reader's setting (GestureScheme):
+ *
+ * - 'phone': a held finger that then slides along the line selects words, as
+ *   text is selected elsewhere on a phone; sliding up (towards the line
+ *   before) opens the ring instead;
+ * - 'tap-opens': the ring opens as soon as a finger has held a word, and
+ *   lifting without sliding chooses nothing; the app gives the tap the
+ *   meaning (src/app/actions.ts).
  */
 import { blockOf } from '../text/blocks';
 
@@ -51,6 +61,10 @@ export interface WordGestureHandlers {
   onRingEnd?(at: { x: number; y: number } | null): void;
 }
 
+/** 'ring': today's; 'phone' and 'tap-opens': on trial (see the top of this file). */
+export const GESTURE_SCHEMES = ['ring', 'phone', 'tap-opens'] as const;
+export type GestureScheme = (typeof GESTURE_SCHEMES)[number];
+
 export const LONG_PRESS_MS = 500;
 const MOVE_TOLERANCE_PX = 10;
 /** How far a finger held still for LONG_PRESS_MS must then slide to open the ring of levels. */
@@ -82,6 +96,18 @@ export function slidAfterHold(dx: number, dy: number): boolean {
   return Math.hypot(dx, dy) > RING_SLIDE_PX;
 }
 
+/**
+ * What a held finger that slid starts: the ring, or a selection of words. In
+ * the 'phone' scheme the ring only for a slide mostly up, towards the line
+ * before (in vertical text: to the right, towards the column before).
+ */
+export function heldSlideKind(dx: number, dy: number, { scheme, vertical }: { scheme: GestureScheme; vertical: boolean }): 'ring' | 'select' {
+  if (scheme !== 'phone') return 'ring';
+  const before = vertical ? dx : -dy;
+  const along = Math.abs(vertical ? dy : dx);
+  return before > along ? 'ring' : 'select';
+}
+
 /** What a press on a word is: see classifyGesture. 'held': a finger still down after the hold time, not yet moved. */
 export type Gesture = 'undecided' | 'tap' | 'define' | 'held' | 'ring' | 'select' | 'scroll';
 
@@ -95,8 +121,14 @@ export type Gesture = 'undecided' | 'tap' | 'define' | 'held' | 'ring' | 'select
  * - a finger still down at 500 ms is held; then sliding more than 12 px from
  *   where it came down opens the ring, and lifting before that defines;
  * - lifted before 500 ms without moving 10 px: a tap.
+ *
+ * In the 'phone' scheme a held finger's slide is a ring or a selection by its
+ * direction (heldSlideKind); in 'tap-opens' a finger held 500 ms is the ring at once.
  */
-export function classifyGesture(samples: readonly { t: number; x: number; y: number }[], { lifted, pointer, vertical = false }: { lifted: boolean; pointer: string; vertical?: boolean }): Gesture {
+export function classifyGesture(
+  samples: readonly { t: number; x: number; y: number }[],
+  { lifted, pointer, vertical = false, scheme = 'ring' }: { lifted: boolean; pointer: string; vertical?: boolean; scheme?: GestureScheme },
+): Gesture {
   const [down, ...rest] = samples;
   if (!down) return 'undecided';
   const touch = pointer === 'touch';
@@ -106,10 +138,11 @@ export function classifyGesture(samples: readonly { t: number; x: number; y: num
     const dy = y - down.y;
     if (!held && t - down.t >= LONG_PRESS_MS) {
       if (!touch) return 'define';
+      if (scheme === 'tap-opens') return 'ring';
       held = true;
     }
     if (held) {
-      if (slidAfterHold(dx, dy)) return 'ring';
+      if (slidAfterHold(dx, dy)) return heldSlideKind(dx, dy, { scheme, vertical });
     } else {
       const kind = classifyDrag(dx, dy, { vertical, pointer });
       if (kind !== 'undecided') return kind;
@@ -118,6 +151,7 @@ export function classifyGesture(samples: readonly { t: number; x: number; y: num
   const last = samples.at(-1)!;
   if (!held && last.t - down.t >= LONG_PRESS_MS) {
     if (!touch) return 'define';
+    if (scheme === 'tap-opens') return 'ring';
     held = true;
   }
   if (lifted) return held ? 'define' : 'tap';
@@ -239,12 +273,14 @@ function nearText(target: EventTarget | null, x: number, y: number): boolean {
  * Returns a function that removes the listeners. `visible` is the box of
  * the part of the page that shows the content (the scroller's); the edge
  * zones are measured on it where it is narrower than the content, as
- * vertical text is, being several screens wide.
+ * vertical text is, being several screens wide. `scheme`: the reader's
+ * choice of gestures for a finger, read at each press.
  */
 export function listenForWordGestures(
   content: HTMLElement,
   handlers: WordGestureHandlers,
   visible: () => DOMRect = () => content.getBoundingClientRect(),
+  scheme: () => GestureScheme = () => 'ring',
 ): () => void {
   // A press not yet decided; `held`: the word a finger has held for LONG_PRESS_MS without moving (it defines on lifting, or opens the ring on sliding).
   let press: { x: number; y: number; target: EventTarget | null; pointer: string; id: number; timer: ReturnType<typeof setTimeout>; held?: HTMLElement } | null = null;
@@ -264,14 +300,29 @@ export function listenForWordGestures(
     press = null;
   }
 
-  /** A held finger slid: the ring opens, if the word has levels to choose; otherwise the hold stays (lifting defines). */
-  function startRing(event: PointerEvent): void {
+  /**
+   * A held finger slid (or, in 'tap-opens', was held): the ring opens, if the word has levels to
+   * choose; otherwise the hold stays (lifting defines). Returns whether it opened.
+   */
+  function startRing(event: PointerEvent | null): boolean {
     const started = press!;
     const span = started.held!;
-    if (!handlers.onRingStart?.(span, started.x, started.y)) return;
+    if (!handlers.onRingStart?.(span, started.x, started.y)) return false;
     cancelPress();
     ring = { id: started.id };
-    handlers.onRingMove?.(event.clientX, event.clientY);
+    if (event) handlers.onRingMove?.(event.clientX, event.clientY);
+    return true;
+  }
+
+  /** A held finger slid along the line ('phone'): the words from the held one to the finger are selected. */
+  function startHeldSelect(event: PointerEvent): void {
+    const started = press!;
+    const from = started.held!;
+    cancelPress();
+    if (!handlers.onSelect) return;
+    drag = { id: started.id, from, to: from, touch: true };
+    handlers.onSelect(from, from, false);
+    moveDrag(event);
   }
 
   function endRing(event: PointerEvent): boolean {
@@ -363,6 +414,7 @@ export function listenForWordGestures(
       else if (pointer === 'touch' && press) {
         press.held = span;
         span.classList.add(HELD_CLASS);
+        if (scheme() === 'tap-opens') startRing(null);
       } else define(span);
     }, LONG_PRESS_MS);
     // Shift+click extends a selection; it never starts a drag of its own.
@@ -379,7 +431,11 @@ export function listenForWordGestures(
       return;
     }
     if (press?.held) {
-      if (press.id === event.pointerId && slidAfterHold(event.clientX - press.x, event.clientY - press.y)) startRing(event);
+      const dx = event.clientX - press.x;
+      const dy = event.clientY - press.y;
+      if (press.id !== event.pointerId || !slidAfterHold(dx, dy)) return;
+      if (heldSlideKind(dx, dy, { scheme: scheme(), vertical: isVertical() }) === 'select') startHeldSelect(event);
+      else startRing(event);
       return;
     }
     if (press && press.id === event.pointerId && classifyDrag(event.clientX - press.x, event.clientY - press.y, { vertical: false, pointer: 'mouse' }) !== 'undecided') {

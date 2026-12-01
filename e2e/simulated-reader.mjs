@@ -19,6 +19,9 @@
  *   /hold?x=&y=&ms=700      a finger held still, then lifted
  *   /slide?x1=&y1=&x2=&y2=  a finger put down and moved at once (selects a phrase along a line; a vertical one scrolls)
  *   /holdslide?x1=&y1=&x2=&y2=  held still for half a second, then moved (the level ring)
+ *   /down?x=&y=&ms=700      a finger put down and kept down; the screenshot is taken after ms, the finger still down
+ *   /move?x=&y=             the finger that is down moves there (in steps), still down
+ *   /up                     the finger that is down lifts
  *   /shot                   only a screenshot
  *   /zoom?x=&y=&w=&h=       a screenshot of that part at twice the size
  *   /task?n=&note=          the reader starts task n (logged; no action)
@@ -192,7 +195,35 @@ async function main() {
     await page.touch('touchEnd', []);
   }
 
+  /** Where the finger is while it is kept down (/down, /move), or null. */
+  let finger = null;
+
+  async function down(q) {
+    finger = { x: q.x, y: q.y };
+    await page.touch('touchStart', [finger]);
+    await sleep((q.ms ?? 700) - SETTLE_MS > 0 ? (q.ms ?? 700) - SETTLE_MS : 0);
+  }
+
+  async function move(q) {
+    if (!finger) throw new Error('no finger is down: /down first');
+    const from = finger;
+    for (let i = 1; i <= SLIDE_STEPS; i++) {
+      finger = { x: from.x + ((q.x - from.x) * i) / SLIDE_STEPS, y: from.y + ((q.y - from.y) * i) / SLIDE_STEPS };
+      await page.touch('touchMove', [finger]);
+      await sleep(16);
+    }
+  }
+
+  async function up() {
+    if (!finger) throw new Error('no finger is down');
+    finger = null;
+    await page.touch('touchEnd', []);
+  }
+
   const actions = {
+    down,
+    move,
+    up,
     tap: (q) => page.click(q.x, q.y),
     hold: (q) => page.longPress(q.x, q.y, { ms: q.ms ?? 700 }),
     slide: (q) => slide(q.x1, q.y1, q.x2, q.y2, 0),

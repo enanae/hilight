@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { classifyDrag, classifyGesture, listenForWordGestures, type WordGestureHandlers } from '../src/reader/gestures';
+import { classifyDrag, classifyGesture, heldSlideKind, listenForWordGestures, type GestureScheme, type WordGestureHandlers } from '../src/reader/gestures';
 
 describe('classifyDrag', () => {
   const touch = { vertical: false, pointer: 'touch' };
@@ -74,12 +74,36 @@ describe('classifyGesture: the four gestures of a finger on a word, at their bou
   });
 });
 
+describe('the gesture schemes on trial (launch plan A9)', () => {
+  const touch = { pointer: 'touch' };
+  const press = (...samples: [number, number, number][]) => [{ t: 0, x: 100, y: 100 }, ...samples.map(([t, x, y]) => ({ t, x, y }))];
+
+  it("'phone': a held finger's slide along the line selects, a slide up opens the ring, a slide down selects", () => {
+    expect(classifyGesture(press([500, 100, 100], [520, 130, 104]), { ...touch, lifted: false, scheme: 'phone' })).toBe('select');
+    expect(classifyGesture(press([500, 100, 100], [520, 104, 80]), { ...touch, lifted: false, scheme: 'phone' })).toBe('ring');
+    expect(classifyGesture(press([500, 100, 100], [520, 104, 120]), { ...touch, lifted: false, scheme: 'phone' })).toBe('select');
+    // Vertical text: towards the column before (right) is the ring.
+    expect(heldSlideKind(20, 4, { scheme: 'phone', vertical: true })).toBe('ring');
+    expect(heldSlideKind(4, 20, { scheme: 'phone', vertical: true })).toBe('select');
+  });
+
+  it("'tap-opens': a finger held 500 ms is the ring at once; a shorter press is still a tap", () => {
+    expect(classifyGesture(press([500, 100, 100]), { ...touch, lifted: false, scheme: 'tap-opens' })).toBe('ring');
+    expect(classifyGesture(press([499, 100, 100]), { ...touch, lifted: true, scheme: 'tap-opens' })).toBe('tap');
+  });
+
+  it("today's scheme: every held slide is the ring", () => {
+    expect(heldSlideKind(30, 0, { scheme: 'ring', vertical: false })).toBe('ring');
+  });
+});
+
 describe('the gestures on a line of words', () => {
   let content: HTMLElement;
   let words: HTMLElement[];
   let stop: () => void;
   let handlers: { [K in keyof Required<WordGestureHandlers>]: ReturnType<typeof vi.fn> };
   let writingMode: string;
+  let scheme: GestureScheme;
 
   /** Five words of 40 px with 10 px gaps on a line at y 0 to 20; in vertical text the same down a column at x 0 to 20. */
   const at = (x: number, y: number): Element | null => {
@@ -93,6 +117,7 @@ describe('the gestures on a line of words', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     writingMode = 'horizontal-tb';
+    scheme = 'ring';
     content = document.createElement('div');
     content.innerHTML = '<p>' + ['uno', 'dos', 'tres', 'cuatro', 'cinco'].map((w) => `<span class="hl-word" data-word="${w}">${w}</span>`).join(' ') + '</p>';
     document.body.replaceChildren(content);
@@ -111,7 +136,7 @@ describe('the gestures on a line of words', () => {
       onRingMove: vi.fn(),
       onRingEnd: vi.fn(),
     };
-    stop = listenForWordGestures(content, handlers as unknown as WordGestureHandlers);
+    stop = listenForWordGestures(content, handlers as unknown as WordGestureHandlers, undefined, () => scheme);
   });
 
   afterEach(() => {
@@ -193,6 +218,41 @@ describe('the gestures on a line of words', () => {
     expect(handlers.onTap).not.toHaveBeenCalled();
     expect(handlers.onSelect).not.toHaveBeenCalled();
     expect(words[1]!.classList.contains('hl-held')).toBe(false);
+  });
+
+  it("'phone' (on trial): hold, then slide along the line selects from the held word; the page does not scroll", () => {
+    scheme = 'phone';
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    pointer('pointermove', 75, 10);
+    pointer('pointermove', 110, 10);
+    pointer('pointerup', 110, 10);
+    click(110, 10);
+    expect(handlers.onRingStart).not.toHaveBeenCalled();
+    expect(handlers.onSelect).toHaveBeenLastCalledWith(words[1], words[2], true);
+    expect(handlers.onDefine).not.toHaveBeenCalled();
+    expect(handlers.onTap).not.toHaveBeenCalled();
+  });
+
+  it("'phone' (on trial): hold, then slide up opens the ring", () => {
+    scheme = 'phone';
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    pointer('pointermove', 62, -10);
+    expect(handlers.onRingStart).toHaveBeenCalledWith(words[1], 60, 10);
+    expect(handlers.onSelect).not.toHaveBeenCalled();
+  });
+
+  it("'tap-opens' (on trial): the ring opens as the hold is taken, and lifting in place ends it without defining", () => {
+    scheme = 'tap-opens';
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    expect(handlers.onRingStart).toHaveBeenCalledWith(words[1], 60, 10);
+    pointer('pointerup', 60, 10);
+    click(60, 10);
+    expect(handlers.onRingEnd).toHaveBeenCalledWith({ x: 60, y: 10 });
+    expect(handlers.onDefine).not.toHaveBeenCalled();
+    expect(handlers.onTap).not.toHaveBeenCalled();
   });
 
   it('the same slide 1 ms before the hold time selects a phrase', () => {
