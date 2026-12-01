@@ -190,8 +190,17 @@ describe('a level digit in the word-by-word mode', () => {
   it('a plain digit moves on too with the setting "move on after marking"', async () => {
     moveAfterMark.value = true;
     open();
-    press({ key: '1', code: 'Digit1' });
+    press({ key: '2', code: 'Digit2' });
     await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
+  });
+
+  it('Unknown stays on the word with the setting, as a correction (owner, 2026-12-01)', async () => {
+    moveAfterMark.value = true;
+    open();
+    press({ key: '1', code: 'Digit1' });
+    expect(mocked.setLevel).toHaveBeenLastCalledWith(pressed, 0);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(defineWord).not.toHaveBeenCalledWith(next);
   });
 
   it('Space gives the last level again and moves on', async () => {

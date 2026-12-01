@@ -17,14 +17,12 @@ import { isVocabularySpan } from '../reader/highlighter';
 import { closePopup, firstPiece, openSentence, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { blockOf, textRuns } from '../text/blocks';
-import type { Level } from '../types';
+import { UNKNOWN, type Level } from '../types';
 import { defineWord, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
 import { addName, removeName, storedName } from './corrections';
 import { sentenceAround } from './sentence';
-import { definition, language, showNotice } from './state';
+import { definition, language, levels, showNotice } from './state';
 import { undoInPopup } from './popup-undo';
-import { chooseInRow } from './unknown-choice';
-import { vocabulary } from '../vocab/vocabulary';
 import { readStored, writeStored } from '../storage';
 
 /** Stored as 'on' when the mode also stops on known words. */
@@ -185,17 +183,15 @@ async function cross(from: HTMLElement, dir: 1 | -1): Promise<void> {
 }
 
 /**
- * Mark the word in focus with the option at place `place` (1 for the first)
- * of the level row, as a tap on it would (unknown-choice.ts). It stays on the
- * word, unless `move` or the "move on after marking" setting says to go on to
- * the next word; a key that clears the level stays. A name or a grammar word
- * has no level: the key does nothing.
+ * Mark the word in focus with the level at place `place` (1 for the first) of
+ * the reader's levels. It stays on the word, unless `move` or the "move on
+ * after marking" setting says to go on to the next word; Unknown, which puts
+ * a word back as it was, always stays. A name or a grammar word has no level:
+ * the key does nothing.
  */
 export function markFocused(place: number, move = false): void {
-  const word = focusedWord();
-  const current = word?.dataset.word ? vocabulary.level(language.value, word.dataset.word) : null;
-  const chosen = chooseInRow(current, place);
-  if (chosen) markWith(chosen.level, (move || moveAfterMark.value) && !chosen.cleared);
+  const level = levels.value[place - 1];
+  if (level) markWith(level.id, (move || moveAfterMark.value) && level.id !== UNKNOWN);
 }
 
 /** Give the focused word the level given last again, and move on. */

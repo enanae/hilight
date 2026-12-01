@@ -1866,11 +1866,6 @@ kbd,
   background-color: var(--border-control);
   overflow: hidden;
 }
-/* Without an Unknown button (unknown-choice.ts) a row can have one or two options. */
-.status-choice-1 {
-  grid-template-columns: minmax(0, 1fr);
-}
-.status-choice-2,
 .status-choice-4 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
