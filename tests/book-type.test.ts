@@ -111,16 +111,32 @@ describe('the switch "Underline unknown words", now the Unknown level having no 
 });
 
 describe('the toolbar position', () => {
-  it('is at the top for a new reader, and at the bottom once stored so', async () => {
+  it('is at the bottom for a new reader (launch plan A5), and a stored choice is kept', async () => {
     let state = await freshState();
+    expect(state.toolbarBottom.value).toBe(true);
+    state.toolbarBottom.value = false;
+    expect(localStorage.getItem('hilight-toolbar-bottom')).toBe('off');
+    state = await freshState();
     expect(state.toolbarBottom.value).toBe(false);
-    state.toolbarBottom.value = true;
-    expect(localStorage.getItem('hilight-toolbar-bottom')).toBe('on');
+    localStorage.setItem('hilight-toolbar-bottom', 'on');
     state = await freshState();
     expect(state.toolbarBottom.value).toBe(true);
-    localStorage.setItem('hilight-toolbar-bottom', 'sideways');
-    state = await freshState();
-    expect(state.toolbarBottom.value).toBe(false);
+  });
+});
+
+describe('going to the next word after marking', () => {
+  async function freshWordMode() {
+    vi.resetModules();
+    return import('../src/app/word-mode');
+  }
+
+  it('is on for a new reader (launch plan A5), and a stored choice is kept', async () => {
+    let mode = await freshWordMode();
+    expect(mode.moveAfterMark.value).toBe(true);
+    mode.moveAfterMark.value = false;
+    expect(localStorage.getItem(mode.MOVE_AFTER_MARK_KEY)).toBe('off');
+    mode = await freshWordMode();
+    expect(mode.moveAfterMark.value).toBe(false);
   });
 });
 

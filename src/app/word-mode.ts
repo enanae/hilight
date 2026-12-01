@@ -37,8 +37,11 @@ export const MOVE_AFTER_MARK_KEY = 'hilight-word-mode-move-on';
 
 /** The mode stops on every word, known ones too; off: only on words not known. */
 export const stopAtKnown = signal(readStored(STOP_AT_KNOWN_KEY) === 'on');
-/** Marking a word (a digit, a level button in the popup) moves on to the next word. */
-export const moveAfterMark = signal(readStored(MOVE_AFTER_MARK_KEY) === 'on');
+/**
+ * Marking a word (a digit, a level button in the popup) moves on to the next word.
+ * On for a new reader (launch plan A5); a reader who has used the app has 'off' or 'on' stored and keeps it.
+ */
+export const moveAfterMark = signal(readStored(MOVE_AFTER_MARK_KEY) !== 'off');
 effect(() => void writeStored(STOP_AT_KNOWN_KEY, stopAtKnown.value ? 'on' : 'off'));
 effect(() => void writeStored(MOVE_AFTER_MARK_KEY, moveAfterMark.value ? 'on' : 'off'));
 
