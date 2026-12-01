@@ -14,15 +14,16 @@ const WORKER_SOURCE = 'src/service-worker.js';
 const WORKER_FILE = 'sw.js';
 
 /**
- * The files the worker stores at install, sorted: the page, scripts and
- * styles, and from `public/` the manifest and icons. Not the analyser WASM
+ * The files the worker stores at install, sorted: the page, scripts,
+ * styles and the book font (about 0.8 MB, so books look the same offline),
+ * and from `public/` the manifest and icons. Not the analyser WASM
  * files (12 to 38 MB, optional, stored by the page itself), not the tables of
  * word forms in public/forms/ (about 1 MB per language, fetched and kept by
  * the page, see src/forms/download.ts), not source maps, not the test epub,
  * not the worker itself.
  */
 export function precacheFiles(bundleFiles: string[], publicFiles: string[] = []): string[] {
-  const shell = bundleFiles.filter((name) => /\.(html|js|css)$/.test(name) && name !== WORKER_FILE);
+  const shell = bundleFiles.filter((name) => /\.(html|js|css|woff2)$/.test(name) && name !== WORKER_FILE);
   const extras = publicFiles.filter((name) => /\.(webmanifest|svg|png|ico)$/.test(name));
   return [...new Set([...shell, ...extras])].sort();
 }

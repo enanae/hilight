@@ -13,6 +13,7 @@ const BUNDLE = [
   'assets/lindera_wasm-DU1C-sTF.js',
   'assets/lindera_wasm_bg-DuaLSbjx.wasm',
   'assets/lindera_wasm_bg-AinV4Vn5.wasm',
+  'assets/literata-latin-opsz-normal-B1x2y3z4.woff2',
   'sw.js',
 ];
 
@@ -23,13 +24,14 @@ describe('precacheFiles', () => {
     expect(files.filter((file) => file.startsWith('forms'))).toEqual([]);
   });
 
-  it('keeps the page, scripts, styles, manifest and icons, sorted', () => {
+  it('keeps the page, scripts, styles, book font, manifest and icons, sorted', () => {
     expect(precacheFiles(BUNDLE, ['icon.svg', 'icon-192.png', 'manifest.webmanifest', 'test-multilingual.epub'])).toEqual([
       'assets/chinese-DsrTfHeL.js',
       'assets/hanzi-table-DW2FjtyC.js',
       'assets/index-65WrYAUN.css',
       'assets/index-CFQ0Zgb8.js',
       'assets/lindera_wasm-DU1C-sTF.js',
+      'assets/literata-latin-opsz-normal-B1x2y3z4.woff2',
       'icon-192.png',
       'icon.svg',
       'index.html',

@@ -2,6 +2,7 @@ import { Fragment } from 'preact';
 import { useState } from 'preact/hooks';
 import { isDefaultLevels, STYLE_WORDS, readerLevels, type LevelConfig } from '../../levels/config';
 import { KNOWN, UNKNOWN, type Level } from '../../types';
+import { FEEDBACK_URL } from '../feedback';
 import { levels, modal, openVocabulary } from '../state';
 import { LevelMark, levelWord } from './LevelMark';
 
@@ -84,6 +85,16 @@ export function UploadArea({ hidden, onBrowse }: { hidden: boolean; onBrowse(): 
           <button type="button" class="upload-link" onClick={() => (modal.value = 'practice')}>
             Practice
           </button>
+        </p>
+        {/* What the app sends, and where to write. Placeholder text, for the writer's review. */}
+        <p class="upload-links">
+          <button type="button" class="upload-link" onClick={() => (modal.value = 'privacy')}>
+            What HiLight sends
+          </button>
+          <span aria-hidden="true"> · </span>
+          <a class="upload-link" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">
+            Send feedback
+          </a>
         </p>
       </div>
     </div>

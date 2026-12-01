@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { peekDefinition } from '../../dictionary/definition-memory';
 import { startFetchAhead } from '../../dictionary/fetch-ahead-page';
 import { onNetworkChange } from '../../dictionary/network';
-import { partOfSpeechLabel } from '../../dictionary/wiktionary';
+import { getDictionarySetting } from '../../dictionary/settings';
+import { partOfSpeechLabel, wiktionaryPageUrl } from '../../dictionary/wiktionary';
 import { UNKNOWN, type Definition, type DictionaryEntry, type LookupResult } from '../../types';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
@@ -1421,7 +1422,23 @@ function Result(props: {
         </div>
       )}
       {forms.length > 0 && <Forms key={entry.word} forms={forms} onResize={onResize} />}
+      {getDictionarySetting(language.value) === null && <WiktionaryCredit word={entry.word} />}
     </>
+  );
+}
+
+/**
+ * Where the definitions come from, with a link to the full entry: the credit
+ * Wiktionary's licence (CC BY-SA 4.0) asks for, next to the text it covers.
+ */
+function WiktionaryCredit({ word }: { word: string }) {
+  return (
+    <div class="hl-popup-credit">
+      From{' '}
+      <a href={wiktionaryPageUrl(word, language.value)} target="_blank" rel="noopener noreferrer">
+        Wiktionary
+      </a>
+    </div>
   );
 }
 

@@ -11,7 +11,7 @@ Free, open-source epub vocabulary builder. Open an epub, and every word is highl
 - **Reference pane**: open a second epub or a PDF beside the book.
 - **Many languages**: a separate vocabulary for each of 21 languages. The language is taken from the book's metadata when it names one.
 - **Works offline** once opened, and can be added to a phone's home screen.
-- **No server, no account**: your vocabulary stays in your browser (IndexedDB). Looking up a word, and grouping saved words by dictionary form, sends those words to the dictionary service; the page loads its font from Google Fonts.
+- **No server, no account**: your vocabulary stays in your browser (IndexedDB). Looking up a word, and grouping saved words by dictionary form, sends those words to the dictionary service (Wiktionary, unless you set your own). The font comes with the app. The app explains this in plain words under "What HiLight sends" on the start screen, in Help and in Settings.
 - **GitHub Pages ready**: deploy for free as a static site.
 
 ## Quick start

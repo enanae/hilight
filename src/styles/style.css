@@ -2076,6 +2076,42 @@ kbd,
   margin-top: var(--space-2);
 }
 
+.help-credits a {
+  color: inherit;
+}
+
+/* What the app sends (PrivacyModal): Help's measure and headings, the text in the text colour (it is the content,
+   not a hint), links in the accent; one term per line, its explanation under it. */
+.privacy-content {
+  max-width: 37.5rem;
+}
+.privacy-content .modal-body p,
+.privacy-list dd {
+  color: var(--text);
+}
+.privacy-content .modal-body p {
+  margin: 0;
+}
+.privacy-content h3 {
+  margin: var(--space-8) 0 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.privacy-list {
+  margin: 0 0 var(--space-8);
+}
+.privacy-content a {
+  color: var(--accent);
+}
+.privacy-list dt {
+  margin-top: var(--space-4);
+  font-weight: 600;
+}
+.privacy-list dd {
+  margin: var(--space-1) 0 0;
+}
+
 /* The word-data question: one short sentence, the figures on a muted line under it. */
 .modal-body .question-main {
   font-size: var(--text-base);
@@ -2640,6 +2676,16 @@ kbd,
 .hl-popup-source {
   margin: 0 0 var(--space-2);
   font-size: var(--text-sm);
+}
+/* Where the definitions come from, under them: quiet, small, the link plain. */
+.hl-popup-credit {
+  margin-top: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.hl-popup-credit a {
+  color: inherit;
+  text-underline-offset: 3px;
 }
 .hl-popup-source + .hl-popup-defs {
   margin-bottom: var(--space-5);
