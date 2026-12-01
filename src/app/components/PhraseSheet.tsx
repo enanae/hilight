@@ -27,7 +27,6 @@ import { sentenceAround } from '../sentence';
 import { language, levels } from '../state';
 import { offerUndo } from '../popup-undo';
 import { phraseLevelChooser } from '../popup-keys';
-import { chooseInRow } from '../unknown-choice';
 import type { Level } from '../../types';
 import { LevelMark, levelWord } from './LevelMark';
 import { Icon } from './Icon';
@@ -313,11 +312,8 @@ function PhraseStatus({ phrase, translation, aside, onResize }: { phrase: Phrase
     offerUndo(`Phrase saved as ${name}`, () => (before ? phraseStore.put(before) : phraseStore.remove(lang, id)), { lineOnly: true });
   }
 
-  // The number keys choose in the level row here as in a word's popup (popup-keys.ts).
-  phraseLevelChooser.current = (place) => {
-    const chosen = chooseInRow(current?.level ?? UNKNOWN, place);
-    if (chosen) void choose(chosen.level);
-  };
+  // The number keys choose a level here as in a word's popup (popup-keys.ts).
+  phraseLevelChooser.current = (level) => void choose(level);
 
   // Not saved yet: a level other than Unknown saves it at that level.
   return <StatusChoice class="hl-popup-status" label="Phrase status" current={current?.level ?? UNKNOWN} keys onChoose={(level) => void choose(level)} />;

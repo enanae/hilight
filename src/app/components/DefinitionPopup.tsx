@@ -5,7 +5,7 @@ import { peekDefinition } from '../../dictionary/definition-memory';
 import { startFetchAhead } from '../../dictionary/fetch-ahead-page';
 import { onNetworkChange } from '../../dictionary/network';
 import { partOfSpeechLabel } from '../../dictionary/wiktionary';
-import type { Definition, DictionaryEntry, LookupResult } from '../../types';
+import { UNKNOWN, type Definition, type DictionaryEntry, type LookupResult } from '../../types';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { entryForms, forms } from '../../phrases/forms';
@@ -1124,8 +1124,8 @@ function WordControls({ word, entry }: { word: string; entry: DictionaryEntry | 
           label="Word status"
           keys
           current={vocabulary.level(language.value, word)}
-          // A tap that clears the level is a correction: the popup stays on the word.
-          onChoose={(level, cleared) => markWith(level, moveAfterMark.value && !cleared)}
+          // Unknown puts a word back as it was, a correction: the popup stays on it.
+          onChoose={(level) => markWith(level, moveAfterMark.value && level !== UNKNOWN)}
         />
       )}
       <WordMoves />

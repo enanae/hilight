@@ -24,9 +24,6 @@ import { formatCount } from '../format';
 import { fontSample, language, levels, theme } from '../state';
 import { addReaderLevel, removeReaderLevel, wordsAtLevel } from '../word-levels';
 import { LevelMark } from './LevelMark';
-import { SegmentedChoice } from './ThemeChoice';
-import { unknownChoice } from '../unknown-choice';
-import type { UnknownChoice } from '../../levels/unknown-choice';
 
 const COLOUR_NAMES: Record<CuratedColour, string> = {
   violet: 'Violet',
@@ -110,27 +107,7 @@ export function WordLevelSettings() {
         </button>
       </div>
       {middle >= MAX_READER_LEVELS && <p class="setting-hint">You can have up to {MAX_READER_LEVELS} levels between Unknown and Known.</p>}
-      <UnknownChoiceSetting />
     </section>
-  );
-}
-
-const UNKNOWN_CHOICE_OPTIONS: { value: UnknownChoice; label: string }[] = [
-  { value: 'button', label: 'Unknown button' },
-  { value: 'again', label: 'Tap level again' },
-];
-
-/** How a word or phrase gets back to unknown in its level row (unknown-choice.ts), a trial of two ways. Placeholder text, for the writer. */
-function UnknownChoiceSetting() {
-  return (
-    <SegmentedChoice
-      label="Back to unknown"
-      options={UNKNOWN_CHOICE_OPTIONS}
-      value={unknownChoice.value}
-      onChange={(value) => (unknownChoice.value = value)}
-      stacked
-      hint="Unknown button: the levels of a word or phrase include Unknown. Tap level again: no Unknown button; tap the level that is pressed to make it unknown again."
-    />
   );
 }
 
