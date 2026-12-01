@@ -23,6 +23,8 @@
 export const RING_INNER_PX = 30;
 /** The outer edge of a whole ring, and of a half with up to three levels: lifting beyond it chooses nothing. */
 export const RING_OUTER_PX = 112;
+/** The least width a half gives a label: "Unknown" whole at the smaller size five or six levels use. */
+export const HALF_LABEL_MIN_PX = 64;
 /** The gap between the held word's edge and the flat side of a half. */
 export const RING_WORD_GAP_PX = 4;
 /** The least space kept between the ring and the edge of the reading area. */
@@ -137,12 +139,14 @@ export function sectorPath(i: number, count: number, { inner = RING_INNER_PX, ou
 
 /**
  * The widest a sector's label can be: the chord of the sector where the
- * label sits (labelPoint), at most 104 px.
+ * label sits (labelPoint), at most 104 px; in a half at least HALF_LABEL_MIN_PX.
  */
 export function labelWidth(count: number, shape: RingShape = 'full', { outer = RING_OUTER_PX } = {}): number {
   const at = labelPoint(0, count, { shape, outer });
   const halfAngle = (Math.min(sectorWidth(Math.max(count, 2), shape), 180) / 2) * (Math.PI / 180);
-  return Math.min(104, Math.floor(2 * Math.hypot(at.x, at.y) * Math.sin(halfAngle)));
+  const chord = Math.floor(2 * Math.hypot(at.x, at.y) * Math.sin(halfAngle));
+  // A half's narrowest sectors still take a short name whole, just over their hairlines, rather than break it.
+  return Math.min(104, shape === 'full' ? chord : Math.max(HALF_LABEL_MIN_PX, chord));
 }
 
 /** Where a sector's label is centred, from the ring's centre: halfway across the band, a little outward with few sectors. */
