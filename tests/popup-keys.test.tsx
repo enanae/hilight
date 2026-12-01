@@ -279,6 +279,51 @@ describe('moving in the word-by-word mode', () => {
     expect(definition.value).not.toBeNull();
   });
 
+  it('goes back with Previous to the word just left, whatever its level, though Next passed over known words (E10)', () => {
+    const casa = pressed;
+    const after = wordSpan('tarde');
+    open();
+    // Next passes over a known word: the reader finds "tarde", beyond it.
+    mocked.wordBeside.mockReturnValue({ span: after, onScreen: true });
+    press({ key: 'n', code: 'KeyN' });
+    expect(defineWord).toHaveBeenLastCalledWith(after);
+    pressed = after;
+    mocked.wordBeside.mockClear();
+    press({ key: 'p', code: 'KeyP' });
+    expect(defineWord).toHaveBeenLastCalledWith(casa);
+    expect(mocked.wordBeside).not.toHaveBeenCalled();
+  });
+
+  it('walks back several steps, and steps back along the text once the trail runs out', () => {
+    const casa = pressed;
+    const third = wordSpan('tarde');
+    open();
+    press({ key: 'n', code: 'KeyN' });
+    pressed = next;
+    mocked.wordBeside.mockReturnValue({ span: third, onScreen: true });
+    press({ key: 'n', code: 'KeyN' });
+    pressed = third;
+    press({ key: 'p', code: 'KeyP' });
+    expect(defineWord).toHaveBeenLastCalledWith(next);
+    pressed = next;
+    press({ key: 'p', code: 'KeyP' });
+    expect(defineWord).toHaveBeenLastCalledWith(casa);
+    pressed = casa;
+    mocked.wordBeside.mockClear();
+    press({ key: 'p', code: 'KeyP' });
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(casa, -1, false);
+  });
+
+  it('forgets the way back when a word is opened another way, as by a tap', () => {
+    const elsewhere = wordSpan('luna');
+    open();
+    press({ key: 'n', code: 'KeyN' });
+    pressed = elsewhere;
+    mocked.wordBeside.mockClear();
+    press({ key: 'p', code: 'KeyP' });
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(elsewhere, -1, false);
+  });
+
   it('mirrors left and right in right-to-left text; in vertical text goes along the column with down and up, and between columns with left and right', () => {
     mocked.rtl.value = true;
     open();
