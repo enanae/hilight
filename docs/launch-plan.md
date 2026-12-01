@@ -54,11 +54,11 @@ These come first because much of the work below waits on them. Each one is a cho
 
 | # | Question | What waits on it | Priority |
 |---|---|---|---|
-| A1 | The main button: an ink-dark fill, or the violet it has now? **Decided 2026-12-01: ink-dark.** The owner also floated letting readers pick the accent colour; recorded under "After launch" below | The menus and panels alignment (B1), about 23 points | Done |
+| A1 | The main button: an ink-dark fill, or the violet it has now? **Decided 2026-12-01: ink-dark.** The owner also wants readers to choose the accent colour themselves: see A3 and B9 | The menus and panels alignment (B1), about 23 points | Done |
 | A2 | Panels and dialogs: on the page's own warm background, or on white as now? **Decided 2026-12-01: neither.** Panels stand out a little from the page but are not full white, as sepia already does (panel `#f9f3e3` on page `#f4ecd8`). Light and dark look bland today because their panel is almost the page colour (`#ffffff` on `#fbfaf7`, `#1a1a1e` on `#141416`). Shades chosen the same day from drawn options (https://claude.ai/artifact/Xhgrp5WizyKZ8uBWZbPscG): option A in both, light `#f3f0e9` (a warm grey one step darker than the page) and dark `#232327` (a neutral step lighter). Today `--surface` also colours the bars, so B1's token story decides whether bars take the new shade or keep their own | B1 | Done |
-| A3 | Keep the violet accent, or move to ink blue? (design-trends proposal 12, rated optional) | B1, the icon, the manifest colours | Should |
+| A3 | Keep the violet accent, or move to ink blue? **Decided 2026-12-01: ink blue** as the default accent, and readers can choose another accent in Settings (B9). The main button stays ink-dark (A1) | B1, B9, the icon, the manifest colours | Done |
 | A4 | The name of "Review". All five simulated readers took it for practice. **Decided 2026-12-01: "Word by word"** (plain, literal, cannot be mistaken for practice; reads in Help as "Go word by word") | C1 | Done |
-| A5 | Defaults on a phone: "Go to the next word after marking" and "Toolbar at the bottom" (both off now; a one-thumb reader needs both). And: should a book that declares vertical text open vertical? | D3 | Should |
+| A5 | Defaults on a phone: "Go to the next word after marking" and "Toolbar at the bottom". **Decided 2026-12-01: both on by default.** Still open, smaller: should a book that declares vertical text open vertical? | D3 | Done |
 | A6 | The start screen: what it says and shows. **Decided 2026-12-01**, four parts: (1) introduce the idea; (2) say plainly what inspired it (Vocab Tracker and LingQ); (3) suggest a starter book in the reader's language that opens directly, plus a link to a free epub library; (4) something for returning readers, such as practice that is due and a choice between recent books. Built as D1 and D6 | D1, D6, C1 | Done |
 | A7 | The name: "HiLight" in the app, "hilight" in the README and repository. **Decided 2026-12-01: "HiLight"** everywhere readers see it (the repository and site address stay `hilight`). Still to do: a quick check that no other language app uses the name (H5) | C1, H5 | Done |
 | A8 | The phrase sheet still holds many controls. Look at it together once | B5 | Should |
@@ -75,6 +75,7 @@ These come first because much of the work below waits on them. Each one is a cho
 | B6 | The dotted line under a partly matched phrase is faint at desktop size | report, V.1 to V.4 | 1 | Can wait |
 | B7 | A saved note sits one scroll below the visible part of the popup | report, 2026-12-01 | 1 | Can wait |
 | B8 | Remove the dead `data-unknown='hide'` rules in `book-words.css` | report | 1 | Can wait |
+| B9 | **The reader chooses the accent colour** in Settings (owner, 2026-12-01), from a short list of accents, ink blue first. Each accent is checked for contrast in light, dark and sepia, and against the reader's word-level colours so that the accent never looks like a level. Built after B1 has settled where the accent appears, since B1 reduces its uses from nine meanings to a few | A3 | 3 | Must |
 
 ### C. Words, tone and brand
 
@@ -94,7 +95,7 @@ What a first-time reader gets today: the start screen and one hint line above th
 | D1 | The start screen rebuilt in the four parts of A6: the idea in two sentences with the example line; where it comes from; "Start with this book" for the chosen language, with the free epub library beside it; and for returning readers, practice due now and the recent books (D6). The language is asked once ("Which language are you learning?"), guessed from the browser's language until then. Open: where the starter books come from. Bundled public-domain epubs open at once and offline but add size to the site (roughly 0.2 to 1 MB per language); a link to Project Gutenberg's file needs no hosting but is a download the reader then opens, since the app cannot fetch another site's file directly. **Decided 2026-12-01: bundle them.** | `test-round-3.md` 6.5, reader B, A6 | 3 | Must |
 | D6 | Recent books: the app keeps one book today (only the last opened, with its place). Keep the last few books, each with its own reading place, language and cover, listed on the start screen to reopen with one tap, with a way to remove one. This was story 5.1 of `test-round-3.md` and was never built; it also fixes finding B2 there (places lost when switching books). Storage: books are kept in the browser, so the list needs a limit and a clear message when storage is short | `test-round-3.md` 5.1 and B2, A6 | 5 | Must |
 | D2 | First-run teaching of the four gestures, on the page, one at a time as the reader reaches them (tap, then hold, then slide, then hold-and-slide), each shown once and dismissed by doing it. No slideshow before reading | U1 findings 2 and 1 (readers B, C) | 3 | Must |
-| D3 | Phone defaults from A5 applied for new readers only | U1 finding 10 | 1 | Should |
+| D3 | The defaults from A5 ("Go to the next word after marking" and "Toolbar at the bottom" on) applied for new readers; readers who already changed either keep their choice | U1 finding 10, A5 | 1 | Must |
 | D4 | Empty states say what to do: vocabulary panel with no words, practice with nothing due, a language with no saved words | | 1 | Should |
 | D5 | The first backup reminder is shown early enough to matter (see E1) | `backup-reminder.ts` | 1 | Must |
 
@@ -156,14 +157,13 @@ These are the first entries for the "In the pipeline" page (H7). None of them is
 | **Export to Anki** (owner, 2026-12-01): saved words and phrases as an Anki deck. State on the page: far down the line | Lower priority than practice inside HiLight; the app has no export to Anki today |
 | **Seeing verb tenses** (owner, 2026-12-01): a clearer picture of a verb's forms and which tense a printed form is | The form tables (sprint F2) already know which dictionary form a printed form belongs to, but not its tense; that needs the tables to keep grammatical labels |
 | **Vocabulary per book as well as per language** (owner, 2026-12-01): today every book in a language shares one vocabulary. Open question: the owner does not expect anyone to want to start from scratch per book, so which reader would want something in between? Candidate stories to test: a reader who wants to see which words *this* book taught them; a reader who wants practice limited to one book's words; a reader studying a specialist book whose terms they do not want mixed into general practice | Needs those user stories settled first; a filter by book may cover most of them without a second vocabulary |
-| The reader chooses the accent colour in Settings (owner's idea, 2026-12-01) | Readers already choose a colour per word level, so an accent picker needs rules for clashes with those; each accent has to pass contrast in all three schemes; and B1 first reduces where the accent is used (today it carries nine meanings). Easier to add once B1 has settled where the accent appears |
 
 ### Totals
 
 | Priority | Items | Points, roughly |
 |---|---|---|
-| Must | 27 (5 of them decisions) | about 67 |
-| Should | 21 (3 of them decisions) | about 31 |
+| Must | 29 (5 of them decisions) | about 71 |
+| Should | 19 (3 of them decisions) | about 30 |
 | Can wait | 5 | about 9 |
 
 Of the Must points, 24 are B1, the menus and panels alignment. Every other item is three points or less.
