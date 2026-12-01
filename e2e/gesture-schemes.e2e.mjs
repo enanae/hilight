@@ -89,7 +89,7 @@ export async function phoneMixedTapGivesTheMeaning(ctx) {
 
 export async function phoneHoldMenuSlideUpChoosesALevel(ctx) {
   const page = await openBook(ctx, 'hold-menu');
-  const casa = await page.wordRect('casa', 0, { scroll: true });
+  const casa = await page.wordRect('casa', 1, { scroll: true });
   await page.touch('touchStart', [casa]);
   await sleep(650);
   assert.ok(await ringShown(page), 'the menu is open while the finger is still down');
