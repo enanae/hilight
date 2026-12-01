@@ -1,13 +1,17 @@
 import { displayLevel } from '../../levels/config';
-import type { StripLayout } from '../../levels/strip';
+import { cellPlace, type StripLayout } from '../../levels/strip';
 import { levelRing } from '../level-ring';
 import { levels } from '../state';
 import { LevelMark } from './LevelMark';
 
+/** The grid the cells lie on: six columns, so that a row of one, two or three cells each spans a whole share (style.css). */
+const GRID_COLUMNS = 6;
+
 /**
  * The menu of levels beside a held word (level-ring.ts): one bar of cells,
  * like the phone's own edit menu, above the word (right of it in vertical
- * text), with a small point toward the word. It is drawn as the app's other
+ * text), with a small point toward the word. The cells lie as the level row
+ * in the word's sheet lays its options (levels/strip.ts), so none is empty. It is drawn as the app's other
  * floating panels are: the panel's colour, one hairline round it and between
  * the cells, and the shadow. The cell under the finger is filled with the
  * main button's ink; the word's current level has the pressed shade of the
@@ -32,12 +36,12 @@ export function LevelRing() {
       style={{ left: `${box.left}px`, top: `${box.top}px`, width: `${box.right - box.left}px`, height: `${box.bottom - box.top}px` }}
     >
       <span class="level-ring-pointer" style={pointerStyle(layout)} />
-      <div class="level-ring-cells" style={{ gridTemplateColumns: `repeat(${layout.columns}, 1fr)` }}>
+      <div class="level-ring-cells">
         {config.slice(0, count).map((level, i) => {
           const chosen = ring.hover === i;
-          const classes = ['level-ring-label', level.id === current ? 'current' : '', chosen ? 'hover' : '', ...edges(layout, i)].filter(Boolean).join(' ');
+          const classes = ['level-ring-label', level.id === current ? 'current' : '', chosen ? 'hover' : ''].filter(Boolean).join(' ');
           return (
-            <span key={level.id} class={classes}>
+            <span key={level.id} class={classes} style={{ gridColumn: `span ${GRID_COLUMNS / cellPlace(layout.rows, i).cells}` }}>
               <span class="level-ring-name">{chosen ? level.name : <LevelMark level={level.id}>{level.name}</LevelMark>}</span>
             </span>
           );
@@ -45,11 +49,6 @@ export function LevelRing() {
       </div>
     </div>
   );
-}
-
-/** Which hairlines a cell draws: one on its left after the first column, one on top after the first row. */
-function edges(layout: StripLayout, index: number): string[] {
-  return [index % layout.columns > 0 ? 'after-column' : '', index >= layout.columns ? 'after-row' : ''];
 }
 
 /** The small point toward the word, where it meets the bar's edge, from the bar's top left. */
