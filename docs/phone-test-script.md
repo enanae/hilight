@@ -39,7 +39,7 @@ About 15 minutes on a real iPhone in Safari (launch plan item G1, story U3.3 in 
 
 | # | Do | What should happen | What happened |
 |---|---|---|---|
-| 4.1 | Open a word's definition → ⋯ → add a note, type a sentence | The note field and its buttons stay visible above the keyboard; typing does not trigger shortcuts | |
+| 4.1 | Open a word's definition, scroll down to "Add a note", type a sentence | The note field and its buttons stay visible above the keyboard; typing does not trigger shortcuts | |
 | 4.2 | Save the note, close the sheet | The note shows next time you open the word | |
 | 4.3 | ⋯ → Fix this word, type in the dictionary-form field | The field is not hidden by the keyboard | |
 
