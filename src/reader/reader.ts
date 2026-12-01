@@ -34,6 +34,8 @@ export interface ReaderOptions {
   onSelect?: WordGestureHandlers['onSelect'];
   onSelectCancel?: WordGestureHandlers['onSelectCancel'];
   onExtend?: WordGestureHandlers['onExtend'];
+  /** A finger tap just beside a word (see WordGestureHandlers): returns whether it was taken. */
+  onTapNear?: WordGestureHandlers['onTapNear'];
   /** The reader's setting to show books that ask for vertical text that way; the reader follows it (see setVerticalText). */
   verticalText?: ReadonlySignal<boolean>;
   /** A tap on a word, before the reader changes its level: returns true when it took the tap (the word-by-word mode moves there). */
@@ -192,7 +194,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, verticalText: verticalSetting, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame, chunks }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalText: verticalSetting, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame, chunks }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -902,6 +904,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         ...(onSelect && { onSelect }),
         ...(onSelectCancel && { onSelectCancel }),
         ...(onExtend && { onExtend }),
+        ...(onTapNear && { onTapNear }),
         ...(onRingStart && { onRingStart: (span: HTMLElement, x: number, y: number) => isVocabularySpan(span) && onRingStart(span, x, y) }),
         ...(onRingMove && { onRingMove }),
         ...(onRingEnd && { onRingEnd }),

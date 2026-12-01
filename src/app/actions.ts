@@ -74,6 +74,14 @@ export const reader = createReader({
   onExtend: (span) => extendSelection(span),
   verticalText: computed(() => verticalText.value === 'book'),
   // In the word-by-word mode (a definition or a phrase's sheet open), a tap on a word moves the mode there.
+  // A finger tap just beside a word opens it where a tap only shows the meaning; elsewhere it would change a word not touched.
+  onTapNear: (span) => {
+    if (!tapGivesMeaning(gestureScheme.value)) return false;
+    if (closeLightSurfaces()) return true;
+    closePhrase();
+    showMeaning(span);
+    return true;
+  },
   onTapWord: (span) => {
     // A tap on the page while the More menu or the Text sheet is open only closes it.
     if (closeLightSurfaces()) return true;
