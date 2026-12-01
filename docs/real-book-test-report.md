@@ -2129,7 +2129,7 @@ Seven screenshots from iPhone Safari with a five-level setup, and three statemen
 |---|---|---|
 | 1 | A tap that changes a word's level raises a notice ("cuentas: Familiar · Undo · ×") over the last lines of text | Remove (it was added in the fix round from the test readers; the owner does not want it) |
 | 2 | Writing a note: with the keyboard up the sheet sits at the top of the screen, the note field is cut off by the level row after a few pixels, the close button lies on the field, and the page shows through below | Defect |
-| 3 | The word popup: the last line of the definition and "Status of pequeño, shared by its forms" lie on top of each other | Defect: the state line overlaps the scrolling part's last line |
+| 3 | The word popup shows "Status of pequeño, shared by its forms" under a definition whose heading already says pequeño | Remove the line: the owner says it tells nothing the popup does not already show. ("Status follows", the choice between two base words, stays where there is a real choice.) I first read this screenshot as two lines overlapping; the owner corrected that |
 | 4 | The phrase sheet, saved phrase: the list of words is cut to a sliver ("· · ,") above "Phrase saved as Learning"; with five levels the level row takes two rows and little is left | Defect: the scrolling part can shrink to a few pixels |
 | 5 | The phrase sheet, new phrase: header, the row "+ − Start … End − +", a sliver of the translation, "Like your phrase: …", "Same expression / Not the same", "Save phrase", two rows of levels | Too much at once; the translation, the thing asked for, is the part cut off |
 | 6 | The phrase sheet has no Previous and Next | Missing |
