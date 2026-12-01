@@ -242,7 +242,9 @@ async function main() {
       /** A new tab with fresh storage for the app's origin. */
       /** `formTables`: 'none' (public/forms/ answers 404; the default, or HILIGHT_E2E_FORMS), 'small' (e2e-forms/) or 'real'. */
       // firstVisit: the first visit's hint (src/app/first-hint.ts) may show; otherwise it is taken as seen, so that it takes no room from the text.
-      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false } = {}) {
+      // newReaderDefaults: "Toolbar at the bottom" and "Go to the next word after marking" start on, as for a new reader (launch plan A5);
+      // otherwise both start off, as the tests were written for.
+      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = false } = {}) {
         const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank' });
         const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
         const page = new Page(connection, { targetId, sessionId, mobile, width, height, origin: server.origin, fixtures, formTables });
@@ -251,6 +253,11 @@ async function main() {
         if (!firstVisit) {
           await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
             source: `try { if (localStorage.getItem('hilight-first-hint') === null) localStorage.setItem('hilight-first-hint', 'seen'); } catch {}`,
+          });
+        }
+        if (!newReaderDefaults) {
+          await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+            source: `try { for (const key of ['hilight-toolbar-bottom', 'hilight-word-mode-move-on']) if (localStorage.getItem(key) === null) localStorage.setItem(key, 'off'); } catch {}`,
           });
         }
         await page.clearStorage();
