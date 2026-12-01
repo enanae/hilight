@@ -198,6 +198,35 @@ function isTextEntry(target: EventTarget | null): boolean {
   return ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable;
 }
 
+/** The field of a view for writing (a note, "Fix this word") open in the popup, if one is. */
+function openWritingField(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('.hl-popup textarea, .hl-popup input[type="text"], .hl-popup input[type="search"]');
+}
+
+/** A key that types a character: one character, with no Ctrl or Cmd held. */
+function typesCharacter(event: KeyboardEvent): boolean {
+  return [...event.key].length === 1 && !event.ctrlKey && !event.metaKey;
+}
+
+/**
+ * A key pressed while a writing view is open but its field does not have focus
+ * (iOS does not always give it focus, and a hardware keyboard then types onto
+ * the page). It must never reach the reader: a key that types a character
+ * from the page moves focus into the field, so that what follows is written
+ * there; Tab and Escape keep their usual meaning; Enter and Space on the
+ * view's own buttons press them; anything else does nothing.
+ * Returns whether the key was dealt with here.
+ */
+function keepKeyForWritingField(event: KeyboardEvent): boolean {
+  if (isTextEntry(event.target)) return false;
+  const field = openWritingField();
+  if (!field) return false;
+  if (event.key === 'Tab' || event.key === 'Escape') return false;
+  const onPopupControl = event.target instanceof Element && event.target.closest('.hl-popup') !== null;
+  if (typesCharacter(event) && !onPopupControl) field.focus({ preventScroll: true });
+  return true;
+}
+
 /** Keys a focused button or link uses itself: Tab moves focus on, Enter and Space press it. */
 const CONTROL_KEYS = new Set(['Tab', 'Enter', ' ']);
 
@@ -251,7 +280,8 @@ function tabInsidePopup(event: KeyboardEvent, popup: HTMLElement): void {
 }
 
 /**
- * Apply a key press, in order. While a word's definition is open (the
+ * Apply a key press, in order. While a view for writing is open in the popup,
+ * keys go to its field only (keepKeyForWritingField). While a word's definition is open (the
  * word-by-word mode), its keys (popup-keys.ts) come first, wherever focus is,
  * except in a text field. Inside the popup: Tab and Shift+Tab go round its
  * controls, Escape closes it, Enter and Space work its buttons, and keys typed
@@ -267,6 +297,7 @@ export function handleKeydown(event: KeyboardEvent): void {
   if (MODIFIERS.has(event.key)) return;
   // Held down, Escape would close one layer after another.
   if (event.key === 'Escape' && event.repeat) return;
+  if (keepKeyForWritingField(event)) return;
   const popup = event.target instanceof Element ? event.target.closest<HTMLElement>('.hl-popup') : null;
   if (popup) {
     if (isTextEntry(event.target)) clearPopupStep();

@@ -161,6 +161,39 @@ describe('a level digit in the word-by-word mode', () => {
     expect(definition.value).not.toBeNull();
   });
 
+  it('never passes keys to the reader while a note is being written, even with focus left on the page (E11)', () => {
+    const popup = open();
+    const field = document.createElement('textarea');
+    popup.append(field);
+    for (const [key, code] of [['2', 'Digit2'], ['n', 'KeyN'], ['s', 'KeyS'], ['ArrowRight', 'ArrowRight'], [' ', 'Space']]) {
+      press({ key, code });
+    }
+    expect(mocked.setLevel).not.toHaveBeenCalled();
+    expect(mocked.wordBeside).not.toHaveBeenCalled();
+    expect(shownPhrase()).toBeNull();
+    expect(definition.value).not.toBeNull();
+  });
+
+  it('moves focus into the open note field at the first typed letter, so that the rest is written there', () => {
+    const popup = open();
+    const field = document.createElement('textarea');
+    popup.append(field);
+    press({ key: 'ArrowDown', code: 'ArrowDown' });
+    expect(document.activeElement).not.toBe(field);
+    press({ key: 'h', code: 'KeyH' });
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("leaves Enter and Space to the writing view's own buttons", () => {
+    const popup = open();
+    popup.append(document.createElement('textarea'));
+    const save = Object.assign(document.createElement('button'), { textContent: 'Save' });
+    popup.append(save);
+    press({ key: ' ', code: 'Space' }, save);
+    expect(document.activeElement).not.toBe(popup.querySelector('textarea'));
+    expect(mocked.setLevel).not.toHaveBeenCalled();
+  });
+
   it('does nothing for a name or a grammar word, which have no status', () => {
     pressed.dataset.name = '';
     open();
