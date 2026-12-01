@@ -4,6 +4,8 @@
  * docs/phrase-selection-plan.md lists as one table:
  *
  * - tap or click: the word moves one level along (classifyGesture lists the timings);
+ * - a finger tap just beside a word (in the gap, or within 12 px): the nearest
+ *   word, where the app takes it (onTapNear); otherwise nothing;
  * - press held still for 500 ms, or right-click: the word's definition; a
  *   mouse or pen gets it at once, a finger when it lifts (at 500 ms the word
  *   gets its outline, so the reader sees the hold was taken);
@@ -37,6 +39,13 @@ import { blockOf } from '../text/blocks';
 export interface WordGestureHandlers {
   /** Click or short touch on a word. */
   onTap(span: HTMLElement): void;
+  /**
+   * A finger tap that missed every word but came down within 12 px of one
+   * (wordNear), or in reach of two words (fingerOnWord): `span` is the nearest.
+   * Returns whether it was taken; if not, the tap is ignored, or pages at an edge.
+   * For a scheme whose tap only shows the meaning, which changes nothing.
+   */
+  onTapNear?(span: HTMLElement): boolean;
   /** Long press (any pointer) or right-click on a word, or in the gap beside one (see wordNear). */
   onDefine(span: HTMLElement): void;
   /**
@@ -557,6 +566,8 @@ export function listenForWordGestures(
       handlers.onTap(span);
       return;
     }
+    const near = down ? wordNear(content, null, x, y) : null;
+    const vertical = content.ownerDocument.defaultView?.getComputedStyle(content).writingMode?.startsWith('vertical') ?? false;
     const box = content.getBoundingClientRect();
     // A box of no width is not laid out (jsdom): the content's box stands for it.
     const shown = visible();
@@ -565,11 +576,11 @@ export function listenForWordGestures(
     const width = Math.min(box.right, view.right) - left;
     const at = (x - left) / width;
     const edge = at < EDGE_FRACTION ? 'left' : at > 1 - EDGE_FRACTION ? 'right' : null;
-    if (!edge) return;
     // A tap on a word was taken above. In vertical text the outer 8 % pages beside a column too; elsewhere a tap next to text does not page.
     const outer = at < VERTICAL_EDGE_FRACTION || at > 1 - VERTICAL_EDGE_FRACTION;
-    const vertical = content.ownerDocument.defaultView?.getComputedStyle(content).writingMode?.startsWith('vertical') ?? false;
-    if ((vertical && outer) || !nearText(event.target, x, y)) handlers.onEdgeTap(edge);
+    const pages = edge !== null && vertical && outer;
+    if (!pages && near && handlers.onTapNear?.(near)) return;
+    if (edge && (pages || !nearText(event.target, x, y))) handlers.onEdgeTap(edge);
   }
 
   function onContextMenu(event: MouseEvent): void {

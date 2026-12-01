@@ -139,6 +139,7 @@ describe('the gestures on a line of words', () => {
     vi.spyOn(window, 'getComputedStyle').mockImplementation(() => ({ writingMode, fontSize: '16px' }) as CSSStyleDeclaration);
     handlers = {
       onTap: vi.fn(),
+      onTapNear: vi.fn(() => false),
       onDefine: vi.fn(),
       onEdgeTap: vi.fn(),
       onLink: vi.fn(),
@@ -183,6 +184,28 @@ describe('the gestures on a line of words', () => {
     click(10, 10);
     expect(handlers.onTap).toHaveBeenCalledWith(words[0]);
     expect(handlers.onSelect).not.toHaveBeenCalled();
+  });
+
+  it('a finger tap in the gap just past a word offers the nearest word, which the app may take', () => {
+    handlers.onTapNear!.mockReturnValue(true);
+    pointer('pointerdown', 42, 10);
+    pointer('pointerup', 42, 10);
+    click(42, 10);
+    expect(handlers.onTapNear).toHaveBeenCalledWith(words[0]);
+    expect(handlers.onTap).not.toHaveBeenCalled();
+  });
+
+  it('a finger tap in a gap that the app does not take changes nothing; a mouse click there offers no word', () => {
+    pointer('pointerdown', 42, 10);
+    pointer('pointerup', 42, 10);
+    click(42, 10);
+    expect(handlers.onTapNear).toHaveBeenCalledWith(words[0]);
+    expect(handlers.onTap).not.toHaveBeenCalled();
+    handlers.onTapNear!.mockClear();
+    pointer('pointerdown', 42, 10, { pointerType: 'mouse' });
+    pointer('pointerup', 42, 10, { pointerType: 'mouse' });
+    click(42, 10);
+    expect(handlers.onTapNear).not.toHaveBeenCalled();
   });
 
   it('a hold without moving defines the word, and its click changes nothing', () => {
