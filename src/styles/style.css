@@ -22,6 +22,14 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
+/* A quick second tap on a control, or between the controls of the toolbar and the sheet, is a second press,
+   never Safari's double-tap zoom, which pushed the sheet's buttons off screen (launch plan F9). Pinch zoom stays.
+   The sheet's handle and header take their drags themselves (touch-action: none, below). */
+button, a[href], summary, label, input, select, textarea, [role='button'],
+.hl-popup, .reader-toolbar {
+  touch-action: manipulation;
+}
+
 /* Titles and headlines balanced over their lines (Baseline 2024; ignored where unsupported). */
 h1, h2, h3, h4 {
   text-wrap: balance;
