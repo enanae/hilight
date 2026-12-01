@@ -87,13 +87,12 @@ function ringState(page) {
     const ring = document.querySelector('.level-ring');
     if (!ring) return null;
     const r = ring.getBoundingClientRect();
-    const sectors = [...ring.querySelectorAll('.level-ring-sector')];
     const labels = [...ring.querySelectorAll('.level-ring-label')];
     return {
       box: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
       centre: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
-      hover: sectors.findIndex((s) => s.classList.contains('hover')),
-      current: sectors.findIndex((s) => s.classList.contains('current')),
+      hover: labels.findIndex((l) => l.classList.contains('hover')),
+      current: labels.findIndex((l) => l.classList.contains('current')),
       labels: labels.map((l) => l.textContent),
       labelBoxes: labels.map((l) => {
         const b = l.getBoundingClientRect();
@@ -105,11 +104,11 @@ function ringState(page) {
 }
 
 /**
- * Where sector i of n is, halfway across the band, from the ring's centre: the half ring spans 150°, centred straight
+ * Where sector i of n is, halfway across the band, from the ring's centre: the half ring spans 180°, centred straight
  * up (`facing` 0), or to the right in vertical text (`facing` 90), first sector first clockwise.
  */
 function sectorPoint(centre, i, n, distance = 68, facing = 0) {
-  const r = ((facing - 75 + (150 * (i + 0.5)) / n) * Math.PI) / 180;
+  const r = ((facing - 90 + (180 * (i + 0.5)) / n) * Math.PI) / 180;
   return { x: centre.x + distance * Math.sin(r), y: centre.y - distance * Math.cos(r) };
 }
 
