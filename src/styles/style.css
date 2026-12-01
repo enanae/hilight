@@ -2530,6 +2530,24 @@ kbd,
 .hl-popup-controls {
   flex: none;
 }
+/* More of the scrolling part below its lower edge: its last lines fade out, and a hairline separates it from the controls. */
+.hl-popup-body.hl-popup-body-more {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
+}
+.hl-popup-body-more + .hl-popup-controls {
+  box-shadow: 0 -1px 0 var(--border);
+}
+/* Writing a note on a phone: the sheet stands on the keyboard; its surface reaches on below it, so that no page shows between them. */
+.hl-popup-sheet.hl-popup-noting::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 50vh;
+  background: var(--surface-raised);
+}
 /* Too low for that part beside a little of the body (a wide window that is very low): the whole popup scrolls, as one. */
 .hl-popup-cramped {
   overflow-y: auto;
@@ -2712,6 +2730,16 @@ kbd,
 .hl-note-add {
   margin-top: var(--space-2);
 }
+/* The note view (NoteField.tsx): the word or phrase as a small title, the field, Save and Cancel. */
+.hl-note-title {
+  font-size: var(--text-base);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hl-note-form .hl-note-label {
+  margin-top: var(--space-1);
+}
 .hl-note-input {
   display: block;
   box-sizing: border-box;
@@ -2725,7 +2753,7 @@ kbd,
   font: inherit;
   font-size: 16px; /* 16px keeps iOS from zooming in on focus */
   line-height: 1.4;
-  resize: vertical;
+  resize: none;
 }
 .hl-note-input:focus {
   outline: none;
@@ -3592,9 +3620,21 @@ kbd,
   flex: 1 1 12em;
   min-width: 0;
 }
+/* The saved phrase on one line, cut with an ellipsis, so that the state line takes two lines at most. */
+.hl-popup-like-text {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
 .hl-popup-like-text .popup-link {
+  display: block;
+  min-width: 0;
   margin-right: 0;
   padding: 0 var(--space-2);
+  line-height: var(--target-min);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
 }
 .hl-popup-like-actions {
@@ -3674,16 +3714,39 @@ kbd,
 }
 
 
-/* The phrase's sheet before it is saved: "Save phrase" (a secondary button) across the sheet, above the levels. */
-.phrase-save {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  min-height: var(--target-min);
-  margin-top: var(--space-4);
-}
-.phrase-save + .hl-popup-status {
+/* The phrase's sheet before it is saved: a caption above the levels says that choosing one saves it. */
+.phrase-save-caption {
   margin-top: var(--space-3);
+  font-size: var(--text-md);
+  color: var(--text-muted);
+}
+.phrase-save-caption + .hl-popup-status {
+  margin-top: var(--space-2);
+}
+/* A long phrase (a whole sentence) is the first thing in the scrolling part; the menu then sits in the corner beside the close button. */
+.phrase-menu-corner {
+  position: absolute;
+  z-index: 2;
+  top: var(--space-4);
+  right: calc(var(--space-2) + var(--target-min));
+}
+.hl-popup-sheet .phrase-menu-corner {
+  top: var(--space-6);
+}
+.hl-popup-body > .phrase-text-menu:first-child {
+  padding-right: calc(2 * var(--target-min));
+}
+/* "Adjust the ends" (the menu): the two ends' controls in place of the word lines, and Done. */
+.phrase-ends-view {
+  margin-top: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+/* Done, in the menu's place in the header while the ends are adjusted. */
+.phrase-ends-done {
+  flex: none;
+  align-self: flex-start;
+  font-weight: 600;
 }
 /* The two ends of a selection, under the phrase: "+ − Start" at the start, "End − +" at the end. */
 .phrase-ends {

@@ -357,20 +357,36 @@ export async function savePhraseByTouchWithItsEnds(ctx) {
     await slide(page, 'vivía', 3);
     const label = () => page.evaluate(() => window.__e2e.popup().getAttribute('aria-label'));
     assert.equal(await label(), 'Phrase: vivía en una');
-    assert.ok(await page.buttonCenter('Save phrase', { within: '.hl-popup' }), 'a labelled "Save phrase" button before saving');
+    // No "Save phrase" button: a caption above the levels; the ends' controls are behind the menu.
+    assert.equal(await page.buttonCenter('Save phrase', { within: '.hl-popup' }), null, 'no "Save phrase" button');
+    assert.equal(await page.evaluate(() => document.querySelector('.hl-popup .phrase-save-caption')?.textContent), 'Save as', 'the caption names the action');
+    assert.equal(await page.buttonCenter('Add the word before', { within: '.hl-popup' }), null, 'the ends are not adjusted until asked');
+    assert.ok(await page.buttonCenter('Previous', { within: '.hl-popup', partial: true }), 'Previous in the phrase sheet');
+    assert.ok(await page.buttonCenter('Next', { within: '.hl-popup', partial: true }), 'Next in the phrase sheet');
     await shot(page, `phone-05-phrase-sheet-${theme}`);
+    // The menu by touch.
+    await page.clickButton('More', { within: '.hl-popup' });
+    await page.waitFor(() => document.querySelector('.hl-popup [role="menu"]'), { message: 'the phrase menu' });
+    const rows = await page.evaluate(() => [...document.querySelectorAll('.hl-popup [role="menu"] [role^="menuitem"]')].map((r) => r.querySelector('.hl-popup-menu-label').textContent));
+    assert.deepEqual(rows, ['Adjust the ends', 'Set words aside'], 'the phrase menu\'s rows');
+    await shot(page, `phone-05-phrase-menu-${theme}`);
+    await page.clickButton('Adjust the ends', { within: '.hl-popup' });
     await page.clickButton('Add the word before', { within: '.hl-popup' });
     await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: Marta vivía en una', { message: 'a word added at the start' });
     await page.clickButton('Drop the last word', { within: '.hl-popup' });
     await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: Marta vivía en', { message: 'a word dropped at the end' });
     assert.ok(await page.evaluate(() => document.querySelector('.hl-popup [aria-label="Add the word before"]').disabled), 'nothing before the paragraph\'s first word');
+    await shot(page, `phone-05-phrase-ends-${theme}`);
+    await page.clickButton('Done', { within: '.hl-popup' });
+    await page.waitFor(() => document.querySelector('.hl-popup .phrase-words') && !document.querySelector('.hl-popup .phrase-ends'), { message: 'the word lines again' });
     if (theme === 'dark') {
       await page.close();
       continue;
     }
-    await page.clickButton('Save phrase', { within: '.hl-popup' });
+    const learning = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.hl-popup [aria-label="Phrase status"] button')].find((b) => /Learning/.test(b.textContent))));
+    await page.click(learning.x, learning.y);
     await page.waitFor(() => /Phrase saved as Learning/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: 'the state line says so' });
-    assert.equal(await page.buttonCenter('Save phrase', { within: '.hl-popup' }), null, 'the button goes once saved');
+    assert.equal(await page.evaluate(() => document.querySelector('.hl-popup .phrase-save-caption')), null, 'the caption goes once saved');
     await shot(page, 'phone-05-phrase-saved-state-line');
     // 13: closing the sheet raises no toast, and none sits on the vocabulary panel's footer.
     await page.tapOutsidePopup();
@@ -409,6 +425,27 @@ export async function savePhraseWithNumberKeys(ctx) {
   await page.key('2');
   await page.waitFor(() => /Phrase saved as Learning/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: '2 makes it Learning' });
   await shot(page, 'desktop-05-phrase-saved-by-key');
+  // The phrase's menu from the keyboard: Tab into the sheet, Enter on "More" opens it on its first row, the arrows move, Escape closes only the menu.
+  await page.evaluate(() => document.querySelector('.hl-popup .hl-popup-menu-btn').focus());
+  await page.key('Enter');
+  await page.waitFor(() => document.activeElement?.closest('.hl-popup [role="menu"]'), { message: 'the menu open on its first row' });
+  const first = await page.evaluate(() => document.activeElement.textContent);
+  await page.key('ArrowDown');
+  const second = await page.evaluate(() => document.activeElement.textContent);
+  assert.notEqual(first, second, 'the arrow moved to the next row');
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('.hl-popup [role="menu"]') && document.activeElement?.classList.contains('hl-popup-menu-btn'), { message: 'the menu closed, focus on its button' });
+  assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the sheet stays open');
+  // "Add a note" from the menu, by the keyboard: the note view.
+  await page.key('Enter');
+  await page.waitFor(() => document.activeElement?.closest('.hl-popup [role="menu"]'), { message: 'the menu again' });
+  await page.key('End');
+  assert.match(await page.evaluate(() => document.activeElement.textContent), /Add a note/);
+  await page.key('Enter');
+  await page.waitFor(() => document.activeElement?.classList.contains('hl-note-input'), { message: 'the note view' });
+  await shot(page, 'desktop-05-phrase-note-view');
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('[aria-label="Phrase status"]'), { message: 'back to the sheet' });
 }
 
 // ─── 6. The first visit's hint ────────────────────────────────────────
@@ -445,32 +482,18 @@ export async function hintOnceThenGoneForGood(ctx) {
 
 // ─── 7. Undo after a tap ──────────────────────────────────────────────
 
-export async function tapOffersAShortUndo(ctx) {
+export async function tapRaisesNoNotice(ctx) {
   const page = await open(ctx);
-  const casa = await page.wordRect('casa', 0);
-  await page.click(casa.x, casa.y);
-  await page.waitFor(() => /casa: learning/.test(document.querySelector('.undo-toast')?.textContent ?? ''), { message: 'the undo after a tap' });
-  await shot(page, 'phone-07-tap-undo');
-  await page.clickButton('Undo');
-  await page.waitFor(() => window.__e2e.levelsOf('casa').every((l) => l === '0' || l === undefined), { message: 'casa unknown again' });
-  // Words tapped one after another: one offer, for the last.
-  for (const w of ['Marta', 'vivía', 'pequeña']) {
+  // The owner's finding: a tap changes the word's level and says nothing (no "casa: learning · Undo" notice).
+  const toasts = () => page.evaluate(() => document.querySelectorAll('.app > .toast-area > *, .undo-toast, .notice-toast').length);
+  for (const w of ['casa', 'vivía', 'pequeña']) {
     const r = await page.wordRect(w, 0);
     await page.click(r.x, r.y);
+    await page.waitFor((t) => window.__e2e.levelsOf(t).some((l) => l !== '0' && l !== undefined), { message: `${w} marked by the tap` }, w);
+    await sleep(400);
+    assert.equal(await toasts(), 0, `no notice after the tap on ${w}`);
   }
-  await page.waitFor(() => /pequeña: learning/.test(document.querySelector('.undo-toast')?.textContent ?? ''), { message: 'the last tap\'s offer' });
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.undo-toast').length), 1, 'one offer at a time');
-  await sleep(4600);
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.undo-toast').length), 0, 'gone after a few seconds');
-  // Nor does it stay over a panel opened meanwhile.
-  const tomas = await page.wordRect('Tomás', 0);
-  await page.click(tomas.x, tomas.y);
-  await page.waitFor(() => document.querySelector('.undo-toast'), { message: 'an undo again' });
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
-  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the panel' });
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.undo-toast').length), 0, 'the tap\'s undo goes when the panel opens');
-  await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
-  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'closed' });
+  await shot(page, 'phone-07-tap-no-notice');
   // With the sheet open, a tap on another word moves the sheet and marks nothing.
   await press(page, 'agua');
   const before = await page.counts();

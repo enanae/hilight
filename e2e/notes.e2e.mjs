@@ -82,6 +82,8 @@ const popupState = (page) =>
       moves: popup?.querySelector('.hl-popup-moves')?.getBoundingClientRect().top ?? null,
       fieldBottom: field?.getBoundingClientRect().bottom ?? null,
       popupBottom: popup?.getBoundingClientRect().bottom ?? null,
+      saveBottom: popup?.querySelector('.hl-note-save')?.getBoundingClientRect().bottom ?? null,
+      title: popup?.querySelector('.hl-note-title')?.textContent ?? null,
       note: popup?.querySelector('.hl-note-text')?.textContent ?? null,
       add: popup?.querySelector('.hl-note-add') !== null && popup?.querySelector('.hl-note-add') !== undefined,
     };
@@ -127,13 +129,22 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
   assert.equal(writing.value, text, 'every key arrived in the field');
   assert.ok(writing.focused, 'the field kept the focus');
   assert.equal(writing.label, 'Definition of mostraba', 'the popup stayed on its word');
-  assert.equal(writing.levels, before.levels, 'the level row did not move');
-  assert.equal(writing.moves, before.moves, 'Previous and Next did not move');
-  assert.ok(writing.fieldBottom <= writing.popupBottom + 0.5, 'the field is inside the visible popup');
+  // The note view: the word as its title, the field, Save and Cancel; no level row, no Previous and Next.
+  assert.equal(writing.title, 'mostraba', 'the word is the view\'s title');
+  assert.equal(writing.levels, null, 'no level row while writing');
+  assert.equal(writing.moves, null, 'no Previous and Next while writing');
+  assert.ok(writing.saveBottom <= writing.popupBottom + 0.5, 'Save is inside the visible popup');
   assert.deepEqual(await page.evaluate(() => window.__e2e.levelsOf('mostraba')), levelsBefore, 'typing changed no level');
   await shot(page, 'popup-note-field');
 
-  await page.key('Enter');
+  if (DESKTOP) await page.key('Enter');
+  else {
+    // On a phone Enter is a new line; Save is the button.
+    await page.key('Enter');
+    assert.equal((await popupState(page)).value, `${text}\n`, 'Enter started a new line');
+    await page.key('Backspace');
+    await page.clickButton('Save', { within: '.hl-popup' });
+  }
   await page.waitFor((t) => window.__e2e.popup()?.querySelector('.hl-note-text')?.textContent === t, { message: 'the note shown' }, text);
   const saved = await popupState(page);
   assert.equal(saved.levels, before.levels, 'the level row is where it was with the note shown');
@@ -213,7 +224,9 @@ export async function noteOnASavedPhrase(ctx) {
     return b ? window.__e2e.rect(b) : null;
   }, { message: 'the Learning button' });
   await page.click(learning.x, learning.y);
-  await tapInBody(page, '.hl-note-add');
+  // "Add a note" is in the sheet's menu.
+  await page.clickButton('More', { within: '.hl-popup' });
+  await page.clickButton('Add a note', { within: '.hl-popup' });
   await page.waitFor(() => document.activeElement?.classList.contains('hl-note-input'), { message: 'the note field focused' });
   const text = 'where she lived 2';
   await type(page, text);
@@ -322,4 +335,97 @@ export async function wordsInPhrasesSessionWithAGapCardAndASideBySideCard(ctx) {
   // No level changed: the book's counts are as they were.
   await page.key('Escape');
   assert.deepEqual(await page.counts(), countsBefore, 'no word changed level');
+}
+
+/**
+ * The note view on a small phone (375 × 667) with the keyboard up, simulated by a visual viewport 300 px shorter
+ * than the window: the sheet stands on the keyboard's top edge, the whole field and both buttons show, nothing
+ * covers the field; Back throws the draft away; when the keyboard goes, the sheet is back where it was.
+ */
+export async function noteViewOnASmallPhoneWithTheKeyboardUp(ctx) {
+  const page = await ctx.newPage({ width: 375, height: 667 });
+  await page.goto(ctx.appUrl);
+  await page.evaluate((theme) => {
+    localStorage.setItem('hilight-fetch-ahead', 'off');
+    if (theme) localStorage.setItem('hilight-theme', theme);
+  }, THEME);
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await toMountain(page);
+  // A stand-in for the visual viewport, which a phone's keyboard shortens.
+  await page.evaluate(() => {
+    const fake = new EventTarget();
+    const state = { height: innerHeight };
+    Object.defineProperties(fake, {
+      width: { get: () => innerWidth },
+      height: { get: () => state.height },
+      offsetTop: { get: () => 0 },
+      offsetLeft: { get: () => 0 },
+      scale: { get: () => 1 },
+    });
+    Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => fake });
+    window.__keyboard = (up) => {
+      state.height = up ? innerHeight - 300 : innerHeight;
+      document.querySelector('#fake-keyboard')?.remove();
+      if (up) {
+        const board = document.createElement('div');
+        board.id = 'fake-keyboard';
+        board.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:300px;background:#8f949c;z-index:2147483647;display:grid;place-items:center;font:600 16px system-ui;color:#fff';
+        board.textContent = 'keyboard (simulated)';
+        document.body.append(board);
+      }
+      fake.dispatchEvent(new Event('resize'));
+    };
+  });
+  await define(page, 'mostraba');
+  const sheetBefore = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup()));
+  await tapInBody(page, '.hl-note-add');
+  await page.waitFor(() => document.activeElement?.classList.contains('hl-note-input'), { message: 'the note field focused' });
+  await page.evaluate(() => window.__keyboard(true));
+  await sleep(300);
+  await type(page, 'one two three four five six seven eight nine ten eleven twelve thirteen');
+  await sleep(200);
+  const view = await page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    const box = (el) => el.getBoundingClientRect();
+    const field = box(popup.querySelector('.hl-note-input'));
+    const save = box(popup.querySelector('.hl-note-save'));
+    const cancel = box(popup.querySelector('.hl-note-cancel'));
+    const sheet = box(popup);
+    const keyboardTop = innerHeight - 300;
+    // What is drawn at points along the field: the field itself, nothing over it.
+    const covered = [0.1, 0.5, 0.9].flatMap((fx) => [0.2, 0.8].map((fy) => {
+      const el = document.elementFromPoint(field.left + fx * field.width, field.top + fy * field.height);
+      return el && !el.classList.contains('hl-note-input') ? el.className : null;
+    })).filter(Boolean);
+    return {
+      sheetBottom: sheet.bottom,
+      sheetTop: sheet.top,
+      keyboardTop,
+      field: { top: field.top, bottom: field.bottom },
+      save: save.bottom,
+      cancel: cancel.bottom,
+      levels: popup.querySelector('.hl-popup-status') !== null,
+      moves: popup.querySelector('.hl-popup-moves') !== null,
+      covered,
+    };
+  });
+  assert.ok(Math.abs(view.sheetBottom - view.keyboardTop) < 1, `the sheet stands on the keyboard (${view.sheetBottom} against ${view.keyboardTop})`);
+  assert.ok(view.sheetTop >= 0, 'the sheet starts on screen');
+  assert.ok(view.field.top >= view.sheetTop && view.field.bottom <= view.keyboardTop, 'the whole field is above the keyboard');
+  assert.ok(view.save <= view.keyboardTop && view.cancel <= view.keyboardTop, 'Save and Cancel are above the keyboard');
+  assert.equal(view.levels, false, 'no level row while writing');
+  assert.equal(view.moves, false, 'no Previous and Next while writing');
+  assert.deepEqual(view.covered, [], 'nothing is drawn over the field');
+  await shot(page, 'small-note-view-keyboard');
+
+  // Back throws the draft away; the keyboard goes; the sheet is where it was.
+  await page.clickButton('Back', { within: '.hl-popup' });
+  await page.evaluate(() => window.__keyboard(false));
+  await sleep(300);
+  const after = await page.evaluate(() => ({ rect: window.__e2e.rect(window.__e2e.popup()), note: window.__e2e.popup().querySelector('.hl-note-text'), add: window.__e2e.popup().querySelector('.hl-note-add') !== null }));
+  assert.equal(after.note, null, 'Back saved nothing');
+  assert.ok(after.add, '"Add a note" is offered again');
+  assert.ok(Math.abs(after.rect.y - sheetBefore.y) < 1, `the sheet is back where it was (${sheetBefore.y}, ${after.rect.y})`);
 }

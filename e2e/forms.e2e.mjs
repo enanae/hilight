@@ -90,10 +90,10 @@ export async function phoneMarkingAFormMarksEveryFormInTheSameFrame(ctx) {
   await page.waitFor(() => Number(document.querySelector('#bottom-bar .stat-saved')?.textContent.replace(/[^0-9]/g, '')) === 1, { message: 'one word saved' });
   assert.equal((await page.counts()).learning, 2);
 
-  // The popup on either form says which word the status belongs to.
+  // The popup on either form does not add "Status of mostrar, shared by its forms" (the owner's finding: the entry names mostrar).
   await lookUp(page, 'mostraba', { close: false });
-  const owner = await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-owner')?.textContent);
-  assert.equal(owner, 'Status of mostrar, shared by its forms');
+  const owner = await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-owner')?.textContent ?? null);
+  assert.equal(owner, null);
   await shot(page, 'phone-status-of-mostrar');
   await page.key('Escape');
 
@@ -153,8 +153,6 @@ export async function desktopAFormWithTwoDictionaryFormsFollowsTheReadersChoice(
   await lookUp(page, 'mostraba', { close: false });
   await page.key('2');
   await page.waitFor(() => window.__e2e.levelsOf('mostraban').join('') === '1', { message: 'mostraban learning, marked on mostraba' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-owner')?.textContent === 'Status of mostrar, shared by its forms', {
-    message: 'the popup names mostrar',
-  });
+  assert.equal(await page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-owner') ?? null), null, 'no "Status of …" line');
   await shot(page, 'desktop-status-of-mostrar');
 }

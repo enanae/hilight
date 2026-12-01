@@ -113,6 +113,12 @@ async function saveTheExpression(page, { aside = [], mobile = true } = {}) {
   const words = await wordsFrom(page, 'Sin', 3);
   assert.deepEqual(words.map((w) => w.text), ['Sin', 'darse', 'cuenta']);
   await select(page, words, mobile);
+  if (aside.length > 0) {
+    // The "Set aside" links show once the menu's "Set words aside" is chosen.
+    assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-word-set-aside')), null, 'no "Set aside" before the menu');
+    await page.clickButton('More', { within: '.hl-popup' });
+    await page.clickButton('Set words aside', { within: '.hl-popup', partial: true });
+  }
   for (const word of aside) {
     const rect = await page.waitFor(
       (w) => {
@@ -160,7 +166,7 @@ export async function phonePartialMatchIsADottedLineAndThePopupSaysSo(ctx) {
   // The popup of either word says which saved phrase it is like, and opens it.
   await define(page, 'dio', DIO);
   // Above the line that says which dictionary form the word's status follows.
-  assert.equal(await stateLine(page), 'Like your phrase: Sin darse cuentaSame expressionNot the sameStatus of dar, shared by its forms');
+  assert.equal(await stateLine(page), 'Like your phrase: Sin darse cuentaSame expressionNot the same');
   await page.key('Escape');
   await define(page, 'cuenta', 2);
   assert.match(await stateLine(page), /^Like your phrase: Sin darse cuenta/);

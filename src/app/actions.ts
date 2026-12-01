@@ -4,15 +4,15 @@ import { heldForMeaning, slidForPhrase } from './first-hint';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
 import { createReader } from '../reader/reader';
-import { closePhrase, firstPiece, openPhrase, previewPhrase, shownPhrase } from '../phrases/selection';
+import { closePhrase, firstPiece, openPhrase, phrase, previewPhrase, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { forms } from '../phrases/forms';
 import { createChunkSource } from '../phrases/recognise';
 import { phraseStore } from '../phrases/store';
 import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
-import { displayLevel, lowerName, readerLevels, type LevelConfig } from '../levels/config';
-import type { Book, Level } from '../types';
+import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
+import type { Book } from '../types';
 import { clearBook, loadBook, saveBook, saveBookPosition } from '../vocab/db';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from '../practice/store';
@@ -80,8 +80,6 @@ export const reader = createReader({
     defineWord(span);
     return true;
   },
-  // A word marked by a tap can be put back for a few seconds; each tap's offer replaces the one before.
-  onTapMarked: (word, lang, before) => offerTapUndo(word, lang, before),
   // The ring of levels (hold a word, then slide; level-ring.ts): it opens around the finger, inside the reading area.
   onRingStart: (span, x, y) => {
     const area = scrollerOf(span)?.getBoundingClientRect();
@@ -92,17 +90,14 @@ export const reader = createReader({
     return true;
   },
   onRingMove: (x, y) => hoverRing(x, y),
-  // Lifting on a sector sets that level, as a tap does (all the word's forms with it), with the tap's undo.
+  // Lifting on a sector sets that level, as a tap does (all the word's forms with it).
   onRingEnd: (at) => {
     const span = ringWord;
     ringWord = null;
     const chosen = closeRing(at);
     const level = chosen === null ? undefined : levels.value[chosen]?.id;
-    const word = span?.dataset.word;
-    if (!span || level === undefined || !word) return;
-    const lang = language.value;
-    const before = vocabulary.level(lang, word);
-    void reader.setLevel(span, level).then(() => offerTapUndo(word, lang, before));
+    if (!span || level === undefined || !span.dataset.word) return;
+    void reader.setLevel(span, level);
   },
   inFocus: () => pressedWordSpan(),
   textLengths: textLengthStore,
@@ -111,28 +106,6 @@ export const reader = createReader({
 
 /** The word the ring of levels is open for. */
 let ringWord: HTMLElement | null = null;
-
-/** After a tap or the ring changed a word's level: its undo, for a few seconds; each offer replaces the one before. */
-function offerTapUndo(word: string, lang: string, before: Level): void {
-  if (lang !== language.value || vocabulary.level(lang, word) === before) return;
-  showUndo(tapMarkedText(word, vocabulary.level(lang, word)), undoSet(vocabulary, lang, [{ word, level: before }]), TAP_UNDO_MS);
-}
-
-/** How long the undo of a tap stays: a few seconds, so that tapping word after word leaves no lingering toast. */
-export const TAP_UNDO_MS = 4000;
-
-/** What the undo toast says after a tap: "casa: learning". Placeholder text, for the writer. */
-function tapMarkedText(word: string, level: Level): string {
-  return `${word}: ${lowerName(levels.value.find((l) => l.id === displayLevel(levels.value, level)) ?? levels.value[0]!)}`;
-}
-
-// A tap's undo is about the page: it goes when a panel or a dialog opens over the page (it would sit on the panel's footer).
-effect(() => {
-  if (panel.value === null && modal.value === null) return;
-  untracked(() => {
-    for (const toast of toasts.value) if (toast.kind === 'undo' && toast.ms === TAP_UNDO_MS) dismissToast(toast);
-  });
-});
 
 // ─── The backup reminder (backup-reminder.ts) ────────────────────────
 
@@ -499,6 +472,10 @@ export function openChunk(span: HTMLElement, stop = false): boolean {
 export function defineWord(span: HTMLElement): void {
   const word = span.dataset.word;
   if (!word) return;
+  // A phrase stays only while one of its own words is open from its sheet ("Back to the phrase"): any other word
+  // (Next or Previous from the phrase, a long press, a step out of it) closes it, and its outline with it.
+  const shown = phrase.peek();
+  if (shown && !(shown.viewing && shown.words.includes(firstPiece(span)))) closePhrase();
   const pieces = wordPieces(span);
   markPressed({ span, pieces });
   const printed = pieces.map((piece) => piece.textContent ?? '').join('');

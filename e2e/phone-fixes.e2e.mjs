@@ -1,0 +1,454 @@
+/**
+ * What the owner found on their own iPhone (docs/real-book-test-report.md,
+ * "The owner on their own phone, on a real novel"): a new word starts at the
+ * top of its definition; one phrase outline at a time; Previous and Next in
+ * the phrase sheet; room for three lines of the scrolling part with five and
+ * six levels on a small phone (375 × 667).
+ *
+ * PHONE_FIXES_SHOTS=<dir> also writes the review screenshots (five levels named
+ * as the owner's, light and dark, 375 × 667 and 375 × 812, and six levels).
+ */
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+export const knownDefects = {};
+
+const SHOTS = process.env.PHONE_FIXES_SHOTS ?? '';
+const SMALL = { width: 375, height: 667 };
+const TALL = { width: 375, height: 812 };
+const DESKTOP = { width: 1280, height: 800, mobile: false };
+
+/** The owner's five levels, and six. */
+const LEVELS = {
+  3: [
+    { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+    { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+    { id: 2, name: 'Known', color: 'green', style: 'none' },
+  ],
+  5: [
+    { id: 0, name: 'Unknown', color: 'red', style: 'underline' },
+    { id: 1, name: 'Learning', color: 'orange', style: 'highlight' },
+    { id: 3, name: 'Familiar', color: 'amber', style: 'highlight' },
+    { id: 4, name: 'Almost there…', color: 'teal', style: 'highlight' },
+    { id: 2, name: 'Known', color: 'green', style: 'none' },
+  ],
+  6: [
+    { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+    { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+    { id: 3, name: 'Learning 2', color: 'blue', style: 'highlight' },
+    { id: 4, name: 'Seen often', color: 'teal', style: 'text' },
+    { id: 5, name: 'Almost known to me', color: 'orange', style: 'underline' },
+    { id: 2, name: 'Known', color: 'green', style: 'none' },
+  ],
+};
+
+const section = (partOfSpeech, senses) => ({ partOfSpeech, language: 'Spanish', definitions: senses.map((definition) => ({ definition, examples: [] })) });
+/** A long entry, more than the sheet's default height holds. */
+const LONG_ENTRY = {
+  es: [
+    section('Noun', [
+      'time (the indefinite continued progress of existence and events in the past, present and future regarded as a whole)',
+      'weather (the state of the atmosphere at a given place and time, with respect to temperature, wind and cloudiness)',
+      'tense (a grammatical category that places the action or state expressed by a verb in the past, present or future)',
+    ]),
+    section('Noun', [
+      'half (one of the two equal periods into which a football, basketball or hockey match is divided)',
+      'movement (one of the main sections of a symphony, sonata or other long musical work)',
+      "stage (a distinct period in the development or course of a process, a project or a person's life)",
+    ]),
+  ],
+};
+
+async function withLongEntries(ctx, words, run) {
+  const saved = words.map((w) => ctx.fixtures.definitions[w]);
+  for (const w of words) ctx.fixtures.definitions[w] = LONG_ENTRY;
+  try {
+    return await run();
+  } finally {
+    words.forEach((w, i) => {
+      if (saved[i] === undefined) delete ctx.fixtures.definitions[w];
+      else ctx.fixtures.definitions[w] = saved[i];
+    });
+  }
+}
+
+/** A page with the Spanish book, `count` levels, a theme, and the chapter "La montaña" when `mountain`. */
+async function openBook(ctx, { size = TALL, count = 3, theme = '', mountain = false } = {}) {
+  assert.ok(LEVELS[count].every((l) => ['violet', 'blue', 'teal', 'green', 'amber', 'orange', 'red', 'grey'].includes(l.color)), 'curated colours only');
+  const page = await ctx.newPage({ ...size, formTables: 'small' });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(
+    (levels, t) => {
+      localStorage.setItem('hilight-fetch-ahead', 'off');
+      localStorage.setItem('hilight-levels', JSON.stringify(levels));
+      if (t) localStorage.setItem('hilight-theme', t);
+    },
+    LEVELS[count],
+    theme,
+  );
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  const shown = await page.evaluate(() => window.__e2e.popup() === null && document.querySelectorAll('#bottom-bar .stat-btn').length);
+  assert.ok(shown >= count, `the ${count} levels are in use (${shown} counts in the bottom bar)`);
+  if (mountain) {
+    await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 15_000, message: 'the Spanish table in use' });
+    await page.clickButton('Contents', { within: '.reader-toolbar' });
+    await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
+    await page.clickButton('La montaña', { within: '#toc-panel' });
+    await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'La montaña shown' });
+  }
+  return page;
+}
+
+/** Long press a word and wait until its entry shows and the sheet has settled. */
+async function define(page, text, nth = 0) {
+  const rect = await page.wordRect(text, nth, { scroll: true });
+  assert.ok(rect, `"${text}" is in the book`);
+  if (page.mobile) await page.longPress(rect.x, rect.y);
+  else await page.rightClick(rect.x, rect.y);
+  await page.waitFor(
+    (t) => {
+      const popup = window.__e2e.popup();
+      return popup?.getAttribute('aria-label') === `Definition of ${t}` && !popup.querySelector('.hl-popup-loading') && popup.querySelector('.hl-popup-controls');
+    },
+    { message: `the definition of ${text}`, timeout: 8000 },
+    text,
+  );
+  await sleep(300);
+}
+
+/** The centres of `count` words from the nth word `first`, scrolled into the middle. */
+function wordsFrom(page, first, count, nth = 0) {
+  return page.evaluate(
+    (f, n, k) => {
+      const h = window.__e2e;
+      const words = h.words();
+      const at = words.indexOf(words.filter((s) => s.textContent === f)[k]);
+      words[at].scrollIntoView({ block: 'center' });
+      return words.slice(at, at + n).map((s) => ({ ...h.rect(s), text: s.textContent }));
+    },
+    first,
+    count,
+    nth,
+  );
+}
+
+function path(a, b, step = 8) {
+  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
+  return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n }));
+}
+
+/** Drag a finger (or the mouse) over words, and wait for the phrase's sheet. */
+async function select(page, words) {
+  await sleep(150);
+  const points = path(words[0], words.at(-1));
+  if (page.mobile) {
+    await page.touch('touchStart', [points[0]]);
+    for (const p of points.slice(1)) {
+      await sleep(16);
+      await page.touch('touchMove', [p]);
+    }
+    await sleep(16);
+    await page.touch('touchEnd', []);
+  } else {
+    await page.mouse('mouseMoved', points[0].x, points[0].y);
+    await page.mouse('mousePressed', points[0].x, points[0].y, { button: 'left', buttons: 1, clickCount: 1 });
+    for (const p of points.slice(1)) {
+      await sleep(16);
+      await page.mouse('mouseMoved', p.x, p.y, { button: 'left', buttons: 1 });
+    }
+    const last = points.at(-1);
+    await page.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1 });
+  }
+  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label')?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+  await sleep(400);
+}
+
+/** Choose a level in the open sheet's level row. */
+async function choose(page, name) {
+  const rect = await page.evaluate((n) => {
+    const b = [...window.__e2e.popup().querySelectorAll('.status-choice button')].find((x) => window.__e2e.text(x).trim() === n);
+    return b ? window.__e2e.rect(b) : null;
+  }, name);
+  assert.ok(rect, `the level ${name}`);
+  await page.click(rect.x, rect.y);
+}
+
+const popupLabel = (page) => page.evaluate(() => window.__e2e.popup()?.getAttribute('aria-label') ?? null);
+const outlines = (page) =>
+  page.evaluate(() => [...(window.__e2e.root()?.querySelectorAll('.hl-phrase-outline') ?? [])].map((o) => (o.classList.contains('hl-phrase-outline-quiet') ? 'quiet' : 'dark')));
+
+/** The scrolling part and the parts that do not scroll, measured. */
+function sheetRoom(page) {
+  return page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    const body = popup.querySelector('.hl-popup-body');
+    const style = getComputedStyle(body);
+    const line = parseFloat(style.lineHeight);
+    const b = body.getBoundingClientRect();
+    const fixed = [...popup.querySelectorAll('.hl-popup-controls > *, .hl-popup-head')].map((el) => ({ cls: el.className, top: el.getBoundingClientRect().top, bottom: el.getBoundingClientRect().bottom }));
+    return {
+      line,
+      room: body.clientHeight - (parseFloat(style.paddingBottom) || 0),
+      top: b.top,
+      bottom: b.bottom,
+      scrolls: body.scrollHeight > body.clientHeight + 1,
+      cue: body.classList.contains('hl-popup-body-more'),
+      sheet: popup.getBoundingClientRect().height,
+      visible: window.visualViewport?.height ?? innerHeight,
+      fixed,
+    };
+  });
+}
+
+function assertRoom(r, label) {
+  assert.ok(r.room >= 3 * r.line - 0.5, `${label}: three lines of room in the scrolling part (${r.room} px for lines of ${r.line} px)`);
+  for (const f of r.fixed) {
+    const overlap = Math.min(f.bottom, r.bottom) - Math.max(f.top, r.top);
+    assert.ok(overlap <= 0.5, `${label}: "${f.cls}" does not overlap the scrolling part`);
+  }
+  if (r.scrolls) assert.ok(r.cue, `${label}: a cue at the lower edge while more is below`);
+}
+
+async function shot(page, name) {
+  if (!SHOTS) return;
+  mkdirSync(SHOTS, { recursive: true });
+  await sleep(300);
+  await page.screenshot(`${SHOTS}/${name}.png`);
+}
+
+// ─── 9. A new word starts at the top of its definition ─────────────────
+
+export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
+  await withLongEntries(ctx, ['tiempo', 'casa'], async () => {
+    const page = await openBook(ctx);
+    await define(page, 'tiempo');
+    const scrollToEnd = () =>
+      page.evaluate(() => {
+        const body = window.__e2e.popup().querySelector('.hl-popup-body');
+        body.scrollTop = body.scrollHeight;
+        return body.scrollTop;
+      });
+    const top = () =>
+      page.evaluate(() => {
+        const body = window.__e2e.popup().querySelector('.hl-popup-body');
+        const first = body.firstElementChild.getBoundingClientRect();
+        return { scrollTop: body.scrollTop, firstVisible: first.top >= body.getBoundingClientRect().top - 0.5 };
+      });
+    assert.ok((await scrollToEnd()) > 0, 'the long definition scrolled to its end');
+    const before = await popupLabel(page);
+    await page.clickButton('Next', { within: '.hl-popup', partial: true });
+    await page.waitFor((b) => window.__e2e.popup()?.getAttribute('aria-label') !== b && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'the next word', timeout: 8000 }, before);
+    assert.deepEqual(await top(), { scrollTop: 0, firstVisible: true }, 'Next: the new word starts at the top');
+
+    // A tap on another word.
+    await define(page, 'tiempo');
+    assert.ok((await scrollToEnd()) > 0);
+    const casa = await page.wordRect('casa', 0, { scroll: true });
+    await page.click(casa.x, casa.y);
+    await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa' && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'casa', timeout: 8000 });
+    assert.deepEqual(await top(), { scrollTop: 0, firstVisible: true }, 'a tap: the new word starts at the top');
+
+    // Marking the word keeps its place.
+    const middle = await page.evaluate(() => {
+      const body = window.__e2e.popup().querySelector('.hl-popup-body');
+      body.scrollTop = 40;
+      return body.scrollTop;
+    });
+    assert.ok(middle > 0);
+    await choose(page, 'Known');
+    await page.waitFor(() => window.__e2e.levelsOf('casa').every((l) => l === '2'), { message: 'casa known' });
+    await sleep(200);
+    assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-body').scrollTop), middle, 'marking keeps the scroll');
+  });
+}
+
+// ─── 7. One outline at a time ─────────────────────────────────────────
+
+export async function oneOutlineAfterSteppingAwayFromAPhrase(ctx) {
+  const page = await openBook(ctx);
+  await select(page, await wordsFrom(page, 'vivía', 3));
+  assert.deepEqual(await outlines(page), ['dark'], 'the phrase is outlined');
+  // Next from the phrase: the word after it, and the phrase's outline goes.
+  await page.clickButton('Next', { within: '.hl-popup', partial: true });
+  await page.waitFor(() => (window.__e2e.popup()?.getAttribute('aria-label') ?? '').startsWith('Definition of'), { message: 'a word after the phrase' });
+  assert.deepEqual(await outlines(page), [], 'no phrase outline once a word outside it is open');
+  // Closing does not bring the phrase back.
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+  await sleep(200);
+  assert.equal(await popupLabel(page), null, 'the phrase sheet does not come back');
+
+  // A long press on another word while the phrase's sheet is open.
+  await select(page, await wordsFrom(page, 'vivía', 3));
+  const casa = await page.wordRect('casa', 0);
+  await page.longPress(casa.x, casa.y);
+  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'casa' });
+  assert.deepEqual(await outlines(page), [], 'a long press elsewhere: no phrase outline');
+  await page.key('Escape');
+
+  // One of the phrase's own words, opened from its sheet: the outline stays, quiet; stepping out of the phrase removes it.
+  await select(page, await wordsFrom(page, 'vivía', 3));
+  const line = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.phrase-word')));
+  await page.click(line.x, line.y);
+  await page.waitFor(() => (window.__e2e.popup()?.getAttribute('aria-label') ?? '').startsWith('Definition of'), { message: 'a word of the phrase' });
+  assert.deepEqual(await outlines(page), ['quiet'], 'the phrase is outlined quietly while its word is open');
+  for (let i = 0; i < 4 && (await outlines(page)).length > 0; i++) {
+    const label = await popupLabel(page);
+    await page.clickButton('Next', { within: '.hl-popup', partial: true });
+    await page.waitFor((l) => window.__e2e.popup()?.getAttribute('aria-label') !== l, { message: 'the next word' }, label);
+    await sleep(100);
+  }
+  assert.deepEqual(await outlines(page), [], 'stepping out of the phrase removes its outline');
+}
+
+// ─── 5. Previous and Next from a phrase ───────────────────────────────
+
+/** Where Next (1) or Previous (-1) goes from a phrase, and where it goes from the phrase's last (first) word in the word-by-word mode. */
+async function stepsFromPhrase(page, dir, byKey) {
+  const run = await wordsFrom(page, 'vivía', 3);
+  await select(page, run);
+  const name = dir === 1 ? 'Next' : 'Previous';
+  if (byKey) await page.key(dir === 1 ? 'n' : 'p');
+  else await page.clickButton(name, { within: '.hl-popup', partial: true });
+  await page.waitFor(() => (window.__e2e.popup()?.getAttribute('aria-label') ?? '').startsWith('Definition of'), { message: `${name} from the phrase` });
+  const fromPhrase = await popupLabel(page);
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+  // The same step from the phrase's end word, in the word-by-word mode.
+  const end = dir === 1 ? run.at(-1) : run[0];
+  await define(page, end.text);
+  if (byKey) await page.key(dir === 1 ? 'n' : 'p');
+  else await page.clickButton(name, { within: '.hl-popup', partial: true });
+  await page.waitFor((t) => window.__e2e.popup()?.getAttribute('aria-label') !== `Definition of ${t}`, { message: `${name} from ${end.text}` }, end.text);
+  const fromWord = await popupLabel(page);
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+  return { fromPhrase, fromWord };
+}
+
+export async function previousAndNextFromAPhraseByTouchAndKeys(ctx) {
+  for (const [size, byKey] of [[TALL, false], [DESKTOP, true]]) {
+    const page = await openBook(ctx, { size });
+    for (const dir of [1, -1]) {
+      const { fromPhrase, fromWord } = await stepsFromPhrase(page, dir, byKey);
+      assert.equal(fromPhrase, fromWord, `${byKey ? 'key' : 'button'} ${dir === 1 ? 'Next' : 'Previous'}: the same stop as from the phrase's end word`);
+    }
+    await page.close();
+  }
+}
+
+// ─── 4. Room for three lines on a small phone ─────────────────────────
+
+export async function threeLinesOfRoomOnASmallPhone(ctx) {
+  await withLongEntries(ctx, ['cabaña'], async () => {
+    for (const count of [3, 5, 6]) {
+      for (const size of [SMALL, TALL]) {
+        const label = `${count} levels, ${size.width} × ${size.height}`;
+        const page = await openBook(ctx, { size, count, mountain: true });
+        // A word with a long entry.
+        await define(page, 'cabaña');
+        assertRoom(await sheetRoom(page), `${label}, word`);
+        const word = await sheetRoom(page);
+        assert.ok(word.sheet <= 0.7 * word.visible + 1, `${label}: the word's sheet is at most 70 % of the screen (${word.sheet})`);
+        await page.key('Escape');
+        // A new phrase, then saved, then a partial match of it ("Like your phrase").
+        await select(page, await wordsFrom(page, 'Sin', 3));
+        assertRoom(await sheetRoom(page), `${label}, new phrase`);
+        await choose(page, 'Learning');
+        await page.waitFor(() => /Phrase saved as/.test(window.__e2e.popup()?.querySelector('.hl-popup-state')?.textContent ?? ''), { message: 'saved' });
+        await sleep(200);
+        assertRoom(await sheetRoom(page), `${label}, saved phrase`);
+        await page.tapOutsidePopup();
+        await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 1, { message: 'partial matches' });
+        await select(page, await wordsFrom(page, 'dieron', 2));
+        await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-like'), { message: '"Like your phrase"' });
+        await sleep(200);
+        const like = await sheetRoom(page);
+        assertRoom(like, `${label}, like your phrase`);
+        const likeLines = await page.evaluate(() => {
+          const el = window.__e2e.popup().querySelector('.hl-popup-like');
+          return el.getBoundingClientRect().height;
+        });
+        assert.ok(likeLines <= 2 * 44 + 1, `${label}: "Like your phrase" takes two lines at most (${likeLines} px)`);
+        await page.close();
+      }
+    }
+  });
+}
+
+// ─── Screenshots for the owner's review ───────────────────────────────
+
+export async function screenshotsForTheOwner(ctx) {
+  if (!SHOTS) return;
+  await withLongEntries(ctx, ['cabaña'], async () => {
+    for (const theme of ['light', 'dark']) {
+      for (const size of [SMALL, TALL]) {
+        for (const count of theme === 'light' ? [5, 6] : [5]) {
+          const tag = `${size.height}-${count}lv-${theme}`;
+          const page = await openBook(ctx, { size, count, theme, mountain: true });
+          await define(page, 'cabaña');
+          await shot(page, `${tag}-01-word-long`);
+          await page.key('Escape');
+          await define(page, 'mostraba');
+          await shot(page, `${tag}-02-word`);
+          await page.key('Escape');
+          await select(page, await wordsFrom(page, 'Sin', 3));
+          await shot(page, `${tag}-03-phrase-new`);
+          if (count === 5) {
+            await page.clickButton('More', { within: '.hl-popup' });
+            await page.waitFor(() => document.querySelector('.hl-popup [role="menu"]'), { message: 'the menu' });
+            await shot(page, `${tag}-04-phrase-menu`);
+            await page.clickButton('Adjust the ends', { within: '.hl-popup' });
+            await shot(page, `${tag}-05-phrase-ends`);
+            await page.clickButton('Done', { within: '.hl-popup' });
+            await page.waitFor(() => !document.querySelector('.hl-popup .phrase-ends'), { message: 'the ends closed' });
+          }
+          await choose(page, 'Learning');
+          await page.waitFor(() => /Phrase saved as/.test(window.__e2e.popup()?.querySelector('.hl-popup-state')?.textContent ?? ''), { message: 'saved' });
+          await shot(page, `${tag}-06-phrase-saved`);
+          await page.tapOutsidePopup();
+          await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 1, { message: 'partial matches' });
+          await select(page, await wordsFrom(page, 'dieron', 2));
+          await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-like'), { message: '"Like your phrase"' });
+          await shot(page, `${tag}-07-phrase-like`);
+          await page.key('Escape');
+          if (count === 5) {
+            // The note view, with the keyboard area simulated (a visual viewport 300 px shorter, drawn grey).
+            await page.evaluate(() => {
+              const fake = new EventTarget();
+              const state = { height: innerHeight };
+              Object.defineProperties(fake, {
+                width: { get: () => innerWidth },
+                height: { get: () => state.height },
+                offsetTop: { get: () => 0 },
+                offsetLeft: { get: () => 0 },
+                scale: { get: () => 1 },
+              });
+              Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => fake });
+              window.__keyboard = () => {
+                state.height = innerHeight - 300;
+                const board = document.createElement('div');
+                board.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:300px;background:#8f949c;z-index:2147483647;display:grid;place-items:center;font:600 16px system-ui;color:#fff';
+                board.textContent = 'keyboard (simulated)';
+                document.body.append(board);
+                fake.dispatchEvent(new Event('resize'));
+              };
+            });
+            await define(page, 'mostraba');
+            await page.evaluate(() => window.__e2e.popup().querySelector('.hl-note-add').scrollIntoView({ block: 'nearest' }));
+            const add = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.hl-note-add')));
+            await page.click(add.x, add.y);
+            await page.waitFor(() => document.activeElement?.classList.contains('hl-note-input'), { message: 'the note field' });
+            await page.evaluate(() => window.__keyboard());
+            for (const c of 'shown, as in the walls showed no sign') await page.key(c);
+            await shot(page, `${tag}-08-note-view-keyboard`);
+          }
+          await page.close();
+        }
+      }
+    }
+  });
+}

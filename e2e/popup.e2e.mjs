@@ -260,9 +260,11 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
       };
     });
   await define(page, 'mostraba');
-  await page.waitFor(() => /Status of mostrar/.test(window.__e2e.popup()?.querySelector('.hl-popup-state')?.textContent ?? ''), { message: 'the state line on mostraba' });
-  const withLine = await layout();
-  assert.equal(withLine.stateAbove, true, 'the state line is above the levels');
+  // The owner's finding: no "Status of mostrar, shared by its forms" under the definition; the heading says which word it is.
+  const first = await layout();
+  assert.equal(first.state, null, `no state line on mostraba (${first.state})`);
+  assert.doesNotMatch(await page.evaluate(() => window.__e2e.popup().textContent), /Status of|shared by its forms/, 'no "Status of …" line');
+  const withLine = first;
   // Previous moves the popup to the word before (in "el suelo no mostraba"), which has no entry and no state line.
   await page.clickButton('Previous', { within: '.hl-popup' });
   await page.waitFor(() => !/mostraba/.test(window.__e2e.popup()?.getAttribute('aria-label') ?? 'mostraba') && !window.__e2e.popup().querySelector('.hl-popup-loading'), {
@@ -272,6 +274,6 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
   await new Promise((resolve) => setTimeout(resolve, 300));
   const without = await layout();
   assert.equal(without.state, null, `no state line on the word before (${without.word})`);
-  assert.ok(Math.abs(without.moves - withLine.moves) < 0.5, `Previous / Next at the same height (${withLine.moves} with the line, ${without.moves} without)`);
+  assert.ok(Math.abs(without.moves - withLine.moves) < 0.5, `Previous / Next at the same height (${withLine.moves} on mostraba, ${without.moves} on the word before)`);
   assert.ok(Math.abs(without.levels - withLine.levels) < 0.5, `the levels at the same height (${withLine.levels}, ${without.levels})`);
 }

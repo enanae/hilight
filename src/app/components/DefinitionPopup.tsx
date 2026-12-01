@@ -1,5 +1,5 @@
 import { effect, untracked } from '@preact/signals';
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { peekDefinition } from '../../dictionary/definition-memory';
 import { startFetchAhead } from '../../dictionary/fetch-ahead-page';
@@ -16,7 +16,7 @@ import { pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDef
 import { lastInput } from '../input-modality';
 import type { Encounter } from '../encounters';
 import { definition, dismissToast, language, showLastSeen, showNotice, toasts, type DefinitionPopup as DefinitionPopupState } from '../state';
-import { markWith, moveAfterMark, stepWord, stopAtKnown, takeSentence, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
+import { markWith, moveAfterMark, onPhraseSheet, stepWord, stopAtKnown, takeSentence, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { offerUndo, popupUndo } from '../popup-undo';
 import { sectionNoun } from '../../reader/reader';
 import { Icon } from './Icon';
@@ -24,8 +24,8 @@ import { FixView, NameLink, nameLabel, offersNameOnMiss } from './WordFix';
 import { PopupMenu, type PopupMenuItem } from './PopupMenu';
 import { StateLine } from './StateLine';
 import { StatusChoice } from './StatusChoice';
-import { PhraseBack, PhraseSheet } from './PhraseSheet';
-import { NoteField } from './NoteField';
+import { PhraseBack, PhraseSheet, phraseNote } from './PhraseSheet';
+import { NoteEditor, NoteShown } from './NoteField';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { LikePhrase } from './LikePhrase';
@@ -59,8 +59,10 @@ const CARD_SHARE = 0.6;
 const OUTLINE_REACH = 4;
 /** Narrower than this beside a column of vertical text, the card goes above or below the word instead. */
 const CARD_LEAST_WIDTH = 240;
-/** The least height the popup's body keeps beside the parts that do not scroll: about two lines. */
-const LEAST_BODY = 48;
+/** The least room the popup's body keeps beside the parts that do not scroll, in lines of its text: three whole lines. */
+const LEAST_BODY_LINES = 3;
+/** A phone's sheet grows beyond its usual share for the parts that do not scroll and three lines of body, up to this share of the visible height. */
+const SHEET_GROW_SHARE = 0.7;
 /**
  * The room a word's sheet keeps for its body at the default height, whatever the body holds: the three lines
  * of the placeholder, which a short definition fills. The header and the level row then stay where they are
@@ -222,6 +224,13 @@ function fixedHeight(el: HTMLElement, inner: HTMLElement): number {
   return height;
 }
 
+/** The body's room for LEAST_BODY_LINES lines of its text, with its padding. */
+function leastBody(inner: HTMLElement): number {
+  const style = getComputedStyle(inner);
+  const line = parseFloat(style.lineHeight) || 1.45 * (parseFloat(style.fontSize) || 16);
+  return Math.ceil(LEAST_BODY_LINES * line + (parseFloat(style.paddingBottom) || 0) + 2);
+}
+
 /** Marks a part of the sheet's body that is shown whole at the default height (see wholeHeight). */
 export const SHEET_WHOLE_ATTRIBUTE = 'data-sheet-whole';
 
@@ -297,6 +306,21 @@ export function DefinitionPopup() {
   /** Set when the visible area changed, so that the focused field is shown again after placing. */
   const revealFocus = useRef(false);
 
+  /** The sheet's height as last drawn at its default height, for scrolling the next word clear of it. */
+  const shownHeight = useRef(0);
+  /** The height of the parts that do not scroll when last seen, to place the sheet again when it changes. */
+  const fixedSeen = useRef(0);
+  /** The note view (NoteField.tsx), open for the word or phrase whose box this is, in place of the body. */
+  const [noteFor, setNoteFor] = useState<DOMRect | null>(null);
+  const noting = surface !== null && noteFor === surface.anchor;
+  /** Set by the note view's Back: what was written is thrown away. */
+  const discardNote = useRef(false);
+  const openNote = (on: boolean, discard = false) => {
+    if (!surface) return;
+    discardNote.current = discard;
+    setNoteFor(on ? surface.anchor : null);
+  };
+
   /** The reader's scroller while it scrolls the word clear of the sheet; its scroll events do not close the popup. */
   const ownScroll = useRef<HTMLElement | null>(null);
 
@@ -317,10 +341,17 @@ export function DefinitionPopup() {
     // The sheet is never shorter than the parts that do not scroll (the header, the levels, Previous and Next) and a
     // little of the body. A card keeps clear of its word instead; where its side of the word is too short for those
     // parts, the whole card scrolls (cramped), as a wide window that is very low (a phone on its side) needs.
-    const least = fixed + LEAST_BODY;
+    const least = fixed + leastBody(inner);
+    if (sheet && noting) {
+      // Writing a note: the sheet stands on the bottom of the visible area (on a phone's keyboard, when it is open),
+      // as tall as the note view, up to the whole room; no handle, no second height.
+      return setPlacement({ left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight: Math.max(0, room.bottom - room.top - GAP), sheet, cramped: false });
+    }
     if (sheet) {
       const placed = placeSheet(room, area, ownScroll.current ? null : word, surface.vertical);
-      let maxHeight = 'top' in placed ? placed.maxHeight : Math.max(placed.maxHeight, Math.min(least, room.bottom - room.top - GAP));
+      // The sheet grows beyond its usual height for the parts that do not scroll and three lines of the body, up to SHEET_GROW_SHARE.
+      const grow = Math.min(least, SHEET_GROW_SHARE * (area.bottom - area.top), room.bottom - room.top - GAP);
+      let maxHeight = 'top' in placed ? placed.maxHeight : Math.max(placed.maxHeight, grow);
       // A part of the body that must be whole at the default height (the phrase sheet's download question, with its
       // buttons): the sheet grows down to its lower edge, up to the room there is.
       if (!('top' in placed)) maxHeight = Math.max(maxHeight, Math.min(wholeHeight(inner, fixed), room.bottom - room.top - GAP));
@@ -331,7 +362,7 @@ export function DefinitionPopup() {
       // shrink either (a name has no level row): what is under the finger stays there from word to word.
       const head = el.querySelector<HTMLElement>(':scope > .hl-popup-head');
       const headExtra = head ? Math.max(0, head.getBoundingClientRect().height - (parseFloat(getComputedStyle(head).minHeight) || 0)) : 0;
-      const rest = popup ? Math.min(maxHeight, Math.max(restFloor.current, fixed - stateHeight(el) - headExtra + SHEET_BODY)) : undefined;
+      const rest = popup ? Math.min(maxHeight, Math.max(restFloor.current, fixed - stateHeight(el) - headExtra + SHEET_BODY, least)) : undefined;
       if (rest !== undefined) restFloor.current = rest;
       setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large: largeSheetHeight(room, area, maxHeight), ...(rest !== undefined && { rest }) });
     } else {
@@ -347,7 +378,8 @@ export function DefinitionPopup() {
     if (!surface || !asSheet() || !scroller || !word) return;
     const area = visibleArea();
     const room = roomBetweenBars(area);
-    const sheetTop = room.bottom - placeSheet(room, area).maxHeight;
+    // The sheet's height as last drawn, when it is taller than its usual share (it grows for its controls).
+    const sheetTop = room.bottom - Math.max(placeSheet(room, area).maxHeight, Math.min(shownHeight.current, SHEET_GROW_SHARE * (area.bottom - area.top)));
     if (word.top >= room.top && word.bottom + GAP <= sheetTop) return;
     // The word's middle to the middle of the part above the sheet, as far as the scroller goes.
     const wanted = (word.top + word.bottom) / 2 - (room.top + sheetTop) / 2;
@@ -482,7 +514,7 @@ export function DefinitionPopup() {
   useLayoutEffect(() => {
     const el = element.current;
     if (!el || !placement?.sheet) return;
-    if (sheetHeight === 'default' && !pose) restHeight.current = el.getBoundingClientRect().height;
+    if (sheetHeight === 'default' && !pose && !noting) restHeight.current = shownHeight.current = el.getBoundingClientRect().height;
     const from = settleFrom.current;
     settleFrom.current = null;
     if (!from || reducedMotion() || typeof el.animate !== 'function') return;
@@ -591,7 +623,7 @@ export function DefinitionPopup() {
       // A swipe along the handle, not up or down: to the next word (leftwards) or the previous one, mirrored in right-to-left text.
       const dx = event.clientX - d.startX;
       const dy = event.clientY - d.startY;
-      if (event.type === 'pointerup' && d.onHandle && popup && Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > 2 * Math.abs(dy)) {
+      if (event.type === 'pointerup' && d.onHandle && (popup || onPhraseSheet()) && !noting && Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > 2 * Math.abs(dy)) {
         dragged.current = performance.now();
         const leftwards = dx < 0;
         stepWord(leftwards !== (reader.rtl.value === true) ? 1 : -1);
@@ -649,18 +681,63 @@ export function DefinitionPopup() {
     settle();
     if (focusInside.current) element.current?.querySelector<HTMLElement>(fixing ? '.hl-popup-back' : '.hl-popup-menu-btn')?.focus({ preventScroll: true });
   }, [fixing]);
-  // Escape while "Fix this word" is open goes back to the word's definition; captured before the shortcuts (shortcuts.ts), which would close the popup.
+  // Leaving the note view: focus goes back to the note's link (a word's) or the menu's button (a phrase's).
+  const wasNoting = useRef(false);
+  useLayoutEffect(() => {
+    const left = wasNoting.current && !noting;
+    wasNoting.current = noting;
+    settle();
+    if (left && focusInside.current) element.current?.querySelector<HTMLElement>('.hl-note-edit, .hl-note-add, .hl-popup-menu-btn')?.focus({ preventScroll: true });
+  }, [noting]);
+  // Escape while "Fix this word" or the note view is open goes back; captured before the shortcuts (shortcuts.ts), which would close the popup.
   useEffect(() => {
-    if (!fixing) return;
+    if (!fixing && !noting) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.repeat) return;
       event.stopPropagation();
       event.preventDefault();
-      openFix(false);
+      if (fixing) openFix(false);
+      else openNote(false, true);
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [fixing]);
+  }, [fixing, noting]);
+
+  // The scrolling part starts at the top for every word and phrase, when the definition arrives after its
+  // placeholder, and when "Fix this word" or the note view closes; staying on the word (marking it) keeps its place.
+  useLayoutEffect(() => {
+    if (body.current) body.current.scrollTop = 0;
+  }, [surface?.anchor, result === null, fixing, noting, phrase?.viewing]);
+  // The parts that do not scroll change size (a state line comes, "Save as" goes, the header wraps): placed again,
+  // so that the sheet grows for them and the scrolling part keeps its three lines.
+  useLayoutEffect(() => {
+    const el = element.current;
+    if (!el || typeof ResizeObserver !== 'function') return;
+    const parts = [...el.querySelectorAll<HTMLElement>(':scope > .hl-popup-head, :scope > .hl-popup-controls')];
+    const observer = new ResizeObserver(() => {
+      const height = parts.reduce((sum, part) => sum + part.getBoundingClientRect().height, 0);
+      if (Math.abs(height - fixedSeen.current) < 0.5) return;
+      fixedSeen.current = height;
+      latestPlace.current();
+    });
+    for (const part of parts) observer.observe(part);
+    return () => observer.disconnect();
+  });
+  // A cue at the scrolling part's lower edge while more is below it (a fade, and a hairline over the controls).
+  useLayoutEffect(() => {
+    const inner = body.current;
+    if (!inner) return;
+    const mark = () => inner.classList.toggle('hl-popup-body-more', inner.scrollTop + inner.clientHeight < inner.scrollHeight - 2);
+    mark();
+    inner.addEventListener('scroll', mark, { passive: true });
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(mark) : null;
+    observer?.observe(inner);
+    for (const child of inner.children) observer?.observe(child);
+    return () => {
+      inner.removeEventListener('scroll', mark);
+      observer?.disconnect();
+    };
+  });
 
   useOfflineNotice();
   // Definitions of the words on screen looked up ahead, so that a long press finds them cached (fetch-ahead.ts).
@@ -695,7 +772,7 @@ export function DefinitionPopup() {
   return (
     <div
       ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped'].filter(Boolean).join(' ')}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting'].filter(Boolean).join(' ')}
       role="dialog"
       tabIndex={-1}
       aria-label={popup ? `Definition of ${popup.printed ?? popup.word}` : `Phrase: ${phrase?.text ?? ''}`}
@@ -729,14 +806,25 @@ export function DefinitionPopup() {
       <button type="button" class="hl-popup-icon hl-popup-close" aria-label={popup ? 'Close definition' : 'Close phrase'} onClick={close}>
         <Icon name="close" />
       </button>
-      {!popup ? (
+      {noting ? (
+        <NoteView
+          title={popup ? (popup.printed ?? popup.context?.printed.trim() ?? popup.word) : (phrase?.saved?.text ?? phrase?.text ?? '')}
+          note={popup ? wordNote(popup.word) : phrase ? phraseNote(phrase) : null}
+          bodyRef={body}
+          onResize={settle}
+          discard={discardNote}
+          onBack={() => openNote(false, true)}
+          onDone={() => openNote(false)}
+        />
+      ) : !popup ? (
         <PhraseSheet
           phrase={phrase!}
           onResize={settle}
           bodyRef={body}
-          // A chunk the word-by-word mode stopped on: the mode's moves, as under a word.
-          moves={phrase?.stop ? <WordMoves /> : null}
-          note={phrase?.stop && wordModeNote.value ? stepText(wordModeNote.value) : null}
+          // A phrase of the page: Previous and Next, as under a word, from its ends.
+          moves={phrase && !phrase.saved && phrase.words.length > 0 ? <WordMoves /> : null}
+          note={phrase && !phrase.saved && wordModeNote.value ? stepText(wordModeNote.value) : null}
+          onNote={() => openNote(true)}
         />
       ) : (
         <>
@@ -807,7 +895,7 @@ export function DefinitionPopup() {
                     )}
                   </>
                 )}
-                <WordNote word={popup.word} anchor={popup.anchor} onResize={settle} />
+                <WordNote word={popup.word} onEdit={() => openNote(true)} />
                 {popup.lastSeen && showLastSeen.value && <LastSeen seen={popup.lastSeen} />}
               </>
             )}
@@ -853,26 +941,67 @@ export const OFFLINE_MESSAGE =
 
 /**
  * The reader's note on the word, under its definition (NoteField.tsx): kept
- * under the word's dictionary form, so every form of the word shows it. A
- * note removed (saved empty) offers its undo in the state line.
+ * under the word's dictionary form, so every form of the word shows it.
+ * "Add a note" and "Edit note" open the note view.
  */
-function WordNote({ word, anchor, onResize }: { word: string; anchor: DOMRect; onResize(): void }) {
+function WordNote({ word, onEdit }: { word: string; onEdit(): void }) {
   const lang = language.value;
   notesVersion.value;
   useEffect(() => {
     void notes.load(lang).then(() => notesVersion.value++);
   }, [lang]);
+  return <NoteShown text={notes.get(lang, word)} onEdit={onEdit} />;
+}
+
+/** A word's note and how to store a new one; a note removed (saved empty) offers its undo in the state line. */
+function wordNote(word: string): { text: string | null; save(text: string): void } {
+  const lang = language.value;
+  notesVersion.value;
+  return {
+    text: notes.get(lang, word),
+    save: (text) =>
+      void notes.set(lang, word, text).then((before) => {
+        if (before && !text.trim()) offerUndo('Note removed', () => notes.set(lang, word, before));
+      }),
+  };
+}
+
+/**
+ * The note view, in place of the popup's body and controls: a header with the
+ * way back and the word or phrase, then the field with Save and Cancel
+ * (NoteEditor). Back and Cancel throw the draft away; Save keeps it.
+ */
+function NoteView({
+  title,
+  note,
+  bodyRef,
+  onResize,
+  discard,
+  onBack,
+  onDone,
+}: {
+  title: string;
+  note: { text: string | null; save(text: string): void } | null;
+  bodyRef: Ref<HTMLDivElement>;
+  onResize(): void;
+  discard: { current: boolean };
+  onBack(): void;
+  onDone(): void;
+}) {
   return (
-    <NoteField
-      text={notes.get(lang, word)}
-      resetKey={anchor}
-      onResize={onResize}
-      onSave={(text) =>
-        void notes.set(lang, word, text).then((before) => {
-          if (before && !text.trim()) offerUndo('Note removed', () => notes.set(lang, word, before));
-        })
-      }
-    />
+    <>
+      <div class="hl-popup-head">
+        <button type="button" class="hl-popup-icon hl-popup-back" aria-label="Back" title="Back" onClick={onBack}>
+          <Icon name="chevron-left" />
+        </button>
+        <div class="hl-popup-title hl-note-title" lang={language.value} dir="auto">
+          {title}
+        </div>
+      </div>
+      <div ref={bodyRef} class="hl-popup-body">
+        {note && <NoteEditor text={note.text} onSave={note.save} onDone={onDone} onResize={onResize} discard={discard} />}
+      </div>
+    </>
   );
 }
 
@@ -1042,12 +1171,7 @@ function statusOwner(word: string, entry: DictionaryEntry | null): ComponentChil
       </div>
     );
   }
-  if (owner === word) return null;
-  return (
-    <span class="hl-popup-owner">
-      Status of <span lang={lang}>{owner}</span>, shared by its forms
-    </span>
-  );
+  return null;
 }
 
 /**

@@ -14,7 +14,7 @@
 import { effect, signal } from '@preact/signals';
 import { smoothScroll } from '../reader/axis';
 import { isVocabularySpan } from '../reader/highlighter';
-import { firstPiece, openSentence, shownPhrase } from '../phrases/selection';
+import { closePopup, firstPiece, openSentence, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { blockOf, textRuns } from '../text/blocks';
 import type { Level } from '../types';
@@ -116,17 +116,20 @@ function openStop(span: HTMLElement): void {
   if (!openChunk(span, true)) defineWord(span);
 }
 
-/** Where a step starts from: the word in focus, or the end of the chunk the mode stopped on that the step leaves by. */
+/** Where a step starts from: the word in focus, or the end of the phrase shown (a chunk the mode stopped on, or any phrase on the page) that the step leaves by. */
 function stepFrom(dir: 1 | -1): HTMLElement | null {
   const word = definition.value ? focusedWord() : null;
   if (word) return word;
-  const stop = shownPhrase();
-  if (!stop?.stop) return null;
-  return (dir === 1 ? stop.words.at(-1) : stop.words[0]) ?? null;
+  if (!onPhraseSheet()) return null;
+  const shown = shownPhrase()!;
+  return (dir === 1 ? shown.words.at(-1) : shown.words[0]) ?? null;
 }
 
-/** Whether the mode is on a chunk (a saved phrase on the page) as one stop. */
-export const onChunkStop = (): boolean => shownPhrase()?.stop === true;
+/** Whether a phrase of the page is shown in its sheet (a chunk the mode stopped on, a phrase chosen, a sentence): Previous and Next step from its ends. */
+export const onPhraseSheet = (): boolean => {
+  const shown = shownPhrase();
+  return shown !== null && !shown.saved && shown.words.length > 0 && shown.words[0]!.isConnected;
+};
 
 /** The next (1) or previous (-1) word along the text; at the chapter's edge the popup says so, and a second press goes on. */
 export function stepWord(dir: 1 | -1): void {
@@ -165,7 +168,7 @@ async function cross(from: HTMLElement, dir: 1 | -1): Promise<void> {
   const found = await reader.crossFrom(from, dir, stopAtKnown.value);
   if (!found) {
     // The popup's word is still on the page when the book has no further section; if it is not, the mode ends.
-    if ((definition.value || onChunkStop()) && from.isConnected) wordModeNote.value = dir === 1 ? 'book-end' : 'book-start';
+    if ((definition.value || onPhraseSheet()) && from.isConnected) wordModeNote.value = dir === 1 ? 'book-end' : 'book-start';
     else definition.value = null;
     return;
   }
@@ -316,7 +319,7 @@ const SCROLL_WAIT_MS = 1000;
  */
 function goTo(span: HTMLElement): void {
   if (!span.isConnected) return;
-  definition.value = null;
+  closePopup();
   const behavior = smoothScroll();
   const scroller = scrollerOf(span);
   span.scrollIntoView?.({ block: 'center', behavior });

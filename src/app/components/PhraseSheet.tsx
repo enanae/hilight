@@ -7,7 +7,7 @@
  */
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { displayLevel, readerLevels } from '../../levels/config';
+import { displayLevel } from '../../levels/config';
 import { peekDefinition } from '../../dictionary/definition-memory';
 import { limiter } from '../../dictionary/limit';
 import { lookupWord } from '../../dictionary/lookup';
@@ -33,12 +33,15 @@ import { Icon } from './Icon';
 import { StateLine } from './StateLine';
 import { StatusChoice } from './StatusChoice';
 import { PhraseTranslation } from './PhraseTranslation';
-import { NoteField } from './NoteField';
+import { NoteShown } from './NoteField';
+import { PopupMenu, type PopupMenuItem } from './PopupMenu';
 
 /** Lines shown before "N more words". */
 const SHOWN_LINES = 8;
 /** At most two lookups at once for the lines, as fetch-ahead does: the dictionary refuses bursts. */
 const lineLookups = limiter(2);
+/** A phrase longer than this many characters is shown at the top of the scrolling part, not in the header, and scrolls with it. */
+const HEADER_TEXT_MAX = 60;
 
 /** What the sheet says when the phrase was cut short. */
 export function limitText(limit: PhraseLimit): string {
@@ -46,10 +49,13 @@ export function limitText(limit: PhraseLimit): string {
 }
 
 /**
- * The sheet's two parts: `bodyRef`'s part scrolls (the phrase, its translation,
- * its words) and the control part stays under it (the status, the
- * word-by-word mode's moves when the mode stopped on the phrase, and the state
- * line). `moves`: those moves; `note`: the mode's step text, newest in the state line.
+ * The sheet's three parts: a header (the phrase, unless it is long, with the
+ * "⋯" menu), the part that scrolls (`bodyRef`: the translation first, the
+ * note, then one line per word, or the controls of the two ends while they are
+ * adjusted), and the part under it that stays (the state line, "Save as" while
+ * the phrase is not saved, the levels and `moves`: Previous and Next).
+ * `note`: the mode's step text, newest in the state line. `onNote` opens the
+ * note view (DefinitionPopup.tsx), which replaces the sheet's body.
  */
 export function PhraseSheet({
   phrase,
@@ -57,12 +63,14 @@ export function PhraseSheet({
   bodyRef,
   moves,
   note,
+  onNote,
 }: {
   phrase: Phrase;
   onResize(): void;
   bodyRef: Ref<HTMLDivElement>;
   moves?: ComponentChildren;
   note?: string | null;
+  onNote(): void;
 }) {
   useLayoutEffect(onResize, [phrase.limit, phrase.words]);
   // The translation shown, kept with the phrase when it is saved.
@@ -79,14 +87,55 @@ export function PhraseSheet({
   const like = saved || single ? null : selectionPartial(phrase.words, partialAround);
   // Words set aside as surroundings (aside.ts, a trial): kept with the saved phrase, or here until it is saved.
   const aside = useAside(phrase);
+  // "Adjust the ends" and "Set words aside" (the menu), open until closed or until another phrase is shown.
+  const [adjusting, setAdjusting] = useState(false);
+  const [settingAside, setSettingAside] = useState(false);
+  const previous = useRef(phrase.words);
+  useLayoutEffect(() => {
+    const before = new Set(previous.current);
+    previous.current = phrase.words;
+    if (phrase.words.some((w) => before.has(w))) return;
+    setAdjusting(false);
+    setSettingAside(false);
+  }, [phrase.words]);
+  useLayoutEffect(onResize, [adjusting, settingAside]);
+  const canAdjust = !saved && !single && phrase.words.length > 0;
+  const noted = single ? null : phraseNote(phrase);
+  const items: PopupMenuItem[] = [];
+  if (canAdjust) items.push({ id: 'phrase-menu-ends', label: 'Adjust the ends', run: () => setAdjusting(true) });
+  if (aside && !adjusting) items.push({ id: 'phrase-menu-aside', label: 'Set words aside', checked: settingAside, run: () => setSettingAside(!settingAside) });
+  if (noted) items.push({ id: 'phrase-menu-note', label: noted.text ? 'Edit note' : 'Add a note', run: onNote });
+  const text = row?.text ?? phrase.text;
+  const long = text.length > HEADER_TEXT_MAX;
+  // While the ends are adjusted, Done takes the menu's place in the header, where it stays in view.
+  const menu =
+    canAdjust && adjusting ? (
+      <button type="button" class="popup-link phrase-ends-done" onClick={() => setAdjusting(false)}>
+        Done
+      </button>
+    ) : items.length > 0 ? (
+      <PopupMenu resetKey={phrase.anchorRect} items={items} />
+    ) : null;
   return (
     <>
-      <div ref={bodyRef} class="hl-popup-body">
-        <div class="hl-popup-word phrase-text" lang={lang} dir="auto">
-          {row?.text ?? phrase.text}
+      {long ? (
+        menu && <div class="phrase-menu-corner">{menu}</div>
+      ) : (
+        <div class="hl-popup-head">
+          <div class="hl-popup-head-main">
+            <div class="hl-popup-word phrase-text" lang={lang} dir="auto">
+              {text}
+            </div>
+          </div>
+          {menu}
         </div>
-        {!saved && !single && phrase.words.length > 0 && <PhraseEnds words={phrase.words} />}
-        {only && <JustTheWord word={only} />}
+      )}
+      <div ref={bodyRef} class="hl-popup-body">
+        {long && (
+          <div class={menu ? 'hl-popup-word phrase-text phrase-text-menu' : 'hl-popup-word phrase-text'} lang={lang} dir="auto">
+            {text}
+          </div>
+        )}
         {row ? (
           <>
             {/* Saved while no translation could be made: translated now, and kept with the phrase. */}
@@ -114,10 +163,14 @@ export function PhraseSheet({
             }}
           />
         )}
-        {/* The note on a saved phrase, kept in its row; a phrase not saved has none. */}
-        {!single && <PhraseNote phrase={phrase} onResize={onResize} />}
-        {!saved && !single && (
-          <PhraseWords key={phrase.words.map((w) => w.dataset.word).join(' ')} words={phrase.words} onResize={onResize} aside={aside} />
+        {only && <JustTheWord word={only} />}
+        {/* The note on a saved phrase, kept in its row; written and changed from the menu. */}
+        {noted?.text && <NoteShown text={noted.text} />}
+        {canAdjust && adjusting ? (
+          <PhraseEnds words={phrase.words} />
+        ) : (
+          !saved &&
+          !single && <PhraseWords key={phrase.words.map((w) => w.dataset.word).join(' ')} words={phrase.words} onResize={onResize} aside={aside} showAside={settingAside} />
         )}
       </div>
       <div class="hl-popup-controls">
@@ -128,6 +181,26 @@ export function PhraseSheet({
       </div>
     </>
   );
+}
+
+/**
+ * The note of a phrase that is saved (a phrase not saved has none): its text,
+ * and how to store a new one; a note removed offers its undo in the state line.
+ * Null for a phrase not saved.
+ */
+export function phraseNote(phrase: Phrase): { text: string | null; save(text: string): void } | null {
+  phrasesVersion.value;
+  const lang = phrase.saved?.language ?? language.value;
+  const id = statusId(phrase, lang);
+  const row = phraseStore.get(lang, id);
+  if (!row) return null;
+  return {
+    text: row.note ?? null,
+    save: (text) =>
+      void setPhraseNote(phraseStore, lang, id, text).then((before) => {
+        if (before && !text.trim()) offerUndo('Note removed', () => setPhraseNote(phraseStore, lang, id, before));
+      }),
+  };
 }
 
 /** Store a translation on a saved phrase that has none (it was saved while none could be made); a phrase not saved, or translated already, is left alone. */
@@ -205,27 +278,6 @@ function statusId(phrase: Phrase, lang: string): string {
   return phrase.saved?.id ?? (phrase.savedId && phraseStore.get(lang, phrase.savedId) ? phrase.savedId : pageId);
 }
 
-/** The note on the phrase, once it is saved (NoteField.tsx); a note removed offers its undo in the state line. */
-function PhraseNote({ phrase, onResize }: { phrase: Phrase; onResize(): void }) {
-  phrasesVersion.value;
-  const lang = phrase.saved?.language ?? language.value;
-  const id = statusId(phrase, lang);
-  const row = phraseStore.get(lang, id);
-  if (!row) return null;
-  return (
-    <NoteField
-      text={row.note ?? null}
-      resetKey={phrase.anchorRect}
-      onResize={onResize}
-      onSave={(text) =>
-        void setPhraseNote(phraseStore, lang, id, text).then((before) => {
-          if (before && !text.trim()) offerUndo('Note removed', () => setPhraseNote(phraseStore, lang, id, before));
-        })
-      }
-    />
-  );
-}
-
 /**
  * The phrase's status, as a word's in its popup. A level other than Unknown
  * saves the phrase (its words keep their own statuses); Unknown forgets it.
@@ -264,15 +316,13 @@ function PhraseStatus({ phrase, translation, aside, onResize }: { phrase: Phrase
   // The number keys choose a level here as in a word's popup (popup-keys.ts).
   phraseLevelChooser.current = (level) => void choose(level);
 
-  // Not saved yet: "Save phrase" saves it at the reader's first level after Unknown (Learning, by default); the levels choose another.
-  const config = levels.value;
-  const saveAt = readerLevels(config)[0]?.id ?? KNOWN;
+  // Not saved yet: a level other than Unknown saves it at that level, which the caption says.
   return (
     <>
       {!current && (
-        <button type="button" class="btn btn-secondary phrase-save" title={`Save the phrase as ${levelWord(config, saveAt)}`} onClick={() => void choose(saveAt)}>
-          Save phrase
-        </button>
+        <div class="phrase-save-caption" id="phrase-save-caption">
+          Save as
+        </div>
       )}
       <StatusChoice class="hl-popup-status" label="Phrase status" current={current?.level ?? 0} keys onChoose={(level) => void choose(level)} />
     </>
@@ -304,9 +354,11 @@ function PhraseEnds({ words }: { words: HTMLElement[] }) {
     );
   };
   return (
-    <div class="phrase-ends" dir={reader.rtl.value ? 'rtl' : undefined}>
-      {end('start', 'Start', 'Add the word before', 'Drop the first word')}
-      {end('end', 'End', 'Add the word after', 'Drop the last word')}
+    <div class="phrase-ends-view">
+      <div class="phrase-ends" dir={reader.rtl.value ? 'rtl' : undefined}>
+        {end('start', 'Start', 'Add the word before', 'Drop the first word')}
+        {end('end', 'End', 'Add the word after', 'Drop the last word')}
+      </div>
     </div>
   );
 }
@@ -341,7 +393,7 @@ export function PhraseBack() {
 /** One word's line: the entry once looked up, or the analyser's gloss; null while waiting. */
 type Line = { entry: DictionaryEntry | null; gloss?: string; missing?: boolean };
 
-function PhraseWords({ words, onResize, aside }: { words: HTMLElement[]; onResize(): void; aside: Aside | null }) {
+function PhraseWords({ words, onResize, aside, showAside }: { words: HTMLElement[]; onResize(): void; aside: Aside | null; showAside: boolean }) {
   // Names and grammar words (Japanese particles) have no line; they are in the phrase above.
   const shown = words.filter(isVocabularySpan);
   const [all, setAll] = useState(false);
@@ -389,7 +441,7 @@ function PhraseWords({ words, onResize, aside }: { words: HTMLElement[]; onResiz
           return (
             <li key={i} class={isAside ? 'phrase-word-aside' : undefined}>
               <WordLine span={span} line={lines.get(span) ?? null} />
-              {aside && (
+              {aside && (showAside || isAside) && (
                 <button
                   type="button"
                   class="popup-link phrase-word-set-aside"
