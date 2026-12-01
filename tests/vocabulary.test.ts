@@ -8,6 +8,10 @@ import {
   getDefinition,
   getLemmas,
   loadBook,
+  removeShelfBook,
+  shelfBookFile,
+  shelfBooks,
+  SHELF_MAX,
   putDefinition,
   putLemmas,
   saveBook,
@@ -235,42 +239,84 @@ describe('caches', () => {
   });
 });
 
-describe('saved book', () => {
+describe('the shelf of books', () => {
+  const entry = (id: string) => ({ id, name: `${id}.epub`, title: id, author: 'Someone', language: 'es', sectionIndex: 0, scrollFraction: 0 });
+  const raw = async (key: string) => {
+    await closeDatabases();
+    const db = await openDB('hilight-library', 1);
+    const row = await db.get('books', key);
+    db.close();
+    return row;
+  };
+
   it('returns null before anything is saved', async () => {
     expect(await loadBook()).toBeNull();
+    expect(await shelfBooks()).toEqual([]);
   });
 
-  it('saves, updates the position, and clears', async () => {
-    await saveBook({ file: new Blob(['epub']), name: 'a.epub', sectionIndex: 0, scrollFraction: 0 });
+  it('saves, updates the position, and on closing keeps the book on the shelf but does not reopen it', async () => {
+    await saveBook({ ...entry('a'), file: new Blob(['epub']) });
     await saveBookPosition(3, 0.5);
-    const book = await loadBook();
-    expect(book).toMatchObject({ name: 'a.epub', sectionIndex: 3, scrollFraction: 0.5 });
+    expect(await loadBook()).toMatchObject({ id: 'a', name: 'a.epub', sectionIndex: 3, scrollFraction: 0.5 });
     await clearBook();
+    expect(await loadBook()).toBeNull();
+    expect(await shelfBooks()).toMatchObject([{ id: 'a', sectionIndex: 3, scrollFraction: 0.5 }]);
+  });
+
+  it('lists the books most recently opened first, each with its own place', async () => {
+    await saveBook({ ...entry('a'), file: new Blob(['a']) });
+    await saveBookPosition(2, 0.25);
+    await saveBook({ ...entry('b'), file: new Blob(['b']) });
+    await saveBookPosition(5, 0.75);
+    expect(await shelfBooks()).toMatchObject([
+      { id: 'b', sectionIndex: 5, scrollFraction: 0.75 },
+      { id: 'a', sectionIndex: 2, scrollFraction: 0.25 },
+    ]);
+    // Opening a book again moves it to the front.
+    await saveBook({ ...entry('a'), sectionIndex: 2, scrollFraction: 0.25, file: new Blob(['a']) });
+    expect((await shelfBooks()).map((b) => b.id)).toEqual(['a', 'b']);
+    expect(await (await shelfBookFile('b'))!.text()).toBe('b');
+  });
+
+  it(`keeps ${SHELF_MAX} books, and drops the bytes of the one opened longest ago`, async () => {
+    for (let i = 0; i <= SHELF_MAX; i++) await saveBook({ ...entry(`book ${i}`), file: new Blob([`${i}`]) });
+    const ids = (await shelfBooks()).map((b) => b.id);
+    expect(ids).toHaveLength(SHELF_MAX);
+    expect(ids).not.toContain('book 0');
+    expect(await shelfBookFile('book 0')).toBeNull();
+  });
+
+  it('removes a book with its bytes, and does not reopen it', async () => {
+    await saveBook({ ...entry('a'), file: new Blob(['a']) });
+    await removeShelfBook('a');
+    expect(await shelfBooks()).toEqual([]);
+    expect(await shelfBookFile('a')).toBeNull();
     expect(await loadBook()).toBeNull();
   });
 
-  it('keeps the book\'s bytes apart from its place, and does not rewrite them when the place changes', async () => {
-    await saveBook({ file: new Blob(['epub bytes']), name: 'a.epub', sectionIndex: 0, scrollFraction: 0 });
-    const raw = async () => {
-      await closeDatabases();
-      const db = await openDB('hilight-library', 1);
-      const rows = { last: await db.get('books', 'last'), data: await db.get('books', 'last-data') };
-      db.close();
-      return rows;
-    };
-    const before = await raw();
-    expect(before.last).toEqual({ name: 'a.epub', sectionIndex: 0, scrollFraction: 0 });
-    expect(before.data.byteLength).toBe(10);
+  it('keeps the bytes apart from the list, and does not rewrite them when the place changes', async () => {
+    await saveBook({ ...entry('a'), file: new Blob(['epub bytes']) });
+    expect((await raw('data:a')).byteLength).toBe(10);
     await saveBookPosition(3, 0.5);
-    const after = await raw();
-    expect(after.last).toEqual({ name: 'a.epub', sectionIndex: 3, scrollFraction: 0.5 });
-    expect(after.data.byteLength).toBe(10);
+    expect((await raw('data:a')).byteLength).toBe(10);
     expect(await (await loadBook())!.file.text()).toBe('epub bytes');
   });
 
-  // The test database does not give a stored Blob back as a Blob, so the move to the new form cannot run here:
-  // this checks that the earlier form is still returned, which is also the path taken when its file cannot be read.
-  it('still returns a book stored by an earlier version (the file inside the record)', async () => {
+  it('returns a book kept by the version before the shelf, without an id, and drops that copy once it is on the shelf', async () => {
+    const db = await openDB('hilight-library', 1, { upgrade: (d) => void d.createObjectStore('books') });
+    await db.put('books', { name: 'old.epub', sectionIndex: 2, scrollFraction: 0.25 }, 'last');
+    await db.put('books', new TextEncoder().encode('old epub').buffer, 'last-data');
+    db.close();
+    const book = await loadBook();
+    expect(book).toMatchObject({ name: 'old.epub', sectionIndex: 2, scrollFraction: 0.25 });
+    expect(book?.id).toBeUndefined();
+    await saveBook({ ...entry('old'), file: book!.file });
+    expect(await raw('last')).toBeUndefined();
+    expect(await raw('last-data')).toBeUndefined();
+  });
+
+  // The test database does not give a stored Blob back as a Blob: this checks that the earlier form is still returned.
+  it('still returns a book stored two versions ago (the file inside the record)', async () => {
     const db = await openDB('hilight-library', 1, { upgrade: (d) => void d.createObjectStore('books') });
     await db.put('books', { file: new Blob(['old epub']), name: 'old.epub', sectionIndex: 2, scrollFraction: 0.25 }, 'last');
     db.close();

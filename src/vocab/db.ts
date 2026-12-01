@@ -1,6 +1,7 @@
 /**
  * IndexedDB access. Two databases: `hilight-vocab` (saved words and the
- * lemma and definition caches) and `hilight-library` (the last opened book).
+ * lemma and definition caches) and `hilight-library` (the books on the shelf:
+ * the last few opened, each with its place).
  * Names, version and stores match what the earlier app wrote, so saved
  * vocabulary survives the rewrite.
  */
@@ -39,15 +40,34 @@ interface VocabSchema extends DBSchema {
   };
 }
 
+/** A book on the shelf, without its bytes: what the start screen lists. */
+export interface ShelfBook {
+  /** The book's key (see bookKey in state.ts), or its file name when it has no title. */
+  id: string;
+  /** The file's name. */
+  name: string;
+  title: string;
+  author: string;
+  /** The language the book was read in. */
+  language: string;
+  sectionIndex: number;
+  scrollFraction: number;
+  /** When the book was last opened, in milliseconds since 1970. */
+  openedAt: number;
+}
+
+/** A book with its bytes, as opened again. */
 export interface SavedBook {
   file: Blob;
   name: string;
   sectionIndex: number;
   scrollFraction: number;
+  /** Absent for a book kept by an earlier version (LEGACY_BOOK). */
+  id?: string;
 }
 
-/** The record under LAST_BOOK: the place, and in records of earlier versions the file too. */
-interface StoredBook {
+/** The record under LEGACY_BOOK: the place, and in records of earlier versions the file too. */
+interface LegacyBook {
   file?: Blob;
   name: string;
   sectionIndex: number;
@@ -57,13 +77,22 @@ interface StoredBook {
 interface LibrarySchema extends DBSchema {
   books: {
     key: string;
-    value: StoredBook | ArrayBuffer;
+    value: LegacyBook | ArrayBuffer | ShelfBook[] | string;
   };
 }
 
-const LAST_BOOK = 'last';
-/** The open book's bytes, apart from its place so that saving the place never rewrites them. */
-const LAST_BOOK_DATA = 'last-data';
+/** The list of books on the shelf, most recently opened first. */
+const SHELF = 'shelf';
+/** The id of the book open when the page was left, reopened at the next start; absent when the reader closed it. */
+const OPEN_BOOK = 'open';
+/** Where a shelf book's bytes are kept, apart from its place so that saving the place never rewrites them. */
+const bookData = (id: string): string => `data:${id}`;
+/** The one book kept by versions before the shelf: its place, and its bytes under LEGACY_DATA. */
+const LEGACY_BOOK = 'last';
+const LEGACY_DATA = 'last-data';
+
+/** How many books the shelf keeps; the one opened longest ago goes first. */
+export const SHELF_MAX = 6;
 
 /**
  * Lemma rows written before this tag existed may record a failed fetch as
@@ -285,55 +314,127 @@ export async function deleteDefinitionsFrom(sources: readonly string[]): Promise
   writeStored(DELETED_SOURCES_KEY, JSON.stringify([...done, ...todo]));
 }
 
-// ─── Last opened book ────────────────────────────────────────────────
+// ─── The shelf: the books opened last ────────────────────────────────
 
-/**
- * The book is kept as two records: its bytes under LAST_BOOK_DATA, written
- * once when the book is opened, and its name and place under LAST_BOOK,
- * rewritten whenever the place changes. Earlier versions kept the File itself
- * inside the LAST_BOOK record and rewrote it with every change of place;
- * Safari can lose a stored File rewritten while the page is going away, which
- * showed as "Could not reopen your last book" after a reload. Such a record is
- * still read, and moved to the new form the first time it is.
- */
-export async function saveBook(book: SavedBook): Promise<void> {
-  const bytes = await book.file.arrayBuffer();
-  const tx = (await library()).transaction('books', 'readwrite');
-  void tx.store.put(bytes, LAST_BOOK_DATA);
-  void tx.store.put({ name: book.name, sectionIndex: book.sectionIndex, scrollFraction: book.scrollFraction }, LAST_BOOK);
-  await tx.done;
+/** The books on the shelf, most recently opened first. */
+export async function shelfBooks(): Promise<ShelfBook[]> {
+  const shelf = await (await library()).get('books', SHELF);
+  return Array.isArray(shelf) ? shelf : [];
 }
 
-export async function loadBook(): Promise<SavedBook | null> {
-  const tx = (await library()).transaction('books', 'readonly');
-  const [record, bytes] = await Promise.all([tx.store.get(LAST_BOOK), tx.store.get(LAST_BOOK_DATA)]);
-  await tx.done;
-  if (!record || !('name' in record)) return null;
-  const place = { name: record.name, sectionIndex: record.sectionIndex, scrollFraction: record.scrollFraction };
-  if (bytes && !('name' in bytes)) return { ...place, file: new Blob([bytes], { type: 'application/epub+zip' }) };
-  if (!record.file) return null;
-  // The earlier form. Moved when its file can still be read; returned as it is when not, and the caller reports it.
-  const file = record.file;
-  try {
-    const copy = await file.arrayBuffer();
-    void saveBook({ ...place, file: new Blob([copy], { type: 'application/epub+zip' }) }).catch(() => {});
-    return { ...place, file: new Blob([copy], { type: 'application/epub+zip' }) };
-  } catch {
-    return { ...place, file };
+/** A shelf book's bytes, or null when they are gone. */
+export async function shelfBookFile(id: string): Promise<Blob | null> {
+  const bytes = await (await library()).get('books', bookData(id));
+  return isBytes(bytes) ? new Blob([bytes], { type: 'application/epub+zip' }) : null;
+}
+
+/**
+ * Put a book first on the shelf, keep its bytes, and make it the book reopened
+ * at the next start. The books beyond SHELF_MAX go. When the browser refuses
+ * the bytes for want of space, the books opened longest ago make room one at
+ * a time; the error is passed on when there is none left to remove.
+ * The bytes are written once per book (Safari can lose a stored file rewritten
+ * while the page goes away); its place is rewritten with the list.
+ */
+export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob }): Promise<void> {
+  const { file, ...entry } = book;
+  const bytes = await file.arrayBuffer();
+  for (;;) {
+    try {
+      await putBook({ ...entry, openedAt: Date.now() }, bytes);
+      return;
+    } catch (error) {
+      const others = (await shelfBooks()).filter((b) => b.id !== entry.id);
+      const oldest = others.at(-1);
+      if (!isQuotaError(error) || !oldest) throw error;
+      await removeShelfBook(oldest.id);
+    }
   }
 }
 
-/** Remember where the reader is in the saved book; does nothing when no book is saved. */
-export async function saveBookPosition(sectionIndex: number, scrollFraction: number): Promise<void> {
+async function putBook(entry: ShelfBook, bytes: ArrayBuffer): Promise<void> {
   const tx = (await library()).transaction('books', 'readwrite');
-  const book = await tx.store.get(LAST_BOOK);
-  if (book && 'name' in book) await tx.store.put({ ...book, sectionIndex, scrollFraction }, LAST_BOOK);
+  const shelf = await tx.store.get(SHELF);
+  const rest = (Array.isArray(shelf) ? shelf : []).filter((b) => b.id !== entry.id);
+  const kept = [entry, ...rest].slice(0, SHELF_MAX);
+  if (!(await tx.store.getKey(bookData(entry.id)))) void tx.store.put(bytes, bookData(entry.id));
+  for (const dropped of rest.slice(SHELF_MAX - 1)) void tx.store.delete(bookData(dropped.id));
+  void tx.store.put(kept, SHELF);
+  void tx.store.put(entry.id, OPEN_BOOK);
+  // The book is on the shelf now: the earlier version's copy is not needed.
+  void tx.store.delete(LEGACY_BOOK);
+  void tx.store.delete(LEGACY_DATA);
   await tx.done;
 }
 
+function isQuotaError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'QuotaExceededError';
+}
+
+/** Take a book off the shelf, with its bytes; it is no longer reopened at the next start. */
+export async function removeShelfBook(id: string): Promise<void> {
+  const tx = (await library()).transaction('books', 'readwrite');
+  const shelf = await tx.store.get(SHELF);
+  void tx.store.put((Array.isArray(shelf) ? shelf : []).filter((b) => b.id !== id), SHELF);
+  void tx.store.delete(bookData(id));
+  if ((await tx.store.get(OPEN_BOOK)) === id) void tx.store.delete(OPEN_BOOK);
+  await tx.done;
+}
+
+/**
+ * The book open when the page was left, with its place, or null when the
+ * reader closed it. A book kept by a version before the shelf is returned
+ * without an id; it moves to the shelf when it is shown (see saveBook).
+ */
+export async function loadBook(): Promise<SavedBook | null> {
+  const db = await library();
+  const id = await db.get('books', OPEN_BOOK);
+  if (typeof id === 'string') {
+    const entry = (await shelfBooks()).find((b) => b.id === id);
+    const file = entry ? await shelfBookFile(id) : null;
+    return entry && file ? { file, id, name: entry.name, sectionIndex: entry.sectionIndex, scrollFraction: entry.scrollFraction } : null;
+  }
+  return loadLegacyBook();
+}
+
+/** The book kept by versions before the shelf: its place under LEGACY_BOOK, its bytes under LEGACY_DATA, or (earlier still) the File in the place's record. */
+async function loadLegacyBook(): Promise<SavedBook | null> {
+  const tx = (await library()).transaction('books', 'readonly');
+  const [record, bytes] = await Promise.all([tx.store.get(LEGACY_BOOK), tx.store.get(LEGACY_DATA)]);
+  await tx.done;
+  if (!isLegacyBook(record)) return null;
+  const place = { name: record.name, sectionIndex: record.sectionIndex, scrollFraction: record.scrollFraction };
+  if (isBytes(bytes)) return { ...place, file: new Blob([bytes], { type: 'application/epub+zip' }) };
+  return record.file ? { ...place, file: record.file } : null;
+}
+
+/** An ArrayBuffer, also one from another realm (the test database's). */
+function isBytes(value: unknown): value is ArrayBuffer {
+  return typeof value === 'object' && value !== null && 'byteLength' in value;
+}
+
+function isLegacyBook(value: unknown): value is LegacyBook {
+  return typeof value === 'object' && value !== null && !Array.isArray(value) && 'name' in value;
+}
+
+/** Remember where the reader is in the open book; does nothing when no book is open. */
+export async function saveBookPosition(sectionIndex: number, scrollFraction: number): Promise<void> {
+  const tx = (await library()).transaction('books', 'readwrite');
+  const [id, shelf] = await Promise.all([tx.store.get(OPEN_BOOK), tx.store.get(SHELF)]);
+  if (typeof id === 'string' && Array.isArray(shelf)) {
+    void tx.store.put(
+      shelf.map((b) => (b.id === id ? { ...b, sectionIndex, scrollFraction } : b)),
+      SHELF,
+    );
+  }
+  await tx.done;
+}
+
+/** No book is reopened at the next start; the shelf keeps its books. */
 export async function clearBook(): Promise<void> {
   const tx = (await library()).transaction('books', 'readwrite');
-  void tx.store.delete(LAST_BOOK);
-  void tx.store.delete(LAST_BOOK_DATA);
+  void tx.store.delete(OPEN_BOOK);
+  void tx.store.delete(LEGACY_BOOK);
+  void tx.store.delete(LEGACY_DATA);
   await tx.done;
 }
