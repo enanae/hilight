@@ -1,5 +1,5 @@
 import { displayLevel } from '../../levels/config';
-import { labelPoint, RING_INNER_PX, RING_OUTER_PX, sectorPath } from '../../levels/ring';
+import { labelPoint, labelWidth, RING_INNER_PX, RING_OUTER_PX, sectorPath } from '../../levels/ring';
 import { levelRing } from '../level-ring';
 import { levels } from '../state';
 import { LevelMark } from './LevelMark';
@@ -20,9 +20,8 @@ export function LevelRing() {
   const count = Math.min(ring.count, config.length);
   const current = displayLevel(config, ring.current);
   const size = 2 * RING_OUTER_PX;
-  // The chord of a sector halfway across the band, less some room, is as wide as a label can be.
-  const radius = Math.hypot(labelPoint(0, count).x, labelPoint(0, count).y);
-  const labelWidth = Math.min(104, Math.floor(2 * radius * Math.sin(Math.PI / Math.max(count, 2))));
+  const { shape } = ring;
+  const widest = labelWidth(count, shape);
   const dot = { x: ring.start.x - ring.centre.x, y: ring.start.y - ring.centre.y };
   return (
     <div class={count >= 5 ? 'level-ring level-ring-many' : 'level-ring'} aria-hidden="true" style={{ left: `${ring.centre.x - RING_OUTER_PX}px`, top: `${ring.centre.y - RING_OUTER_PX}px`, width: `${size}px`, height: `${size}px` }}>
@@ -31,19 +30,19 @@ export function LevelRing() {
           <path
             key={level.id}
             class={['level-ring-sector', level.id === current ? 'current' : '', ring.hover === i ? 'hover' : ''].filter(Boolean).join(' ')}
-            d={sectorPath(i, count)}
+            d={sectorPath(i, count, { shape })}
           />
         ))}
-        <circle class="level-ring-hole" r={RING_INNER_PX} />
+        {shape === 'full' && <circle class="level-ring-hole" r={RING_INNER_PX} />}
         <circle class="level-ring-start" cx={dot.x} cy={dot.y} r={4} />
       </svg>
       {config.slice(0, count).map((level, i) => {
-        const at = labelPoint(i, count);
+        const at = labelPoint(i, count, { shape });
         return (
           <span
             key={level.id}
             class={['level-ring-label', level.id === current ? 'current' : '', ring.hover === i ? 'hover' : ''].filter(Boolean).join(' ')}
-            style={{ left: `${RING_OUTER_PX + at.x}px`, top: `${RING_OUTER_PX + at.y}px`, maxWidth: `${labelWidth}px` }}
+            style={{ left: `${RING_OUTER_PX + at.x}px`, top: `${RING_OUTER_PX + at.y}px`, maxWidth: `${widest}px` }}
           >
             <LevelMark level={level.id}>{level.name}</LevelMark>
           </span>

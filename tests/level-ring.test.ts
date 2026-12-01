@@ -100,3 +100,34 @@ describe('sectorPath', () => {
     }
   });
 });
+
+describe("the hold menu's half ring", () => {
+  const half = { shape: 'half' as const };
+
+  it('with 3 levels: unknown on the left, then learning straight up, known on the right', () => {
+    expect(sectorAt(...toward(-50), 3, half)).toBe(0);
+    expect(sectorAt(...toward(0), 3, half)).toBe(1);
+    expect(sectorAt(...toward(50), 3, half)).toBe(2);
+  });
+
+  it('chooses nothing beside or below the finger, where it slides to select', () => {
+    expect(sectorAt(...toward(-90), 3, half)).toBeNull();
+    expect(sectorAt(...toward(90), 3, half)).toBeNull();
+    expect(sectorAt(...toward(180), 3, half)).toBeNull();
+  });
+
+  it('keeps room above the finger only: near the bottom it stays on the finger', () => {
+    const area = { left: 0, top: 56, right: 375, bottom: 776 };
+    expect(placeRing(180, 760, area, half)).toEqual({ x: 180, y: 760, shifted: false });
+    expect(placeRing(180, 70, area, half).y).toBe(56 + RING_OUTER_PX + RING_MARGIN_PX);
+  });
+
+  it('puts each label inside its own sector', () => {
+    for (let count = 2; count <= 6; count++) {
+      for (let i = 0; i < count; i++) {
+        const at = labelPoint(i, count, half);
+        expect(sectorAt(at.x, at.y, count, half)).toBe(i);
+      }
+    }
+  });
+});
