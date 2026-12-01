@@ -5,6 +5,7 @@ import { LANGUAGES } from '../state';
 import { analyserFor } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
 import { levels, modal } from '../state';
+import { FEEDBACK_URL } from '../feedback';
 import { levelWord, listOf } from './LevelMark';
 import { Modal } from './Modal';
 
@@ -87,6 +88,23 @@ export function HelpModal() {
           </dd>
         </dl>
       </div>
+      {/* Placeholder text, for the writer's review. */}
+      <div class="help-touch help-privacy">
+        <h3>Privacy and feedback</h3>
+        <p>
+          Your books and words stay on this device. Words you look up go to Wiktionary.{' '}
+          <button type="button" class="upload-link" onClick={() => (modal.value = 'privacy')}>
+            What HiLight sends
+          </button>
+        </p>
+        <p>
+          Something not working, or an idea?{' '}
+          <a class="upload-link" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">
+            Send feedback
+          </a>{' '}
+          (opens GitHub)
+        </p>
+      </div>
       <div class="help-keyboard">
         <h3>Keyboard shortcuts</h3>
         <div class="help-columns">
@@ -110,12 +128,29 @@ export function HelpModal() {
       <div class="help-credits">
         <h3>Credits</h3>
         <ul>
-          <li>Definitions: Wiktionary (CC BY-SA)</li>
+          <li>
+            Definitions:{' '}
+            <a href="https://en.wiktionary.org/" target="_blank" rel="noopener noreferrer">
+              Wiktionary
+            </a>
+            , written by its contributors, under{' '}
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">
+              CC BY-SA 4.0
+            </a>
+            . HiLight shortens the entries to fit the popup; each popup links to the full entry.
+          </li>
           {LANGUAGES.flatMap((l) => analyserFor(l.code) ?? []).map((info) => (
             <li key={info.language}>
               {info.name} word data: {info.credit}
             </li>
           ))}
+          <li>Tables of word forms: see Settings, "Sources and licences"</li>
+          <li>
+            Book font: Literata by TypeTogether, under the{' '}
+            <a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">
+              SIL Open Font License
+            </a>
+          </li>
         </ul>
       </div>
     </Modal>

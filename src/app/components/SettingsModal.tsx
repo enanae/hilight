@@ -17,6 +17,7 @@ import {
   justify,
   language,
   languageName,
+  modal,
   showLastSeen,
   closeSettings,
   settingsFromPractice,
@@ -129,6 +130,15 @@ export function SettingsModal() {
       <CorrectionSettings />
       <UseRecordSettings />
       <DictionarySettings key={language.value} languageCode={language.value} languageName={languageName(language.value)} />
+      {/* Placeholder text, for the writer's review. */}
+      <SettingsSection title="Privacy">
+        <p class="setting-hint">
+          Your books and words stay on this device. Words you look up go to Wiktionary, or to your own dictionary if you set one above.{' '}
+          <button type="button" class="upload-link" onClick={() => (modal.value = 'privacy')}>
+            What HiLight sends
+          </button>
+        </p>
+      </SettingsSection>
     </Modal>
   );
 }

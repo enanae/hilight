@@ -5,7 +5,7 @@ import { fetchLemmas, forgetCompounds, lookupWord } from '../src/dictionary/look
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
-import { entryFrom, lemmaOf, sectionsFor, wiktionaryUrl } from '../src/dictionary/wiktionary';
+import { entryFrom, lemmaOf, sectionsFor, wiktionaryPageUrl, wiktionaryUrl } from '../src/dictionary/wiktionary';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { seeTarget } from '../src/dictionary/wiktionary-see';
 import { limiter } from '../src/dictionary/limit';
@@ -945,19 +945,41 @@ describe('request order and count', () => {
     expect((await lookupWord('es', 'zzz')).ok).toBe(true);
   });
 
-  it('keeps at most 5 requests open in a lemma scan where each word costs two at once', async () => {
+  it('keeps at most 5 requests open in a lemma scan, and at most one of them to the Action API', async () => {
     let active = 0;
     let peak = 0;
+    let activeAction = 0;
+    let peakAction = 0;
     fetchMock.mockImplementation(async (input) => {
+      const action = String(input).includes('/w/api.php');
       active++;
+      if (action) activeAction++;
       peak = Math.max(peak, active);
+      peakAction = Math.max(peakAction, activeAction);
       await new Promise((r) => setTimeout(r, 5));
       active--;
-      return String(input).includes('/w/api.php') ? jsonResponse(MISSING_PAGE) : jsonResponse({}, 404);
+      if (action) activeAction--;
+      return action ? jsonResponse(MISSING_PAGE) : jsonResponse({}, 404);
     });
     const words = Array.from({ length: 12 }, (_, i) => `단어${i}`);
     expect((await fetchLemmas('ko', words)).size).toBe(12);
-    expect(peak).toBe(5);
+    expect(peak).toBeLessThanOrEqual(5);
+    expect(peakAction).toBe(1);
+  });
+
+  it('links a word to its language section on Wiktionary, for the credit under a definition', () => {
+    expect(wiktionaryPageUrl('libro', 'es')).toBe('https://en.wiktionary.org/wiki/libro#Spanish');
+    expect(wiktionaryPageUrl('hus', 'nb')).toBe('https://en.wiktionary.org/wiki/hus#Norwegian_Bokm%C3%A5l');
+    expect(wiktionaryPageUrl('a priori', 'xx')).toBe('https://en.wiktionary.org/wiki/a_priori');
+  });
+
+  it('names the app to Wikimedia on every Wiktionary request', async () => {
+    routeFetch({ rest: () => jsonResponse({}, 404), sections: () => jsonResponse(MISSING_PAGE) });
+    await lookupWord('es', 'zzz');
+    expect(fetchMock.mock.calls.length).toBeGreaterThan(1);
+    for (const [, init] of fetchMock.mock.calls) {
+      expect(new Headers(init?.headers).get('Api-User-Agent')).toMatch(/^HiLight\/\S+ \(https:\/\/github\.com\/enanae\/hilight\)$/);
+    }
   });
 
   it('starts tasks beyond the limit in the order they came, as slots free up', async () => {

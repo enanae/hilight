@@ -40,6 +40,13 @@ export function wiktionaryUrl(word: string): string {
   return `https://en.wiktionary.org/api/rest_v1/page/definition/${encodeURIComponent(word)}`;
 }
 
+/** The word's page on the English Wiktionary, at the language's section when the app knows its name there. */
+export function wiktionaryPageUrl(word: string, language: string): string {
+  const name = WIKTIONARY_LANGUAGE_NAMES[language];
+  const section = name ? `#${encodeURIComponent(name.replaceAll(' ', '_'))}` : '';
+  return `https://en.wiktionary.org/wiki/${encodeURIComponent(word.replaceAll(' ', '_'))}${section}`;
+}
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

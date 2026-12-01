@@ -1,5 +1,6 @@
-import { type Fetched, fetchJson } from './fetch-json';
+import type { Fetched } from './fetch-json';
 import type { Limit } from './limit';
+import { fetchWiktionaryJson } from './wiktionary-client';
 import { type Section, sectionsFor, WIKTIONARY_LANGUAGE_NAMES, wiktionaryUrl } from './wiktionary';
 import {
   isSplitPage,
@@ -56,7 +57,7 @@ function notData(fetched: Exclude<Fetched, { kind: 'data' }>): WiktionaryAnswer 
 }
 
 function get(url: string, options: RequestOptions): Promise<Fetched> {
-  const request = () => fetchJson(url, options.signal);
+  const request = () => fetchWiktionaryJson(url, options.signal);
   return options.limit ? options.limit(request) : request();
 }
 
