@@ -37,7 +37,7 @@ function focus(page) {
       name: span ? span.dataset.name !== undefined : false,
       rect: span ? h.rect(span) : null,
       open: popup !== null,
-      label: popup?.getAttribute('aria-label') ?? null,
+      label: window.__e2e.labelOf(popup) ?? null,
       step: popup?.querySelector('.hl-popup-state')?.textContent ?? null,
     };
   });
@@ -207,13 +207,13 @@ export async function shiftArrowAndSentenceKeyOpenThePhrase(ctx) {
   // The second "casa": the first is in the chapter's heading.
   await define(page, 'casa', 1);
   await page.key('ArrowRight', { shift: true });
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: casa pequeña', { message: 'Shift+right made a phrase of two words' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: casa pequeña', { message: 'Shift+right made a phrase of two words' });
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'Escape closed the phrase' });
   await define(page, 'casa', 1);
   await page.key('s');
   const label = await page.waitFor(() => {
-    const l = window.__e2e.popup()?.getAttribute('aria-label') ?? '';
+    const l = window.__e2e.popupLabel() ?? '';
     return l.startsWith('Phrase: ') ? l : null;
   }, { message: 'S opened the sentence as a phrase' });
   // The whole sentence, with its full stop ("Whole sentence" keeps the punctuation for the translation).

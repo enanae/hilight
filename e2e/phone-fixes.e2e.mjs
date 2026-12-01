@@ -111,7 +111,7 @@ async function define(page, text, nth = 0) {
   await page.waitFor(
     (t) => {
       const popup = window.__e2e.popup();
-      return popup?.getAttribute('aria-label') === `Definition of ${t}` && !popup.querySelector('.hl-popup-loading') && popup.querySelector('.hl-popup-controls');
+      return window.__e2e.labelOf(popup) === `Definition of ${t}` && !popup.querySelector('.hl-popup-loading') && popup.querySelector('.hl-popup-controls');
     },
     { message: `the definition of ${text}`, timeout: 8000 },
     text,
@@ -162,7 +162,7 @@ async function select(page, words) {
     const last = points.at(-1);
     await page.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1 });
   }
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label')?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
   await sleep(400);
 }
 
@@ -176,7 +176,7 @@ async function choose(page, name) {
   await page.click(rect.x, rect.y);
 }
 
-const popupLabel = (page) => page.evaluate(() => window.__e2e.popup()?.getAttribute('aria-label') ?? null);
+const popupLabel = (page) => page.evaluate(() => window.__e2e.popupLabel() ?? null);
 const outlines = (page) =>
   page.evaluate(() => [...(window.__e2e.root()?.querySelectorAll('.hl-phrase-outline') ?? [])].map((o) => (o.classList.contains('hl-phrase-outline-quiet') ? 'quiet' : 'dark')));
 
@@ -240,7 +240,7 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
     assert.ok((await scrollToEnd()) > 0, 'the long definition scrolled to its end');
     const before = await popupLabel(page);
     await page.clickButton('Next', { within: '.hl-popup', partial: true });
-    await page.waitFor((b) => window.__e2e.popup()?.getAttribute('aria-label') !== b && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'the next word', timeout: 8000 }, before);
+    await page.waitFor((b) => window.__e2e.popupLabel() !== b && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'the next word', timeout: 8000 }, before);
     assert.deepEqual(await top(), { scrollTop: 0, firstVisible: true }, 'Next: the new word starts at the top');
 
     // A tap on another word.
@@ -248,7 +248,7 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
     assert.ok((await scrollToEnd()) > 0);
     const casa = await page.wordRect('casa', 0, { scroll: true });
     await page.click(casa.x, casa.y);
-    await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa' && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'casa', timeout: 8000 });
+    await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa' && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'casa', timeout: 8000 });
     assert.deepEqual(await top(), { scrollTop: 0, firstVisible: true }, 'a tap: the new word starts at the top');
 
     // Marking the word keeps its place.
@@ -273,7 +273,7 @@ export async function oneOutlineAfterSteppingAwayFromAPhrase(ctx) {
   assert.deepEqual(await outlines(page), ['dark'], 'the phrase is outlined');
   // Next from the phrase: the word after it, and the phrase's outline goes.
   await page.clickButton('Next', { within: '.hl-popup', partial: true });
-  await page.waitFor(() => (window.__e2e.popup()?.getAttribute('aria-label') ?? '').startsWith('Definition of'), { message: 'a word after the phrase' });
+  await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Definition of'), { message: 'a word after the phrase' });
   assert.deepEqual(await outlines(page), [], 'no phrase outline once a word outside it is open');
   // Closing does not bring the phrase back.
   await page.key('Escape');
@@ -285,7 +285,7 @@ export async function oneOutlineAfterSteppingAwayFromAPhrase(ctx) {
   await select(page, await wordsFrom(page, 'vivía', 3));
   const casa = await page.wordRect('casa', 0);
   await page.longPress(casa.x, casa.y);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'casa' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'casa' });
   assert.deepEqual(await outlines(page), [], 'a long press elsewhere: no phrase outline');
   await page.key('Escape');
 
@@ -293,12 +293,12 @@ export async function oneOutlineAfterSteppingAwayFromAPhrase(ctx) {
   await select(page, await wordsFrom(page, 'vivía', 3));
   const line = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.phrase-word')));
   await page.click(line.x, line.y);
-  await page.waitFor(() => (window.__e2e.popup()?.getAttribute('aria-label') ?? '').startsWith('Definition of'), { message: 'a word of the phrase' });
+  await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Definition of'), { message: 'a word of the phrase' });
   assert.deepEqual(await outlines(page), ['quiet'], 'the phrase is outlined quietly while its word is open');
   for (let i = 0; i < 4 && (await outlines(page)).length > 0; i++) {
     const label = await popupLabel(page);
     await page.clickButton('Next', { within: '.hl-popup', partial: true });
-    await page.waitFor((l) => window.__e2e.popup()?.getAttribute('aria-label') !== l, { message: 'the next word' }, label);
+    await page.waitFor((l) => window.__e2e.popupLabel() !== l, { message: 'the next word' }, label);
     await sleep(100);
   }
   assert.deepEqual(await outlines(page), [], 'stepping out of the phrase removes its outline');
@@ -313,7 +313,7 @@ async function stepsFromPhrase(page, dir, byKey) {
   const name = dir === 1 ? 'Next' : 'Previous';
   if (byKey) await page.key(dir === 1 ? 'n' : 'p');
   else await page.clickButton(name, { within: '.hl-popup', partial: true });
-  await page.waitFor(() => (window.__e2e.popup()?.getAttribute('aria-label') ?? '').startsWith('Definition of'), { message: `${name} from the phrase` });
+  await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Definition of'), { message: `${name} from the phrase` });
   const fromPhrase = await popupLabel(page);
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
@@ -322,7 +322,7 @@ async function stepsFromPhrase(page, dir, byKey) {
   await define(page, end.text);
   if (byKey) await page.key(dir === 1 ? 'n' : 'p');
   else await page.clickButton(name, { within: '.hl-popup', partial: true });
-  await page.waitFor((t) => window.__e2e.popup()?.getAttribute('aria-label') !== `Definition of ${t}`, { message: `${name} from ${end.text}` }, end.text);
+  await page.waitFor((t) => window.__e2e.popupLabel() !== `Definition of ${t}`, { message: `${name} from ${end.text}` }, end.text);
   const fromWord = await popupLabel(page);
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });

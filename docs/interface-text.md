@@ -2345,6 +2345,23 @@ Placeholders from the build; none of this wording is final.
 
 Removed: the notice "{word}: {level}" with Undo after a tap; "Status of {word}, shared by its forms"; the "Save phrase" button and its tooltip.
 
+### Accessibility fixes (2026-12-01)
+
+Placeholders from the build; none of this wording is final. None of these is visible on the page: each is read out by a screen reader, or is the value of a control.
+
+| Text | Job |
+|---|---|
+| Book | Name of the toolbar as a navigation landmark. |
+| Word counts and position | Name of the bottom bar as a region. |
+| Jump through book | Name of the slider in Contents. Its value is read as "{entry}, file {n} of {m}". |
+| Definition of / Phrase: | Fixed first part of the popup's name; the visible word or phrase follows. |
+| {word}: {level} / {phrase}: {level} | Read out when a level is set by a tap, a popup button, a key or the ring. |
+| Set aside {word} / Bring back {word} | Buttons in the phrase sheet (were the same name for every word). |
+| Name of level {n} / {Style} for {level} / {Colour} for {level} / Your colour {hex} for {level} / Other colour for {level} | Settings, word levels: each field names its level. |
+| Text size {n} | Read out when the text size changes. |
+| Scanning the book for names… | Read out once, without the percentage. |
+| Level set with a popup button (was "Level set in the popup") / Level set with a key / Level set on the ring / Words stepped to with Next or Previous (was "Words stepped to") / Words tapped to with the popup open | Use record rows. These are visible in Settings. |
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

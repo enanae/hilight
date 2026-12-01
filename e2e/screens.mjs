@@ -1084,18 +1084,18 @@ const SCENES = [
         }
         await page.mouse('mouseReleased', c.x, c.y, { button: 'left', buttons: 0, clickCount: 1 });
       }
-      await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label')?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+      await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
       // The lines' lookups and the translation (or its link) settle.
       await page.waitFor(() => {
         const p = window.__e2e.popup();
         return p && !p.querySelector('.phrase-word .hl-placeholder') && !/Translating/.test(p.textContent);
       }, { timeout: 30_000, message: 'the lines looked up' });
       await pause(page, 300);
-      const label = await page.evaluate(() => window.__e2e.popup().getAttribute('aria-label'));
+      const label = await page.evaluate(() => window.__e2e.popupLabel());
       await ctx.capture('phrase-sheet', { note: label });
       const line = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelectorAll('.phrase-word')[1]));
       await page.click(line.x, line.y);
-      await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label')?.startsWith('Definition of '), { message: "a word's definition from the sheet" });
+      await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Definition of '), { message: "a word's definition from the sheet" });
       await waitForLookup(page);
       await ctx.capture('phrase-word', { note: 'the second word, with the way back to the phrase' });
       await closePopup(page);

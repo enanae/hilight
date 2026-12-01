@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { dismissHint, hintSeen, hintShown } from '../first-hint';
 import { reader, toggleFocusMode } from '../actions';
 import { opening, type OpeningStep } from '../opening';
-import { LINE_SPACINGS, focusMode, fontSize, justify, lineSpacing, referenceOpen, referenceSplit } from '../state';
+import { LINE_SPACINGS, focusMode, fontSize, justify, language, lineSpacing, referenceOpen, referenceSplit } from '../state';
 import { AnalyserProgress, BottomBar } from './BottomBar';
 import { Icon } from './Icon';
 import { ReferencePane } from './ReferencePane';
@@ -28,9 +28,16 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
   useLayoutEffect(() => reader.mount({ scroller: scroller.current!, host: host.current! }), []);
 
   const split = referenceOpen.value && !focusMode.value ? referenceSplit.value : null;
+  // The page's heading for a screen reader: the book's title (the start screen's "HiLight" is hidden while reading).
+  const title = reader.book.value?.title ?? opening.value?.title ?? null;
 
   return (
     <div id="reader-area" class={open ? 'reader-area open' : 'reader-area'}>
+      {open && title && (
+        <h1 class="visually-hidden" lang={language.value} dir="auto">
+          {title}
+        </h1>
+      )}
       <div id="focus-bar" class="focus-bar">
         <button type="button" id="btn-exit-focus" class="toolbar-btn" title="Show the full toolbar and bottom bar again (F)" aria-label="Exit focus mode" onClick={toggleFocusMode}>
           <Icon name="exit-focus" />

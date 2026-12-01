@@ -119,7 +119,7 @@ async function slide(page, from, count) {
   );
   assert.equal(run.length, count, `${count} words from "${from}"`);
   await fingerDrag(page, path(run[0], run.at(-1)));
-  await page.waitFor(() => (window.__e2e.popup()?.getAttribute('aria-label') ?? '').startsWith('Phrase: '), { message: 'the phrase sheet' });
+  await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Phrase: '), { message: 'the phrase sheet' });
   await sleep(200);
 }
 
@@ -191,7 +191,7 @@ export async function sheetKeepsItsHeightWhileTheDefinitionLoads(ctx) {
           const body = p.querySelector('.hl-popup-body');
           const h = (sel) => Math.round((p.querySelector(sel)?.getBoundingClientRect().height ?? -1) * 10) / 10;
           return {
-            label: p.getAttribute('aria-label'),
+            label: window.__e2e.labelOf(p),
             more: y('.hl-popup-menu-btn'),
             close: y('.hl-popup-close'),
             levels: y('.hl-popup-status'),
@@ -209,7 +209,7 @@ export async function sheetKeepsItsHeightWhileTheDefinitionLoads(ctx) {
       const after = await measure();
       await shot(page, `phone-02-sheet-loaded-short-${theme}`);
       await page.clickButton('Next', { within: '.hl-popup' });
-      await page.waitFor((l) => window.__e2e.popup()?.getAttribute('aria-label') !== l, { message: 'the next word' }, after.label);
+      await page.waitFor((l) => window.__e2e.popupLabel() !== l, { message: 'the next word' }, after.label);
       await loaded(page);
       await sleep(300);
       const next = await measure();
@@ -355,7 +355,7 @@ export async function savePhraseByTouchWithItsEnds(ctx) {
   for (const theme of ['light', 'dark']) {
     const page = await open(ctx, { settings: { 'hilight-theme': theme } });
     await slide(page, 'vivía', 3);
-    const label = () => page.evaluate(() => window.__e2e.popup().getAttribute('aria-label'));
+    const label = () => page.evaluate(() => window.__e2e.popupLabel());
     assert.equal(await label(), 'Phrase: vivía en una');
     // No "Save phrase" button: a level saves it; the ends' controls are behind the menu.
     assert.equal(await page.buttonCenter('Save phrase', { within: '.hl-popup' }), null, 'no "Save phrase" button');
@@ -372,9 +372,9 @@ export async function savePhraseByTouchWithItsEnds(ctx) {
     await shot(page, `phone-05-phrase-menu-${theme}`);
     await page.clickButton('Adjust the ends', { within: '.hl-popup' });
     await page.clickButton('Add the word before', { within: '.hl-popup' });
-    await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: Marta vivía en una', { message: 'a word added at the start' });
+    await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en una', { message: 'a word added at the start' });
     await page.clickButton('Drop the last word', { within: '.hl-popup' });
-    await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: Marta vivía en', { message: 'a word dropped at the end' });
+    await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'a word dropped at the end' });
     assert.ok(await page.evaluate(() => document.querySelector('.hl-popup [aria-label="Add the word before"]').disabled), 'nothing before the paragraph\'s first word');
     await shot(page, `phone-05-phrase-ends-${theme}`);
     await page.clickButton('Done', { within: '.hl-popup' });
@@ -415,7 +415,7 @@ export async function savePhraseWithNumberKeys(ctx) {
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'word by word' });
   await page.key('ArrowRight', { shift: true });
   await page.key('ArrowRight', { shift: true });
-  await page.waitFor(() => (window.__e2e.popup()?.getAttribute('aria-label') ?? '').startsWith('Phrase: '), { message: 'a phrase of three words' });
+  await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Phrase: '), { message: 'a phrase of three words' });
   const chips = await page.evaluate(() => [...document.querySelectorAll('.hl-popup [aria-label="Phrase status"] .key-chip')].map((c) => c.textContent));
   assert.deepEqual(chips, ['1', '2', '3'], 'number chips on the phrase\'s levels');
   await shot(page, 'desktop-05-phrase-sheet-keys');
@@ -498,7 +498,7 @@ export async function tapRaisesNoNotice(ctx) {
   const before = await page.counts();
   const rio = await page.wordRect('río', 1);
   await page.click(rio.x, rio.y);
-  await page.waitFor(() => /río/.test(window.__e2e.popup()?.getAttribute('aria-label') ?? ''), { message: 'the sheet on río' });
+  await page.waitFor(() => /río/.test(window.__e2e.popupLabel() ?? ''), { message: 'the sheet on río' });
   assert.deepEqual(await page.counts(), before, 'nothing marked');
 }
 

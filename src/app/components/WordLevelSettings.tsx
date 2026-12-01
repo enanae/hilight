@@ -5,6 +5,7 @@
  * list reset. Every change applies at once (see word-levels.ts for the marks).
  * All text here is placeholder text, for the writer's review.
  */
+import { LiveRegion } from './LiveRegion';
 import { useEffect, useId, useState } from 'preact/hooks';
 import {
   CURATED_COLOURS,
@@ -125,12 +126,12 @@ function LevelRow({ level, index, count, sample }: { level: LevelDef; index: num
   }
 
   return (
-    <li class="level-row" aria-labelledby={`${id}-name`}>
+    <li class="level-row" role="group" aria-label={level.name}>
       <div class="level-head">
         <span class="level-preview book-lang" lang={sample.lang} aria-hidden="true">
           <LevelMark level={level.id}>{sample.word}</LevelMark>
         </span>
-        <NameField id={`${id}-name`} level={level} />
+        <NameField id={`${id}-name`} level={level} place={index + 1} />
       </div>
       {removing ? (
         <RemoveQuestion level={level} {...removing} onDone={() => setRemoving(null)} />
@@ -164,7 +165,7 @@ function LevelRow({ level, index, count, sample }: { level: LevelDef; index: num
 }
 
 /** The name, saved as it is typed; emptied, it shows the saved name again when left. */
-function NameField({ id, level }: { id: string; level: LevelDef }) {
+function NameField({ id, level, place }: { id: string; level: LevelDef; place: number }) {
   const [draft, setDraft] = useState(level.name);
   // Another change (reset, a restore) shows the new name; the reader's own typing, spaces included, is kept.
   useEffect(() => setDraft((d) => ([...d.trim()].slice(0, 24).join('').trim() === level.name ? d : level.name)), [level.name]);
@@ -173,7 +174,8 @@ function NameField({ id, level }: { id: string; level: LevelDef }) {
       id={id}
       type="text"
       class="input-full level-name"
-      aria-label="Level name"
+      // By its place, which stays put while the name is typed: each level's field has a name of its own.
+      aria-label={`Name of level ${place}`}
       maxLength={24}
       value={draft}
       onInput={(e) => {
@@ -194,7 +196,7 @@ function StyleChoice({ level, onChange }: { level: LevelDef; onChange(style: Lev
       <div class="settings-segmented level-styles">
         {styles.map((style) => (
           <label class="settings-segment" key={style}>
-            <input type="radio" name={id} value={style} checked={level.style === style} onChange={() => onChange(style)} />
+            <input type="radio" name={id} value={style} aria-label={`${STYLE_NAMES[style]} for ${level.name}`} checked={level.style === style} onChange={() => onChange(style)} />
             <span class={`level-style-sample level-style-${style}`} aria-hidden="true">
               Aa
             </span>
@@ -217,24 +219,22 @@ function ColourChoice({ level, onChange }: { level: LevelDef; onChange(color: Le
       <div class="level-colours" role="radiogroup" aria-label={`Colour of ${level.name}`}>
         {CURATED_COLOURS.map((colour) => (
           <label key={colour} class="level-swatch" title={COLOUR_NAMES[colour]} style={{ '--swatch': shown(colour, level.style) }}>
-            <input type="radio" name={id} value={colour} aria-label={COLOUR_NAMES[colour]} checked={level.color === colour} onChange={() => onChange(colour)} />
+            <input type="radio" name={id} value={colour} aria-label={`${COLOUR_NAMES[colour]} for ${level.name}`} checked={level.color === colour} onChange={() => onChange(colour)} />
           </label>
         ))}
         {custom && (
           <label class="level-swatch" title={custom} style={{ '--swatch': shown(custom as LevelDef['color'], level.style) }}>
-            <input type="radio" name={id} value={custom} aria-label={`Your colour ${custom}`} checked onChange={() => onChange(custom)} />
+            <input type="radio" name={id} value={custom} aria-label={`Your colour ${custom} for ${level.name}`} checked onChange={() => onChange(custom)} />
           </label>
         )}
         <label class="btn-secondary level-other">
-          <input type="color" class="level-picker" value={pickerValue} onInput={(e) => onChange(e.currentTarget.value.toLowerCase() as `#${string}`)} />
+          <input type="color" class="level-picker" aria-label={`Other colour for ${level.name}`} value={pickerValue} onInput={(e) => onChange(e.currentTarget.value.toLowerCase() as `#${string}`)} />
           Other colour…
         </label>
       </div>
-      {ratio !== null && ratio < TEXT_CONTRAST && (
-        <p class="setting-hint level-warning" role="status">
-          This colour is hard to read as text on this page ({ratio.toFixed(1)} to 1; text needs {TEXT_CONTRAST} to 1).
-        </p>
-      )}
+      {ratio !== null && ratio < TEXT_CONTRAST && <p class="setting-hint level-warning">{lowContrastText(ratio)}</p>}
+      {/* Said when it appears, from a region that is there before it. */}
+      <LiveRegion text={ratio !== null && ratio < TEXT_CONTRAST ? lowContrastText(ratio) : null} />
     </div>
   );
 }
@@ -275,4 +275,9 @@ function RemoveQuestion({ level, words, languages, onDone }: { level: LevelDef; 
       </span>
     </div>
   );
+}
+
+/** The warning under a colour that is hard to read as text. Placeholder text, for the writer. */
+function lowContrastText(ratio: number): string {
+  return `This colour is hard to read as text on this page (${ratio.toFixed(1)} to 1; text needs ${TEXT_CONTRAST} to 1).`;
 }

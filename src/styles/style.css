@@ -226,7 +226,7 @@ input[type='range'] {
   justify-content: center;
   box-sizing: border-box;
   height: 100%;
-  padding-top: clamp(24px, 10vh, 96px);
+  padding-top: clamp(1.5rem, 10vh, 6rem);
   overflow-y: auto;
 }
 
@@ -248,7 +248,7 @@ input[type='range'] {
 }
 
 .upload-headline {
-  font-size: 24px;
+  font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.25;
   color: var(--text);
@@ -301,6 +301,11 @@ input[type='range'] {
   color: var(--text-muted);
 }
 
+/* A marked word in the caption is in the text colour, as in the book: muted text on a tint falls under 4.5:1. */
+.upload-example-caption .level-mark {
+  color: var(--mark-text, var(--text));
+}
+
 .upload-gutenberg {
   margin-top: var(--space-8);
   font-size: var(--text-sm);
@@ -315,6 +320,15 @@ input[type='range'] {
 
 .upload-gutenberg a:hover {
   color: var(--unknown);
+}
+
+/* On a touch screen each link is 44 px tall to a finger, drawn as before: padding taken back by a negative margin. */
+@media (pointer: coarse), (max-width: 600px) {
+  .upload-gutenberg a {
+    display: inline-block;
+    padding-block: 14px;
+    margin-block: -14px;
+  }
 }
 
 /* "Vocabulary · Practice": buttons drawn as the links above, 44 px tall on a touch screen. */
@@ -368,6 +382,7 @@ input[type='range'] {
 /* Three columns, the outer two of equal width while there is room, so the
    book's title in the middle sits over the centre of the text. */
 .reader-toolbar {
+  container-type: inline-size;
   display: grid;
   /* The outer columns at least as wide as their buttons on one line; the title gives way, cut short. */
   grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
@@ -409,7 +424,7 @@ input[type='range'] {
   top: 100%;
   right: 0;
   margin-top: var(--space-2);
-  min-width: 180px;
+  min-width: 11.25rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -420,6 +435,9 @@ input[type='range'] {
 
 .overflow-menu.open {
   display: block;
+  /* Given a height by fit-in-view.ts where the window is shorter than the menu. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* The toolbar's "Aa": the letters in the book's typeface, in the 20 px place of an icon. */
@@ -427,10 +445,10 @@ input[type='range'] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 1.25rem;
+  height: 1.25rem;
   font-family: var(--font-book);
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.02em;
@@ -449,7 +467,8 @@ input[type='range'] {
   top: 100%;
   inset-inline-end: 0;
   margin-top: var(--space-2);
-  width: 340px;
+  width: 21.25rem;
+  max-width: 100vw;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -461,11 +480,14 @@ input[type='range'] {
 .text-sheet.open {
   display: grid;
   row-gap: var(--space-6);
+  /* Given a height by fit-in-view.ts where the window is shorter than the sheet. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* Its two joined controls, the colour scheme and the line spacing, have one width (the sheet's) and one height. */
 .text-sheet .settings-segment {
-  height: 61px;
+  height: 3.8125rem;
   padding-block: 0;
 }
 
@@ -694,7 +716,8 @@ input[type='range'] {
   position: absolute;
   top: 0;
   left: 0;
-  width: 300px;
+  width: 18.75rem;
+  max-width: 100vw;
   height: 100%;
   background: var(--surface);
   border-right: 1px solid var(--border);
@@ -734,14 +757,14 @@ input[type='range'] {
 /* From 1100 px an open side panel sits beside the text instead of over it. */
 @media (min-width: 1100px) {
   .main-area:has(.toc-panel.open) .reader-area {
-    margin-left: 300px;
+    margin-left: 18.75rem;
   }
   .main-area:has(.toc-panel.open[dir='rtl']) .reader-area {
     margin-left: 0;
-    margin-right: 300px;
+    margin-right: 18.75rem;
   }
   .main-area:has(.vocab-panel.open) .reader-area {
-    margin-right: 340px;
+    margin-right: 21.25rem;
   }
   .toc-panel.open,
   .vocab-panel.open {
@@ -762,7 +785,7 @@ input[type='range'] {
   align-items: center;
   gap: var(--space-4);
   box-sizing: border-box;
-  min-height: 48px;
+  min-height: 3rem;
   flex-shrink: 0;
   padding: 0 var(--space-2) 0 var(--space-6);
   border-bottom: 1px solid var(--border);
@@ -826,7 +849,7 @@ input[type='range'] {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
+  width: 1.5rem;
   padding: 0;
   border: none;
   border-radius: var(--radius-sm);
@@ -915,6 +938,13 @@ input[type='range'] {
 .toc-slider input {
   width: 100%;
 }
+/* On a touch screen the slider is 44 px tall to a finger, drawn where it was (the extra height taken back by margins). */
+@media (pointer: coarse), (max-width: 600px) {
+  .toc-slider input {
+    height: 44px;
+    margin-block: -14px;
+  }
+}
 
 /* === Modal === */
 /* A <dialog> opened with showModal (Modal.tsx): the browser puts it above the page, centred. */
@@ -926,10 +956,10 @@ input[type='range'] {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   width: 90%;
-  max-width: 480px;
+  max-width: 30rem;
   /* A dialog taller than the screen keeps its title and close button in view and scrolls its body. */
-  max-height: calc(100vh - 24px);
-  max-height: calc(100dvh - 24px);
+  max-height: calc(100vh - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
   overflow: hidden;
   box-shadow: var(--shadow-dialog);
 }
@@ -949,6 +979,9 @@ input[type='range'] {
 }
 
 .modal-body {
+  /* The containing block of the live regions inside it (.visually-hidden is absolute): placed in the scroller, they
+     do not make the dialog itself scroll. */
+  position: relative;
   padding: var(--space-8);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -984,7 +1017,7 @@ input[type='range'] {
   display: block;
   width: 100%;
   margin-top: var(--space-2);
-  padding: var(--space-4) 10px;
+  padding: var(--space-4) 0.625rem;
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
   font-size: var(--text-base);
@@ -1121,8 +1154,8 @@ label.setting-label {
   -webkit-appearance: none;
   position: relative;
   flex-shrink: 0;
-  width: 40px;
-  height: 24px;
+  width: 2.5rem;
+  height: 1.5rem;
   margin: 0;
   border: 1px solid var(--border-control);
   border-radius: var(--radius-pill);
@@ -1134,10 +1167,10 @@ label.setting-label {
 .switch::before {
   content: '';
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 16px;
-  height: 16px;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1rem;
+  height: 1rem;
   border-radius: 50%;
   background: var(--text-muted);
   transition: transform var(--dur-fast), background var(--dur-fast);
@@ -1217,6 +1250,11 @@ label.setting-label {
   outline-offset: -4px;
   border-radius: var(--radius-sm);
 }
+/* Focus on the chosen option: the ring takes the option's own text colour, which stands out from its fill (an
+   accent ring would vanish into the accent fill). The same for every chosen option below. */
+.settings-segment:has(input:checked):has(input:focus-visible) {
+  outline-color: currentColor;
+}
 
 .setting-stacked > .settings-segmented {
   width: 100%;
@@ -1226,7 +1264,7 @@ label.setting-label {
    their edges line up under each other and with the colour scheme's. */
 .setting-row:not(.setting-stacked) > .settings-segmented {
   box-sizing: border-box;
-  width: 240px;
+  width: 15rem;
   max-width: 100%;
   justify-self: end;
 }
@@ -1245,8 +1283,8 @@ label.setting-label {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 24px;
+  width: 2.25rem;
+  height: 1.5rem;
   border: 1px solid var(--border-control);
   border-radius: var(--radius-sm);
   font-family: var(--font-book);
@@ -1255,7 +1293,7 @@ label.setting-label {
 }
 
 .settings-select {
-  min-width: 140px;
+  min-width: 8.75rem;
   max-width: 100%;
   min-height: 40px;
   padding: var(--space-3) var(--space-4);
@@ -1586,7 +1624,7 @@ label.setting-label {
 .toc-header .toolbar-btn,
 .vocab-close-btn,
 .btn-close-book {
-  min-width: 40px;
+  min-width: 2.5rem;
   padding: 0;
 }
 
@@ -1649,6 +1687,9 @@ label.setting-label {
 
 .segmented > button:focus-visible {
   outline-offset: -4px;
+}
+.segmented > button:is([aria-pressed='true'], .active):focus-visible {
+  outline-color: currentColor;
 }
 
 .hint {
@@ -1734,16 +1775,9 @@ kbd,
 }
 
 @media (max-width: 479px) {
+  /* Not drawn: each count's button is named in full (aria-label), so nothing is lost or cut. */
   .stat-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
+    display: none;
   }
 }
 
@@ -1857,6 +1891,26 @@ kbd,
 .status-choice-4 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+/* With large text (the browser's text size at about 200 %) three names do not fit side by side: two to a row, and
+   an odd last one across the row. */
+.hl-popup-controls {
+  container-type: inline-size;
+}
+@container (max-width: 13rem) {
+  .status-choice,
+  .status-choice-4,
+  .status-choice-5 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .status-choice > button,
+  .status-choice-5 > button,
+  .status-choice-5 > button:nth-child(n + 4) {
+    grid-column: auto;
+  }
+  .status-choice > button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
 .status-choice-5 {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
@@ -1886,8 +1940,17 @@ kbd,
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+/* On a phone or another touch screen a level is a 44 px target. */
+@media (pointer: coarse), (max-width: 600px) {
+  .status-choice > button {
+    min-height: var(--target-min);
+  }
+}
 .status-choice > button:focus-visible {
   outline-offset: -4px;
+}
+.status-choice > .current:focus-visible {
+  outline-color: currentColor;
 }
 @media (hover: hover) {
   .status-choice > button:hover {
@@ -1904,20 +1967,24 @@ kbd,
 /* The digit that marks with the option, in its corner (where a keyboard is used: see Key chips). */
 .status-choice .status-key {
   position: absolute;
-  top: 3px;
-  left: 5px;
+  top: 0.1875rem;
+  left: 0.3125rem;
   min-width: 0;
   padding: 0;
   border: none;
   background: none;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 0.625rem;
   line-height: 1;
+}
+/* On the chosen option's darker fill the muted colour falls under 4.5:1: the text colour. */
+.status-choice > .current .status-key {
+  color: var(--text);
 }
 
 /* === Help Modal === */
 .help-content {
-  max-width: 600px;
+  max-width: 37.5rem;
 }
 
 /* Sections 24 px apart, with no line between them; their headings in sentence case, 14/600, in the text colour. */
@@ -1953,7 +2020,7 @@ kbd,
    width, what it does on the right, so that every description starts at the same place. On a phone the term sits above. */
 .help-keys {
   display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
+  grid-template-columns: 10rem minmax(0, 1fr);
   gap: var(--space-4) var(--space-5);
   align-items: baseline;
   margin: 0;
@@ -2002,7 +2069,7 @@ kbd,
 
 .help-credits ul {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 1.125rem;
 }
 
 .help-credits li + li {
@@ -2056,7 +2123,7 @@ kbd,
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 49px;
+  height: 3.0625rem;
   border-bottom: 1px solid var(--border);
 }
 
@@ -2081,7 +2148,7 @@ kbd,
 }
 
 .boot-bottom {
-  height: 33px;
+  height: 2.0625rem;
   border-top: 1px solid var(--border);
 }
 
@@ -2091,11 +2158,11 @@ kbd,
   }
 
   .boot-toolbar {
-    height: 53px;
+    height: 3.3125rem;
   }
 
   .boot-bottom {
-    height: 31px;
+    height: 1.9375rem;
   }
 }
 
@@ -2201,8 +2268,8 @@ kbd,
 }
 
 .hl-loading-spinner {
-  width: 28px;
-  height: 28px;
+  width: 1.75rem;
+  height: 1.75rem;
   border: 3px solid var(--border);
   border-top-color: var(--accent);
   border-radius: 50%;
@@ -2219,10 +2286,10 @@ kbd,
    body scrolls, so its last lines can be moved out from under the stack. The stack itself lets taps through. */
 .toast-area {
   position: fixed;
-  left: 12px;
-  right: 12px;
+  left: 0.75rem;
+  right: 0.75rem;
   /* Above the bar, and above a pinned footer where one is under the stack (--footer-lift, set by Toasts.tsx). */
-  bottom: max(calc(var(--bar-height, 0px) + 16px + env(safe-area-inset-bottom, 0px)), var(--footer-lift, 0px));
+  bottom: max(calc(var(--bar-height, 0px) + 1rem + env(safe-area-inset-bottom, 0px)), var(--footer-lift, 0px));
   z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
@@ -2239,8 +2306,8 @@ kbd,
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  max-width: min(100%, 520px);
-  min-height: 48px;
+  max-width: min(100%, 32.5rem);
+  min-height: 3rem;
   padding: var(--space-2) var(--space-6);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -2326,7 +2393,7 @@ kbd,
 .hl-popup {
   position: fixed;
   z-index: var(--z-popup);
-  width: min(360px, calc(100vw - 16px));
+  width: min(22.5rem, calc(100vw - 1rem));
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -2369,7 +2436,7 @@ kbd,
 .hl-popup-handle::before {
   content: '';
   position: absolute;
-  top: var(--space-3);
+  top: 6px;
   left: 50%;
   width: 32px;
   height: 4px;
@@ -2391,7 +2458,7 @@ kbd,
   gap: var(--space-2);
   min-height: var(--target-min);
   margin-bottom: var(--space-2);
-  padding-right: 36px;
+  padding-right: 2.25rem;
 }
 .hl-popup-head-main {
   flex: 1;
@@ -2464,10 +2531,10 @@ kbd,
 .hl-popup-menu.overflow-menu {
   position: absolute;
   top: 100%;
-  right: -40px;
+  right: -2.5rem;
   width: max-content;
-  min-width: 240px;
-  max-width: min(300px, calc(100vw - 32px));
+  min-width: 15rem;
+  max-width: min(18.75rem, calc(100vw - 2rem));
   z-index: 3;
 }
 .hl-popup-menu.hl-popup-menu-up {
@@ -2512,7 +2579,7 @@ kbd,
 }
 /* A phrase's text at the top of its sheet keeps clear of the close button. */
 .hl-popup-body > .phrase-text:first-child {
-  padding-right: 36px;
+  padding-right: 2.25rem;
 }
 /* The part that does not scroll. */
 .hl-popup-controls {
@@ -2583,7 +2650,7 @@ kbd,
 }
 .hl-popup-defs {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 1.125rem;
 }
 .hl-popup-defs li {
   margin-bottom: var(--space-2);
@@ -2631,7 +2698,7 @@ kbd,
 }
 /* A dialog's frame while its code is fetched (lazy.tsx): bars in the body, at the width of a small dialog. */
 .modal-frame .modal-body {
-  min-width: min(480px, calc(100vw - 2 * var(--space-6)));
+  min-width: min(30rem, calc(100vw - 2 * var(--space-6)));
 }
 .modal-frame-body {
   display: flex;
@@ -2739,7 +2806,7 @@ kbd,
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 16px; /* 16px keeps iOS from zooming in on focus */
+  font-size: 1rem; /* 1rem keeps iOS from zooming in on focus */
   line-height: 1.4;
   resize: none;
 }
@@ -2758,12 +2825,12 @@ kbd,
   gap: var(--space-3);
   margin-top: var(--space-3);
 }
-/* The word's status, under the body (StatusChoice): the popup's full width, 44 px rows. */
+/* The word's status, under the body (StatusChoice): the popup's full width, 44 px buttons. */
 .hl-popup-status {
   margin-top: var(--space-4);
 }
 .hl-popup-status > button {
-  min-height: calc(var(--target-min) - 2px);
+  min-height: var(--target-min);
 }
 /* The one state line (StateLine.tsx), under the level row and the moves: a chapter's edge, an action with its
    Undo, which word a status belongs to. It wraps; it is never cut. */
@@ -2952,7 +3019,7 @@ kbd,
   .reader-toolbar .toolbar-btn {
     flex-direction: column;
     gap: var(--space-1);
-    min-width: 48px;
+    min-width: 3rem;
     padding: var(--space-1) var(--space-2);
     line-height: 1;
   }
@@ -3048,13 +3115,13 @@ kbd,
 
   /* The text sheet sits on the toolbar (44 px buttons and 4 px above and below), so its button stays in reach. */
   .app.toolbar-bottom .text-sheet {
-    bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(3.25rem + env(safe-area-inset-bottom, 0px));
     padding-bottom: var(--space-6);
   }
 
   /* Toasts lift above the toolbar too: Toasts.tsx measures the count bar; the toolbar's row is 44 px buttons and 4 px above and below. */
   .app.toolbar-bottom:not(.focus-mode):has(.reader-area.open) .toast-area {
-    bottom: max(calc(var(--bar-height, 0px) + 52px + 16px + env(safe-area-inset-bottom, 0px)), var(--footer-lift, 0px));
+    bottom: max(calc(var(--bar-height, 0px) + 3.25rem + 1rem + env(safe-area-inset-bottom, 0px)), var(--footer-lift, 0px));
   }
 }
 
@@ -3065,8 +3132,8 @@ kbd,
   display: block;
   width: 100%;
   min-height: var(--target-min);
-  padding: 11px 0;
-  line-height: 22px;
+  padding: 0.6875rem 0;
+  line-height: 1.375rem;
   border: none;
   background: transparent;
   color: var(--text);
@@ -3139,11 +3206,11 @@ kbd,
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 .word-fix-gap {
   position: relative;
-  width: 28px;
+  width: 1.75rem;
   height: var(--target-min);
   border: none;
   border-radius: var(--radius-sm);
@@ -3154,8 +3221,8 @@ kbd,
 .word-fix-gap::after {
   content: '';
   position: absolute;
-  top: 8px;
-  bottom: 8px;
+  top: 0.5rem;
+  bottom: 0.5rem;
   left: 50%;
   width: 2px;
   margin-left: -1px;
@@ -3171,7 +3238,7 @@ kbd,
 }
 .word-fix-gap[aria-pressed='true']::after {
   background: var(--accent);
-  width: 3px;
+  width: 0.1875rem;
 }
 /* The field and Save; Save goes under the field when the row is too narrow. */
 .word-fix-form {
@@ -3180,7 +3247,7 @@ kbd,
   gap: var(--space-4);
 }
 .word-fix-input {
-  flex: 1 1 160px;
+  flex: 1 1 10rem;
   min-width: 0;
   min-height: var(--target-min);
   padding: var(--space-2) var(--space-5);
@@ -3189,7 +3256,7 @@ kbd,
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: 16px; /* 16px keeps iOS from zooming in on focus */
+  font-size: 1rem; /* 1rem keeps iOS from zooming in on focus */
 }
 .word-fix-input:focus {
   outline: none;
@@ -3211,19 +3278,19 @@ kbd,
   overflow-wrap: anywhere;
 }
 .correction-row > .btn-secondary {
-  padding: var(--space-1) 10px;
+  padding: var(--space-1) 0.625rem;
   flex-shrink: 0;
 }
 
 /* === Name suggestions === */
 .names-find {
-  margin-top: 10px;
+  margin-top: 0.625rem;
 }
 .names-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0.625rem;
   margin-top: var(--space-4);
 }
 .names-row {
@@ -3248,7 +3315,7 @@ kbd,
   flex-shrink: 0;
 }
 .names-actions > .btn-secondary {
-  padding: var(--space-1) 10px;
+  padding: var(--space-1) 0.625rem;
 }
 @media (max-width: 480px) {
   .names-row {
@@ -3388,8 +3455,12 @@ kbd,
   font-weight: 400;
   opacity: 0.75;
 }
+/* "No mark": quieter than the others, as plain text beside marked text reads, at 4.5:1 (not faded below it). */
 .level-style-none {
-  opacity: 0.45;
+  color: var(--text-muted);
+}
+.settings-segment:has(input:checked) .level-style-none {
+  color: inherit;
 }
 
 .level-colours {
@@ -3402,8 +3473,8 @@ kbd,
 /* A colour: a circle of the shade the level's style draws (tint, line or text; set in WordLevelSettings.tsx); the chosen one ringed. */
 .level-swatch {
   position: relative;
-  width: 28px;
-  height: 28px;
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: 50%;
   background: var(--swatch);
   box-shadow: inset 0 0 0 1px var(--border-control);
@@ -3411,7 +3482,7 @@ kbd,
 }
 .level-swatch > input {
   position: absolute;
-  inset: -6px;
+  inset: -0.375rem;
   margin: 0;
   opacity: 0;
   cursor: pointer;
@@ -3476,8 +3547,8 @@ kbd,
 
 @media (max-width: 600px) {
   .level-swatch {
-    width: 32px;
-    height: 32px;
+    width: 2rem;
+    height: 2rem;
   }
   .level-tool,
   .level-other {
@@ -3488,15 +3559,7 @@ kbd,
 /* The counts: the middle levels' names give way first, below 900 px. */
 @media (max-width: 899px) {
   .stats-many .stat-middle .stat-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-    border: 0;
+    display: none;
   }
 }
 
@@ -3663,7 +3726,7 @@ kbd,
   gap: 2px;
   width: 100%;
   min-height: var(--target-min);
-  padding: var(--space-3) calc(var(--space-4) + 8px);
+  padding: var(--space-3) calc(var(--space-4) + 0.5rem);
   border: none;
   background: transparent;
   color: var(--text);
@@ -3803,27 +3866,33 @@ kbd,
   position: absolute;
   inset: 0;
   overflow: visible;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.22));
 }
-.level-ring-sector {
+/* The band: the popup's paper at 0.92, seen through a mask that is clear in the middle (out to RING_CLEAR_PX), fades in
+   to where the names sit and out again at the outer edge (LevelRing.tsx). No rim, no shadow. */
+.level-ring-paper {
   fill: var(--surface-raised);
-  stroke: var(--border-control);
-  stroke-width: 1;
+  fill-opacity: 0.92;
 }
-.level-ring-sector.current {
-  fill: color-mix(in srgb, var(--text) 12%, var(--surface-raised));
+.level-ring-solid,
+.level-ring-forced-hover {
+  display: none;
+}
+/* Sectors are drawn only under the finger: a soft tint of the accent, no edge. */
+.level-ring-sector {
+  fill: transparent;
+  stroke: none;
 }
 .level-ring-sector.hover {
-  fill: color-mix(in srgb, var(--accent) 26%, var(--surface-raised));
-  stroke: var(--accent);
-  stroke-width: 2.5;
+  fill: var(--accent);
+  fill-opacity: 0.16;
 }
-/* The hole in the middle, where lifting chooses nothing: an empty disc. */
-.level-ring-hole {
-  fill: var(--surface-raised);
+/* Between sectors, a hairline that the mask fades towards the middle and the edge. */
+.level-ring-hairline {
   stroke: var(--border-control);
   stroke-width: 1;
+  stroke-opacity: 0.45;
 }
+/* Where the finger came down, when the ring was moved off it at an edge. */
 .level-ring-start {
   fill: var(--text-muted);
 }
@@ -3832,7 +3901,14 @@ kbd,
   transform: translate(-50%, -50%);
   /* Its own width, up to the max-width the component gives it: not the room left to the ring's right edge. */
   width: max-content;
+  /* A patch of the same paper behind the name, feathered at its edges, so that the book's text under it does not
+     make it hard to read (measured in e2e/a11y-fixes.e2e.mjs). */
+  padding: 1px var(--space-2) 3px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface-raised) 97%, transparent);
+  box-shadow: 0 0 6px 4px color-mix(in srgb, var(--surface-raised) 97%, transparent);
   font-size: var(--text-base);
+  font-weight: 400;
   line-height: 1.25;
   text-align: center;
   color: var(--text);
@@ -3843,8 +3919,6 @@ kbd,
   -webkit-line-clamp: 3;
   line-clamp: 3;
   overflow: hidden;
-  /* The tint's lower part and the line under the name stay inside the box that clips. */
-  padding-bottom: 2px;
 }
 /* Five or six sectors are narrower: smaller names, so that "Unknown" stays whole. */
 .level-ring-many .level-ring-label {
@@ -3854,20 +3928,119 @@ kbd,
 .level-ring-label.hover {
   font-weight: 600;
 }
+/* The word's level now: a small dot under its name. */
+.level-ring-label.current {
+  background-image: radial-gradient(circle, var(--text-muted) 1.5px, transparent 2px);
+  background-repeat: no-repeat;
+  background-position: 50% 100%;
+  background-size: 6px 6px;
+  padding-bottom: 7px;
+}
 @media (forced-colors: active) {
-  .level-ring-sector {
+  /* A solid band with an edge, the middle clear (no mask, no tint). */
+  .level-ring-band {
+    display: none;
+  }
+  .level-ring-solid {
+    display: inline;
     fill: Canvas;
     stroke: CanvasText;
+    stroke-width: 1;
   }
-  .level-ring-sector.current {
-    fill: Canvas;
-    stroke-width: 3;
-  }
-  .level-ring-sector.hover {
+  .level-ring-forced-hover {
+    display: inline;
     fill: Highlight;
-    stroke: Highlight;
+    stroke: CanvasText;
+    stroke-width: 2;
   }
+  .level-ring-label {
+    background: Canvas;
+    box-shadow: none;
+  }
+  .level-ring-label.current {
+    background-image: none;
+    text-decoration: underline;
+  }
+  /* The sector under the finger: its name on Highlight with an edge, readable in any high-contrast theme. */
   .level-ring-label.hover {
+    forced-color-adjust: none;
+    background: Highlight;
     color: HighlightText;
+    outline: 2px solid CanvasText;
+  }
+  .level-ring-label.hover * {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: none;
+    text-decoration-color: HighlightText;
+  }
+}
+
+/* === The toolbar with large text ===
+   Where the browser's text is large (from about 150 % on a phone) the buttons' names do not fit beside each other:
+   the icons stay, a little larger, and each button keeps its name for screen readers (aria-label) and as a tooltip. */
+.reader-toolbar .toolbar-btn .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+@container (max-width: 19.5rem) {
+  .reader-toolbar .btn-label {
+    display: none;
+  }
+  .reader-toolbar .toolbar-btn {
+    /* 44 px, not the target token (which grows with the text): five of them fit beside each other on a phone. */
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+/* === Large text: rows that stack and controls that wrap ===
+   The containers below measure their own width in rem, so these rules apply only when the text is large for the
+   width: from about 150 % of the browser's text size on a 375 px phone (under 17rem), never at the default size on a
+   phone of 320 px or more. Names go above their controls, segmented options two to a row, the vocabulary panel's
+   header and filters onto more lines: nothing runs off the screen. */
+.modal-body,
+.text-sheet,
+.vocab-panel {
+  container-type: inline-size;
+}
+@container (max-width: 17rem) {
+  .setting-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .setting-row > .switch,
+  .setting-row > .settings-stepper {
+    justify-self: start;
+  }
+  .setting-row:not(.setting-stacked) > .settings-segmented {
+    width: 100%;
+  }
+  .settings-segmented {
+    flex-wrap: wrap;
+  }
+  .settings-segment {
+    flex: 1 1 40%;
+    white-space: normal;
+    text-align: center;
+  }
+  .level-head {
+    flex-wrap: wrap;
+  }
+  .level-head > .level-name {
+    flex: 1 1 100%;
+  }
+  .vocab-header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 3rem;
+  }
+  .vocab-level-btns {
+    flex-wrap: wrap;
+  }
+  .vocab-level-btns > .vocab-lvl-btn {
+    flex: 1 1 40%;
+    white-space: normal;
   }
 }

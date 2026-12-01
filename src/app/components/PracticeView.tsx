@@ -696,11 +696,12 @@ function SessionEnd({ session, onAgain, onClose }: { session: Session; onAgain()
   const missed = session.missed.length;
   return (
     <>
-      <p class="practice-summary" role="status">
+      {/* Read with Close, which takes focus when the session ends. */}
+      <p id="practice-summary" class="practice-summary">
         Session done. {answeredText(session.answered)}, {formatCount(answered - missed)} known, {formatCount(missed)} missed.
       </p>
       <div class="practice-actions practice-end-actions">
-        <button ref={done} type="button" class="btn-primary" onClick={onClose}>
+        <button ref={done} type="button" class="btn-primary" aria-describedby="practice-summary" onClick={onClose}>
           Close
         </button>
         <button type="button" class="btn-secondary" onClick={onAgain}>

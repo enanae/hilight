@@ -20,7 +20,7 @@ import { DESKTOP, PHONE, active, define, openApp, pressedIndex, sleep, snap } fr
 export const knownDefects = {};
 
 const step = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-step')?.textContent ?? null);
-const label = (page) => page.evaluate(() => window.__e2e.popup()?.getAttribute('aria-label') ?? null);
+const label = (page) => page.evaluate(() => window.__e2e.popupLabel() ?? null);
 const pressedText = (page) => page.evaluate(() => window.__e2e.root()?.querySelector('.hl-pressed')?.textContent ?? null);
 
 /** The popup's box and the focused word's box do not overlap, and the word is on screen. */
@@ -49,7 +49,8 @@ export async function theOnlyWordOfABookHasNoNeighbours(ctx) {
   const page = await openApp(ctx, DESKTOP, { book: books['one-word.epub'] });
   await page.key('Tab');
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'Tab opened Hola' });
-  assert.equal(await label(page), 'Definition of hola');
+  // Named by the word as printed (the heading), not its saved form.
+  assert.equal(await label(page), 'Definition of Hola');
   await page.key('p');
   await page.waitFor(() => /Start of this chapter/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'start of the chapter said' });
   await page.key('p');
@@ -208,9 +209,9 @@ export async function aWordSplitByInlineMarkup(ctx) {
   await page.key('2');
   await page.waitFor(() => [...window.__e2e.root().querySelectorAll('.hl-word[data-word="casa"]')].every((s) => s.dataset.level === '1'), { message: 'both pieces (and every copy) are learning' });
   await page.key('n');
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of partida', { message: 'N went to the word after the split word' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of partida', { message: 'N went to the word after the split word' });
   await page.key('p');
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'P came back to it' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'P came back to it' });
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelectorAll('.hl-pressed').length), 2);
 }
 
@@ -298,7 +299,7 @@ export async function resizingWithAPhraseSheetOpen(ctx) {
   const page = await openApp(ctx);
   await define(page, 'casa', 1);
   await page.key('ArrowRight', { shift: true });
-  await page.waitFor(() => /^Phrase: /.test(window.__e2e.popup()?.getAttribute('aria-label') ?? ''), { message: 'a phrase' });
+  await page.waitFor(() => /^Phrase: /.test(window.__e2e.popupLabel() ?? ''), { message: 'a phrase' });
   const text = await label(page);
   await page.session.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 812, deviceScaleFactor: 2, mobile: true });
   await sleep(700);

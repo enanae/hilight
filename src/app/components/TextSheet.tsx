@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { keepInView } from '../fit-in-view';
 import { textSheetOpen } from '../light-surfaces';
 import { LineSpacingChoice, TextSize } from './AppearanceControls';
 import { ThemeChoice } from './ThemeChoice';
@@ -16,7 +17,10 @@ export function TextButton() {
   const setOpen = (value: boolean) => (textSheetOpen.value = value);
   const wrap = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => () => void (textSheetOpen.value = false), []);
+  // On screen whole, or scrolling inside it: never starting left of the window or ending below it.
+  useLayoutEffect(() => (open ? keepInView(sheet.current) : undefined), [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -60,7 +64,7 @@ export function TextButton() {
         </span>
         <span class="btn-label">Text</span>
       </button>
-      <div id="text-sheet" class={open ? 'text-sheet open' : 'text-sheet'} role="group" aria-label="Text">
+      <div ref={sheet} id="text-sheet" class={open ? 'text-sheet open' : 'text-sheet'} role="group" aria-label="Text">
         {/* Rendered while open only: its live size readout is a status that would be found on the page otherwise. */}
         {open && (
           <>

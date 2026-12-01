@@ -2193,3 +2193,79 @@ Sureness that it had worked, as the readers put it: A 90 % for the word, 95 % fo
 **Reading.** Both ways work and cost the same. A is self-explaining: nobody had to guess where unknown was. B was guessed correctly by every reader who used the row, but every one of them said they guessed. A's one real cost is the phrase: "Unknown" does not read as "remove" until the sheet says "Phrase forgotten". Six simulated readers are a small sample, and the simulation cannot judge feel or how the row looks; the owner tries both on the phone.
 
 **Decided by the owner (2026-12-01): the Unknown button stays, and it no longer moves on to the next word.** Unknown puts a word back as it was, which is a correction, so the popup stays on that word, whether Unknown is chosen with the button or with its number key, and whether "Go to the next word after marking" is on or off. The second way ("Tap level again") and the setting for it are removed. The phrase sheet keeps its new look without the "Save as" caption.
+
+## Measured accessibility audit (U3.1), 2026-12-01
+
+Script `e2e/a11y-audit.mjs`; three colour schemes at 375 × 667 and 1280 × 800, plus 320 px, 200 % and 400 % zoom, reduced motion, forced colours, and the accessibility tree. Measured on the code before the phone fixes of the same day, on a Chrome for Testing of version 145; raw records in the scratchpad (temporary). No screen reader was run: announcements are inferred from the accessibility tree and from changes to live regions.
+
+**Blocks a keyboard or screen-reader user**
+1. Contents: the "Jump through book" slider has no name.
+2. A level set in the word popup is not announced: the pressed button changes, nothing is spoken.
+3. Focus cannot be seen on the selected option of a segmented control (Settings, the vocabulary filters): the ring is drawn inside a fill of nearly its own colour, 1.0 to 2.0:1.
+
+**Hard to use**
+4. The phrase sheet's "Set aside" buttons all have the same name. 5. In Settings' word levels the name field, style options and colours repeat the same names for every level. 6. In the popup the close button is read before the word. 7. Notices, undo offers and status lines are inserted together with their text, which many screen readers announce late or not at all (only the error notice is an alert). 8. The translation progress line keeps announcing after its sheet has closed. 9. In forced colours the ring's sector under the finger shows a blank label. 10. On a narrow phone the phrase sheet's close button lies over a neighbouring control (measured before the sheet was thinned out). 11. The interface does not grow with the browser's own text size: its sizes are in pixels, and the app's text-size setting changes the book only. 12. Bottom-bar count names are cut at 320 and 375 px. 13. At 400 % zoom the More menu and the Text sheet are taller than the screen and cannot be scrolled. 14. At 200 % zoom the Text sheet's labels start left of the screen. 15. The reading page has one landmark and no top heading. 16. The book's title and chapter name in the bars, and the popup's label, are not marked with the book's language.
+
+**Below a threshold but usable**
+Text under 4.5:1: the "no mark" sample in Settings (2.4 to 3.4), the "Tinted" caption on the start screen (3.1 to 4.5), the key chip on a chosen level button (3.9), one count in the dark scheme (4.49); all other text passes in all three schemes. Word marks against the page: the unknown underline 1.9 light, 2.2 sepia, 3.2 dark; the learning tint 1.2, 1.3, 2.0 (the text on it passes; `prefers-contrast: more` already strengthens both). Borders of secondary buttons 1.3 to 1.4:1. Targets under 24 px on a phone: the three links on the start screen (16 px high) and two bottom-bar counts (16 px wide); level buttons are 42 px high.
+
+**Passed outright**
+Reduced motion stops every animation; closed panels hold nothing focusable; dialogs keep Tab inside and return focus to their opener; menus work from the keyboard, the vocabulary panel's included; no control lacks a name except the slider; no sideways scrolling at 320 px, 200 % or 400 %; focus rings elsewhere are 5.4 to 6.1:1; Tab order follows the visual order.
+
+Not measured: a vertical Japanese book (the popup did not open in that run); real screen-reader speech.
+
+## Accessibility fixes; the level ring redrawn (2026-12-01)
+
+Built from the sixteen audit findings above, the four contrast items under a threshold, three leftovers (unsaved phrase, saved note, use record sources) and the owner's request for a softer ring with a clear middle.
+
+Checks run on the final code: type check clean; 1,417 unit tests (three time out when the Mac is under heavy load from other jobs and pass when their files run alone); browser suite 231 tests, 230 passed in one run. The one that failed, `edge-surfaces:phoneSheetAndPanel`, counted the canned 404 answers of definitions fetched ahead as console errors; it now ignores them as the other tests in that file do, and passes. No real screen reader was run: what one would say is inferred from the accessibility tree and the live regions.
+
+The audit script was corrected in five places (it measured the focus ring on a hidden radio, judged inset rings against the wrong colour, counted controls scrolled under a pinned footer as overlaps, counted a popup with an empty live region as "inserted with its text", and read a ring element that no longer exists), so some before and after counts are not like for like.
+
+| Finding | Before | After (375 px, three colour schemes) |
+|---|---|---|
+| Controls without a name | 1 (Contents slider) | 0; the slider is "Jump through book" with the entry as its value |
+| A level change is announced | nothing said | "{word}: {level}" from one page live region, for tap, button, key and ring |
+| Weak focus rings on a chosen option | 18 / 19 / 19 | 0 / 0 / 0 (lowest ring contrast measured 5.41) |
+| Repeated control names | 31 | 5 (Off/Mixed radios inside named groups; the two "Next chapter" banners) |
+| Popup reading order | Expand, Close, word | word, More, Expand, Close |
+| Live regions inserted with their text | 10 | 3 (the error alert and two lines that appear with their dialog) |
+| Translation progress | silent | said at 25, 50 and 75 %, then the result |
+| Forced colours, ring's chosen sector | blank name | HighlightText on Highlight, 19.09 |
+| Text at 200 % root size | 6 clipped, 9 overlaps | 1 clipped on purpose (chapter name), 0 overlaps; 150 % also 0 |
+| Bottom-bar names at 320 px | 6 clipped | 0 |
+| More menu and Text sheet at 320 × 200 | 2 too tall | 0 |
+| Text sheet labels at 200 % zoom | 4 off screen | 0 |
+| Landmarks on the reading page | main only, no heading | main, nav "Book", region for the counts, h1 with the book title |
+| Book language | not marked | title, chapter names, Contents entries and the popup's word carry the book's `lang` |
+| Text under 4.5 | 2 per scheme | 0 |
+| Control borders under 3 | 16 | 0 |
+| Start-screen links on a phone | 16 px tall | 47 px (Project Gutenberg), 32 px (Vocab Tracker, LingQ; 44 px would need looser line spacing) |
+
+Sizes moved from px to rem so the interface follows the browser's text size; hairlines, radii, the 44 px finger target and the ring's geometry stay in px.
+
+Leftovers: an unsaved phrase shows no level as chosen; a saved note's first three lines are in view without scrolling; the use record tells apart a level set by a tap, a popup button, a key and the ring.
+
+The level ring: no disc, rim or spokes. Paper at 0.92 opacity seen through a radial mask, clear to 40 px from the centre, full from about 53 to 97 px, gone by 110 px. The sector under the finger gets a 16 % tint and its name turns semibold; the word's current level is semibold with a dot. When the ring is moved in from a screen edge, the mask leaves the held word's box clear. Label contrast with the darkest book text behind it: 4.74 at worst (the blue "Almost there…" in light). Timings, directions and the cancel zone are unchanged. In the iPhone simulator a hold and slide set a word's level as before; the simulator cannot take a picture with a finger down, so the ring's look in iOS Safari is unconfirmed.
+
+Open, for the owner: the word marks are below 3:1 against the page in light and sepia (Unknown underline 1.85 / 2.22 / 3.19, Learning tint 1.21 / 1.30 / 2.00 in light / sepia / dark). Options: (a) a 1 px darker edge under each tint and a darker underline, (b) stronger colours everywhere, (c) a "Stronger marks" setting.
+
+## The accessibility work brought onto main (2026-12-01)
+
+The audit and its fixes were made on the branch `rewrite` from `abcf291`, before the menus and panels work (B1) and the Unknown decision (B11) reached `main`. Brought across with `main` winning where the two differ:
+
+- An unsaved phrase shows Unknown pressed, with no "Save as" caption (B4, B11), not "no level chosen". The tests that expected the caption now expect Unknown.
+- Unknown does not move on to the next word (B11); the use record still tells a button from a key.
+- B1's colours, secondary buttons (`--border` on `--control`) and frame header stay. The branch's contrast fixes were measured on the violet and white colours B1 replaced.
+- B1's new sizes in px that hold text are in rem as well (list rows 2.5rem, the practice word 1.5rem).
+- One new fix: a marked word in the start screen's caption ("Tinted") takes the text colour, since muted text on the learning tint was under 4.5:1.
+
+The audit run again on the result, at 375 × 667 in the three colour schemes and in layout at 320 px, 200 % and 400 % zoom (Chromium on Linux, so the fallback typefaces):
+
+- Text under 4.5:1: none in light and sepia; in dark one count in the bottom bar at 4.49.
+- Control edges under 3:1: the secondary buttons (Smaller and Larger text, Practice, Re-fetch, Did not know, Practise again, Other colour), 1.17 light, 1.39 sepia, 1.18 dark, from B1's choice of `--border`. Their text names them, so they stay usable; whether their edge should reach 3:1 is a design question for B1.
+- Targets under 24 px: the two bottom-bar counts are 16 px wide (44 px tall); four Settings rows are 21 to 22 px tall.
+- Layout: no sideways scrolling, nothing too tall, nothing off screen. The book title is cut with an ellipsis at 200 % on purpose. At 320 px the vocabulary panel's filters overlap the list rows scrolled under them, which is the sticky header doing its job.
+
+Browser tests touched by the merge (93): 89 pass. The other four: `unknown-choice:phoneUnknownForgetsASavedPhrase` read the popup's old name and now reads `popupLabel()` (passes); `phrases:phoneScrollTapAndHoldStillWork`, `phrases:phoneVerticalTextSelectsDownAColumn` and `wordmode:phoneSheetMovesAndKeepsTheWordAboveIt` fail the same way on `main` in this Linux container, so they are not caused by the merge. The full suite was not run here: it belongs on the owner's Mac.
+

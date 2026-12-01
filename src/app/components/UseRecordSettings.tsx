@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { LiveRegion } from './LiveRegion';
 import { deleteUseRecord, downloadUseRecord, lastDays, minutesOf, setUseRecord, USE_COUNTS, useRecordOn, useRecordVersion } from '../use-record';
 import { SettingsSection, SwitchRow } from './SettingsModal';
 
@@ -42,7 +43,7 @@ export function UseRecordSettings() {
         hint="Counts of actions each day, such as words marked or panels opened. Never words or text. Kept only in this browser, never sent anywhere, and not part of a backup."
       />
       {rows.length === 0 ? (
-        <p class="setting-hint" role="status">
+        <p class="setting-hint">
           {useRecordOn.value ? 'Nothing counted yet.' : 'Nothing is kept.'}
         </p>
       ) : (
@@ -73,8 +74,9 @@ export function UseRecordSettings() {
         </div>
       )}
       <div class="setting-row">
-        <div class="setting-hint" role="status">
-          {confirming ? 'Delete every count? This cannot be undone.' : saved !== null ? `Saved ${saved}.` : ''}
+        <LiveRegion text={confirming ? DELETE_QUESTION : saved !== null ? `Saved ${saved}.` : null} />
+        <div class="setting-hint">
+          {confirming ? DELETE_QUESTION : saved !== null ? `Saved ${saved}.` : ''}
           <span class="setting-actions">
             {confirming ? (
               <>
@@ -109,3 +111,6 @@ export function UseRecordSettings() {
     </SettingsSection>
   );
 }
+
+/** Placeholder text, for the writer. */
+const DELETE_QUESTION = 'Delete every count? This cannot be undone.';

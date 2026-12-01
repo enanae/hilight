@@ -1,0 +1,451 @@
+/**
+ * The accessibility fixes measured in the audit (U3.1, e2e/a11y-audit.mjs): the focus ring on a chosen option,
+ * what the page's live region says, the popup's name and reading order, the contents slider's name, the interface
+ * at large text and in a short window, the Text sheet in a zoomed window, the ring of levels' labels over the
+ * text and in forced colours, the phrase sheet before it is saved, and a saved note at the sheet's default height.
+ */
+import assert from 'node:assert/strict';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+export const knownDefects = {};
+
+/** Contrast and colour helpers in the page (WCAG relative luminance), as window.__c. */
+const COLOUR_LIB = `(() => {
+  const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', { willReadFrequently: true });
+  const rgba = (css) => { g.clearRect(0, 0, 1, 1); g.fillStyle = '#000'; g.fillStyle = css; g.fillRect(0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+  const over = (t, b) => { const a = t[3] + b[3] * (1 - t[3]); return a === 0 ? [0, 0, 0, 0] : [0, 1, 2].map((i) => (t[i] * t[3] + b[i] * b[3] * (1 - t[3])) / a).concat(a); };
+  const lum = ([r, gr, b]) => { const f = (x) => ((x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * f(r) + 0.7152 * f(gr) + 0.0722 * f(b); };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100; };
+  /** The opaque colour behind an element: its own and its ancestors' backgrounds, laid over each other. */
+  const behind = (el) => { const layers = []; for (let e = el; e; e = e.parentElement ?? e.getRootNode().host) { const b = rgba(getComputedStyle(e).backgroundColor); if (b[3] > 0) layers.push(b); if (b[3] >= 1) break; } let col = [255, 255, 255, 1]; for (const l of layers.reverse()) col = over(l, col); return col; };
+  window.__c = { rgba, over, ratio, behind };
+})()`;
+
+async function phone(ctx, { width = 375, height = 667, theme = 'light', rootFont = null, mobile = true } = {}) {
+  const page = await ctx.newPage({ width, height, mobile });
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('hilight-theme', ${JSON.stringify(theme)}); } catch {}` });
+  if (rootFont) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = 'html { font-size: ${rootFont}% !important; }'; document.head.appendChild(s); });` });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(COLOUR_LIB);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start screen' });
+  return page;
+}
+
+async function withBook(ctx, options) {
+  const page = await phone(ctx, options);
+  await page.openBook(ctx.books.spanish);
+  await page.evaluate(COLOUR_LIB);
+  return page;
+}
+
+async function define(page, text) {
+  const rect = await page.wordRect(text, 0, { scroll: true });
+  assert.ok(rect, `"${text}" is in the book`);
+  await sleep(150);
+  const again = await page.wordRect(text, 0);
+  await page.longPress(again.x, again.y);
+  await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('.hl-popup-loading') && window.__e2e.popup().querySelector('.hl-popup-controls'), { message: `the definition of ${text}`, timeout: 10_000 });
+  await sleep(300);
+}
+
+async function openSettings(page) {
+  await page.clickButton('More', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu' });
+  await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
+  await page.waitFor(() => document.querySelector('.modal .modal-body h3'), { message: 'Settings' });
+  await sleep(300);
+}
+
+/** The ring of focus drawn on the chosen option (a radio's label, or the button itself) against the option's own fill. */
+function ringOnChosen(page, selector) {
+  return page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return null;
+    el.scrollIntoView({ block: 'center' });
+    el.focus({ focusVisible: true });
+    const drawn = el.matches('input') ? el.closest('label') : el;
+    const s = getComputedStyle(drawn);
+    const fill = window.__c.behind(drawn);
+    const ring = window.__c.over(window.__c.rgba(s.outlineColor), fill);
+    return { focused: document.activeElement === el, style: s.outlineStyle, width: parseFloat(s.outlineWidth), offset: parseFloat(s.outlineOffset), ratio: window.__c.ratio(ring, fill) };
+  }, selector);
+}
+
+export async function phoneFocusRingOnAChosenOptionStandsOutInEveryScheme(ctx) {
+  for (const theme of ['light', 'sepia', 'dark']) {
+    const page = await withBook(ctx, { theme });
+    await openSettings(page);
+    const segment = await ringOnChosen(page, '.modal .settings-segment input:checked');
+    assert.ok(segment?.focused && segment.style === 'solid' && segment.width >= 2, `${theme}: a ring on the chosen colour scheme (${JSON.stringify(segment)})`);
+    assert.ok(segment.ratio >= 3, `${theme}: the ring on the chosen segment is ${segment.ratio}:1`);
+    ctx.measure(`focus ring on a chosen segment, ${theme}`, segment.ratio, ':1');
+    await page.key('Escape');
+    await sleep(300);
+    // The vocabulary panel's Words / Phrases and its filter in use.
+    await page.clickButton('Vocab', { within: '.reader-toolbar' });
+    await page.waitFor(() => document.querySelector('#vocab-panel.open .vocab-kind-btn.active'), { message: 'the vocabulary panel' });
+    for (const sel of ['#vocab-panel .vocab-kind .active', '#vocab-panel .vocab-level-btns:not(.vocab-kind) .active']) {
+      const ring = await ringOnChosen(page, sel);
+      assert.ok(ring?.focused && ring.ratio >= 3, `${theme}: ${sel} ring ${JSON.stringify(ring)}`);
+      ctx.measure(`focus ring on ${sel.split(' ').at(-2)}, ${theme}`, ring.ratio, ':1');
+    }
+    await page.key('Escape');
+    await sleep(300);
+    // The popup's level in use.
+    await define(page, 'casa');
+    const level = await ringOnChosen(page, '.hl-popup .status-choice > .current');
+    assert.ok(level?.focused && level.ratio >= 3, `${theme}: the chosen level's ring ${JSON.stringify(level)}`);
+    ctx.measure(`focus ring on the chosen level, ${theme}`, level.ratio, ':1');
+    await page.close();
+  }
+}
+
+export async function phoneLevelSetIsSaidThroughThePageLiveRegion(ctx) {
+  const page = await withBook(ctx);
+  // The region is in the page from the start, empty.
+  const before = await page.evaluate(() => {
+    window.__region = document.getElementById('live-region');
+    return window.__region ? { live: window.__region.getAttribute('aria-live'), text: window.__region.textContent } : null;
+  });
+  assert.deepEqual(before, { live: 'polite', text: '' });
+  // A popup button.
+  await define(page, 'casa');
+  await page.clickButton('Learning', { within: '.hl-popup .status-choice', partial: true });
+  await page.waitFor(() => window.__region.textContent.trim() === 'casa: Learning', { message: 'said casa: Learning' });
+  // A key, a moment later (two things said within 100 ms are said together).
+  await sleep(200);
+  await page.key('3');
+  await page.waitFor(() => window.__region.textContent.trim() === 'casa: Known', { message: 'said casa: Known' }).catch(async (error) => {
+    throw new Error(`${error.message}; the region says "${await page.evaluate(() => window.__region.textContent)}", focus on ${await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 80))}, popup ${await page.evaluate(() => window.__e2e.popupLabel())}`);
+  });
+  await page.key('Escape');
+  await sleep(300);
+  // A tap with no popup open moves the word one level along.
+  const word = await page.wordRect('río', 0, { scroll: true });
+  await sleep(150);
+  const fresh = await page.wordRect('río', 0);
+  await page.click(fresh.x, fresh.y);
+  await page.waitFor(() => /^río: Learning ?$/.test(window.__region.textContent), { message: 'said río: Learning' });
+  assert.equal(await page.evaluate(() => document.getElementById('live-region') === window.__region), true, 'the same region, its text swapped');
+  void word;
+  // The popup's own region (its state line, the lookup's end) is inside the sheet and does not say the level again.
+  await define(page, 'agua');
+  await page.clickButton('Learning', { within: '.hl-popup .status-choice', partial: true });
+  await page.waitFor(() => window.__region.textContent.trim() === 'agua: Learning', { message: 'said agua: Learning' });
+  const sheet = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('[aria-live]')].map((r) => r.textContent));
+  assert.equal(sheet.length, 1, 'one region in the sheet');
+  assert.ok(!/Learning/.test(sheet[0]), `the sheet's region does not repeat the level (${sheet[0]})`);
+  await page.close();
+}
+
+export async function phonePopupIsNamedByItsWordWhichIsReadBeforeTheClose(ctx) {
+  const page = await withBook(ctx);
+  await define(page, 'casa');
+  const order = await page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    const name = document.getElementById(popup.getAttribute('aria-labelledby').split(' ').at(-1));
+    const close = popup.querySelector('.hl-popup-close');
+    return { label: window.__e2e.popupLabel(), lang: name.closest('[lang]')?.getAttribute('lang'), nameFirst: Boolean(name.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING), closeTop: close.getBoundingClientRect().top - popup.getBoundingClientRect().top };
+  });
+  assert.equal(order.label, 'Definition of casa');
+  assert.equal(order.lang, 'es', 'the word is marked with the book language');
+  assert.ok(order.nameFirst, 'the word comes before the close button');
+  assert.ok(order.closeTop < 40, `the close button still sits in the top corner (${order.closeTop})`);
+  await page.close();
+}
+
+export async function phoneContentsSliderHasANameAndSaysItsChapter(ctx) {
+  const page = await withBook(ctx);
+  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#toc-panel.open input[type=range]'), { message: 'Contents' });
+  const slider = await page.evaluate(() => {
+    const input = document.querySelector('#toc-panel input[type=range]');
+    return { name: document.getElementById(input.getAttribute('aria-labelledby'))?.textContent, value: input.getAttribute('aria-valuetext') };
+  });
+  assert.equal(slider.name, 'Jump through book');
+  assert.match(slider.value, /^.+, file \d+ of \d+$/, `names the chapter (${slider.value})`);
+  await page.close();
+}
+
+export async function phoneUnsavedPhraseShowsUnknownPressed(ctx) {
+  const page = await withBook(ctx);
+  const run = await page.evaluate(() => {
+    const h = window.__e2e; const words = h.words();
+    for (let i = 0; i + 2 < words.length; i++) {
+      const three = words.slice(i, i + 3); const rects = three.map((s) => s.getBoundingClientRect());
+      if (!three.every((s) => h.inView(s)) || three[0].closest('h1, h2, h3') || rects.some((r) => Math.abs(r.top - rects[0].top) > 2) || rects[0].top < 120) continue;
+      return three.map((s) => h.rect(s));
+    }
+    return null;
+  });
+  const [a, , c] = run;
+  await page.touch('touchStart', [a]);
+  for (let i = 1; i <= 12; i++) {
+    await sleep(16);
+    await page.touch('touchMove', [{ x: a.x + ((c.x - a.x) * i) / 12, y: a.y }]);
+  }
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: ') && window.__e2e.popup().querySelector('.status-choice'), { message: 'the phrase sheet' });
+  // Launch plan B4 and B11: Unknown is pressed while the phrase is not saved, with no "Save as" caption.
+  const pressed = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.status-choice > button')].filter((b) => b.classList.contains('current')).map((b) => b.textContent.trim()));
+  assert.equal(pressed.length, 1);
+  assert.match(pressed[0], /Unknown/);
+  await page.close();
+}
+
+export async function phoneSavedNoteShowsAtTheDefaultHeight(ctx) {
+  const page = await withBook(ctx);
+  await define(page, 'casa');
+  await page.clickButton('Add a note', { within: '.hl-popup' });
+  await page.waitFor(() => document.querySelector('.hl-popup textarea'), { message: 'the note field' });
+  await page.evaluate(() => {
+    const field = document.querySelector('.hl-popup textarea');
+    field.value = 'Feminine. Also "home", where one lives; compare hogar for the warmer word, and casero.';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.clickButton('Save', { within: '.hl-popup' });
+  await page.waitFor(() => document.querySelector('.hl-popup .hl-note-text'), { message: 'the note shown' });
+  await page.key('Escape');
+  await sleep(400);
+  await define(page, 'casa');
+  await sleep(300);
+  const seen = await page.evaluate(() => {
+    const body = window.__e2e.popup().querySelector('.hl-popup-body');
+    const text = body.querySelector('.hl-note-text');
+    const b = body.getBoundingClientRect(); const t = text.getBoundingClientRect();
+    const line = parseFloat(getComputedStyle(text).lineHeight);
+    return { scrollTop: body.scrollTop, visibleBelow: Math.min(t.bottom, b.bottom) - t.top, need: Math.min(t.height, 3 * line), share: window.__e2e.popup().getBoundingClientRect().height / innerHeight };
+  });
+  assert.equal(seen.scrollTop, 0);
+  assert.ok(seen.visibleBelow >= seen.need - 1, `the note's text is in view without scrolling (${JSON.stringify(seen)})`);
+  assert.ok(seen.share <= 0.7 + 0.01, `within 70 % of the screen (${seen.share})`);
+  await page.close();
+}
+
+/** Controls whose parts in view lie over each other, and text cut short (not by an ellipsis meant for it). */
+function layoutProblems(page) {
+  return page.evaluate(() => {
+    const visible = (el, r) => {
+      let { left, top, right, bottom } = r;
+      for (let e = el.parentElement; e; e = e.parentElement) {
+        const s = getComputedStyle(e);
+        if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+        const b = e.getBoundingClientRect();
+        left = Math.max(left, b.left); top = Math.max(top, b.top); right = Math.min(right, b.right); bottom = Math.min(bottom, b.bottom);
+      }
+      return { left, top, right, bottom };
+    };
+    const shown = (el) => { const s = getComputedStyle(el); return s.visibility !== 'hidden' && s.display !== 'none' && !el.closest('[inert], .visually-hidden, [aria-hidden="true"]'); };
+    const controls = [...document.querySelectorAll('button, a[href], input:not([type=hidden]), select, textarea, label')]
+      .filter((el) => shown(el) && !(el.matches('input') && getComputedStyle(el).opacity === '0'))
+      .map((el) => ({ el, r: visible(el, el.getBoundingClientRect()) }))
+      .filter(({ r }) => r.right - r.left > 1 && r.bottom - r.top > 1 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight)
+      // Not one wholly under a panel or dialog drawn over it: at none of its corners and its middle is it what a finger hits.
+      .filter(({ el, r }) => [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9]].some(([fx, fy]) => {
+        const hit = document.elementFromPoint(r.left + (r.right - r.left) * fx, r.top + (r.bottom - r.top) * fy);
+        return hit && (el.contains(hit) || hit.contains(el) || (el.control && el.control === hit));
+      }));
+    const name = (el) => (el.getAttribute('aria-label') || el.textContent || el.className).trim().slice(0, 30);
+    const overlaps = [];
+    for (let i = 0; i < controls.length; i++) for (let j = i + 1; j < controls.length; j++) {
+      const a = controls[i], b = controls[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el) || a.el.control === b.el || b.el.control === a.el) continue;
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left); const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      if (w <= 3 || h <= 3) continue;
+      // Only where one of the two is what a finger would hit there (not both under a panel drawn over them).
+      const x = (Math.max(a.r.left, b.r.left) + Math.min(a.r.right, b.r.right)) / 2;
+      const y = (Math.max(a.r.top, b.r.top) + Math.min(a.r.bottom, b.r.bottom)) / 2;
+      const hit = document.elementFromPoint(x, y);
+      if (hit && (a.el.contains(hit) || b.el.contains(hit) || hit.contains(a.el) || hit.contains(b.el))) overlaps.push(`${name(a.el)} / ${name(b.el)}`);
+    }
+    const cut = [];
+    const offscreen = [];
+    for (const el of document.querySelectorAll('body *')) {
+      if (!shown(el) || el.closest('svg')) continue;
+      const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!own) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) continue;
+      const s = getComputedStyle(el);
+      if ((s.overflowX === 'hidden' || s.overflowX === 'clip') && el.scrollWidth > el.clientWidth + 1 && s.textOverflow !== 'ellipsis') cut.push(name(el));
+      if (r.right > innerWidth + 1 && r.left < innerWidth && !el.closest('.toc-panel:not(.open), .vocab-panel:not(.open)')) offscreen.push(name(el));
+    }
+    return { overlaps, cut, offscreen, sideways: document.documentElement.scrollWidth > innerWidth + 1 };
+  });
+}
+
+export async function phoneLargeTextNothingOverlapsOrIsCut(ctx) {
+  for (const rootFont of [150, 200]) {
+    const page = await withBook(ctx, { rootFont, height: 667 });
+    const check = async (where) => {
+      const p = await layoutProblems(page);
+      assert.deepEqual(p, { overlaps: [], cut: [], offscreen: [], sideways: false }, `${rootFont} %: ${where}`);
+    };
+    await check('the reading page');
+    await define(page, 'casa');
+    await check('the popup');
+    await page.key('Escape');
+    await sleep(300);
+    await page.clickButton('Vocab', { within: '.reader-toolbar' });
+    await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
+    await sleep(400);
+    await check('the vocabulary panel');
+    await page.key('Escape');
+    await sleep(300);
+    await openSettings(page);
+    const sections = await page.evaluate(() => document.querySelectorAll('.modal .settings-section').length);
+    for (let i = 0; i < sections; i++) {
+      await page.evaluate((k) => document.querySelectorAll('.modal .settings-section')[k].scrollIntoView({ block: 'start' }), i);
+      await sleep(120);
+      await check(`Settings, section ${i + 1}`);
+    }
+    await page.close();
+  }
+}
+
+export async function shortWindowMenusAndSheetsScrollInsideTheScreen(ctx) {
+  // 320 × 200: a phone's width at 400 % zoom.
+  const page = await withBook(ctx, { width: 320, height: 200, mobile: false });
+  await page.clickButton('More', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu' });
+  const menu = await page.evaluate(() => { const m = document.querySelector('#overflow-menu'); const r = m.getBoundingClientRect(); return { bottom: r.bottom, scrolls: m.scrollHeight > m.clientHeight && getComputedStyle(m).overflowY === 'auto' }; });
+  assert.ok(menu.bottom <= 200 + 1 && menu.scrolls, `the More menu stays on screen and scrolls (${JSON.stringify(menu)})`);
+  await page.key('Escape');
+  await sleep(200);
+  await page.clickButton('Text', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet' });
+  await sleep(200);
+  const sheet = await page.evaluate(() => { const m = document.querySelector('#text-sheet'); const r = m.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, scrolls: m.scrollHeight > m.clientHeight }; });
+  assert.ok(sheet.top >= -1 && sheet.bottom <= 200 + 1 && sheet.left >= 0 && sheet.scrolls, `the Text sheet stays on screen and scrolls (${JSON.stringify(sheet)})`);
+  await page.close();
+}
+
+export async function zoomedWindowTextSheetLabelsStayOnScreen(ctx) {
+  // 640 × 400: a 1280 × 800 window at 200 % zoom.
+  const page = await withBook(ctx, { width: 640, height: 400, mobile: false });
+  await page.clickButton('Text', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#text-sheet.open .setting-label'), { message: 'the Text sheet' });
+  await sleep(200);
+  const lefts = await page.evaluate(() => [...document.querySelectorAll('#text-sheet .setting-label, #text-sheet .settings-segment')].map((e) => Math.round(e.getBoundingClientRect().left)));
+  assert.ok(lefts.length > 0 && lefts.every((x) => x >= 0), `every label starts on screen (${lefts})`);
+  await page.close();
+}
+
+const SIX = [
+  { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+  { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+  { id: 3, name: 'Familiar', color: 'teal', style: 'highlight' },
+  { id: 4, name: 'Almost there…', color: 'blue', style: 'text' },
+  { id: 5, name: 'Seen often', color: 'orange', style: 'underline' },
+  { id: 2, name: 'Known', color: 'green', style: 'none' },
+];
+
+/** Hold a word, slide 30 px up, and stay: the ring is open. */
+async function openRing(page, word = 'casa') {
+  await page.wordRect(word, 1, { scroll: true });
+  await sleep(200);
+  const at = await page.wordRect(word, 1);
+  await page.touch('touchStart', [{ x: at.x, y: at.y }]);
+  await sleep(650);
+  for (let i = 1; i <= 6; i++) {
+    await sleep(16);
+    await page.touch('touchMove', [{ x: at.x, y: at.y - 5 * i }]);
+  }
+  await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the ring' });
+  await sleep(200);
+  return at;
+}
+
+export async function phoneRingLabelsStayReadableOverTheTextAndItsMiddleIsClear(ctx) {
+  for (const theme of ['light', 'sepia', 'dark']) {
+    const page = await phone(ctx, { theme });
+    await page.evaluate((levels) => localStorage.setItem('hilight-levels', JSON.stringify(levels)), SIX);
+    await page.reload();
+    await page.evaluate(COLOUR_LIB);
+    await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start screen' });
+    await page.openBook(ctx.books.spanish);
+    await page.evaluate(COLOUR_LIB);
+    await openRing(page);
+    const labels = await page.evaluate(() => {
+      const { rgba, over, ratio } = window.__c;
+      const root = getComputedStyle(document.documentElement);
+      // The worst case: the label's patch with the darkest text of the page wholly under it.
+      const page = rgba(root.getPropertyValue('--bg'));
+      const ink = over(rgba(root.getPropertyValue('--text')), page);
+      return [...document.querySelectorAll('.level-ring-label')].map((label) => {
+        const patch = over(rgba(getComputedStyle(label).backgroundColor), ink);
+        const mark = label.querySelector('.level-mark') ?? label;
+        const s = getComputedStyle(mark);
+        const tint = s.backgroundImage.match(/(rgba?\([^)]*\)|color\([^)]*\))/);
+        const under = tint ? over(rgba(tint[1]), patch) : patch;
+        return { text: label.textContent, ratio: ratio(over(rgba(s.color), under), under) };
+      });
+    });
+    for (const label of labels) {
+      assert.ok(label.ratio >= 4.5, `${theme}: "${label.text}" at ${label.ratio}:1 over the darkest text`);
+      ctx.measure(`ring label "${label.text}", ${theme}, worst case`, label.ratio, ':1');
+    }
+    const middle = await page.evaluate(() => {
+      const stops = [...document.querySelectorAll('#level-ring-fade stop')].map((s) => [Number(s.getAttribute('offset')), s.getAttribute('stop-color')]);
+      return { stops, hole: document.querySelector('.level-ring-hole') !== null, rims: [...document.querySelectorAll('.level-ring-sector')].map((p) => getComputedStyle(p).stroke) };
+    });
+    assert.equal(middle.hole, false, 'no disc in the middle');
+    assert.deepEqual(middle.stops.slice(0, 2).map(([, c]) => c), ['#000', '#000'], 'clear from the middle out');
+    assert.ok(middle.stops[1][0] * 110 >= 40 - 0.5, `clear out to 40 px (${middle.stops[1][0] * 110})`);
+    assert.ok(middle.rims.every((s) => s === 'none'), 'no sector edges');
+    await page.touch('touchEnd', []);
+    await page.close();
+  }
+}
+
+export async function phoneRingAtAnEdgeLeavesTheHeldWordInView(ctx) {
+  const page = await withBook(ctx);
+  // The word furthest right on screen: the ring moves left of the finger.
+  const at = await page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words().filter((s) => h.inView(s) && !s.closest('h1, h2, h3') && s.getBoundingClientRect().top > 200);
+    const right = words.reduce((b, s) => (s.getBoundingClientRect().right > b.getBoundingClientRect().right ? s : b));
+    return h.rect(right);
+  });
+  await page.touch('touchStart', [{ x: at.x, y: at.y }]);
+  await sleep(650);
+  for (let i = 1; i <= 6; i++) {
+    await sleep(16);
+    await page.touch('touchMove', [{ x: at.x - 5 * i, y: at.y }]);
+  }
+  await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the ring' });
+  const cut = await page.evaluate(() => {
+    const ring = document.querySelector('.level-ring').getBoundingClientRect();
+    const hole = document.querySelector('#level-ring-mask rect');
+    return { shifted: document.querySelector('.level-ring-start') !== null, hole: hole ? { x: Number(hole.getAttribute('x')) + ring.left + ring.width / 2, w: Number(hole.getAttribute('width')) } : null };
+  });
+  assert.ok(cut.shifted, 'the ring moved off the finger');
+  assert.ok(cut.hole && Math.abs(cut.hole.x + cut.hole.w / 2 - at.x) < at.width / 2 + 8, `the band is cut away over the word (${JSON.stringify(cut)}, word at ${at.x})`);
+  await page.touch('touchEnd', []);
+  await page.close();
+}
+
+export async function phoneRingInForcedColoursKeepsTheChosenNameAndAnEdge(ctx) {
+  const page = await withBook(ctx);
+  await page.session.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await openRing(page);
+  const forced = await page.evaluate(() => {
+    const hover = document.querySelector('.level-ring-label.hover');
+    const edge = document.querySelector('.level-ring-forced-hover');
+    const s = hover && getComputedStyle(hover);
+    return {
+      forced: matchMedia('(forced-colors: active)').matches,
+      text: hover?.textContent,
+      ratio: hover ? window.__c.ratio(window.__c.rgba(s.color), window.__c.rgba(s.backgroundColor)) : null,
+      edge: edge ? { shown: getComputedStyle(edge).display !== 'none', stroke: getComputedStyle(edge).stroke, width: getComputedStyle(edge).strokeWidth } : null,
+      solid: getComputedStyle(document.querySelector('.level-ring-solid')).display,
+    };
+  });
+  assert.ok(forced.forced && forced.text, `a sector under the finger (${JSON.stringify(forced)})`);
+  assert.ok(forced.ratio >= 4.5, `its name reads at ${forced.ratio}:1`);
+  assert.ok(forced.edge?.shown && forced.edge.width === '2px', `its edge is drawn (${JSON.stringify(forced.edge)})`);
+  assert.notEqual(forced.solid, 'none', 'a solid band');
+  ctx.measure('ring name under the finger, forced colours', forced.ratio, ':1');
+  await page.touch('touchEnd', []);
+  await page.close();
+}

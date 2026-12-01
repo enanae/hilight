@@ -75,7 +75,7 @@ export async function verticalJapanese(ctx) {
     const p = window.__e2e.popup();
     if (!p) return null;
     const r = p.getBoundingClientRect();
-    return { label: p.getAttribute('aria-label'), inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight };
+    return { label: window.__e2e.labelOf(p), inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight };
   }, { message: 'the popup for a pressed word' });
   assert.equal(popup.label, `Definition of ${target.word}`);
   assert.ok(popup.inside, 'the popup is inside the viewport');

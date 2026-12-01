@@ -76,7 +76,7 @@ export async function holdingNMovesAlongWithOnePopup(ctx) {
   const end = await pressedIndex(page);
   assert.ok(end > start, `moved on (${start} -> ${end})`);
   assert.equal(await page.evaluate(() => document.querySelectorAll('.hl-popup').length), 1, 'one popup');
-  assert.equal(await page.evaluate(() => window.__e2e.popup()?.getAttribute('aria-label')), `Definition of ${await page.evaluate((i) => window.__e2e.words()[i].dataset.word, end)}`);
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), `Definition of ${await page.evaluate((i) => window.__e2e.words()[i].dataset.word, end)}`);
 }
 
 /** A digit held down marks the one word once: the word keeps the level and the mode stays on it. */

@@ -26,6 +26,8 @@ import { LikePhrase, selectionPartial } from './LikePhrase';
 import { sentenceAround } from '../sentence';
 import { language, levels } from '../state';
 import { offerUndo } from '../popup-undo';
+import { say } from '../announce';
+import { levelLabel } from '../level-source';
 import { phraseLevelChooser } from '../popup-keys';
 import type { Level } from '../../types';
 import { LevelMark, levelWord } from './LevelMark';
@@ -35,6 +37,7 @@ import { StatusChoice } from './StatusChoice';
 import { PhraseTranslation } from './PhraseTranslation';
 import { NoteShown } from './NoteField';
 import { PopupMenu, type PopupMenuItem } from './PopupMenu';
+import { POPUP_NAME_ID } from './popup-ids';
 
 /** Lines shown before "N more words". */
 const SHOWN_LINES = 8;
@@ -57,6 +60,7 @@ export function limitText(limit: PhraseLimit): string {
  * note view (DefinitionPopup.tsx), which replaces the sheet's body.
  */
 export function PhraseSheet({
+  corner,
   phrase,
   onResize,
   bodyRef,
@@ -64,6 +68,8 @@ export function PhraseSheet({
   note,
   onNote,
 }: {
+  /** The sheet's handle and close button (DefinitionPopup.tsx): placed after the phrase in the accessibility tree. */
+  corner: ComponentChildren;
   phrase: Phrase;
   onResize(): void;
   bodyRef: Ref<HTMLDivElement>;
@@ -122,16 +128,17 @@ export function PhraseSheet({
       ) : (
         <div class="hl-popup-head">
           <div class="hl-popup-head-main">
-            <div class="hl-popup-word phrase-text" lang={lang} dir="auto">
+            <div id={POPUP_NAME_ID} class="hl-popup-word phrase-text" lang={lang} dir="auto">
               {text}
             </div>
           </div>
           {menu}
         </div>
       )}
+      {!long && corner}
       <div ref={bodyRef} class="hl-popup-body">
         {long && (
-          <div class={menu ? 'hl-popup-word phrase-text phrase-text-menu' : 'hl-popup-word phrase-text'} lang={lang} dir="auto">
+          <div id={POPUP_NAME_ID} class={menu ? 'hl-popup-word phrase-text phrase-text-menu' : 'hl-popup-word phrase-text'} lang={lang} dir="auto">
             {text}
           </div>
         )}
@@ -178,6 +185,8 @@ export function PhraseSheet({
         {!single && <PhraseStatus phrase={phrase} translation={row ? { current: row.translation } : translation} aside={aside?.places ?? []} onResize={onResize} />}
         {moves}
       </div>
+      {/* A long phrase is the first thing in the scrolling part: the corner's buttons follow that part. */}
+      {long && corner}
     </>
   );
 }
@@ -300,7 +309,10 @@ function PhraseStatus({ phrase, translation, aside, onResize }: { phrase: Phrase
     const before = phraseStore.get(lang, id) ?? null;
     if (level === 0) {
       const removed = await phraseStore.remove(lang, id);
-      if (removed) offerUndo('Phrase forgotten', () => phraseStore.put(removed), { lineOnly: true });
+      if (removed) {
+        say(`${removed.text}: ${levelLabel(0)}`);
+        offerUndo('Phrase forgotten', () => phraseStore.put(removed), { lineOnly: true, quiet: true });
+      }
       return;
     }
     if (before?.level === level) return;
@@ -309,7 +321,9 @@ function PhraseStatus({ phrase, translation, aside, onResize }: { phrase: Phrase
     await phraseStore.put(row);
     // The level's name as the reader wrote it, as on its button.
     const name = levels.value.find((l) => l.id === displayLevel(levels.value, level))?.name ?? levelWord(levels.value, level);
-    offerUndo(`Phrase saved as ${name}`, () => (before ? phraseStore.put(before) : phraseStore.remove(lang, id)), { lineOnly: true });
+    // Said by the page's live region, as a word's level is ("el gato: Learning"); the state line's offer is not said again.
+    say(`${row.text}: ${name}`);
+    offerUndo(`Phrase saved as ${name}`, () => (before ? phraseStore.put(before) : phraseStore.remove(lang, id)), { lineOnly: true, quiet: true });
   }
 
   // The number keys choose a level here as in a word's popup (popup-keys.ts).
@@ -435,7 +449,7 @@ function PhraseWords({ words, onResize, aside, showAside }: { words: HTMLElement
                 <button
                   type="button"
                   class="popup-link phrase-word-set-aside"
-                  aria-pressed={isAside}
+                  aria-label={`${isAside ? 'Bring back' : 'Set aside'} ${printedOf(span)}`}
                   disabled={locked}
                   onClick={() => aside.toggle(place)}
                 >
@@ -470,10 +484,15 @@ function firstMeaning(entry: DictionaryEntry): string | null {
   );
 }
 
+/** A word as printed on the page, from all its pieces. */
+function printedOf(span: HTMLElement): string {
+  return piecesOf([span]).map((piece) => piece.textContent ?? '').join('');
+}
+
 function WordLine({ span, line }: { span: HTMLElement; line: Line | null }) {
   const lang = language.value;
   const word = span.dataset.word ?? '';
-  const printed = piecesOf([span]).map((piece) => piece.textContent ?? '').join('');
+  const printed = printedOf(span);
   const level = vocabulary.level(lang, word);
   // The dictionary form: the analyser's saved form (Japanese 食べる for 食べた), else the entry's lemma.
   const lemma = normalizeWord(printed, lang) !== word ? word : (line?.entry?.lemma ?? null);
