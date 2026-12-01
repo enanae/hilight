@@ -141,12 +141,19 @@ What a first-time reader gets today: the start screen and one hint line above th
 | H3 | **Fair use of Wiktionary.** With strangers using the app, lookups and fetch-ahead become real traffic. Read Wikimedia's rules for API clients (identifying the client, request rates) and check that the endpoints the app uses are ones Wikimedia intends to keep | 1 | Must |
 | H4 | A way to send feedback: a link to GitHub issues, or a short form, from Help and the start screen | 1 | Must |
 | H5 | Release housekeeping: a version number and a short list of what the release contains; stale branches (`master`, `rewrite`, two `claude/…`) removed or explained | 1 | Should |
+| H7 | **An "In the pipeline" page** (owner's request, 2026-12-01, after Novlr's old roadmap page): a public list of what is planned and what is being thought about, reached from Help and the start screen, next to the feedback link (H4). Each entry has a short plain description and a state ("Planned", "Thinking about it"). Starts with the entries under "After launch" below. Kept as one data file in the repository so updating it is a small commit | 2 | Should |
 | H6 | Two browser tests that fail only under load (`edge-files:secondBookChosenWhileTheFirstLoads`, `layout:verticalMarginTapPagesForward`) made steady, so a red run means a real fault | 2 | Should |
 
 ### After launch
 
+These are the first entries for the "In the pipeline" page (H7). None of them is built before launch.
+
 | Item | Why it waits |
 |---|---|
+| **Your words on all your devices.** Moving vocabulary, books' places and practice between a phone and a computer (owner, 2026-12-01) | Needs a way to move data between devices without an account or a server, or a decision to have one; the largest of these by far. The backup file already moves data by hand |
+| **Better Anki-style practice** (owner, 2026-12-01) | To clarify with the owner: better practice inside HiLight in the way Anki works, or export of saved words and phrases to Anki itself. The app has no Anki export today |
+| **Seeing verb tenses** (owner, 2026-12-01): a clearer picture of a verb's forms and which tense a printed form is | The form tables (sprint F2) already know which dictionary form a printed form belongs to, but not its tense; that needs the tables to keep grammatical labels |
+| **Vocabulary per book as well as per language** (owner, 2026-12-01): today every book in a language shares one vocabulary. Open question: the owner does not expect anyone to want to start from scratch per book, so which reader would want something in between? Candidate stories to test: a reader who wants to see which words *this* book taught them; a reader who wants practice limited to one book's words; a reader studying a specialist book whose terms they do not want mixed into general practice | Needs those user stories settled first; a filter by book may cover most of them without a second vocabulary |
 | The reader chooses the accent colour in Settings (owner's idea, 2026-12-01) | Readers already choose a colour per word level, so an accent picker needs rules for clashes with those; each accent has to pass contrast in all three schemes; and B1 first reduces where the accent is used (today it carries nine meanings). Easier to add once B1 has settled where the accent appears |
 
 ### Totals
