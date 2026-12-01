@@ -27,6 +27,7 @@ import { closeLightSurfaces } from './light-surfaces';
 import { closeRing, hoverRing, showRing, tapChangesLevel } from './level-ring';
 import { levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
+import { holdTook } from '../sound/feedback';
 import {
   appLanguage,
   bookKey,
@@ -113,6 +114,7 @@ export const reader = createReader({
     // On the side away from the thumb: above the word, or right of it in vertical text (whose lines run down).
     const orientation = getComputedStyle(span).writingMode?.startsWith('vertical') ? 'vertical' : 'horizontal';
     showRing(word, box, Number(span.dataset.level) || 0, levels.value.length, orientation);
+    holdTook();
     return true;
   },
   onRingMove: (x, y) => hoverRing(x, y),

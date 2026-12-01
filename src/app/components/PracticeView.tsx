@@ -29,6 +29,7 @@ import { sentenceAround } from '../sentence';
 import { language, languageName, levels, modal, openPracticeSettings, vocabularyVersion } from '../state';
 import { LevelMark } from './LevelMark';
 import { Modal } from './Modal';
+import { practiceAnswered, practiceRoundDone } from '../../sound/feedback';
 
 /** A sentence with the word from the open book's shown section, or null. */
 function bookSentence(word: string, lang: string): string | null {
@@ -183,6 +184,7 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
       }
       setAnswers((n) => n + 1);
     }
+    practiceAnswered(correct);
     setRevealed(false);
     setSession(answerCard(session, correct));
   }
@@ -693,6 +695,10 @@ function SessionEnd({ session, onAgain, onClose }: { session: Session; onAgain()
   const done = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => done.current?.focus({ preventScroll: true }), []);
   const answered = session.answered.length;
+  // Every card skipped (none could be shown) is no round to mark.
+  useEffect(() => {
+    if (answered > 0) practiceRoundDone();
+  }, []);
   const missed = session.missed.length;
   return (
     <>

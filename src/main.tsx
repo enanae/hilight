@@ -24,11 +24,13 @@ import { startMarkStrength } from './app/mark-strength';
 import { startUseRecord } from './app/use-record';
 import { startLevelMarks } from './app/word-levels';
 import { startEndHandles } from './app/end-handles';
+import { startSoundFeedback } from './sound/feedback';
 
 startTheme();
 startMarkStrength();
 startLevelMarks();
 startEndHandles();
+startSoundFeedback();
 startUseRecord({ book: reader.book });
 registerServiceWorker();
 

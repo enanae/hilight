@@ -41,6 +41,7 @@ import { gestureScheme } from '../gesture-scheme';
 import type { GestureScheme } from '../../reader/gestures';
 import { WordLevelSettings } from './WordLevelSettings';
 import { UseRecordSettings } from './UseRecordSettings';
+import { SoundSettings } from './SoundSettings';
 
 /** How long "Saved" shows beside a dictionary field after a change. */
 const SAVED_SHOWN_MS = 2000;
@@ -123,6 +124,7 @@ export function SettingsModal() {
       <WordLevelSettings />
       <WordModeSettings />
       <PracticeSettings />
+      <SoundSettings />
       {!book && <LanguageSection book={false} />}
       <AnalyserSettings />
       <TranslationDataSettings />

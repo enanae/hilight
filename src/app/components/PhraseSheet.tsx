@@ -37,6 +37,7 @@ import { PhraseTranslation } from './PhraseTranslation';
 import { NoteShown } from './NoteField';
 import { PopupMenu, type PopupMenuItem } from './PopupMenu';
 import { POPUP_NAME_ID } from './popup-ids';
+import { levelSet, phraseSaved } from '../../sound/feedback';
 
 /** Lines shown before "N more words". */
 const SHOWN_LINES = 8;
@@ -280,6 +281,8 @@ function PhraseStatus({ phrase, translation, onResize }: { phrase: Phrase; trans
     const row = before ? { ...before, level: level as SavedPhrase['level'] } : rowFor(phrase, translation.current, level as SavedPhrase['level']);
     if (!row) return;
     await phraseStore.put(row);
+    if (before) levelSet(level);
+    else phraseSaved();
     // The level's name as the reader wrote it, as on its button.
     const name = levels.value.find((l) => l.id === displayLevel(levels.value, level))?.name ?? levelWord(levels.value, level);
     // Said by the page's live region, as a word's level is ("el gato: Learning"); the state line's offer is not said again.
