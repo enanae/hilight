@@ -453,6 +453,8 @@ export function VocabPanel(): JSX.Element {
             inBookDisabled={!bookWords || bookWords.size === 0}
             onBackUp={() => void exportWords()}
             onImport={() => importInput.current?.click()}
+            markKnownNoun={book ? noun : null}
+            onMarkKnown={() => markChapterKnown()}
             onForgetInBook={() => forget(true)}
             onAsk={() => setConfirming(true)}
             onForgetAll={() => {
@@ -531,7 +533,7 @@ export function VocabPanel(): JSX.Element {
           <label class="vocab-book-toggle">
             <input
               type="checkbox"
-              class="vocab-book-cb"
+              class="switch vocab-book-cb"
               disabled={!book}
               checked={bookMode}
               onChange={(e) => {
@@ -605,7 +607,7 @@ export function VocabPanel(): JSX.Element {
           {findNames && book && <FindNames book={book} lang={lang} />}
         </div>
       )}
-      {/* The summary and the one frequent action; Back up, Import and Forget are in the header's More menu. */}
+      {/* The summary; Practice is in the header, Mark known, Back up, Import and Forget in its More menu. */}
       <div class="vocab-actions">
         <div class="vocab-summary" title="Words matching your current filters">
           {showingPhrases
@@ -614,16 +616,6 @@ export function VocabPanel(): JSX.Element {
             `Showing ${formatCount(visible.length)} word${visible.length === 1 ? '' : 's'}` +
               (groupCount > 0 ? ` · ${formatCount(groupCount)} group${groupCount === 1 ? '' : 's'}` : '')}
         </div>
-        {book && !showingPhrases && (
-          <button
-            type="button"
-            class="btn-secondary vocab-mark-page-btn"
-            title={`Mark every unknown word in this ${noun} as known—words you are learning stay untouched (K)`}
-            onClick={() => markChapterKnown()}
-          >
-            Mark unknown words in this {noun} as known
-          </button>
-        )}
       </div>
     </div>
   );
@@ -636,6 +628,9 @@ interface VocabMenuProps {
   /** The number of saved words in this language, which "Forget all" would forget. */
   saved: number;
   inBookDisabled: boolean;
+  /** "chapter" or "section" when a book is open, for "Mark unknown words in this chapter as known"; null hides it. */
+  markKnownNoun: string | null;
+  onMarkKnown(): void;
   onBackUp(): void;
   onImport(): void;
   onForgetInBook(): void;
@@ -646,7 +641,8 @@ interface VocabMenuProps {
 
 /**
  * The header's More button and its menu (the toolbar's menu classes): Back up
- * and Import, then the two Forget buttons under a line. A click outside or
+ * and Import, then under a line the actions that change many words at once:
+ * Mark known (with a book open) and the two Forget buttons. A click outside or
  * Escape closes it. "Forget all" asks first, in the menu, in place of the two
  * Forget buttons: "Set all 1,534 words back to unknown?" with Yes and Cancel,
  * until an answer or for a few seconds. The focus goes to Cancel while it
@@ -769,6 +765,18 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
             </>
           ) : (
             <>
+              {props.markKnownNoun && (
+                <button
+                  type="button"
+                  class="overflow-item vocab-mark-page-btn"
+                  role="menuitem"
+                  tabIndex={-1}
+                  title={`Mark every unknown word in this ${props.markKnownNoun} as known—words you are learning stay untouched (K)`}
+                  onClick={item(props.onMarkKnown)}
+                >
+                  <Icon name="mark-known" /> Mark unknown words in this {props.markKnownNoun} as known
+                </button>
+              )}
               <button
                 type="button"
                 class="overflow-item overflow-danger"

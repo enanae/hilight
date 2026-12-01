@@ -11,14 +11,15 @@ import { theme, type Theme } from './state';
 export type Scheme = Exclude<Theme, 'system'>;
 
 /**
- * Each scheme's --bg, --text and --surface, for the status bar and the swatches
- * in Settings, which show schemes other than the current one. Copies of
- * theme-tokens.css; theme.test.ts compares them with it.
+ * Each scheme's --bg and --text, for the status bar (which sits above the bars,
+ * and they are on the page's colour) and the swatches in Settings, which show
+ * schemes other than the current one. Copies of theme-tokens.css;
+ * theme.test.ts compares them with it.
  */
-export const SCHEME_COLOURS: Record<Scheme, { bg: string; text: string; surface: string }> = {
-  light: { bg: '#fbfaf7', text: '#1f1d1a', surface: '#ffffff' },
-  sepia: { bg: '#f4ecd8', text: '#3b3126', surface: '#f9f3e3' },
-  dark: { bg: '#141416', text: '#dedad2', surface: '#1a1a1e' },
+export const SCHEME_COLOURS: Record<Scheme, { bg: string; text: string }> = {
+  light: { bg: '#fbfaf7', text: '#1f1d1a' },
+  sepia: { bg: '#f4ecd8', text: '#3b3126' },
+  dark: { bg: '#141416', text: '#dedad2' },
 };
 
 const LIGHT_QUERY = '(prefers-color-scheme: light)';
@@ -42,7 +43,7 @@ export function startTheme(): () => void {
   const stop = effect(() => {
     const scheme = resolveTheme(theme.value, deviceIsLight.value);
     document.documentElement.dataset.theme = scheme;
-    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', SCHEME_COLOURS[scheme].surface);
+    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', SCHEME_COLOURS[scheme].bg);
   });
   return () => {
     stop();

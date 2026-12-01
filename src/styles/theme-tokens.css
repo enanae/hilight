@@ -1,6 +1,8 @@
 /* The design tokens shared by the app and the book's shadow root (custom
-   properties inherit into it). Text colours keep 4.5:1 against --bg, --surface
-   and --surface-raised; --border-control and --focus-ring keep 3:1. No colour
+   properties inherit into it). Text colours keep 4.5:1 against --bg, --surface,
+   --surface-raised and --control; inside a selected option (--selected) all
+   text takes --text. --border-control and --focus-ring keep 3:1 against --bg
+   and --surface. tests/tokens.test.ts checks every pair. No colour
    but `transparent` is written anywhere else under src/, except the copies in
    src/app/theme.ts that a test compares with this file.
    Every token is set on :root only: a token made of other tokens resolves
@@ -10,6 +12,12 @@
   /* === Made of the scheme's own values === */
   --link: var(--accent);
   --focus-ring: var(--accent);
+  /* The main button is ink: the text colour as a fill, the page colour as its text.
+     The accent is kept for the focus ring, links and progress, so that a reader's
+     own accent (launch plan B9) changes those and nothing else. */
+  --primary-fill: var(--text);
+  --primary-fill-hover: color-mix(in srgb, var(--text) 84%, var(--bg));
+  --on-primary: var(--bg);
 
   /* === Shadows: one for whatever floats; a side panel's falls away from its edge === */
   --shadow-toast: var(--shadow);
@@ -78,10 +86,14 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #141416;
-  /* Bars, panels, dialogs. */
-  --surface: #1a1a1e;
-  /* The popup, fields, secondary buttons. */
+  /* Panels, dialogs and menus: a step apart from the page. The bars stay on --bg. */
+  --surface: #232327;
+  /* What floats over the page: the popup, toasts, the level ring. */
   --surface-raised: #232328;
+  /* Inside a control: fields, secondary buttons, a switch that is off, key chips. */
+  --control: #2c2c31;
+  /* The chosen option of a segmented control, a toggle that is on. */
+  --selected: #34343a;
   /* Fills over the surfaces: a row under the pointer, a chip, a small button under the pointer. */
   --surface-hover-faint: rgba(255, 255, 255, 0.03);
   --surface-hover: rgba(255, 255, 255, 0.05);
@@ -93,13 +105,11 @@
   --border-faint: rgba(255, 255, 255, 0.04);
   /* The edge of a text field or select, which must be seen to find it. */
   --border-control: #706e76;
-  --accent: #a58cf0;
-  /* Behind --on-accent-fill text (the primary button), and under the pointer. */
-  --accent-fill: #6f52d9;
-  --accent-fill-hover: #5d41c4;
-  --accent-tint: rgba(165, 140, 240, 0.14);
+  /* Ink blue: the focus ring, links, progress. Never a fill behind text. */
+  --accent: #93aef0;
+  --accent-tint: rgba(147, 174, 240, 0.14);
   /* What a phone flashes on a tapped word. */
-  --tap-highlight: rgba(165, 140, 240, 0.2);
+  --tap-highlight: rgba(147, 174, 240, 0.2);
   /* The unknown word's line; the tint behind its count. */
   --unknown: #a48feb;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
@@ -117,7 +127,6 @@
   /* Behind --danger text, on hover. */
   --danger-tint: rgba(240, 122, 110, 0.12);
   /* Text on the fill of the same name. */
-  --on-accent-fill: #fff;
   --on-known: #141416;
   /* Behind a dialog. */
   --overlay: rgba(0, 0, 0, 0.6);
@@ -161,8 +170,10 @@
 :root[data-theme='light'] {
   color-scheme: light;
   --bg: #fbfaf7;
-  --surface: #ffffff;
+  --surface: #f3f0e9;
   --surface-raised: #f2f0eb;
+  --control: #ffffff;
+  --selected: #e8e3d8;
   --surface-hover-faint: rgba(0, 0, 0, 0.025);
   --surface-hover: rgba(0, 0, 0, 0.045);
   --surface-hover-strong: rgba(0, 0, 0, 0.08);
@@ -171,11 +182,9 @@
   --border: #e3dfd6;
   --border-faint: rgba(0, 0, 0, 0.05);
   --border-control: #8d877d;
-  --accent: #6849cf;
-  --accent-fill: #5b3fc0;
-  --accent-fill-hover: #4a31a3;
-  --accent-tint: rgba(109, 79, 209, 0.1);
-  --tap-highlight: rgba(109, 79, 209, 0.15);
+  --accent: #2b4f96;
+  --accent-tint: rgba(43, 79, 150, 0.1);
+  --tap-highlight: rgba(43, 79, 150, 0.15);
   --unknown: #6d4ad1;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
   --unknown-line: rgba(124, 92, 214, 0.45);
@@ -187,7 +196,6 @@
   --name: #a8a296;
   --danger: #b8342a;
   --danger-tint: rgba(192, 54, 44, 0.08);
-  --on-accent-fill: #fff;
   --on-known: #fff;
   --overlay: rgba(31, 29, 26, 0.35);
   --veil: rgba(251, 250, 247, 0.6);
@@ -230,6 +238,8 @@
   --bg: #f4ecd8;
   --surface: #f9f3e3;
   --surface-raised: #ebe1c8;
+  --control: #ebe1c8;
+  --selected: #e6d9bb;
   --surface-hover-faint: rgba(60, 40, 10, 0.03);
   --surface-hover: rgba(60, 40, 10, 0.055);
   --surface-hover-strong: rgba(60, 40, 10, 0.1);
@@ -238,11 +248,9 @@
   --border: #dccfb2;
   --border-faint: rgba(60, 40, 10, 0.06);
   --border-control: #8b7c66;
-  --accent: #6b48a3;
-  --accent-fill: #5d3d94;
-  --accent-fill-hover: #4c3079;
-  --accent-tint: rgba(110, 74, 168, 0.1);
-  --tap-highlight: rgba(110, 74, 168, 0.15);
+  --accent: #2c4d8a;
+  --accent-tint: rgba(44, 77, 138, 0.1);
+  --tap-highlight: rgba(44, 77, 138, 0.15);
   --unknown: #6849a5;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
   --unknown-line: rgba(125, 95, 184, 0.6);
@@ -254,7 +262,6 @@
   --name: #a89a80;
   --danger: #a2362a;
   --danger-tint: rgba(168, 56, 44, 0.08);
-  --on-accent-fill: #fff;
   --on-known: #fff;
   --overlay: rgba(40, 30, 10, 0.35);
   --veil: rgba(244, 236, 216, 0.6);
