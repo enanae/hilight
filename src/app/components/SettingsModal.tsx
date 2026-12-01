@@ -47,6 +47,8 @@ const GESTURE_OPTIONS: { value: GestureScheme; label: string }[] = [
   { value: 'ring', label: 'Today' },
   { value: 'phone', label: 'Phone style' },
   { value: 'tap-opens', label: 'Tap opens' },
+  { value: 'mix', label: 'Mixed' },
+  { value: 'hold-menu', label: 'Hold menu' },
 ];
 
 const JUSTIFY_OPTIONS: { value: Justify; label: string }[] = [
@@ -86,7 +88,7 @@ export function SettingsModal() {
           value={gestureScheme.value}
           onChange={(v) => (gestureScheme.value = v)}
           stacked
-          hint="Today: tap for the next level, hold for the meaning, hold and slide for the ring. Phone style: hold and slide along a line selects a phrase, hold and slide up opens the ring. Tap opens: tap for the meaning, hold for the ring."
+          hint="Today: tap for the next level, hold for the meaning, hold and slide for the ring. Phone style: hold and slide along a line selects a phrase, hold and slide up opens the ring. Tap opens: tap for the meaning, hold for the ring. Mixed: tap for the meaning, hold and slide along a line for a phrase, hold and slide up for the ring. Hold menu: tap for the meaning; hold shows the levels above the word, slide up to choose one, along the line for a phrase."
         />
         {/* Placeholder text, for the writer. */}
         <SwitchRow

@@ -95,6 +95,19 @@ describe('the gesture schemes on trial (launch plan A9)', () => {
   it("today's scheme: every held slide is the ring", () => {
     expect(heldSlideKind(30, 0, { scheme: 'ring', vertical: false })).toBe('ring');
   });
+
+  it("'mix' slides as 'phone' does", () => {
+    expect(heldSlideKind(30, 4, { scheme: 'mix', vertical: false })).toBe('select');
+    expect(heldSlideKind(4, -20, { scheme: 'mix', vertical: false })).toBe('ring');
+  });
+
+  it("'hold-menu': a slide rising more than 20° from the line goes into the menu; along the line or down selects", () => {
+    // 40° above the line, towards an outer sector of the half ring.
+    expect(heldSlideKind(-15, -13, { scheme: 'hold-menu', vertical: false })).toBe('ring');
+    expect(heldSlideKind(20, -4, { scheme: 'hold-menu', vertical: false })).toBe('select');
+    expect(heldSlideKind(10, 20, { scheme: 'hold-menu', vertical: false })).toBe('select');
+    expect(classifyGesture(press([500, 100, 100], [520, 100, 100]), { ...touch, lifted: true, scheme: 'hold-menu' })).toBe('define');
+  });
 });
 
 describe('the gestures on a line of words', () => {
@@ -263,6 +276,49 @@ describe('the gestures on a line of words', () => {
     pointer('pointermove', 60, 60);
     pointer('pointerup', 60, 60);
     expect(handlers.onRingEnd).toHaveBeenCalledWith({ x: 60, y: 60 });
+  });
+
+  it("'hold-menu' (on trial): the hold outlines the word and opens the menu at once; lifting in place closes it and defines", () => {
+    scheme = 'hold-menu';
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    expect(handlers.onRingStart).toHaveBeenCalledWith(words[1], 60, 10);
+    expect(words[1]!.classList.contains('hl-held')).toBe(true);
+    pointer('pointerup', 60, 10);
+    click(60, 10);
+    expect(handlers.onRingEnd).toHaveBeenCalledWith(null);
+    expect(handlers.onDefine).toHaveBeenCalledWith(words[1]);
+    expect(handlers.onTap).not.toHaveBeenCalled();
+    expect(words[1]!.classList.contains('hl-held')).toBe(false);
+  });
+
+  it("'hold-menu' (on trial): sliding along the line closes the menu and selects from the held word", () => {
+    scheme = 'hold-menu';
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    pointer('pointermove', 75, 10);
+    expect(handlers.onRingEnd).toHaveBeenCalledWith(null);
+    pointer('pointermove', 110, 10);
+    pointer('pointerup', 110, 10);
+    click(110, 10);
+    expect(handlers.onSelect).toHaveBeenLastCalledWith(words[1], words[2], true);
+    expect(handlers.onRingEnd).toHaveBeenCalledTimes(1);
+    expect(handlers.onDefine).not.toHaveBeenCalled();
+    expect(words[1]!.classList.contains('hl-held')).toBe(false);
+  });
+
+  it("'hold-menu' (on trial): sliding up into the menu chooses where the finger lifts", () => {
+    scheme = 'hold-menu';
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    pointer('pointermove', 50, -5);
+    pointer('pointermove', 20, -50);
+    expect(handlers.onRingMove).toHaveBeenLastCalledWith(20, -50);
+    pointer('pointerup', 20, -50);
+    click(20, -50);
+    expect(handlers.onRingEnd).toHaveBeenCalledWith({ x: 20, y: -50 });
+    expect(handlers.onSelect).not.toHaveBeenCalled();
+    expect(handlers.onDefine).not.toHaveBeenCalled();
   });
 
   it('the same slide 1 ms before the hold time selects a phrase', () => {

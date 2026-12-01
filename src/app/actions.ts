@@ -25,7 +25,7 @@ import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './opening';
 import { closeLightSurfaces } from './light-surfaces';
 import { closeRing, hoverRing, showRing, tapChangesLevel } from './level-ring';
-import { gestureScheme } from './gesture-scheme';
+import { gestureScheme, ringShapeFor, tapGivesMeaning } from './gesture-scheme';
 import {
   appLanguage,
   bookKey,
@@ -77,7 +77,7 @@ export const reader = createReader({
     // A tap on the page while the More menu or the Text sheet is open only closes it.
     if (closeLightSurfaces()) return true;
     // On trial: a tap gives the meaning, as a hold does today.
-    if (gestureScheme.value === 'tap-opens') {
+    if (tapGivesMeaning(gestureScheme.value)) {
       closePhrase();
       showMeaning(span);
       return true;
@@ -93,7 +93,7 @@ export const reader = createReader({
     const view = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
     const box = area ? { left: Math.max(area.left, view.left), top: Math.max(area.top, view.top), right: Math.min(area.right, view.right), bottom: Math.min(area.bottom, view.bottom) } : view;
     ringWord = span;
-    showRing(x, y, box, Number(span.dataset.level) || 0, levels.value.length);
+    showRing(x, y, box, Number(span.dataset.level) || 0, levels.value.length, ringShapeFor(gestureScheme.value));
     return true;
   },
   onRingMove: (x, y) => hoverRing(x, y),

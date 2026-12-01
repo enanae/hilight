@@ -2,7 +2,10 @@
  * The gesture schemes on trial (launch plan A9, docs/gestures.md; src/reader/gestures.ts),
  * on a phone with touch: in "Phone style" a hold and a slide along the line selects a
  * phrase and a hold and a slide up opens the ring; in "Tap opens" a tap gives the meaning
- * and a hold opens the ring at once, which lifting in place closes without a change.
+ * and a hold opens the ring at once, which lifting in place closes without a change; in
+ * "Mixed" the slides are Phone style's and a tap gives the meaning; in "Hold menu" a hold
+ * shows the top half of the ring above the word at once: up into it chooses a level,
+ * along the line selects a phrase, lifting in place gives the meaning.
  */
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -72,5 +75,52 @@ export async function phoneTapOpensHoldShowsTheRingAndLiftingInPlaceChangesNothi
   assert.equal(await ringShown(page), false, 'lifting closes it');
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), '0', 'no level chosen');
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no meaning either');
+  await page.close();
+}
+
+export async function phoneMixedTapGivesTheMeaning(ctx) {
+  const page = await openBook(ctx, 'mix');
+  const casa = await page.wordRect('casa', 0, { scroll: true });
+  await page.click(casa.x, casa.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the meaning' });
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), '0', 'the tap changed no level');
+  await page.close();
+}
+
+export async function phoneHoldMenuSlideUpChoosesALevel(ctx) {
+  const page = await openBook(ctx, 'hold-menu');
+  const casa = await page.wordRect('casa', 0, { scroll: true });
+  await page.touch('touchStart', [casa]);
+  await sleep(650);
+  assert.ok(await ringShown(page), 'the menu is open while the finger is still down');
+  // Straight up, into the middle sector: Learning.
+  for (let i = 1; i <= 12; i++) {
+    await page.touch('touchMove', [{ x: casa.x, y: casa.y - (70 * i) / 12 }]);
+    await sleep(16);
+  }
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa at Learning' });
+  await page.close();
+}
+
+export async function phoneHoldMenuSlideAlongSelectsAPhrase(ctx) {
+  const page = await openBook(ctx, 'hold-menu');
+  const vivia = await page.wordRect('vivía');
+  const una = await page.wordRect('una');
+  await holdAndSlide(page, vivia, una);
+  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: vivía en una', { message: 'the phrase sheet' });
+  assert.equal(await ringShown(page), false, 'the menu closed');
+  await page.close();
+}
+
+export async function phoneHoldMenuLiftInPlaceGivesTheMeaning(ctx) {
+  const page = await openBook(ctx, 'hold-menu');
+  const casa = await page.wordRect('casa', 0, { scroll: true });
+  await page.touch('touchStart', [casa]);
+  await sleep(650);
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the meaning' });
+  assert.equal(await ringShown(page), false, 'the menu closed');
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), '0', 'no level chosen');
   await page.close();
 }
