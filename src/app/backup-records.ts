@@ -1,8 +1,8 @@
 /**
  * The per-word stores a backup holds besides the saved words: where each
  * word was last looked up (encounters.ts), each word's place in practice
- * (practice/store.ts) and each card's place among the cards of words in
- * phrases (practice/phrase-words.ts). All are kept per language, then per
+ * (practice/store.ts), each saved phrase's place in practice and each card's
+ * place among the cards of words in phrases (practice/phrase-words.ts). All are kept per language, then per
  * word (or card).
  *
  * A restore merges them word by word and keeps the newer record: the lookup
@@ -11,7 +11,7 @@
  * language this version does not list is left as it is on the device.
  */
 import { readStored, writeStored } from '../storage';
-import { PRACTICE_KEY } from '../practice/store';
+import { PHRASE_PRACTICE_KEY, PRACTICE_KEY } from '../practice/store';
 import { PHRASE_WORD_PRACTICE_KEY } from '../practice/phrase-words';
 import { DAY_MS, INTERVAL_DAYS, isRecord, type PracticeRecord } from '../practice/schedule';
 import type { Encounter } from './encounters';
@@ -81,6 +81,9 @@ export const storedPractice = (): PracticeRecords => clean(readJson(PRACTICE_KEY
 /** The records of the cards of words in phrases (src/practice/phrase-words.ts), in the same shape, by card key. */
 export const storedPhraseWordPractice = (): PracticeRecords => clean(readJson(PHRASE_WORD_PRACTICE_KEY), any, keepRecord);
 
+/** The places of saved phrases in practice (src/practice/store.ts), in the same shape, by phrase id. */
+export const storedPhrasePractice = (): PracticeRecords => clean(readJson(PHRASE_PRACTICE_KEY), any, keepRecord);
+
 /** When the card was last answered, as far as its record says: a correct answer is due one box-interval later, a miss is due at once. */
 export function reviewedAt(record: PracticeRecord): number {
   return record.box === 0 ? record.due : record.due - INTERVAL_DAYS[record.box - 1]! * DAY_MS;
@@ -134,5 +137,12 @@ export function mergePractice(restored: PracticeRecords): number {
 export function mergePhraseWordPractice(restored: PracticeRecords): number {
   const { merged, won } = mergeWords(storedPhraseWordPractice(), restored, reviewedAt);
   if (won > 0) writeStored(PHRASE_WORD_PRACTICE_KEY, JSON.stringify(merged));
+  return won;
+}
+
+/** The same for the saved phrases' own records, phrase by phrase. */
+export function mergePhrasePractice(restored: PracticeRecords): number {
+  const { merged, won } = mergeWords(storedPhrasePractice(), restored, reviewedAt);
+  if (won > 0) writeStored(PHRASE_PRACTICE_KEY, JSON.stringify(merged));
   return won;
 }
