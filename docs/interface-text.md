@@ -2337,13 +2337,25 @@ Placeholders from the build; none of this wording is final.
 | Tap a word to change its level. Hint: When off, a tap leaves the word as it is. On a phone, hold a word and slide to choose its level; the definition has the levels too. | Settings switch. |
 | Hold a word, then slide: On a phone: a ring of your levels opens around your finger. Slide to a level and lift to set it; lift in the middle to cancel. | Help entry. |
 | Save as | Caption above the level buttons in the phrase sheet while the phrase is not saved. |
-| Adjust the ends / Set words aside (On / Off) / Add a note / Edit note | Rows of the phrase sheet's "⋯" menu. |
+| Adjust the ends / Set words aside (On / Off) / Add a note / Edit note | Rows of the phrase sheet's "⋯" menu. "Set words aside" removed with B5. |
 | Done | Header control while the ends are being adjusted. |
 | Back | Also on the note view. |
 | Use record | Settings section. Switch "Keep a record of my use"; hint "Counts of actions each day, such as words marked or panels opened. Never words or text. Kept only in this browser, never sent anywhere, and not part of a backup." |
 | Last 7 days / Nothing counted yet. / Nothing is kept. / Save as a file / Delete the record / Delete every count? This cannot be undone. / Saved {file}. | In that section. Row labels: Level changed by a tap; Level set in the popup; Definitions opened; Words stepped to; Phrases selected; Phrases saved; Same expression; Not the same; Notes written; Practice sessions; Cards answered; Contents opened; Vocabulary opened; Text menu opened; Settings opened; Help opened; Practice opened; More menu opened; Undo used; Errors shown; Storage problems shown; Books opened; Minutes with a book open. |
 
 Removed: the notice "{word}: {level}" with Undo after a tap; "Status of {word}, shared by its forms"; the "Save phrase" button and its tooltip.
+
+### The phrase sheet rebuilt, a word grows into a phrase (2026-12-01, launch plan B5 and B10)
+
+Placeholders from the build; none of this wording is final.
+
+| Text | Job |
+|---|---|
+| {n} known word not listed / {n} known words not listed | Under the phrase sheet's word lines: the phrase's words already known, which get no line. |
+| {form}: {meaning} | A word line's text after the word: its dictionary form where that differs from the word as printed, then the first meaning, on one line. |
+| Drag a dot at either end | Help entry. "When a word or a phrase is open, a dot marks each end. Drag one to take in more words or fewer; back to one word shows its definition." |
+
+Removed: "Set words aside" (menu row), "Set aside {word}" and "Bring back {word}" (word lines). The "⋯" menu of the phrase sheet keeps "Adjust the ends" (the keyboard's way; a finger drags the dots) and the note's row. The "Save as" caption was removed earlier (B4).
 
 ### Accessibility fixes (2026-12-01)
 

@@ -30,6 +30,7 @@ import { POPUP_KIND_ID, POPUP_NAME_ID } from './popup-ids';
 import { StatusChoice } from './StatusChoice';
 import { limitText, PhraseBack, PhraseSheet, phraseNote } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
+import { endHandleAt } from '../../phrases/end-handles';
 import { NoteEditor, NoteShown } from './NoteField';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
@@ -534,8 +535,10 @@ export function DefinitionPopup() {
       if (inside(event)) return;
       const target = event.composedPath()[0];
       // A press on a word leaves the word-by-word mode on: a tap or a long press moves it there, Shift+click
-      // extends the word or phrase to it, and a drag selects a phrase (gestures.ts, actions.ts).
+      // extends the word or phrase to it, and a drag selects a phrase (gestures.ts, actions.ts). A handle on the
+      // text moves an end of the word or the phrase (end-handles.ts).
       if (target instanceof Element && target.closest('.hl-word')) return;
+      if (endHandleAt(event.clientX, event.clientY, event.pointerType)) return;
       close();
     };
     // A scroll does not end the mode: the card follows its word while the word is in the room between the bars.

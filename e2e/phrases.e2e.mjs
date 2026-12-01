@@ -279,7 +279,8 @@ export async function phoneDownloadQuestionIsWholeInTheSheet(ctx) {
     await sleep(400);
     const seen = await page.evaluate(() => {
       const popup = window.__e2e.popup();
-      const body = popup.querySelector('.hl-popup-body').getBoundingClientRect();
+      // Shown from the top of the popup to the top of its controls: the question leads the sheet, outside the part that scrolls.
+      const body = { top: popup.getBoundingClientRect().top, bottom: popup.querySelector('.hl-popup-controls').getBoundingClientRect().top };
       const box = (el) => el.getBoundingClientRect();
       const download = window.__e2e.button('Download and translate', popup);
       const noThanks = window.__e2e.button('No thanks', popup);

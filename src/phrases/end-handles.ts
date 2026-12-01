@@ -1,0 +1,230 @@
+/**
+ * Two handles on the text, at the start and the end of the words in focus (a
+ * word whose popup is open, or a phrase whose sheet is), as a phone shows
+ * when text is selected: a thin bar at each end with a round knob, above the
+ * line at the start and below it at the end. Dragging a knob moves that end
+ * from word to word (launch plan B5 and B10); what that means is the
+ * caller's (src/app/end-handles.ts). The handles are drawn over the text, in
+ * an overlay that scrolls with it (as the phrase's outline, outline.ts).
+ *
+ * The handles take no press themselves. A knob is small, and a finger's
+ * target round it would cover the words of the line next to it; so a press
+ * is the handle's when it comes down on the knob, or near it (endHandleAt)
+ * on no word. Such a press, and the moves and the click that follow it, never
+ * reach the reader's gestures (gestures.ts). The handles are hidden from the
+ * accessibility tree; the keyboard has the + − row of "Adjust the ends" in
+ * the sheet's menu.
+ */
+import { textBoxes } from './outline';
+import type { PhraseEnd } from './selection';
+
+export interface EndHandleCallbacks {
+  /**
+   * A handle was dragged onto `word` (another word than the last one): the
+   * first and last words shown now, which the handles move to; null leaves
+   * them where they are.
+   */
+  onDrag(end: PhraseEnd, word: HTMLElement): { first: HTMLElement; last: HTMLElement } | null;
+  /** The handle was let go after being dragged onto another word. */
+  onDrop(end: PhraseEnd): void;
+}
+
+const OVERLAY_CLASS = 'hl-end-handles';
+const HANDLE_CLASS = 'hl-end-handle';
+/** How far the outline of a word or a phrase stands off its text (outline.ts, and the focused word's outline-offset). */
+const OUTLINE_PAD_PX = 3;
+/** A press this close to a knob's middle takes the handle, whatever is under it: the knob is 12 px, with a little room. */
+const KNOB_REACH_PX = 10;
+/** A finger's press this close takes it too, when it is on no word: half of a 44 px target. */
+const FINGER_REACH_PX = 22;
+/** After a press on a handle, the click the browser sends belongs to it, if it comes within this time. */
+const CLICK_AFTER_PRESS_MS = 500;
+
+interface Shown {
+  content: HTMLElement;
+  overlay: HTMLElement;
+  knobs: Record<PhraseEnd, HTMLElement>;
+  first: HTMLElement;
+  last: HTMLElement;
+  callbacks: EndHandleCallbacks;
+  place(first: HTMLElement, last: HTMLElement): void;
+}
+
+/** The handles drawn now. */
+let shown: Shown | null = null;
+/** A handle being dragged: the pointer, the end, how far the bar is from the pointer, the word it is over, and whether it reached another word. */
+let drag: { id: number; end: PhraseEnd; dx: number; dy: number; word: HTMLElement | null; moved: boolean } | null = null;
+/** Until when a click belongs to the press on a handle just ended (see CLICK_AFTER_PRESS_MS). */
+let clickOwnedUntil = 0;
+
+function onResize(): void {
+  if (shown?.first.isConnected) shown.place(shown.first, shown.last);
+}
+
+/** Remove the handles. */
+export function hideEndHandles(): void {
+  if (!shown) return;
+  shown.overlay.remove();
+  shown.content.removeEventListener('pointerdown', onPointerDown, true);
+  shown = null;
+  endDrag();
+  window.removeEventListener('resize', onResize);
+}
+
+/**
+ * The handle a press at (x, y) takes, or null: the nearest whose knob is
+ * within KNOB_REACH_PX; for a finger or a pen, also within FINGER_REACH_PX
+ * when the press is on no word (a word under the finger is the word's).
+ */
+export function endHandleAt(x: number, y: number, pointer: string): PhraseEnd | null {
+  if (!shown) return null;
+  const reach = pointer === 'touch' || pointer === 'pen' ? FINGER_REACH_PX : KNOB_REACH_PX;
+  let best: { end: PhraseEnd; distance: number } | null = null;
+  for (const end of ['start', 'end'] as const) {
+    const knob = shown.knobs[end].getBoundingClientRect();
+    if (knob.width === 0) continue;
+    const distance = Math.hypot(x - (knob.left + knob.width / 2), y - (knob.top + knob.height / 2));
+    if (distance > reach || (best && best.distance <= distance)) continue;
+    if (distance > KNOB_REACH_PX && wordAt(shown.content, x, y)) continue;
+    best = { end, distance };
+  }
+  return best?.end ?? null;
+}
+
+/** The word under a point of the content, or null. */
+function wordAt(content: HTMLElement, x: number, y: number): HTMLElement | null {
+  const root = content.getRootNode() as Document | ShadowRoot;
+  if (typeof root.elementFromPoint !== 'function') return null;
+  const element = root.elementFromPoint(x, y);
+  return element && content.contains(element) ? element.closest<HTMLElement>('.hl-word') : null;
+}
+
+/**
+ * Show the handles at the start of `first` and the end of `last` (word spans
+ * of one block, or one word twice), replacing those shown before. Nothing is
+ * shown in vertical text, nor where nothing is laid out (jsdom).
+ */
+export function showEndHandles(first: HTMLElement, last: HTMLElement, callbacks: EndHandleCallbacks): void {
+  // The same ends again (the popup's word looked up, say): the handles stay, so that a drag under way goes on.
+  if (shown?.overlay.isConnected && shown.first === first && shown.last === last) {
+    shown.callbacks = callbacks;
+    return shown.place(first, last);
+  }
+  hideEndHandles();
+  const content = first.closest<HTMLElement>('.book-content');
+  const view = first.ownerDocument.defaultView;
+  if (!content || !view || typeof first.ownerDocument.createRange !== 'function') return;
+  if (view.getComputedStyle(first).writingMode?.startsWith('vertical')) return;
+  const doc = first.ownerDocument;
+  const overlay = doc.createElement('div');
+  overlay.className = OVERLAY_CLASS;
+  overlay.setAttribute('aria-hidden', 'true');
+  const handles = { start: handleElement(doc, 'start'), end: handleElement(doc, 'end') };
+  overlay.append(handles.start, handles.end);
+  content.append(overlay);
+  const knobs = { start: handles.start.firstElementChild as HTMLElement, end: handles.end.firstElementChild as HTMLElement };
+
+  const place = (from: HTMLElement, to: HTMLElement) => {
+    if (!shown) return;
+    shown.first = from;
+    shown.last = to;
+    const boxes = textBoxes(from, to);
+    const head = boxes[0];
+    const tail = boxes.at(-1);
+    if (!head || !tail) return;
+    const origin = overlay.getBoundingClientRect();
+    const rtl = view.getComputedStyle(from).direction === 'rtl';
+    // On the outline's line, which stands OUTLINE_PAD_PX off the text.
+    const put = (handle: HTMLElement, x: number, box: DOMRect) => {
+      handle.style.left = `${x - origin.left}px`;
+      handle.style.top = `${box.top - OUTLINE_PAD_PX - origin.top}px`;
+      handle.style.height = `${box.height + 2 * OUTLINE_PAD_PX}px`;
+    };
+    const out = rtl ? 1 : -1;
+    put(handles.start, (rtl ? head.right : head.left) + out * OUTLINE_PAD_PX, head);
+    put(handles.end, (rtl ? tail.left : tail.right) - out * OUTLINE_PAD_PX, tail);
+  };
+
+  shown = { content, overlay, knobs, first, last, callbacks, place };
+  place(first, last);
+  // In the capture phase: before the reader's gestures, which listen on the content as the press bubbles up.
+  content.addEventListener('pointerdown', onPointerDown, true);
+  window.addEventListener('resize', onResize);
+}
+
+/** A handle: its bar (the element, as tall as the line) and its knob. */
+function handleElement(doc: Document, end: PhraseEnd): HTMLElement {
+  const handle = doc.createElement('div');
+  handle.className = `${HANDLE_CLASS} ${HANDLE_CLASS}-${end}`;
+  const knob = doc.createElement('div');
+  knob.className = `${HANDLE_CLASS}-knob`;
+  handle.append(knob);
+  return handle;
+}
+
+/** Keep an event from the page: from the reader's gestures, the browser's scrolling and its menu. */
+function own(event: Event): void {
+  event.stopPropagation();
+  if (event.cancelable) event.preventDefault();
+}
+
+/**
+ * A press on the content: a handle's when endHandleAt says so. The bar, not
+ * the pointer, then picks the word: the pointer keeps the distance from the
+ * bar it had when it came down, so that a finger does not cover the word it
+ * moves to.
+ */
+function onPointerDown(event: PointerEvent): void {
+  if (!shown || event.button !== 0) return;
+  const end = endHandleAt(event.clientX, event.clientY, event.pointerType);
+  if (!end) return;
+  own(event);
+  const bar = shown.knobs[end].parentElement!.getBoundingClientRect();
+  drag = { id: event.pointerId, end, dx: bar.left + bar.width / 2 - event.clientX, dy: bar.top + bar.height / 2 - event.clientY, word: null, moved: false };
+  shown.overlay.classList.add(`${OVERLAY_CLASS}-dragging`);
+  window.addEventListener('pointermove', onPointerMove, true);
+  window.addEventListener('pointerup', onPointerEnd, true);
+  window.addEventListener('pointercancel', onPointerEnd, true);
+  window.addEventListener('touchmove', own, { capture: true, passive: false });
+  window.addEventListener('click', onClick, true);
+  window.addEventListener('contextmenu', own, true);
+}
+
+function onPointerMove(event: PointerEvent): void {
+  if (!drag || !shown || drag.id !== event.pointerId) return;
+  own(event);
+  const word = wordAt(shown.content, event.clientX + drag.dx, event.clientY + drag.dy);
+  if (!word || word === drag.word) return;
+  drag.word = word;
+  const ends = shown.callbacks.onDrag(drag.end, word);
+  if (!ends) return;
+  drag.moved = true;
+  shown.place(ends.first, ends.last);
+}
+
+function onPointerEnd(event: PointerEvent): void {
+  if (!drag || drag.id !== event.pointerId) return;
+  own(event);
+  const { end, moved } = drag;
+  const callbacks = shown?.callbacks;
+  clickOwnedUntil = performance.now() + CLICK_AFTER_PRESS_MS;
+  endDrag();
+  if (moved) callbacks?.onDrop(end);
+}
+
+/** The click that follows a press on a handle is the handle's; later ones are the page's again. */
+function onClick(event: MouseEvent): void {
+  const owned = performance.now() <= clickOwnedUntil;
+  window.removeEventListener('click', onClick, true);
+  window.removeEventListener('contextmenu', own, true);
+  if (owned) own(event);
+}
+
+function endDrag(): void {
+  drag = null;
+  shown?.overlay.classList.remove(`${OVERLAY_CLASS}-dragging`);
+  window.removeEventListener('pointermove', onPointerMove, true);
+  window.removeEventListener('pointerup', onPointerEnd, true);
+  window.removeEventListener('pointercancel', onPointerEnd, true);
+  window.removeEventListener('touchmove', own, true);
+}
