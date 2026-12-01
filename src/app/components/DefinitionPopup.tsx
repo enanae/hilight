@@ -29,6 +29,7 @@ import { sheetSaid } from '../announce';
 import { POPUP_KIND_ID, POPUP_NAME_ID } from './popup-ids';
 import { StatusChoice } from './StatusChoice';
 import { limitText, PhraseBack, PhraseSheet, phraseNote } from './PhraseSheet';
+import { PopupLayout } from './PopupLayout';
 import { NoteEditor, NoteShown } from './NoteField';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
@@ -223,13 +224,13 @@ function stateHeight(el: HTMLElement): number {
   return Math.max(0, box.height - without);
 }
 
-/** The height of the popup's parts that do not scroll: its padding and border, its header and the controls under the body, and the body's own padding. */
+/** The height of the popup's parts that do not scroll: its padding and border, its header, the lead under it and the controls under the body, and the body's own padding. */
 function fixedHeight(el: HTMLElement, inner: HTMLElement): number {
   const px = (value: string) => parseFloat(value) || 0;
   const style = getComputedStyle(el);
   const body = getComputedStyle(inner);
   let height = px(style.paddingTop) + px(style.paddingBottom) + px(style.borderTopWidth) + px(style.borderBottomWidth) + px(body.paddingTop) + px(body.paddingBottom);
-  for (const part of el.querySelectorAll<HTMLElement>(':scope > .hl-popup-head, :scope > .hl-popup-controls')) {
+  for (const part of el.querySelectorAll<HTMLElement>(':scope > .hl-popup-head, :scope > .hl-popup-lead, :scope > .hl-popup-controls')) {
     const own = getComputedStyle(part);
     height += part.getBoundingClientRect().height + px(own.marginTop) + px(own.marginBottom);
   }
@@ -763,7 +764,7 @@ export function DefinitionPopup() {
   useLayoutEffect(() => {
     const el = element.current;
     if (!el || typeof ResizeObserver !== 'function') return;
-    const parts = [...el.querySelectorAll<HTMLElement>(':scope > .hl-popup-head, :scope > .hl-popup-controls')];
+    const parts = [...el.querySelectorAll<HTMLElement>(':scope > .hl-popup-head, :scope > .hl-popup-lead, :scope > .hl-popup-controls')];
     const observer = new ResizeObserver(() => {
       const height = parts.reduce((sum, part) => sum + part.getBoundingClientRect().height, 0);
       if (Math.abs(height - fixedSeen.current) < 0.5) return;
@@ -891,82 +892,84 @@ export function DefinitionPopup() {
           onNote={() => openNote(true)}
         />
       ) : (
-        <>
-          <div class="hl-popup-head">
-            {fixing ? (
-              <>
-                <button type="button" class="hl-popup-icon hl-popup-back" aria-label="Back" title="Back" onClick={() => openFix(false)}>
-                  <Icon name="chevron-left" />
-                </button>
-                <div class="hl-popup-title">Fix this word</div>
-              </>
-            ) : (
-              <>
-                <div class="hl-popup-head-main">
-                  <PhraseBack />
-                  <Heading popup={popup} phonetic={headPhonetic(popup, result)} />
-                </div>
-                <PopupMenu resetKey={popup.anchor} items={menuItems(popup, () => openFix(true))} />
-              </>
-            )}
-          </div>
-          {corner}
-          <div ref={body} class="hl-popup-body">
-            {fixing ? (
-              <FixView popup={popup} />
-            ) : (
-              <>
-                {/* The source names the block under it. */}
-                {popup.gloss && popup.glossSource && <div class="hl-popup-phonetic hl-popup-source">{popup.glossSource}</div>}
-                {popup.gloss && (
-                  <ul class="hl-popup-defs">
-                    {popup.gloss.split('\n').map((line, i) => {
-                      const tab = line.indexOf('\t');
-                      return (
-                        <li key={i}>
-                          {tab >= 0 && <><span class="hl-popup-phonetic">{line.slice(0, tab)}</span> </>}
-                          {line.slice(tab + 1)}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-                {result ? (
-                  <Result
-                    nameLink={offersNameOnMiss(popup) ? <NameLink /> : null}
-                    result={result}
-                    word={popup.lookup ?? popup.word}
-                    printed={popup.context?.printed ?? popup.printed ?? popup.word}
-                    gloss={popup.gloss === undefined ? null : glossSenses(popup.gloss)}
-                    partEntries={popup.partEntries ?? []}
-                    onResize={settle}
-                  />
-                ) : (
-                  <>
-                    <EntryPlaceholder headword={false} />
-                    {slow && (
-                      // Placeholder text, for the writer.
-                      <div class="hl-popup-slow">
-                        <p class="hl-popup-empty">The dictionary is slow to answer.</p>
-                        <div class="hl-popup-slow-actions">
-                          <button type="button" class="popup-link" onClick={keepWaiting}>
-                            Keep waiting
-                          </button>
-                          <button type="button" class="popup-link" onClick={() => stopWaiting(popup)}>
-                            Stop
-                          </button>
-                        </div>
+        <PopupLayout
+          head={
+            <div class="hl-popup-head">
+              {fixing ? (
+                <>
+                  <button type="button" class="hl-popup-icon hl-popup-back" aria-label="Back" title="Back" onClick={() => openFix(false)}>
+                    <Icon name="chevron-left" />
+                  </button>
+                  <div class="hl-popup-title">Fix this word</div>
+                </>
+              ) : (
+                <>
+                  <div class="hl-popup-head-main">
+                    <PhraseBack />
+                    <Heading popup={popup} phonetic={headPhonetic(popup, result)} />
+                  </div>
+                  <PopupMenu resetKey={popup.anchor} items={menuItems(popup, () => openFix(true))} />
+                </>
+              )}
+            </div>
+          }
+          corner={corner}
+          bodyRef={body}
+          controls={!fixing && <WordControls word={popup.word} entry={result?.ok ? result.entry : null} />}
+        >
+          {fixing ? (
+            <FixView popup={popup} />
+          ) : (
+            <>
+              {/* The source names the block under it. */}
+              {popup.gloss && popup.glossSource && <div class="hl-popup-phonetic hl-popup-source">{popup.glossSource}</div>}
+              {popup.gloss && (
+                <ul class="hl-popup-defs">
+                  {popup.gloss.split('\n').map((line, i) => {
+                    const tab = line.indexOf('\t');
+                    return (
+                      <li key={i}>
+                        {tab >= 0 && <><span class="hl-popup-phonetic">{line.slice(0, tab)}</span> </>}
+                        {line.slice(tab + 1)}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              {result ? (
+                <Result
+                  nameLink={offersNameOnMiss(popup) ? <NameLink /> : null}
+                  result={result}
+                  word={popup.lookup ?? popup.word}
+                  printed={popup.context?.printed ?? popup.printed ?? popup.word}
+                  gloss={popup.gloss === undefined ? null : glossSenses(popup.gloss)}
+                  partEntries={popup.partEntries ?? []}
+                  onResize={settle}
+                />
+              ) : (
+                <>
+                  <EntryPlaceholder headword={false} />
+                  {slow && (
+                    // Placeholder text, for the writer.
+                    <div class="hl-popup-slow">
+                      <p class="hl-popup-empty">The dictionary is slow to answer.</p>
+                      <div class="hl-popup-slow-actions">
+                        <button type="button" class="popup-link" onClick={keepWaiting}>
+                          Keep waiting
+                        </button>
+                        <button type="button" class="popup-link" onClick={() => stopWaiting(popup)}>
+                          Stop
+                        </button>
                       </div>
-                    )}
-                  </>
-                )}
-                <WordNote word={popup.word} onEdit={() => openNote(true)} />
-                {popup.lastSeen && showLastSeen.value && <LastSeen seen={popup.lastSeen} />}
-              </>
-            )}
-          </div>
-          {!fixing && <WordControls word={popup.word} entry={result?.ok ? result.entry : null} />}
-        </>
+                    </div>
+                  )}
+                </>
+              )}
+              <WordNote word={popup.word} onEdit={() => openNote(true)} />
+              {popup.lastSeen && showLastSeen.value && <LastSeen seen={popup.lastSeen} />}
+            </>
+          )}
+        </PopupLayout>
       )}
       {/* The sheet's own live region, there while the sheet is: the state line, and for a word when its lookup has
           finished (empty while it runs, so that opening says nothing extra); for a phrase, its translation's progress. */}
@@ -1256,20 +1259,21 @@ function statusOwner(word: string, entry: DictionaryEntry | null): ComponentChil
 }
 
 /**
- * The word-by-word mode's moves, in the popup and the phone's sheet: the
- * previous and next word, each with its key. Placeholder text, for the writer.
+ * The word-by-word mode's moves, in the popup and the phone's sheet, under a
+ * word and under a phrase alike: one slim row with the previous word at its
+ * start and the next at its end, each with its key. Placeholder text, for the writer.
  */
 function WordMoves() {
   return (
     <div class="hl-popup-moves" role="group" aria-label="Word by word">
-      <button type="button" class="btn btn-secondary hl-popup-move" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
+      <button type="button" class="popup-link hl-popup-move" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
         <Icon name="chevron-left" size={16} />
         Previous
         <kbd class="key-chip" aria-hidden="true">
           P
         </kbd>
       </button>
-      <button type="button" class="btn btn-secondary hl-popup-move" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
+      <button type="button" class="popup-link hl-popup-move" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
         Next
         <kbd class="key-chip" aria-hidden="true">
           N
