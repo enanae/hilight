@@ -26,6 +26,7 @@ import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './openin
 import { closeLightSurfaces } from './light-surfaces';
 import { closeRing, hoverRing, showRing, tapChangesLevel } from './level-ring';
 import { levelSetBy, movedBy, setLevelBy } from './level-source';
+import { gestureScheme, ringShapeFor, tapGivesMeaning } from './gesture-scheme';
 import {
   appLanguage,
   bookKey,
@@ -61,7 +62,7 @@ export const reader = createReader({
   // A long press on a word of a saved phrase on the page offers the phrase first (its sheet has the word on its own).
   onDefine: (span) => {
     heldForMeaning();
-    if (!openChunk(span)) defineWord(span);
+    showMeaning(span);
   },
   chunks: createChunkSource(phraseStore, forms),
   // A drag across words tints them as it goes and opens the phrase's sheet when it ends (src/phrases/).
@@ -76,6 +77,12 @@ export const reader = createReader({
   onTapWord: (span) => {
     // A tap on the page while the More menu or the Text sheet is open only closes it.
     if (closeLightSurfaces()) return true;
+    // On trial: a tap gives the meaning, as a hold does today.
+    if (tapGivesMeaning(gestureScheme.value)) {
+      closePhrase();
+      showMeaning(span);
+      return true;
+    }
     if (!definition.value && !shownPhrase()) {
       // The reader then moves the word one level along (reader.ts, cycle).
       if (tapChangesLevel.value) levelSetBy('tap', span);
@@ -95,7 +102,7 @@ export const reader = createReader({
     // The word's own box (all its pieces), which the ring keeps in view.
     const pieces = wordPieces(span).map((piece) => piece.getBoundingClientRect());
     const word = { left: Math.min(...pieces.map((r) => r.left)), top: Math.min(...pieces.map((r) => r.top)), right: Math.max(...pieces.map((r) => r.right)), bottom: Math.max(...pieces.map((r) => r.bottom)) };
-    showRing(x, y, box, Number(span.dataset.level) || 0, levels.value.length, word);
+    showRing(x, y, box, Number(span.dataset.level) || 0, levels.value.length, ringShapeFor(gestureScheme.value), word);
     return true;
   },
   onRingMove: (x, y) => hoverRing(x, y),
@@ -108,10 +115,16 @@ export const reader = createReader({
     if (!span || level === undefined || !span.dataset.word) return;
     void setLevelBy('ring', span, () => reader.setLevel(span, level));
   },
+  gestureScheme: () => gestureScheme.value,
   inFocus: () => pressedWordSpan(),
   textLengths: textLengthStore,
   levels,
 });
+
+/** A word's meaning: the sheet of a saved phrase it is part of, else the word's own definition. */
+function showMeaning(span: HTMLElement): void {
+  if (!openChunk(span)) defineWord(span);
+}
 
 /** The word the ring of levels is open for. */
 let ringWord: HTMLElement | null = null;

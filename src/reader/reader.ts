@@ -12,7 +12,7 @@ import { DEFAULT_LEVELS, displayLevel, nextLevel, type LevelConfig } from '../le
 import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, linePosition, scrollAxis, smoothScroll } from './axis';
-import { listenForWordGestures, type WordGestureHandlers } from './gestures';
+import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } from './gestures';
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { createSectionView, type SectionView } from './section-view';
@@ -42,6 +42,8 @@ export interface ReaderOptions {
   onRingStart?: WordGestureHandlers['onRingStart'];
   onRingMove?: WordGestureHandlers['onRingMove'];
   onRingEnd?: WordGestureHandlers['onRingEnd'];
+  /** The reader's choice of gestures for a finger (see gestures.ts); today's when absent. */
+  gestureScheme?(): GestureScheme;
   /** The word in focus (the word-by-word mode's), brought back into view when vertical text reflows. */
   inFocus?(): HTMLElement | null;
   /** Keeps the measured text lengths of a book between visits, so that its percentage is there at once. */
@@ -190,7 +192,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, verticalText: verticalSetting, onTapWord, onRingStart, onRingMove, onRingEnd, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame, chunks }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, verticalText: verticalSetting, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame, chunks }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -906,7 +908,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         // The edge the text runs towards pages forward.
         onEdgeTap: (edge) => void (edge === forwardEdge(rtl.value, vertical.value) ? reader.pageForward() : reader.pageBack()),
         onLink: followLink,
-      }, () => scroller.getBoundingClientRect());
+      }, () => scroller.getBoundingClientRect(), gestureScheme);
       // Progress follows scrolling at most once per frame.
       let frame = 0;
       // Vertical text is measured from its right edge, the browser's scroll position from the left one. When the

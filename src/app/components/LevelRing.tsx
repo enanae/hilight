@@ -1,5 +1,5 @@
 import { displayLevel } from '../../levels/config';
-import { labelPoint, RING_CLEAR_PX, RING_INNER_PX, RING_OUTER_PX, sectorPath } from '../../levels/ring';
+import { labelPoint, labelWidth, RING_CLEAR_PX, RING_INNER_PX, RING_OUTER_PX, sectorAngle, sectorPath, type RingShape } from '../../levels/ring';
 import { levelRing } from '../level-ring';
 import { levels } from '../state';
 import { LevelMark } from './LevelMark';
@@ -33,11 +33,11 @@ export function LevelRing() {
   const count = Math.min(ring.count, config.length);
   const current = displayLevel(config, ring.current);
   const size = 2 * RING_OUTER_PX;
-  // The chord of a sector halfway across the band, less some room, is as wide as a label can be.
-  const radius = Math.hypot(labelPoint(0, count).x, labelPoint(0, count).y);
-  const labelWidth = Math.min(104, Math.floor(2 * radius * Math.sin(Math.PI / Math.max(count, 2))));
+  const { shape } = ring;
+  const widest = labelWidth(count, shape);
   const dot = { x: ring.start.x - ring.centre.x, y: ring.start.y - ring.centre.y };
   const shifted = Math.hypot(dot.x, dot.y) > 0.5;
+  const boundaries = sectorBoundaries(count, shape);
   // The held word's box, from the ring's centre: nothing of the band is drawn over it.
   const word = ring.word && {
     x: ring.word.left - ring.centre.x - WORD_CLEARANCE,
@@ -62,34 +62,33 @@ export function LevelRing() {
           </mask>
         </defs>
         {/* Forced colours only (style.css): a solid band with an edge, the middle clear. */}
-        <path class="level-ring-solid" fill-rule="evenodd" d={sectorPath(0, 1)} />
+        <path class="level-ring-solid" fill-rule="evenodd" d={sectorPath(0, 1, { shape })} />
         <g class="level-ring-band" mask="url(#level-ring-mask)">
-          <circle class="level-ring-paper" r={RING_OUTER_PX} />
+          {shape === 'full' ? <circle class="level-ring-paper" r={RING_OUTER_PX} /> : <path class="level-ring-paper" d={sectorPath(0, 1, { shape, inner: 1 })} />}
           {config.slice(0, count).map((level, i) => (
             <path
               key={level.id}
               class={['level-ring-sector', level.id === current ? 'current' : '', ring.hover === i ? 'hover' : ''].filter(Boolean).join(' ')}
-              d={sectorPath(i, count)}
+              d={sectorPath(i, count, { shape })}
             />
           ))}
-          {count > 1 &&
-            config.slice(0, count).map((level, i) => {
-              // The hairline between this sector and the one before it, faded towards the middle and the edge by the mask.
-              const angle = ((i - 0.5) * 2 * Math.PI) / count;
-              return <line key={level.id} class="level-ring-hairline" x1={RING_INNER_PX * Math.sin(angle)} y1={-RING_INNER_PX * Math.cos(angle)} x2={RING_OUTER_PX * Math.sin(angle)} y2={-RING_OUTER_PX * Math.cos(angle)} />;
-            })}
+          {boundaries.map((degrees) => {
+            // The hairline between two sectors, faded towards the middle and the edge by the mask.
+            const angle = (degrees * Math.PI) / 180;
+            return <line key={degrees} class="level-ring-hairline" x1={RING_INNER_PX * Math.sin(angle)} y1={-RING_INNER_PX * Math.cos(angle)} x2={RING_OUTER_PX * Math.sin(angle)} y2={-RING_OUTER_PX * Math.cos(angle)} />;
+          })}
         </g>
         {/* Forced colours only: the sector under the finger, filled with Highlight and edged (the band is not drawn there). */}
-        {ring.hover !== null && ring.hover < count && <path class="level-ring-forced-hover" d={sectorPath(ring.hover, count)} />}
+        {ring.hover !== null && ring.hover < count && <path class="level-ring-forced-hover" d={sectorPath(ring.hover, count, { shape })} />}
         {shifted && <circle class="level-ring-start" cx={dot.x} cy={dot.y} r={3} />}
       </svg>
       {config.slice(0, count).map((level, i) => {
-        const at = labelPoint(i, count);
+        const at = labelPoint(i, count, { shape });
         return (
           <span
             key={level.id}
             class={['level-ring-label', level.id === current ? 'current' : '', ring.hover === i ? 'hover' : ''].filter(Boolean).join(' ')}
-            style={{ left: `${RING_OUTER_PX + at.x}px`, top: `${RING_OUTER_PX + at.y}px`, maxWidth: `${labelWidth}px` }}
+            style={{ left: `${RING_OUTER_PX + at.x}px`, top: `${RING_OUTER_PX + at.y}px`, maxWidth: `${widest}px` }}
           >
             <LevelMark level={level.id}>{level.name}</LevelMark>
           </span>
@@ -97,4 +96,11 @@ export function LevelRing() {
       })}
     </div>
   );
+}
+
+/** The angles, in degrees clockwise from straight up, of the lines between sectors: a whole ring has one before each sector, the top of one only between neighbours. */
+function sectorBoundaries(count: number, shape: RingShape): number[] {
+  if (count < 2) return [];
+  if (shape === 'full') return Array.from({ length: count }, (_, i) => ((i - 0.5) * 360) / count);
+  return Array.from({ length: count - 1 }, (_, i) => (sectorAngle(i, count, shape) + sectorAngle(i + 1, count, shape)) / 2);
 }
