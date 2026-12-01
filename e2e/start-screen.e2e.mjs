@@ -63,6 +63,12 @@ export async function starterBookOpensAtOnce(ctx) {
     select.dispatchEvent(new Event('change', { bubbles: true }));
   });
   await page.clickButton('Start with this book', { within: '#upload-area' });
-  await page.waitForBook({ timeout: 30_000 });
-  assert.ok(await page.evaluate(() => window.__e2e.words().length > 50), 'the starter book shows its words');
+  // Gutenberg's books open on their cover, a section with no words: the reader is open and done loading.
+  await page.waitFor(() => document.querySelector('.reader-area.open') && document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), {
+    timeout: 30_000,
+    message: 'the starter book open',
+  });
+  // It is on the shelf like any book.
+  await closeBook(page);
+  assert.deepEqual(await recentTitles(page), ['Marianela']);
 }
