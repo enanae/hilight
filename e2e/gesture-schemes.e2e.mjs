@@ -124,3 +124,23 @@ export async function phoneHoldMenuLiftInPlaceGivesTheMeaning(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), '0', 'no level chosen');
   await page.close();
 }
+
+export async function phoneHoldMenuTapJustPastAWordOpensIt(ctx) {
+  const page = await openBook(ctx, 'hold-menu');
+  const casa = await page.wordRect('casa', 1, { scroll: true });
+  // One pixel past the word's right edge, in the gap before the next word.
+  await page.click(casa.right + 1, casa.y);
+  await page.waitFor(() => window.__e2e.popup() !== null && window.__e2e.words().some((w) => w.classList.contains('hl-pressed') && w.textContent === 'casa'), { message: "casa's meaning" });
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), '0', 'no level changed');
+  await page.close();
+}
+
+export async function phoneTodayTapJustPastAWordChangesNothing(ctx) {
+  const page = await openBook(ctx, 'ring');
+  const casa = await page.wordRect('casa', 0, { scroll: true });
+  await page.click(casa.right + 1, casa.y);
+  await sleep(400);
+  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no meaning');
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), '0', 'no level changed');
+  await page.close();
+}
