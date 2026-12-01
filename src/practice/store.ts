@@ -40,10 +40,21 @@ function write(all: Stored, language: string, words: Record<string, PracticeReco
   writeStored(key, JSON.stringify({ ...all, [language]: words }));
 }
 
+const savedListeners = new Set<() => void>();
+
+/** Hear of every record stored by saveRecord (a card answered); returns a function that stops. */
+export function onRecordSaved(listener: () => void): () => void {
+  savedListeners.add(listener);
+  return () => {
+    savedListeners.delete(listener);
+  };
+}
+
 /** Store one word's record (a phrase's with PHRASE_PRACTICE_KEY). */
 export function saveRecord(language: string, word: string, record: PracticeRecord, key = PRACTICE_KEY): void {
   const all = stored(key);
   write(all, language, { ...records(language, key), [word]: record }, key);
+  for (const listener of [...savedListeners]) listener();
 }
 
 /** Drop the records of words that are not in `saved` (forgotten or removed since). */

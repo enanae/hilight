@@ -36,6 +36,7 @@ import { SegmentedChoice, ThemeChoice } from './ThemeChoice';
 import { moveAfterMark, stopAtKnown } from '../word-mode';
 import { tapChangesLevel } from '../level-ring';
 import { WordLevelSettings } from './WordLevelSettings';
+import { UseRecordSettings } from './UseRecordSettings';
 
 /** How long "Saved" shows beside a dictionary field after a change. */
 const SAVED_SHOWN_MS = 2000;
@@ -99,6 +100,7 @@ export function SettingsModal() {
       <TranslationDataSettings />
       <FormTableSettings />
       <CorrectionSettings />
+      <UseRecordSettings />
       <DictionarySettings key={language.value} languageCode={language.value} languageName={languageName(language.value)} />
     </Modal>
   );
@@ -202,7 +204,7 @@ function PracticeSettings() {
 }
 
 /** A titled group of settings. */
-function SettingsSection({ title, children, sectionRef }: { title: string; children: ComponentChildren; sectionRef?: Ref<HTMLElement> }) {
+export function SettingsSection({ title, children, sectionRef }: { title: string; children: ComponentChildren; sectionRef?: Ref<HTMLElement> }) {
   const id = useId();
   return (
     <section class="settings-section" aria-labelledby={id} ref={sectionRef}>

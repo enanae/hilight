@@ -32,6 +32,7 @@ import { cleanKinds, kindsText, PHRASE_WORD_CARDS_KEY, phraseWordCards } from '.
 import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
 import { CARD_COUNTS, DIRECTIONS, practiceCards, practiceDirection, practiceSentence, practiceSetsLevel, type Direction } from '../practice/settings';
 import { backupMade } from './backup-reminder';
+import { withoutCounting } from './use-record';
 import {
   appLanguage,
   BOOK_POSITIONS_KEY,
@@ -477,7 +478,12 @@ export async function makeBackup(): Promise<Backup> {
  * newer one stays (see backup-records.ts), each other setting present in the file replaces the stored one,
  * and custom dictionary addresses are left out. Throws BackupError for a file that is neither.
  */
-export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
+export function restoreBackup(data: unknown): Promise<RestoreSummary> {
+  // What a restore changes is not the reader's own use (see use-record.ts).
+  return withoutCounting(() => restore(data));
+}
+
+async function restore(data: unknown): Promise<RestoreSummary> {
   if (Array.isArray(data)) {
     return { kind: 'words', ...(await importWords(data)), phrases: 0, notes: 0, lookups: 0, practice: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false };
   }
