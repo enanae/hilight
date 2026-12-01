@@ -59,7 +59,7 @@ These come first because much of the work below waits on them. Each one is a cho
 | A3 | Keep the violet accent, or move to ink blue? (design-trends proposal 12, rated optional) | B1, the icon, the manifest colours | Should |
 | A4 | The name of "Review". All five simulated readers took it for practice | C1 | Must |
 | A5 | Defaults on a phone: "Go to the next word after marking" and "Toolbar at the bottom" (both off now; a one-thumb reader needs both). And: should a book that declares vertical text open vertical? | D3 | Should |
-| A6 | The start screen: what it says and shows. The text now is a placeholder in the owner's voice ("HiLight is my own little take on Vocab Tracker…") | D1, C1 | Must |
+| A6 | The start screen: what it says and shows. **Decided 2026-12-01**, four parts: (1) introduce the idea; (2) say plainly what inspired it (Vocab Tracker and LingQ); (3) suggest a starter book in the reader's language that opens directly, plus a link to a free epub library; (4) something for returning readers, such as practice that is due and a choice between recent books. Built as D1 and D6 | D1, D6, C1 | Done |
 | A7 | The name: "HiLight" in the app, "hilight" in the README and repository. One spelling, and a quick check that no other language app uses the name | C1, H5 | Must |
 | A8 | The phrase sheet still holds many controls. Look at it together once | B5 | Should |
 
@@ -91,7 +91,8 @@ What a first-time reader gets today: the start screen and one hint line above th
 
 | # | Item | Source | Size | Priority |
 |---|---|---|---|---|
-| D1 | A way in without a book: "Try a sample" opens a short built-in text in the reader's language choice (the test epub already holds five languages). Planned as story 6.5 and never built | `test-round-3.md` 6.5, reader B | 2 | Must |
+| D1 | The start screen rebuilt in the four parts of A6: the idea in two sentences with the example line; where it comes from; "Start with this book" for the chosen language, with the free epub library beside it; and for returning readers, practice due now and the recent books (D6). The language is asked once ("Which language are you learning?"), guessed from the browser's language until then. Open: where the starter books come from. Bundled public-domain epubs open at once and offline but add size to the site (roughly 0.2 to 1 MB per language); a link to Project Gutenberg's file needs no hosting but is a download the reader then opens, since the app cannot fetch another site's file directly. To choose per language when built | `test-round-3.md` 6.5, reader B, A6 | 3 | Must |
+| D6 | Recent books: the app keeps one book today (only the last opened, with its place). Keep the last few books, each with its own reading place, language and cover, listed on the start screen to reopen with one tap, with a way to remove one. This was story 5.1 of `test-round-3.md` and was never built; it also fixes finding B2 there (places lost when switching books). Storage: books are kept in the browser, so the list needs a limit and a clear message when storage is short | `test-round-3.md` 5.1 and B2, A6 | 5 | Must |
 | D2 | First-run teaching of the four gestures, on the page, one at a time as the reader reaches them (tap, then hold, then slide, then hold-and-slide), each shown once and dismissed by doing it. No slideshow before reading | U1 findings 2 and 1 (readers B, C) | 3 | Must |
 | D3 | Phone defaults from A5 applied for new readers only | U1 finding 10 | 1 | Should |
 | D4 | Empty states say what to do: vocabulary panel with no words, practice with nothing due, a language with no saved words | | 1 | Should |
@@ -161,7 +162,7 @@ These are the first entries for the "In the pipeline" page (H7). None of them is
 
 | Priority | Items | Points, roughly |
 |---|---|---|
-| Must | 26 (5 of them decisions) | about 61 |
+| Must | 27 (5 of them decisions) | about 67 |
 | Should | 21 (3 of them decisions) | about 31 |
 | Can wait | 5 | about 9 |
 
