@@ -5,13 +5,25 @@
 import { KNOWN } from '../types';
 import { linePosition } from './axis';
 import { isVocabularySpan } from './highlighter';
+import { CHUNK_CLASS } from '../phrases/chunks';
 
 /** Word centres closer than this across the lines are on the same line. */
 const LINE_TOLERANCE_PX = 5;
 
-/** Whether the mode stops at a word span: names and grammar words never, known words only when they are included. */
+/**
+ * Whether the mode stops at a word span: names and grammar words never, known
+ * words only when they are included. Every word of a saved phrase (a chunk)
+ * that is not known is a stop too, even when the word itself is known, a name
+ * or a grammar word ("sin embargo"); the stop opens the phrase.
+ */
 export function stopsAt(span: HTMLElement, includeKnown: boolean): boolean {
+  if (inPhraseNotKnown(span)) return true;
   return isVocabularySpan(span) && (includeKnown || span.dataset.level !== String(KNOWN));
+}
+
+function inPhraseNotKnown(span: HTMLElement): boolean {
+  const chunk = span.closest<HTMLElement>(`.${CHUNK_CLASS}`);
+  return chunk !== null && chunk.dataset.level !== String(KNOWN);
 }
 
 /**
