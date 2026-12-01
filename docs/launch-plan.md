@@ -77,7 +77,7 @@ These come first because much of the work below waits on them. Each one is a cho
 | B10 | **A word grows into a phrase** (owner, 2026-12-01): the word popup shows the same drag handles on the word's outline; dragging one past a neighbouring word turns the popup into the phrase sheet for those words, and dragging back to one word turns it into the word popup again. Word popup and phrase sheet then share one layout, so they look like one thing. Built with B5(5) | A8 | 3 | Should |
 | B11 | **Unknown as a button, or no button at all: test both** (owner, 2026-12-01). Variant A: the Unknown button stays in the level row of words and phrases, pressed when nothing is saved. Variant B: no Unknown button; nothing is pressed until a level is chosen, and tapping the pressed level again clears it (the word or phrase is unknown again). Same rule for words and phrases in both. Build both behind a setting, then run the simulated readers (as in sprint U1) through the same tasks on each: mark words in Word by word, save a phrase, undo a level set by mistake, forget a saved phrase. Measure taps, mistakes and whether readers find the way back to unknown. What simulated readers cannot show: which one the owner prefers by feel, so the owner tries both on the phone as well. Decide before B5 is built. **Tested 2026-12-01** with six simulated readers (PR #36, write-up in `real-book-test-report.md`): both work and cost about the same touches; with the button nobody had to guess, without it every reader guessed (correctly). The test recommends the button, with two fixes: Unknown should not move on to the next word when "Go to the next word after marking" is on, and forgetting a phrase with Unknown should say so before it happens. **Waiting for the owner's choice** | A8 | 4 | Must |
 | B6 | The dotted line under a partly matched phrase is faint at desktop size | report, V.1 to V.4 | 1 | Can wait |
-| B7 | A saved note sits one scroll below the visible part of the popup | report, 2026-12-01 | 1 | Can wait |
+| B7 | A saved note, and the "Add a note" link itself, sit below the visible part of the popup for long entries (phone script 4.1) | report, 2026-12-01 | 1 | Should |
 | B8 | Remove the dead `data-unknown='hide'` rules in `book-words.css` | report | 1 | Can wait |
 | B9 | **The reader chooses the accent colour** in Settings (owner, 2026-12-01), from a short list of accents, ink blue first. Each accent is checked for contrast in light, dark and sepia, and against the reader's word-level colours so that the accent never looks like a level. Built after B1 has settled where the accent appears, since B1 reduces its uses from nine meanings to a few | A3 | 3 | Must |
 
@@ -117,6 +117,7 @@ What a first-time reader gets today: the start screen and one hint line above th
 | E8 | Spanish grammar-word lists, and the Arabic and Norwegian form tables, tried on a real book each | report, F2 and V.1 | 2 | Should |
 | E9 | "haya" follows the noun, not "haber" (needs word frequencies) | report, 2026-12-01 | 3 | Can wait |
 | E10 | Word by word steps as decided in A10. At least: Previous always reaches the word just left, whatever its level, so a mistake can be undone where it happened | B11 readers, A10 | 1 | Must |
+| E11 | **Typing a note with a hardware keyboard fires the reader's shortcuts**: in the simulator about 18 words were marked Learning while a note was typed (phone script 4.1). A text field must never pass keys to the reader | phone script 4.1 | 1 | Must |
 
 ### F. Platforms and installation
 
@@ -128,13 +129,16 @@ What a first-time reader gets today: the start screen and one hint line above th
 | F4 | iPad in the simulator: the layout between phone and desktop, a finger and a keyboard together, both orientations | 2 | Should |
 | F5 | iPhone, the parts not yet done in the simulator: one-thumb word mode, rotation, add to Home Screen and opening from there, right-to-left and vertical books | 2 | Must |
 | F6 | Offline: open the installed app with no network, read, mark, practise; then reconnect and look up | 1 | Must |
+| F8 | **Home Screen app in Norway and the EU.** In the iOS Simulator set to Norway, opening HiLight from the Home Screen opened the default browser with a new Safari tab each time, not a full-screen app (phone script 1.3, 2026-12-01). Check on the owner's real iPhone. If it holds, it changes E1 (the Home Screen is then no shelter from Safari deleting data after seven days) and E3 (several tabs on the same book could overwrite each other's saves; not yet confirmed) | 1 to check | Must |
+| F9 | Two quick taps on Next set off Safari's double-tap zoom, which pushes the buttons off screen until a reload (phone script 3.1). Buttons in the sheet should not zoom on a double tap | 1 | Must |
+| F10 | **Landscape on a phone** (phone script 5.1): the sheet shrinks to a small box that scrolls, the bottom bar shows keyboard hints on a touch screen, and turning back to portrait loses the reading place (31 % → 25 %) | 2 | Must |
 | F7 | Browser tests in WebKit and Firefox as well as Chrome, for the tests that do not depend on Chrome's debugging protocol, so that Safari regressions are caught without the simulator | 3 | Can wait |
 
 ### G. Own testing and simulated readers
 
 | # | Item | Source | Size | Priority |
 |---|---|---|---|---|
-| G1 | A 15-minute script for the owner's own phone (U3.3): each step says what should happen and has a box for what did. **Written 2026-12-01: `docs/phone-test-script.md`**; to be run by the owner | report U3.3 | 1 to write | Must |
+| G1 | A 15-minute script for the owner's own phone (U3.3): each step says what should happen and has a box for what did. **Written 2026-12-01: `docs/phone-test-script.md`**; first run in the iOS Simulator the same day: findings are F8, F9, F10, E11 and B7; steps 5.3 to 5.5 (offline) and 6.1 (the eight-day wait) not yet run, and step 1.3 still to be checked on the real phone | report U3.3 | 1 to write | Must |
 | G2 | Simulated long sessions: a whole chapter, a return the next day, a second book in another language, an update in between (U2.2) | report | 3 | Should |
 | G3 | Simulated mistakes and interruptions: wrong taps and their undo, a level set by accident, the wrong book opened, leaving mid-lookup (U2.3) | report | 2 | Should |
 | G4 | Last check: readers A to E again on the release build, with first use as the focus, after D is done | | 3 | Must |
@@ -167,7 +171,7 @@ These are the first entries for the "In the pipeline" page (H7). None of them is
 
 | Priority | Items | Points, roughly |
 |---|---|---|
-| Must | 33 (7 of them decisions) | about 77 |
+| Must | 37 (7 of them decisions) | about 82 |
 | Should | 20 (3 of them decisions) | about 31 |
 | Can wait | 5 | about 9 |
 
