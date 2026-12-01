@@ -17,10 +17,12 @@ import { keepStoredData } from './app/persist';
 import { registerServiceWorker } from './app/service-worker';
 import { showError } from './app/state';
 import { startTheme } from './app/theme';
+import { startMarkStrength } from './app/mark-strength';
 import { startUseRecord } from './app/use-record';
 import { startLevelMarks } from './app/word-levels';
 
 startTheme();
+startMarkStrength();
 startLevelMarks();
 startUseRecord({ book: reader.book });
 registerServiceWorker();

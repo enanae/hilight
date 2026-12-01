@@ -35,6 +35,7 @@ import { Modal } from './Modal';
 import { SegmentedChoice, ThemeChoice } from './ThemeChoice';
 import { moveAfterMark, stopAtKnown } from '../word-mode';
 import { tapChangesLevel } from '../level-ring';
+import { strongerMarks } from '../mark-strength';
 import { gestureScheme } from '../gesture-scheme';
 import type { GestureScheme } from '../../reader/gestures';
 import { WordLevelSettings } from './WordLevelSettings';
@@ -74,6 +75,13 @@ export function SettingsModal() {
           value={justify.value}
           onChange={(v) => (justify.value = v)}
           hint="Automatic: uneven right edge on phones, aligned on both edges on wider screens. Chinese and Japanese are always aligned on both edges."
+        />
+        {/* Placeholder text, for the writer. */}
+        <SwitchRow
+          label="Stronger marks"
+          checked={strongerMarks.value}
+          onChange={(on) => (strongerMarks.value = on)}
+          hint="Draws the line under unknown words in full colour and puts a line under tinted words, so the marks stand out more from the page. Always on when your device is set to increase contrast."
         />
         <SwitchRow
           label="Show last lookup"

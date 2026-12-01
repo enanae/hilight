@@ -376,7 +376,8 @@ export async function phoneRingLabelsStayReadableOverTheTextAndItsMiddleIsClear(
         const patch = over(rgba(getComputedStyle(label).backgroundColor), ink);
         const mark = label.querySelector('.level-mark') ?? label;
         const s = getComputedStyle(mark);
-        const tint = s.backgroundImage.match(/(rgba?\([^)]*\)|color\([^)]*\))/);
+        // The tint is the last background layer (the first is the edge strong marks draw).
+        const tint = [...s.backgroundImage.matchAll(/(rgba?\([^)]*\)|color\([^)]*\))/g)].at(-1);
         const under = tint ? over(rgba(tint[1]), patch) : patch;
         return { text: label.textContent, ratio: ratio(over(rgba(s.color), under), under) };
       });

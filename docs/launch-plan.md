@@ -112,7 +112,7 @@ What a first-time reader gets today: the start screen and one hint line above th
 | E3 | Two tabs open on the same book, marking the same word | E.4 | 1 | Must |
 | E4 | Connection lost in the middle of a lookup, a word-data download and a translation-model download | E.6, never run | 2 | Must |
 | E5 | 320 px wide, 200 % browser zoom, the largest system text size, a phone on its side with the keyboard open | E.7, never run | 2 | Should |
-| E6 | Finish the accessibility audit (U3.1) and fix what makes something unusable. **Done 2026-12-01**: audit and fixes in `real-book-test-report.md` ("Measured accessibility audit" and the two sections after it). Still open: the word marks under 3:1 against the page (owner to choose from drawn options), secondary buttons' edges under 3:1 since B1 (their text names them, so usable) | report | 3 | Must |
+| E6 | Finish the accessibility audit (U3.1) and fix what makes something unusable. **Done 2026-12-01**: audit and fixes in `real-book-test-report.md` ("Measured accessibility audit" and the two sections after it). The word marks under 3:1 against the page: **decided 2026-12-01, option c** from drawn options (https://claude.ai/artifact/X9LKYfK69ywnHcjEFq6Qv1): a "Stronger marks" setting, off by default, and on by itself when the device asks for more contrast. Still open: secondary buttons' edges under 3:1 since B1 (their text names them, so usable) | report | 3 | Must |
 | E7 | A screen-reader pass over the core tasks (U3.2) | report | 3 | Should |
 | E8 | Spanish grammar-word lists, and the Arabic and Norwegian form tables, tried on a real book each | report, F2 and V.1 | 2 | Should |
 | E9 | "haya" follows the noun, not "haber" (needs word frequencies) | report, 2026-12-01 | 3 | Can wait |
