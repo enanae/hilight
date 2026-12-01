@@ -6,6 +6,7 @@ import { defineWord } from '../src/app/actions';
 import { handleKeydown } from '../src/app/shortcuts';
 import { definition, language, toasts } from '../src/app/state';
 import { clearPopupUndo, popupUndo } from '../src/app/popup-undo';
+import { unknownChoice } from '../src/app/unknown-choice';
 import { sentenceAround } from '../src/app/sentence';
 import { closePopup, MAX_PHRASE_WORDS, openPhrase, openSentence, phrase, phraseRange, phraseText } from '../src/phrases/selection';
 import { phraseStore } from '../src/phrases/store';
@@ -261,17 +262,16 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     for (const row of phraseStore.list('es')) await phraseStore.remove('es', row.id);
   });
 
-  it('says "Save as" above the levels until a level saves it, says so in the state line, and raises no toast when the sheet closes', async () => {
+  it('saves with a level, says so in the state line, and raises no toast when the sheet closes', async () => {
     open(0, 2, 'El gato duerme mucho.');
     expect(screen.queryByRole('button', { name: 'Save phrase' })).toBeNull();
     const status = await screen.findByRole('group', { name: 'Phrase status' });
-    expect(document.querySelector('.phrase-save-caption')?.textContent).toBe('Save as');
+    expect(within(status).getByRole('button', { name: /Unknown/ }).getAttribute('aria-current')).toBe('true');
     fireEvent.click(within(status).getByRole('button', { name: /Learning/ }));
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
     expect(phraseStore.list('es')[0]!.level).toBe(1);
     await waitFor(() => expect(document.querySelector('.hl-popup-state')?.textContent).toBe('Phrase saved as LearningUndo'));
-    // Saved: the caption goes, the levels stay for choosing another.
-    expect(document.querySelector('.phrase-save-caption')).toBeNull();
+    // Saved: the levels stay for choosing another.
     expect(screen.getByRole('group', { name: 'Phrase status' })).toBeTruthy();
     act(() => closePopup());
     expect(toasts.value).toEqual([]);
@@ -331,5 +331,44 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     open(0, 1, 'El gato duerme mucho.');
     await screen.findByText('[El gato]');
     await waitFor(() => expect(phraseStore.list('es')[0]!.translation).toBe('[El gato]'));
+  });
+});
+
+describe('a phrase without an Unknown button (launch plan B11, "Tap level again")', () => {
+  function open(from: number, to: number, ...paragraphs: string[]): HTMLElement[] {
+    const words = book(...paragraphs);
+    act(() => void openPhrase(words[from]!, words[to]!));
+    render(<DefinitionPopup />);
+    return words;
+  }
+  beforeEach(async () => {
+    unknownChoice.value = 'again';
+    clearPopupUndo();
+    await phraseStore.load('es');
+    for (const row of phraseStore.list('es')) await phraseStore.remove('es', row.id);
+  });
+  afterEach(() => void (unknownChoice.value = 'button'));
+
+  it('shows no level pressed until one saves it, and forgets it when the pressed level is tapped again', async () => {
+    open(0, 2, 'El gato duerme mucho.');
+    const status = await screen.findByRole('group', { name: 'Phrase status' });
+    expect(within(status).queryByRole('button', { name: /Unknown/ })).toBeNull();
+    expect(status.querySelector('[aria-current]')).toBeNull();
+    fireEvent.click(within(status).getByRole('button', { name: /Learning/ }));
+    await waitFor(() => expect(phraseStore.list('es')[0]?.level).toBe(1));
+    await waitFor(() => expect(within(status).getByRole('button', { name: /Learning/ }).getAttribute('aria-current')).toBe('true'));
+    fireEvent.click(within(status).getByRole('button', { name: /Learning/ }));
+    await waitFor(() => expect(phraseStore.list('es')).toHaveLength(0));
+    await waitFor(() => expect(document.querySelector('.hl-popup-state')?.textContent).toBe('Phrase forgottenUndo'));
+  });
+
+  it('numbers the keys by the buttons shown, and the pressed level\'s key forgets it', async () => {
+    open(0, 2, 'El gato duerme mucho.');
+    const status = await screen.findByRole('group', { name: 'Phrase status' });
+    expect([...status.querySelectorAll('.key-chip')].map((chip) => chip.textContent)).toEqual(['1', '2']);
+    act(() => handleKeydown(new KeyboardEvent('keydown', { key: '2', code: 'Digit2' })));
+    await waitFor(() => expect(phraseStore.list('es')[0]?.level).toBe(2));
+    act(() => handleKeydown(new KeyboardEvent('keydown', { key: '2', code: 'Digit2' })));
+    await waitFor(() => expect(phraseStore.list('es')).toHaveLength(0));
   });
 });

@@ -161,7 +161,7 @@ describe('the interface with the reader\'s levels', () => {
     // 5 is not configured: shown as 3.
     expect(buttons[2]!.getAttribute('aria-current')).toBe('true');
     fireEvent.click(buttons[2]!);
-    expect(choose).toHaveBeenCalledWith(3);
+    expect(choose).toHaveBeenCalledWith(3, false);
   });
 
   it('a renamed level appears by its new name', () => {

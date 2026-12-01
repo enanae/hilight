@@ -2156,3 +2156,38 @@ Every test run had launched `/Applications/Google Chrome.app` headless. Two effe
 `e2e/lib/chrome.mjs` now prefers a Chrome for Testing: `CHROME_PATH`, then this project's copy under `~/Library/Caches/hilight-chrome-for-testing` (installed with `npx @puppeteer/browsers install chrome@stable --path …`, version 158.0.8127.88, downloaded with the owner's approval), then other tools' cached copies, and only last the installed Chrome, with a printed warning. Every script that launches a browser goes through this one function.
 
 A first full run on an older cached copy (version 145) lost the browser in one test and failed everything after it: not used further. On version 158 the full suite ran in one go without a stall: 217 of 219 passed in 626 s; `edge-surfaces:phoneSheetAndPanel` passed when run alone; `lookups:fetchAheadTargetOnASlowedPhone` timed the definition from the hold time, and since the level ring the definition opens when the finger lifts: the test now times from the lift (about 50 ms on the slowed phone, three runs). The updater's process count did not grow during the runs.
+
+## Unknown as a button, or no button: six simulated readers (launch plan B11, 2026-12-01)
+
+Both ways are built behind a setting (Settings, Word levels, "Back to unknown"; `src/levels/unknown-choice.ts`). **Unknown button** (the default, as before): Unknown is a button of the level row of words and phrases, pressed while nothing is saved. **Tap level again**: no Unknown button; nothing is pressed until a level is chosen, and tapping the pressed level again makes the word or phrase unknown again (the popup then stays on its word). The phrase sheet's "Save as" caption is gone in both. The number keys follow the buttons shown.
+
+Six readers played by an agent acting only on 375 × 812 screenshots, through a phone driven over HTTP (`e2e/simulated-reader.mjs`, every touch logged per task), on the Spanish test book with "Go to the next word after marking" and "Toolbar at the bottom" on. Three personas, each once on each way: Kim (careful, new to reading apps), Lars (two years of LingQ, acts from habit), Noor (one thumb, impatient). No reader knew there were two ways. Tasks: mark the first paragraph word by word (13 words given as known, the rest new); save "junto al río"; mark "taller" known, then put it back as it was; forget the saved phrase.
+
+All six ended every task in the right state (one known word left at Learning by Lars on A, through the tap on the text, not the level row).
+
+| Touches per task | 1 Paragraph | 2 Phrase | 3 Word back | 4 Phrase forgotten |
+|---|---|---|---|---|
+| A, Unknown button: Kim, Lars, Noor | 55, 50, 41 | 6, 7, 13 | 6, 5, 6 | 4, 14, 3 |
+| B, Tap level again: Kim, Lars, Noor | 40, 43, 59 | 12, 15, 4 | 6, 5, 7 | 4, 4, 2 |
+
+The fewest touches possible are the same in both: one to put a word back once its popup is open, one to forget a phrase once its sheet is open. The counts differ by reader far more than by way.
+
+**How readers got back to unknown.**
+
+| | Word (task 3) | Phrase (task 4) |
+|---|---|---|
+| A | Unknown in the popup, all three. None had to guess. | Unknown in the sheet, all three. Lars first looked for "Remove" in the ⋯ menu (14 touches, two stray taps on the page); "using the same Unknown button to remove a phrase surprised me". Kim: "I did not know in advance that Unknown on a phrase would delete it; 'Phrase forgotten' explained it afterwards". |
+| B | Kim and Lars tapped the pressed Known again, both by guessing ("nothing says that tapping a selected button turns it off"; "there is no New or Reset button, so I guessed"). Noor never opened a word's popup and cycled the word on the page back to new with taps. | All three tapped the pressed Learning again, by guessing, and it worked first time. Noor: "clearer than the word case". |
+
+Sureness that it had worked, as the readers put it: A 90 % for the word, 95 % for the phrase (Kim); B 85 % and 90 % (Lars). Every reader on both ways checked the counts in the bottom bar and the word's underline, and for phrases the "Phrase forgotten" line.
+
+**Seen with A only.** Unknown moves on to the next word when "Go to the next word after marking" is on, as any level does: after putting "taller" back, Kim and Lars were taken on to "donde" and Lars worried that "donde" had been changed. With B a clear stays on the word.
+
+**Seen with both, not about the level row** (for other items of the plan):
+
+- 6 of 6 marked words by tapping them on the page before finding the popup; the tap's cycle (new, learning, known, new) has no label, and known words took two taps with the first one saving the word as Learning. Three readers overshot or missed and went round again.
+- 6 of 6 first tried hold-then-slide for a phrase; it does nothing. All found the plain slide by trying.
+- The popup skipping known words in Word by word put three readers out of step: "tenía" was marked Known by mistake twice (Lars on B, Noor on A), "amarillas" was left unmarked.
+- Previous skips known words, so going back to a word just marked Known by mistake does not reach it (Kim on A and on B); both closed the popup and held the word instead.
+
+**Reading.** Both ways work and cost the same. A is self-explaining: nobody had to guess where unknown was. B was guessed correctly by every reader who used the row, but every one of them said they guessed. A's one real cost is the phrase: "Unknown" does not read as "remove" until the sheet says "Phrase forgotten". Six simulated readers are a small sample, and the simulation cannot judge feel or how the row looks; the owner tries both on the phone.

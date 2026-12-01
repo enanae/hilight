@@ -1124,7 +1124,8 @@ function WordControls({ word, entry }: { word: string; entry: DictionaryEntry | 
           label="Word status"
           keys
           current={vocabulary.level(language.value, word)}
-          onChoose={(level) => markWith(level, moveAfterMark.value)}
+          // A tap that clears the level is a correction: the popup stays on the word.
+          onChoose={(level, cleared) => markWith(level, moveAfterMark.value && !cleared)}
         />
       )}
       <WordMoves />
