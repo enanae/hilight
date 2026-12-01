@@ -161,7 +161,7 @@ These are the first entries for the "In the pipeline" page (H7). None of them is
 | Priority | Items | Points, roughly |
 |---|---|---|
 | Must | 26 (5 of them decisions) | about 61 |
-| Should | 20 (3 of them decisions) | about 29 |
+| Should | 21 (3 of them decisions) | about 31 |
 | Can wait | 5 | about 9 |
 
 Of the Must points, 24 are B1, the menus and panels alignment. Every other item is three points or less.
