@@ -3,7 +3,8 @@
   position: absolute;
   top: 0;
   right: 0;
-  width: 340px;
+  width: 21.25rem;
+  max-width: 100vw;
   height: 100%;
   background: var(--surface);
   border-left: 1px solid var(--border);
@@ -32,7 +33,7 @@
   justify-content: space-between;
   align-items: center;
   box-sizing: border-box;
-  height: 48px;
+  height: 3rem;
   padding: 0 var(--space-2) 0 var(--space-6);
   border-bottom: 1px solid var(--border);
   color: var(--text);
@@ -56,7 +57,7 @@
 
 /* The More button: square, like the close button beside it. */
 .vocab-more-btn {
-  min-width: 40px;
+  min-width: 2.5rem;
   padding: 0;
 }
 
@@ -66,7 +67,7 @@
 
 /* The toolbar's menu (.overflow-menu, style.css), wide enough for the Forget question on two lines. */
 .vocab-menu {
-  width: 240px;
+  width: 15rem;
 }
 
 /* Everything between the header and the footer scrolls: the filters stay at the top, the "In this book" row goes with the list. */
@@ -82,7 +83,7 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 10px var(--space-5) var(--space-4);
+  padding: 0.625rem var(--space-5) var(--space-4);
   background: var(--surface);
   border-bottom: 1px solid transparent;
   display: flex;
@@ -96,7 +97,7 @@
 
 /* Also .input-full (style.css, which loads first): these win by coming later. */
 .vocab-search {
-  padding: var(--space-3) 10px;
+  padding: var(--space-3) 0.625rem;
   margin-top: 0;
   font-size: var(--text-md);
 }
@@ -158,9 +159,15 @@
   color: var(--on-accent-fill);
   font-weight: 600;
 }
+/* Focus on the chosen chip: drawn inside it in its text colour (see .segmented in style.css). */
+.vocab-level-chips > .vocab-lvl-btn.active:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -4px;
+}
 
-@media (max-width: 600px) {
-  .vocab-level-chips > .vocab-lvl-btn {
+@media (pointer: coarse), (max-width: 600px) {
+  .vocab-level-chips > .vocab-lvl-btn,
+  .vocab-level-btns > .vocab-lvl-btn {
     min-height: var(--target-min);
   }
 }
@@ -288,7 +295,7 @@
 
 /* Empty state */
 .vb-empty {
-  padding: 32px var(--space-7);
+  padding: 2rem var(--space-7);
   text-align: center;
   color: var(--text-muted);
   font-size: var(--text-md);
@@ -367,7 +374,7 @@
   background: var(--surface-hover);
   border-radius: var(--radius);
   padding: 0 var(--space-2);
-  min-width: 16px;
+  min-width: 1rem;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -468,7 +475,7 @@
 /* The status by name, in its words' mark: a line, a tint, nothing. */
 .vb-badge {
   display: inline-block;
-  min-width: 60px;
+  min-width: 3.75rem;
   padding: 0 var(--space-1);
   font-size: var(--text-sm);
   line-height: 1.6;
@@ -483,7 +490,7 @@
 /* A row's status: the word shows it, so this is the control that changes it, small and muted. */
 .vb-badge-quiet {
   box-sizing: border-box;
-  min-width: 62px;
+  min-width: 3.875rem;
   padding: 0 var(--space-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);

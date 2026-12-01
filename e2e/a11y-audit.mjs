@@ -156,6 +156,17 @@ const LIB = String.raw`(() => {
     }
     return false;
   };
+  /** The part of an element's box that its clipping ancestors (any overflow but visible: a scroller too) leave in view. */
+  A.visibleRect = (el, r) => {
+    let { left, top, right, bottom } = r;
+    for (let e = A.parent(el); e; e = A.parent(e)) {
+      const s = getComputedStyle(e);
+      if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+      const b = e.getBoundingClientRect();
+      left = Math.max(left, b.left); top = Math.max(top, b.top); right = Math.min(right, b.right); bottom = Math.min(bottom, b.bottom);
+    }
+    return { left, top, right, bottom, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
+  };
   A.hiddenClass = (el) => !!el.closest('.visually-hidden, .sr-only');
   A.background = (el) => {
     const layers = []; let complex = false; let base = null;
@@ -361,6 +372,8 @@ const LIB = String.raw`(() => {
     return { outline, shadow: s.boxShadow === 'none' ? null : s.boxShadow, bg: s.backgroundColor, color: s.color, border: s.borderTopColor + ' ' + s.borderTopWidth, text: s.textDecorationLine, transform: s.transform };
   };
   A.ring = (el) => {
+    // A radio drawn invisible over its option (opacity 0) shows its focus on the option, its label (:has(:focus-visible)).
+    if (el && getComputedStyle(el).opacity === '0' && el.closest('label')) el = el.closest('label');
     const f = A.focusSnap(el); if (!f) return null;
     let paint = null; let width = 0; let offset = 0; let kind = '';
     if (f.outline) { paint = A.rgba(f.outline.color); width = f.outline.width; offset = f.outline.offset; kind = 'outline ' + f.outline.style; }
@@ -418,7 +431,8 @@ const LIB = String.raw`(() => {
       if (isText && (s.overflowY === 'hidden' || s.overflowY === 'clip') && el.scrollHeight > el.clientHeight + 2 && !/^(html|body)$/i.test(el.tagName)) res.clipped.push({ sel: A.selector(el), text: A.text(el), scrollH: el.scrollHeight, clientH: el.clientHeight, vertical: true });
       if ((s.overflowX === 'auto' || s.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1 && r.width > 100) res.scrollsSideways.push({ sel: A.selector(el), scrollW: el.scrollWidth, clientW: el.clientWidth });
     }
-    const ctl = A.clickables(scopes).filter((e) => A.rendered(e) && !e.closest('.visually-hidden')).map((e) => ({ e, r: e.getBoundingClientRect() })).filter((x) => x.r.width > 1 && x.r.height > 1 && x.r.right > 0 && x.r.left < innerWidth && x.r.bottom > 0 && x.r.top < innerHeight && !A.clippedAway(x.e, x.r));
+    // Each control's box as far as it is in view: a row scrolled under a pinned footer is clipped by its scroller, not under the footer.
+    const ctl = A.clickables(scopes).filter((e) => A.rendered(e) && !e.closest('.visually-hidden')).map((e) => ({ e, r: A.visibleRect(e, e.getBoundingClientRect()) })).filter((x) => x.r.width > 1 && x.r.height > 1 && x.r.right > 0 && x.r.left < innerWidth && x.r.bottom > 0 && x.r.top < innerHeight && !A.clippedAway(x.e, x.r));
     for (let i = 0; i < ctl.length; i++) for (let j = i + 1; j < ctl.length; j++) {
       const a = ctl[i], b = ctl[j]; if (a.e.contains(b.e) || b.e.contains(a.e) || (a.e.tagName === 'LABEL' && a.e.control === b.e) || (b.e.tagName === 'LABEL' && b.e.control === a.e)) continue;
       const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left); const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
@@ -444,7 +458,11 @@ const LIB = String.raw`(() => {
             const own = n.nodeType === 1 && n.matches?.('[aria-live], [role=status], [role=alert], [role=log]') ? n : (n.nodeType === 1 ? n.querySelector?.('[aria-live], [role=status], [role=alert], [role=log]') : null);
             const text = (n.textContent || '').replace(/\s+/g, ' ').trim();
             if (region && region !== n && text) A.log.push({ t: Math.round(performance.now()), kind: 'text added to existing live region', region: A.selector(region), role: region.getAttribute('role'), text: text.slice(0, 120) });
-            else if (own && text) A.log.push({ t: Math.round(performance.now()), kind: 'live region inserted with its content', region: A.selector(own), role: own.getAttribute('role'), text: text.slice(0, 120) });
+            else if (own) {
+              // Each region that came in with the added node, with its own text (a popup inserted with an empty region is not one).
+              const regions = n.matches?.('[aria-live], [role=status], [role=alert], [role=log]') ? [n] : [...n.querySelectorAll('[aria-live], [role=status], [role=alert], [role=log]')];
+              for (const r of regions) { const t = (r.textContent || '').replace(/\s+/g, ' ').trim(); if (t) A.log.push({ t: Math.round(performance.now()), kind: 'live region inserted with its content', region: A.selector(r), role: r.getAttribute('role'), text: t.slice(0, 120) }); }
+            }
           }
         } else if (m.type === 'characterData') {
           const region = inLive(m.target); const text = (m.target.textContent || '').trim();
@@ -774,7 +792,9 @@ async function main() {
       rec.leftScope = rec.stops.filter((s) => s.sel && !s.inScope).map((s) => `${s.sel} "${s.text}"`);
       rec.stopCount = rec.stops.filter((s) => s.sel).length;
       rec.noRing = rec.stops.filter((s) => s.sel && s.ring && s.ring.kind === 'none' && s.changesOnFocus === false).map((s) => `${s.sel} "${s.text}"`);
-      rec.weakRing = rec.stops.filter((s) => s.sel && s.ring && s.ring.outside != null && Math.min(s.ring.outside, s.ring.offset > 0 ? 99 : s.ring.inside) < 3).map((s) => ({ el: `${s.sel} "${s.text}"`, ring: s.ring }));
+      // A ring drawn wholly inside the element (outline-offset at or below minus its width) is seen against the element's own
+      // fill only; one drawn outside it (offset 0 or more) against what is around it; one across its edge against both.
+      rec.weakRing = rec.stops.filter((s) => s.sel && s.ring && s.ring.outside != null && Math.min(s.ring.offset <= -s.ring.width ? 99 : s.ring.outside, s.ring.offset >= 0 ? 99 : s.ring.inside) < 3).map((s) => ({ el: `${s.sel} "${s.text}"`, ring: s.ring }));
       rec.notVisibleFocus = rec.stops.filter((s) => s.sel && s.changesOnFocus === false && !(s.ring && s.ring.width > 0)).map((s) => `${s.sel} "${s.text}"`);
       rec.offscreenFocus = rec.stops.filter((s) => s.sel && !s.inView).map((s) => `${s.sel} "${s.text}"`);
       rec.intoClosedPanel = rec.stops.filter((s) => s.closedPanel).map((s) => `${s.sel} in ${s.closedPanel}`);
@@ -892,7 +912,7 @@ async function main() {
           for (const p of points.slice(1)) { await pause(page, 16); await page.mouse('mouseMoved', p.x, p.y, { button: 'left', buttons: 1 }); }
           await page.mouse('mouseReleased', c.x, c.y, { button: 'left', buttons: 0, clickCount: 1 });
         }
-        await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label')?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+        await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
         await page.waitFor(() => !/Translating/.test(window.__e2e.popup()?.textContent ?? ''), { timeout: 30_000, message: 'translation settled' }).catch(() => {});
       };
       await step('phrase-sheet', async () => {
@@ -1183,7 +1203,7 @@ async function forcedExtras(page, result, shots, size) {
     const ring = await page.evaluate(() => {
       const r = document.querySelector('.level-ring'); if (!r) return null;
       const cs = (e) => { const s = getComputedStyle(e); return { fill: s.fill, stroke: s.stroke, strokeWidth: s.strokeWidth, color: s.color, bg: s.backgroundColor, fontWeight: s.fontWeight, deco: s.textDecorationLine, outline: s.outlineStyle }; };
-      return { sectors: [...r.querySelectorAll('.level-ring-sector')].map((e) => ({ cls: e.getAttribute('class'), ...cs(e) })), labels: [...r.querySelectorAll('.level-ring-label')].map((e) => ({ cls: e.getAttribute('class'), text: e.textContent, ...cs(e) })), hole: cs(r.querySelector('.level-ring-hole')) };
+      return { sectors: [...r.querySelectorAll('.level-ring-sector')].map((e) => ({ cls: e.getAttribute('class'), ...cs(e) })), labels: [...r.querySelectorAll('.level-ring-label')].map((e) => ({ cls: e.getAttribute('class'), text: e.textContent, ...cs(e) })), solid: r.querySelector('.level-ring-solid') ? cs(r.querySelector('.level-ring-solid')) : null, edge: r.querySelector('.level-ring-forced-hover') ? cs(r.querySelector('.level-ring-forced-hover')) : null };
     });
     result.ringForced = ring;
     await page.screenshot(join(shots, 'ring.png'));

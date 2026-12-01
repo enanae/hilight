@@ -173,12 +173,16 @@ describe('the interface with the reader\'s levels', () => {
   describe('Settings → Word levels', () => {
     it('lists the levels with their names, styles and colours, as form controls with names', () => {
       render(<WordLevelSettings />);
-      const names = screen.getAllByRole<HTMLInputElement>('textbox', { name: 'Level name' });
+      const names = screen.getAllByRole<HTMLInputElement>('textbox', { name: /^Name of level \d$/ });
       expect(names.map((n) => n.value)).toEqual(['Unknown', 'Learning', 'Useful nouns', 'Known']);
       expect(screen.getByRole('radiogroup', { name: 'Style of Useful nouns' })).toBeTruthy();
-      expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Your colour #c2185b' }).checked).toBe(true);
-      // "No mark" for every level.
-      expect(screen.getAllByRole('radio', { name: /No mark/ })).toHaveLength(4);
+      expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Your colour #c2185b for Useful nouns' }).checked).toBe(true);
+      // "No mark" for every level, each named with its level.
+      expect(screen.getAllByRole('radio', { name: /No mark/ }).map((r) => r.getAttribute('aria-label'))).toEqual(['No mark for Unknown', 'No mark for Learning', 'No mark for Useful nouns', 'No mark for Known']);
+      // Each level is a group named by it, and no two controls share a name.
+      expect(screen.getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual(['Unknown', 'Learning', 'Useful nouns', 'Known']);
+      const named = [...document.querySelectorAll('input, button')].map((el) => el.getAttribute('aria-label') ?? el.textContent?.trim());
+      expect(new Set(named).size).toBe(named.length);
       // Unknown and known cannot be moved or removed.
       expect(screen.getAllByRole('button', { name: /^Remove / }).map((b) => b.getAttribute('aria-label'))).toEqual(['Remove Learning', 'Remove Useful nouns']);
       expect((screen.getByRole('button', { name: 'Move Learning up' }) as HTMLButtonElement).disabled).toBe(true);
@@ -187,11 +191,11 @@ describe('the interface with the reader\'s levels', () => {
 
     it('applies a new name, style and colour at once, and reorders', () => {
       render(<WordLevelSettings />);
-      fireEvent.input(screen.getAllByRole('textbox', { name: 'Level name' })[1]!, { target: { value: 'Verbs ' } });
+      fireEvent.input(screen.getByRole('textbox', { name: 'Name of level 2' }), { target: { value: 'Verbs ' } });
       expect(levels.value[1]!.name).toBe('Verbs');
       fireEvent.click(screen.getAllByRole('radio', { name: /Underline/ })[1]!);
       expect(levels.value[1]!.style).toBe('underline');
-      fireEvent.click(screen.getAllByRole('radio', { name: 'Teal' })[1]!);
+      fireEvent.click(screen.getByRole('radio', { name: 'Teal for Verbs' }));
       expect(levels.value[1]!.color).toBe('teal');
       fireEvent.click(screen.getByRole('button', { name: 'Move Verbs down' }));
       expect(levels.value.map((l) => l.id)).toEqual([0, 3, 1, 2]);

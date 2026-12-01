@@ -2176,3 +2176,39 @@ Text under 4.5:1: the "no mark" sample in Settings (2.4 to 3.4), the "Tinted" ca
 Reduced motion stops every animation; closed panels hold nothing focusable; dialogs keep Tab inside and return focus to their opener; menus work from the keyboard, the vocabulary panel's included; no control lacks a name except the slider; no sideways scrolling at 320 px, 200 % or 400 %; focus rings elsewhere are 5.4 to 6.1:1; Tab order follows the visual order.
 
 Not measured: a vertical Japanese book (the popup did not open in that run); real screen-reader speech.
+
+## Accessibility fixes; the level ring redrawn (2026-12-01)
+
+Built from the sixteen audit findings above, the four contrast items under a threshold, three leftovers (unsaved phrase, saved note, use record sources) and the owner's request for a softer ring with a clear middle.
+
+Checks run on the final code: type check clean; 1,417 unit tests (three time out when the Mac is under heavy load from other jobs and pass when their files run alone); browser suite 231 tests, 230 passed in one run. The one that failed, `edge-surfaces:phoneSheetAndPanel`, counted the canned 404 answers of definitions fetched ahead as console errors; it now ignores them as the other tests in that file do, and passes. No real screen reader was run: what one would say is inferred from the accessibility tree and the live regions.
+
+The audit script was corrected in five places (it measured the focus ring on a hidden radio, judged inset rings against the wrong colour, counted controls scrolled under a pinned footer as overlaps, counted a popup with an empty live region as "inserted with its text", and read a ring element that no longer exists), so some before and after counts are not like for like.
+
+| Finding | Before | After (375 px, three colour schemes) |
+|---|---|---|
+| Controls without a name | 1 (Contents slider) | 0; the slider is "Jump through book" with the entry as its value |
+| A level change is announced | nothing said | "{word}: {level}" from one page live region, for tap, button, key and ring |
+| Weak focus rings on a chosen option | 18 / 19 / 19 | 0 / 0 / 0 (lowest ring contrast measured 5.41) |
+| Repeated control names | 31 | 5 (Off/Mixed radios inside named groups; the two "Next chapter" banners) |
+| Popup reading order | Expand, Close, word | word, More, Expand, Close |
+| Live regions inserted with their text | 10 | 3 (the error alert and two lines that appear with their dialog) |
+| Translation progress | silent | said at 25, 50 and 75 %, then the result |
+| Forced colours, ring's chosen sector | blank name | HighlightText on Highlight, 19.09 |
+| Text at 200 % root size | 6 clipped, 9 overlaps | 1 clipped on purpose (chapter name), 0 overlaps; 150 % also 0 |
+| Bottom-bar names at 320 px | 6 clipped | 0 |
+| More menu and Text sheet at 320 × 200 | 2 too tall | 0 |
+| Text sheet labels at 200 % zoom | 4 off screen | 0 |
+| Landmarks on the reading page | main only, no heading | main, nav "Book", region for the counts, h1 with the book title |
+| Book language | not marked | title, chapter names, Contents entries and the popup's word carry the book's `lang` |
+| Text under 4.5 | 2 per scheme | 0 |
+| Control borders under 3 | 16 | 0 |
+| Start-screen links on a phone | 16 px tall | 47 px (Project Gutenberg), 32 px (Vocab Tracker, LingQ; 44 px would need looser line spacing) |
+
+Sizes moved from px to rem so the interface follows the browser's text size; hairlines, radii, the 44 px finger target and the ring's geometry stay in px.
+
+Leftovers: an unsaved phrase shows no level as chosen; a saved note's first three lines are in view without scrolling; the use record tells apart a level set by a tap, a popup button, a key and the ring.
+
+The level ring: no disc, rim or spokes. Paper at 0.92 opacity seen through a radial mask, clear to 40 px from the centre, full from about 53 to 97 px, gone by 110 px. The sector under the finger gets a 16 % tint and its name turns semibold; the word's current level is semibold with a dot. When the ring is moved in from a screen edge, the mask leaves the held word's box clear. Label contrast with the darkest book text behind it: 4.74 at worst (the blue "Almost there…" in light). Timings, directions and the cancel zone are unchanged. In the iPhone simulator a hold and slide set a word's level as before; the simulator cannot take a picture with a finger down, so the ring's look in iOS Safari is unconfirmed.
+
+Open, for the owner: the word marks are below 3:1 against the page in light and sepia (Unknown underline 1.85 / 2.22 / 3.19, Learning tint 1.21 / 1.30 / 2.00 in light / sepia / dark). Options: (a) a 1 px darker edge under each tint and a darker underline, (b) stronger colours everywhere, (c) a "Stronger marks" setting.

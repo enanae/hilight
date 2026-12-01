@@ -387,7 +387,7 @@ async function selectPhrase(page) {
     }
     await page.mouse('mouseReleased', c.x, c.y, { button: 'left', buttons: 0, clickCount: 1 });
   }
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label')?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
   await page.waitFor(() => {
     const p = window.__e2e.popup();
     return p && !p.querySelector('.phrase-word .hl-placeholder') && !/Translating/.test(p.textContent);
@@ -742,7 +742,7 @@ const SCENES = [
       await selectPhrase(page);
       await t.cap('', 'The phrase sheet', 'Three words selected: the phrase, its translation (the link, as no translator is there), the status buttons and one line per word.');
       await page.evaluate(() => window.__e2e.popup().querySelectorAll('.phrase-word')[1].click());
-      await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label')?.startsWith('Definition of '), { message: "a word's definition from the sheet" });
+      await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Definition of '), { message: "a word's definition from the sheet" });
       await waitForLookup(page);
       await t.cap('back', 'Opened from a phrase', 'The second word\'s definition with "Back to the phrase" above the word in the header.');
     },

@@ -2,11 +2,12 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { closeBook, reader, toggleFocusMode } from '../actions';
 import { menuOpen as menuOpenSignal } from '../light-surfaces';
 import { opening } from '../opening';
-import { focusMode, levels, modal, openPractice, panel, referenceOpen, togglePanel } from '../state';
+import { focusMode, language, levels, modal, openPractice, panel, referenceOpen, togglePanel } from '../state';
 import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '../menu-keys';
 import { levelWord, listOf } from './LevelMark';
 import { Icon } from './Icon';
 import { TextButton } from './TextSheet';
+import { keepInView } from '../fit-in-view';
 import { startWordMode } from '../word-mode';
 
 /**
@@ -19,6 +20,8 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
   const setMenuOpen = (open: boolean) => (menuOpenSignal.value = open);
   const menuWrap = useRef<HTMLDivElement>(null);
   const menuList = useRef<HTMLDivElement>(null);
+  // The menu stays on screen: it scrolls inside where the window is short (fit-in-view.ts).
+  useLayoutEffect(() => (menuOpen ? keepInView(menuList.current) : undefined), [menuOpen]);
   /** Which item takes focus when the menu opens from the keyboard (menu-keys.ts). */
   const focusOnOpen = useRef<MenuFocus | null>(null);
   useLayoutEffect(() => {
@@ -63,14 +66,15 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
   };
 
   return (
-    <div class="reader-toolbar">
+    <nav class="reader-toolbar" aria-label="Book">
       <div class="toolbar-group toolbar-nav">
         <button type="button" id="btn-toc" class="toolbar-btn" title="Contents (T)" aria-label="Contents" aria-expanded={panel.value === 'toc'} aria-controls="toc-panel" onClick={() => togglePanel('toc')}>
           <Icon name="contents" /><span class="btn-label">Contents</span>
         </button>
       </div>
       {/* In the middle column of the toolbar's grid (style.css), centred over the text, not between the button groups. */}
-      <span id="book-title" class="book-title" title={reader.book.value?.title ?? opening.value?.title ?? undefined}>
+      {/* The book's own text: read in its language, and run right to left where it is written so. */}
+      <span id="book-title" class="book-title" lang={language.value} dir="auto" title={reader.book.value?.title ?? opening.value?.title ?? undefined}>
         {/* While the last book is restored, its title is known before the book is read. */}
         {reader.book.value?.title ?? opening.value?.title}
       </span>
@@ -168,6 +172,6 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
         </div>
       </div>
       </div>
-    </div>
+    </nav>
   );
 }

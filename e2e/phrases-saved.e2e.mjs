@@ -34,7 +34,7 @@ async function selectThree(page) {
   }
   await sleep(16);
   await page.touch('touchEnd', []);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
 }
 
 // The name without its key chip.
@@ -69,7 +69,8 @@ export async function phoneSavedPhraseSurvivesReloadAndOpensFromThePanel(ctx) {
   const before = await page.counts();
   await selectThree(page);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.status-choice'), { message: 'the status control' });
-  assert.match(await current(page), /Unknown/, 'a new phrase shows Unknown');
+  // Not saved yet: no level shows as chosen ("Save as" above the levels says what a choice does).
+  assert.equal(await current(page), null, 'a new phrase shows no level as chosen');
   await choose(page, 'Learning');
   await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.status-choice .current')?.textContent ?? ''), { message: 'Learning marked as current' });
   if (SHOTS) await page.screenshot(`${SHOTS}/sheet-status.png`);
@@ -91,7 +92,7 @@ export async function phoneSavedPhraseSurvivesReloadAndOpensFromThePanel(ctx) {
   // A tap opens the sheet, with its status.
   const rect = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-phrase-row')));
   await page.click(rect.x, rect.y);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: Marta vivía en', { message: 'the saved phrase sheet' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the saved phrase sheet' });
   assert.match(await current(page), /Learning/);
 }
 
@@ -101,7 +102,8 @@ export async function phoneUndoTakesTheSavedPhraseBack(ctx) {
   await choose(page, 'Learning');
   const undo = await page.waitFor(() => { const b = [...window.__e2e.popup().querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo'); return b ? window.__e2e.rect(b) : null; }, { message: 'the Undo button in the sheet' });
   await page.click(undo.x, undo.y);
-  await page.waitFor(() => /Unknown/.test(window.__e2e.popup()?.querySelector('.status-choice .current')?.textContent ?? ''), { message: 'the status taken back' });
+  // Taken back, the phrase is not saved: no level shows as chosen, and "Save as" is back.
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.status-choice') && !window.__e2e.popup().querySelector('.status-choice .current') && window.__e2e.popup().querySelector('.phrase-save-caption'), { message: 'the status taken back' });
   await openPhrases(page);
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-empty')?.textContent.includes('No phrases saved'), { message: 'no phrases listed' });
   assert.deepEqual(await rows(page), []);

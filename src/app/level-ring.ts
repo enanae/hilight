@@ -19,15 +19,17 @@ export interface OpenRing {
   hover: number | null;
   /** How many sectors: the number of levels when it opened. */
   count: number;
+  /** The held word's box on screen, which the ring leaves in view (LevelRing.tsx). */
+  word?: RingBox;
 }
 
 /** The ring on screen, or null. */
 export const levelRing = signal<OpenRing | null>(null);
 
 /** Open the ring for a finger that came down at (x, y), inside `area` (the reading area between the bars). */
-export function showRing(x: number, y: number, area: RingBox, current: number, count: number): void {
+export function showRing(x: number, y: number, area: RingBox, current: number, count: number, word?: RingBox): void {
   const centre = placeRing(x, y, area);
-  levelRing.value = { start: { x, y }, centre: { x: centre.x, y: centre.y }, current, hover: null, count };
+  levelRing.value = { start: { x, y }, centre: { x: centre.x, y: centre.y }, current, hover: null, count, ...(word && { word }) };
 }
 
 /** The finger moved to (x, y): the sector under it is the one shown as chosen. */

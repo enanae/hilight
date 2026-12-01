@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { useFocusReturn } from '../focus';
-import { panel } from '../state';
+import { language, panel } from '../state';
 import type { Book, TocItem } from '../../types';
 import { Icon } from './Icon';
 
@@ -80,15 +80,15 @@ export function TocPanel() {
       </div>
       {book && (
         <div class="toc-book">
-          <div class="toc-book-title" dir="auto" title={book.title}>
+          <div class="toc-book-title" lang={language.value} dir="auto" title={book.title}>
             {book.title}
           </div>
-          {book.author && <div class="toc-book-author" dir="auto">{book.author}</div>}
+          {book.author && <div class="toc-book-author" lang={language.value} dir="auto">{book.author}</div>}
         </div>
       )}
       {book && <SectionSlider book={book} />}
       {/* The entries are the book's text: lang sets their typeface (see .book-lang in style.css). */}
-      <ul ref={list} class={nested ? 'toc-list book-lang nested' : 'toc-list book-lang'} lang={book?.language ?? undefined}>
+      <ul ref={list} class={nested ? 'toc-list book-lang nested' : 'toc-list book-lang'} lang={book?.language ?? language.value}>
         <TocEntries
           items={toc}
           path=""
@@ -132,17 +132,23 @@ function SectionSlider({ book }: { book: Book }) {
   const entryPath = pathTo(book.toc, shown - 1, null);
   const entryLabel = entryPath && entryAt(book.toc, entryPath)?.label.trim();
 
+  // What the slider says as its value: the entry it points at (when the book's contents name one), then the file.
+  const valueText = `${entryLabel ? `${entryLabel}, ` : ''}file ${shown} of ${book.sectionCount}`;
+
   return (
-    <label class="toc-slider">
+    // Not a <label>: the <output> inside would be the element it labels, and the slider would have no name.
+    <div class="toc-slider">
       {/* The label is the interface's, left to right; the slider itself follows the panel's direction. */}
       <span class="toc-slider-label" dir="ltr">
-        Jump through book
-        <output>
+        <span id="toc-slider-name">Jump through book</span>
+        <output aria-hidden="true">
           File {shown} of {book.sectionCount}
         </output>
       </span>
       <input
         type="range"
+        aria-labelledby="toc-slider-name"
+        aria-valuetext={valueText}
         min={1}
         max={book.sectionCount}
         step={1}
@@ -156,11 +162,12 @@ function SectionSlider({ book }: { book: Book }) {
         }}
       />
       {entryLabel && (
-        <span class="toc-slider-entry" dir="auto">
+        // The entry is the book's text, read in its language; the slider's value text says it too.
+        <span class="toc-slider-entry" lang={language.value} dir="auto" aria-hidden="true">
           {entryLabel}
         </span>
       )}
-    </label>
+    </div>
   );
 }
 

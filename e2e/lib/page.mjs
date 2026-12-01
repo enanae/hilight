@@ -62,6 +62,15 @@ const PAGE_HELPERS = `(() => {
       return buttons.find((b) => label(b) === name) ?? (partial ? buttons.find((b) => label(b).includes(name)) : null) ?? null;
     },
     popup: () => document.querySelector('.hl-popup[role="dialog"]'),
+    /** A dialog's accessible name as a screen reader gets it: the text of the elements its aria-labelledby names, else its aria-label. */
+    labelOf: (el) => {
+      if (!el) return null;
+      const ids = el.getAttribute('aria-labelledby');
+      if (!ids) return el.getAttribute('aria-label');
+      return ids.split(/\\s+/).map((id) => document.getElementById(id)?.textContent ?? '').join(' ').replace(/\\s+/g, ' ').trim();
+    },
+    /** The popup's name ("Definition of casa", "Phrase: el gato"), or null with no popup. */
+    popupLabel: () => h.labelOf(document.querySelector('.hl-popup[role="dialog"]')),
     /** A section or a book is loading, or the shown section's words are still being marked. */
     busy: () => document.querySelector('[data-hl-busy]') !== null,
   };

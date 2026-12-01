@@ -18,6 +18,7 @@ import { closePopup, firstPiece, openSentence, shownPhrase } from '../phrases/se
 import { chunkWordsAround } from '../phrases/chunks';
 import { blockOf, textRuns } from '../text/blocks';
 import type { Level } from '../types';
+import { movedBy, setLevelBy, type LevelSource } from './level-source';
 import { defineWord, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
 import { addName, removeName, storedName } from './corrections';
 import { sentenceAround } from './sentence';
@@ -155,6 +156,7 @@ function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onS
   const around = definition.value ? chunkWordsAround(from) : null;
   while (found && around?.words.includes(firstPiece(found.span))) found = find(found.span);
   if (found) {
+    movedBy('step');
     open(found.span, found.onScreen);
     return;
   }
@@ -179,6 +181,7 @@ async function cross(from: HTMLElement, dir: 1 | -1): Promise<void> {
   const box = scrollerOf(found.span)?.getBoundingClientRect();
   const rect = found.span.getBoundingClientRect();
   const visible = !box || (rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right);
+  movedBy('step');
   open(found.span, visible);
 }
 
@@ -190,7 +193,7 @@ async function cross(from: HTMLElement, dir: 1 | -1): Promise<void> {
  */
 export function markFocused(place: number, move = false): void {
   const level = levels.value[place - 1];
-  if (level) markWith(level.id, move || moveAfterMark.value);
+  if (level) markWith(level.id, move || moveAfterMark.value, 'key');
 }
 
 /** Give the focused word the level given last again, and move on. */
@@ -199,15 +202,15 @@ export function repeatLastLevel(): void {
     stepWord(1);
     return;
   }
-  markWith(lastLevel, true);
+  markWith(lastLevel, true, 'key');
 }
 
-/** Set the focused word's level (also the popup's level buttons); `move`: then the next word. */
-export function markWith(level: Level, move: boolean): void {
+/** Set the focused word's level (also the popup's level buttons); `move`: then the next word; `source`: a popup button or a key (level-source.ts). */
+export function markWith(level: Level, move: boolean, source: LevelSource): void {
   const word = focusedWord();
   if (!word || !isVocabularySpan(word)) return;
   lastLevel = level;
-  const stored = reader.setLevel(word, level);
+  const stored = setLevelBy(source, word, () => reader.setLevel(word, level));
   // The step waits for the level, so that a later copy of the same word, now known, is passed over.
   if (move) void stored.then(() => stepWord(1));
 }

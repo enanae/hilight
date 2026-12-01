@@ -5,6 +5,7 @@
  * shows in the other.
  */
 import { useId, useLayoutEffect, useRef } from 'preact/hooks';
+import { LiveRegion } from './LiveRegion';
 import { createSectionView, type SectionView } from '../../reader/section-view';
 import { FONT_SIZE, LINE_SPACINGS, fontSample, fontSize, language, lineSpacing, type LineSpacing } from '../state';
 import { SegmentedChoice } from './ThemeChoice';
@@ -18,6 +19,14 @@ const LINE_SPACING_OPTIONS: { value: LineSpacing; label: string }[] = [
 /** Tight, Normal, Loose. */
 export function LineSpacingChoice({ stacked = false }: { stacked?: boolean }) {
   return <SegmentedChoice label="Line spacing" options={LINE_SPACING_OPTIONS} value={lineSpacing.value} onChange={(v) => (lineSpacing.value = v)} stacked={stacked} />;
+}
+
+/** Says `text` through a live region when it changes, not when first drawn. */
+function SaidOnChange({ text }: { text: string }) {
+  const first = useRef(text);
+  const changed = useRef(false);
+  if (text !== first.current) changed.current = true;
+  return <LiveRegion text={changed.current ? text : null} />;
 }
 
 /** "A−", the size, "A+", and, with `preview`, under them a sample sentence set as the book is. */
@@ -35,9 +44,11 @@ export function TextSize({ preview = true }: { preview?: boolean }) {
         <button type="button" class="btn-secondary" aria-label="Smaller text" disabled={size <= FONT_SIZE.min} onClick={() => step(-1)}>
           A−
         </button>
-        <output class="settings-stepper-value" aria-live="polite" aria-label={`Text size ${size}`}>
+        <output class="settings-stepper-value" aria-label={`Text size ${size}`}>
           {size}
         </output>
+        {/* A change is said from a region there before it; opening the sheet says nothing extra. */}
+        <SaidOnChange text={`Text size ${size}`} />
         <button type="button" class="btn-secondary settings-stepper-larger" aria-label="Larger text" disabled={size >= FONT_SIZE.max} onClick={() => step(1)}>
           A+
         </button>

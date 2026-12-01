@@ -23,15 +23,18 @@ import { Icon } from './Icon';
 import { FixView, NameLink, nameLabel, offersNameOnMiss } from './WordFix';
 import { PopupMenu, type PopupMenuItem } from './PopupMenu';
 import { StateLine } from './StateLine';
+import { LiveRegion } from './LiveRegion';
+import { sheetSaid } from '../announce';
+import { POPUP_KIND_ID, POPUP_NAME_ID } from './popup-ids';
 import { StatusChoice } from './StatusChoice';
-import { PhraseBack, PhraseSheet, phraseNote } from './PhraseSheet';
+import { limitText, PhraseBack, PhraseSheet, phraseNote } from './PhraseSheet';
 import { NoteEditor, NoteShown } from './NoteField';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { LikePhrase } from './LikePhrase';
 import { partialAround } from '../../phrases/chunks';
 import { chunksDrawn } from '../../phrases/recognise';
-import { closePopup, phraseRect, shownPhrase } from '../../phrases/selection';
+import { closePopup, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 
 /** The space between the popup and the word, the bars and the screen's edges. */
 const GAP = 8;
@@ -63,6 +66,14 @@ const CARD_LEAST_WIDTH = 240;
 const LEAST_BODY_LINES = 3;
 /** A phone's sheet grows beyond its usual share for the parts that do not scroll and three lines of body, up to this share of the visible height. */
 const SHEET_GROW_SHARE = 0.7;
+/** With the browser's text enlarged (the root font above 20 px), the controls alone take most of a phone's height: the sheet may grow to this share. */
+const SHEET_GROW_SHARE_LARGE_TEXT = 0.9;
+
+/** The share of the visible height the sheet may grow to (SHEET_GROW_SHARE, more with large text). */
+function growShare(): number {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return root > 20 ? SHEET_GROW_SHARE_LARGE_TEXT : SHEET_GROW_SHARE;
+}
 /**
  * The room a word's sheet keeps for its body at the default height, whatever the body holds: the three lines
  * of the placeholder, which a short definition fills. The header and the level row then stay where they are
@@ -231,6 +242,35 @@ function leastBody(inner: HTMLElement): number {
   return Math.ceil(LEAST_BODY_LINES * line + (parseFloat(style.paddingBottom) || 0) + 2);
 }
 
+/** Lines of a saved note shown at the sheet's default height. */
+const NOTE_LINES = 3;
+
+/**
+ * The room a saved note's first NOTE_LINES lines take in the body (its label and the lines, with the note's margin):
+ * `need`, and `bottom`, the lower edge of those lines from the top of the body's content.
+ * Null without a note.
+ */
+function noteRoom(inner: HTMLElement): { need: number; bottom: number } | null {
+  const text = inner.querySelector<HTMLElement>('.hl-note-text');
+  const note = text?.closest<HTMLElement>('.hl-note');
+  if (!text || !note) return null;
+  const style = getComputedStyle(text);
+  const line = parseFloat(style.lineHeight) || 1.45 * (parseFloat(style.fontSize) || 16);
+  const box = text.getBoundingClientRect();
+  const shown = Math.min(box.height, NOTE_LINES * line);
+  const own = getComputedStyle(inner);
+  const top = inner.getBoundingClientRect().top + (parseFloat(own.borderTopWidth) || 0) + (parseFloat(own.paddingTop) || 0);
+  const need = box.top - note.getBoundingClientRect().top + shown + (parseFloat(getComputedStyle(note).marginTop) || 0);
+  const bottom = box.top + shown - top + inner.scrollTop;
+  return { need: Math.ceil(need), bottom: Math.ceil(bottom) };
+}
+
+/** SHEET_BODY at the browser's text size: the room grows with the root font (16 px by default). */
+function sheetBody(): number {
+  const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return Math.round((SHEET_BODY * root) / 16);
+}
+
 /** Marks a part of the sheet's body that is shown whole at the default height (see wholeHeight). */
 export const SHEET_WHOLE_ATTRIBUTE = 'data-sheet-whole';
 
@@ -350,7 +390,7 @@ export function DefinitionPopup() {
     if (sheet) {
       const placed = placeSheet(room, area, ownScroll.current ? null : word, surface.vertical);
       // The sheet grows beyond its usual height for the parts that do not scroll and three lines of the body, up to SHEET_GROW_SHARE.
-      const grow = Math.min(least, SHEET_GROW_SHARE * (area.bottom - area.top), room.bottom - room.top - GAP);
+      const grow = Math.min(least, growShare() * (area.bottom - area.top), room.bottom - room.top - GAP);
       let maxHeight = 'top' in placed ? placed.maxHeight : Math.max(placed.maxHeight, grow);
       // A part of the body that must be whole at the default height (the phrase sheet's download question, with its
       // buttons): the sheet grows down to its lower edge, up to the room there is.
@@ -362,7 +402,16 @@ export function DefinitionPopup() {
       // shrink either (a name has no level row): what is under the finger stays there from word to word.
       const head = el.querySelector<HTMLElement>(':scope > .hl-popup-head');
       const headExtra = head ? Math.max(0, head.getBoundingClientRect().height - (parseFloat(getComputedStyle(head).minHeight) || 0)) : 0;
-      const rest = popup ? Math.min(maxHeight, Math.max(restFloor.current, fixed - stateHeight(el) - headExtra + SHEET_BODY, least)) : undefined;
+      let usual = fixed - stateHeight(el) - headExtra + sheetBody();
+      // A saved note: the sheet grows by what the note's first NOTE_LINES lines need, so that its text shows without
+      // scrolling under a usual entry (within SHEET_GROW_SHARE; a longer note shows those lines, then the fade).
+      const note = popup ? noteRoom(inner) : null;
+      if (note) {
+        const grown = Math.min(usual + note.need, fixed + note.bottom, growShare() * (area.bottom - area.top), room.bottom - room.top - GAP);
+        usual = Math.max(usual, grown);
+        maxHeight = Math.max(maxHeight, grown);
+      }
+      const rest = popup ? Math.min(maxHeight, Math.max(restFloor.current, usual, least)) : undefined;
       if (rest !== undefined) restFloor.current = rest;
       setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large: largeSheetHeight(room, area, maxHeight), ...(rest !== undefined && { rest }) });
     } else {
@@ -379,7 +428,7 @@ export function DefinitionPopup() {
     const area = visibleArea();
     const room = roomBetweenBars(area);
     // The sheet's height as last drawn, when it is taller than its usual share (it grows for its controls).
-    const sheetTop = room.bottom - Math.max(placeSheet(room, area).maxHeight, Math.min(shownHeight.current, SHEET_GROW_SHARE * (area.bottom - area.top)));
+    const sheetTop = room.bottom - Math.max(placeSheet(room, area).maxHeight, Math.min(shownHeight.current, growShare() * (area.bottom - area.top)));
     if (word.top >= room.top && word.bottom + GAP <= sheetTop) return;
     // The word's middle to the middle of the part above the sheet, as far as the scroller goes.
     const wanted = (word.top + word.bottom) / 2 - (room.top + sheetTop) / 2;
@@ -769,20 +818,10 @@ export function DefinitionPopup() {
         ...sheetStyle(placement, sheetHeight, pose),
       };
 
-  return (
-    <div
-      ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting'].filter(Boolean).join(' ')}
-      role="dialog"
-      tabIndex={-1}
-      aria-label={popup ? `Definition of ${popup.printed ?? popup.word}` : `Phrase: ${phrase?.text ?? ''}`}
-      style={style}
-      onPointerDown={onPointerDown}
-      onClickCapture={onClickCapture}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerEnd}
-      onPointerCancel={onPointerEnd}
-    >
+  // The handle and the close button sit in the corner (style.css places them); in the accessibility tree and
+  // the Tab order they follow the header, so that the word or the phrase is the first thing read.
+  const corner = (
+    <>
       {placement?.sheet && placement.large !== undefined && (
         // A tap, Enter or Space switches between the two heights; the arrow keys choose one.
         <button
@@ -806,8 +845,31 @@ export function DefinitionPopup() {
       <button type="button" class="hl-popup-icon hl-popup-close" aria-label={popup ? 'Close definition' : 'Close phrase'} onClick={close}>
         <Icon name="close" />
       </button>
+    </>
+  );
+  // The dialog is named by the word or the phrase as shown (in the book's language), after a fixed part in English.
+  const named = !(popup && fixing);
+  return (
+    <div
+      ref={element}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting'].filter(Boolean).join(' ')}
+      role="dialog"
+      tabIndex={-1}
+      aria-labelledby={named ? `${POPUP_KIND_ID} ${POPUP_NAME_ID}` : undefined}
+      aria-label={named ? undefined : `Definition of ${popup?.printed ?? popup?.word ?? ''}`}
+      style={style}
+      onPointerDown={onPointerDown}
+      onClickCapture={onClickCapture}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
+    >
+      <span id={POPUP_KIND_ID} hidden>
+        {popup ? 'Definition of' : 'Phrase:'}
+      </span>
       {noting ? (
         <NoteView
+          corner={corner}
           title={popup ? (popup.printed ?? popup.context?.printed.trim() ?? popup.word) : (phrase?.saved?.text ?? phrase?.text ?? '')}
           note={popup ? wordNote(popup.word) : phrase ? phraseNote(phrase) : null}
           bodyRef={body}
@@ -818,6 +880,7 @@ export function DefinitionPopup() {
         />
       ) : !popup ? (
         <PhraseSheet
+          corner={corner}
           phrase={phrase!}
           onResize={settle}
           bodyRef={body}
@@ -846,6 +909,7 @@ export function DefinitionPopup() {
               </>
             )}
           </div>
+          {corner}
           <div ref={body} class="hl-popup-body">
             {fixing ? (
               <FixView popup={popup} />
@@ -901,14 +965,26 @@ export function DefinitionPopup() {
             )}
           </div>
           {!fixing && <WordControls word={popup.word} entry={result?.ok ? result.entry : null} />}
-          {/* Says when the lookup has finished; empty while it runs, so that opening says nothing extra. */}
-          <div class="visually-hidden" aria-live="polite">
-            {wordModeNote.value ? stepText(wordModeNote.value) : popupUndo.value ? popupUndo.value.message : result ? lookupOutcome(result) : slow ? SLOW_MESSAGE : null}
-          </div>
         </>
       )}
+      {/* The sheet's own live region, there while the sheet is: the state line, and for a word when its lookup has
+          finished (empty while it runs, so that opening says nothing extra); for a phrase, its translation's progress. */}
+      <LiveRegion text={noting ? null : popup ? wordSaid(result, slow) : phraseSaid(phrase!)} />
     </div>
   );
+}
+
+/** What a word's sheet says: the step at a chapter's edge, the undo offer, else how the lookup ended. */
+function wordSaid(result: LookupResult | null, slow: boolean): string | null {
+  const offer = popupUndo.value;
+  return wordModeNote.value ? stepText(wordModeNote.value) : offer && !offer.quiet ? offer.message : result ? lookupOutcome(result) : slow ? SLOW_MESSAGE : null;
+}
+
+/** What a phrase's sheet says: the step at a chapter's edge, the undo offer (unless the level it follows was said already), the translation's progress, why the phrase was cut short. */
+function phraseSaid(phrase: Phrase): string | null {
+  const offer = popupUndo.value;
+  const step = !phrase.saved && wordModeNote.value ? stepText(wordModeNote.value) : null;
+  return step ?? (offer && !offer.quiet ? offer.message : null) ?? (sheetSaid.value || null) ?? (phrase.limit ? limitText(phrase.limit) : null);
 }
 
 /**
@@ -972,6 +1048,7 @@ function wordNote(word: string): { text: string | null; save(text: string): void
  * (NoteEditor). Back and Cancel throw the draft away; Save keeps it.
  */
 function NoteView({
+  corner,
   title,
   note,
   bodyRef,
@@ -980,6 +1057,7 @@ function NoteView({
   onBack,
   onDone,
 }: {
+  corner: ComponentChildren;
   title: string;
   note: { text: string | null; save(text: string): void } | null;
   bodyRef: Ref<HTMLDivElement>;
@@ -994,10 +1072,11 @@ function NoteView({
         <button type="button" class="hl-popup-icon hl-popup-back" aria-label="Back" title="Back" onClick={onBack}>
           <Icon name="chevron-left" />
         </button>
-        <div class="hl-popup-title hl-note-title" lang={language.value} dir="auto">
+        <div id={POPUP_NAME_ID} class="hl-popup-title hl-note-title" lang={language.value} dir="auto">
           {title}
         </div>
       </div>
+      {corner}
       <div ref={bodyRef} class="hl-popup-body">
         {note && <NoteEditor text={note.text} onSave={note.save} onDone={onDone} onResize={onResize} discard={discard} />}
       </div>
@@ -1124,7 +1203,7 @@ function WordControls({ word, entry }: { word: string; entry: DictionaryEntry | 
           label="Word status"
           keys
           current={vocabulary.level(language.value, word)}
-          onChoose={(level) => markWith(level, moveAfterMark.value)}
+          onChoose={(level) => markWith(level, moveAfterMark.value, 'button')}
         />
       )}
       <WordMoves />
@@ -1233,7 +1312,7 @@ function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: s
     // The word is in the book's language, so a screen reader reads it with that voice.
     // Aligned and run by the word's language (right to left for Arabic).
     <div class="hl-popup-word" lang={language.value} dir="auto">
-      {shown}
+      <span id={POPUP_NAME_ID}>{shown}</span>
       {phonetic && popup.printed === undefined && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
       {popup.lookup && popup.lookup !== shown && <> ({popup.lookup})</>}
       {popup.reading && <> <span class="hl-popup-phonetic">· {popup.reading}</span></>}

@@ -41,7 +41,7 @@ async function lookUp(page, text, { close = true, nth = 0 } = {}) {
   const rect = await page.wordRect(text, nth, { scroll: true });
   assert.ok(rect, `"${text}" is on the page`);
   await page.longPress(rect.x, rect.y);
-  await page.waitFor((t) => window.__e2e.popup()?.getAttribute('aria-label') === `Definition of ${t}`, { message: `the definition of ${text}` }, text);
+  await page.waitFor((t) => window.__e2e.popupLabel() === `Definition of ${t}`, { message: `the definition of ${text}` }, text);
   await page.waitFor(() => !window.__e2e.popup()?.querySelector('.hl-placeholder'), { message: 'the entry shown' });
   if (close) {
     await page.key('Escape');

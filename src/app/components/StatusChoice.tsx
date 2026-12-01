@@ -26,14 +26,16 @@ export function StatusChoice(props: {
   class: string;
   buttonClass?: string;
   label?: string;
+  /** The id of an element that describes the group ("Save as"). */
+  describedBy?: string;
   title?(option: StatusOption): string;
   keys?: boolean;
 }) {
-  const { onChoose, buttonClass, label, title, keys } = props;
+  const { onChoose, buttonClass, label, describedBy, title, keys } = props;
   const config = levels.value;
   const current = props.current === null ? null : displayLevel(config, props.current);
   return (
-    <div class={`status-choice status-choice-${config.length} ${props.class}`} role={label ? 'group' : undefined} aria-label={label}>
+    <div class={`status-choice status-choice-${config.length} ${props.class}`} role={label ? 'group' : undefined} aria-label={label} aria-describedby={describedBy}>
       {config.map((level, i) => (
         <button
           key={level.id}

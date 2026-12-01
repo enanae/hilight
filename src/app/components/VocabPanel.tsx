@@ -1,4 +1,5 @@
 /** The slide-in vocabulary panel: saved words or every word of the open book with its count, grouped by dictionary form. */
+import { LiveRegion } from './LiveRegion';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fetchLemmas } from '../../dictionary/lookup';
@@ -753,9 +754,11 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
           <Icon name="import" /> Import
         </button>
         <div ref={forgetRow} class="vocab-forget">
+          {/* The question is said from a region that is there before it. */}
+          <LiveRegion text={props.confirming ? `Set all ${words} back to unknown?` : null} />
           {props.confirming ? (
             <>
-              <span class="vocab-forget-question" role="status">
+              <span class="vocab-forget-question">
                 Set all {words} back to unknown?
               </span>
               <span class="vocab-forget-answers">
@@ -807,15 +810,17 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
  */
 function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
   const search = nameSearchOf(book, lang);
-  const live = (text: string) => (
-    <span class="vocab-names-status" role="status">
-      {text}
-    </span>
+  // Shown as it runs; said (from a region there from the start of the search) when it starts and when it ends.
+  const live = (text: string, said: string) => (
+    <>
+      <span class="vocab-names-status">{text}</span>
+      <LiveRegion text={said} />
+    </>
   );
-  if (search.kind === 'running') return live(`Scanning the book for names… ${Math.round(search.progress * 100)}%`);
+  if (search.kind === 'running') return live(`Scanning the book for names… ${Math.round(search.progress * 100)}%`, 'Scanning the book for names…');
   if (search.kind === 'done') {
     const n = search.names.length;
-    if (n === 0) return live('No likely names found.');
+    if (n === 0) return live('No likely names found.', 'No likely names found.');
     // Placeholder text, for the writer's review.
     return (
       <button type="button" class="vb-show-more vocab-find-names-btn" title="Confirm or dismiss each name in Settings → Word corrections" onClick={openCorrectionSettings}>

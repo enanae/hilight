@@ -489,5 +489,5 @@ export async function phoneSheetAndPanel(ctx) {
   await page.waitFor(() => window.__e2e.popup()?.classList.contains('hl-popup-sheet'), { message: 'sheet' });
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'sheet closed by Escape' });
-  assert.deepEqual(page.errors, []);
+  assert.deepEqual(page.errors.filter((e) => !e.includes('Failed to load resource')), [], 'no console error (the canned 404s of unknown words are not errors)');
 }

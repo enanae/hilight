@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { actionToast, dismissToast, holdToast, releaseToast, showError, toasts } from '../state';
 import type { ActionToast, Toast } from '../state';
 import { Icon } from './Icon';
+import { LiveRegion } from './LiveRegion';
+import { pageSaid, say } from '../announce';
 
 function undo(toast: Toast): void {
   dismissToast(toast);
@@ -96,47 +98,69 @@ export function Toasts() {
     return () => window.removeEventListener('resize', place);
   });
 
+  // Notices, undo offers and messages with a button are said through the page's live region, which is there
+  // from the start (a region inserted together with its text is often not heard). Errors are alerts of their own.
+  useEffect(() => {
+    for (const toast of toasts.value) {
+      if (toast.kind === 'error' || said.has(toast)) continue;
+      said.add(toast);
+      say(toast.message);
+    }
+  }, [toasts.value]);
+  useEffect(() => {
+    if (action && !said.has(action)) {
+      said.add(action);
+      say(action.message);
+    }
+  }, [action]);
+
   return (
-    <div ref={area} class="toast-area">
-      {toasts.value.map((toast) =>
-        toast.kind === 'error' ? (
-          <div key={toast} class="error-toast" role="alert">
-            <Icon name="alert" class="toast-icon" />
-            <span class="toast-message">{toast.message}</span>
-          </div>
-        ) : toast.kind === 'notice' ? (
-          <div key={toast} class="notice-toast" role="status">
-            <span class="toast-message">{toast.message}</span>
-          </div>
-        ) : (
-          // The message alone is announced, without the names of the buttons beside it.
-          <div key={toast} class="undo-toast" {...holdWhileUsed(toast)}>
-            <span class="toast-message" role="status" title={toast.message}>
-              {toast.message}
+    <>
+      <LiveRegion id="live-region" text={pageSaid.value} />
+      <div ref={area} class="toast-area">
+        {toasts.value.map((toast) =>
+          toast.kind === 'error' ? (
+            <div key={toast} class="error-toast" role="alert">
+              <Icon name="alert" class="toast-icon" />
+              <span class="toast-message">{toast.message}</span>
+            </div>
+          ) : toast.kind === 'notice' ? (
+            <div key={toast} class="notice-toast">
+              <span class="toast-message">{toast.message}</span>
+            </div>
+          ) : (
+            // The message alone is said (by the page's live region), without the names of the buttons beside it.
+            <div key={toast} class="undo-toast" {...holdWhileUsed(toast)}>
+              <span class="toast-message" title={toast.message}>
+                {toast.message}
+              </span>
+              <button type="button" class="undo-btn" onClick={() => undo(toast)}>
+                Undo
+              </button>
+              <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => dismissToast(toast)}>
+                <Icon name="close" />
+              </button>
+            </div>
+          ),
+        )}
+        {action && (
+          // Styled as the undo toast: a message, a button and a close button.
+          <div class="undo-toast action-toast">
+            <span class="toast-message" title={action.message}>
+              {action.message}
             </span>
-            <button type="button" class="undo-btn" onClick={() => undo(toast)}>
-              Undo
+            <button type="button" class="undo-btn" onClick={() => act(action)}>
+              {action.label}
             </button>
-            <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => dismissToast(toast)}>
+            <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => (actionToast.value = null)}>
               <Icon name="close" />
             </button>
           </div>
-        ),
-      )}
-      {action && (
-        // Styled as the undo toast: a message, a button and a close button.
-        <div class="undo-toast action-toast">
-          <span class="toast-message" role="status" title={action.message}>
-            {action.message}
-          </span>
-          <button type="button" class="undo-btn" onClick={() => act(action)}>
-            {action.label}
-          </button>
-          <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => (actionToast.value = null)}>
-            <Icon name="close" />
-          </button>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </>
   );
 }
+
+/** Toasts already said. */
+const said = new WeakSet<object>();

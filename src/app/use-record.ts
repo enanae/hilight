@@ -7,10 +7,9 @@
  * the reader's vocabulary.
  *
  * It listens to what the app already announces and changes nothing in it:
- * the vocabulary's changes, the definition popup, the phrase sheet, the phrase
- * and note stores, the panels, dialogs and toasts, practice's record writes.
- * Where two actions announce the same thing they are counted together (see
- * `levelChange` and `lookupChange` below).
+ * levels set and words moved to, with what did it (level-source.ts), the
+ * definition popup, the phrase sheet, the phrase and note stores, the panels,
+ * dialogs and toasts, practice's record writes.
  *
  * Storage: one localStorage key, { on, days: { "2026-12-01": { "<count>": n } } },
  * at most 400 days. A write that fails is dropped without a word (storage.ts is
@@ -24,8 +23,8 @@ import { phraseStore, type SavedPhrase } from '../phrases/store';
 import { notes } from '../notes/notes';
 import { onRecordSaved } from '../practice/store';
 import { onStorageProblem } from '../storage';
-import { vocabulary } from '../vocab/vocabulary';
 import { menuOpen, textSheetOpen } from './light-surfaces';
+import { onLevelSet, takeMoveSource } from './level-source';
 import { popupUndo } from './popup-undo';
 import { definition, LANGUAGES, modal, panel, toasts, type Toast } from './state';
 
@@ -38,9 +37,12 @@ const WRITE_DELAY_MS = 3000;
 /** The counts, in the order Settings shows them; `label` is placeholder text, for the writer. */
 export const USE_COUNTS = [
   { id: 'tap-level', label: 'Level changed by a tap' },
-  { id: 'popup-level', label: 'Level set in the popup' },
+  { id: 'popup-level', label: 'Level set with a popup button' },
+  { id: 'key-level', label: 'Level set with a key' },
+  { id: 'ring-level', label: 'Level set on the ring' },
   { id: 'lookup', label: 'Definitions opened' },
-  { id: 'stepped', label: 'Words stepped to' },
+  { id: 'stepped', label: 'Words stepped to with Next or Previous' },
+  { id: 'tapped-to', label: 'Words tapped to with the popup open' },
   { id: 'phrase-selected', label: 'Phrases selected' },
   { id: 'phrase-saved', label: 'Phrases saved' },
   { id: 'same-expression', label: 'Same expression' },
@@ -301,25 +303,24 @@ export function startUseRecord({ book }: UseRecordDeps): () => void {
     );
   };
 
-  // Levels. The vocabulary announces a change without saying what made it, so a level is counted as set from
-  // the popup when a definition is open and as a tap otherwise. Both include what shares the occasion: with the
-  // popup open, the word-by-word keys and a tap on another word; without it, the keyboard shortcuts for a word
-  // and the level ring. Changes made in the vocabulary panel, in practice or in several words at once, and the
-  // joining of forms, are not counted.
+  // Levels, by what set them (level-source.ts): a tap, a popup button, a key, the ring. Changes made in the
+  // vocabulary panel, in practice or in several words at once, and the joining of forms, tell no source and are not counted.
   stops.push(
-    vocabulary.subscribe((change) => {
-      if (change.merged || change.moved || change.all) return;
-      if (definition.value !== null) count('popup-level');
-      else if (modal.value === null && panel.value !== 'vocab' && change.entries.length === 1) count('tap-level');
+    onLevelSet(({ source }) => {
+      count(source === 'tap' ? 'tap-level' : source === 'button' ? 'popup-level' : source === 'key' ? 'key-level' : 'ring-level');
     }),
   );
 
-  // Lookups and stepping. A definition opened where none was is a lookup; one opened while another is open is
-  // a step (Next, Previous, a line up or down, or a tap on another word with the popup open, which cannot be told
-  // apart without a call in the popup's own code). Loading the result replaces the object but keeps its anchor.
+  // Lookups and moves. A definition opened where none was is a lookup; one opened while another is open is a move:
+  // Previous, Next or a line up or down, or a tap on another word (level-source.ts tells which). Other ways to another
+  // word with the popup open (a word of the phrase sheet, Back to the phrase) are not counted.
+  // Loading the result replaces the object but keeps its anchor.
   watch(definition, (value, before) => {
     if (value === null || value.anchor === before?.anchor) return;
-    count(before === null ? 'lookup' : 'stepped');
+    const move = takeMoveSource();
+    if (before === null) count('lookup');
+    else if (move === 'step') count('stepped');
+    else if (move === 'tap') count('tapped-to');
   });
 
   // A phrase sheet opened on words of the page (not a saved phrase opened from the vocabulary panel).

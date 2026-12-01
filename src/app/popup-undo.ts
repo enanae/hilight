@@ -14,12 +14,15 @@
 import { effect, signal } from '@preact/signals';
 import { phrase } from '../phrases/selection';
 import { definition, showUndo, undoTarget } from './state';
+import { saidAlready } from './announce';
 
 export interface PopupUndo {
   message: string;
   undo(): Promise<unknown>;
   /** Shown in the state line only: when the popup moves on or closes, the offer goes without a toast (a phrase's status, which the vocabulary panel can change again). */
   lineOnly?: boolean;
+  /** Not said by the sheet's live region: what it follows was said already (a phrase's level, by the page's region). */
+  quiet?: boolean;
 }
 
 /** The offer shown in the popup's state line, or null. */
@@ -37,9 +40,9 @@ function surface(): object | null {
   return definition.value?.anchor ?? (p && !p.viewing ? p.anchorRect : null);
 }
 
-/** Offer an undo in the popup open now; `lineOnly`: never moved to a toast (see PopupUndo). */
-export function offerUndo(message: string, undo: () => Promise<unknown>, { lineOnly = false } = {}): void {
-  popupUndo.value = { message, undo, ...(lineOnly && { lineOnly }) };
+/** Offer an undo in the popup open now; `lineOnly`: never moved to a toast; `quiet`: not said again (see PopupUndo). */
+export function offerUndo(message: string, undo: () => Promise<unknown>, { lineOnly = false, quiet = false } = {}): void {
+  popupUndo.value = { message, undo, ...(lineOnly && { lineOnly }), ...(quiet && { quiet }) };
   bound = surface();
   awaiting = bound === null;
 }
@@ -89,5 +92,9 @@ effect(() => {
   }
   if (key === bound) return;
   clearPopupUndo();
-  if (!offer.lineOnly) showUndo(offer.message, offer.undo);
+  if (!offer.lineOnly) {
+    // The sheet's region said it when it was offered (unless quiet): the toast it moves to does not say it again.
+    if (!offer.quiet) saidAlready(offer.message);
+    showUndo(offer.message, offer.undo);
+  }
 });

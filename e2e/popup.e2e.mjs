@@ -151,9 +151,9 @@ export async function wholeSentenceLongAndOneWord(ctx) {
   const page = await openBook(ctx, DESKTOP);
   await define(page, 'ventana');
   await page.key('s');
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label')?.startsWith('Phrase:'), { message: 'the sentence sheet' });
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase:'), { message: 'the sentence sheet' });
   const sheet = await page.evaluate(() => ({
-    label: window.__e2e.popup().getAttribute('aria-label'),
+    label: window.__e2e.popupLabel(),
     words: window.__e2e.root().querySelectorAll('.hl-phrase').length,
     limit: /up to 12 words/.test(window.__e2e.popup().textContent),
   }));
@@ -175,7 +175,7 @@ export async function wholeSentenceLongAndOneWord(ctx) {
   await define(page, 'Marta');
   await page.clickButton('More', { within: '.hl-popup' });
   await page.clickButton('Whole sentence', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: ¡Marta!', { message: 'the one-word sentence in the sheet' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: ¡Marta!', { message: 'the one-word sentence in the sheet' });
   assert.ok(await page.evaluate(() => window.__e2e.button('Only “Marta” →', '.hl-popup') !== null), 'the word is offered on its own');
 }
 
@@ -252,7 +252,7 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
       const state = popup.querySelector('.hl-popup-controls .hl-popup-state');
       const levels = popup.querySelector('.hl-popup-status');
       return {
-        word: popup.getAttribute('aria-label'),
+        word: window.__e2e.labelOf(popup),
         state: state?.textContent ?? null,
         stateAbove: state && levels ? state.getBoundingClientRect().bottom <= levels.getBoundingClientRect().top + 0.5 : null,
         moves: popup.querySelector('.hl-popup-moves').getBoundingClientRect().top,
@@ -267,7 +267,7 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
   const withLine = first;
   // Previous moves the popup to the word before (in "el suelo no mostraba"), which has no entry and no state line.
   await page.clickButton('Previous', { within: '.hl-popup' });
-  await page.waitFor(() => !/mostraba/.test(window.__e2e.popup()?.getAttribute('aria-label') ?? 'mostraba') && !window.__e2e.popup().querySelector('.hl-popup-loading'), {
+  await page.waitFor(() => !/mostraba/.test(window.__e2e.popupLabel() ?? 'mostraba') && !window.__e2e.popup().querySelector('.hl-popup-loading'), {
     message: 'the popup on the word before',
     timeout: 8000,
   });
