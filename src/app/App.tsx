@@ -83,7 +83,8 @@ export function App() {
         ref={fileInput}
         type="file"
         accept=".epub,application/epub+zip,application/octet-stream"
-        multiple
+        // One file only: with `multiple`, the iPhone's file chooser makes the reader tick a file and then
+        // press Open, two taps where one opened the book. Several files can still arrive by a drop.
         hidden
         onChange={onFileChosen}
       />

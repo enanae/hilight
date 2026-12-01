@@ -2328,6 +2328,23 @@ Placeholders from the build; none of this wording is final.
 | {n} saved · {p} phrases; named "{n} words and {p} phrases saved in {language}" | The saved count in the bottom bar. |
 | {n} due now / {n} due now. This session: … | Practice start screen. |
 
+### The level ring, the phone fixes, the use record (2026-12-01)
+
+Placeholders from the build; none of this wording is final.
+
+| Text | Job |
+|---|---|
+| Tap a word to change its level. Hint: When off, a tap leaves the word as it is. On a phone, hold a word and slide to choose its level; the definition has the levels too. | Settings switch. |
+| Hold a word, then slide: On a phone: a ring of your levels opens around your finger. Slide to a level and lift to set it; lift in the middle to cancel. | Help entry. |
+| Save as | Caption above the level buttons in the phrase sheet while the phrase is not saved. |
+| Adjust the ends / Set words aside (On / Off) / Add a note / Edit note | Rows of the phrase sheet's "⋯" menu. |
+| Done | Header control while the ends are being adjusted. |
+| Back | Also on the note view. |
+| Use record | Settings section. Switch "Keep a record of my use"; hint "Counts of actions each day, such as words marked or panels opened. Never words or text. Kept only in this browser, never sent anywhere, and not part of a backup." |
+| Last 7 days / Nothing counted yet. / Nothing is kept. / Save as a file / Delete the record / Delete every count? This cannot be undone. / Saved {file}. | In that section. Row labels: Level changed by a tap; Level set in the popup; Definitions opened; Words stepped to; Phrases selected; Phrases saved; Same expression; Not the same; Notes written; Practice sessions; Cards answered; Contents opened; Vocabulary opened; Text menu opened; Settings opened; Help opened; Practice opened; More menu opened; Undo used; Errors shown; Storage problems shown; Books opened; Minutes with a book open. |
+
+Removed: the notice "{word}: {level}" with Undo after a tap; "Status of {word}, shared by its forms"; the "Save phrase" button and its tooltip.
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.
