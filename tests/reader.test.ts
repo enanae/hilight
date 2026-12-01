@@ -450,7 +450,7 @@ describe('words and levels', () => {
       await other.open(fakeBook().book, 'en');
       const today = wordSpans(otherHost.shadowRoot!.querySelector<HTMLElement>('.book-content')!).find((s) => s.textContent === 'today')!;
       fire(today, 'click');
-      expect(onTapWord).toHaveBeenCalledWith(today);
+      expect(onTapWord).toHaveBeenCalledWith(today, false);
       expect(vocabulary.set).not.toHaveBeenCalled();
     } finally {
       stop();

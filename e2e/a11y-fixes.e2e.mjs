@@ -356,7 +356,7 @@ async function openRing(page, word = 'casa') {
   return at;
 }
 
-export async function phoneRingLabelsStayReadableOverTheTextAndItsMiddleIsClear(ctx) {
+export async function phoneRingLabelsStayReadableOverTheTextOnSolidSectors(ctx) {
   for (const theme of ['light', 'sepia', 'dark']) {
     const page = await phone(ctx, { theme });
     await page.evaluate((levels) => localStorage.setItem('hilight-levels', JSON.stringify(levels)), SIX);
@@ -372,8 +372,10 @@ export async function phoneRingLabelsStayReadableOverTheTextAndItsMiddleIsClear(
       // The worst case: the label's patch with the darkest text of the page wholly under it.
       const page = rgba(root.getPropertyValue('--bg'));
       const ink = over(rgba(root.getPropertyValue('--text')), page);
+      // The sectors are solid, of the panel's colour: the text below does not show through.
+      const panel = rgba(root.getPropertyValue('--surface-raised'));
       return [...document.querySelectorAll('.level-ring-label')].map((label) => {
-        const patch = over(rgba(getComputedStyle(label).backgroundColor), ink);
+        const patch = label.classList.contains('current') ? over(rgba(root.getPropertyValue('--surface-hover-strong')), panel) : panel;
         const mark = label.querySelector('.level-mark') ?? label;
         const s = getComputedStyle(mark);
         // The tint is the last background layer (the first is the edge strong marks draw).
@@ -386,14 +388,14 @@ export async function phoneRingLabelsStayReadableOverTheTextAndItsMiddleIsClear(
       assert.ok(label.ratio >= 4.5, `${theme}: "${label.text}" at ${label.ratio}:1 over the darkest text`);
       ctx.measure(`ring label "${label.text}", ${theme}, worst case`, label.ratio, ':1');
     }
-    const middle = await page.evaluate(() => {
-      const stops = [...document.querySelectorAll('#level-ring-fade stop')].map((s) => [Number(s.getAttribute('offset')), s.getAttribute('stop-color')]);
-      return { stops, hole: document.querySelector('.level-ring-hole') !== null, rims: [...document.querySelectorAll('.level-ring-sector')].map((p) => getComputedStyle(p).stroke) };
-    });
-    assert.equal(middle.hole, false, 'no disc in the middle');
-    assert.deepEqual(middle.stops.slice(0, 2).map(([, c]) => c), ['#000', '#000'], 'clear from the middle out');
-    assert.ok(middle.stops[1][0] * 110 >= 40 - 0.5, `clear out to 40 px (${middle.stops[1][0] * 110})`);
-    assert.ok(middle.rims.every((s) => s === 'none'), 'no sector edges');
+    const band = await page.evaluate(() => ({
+      opacity: [...document.querySelectorAll('.level-ring-sector')].map((p) => getComputedStyle(p).fillOpacity),
+      edge: getComputedStyle(document.querySelector('.level-ring-edge')).stroke,
+      below: [...document.querySelectorAll('.level-ring-label')].every((l) => l.getBoundingClientRect().bottom <= document.querySelector('.level-ring').getBoundingClientRect().top + 110 + 1),
+    }));
+    assert.ok(band.opacity.every((o) => o === '1'), `solid sectors (${band.opacity})`);
+    assert.notEqual(band.edge, 'none', 'an edge around, as the level row has');
+    assert.ok(band.below, 'every name above the finger');
     await page.touch('touchEnd', []);
     await page.close();
   }
@@ -417,7 +419,8 @@ export async function phoneRingAtAnEdgeLeavesTheHeldWordInView(ctx) {
   await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the ring' });
   const cut = await page.evaluate(() => {
     const ring = document.querySelector('.level-ring').getBoundingClientRect();
-    const hole = document.querySelector('#level-ring-mask rect');
+    // The mask's last rect is the word's box, cut out of the band (the first lets the rest show).
+    const hole = [...document.querySelectorAll('#level-ring-mask rect')].at(-1);
     return { shifted: document.querySelector('.level-ring-start') !== null, hole: hole ? { x: Number(hole.getAttribute('x')) + ring.left + ring.width / 2, w: Number(hole.getAttribute('width')) } : null };
   });
   assert.ok(cut.shifted, 'the ring moved off the finger');
@@ -432,20 +435,20 @@ export async function phoneRingInForcedColoursKeepsTheChosenNameAndAnEdge(ctx) {
   await openRing(page);
   const forced = await page.evaluate(() => {
     const hover = document.querySelector('.level-ring-label.hover');
-    const edge = document.querySelector('.level-ring-forced-hover');
+    const edge = document.querySelector('.level-ring-hover-edge');
     const s = hover && getComputedStyle(hover);
     return {
       forced: matchMedia('(forced-colors: active)').matches,
       text: hover?.textContent,
       ratio: hover ? window.__c.ratio(window.__c.rgba(s.color), window.__c.rgba(s.backgroundColor)) : null,
       edge: edge ? { shown: getComputedStyle(edge).display !== 'none', stroke: getComputedStyle(edge).stroke, width: getComputedStyle(edge).strokeWidth } : null,
-      solid: getComputedStyle(document.querySelector('.level-ring-solid')).display,
+      sector: getComputedStyle(document.querySelector('.level-ring-sector')).fill,
     };
   });
   assert.ok(forced.forced && forced.text, `a sector under the finger (${JSON.stringify(forced)})`);
   assert.ok(forced.ratio >= 4.5, `its name reads at ${forced.ratio}:1`);
-  assert.ok(forced.edge?.shown && forced.edge.width === '2px', `its edge is drawn (${JSON.stringify(forced.edge)})`);
-  assert.notEqual(forced.solid, 'none', 'a solid band');
+  assert.ok(forced.edge?.shown && forced.edge.width === '3px', `its edge is drawn (${JSON.stringify(forced.edge)})`);
+  assert.notEqual(forced.sector, 'none', 'solid sectors');
   ctx.measure('ring name under the finger, forced colours', forced.ratio, ':1');
   await page.touch('touchEnd', []);
   await page.close();

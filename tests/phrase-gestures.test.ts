@@ -182,7 +182,7 @@ describe('the gestures on a line of words', () => {
     pointer('pointerdown', 10, 10);
     pointer('pointerup', 10, 10);
     click(10, 10);
-    expect(handlers.onTap).toHaveBeenCalledWith(words[0]);
+    expect(handlers.onTap).toHaveBeenCalledWith(words[0], true);
     expect(handlers.onSelect).not.toHaveBeenCalled();
   });
 
@@ -469,6 +469,6 @@ describe('the gestures on a line of words', () => {
   it('Shift+click with nothing to extend counts as a click', () => {
     handlers.onExtend.mockReturnValue(false);
     click(110, 10, { shiftKey: true });
-    expect(handlers.onTap).toHaveBeenCalledWith(words[2]);
+    expect(handlers.onTap).toHaveBeenCalledWith(words[2], false);
   });
 });

@@ -3889,7 +3889,7 @@ kbd,
 }
 
 /* === The ring of levels (components/LevelRing.tsx) ===
-   Around a finger that held a word and slid: above everything else, taking
+   Half a ring beside a finger that holds a word: above everything else, taking
    no input itself (the finger's events go to the text). It fades in over
    100 ms, or appears at once for readers who asked for less motion. */
 .level-ring {
@@ -3916,30 +3916,29 @@ kbd,
   inset: 0;
   overflow: visible;
 }
-/* The band: the popup's paper at 0.92, seen through a mask that is clear in the middle (out to RING_CLEAR_PX), fades in
-   to where the names sit and out again at the outer edge (LevelRing.tsx). No rim, no shadow. */
-.level-ring-paper {
-  fill: var(--surface-raised);
-  fill-opacity: 0.92;
-}
-.level-ring-solid,
-.level-ring-forced-hover {
-  display: none;
-}
-/* Sectors are drawn only under the finger: a soft tint of the accent, no edge. */
+/* Drawn as the level row (.status-choice): the panel's colour, hairlines between the sectors and an edge around. */
 .level-ring-sector {
-  fill: transparent;
+  fill: var(--surface-raised);
   stroke: none;
 }
-.level-ring-sector.hover {
-  fill: var(--accent);
-  fill-opacity: 0.16;
+.level-ring-current {
+  fill: var(--surface-hover-strong);
 }
-/* Between sectors, a hairline that the mask fades towards the middle and the edge. */
 .level-ring-hairline {
   stroke: var(--border-control);
   stroke-width: 1;
-  stroke-opacity: 0.45;
+}
+.level-ring-edge {
+  fill: none;
+  stroke: var(--border-control);
+  stroke-width: 1;
+}
+/* The sector under the finger: the accent's edge, as a pressed control has. */
+.level-ring-hover-edge {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
 }
 /* Where the finger came down, when the ring was moved off it at an edge. */
 .level-ring-start {
@@ -3950,12 +3949,6 @@ kbd,
   transform: translate(-50%, -50%);
   /* Its own width, up to the max-width the component gives it: not the room left to the ring's right edge. */
   width: max-content;
-  /* A patch of the same paper behind the name, feathered at its edges, so that the book's text under it does not
-     make it hard to read (measured in e2e/a11y-fixes.e2e.mjs). */
-  padding: 1px var(--space-2) 3px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--surface-raised) 97%, transparent);
-  box-shadow: 0 0 6px 4px color-mix(in srgb, var(--surface-raised) 97%, transparent);
   font-size: var(--text-base);
   font-weight: 400;
   line-height: 1.25;
@@ -3968,6 +3961,8 @@ kbd,
   -webkit-line-clamp: 3;
   line-clamp: 3;
   overflow: hidden;
+  /* The tint's lower part and the line under the name stay inside the box that clips. */
+  padding-bottom: 2px;
 }
 /* Five or six sectors are narrower: smaller names, so that "Unknown" stays whole. */
 .level-ring-many .level-ring-label {
@@ -3977,45 +3972,29 @@ kbd,
 .level-ring-label.hover {
   font-weight: 600;
 }
-/* The word's level now: a small dot under its name. */
-.level-ring-label.current {
-  background-image: radial-gradient(circle, var(--text-muted) 1.5px, transparent 2px);
-  background-repeat: no-repeat;
-  background-position: 50% 100%;
-  background-size: 6px 6px;
-  padding-bottom: 7px;
-}
 @media (forced-colors: active) {
-  /* A solid band with an edge, the middle clear (no mask, no tint). */
-  .level-ring-band {
-    display: none;
-  }
-  .level-ring-solid {
-    display: inline;
+  .level-ring-sector {
     fill: Canvas;
-    stroke: CanvasText;
-    stroke-width: 1;
   }
-  .level-ring-forced-hover {
-    display: inline;
-    fill: Highlight;
-    stroke: CanvasText;
-    stroke-width: 2;
+  .level-ring-current {
+    fill: none;
   }
-  .level-ring-label {
-    background: Canvas;
-    box-shadow: none;
+  .level-ring-hairline,
+  .level-ring-edge {
+    stroke: CanvasText;
+  }
+  .level-ring-hover-edge {
+    stroke: Highlight;
+    stroke-width: 3;
   }
   .level-ring-label.current {
-    background-image: none;
     text-decoration: underline;
   }
-  /* The sector under the finger: its name on Highlight with an edge, readable in any high-contrast theme. */
+  /* The sector under the finger: its name on Highlight, readable in any high-contrast theme. */
   .level-ring-label.hover {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
-    outline: 2px solid CanvasText;
   }
   .level-ring-label.hover * {
     forced-color-adjust: none;

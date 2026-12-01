@@ -10,10 +10,11 @@
  * measured from the ring's drawn centre, so every sector can be reached at
  * any edge. Where the finger came down is drawn as a dot.
  *
- * The 'half' shape (the hold menu, on trial: gestures.ts) has the sectors
- * side by side over the top of the ring only, HALF_ARC_DEGREES wide, first
- * on the left: below and beside the finger stays free for sliding along the
- * line to select a phrase.
+ * The 'half' shape (the phone's: the thumb hides whatever is drawn below
+ * it) has the sectors side by side over the top of the ring only,
+ * HALF_ARC_DEGREES wide, first on the left: below and beside the finger stays
+ * free for sliding along the line to select a phrase. 'side' is the same half
+ * turned to the right of the finger, for vertical text, whose lines run down.
  */
 
 /** The hole in the middle: lifting within it chooses nothing (about 24 px around where the finger came down). */
@@ -33,21 +34,26 @@ export interface RingBox {
   bottom: number;
 }
 
-/** A whole ring, or the top of one (see the top of this file). */
-export type RingShape = 'full' | 'half';
+/** A whole ring, its top half, or its right half (see the top of this file). */
+export type RingShape = 'full' | 'half' | 'side';
 
 /** How wide the 'half' shape's band is, centred on straight up: from 75° left of it to 75° right. */
 export const HALF_ARC_DEGREES = 150;
 
+/** Where a half shape's band is centred, in degrees clockwise from straight up. */
+function facing(shape: RingShape): number {
+  return shape === 'side' ? 90 : 0;
+}
+
 /** How many degrees one of `count` sectors spans. */
 function sectorWidth(count: number, shape: RingShape): number {
-  return (shape === 'half' ? HALF_ARC_DEGREES : 360) / count;
+  return (shape === 'full' ? 360 : HALF_ARC_DEGREES) / count;
 }
 
 /** The angle, in degrees clockwise from straight up, at which sector `i` of `count` is centred. */
 export function sectorAngle(i: number, count: number, shape: RingShape = 'full'): number {
   if (shape === 'full') return (360 * i) / count;
-  return -HALF_ARC_DEGREES / 2 + sectorWidth(count, shape) * (i + 0.5);
+  return facing(shape) - HALF_ARC_DEGREES / 2 + sectorWidth(count, shape) * (i + 0.5);
 }
 
 /**
@@ -59,9 +65,9 @@ export function sectorAt(dx: number, dy: number, count: number, { inner = RING_I
   const distance = Math.hypot(dx, dy);
   if (distance < inner || distance > outer) return null;
   const width = sectorWidth(count, shape);
-  if (shape === 'half') {
-    // Clockwise from straight up, -180 to 180.
-    const angle = (Math.atan2(dx, -dy) * 180) / Math.PI;
+  if (shape !== 'full') {
+    // Clockwise from the middle of the band, -180 to 180.
+    const angle = ((((Math.atan2(dx, -dy) * 180) / Math.PI - facing(shape) + 540) % 360) - 180);
     if (Math.abs(angle) > HALF_ARC_DEGREES / 2) return null;
     return Math.min(count - 1, Math.floor((angle + HALF_ARC_DEGREES / 2) / width));
   }
@@ -78,10 +84,10 @@ export function sectorAt(dx: number, dy: number, count: number, { inner = RING_I
  */
 export function placeRing(x: number, y: number, area: RingBox, { outer = RING_OUTER_PX, margin = RING_MARGIN_PX, shape = 'full' as RingShape } = {}): { x: number; y: number; shifted: boolean } {
   const reach = outer + margin;
-  const fit = (at: number, low: number, high: number, below = reach) => (high - low < reach + below ? (low + high) / 2 : Math.min(Math.max(at, low + reach), high - below));
-  const cx = fit(x, area.left, area.right);
-  // The top of a ring needs room above its centre only.
-  const cy = fit(y, area.top, area.bottom, shape === 'half' ? margin : reach);
+  // Room `before` the centre (left or above) and `after` it; a half needs room on its own side only.
+  const fit = (at: number, low: number, high: number, before: number, after: number) => (high - low < before + after ? (low + high) / 2 : Math.min(Math.max(at, low + before), high - after));
+  const cx = fit(x, area.left, area.right, shape === 'side' ? margin : reach, reach);
+  const cy = fit(y, area.top, area.bottom, reach, shape === 'half' ? margin : reach);
   return { x: cx, y: cy, shifted: Math.abs(cx - x) > 0.5 || Math.abs(cy - y) > 0.5 };
 }
 
@@ -117,6 +123,7 @@ export function sectorPath(i: number, count: number, { inner = RING_INNER_PX, ou
  */
 export function labelWidth(count: number, shape: RingShape = 'full', { outer = RING_OUTER_PX } = {}): number {
   const at = labelPoint(0, count, { shape, outer });
+  if (shape === 'side') return Math.min(104, Math.floor(0.8 * (outer - RING_INNER_PX)));
   const radius = shape === 'half' ? 0.85 * outer : Math.hypot(at.x, at.y);
   const halfAngle = (Math.min(sectorWidth(Math.max(count, 2), shape), 180) / 2) * (Math.PI / 180);
   return Math.min(104, Math.floor(2 * radius * Math.sin(halfAngle)));
@@ -124,7 +131,7 @@ export function labelWidth(count: number, shape: RingShape = 'full', { outer = R
 
 /** Where a sector's label is centred, from the ring's centre: halfway across the band, a little outward with few sectors. */
 export function labelPoint(i: number, count: number, { inner = RING_INNER_PX, outer = RING_OUTER_PX, shape = 'full' as RingShape } = {}): { x: number; y: number } {
-  const radius = inner + (outer - inner) * (shape === 'half' ? 0.62 : count <= 3 ? 0.56 : 0.52);
+  const radius = inner + (outer - inner) * (shape !== 'full' ? 0.62 : count <= 3 ? 0.56 : 0.52);
   const r = (sectorAngle(i, count, shape) * Math.PI) / 180;
   return { x: radius * Math.sin(r), y: -radius * Math.cos(r) };
 }

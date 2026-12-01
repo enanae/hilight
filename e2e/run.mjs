@@ -244,7 +244,9 @@ async function main() {
       // firstVisit: the first visit's hint (src/app/first-hint.ts) may show; otherwise it is taken as seen, so that it takes no room from the text.
       // newReaderDefaults: "Toolbar at the bottom" and "Go to the next word after marking" start on, as for a new reader (launch plan A5);
       // otherwise both start off, as the tests were written for.
-      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = false } = {}) {
+      // gestures: the touch gestures a page starts with, unless a test stores its own: 'ring' (a tap changes the level), which
+      // the tests written before the hold menu became the default (2026-12-01) assume; null, or newReaderDefaults, leaves the app's default.
+      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = false, gestures = newReaderDefaults ? null : 'ring' } = {}) {
         const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank' });
         const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
         const page = new Page(connection, { targetId, sessionId, mobile, width, height, origin: server.origin, fixtures, formTables });
@@ -258,6 +260,11 @@ async function main() {
         if (!newReaderDefaults) {
           await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
             source: `try { for (const key of ['hilight-toolbar-bottom', 'hilight-word-mode-move-on']) if (localStorage.getItem(key) === null) localStorage.setItem(key, 'off'); } catch {}`,
+          });
+        }
+        if (gestures) {
+          await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+            source: `try { if (localStorage.getItem('hilight-touch-gestures') === null) localStorage.setItem('hilight-touch-gestures', ${JSON.stringify(gestures)}); } catch {}`,
           });
         }
         await page.clearStorage();

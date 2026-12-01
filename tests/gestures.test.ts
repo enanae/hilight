@@ -62,7 +62,7 @@ describe('edge taps', () => {
 
 describe('a long press or right-click between words', () => {
   let onDefine: ReturnType<typeof vi.fn<(span: HTMLElement) => void>>;
-  let onTap: ReturnType<typeof vi.fn<(span: HTMLElement) => void>>;
+  let onTap: ReturnType<typeof vi.fn<(span: HTMLElement, finger: boolean) => void>>;
   let p: HTMLElement;
   let first: HTMLElement;
   let second: HTMLElement;
@@ -130,13 +130,13 @@ describe('a long press or right-click between words', () => {
     // On the word, and 1.5 px past its end with the other word 3.5 px away.
     fingerTap(second, 30, 10);
     fingerTap(second, 56.5, 10);
-    expect(onTap.mock.calls).toEqual([[second], [second]]);
+    expect(onTap.mock.calls).toEqual([[second, true], [second, true]]);
   });
 
   it('leaves mouse clicks as they are', () => {
     p.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse', clientX: 57, clientY: 10 }));
     tap(second, 57, 10);
-    expect(onTap).toHaveBeenCalledWith(second);
+    expect(onTap).toHaveBeenCalledWith(second, false);
   });
 });
 

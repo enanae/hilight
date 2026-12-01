@@ -29,7 +29,7 @@ export interface OpenRing {
 export const levelRing = signal<OpenRing | null>(null);
 
 /** Open the ring for a finger that came down at (x, y), inside `area` (the reading area between the bars). */
-export function showRing(x: number, y: number, area: RingBox, current: number, count: number, shape: RingShape = 'full', word?: RingBox): void {
+export function showRing(x: number, y: number, area: RingBox, current: number, count: number, shape: RingShape = 'half', word?: RingBox): void {
   const centre = placeRing(x, y, area, { shape });
   levelRing.value = { start: { x, y }, centre: { x: centre.x, y: centre.y }, current, hover: null, count, shape, ...(word && { word }) };
 }

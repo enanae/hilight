@@ -37,8 +37,8 @@
 import { blockOf } from '../text/blocks';
 
 export interface WordGestureHandlers {
-  /** Click or short touch on a word. */
-  onTap(span: HTMLElement): void;
+  /** Click or short touch on a word; `finger` when a finger made it (the touch gestures apply to it). */
+  onTap(span: HTMLElement, finger: boolean): void;
   /**
    * A finger tap that missed every word but came down within 12 px of one
    * (wordNear), or in reach of two words (fingerOnWord): `span` is the nearest.
@@ -231,6 +231,33 @@ function wordNear(content: HTMLElement, target: EventTarget | null, x: number, y
     if (span) return span;
   }
   return null;
+}
+
+/** How far (x, y) is from the nearest of a word's boxes, in px; 0 on it. */
+function distanceTo(span: HTMLElement, x: number, y: number): number {
+  const rects = [...span.getClientRects()];
+  if (rects.length === 0) return 0;
+  return Math.min(...rects.map((r) => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom))));
+}
+
+/**
+ * The word nearest a finger tap that missed every word, within 12 px
+ * (NEAR_OFFSETS): of the words found around it, the one whose box is closest.
+ * A tap just past the end of a word opens that word, not its neighbour.
+ */
+function wordNearestTo(content: HTMLElement, x: number, y: number): HTMLElement | null {
+  const root = content.getRootNode() as Document | ShadowRoot;
+  if (typeof root.elementFromPoint !== 'function') return null;
+  let best: HTMLElement | null = null;
+  let bestDistance = Infinity;
+  for (const [dx, dy] of NEAR_OFFSETS) {
+    const element = root.elementFromPoint(x + dx, y + dy);
+    const span = element && content.contains(element) ? wordAt(element) : null;
+    if (!span || span === best) continue;
+    const distance = distanceTo(span, x, y);
+    if (distance < bestDistance) [best, bestDistance] = [span, distance];
+  }
+  return best;
 }
 
 function inBox(r: DOMRect, x: number, y: number, grow = 0): boolean {
@@ -563,10 +590,10 @@ export function listenForWordGestures(
     const [x, y] = down ? [down.x, down.y] : [event.clientX, event.clientY];
     const span = wordAt(event.target);
     if (span && (!down || fingerOnWord(content, span, x, y))) {
-      handlers.onTap(span);
+      handlers.onTap(span, down !== null);
       return;
     }
-    const near = down ? wordNear(content, null, x, y) : null;
+    const near = down ? wordNearestTo(content, x, y) : null;
     const vertical = content.ownerDocument.defaultView?.getComputedStyle(content).writingMode?.startsWith('vertical') ?? false;
     const box = content.getBoundingClientRect();
     // A box of no width is not laid out (jsdom): the content's box stands for it.
