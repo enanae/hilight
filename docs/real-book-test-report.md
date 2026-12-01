@@ -2148,3 +2148,11 @@ Checked: type check clean, 1,411 unit tests. Browser tests in batches (the full 
 - **Backup** now also holds the whole-phrase practice records and the settings for phrases in practice, "show last lookup", "tap changes level" and the per-language word-forms switches; every stored key is listed in `backup.ts` with whether it is backed up and why not.
 
 Open: with a note saved, its text sits just below the visible part of the popup at the default height (one scroll away); "haya" follows the noun and not "haber" (needs word frequencies); "Save as" shows above a row whose Unknown button looks pressed; the menus work (S1 to S4, S6, S8) waits for the owner's two answers; the accessibility audit is running.
+
+## Browser tests moved off the owner's Chrome (2026-12-01)
+
+Every test run had launched `/Applications/Google Chrome.app` headless. Two effects on the owner's Mac: macOS took the windowless test process for "the" Chrome app, so the owner could not open Chrome while tests ran; and each launch woke Chrome's updater, whose helper processes were never reaped while an update was pending (about 1,800 of them, load average 20 to 30), which stretched a seven-minute suite to an hour and caused the "stalls" recorded since 2026-11-28.
+
+`e2e/lib/chrome.mjs` now prefers a Chrome for Testing: `CHROME_PATH`, then this project's copy under `~/Library/Caches/hilight-chrome-for-testing` (installed with `npx @puppeteer/browsers install chrome@stable --path …`, version 158.0.8127.88, downloaded with the owner's approval), then other tools' cached copies, and only last the installed Chrome, with a printed warning. Every script that launches a browser goes through this one function.
+
+A first full run on an older cached copy (version 145) lost the browser in one test and failed everything after it: not used further. On version 158 the full suite ran in one go without a stall: 217 of 219 passed in 626 s; `edge-surfaces:phoneSheetAndPanel` passed when run alone; `lookups:fetchAheadTargetOnASlowedPhone` timed the definition from the hold time, and since the level ring the definition opens when the finger lifts: the test now times from the lift (about 50 ms on the slowed phone, three runs). The updater's process count did not grow during the runs.

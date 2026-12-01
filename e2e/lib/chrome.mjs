@@ -1,20 +1,80 @@
 /** Finding and starting an installed Chrome, headless, with a throwaway profile. */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const MAC_PATHS = [
+/**
+ * The reader's own browsers. Used only when no browser made for tests is found: launching the installed
+ * Google Chrome headless makes macOS take that windowless process for "the" Chrome app (the owner could
+ * not open Chrome while tests ran), and every launch wakes Chrome's updater, whose helper processes piled
+ * up by the hundred and slowed the machine (2026-12-01).
+ */
+const OWN_BROWSERS = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
 ];
 const PATH_NAMES = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser'];
 
-/** The Chrome executable to use: CHROME_PATH, then the usual macOS places, then names on PATH. Null when there is none. */
+/** "Chrome for Testing" builds that other tools keep in their caches (no updater, not the reader's app), newest first. */
+function testBrowsers() {
+  const found = [];
+  const home = homedir();
+  const inApp = ['Google Chrome for Testing.app', 'Contents', 'MacOS', 'Google Chrome for Testing'];
+  // This project's own copy (npx @puppeteer/browsers install chrome@stable --path ~/Library/Caches/hilight-chrome-for-testing).
+  const own = join(home, 'Library', 'Caches', 'hilight-chrome-for-testing', 'chrome');
+  for (const dir of listed(own).sort(byVersion).reverse()) {
+    for (const arch of ['chrome-mac-arm64', 'chrome-mac-x64']) found.push(join(own, dir, arch, ...inApp));
+  }
+  const playwright = join(home, 'Library', 'Caches', 'ms-playwright');
+  for (const dir of listed(playwright).filter((name) => /^chromium-\d+$/.test(name)).sort(byNumber).reverse()) {
+    for (const arch of ['chrome-mac-arm64', 'chrome-mac', 'chrome-mac-x64']) found.push(join(playwright, dir, arch, ...inApp));
+  }
+  const puppeteer = join(home, '.cache', 'puppeteer', 'chrome');
+  for (const dir of listed(puppeteer).sort().reverse()) {
+    for (const arch of ['chrome-mac-arm64', 'chrome-mac-x64']) found.push(join(puppeteer, dir, arch, ...inApp));
+  }
+  found.push(join('/Applications', ...inApp));
+  return found.filter((path) => existsSync(path));
+}
+
+const listed = (dir) => {
+  try {
+    return readdirSync(dir);
+  } catch {
+    return [];
+  }
+};
+/** Folder names like "mac_arm-158.0.8127.88", by version. */
+const byVersion = (a, b) => {
+  const parts = (name) => (name.split('-').pop() ?? '').split('.').map(Number);
+  const [x, y] = [parts(a), parts(b)];
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) - (y[i] ?? 0);
+  return 0;
+};
+const byNumber = (a, b) => Number(a.replace(/\D+/g, '')) - Number(b.replace(/\D+/g, ''));
+
+let warned = false;
+
+/**
+ * The Chrome executable to use: CHROME_PATH; then a Chrome for Testing from a tool's cache; and only then
+ * the reader's own Chrome (with a warning, once) or a name on PATH. Null when there is none.
+ */
 export function findChrome() {
   const fromEnv = process.env.CHROME_PATH;
   if (fromEnv) return existsSync(fromEnv) ? fromEnv : null;
-  for (const path of MAC_PATHS) if (existsSync(path)) return path;
+  const forTests = testBrowsers()[0];
+  if (forTests) return forTests;
+  for (const path of OWN_BROWSERS) {
+    if (!existsSync(path)) continue;
+    if (!warned) {
+      warned = true;
+      console.warn(
+        `[e2e] No Chrome for Testing found: using ${path}. On macOS this gets in the way of opening Chrome and wakes its updater at every launch. Set CHROME_PATH to a Chrome for Testing to avoid it.`,
+      );
+    }
+    return path;
+  }
   for (const name of PATH_NAMES) {
     const found = spawnSync('which', [name], { encoding: 'utf8' });
     const path = found.status === 0 ? found.stdout.trim() : '';
