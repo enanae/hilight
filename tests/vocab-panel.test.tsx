@@ -519,8 +519,13 @@ describe('the status filters and Forget all', () => {
   it('asks before forgetting all words, and Cancel forgets nothing', async () => {
     await openPanel();
     openMenu();
+    // The question is said from a live region that is in the menu before it is asked.
+    const region = document.querySelector('#vocab-menu .vocab-forget [aria-live]')!;
+    expect(region.textContent).toBe('');
     fireEvent.click(screen.getByText('Forget all'));
-    expect(screen.getByRole('status').textContent).toBe('Set all 3 words back to unknown?');
+    expect(document.querySelector('.vocab-forget-question')?.textContent?.trim()).toBe('Set all 3 words back to unknown?');
+    await waitFor(() => expect(region.textContent).toBe('Set all 3 words back to unknown?'));
+    expect(document.querySelector('#vocab-menu .vocab-forget [aria-live]')).toBe(region);
     await waitFor(() => expect(document.activeElement?.textContent).toBe('Cancel'));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Cancel' }));
     expect(screen.queryByRole('menuitem', { name: 'Yes, forget' })).toBeNull();

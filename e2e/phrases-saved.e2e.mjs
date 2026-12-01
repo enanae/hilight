@@ -34,7 +34,7 @@ async function selectThree(page) {
   }
   await sleep(16);
   await page.touch('touchEnd', []);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
 }
 
 // The name without its key chip.
@@ -91,7 +91,7 @@ export async function phoneSavedPhraseSurvivesReloadAndOpensFromThePanel(ctx) {
   // A tap opens the sheet, with its status.
   const rect = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-phrase-row')));
   await page.click(rect.x, rect.y);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: Marta vivía en', { message: 'the saved phrase sheet' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the saved phrase sheet' });
   assert.match(await current(page), /Learning/);
 }
 

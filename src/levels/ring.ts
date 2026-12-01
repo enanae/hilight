@@ -18,6 +18,8 @@
 
 /** The hole in the middle: lifting within it chooses nothing (about 24 px around where the finger came down). */
 export const RING_INNER_PX = 26;
+/** How far out the ring is drawn clear, so that a held word of usual length shows through it; the band fades in from here (LevelRing.tsx). Only drawing: choosing still starts at RING_INNER_PX. */
+export const RING_CLEAR_PX = 40;
 /** The outer edge: lifting beyond it chooses nothing. Six sectors are then 71 px wide halfway out, 84 px deep. */
 export const RING_OUTER_PX = 110;
 /** The least space kept between the ring and the edge of the reading area. */

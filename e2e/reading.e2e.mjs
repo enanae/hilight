@@ -25,7 +25,7 @@ async function chooseChapter(page, label) {
 
 export const knownDefects = {};
 
-const popupLabel = (page) => page.evaluate(() => window.__e2e.popup()?.getAttribute('aria-label') ?? null);
+const popupLabel = (page) => page.evaluate(() => window.__e2e.popupLabel() ?? null);
 
 /**
  * The open popup covers neither the pressed word nor the toolbar or the bottom
@@ -114,7 +114,7 @@ export async function longPressShowsDefinition(ctx) {
     const r = popup.getBoundingClientRect();
     const pressed = window.__e2e.root().querySelectorAll('.hl-word.hl-pressed');
     return {
-      label: popup.getAttribute('aria-label'),
+      label: window.__e2e.labelOf(popup),
       inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
       rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
       pressed: [...pressed].map((s) => s.textContent),
@@ -138,7 +138,7 @@ export async function longPressShowsDefinition(ctx) {
     return span ? { ...h.rect(span), index: h.words().indexOf(span), level: span.dataset.level, text: span.textContent } : null;
   });
   await page.click(other.x, other.y);
-  await page.waitFor((t) => window.__e2e.popup()?.getAttribute('aria-label') === `Definition of ${t.toLowerCase()}` || window.__e2e.popup()?.getAttribute('aria-label')?.includes(t), { message: 'the tap moved the popup to the other word' }, other.text);
+  await page.waitFor((t) => window.__e2e.popupLabel() === `Definition of ${t.toLowerCase()}` || window.__e2e.popupLabel()?.includes(t), { message: 'the tap moved the popup to the other word' }, other.text);
   assert.equal(await page.evaluate((i) => window.__e2e.words()[i].dataset.level, other.index), other.level, 'the tap that moved the popup did not change the word');
 
   // A tap on the page outside the popup and outside any word closes it.
@@ -204,7 +204,8 @@ export async function longPressInAGap(ctx) {
   assert.ok(gap, 'a gap between two words on one line');
   await page.longPress(gap.x, gap.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: `a popup after a long press in a ${gap.gap.toFixed(1)} px gap` });
-  assert.equal(await popupLabel(page), `Definition of ${gap.nearWord}`, `the popup is for the nearer word "${gap.near}", not "${gap.far}"`);
+  // The popup is named by the word as printed ("La"), its saved form being "la".
+  assert.equal((await popupLabel(page))?.toLowerCase(), `Definition of ${gap.nearWord}`.toLowerCase(), `the popup is for the nearer word "${gap.near}", not "${gap.far}"`);
 }
 
 /** A finger tap in the middle of the gap between two words (no word is under that point: elementFromPoint says so). */

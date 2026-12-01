@@ -25,6 +25,7 @@ import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './opening';
 import { closeLightSurfaces } from './light-surfaces';
 import { closeRing, hoverRing, showRing, tapChangesLevel } from './level-ring';
+import { levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, ringShapeFor, tapGivesMeaning } from './gesture-scheme';
 import {
   appLanguage,
@@ -82,7 +83,12 @@ export const reader = createReader({
       showMeaning(span);
       return true;
     }
-    if (!definition.value && !shownPhrase()) return !tapChangesLevel.value;
+    if (!definition.value && !shownPhrase()) {
+      // The reader then moves the word one level along (reader.ts, cycle).
+      if (tapChangesLevel.value) levelSetBy('tap', span);
+      return !tapChangesLevel.value;
+    }
+    movedBy('tap');
     closePhrase();
     defineWord(span);
     return true;
@@ -93,7 +99,10 @@ export const reader = createReader({
     const view = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
     const box = area ? { left: Math.max(area.left, view.left), top: Math.max(area.top, view.top), right: Math.min(area.right, view.right), bottom: Math.min(area.bottom, view.bottom) } : view;
     ringWord = span;
-    showRing(x, y, box, Number(span.dataset.level) || 0, levels.value.length, ringShapeFor(gestureScheme.value));
+    // The word's own box (all its pieces), which the ring keeps in view.
+    const pieces = wordPieces(span).map((piece) => piece.getBoundingClientRect());
+    const word = { left: Math.min(...pieces.map((r) => r.left)), top: Math.min(...pieces.map((r) => r.top)), right: Math.max(...pieces.map((r) => r.right)), bottom: Math.max(...pieces.map((r) => r.bottom)) };
+    showRing(x, y, box, Number(span.dataset.level) || 0, levels.value.length, ringShapeFor(gestureScheme.value), word);
     return true;
   },
   onRingMove: (x, y) => hoverRing(x, y),
@@ -104,7 +113,7 @@ export const reader = createReader({
     const chosen = closeRing(at);
     const level = chosen === null ? undefined : levels.value[chosen]?.id;
     if (!span || level === undefined || !span.dataset.word) return;
-    void reader.setLevel(span, level);
+    void setLevelBy('ring', span, () => reader.setLevel(span, level));
   },
   gestureScheme: () => gestureScheme.value,
   inFocus: () => pressedWordSpan(),

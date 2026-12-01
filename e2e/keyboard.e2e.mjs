@@ -75,7 +75,7 @@ export async function keyboardMarksFromDefinition(ctx) {
   const longPressCasa = async () => {
     const rect = await page.wordRect('casa', 0, { scroll: true });
     await page.longPress(rect.x, rect.y);
-    await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'the popup for casa' });
+    await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the popup for casa' });
     return pressedIndex();
   };
 

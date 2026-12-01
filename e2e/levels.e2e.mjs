@@ -29,7 +29,8 @@ async function clickRadio(page, within, name) {
   const rect = await page.waitFor(
     (w, n) => {
       const input = [...document.querySelector(w).querySelectorAll('input[type="radio"]')].find(
-        (r) => (r.getAttribute('aria-label') ?? r.closest('label')?.textContent?.replace('Aa', '').trim()) === n,
+        // A colour or style is named with its level ("Teal for Learning"): matched by its own part.
+        (r) => (r.getAttribute('aria-label')?.replace(/ for .*$/, '') ?? r.closest('label')?.textContent?.replace('Aa', '').trim()) === n,
       );
       if (!input) return null;
       const label = input.closest('label');

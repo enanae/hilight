@@ -40,7 +40,7 @@ export async function phonePhoneStyleHoldAndSlideAlongSelectsAPhrase(ctx) {
   const vivia = await page.wordRect('vivía');
   const una = await page.wordRect('una');
   await holdAndSlide(page, vivia, una);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: vivía en una', { message: 'the phrase sheet' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: vivía en una', { message: 'the phrase sheet' });
   await page.close();
 }
 
@@ -108,7 +108,7 @@ export async function phoneHoldMenuSlideAlongSelectsAPhrase(ctx) {
   const vivia = await page.wordRect('vivía');
   const una = await page.wordRect('una');
   await holdAndSlide(page, vivia, una);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: vivía en una', { message: 'the phrase sheet' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: vivía en una', { message: 'the phrase sheet' });
   assert.equal(await ringShown(page), false, 'the menu closed');
   await page.close();
 }

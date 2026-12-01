@@ -35,7 +35,7 @@ function line(a, b, step = 6) {
   return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n }));
 }
 
-const phraseLabel = (page) => page.evaluate(() => window.__e2e.popup()?.getAttribute('aria-label') ?? null);
+const phraseLabel = (page) => page.evaluate(() => window.__e2e.popupLabel() ?? null);
 
 /** The centre of the nth span with this text, after scrolling its paragraph into the middle. */
 async function centreOf(page, text, nth = 0) {
@@ -207,9 +207,9 @@ export async function shiftArrowAtTheParagraphEnd(ctx) {
   assert.deepEqual(page.errors.filter((e) => !e.includes('Failed to load resource')), []);
   // And back: Shift+Left from the second word of a phrase returns to one word's definition.
   await page.key('ArrowLeft', { shift: true });
-  await page.waitFor(() => /^Phrase: /.test(window.__e2e.popup()?.getAttribute('aria-label') ?? ''), { message: 'Shift+Left made a phrase of two' });
+  await page.waitFor(() => /^Phrase: /.test(window.__e2e.popupLabel() ?? ''), { message: 'Shift+Left made a phrase of two' });
   await page.key('ArrowRight', { shift: true });
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of verano', { message: 'Shift+Right shrank it back' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of verano', { message: 'Shift+Right shrank it back' });
 }
 
 /** A phrase's sheet is open and keys of the word mode go on working: Escape closes it, and Tab afterwards starts the words. */
@@ -217,7 +217,7 @@ export async function phraseSheetThenEscapeThenTab(ctx) {
   const page = await openApp(ctx);
   await define(page, 'casa', 1);
   await page.key('ArrowRight', { shift: true });
-  await page.waitFor(() => /^Phrase: /.test(window.__e2e.popup()?.getAttribute('aria-label') ?? ''), { message: 'phrase' });
+  await page.waitFor(() => /^Phrase: /.test(window.__e2e.popupLabel() ?? ''), { message: 'phrase' });
   for (const key of ['t', 'v', 'k', 'f']) await page.key(key);
   const s = await snap(page);
   assert.ok(s.popup && !s.toc && !s.vocab && !s.focusMode, `letters do nothing with a phrase open: ${JSON.stringify(s)}`);

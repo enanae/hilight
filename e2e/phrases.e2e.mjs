@@ -73,7 +73,7 @@ async function phraseSheet(page, message = 'the phrase sheet') {
   return page.waitFor(
     () => {
       const popup = window.__e2e.popup();
-      const label = popup?.getAttribute('aria-label') ?? '';
+      const label = window.__e2e.labelOf(popup) ?? '';
       if (!label.startsWith('Phrase: ')) return null;
       const r = popup.getBoundingClientRect();
       return {
@@ -176,7 +176,7 @@ export async function phoneScrollTapAndHoldStillWork(ctx) {
   // A press held still still defines.
   const held = await page.wordRect('casa', 0);
   await page.longPress(held.x, held.y);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'the definition of casa' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
 }
 
 export async function phoneRightToLeftSelectsInReadingOrder(ctx) {
@@ -229,7 +229,7 @@ export async function desktopMouseDragClickHoldAndKeys(ctx) {
   assert.equal(await page.evaluate(() => window.getSelection()?.toString() ?? ''), '', 'the browser selected no text');
   // A click on the line opens the word; Back returns to the phrase.
   await page.clickButton('casa', { within: '.hl-popup', partial: true });
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'the definition of casa' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
   await page.clickButton('Back to the phrase', { within: '.hl-popup' });
   await phraseSheet(page, 'the sheet again after Back');
   await page.key('Escape');
@@ -241,7 +241,7 @@ export async function desktopMouseDragClickHoldAndKeys(ctx) {
   await page.click(word.x, word.y);
   await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: 'casa to learning by a click' }, word.word);
   await page.longPress(word.x, word.y);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'a held press defines casa' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'a held press defines casa' });
 
   // Shift with the forward arrow adds the next words; Shift+click goes to a word further on.
   await page.key('ArrowRight', { shift: true });
@@ -272,7 +272,7 @@ export async function phoneDownloadQuestionIsWholeInTheSheet(ctx) {
     await page.openBook(ctx.books.spanish);
     const rect = await page.wordRect('casa', 0, { scroll: true });
     await page.longPress(rect.x, rect.y);
-    await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'the definition of casa' });
+    await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
     await page.clickButton('More', { within: '.hl-popup' });
     await page.clickButton('Whole sentence', { within: '.hl-popup' });
     await page.waitFor(() => document.querySelector('.hl-popup .phrase-translation .question-main'), { message: 'the download question' });
@@ -308,7 +308,7 @@ export async function phoneOutlineFollowsEachLineOfALongSentence(ctx) {
   await page.openBook(ctx.books.spanish);
   const rect = await page.wordRect('ventana', 0, { scroll: true });
   await page.longPress(rect.x, rect.y);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of ventana', { message: 'the definition of ventana' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of ventana', { message: 'the definition of ventana' });
   await page.clickButton('More', { within: '.hl-popup' });
   await page.clickButton('Whole sentence', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-phrase-outline svg path'), { message: 'the outline' });

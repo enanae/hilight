@@ -215,7 +215,7 @@ const OPEN = {
   phrase: async (page) => {
     await define(page, 'casa', 1);
     await page.key('ArrowRight', { shift: true });
-    await page.waitFor(() => /^Phrase: /.test(window.__e2e.popup()?.getAttribute('aria-label') ?? ''), { message: 'phrase' });
+    await page.waitFor(() => /^Phrase: /.test(window.__e2e.popupLabel() ?? ''), { message: 'phrase' });
   },
   practice: async (page) => {
     await page.key('v');

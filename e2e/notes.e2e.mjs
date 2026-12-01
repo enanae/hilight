@@ -57,7 +57,7 @@ async function define(page, text, nth = 0) {
   await page.waitFor(
     (t) => {
       const popup = window.__e2e.popup();
-      return popup?.getAttribute('aria-label') === `Definition of ${t}` && popup.querySelector('.hl-popup-loading') === null && popup.querySelector('.hl-popup-controls') !== null;
+      return window.__e2e.labelOf(popup) === `Definition of ${t}` && popup.querySelector('.hl-popup-loading') === null && popup.querySelector('.hl-popup-controls') !== null;
     },
     { message: `the definition of ${text}`, timeout: 8000 },
     text,
@@ -75,7 +75,7 @@ const popupState = (page) =>
     const popup = window.__e2e.popup();
     const field = popup?.querySelector('.hl-note-input');
     return {
-      label: popup?.getAttribute('aria-label') ?? null,
+      label: window.__e2e.labelOf(popup) ?? null,
       value: field?.value ?? null,
       focused: field !== null && field !== undefined && document.activeElement === field,
       levels: popup?.querySelector('.hl-popup-status')?.getBoundingClientRect().top ?? null,
@@ -211,7 +211,7 @@ async function selectThree(page) {
     await sleep(16);
     await page.touch('touchEnd', []);
   }
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
 }
 
 export async function noteOnASavedPhrase(ctx) {
@@ -230,7 +230,7 @@ export async function noteOnASavedPhrase(ctx) {
   await page.waitFor(() => document.activeElement?.classList.contains('hl-note-input'), { message: 'the note field focused' });
   const text = 'where she lived 2';
   await type(page, text);
-  assert.equal(await page.evaluate(() => window.__e2e.popup().getAttribute('aria-label')), 'Phrase: Marta vivía en', 'the sheet stayed on its phrase');
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: Marta vivía en', 'the sheet stayed on its phrase');
   await page.clickButton('Save', { within: '.hl-popup' });
   await page.waitFor((t) => window.__e2e.popup()?.querySelector('.hl-note-text')?.textContent === t, { message: 'the phrase note shown' }, text);
   assert.match(await page.evaluate(() => window.__e2e.popup().querySelector('.status-choice .current')?.textContent ?? ''), /Learning/, 'the note left the status as it was');

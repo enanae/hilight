@@ -187,7 +187,7 @@ export async function phoneHoldAndLiftOpensTheDefinition(ctx) {
   // A finger never stays perfectly still: a few px are still a hold.
   await moveThrough(page, [{ x: at.x + 4, y: at.y + 3 }]);
   await lift(page);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'the definition of casa' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
   const { up, shown } = await page.evaluate(() => window.__lift);
   assert.ok(up > 0 && shown > 0, 'timed');
   ctx.measure('definition after the finger lifts', Math.round(shown - up), 'ms');
@@ -207,7 +207,7 @@ export async function phoneSlideBeforeTheHoldTimeStillSelectsAPhrase(ctx) {
   await hold(page, words[0], 350);
   await moveThrough(page, path(words[0], words[2], 8));
   await lift(page);
-  const label = await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label'), { message: 'the phrase sheet' });
+  const label = await page.waitFor(() => window.__e2e.popupLabel(), { message: 'the phrase sheet' });
   assert.equal(label, 'Phrase: Marta vivía en');
   assert.equal(await page.evaluate(() => document.querySelector('.level-ring')), null, 'no ring');
 }

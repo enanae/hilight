@@ -57,7 +57,7 @@ async function selectThree(page, from) {
   }
   await sleep(16);
   await page.touch('touchEnd', []);
-  await page.waitFor(() => (window.__e2e.popup()?.getAttribute('aria-label') ?? '').startsWith('Phrase: '), { message: 'the phrase sheet' });
+  await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Phrase: '), { message: 'the phrase sheet' });
 }
 
 const savedPhrases = (page) =>
