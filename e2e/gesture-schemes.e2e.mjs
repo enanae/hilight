@@ -4,7 +4,7 @@
  * phrase and a hold and a slide up opens the ring; in "Tap opens" a tap gives the meaning
  * and a hold opens the ring at once, which lifting in place closes without a change; in
  * "Mixed" the slides are Phone style's and a tap gives the meaning; in "Hold menu" a hold
- * shows the top half of the ring above the word at once: up into it chooses a level,
+ * shows the strip of levels above the word at once: up into it chooses a level,
  * along the line selects a phrase, lifting in place gives the meaning.
  */
 import assert from 'node:assert/strict';
@@ -93,7 +93,7 @@ export async function phoneHoldMenuSlideUpChoosesALevel(ctx) {
   await page.touch('touchStart', [casa]);
   await sleep(650);
   assert.ok(await ringShown(page), 'the menu is open while the finger is still down');
-  // Straight up, into the middle sector: Learning.
+  // Straight up, into the middle level: Learning.
   for (let i = 1; i <= 12; i++) {
     await page.touch('touchMove', [{ x: casa.x, y: casa.y - (70 * i) / 12 }]);
     await sleep(16);
@@ -158,13 +158,9 @@ export async function phoneANewReaderHasTheHoldMenu(ctx) {
   const other = await page.wordRect('agua', 0, { scroll: true });
   await page.touch('touchStart', [other]);
   await sleep(650);
-  assert.ok(await ringShown(page), 'a hold shows the half ring at once');
-  const half = await page.evaluate(() => {
-    const ring = document.querySelector('.level-ring').getBoundingClientRect();
-    const labels = [...document.querySelectorAll('.level-ring-label')].map((l) => l.getBoundingClientRect());
-    return labels.every((l) => l.bottom <= ring.top + ring.height / 2 + 1);
-  });
-  assert.ok(half, 'every level is above the finger');
+  assert.ok(await ringShown(page), 'a hold shows the strip of levels at once');
+  const above = await page.evaluate((word) => document.querySelector('.level-ring').getBoundingClientRect().bottom <= word.y - word.height / 2, other);
+  assert.ok(above, 'every level is above the word');
   await page.touch('touchEnd', []);
   await page.close();
 }

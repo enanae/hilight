@@ -101,18 +101,18 @@ export const reader = createReader({
     defineWord(span);
     return true;
   },
-  // The ring of levels (level-ring.ts): it opens beside the finger, inside the reading area.
-  onRingStart: (span, x, y) => {
+  // The menu of levels (level-ring.ts): a strip beside the held word, inside the reading area.
+  onRingStart: (span) => {
     const area = scrollerOf(span)?.getBoundingClientRect();
     const view = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
     const box = area ? { left: Math.max(area.left, view.left), top: Math.max(area.top, view.top), right: Math.min(area.right, view.right), bottom: Math.min(area.bottom, view.bottom) } : view;
     ringWord = span;
-    // The word's own box (all its pieces), which the ring keeps in view.
+    // The word's own box (all its pieces), beside which the strip stands.
     const pieces = wordPieces(span).map((piece) => piece.getBoundingClientRect());
     const word = { left: Math.min(...pieces.map((r) => r.left)), top: Math.min(...pieces.map((r) => r.top)), right: Math.max(...pieces.map((r) => r.right)), bottom: Math.max(...pieces.map((r) => r.bottom)) };
-    // Half a ring, on the side away from the thumb: above the word, or right of it in vertical text (whose lines run down).
-    const shape = getComputedStyle(span).writingMode?.startsWith('vertical') ? 'side' : 'half';
-    showRing(x, y, box, Number(span.dataset.level) || 0, levels.value.length, shape, word);
+    // On the side away from the thumb: above the word, or right of it in vertical text (whose lines run down).
+    const orientation = getComputedStyle(span).writingMode?.startsWith('vertical') ? 'vertical' : 'horizontal';
+    showRing(word, box, Number(span.dataset.level) || 0, levels.value.length, orientation);
     return true;
   },
   onRingMove: (x, y) => hoverRing(x, y),
