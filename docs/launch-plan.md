@@ -54,8 +54,8 @@ These come first because much of the work below waits on them. Each one is a cho
 
 | # | Question | What waits on it | Priority |
 |---|---|---|---|
-| A1 | The main button: an ink-dark fill, or the violet it has now? | The menus and panels alignment (B1), about 23 points | Must |
-| A2 | Panels and dialogs: on the page's own warm background, or on white as now? | B1 | Must |
+| A1 | The main button: an ink-dark fill, or the violet it has now? **Decided 2026-12-01: ink-dark.** The owner also floated letting readers pick the accent colour; recorded under "After launch" below | The menus and panels alignment (B1), about 23 points | Done |
+| A2 | Panels and dialogs: on the page's own warm background, or on white as now? **Decided 2026-12-01: neither.** Panels stand out a little from the page but are not full white, as sepia already does (panel `#f9f3e3` on page `#f4ecd8`). Light and dark look bland today because their panel is almost the page colour (`#ffffff` on `#fbfaf7`, `#1a1a1e` on `#141416`). Exact shades for light and dark to be chosen from drawn options | B1 | Shades to pick |
 | A3 | Keep the violet accent, or move to ink blue? (design-trends proposal 12, rated optional) | B1, the icon, the manifest colours | Should |
 | A4 | The name of "Review". All five simulated readers took it for practice | C1 | Must |
 | A5 | Defaults on a phone: "Go to the next word after marking" and "Toolbar at the bottom" (both off now; a one-thumb reader needs both). And: should a book that declares vertical text open vertical? | D3 | Should |
@@ -142,6 +142,12 @@ What a first-time reader gets today: the start screen and one hint line above th
 | H4 | A way to send feedback: a link to GitHub issues, or a short form, from Help and the start screen | 1 | Must |
 | H5 | Release housekeeping: a version number and a short list of what the release contains; stale branches (`master`, `rewrite`, two `claude/…`) removed or explained | 1 | Should |
 | H6 | Two browser tests that fail only under load (`edge-files:secondBookChosenWhileTheFirstLoads`, `layout:verticalMarginTapPagesForward`) made steady, so a red run means a real fault | 2 | Should |
+
+### After launch
+
+| Item | Why it waits |
+|---|---|
+| The reader chooses the accent colour in Settings (owner's idea, 2026-12-01) | Readers already choose a colour per word level, so an accent picker needs rules for clashes with those; each accent has to pass contrast in all three schemes; and B1 first reduces where the accent is used (today it carries nine meanings). Easier to add once B1 has settled where the accent appears |
 
 ### Totals
 
