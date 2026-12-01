@@ -89,14 +89,14 @@ describe('applying the scheme', () => {
     expect(html.dataset.theme).toBe('sepia');
   });
 
-  it('gives the status bar the surface colour of the scheme shown', () => {
+  it('gives the status bar the page colour of the scheme shown, as the bars below it', () => {
     fakeDevice(true);
     stop = startTheme();
-    expect(metaColours()).toEqual(['#ffffff', '#ffffff']);
+    expect(metaColours()).toEqual(['#fbfaf7', '#fbfaf7']);
     theme.value = 'dark';
-    expect(metaColours()).toEqual([SCHEME_COLOURS.dark.surface, SCHEME_COLOURS.dark.surface]);
+    expect(metaColours()).toEqual([SCHEME_COLOURS.dark.bg, SCHEME_COLOURS.dark.bg]);
     theme.value = 'sepia';
-    expect(metaColours()).toEqual([SCHEME_COLOURS.sepia.surface, SCHEME_COLOURS.sepia.surface]);
+    expect(metaColours()).toEqual([SCHEME_COLOURS.sepia.bg, SCHEME_COLOURS.sepia.bg]);
   });
 
   it('stops listening to the device when stopped', () => {
@@ -147,7 +147,7 @@ describe('the copies of the palette in theme.ts', () => {
     for (const [scheme, colours] of Object.entries(SCHEME_COLOURS)) {
       const block = new RegExp(`:root\\[data-theme='${scheme}'\\] \\{([^}]*)\\}`).exec(css)?.[1] ?? '';
       const value = (name: string) => new RegExp(`${name}:\\s*([^;]+);`).exec(block)?.[1];
-      expect({ scheme, bg: value('--bg'), text: value('--text'), surface: value('--surface') }).toEqual({ scheme, ...colours });
+      expect({ scheme, bg: value('--bg'), text: value('--text') }).toEqual({ scheme, ...colours });
     }
   });
 });

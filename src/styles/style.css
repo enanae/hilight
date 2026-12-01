@@ -27,11 +27,11 @@ h1, h2, h3, h4 {
   text-wrap: balance;
 }
 
-/* The browser's own controls take the accent; color-scheme (theme-tokens.css) does the rest. */
+/* The browser's own controls are ink, as a switch that is on; color-scheme (theme-tokens.css) does the rest. */
 input[type='checkbox'],
 input[type='radio'],
 input[type='range'] {
-  accent-color: var(--accent);
+  accent-color: var(--primary-fill);
 }
 
 #app {
@@ -412,7 +412,7 @@ input[type='range'] {
   min-width: 180px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-menu);
   z-index: var(--z-menu);
   padding: var(--space-2);
@@ -469,22 +469,15 @@ input[type='range'] {
   padding-block: 0;
 }
 
-/* A menu row: the width of the menu, icon and name at the start, smaller
-   corners inside the menu's. Two classes, to win over the shared button rule below. */
+/* A menu row: the width of the menu, icon and name at the start, at 8 px
+   inside the menu's 12 px, concentric with its 4 px padding. A long name
+   wraps. Two classes, to win over the shared button rule below. */
 .overflow-menu .overflow-item {
   display: flex;
   width: 100%;
   justify-content: flex-start;
-  border-radius: var(--radius-sm);
-  text-align: start;
-}
-
-/* The toolbar's More menu: rows at 8 px inside a frame at 12 px, concentric with its 4 px padding. */
-.toolbar-overflow-wrap .overflow-menu {
-  border-radius: var(--radius-lg);
-}
-.toolbar-overflow-wrap .overflow-menu .overflow-item {
   border-radius: var(--radius);
+  text-align: start;
 }
 
 /* .toolbar-btn and .btn-close-book (the reference pane's close button) are quiet buttons: see Buttons. */
@@ -756,16 +749,32 @@ input[type='range'] {
   }
 }
 
-/* 48 px, as tall as the toolbar, so the rules line up across the split. */
-.toc-header {
+/* === Frames ===
+   Every panel, dialog and sheet of the menus is one frame: a header, a body,
+   and an optional footer. The header is 48 px, as tall as the toolbar, so the
+   rules line up across the split: the title (16 px, 600) at the start, the
+   header's buttons at the end, a hairline under it. */
+.toc-header,
+.vocab-header,
+.modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--space-4);
   box-sizing: border-box;
-  height: 48px;
+  min-height: 48px;
   flex-shrink: 0;
   padding: 0 var(--space-2) 0 var(--space-6);
   border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.toc-header .panel-title,
+.vocab-header .panel-title,
+.modal-header h2 {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.3;
   color: var(--text);
 }
 
@@ -866,8 +875,8 @@ input[type='range'] {
 
 @media (hover: hover) {
   .toc-link:hover:enabled {
-    background: var(--accent-tint);
-    color: var(--accent);
+    background: var(--surface-hover);
+    color: var(--text);
   }
 }
 
@@ -905,7 +914,6 @@ input[type='range'] {
 
 .toc-slider input {
   width: 100%;
-  accent-color: var(--accent);
 }
 
 /* === Modal === */
@@ -940,22 +948,6 @@ input[type='range'] {
   display: none;
 }
 
-.modal-header {
-  flex-shrink: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--space-6) var(--space-7);
-  border-bottom: 1px solid var(--border);
-}
-
-.modal-header h2 {
-  font-size: var(--text-xl);
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--text);
-}
-
 .modal-body {
   padding: var(--space-8);
   overflow-y: auto;
@@ -983,10 +975,6 @@ input[type='range'] {
     border-radius: 0;
   }
 
-  .modal-header {
-    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
-  }
-
   .modal-body {
     padding: var(--space-6);
   }
@@ -1000,7 +988,7 @@ input[type='range'] {
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
   font-size: var(--text-base);
-  background: var(--surface-raised);
+  background: var(--control);
   color: var(--text);
   transition: border-color var(--dur-fast);
 }
@@ -1026,14 +1014,12 @@ input[type='range'] {
   margin-top: var(--space-6);
 }
 
-/* Section labels: 12/600, upper case, muted. */
+/* Section headings: 14/600 in the text colour, in sentence case, as Help's. */
 .settings-section > h3 {
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: 600;
   line-height: 1.4;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--text);
 }
 
 .settings-section > h3 + * {
@@ -1140,7 +1126,7 @@ label.setting-label {
   margin: 0;
   border: 1px solid var(--border-control);
   border-radius: var(--radius-pill);
-  background: var(--surface-raised);
+  background: var(--control);
   cursor: pointer;
   transition: background var(--dur-fast), border-color var(--dur-fast);
 }
@@ -1157,14 +1143,15 @@ label.setting-label {
   transition: transform var(--dur-fast), background var(--dur-fast);
 }
 
+/* On: ink, as the main button. */
 .switch:checked {
-  border-color: var(--accent-fill);
-  background: var(--accent-fill);
+  border-color: var(--primary-fill);
+  background: var(--primary-fill);
 }
 
 .switch:checked::before {
   transform: translateX(16px);
-  background: var(--on-accent-fill);
+  background: var(--on-primary);
 }
 
 .switch:focus-visible {
@@ -1173,13 +1160,13 @@ label.setting-label {
 }
 
 /* Joined options with radio semantics: line spacing, justification, colour scheme.
-   The same look as the shared .segmented (buttons with aria-pressed), drawn
-   here for radio buttons inside labels. */
+   The shared .segmented (below, under Buttons) drawn for radio buttons inside
+   labels: the same box, heights, hover and selected option. */
 .settings-segmented {
   display: flex;
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
-  background: var(--surface-raised);
+  background: transparent;
   overflow: hidden;
 }
 
@@ -1220,8 +1207,8 @@ label.setting-label {
 }
 
 .settings-segment:has(input:checked) {
-  background: var(--accent-fill);
-  color: var(--on-accent-fill);
+  background: var(--selected);
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -1274,7 +1261,7 @@ label.setting-label {
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
-  background: var(--surface-raised);
+  background: var(--control);
   color: var(--text);
   font: inherit;
   font-size: var(--text-base);
@@ -1316,7 +1303,7 @@ label.setting-label {
 
 .font-preview {
   padding: var(--space-5) var(--space-6);
-  background: var(--surface-raised);
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--text);
@@ -1401,17 +1388,18 @@ label.setting-label {
    Four kinds and a segmented control, each defined once. An existing class
    takes a kind by being named in its selector list below; new code uses the
    generic names:
-     .btn.btn-primary    accent fill, white text: the one main action
-     .btn.btn-secondary  raised surface, thin border
+     .btn.btn-primary    ink fill (--primary-fill), page-coloured text: the one main action
+     .btn.btn-secondary  control fill, thin border
      .btn.btn-quiet      no fill or border: toolbars, menus, close, text actions
      .btn.btn-danger     secondary with danger-coloured text
      .segmented          a row of joined options; the selected one has
-                         aria-pressed="true" (or .active) and the accent fill
+                         aria-pressed="true" (or .active), a darker neutral fill
+                         (--selected) and 600 weight: never the accent
    40 px high, 44 px on a touch screen and at phone width; 8 px corners;
    14 px text, 600 for primary and secondary, 400 for quiet. Hover and press
    lay a tint over the button's own fill. Disabled: 40 % opacity, no hover.
-   A quiet toggle that is on (aria-pressed or aria-expanded) is filled with
-   the raised surface. Focus is the global ring (:focus-visible, above). */
+   A quiet toggle that is on (aria-pressed or aria-expanded) takes the
+   selected fill. Focus is the global ring (:focus-visible, above). */
 .btn,
 .btn-primary,
 .btn-secondary,
@@ -1479,22 +1467,22 @@ label.setting-label {
 
 /* Primary. */
 .btn-primary {
-  border-color: var(--accent-fill);
-  background-color: var(--accent-fill);
-  color: var(--on-accent-fill);
+  border-color: var(--primary-fill);
+  background-color: var(--primary-fill);
+  color: var(--on-primary);
 }
 
 /* Hover only where there is a pointer that hovers: on a touch screen the last-tapped button would keep it. */
 @media (hover: hover) {
   .btn-primary:hover:not(:disabled) {
-    border-color: var(--accent-fill-hover);
-    background-color: var(--accent-fill-hover);
+    border-color: var(--primary-fill-hover);
+    background-color: var(--primary-fill-hover);
   }
 }
 
 .btn-primary:active:not(:disabled) {
-  border-color: var(--accent-fill-hover);
-  background-color: var(--accent-fill-hover);
+  border-color: var(--primary-fill-hover);
+  background-color: var(--primary-fill-hover);
 }
 
 /* Secondary, and danger, which is secondary with danger-coloured text. */
@@ -1508,7 +1496,7 @@ label.setting-label {
 .btn-danger,
 .vocab-forget-btn {
   border-color: var(--border);
-  background-color: var(--surface-raised);
+  background-color: var(--control);
 }
 
 .btn-danger,
@@ -1579,7 +1567,7 @@ label.setting-label {
 
 /* A quiet toggle that is on: Contents or Vocab with its panel open, More with its menu, Focus, Reference. */
 :is(.btn-quiet, .toolbar-btn, .icon-btn, .overflow-item):is([aria-pressed='true'], [aria-expanded='true']) {
-  background-color: var(--surface-raised);
+  background-color: var(--selected);
   color: var(--text);
 }
 
@@ -1625,7 +1613,7 @@ label.setting-label {
   display: inline-flex;
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
-  background-color: var(--surface-raised);
+  background-color: transparent;
   overflow: hidden;
 }
 
@@ -1654,8 +1642,8 @@ label.setting-label {
 }
 
 .segmented > button:is([aria-pressed='true'], .active) {
-  background-color: var(--accent-fill);
-  color: var(--on-accent-fill);
+  background-color: var(--selected);
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -1664,7 +1652,7 @@ label.setting-label {
 }
 
 .hint {
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   color: var(--text-muted);
   margin-top: var(--space-4);
 }
@@ -1681,7 +1669,7 @@ kbd,
   padding: 0 var(--space-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--surface-raised);
+  background: var(--control);
   color: var(--text);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
