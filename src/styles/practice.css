@@ -1,7 +1,9 @@
 /* === Practice (PracticeView.tsx, story 22.1) ===
    A dialog: the start screen, one card at a time, the session's end. The
    answer buttons sit at the bottom of the dialog; on a phone the dialog fills
-   the screen, as Settings does. Only existing tokens and button kinds. */
+   the screen, as Settings does. The card is a section of the dialog, not a
+   box of its own; the word and the sentence are in the book's typeface and
+   wear the word's level mark, as on the page. */
 
 .practice-content .modal-body {
   display: flex;
@@ -52,6 +54,7 @@
 }
 
 .practice-word {
+  font-family: var(--font-book);
   font-size: 24px;
   font-weight: 600;
   line-height: 1.25;
@@ -60,6 +63,7 @@
 }
 
 .practice-reading {
+  font-family: var(--font-ui);
   font-size: var(--text-lg);
   font-weight: 400;
   color: var(--text-muted);
@@ -77,11 +81,12 @@
   color: var(--text);
 }
 
-/* The word in its sentence: the tint the book gives the sentence of an open definition. */
+/* The word in its sentence (a <mark>, without the browser's yellow) wears its level's mark (.level-mark) inside;
+   the weight finds it where the level has no mark. */
 .practice-mark {
-  background-color: var(--accent-tint);
+  background: none;
   color: inherit;
-  border-radius: var(--radius-sm);
+  font-weight: 600;
 }
 
 /* Where the hidden word stands, in a definition or the sentence. */
@@ -133,7 +138,7 @@
   }
 }
 
-/* On the accent fill: the chip keeps its own surface. */
+/* On the ink fill: the chip keeps its own fill and the text colour. */
 .practice-actions .btn-primary kbd {
   color: var(--text);
 }
