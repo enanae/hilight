@@ -3916,33 +3916,28 @@ kbd,
   inset: 0;
   overflow: visible;
 }
-/* Drawn as the level row (.status-choice): the panel's colour, hairlines between the sectors and an edge around. */
-.level-ring-sector {
-  fill: var(--surface-raised);
-  stroke: none;
+/* Drawn as the app's floating panels are: the panel's colour, one hairline, the shadow. */
+.level-ring-panel {
+  fill: var(--surface);
+  filter: drop-shadow(var(--shadow));
 }
-.level-ring-current {
-  fill: var(--surface-hover-strong);
+/* The word's current level: the level row's pressed shade. */
+.level-ring-sector.current {
+  fill: var(--selected);
+}
+/* The level under the finger: the main button's ink. */
+.level-ring-sector.hover {
+  fill: var(--primary-fill);
 }
 .level-ring-hairline {
-  stroke: var(--border-control);
+  stroke: var(--border);
   stroke-width: 1;
 }
 .level-ring-edge {
   fill: none;
-  stroke: var(--border-control);
+  stroke: var(--border);
   stroke-width: 1;
-}
-/* The sector under the finger: the accent's edge, as a pressed control has. */
-.level-ring-hover-edge {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.5;
   stroke-linejoin: round;
-}
-/* Where the finger came down, when the ring was moved off it at an edge. */
-.level-ring-start {
-  fill: var(--text-muted);
 }
 .level-ring-label {
   position: absolute;
@@ -3972,20 +3967,23 @@ kbd,
 .level-ring-label.hover {
   font-weight: 600;
 }
+.level-ring-label.hover {
+  color: var(--on-primary);
+}
 @media (forced-colors: active) {
-  .level-ring-sector {
+  .level-ring-panel {
     fill: Canvas;
+    filter: none;
   }
-  .level-ring-current {
+  .level-ring-sector.current {
     fill: none;
+  }
+  .level-ring-sector.hover {
+    fill: Highlight;
   }
   .level-ring-hairline,
   .level-ring-edge {
     stroke: CanvasText;
-  }
-  .level-ring-hover-edge {
-    stroke: Highlight;
-    stroke-width: 3;
   }
   .level-ring-label.current {
     text-decoration: underline;

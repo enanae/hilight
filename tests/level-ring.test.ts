@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { labelPoint, placeRing, RING_INNER_PX, RING_MARGIN_PX, RING_OUTER_PX, sectorAt, sectorPath } from '../src/levels/ring';
+import { labelPoint, labelWidth, placeRing, ringAnchor, ringOuter, RING_INNER_PX, RING_MARGIN_PX, RING_OUTER_PX, RING_WORD_GAP_PX, sectorAt, sectorPath } from '../src/levels/ring';
 
 /** A point `distance` px from the centre at `degrees` clockwise from straight up (y grows downwards). */
 const toward = (degrees: number, distance = 70): [number, number] => {
@@ -146,5 +146,33 @@ describe("the half ring turned to the right, for vertical text", () => {
     const area = { left: 0, top: 56, right: 375, bottom: 776 };
     expect(placeRing(10, 400, area, side)).toEqual({ x: 10, y: 400, shifted: false });
     expect(placeRing(360, 400, area, side).x).toBe(375 - RING_OUTER_PX - RING_MARGIN_PX);
+  });
+});
+
+describe('where a half stands', () => {
+  const word = { left: 100, top: 300, right: 160, bottom: 324 };
+
+  it("stands on the middle of the held word's top edge, wherever on the word the finger came down", () => {
+    expect(ringAnchor({ x: 110, y: 312 }, word, 'half')).toEqual({ x: 130, y: 300 - RING_WORD_GAP_PX });
+  });
+
+  it("stands on the word's right edge in vertical text, and a whole ring on the finger", () => {
+    expect(ringAnchor({ x: 110, y: 312 }, word, 'side')).toEqual({ x: 160 + RING_WORD_GAP_PX, y: 312 });
+    expect(ringAnchor({ x: 110, y: 312 }, word, 'full')).toEqual({ x: 110, y: 312 });
+  });
+
+  it('chooses nothing where the finger came down on the word, below the flat side', () => {
+    const centre = ringAnchor({ x: 110, y: 312 }, word, 'half');
+    expect(sectorAt(110 - centre.x, 312 - centre.y, 3, { shape: 'half' })).toBeNull();
+  });
+
+  it('grows with the levels, so that each name has room', () => {
+    expect([2, 3, 4, 5, 6].map((count) => ringOuter(count, 'half'))).toEqual([RING_OUTER_PX, RING_OUTER_PX, 128, 148, 148]);
+    expect(ringOuter(6, 'full')).toBe(RING_OUTER_PX);
+    for (let count = 2; count <= 6; count++) expect(labelWidth(count, 'half', { outer: ringOuter(count, 'half') })).toBeGreaterThanOrEqual(56);
+  });
+
+  it('fits a 375 px phone with six levels', () => {
+    expect(2 * (ringOuter(6, 'half') + RING_MARGIN_PX)).toBeLessThanOrEqual(375);
   });
 });

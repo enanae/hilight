@@ -5,21 +5,21 @@
  * change off for readers who choose levels with the ring and the popup only.
  */
 import { effect, signal } from '@preact/signals';
-import { placeRing, sectorAt, type RingBox, type RingShape } from '../levels/ring';
+import { placeRing, ringAnchor, ringOuter, sectorAt, type RingBox, type RingShape } from '../levels/ring';
 import { readStored, writeStored } from '../storage';
 
 export interface OpenRing {
-  /** Where the finger came down. */
-  start: { x: number; y: number };
-  /** The ring's centre on screen: the start, unless that put the ring past an edge of the reading area (placeRing). */
+  /** The ring's centre on screen: on the finger for a whole ring, on the held word's edge for a half (ringAnchor), moved where that put it past an edge of the reading area (placeRing). */
   centre: { x: number; y: number };
+  /** Its outer radius, which grows with the number of levels (ringOuter). */
+  outer: number;
   /** The word's level now, as a stored id. */
   current: number;
   /** The sector under the finger (an index into the levels), or null in the hole or outside the ring. */
   hover: number | null;
   /** How many sectors: the number of levels when it opened. */
   count: number;
-  /** The held word's box on screen, which the ring leaves in view (LevelRing.tsx). */
+  /** The held word's box on screen, which the ring leaves in view where it was moved over it (LevelRing.tsx). */
   word?: RingBox;
   /** A whole ring, or its top only (the hold menu: levels/ring.ts). */
   shape: RingShape;
@@ -30,15 +30,17 @@ export const levelRing = signal<OpenRing | null>(null);
 
 /** Open the ring for a finger that came down at (x, y), inside `area` (the reading area between the bars). */
 export function showRing(x: number, y: number, area: RingBox, current: number, count: number, shape: RingShape = 'half', word?: RingBox): void {
-  const centre = placeRing(x, y, area, { shape });
-  levelRing.value = { start: { x, y }, centre: { x: centre.x, y: centre.y }, current, hover: null, count, shape, ...(word && { word }) };
+  const outer = ringOuter(count, shape);
+  const anchor = ringAnchor({ x, y }, word, shape);
+  const centre = placeRing(anchor.x, anchor.y, area, { shape, outer });
+  levelRing.value = { centre: { x: centre.x, y: centre.y }, outer, current, hover: null, count, shape, ...(word && { word }) };
 }
 
 /** The finger moved to (x, y): the sector under it is the one shown as chosen. */
 export function hoverRing(x: number, y: number): void {
   const ring = levelRing.value;
   if (!ring) return;
-  const hover = sectorAt(x - ring.centre.x, y - ring.centre.y, ring.count, { shape: ring.shape });
+  const hover = sectorAt(x - ring.centre.x, y - ring.centre.y, ring.count, { shape: ring.shape, outer: ring.outer });
   if (hover !== ring.hover) levelRing.value = { ...ring, hover };
 }
 
@@ -47,7 +49,7 @@ export function closeRing(at: { x: number; y: number } | null): number | null {
   const ring = levelRing.value;
   levelRing.value = null;
   if (!ring || !at) return null;
-  return sectorAt(at.x - ring.centre.x, at.y - ring.centre.y, ring.count, { shape: ring.shape });
+  return sectorAt(at.x - ring.centre.x, at.y - ring.centre.y, ring.count, { shape: ring.shape, outer: ring.outer });
 }
 
 /** Where the reader's choice "a tap changes the word's level" is kept: 'off' when turned off. */
