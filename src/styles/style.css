@@ -1866,6 +1866,11 @@ kbd,
   background-color: var(--border-control);
   overflow: hidden;
 }
+/* Without an Unknown button (unknown-choice.ts) a row can have one or two options. */
+.status-choice-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+.status-choice-2,
 .status-choice-4 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -3714,15 +3719,6 @@ kbd,
 }
 
 
-/* The phrase's sheet before it is saved: a caption above the levels says that choosing one saves it. */
-.phrase-save-caption {
-  margin-top: var(--space-3);
-  font-size: var(--text-md);
-  color: var(--text-muted);
-}
-.phrase-save-caption + .hl-popup-status {
-  margin-top: var(--space-2);
-}
 /* A long phrase (a whole sentence) is the first thing in the scrolling part; the menu then sits in the corner beside the close button. */
 .phrase-menu-corner {
   position: absolute;

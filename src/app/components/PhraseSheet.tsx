@@ -16,7 +16,7 @@ import { backToPhrase, moveShownPhraseEnd, phrase as phraseSignal, phraseEndStep
 import { isVocabularySpan } from '../../reader/highlighter';
 import { normalizeWord } from '../../text/tokenizer';
 import { formArrow } from '../../text/script';
-import { KNOWN, type DictionaryEntry, type LookupResult } from '../../types';
+import { KNOWN, UNKNOWN, type DictionaryEntry, type LookupResult } from '../../types';
 import { vocabulary } from '../../vocab/vocabulary';
 import { defineWord, pressedWordSpan, reader } from '../actions';
 import { partialAround } from '../../phrases/chunks';
@@ -27,6 +27,7 @@ import { sentenceAround } from '../sentence';
 import { language, levels } from '../state';
 import { offerUndo } from '../popup-undo';
 import { phraseLevelChooser } from '../popup-keys';
+import { chooseInRow } from '../unknown-choice';
 import type { Level } from '../../types';
 import { LevelMark, levelWord } from './LevelMark';
 import { Icon } from './Icon';
@@ -52,8 +53,7 @@ export function limitText(limit: PhraseLimit): string {
  * The sheet's three parts: a header (the phrase, unless it is long, with the
  * "⋯" menu), the part that scrolls (`bodyRef`: the translation first, the
  * note, then one line per word, or the controls of the two ends while they are
- * adjusted), and the part under it that stays (the state line, "Save as" while
- * the phrase is not saved, the levels and `moves`: Previous and Next).
+ * adjusted), and the part under it that stays (the state line, the levels and `moves`: Previous and Next).
  * `note`: the mode's step text, newest in the state line. `onNote` opens the
  * note view (DefinitionPopup.tsx), which replaces the sheet's body.
  */
@@ -313,20 +313,14 @@ function PhraseStatus({ phrase, translation, aside, onResize }: { phrase: Phrase
     offerUndo(`Phrase saved as ${name}`, () => (before ? phraseStore.put(before) : phraseStore.remove(lang, id)), { lineOnly: true });
   }
 
-  // The number keys choose a level here as in a word's popup (popup-keys.ts).
-  phraseLevelChooser.current = (level) => void choose(level);
+  // The number keys choose in the level row here as in a word's popup (popup-keys.ts).
+  phraseLevelChooser.current = (place) => {
+    const chosen = chooseInRow(current?.level ?? UNKNOWN, place);
+    if (chosen) void choose(chosen.level);
+  };
 
-  // Not saved yet: a level other than Unknown saves it at that level, which the caption says.
-  return (
-    <>
-      {!current && (
-        <div class="phrase-save-caption" id="phrase-save-caption">
-          Save as
-        </div>
-      )}
-      <StatusChoice class="hl-popup-status" label="Phrase status" current={current?.level ?? 0} keys onChoose={(level) => void choose(level)} />
-    </>
-  );
+  // Not saved yet: a level other than Unknown saves it at that level.
+  return <StatusChoice class="hl-popup-status" label="Phrase status" current={current?.level ?? UNKNOWN} keys onChoose={(level) => void choose(level)} />;
 }
 
 /**

@@ -5,6 +5,8 @@ import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
 import { handleKeydown } from '../src/app/shortcuts';
 import { definition, language } from '../src/app/state';
 import { vocabulary } from '../src/vocab/vocabulary';
+import { unknownChoice } from '../src/app/unknown-choice';
+import { moveAfterMark } from '../src/app/word-mode';
 
 /** The span of the word whose popup is open, as the page has it. */
 let pressed: HTMLElement | null = null;
@@ -129,5 +131,39 @@ describe("the sheet's handle", () => {
   it('is not on the card of a wider screen', () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 });
     expect(within(open()).queryByRole('button', { name: 'Expand definition' })).toBeNull();
+  });
+});
+
+describe('the status control without an Unknown button (launch plan B11, "Tap level again")', () => {
+  beforeEach(() => void (unknownChoice.value = 'again'));
+  afterEach(() => {
+    unknownChoice.value = 'button';
+    moveAfterMark.value = false;
+  });
+
+  it('presses nothing for an unknown word, and a tap on the pressed level makes it unknown again', async () => {
+    const group = within(open()).getByRole('group', { name: 'Word status' });
+    expect(within(group).queryByRole('button', { name: 'Unknown' })).toBeNull();
+    expect(group.querySelector('[aria-current]')).toBeNull();
+    await act(async () => void fireEvent.click(within(group).getByRole('button', { name: 'Learning' })));
+    await vi.waitFor(() => expect(within(group).getByRole('button', { name: 'Learning' }).getAttribute('aria-current')).toBe('true'));
+    await act(async () => void fireEvent.click(within(group).getByRole('button', { name: 'Learning' })));
+    expect(reader.setLevel).toHaveBeenLastCalledWith(pressed, 0);
+    await vi.waitFor(() => expect(group.querySelector('[aria-current]')).toBeNull());
+  });
+
+  it('stays on the word when a tap clears its level, even with "Go to the next word after marking"', async () => {
+    moveAfterMark.value = true;
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
+    const group = within(open()).getByRole('group', { name: 'Word status' });
+    await act(async () => void fireEvent.click(within(group).getByRole('button', { name: 'Learning' })));
+    expect(vocabulary.level('es', 'casa')).toBe(0);
+    expect(definition.value?.word).toBe('casa');
+  });
+
+  it('numbers the digit keys by the buttons shown: 1 is the first level after Unknown', async () => {
+    open();
+    await act(async () => void document.dispatchEvent(new KeyboardEvent('keydown', { key: '1', code: 'Digit1', bubbles: true })));
+    expect(reader.setLevel).toHaveBeenLastCalledWith(pressed, 1);
   });
 });

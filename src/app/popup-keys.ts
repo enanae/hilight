@@ -13,8 +13,7 @@
 import { blockWords, phrase, shownPhrase } from '../phrases/selection';
 import { blockOf } from '../text/blocks';
 import { extendSelection, reader } from './actions';
-import { definition, levels } from './state';
-import type { Level } from '../types';
+import { definition } from './state';
 import {
   clearWordModeNote,
   focusedWord,
@@ -99,8 +98,8 @@ export function handlePhraseKey(event: KeyboardEvent): boolean {
   return true;
 }
 
-/** What the number keys do in a phrase's sheet: its level control's choice, set while the sheet shows one (PhraseSheet.tsx). */
-export const phraseLevelChooser: { current: ((level: Level) => void) | null } = { current: null };
+/** What the number keys do in a phrase's sheet: its level row's option at that place (1 for the first), set while the sheet shows one (PhraseSheet.tsx). */
+export const phraseLevelChooser: { current: ((place: number) => void) | null } = { current: null };
 
 /** A digit while a phrase's sheet is open (not a chunk the word-by-word mode stopped on): the phrase's level, as in a word's popup. */
 function handlePhraseLevelKey(event: KeyboardEvent): boolean {
@@ -110,8 +109,7 @@ function handlePhraseLevelKey(event: KeyboardEvent): boolean {
   if (digit === null) return false;
   event.preventDefault();
   if (event.repeat) return true;
-  const level = levels.value[digit - 1];
-  if (level) phraseLevelChooser.current(level.id);
+  phraseLevelChooser.current(digit);
   return true;
 }
 

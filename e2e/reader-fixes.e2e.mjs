@@ -357,9 +357,9 @@ export async function savePhraseByTouchWithItsEnds(ctx) {
     await slide(page, 'vivía', 3);
     const label = () => page.evaluate(() => window.__e2e.popup().getAttribute('aria-label'));
     assert.equal(await label(), 'Phrase: vivía en una');
-    // No "Save phrase" button: a caption above the levels; the ends' controls are behind the menu.
+    // No "Save phrase" button: a level saves it; the ends' controls are behind the menu.
     assert.equal(await page.buttonCenter('Save phrase', { within: '.hl-popup' }), null, 'no "Save phrase" button');
-    assert.equal(await page.evaluate(() => document.querySelector('.hl-popup .phrase-save-caption')?.textContent), 'Save as', 'the caption names the action');
+    assert.ok(await page.evaluate(() => /Unknown/.test(document.querySelector('.hl-popup [aria-label="Phrase status"] [aria-current]')?.textContent ?? '')), 'Unknown is pressed until a level saves it');
     assert.equal(await page.buttonCenter('Add the word before', { within: '.hl-popup' }), null, 'the ends are not adjusted until asked');
     assert.ok(await page.buttonCenter('Previous', { within: '.hl-popup', partial: true }), 'Previous in the phrase sheet');
     assert.ok(await page.buttonCenter('Next', { within: '.hl-popup', partial: true }), 'Next in the phrase sheet');
@@ -386,7 +386,6 @@ export async function savePhraseByTouchWithItsEnds(ctx) {
     const learning = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.hl-popup [aria-label="Phrase status"] button')].find((b) => /Learning/.test(b.textContent))));
     await page.click(learning.x, learning.y);
     await page.waitFor(() => /Phrase saved as Learning/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: 'the state line says so' });
-    assert.equal(await page.evaluate(() => document.querySelector('.hl-popup .phrase-save-caption')), null, 'the caption goes once saved');
     await shot(page, 'phone-05-phrase-saved-state-line');
     // 13: closing the sheet raises no toast, and none sits on the vocabulary panel's footer.
     await page.tapOutsidePopup();
