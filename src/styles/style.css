@@ -3888,18 +3888,25 @@ kbd,
   display: none;
 }
 
-/* === The ring of levels (components/LevelRing.tsx) ===
-   Half a ring beside a finger that holds a word: above everything else, taking
-   no input itself (the finger's events go to the text). It fades in over
-   100 ms, or appears at once for readers who asked for less motion. */
+/* === The menu of levels (components/LevelRing.tsx) ===
+   A bar of cells beside a finger that holds a word, like the phone's own edit
+   menu: above everything else, taking no input itself (the finger's events go
+   to the text). Drawn as the floating panels are: the panel's colour, one
+   hairline, the shadow, the menus' corners. It fades in over 100 ms, or
+   appears at once for readers who asked for less motion. */
 .level-ring {
   position: fixed;
   z-index: calc(var(--z-popup) + 1);
+  box-sizing: border-box;
   pointer-events: none;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
   font-family: var(--font-ui);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
   animation: level-ring-in 100ms ease-out;
 }
 @keyframes level-ring-in {
@@ -3911,84 +3918,97 @@ kbd,
     animation: none;
   }
 }
-.level-ring svg {
+/* Over the point's inner half, so that only the part outside the bar shows. */
+.level-ring-cells {
+  position: relative;
+  display: grid;
+  grid-auto-rows: 1fr;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--surface);
+}
+/* The small point toward the word: a square turned 45°, half behind the bar, with the hairline on its two outer sides. */
+.level-ring-pointer {
   position: absolute;
-  inset: 0;
-  overflow: visible;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: var(--surface);
+  border: 0 solid var(--border);
+  transform: rotate(45deg);
 }
-/* Drawn as the app's floating panels are: the panel's colour, one hairline, the shadow. */
-.level-ring-panel {
-  fill: var(--surface);
-  filter: drop-shadow(var(--shadow));
+.level-ring-above .level-ring-pointer {
+  border-right-width: 1px;
+  border-bottom-width: 1px;
 }
-/* The word's current level: the level row's pressed shade. */
-.level-ring-sector.current {
-  fill: var(--selected);
+.level-ring-below .level-ring-pointer {
+  border-left-width: 1px;
+  border-top-width: 1px;
 }
-/* The level under the finger: the main button's ink. */
-.level-ring-sector.hover {
-  fill: var(--primary-fill);
+.level-ring-right .level-ring-pointer {
+  border-left-width: 1px;
+  border-bottom-width: 1px;
 }
-.level-ring-hairline {
-  stroke: var(--border);
-  stroke-width: 1;
-}
-.level-ring-edge {
-  fill: none;
-  stroke: var(--border);
-  stroke-width: 1;
-  stroke-linejoin: round;
+.level-ring-left .level-ring-pointer {
+  border-right-width: 1px;
+  border-top-width: 1px;
 }
 .level-ring-label {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  /* Its own width, up to the max-width the component gives it: not the room left to the ring's right edge. */
-  width: max-content;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 var(--space-2);
   font-size: var(--text-base);
   font-weight: 400;
-  line-height: 1.25;
+  line-height: 1.2;
   text-align: center;
   color: var(--text);
-  /* A name breaks between its words; only a word longer than the line is cut. */
+}
+.level-ring-label.after-column {
+  border-left: 1px solid var(--border);
+}
+.level-ring-label.after-row {
+  border-top: 1px solid var(--border);
+}
+/* Up to two lines; a name breaks between its words, and only a word longer than the cell is cut. */
+.level-ring-name {
   overflow-wrap: break-word;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
   /* The tint's lower part and the line under the name stay inside the box that clips. */
   padding-bottom: 2px;
 }
-/* Five or six sectors are narrower: smaller names, so that "Unknown" stays whole. */
-.level-ring-many .level-ring-label {
+/* Rows of three cells are narrower: smaller names. */
+.level-ring:has(.level-ring-label:nth-child(5)) .level-ring-label {
   font-size: var(--text-md);
 }
-.level-ring-label.current,
-.level-ring-label.hover {
+/* The word's current level: the level row's pressed shade. */
+.level-ring-label.current {
+  background: var(--selected);
   font-weight: 600;
 }
+/* The level under the finger: the main button's ink. */
 .level-ring-label.hover {
+  background: var(--primary-fill);
   color: var(--on-primary);
+  font-weight: 600;
 }
 @media (forced-colors: active) {
-  .level-ring-panel {
-    fill: Canvas;
-    filter: none;
-  }
-  .level-ring-sector.current {
-    fill: none;
-  }
-  .level-ring-sector.hover {
-    fill: Highlight;
-  }
-  .level-ring-hairline,
-  .level-ring-edge {
-    stroke: CanvasText;
+  .level-ring,
+  .level-ring-label.after-column,
+  .level-ring-label.after-row,
+  .level-ring-pointer {
+    border-color: CanvasText;
   }
   .level-ring-label.current {
     text-decoration: underline;
   }
-  /* The sector under the finger: its name on Highlight, readable in any high-contrast theme. */
+  /* The cell under the finger: its name on Highlight, readable in any high-contrast theme. */
   .level-ring-label.hover {
     forced-color-adjust: none;
     background: Highlight;

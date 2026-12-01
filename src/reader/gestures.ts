@@ -10,7 +10,7 @@
  *   mouse or pen gets it at once, a finger when it lifts (at 500 ms the word
  *   gets its outline, so the reader sees the hold was taken);
  * - a finger held still for 500 ms that then slides more than 12 px without
- *   lifting: the ring of levels around the finger (onRingStart, onRingMove,
+ *   lifting: the menu of levels beside the word (onRingStart, onRingMove,
  *   onRingEnd); lifting chooses;
  * - drag starting on a word, moving more than 10 px before the hold time is
  *   up: a finger or pen mostly along the line selects words (a phrase), mostly
@@ -28,8 +28,8 @@
  *   meaning (src/app/actions.ts);
  * - 'mix': the gestures of 'phone', and the tap gives the meaning;
  * - 'hold-menu': as a phone shows a menu over a word it selects, a finger
- *   held on a word outlines it and opens the top half of the ring above it
- *   at once (onRingStart's word, drawn with levels/ring.ts's 'half' shape).
+ *   held on a word outlines it and opens the strip of levels above it at
+ *   once (onRingStart's word, laid out by levels/strip.ts).
  *   Sliding up into it chooses a level; sliding along the line (or down)
  *   closes it and selects words instead; lifting without sliding closes it
  *   and gives the meaning, as lifting a hold does. The tap gives the meaning.
@@ -416,8 +416,7 @@ export function listenForWordGestures(
 
   function endRing(event: PointerEvent): boolean {
     if (!ring || ring.id !== event.pointerId) return false;
-    // A ring opened by the hold alone and lifted where the finger came down chooses nothing, even
-    // when the ring was moved off the finger near an edge of the page (placeRing).
+    // A menu opened by the hold alone and lifted where the finger came down chooses nothing.
     const unmoved = ring.still !== undefined && !slidAfterHold(event.clientX - ring.still.x, event.clientY - ring.still.y);
     const held = ring.held;
     forgetRing();

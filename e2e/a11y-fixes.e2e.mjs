@@ -365,14 +365,14 @@ export async function phoneRingLabelsStayReadableOverTheTextOnSolidSectors(ctx) 
     await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start screen' });
     await page.openBook(ctx.books.spanish);
     await page.evaluate(COLOUR_LIB);
-    await openRing(page);
+    const word = await openRing(page);
     const labels = await page.evaluate(() => {
       const { rgba, over, ratio } = window.__c;
       const root = getComputedStyle(document.documentElement);
       // The worst case: the label's patch with the darkest text of the page wholly under it.
       const page = rgba(root.getPropertyValue('--bg'));
       const ink = over(rgba(root.getPropertyValue('--text')), page);
-      // The half is solid, of the panel's colour: the text below does not show through. The current level has the
+      // The bar is solid, of the panel's colour: the text below does not show through. The current level has the
       // pressed shade, the one under the finger the main button's ink.
       const shade = (label) => (label.classList.contains('hover') ? '--primary-fill' : label.classList.contains('current') ? '--selected' : '--surface');
       return [...document.querySelectorAll('.level-ring-label')].map((label) => {
@@ -389,65 +389,60 @@ export async function phoneRingLabelsStayReadableOverTheTextOnSolidSectors(ctx) 
       assert.ok(label.ratio >= 4.5, `${theme}: "${label.text}" at ${label.ratio}:1 over the darkest text`);
       ctx.measure(`ring label "${label.text}", ${theme}, worst case`, label.ratio, ':1');
     }
-    const band = await page.evaluate(() => {
-      const ring = document.querySelector('.level-ring').getBoundingClientRect();
-      const solid = (selector) => [...document.querySelectorAll(selector)].map((p) => getComputedStyle(p).fillOpacity);
-      return {
-        opacity: [...solid('.level-ring-panel'), ...solid('.level-ring-sector')],
-        edge: getComputedStyle(document.querySelector('.level-ring-edge')).stroke,
-        shadow: getComputedStyle(document.querySelector('.level-ring-panel')).filter,
-        above: [...document.querySelectorAll('.level-ring-label')].every((l) => l.getBoundingClientRect().bottom <= ring.top + ring.height / 2 + 1),
-      };
-    });
-    assert.ok(band.opacity.every((o) => o === '1'), `a solid half (${band.opacity})`);
-    assert.notEqual(band.edge, 'none', 'a hairline round it');
-    assert.match(band.shadow, /drop-shadow/, 'the shadow of things that float');
-    assert.ok(band.above, 'every name above the held word');
+    const bar = await page.evaluate((word) => {
+      const ring = document.querySelector('.level-ring');
+      const s = getComputedStyle(ring);
+      return { background: s.backgroundColor, border: s.borderTopStyle, shadow: s.boxShadow, opacity: s.opacity, above: ring.getBoundingClientRect().bottom <= word.y - word.height / 2 };
+    }, word);
+    assert.ok(!/rgba\([^)]*,\s*0(\.\d+)?\)$/.test(bar.background) && bar.opacity === '1', `a solid bar (${JSON.stringify(bar)})`);
+    assert.equal(bar.border, 'solid', 'a hairline round it');
+    assert.notEqual(bar.shadow, 'none', 'the shadow of things that float');
+    assert.ok(bar.above, 'above the held word');
     await page.touch('touchEnd', []);
     await page.close();
   }
 }
 
-/** Hold the word `pick` chooses from the words in view, slide 30 px toward the middle of the screen, and return the word's box and the ring's. */
+/** Hold the word `pick` chooses from the words in view, slide 30 px toward the middle of the screen, and return the word's box and the strip's. */
 async function ringOnWordAt(page, pick) {
   const at = await page.evaluate(pick);
   await page.touch('touchStart', [{ x: at.x, y: at.y }]);
   await sleep(650);
   for (let i = 1; i <= 6; i++) {
     await sleep(16);
-    await page.touch('touchMove', [{ x: at.x - 5 * i, y: at.y + (at.y < 200 ? 5 * i : 0) }]);
+    await page.touch('touchMove', [{ x: at.x - 5 * i, y: at.y }]);
   }
-  await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the ring' });
+  await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the strip' });
   const ring = await page.evaluate(() => {
-    const box = document.querySelector('.level-ring').getBoundingClientRect();
-    // The mask's last rect is the word's box, cut out of the half (the first lets the rest show).
-    const hole = [...document.querySelectorAll('#level-ring-mask rect')].at(-1);
-    return { left: box.left, right: box.right, centreY: box.top + box.height / 2, hole: hole ? { x: Number(hole.getAttribute('x')) + box.left + box.width / 2, w: Number(hole.getAttribute('width')) } : null };
+    const r = document.querySelector('.level-ring').getBoundingClientRect();
+    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
   });
   return { at, ring };
 }
 
 export async function phoneRingAtAnEdgeLeavesTheHeldWordInView(ctx) {
   const page = await withBook(ctx);
-  // The word furthest right on screen: the ring moves left, and still stands above the word.
+  // The word furthest right on screen: the strip moves left, and still stands above the word.
   const right = await ringOnWordAt(page, () => {
     const h = window.__e2e;
     const words = h.words().filter((s) => h.inView(s) && !s.closest('h1, h2, h3') && s.getBoundingClientRect().top > 200);
     return h.rect(words.reduce((b, s) => (s.getBoundingClientRect().right > b.getBoundingClientRect().right ? s : b)));
   });
-  assert.ok(right.ring.right <= 375, `the ring is on screen (${JSON.stringify(right.ring)})`);
-  assert.ok(right.ring.centreY <= right.at.y - right.at.height / 2, `the half stands above the word (${JSON.stringify(right)})`);
-  assert.equal(right.ring.hole, null, 'nothing to cut away: the word is below the half');
+  assert.ok(right.ring.right <= 375, `the strip is on screen (${JSON.stringify(right.ring)})`);
+  assert.ok(right.ring.bottom <= right.at.y - right.at.height / 2, `the strip stands above the word (${JSON.stringify(right)})`);
   await page.touch('touchEnd', []);
   await sleep(300);
-  // The first word under the toolbar: no room above, so the half comes down over the word and is cut away over it.
+  // A word on the first line under the toolbar: no room above, so the strip goes below the word.
   const top = await ringOnWordAt(page, () => {
     const h = window.__e2e;
     const area = h.scroller().getBoundingClientRect();
-    const words = h.words().filter((s) => h.inView(s) && s.getBoundingClientRect().top > area.top + 2);
-    return h.rect(words.reduce((b, s) => (s.getBoundingClientRect().top < b.getBoundingClientRect().top ? s : b)));
+    const words = h.words().filter((s) => h.inView(s) && !s.closest('h1, h2, h3'));
+    const first = words.reduce((b, s) => (s.getBoundingClientRect().top < b.getBoundingClientRect().top ? s : b));
+    h.scroller().style.scrollBehavior = 'auto';
+    h.scroller().scrollBy(0, first.getBoundingClientRect().top - area.top - 8);
+    return h.rect(first);
   });
-  assert.ok(top.ring.hole && Math.abs(top.ring.hole.x + top.ring.hole.w / 2 - top.at.x) < top.at.width / 2 + 8, `the half is cut away over the word (${JSON.stringify(top)})`);
+  assert.ok(top.ring.top >= top.at.y + top.at.height / 2, `the strip is below the word (${JSON.stringify(top)})`);
   await page.touch('touchEnd', []);
   await page.close();
 }
@@ -463,15 +458,12 @@ export async function phoneRingInForcedColoursKeepsTheChosenNameAndAnEdge(ctx) {
       forced: matchMedia('(forced-colors: active)').matches,
       text: hover?.textContent,
       ratio: hover ? window.__c.ratio(window.__c.rgba(s.color), window.__c.rgba(s.backgroundColor)) : null,
-      sector: getComputedStyle(document.querySelector('.level-ring-sector.hover')).fill,
-      panel: getComputedStyle(document.querySelector('.level-ring-panel')).fill,
-      edge: getComputedStyle(document.querySelector('.level-ring-edge')).stroke,
+      edge: getComputedStyle(document.querySelector('.level-ring')).borderTopStyle,
     };
   });
-  assert.ok(forced.forced && forced.text, `a sector under the finger (${JSON.stringify(forced)})`);
+  assert.ok(forced.forced && forced.text, `a level under the finger (${JSON.stringify(forced)})`);
   assert.ok(forced.ratio >= 4.5, `its name reads at ${forced.ratio}:1`);
-  assert.ok(forced.sector !== 'none' && forced.sector !== forced.panel, `the sector under the finger stands out (${JSON.stringify(forced)})`);
-  assert.ok(forced.panel !== 'none' && forced.edge !== 'none', 'a solid half with an edge');
+  assert.equal(forced.edge, 'solid', 'an edge round the strip');
   ctx.measure('ring name under the finger, forced colours', forced.ratio, ':1');
   await page.touch('touchEnd', []);
   await page.close();
