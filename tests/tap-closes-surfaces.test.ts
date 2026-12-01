@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeLightSurfaces, menuOpen, textSheetOpen } from '../src/app/light-surfaces';
+import { gestureScheme } from '../src/app/gesture-scheme';
 import { definition } from '../src/app/state';
 
 const { captured } = vi.hoisted(() => ({ captured: { onTapWord: undefined as undefined | ((span: HTMLElement) => boolean) } }));
@@ -31,7 +32,9 @@ describe('a tap on a word while the More menu or the Text sheet is open', () => 
     expect(textSheetOpen.value).toBe(false);
   });
 
-  it('leaves an ordinary tap to the reader when nothing is open', () => {
+  it("leaves an ordinary tap to the reader when nothing is open, with today's gestures (a tap changes the level)", () => {
+    gestureScheme.value = 'ring';
     expect(captured.onTapWord!(word())).toBe(false);
+    gestureScheme.value = 'hold-menu';
   });
 });

@@ -26,7 +26,7 @@ import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './openin
 import { closeLightSurfaces } from './light-surfaces';
 import { closeRing, hoverRing, showRing, tapChangesLevel } from './level-ring';
 import { levelSetBy, movedBy, setLevelBy } from './level-source';
-import { gestureScheme, ringShapeFor, tapGivesMeaning } from './gesture-scheme';
+import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import {
   appLanguage,
   bookKey,
@@ -82,11 +82,11 @@ export const reader = createReader({
     showMeaning(span);
     return true;
   },
-  onTapWord: (span) => {
+  onTapWord: (span, finger) => {
     // A tap on the page while the More menu or the Text sheet is open only closes it.
     if (closeLightSurfaces()) return true;
-    // On trial: a tap gives the meaning, as a hold does today.
-    if (tapGivesMeaning(gestureScheme.value)) {
+    // A finger's tap gives the meaning in the schemes that say so (the hold menu, the default); a click keeps changing the level.
+    if (finger && tapGivesMeaning(gestureScheme.value)) {
       closePhrase();
       showMeaning(span);
       return true;
@@ -101,7 +101,7 @@ export const reader = createReader({
     defineWord(span);
     return true;
   },
-  // The ring of levels (hold a word, then slide; level-ring.ts): it opens around the finger, inside the reading area.
+  // The ring of levels (level-ring.ts): it opens beside the finger, inside the reading area.
   onRingStart: (span, x, y) => {
     const area = scrollerOf(span)?.getBoundingClientRect();
     const view = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
@@ -110,7 +110,9 @@ export const reader = createReader({
     // The word's own box (all its pieces), which the ring keeps in view.
     const pieces = wordPieces(span).map((piece) => piece.getBoundingClientRect());
     const word = { left: Math.min(...pieces.map((r) => r.left)), top: Math.min(...pieces.map((r) => r.top)), right: Math.max(...pieces.map((r) => r.right)), bottom: Math.max(...pieces.map((r) => r.bottom)) };
-    showRing(x, y, box, Number(span.dataset.level) || 0, levels.value.length, ringShapeFor(gestureScheme.value), word);
+    // Half a ring, on the side away from the thumb: above the word, or right of it in vertical text (whose lines run down).
+    const shape = getComputedStyle(span).writingMode?.startsWith('vertical') ? 'side' : 'half';
+    showRing(x, y, box, Number(span.dataset.level) || 0, levels.value.length, shape, word);
     return true;
   },
   onRingMove: (x, y) => hoverRing(x, y),

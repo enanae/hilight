@@ -1,8 +1,9 @@
 /**
- * The ring of levels on a phone (gestures.ts, levels/ring.ts, LevelRing.tsx):
- * a finger held on a word for 500 ms, then slid more than 12 px without
- * lifting, opens a ring of the reader's levels around it; lifting on a
- * sector sets that level, lifting in the middle or outside chooses nothing.
+ * The ring of levels on a phone (gestures.ts, levels/ring.ts, LevelRing.tsx),
+ * with today's gestures ('ring', which the test pages start with): a finger
+ * held on a word for 500 ms, then slid more than 12 px without lifting, opens
+ * half a ring of the reader's levels above it; lifting on a sector sets that
+ * level, lifting in the middle, below or outside chooses nothing.
  * A hold released without sliding opens the definition when the finger
  * lifts. Phone size with touch. With RING_SHOTS set to a folder, the tests
  * write screenshots there (every colour scheme for the edge test).
@@ -103,9 +104,12 @@ function ringState(page) {
   });
 }
 
-/** Where sector i of n is, halfway across the band, from the ring's centre. */
-function sectorPoint(centre, i, n, distance = 68) {
-  const r = (2 * Math.PI * i) / n;
+/**
+ * Where sector i of n is, halfway across the band, from the ring's centre: the half ring spans 150°, centred straight
+ * up (`facing` 0), or to the right in vertical text (`facing` 90), first sector first clockwise.
+ */
+function sectorPoint(centre, i, n, distance = 68, facing = 0) {
+  const r = ((facing - 75 + (150 * (i + 0.5)) / n) * Math.PI) / 180;
   return { x: centre.x + distance * Math.sin(r), y: centre.y - distance * Math.cos(r) };
 }
 
@@ -129,7 +133,7 @@ export async function phoneHoldSlideSetsEachOfSixLevels(ctx) {
     const at = await page.wordRect('casa', 0);
     const before = await levelOf(page, 'casa');
     const ring = await openRing(page, at);
-    assert.deepEqual(ring.labels, LEVELS[6].map((l) => l.name), 'the six levels in order, unknown at the top');
+    assert.deepEqual(ring.labels, LEVELS[6].map((l) => l.name), 'the six levels in order, unknown first on the left');
     assert.equal(ring.hidden, 'true', 'the ring is hidden from screen readers');
     assert.equal(ring.current, ids.indexOf(Number(before)), 'the current level is marked');
     const target = sectorPoint(ring.centre, i, 6);
@@ -274,8 +278,9 @@ async function staysWholeNearTheEdges(ctx, count) {
         // Slid toward the middle of the screen, as a thumb near an edge would.
         const ring = await openRing(page, at, where === 'bottom' ? { dx: 0, dy: -16 } : where === 'right' ? { dx: -16, dy: 0 } : {});
         const { box } = ring;
-        assert.ok(box.left >= 0 && box.top >= 0 && box.right <= 375 && box.bottom <= 812, `${count} levels, ${where}: the ring is on screen ${JSON.stringify(box)}`);
-        assert.ok(box.top >= area.top && box.bottom <= area.bottom, `${count} levels, ${where}: inside the reading area ${JSON.stringify({ box, area })}`);
+        // The half ring is drawn above its centre only: its box's lower half is empty.
+        assert.ok(box.left >= 0 && box.top >= 0 && box.right <= 375 && ring.centre.y <= 812, `${count} levels, ${where}: the ring is on screen ${JSON.stringify(box)}`);
+        assert.ok(box.top >= area.top && ring.centre.y <= area.bottom, `${count} levels, ${where}: inside the reading area ${JSON.stringify({ box, area })}`);
         for (const label of ring.labelBoxes) assert.ok(label.left >= box.left - 1 && label.right <= box.right + 1, `${count} levels, ${where}: a label inside the ring`);
         // Each sector can be reached from here: move to the one opposite the edge and see it chosen.
         const target = count - 1;
@@ -339,8 +344,8 @@ export async function phoneRingOnRightToLeftAndVerticalPages(ctx) {
     return span ? { ...h.rect(span), word: span.dataset.word, level: span.dataset.level } : null;
   });
   assert.ok(kana, 'a word in the middle of the screen');
-  const vring = await openRing(ja, kana, { dx: -16, dy: 0 });
-  await moveThrough(ja, path({ x: kana.x - 16, y: kana.y }, sectorPoint(vring.centre, 1, 6)));
+  const vring = await openRing(ja, kana, { dx: 16, dy: 0 });
+  await moveThrough(ja, path({ x: kana.x + 16, y: kana.y }, sectorPoint(vring.centre, 1, 6, 68, 90)));
   assert.equal((await ringState(ja)).hover, 1);
   if (SHOTS) await ja.screenshot(`${SHOTS}/ring-6-vertical-light.png`);
   await lift(ja);

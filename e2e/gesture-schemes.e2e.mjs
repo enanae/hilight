@@ -15,7 +15,7 @@ export const knownDefects = {};
 async function openBook(ctx, scheme) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
-  await page.evaluate((s) => localStorage.setItem('hilight-gestures', s), scheme);
+  await page.evaluate((s) => localStorage.setItem('hilight-touch-gestures', s), scheme);
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
@@ -142,5 +142,29 @@ export async function phoneTodayTapJustPastAWordChangesNothing(ctx) {
   await sleep(400);
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no meaning');
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), '0', 'no level changed');
+  await page.close();
+}
+
+export async function phoneANewReaderHasTheHoldMenu(ctx) {
+  const page = await ctx.newPage({ gestures: null });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  const casa = await page.wordRect('casa', 1, { scroll: true });
+  await page.click(casa.x, casa.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'a tap gives the meaning' });
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), '0', 'the tap changed no level');
+  await page.evaluate(() => window.__e2e.popup().querySelector('button[aria-label="Close"], .hl-popup-close')?.click());
+  const other = await page.wordRect('agua', 0, { scroll: true });
+  await page.touch('touchStart', [other]);
+  await sleep(650);
+  assert.ok(await ringShown(page), 'a hold shows the half ring at once');
+  const half = await page.evaluate(() => {
+    const ring = document.querySelector('.level-ring').getBoundingClientRect();
+    const labels = [...document.querySelectorAll('.level-ring-label')].map((l) => l.getBoundingClientRect());
+    return labels.every((l) => l.bottom <= ring.top + ring.height / 2 + 1);
+  });
+  assert.ok(half, 'every level is above the finger');
+  await page.touch('touchEnd', []);
   await page.close();
 }

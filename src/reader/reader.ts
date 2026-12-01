@@ -39,7 +39,7 @@ export interface ReaderOptions {
   /** The reader's setting to show books that ask for vertical text that way; the reader follows it (see setVerticalText). */
   verticalText?: ReadonlySignal<boolean>;
   /** A tap on a word, before the reader changes its level: returns true when it took the tap (the word-by-word mode moves there). */
-  onTapWord?(span: HTMLElement): boolean;
+  onTapWord?(span: HTMLElement, finger: boolean): boolean;
   /** The ring of levels (see WordGestureHandlers): offered only for a word with a level (not a name or a grammar word). */
   onRingStart?: WordGestureHandlers['onRingStart'];
   onRingMove?: WordGestureHandlers['onRingMove'];
@@ -893,8 +893,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       mounted = { scroller, host, view, start, end, startNext, endPrevious };
 
       const stopGestures = listenForWordGestures(view.content, {
-        onTap: (span) => {
-          if (onTapWord?.(span)) return;
+        onTap: (span, finger) => {
+          if (onTapWord?.(span, finger)) return;
           // A name or a grammar word has no status to change; a long press still defines it.
           if (!isVocabularySpan(span)) return;
           lastTapped = span;

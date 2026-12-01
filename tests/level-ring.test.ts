@@ -131,3 +131,20 @@ describe("the hold menu's half ring", () => {
     }
   });
 });
+
+describe("the half ring turned to the right, for vertical text", () => {
+  const side = { shape: 'side' as const };
+
+  it('runs from above the finger round to below it, on its right', () => {
+    expect(sectorAt(...toward(40), 3, side)).toBe(0);
+    expect(sectorAt(...toward(90), 3, side)).toBe(1);
+    expect(sectorAt(...toward(140), 3, side)).toBe(2);
+    expect(sectorAt(...toward(-90), 3, side)).toBeNull();
+  });
+
+  it('keeps room on the right of the finger only', () => {
+    const area = { left: 0, top: 56, right: 375, bottom: 776 };
+    expect(placeRing(10, 400, area, side)).toEqual({ x: 10, y: 400, shifted: false });
+    expect(placeRing(360, 400, area, side).x).toBe(375 - RING_OUTER_PX - RING_MARGIN_PX);
+  });
+});

@@ -37,8 +37,8 @@
 import { blockOf } from '../text/blocks';
 
 export interface WordGestureHandlers {
-  /** Click or short touch on a word. */
-  onTap(span: HTMLElement): void;
+  /** Click or short touch on a word; `finger` when a finger made it (the touch gestures apply to it). */
+  onTap(span: HTMLElement, finger: boolean): void;
   /**
    * A finger tap that missed every word but came down within 12 px of one
    * (wordNear), or in reach of two words (fingerOnWord): `span` is the nearest.
@@ -563,7 +563,7 @@ export function listenForWordGestures(
     const [x, y] = down ? [down.x, down.y] : [event.clientX, event.clientY];
     const span = wordAt(event.target);
     if (span && (!down || fingerOnWord(content, span, x, y))) {
-      handlers.onTap(span);
+      handlers.onTap(span, down !== null);
       return;
     }
     const near = down ? wordNear(content, null, x, y) : null;
