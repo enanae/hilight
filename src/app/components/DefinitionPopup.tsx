@@ -17,7 +17,7 @@ import { pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDef
 import { lastInput } from '../input-modality';
 import type { Encounter } from '../encounters';
 import { definition, dismissToast, language, showLastSeen, showNotice, toasts, type DefinitionPopup as DefinitionPopupState } from '../state';
-import { markWith, moveAfterMark, onPhraseSheet, stepWord, stopAtKnown, takeSentence, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
+import { keepWordAfter, markWith, moveAfterMark, onPhraseSheet, stepWord, stopAtKnown, takeSentence, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { offerUndo, popupUndo } from '../popup-undo';
 import { sectionNoun } from '../../reader/reader';
 import { Icon } from './Icon';
@@ -1243,7 +1243,8 @@ function statusOwner(word: string, entry: DictionaryEntry | null): ComponentChil
             lang={lang}
             aria-pressed={form === current}
             onClick={() => {
-              if (form !== current) setDictionaryForm(lang, printed, form, { itself: form === printed });
+              // Kept as "Fix this word" is: the words are split again, and the popup opens anew on the same word.
+              if (form !== current) keepWordAfter(() => setDictionaryForm(lang, printed, form, { itself: form === printed }));
             }}
           >
             {form}
