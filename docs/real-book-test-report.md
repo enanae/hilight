@@ -2120,3 +2120,18 @@ Thirteen items, all built. Checked: type check clean, 1,352 unit tests, 200 brow
 Known defect, recorded in `e2e/practice.e2e.mjs`: after a practice session on a phone, "Practise again" counts 2 due where 1 is expected. Suspected, not confirmed: a word learned during the session to be a form of another moves its practice record while the card's answer is being stored.
 
 Left for the owner: the name "Review"; the defaults of "Go to the next word after marking", "Toolbar at the bottom" and vertical text; the start screen; L as the key for Practice. The phrase sheet now carries many controls (ends, "Set aside" per word, "Save phrase", levels): to look at with the owner.
+
+## The owner on their own phone, on a real novel (2026-12-01)
+
+Seven screenshots from iPhone Safari with a five-level setup, and three statements: a notice on every tap is not what notices are for; note-taking on the iPhone is very buggy and messy; Previous and Next should always be there, for a single word and for a phrase alike.
+
+| # | Seen in the screenshot | Kind |
+|---|---|---|
+| 1 | A tap that changes a word's level raises a notice ("cuentas: Familiar · Undo · ×") over the last lines of text | Remove (it was added in the fix round from the test readers; the owner does not want it) |
+| 2 | Writing a note: with the keyboard up the sheet sits at the top of the screen, the note field is cut off by the level row after a few pixels, the close button lies on the field, and the page shows through below | Defect |
+| 3 | The word popup: the last line of the definition and "Status of pequeño, shared by its forms" lie on top of each other | Defect: the state line overlaps the scrolling part's last line |
+| 4 | The phrase sheet, saved phrase: the list of words is cut to a sliver ("· · ,") above "Phrase saved as Learning"; with five levels the level row takes two rows and little is left | Defect: the scrolling part can shrink to a few pixels |
+| 5 | The phrase sheet, new phrase: header, the row "+ − Start … End − +", a sliver of the translation, "Like your phrase: …", "Same expression / Not the same", "Save phrase", two rows of levels | Too much at once; the translation, the thing asked for, is the part cut off |
+| 6 | The phrase sheet has no Previous and Next | Missing |
+| 7 | With a word's popup open ("haya"), the outline of the phrase selected before ("Quien-usted-sabe") is still drawn | Defect: a stale outline |
+| 8 | "haya" follows the noun (beech) and not "haber", because the table lists a word that is a headword of its own first | Consequence of the rule adopted the day before; the reader can choose "haber" once. To consider: prefer the other candidate when the headword is rare and the form belongs to a very common verb (no frequency data in the tables today) |
