@@ -74,7 +74,7 @@ Book text:
 
 | | |
 |---|---|
-| Typeface, Latin, Greek, Cyrillic | Literata, then Georgia. Literata is loaded from Google Fonts with its optical-size axis (opsz 7 to 72) and weights 400 to 700; the browser picks the optical size from the font size (`font-optical-sizing: auto`), so 18 px text gets the cut drawn for 18 px, a little lighter and finer than the 12-point text cut |
+| Typeface, Latin, Greek, Cyrillic | Literata, then Georgia. Literata comes with the app (the `@fontsource-variable/literata` package, stored for offline use) with its optical-size axis (opsz 7 to 72) and weights 200 to 900; the browser picks the optical size from the font size (`font-optical-sizing: auto`), so 18 px text gets the cut drawn for 18 px, a little lighter and finer than the 12-point text cut |
 | Japanese | Hiragino Mincho ProN, Yu Mincho, Noto Serif JP |
 | Chinese | Songti SC, Noto Serif SC, Source Han Serif SC |
 | Korean | Noto Serif KR, AppleMyungjo |

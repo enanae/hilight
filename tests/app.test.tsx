@@ -126,7 +126,7 @@ describe('App', () => {
     const headings = [...dialog.querySelectorAll('.settings-section h3')].map((h) => h.textContent);
     // No book is open: the language section is about the default.
     expect(headings.slice(0, 4)).toEqual(['Appearance', 'Word levels', 'Word by word', 'Practice']);
-    expect(headings.at(-1)).toBe('Dictionary');
+    expect(headings.slice(-2)).toEqual(['Dictionary', 'Privacy']);
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Justify text' })).getByRole('radio', { name: 'Off' }));
@@ -250,6 +250,16 @@ describe('App', () => {
     for (const label of ['Contents', 'Text', 'Review', 'Vocab', 'More', 'Fix this word']) expect(terms).toContain(label);
     // The keys are chips; the shortcuts section is hidden by a media query on touch screens (style.css).
     expect(dialog.querySelectorAll('.help-keyboard dt kbd').length).toBe(SHORTCUTS.length);
+  });
+
+  it('says what the app sends, from the start screen, with a feedback link to GitHub issues', async () => {
+    render(<App />);
+    const feedback = screen.getByRole('link', { name: 'Send feedback' });
+    expect(feedback.getAttribute('href')).toMatch(/^https:\/\/github\.com\/enanae\/hilight\/issues\/new\?/);
+    fireEvent.click(screen.getByRole('button', { name: 'What HiLight sends' }));
+    const dialog = await findDialog('What HiLight sends');
+    const terms = [...dialog.querySelectorAll('dt')].map((t) => t.textContent);
+    expect(terms).toEqual(['Words you look up', 'Your own dictionary', 'Phrases you translate', 'The app itself']);
   });
 
   it('previews the font in the book language', async () => {
