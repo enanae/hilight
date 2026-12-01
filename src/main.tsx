@@ -2,6 +2,7 @@ import './styles/style.css';
 import './styles/vocab-panel.css';
 import './styles/practice.css';
 import './styles/sizes.css';
+import './styles/use-record.css';
 import { effect, untracked } from '@preact/signals';
 import { render } from 'preact';
 import { App } from './app/App';
@@ -16,10 +17,12 @@ import { keepStoredData } from './app/persist';
 import { registerServiceWorker } from './app/service-worker';
 import { showError } from './app/state';
 import { startTheme } from './app/theme';
+import { startUseRecord } from './app/use-record';
 import { startLevelMarks } from './app/word-levels';
 
 startTheme();
 startLevelMarks();
+startUseRecord({ book: reader.book });
 registerServiceWorker();
 
 // The one place that reports failed async work; handlers do not catch their own errors.

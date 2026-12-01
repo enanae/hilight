@@ -20,9 +20,11 @@ import {
   cleanLookups,
   cleanPractice,
   mergeLookups,
+  mergePhrasePractice,
   mergePhraseWordPractice,
   mergePractice,
   storedLookups,
+  storedPhrasePractice,
   storedPhraseWordPractice,
   storedPractice,
   type Lookups,
@@ -30,8 +32,11 @@ import {
 } from './backup-records';
 import { cleanKinds, kindsText, PHRASE_WORD_CARDS_KEY, phraseWordCards } from '../practice/phrase-words';
 import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
-import { CARD_COUNTS, DIRECTIONS, practiceCards, practiceDirection, practiceSentence, practiceSetsLevel, type Direction } from '../practice/settings';
+import { CARD_COUNTS, DIRECTIONS, PHRASE_ORDERS, PRACTICE_PHRASES_KEY, practiceCards, practiceDirection, practicePhrases, practiceSentence, practiceSetsLevel, type Direction, type PhraseOrder } from '../practice/settings';
+import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
+import { TAP_CHANGES_LEVEL_KEY, tapChangesLevel } from './level-ring';
 import { backupMade } from './backup-reminder';
+import { withoutCounting } from './use-record';
 import {
   appLanguage,
   BOOK_POSITIONS_KEY,
@@ -50,6 +55,7 @@ import {
   lineSpacing,
   markUnknown,
   showError,
+  showLastSeen,
   showNotice,
   theme,
   THEME_KEY,
@@ -73,6 +79,8 @@ export interface Backup {
   lookups?: Lookups;
   /** Each word's place in practice, per language. Absent likewise. */
   practice?: PracticeRecords;
+  /** The places of saved phrases in practice, per language, by phrase id. Absent likewise. */
+  phrasePractice?: PracticeRecords;
   /** The places of the cards of words in phrases, per language, by card key. Absent likewise. */
   phraseWordPractice?: PracticeRecords;
   /** Notes on words, by language and the word they are kept under. Absent likewise. Notes on phrases are in their rows. */
@@ -141,6 +149,13 @@ function cleanMap(value: unknown, clean: (entry: unknown) => unknown): Record<st
   return Object.keys(result).length > 0 ? result : undefined;
 }
 
+/** The languages whose table of word forms is turned off ({ "es": "off" }); undefined when none is. */
+function cleanFormTables(value: unknown): Record<string, 'off'> | undefined {
+  if (!isObject(value)) return undefined;
+  const off = Object.entries(value).filter(([code, state]) => /^[a-z]{2,3}$/i.test(code) && state === 'off');
+  return off.length > 0 ? Object.fromEntries(off.map(([code]) => [code, 'off' as const])) : undefined;
+}
+
 type BookLanguage = { book: string; language: string };
 
 /** As state.ts keeps the list. */
@@ -199,15 +214,22 @@ function readJson(key: string): unknown {
 /**
  * Every localStorage key a backup holds, and no other: add a setting here and
  * it is backed up and restored. The last lookups (hilight-encounters), the
- * practice records (hilight-practice) and the records of the cards of words in
+ * practice records (hilight-practice), those of saved phrases
+ * (hilight-practice-phrase-records) and the records of the cards of words in
  * phrases (hilight-practice-phrase-words) are kept in the file's `lookups`,
- * `practice` and `phraseWordPractice`, not here, because they merge word by word. Left out on purpose:
+ * `practice`, `phrasePractice` and `phraseWordPractice`, not here, because they merge word by word. Left out on purpose:
  *   hilight-analyser-timings            how long this device took to start an analyser
  *   hilight-analysers-converted         see below
  *   hilight-book-text-lengths           measured again from the book (see text-lengths.ts)
  *   hilight-deleted-definition-sources  housekeeping for this device's definition cache
  *   hilight-font-size                   the size as earlier versions kept it, read only when hilight-text-size is missing
  *   hilight-ref-split                   the width of the reference pane: the layout of this screen
+ *   hilight-last-title                  the book this browser reopens at start: what this device holds
+ *   hilight-first-hint                  whether this device has shown the first-visit hint
+ *   hilight-backup-reminder             changes counted since this device's last backup
+ *   hilight-use-record                  the record of this device's use, which is about the device (use-record.ts)
+ *   hilight-words-before-forms:<lang>   the safety copy of words kept before levels moved to dictionary forms
+ * (The saved book, the definition cache and the downloaded data are in IndexedDB and the Cache API, not here.)
  * The converted list says "this device's saved words were moved to the
  * analyser's keys". Restored words may be in either form, so each device
  * decides for itself: the move runs once on the first start of the analyser,
@@ -390,6 +412,47 @@ const SETTINGS: Setting[] = [
     },
   },
   {
+    name: 'practicePhrases',
+    key: PRACTICE_PHRASES_KEY,
+    format: 'text',
+    clean: (v) => (PHRASE_ORDERS.includes(v as PhraseOrder) ? v : undefined),
+    apply: (v) => {
+      practicePhrases.value = v as PhraseOrder;
+    },
+  },
+  {
+    name: 'showLastLookup',
+    key: 'hilight-last-seen',
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      showLastSeen.value = v === 'on';
+    },
+  },
+  {
+    name: 'tapChangesLevel',
+    key: TAP_CHANGES_LEVEL_KEY,
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      tapChangesLevel.value = v === 'on';
+    },
+  },
+  {
+    // Languages whose table of word forms is turned off, { "es": "off" }. A restore turns off the languages it lists and
+    // leaves the others as they are on this device. A table in use stops being used when the page is loaded again.
+    name: 'wordForms',
+    key: FORM_TABLES_KEY,
+    format: 'json',
+    clean: cleanFormTables,
+    merge: (v) => writeStored(FORM_TABLES_KEY, JSON.stringify({ ...(cleanFormTables(readJson(FORM_TABLES_KEY)) ?? {}), ...(v as Record<string, 'off'>) })),
+    apply: (v) => {
+      const off = Object.fromEntries(Object.keys(v as object).map((code) => [code, true as const]));
+      formTablesOff.value = { ...formTablesOff.value, ...off };
+      return true;
+    },
+  },
+  {
     name: 'language',
     key: 'hilight-lang',
     format: 'text',
@@ -461,6 +524,7 @@ export async function makeBackup(): Promise<Backup> {
     notes: noteRows,
     lookups: storedLookups(),
     practice: storedPractice(),
+    phrasePractice: storedPhrasePractice(),
     phraseWordPractice: storedPhraseWordPractice(),
     settings,
   };
@@ -477,7 +541,12 @@ export async function makeBackup(): Promise<Backup> {
  * newer one stays (see backup-records.ts), each other setting present in the file replaces the stored one,
  * and custom dictionary addresses are left out. Throws BackupError for a file that is neither.
  */
-export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
+export function restoreBackup(data: unknown): Promise<RestoreSummary> {
+  // What a restore changes is not the reader's own use (see use-record.ts).
+  return withoutCounting(() => restore(data));
+}
+
+async function restore(data: unknown): Promise<RestoreSummary> {
   if (Array.isArray(data)) {
     return { kind: 'words', ...(await importWords(data)), phrases: 0, notes: 0, lookups: 0, practice: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false };
   }
@@ -494,7 +563,9 @@ export async function restoreBackup(data: unknown): Promise<RestoreSummary> {
     notes: await notes.importRows(Array.isArray(data.notes) ? inKnownLanguage(data.notes) : []),
     // Likewise for what was kept later: a file without the field has nothing to merge.
     lookups: mergeLookups(cleanLookups(data.lookups, isLanguage)),
-    practice: mergePractice(cleanPractice(data.practice, isLanguage)) + mergePhraseWordPractice(cleanPractice(data.phraseWordPractice, isLanguage)),
+    practice: mergePractice(cleanPractice(data.practice, isLanguage)) +
+      mergePhrasePractice(cleanPractice(data.phrasePractice, isLanguage)) +
+      mergePhraseWordPractice(cleanPractice(data.phraseWordPractice, isLanguage)),
     corrections: 0,
     settings: 0,
     reload: false,
