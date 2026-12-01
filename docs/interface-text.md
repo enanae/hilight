@@ -2362,6 +2362,15 @@ Placeholders from the build; none of this wording is final. None of these is vis
 | Scanning the book for names… | Read out once, without the percentage. |
 | Level set with a popup button (was "Level set in the popup") / Level set with a key / Level set on the ring / Words stepped to with Next or Previous (was "Words stepped to") / Words tapped to with the popup open | Use record rows. These are visible in Settings. |
 
+### Stronger marks (2026-12-01)
+
+Placeholders from the build; none of this wording is final.
+
+| Text | Job |
+|---|---|
+| Stronger marks | Name of the switch in Settings, Appearance. Off by default. |
+| Draws the line under unknown words in full colour and puts a line under tinted words, so the marks stand out more from the page. Always on when your device is set to increase contrast. | Its hint. |
+
 ### Texts that do not fit, and texts that say more than the app does
 
 - At 375 px two messages need more than three lines: the restore summary at its longest (about 169 characters) and the "words not saved" message beside its button.

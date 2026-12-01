@@ -175,18 +175,13 @@ input[type='range'] {
   text-decoration-color: var(--mark-line, transparent);
   text-decoration-thickness: var(--unknown-line-width);
   text-underline-offset: 0.22em;
-  background: var(--mark-tint-image, none) 0 100% / 100% 60% no-repeat;
+  background:
+    var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
+    var(--mark-tint-image, none) 0 100% / 100% 60% no-repeat;
   color: var(--mark-text, inherit);
 }
 
-/* More contrast and forced colours: as in book-words.css. */
-@media (prefers-contrast: more) {
-  .level-mark {
-    background:
-      var(--mark-edge-image, none) 0 100% / 100% 1.5px no-repeat,
-      var(--mark-tint-image, none) 0 100% / 100% 60% no-repeat;
-  }
-}
+/* Forced colours: as in book-words.css. */
 @media (forced-colors: active) {
   .level-mark {
     text-decoration-line: var(--mark-forced-line, none);

@@ -74,6 +74,8 @@
   --target-min: 44px;
   /* The line under an unknown word; 1 px on low-density screens, where 1.5 px renders as a soft 2 px. */
   --unknown-line-width: 1.5px;
+  /* The line along the bottom of a tint: none unless the marks are strong (below). */
+  --mark-edge-width: 0px;
 }
 @media (max-resolution: 1.5dppx) {
   :root {
@@ -300,46 +302,47 @@
 }
 
 /* === More contrast, when the device asks for it ===
-   The quiet marks above stay under 3:1 against the page by design (the line
-   under an unknown word is 1.9 to 3.2:1). Here the line takes --unknown at
-   2 px, muted text and control borders move halfway and 40 % toward --text,
-   and the name's dots take the scheme's usual muted colour. The learning
-   tint gets a line under it in book-words.css. */
+   Muted text and control borders move halfway and 40 % toward --text, and
+   the name's dots take the scheme's usual muted colour. The marks get
+   stronger as well, through data-marks (mark-strength.ts, below). */
 @media (prefers-contrast: more) {
-  :root {
-    --unknown-line-width: 2px;
-  }
   :root,
   :root[data-theme='dark'] {
-    --unknown-line: var(--unknown);
     --text-muted: #bdb9b1;
     --border-control: #9c999b;
     --name: #9b978f;
   }
   :root[data-theme='light'] {
-    --unknown-line: var(--unknown);
     --text-muted: #45423c;
     --border-control: #615d55;
     --name: #6b665e;
   }
   :root[data-theme='sepia'] {
-    --unknown-line: var(--unknown);
     --text-muted: #55493c;
     --border-control: #6b5e4c;
     --name: #6e6152;
   }
-  /* Every level colour's line takes its text colour (as the unknown line takes --unknown above). */
-  :root,
-  :root[data-theme='dark'],
-  :root[data-theme='light'],
-  :root[data-theme='sepia'] {
-    --mark-violet-line: var(--mark-violet-text);
-    --mark-blue-line: var(--mark-blue-text);
-    --mark-teal-line: var(--mark-teal-text);
-    --mark-green-line: var(--mark-green-text);
-    --mark-amber-line: var(--mark-amber-text);
-    --mark-orange-line: var(--mark-orange-text);
-    --mark-red-line: var(--mark-red-text);
-    --mark-grey-line: var(--mark-grey-text);
-  }
+}
+
+/* === Stronger marks ===
+   The quiet marks above stay under 3:1 against the page (the line under an
+   unknown word is 1.8 to 3.2:1, a tint 1.2 to 2.0:1). Strong marks, which
+   the reader chooses in Settings or the device asks for (data-marks on
+   <html>: mark-strength.ts), reach it: every line takes its colour's text
+   colour, the unknown line --unknown at 2 px, and a tint gets a 1.5 px line
+   of its text colour along its lower edge (book-words.css). Listed with each
+   scheme so that these win over the schemes' own values. */
+:root[data-marks='strong'],
+:root[data-marks='strong'][data-theme] {
+  --unknown-line-width: 2px;
+  --mark-edge-width: 1.5px;
+  --unknown-line: var(--unknown);
+  --mark-violet-line: var(--mark-violet-text);
+  --mark-blue-line: var(--mark-blue-text);
+  --mark-teal-line: var(--mark-teal-text);
+  --mark-green-line: var(--mark-green-text);
+  --mark-amber-line: var(--mark-amber-text);
+  --mark-orange-line: var(--mark-orange-text);
+  --mark-red-line: var(--mark-red-text);
+  --mark-grey-line: var(--mark-grey-text);
 }

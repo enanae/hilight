@@ -35,7 +35,7 @@ export async function underlineSwitchOffBecomesNoMarkOnUnknown(ctx) {
   const drawn = await page.evaluate(() => {
     const word = window.__e2e.words().find((s) => s.dataset.level === '0' && s.dataset.name === undefined && s.dataset.grammar === undefined);
     const s = getComputedStyle(word);
-    return { line: s.textDecorationLine, image: s.backgroundImage, colour: s.color, base: getComputedStyle(word.parentElement).color };
+    return { line: s.textDecorationLine, image: s.backgroundImage.split(/,\s*(?![^()]*\))/).at(-1), colour: s.color, base: getComputedStyle(word.parentElement).color };
   });
   assert.equal(drawn.line, 'none', 'no line under an unknown word');
   assert.equal(drawn.image, 'none', 'no tint behind an unknown word');
@@ -90,7 +90,7 @@ export async function colourCircleShowsTheShadeTheStyleDraws(ctx) {
         const circle = getComputedStyle(row.querySelector('.level-swatch:has(input:checked)')).backgroundColor;
         const mark = getComputedStyle(row.querySelector('.level-preview .level-mark'));
         const rgb = (value) => (/rgba?\([^)]*\)/.exec(value) ?? [''])[0];
-        const drawn = st === 'underline' ? mark.textDecorationColor : st === 'highlight' ? mark.backgroundImage : mark.color;
+        const drawn = st === 'underline' ? mark.textDecorationColor : st === 'highlight' ? mark.backgroundImage.split(/,\s*(?![^()]*\))/).at(-1) : mark.color;
         return { circle: rgb(circle), drawn: rgb(drawn) };
       }, style);
       assert.ok(seen.circle && seen.drawn, `${theme}, ${style}: both colours read`);

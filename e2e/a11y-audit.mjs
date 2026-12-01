@@ -172,7 +172,7 @@ const LIB = String.raw`(() => {
     const layers = []; let complex = false; let base = null;
     for (let e = el; e; e = A.parent(e)) {
       const s = getComputedStyle(e);
-      if ((s.backgroundImage && s.backgroundImage !== 'none') || (s.backdropFilter && s.backdropFilter !== 'none')) complex = true;
+      if ((s.backgroundImage && !/^none(, none)*$/.test(s.backgroundImage)) || (s.backdropFilter && s.backdropFilter !== 'none')) complex = true;
       const c = A.rgba(s.backgroundColor);
       if (c[3] > 0) layers.push(c);
       if (c[3] === 1) { base = c; break; }
