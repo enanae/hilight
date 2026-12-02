@@ -12,6 +12,8 @@
  * Pure: time is passed in (milliseconds since 1970), nothing is stored here.
  */
 
+import { isStep, type Step } from './steps';
+
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Days until a word in box 1 to 5 is due again; box 0 is due at once. */
@@ -25,6 +27,9 @@ export interface PracticeRecord {
   due: number;
   /** The last answer that counted was "did not know". */
   missed?: true;
+  /** The word's step (steps.ts), and the level it was at when it got that step; absent in records kept before steps. */
+  step?: Step;
+  level?: number;
 }
 
 /** Whether a stored value is a record. */
@@ -36,7 +41,9 @@ export function isRecord(value: unknown): value is PracticeRecord {
     (r.box as number) >= 0 &&
     (r.box as number) <= LAST_BOX &&
     Number.isFinite(r.due) &&
-    (r.missed === undefined || r.missed === true)
+    (r.missed === undefined || r.missed === true) &&
+    (r.step === undefined || isStep(r.step)) &&
+    (r.level === undefined || Number.isInteger(r.level))
   );
 }
 
@@ -47,9 +54,9 @@ export function answer(record: PracticeRecord | undefined, correct: boolean, now
   return { box, due: now + INTERVAL_DAYS[box - 1]! * DAY_MS };
 }
 
-/** Whether a correct answer to this word comes from the last box (the setting that marks words known uses it). */
-export function fromLastBox(record: PracticeRecord | undefined): boolean {
-  return record?.box === LAST_BOX;
+/** The record after an answer, with the step the answer moved the word to and the level the word is at now. */
+export function answerAtStep(record: PracticeRecord | undefined, correct: boolean, now: number, next: Step, level: number): PracticeRecord {
+  return { ...answer(record, correct, now), step: next, level };
 }
 
 /** Whether the word is due: never practised, or its time has come. */
@@ -77,6 +84,8 @@ export function dueWords(words: readonly string[], records: Readonly<Record<stri
 
 /** How many cards later a missed word comes again in the same session. */
 export const RETURN_AFTER = 3;
+/** How many times at most a missed word comes again in one session. */
+export const MAX_RETURNS = 2;
 
 export interface Session {
   /** The cards still to come, the current one first. */
@@ -87,10 +96,12 @@ export interface Session {
   missed: string[];
   /** Cards shown and answered or skipped, repeats included. */
   shown: number;
+  /** The cards answered, in order, repeats included, and whether each answer was right. */
+  log: { item: string; correct: boolean }[];
 }
 
 export function startSession(words: readonly string[], size: number): Session {
-  return { queue: words.slice(0, Math.max(0, size)), answered: [], missed: [], shown: 0 };
+  return { queue: words.slice(0, Math.max(0, size)), answered: [], missed: [], shown: 0, log: [] };
 }
 
 /** Whether this answer to the current card is the word's first in the session (and so changes its record). */
@@ -99,17 +110,29 @@ export function counts(session: Session): boolean {
   return word !== undefined && !session.answered.includes(word);
 }
 
-/** The session after an answer to the current card: a missed card comes again RETURN_AFTER cards later, or last. */
+/** Whether a card comes again later in the session (it was missed before, and is queued again). */
+export function isReturn(session: Session, index: number): boolean {
+  const item = session.queue[index];
+  return item !== undefined && (session.log.some((entry) => entry.item === item) || session.queue.slice(0, index).includes(item));
+}
+
+/**
+ * The session after an answer to the current card: a missed card comes again RETURN_AFTER cards later, or
+ * last, at most MAX_RETURNS times.
+ */
 export function answerCard(session: Session, correct: boolean): Session {
   const [word, ...rest] = session.queue;
   if (word === undefined) return session;
   const first = !session.answered.includes(word);
-  const queue = correct ? rest : [...rest.slice(0, RETURN_AFTER), word, ...rest.slice(RETURN_AFTER)];
+  const returns = session.log.filter((entry) => entry.item === word).length;
+  const again = !correct && returns < MAX_RETURNS;
+  const queue = again ? [...rest.slice(0, RETURN_AFTER), word, ...rest.slice(RETURN_AFTER)] : rest;
   return {
     queue,
     answered: first ? [...session.answered, word] : session.answered,
     missed: first && !correct ? [...session.missed, word] : session.missed,
     shown: session.shown + 1,
+    log: [...session.log, { item: word, correct }],
   };
 }
 

@@ -55,7 +55,7 @@
 
 .practice-word {
   font-family: var(--book-lang-family, var(--font-book));
-  font-size: calc(1.5rem * var(--book-lang-scale, 1));
+  font-size: calc(1.75rem * var(--book-lang-scale, 1));
   font-weight: 600;
   line-height: 1.25;
   color: var(--text);
@@ -76,23 +76,24 @@
 .modal-body .practice-sentence {
   margin: 0;
   font-family: var(--font-book);
-  font-size: var(--text-lg);
-  line-height: 1.5;
+  font-size: 1.0625rem;
+  line-height: 1.6;
   color: var(--text);
 }
 
-/* The word in its sentence (a <mark>, without the browser's yellow) wears its level's mark (.level-mark) inside;
-   the weight finds it where the level has no mark. */
+/* The word in its sentence (a <mark>, without the browser's yellow) wears its level's mark (.level-mark) inside. */
 .practice-mark {
   background: none;
   color: inherit;
-  font-weight: 600;
 }
 
-/* Where the hidden word stands, in a definition or the sentence. */
+/* Where the hidden word stands, in a meaning or the sentence: a line to fill in. */
 .practice-blank {
-  color: var(--text-muted);
-  letter-spacing: 0.05em;
+  display: inline-block;
+  min-width: 4.5em;
+  border-bottom: 1.5px solid var(--text);
+  color: transparent;
+  line-height: 1.1;
 }
 
 .practice-back {
@@ -218,4 +219,448 @@
 }
 .practice-side-by-side .practice-defs {
   margin: var(--space-2) 0 0;
+}
+
+/* === The warm-up (stories P1 to P7), as the locked studies draw it (practice-r3, r4, r5) === */
+
+/* On a wider screen the dialog keeps one height, so that the answer buttons at its bottom stay where they are
+   from card to card (design rule 5); on a phone it fills the screen (above). */
+@media (min-width: 601px) {
+  .modal.practice-content {
+    height: min(680px, 92vh);
+  }
+}
+
+.practice-dots-area {
+  margin-bottom: calc(-1 * var(--space-2));
+}
+
+/* The dots: one per card, wrapping onto a second line rather than shrinking (story P3). Ahead: filled in thirds
+   for the step; answered: green; the card shown now: ringed; a missed word coming back: dashed. */
+.practice-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 16px;
+}
+.practice-dot {
+  --dot-fill: var(--border-control);
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--border-control);
+  border-radius: 50%;
+  background: conic-gradient(var(--dot-fill) 0 var(--dot-part), transparent 0);
+}
+.practice-dot[data-step='0'] { --dot-part: 33.4%; }
+.practice-dot[data-step='1'] { --dot-part: 66.7%; }
+.practice-dot[data-step='2'] { --dot-part: 100%; }
+/* A phrase: a short bar, filled in thirds from the left. */
+.practice-dot.phrase {
+  width: 22px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(to right, var(--dot-fill) 0 var(--dot-part), transparent 0);
+}
+.practice-dot.done {
+  --dot-part: 100%;
+  --dot-fill: var(--known);
+  border-color: var(--known);
+}
+.practice-dot.now {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.practice-dot.again {
+  border-color: var(--unknown-line, var(--unknown));
+  border-style: dashed;
+}
+.practice-dots-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.practice-dots-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.practice-dots-key .practice-dot {
+  width: 10px;
+  height: 10px;
+}
+.practice-dots-key .practice-dot.phrase {
+  width: 16px;
+  height: 8px;
+}
+
+/* The card takes the room between the dots and the buttons, and scrolls inside when it needs more. */
+.practice-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  cursor: pointer;
+}
+
+/* The room the card keeps for its answer, under a line (design rule 7): a quiet hint until the answer is there. */
+.practice-answer-room {
+  min-height: 7.5rem;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+  font-size: 1.125rem;
+}
+.practice-show {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* Say it: the meaning is the question, as large as a word. */
+.modal-body .practice-meaning {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+/* Recognise: three meanings, each a full-width button. */
+.practice-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.practice-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.35;
+  text-align: start;
+  cursor: pointer;
+}
+.practice-choice:disabled {
+  cursor: default;
+}
+.practice-choice.right {
+  border-color: var(--known);
+  box-shadow: inset 0 0 0 1px var(--known);
+}
+.practice-choice.right > span:last-child {
+  color: var(--known);
+}
+.practice-choice.wrong {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+.practice-actions > .practice-next {
+  flex: 1 1 0;
+}
+.practice-actions > .practice-next:disabled {
+  opacity: 0.4;
+}
+@media (hover: none), (pointer: coarse) {
+  .practice-choice kbd {
+    display: none;
+  }
+}
+
+.modal-body .practice-kind {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.modal-body .practice-translation {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  color: var(--text);
+}
+
+/* The start: two large choices, then how many words. */
+.practice-sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.practice-source {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-4) 14px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.practice-source[aria-pressed='true'] {
+  outline: 2px solid var(--text);
+  outline-offset: -1px;
+}
+.practice-source-name {
+  font-family: var(--font-book);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.practice-source-detail {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.practice-size {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.modal-body .practice-size-label {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.practice-size .segmented {
+  align-self: stretch;
+}
+.practice > .practice-settings-link {
+  align-self: flex-start;
+}
+
+/* What the reader knows: in a box, the line with its number on the right, the bar and its key. */
+.practice-ready {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--surface);
+}
+.modal-body .practice-ready-line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.practice-ready-line b {
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.practice-ready-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--selected);
+}
+.practice-ready-bar i,
+.practice-ready-key i {
+  display: block;
+  background-color: var(--level-text);
+  background-image: var(--mark-tint-image, none);
+}
+.practice-ready-bar i {
+  height: 100%;
+  transition: width 0.9s ease;
+}
+/* Known is the level's own colour, never a tint; Unknown is the empty track. */
+.practice-ready-bar i[data-level='2'],
+.practice-ready-key i[data-level='2'] {
+  background-color: var(--known);
+  background-image: none;
+}
+.practice-ready-bar i[data-level='0'] {
+  background: none;
+}
+.practice-ready-key i[data-level='0'] {
+  background: var(--selected);
+}
+@media (prefers-reduced-motion: reduce) {
+  .practice-ready-bar i {
+    transition: none;
+  }
+}
+.modal-body .practice-ready-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.practice-ready-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.practice-ready-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* The end: the title, what the session did to each word, and the choices it offers. */
+.practice-end {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 0;
+  overflow-y: auto;
+}
+.modal-body .practice-end-title {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.modal-body .practice-calm {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--text);
+}
+.practice-end-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+.practice-end-rows > li {
+  border-bottom: 1px solid var(--border);
+}
+.practice-end-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: 10px 0;
+  font-size: 0.9375rem;
+}
+.practice-end-item {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: 1rem;
+}
+.practice-end-change {
+  color: var(--text-muted);
+  text-align: end;
+}
+.practice-end-change.climbed {
+  color: var(--known);
+}
+.modal-body .practice-end-ask {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.practice-end-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+}
+.practice-end-choice > button {
+  min-height: var(--target-min, 44px);
+}
+.practice-end-choice > button[aria-pressed='true'] {
+  border-color: var(--text);
+  background: var(--selected);
+  font-weight: 600;
+}
+.practice-end-actions > .btn-primary {
+  flex: 1 1 0;
+}
+
+/* The buttons at the bottom sit in a band of their own under a line, across the dialog's width. */
+.practice-content .modal-body {
+  --practice-pad: var(--space-8);
+}
+@media (max-width: 600px) {
+  .practice-content .modal-body {
+    --practice-pad: var(--space-6);
+  }
+}
+.practice-content .practice-actions {
+  margin: auto calc(-1 * var(--practice-pad)) calc(-1 * var(--practice-pad));
+  padding: var(--space-4) var(--practice-pad) var(--space-5);
+  border-top: 1px solid var(--border);
+}
+.practice-content .practice-actions > button {
+  font-size: 1rem;
+  font-weight: 400;
+}
+.practice-answer-room .practice-defs {
+  font-size: 1.0625rem;
+}
+.practice-end-choice > button {
+  font-size: 0.9375rem;
+}
+
+/* Help's drawing of the levels and the step each starts on (PracticeLevelsHelp.tsx, story P8, as in practice-r4). */
+.help-levels-drawing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+.help-levels-row {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.help-levels-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.help-levels-row:first-child .help-levels-cell {
+  font-family: var(--font-book);
+  font-size: 1rem;
+}
+.help-levels-cell.step {
+  font-weight: 600;
+}
+.help-levels-cell.quiet {
+  border-style: dashed;
+  color: var(--text-muted);
+  font-size: var(--text-xs, 0.75rem);
 }

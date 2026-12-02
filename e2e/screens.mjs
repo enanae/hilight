@@ -154,10 +154,12 @@ const CATALOG = [
   ['levels-six-settings', 'levels-six-settings', BOTH, 'Marks with six levels.'],
   ['levels-ja', 'levels-ja', BOTH, 'Japanese, horizontal, with six levels.'],
   ['levels-ja-vertical', 'levels-ja-vertical', BOTH, 'Japanese, vertical text, with six levels.'],
-  ['practice-start', 'practice-start', BOTH, 'Practice: the start screen, from the vocabulary panel, with "casa" and "hablaba" saved as learning.'],
-  ['practice-front', 'practice-front', BOTH, 'Practice: a card, word first, with a sentence from the book.'],
-  ['practice-revealed', 'practice-revealed', BOTH, 'Practice: the same card revealed, with the two answer buttons.'],
-  ['practice-reverse', 'practice-reverse', BOTH, 'Practice: a card meaning first, the word hidden in the definitions.'],
+  ['practice-start', 'practice-start', BOTH, 'Practice: the start screen, from the vocabulary panel, with "casa", "hablaba" and "era" saved as learning.'],
+  ['practice-front', 'practice-front', BOTH, 'Practice: a card at Recognise, three meanings to pick from.'],
+  ['practice-revealed', 'practice-revealed', BOTH, 'Practice: the same card with a meaning picked.'],
+  ['practice-remember', 'practice-remember', BOTH, 'Practice: a card at Remember, the meaning hidden until a tap.'],
+  ['practice-remember-shown', 'practice-remember-shown', BOTH, 'Practice: the same card with its meaning shown.'],
+  ['practice-reverse', 'practice-reverse', BOTH, 'Practice: a card at Say it, the meaning above the sentence with the word blanked.'],
   ['practice-end', 'practice-end', BOTH, "Practice: the session's end."],
   ['aa-sheet', 'aa-sheet', BOTH, "The toolbar's Text (Aa) sheet open: text size, colour scheme, line spacing, the page behind it."],
   ['aa-sheet-changed', 'aa-sheet-changed', BOTH, 'The same after two steps larger and Sepia: the page behind changed while the sheet is open.'],
@@ -998,55 +1000,89 @@ const SCENES = [
   },
   {
     name: 'practice',
-    keys: ['practice-start', 'practice-front', 'practice-revealed', 'practice-reverse', 'practice-end'],
+    keys: ['practice-start', 'practice-front', 'practice-revealed', 'practice-remember', 'practice-remember-shown', 'practice-reverse', 'practice-end'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await ctx.chapterTop();
-      // The canned dictionary has entries for these two only.
-      for (const word of ['casa', 'hablaba']) {
-        // A tap moves the word one level on; as many as it takes to reach learning.
+      // The canned dictionary has entries for these three (and their dictionary forms) only.
+      for (const word of ['casa', 'hablaba', 'era']) {
+        // A tap moves the word one level on; as many as it takes to reach learning. A place in the middle of a paragraph, not under a bar.
         for (let i = 0; i < 6; i++) {
-          const rect = await page.wordRect(word, 0, { scroll: true });
+          const rect = await page.wordRect(word, i % 2 === 0 ? 1 : 0, { scroll: true }) ?? (await page.wordRect(word, 0, { scroll: true }));
           if (!rect || rect.level === '1') break;
           await page.click(rect.x, rect.y);
-          await page.waitFor((w, l) => window.__e2e.levelsOf(w)[0] !== l, { message: `"${word}" changed` }, word, rect.level);
+          // On a phone a tap opens the word's sheet: its Learning button sets the level.
+          await page.waitFor((w, l) => window.__e2e.levelsOf(w)[0] !== l || window.__e2e.popup()?.querySelector('button'), { timeout: 3000, message: `"${word}" changed` }, word, rect.level).catch(() => {});
+          if ((await page.evaluate((w) => window.__e2e.levelsOf(w)[0], word)) === rect.level) {
+            await page.clickButton('Learning', { within: '.hl-popup', partial: true }).catch(() => {});
+            await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { timeout: 3000, message: `"${word}" learning` }, word).catch(() => {});
+            await page.key('Escape');
+          }
         }
       }
-      // The other learning words the scenes saved have no canned definition: they are put off for a month, so the session has these two.
+      // The other learning words the scenes saved have no canned definition: they are put off for a month, so the session has these three.
       await page.evaluate(() => {
-        const others = [...new Set(window.__e2e.words().filter((s) => s.dataset.level === '1').map((s) => s.dataset.word))].filter((w) => w !== 'casa' && w !== 'hablaba');
+        const others = [...new Set(window.__e2e.words().filter((s) => s.dataset.level === '1').map((s) => s.dataset.word))].filter((w) => !['casa', 'hablaba', 'era'].includes(w));
         const later = Date.now() + 30 * 86_400_000;
         localStorage.setItem('hilight-practice', JSON.stringify({ es: Object.fromEntries(others.map((w) => [w, { box: 3, due: later }])) }));
       });
       await ctx.chapterTop();
-      await setPracticeDirection(page, 'mixed');
+      // One word at each step: casa at Remember, era at Say it, hablaba new (Recognise).
+      await page.evaluate(() => {
+        const due = Date.now() - 1000;
+        const stored = JSON.parse(localStorage.getItem('hilight-practice') ?? '{}');
+        stored.es = { ...stored.es, casa: { box: 1, due, step: 1, level: 1 }, era: { box: 2, due, step: 2, level: 1 }, ser: { box: 2, due, step: 2, level: 1 } };
+        localStorage.setItem('hilight-practice', JSON.stringify(stored));
+      });
       await page.clickButton('Vocab', { within: '.reader-toolbar' });
       await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-      await page.clickButton('Practice', { within: '#vocab-panel' });
-      await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });
+      await page.clickButton('Practice', { within: '#vocab-panel' }).catch(() => {});
+      // On a phone the panel's Practice may sit out of reach: the menu's Practice opens the same dialog.
+      await page.waitFor(() => document.querySelector('.practice-start'), { timeout: 2000, message: 'the practice start screen' }).catch(async () => {
+        await page.key('Escape');
+        await openMenuItem(page, 'Practice');
+        await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });
+      });
       await pause(page, 200);
       await ctx.capture('practice-start');
-      await page.clickButton('Start', { within: '.practice' });
-      await page.waitFor(() => document.querySelector('.practice-reveal'), { message: 'the first card' });
-      await pause(page, 200);
-      await ctx.capture('practice-front');
-      await page.clickButton('Show answer', { within: '.practice', partial: true });
-      await page.waitFor(() => document.querySelector('.practice-knew') && document.querySelector('.practice-defs'), { timeout: 30_000, message: 'the answer' });
-      await pause(page, 200);
-      await ctx.capture('practice-revealed');
-      await page.clickButton('Knew it', { within: '.practice', partial: true });
-      await page.waitFor(() => document.querySelector('.practice-defs .practice-blank'), { timeout: 30_000, message: 'the second card, meaning first' });
-      await pause(page, 200);
-      await ctx.capture('practice-reverse');
-      await page.clickButton('Show answer', { within: '.practice', partial: true });
-      await page.clickButton('Knew it', { within: '.practice', partial: true });
-      await page.waitFor(() => document.querySelector('.practice-summary'), { message: "the session's end" });
-      await pause(page, 200);
+      await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+      await page.evaluate(() => document.querySelector('.practice-start').click());
+      const seen = new Set();
+      for (let i = 0; i < 8; i++) {
+        const kind = await page.waitFor(
+          () => {
+            if (document.querySelector('.practice-end')) return 'end';
+            if (document.querySelector('.practice-card .hl-placeholder')) return null;
+            if (document.querySelector('.practice-choice')) return 'recognise';
+            if (document.querySelector('.practice-card .practice-meaning')) return 'say';
+            return document.querySelector('.practice-show') ? 'remember' : null;
+          },
+          { timeout: 30_000, message: 'a card or the end' },
+        );
+        if (kind === 'end') break;
+        await pause(page, 200);
+        if (kind === 'recognise') {
+          if (!seen.has(kind)) await ctx.capture('practice-front');
+          await page.key('1');
+          await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the right meaning' });
+          if (!seen.has(kind)) await ctx.capture('practice-revealed');
+          await page.key('Enter');
+        } else {
+          if (!seen.has(kind)) await ctx.capture(kind === 'say' ? 'practice-reverse' : 'practice-remember');
+          await page.key(' ');
+          await page.waitFor(() => document.querySelector('.practice-answer'), { message: 'the answer shown' });
+          if (kind === 'remember' && !seen.has(kind)) await ctx.capture('practice-remember-shown');
+          await page.key('2');
+        }
+        seen.add(kind);
+        await page.waitFor(() => !document.querySelector('.practice-choice.right') && !document.querySelector('.practice-answer'), { message: 'the next card' });
+      }
+      await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
+      await pause(page, 1000);
       await ctx.capture('practice-end');
       await page.key('Escape');
       await page.waitFor(() => document.querySelector('.modal') === null, { message: 'practice closed' });
       await page.key('Escape');
-      await setPracticeDirection(page, 'word');
     },
   },
   {
@@ -1232,20 +1268,7 @@ async function setVertical(page, on) {
   await pause(page, 300);
 }
 
-const DIRECTION_LABELS = { word: 'word first', meaning: 'meaning first', mixed: 'word or meaning, mixed' };
 
-/** Settings → How you study → the front of a card ("word", "meaning" or "mixed"), then Settings closed. */
-async function setPracticeDirection(page, value) {
-  await openMenuItem(page, 'Settings');
-  await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings open' });
-  await turnSettingsTo(page, 'study');
-  await page.evaluate(() => window.__e2e.button('Front of a card', '.modal', true).scrollIntoView({ block: 'center' }));
-  await page.clickButton('Front of a card', { within: '.modal', partial: true });
-  await page.clickButton(DIRECTION_LABELS[value], { within: '.ink-menu' });
-  await page.waitFor((v) => localStorage.getItem('hilight-practice-direction') === v, { message: `direction ${value}` }, value);
-  await page.clickButton('Close', { within: '.modal' });
-  await page.waitFor(() => document.querySelector('.modal') === null, { message: 'Settings closed' });
-}
 
 // ─── Word levels ───────────────────────────────────────────────────────
 

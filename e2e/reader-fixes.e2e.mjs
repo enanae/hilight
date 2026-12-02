@@ -134,10 +134,11 @@ export async function practiceFromMoreThePanelAndAKey(ctx) {
   await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu' });
   await shot(page, 'phone-01-more-menu-practice');
   await page.clickButton('Practice', { within: '#overflow-menu' });
-  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-due'), { message: 'the practice dialog from More' });
-  const due = await page.evaluate(() => document.querySelector('.practice-due').textContent + ' | ' + document.querySelector('.practice-levels').textContent);
-  assert.match(due, /ready/, `the start screen says what is ready (${due})`);
-  await shot(page, 'phone-09-practice-due-now');
+  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-sources'), { message: 'the practice dialog from More' });
+  const start = await page.evaluate(() => document.querySelector('dialog.modal[open]').textContent);
+  assert.match(start, /Any of my Spanish words/, `the start screen offers any words (${start})`);
+  assert.doesNotMatch(start, /\bready\b|\bdue\b/, 'no count of words ready (design rule 2)');
+  await shot(page, 'phone-09-practice-start');
   await page.clickButton('Close', { within: 'dialog.modal[open]' });
   await page.waitFor(() => !document.querySelector('dialog.modal[open]'), { message: 'practice closed' });
 
@@ -148,13 +149,13 @@ export async function practiceFromMoreThePanelAndAKey(ctx) {
   assert.ok(top < 60, `Practice is at the top of the panel (top ${top})`);
   await shot(page, 'phone-01-vocab-panel-practice');
   await page.clickButton('Practice', { within: '#vocab-panel' });
-  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-due'), { message: 'the practice dialog from the panel' });
+  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-sources'), { message: 'the practice dialog from the panel' });
   await page.clickButton('Close', { within: 'dialog.modal[open]' });
   await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'panel closed' });
 
   await page.key('l');
-  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-due'), { message: 'the practice dialog from L' });
+  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-sources'), { message: 'the practice dialog from L' });
   await page.key('Escape');
   await page.key('?');
   await page.waitFor(() => document.querySelector('dialog.modal[open].help-content'), { message: 'help' });
@@ -323,7 +324,7 @@ export async function menusAndPanelsFromTheKeyboard(ctx) {
   await page.key('Enter');
   await page.waitFor(() => document.activeElement?.id === 'btn-practice', { message: 'More open again' });
   await page.key('Enter');
-  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-note, dialog.modal[open] .practice-due'), { message: 'Practice from More by keys' });
+  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-note, dialog.modal[open] .practice-sources'), { message: 'Practice from More by keys' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('dialog.modal[open]'), { message: 'practice closed' });
   assert.equal((await active(page)).id, 'btn-overflow', 'focus back on More after Practice');
@@ -593,7 +594,8 @@ export async function arabicIsAlignedAndDirected(ctx) {
   const word = await page.wordRect('الولد', 0, { scroll: true });
   await page.click(word.x, word.y);
   await page.key('l');
-  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-due'), { message: 'the start screen' });
+  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-sources'), { message: 'the start screen' });
+  await page.evaluate(() => document.querySelector('dialog.modal[open] .practice-source:last-of-type').click());
   await sleep(300);
   // Pressed from the keyboard: the dialog opened by a key has focus on its close button; Start is reached with Tab.
   await page.evaluate(() => document.querySelector('dialog.modal[open] .practice-start').focus());

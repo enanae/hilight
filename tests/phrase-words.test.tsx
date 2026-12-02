@@ -7,7 +7,7 @@ import { language, levels, modal } from '../src/app/state';
 import { lookupWord } from '../src/dictionary/lookup';
 import { DEFAULT_LEVELS, levelRank } from '../src/levels/config';
 import { blankedWords, cardKey, phraseWordCards, phraseWordCardsOf, PHRASE_WORD_PRACTICE_KEY, type CardOptions } from '../src/practice/phrase-words';
-import { practiceSentence } from '../src/practice/settings';
+import { sessionSize } from '../src/practice/settings';
 import { PRACTICE_KEY, records, PHRASE_PRACTICE_KEY } from '../src/practice/store';
 import { grammarWords } from '../src/phrases/grammar-words';
 import { phraseStore, type SavedPhrase } from '../src/phrases/store';
@@ -139,7 +139,7 @@ describe('a "Words in phrases" session', () => {
   beforeEach(async () => {
     language.value = 'es';
     levels.value = DEFAULT_LEVELS;
-    practiceSentence.value = false;
+    sessionSize.value = 6;
     phraseWordCards.value = ['gap', 'side'];
     vi.mocked(lookupWord).mockImplementation(async (_lang, word): Promise<LookupResult> => ({ ok: true, entry: { word, phonetic: '', definitions: [{ partOfSpeech: 'noun', text: `meaning of ${word}` }] } }));
     await phraseStore.load('es');
@@ -161,8 +161,7 @@ describe('a "Words in phrases" session', () => {
     await findDialog('Practice');
     fireEvent.click(await screen.findByRole('button', { name: 'Words in phrases' }));
     // blanca, piedra (piedra blanca); gris, piedra (piedra gris); piedra side by side.
-    expect(screen.getByRole('status').textContent).toBe('5 cards ready to practise today.');
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start with 6 words' }));
 
     const seen: string[] = [];
     for (let i = 0; i < 5; i++) {
@@ -180,7 +179,7 @@ describe('a "Words in phrases" session', () => {
       if (card.dataset.kind === 'side') expect(card.querySelectorAll('.practice-translation-text')).toHaveLength(2);
       fireEvent.click(screen.getByRole('button', { name: /Knew it/ }));
     }
-    await screen.findByText(/Session done\. 5 cards, 5 known, 0 missed\./);
+    await screen.findByText('5 cards: 5 known, 0 missed.');
     expect(seen.filter((k) => k === 'gap')).toHaveLength(4);
     expect(seen.filter((k) => k === 'side')).toHaveLength(1);
 
@@ -197,10 +196,11 @@ describe('a "Words in phrases" session', () => {
     expect(phraseStore.list('es').map((p) => p.level)).toEqual([1, 1]);
 
     // Scheduled apart: nothing of these is due the next session, while the word itself still is.
-    fireEvent.click(screen.getByRole('button', { name: 'Practise again' }));
+    cleanup();
+    render(<PracticeView now={() => NOW} sentenceFor={() => null} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Words in phrases' }));
-    expect(screen.getByRole('status').textContent).toBe('Nothing to practise today.');
+    expect(screen.getByRole('status').textContent).toBe('Nothing to practise right now.');
     fireEvent.click(screen.getByRole('button', { name: 'Saved words' }));
-    expect(screen.getByRole('status').textContent).toMatch(/^3 cards ready/);
+    expect(screen.queryByRole('status')).toBeNull();
   });
 });

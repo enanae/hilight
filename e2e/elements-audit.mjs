@@ -387,23 +387,23 @@ async function main() {
         await page.evaluate(() => document.querySelector('#vocab-panel .vocab-practice-btn').click());
         await page.waitFor(() => document.querySelector('.practice-start'), { message: 'practice start' });
         await snap('practice-start');
-        await page.clickButton('Start', { within: '.practice' });
-        await page.waitFor(() => document.querySelector('.practice-reveal'), { message: 'a card' });
+        await page.evaluate(() => { document.querySelector('.practice-source:last-of-type')?.click(); }); await page.evaluate(() => document.querySelector('.practice-start').click());
+        await page.waitFor(() => document.querySelector('.practice-card'), { message: 'a card' });
         await pause(page, 200);
         await snap('practice-card');
-        await page.clickButton('Show answer', { within: '.practice', partial: true });
-        await page.waitFor(() => document.querySelector('.practice-knew') && document.querySelector('.practice-defs'), { timeout: 30_000, message: 'the answer' });
+        await page.evaluate(() => (document.querySelector('.practice-choice') ?? document.querySelector('.practice-show'))?.click());
+        await page.waitFor(() => document.querySelector('.practice-answer, .practice-choice.right'), { timeout: 30_000, message: 'the answer' });
         await pause(page, 200);
         await snap('practice-answer');
-        for (let i = 0; i < 3 && !(await page.evaluate(() => document.querySelector('.practice-summary') !== null)); i++) {
-          await page.clickButton('Knew it', { within: '.practice', partial: true });
+        for (let i = 0; i < 3 && !(await page.evaluate(() => document.querySelector('.practice-end') !== null)); i++) {
+          await page.evaluate(() => document.querySelector('.practice-knew, .practice-next')?.click());
           await pause(page, 400);
-          if (await page.evaluate(() => document.querySelector('.practice-reveal') !== null)) {
-            await page.clickButton('Show answer', { within: '.practice', partial: true });
+          if (await page.evaluate(() => document.querySelector('.practice-show, .practice-choice:not(:disabled)') !== null)) {
+            await page.evaluate(() => (document.querySelector('.practice-choice') ?? document.querySelector('.practice-show'))?.click());
             await pause(page, 400);
           }
         }
-        await page.waitFor(() => document.querySelector('.practice-summary'), { timeout: 10_000, message: 'practice end' });
+        await page.waitFor(() => document.querySelector('.practice-end'), { timeout: 10_000, message: 'practice end' });
         await snap('practice-end');
         await closeAll();
         await closeAll();

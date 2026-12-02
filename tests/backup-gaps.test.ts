@@ -16,7 +16,7 @@ const stored = (key: string) => JSON.parse(localStorage.getItem(key) ?? 'null');
 
 beforeEach(() => {
   localStorage.clear();
-  practicePhrases.value = 'after';
+  practicePhrases.value = 'off';
   showLastSeen.value = true;
   clickChangesLevel.value = true;
   formTablesOff.value = {};
@@ -63,7 +63,7 @@ describe('settings added to the backup', () => {
     expect(made.settings).toMatchObject({ practicePhrases: 'mixed', showLastLookup: 'off', tapChangesLevel: 'off', wordForms: { es: 'off' } });
 
     localStorage.clear();
-    practicePhrases.value = 'after';
+    practicePhrases.value = 'off';
     showLastSeen.value = true;
     clickChangesLevel.value = true;
     formTablesOff.value = {};
@@ -96,7 +96,7 @@ describe('settings added to the backup', () => {
       file({ settings: { practicePhrases: 'sometimes', showLastLookup: 1, tapChangesLevel: 'maybe', wordForms: { es: 'on', '': 'off', 'toolong': 'off' } } }),
     );
     expect(summary.settings).toBe(0);
-    expect(practicePhrases.value).toBe('after');
+    expect(practicePhrases.value).toBe('off');
     expect(localStorage.getItem(FORM_TABLES_KEY)).toBeNull();
   });
 

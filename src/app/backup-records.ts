@@ -57,7 +57,14 @@ function keepLookup(entry: unknown): Encounter | undefined {
 }
 
 function keepRecord(entry: unknown): PracticeRecord | undefined {
-  return isRecord(entry) ? { box: entry.box, due: entry.due, ...(entry.missed ? { missed: true as const } : {}) } : undefined;
+  if (!isRecord(entry)) return undefined;
+  return {
+    box: entry.box,
+    due: entry.due,
+    ...(entry.missed ? { missed: true as const } : {}),
+    ...(entry.step !== undefined ? { step: entry.step } : {}),
+    ...(entry.level !== undefined ? { level: entry.level } : {}),
+  };
 }
 
 function readJson(key: string): unknown {

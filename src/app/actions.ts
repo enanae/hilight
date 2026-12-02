@@ -1,4 +1,5 @@
 /** The operations behind the buttons and shortcuts. */
+import { createChapterOffer } from './chapter-offer';
 import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
@@ -68,10 +69,15 @@ import {
   type WordContext,
 } from './state';
 
+/** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
+export const chunkSource = createChunkSource(phraseStore, forms);
+
 export const reader = createReader({
   vocabulary,
   // The button at a chapter's end asks first, then marks as K and the vocabulary's menu do.
   onMarkRest: () => markChapterKnown(),
+  // The warm-up for the next chapter, offered under the last line of a chapter (story P5).
+  chapterEnd: (doc) => createChapterOffer(doc),
   // A long press on a word of a saved phrase on the page offers the phrase first (its sheet has the word on its own).
   // A right-click changes the level instead when the reader swapped the mouse's gestures (Settings → Taps).
   onDefine: (span, byRightClick) => {
@@ -82,7 +88,7 @@ export const reader = createReader({
     }
     showMeaning(span);
   },
-  chunks: createChunkSource(phraseStore, forms),
+  chunks: chunkSource,
   // A drag across words tints them as it goes and opens the phrase's sheet when it ends (src/phrases/).
   onSelect: (from, to, done) => {
     if (!done) return previewPhrase(from, to);

@@ -23,6 +23,10 @@ import {
   type LevelStyle,
 } from '../../../levels/config';
 import { colourValues } from '../../../levels/marks';
+import { chosenStartSteps } from '../../../practice/settings';
+import { STEP_NAMES, startSteps, type Step } from '../../../practice/steps';
+import { InkPill } from './InkPill';
+import { KNOWN, UNKNOWN } from '../../../types';
 import { formatCount } from '../../format';
 import { strongerMarks } from '../../mark-strength';
 import { fontSample, language, levels } from '../../state';
@@ -239,7 +243,30 @@ function LevelEditor({ level }: { level: LevelDef }): JSX.Element {
           </label>
         ))}
       </div>
+      {level.id !== UNKNOWN && level.id !== KNOWN && <PracticeStart level={level} />}
     </div>
+  );
+}
+
+const START_OPTIONS: { value: string; label: string }[] = [
+  ...STEP_NAMES.map((name, step) => ({ value: String(step), label: name })),
+  { value: 'off', label: 'Not practised' },
+];
+
+/** "In practice, starts at": where the level's words start in practice, or not practised at all (story P8). */
+function PracticeStart({ level }: { level: LevelDef }): JSX.Element {
+  const start = startSteps(levels.value, chosenStartSteps.value).get(level.id) ?? 'off';
+  return (
+    <p class="ink-sentence-text level-practice">
+      In practice, starts at{' '}
+      <InkPill
+        name={`${level.name} in practice`}
+        question="Where do these words start in practice?"
+        options={START_OPTIONS}
+        value={String(start)}
+        onChange={(value) => (chosenStartSteps.value = { ...chosenStartSteps.value, [String(level.id)]: value === 'off' ? 'off' : (Number(value) as Step) })}
+      />
+    </p>
   );
 }
 
