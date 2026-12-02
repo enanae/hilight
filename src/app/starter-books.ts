@@ -1,7 +1,8 @@
 /**
  * One public-domain book per language, shipped with the app in
  * public/starters/ so that a new reader can start at once (plan D1). The
- * files come from Project Gutenberg, unchanged, with its licence inside.
+ * files are made by tools/clean-starters.mjs from Project Gutenberg's: they
+ * open on the first story, one story per chapter, with no English notes.
  * Each opens like a chosen file and then lives on the shelf like any book.
  */
 import { openBookFile, openShelfBook } from './actions';
@@ -19,7 +20,7 @@ export interface StarterBook {
   file: string;
 }
 
-/** The files in public/starters/; where each comes from is in SOURCES.md there. */
+/** The files in public/starters/; where each comes from is in tools/starters/SOURCES.md. */
 export const STARTER_BOOKS: readonly StarterBook[] = [
   { language: 'en', title: 'A Collection of Beatrix Potter Stories', author: 'Beatrix Potter', file: 'en.epub' },
   { language: 'es', title: 'Ratón Pérez', author: 'Luis Coloma', file: 'es.epub' },
@@ -52,9 +53,22 @@ export function freeBooksUrl(language: string): string {
 /** Placeholder text, for the writer: a starter book that could not be fetched (usually offline). */
 export const STARTER_FAILED = 'Could not get this book. Check that you are online, then try again.';
 
-/** Open a starter book: from the shelf when it is there (where it was left, also offline), else from the app's files. */
+/**
+ * Which cut of the starter books the app ships. Raise it when the files in
+ * public/starters/ change in a way that moves places (stories added, cut or
+ * split differently): a reader's kept copy of an older cut is then replaced,
+ * and the book opens at its start rather than at a place kept for the old cut.
+ */
+export const STARTER_EDITION = 2;
+
+/** The name a starter book is kept under on the shelf: it changes with each edition. */
+export function shelfName(book: StarterBook): string {
+  return `${book.file.replace(/\.epub$/, '')}-${STARTER_EDITION}.epub`;
+}
+
+/** Open a starter book: from the shelf when this edition is there (where it was left, also offline), else from the app's files. */
 export async function openStarterBook(book: StarterBook): Promise<void> {
-  const kept = shelf.value.find((entry) => entry.name === book.file);
+  const kept = shelf.value.find((entry) => entry.name === shelfName(book));
   if (kept) return openShelfBook(kept);
   opening.value = { title: book.title, step: 'unpack', first: true };
   const file = await fetchStarter(book);
@@ -63,15 +77,14 @@ export async function openStarterBook(book: StarterBook): Promise<void> {
     showError(STARTER_FAILED);
     return;
   }
-  // Some of Gutenberg's files label the book by the language of its preface: the catalogue's language wins.
-  await openBookFile(file, book.language);
+  await openBookFile(file, book.language, { fromStart: true });
 }
 
 async function fetchStarter(book: StarterBook): Promise<File | null> {
   try {
     const response = await fetch(`${import.meta.env.BASE_URL}starters/${book.file}`);
     if (!response.ok) return null;
-    return new File([await response.arrayBuffer()], book.file, { type: 'application/epub+zip' });
+    return new File([await response.arrayBuffer()], shelfName(book), { type: 'application/epub+zip' });
   } catch {
     return null;
   }

@@ -7,7 +7,7 @@ import { FEEDBACK_URL } from '../feedback';
 import { formatCount } from '../format';
 import { dueCount } from '../practice-due';
 import { shelf } from '../shelf';
-import { freeBooksUrl, openStarterBook, starterBook } from '../starter-books';
+import { freeBooksUrl, openStarterBook, shelfName, starterBook } from '../starter-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
 import { LANGUAGES, language, languageName, learningAsked, levels, markLearningAsked, modal, openVocabulary, vocabularyVersion } from '../state';
@@ -335,7 +335,7 @@ function WordsTile() {
 function AnotherBook({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(): void }) {
   const lang = language.value;
   const starter = starterBook(lang);
-  const showStarter = starter && !books.some((book) => book.name === starter.file);
+  const showStarter = starter && !books.some((book) => book.name === shelfName(starter));
   return (
     <section class="start-tile start-another" aria-labelledby="start-find-title">
       <h2 id="start-find-title" class="start-label">

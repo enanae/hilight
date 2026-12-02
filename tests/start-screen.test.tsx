@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeLanguage, openBookFile, openShelfBook, removeFromShelf } from '../src/app/actions';
 import { StartScreen } from '../src/app/components/StartScreen';
 import { shelf } from '../src/app/shelf';
-import { freeBooksUrl, openStarterBook, STARTER_FAILED, type StarterBook } from '../src/app/starter-books';
+import { freeBooksUrl, openStarterBook, shelfName, STARTER_FAILED, starterBook, type StarterBook } from '../src/app/starter-books';
 import { guessLearningLanguage, language, learningAsked, toasts } from '../src/app/state';
 import type { ShelfBook } from '../src/vocab/db';
 
@@ -130,7 +130,7 @@ describe('a returning reader', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.getByRole('button', { name: 'Start with this book' })).toBeTruthy();
     cleanup();
-    shelf.value = [...shelf.value, { ...book('c', 'Ratón Pérez'), name: 'es.epub' }];
+    shelf.value = [...shelf.value, { ...book('c', 'Ratón Pérez'), name: shelfName(starterBook('es')!) }];
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.queryByRole('button', { name: 'Start with this book' })).toBeNull();
   });
@@ -146,7 +146,7 @@ describe('opening a starter book', () => {
   const starter: StarterBook = { language: 'es', title: 'Leyendas', author: 'Bécquer', file: 'es.epub' };
 
   it('opens the copy on the shelf when there is one, where it was left', async () => {
-    shelf.value = [{ ...book('Leyendas\nBécquer', 'Leyendas'), name: 'es.epub' }];
+    shelf.value = [{ ...book('Leyendas\nBécquer', 'Leyendas'), name: shelfName(starter) }];
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);
     await openStarterBook(starter);
@@ -155,13 +155,23 @@ describe('opening a starter book', () => {
     vi.unstubAllGlobals();
   });
 
-  it('fetches the file shipped with the app and opens it', async () => {
+  it('fetches the file shipped with the app and opens it at its start', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('epub bytes')));
     await openStarterBook(starter);
-    const [file, lang] = vi.mocked(openBookFile).mock.calls[0]!;
+    const [file, lang, options] = vi.mocked(openBookFile).mock.calls[0]!;
     expect(lang).toBe('es');
-    expect(file.name).toBe('es.epub');
+    expect(file.name).toBe(shelfName(starter));
+    expect(options).toEqual({ fromStart: true });
     expect(await file.text()).toBe('epub bytes');
+    vi.unstubAllGlobals();
+  });
+
+  it('fetches this edition when the shelf holds an older one, and opens it at its start', async () => {
+    shelf.value = [{ ...book('Leyendas\nBécquer', 'Leyendas'), name: 'es.epub' }];
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('epub bytes')));
+    await openStarterBook(starter);
+    expect(openShelfBook).not.toHaveBeenCalled();
+    expect(vi.mocked(openBookFile).mock.calls[0]![2]).toEqual({ fromStart: true });
     vi.unstubAllGlobals();
   });
 
