@@ -62,6 +62,8 @@ import {
 
 export const reader = createReader({
   vocabulary,
+  // The button at a chapter's end asks first, then marks as K and the vocabulary's menu do.
+  onMarkRest: () => markChapterKnown(),
   // A long press on a word of a saved phrase on the page offers the phrase first (its sheet has the word on its own).
   onDefine: (span) => showMeaning(span),
   chunks: createChunkSource(phraseStore, forms),
