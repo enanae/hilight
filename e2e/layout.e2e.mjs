@@ -1,9 +1,10 @@
 /** Vertical Japanese (desktop size), right-to-left Arabic (phone size) and the sizes between the phone and the desktop. */
 import assert from 'node:assert/strict';
+import { closeSettings, turnSettingsTo } from './lib/settings.mjs';
 
 const DESKTOP = { width: 1000, height: 700, mobile: false };
 
-/** Turn the "Vertical text" switch in the Settings dialog on or off. */
+/** Set the layout of Japanese and Chinese books, on Settings' Fix page: top to bottom (on) or across the page (off). */
 async function setVerticalSetting(page, on) {
   // The header's button on the start screen; with a book open, the one under More.
   if (await page.buttonCenter('Settings', { within: '.app-header' })) await page.clickButton('Settings', { within: '.app-header' });
@@ -11,16 +12,14 @@ async function setVerticalSetting(page, on) {
     await page.clickButton('More', { within: '.reader-toolbar' });
     await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
   }
-  const row = await page.waitFor(() => {
-    const input = [...document.querySelectorAll('.modal [role="switch"]')].find((s) => s.labels?.[0]?.textContent.trim() === 'Vertical text');
-    // Below the colour scheme and text size: scrolled into the dialog's view before it is tapped.
-    input?.scrollIntoView({ block: 'center' });
-    return input ? { ...window.__e2e.rect(input), checked: input.checked } : null;
-  }, { message: 'the vertical text switch in Settings' });
-  if (row.checked !== on) await page.click(row.x, row.y);
-  await page.waitFor((want) => [...document.querySelectorAll('.modal [role="switch"]')].find((s) => s.labels?.[0]?.textContent.trim() === 'Vertical text').checked === want, { message: `the switch ${on ? 'on' : 'off'}` }, on);
-  await page.clickButton('Close', { within: '.modal' });
-  await page.waitFor(() => document.querySelector('.modal') === null, { message: 'Settings closed' });
+  await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'the settings book open' });
+  await turnSettingsTo(page, 'fix');
+  const pill = 'Layout of Japanese and Chinese books';
+  await page.evaluate((n) => window.__e2e.button(n, '.modal', true).scrollIntoView({ block: 'center' }), pill);
+  await page.clickButton(pill, { within: '.modal', partial: true });
+  await page.clickButton(on ? 'top to bottom, when made for it' : 'across the page', { within: '.ink-menu', partial: true });
+  await page.waitFor((want) => localStorage.getItem('hilight-vertical') === want, { message: `the layout ${on ? 'top to bottom' : 'across'}` }, on ? 'book' : 'off');
+  await closeSettings(page);
 }
 
 /** The Japanese book with the setting on. The analyser question is answered "no" beforehand, so the browser splits the words. */

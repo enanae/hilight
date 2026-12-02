@@ -1,10 +1,11 @@
 /**
- * The reader's own word levels, set through Settings → Word levels on a
- * phone: a fourth level in coloured text with a custom colour. Taps go
+ * The reader's own word levels, set through Settings → Try on your book →
+ * Marks on a phone: a fourth level in coloured text, red. Taps go
  * through every level, each level's mark differs on the page, marks take no
  * room, the popup names the levels and the digits mark with them, and the counts fit one line.
  */
 import assert from 'node:assert/strict';
+import { closeSettings, openSettingsAt } from './lib/settings.mjs';
 import { assertNoMovement, layoutsByState } from './marks.e2e.mjs';
 
 export const knownDefects = {};
@@ -15,23 +16,14 @@ const FOUR_LEVELS = [
   { id: 3, name: 'Useful nouns', color: '#c2185b', style: 'text' },
   { id: 2, name: 'Known', color: 'green', style: 'none' },
 ];
-
-/** Open Settings from the toolbar's More menu, at the Word levels section. */
-async function openWordLevels(page) {
-  await page.clickButton('More', { within: '.reader-toolbar' });
-  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu open' });
-  await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
-  await page.waitFor(() => document.querySelector('.modal .word-levels'), { message: 'the Word levels section' });
-}
+/** The same four levels as a reader sets them in Settings, where the colours are the app's eight. */
+const FOUR_SET_IN_SETTINGS = FOUR_LEVELS.map((level) => (level.id === 3 ? { ...level, color: 'red' } : level));
 
 /** Click a radio button (drawn as its option) by its accessible name, inside an element. */
 async function clickRadio(page, within, name) {
   const rect = await page.waitFor(
     (w, n) => {
-      const input = [...document.querySelector(w).querySelectorAll('input[type="radio"]')].find(
-        // A colour or style is named with its level ("Teal for Learning"): matched by its own part.
-        (r) => (r.getAttribute('aria-label')?.replace(/ for .*$/, '') ?? r.closest('label')?.textContent?.replace('Aa', '').trim()) === n,
-      );
+      const input = [...document.querySelector(w).querySelectorAll('input[type="radio"]')].find((r) => r.getAttribute('aria-label') === n);
       if (!input) return null;
       const label = input.closest('label');
       label.scrollIntoView({ block: 'center' });
@@ -49,28 +41,26 @@ async function fourLevels(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await openWordLevels(page);
-  await page.evaluate(() => window.__e2e.button('Add a level', document.querySelector('.word-levels')).scrollIntoView({ block: 'center' }));
-  await page.clickButton('Add a level', { within: '.word-levels' });
-  await page.waitFor(() => document.querySelectorAll('.word-levels .level-row').length === 4, { message: 'a fourth level' });
-  // The new level, third in the list: its name typed, coloured text in a colour from the picker.
+  await openSettingsAt(page, 'try', 'marks');
+  await page.evaluate(() => window.__e2e.button('+ Add a level before Known').scrollIntoView({ block: 'center' }));
+  await page.clickButton('+ Add a level before Known');
+  await page.waitFor(() => document.querySelectorAll('.level-card').length === 4, { message: 'a fourth level' });
+  // The new level, third: its card opened, its name typed, coloured text in red.
+  const name = await page.evaluate(() => document.querySelectorAll('.level-card')[2].getAttribute('aria-label'));
+  await page.evaluate((n) => window.__e2e.button(`Change ${n}`).scrollIntoView({ block: 'center' }), name);
+  await page.clickButton(`Change ${name}`);
+  await page.waitFor(() => document.querySelector('.level-editor input.level-name'), { message: 'the level open' });
   await page.evaluate(() => {
-    const row = document.querySelectorAll('.word-levels .level-row')[2];
-    row.id = 'new-level';
-    const name = row.querySelector('input.level-name');
-    name.value = 'Useful nouns';
-    name.dispatchEvent(new Event('input', { bubbles: true }));
+    document.querySelector('.level-editor').id = 'new-level';
+    const field = document.querySelector('#new-level input.level-name');
+    field.value = 'Useful nouns';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
   });
   await clickRadio(page, '#new-level', 'Coloured text');
-  await page.evaluate(() => {
-    const picker = document.querySelector('#new-level input[type="color"]');
-    picker.value = '#c2185b';
-    picker.dispatchEvent(new Event('input', { bubbles: true }));
-  });
+  await clickRadio(page, '#new-level', 'Red');
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-levels')));
-  assert.deepEqual(stored, FOUR_LEVELS, 'the levels set in Settings are stored');
-  await page.clickButton('Close', { within: '.modal' });
-  await page.waitFor(() => document.querySelector('.modal') === null, { message: 'Settings closed' });
+  assert.deepEqual(stored, FOUR_SET_IN_SETTINGS, 'the levels set in Settings are stored');
+  await closeSettings(page);
   return page;
 }
 
@@ -107,7 +97,15 @@ export async function levelsSetInSettingsCycleAndShow(ctx) {
   });
   assert.equal(marks['0'].line, 'underline', 'unknown: a line');
   assert.notEqual(marks['1'].tint, 'none', 'Learning: a tint');
-  assert.equal(marks['3'].colour, 'rgb(194, 24, 91)', 'Useful nouns: the custom colour as text');
+  const red = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--mark-red-text)';
+    document.body.append(probe);
+    const colour = getComputedStyle(probe).color;
+    probe.remove();
+    return colour;
+  });
+  assert.equal(marks['3'].colour, red, 'Useful nouns: red as text');
   assert.equal(marks['2'].line, 'none', 'known: no line');
   assert.equal(marks['2'].tint, 'none', 'known: no tint');
   const signatures = new Set(Object.values(marks).map((m) => JSON.stringify(m)));

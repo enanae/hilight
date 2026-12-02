@@ -222,7 +222,7 @@ function LevelEditor({ level }: { level: LevelDef }): JSX.Element {
       <div class="level-styles" role="radiogroup" aria-labelledby={`level-mark-${level.id}`}>
         {LEVEL_STYLES.map((style) => (
           <label key={style} class="level-style">
-            <input type="radio" name={`style-${level.id}`} aria-label={STYLE_NAMES[style]} checked={level.style === style} onChange={() => change({ style })} />
+            <input type="radio" name={`style-${level.id}`} value={style} aria-label={STYLE_NAMES[style]} checked={level.style === style} onChange={() => change({ style })} />
             <span class={`level-style-sample level-style-${style}`} style={{ '--swatch': shade(level.color, style) }} aria-hidden="true">
               aa
             </span>
@@ -234,8 +234,8 @@ function LevelEditor({ level }: { level: LevelDef }): JSX.Element {
       </p>
       <div class="level-swatches" role="radiogroup" aria-labelledby={`level-colour-${level.id}`}>
         {CURATED_COLOURS.map((colour) => (
-          <label key={colour} class="level-swatch" style={{ '--swatch': shade(colour, 'text') }}>
-            <input type="radio" name={`colour-${level.id}`} aria-label={COLOUR_NAMES[colour]} checked={level.color === colour} onChange={() => change({ color: colour })} />
+          <label key={colour} class="level-swatch" style={{ '--swatch': shade(colour, level.style) }}>
+            <input type="radio" name={`colour-${level.id}`} value={colour} aria-label={COLOUR_NAMES[colour]} checked={level.color === colour} onChange={() => change({ color: colour })} />
           </label>
         ))}
       </div>
@@ -243,7 +243,7 @@ function LevelEditor({ level }: { level: LevelDef }): JSX.Element {
   );
 }
 
-/** The shade of a colour that a style draws: the tint for Highlight, the line for Underline, else the text shade. */
+/** The shade of a colour that a style draws: the tint for Highlight, the line for Underline, else the text shade. A colour circle shows the shade its level's mark draws. */
 function shade(colour: LevelDef['color'], style: LevelStyle): string {
   const { line, tint, text } = colourValues(colour);
   return style === 'highlight' ? tint : style === 'underline' ? line : text;

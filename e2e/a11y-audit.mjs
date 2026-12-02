@@ -31,6 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { Connection } from './lib/cdp.mjs';
 import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { Page } from './lib/page.mjs';
+import { turnSettingsTo } from './lib/settings.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
@@ -439,7 +440,7 @@ const LIB = String.raw`(() => {
       if (w > 3 && h > 3) res.overlaps.push({ a: A.selector(a.e), b: A.selector(b.e), at: [Math.round(w), Math.round(h)], aText: A.text(a.e), bText: A.text(b.e) });
     }
     for (const sel of ['dialog[open]', '#toc-panel.open', '#vocab-panel.open', '.hl-popup[role=dialog]', '#text-sheet.open', '#overflow-menu.open']) { const e = document.querySelector(sel); if (!e) continue; const r = e.getBoundingClientRect(); if (r.height > innerHeight + 1 || r.width > innerWidth + 1 || r.bottom > innerHeight + 1) res.tooTall.push({ sel, h: Math.round(r.height), w: Math.round(r.width), bottom: Math.round(r.bottom), innerH: innerHeight }); }
-    res.fontProbe = Object.fromEntries(['.toolbar-btn', '.modal h2', '.modal p', '#bottom-bar', '.hl-popup', '.vb-list li', '.settings-section h3'].map((q) => { const e = document.querySelector(q); return [q, e ? getComputedStyle(e).fontSize : null]; }));
+    res.fontProbe = Object.fromEntries(['.toolbar-btn', '.modal h2', '.modal p', '#bottom-bar', '.hl-popup', '.vb-list li', '.book-section-title'].map((q) => { const e = document.querySelector(q); return [q, e ? getComputedStyle(e).fontSize : null]; }));
     return res;
   };
 
@@ -1022,18 +1023,22 @@ async function main() {
         await page.evaluate(() => document.querySelectorAll('.toast-area .toast-close').forEach((b) => b.click()));
         await openVia('More', '.reader-toolbar', () => document.querySelector('#overflow-menu.open'));
         await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
-        await page.waitFor(() => document.querySelector('.modal .modal-body h3'), { message: 'Settings' });
+        await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings' });
+        // Six levels: the most.
+        await turnSettingsTo(page, 'try', 'marks');
         for (let i = 0; i < 4; i++) {
-          const added = await page.evaluate(() => { const b = [...document.querySelectorAll('.modal .level-actions button')].find((x) => x.textContent.trim() === 'Add a level'); if (!b || b.disabled) return false; b.click(); return true; });
+          const added = await page.evaluate(() => { const b = [...document.querySelectorAll('.modal .level-add')][0]; if (!b || b.disabled) return false; b.click(); return true; });
           if (!added) break;
           await pause(page, 250);
         }
-        const titles = await page.evaluate(() => [...document.querySelectorAll('.modal .settings-section')].map((s) => s.querySelector('h3')?.textContent.trim() ?? ''));
-        for (let i = 0; i < titles.length; i++) {
-          await page.evaluate((k) => document.querySelectorAll('.modal .settings-section')[k].scrollIntoView({ block: 'start' }), i);
+        // Each page of the book (and each tab of Try on your book), surveyed from its top.
+        for (const [at, tab] of [['contents'], ['try', 'page'], ['try', 'marks'], ['try', 'taps'], ['try', 'sound'], ['study'], ['fix'], ['data']]) {
+          await turnSettingsTo(page, at, tab ?? null);
+          await page.evaluate(() => document.querySelector('.modal-body')?.scrollTo(0, 0));
           await pause(page, 150);
-          await survey(`settings-${String(i + 1).padStart(2, '0')}-${titles[i].toLowerCase().replace(/[^a-z]+/g, '-')}`, { scope: '.modal .settings-section', index: i, keys: false });
+          await survey(`settings-${tab ?? at}`, { scope: '.modal .book-page', index: 0, keys: false });
         }
+        await turnSettingsTo(page, 'contents');
         // keyboard walk of the whole dialog once
         await page.evaluate(() => document.querySelector('.modal-body')?.scrollTo(0, 0));
         await survey('settings-dialog', { scope: 'dialog.modal[open]', opener: 'More > Settings', expectModal: true, keys: true });

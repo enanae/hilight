@@ -9,6 +9,7 @@
  * write screenshots there (every colour scheme for the edge test).
  */
 import assert from 'node:assert/strict';
+import { openSettingsAt } from './lib/settings.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const SHOTS = process.env.RING_SHOTS ?? '';
@@ -349,25 +350,24 @@ export async function phoneRingOnRightToLeftAndVerticalPages(ctx) {
   await ja.waitFor((w) => window.__e2e.root().querySelector(`.hl-word[data-word="${w}"]`)?.dataset.level === '1', { message: 'the word set to learning' }, kana.word);
 }
 
-/** R.4: with the tap turned off in Settings, a tap leaves the word alone; the ring still sets it. */
-export async function phoneTapOffLeavesTheWordAndTheRingStillWorks(ctx) {
-  const page = await openWith(ctx, { settings: { 'hilight-tap-changes-level': 'off' } });
+/**
+ * R.4: the mouse row of the gesture map (a click gives the meaning, stored as
+ * the old "tap changes level" off) does not steer a finger: with the finger
+ * row on "tap for level", a tap still moves the word, and the ring still sets it.
+ */
+export async function phoneMouseRowLeavesTheFingerTapAlone(ctx) {
+  const page = await openWith(ctx, { settings: { 'hilight-tap-changes-level': 'off', 'hilight-touch-gestures': 'ring' } });
   const at = await page.wordRect('casa', 0, { scroll: true });
   const before = await levelOf(page, 'casa');
   await page.click(at.x, at.y);
+  await page.waitFor((w, b) => window.__e2e.levelsOf(w)[0] !== b, { message: 'a tap moved casa' }, 'casa', before);
   await sleep(200);
-  assert.equal(await levelOf(page, 'casa'), before, 'a tap changed nothing');
-  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'a tap opened nothing');
   const ring = await openRing(page, at);
   await moveThrough(page, path({ x: at.x, y: at.y - 16 }, cellPoint(ring, 1)));
   await lift(page);
   await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: 'casa set to learning by the ring' }, 'casa');
-  // The switch is in Settings, on by default for others.
-  await page.clickButton('More', { within: '.reader-toolbar' });
-  await page.clickButton('Settings');
-  const checked = await page.waitFor(() => {
-    const row = [...document.querySelectorAll('.setting-switch')].find((el) => el.querySelector('.setting-label')?.textContent === 'Click or tap a word to change its level');
-    return row ? String(row.querySelector('input').checked) : null;
-  }, { message: 'the switch in Settings' });
-  assert.equal(checked, 'false');
+  // The gesture map in Settings shows both rows as stored.
+  await openSettingsAt(page, 'try', 'taps');
+  const squares = await page.evaluate(() => [...document.querySelectorAll('.gesture-square')].map((b) => b.getAttribute('aria-label').split('.')[0]));
+  assert.deepEqual(squares, ['Finger, Tap: Level', 'Finger, Hold: Meaning', 'Mouse, Click: Meaning', 'Mouse, Right-click: Level']);
 }

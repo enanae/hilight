@@ -209,8 +209,9 @@
   text-align: start;
   cursor: pointer;
 }
+/* At very large text, a long name wraps onto a second line rather than running off the page (the value gives up its room first). */
 .contents-name {
-  flex-shrink: 0;
+  flex-shrink: 1;
   font-family: var(--font-book);
   font-size: var(--text-xl);
 }
@@ -220,7 +221,7 @@
   border-bottom: 1px dotted var(--border-control);
 }
 .contents-value {
-  flex-shrink: 1;
+  flex-shrink: 4;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -392,7 +393,8 @@
 /* Page: colours as small pages */
 .theme-thumbs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Four in a row; two rows when large text would make them too narrow for their names. */
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
   gap: var(--space-4);
 }
 .theme-thumb {
@@ -627,6 +629,10 @@
   padding: var(--space-5) var(--space-6) var(--space-6);
   border-top: 1px solid var(--border);
 }
+/* The name field is a target for a finger like every other control here. */
+.level-editor .level-name {
+  min-height: var(--target-min);
+}
 .level-remove > p {
   margin: 0;
   font-size: var(--text-base);
@@ -723,7 +729,7 @@
 /* Taps: the gesture map */
 .gesture-map {
   display: grid;
-  grid-template-columns: auto 1fr 1fr;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-4);
 }
@@ -761,6 +767,14 @@
 .gesture-gives {
   font-size: var(--text-base);
   font-weight: 600;
+}
+/* At very large text a square keeps to its column: its picture and word shrink or wrap inside it. */
+.gesture-square {
+  min-width: 0;
+}
+.gesture-square > * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .gesture-meaning {
   padding: var(--space-1) var(--space-4);
@@ -1056,6 +1070,9 @@
   min-height: 3.5rem;
   font-size: var(--text-lg);
   border-bottom: 1px solid var(--border);
+  /* At very large text the pill goes under its name rather than off the page. */
+  flex-wrap: wrap;
+  padding-block: var(--space-2);
 }
 .data-row-text {
   display: flex;

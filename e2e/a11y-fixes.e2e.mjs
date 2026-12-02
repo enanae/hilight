@@ -5,6 +5,7 @@
  * text and in forced colours, the phrase sheet before it is saved, and a saved note at the sheet's default height.
  */
 import assert from 'node:assert/strict';
+import { openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 export const knownDefects = {};
@@ -48,11 +49,8 @@ async function define(page, text) {
   await sleep(300);
 }
 
-async function openSettings(page) {
-  await page.clickButton('More', { within: '.reader-toolbar' });
-  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu' });
-  await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
-  await page.waitFor(() => document.querySelector('.modal .modal-body h3'), { message: 'Settings' });
+async function openSettings(page, at = 'contents', tab = null) {
+  await openSettingsAt(page, at, tab);
   await sleep(300);
 }
 
@@ -74,9 +72,9 @@ function ringOnChosen(page, selector) {
 export async function phoneFocusRingOnAChosenOptionStandsOutInEveryScheme(ctx) {
   for (const theme of ['light', 'sepia', 'dark']) {
     const page = await withBook(ctx, { theme });
-    await openSettings(page);
-    const segment = await ringOnChosen(page, '.modal .settings-segment input:checked');
-    assert.ok(segment?.focused && segment.style === 'solid' && segment.width >= 2, `${theme}: a ring on the chosen colour scheme (${JSON.stringify(segment)})`);
+    await openSettings(page, 'try', 'page');
+    const segment = await ringOnChosen(page, '.modal .spacing-option input:checked');
+    assert.ok(segment?.focused && segment.style === 'solid' && segment.width >= 2, `${theme}: a ring on the chosen line spacing (${JSON.stringify(segment)})`);
     assert.ok(segment.ratio >= 3, `${theme}: the ring on the chosen segment is ${segment.ratio}:1`);
     ctx.measure(`focus ring on a chosen segment, ${theme}`, segment.ratio, ':1');
     await page.key('Escape');
@@ -234,6 +232,10 @@ function layoutProblems(page) {
         if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
         const b = e.getBoundingClientRect();
         left = Math.max(left, b.left); top = Math.max(top, b.top); right = Math.min(right, b.right); bottom = Math.min(bottom, b.bottom);
+        // A part pinned to the top of this scroller (Settings' book card and its tabs) covers what scrolls beneath it.
+        for (const pinned of e.querySelectorAll('.try-pinned')) {
+          if (!pinned.contains(el) && getComputedStyle(pinned).position === 'sticky') top = Math.max(top, pinned.getBoundingClientRect().bottom);
+        }
       }
       return { left, top, right, bottom };
     };
@@ -295,11 +297,23 @@ export async function phoneLargeTextNothingOverlapsOrIsCut(ctx) {
     await page.key('Escape');
     await sleep(300);
     await openSettings(page);
-    const sections = await page.evaluate(() => document.querySelectorAll('.modal .settings-section').length);
-    for (let i = 0; i < sections; i++) {
-      await page.evaluate((k) => document.querySelectorAll('.modal .settings-section')[k].scrollIntoView({ block: 'start' }), i);
-      await sleep(120);
-      await check(`Settings, section ${i + 1}`);
+    await check('Settings, the contents');
+    for (const [at, tab] of [['try', 'page'], ['try', 'marks'], ['try', 'taps'], ['try', 'sound'], ['study'], ['fix'], ['data']]) {
+      await turnSettingsTo(page, at, tab ?? null);
+      // One screenful at a time. Under Try on, the book card and its tabs stay pinned at the top, and the rest scrolls beneath them.
+      await page.evaluate(() => document.querySelector('.modal .modal-body').scrollTo(0, 0));
+      for (let part = 1; part <= 12; part++) {
+        await sleep(120);
+        await check(`Settings, ${tab ?? at}, part ${part}`);
+        const moved = await page.evaluate(() => {
+          const body = document.querySelector('.modal .modal-body');
+          const pinned = body.querySelector('.try-pinned')?.getBoundingClientRect().height ?? 0;
+          const before = body.scrollTop;
+          body.scrollTop = before + body.clientHeight - pinned - 48;
+          return body.scrollTop > before + 1;
+        });
+        if (!moved) break;
+      }
     }
     await page.close();
   }
