@@ -37,6 +37,8 @@ import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
 import { TAP_CHANGES_LEVEL_KEY, tapChangesLevel } from './level-ring';
 import { STRONGER_MARKS_KEY, strongerMarks } from './mark-strength';
 import { backupMade } from './backup-reminder';
+import { backupBooks, cleanBackupBooks, restoreBackupBooks, type BackupBook } from './backup-books';
+import { refreshShelf } from './shelf';
 import { withoutCounting } from './use-record';
 import {
   appLanguage,
@@ -86,8 +88,15 @@ export interface Backup {
   phraseWordPractice?: PracticeRecords;
   /** Notes on words, by language and the word they are kept under. Absent likewise. Notes on phrases are in their rows. */
   notes?: NoteRow[];
+  /** The books on the shelf with their bytes; only in a backup made for moving (see backup-books.ts). */
+  books?: BackupBook[];
   /** Setting name (see SETTINGS) to its cleaned value. */
   settings: Record<string, unknown>;
+}
+
+export interface BackupOptions {
+  /** Hold the books on the shelf too, for moving to a place that has none of them (the Home Screen app). */
+  withBooks?: boolean;
 }
 
 export interface RestoreSummary {
@@ -100,6 +109,8 @@ export interface RestoreSummary {
   notes?: number;
   /** Words whose last lookup came from the file. */
   lookups: number;
+  /** Books put on the shelf from the file; absent counts as none. */
+  books?: number;
   /** Practice records taken from the file (those of words in phrases included). */
   practice: number;
   corrections: number;
@@ -228,6 +239,7 @@ function readJson(key: string): unknown {
  *   hilight-last-title                  the book this browser reopens at start: what this device holds
  *   hilight-first-hint                  whether this device has shown the first-visit hint
  *   hilight-backup-reminder             changes counted since this device's last backup
+ *   hilight-home-screen-note            whether this device's reader put away the note about the Home Screen (home-screen.ts)
  *   hilight-use-record                  the record of this device's use, which is about the device (use-record.ts)
  *   hilight-words-before-forms:<lang>   the safety copy of words kept before levels moved to dictionary forms
  * (The saved book, the definition cache and the downloaded data are in IndexedDB and the Cache API, not here.)
@@ -502,7 +514,7 @@ function readSetting({ key, format }: Setting): unknown {
   }
 }
 
-export async function makeBackup(): Promise<Backup> {
+export async function makeBackup({ withBooks = false }: BackupOptions = {}): Promise<Backup> {
   const settings: Record<string, unknown> = {};
   for (const setting of SETTINGS) {
     const value = setting.clean(readSetting(setting));
@@ -536,6 +548,7 @@ export async function makeBackup(): Promise<Backup> {
     practice: storedPractice(),
     phrasePractice: storedPhrasePractice(),
     phraseWordPractice: storedPhraseWordPractice(),
+    ...(withBooks ? { books: await backupBooks() } : {}),
     settings,
   };
 }
@@ -576,11 +589,13 @@ async function restore(data: unknown): Promise<RestoreSummary> {
     practice: mergePractice(cleanPractice(data.practice, isLanguage)) +
       mergePhrasePractice(cleanPractice(data.phrasePractice, isLanguage)) +
       mergePhraseWordPractice(cleanPractice(data.phraseWordPractice, isLanguage)),
+    books: await restoreBackupBooks(cleanBackupBooks(data.books, isLanguage)),
     corrections: 0,
     settings: 0,
     reload: false,
     dictionariesSkipped: false,
   };
+  if (summary.books) refreshShelf();
   for (const setting of SETTINGS) {
     const value = setting.clean(given[setting.name]);
     if (value === undefined) continue;
@@ -626,6 +641,7 @@ export function describeRestore(summary: RestoreSummary): string {
   if (summary.words > 0) parts.push(`${plural(summary.words, 'word')} in ${plural(summary.languages, 'language')}`);
   if (summary.phrases > 0) parts.push(plural(summary.phrases, 'phrase'));
   if (summary.notes) parts.push(plural(summary.notes, 'note'));
+  if (summary.books) parts.push(plural(summary.books, 'book'));
   if (summary.lookups > 0) parts.push(plural(summary.lookups, 'lookup'));
   if (summary.practice > 0) parts.push(plural(summary.practice, 'practice record'));
   if (summary.corrections > 0) parts.push(plural(summary.corrections, 'correction'));
@@ -650,19 +666,20 @@ function localDate(): string {
  * Words count every language's saved words; phrases and notes likewise.
  * Placeholder text, for the writer.
  */
-export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes'>, file: string): string {
+export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes' | 'books'>, file: string): string {
   const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
   const parts = [plural(backup.words.length, 'word'), plural(backup.phrases.length, 'phrase'), plural(backup.notes?.length ?? 0, 'note')];
+  if (backup.books) parts.push(plural(backup.books.length, 'book'));
   return `Saved ${file}: ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
 }
 
 /** Make a backup and hand it to the browser as a download, and say what it holds; the backup reminder starts counting again. */
-export async function downloadBackup(): Promise<void> {
+export async function downloadBackup(options: BackupOptions = {}): Promise<void> {
   try {
-    const backup = await makeBackup();
+    const backup = await makeBackup(options);
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
     const link = document.createElement('a');
-    const file = `hilight-backup-${localDate()}.json`;
+    const file = `hilight-backup-${options.withBooks ? 'with-books-' : ''}${localDate()}.json`;
     link.href = url;
     link.download = file;
     link.click();
@@ -672,5 +689,27 @@ export async function downloadBackup(): Promise<void> {
   } catch (error) {
     console.error('[vocab] backup failed:', error);
     showError('Could not create the backup file.');
+  }
+}
+
+/**
+ * Restore the backup or word list the reader chose, and say what it brought
+ * back, or why it could not.
+ */
+export async function restoreBackupFile(file: File): Promise<void> {
+  try {
+    let data: unknown;
+    try {
+      data = JSON.parse(await file.text());
+    } catch {
+      throw new BackupError(NOT_A_BACKUP);
+    }
+    showNotice(describeRestore(await restoreBackup(data)));
+  } catch (error) {
+    if (error instanceof BackupError) showError(error.message);
+    else {
+      console.error('[vocab] import failed:', error);
+      showError('Could not restore that file. Nothing in your vocabulary was changed.');
+    }
   }
 }

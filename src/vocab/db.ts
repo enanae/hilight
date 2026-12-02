@@ -373,6 +373,27 @@ function isQuotaError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'QuotaExceededError';
 }
 
+/**
+ * Put books from a backup on the shelf, after the books already there, with
+ * their bytes; a book already on the shelf keeps its own entry and bytes.
+ * The open book stays as it is, and the shelf keeps at most SHELF_MAX books.
+ * Returns how many books were added.
+ */
+export async function addShelfBooks(books: readonly (ShelfBook & { bytes: ArrayBuffer })[]): Promise<number> {
+  const tx = (await library()).transaction('books', 'readwrite');
+  const stored = await tx.store.get(SHELF);
+  const shelf: ShelfBook[] = Array.isArray(stored) ? stored : [];
+  const known = new Set(shelf.map((b) => b.id));
+  const added = books.filter((b) => !known.has(b.id) && known.add(b.id)).slice(0, Math.max(0, SHELF_MAX - shelf.length));
+  for (const { bytes, ...entry } of added) {
+    void tx.store.put(bytes, bookData(entry.id));
+    shelf.push(entry);
+  }
+  void tx.store.put(shelf, SHELF);
+  await tx.done;
+  return added.length;
+}
+
 /** Take a book off the shelf, with its bytes; it is no longer reopened at the next start. */
 export async function removeShelfBook(id: string): Promise<void> {
   const tx = (await library()).transaction('books', 'readwrite');
