@@ -42,7 +42,8 @@ const SETUPS = {
   'iphone-se': { device: 'iPhone SE (3rd gen)' },
   'iphone-15': { device: 'iPhone 15' },
   'iphone-pro-max-landscape': { device: 'iPhone 15 Pro Max landscape' },
-  'iphone-home-screen': { device: 'iPhone 15', standalone: true },
+  // Added to the home screen, the app has the whole screen: no Safari bars.
+  'iphone-home-screen': { device: 'iPhone 15', standalone: true, viewport: { width: 393, height: 852 } },
   'ipad-portrait': { device: 'iPad (gen 11)' },
   android: { device: 'Pixel 7' },
   'laptop-chrome': { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false },
@@ -63,7 +64,7 @@ function options() {
 
 function contextOptions({ setup, language, theme }) {
   const { device, standalone, ...custom } = SETUPS[setup];
-  const base = device ? { ...devices[device] } : custom;
+  const base = device ? { ...devices[device], ...custom } : custom;
   return { ...base, deviceScaleFactor: 1, locale: 'en-GB', colorScheme: theme === 'dark' ? 'dark' : 'light', extraHTTPHeaders: { 'Accept-Language': `en-GB,${language};q=0.9` }, standalone };
 }
 
