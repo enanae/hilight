@@ -5,6 +5,8 @@
  *   asks once with the number of words, marks them, and offers Undo.
  * - S5: on a phone on its side, a word's card shows its levels and close
  *   button without scrolling, and Contents and Vocabulary show five rows.
+ * - S12: after a mark, the word shows its new level for a moment before the
+ *   popup moves on, and a second tap in that moment marks nothing.
  * - S13: on a laptop, Enter in the Practice dialog presses Start.
  */
 import assert from 'node:assert/strict';
@@ -143,4 +145,28 @@ export async function enterStartsPractice(ctx) {
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('.practice-reveal'), { message: 'the first card after Enter' });
   assert.ok(await page.evaluate(() => document.querySelector('.modal.practice-content[open]') !== null), 'the dialog is still open');
+}
+
+export async function aMarkShowsBeforeThePopupMovesOn(ctx) {
+  const page = await ctx.newPage({ newReaderDefaults: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'off'));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  const rect = await page.wordRect('vivía', 0, { scroll: true });
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.labelOf(window.__e2e.popup()) === 'Definition of vivía', { message: 'the popup on vivía' });
+  // Two quick taps on Learning: the first marks vivía, the second lands while vivía shows its new level and does nothing.
+  const learning = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('Learning', '.hl-popup')));
+  await page.click(learning.x, learning.y);
+  await sleep(60);
+  const shown = await page.evaluate(() => ({ label: window.__e2e.labelOf(window.__e2e.popup()), level: window.__e2e.levelsOf('vivía')[0] }));
+  assert.deepEqual(shown, { label: 'Definition of vivía', level: '1' }, 'the popup stays on the marked word, which shows its new level');
+  await page.click(learning.x, learning.y);
+  await page.waitFor(() => window.__e2e.labelOf(window.__e2e.popup()) !== 'Definition of vivía', { message: 'moved on' });
+  const next = await page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup()).replace('Definition of ', ''));
+  await sleep(500);
+  assert.equal((await page.evaluate((w) => window.__e2e.levelsOf(w)[0], next)), '0', `the next word, ${next}, was not marked by the second tap`);
 }
