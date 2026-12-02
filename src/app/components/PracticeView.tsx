@@ -23,24 +23,11 @@ import { parseCardKey, PhraseWordCard } from './PhraseWordCard';
 import { hasAnalyser, tokenize, wordKey } from '../../text/tokenizer';
 import { KNOWN, type Definition, type DictionaryEntry, type Level, type LookupResult } from '../../types';
 import { vocabulary } from '../../vocab/vocabulary';
-import { lastEncounter } from '../encounters';
+import { cardSentence, standsFor } from '../card-sentence';
 import { formatCount } from '../format';
-import { sentenceAround } from '../sentence';
 import { language, languageName, levels, modal, openPracticeSettings, vocabularyVersion } from '../state';
 import { LevelMark } from './LevelMark';
 import { Modal } from './Modal';
-
-/** A sentence with the word from the open book's shown section, or null. */
-function bookSentence(word: string, lang: string): string | null {
-  const root = document.querySelector('.epub-scroller > div')?.shadowRoot;
-  const span = [...(root?.querySelectorAll<HTMLElement>('.hl-word') ?? [])].find((s) => s.dataset.word === word);
-  return span ? (sentenceAround(span, lang)?.text ?? null) : null;
-}
-
-/** The sentence a card shows: from the open book's section, else where the word was last looked up. */
-function defaultSentence(word: string, lang: string): string | null {
-  return bookSentence(word, lang) ?? lastEncounter(lang, word)?.sentence ?? null;
-}
 
 /** How the word is read, from the language's analyser (Japanese); undefined without one. */
 function readingOf(word: string, lang: string): string | undefined {
@@ -55,17 +42,35 @@ const PHRASE_ITEM = 'phrase\n';
 const phraseItem = (id: string) => PHRASE_ITEM + id;
 const phraseIdOf = (item: string) => (item.startsWith(PHRASE_ITEM) ? item.slice(PHRASE_ITEM.length) : null);
 
+/** Finds a card's example sentence, at once or later; null when there is none. */
+type FindSentence = (word: string, lang: string, signal: AbortSignal) => string | null | Promise<string | null>;
+
+/** The example sentence for the card's word, once found; null while looking, or when none is found or none is wanted. */
+function useCardSentence(word: string, lang: string, find: FindSentence | null): string | null {
+  const [found, setFound] = useState<{ word: string; text: string | null } | null>(null);
+  useEffect(() => {
+    if (!find) return;
+    const controller = new AbortController();
+    const show = (text: string | null) => controller.signal.aborted || setFound({ word, text });
+    const result = find(word, lang, controller.signal);
+    if (result instanceof Promise) result.then(show, () => show(null));
+    else show(result);
+    return () => controller.abort();
+  }, [word, lang, find]);
+  return find && found?.word === word ? found.text : null;
+}
+
 /** The two kinds of session: saved words (and saved phrases, as Settings says), or words inside their saved phrases. */
 type SessionType = 'words' | 'in-phrases';
 
 interface Props {
   /** The time, injectable for tests. */
   now?: () => number;
-  /** Where a card's sentence comes from, injectable for tests. */
-  sentenceFor?: (word: string, lang: string) => string | null;
+  /** Where a card's sentence comes from (src/app/card-sentence.ts), injectable for tests. */
+  sentenceFor?: FindSentence;
 }
 
-export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: Props) {
+export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Props) {
   const lang = language.value;
   const config = levels.value;
   vocabularyVersion.value;
@@ -283,7 +288,7 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
         word={word}
         position={`${session.shown + 1} of ${total}`}
         direction={cardDirection(practiceDirection.value, session.shown)}
-        sentence={practiceSentence.value ? sentenceFor(word, lang) : null}
+        findSentence={practiceSentence.value ? sentenceFor : null}
         result={lookups.current.get(word) ?? null}
         revealed={revealed}
         onReveal={() => setRevealed(true)}
@@ -383,7 +388,8 @@ function Card(props: {
   word: string;
   position: string;
   direction: 'word' | 'meaning';
-  sentence: string | null;
+  /** Finds the example sentence; null to show none. */
+  findSentence: FindSentence | null;
   result: LookupResult | null;
   revealed: boolean;
   onReveal(): void;
@@ -391,7 +397,8 @@ function Card(props: {
   onSkip(): void;
   onRetry(): void;
 }) {
-  const { lang, word, direction, sentence, result, revealed } = props;
+  const { lang, word, direction, result, revealed } = props;
+  const sentence = useCardSentence(word, lang, props.findSentence);
   const reveal = useRef<HTMLButtonElement>(null);
   const card = useRef<HTMLDivElement>(null);
   // Focus on "Show answer", then on the card itself: a Space that revealed must not press the button put in its place.
@@ -574,12 +581,12 @@ function PhraseSentence({ text, phrase, lang, blank }: { text: string; phrase: s
   );
 }
 
-/** The sentence with the word marked, or blanked out while it is the answer. */
+/** The sentence with the word (in any form that shows its level) marked, or blanked out while it is the answer. */
 function CardSentence({ text, word, lang, blank }: { text: string; word: string; lang: string; blank: boolean }) {
   return (
     <p class="practice-sentence" lang={lang} dir="auto">
       {tokenize(text, lang).map((token, i) =>
-        token.isWord && wordKey(token, lang) === word ? (
+        token.isWord && standsFor(wordKey(token, lang), word, lang) ? (
           blank ? (
             <span key={i} class="practice-blank" aria-label="hidden word">
               ___

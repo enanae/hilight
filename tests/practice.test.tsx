@@ -2,6 +2,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
+import { reader } from '../src/app/actions';
+import { recordEncounter } from '../src/app/encounters';
 import { PracticeView } from '../src/app/components/PracticeView';
 import { language, levels, modal, panel } from '../src/app/state';
 import { lookupWord } from '../src/dictionary/lookup';
@@ -11,7 +13,7 @@ import { PRACTICE_PHRASES_KEY, practiceCards, practiceDirection, practicePhrases
 import { PHRASE_PRACTICE_KEY, PRACTICE_KEY, moveRecords, records, saveRecord } from '../src/practice/store';
 import { forms } from '../src/phrases/forms';
 import { phraseStore } from '../src/phrases/store';
-import type { LookupResult } from '../src/types';
+import type { Book, LookupResult } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
 
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn(async () => new Map()) }));
@@ -270,6 +272,53 @@ describe('practice', () => {
     await answerWithKeys('2');
     expect(document.querySelector('.practice-word')).toBeNull();
     await waitFor(() => expect(document.querySelector('.practice-defs li')?.textContent).toBe('noun meaning of ___, as in ___s'));
+  });
+
+  describe('the example sentence', () => {
+    /** The real search for sentences (src/app/card-sentence.ts), not the tests' stand-in. */
+    const realSentences = { sentenceFor: undefined };
+
+    /** The book the reader has open (a writable signal in this file's stand-in for actions.ts). */
+    const openBook = reader.book as unknown as { value: Book | null };
+
+    afterEach(() => void (openBook.value = null));
+
+    it('comes from where a printed form of the saved word was looked up', async () => {
+      forms.learn('es', 'mirabas', 'mirar');
+      recordEncounter('es', 'mirabas', { sentence: 'Tú mirabas el mar.', book: '', at: NOW });
+      await save(['mirar']);
+      await open(realSentences);
+      await startSession();
+      await waitFor(() => expect(document.querySelector('.practice-sentence')?.textContent).toBe('Tú mirabas el mar.'));
+      expect(document.querySelector('.practice-mark')?.textContent).toBe('mirabas');
+    });
+
+    it('is blanked in its printed form while the word is the answer', async () => {
+      practiceDirection.value = 'meaning';
+      forms.learn('es', 'corrían', 'correr');
+      recordEncounter('es', 'corrían', { sentence: 'Los niños corrían mucho.', book: '', at: NOW });
+      await save(['correr']);
+      await open(realSentences);
+      await startSession();
+      await waitFor(() => expect(document.querySelector('.practice-sentence')?.textContent).toBe('Los niños ___ mucho.'));
+    });
+
+    it('is found in the open book when the word was never looked up', async () => {
+      forms.learn('es', 'bebí', 'beber');
+      openBook.value = { sectionCount: 2, textBlocks: async (i: number) => (i === 0 ? ['Hola.'] : ['Ayer bebí agua fría. Hoy no.']) } as unknown as Book;
+      await save(['beber']);
+      await open(realSentences);
+      await startSession();
+      await waitFor(() => expect(document.querySelector('.practice-sentence')?.textContent).toBe('Ayer bebí agua fría.'));
+    });
+
+    it('is left out when none is found', async () => {
+      await save(['nadie']);
+      await open(realSentences);
+      await startSession();
+      await screen.findByRole('button', { name: /Show answer/ });
+      expect(document.querySelector('.practice-sentence')).toBeNull();
+    });
   });
 
   it('leaves the sentence out when the setting is off', async () => {

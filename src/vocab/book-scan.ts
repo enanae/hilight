@@ -56,3 +56,23 @@ export async function findExamples(
   }
   return examples;
 }
+
+/**
+ * The first example sentence (see findExamples) of each word in the book, by
+ * word key, read in one pass. Stops early, with what it found so far, when aborted.
+ */
+export async function firstExamples(book: Book, language: string, signal?: AbortSignal): Promise<Map<string, string>> {
+  const examples = new Map<string, string>();
+  for (let i = 0; i < book.sectionCount; i++) {
+    if (signal?.aborted) break;
+    const blocks = await book.textBlocks(i).catch(() => []);
+    for (const block of blocks) {
+      for (const sentence of splitSentences(block, language)) {
+        const words = wordsOf(sentence, language);
+        if (words.length < MIN_EXAMPLE_WORDS) continue;
+        for (const word of words) if (!examples.has(word)) examples.set(word, sentence);
+      }
+    }
+  }
+  return examples;
+}
