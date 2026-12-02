@@ -153,13 +153,17 @@ export function splitSentences(text: string, locale: string): string[] {
 
 /** A sentence's piece ends with an initial ("S. M.", "J. R. Jiménez"), not the sentence's end. */
 const ENDS_WITH_INITIAL = /(?:^|[\s(«"“‘])\p{Lu}\.\s*$/u;
-/** A piece that starts with a lowercase letter goes on the sentence before it. */
+/**
+ * A piece that starts with a lowercase letter goes on the sentence before it, when that one ends with a full stop
+ * (an abbreviation: "etc. y luego"). After "!" or "?" a lowercase word may start a new sentence ("¡Marta! vivía").
+ */
 const STARTS_LOWER = /^\s*\p{Ll}/u;
+const ENDS_WITH_STOP = /\.\s*$/u;
 
 /**
  * Where each sentence of the text starts and ends, as the browser's sentence
  * segmenter finds them, with its pieces put back together where it broke a
- * sentence at an initial ("Pero S. M. no dijo nada") or before a lowercase word.
+ * sentence at an initial ("Pero S. M. no dijo nada") or before a lowercase word after a full stop.
  */
 export function sentenceBounds(text: string, locale: string): { start: number; end: number }[] {
   const bounds: { start: number; end: number }[] = [];
@@ -167,7 +171,7 @@ export function sentenceBounds(text: string, locale: string): { start: number; e
     const start = part.index;
     const end = part.index + part.segment.length;
     const last = bounds.at(-1);
-    if (last && (ENDS_WITH_INITIAL.test(text.slice(last.start, last.end)) || STARTS_LOWER.test(part.segment))) last.end = end;
+    if (last && (ENDS_WITH_INITIAL.test(text.slice(last.start, last.end)) || (STARTS_LOWER.test(part.segment) && ENDS_WITH_STOP.test(text.slice(last.start, last.end))))) last.end = end;
     else bounds.push({ start, end });
   }
   return bounds;

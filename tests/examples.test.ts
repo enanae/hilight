@@ -30,6 +30,9 @@ describe('example sentences for practice cards (fix story S7)', () => {
 
   it('does not end a sentence at an initial', () => {
     expect(splitSentences('Pero S. M. no dijo nada. Luego se fue.', 'es')).toEqual(['Pero S. M. no dijo nada.', 'Luego se fue.']);
+    expect(splitSentences('Vino a las 5 p. m. y se fue.', 'es')).toEqual(['Vino a las 5 p. m. y se fue.']);
+    // After "!" or "?" a lowercase word stays in a sentence of its own (a test of the popup puts "¡Marta!" before "vivía").
+    expect(splitSentences('¡Marta! vivía en una casa.', 'es')).toEqual(['¡Marta!', 'vivía en una casa.']);
   });
 });
 
