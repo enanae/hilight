@@ -81,7 +81,7 @@
   gap: var(--space-2);
 }
 
-/* Practice, at the top of the panel, as in the locked mockup: plain text and the cards due in a dark round badge. */
+/* Practice, at the top of the panel, as in the locked mockup: plain text, with no count of cards due (practice design rule 2). */
 .vocab-header .vocab-practice-btn {
   display: inline-flex;
   align-items: center;
@@ -91,20 +91,6 @@
   border-radius: var(--radius);
   font-size: 0.9375rem;
   font-weight: 400;
-}
-.vocab-due {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 999px;
-  background: var(--text);
-  color: var(--surface);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
 }
 
 /* The More button: square, like the close button beside it. */

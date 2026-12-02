@@ -53,8 +53,11 @@ beforeAll(async () => {
   await import('../src/app/components/PracticeView');
 }, 30_000);
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
+  // Preact runs the effects' clean-ups of the unmounted app after a frame (a timer under jsdom): let them run while
+  // the document is still there, or one fires after the file's environment is gone and fails the whole run.
+  await new Promise((resolve) => setTimeout(resolve, 100));
   book.value = null;
   panel.value = null;
   modal.value = null;
