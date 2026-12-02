@@ -1264,20 +1264,20 @@ function statusOwner(word: string, entry: DictionaryEntry | null): ComponentChil
 
 /**
  * The word-by-word mode's moves, in the popup and the phone's sheet, under a
- * word and under a phrase alike: one slim row with the previous word at its
- * start and the next at its end, each with its key. Placeholder text, for the writer.
+ * word and under a phrase alike: two buttons side by side, each reaching to
+ * the middle, each with its key. Placeholder text, for the writer.
  */
 function WordMoves() {
   return (
     <div class="hl-popup-moves" role="group" aria-label="Word by word">
-      <button type="button" class="popup-link hl-popup-move" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
+      <button type="button" class="btn btn-secondary hl-popup-move" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
         <Icon name="chevron-left" size={16} />
         Previous
         <kbd class="key-chip" aria-hidden="true">
           P
         </kbd>
       </button>
-      <button type="button" class="popup-link hl-popup-move" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
+      <button type="button" class="btn btn-secondary hl-popup-move" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
         Next
         <kbd class="key-chip" aria-hidden="true">
           N
