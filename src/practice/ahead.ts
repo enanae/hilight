@@ -104,13 +104,15 @@ export interface Readiness {
 
 /**
  * How much of the pages ahead the reader knows. `levelOf`: a word key's level as shown; `lately`: whether a
- * learning word was known the last time it was practised (see knewLately).
+ * learning word was known the last time it was practised (see knewLately); `aside`: levels off the path
+ * (levels/path.ts), whose words are left out.
  */
-export function readiness(words: ReadonlyMap<string, number>, levelOf: (key: string) => Level, lately: (key: string) => boolean): Readiness {
+export function readiness(words: ReadonlyMap<string, number>, levelOf: (key: string) => Level, lately: (key: string) => boolean, aside: ReadonlySet<Level> = new Set()): Readiness {
   const result: Readiness = { total: 0, known: 0, lately: 0, learning: 0, unknown: 0 };
   for (const [key, count] of words) {
-    result.total += count;
     const level = levelOf(key);
+    if (aside.has(level)) continue;
+    result.total += count;
     if (level === KNOWN) result.known += count;
     else if (level === UNKNOWN) result.unknown += count;
     else if (lately(key)) result.lately += count;

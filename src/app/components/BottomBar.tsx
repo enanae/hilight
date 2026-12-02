@@ -4,6 +4,7 @@ import { reader } from '../actions';
 import type { LevelConfig, LevelDef } from '../../levels/config';
 import { analyserStates, focusMode, language, languageName, levels, openVocabulary, panel, savedCount, togglePanel } from '../state';
 import { formatCount } from '../format';
+import { shownLevels } from '../level-order';
 import { phraseStore, phrasesVersion } from '../../phrases/store';
 import { hasDefaultName, LevelMark, levelWord } from './LevelMark';
 
@@ -27,12 +28,12 @@ export function BottomBar() {
       {/* Each count wears its words' mark: a line, a tint, coloured text, nothing; its name follows where there is room
           (style.css; with more than three levels the middle levels' names go first), and is always there for screen readers. */}
       <div class={config.length > 3 ? 'bottom-bar-stats stats-many' : 'bottom-bar-stats'}>
-        {config.map((level, i) => (
+        {shownLevels.value.map((level) => (
           // A button that opens the vocabulary panel with that level's words; it looks like the text it was.
           <button
             type="button"
             key={level.id}
-            class={i === 0 || i === config.length - 1 ? 'stat stat-level stat-btn' : 'stat stat-level stat-middle stat-btn'}
+            class={level.id === config[0]!.id || level.id === config.at(-1)!.id ? 'stat stat-level stat-btn' : 'stat stat-level stat-middle stat-btn'}
             data-level={level.id}
             title={countTitle(config, level, noun, counts[level.id] ?? 0)}
             aria-label={countTitle(config, level, noun, counts[level.id] ?? 0)}

@@ -54,6 +54,8 @@ export interface ReaderOptions {
   textLengths?: TextLengthStore;
   /** The reader's levels, in order: a tap moves a word to the next, and the counts follow them. The default's when absent. */
   levels?: ReadonlySignal<LevelConfig>;
+  /** The level a tap moves a word on to; the next in the order of `levels` when absent. */
+  nextLevel?: (level: number) => Level;
   /** How long work done in slices (marking words, repainting levels) runs between yields; the browser's defaults when absent (tests pass their own). */
   slices?: Pick<SliceOptions, 'budgetMs' | 'yieldTo' | 'now'>;
   /** Resolves once the browser has drawn the frame that shows a navigation has started (afterFrame when absent). */
@@ -248,7 +250,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalText: verticalSetting, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame, chunks, layout, onMarkRest, chapterEnd }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalText: verticalSetting, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, onMarkRest, chapterEnd }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -1316,7 +1318,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       return firstVisibleWord();
     },
     cycle(span) {
-      return setLevel(span, nextLevel(levels(), Number(span.dataset.level) || 0));
+      const now = Number(span.dataset.level) || 0;
+      return setLevel(span, nextLevelOption ? nextLevelOption(now) : nextLevel(levels(), now));
     },
 
     setLevel,

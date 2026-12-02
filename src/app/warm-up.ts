@@ -5,6 +5,7 @@
  */
 import { signal } from '@preact/signals';
 import { displayLevel, type LevelConfig } from '../levels/config';
+import { offPathOf } from '../levels/path';
 import { phraseStore } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
 import { chapterAhead, knewLately, knownThere, mostFirst, readiness, restAhead, scanAhead, wordCount, type AheadScan, type Readiness } from '../practice/ahead';
@@ -124,10 +125,12 @@ export function inTurn<T>(words: readonly T[], phrases: readonly T[]): T[] {
 export function readinessOf(ahead: PagesAhead, config: LevelConfig, now: number): Readiness {
   const { language } = ahead;
   const wordRecords = records(language);
+  const starts = practisedStarts(config);
   return readiness(
     ahead.scan.words,
     (key) => displayLevel(config, vocabulary.level(language, key)),
     (key) => knewLately(wordRecords[vocabulary.levelWord(language, key)], now),
+    offPathOf(config, (level) => starts.get(level)),
   );
 }
 

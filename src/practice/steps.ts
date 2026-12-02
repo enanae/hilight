@@ -82,10 +82,10 @@ export type Suggestion = { to: Level } | null;
 
 /**
  * The level to suggest after a right answer that left a word at `step`
- * (`passed`: it passed Say it). The next practised level up, once the word
- * has climbed past its own level's starting step and into that level's;
- * with no practised level above, Known, once it passed Say it. Never more than
- * one level up. Levels left out of practice are passed over.
+ * (`passed`: it passed Say it). Known, once it passed Say it; else the next
+ * practised level up, once the word has climbed past its own level's starting
+ * step and into that level's. Levels left out of practice (off the path) are
+ * passed over.
  */
 export function suggestion(config: LevelConfig, starts: ReadonlyMap<Level, StartStep>, level: Level, step: Step, passed: boolean): Suggestion {
   const own = starts.get(level);
@@ -95,7 +95,9 @@ export function suggestion(config: LevelConfig, starts: ReadonlyMap<Level, Start
     const start = starts.get(l.id);
     return start !== undefined && start !== 'off';
   });
-  if (!next) return passed ? { to: KNOWN } : null;
+  // Past Say it, the reader is asked whether the word is known, whatever levels lie between (fix story FS1).
+  if (passed) return { to: KNOWN };
+  if (!next) return null;
   const start = starts.get(next.id) as Step;
   return step > own && step >= start ? { to: next.id } : null;
 }

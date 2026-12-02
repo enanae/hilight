@@ -1,4 +1,5 @@
 import { useEffect } from 'preact/hooks';
+import { shownLevels } from '../level-order';
 import { displayLevel } from '../../levels/config';
 import { cellPlace, type StripLayout } from '../../levels/strip';
 import { closeRing, levelRing } from '../level-ring';
@@ -28,9 +29,9 @@ export function LevelRing() {
   const pinned = ring?.pick !== undefined;
   useClosesOutside(pinned);
   if (!ring) return null;
-  const config = levels.value;
+  const config = shownLevels.value;
   const count = Math.min(ring.count, config.length);
-  const current = displayLevel(config, ring.current);
+  const current = displayLevel(levels.value, ring.current);
   const { layout, pick } = ring;
   const { box } = layout;
   return (

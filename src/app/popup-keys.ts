@@ -10,10 +10,11 @@
  * - Shift with an arrow along the text makes a phrase; S takes the sentence;
  * - I says the word is a name; A switches between every word and words not known.
  */
+import { shownLevels } from './level-order';
 import { blockWords, phrase, shownPhrase } from '../phrases/selection';
 import { blockOf } from '../text/blocks';
 import { extendSelection, reader } from './actions';
-import { definition, levels } from './state';
+import { definition } from './state';
 import type { Level } from '../types';
 import {
   clearWordModeNote,
@@ -110,7 +111,7 @@ function handlePhraseLevelKey(event: KeyboardEvent): boolean {
   if (digit === null) return false;
   event.preventDefault();
   if (event.repeat) return true;
-  const level = levels.value[digit - 1];
+  const level = shownLevels.value[digit - 1];
   if (level) phraseLevelChooser.current(level.id);
   return true;
 }

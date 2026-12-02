@@ -1197,3 +1197,9 @@
 .level-editor .level-practice {
   margin: var(--space-4) 0 0;
 }
+
+.level-off-label {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}

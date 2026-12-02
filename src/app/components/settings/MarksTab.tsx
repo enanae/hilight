@@ -5,7 +5,8 @@
  * types or picks. The levels between Unknown and Known can be dragged by their
  * ⋮⋮ handle (only the handle drags: a swipe elsewhere scrolls) and removed
  * with the bin, which asks first, inside the card, because removing is for
- * good. Then: add a level, Stronger marks, and a way back to the defaults.
+ * good. Levels practice leaves out sit under Known, as "Off the path"
+ * (levels/path.ts). Then: add a level, Stronger marks, and a way back to the defaults.
  */
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -24,6 +25,7 @@ import {
 } from '../../../levels/config';
 import { colourValues } from '../../../levels/marks';
 import { chosenStartSteps } from '../../../practice/settings';
+import { offPath } from '../../level-order';
 import { STEP_NAMES, startSteps, type Step } from '../../../practice/steps';
 import { InkPill } from './InkPill';
 import { KNOWN, UNKNOWN } from '../../../types';
@@ -56,28 +58,49 @@ export function MarksTab(): JSX.Element {
 
   return (
     <div class="try-tab">
-      <ol class="level-cards" aria-label="Levels, in the order a word moves through them">
-        {config.map((level, index) => (
-          <LevelCard
-            key={level.id}
-            level={level}
-            index={index}
-            count={config.length}
-            sample={samples[index]!}
-            editing={editing === level.id}
-            removing={removing === level.id}
-            onEdit={() => {
-              setRemoving(null);
-              setEditing(editing === level.id ? null : level.id);
-            }}
-            onAskRemove={() => {
-              setEditing(null);
-              setRemoving(level.id);
-            }}
-            onKeep={() => setRemoving(null)}
-          />
-        ))}
-      </ol>
+      {(() => {
+        // A level practice leaves out is off the path, listed under Known (levels/path.ts).
+        const off = (id: LevelDef['id']) => offPath.value.has(id);
+        const cardOf = (level: LevelDef) => {
+          const index = config.indexOf(level);
+          return (
+            <LevelCard
+              key={level.id}
+              level={level}
+              index={index}
+              count={config.length}
+              sample={samples[index]!}
+              editing={editing === level.id}
+              removing={removing === level.id}
+              onEdit={() => {
+                setRemoving(null);
+                setEditing(editing === level.id ? null : level.id);
+              }}
+              onAskRemove={() => {
+                setEditing(null);
+                setRemoving(level.id);
+              }}
+              onKeep={() => setRemoving(null)}
+            />
+          );
+        };
+        const aside = config.filter((level) => off(level.id));
+        return (
+          <>
+            <ol class="level-cards" aria-label="Levels, in the order a word moves through them">
+              {config.filter((level) => !off(level.id)).map(cardOf)}
+            </ol>
+            {aside.length > 0 && (
+              <>
+                <p class="try-label level-off-label">Off the path</p>
+                <ol class="level-cards" aria-label="Levels off the path">
+                  {aside.map(cardOf)}
+                </ol>
+              </>
+            )}
+          </>
+        );
+      })()}
       {canAdd && (
         <button type="button" class="level-add" disabled={adding} onClick={() => void add()}>
           + Add a level before {config.at(-1)!.name}
