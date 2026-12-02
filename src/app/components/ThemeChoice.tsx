@@ -31,6 +31,9 @@ export function SegmentedChoice<T extends string>(props: {
   options: readonly SegmentedOption<T>[];
   value: T;
   onChange(value: T): void;
+  /** No longer changes anything: every set of choices goes under its name. Still accepted while the wording branch
+   *  (PR 62) passes it; remove it, and its uses in SettingsModal.tsx, once that branch has merged. */
+  stacked?: boolean;
   hint?: ComponentChildren;
 }) {
   const id = useId();

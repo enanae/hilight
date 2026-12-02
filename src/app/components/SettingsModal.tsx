@@ -97,6 +97,7 @@ export function SettingsModal() {
           options={GESTURE_OPTIONS}
           value={gestureScheme.value}
           onChange={(v) => (gestureScheme.value = v)}
+          stacked
           hint="Today: tap for the next level, hold for the meaning, hold and slide for the ring. Phone style: hold and slide along a line selects a phrase, hold and slide up opens the ring. Tap opens: tap for the meaning, hold for the ring. Mixed: tap for the meaning, hold and slide along a line for a phrase, hold and slide up for the ring. Hold menu: tap for the meaning; hold shows the levels above the word, slide up to choose one, along the line for a phrase."
         />
         {/* Placeholder text, for the writer. */}
@@ -206,7 +207,7 @@ function PracticeSettings() {
   }, []);
   return (
     <SettingsSection title="Practice" sectionRef={section}>
-      <SegmentedChoice label="Direction" options={DIRECTION_OPTIONS} value={practiceDirection.value} onChange={(v) => (practiceDirection.value = v)} />
+      <SegmentedChoice label="Direction" options={DIRECTION_OPTIONS} value={practiceDirection.value} onChange={(v) => (practiceDirection.value = v)} stacked />
       <SwitchRow
         label="Sentence on cards"
         checked={practiceSentence.value}
@@ -577,6 +578,7 @@ function FetchAheadChoice() {
       options={FETCH_AHEAD_OPTIONS}
       value={fetchAheadSetting.value}
       onChange={(v) => (fetchAheadSetting.value = v)}
+      stacked
       hint={`Looks up a few unknown words on the page before you ask, so their definitions open at once. Not with data saver on.${wifiNote}`}
     />
   );
