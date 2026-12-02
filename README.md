@@ -171,14 +171,15 @@ Credits and licences:
 
 ## Sounds and vibration
 
-Settings → Sounds. Off by default: a reading app should not make a sound nobody asked for. When on, the moments a reader decides something have a quiet sound from a writing desk, and reading itself stays silent:
+Settings → Sounds. Off by default: a reading app should not make a sound nobody asked for. When on, the moments a reader decides or opens something have a quiet sound from a writing desk, and reading itself stays silent:
 
-- setting a word's or a phrase's level: a soft marker stroke, a short dab for Unknown up to the whole stroke for Known
+- setting a word's or a phrase's level: a soft marker stroke, a short dab for Unknown and longer for each level after it; Known is a pencil tick
 - saving a phrase: one long, slower stroke
+- opening a word's meaning, and showing a practice card's answer: a page turning
 - practice: a pencil tick for a known answer, the pen touching the paper for a missed one
 - finishing a practice round: a page turning
 
-On an iPhone the sounds follow the ring/silent switch and do not stop music playing in another app. Vibration (on by default, on phones that have it) is kept for two moments: a held finger opening the menu of levels, and a finished practice round. iPhone Safari gives web pages one system tick (iOS 18 and later), so there every vibration is that tick.
+On an iPhone the sounds follow the ring/silent switch and do not stop music playing in another app. Vibration (on by default, on phones that have it) is kept for two moments: a held finger opening the menu of levels, and a finished practice round. iPhone Safari has no vibration for web pages. The one way in is the small tick iOS 18 gives when a switch is flipped, and only while the reader's tap is being handled: so on an iPhone the finished round (which the last answer's tap finishes) can tick, and the held finger cannot (the menu opens from a timer while the finger rests, with no tap to carry it).
 
 The sounds are four recordings, softened (low-passed at 800 Hz, faded in) and under 3 KB each, in `src/sound/clips/`. Credits (all CC0, from [Freesound](https://freesound.org/)): "Marker Circle" by TubbsMedia (sound 371330), "pencil_check_mark_2" by jakobhandersen (181056), "Putting a pencil on paper to write" by ani_music (632474), "Page Turn 01" by LilMati (397548).
 

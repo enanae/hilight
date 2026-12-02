@@ -3,7 +3,8 @@
  * Vibration API, with patterns. iPhone Safari has none; since iOS 18 a
  * switch (`<input type="checkbox" switch>`) gives the system's own tick when
  * it is toggled, so one tick is made by toggling a hidden one. That gives no
- * pattern: on an iPhone every vibration is that one tick. Computers have none.
+ * pattern, and it ticks only while a tap of the reader's is being handled:
+ * one called from a timer is silent. Computers have none.
  */
 
 /** Milliseconds on, off, on… as the Vibration API takes them. */

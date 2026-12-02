@@ -1,17 +1,19 @@
 /**
- * What a reader hears and feels, and when. Reading itself stays silent:
- * turning pages, opening a meaning, menus and errors make no sound. Sound
- * follows what the reader decides, each moment with a thing from a desk:
+ * What a reader hears and feels, and when. Reading itself stays mostly
+ * silent: scrolling, menus and errors make no sound. Sound follows what the
+ * reader decides or opens, each moment with a thing from a desk:
  *
  * - a word's (or a phrase's) level: a soft marker stroke, longer the further
- *   along the level is (a dab for Unknown, the whole stroke for Known);
+ *   along the level is (a dab for Unknown); Known, the last, a pencil tick;
  * - a phrase saved: one long, slower stroke, as highlighting a line;
+ * - a word's meaning opened, or a practice card's answer shown: a page turning;
  * - practice, knew it: a pencil tick; missed it: the pen touching the paper;
  * - a practice round finished: a page turning.
  *
  * Vibration is kept for two moments: a finished round (a small celebration),
  * and a held finger whose hold took (the menu of levels opened under it,
- * where the finger hides the word).
+ * where the finger hides the word). An iPhone ticks only inside a tap, so
+ * there only the finished round (which a tap finishes) can be felt.
  */
 import { levelRank } from '../levels/config';
 import { levels } from '../app/state';
@@ -20,7 +22,7 @@ import { playClip, preloadClips } from './player';
 import { soundsOn, vibrationOn } from './settings';
 import { vibrate, type Pattern } from './vibration';
 
-/** The share of the stroke the first level (Unknown) plays; the last (Known) plays all of it. */
+/** The share of the stroke the first level (Unknown) plays; the stroke grows from there, level by level. */
 const SHORTEST_STROKE = 0.3;
 /** A saved phrase's stroke is played this much slower: longer and a little lower than a level's. */
 const PHRASE_STROKE_RATE = 0.9;
@@ -37,11 +39,22 @@ export function strokeShare(rank: number, count: number): number {
 
 export function levelSet(level: number): void {
   if (!soundsOn.value) return;
-  void playClip('stroke', { share: strokeShare(levelRank(levels.value, level), levels.value.length) });
+  const rank = levelRank(levels.value, level);
+  const count = levels.value.length;
+  if (rank === count - 1) void playClip('tick');
+  else void playClip('stroke', { share: strokeShare(rank, count) });
 }
 
 export function phraseSaved(): void {
   if (soundsOn.value) void playClip('stroke', { rate: PHRASE_STROKE_RATE });
+}
+
+export function meaningOpened(): void {
+  if (soundsOn.value) void playClip('page');
+}
+
+export function answerShown(): void {
+  if (soundsOn.value) void playClip('page');
 }
 
 export function practiceAnswered(correct: boolean): void {
@@ -57,7 +70,7 @@ export function holdTook(): void {
   if (vibrationOn.value) vibrate(HOLD_PATTERN);
 }
 
-/** Sounds switched on in Settings: the clips are loaded, and the reader hears the Known stroke as a sample. */
+/** Sounds switched on in Settings: the clips are loaded, and the reader hears a whole stroke as a sample. */
 export function turnSoundsOn(): void {
   soundsOn.value = true;
   preloadClips();

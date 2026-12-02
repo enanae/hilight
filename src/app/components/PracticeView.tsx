@@ -29,7 +29,7 @@ import { sentenceAround } from '../sentence';
 import { language, languageName, levels, modal, openPracticeSettings, vocabularyVersion } from '../state';
 import { LevelMark } from './LevelMark';
 import { Modal } from './Modal';
-import { practiceAnswered, practiceRoundDone } from '../../sound/feedback';
+import { answerShown, practiceAnswered, practiceRoundDone } from '../../sound/feedback';
 
 /** A sentence with the word from the open book's shown section, or null. */
 function bookSentence(word: string, lang: string): string | null {
@@ -185,14 +185,25 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
       setAnswers((n) => n + 1);
     }
     practiceAnswered(correct);
-    setRevealed(false);
-    setSession(answerCard(session, correct));
+    moveOn(answerCard(session, correct));
   }
 
   function skip(): void {
     if (!session) return;
+    moveOn(skipCard(session));
+  }
+
+  /** The next card, or the round's end, marked here inside the reader's tap (an iPhone vibrates only inside one). */
+  function moveOn(after: Session): void {
     setRevealed(false);
-    setSession(skipCard(session));
+    setSession(after);
+    // Every card skipped (none could be shown) is no round to mark.
+    if (after.queue.length === 0 && after.answered.length > 0) practiceRoundDone();
+  }
+
+  function reveal(): void {
+    setRevealed(true);
+    answerShown();
   }
 
   // Keys while a card is shown; Escape is the dialog's own.
@@ -206,7 +217,7 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
         // A focused button other than "Show answer" (Close, say) keeps its own Space and Enter.
         if (target?.closest('button') && !target.closest('.practice-reveal')) return;
         event.preventDefault();
-        setRevealed(true);
+        reveal();
       } else if (revealed && (event.key === '1' || event.key === '2')) {
         event.preventDefault();
         grade(event.key === '2');
@@ -251,7 +262,7 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
         formOf={formOf}
         showSentence={practiceSentence.value}
         revealed={revealed}
-        onReveal={() => setRevealed(true)}
+        onReveal={reveal}
         onGrade={grade}
         onSkip={skip}
       />
@@ -271,7 +282,7 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
           direction={cardDirection(practiceDirection.value, session.shown)}
           showSentence={practiceSentence.value}
           revealed={revealed}
-          onReveal={() => setRevealed(true)}
+          onReveal={reveal}
           onGrade={grade}
         />
       );
@@ -288,7 +299,7 @@ export function PracticeView({ now = Date.now, sentenceFor = defaultSentence }: 
         sentence={practiceSentence.value ? sentenceFor(word, lang) : null}
         result={lookups.current.get(word) ?? null}
         revealed={revealed}
-        onReveal={() => setRevealed(true)}
+        onReveal={reveal}
         onGrade={grade}
         onSkip={skip}
         onRetry={() => look(word, true)}
@@ -695,10 +706,6 @@ function SessionEnd({ session, onAgain, onClose }: { session: Session; onAgain()
   const done = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => done.current?.focus({ preventScroll: true }), []);
   const answered = session.answered.length;
-  // Every card skipped (none could be shown) is no round to mark.
-  useEffect(() => {
-    if (answered > 0) practiceRoundDone();
-  }, []);
   const missed = session.missed.length;
   return (
     <>
