@@ -27,7 +27,7 @@ export function LikePhrase({ match }: { match: PartialOnPage }) {
     if (!before || !first) return;
     const sentence = sentenceAround(first, lang)?.text ?? null;
     await phraseStore.put(withVariant(before, variantOf(match, phraseText(match.words), sentence)));
-    offerUndo('Kept as the same expression', () => phraseStore.put(before));
+    offerUndo('Kept as the same phrase', () => phraseStore.put(before));
   }
 
   async function notSame(): Promise<void> {
@@ -38,19 +38,19 @@ export function LikePhrase({ match }: { match: PartialOnPage }) {
   }
 
   return (
-    <div class="hl-popup-like" role="group" aria-label="Like a saved phrase">
+    <div class="hl-popup-like" role="group" aria-label="Similar to a saved phrase">
       <span class="hl-popup-like-text">
-        Like your phrase:{' '}
+        Similar to your phrase:{' '}
         <button type="button" class="popup-link hl-popup-like-open" lang={lang} dir="auto" onClick={() => openSavedPhrase(row)}>
           {row.text}
         </button>
       </span>
       <span class="hl-popup-like-actions">
         <button type="button" class="popup-link" onClick={() => void same()}>
-          Same expression
+          Same phrase
         </button>
         <button type="button" class="popup-link" onClick={() => void notSame()}>
-          Not the same
+          Different phrase
         </button>
       </span>
     </div>

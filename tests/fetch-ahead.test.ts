@@ -266,7 +266,7 @@ describe('fetch-ahead', () => {
   });
 });
 
-describe('the "Look up words ahead" setting', () => {
+describe('the "Look up words in advance" setting', () => {
   it('Off never, Always always', () => {
     expect(fetchAheadAllowed('off', { type: 'wifi' })).toBe(false);
     expect(fetchAheadAllowed('always', { type: 'cellular' })).toBe(true);

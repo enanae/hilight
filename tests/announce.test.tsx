@@ -43,7 +43,7 @@ describe('the translation said in the phrase sheet (audit finding 8)', () => {
     const quarter = { current: -1 };
     const working = (progress: number): State => ({ kind: 'working', progress });
     const said = [0, 0.1, 0.24, 0.25, 0.3, 0.49, 0.5, 0.74, 0.76, 0.99].map((p) => translationSaid(working(p), quarter, 'es', 'en'));
-    expect(said.filter(Boolean)).toEqual(['Getting Spanish to English ready: 25%', 'Getting Spanish to English ready: 50%', 'Getting Spanish to English ready: 75%']);
+    expect(said.filter(Boolean)).toEqual(['Downloading Spanish to English translation: 25%', 'Downloading Spanish to English translation: 50%', 'Downloading Spanish to English translation: 75%']);
     expect(translationSaid({ kind: 'done', text: 'the cat sleeps' }, quarter, 'es', 'en')).toBe('the cat sleeps');
     expect(translationSaid({ kind: 'working', progress: null }, quarter, 'es', 'en')).toBeNull();
   });

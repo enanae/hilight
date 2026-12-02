@@ -34,7 +34,7 @@ export function setDictionarySetting(language: string, setting: DictionarySettin
   writeStored(KEY, JSON.stringify(stored));
 }
 
-/** Settings → Look up words ahead (fetch-ahead.ts): off, on Wi-Fi only (where the browser can tell), always. */
+/** Settings → Look up words in advance (fetch-ahead.ts): off, on Wi-Fi only (where the browser can tell), always. */
 export const FETCH_AHEAD_KEY = 'hilight-fetch-ahead';
 export const FETCH_AHEAD_VALUES = ['off', 'wifi', 'always'] as const;
 export type FetchAheadValue = (typeof FETCH_AHEAD_VALUES)[number];

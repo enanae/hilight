@@ -130,7 +130,7 @@ describe('removing a level that has words', () => {
     expect(vocabulary.level('es', 'mesa')).toBe(1);
     expect(vocabulary.level('fr', 'table')).toBe(1);
     const toast = toasts.value.find((t) => t.kind === 'undo');
-    expect(toast?.message).toBe('Removed “Useful nouns” and moved 2 words');
+    expect(toast?.message).toBe('Removed level “Useful nouns” and moved 2 words');
     await toast!.undo!();
     expect(levels.value).toEqual(FOUR);
     expect(vocabulary.level('es', 'mesa')).toBe(3);
@@ -206,11 +206,11 @@ describe('the interface with the reader\'s levels', () => {
     it('warns when a custom colour used as text is too light for the page, and still uses it', () => {
       document.documentElement.style.setProperty('--bg', '#fbfaf7');
       render(<WordLevelSettings />);
-      expect(screen.queryByText(/hard to read as text/)).toBeNull();
+      expect(screen.queryByText(/too light to read as text/)).toBeNull();
       const pickers = document.querySelectorAll<HTMLInputElement>('input[type="color"]');
       fireEvent.input(pickers[2]!, { target: { value: '#f0e68c' } });
       expect(levels.value[2]!.color).toBe('#f0e68c');
-      expect(screen.getByText(/hard to read as text on this page \(1\.\d to 1/)).toBeTruthy();
+      expect(screen.getByText(/too light to read as text on this page \(contrast 1\.\d to 1/)).toBeTruthy();
       document.documentElement.style.removeProperty('--bg');
     });
 

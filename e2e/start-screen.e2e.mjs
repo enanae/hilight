@@ -46,7 +46,7 @@ export async function recentBookCanBeRemoved(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.openBook(ctx.books.arabic);
   await closeBook(page);
-  await page.clickButton('Remove El reloj de la montaña from this list', { within: '.start-books' });
+  await page.clickButton('Remove El reloj de la montaña from recent books', { within: '.start-books' });
   await page.waitFor(() => document.querySelectorAll('.start-book').length === 1, { message: 'one recent book left' });
   await page.reload();
   await page.waitFor(() => document.querySelectorAll('.start-book').length === 1, { message: 'still one after a reload' });

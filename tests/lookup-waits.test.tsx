@@ -78,10 +78,10 @@ describe('a slow lookup', () => {
     act(() => void vi.advanceTimersByTime(4900));
     expect(popup.textContent).not.toContain('slow to answer');
     act(() => void vi.advanceTimersByTime(200));
-    expect(popup.textContent).toContain('The dictionary is slow to answer.');
+    expect(popup.textContent).toContain('The dictionary is taking a while to answer.');
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
     expect(definition.value?.result).toEqual({ ok: false, reason: 'timeout' });
-    expect(popup.textContent).toContain('taking too long');
+    expect(popup.textContent).toContain('took too long');
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 

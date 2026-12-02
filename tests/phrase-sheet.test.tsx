@@ -193,10 +193,10 @@ describe('the phrase sheet', () => {
   it('says so when the phrase was cut at 12 words or at the end of the paragraph', () => {
     const many = Array.from({ length: 14 }, (_, i) => `w${i}`).join(' ');
     open(0, 13, many);
-    expect(screen.getByText('A phrase can have up to 12 words.')).toBeTruthy();
+    expect(screen.getByText('A phrase can be up to 12 words long.')).toBeTruthy();
     cleanup();
     open(1, 4, 'El gato duerme.', 'Y sueña mucho.');
-    expect(screen.getByText('A phrase stays within one paragraph.')).toBeTruthy();
+    expect(screen.getByText('A phrase cannot go past the end of a paragraph.')).toBeTruthy();
   });
 });
 
@@ -220,7 +220,7 @@ describe('a whole sentence in the phrase sheet', () => {
     await screen.findByText(`[${text}]`);
     expect(route.translate).toHaveBeenCalledWith(text, 'es', 'en', expect.any(Function));
     // Not cut, so nothing says it was.
-    expect(screen.queryByText('A phrase can have up to 12 words.')).toBeNull();
+    expect(screen.queryByText('A phrase can be up to 12 words long.')).toBeNull();
     expect(screen.getByText('7 more words')).toBeTruthy();
     const status = await screen.findByRole('group', { name: 'Phrase level' });
     fireEvent.click(within(status).getByRole('button', { name: 'Learning' }));
@@ -261,7 +261,7 @@ describe('Shift with an arrow', () => {
     // The end of the paragraph: the sheet says so.
     key('ArrowRight');
     expect(phrase.value?.limit).toBe('block');
-    expect(screen.getByText('A phrase stays within one paragraph.')).toBeTruthy();
+    expect(screen.getByText('A phrase cannot go past the end of a paragraph.')).toBeTruthy();
     key('ArrowLeft');
     key('ArrowLeft');
     expect(phrase.value).toBeNull();
@@ -325,10 +325,10 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add the word after' }));
     expect(end()).toEqual(words.slice(0, 4));
     expect((screen.getByRole('button', { name: 'Add the word after' }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Drop the first word' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Drop the last word' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the first word' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the last word' }));
     expect(end()).toEqual(words.slice(1, 3));
-    expect((screen.getByRole('button', { name: 'Drop the first word' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Remove the first word' }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole('dialog', { name: 'Phrase: gato duerme' })).toBeTruthy();
     // Done: the word lines again.
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));

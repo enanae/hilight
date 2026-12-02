@@ -65,7 +65,7 @@ describe('PhraseTranslation when it cannot translate here', () => {
       vi.stubGlobal('matchMedia', (query: string) => ({ matches: coarse && query === '(pointer: coarse)', media: query, addEventListener() {}, removeEventListener() {} }));
       render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
       await screen.findByText('Open the sentence in Google Translate');
-      expect(screen.queryByText('Send it to an app on this phone') !== null).toBe(coarse);
+      expect(screen.queryByText('Open in a translation app on this phone') !== null).toBe(coarse);
       cleanup();
     }
   });
@@ -81,7 +81,7 @@ describe('PhraseTranslation while files are fetched', () => {
       return new Promise<string>((resolve) => (finish = resolve));
     });
     render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
-    await screen.findByText(/Getting Spanish to English ready: 3\.2 of 41 MB/);
+    await screen.findByText(/Downloading Spanish to English translation: 3\.2 of 41 MB/);
     finish('The cat sleeps.');
     await screen.findByText('The cat sleeps.');
   });
@@ -93,7 +93,7 @@ describe('PhraseTranslation while files are fetched', () => {
       route.translationSupport.mockResolvedValueOnce('download');
       route.translate.mockImplementationOnce(() => new Promise<string>(() => {}));
       render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
-      await screen.findByText(/ready: 0%/);
+      await screen.findByText(/translation: 0%/);
       await vi.advanceTimersByTimeAsync(14_000);
       expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
       await vi.advanceTimersByTimeAsync(1_500);

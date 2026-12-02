@@ -107,7 +107,7 @@ export async function menuByMouseKeyboardAndTouch(ctx) {
   await define(desk, 'casa');
   await desk.clickButton('More', { within: '.hl-popup' });
   const rows = await desk.evaluate(() => [...document.querySelectorAll('.hl-popup [role="menu"] [role^="menuitem"]')].map((r) => window.__e2e.text(r).trim()));
-  assert.deepEqual(rows, ['Whole sentence', 'This is a name', 'Fix this word', 'All wordsOff'], 'the menu rows (mouse)');
+  assert.deepEqual(rows, ['Translate sentence', 'This is a name', 'Fix this word', 'Include known wordsOff'], 'the menu rows (mouse)');
   const menuBox = await desk.evaluate(() => window.__e2e.rect(document.querySelector('.hl-popup [role="menu"]')));
   assert.ok(menuBox.bottom <= 700 && menuBox.right <= 1000 && menuBox.left >= 0, 'the menu is on screen');
   // Escape closes the menu, not the popup.
@@ -119,7 +119,7 @@ export async function menuByMouseKeyboardAndTouch(ctx) {
   await desk.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-menu-btn').focus());
   await desk.key('Enter');
   await desk.waitFor(() => document.activeElement?.getAttribute('role') === 'menuitem', { message: 'the first row has focus' });
-  assert.equal(await desk.evaluate(() => window.__e2e.text(document.activeElement).trim()), 'Whole sentence');
+  assert.equal(await desk.evaluate(() => window.__e2e.text(document.activeElement).trim()), 'Translate sentence');
   const before = await desk.evaluate(() => window.__e2e.words().findIndex((s) => s.classList.contains('hl-pressed')));
   await desk.key('ArrowDown');
   assert.equal(await desk.evaluate(() => window.__e2e.text(document.activeElement).trim()), 'This is a name', 'the down arrow moves to the next row');
@@ -130,7 +130,7 @@ export async function menuByMouseKeyboardAndTouch(ctx) {
   await desk.key('Escape');
   await desk.waitFor(() => window.__e2e.popup() === null, { message: 'the second Escape closes the popup' });
 
-  // With a finger on a phone: the menu, "Fix this word" in place of the body, and back.
+  // On a touch screen on a phone: the menu, "Fix this word" in place of the body, and back.
   const phone = await openBook(ctx, PHONE);
   await define(phone, 'casa');
   await phone.clickButton('More', { within: '.hl-popup' });
@@ -174,7 +174,7 @@ export async function wholeSentenceLongAndOneWord(ctx) {
   });
   await define(page, 'Marta');
   await page.clickButton('More', { within: '.hl-popup' });
-  await page.clickButton('Whole sentence', { within: '.hl-popup' });
+  await page.clickButton('Translate sentence', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: ¡Marta!', { message: 'the one-word sentence in the sheet' });
   assert.ok(await page.evaluate(() => window.__e2e.button('Only “Marta” →', '.hl-popup') !== null), 'the word is offered on its own');
 }
@@ -260,10 +260,10 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
       };
     });
   await define(page, 'mostraba');
-  // The owner's finding: no "Status of mostrar, shared by its forms" under the definition; the heading says which word it is.
+  // The owner's finding: no "Level of mostrar, shared by its forms" under the definition; the heading says which word it is.
   const first = await layout();
   assert.equal(first.state, null, `no state line on mostraba (${first.state})`);
-  assert.doesNotMatch(await page.evaluate(() => window.__e2e.popup().textContent), /Status of|shared by its forms/, 'no "Status of …" line');
+  assert.doesNotMatch(await page.evaluate(() => window.__e2e.popup().textContent), /Status of|shared by its forms/, 'no "Level of …" line');
   const withLine = first;
   // Previous moves the popup to the word before (in "el suelo no mostraba"), which has no entry and no state line.
   await page.clickButton('Previous', { within: '.hl-popup' });

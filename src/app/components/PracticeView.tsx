@@ -338,7 +338,7 @@ function StartScreen(props: {
   // Unknown words are not saved, so unknown is not offered.
   const offered = config.slice(1);
   if (props.savedCount === 0) {
-    return <p class="practice-note">No saved words in {languageName(props.lang)} yet.</p>;
+    return <p class="practice-note">No saved words yet in {languageName(props.lang)}.</p>;
   }
   const size = Math.min(props.due, practiceCards.value);
   const inPhrases = props.type === 'in-phrases';
@@ -360,7 +360,7 @@ function StartScreen(props: {
       )}
       {inPhrases ? (
         <p class="practice-note">
-          {props.noKinds ? 'No kind of card is on. Choose them in Practice settings.' : 'Cards for the words you do not know yet, inside the phrases you saved.'}
+          {props.noKinds ? 'All card types are turned off. Turn on at least one in Practice settings.' : 'Cards for the words you do not know yet, inside the phrases you saved.'}
         </p>
       ) : (
       <div class="practice-levels vocab-level-chips" role="group" aria-label="Levels to practise">
@@ -382,7 +382,7 @@ function StartScreen(props: {
       </div>
       )}
       <p class="practice-due" role="status">
-        {props.due === 0 ? 'Nothing due.' : `${formatCount(props.due)} due now. This session: ${formatCount(size)} ${size === 1 ? 'card' : 'cards'}.`}
+        {props.due === 0 ? 'Nothing due right now.' : `${formatCount(props.due)} due now. This session: ${formatCount(size)} ${size === 1 ? 'card' : 'cards'}.`}
       </p>
       <div class="practice-actions">
         <button type="button" class="btn-primary practice-start" disabled={props.due === 0} onClick={props.onStart}>
@@ -517,7 +517,7 @@ function PhraseCard(props: {
       <LevelMark level={level}>{row.text}</LevelMark>
     </div>
   );
-  const translation = <p class="practice-note practice-translation">{row.translation ?? 'No translation was saved with this phrase.'}</p>;
+  const translation = <p class="practice-note practice-translation">{row.translation ?? 'No translation was saved for this phrase.'}</p>;
   const sentence = props.showSentence && row.sentence && row.sentence !== row.text ? <PhraseSentence text={row.sentence} phrase={row.text} lang={row.language} level={level} blank={meaningFirst && !revealed} /> : null;
   // A second example: the shape last kept as the same expression (src/phrases/variants.ts), in its sentence when sentences are shown.
   const variant = row.variants?.at(-1);
@@ -611,7 +611,7 @@ function CardSentence({ text, word, lang, level, blank }: { text: string; word: 
       {tokenize(text, lang).map((token, i) =>
         token.isWord && standsFor(wordKey(token, lang), word, lang) ? (
           blank ? (
-            <span key={i} class="practice-blank" aria-label="hidden word">
+            <span key={i} class="practice-blank" aria-label="missing word">
               ___
             </span>
           ) : (
@@ -636,7 +636,7 @@ function withHidden(text: string, hide: string[]): JSX.Element | string {
     <>
       {parts.map((part, i) =>
         i % 2 === 1 ? (
-          <span key={i} class="practice-blank" aria-label="hidden word">
+          <span key={i} class="practice-blank" aria-label="missing word">
             ___
           </span>
         ) : (

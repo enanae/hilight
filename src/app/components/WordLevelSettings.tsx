@@ -37,7 +37,7 @@ const COLOUR_NAMES: Record<CuratedColour, string> = {
   grey: 'Grey',
 };
 
-const STYLE_NAMES: Record<LevelStyle, string> = { underline: 'Underline', highlight: 'Highlight', text: 'Text', none: 'No mark' };
+const STYLE_NAMES: Record<LevelStyle, string> = { underline: 'Underline', highlight: 'Highlight', text: 'Coloured text', none: 'No mark' };
 
 /** A word of the current language's sample sentence, for the previews: the first word, or the first two characters of a script without spaces. */
 function sampleWord(code: string): { word: string; lang: string } {
@@ -107,7 +107,7 @@ export function WordLevelSettings() {
           Reset to default
         </button>
       </div>
-      {middle >= MAX_READER_LEVELS && <p class="setting-hint">You can have up to {MAX_READER_LEVELS} levels between Unknown and Known.</p>}
+      {middle >= MAX_READER_LEVELS && <p class="setting-hint">You can add up to {MAX_READER_LEVELS} custom levels between Unknown and Known.</p>}
     </section>
   );
 }
@@ -279,5 +279,5 @@ function RemoveQuestion({ level, words, languages, onDone }: { level: LevelDef; 
 
 /** The warning under a colour that is hard to read as text. Placeholder text, for the writer. */
 function lowContrastText(ratio: number): string {
-  return `This colour is hard to read as text on this page (${ratio.toFixed(1)} to 1; text needs ${TEXT_CONTRAST} to 1).`;
+  return `This colour is too light to read as text on this page (contrast ${ratio.toFixed(1)} to 1, and text needs ${TEXT_CONTRAST} to 1).`;
 }

@@ -207,7 +207,7 @@ describe('DefinitionPopup', () => {
         result: { ok: false, reason: 'not-found' },
       };
     });
-    expect(screen.getByRole('dialog').textContent).toContain('No definition found for "Dursley"');
+    expect(screen.getByRole('dialog').textContent).toContain('No definition found for “Dursley”');
   });
 
   it('says what to do before "Split here" can be pressed', () => {

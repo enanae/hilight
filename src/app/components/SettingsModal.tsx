@@ -83,10 +83,10 @@ export function SettingsModal() {
         />
         {/* Placeholder text, for the writer. */}
         <SwitchRow
-          label="Stronger marks"
+          label="Stronger word marks"
           checked={strongerMarks.value}
           onChange={(on) => (strongerMarks.value = on)}
-          hint="Draws the line under unknown words in full colour and puts a line under tinted words, so the marks stand out more from the page. Always on when your device is set to increase contrast."
+          hint="Makes the line under unknown words bolder and adds a line under tinted words, so the marks stand out more. Always on when your device is set to increase contrast."
         />
         <SwitchRow
           label="Show last lookup"
@@ -103,10 +103,10 @@ export function SettingsModal() {
           hint={GESTURE_HINTS[gestureScheme.value]}
         />
         <SwitchRow
-          label="Click a word to change its level"
+          label="Click or tap a word to change its level"
           checked={tapChangesLevel.value}
           onChange={(on) => (tapChangesLevel.value = on)}
-          hint="With a mouse, and with a finger when a tap changes the level. When off, a click or tap leaves the word as it is, and you mark words in the definition."
+          hint="When on, a mouse click moves a word to the next level, and so does a tap when “Tap to change level” is chosen above. Turn it off to change levels only in the definition."
         />
         <SwitchRow
           label="Vertical text"
@@ -119,7 +119,7 @@ export function SettingsModal() {
           label="Toolbar at the bottom"
           checked={toolbarBottom.value}
           onChange={(on) => (toolbarBottom.value = on)}
-          hint="On a phone, puts Contents, Text, Word by word, Vocab and More within thumb reach."
+          hint="On a phone, moves Contents, Text, Word by word, Vocab and More to the bottom of the screen, within reach of your thumb."
         />
       </SettingsSection>
       <WordLevelSettings />
@@ -136,9 +136,9 @@ export function SettingsModal() {
       {/* Placeholder text, for the writer's review. */}
       <SettingsSection title="Privacy">
         <p class="setting-hint">
-          Your books and words stay on this device. Words you look up go to Wiktionary, or to your own dictionary if you set one above.{' '}
+          Your books, notes and words stay on this device. Only the words you look up are sent, to Wiktionary or to your own dictionary if you set one above.{' '}
           <button type="button" class="upload-link" onClick={() => (modal.value = 'privacy')}>
-            What HiLight sends
+            Privacy & data
           </button>
         </p>
       </SettingsSection>
@@ -170,16 +170,16 @@ function WordModeSettings() {
   return (
     <SettingsSection title="Word by word">
       <SwitchRow
-        label="Stop on every word"
+        label="Include known words"
         checked={stopAtKnown.value}
         onChange={(on) => (stopAtKnown.value = on)}
-        hint="When off, known words are skipped. Also “All words” in a definition, or the A key."
+        hint="When off, words you already know are skipped. You can also switch this in a definition’s ⋯ menu, or with the A key."
       />
       <SwitchRow
         label="Go to the next word after marking"
         checked={moveAfterMark.value}
         onChange={(on) => (moveAfterMark.value = on)}
-        hint="When off, the definition stays on the word you marked; Shift with a number marks and goes on."
+        hint="When off, the definition stays on the word after you choose a level. Hold Shift and press a number to mark the word and go on."
       />
     </SettingsSection>
   );
@@ -192,7 +192,7 @@ const DIRECTION_OPTIONS: { value: Direction; label: string }[] = [
 ];
 
 const PHRASE_OPTIONS: { value: PhraseOrder; label: string }[] = [
-  { value: 'after', label: 'After words' },
+  { value: 'after', label: 'After single words' },
   { value: 'mixed', label: 'Mixed' },
   { value: 'off', label: 'Off' },
 ];
@@ -208,7 +208,7 @@ function PracticeSettings() {
   }, []);
   return (
     <SettingsSection title="Practice" sectionRef={section}>
-      <SegmentedChoice label="Direction" options={DIRECTION_OPTIONS} value={practiceDirection.value} onChange={(v) => (practiceDirection.value = v)} stacked />
+      <SegmentedChoice label="Card direction" options={DIRECTION_OPTIONS} value={practiceDirection.value} onChange={(v) => (practiceDirection.value = v)} stacked />
       <SwitchRow
         label="Sentence on cards"
         checked={practiceSentence.value}
@@ -219,9 +219,9 @@ function PracticeSettings() {
       {/* The cards of a "Words in phrases" session (src/practice/phrase-words.ts). */}
       {(
         [
-          ['gap', 'Words in phrases: gap', 'A saved phrase with one word left out, its translation as the hint.'],
-          ['meaning', 'Words in phrases: meaning', 'A saved phrase with the word marked: what it means there.'],
-          ['side', 'Words in phrases: side by side', 'All your saved phrases with the word, for a word in two or more.'],
+          ['gap', 'Words in phrases: gap', 'A saved phrase with one word hidden. Its translation is the clue.'],
+          ['meaning', 'Words in phrases: meaning', 'A saved phrase with the word highlighted: what does it mean there?'],
+          ['side', 'Words in phrases: side by side', 'All your saved phrases that contain the word, when it is in two or more.'],
         ] as const
       ).map(([kind, label, hint]) => (
         <SwitchRow
@@ -237,7 +237,7 @@ function PracticeSettings() {
         label="Answers change levels"
         checked={practiceSetsLevel.value}
         onChange={(on) => (practiceSetsLevel.value = on)}
-        hint="Knowing a word in the last box marks it known."
+        hint="When you know a word again and again over spaced reviews, it is marked Known."
       />
     </SettingsSection>
   );
@@ -411,7 +411,7 @@ function TranslationDataSettings() {
   }
 
   return (
-    <SettingsSection title="Translation data">
+    <SettingsSection title="Offline translation data">
       <div class="setting-row">
         <div class="setting-hint" role="status">
           {confirming
@@ -464,7 +464,7 @@ function FormTableSettings() {
   const files = entries.flatMap(([, { files }]) => files);
   return (
     <SettingsSection title="Word forms">
-      <p class="setting-hint">Lets every form of a word show the word's level without a lookup. Downloaded when you open a book in the language.</p>
+      <p class="setting-hint">Recognises plurals, verb forms and other forms of a word without looking them up online, so they share one level. Downloaded when you open a book in that language.</p>
       {entries.map(([code, { files }]) => (
         <FormTableRow key={code} code={code} files={files} />
       ))}
@@ -504,7 +504,7 @@ function FormTableRow({ code, files }: { code: string; files: TableFile[] }) {
         ? `On this device: ${megabytes(bytes)}.${load === 'failed' ? ' Could not be read; tried again when you open a book.' : ''}`
         : load === 'failed'
           ? `Not on this device: the download failed. Tried again when you open a ${name} book.`
-          : `Not on this device (${megabytes(total)}).`;
+          : `Not downloaded yet (${megabytes(total)}).`;
 
   async function remove(): Promise<void> {
     setRemoving(true);
@@ -521,7 +521,7 @@ function FormTableRow({ code, files }: { code: string; files: TableFile[] }) {
       label={`${name} word forms`}
       checked={enabled}
       onChange={(on) => setFormTablesEnabled(code, on, reader.book.value ? language.value : undefined)}
-      hint={confirming ? `Remove ${megabytes(bytes)} of ${name} word forms? Turns them off.` : state}
+      hint={confirming ? `Remove ${megabytes(bytes)} of ${name} word forms? Forms of a word will no longer share a level.` : state}
       actions={
         bytes > 0 &&
         (confirming ? (
@@ -561,7 +561,7 @@ const FETCH_AHEAD_OPTIONS: { value: FetchAheadValue; label: string }[] = [
 ];
 
 /**
- * Settings → Look up words ahead (fetch-ahead.ts). The hint says how "On
+ * Settings → Look up words in advance (fetch-ahead.ts). The hint says how "On
  * Wi-Fi" is decided in this browser. Placeholder text, for the writer.
  */
 function FetchAheadChoice() {
@@ -571,16 +571,16 @@ function FetchAheadChoice() {
     known === 'type'
       ? ''
       : known === 'speed'
-        ? ' This browser tells only how fast the connection is, so On Wi-Fi means on a fast connection.'
-        : ' This browser does not tell how it is connected, so On Wi-Fi works as Always.';
+        ? ' Your browser only reports connection speed, so “On Wi-Fi” means on any fast connection.'
+        : ' Your browser does not report the connection type, so “On Wi-Fi” works like “Always”.';
   return (
     <SegmentedChoice
-      label="Look up words ahead"
+      label="Look up words in advance"
       options={FETCH_AHEAD_OPTIONS}
       value={fetchAheadSetting.value}
       onChange={(v) => (fetchAheadSetting.value = v)}
       stacked
-      hint={`Looks up a few unknown words on the page before you ask, so their definitions open at once. Not with data saver on.${wifiNote}`}
+      hint={`Looks up a few unknown words on the page in advance, so their definitions open at once. Paused when your device’s data saver is on.${wifiNote}`}
     />
   );
 }

@@ -14,15 +14,15 @@ import { startTipsAgain } from '../tips';
 /** What a finger does on the page, by the touch gestures chosen in Settings ("Tap for definition", "Tap to change level"). */
 const FINGER_GESTURES: Record<'hold-menu' | 'ring', (levelWords: string[]) => [string, string][]> = {
   'hold-menu': () => [
-    ['Tap a word', 'See its definition, and go on word by word from there'],
-    ['Hold a word, then slide up', 'Your levels appear above the word. Slide up to one and let go to mark the word. Let go without sliding to see the definition.'],
-    ['Hold a word, then slide along the line', 'Select a phrase (up to 12 words, in one paragraph) and see its translation'],
+    ['Tap a word', 'Open its definition, then go word by word from there'],
+    ['Hold a word and slide up', 'Your levels appear above the word. Slide up to one and let go to mark it, or let go without sliding to see the definition.'],
+    ['Hold a word and slide along the line', 'Select a phrase (up to 12 words, within one paragraph) to translate or save it'],
   ],
   ring: (levelWords) => [
     ['Tap a word', `Change its level: ${levelWords.join(' → ')}`],
     ['Hold a word', 'See its definition, and go on word by word from there'],
-    ['Hold a word, then slide', 'Your levels appear above the word. Slide to one and let go to mark the word.'],
-    ['Slide along the line from a word', 'Select a phrase (up to 12 words, in one paragraph) and see its translation'],
+    ['Hold a word and slide', 'Your levels appear above the word. Slide to one and let go to mark it.'],
+    ['Slide along the line from a word', 'Select a phrase (up to 12 words, within one paragraph) to translate or save it'],
   ],
 };
 
@@ -47,7 +47,7 @@ export function HelpModal() {
   return (
     <Modal title="Help" class="help-content" onClose={() => (modal.value = null)}>
       <div class="help-touch">
-        <h3>With a finger</h3>
+        <h3>On a touch screen</h3>
         <dl class="help-keys">
           {FINGER_GESTURES[gestureScheme.value === 'ring' ? 'ring' : 'hold-menu'](words).map(([gesture, effect]) => (
             <Fragment key={gesture}>
@@ -56,7 +56,7 @@ export function HelpModal() {
             </Fragment>
           ))}
           <dt>Drag a dot at either end</dt>
-          <dd>When a word or a phrase is open, a dot marks each end. Drag one to take in more words or fewer. Back to one word shows its definition.</dd>
+          <dd>When a word or phrase is open, a dot appears at each end. Drag one to include more words or fewer. Back to one word shows its definition.</dd>
         </dl>
         <h3>With a mouse</h3>
         <dl class="help-keys">
@@ -65,7 +65,7 @@ export function HelpModal() {
           <dt>Right-click a word</dt>
           <dd>See its definition</dd>
           <dt>Drag across words</dt>
-          <dd>Select a phrase (up to 12 words, in one paragraph) and see its translation. Shift-click a word to take the phrase up to it.</dd>
+          <dd>Select a phrase (up to 12 words, within one paragraph) to translate or save it. Shift-click a word to extend the phrase to it.</dd>
         </dl>
         <h3>In a definition</h3>
         <dl class="help-keys">
@@ -107,12 +107,12 @@ export function HelpModal() {
       <div class="help-touch help-word-mode">
         <h3>Word by word</h3>
         <p>
-          {`One word at a time, with its definition open. Every definition you open is a start, and so are the Word by word button and Tab, which start at the first ${listOf(notKnown, 'or')} word on screen. Words marked ${known} are skipped unless "All words" is on. It ends when you close the definition, press Esc, or tap the page outside a word.`}
+          {`Go through the page one word at a time, with its definition open. Opening any definition starts it, and so do the Word by word button and Tab, which start at the first ${listOf(notKnown, 'or')} word on screen. Words marked ${known} are skipped unless “Include known words” is on. Close the definition, press Esc, or tap outside a word to stop.`}
         </p>
         <dl class="help-keys">
           <dt>In the definition</dt>
           <dd>
-            {`${config.map((level) => level.name).join(', ')}: mark the word. Previous and Next: move (or swipe sideways on the handle at the top). ×: stop. Tap another word to go there.`}
+            {`${config.map((level) => level.name).join(', ')}: set the word’s level. Previous and Next: move between words (or swipe sideways on the handle at the top). ×: close. Tap another word on the page to go straight to it.`}
           </dd>
         </dl>
       </div>
@@ -121,7 +121,7 @@ export function HelpModal() {
         <p>
           Your books and words stay on this device. Words you look up go to Wiktionary.{' '}
           <button type="button" class="upload-link" onClick={() => (modal.value = 'privacy')}>
-            What HiLight sends
+            Privacy & data
           </button>
         </p>
         <p>

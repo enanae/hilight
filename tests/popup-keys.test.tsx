@@ -346,16 +346,16 @@ describe('moving in the word-by-word mode', () => {
     expect(definition.value).not.toBeNull();
   });
 
-  it('stops on known words too with A, or the "All words" row of the menu, which says whether it is on', () => {
+  it('stops on known words too with A, or the "Include known words" row of the menu, which says whether it is on', () => {
     const popup = open();
     press({ key: 'a', code: 'KeyA' });
     expect(stopAtKnown.value).toBe(true);
     press({ key: 'n', code: 'KeyN' });
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, true);
     act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'More' })));
-    const all = within(popup).getByRole('menuitemcheckbox', { name: /All words/ });
+    const all = within(popup).getByRole('menuitemcheckbox', { name: /Include known words/ });
     expect(all.getAttribute('aria-checked')).toBe('true');
-    expect(all.textContent).toBe('All wordsOnA');
+    expect(all.textContent).toBe('Include known wordsOnA');
     act(() => void fireEvent.click(all));
     expect(stopAtKnown.value).toBe(false);
   });
@@ -373,7 +373,7 @@ describe('moving in the word-by-word mode', () => {
     mocked.wordBeside.mockReturnValue(null);
     const popup = open();
     press({ key: 'n', code: 'KeyN' });
-    expect(popup.textContent).toContain('End of this chapter. Press again to go on to the next chapter.');
+    expect(popup.textContent).toContain('End of this chapter. Press Next again to go to the next chapter.');
     expect(mocked.crossFrom).not.toHaveBeenCalled();
     expect(definition.value?.word).toBe('casa');
     mocked.crossFrom.mockResolvedValueOnce({ span: next, label: 'Capítulo dos' });
@@ -400,7 +400,7 @@ describe('moving in the word-by-word mode', () => {
     const popup = open();
     press({ key: 'n', code: 'KeyN' });
     press({ key: 'n', code: 'KeyN' });
-    await vi.waitFor(() => expect(popup.textContent).toContain('No next word in this book.'));
+    await vi.waitFor(() => expect(popup.textContent).toContain('This is the last word in this book.'));
   });
 
   it('scrolls a next word that is not on screen into view at once, then opens it', async () => {
@@ -477,7 +477,7 @@ describe('a name and a sentence in the word-by-word mode', () => {
     paragraph('La casa roja. Otra.', 1);
     const popup = open();
     act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'More' })));
-    const row = within(popup).getByRole('menuitem', { name: 'Whole sentence' });
+    const row = within(popup).getByRole('menuitem', { name: 'Translate sentence' });
     expect(row.getAttribute('aria-keyshortcuts')).toBe('S');
     act(() => void fireEvent.click(row));
     expect(shownPhrase()?.text).toBe('La casa roja.');
@@ -497,7 +497,7 @@ describe('the keys in help and in the popup', () => {
       ['Shift+← →', 'Add the next / previous word, to translate a phrase'],
       ['S', 'Select the whole sentence'],
       ['I', 'This is a name (then the next word)'],
-      ['A', 'Stop on every word, or skip known words'],
+      ['A', 'Include or skip known words'],
       ['Esc', 'Stop going word by word'],
     ]);
   });
@@ -533,7 +533,7 @@ describe("the popup's menu", () => {
     act(() => void fireEvent.click(button, { detail: 0 }));
     expect(button.getAttribute('aria-expanded')).toBe('true');
     const rows = menuRows(popup);
-    expect(rows.map((r) => r.textContent)).toEqual(['Whole sentenceS', 'All wordsOffA']);
+    expect(rows.map((r) => r.textContent)).toEqual(['Translate sentenceS', 'Include known wordsOffA']);
     expect(document.activeElement).toBe(rows[0]);
     press({ key: 'ArrowDown', code: 'ArrowDown' }, rows[0]);
     expect(document.activeElement).toBe(rows[1]);

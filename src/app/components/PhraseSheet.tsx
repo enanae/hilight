@@ -50,7 +50,7 @@ const HEADER_TEXT_MAX = 60;
 
 /** What the sheet says when the phrase was cut short. */
 export function limitText(limit: PhraseLimit): string {
-  return limit === 'words' ? 'A phrase can have up to 12 words.' : 'A phrase stays within one paragraph.';
+  return limit === 'words' ? 'A phrase can be up to 12 words long.' : 'A phrase cannot go past the end of a paragraph.';
 }
 
 /**
@@ -332,8 +332,8 @@ function PhraseEnds({ words }: { words: HTMLElement[] }) {
   return (
     <div class="phrase-ends-view">
       <div class="phrase-ends" dir={reader.rtl.value ? 'rtl' : undefined}>
-        {end('start', 'Start', 'Add the word before', 'Drop the first word')}
-        {end('end', 'End', 'Add the word after', 'Drop the last word')}
+        {end('start', 'Start', 'Add the word before', 'Remove the first word')}
+        {end('end', 'End', 'Add the word after', 'Remove the last word')}
       </div>
     </div>
   );
@@ -471,7 +471,7 @@ function lineMeaning(line: Line | null): ComponentChildren {
   const meaning = line?.gloss?.split('\n')[0]?.split('\t').at(-1) ?? (line?.entry ? firstMeaning(line.entry) : null);
   if (meaning) return meaning;
   if (line === null) return <span class="hl-ph-line" aria-hidden="true" />;
-  return line.missing ? 'No definition found' : 'Could not look this word up';
+  return line.missing ? 'No definition found' : 'Could not look up this word';
 }
 
 /** A word's line, on one line: the word as printed, then its dictionary form where that differs and its first meaning, cut at the edge. */

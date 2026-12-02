@@ -373,7 +373,7 @@ export async function savePhraseByTouchWithItsEnds(ctx) {
     await page.clickButton('Adjust the ends', { within: '.hl-popup' });
     await page.clickButton('Add the word before', { within: '.hl-popup' });
     await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en una', { message: 'a word added at the start' });
-    await page.clickButton('Drop the last word', { within: '.hl-popup' });
+    await page.clickButton('Remove the last word', { within: '.hl-popup' });
     await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'a word dropped at the end' });
     assert.ok(await page.evaluate(() => document.querySelector('.hl-popup [aria-label="Add the word before"]').disabled), 'nothing before the paragraph\'s first word');
     await shot(page, `phone-05-phrase-ends-${theme}`);
@@ -516,7 +516,7 @@ export async function tipsTeachOneGestureAtATimeThenGoForGood(ctx) {
   assert.equal(await tipOnPage(page), null, 'the tips done stay done');
 
   const other = await open(ctx, { hint: true, settings: { 'hilight-touch-gestures': 'hold-menu' } });
-  await other.clickButton('No more tips');
+  await other.clickButton('Hide tips');
   await other.waitFor(() => document.querySelector('.tip-line') === null, { message: 'tips off' });
   assert.equal(JSON.parse(await other.evaluate(() => localStorage.getItem('hilight-tips'))).off, true);
 }

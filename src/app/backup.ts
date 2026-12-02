@@ -561,7 +561,7 @@ async function restore(data: unknown): Promise<RestoreSummary> {
     return { kind: 'words', ...(await importWords(data)), phrases: 0, notes: 0, lookups: 0, practice: 0, corrections: 0, settings: 0, reload: false, dictionariesSkipped: false };
   }
   if (!isObject(data) || data.app !== 'hilight' || typeof data.backup !== 'number') throw new BackupError(NOT_A_BACKUP);
-  if (data.backup !== 1) throw new BackupError('That backup was made by a newer or incompatible version of HiLight.');
+  if (data.backup !== 1) throw new BackupError('That backup was made by a newer or different version of HiLight and cannot be read here.');
 
   const given = isObject(data.settings) ? data.settings : {};
   const summary: RestoreSummary = {

@@ -199,7 +199,7 @@ describe('a "Words in phrases" session', () => {
     // Scheduled apart: nothing of these is due the next session, while the word itself still is.
     fireEvent.click(screen.getByRole('button', { name: 'Practise again' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Words in phrases' }));
-    expect(screen.getByRole('status').textContent).toBe('Nothing due.');
+    expect(screen.getByRole('status').textContent).toBe('Nothing due right now.');
     fireEvent.click(screen.getByRole('button', { name: 'Saved words' }));
     expect(screen.getByRole('status').textContent).toMatch(/^3 due now\./);
   });

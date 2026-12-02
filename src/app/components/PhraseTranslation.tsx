@@ -42,11 +42,11 @@ export function translationSaid(state: State, quarter: { current: number }, from
       return null;
     }
     quarter.current = reached;
-    return `Getting ${languageName(from)} to ${languageName(to)} ready: ${reached * 25}%`;
+    return `Downloading ${languageName(from)} to ${languageName(to)} translation: ${reached * 25}%`;
   }
   quarter.current = -1;
   if (state.kind === 'done') return state.text;
-  if (state.kind === 'ask') return `To translate ${languageName(from)} into ${languageName(to)} on this device, a one-time download is needed.`;
+  if (state.kind === 'ask') return `Translating ${languageName(from)} into ${languageName(to)} on this device needs a one-time download.`;
   if (state.kind === 'failed') return state.message;
   if (state.kind === 'link') return `This browser cannot translate ${languageName(from)} here.`;
   return null;
@@ -146,7 +146,7 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
       {state.kind === 'working' && state.progress !== null && (
         <p class="hint">
           {/* Placeholder text, for the writer. */}
-          Getting {languageName(from)} to {languageName(to)} ready:{' '}
+          Downloading {languageName(from)} to {languageName(to)} translation:{' '}
           {state.bytes ? `${megabytes(state.bytes.received)} of ${megabytes(state.bytes.total)} MB` : `${Math.round(state.progress * 100)}%`}
         </p>
       )}
@@ -192,7 +192,7 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
             {link}
             {offersShare() && (
               <button type="button" class="popup-link" onClick={() => void navigator.share({ text }).catch(() => {})}>
-                Send it to an app on this phone
+                Open in a translation app on this phone
               </button>
             )}
           </div>

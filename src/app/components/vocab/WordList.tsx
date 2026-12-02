@@ -140,7 +140,7 @@ function WordRow({ entry, flat, language, counts, expanded, onExpand, onCycle, d
           type="button"
           class="vb-cycle-btn"
           title={`Level: ${name}. Tap to change.`}
-          aria-label={`Status of ${entry.word}: ${name}. Change`}
+          aria-label={`Level of ${entry.word}: ${name}. Change`}
           onClick={() => onCycle(entry)}
         >
           <Badge level={displayLevel(levels.value, entry.level)} quiet />

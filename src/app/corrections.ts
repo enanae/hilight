@@ -278,7 +278,7 @@ export function setDictionaryForm(language: string, printed: string, form: strin
   if (itself && lemma === word) {
     if (existing?.form === word) return;
     // Placeholder text, for the writer.
-    change(language, { removed, added: [{ kind: 'form', printed: word, form: word }] }, `${word} now has a status of its own`);
+    change(language, { removed, added: [{ kind: 'form', printed: word, form: word }] }, `${word} now has its own level`);
     return;
   }
   if (!lemma || lemma === word) {

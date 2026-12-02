@@ -74,7 +74,7 @@ export async function removeReaderLevel(id: Level, moveTo: Level): Promise<void>
   const removed = before[at];
   if (!removed) return;
   // Placeholder text, for the writer's review.
-  showUndo(`Removed “${removed.name}” and moved ${moved === 1 ? '1 word' : `${formatCount(moved)} words`}`, async () => {
+  showUndo(`Removed level “${removed.name}” and moved ${moved === 1 ? '1 word' : `${formatCount(moved)} words`}`, async () => {
     // The level comes back where it was, unless the reader has used its id for a new level since.
     levels.value = restoreLevel(levels.value, removed, at);
     for (const undo of undos) await undo();

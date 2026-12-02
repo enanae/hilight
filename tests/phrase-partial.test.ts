@@ -1,6 +1,6 @@
 /**
  * A saved expression met again in another shape (docs/phrase-selection-plan.md,
- * V.1 to V.4): partial matches, variants, "Not the same", words set aside.
+ * V.1 to V.4): partial matches, variants, "Different phrase", words set aside.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { chunkBlock, chunkPatterns, findMarks, partialAround, unwrapChunks, type ChunkPatterns } from '../src/phrases/chunks';
@@ -86,7 +86,7 @@ describe('partial matches (V.1)', () => {
     expect(patternsOf([row(['de', 'cuenta'])]).partial.size).toBe(0);
   });
 
-  it('"Not the same" stops the suggestion for that pair only', () => {
+  it('"Different phrase" stops the suggestion for that pair only', () => {
     const declined = patternsOf([withDeclined(SAVED, 'dar cuenta')]);
     expect(marks('no se dio cuenta', declined).partials).toEqual([]);
     const three = patternsOf([withDeclined(row(['echarse', 'la', 'culpa', 'encima']), 'echar culpa')]);
@@ -97,7 +97,7 @@ describe('partial matches (V.1)', () => {
 describe('variants (V.3)', () => {
   const variant = { text: 'dio cuenta', words: ['dio', 'cuenta'], forms: ['dar', 'cuenta'], sentence: 'No se dio cuenta.', added: '2026-11-30T11:00:00Z' };
 
-  it('"Same expression" turns this shape and another inflection into full chunks', () => {
+  it('"Same phrase" turns this shape and another inflection into full chunks', () => {
     const kept = patternsOf([withVariant(SAVED, variant)]);
     expect(marks('no se dio cuenta', kept)).toEqual({ chunks: [[2, 3]], partials: [] });
     expect(marks('se dieron cuenta', kept)).toEqual({ chunks: [[1, 2]], partials: [] });

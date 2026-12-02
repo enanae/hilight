@@ -54,12 +54,12 @@ export async function theOnlyWordOfABookHasNoNeighbours(ctx) {
   await page.key('p');
   await page.waitFor(() => /Start of this chapter/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'start of the chapter said' });
   await page.key('p');
-  await page.waitFor(() => /No previous word in this book/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'start of the book said' });
+  await page.waitFor(() => /first word in this book/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'start of the book said' });
   assert.equal(await pressedText(page), 'Hola', 'the word stays in focus');
   await page.key('n');
   await page.waitFor(() => /End of this chapter/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'end of the chapter said' });
   await page.key('n');
-  await page.waitFor(() => /No next word in this book/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'end of the book said' });
+  await page.waitFor(() => /last word in this book/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'end of the book said' });
   assert.equal(await pressedText(page), 'Hola');
   // Up and down with a single line: the same word stays.
   await page.key('ArrowUp');
@@ -79,7 +79,7 @@ export async function previousAtTheFirstWordOfTheBook(ctx) {
   await page.waitFor(() => /Start of this chapter/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'start said' });
   assert.equal(await pressedIndex(page), first);
   await page.key('p');
-  await page.waitFor(() => /No previous word in this book/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'book start said' });
+  await page.waitFor(() => /first word in this book/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'book start said' });
   assert.equal(await pressedIndex(page), first);
   // Any other key forgets the waiting step: N moves on, and P says "start of the chapter" again, not "book start".
   await page.key('n');

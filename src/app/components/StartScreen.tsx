@@ -57,8 +57,8 @@ function Introduction() {
       </h2>
       <ExampleLine />
       <p class="upload-lead">
-        Words you have not met yet are underlined. See what any word means, and mark how well you know it. HiLight remembers your
-        words from book to book, and you can practise them.
+        Words you have not met yet are underlined. See what any word means and mark how well you know it. HiLight remembers your
+        words across every book so you can practise them later.
       </p>
     </section>
   );
@@ -87,8 +87,8 @@ function RecentBooks({ books }: { books: readonly ShelfBook[] }) {
             <button
               type="button"
               class="icon-btn start-book-remove"
-              title="Remove from this list"
-              aria-label={`Remove ${book.title} from this list`}
+              title="Remove from recent books (your saved words stay)"
+              aria-label={`Remove ${book.title} from recent books`}
               onClick={() => void removeFromShelf(book.id)}
             >
               <Icon name="close" size={18} />
@@ -158,7 +158,7 @@ function FindABook({ onBrowse, returning }: { onBrowse(): void; returning: boole
       </div>
       {starter && (
         <div class="start-starter">
-          <p class="start-starter-label">A free book to start with</p>
+          <p class="start-starter-label">A free book to try</p>
           <p class="start-starter-title" lang={starter.language}>
             {starter.title}
           </p>
@@ -172,10 +172,10 @@ function FindABook({ onBrowse, returning }: { onBrowse(): void; returning: boole
         <button type="button" class={starter ? 'btn-secondary upload-browse' : 'btn-primary upload-browse'} onClick={onBrowse}>
           Open an epub
         </button>
-        <p class="upload-drop">or drop a book file anywhere on this page</p>
+        <p class="upload-drop">or drag and drop an epub file anywhere on this page</p>
       </div>
       <p class="upload-gutenberg">
-        More free books in {languageName(lang)}:{' '}
+        Find more free books in {languageName(lang)}:{' '}
         <a href={freeBooksUrl(lang)} target="_blank" rel="noopener">
           Project Gutenberg
         </a>
@@ -221,7 +221,7 @@ function Links() {
       </p>
       <p class="upload-links">
         <button type="button" class="upload-link" onClick={() => (modal.value = 'privacy')}>
-          What HiLight sends
+          Privacy & data
         </button>
         <span aria-hidden="true"> · </span>
         <a class="upload-link" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">
