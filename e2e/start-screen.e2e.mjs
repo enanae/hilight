@@ -35,7 +35,8 @@ export async function recentBookReopensWhereItWasLeft(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('#cap2') && !window.__e2e.busy(), { message: 'chapter 2 shown' });
   await closeBook(page);
 
-  await page.clickButton('El reloj de la montaña', { within: '.start-books', partial: true });
+  // The book read last is the large one, gone on with by Continue.
+  await page.clickButton('Continue', { within: '.start-current' });
   await page.waitForBook();
   assert.ok(await page.evaluate(() => window.__e2e.root().querySelector('#cap2') !== null), 'the book opens at chapter 2, where it was left');
 }

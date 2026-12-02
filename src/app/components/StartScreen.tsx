@@ -8,15 +8,20 @@ import { formatCount } from '../format';
 import { dueCount } from '../practice-due';
 import { shelf } from '../shelf';
 import { freeBooksUrl, openStarterBook, starterBook } from '../starter-books';
-import { LANGUAGES, language, languageName, learningAsked, markLearningAsked, modal, openVocabulary, vocabularyVersion } from '../state';
-import { ExampleLine } from './ExampleLine';
+import { readerLevels } from '../../levels/config';
+import { KNOWN, UNKNOWN } from '../../types';
+import { LANGUAGES, language, languageName, learningAsked, levels, markLearningAsked, modal, openVocabulary, vocabularyVersion } from '../state';
+import { BookCover } from './BookCover';
 import { Icon } from './Icon';
+import { LevelMark, levelWord } from './LevelMark';
 
 /**
- * The start screen (plan A6, D1, D6). A new reader gets what HiLight is, a
- * book to start with in the language they are learning, and where the idea
- * comes from. A returning reader gets their recent books and the practice
- * that is due first. A file can be dropped anywhere on it.
+ * The start screen (plan A6, D1, D6), as a desk of tiles. A new reader gets
+ * what HiLight does, in a sentence and three steps, one book to start with in the language
+ * they are learning, and their own file. A returning reader gets the book
+ * they read last with one button to go on, the practice due, their saved
+ * words at each level, and their other recent books. Both end with where
+ * the idea comes from. A file can be dropped anywhere on it.
  * All text here is placeholder text, for the writer's pass (plan C1).
  */
 export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse(): void }) {
@@ -38,148 +43,327 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
       onDrop={() => setDragOver(false)}
     >
       <div class="upload-content">
-        {returning ? <RecentBooks books={shelf.value} /> : <Introduction />}
-        <DuePractice />
-        <FindABook onBrowse={onBrowse} returning={returning} />
-        <Inspiration />
-        <Links />
+        {returning ? <Returning books={shelf.value} onBrowse={onBrowse} /> : <Welcome onBrowse={onBrowse} />}
+        <footer class="start-footer">
+          <Inspiration />
+          <Links />
+        </footer>
       </div>
     </div>
   );
 }
 
-/** What HiLight is, with a line as a book shows it: for a reader with no books yet. */
-function Introduction() {
+/** For a reader with no books yet: what HiLight does in three steps, a first book, and their own file. */
+function Welcome({ onBrowse }: { onBrowse(): void }) {
+  const starter = starterBook(language.value);
   return (
-    <section class="start-section start-intro" aria-labelledby="start-intro-title">
-      <h2 id="start-intro-title" class="upload-headline">
-        Read books in the language you are learning
-      </h2>
-      <ExampleLine />
-      <p class="upload-lead">
-        Words you have not met yet are underlined. See what any word means and mark how well you know it. HiLight remembers your
-        words across every book so you can practise them later.
-      </p>
-    </section>
-  );
-}
-
-/** The last few books opened, each reopened where it was left with one tap, or taken off the list. */
-function RecentBooks({ books }: { books: readonly ShelfBook[] }) {
-  return (
-    <section class="start-section" aria-labelledby="start-recent-title">
-      <h2 id="start-recent-title" class="start-title">
-        Keep reading
-      </h2>
-      <ul class="start-books">
-        {books.map((book) => (
-          <li key={book.id} class="start-book">
-            <button type="button" class="start-book-open" onClick={() => void openShelfBook(book)}>
-              <span class="start-book-title" lang={book.language}>
-                {book.title}
-              </span>
-              <span class="start-book-meta">
-                {book.author ? <bdi lang={book.language}>{book.author}</bdi> : null}
-                {book.author ? ' · ' : null}
-                {languageName(book.language)}
-              </span>
-            </button>
-            <button
-              type="button"
-              class="icon-btn start-book-remove"
-              title="Remove from recent books (your saved words stay)"
-              aria-label={`Remove ${book.title} from recent books`}
-              onClick={() => void removeFromShelf(book.id)}
-            >
-              <Icon name="close" size={18} />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/** The practice cards due now in the reader's language; nothing when none are. */
-function DuePractice() {
-  const lang = language.value;
-  vocabularyVersion.value;
-  phrasesVersion.value;
-  useEffect(() => {
-    void vocabulary.load(lang).then(() => vocabularyVersion.value++);
-    void phraseStore.load(lang).then(() => phrasesVersion.value++);
-  }, [lang]);
-  const due = dueCount(lang);
-  if (due === 0) return null;
-  return (
-    <section class="start-section start-practice" aria-labelledby="start-practice-title">
-      <h2 id="start-practice-title" class="start-title">
-        Practice
-      </h2>
-      <div class="start-practice-row">
-        <p class="start-practice-count">
-          {formatCount(due)} {due === 1 ? 'card is' : 'cards are'} due in {languageName(lang)}.
+    <>
+      <section class="start-intro" aria-labelledby="start-intro-title">
+        <h2 id="start-intro-title" class="upload-headline">
+          Read books in the language you are learning
+        </h2>
+        <p class="upload-lead">
+          Words you have not met yet are underlined. See what any word means and mark how well you know it. HiLight remembers your
+          words across every book so you can practise them later.
         </p>
-        <button type="button" class="btn-secondary" onClick={() => (modal.value = 'practice')}>
-          Practise now
+        <Steps />
+      </section>
+      <section class="start-tile start-first" aria-labelledby="start-find-title">
+        <h2 id="start-find-title" class="visually-hidden">
+          Start reading
+        </h2>
+        <LanguageQuestion />
+        {starter && (
+          <div class="start-starter">
+            <BookCover title={starter.title} author={starter.author} language={starter.language} size="medium" />
+            <div class="start-starter-text">
+              <p class="start-label">A free book to try</p>
+              <p class="start-book-name" lang={starter.language}>
+                {starter.title}
+              </p>
+              <p class="start-book-meta">{starter.author}</p>
+            </div>
+          </div>
+        )}
+        {starter && (
+          <button type="button" class="btn-primary start-wide" onClick={() => void openStarterBook(starter)}>
+            Start with this book
+          </button>
+        )}
+        <FreeBooks language={language.value} />
+      </section>
+      <section class="start-tile start-own" aria-labelledby="start-own-title">
+        <div>
+          <h2 id="start-own-title" class="start-tile-title">
+            Have your own book?
+          </h2>
+          <p class="start-tile-text">
+            Open an epub file<span class="upload-drop">, or drop it anywhere on this page</span>.
+          </p>
+        </div>
+        <button type="button" class={starter ? 'btn-secondary upload-browse' : 'btn-primary upload-browse'} onClick={onBrowse}>
+          Open an epub
         </button>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
 
-/**
- * The language being learned, asked once (a guess from the browser until
- * then), the starter book for it, the reader's own file, and a free library.
- */
-function FindABook({ onBrowse, returning }: { onBrowse(): void; returning: boolean }) {
-  const lang = language.value;
-  const starter = starterBook(lang);
+/** What reading in HiLight is, in three steps, each with what the book shows. */
+function Steps() {
+  const learning = readerLevels(levels.value)[0]?.id ?? KNOWN;
+  return (
+    <ol class="start-steps">
+      <li class="start-tile start-step">
+        <p class="start-tile-title">Open a book</p>
+        <Icon name="open-book" size={22} class="start-step-picture" />
+      </li>
+      <li class="start-tile start-step">
+        <p class="start-tile-title">Tap a word</p>
+        <p class="start-step-picture start-step-word" lang="es">
+          <LevelMark level={UNKNOWN}>vacía</LevelMark>
+        </p>
+      </li>
+      <li class="start-tile start-step">
+        <p class="start-tile-title">Mark how well you know it</p>
+        <p class="start-step-picture start-step-word" lang="es">
+          <LevelMark level={learning}>calle</LevelMark>
+        </p>
+      </li>
+    </ol>
+  );
+}
+
+/** The language being learned, asked once (a guess from the browser until then). */
+function LanguageQuestion() {
   const choose = (code: string) => {
     markLearningAsked();
     void changeLanguage(code);
   };
   return (
-    <section class="start-section" aria-labelledby="start-find-title">
-      <h2 id="start-find-title" class="start-title">
-        {returning ? 'Start another book' : 'Start reading'}
-      </h2>
-      <div class="start-language">
-        <label for="start-language-select" class="start-language-label">
-          {learningAsked.value ? 'Language you are learning' : 'Which language are you learning?'}
-        </label>
-        <select id="start-language-select" class="settings-select" value={lang} onChange={(e) => choose(e.currentTarget.value)}>
-          {LANGUAGES.map((l) => (
-            <option key={l.code} value={l.code}>
-              {l.name}
-            </option>
-          ))}
-        </select>
+    <div class="start-language">
+      <label for="start-language-select" class="start-language-label">
+        {learningAsked.value ? 'Language you are learning' : 'Which language are you learning?'}
+      </label>
+      <select id="start-language-select" class="settings-select" value={language.value} onChange={(e) => choose(e.currentTarget.value)}>
+        {LANGUAGES.map((l) => (
+          <option key={l.code} value={l.code}>
+            {l.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+function FreeBooks({ language: lang }: { language: string }) {
+  return (
+    <p class="upload-gutenberg">
+      Find more free books in {languageName(lang)}:{' '}
+      <a href={freeBooksUrl(lang)} target="_blank" rel="noopener">
+        Project Gutenberg
+      </a>
+    </p>
+  );
+}
+
+/**
+ * For a returning reader, on tiles: the book read last with one button to
+ * go on; the practice due and the saved words at each level; the other
+ * recent books; and another book to start.
+ */
+function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(): void }) {
+  const [current, ...others] = books;
+  if (!current) return null;
+  useLanguageLoaded();
+  return (
+    <div class="start-books">
+      <CurrentBook book={current} />
+      <div class="start-pair">
+        <PracticeTile />
+        <WordsTile />
       </div>
-      {starter && (
+      {others.length > 0 && (
+        <section class="start-tile start-recent" aria-labelledby="start-recent-title">
+          <h2 id="start-recent-title" class="start-label">
+            Recent books
+          </h2>
+          <ul class="start-recent-list">
+            {others.map((book) => (
+              <RecentBook key={book.id} book={book} />
+            ))}
+          </ul>
+        </section>
+      )}
+      <AnotherBook books={books} onBrowse={onBrowse} />
+    </div>
+  );
+}
+
+/** The book read last: its cover, how far the reader is, and Continue. */
+function CurrentBook({ book }: { book: ShelfBook }) {
+  return (
+    <section class="start-tile start-book start-current" aria-labelledby="start-current-title">
+      <BookCover title={book.title} author={book.author} language={book.language} size="medium" />
+      <div class="start-current-text">
+        <h2 id="start-current-title" class="start-label">
+          Keep reading
+        </h2>
+        <p class="start-book-name start-book-title" lang={book.language}>
+          {book.title}
+        </p>
+        <p class="start-book-meta">
+          {book.author ? <bdi lang={book.language}>{book.author}</bdi> : null}
+          {book.author ? ' · ' : null}
+          {languageName(book.language)}
+        </p>
+        <Progress book={book} />
+      </div>
+      <button type="button" class="btn-primary start-wide" onClick={() => void openShelfBook(book)}>
+        Continue
+      </button>
+      <RemoveButton book={book} />
+    </section>
+  );
+}
+
+/** "Part 4 of 11" and a bar, for a book whose number of parts is known. */
+function Progress({ book }: { book: ShelfBook }) {
+  const count = book.sectionCount;
+  if (!count) return null;
+  const done = Math.min(1, (book.sectionIndex + book.scrollFraction) / count);
+  return (
+    <div class="start-progress">
+      <span class="start-progress-bar" aria-hidden="true">
+        <span style={{ width: `${Math.round(done * 100)}%` }} />
+      </span>
+      <span class="start-progress-text">{partOf(book)}</span>
+    </div>
+  );
+}
+
+/** "Part 4 of 11", or the book's language when its number of parts is not known. */
+function partOf(book: ShelfBook): string {
+  const count = book.sectionCount;
+  if (!count) return languageName(book.language);
+  return `Part ${formatCount(Math.min(book.sectionIndex + 1, count))} of ${formatCount(count)}`;
+}
+
+/** One of the other recent books, as a row: the whole row opens it where it was left. */
+function RecentBook({ book }: { book: ShelfBook }) {
+  return (
+    <li class="start-book start-recent-book">
+      <button type="button" class="start-recent-open" onClick={() => void openShelfBook(book)}>
+        <BookCover title={book.title} author="" language={book.language} size="small" />
+        <span class="start-recent-text">
+          <span class="start-book-name start-book-title" lang={book.language}>
+            {book.title}
+          </span>
+          <span class="start-book-meta">{partOf(book)}</span>
+        </span>
+      </button>
+      <RemoveButton book={book} />
+    </li>
+  );
+}
+
+function RemoveButton({ book }: { book: ShelfBook }) {
+  return (
+    <button
+      type="button"
+      class="icon-btn start-book-remove"
+      title="Remove from recent books (your saved words stay)"
+      aria-label={`Remove ${book.title} from recent books`}
+      onClick={() => void removeFromShelf(book.id)}
+    >
+      <Icon name="close" size={18} />
+    </button>
+  );
+}
+
+/** Read the saved words and phrases of the reader's language, so that the tiles can count them. */
+function useLanguageLoaded(): void {
+  const lang = language.value;
+  useEffect(() => {
+    void vocabulary.load(lang).then(() => vocabularyVersion.value++);
+    void phraseStore.load(lang).then(() => phrasesVersion.value++);
+  }, [lang]);
+}
+
+/** The practice cards due now in the reader's language; the tile opens practice. */
+function PracticeTile() {
+  const lang = language.value;
+  vocabularyVersion.value;
+  phrasesVersion.value;
+  const due = dueCount(lang);
+  return (
+    <button type="button" class="start-tile start-stat" onClick={() => (modal.value = 'practice')}>
+      <span class="start-label">Practice</span>
+      <span class="start-stat-number">{formatCount(due)}</span>
+      <span class="start-tile-text">{due === 1 ? 'card due' : 'cards due'}</span>
+    </button>
+  );
+}
+
+/** How many words the reader has saved at each level in their language; the tile opens Vocabulary. */
+function WordsTile() {
+  const lang = language.value;
+  const config = levels.value;
+  vocabularyVersion.value;
+  const saved = vocabulary.saved(lang);
+  const shown = config.filter((level) => level.id !== UNKNOWN);
+  return (
+    <button type="button" class="start-tile start-stat start-words" aria-controls="vocab-panel" onClick={() => openVocabulary('all')}>
+      <span class="start-label">Words in {languageName(lang)}</span>
+      {saved.length === 0 ? (
+        <span class="start-tile-text">No saved words yet.</span>
+      ) : (
+        <span class="start-words-rows">
+          {shown.map((level) => (
+            <span key={level.id} class="start-words-row">
+              <span class="start-words-count">{formatCount(saved.filter((w) => w.level === level.id).length)}</span>
+              <LevelMark level={level.id}>{levelWord(config, level.id)}</LevelMark>
+            </span>
+          ))}
+        </span>
+      )}
+    </button>
+  );
+}
+
+/** For a returning reader: the language, the starter book when it is not on the shelf yet, their own file and a free library. */
+function AnotherBook({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(): void }) {
+  const lang = language.value;
+  const starter = starterBook(lang);
+  const showStarter = starter && !books.some((book) => book.name === starter.file);
+  return (
+    <section class="start-tile start-another" aria-labelledby="start-find-title">
+      <h2 id="start-find-title" class="start-label">
+        Start another book
+      </h2>
+      <LanguageQuestion />
+      {showStarter && (
         <div class="start-starter">
-          <p class="start-starter-label">A free book to try</p>
-          <p class="start-starter-title" lang={starter.language}>
-            {starter.title}
-          </p>
-          <p class="start-starter-author">{starter.author}</p>
-          <button type="button" class={returning ? 'btn-secondary start-starter-open' : 'btn-primary start-starter-open'} onClick={() => void openStarterBook(starter)}>
-            Start with this book
-          </button>
+          <BookCover title={starter.title} author={starter.author} language={starter.language} size="small" />
+          <div class="start-starter-text">
+            <p class="start-book-name" lang={starter.language}>
+              {starter.title}
+            </p>
+            <p class="start-book-meta">{starter.author} · free</p>
+          </div>
         </div>
       )}
-      <div class="start-own">
-        <button type="button" class={starter ? 'btn-secondary upload-browse' : 'btn-primary upload-browse'} onClick={onBrowse}>
+      <div class="start-another-actions">
+        {showStarter && (
+          <button type="button" class="btn-secondary" onClick={() => void openStarterBook(starter)}>
+            Start with this book
+          </button>
+        )}
+        <button type="button" class="btn-secondary upload-browse" onClick={onBrowse}>
           Open an epub
         </button>
-        <p class="upload-drop">or drag and drop an epub file anywhere on this page</p>
       </div>
-      <p class="upload-gutenberg">
-        Find more free books in {languageName(lang)}:{' '}
-        <a href={freeBooksUrl(lang)} target="_blank" rel="noopener">
-          Project Gutenberg
-        </a>
-      </p>
+      <FreeBooks language={lang} />
     </section>
   );
 }
@@ -187,8 +371,8 @@ function FindABook({ onBrowse, returning }: { onBrowse(): void; returning: boole
 /** Where the app comes from, in the owner's words. */
 function Inspiration() {
   return (
-    <section class="start-section" aria-labelledby="start-about-title">
-      <h2 id="start-about-title" class="start-title">
+    <section class="start-about-section" aria-labelledby="start-about-title">
+      <h2 id="start-about-title" class="start-about-title">
         Where HiLight comes from
       </h2>
       <p class="start-about">
@@ -209,7 +393,7 @@ function Inspiration() {
 /** Saved words and practice need no book; what the app sends, and where to write. */
 function Links() {
   return (
-    <footer class="start-links">
+    <div class="start-links">
       <p class="upload-links">
         <button type="button" class="upload-link" aria-controls="vocab-panel" onClick={() => openVocabulary('all')}>
           Vocabulary
@@ -228,6 +412,6 @@ function Links() {
           Send feedback
         </a>
       </p>
-    </footer>
+    </div>
   );
 }

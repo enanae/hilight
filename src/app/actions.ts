@@ -269,7 +269,16 @@ export async function openBookFile(file: File, language?: string): Promise<void>
  */
 function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: number; scrollFraction: number }): void {
   const place = at ?? { sectionIndex: 0, scrollFraction: 0 };
-  saveBook({ id: bookKey(book) ?? name, name, title: book.title || name, author: book.author, language: language.value, ...place, file }).then(
+  saveBook({
+    id: bookKey(book) ?? name,
+    name,
+    title: book.title || name,
+    author: book.author,
+    language: language.value,
+    sectionCount: book.sectionCount,
+    ...place,
+    file,
+  }).then(
     refreshShelf,
     (error: unknown) => {
       if (error instanceof DOMException && error.name === 'QuotaExceededError') reportStorageProblem('book-not-kept');
