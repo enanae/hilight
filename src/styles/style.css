@@ -1134,20 +1134,22 @@ label.setting-label {
   margin-top: var(--space-2);
 }
 
-/* The switch: a track and a thumb. */
+/* The switch, as the settings mockups draw it: a 52 by 32 px track, filled
+   with the control-border grey when off and with ink when on, and a round
+   26 px thumb, white when off and the page's colour when on. */
 .switch {
   appearance: none;
   -webkit-appearance: none;
   position: relative;
   flex-shrink: 0;
-  width: 2.5rem;
-  height: 1.5rem;
+  width: 3.25rem;
+  height: 2rem;
   margin: 0;
-  border: 1px solid var(--border-control);
+  border: none;
   border-radius: var(--radius-pill);
-  background: var(--control);
+  background: var(--border-control);
   cursor: pointer;
-  transition: background var(--dur-fast), border-color var(--dur-fast);
+  transition: background var(--dur-fast);
 }
 
 .switch::before {
@@ -1155,22 +1157,34 @@ label.setting-label {
   position: absolute;
   top: 0.1875rem;
   left: 0.1875rem;
-  width: 1rem;
-  height: 1rem;
+  width: 1.625rem;
+  height: 1.625rem;
   border-radius: 50%;
-  background: var(--text-muted);
+  background: #fff;
   transition: transform var(--dur-fast), background var(--dur-fast);
 }
 
 /* On: ink, as the main button. */
 .switch:checked {
-  border-color: var(--primary-fill);
-  background: var(--primary-fill);
+  background: var(--text);
 }
 
 .switch:checked::before {
-  transform: translateX(16px);
-  background: var(--on-primary);
+  transform: translateX(1.25rem);
+  background: var(--bg);
+}
+
+/* Forced colours draw no fills: give the track its edge back. */
+@media (forced-colors: active) {
+  .switch {
+    border: 1px solid CanvasText;
+  }
+  .switch::before {
+    background: CanvasText;
+  }
+  .switch:checked {
+    background: Highlight;
+  }
 }
 
 .switch:focus-visible {

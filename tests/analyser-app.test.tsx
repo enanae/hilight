@@ -260,14 +260,14 @@ describe('word data on the Data page', () => {
     await waitFor(() => expect(removeAnalyserData).toHaveBeenCalledWith('ja'));
     expect(answers()).toEqual({ ja: 'no' });
     expect(reader.setLanguage).toHaveBeenCalledWith('ja');
-    await waitFor(() => expect(row().textContent).toContain('Not on this device'));
+    await waitFor(() => expect(row().textContent).toContain('Not on this computer'));
     expect(row().classList.contains('storage-row-missing')).toBe(true);
   });
 
   it('offers to get the data of the language being read when it is not on this device', async () => {
     language.value = 'ja';
     render(<DataPage />);
-    await waitFor(() => expect(row().textContent).toContain('Not on this device'));
+    await waitFor(() => expect(row().textContent).toContain('Not on this computer'));
     fireEvent.click(within(row()).getByRole('button', { name: 'Get Japanese word data' }));
     expect(answers()).toEqual({ ja: 'yes' });
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));

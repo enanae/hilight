@@ -15,7 +15,7 @@ import { analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalys
 import { formTableBytes, formTableLoads, formTablesEnabled, formTablesManifest, refreshFormTables, removeFormTableData, setFormTablesEnabled } from '../../form-tables';
 import { reader } from '../../actions';
 import { LANGUAGES, analyserDownloaded, language, languageName } from '../../state';
-import { deleteUseRecord, downloadUseRecord, setUseRecord, useRecordOn } from '../../use-record';
+import { deleteUseRecord, downloadUseRecord, hasUseRecord, setUseRecord, useRecordOn, useRecordVersion } from '../../use-record';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryPill, FetchAheadPill, usesOwnDictionary } from './DictionaryChoices';
 import { BookSection, BookSwitch, SmallAction } from './parts';
@@ -50,10 +50,29 @@ export function DataPage(): JSX.Element {
         <Downloads />
       </BookSection>
       <BookSection title="Stays here">
-        <p class="try-hint">Your books, words, levels and corrections never leave this device. Sentences you translate are translated on this device too.</p>
+        <p class="try-hint">{`Your books, words, levels and corrections never leave this ${deviceNoun()}. Sentences you translate are translated on this ${deviceNoun()} too.`}</p>
         <UseRecord />
       </BookSection>
     </div>
+  );
+}
+
+/** The reader's device in the drawing: a phone upright, a tablet wider, a computer as a screen on a stand. */
+function DevicePicture({ noun }: { noun: ReturnType<typeof deviceNoun> }): JSX.Element {
+  if (noun === 'phone') {
+    return (
+      <>
+        <rect x="136" y="14" width="44" height="76" rx="7" />
+        <path d="M152 22h12" />
+      </>
+    );
+  }
+  if (noun === 'tablet') return <rect x="130" y="18" width="56" height="72" rx="6" />;
+  return (
+    <>
+      <rect x="128" y="24" width="60" height="44" rx="3" />
+      <path d="M158 68v14M144 86h28" />
+    </>
   );
 }
 
@@ -63,8 +82,7 @@ function DataDrawing({ ownDictionary }: { ownDictionary: boolean }): JSX.Element
     <figure class="data-drawing">
       <svg viewBox="0 0 320 120" role="img" aria-labelledby="data-drawing-caption">
         <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-          <rect x="136" y="14" width="44" height="76" rx="7" />
-          <path d="M152 22h12" />
+          <DevicePicture noun={deviceNoun()} />
           <path d="M70 44h60M124 40l6 4-6 4" />
           <path d="M70 84h60M124 80l6 4-6 4" />
           <path d="M186 30h54M234 26l6 4-6 4" />
@@ -76,7 +94,7 @@ function DataDrawing({ ownDictionary }: { ownDictionary: boolean }): JSX.Element
           <text x="0" y="54">once, by you</text>
           <text x="0" y="80" class="data-drawing-name">Books</text>
           <text x="0" y="94">that you open</text>
-          <text x="158" y="108" text-anchor="middle">This device</text>
+          <text x="158" y="108" text-anchor="middle">{`This ${deviceNoun()}`}</text>
           <text x="246" y="26" class="data-drawing-name">{ownDictionary ? 'Your dictionary' : 'Dictionary'}</text>
           <text x="246" y="40">words only</text>
           <text x="248" y="62" class="data-drawing-name">HiLight</text>
@@ -86,10 +104,20 @@ function DataDrawing({ ownDictionary }: { ownDictionary: boolean }): JSX.Element
         </g>
       </svg>
       <figcaption id="data-drawing-caption" class="visually-hidden">
-        Downloads, once by you, and the books you open come into this device. Only the words you look up go out, to the dictionary. HiLight and others get nothing.
+        Downloads, once by you, and the books you open come into this {deviceNoun()}. Only the words you look up go out, to the dictionary. HiLight and others get nothing.
       </figcaption>
     </figure>
   );
+}
+
+/** The bar's colours, as the mockup draws them: the settings parts' violet, teal, gold, blue and grey. */
+const STORAGE_COLOURS: Record<Stored['colour'], string> = { violet: '#7353d6', teal: '#168383', amber: '#d6a00c', blue: '#2f6fd6', grey: '#8d877d' };
+
+/** What the reader holds: a phone (a small touch screen), a tablet (a large one) or a computer. */
+export function deviceNoun(): 'phone' | 'tablet' | 'computer' {
+  const touch = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  if (!touch) return 'computer';
+  return Math.min(window.screen.width, window.screen.height) < 600 ? 'phone' : 'tablet';
 }
 
 /** One kind of stored data: its row in the list and its share of the bar. */
@@ -97,7 +125,7 @@ interface Stored {
   key: string;
   name: string;
   bytes: number;
-  /** The bar's and the dot's colour, one of the level colours. */
+  /** The bar's and the dot's colour (STORAGE_COLOURS). */
   colour: 'violet' | 'teal' | 'amber' | 'blue' | 'grey';
   /** A note instead of the size, for a download in progress or that failed. */
   note?: string;
@@ -148,10 +176,10 @@ function Downloads(): JSX.Element {
             {all
               .filter((row) => row.bytes > 0)
               .map((row) => (
-                <span key={row.key} style={{ width: `${(row.bytes / total) * 100}%`, background: `var(--mark-${row.colour}-text)` }} />
+                <span key={row.key} style={{ width: `${(row.bytes / total) * 100}%`, background: STORAGE_COLOURS[row.colour] }} />
               ))}
           </div>
-          <p class="try-hint">{sizeText(total)} stored on this device</p>
+          <p class="try-hint">{sizeText(total)} stored on this {deviceNoun()}</p>
         </>
       )}
       <ul class="storage-rows">
@@ -159,11 +187,12 @@ function Downloads(): JSX.Element {
           const missing = row.bytes === 0 && row.key !== 'books';
           return (
             <li key={row.key} class={'storage-row' + (missing ? ' storage-row-missing' : '')}>
-              <span class="storage-dot" style={{ background: `var(--mark-${row.colour}-text)` }} aria-hidden="true" />
+              <span class="storage-dot" style={{ background: STORAGE_COLOURS[row.colour] }} aria-hidden="true" />
               <span class="storage-name">
                 {row.name}
-                <span class="storage-size">{row.note ?? (missing ? 'Not on this device' : sizeText(row.bytes))}</span>
+                {(row.note || missing) && <span class="storage-note">{row.note ?? `Not on this ${deviceNoun()}`}</span>}
               </span>
+              <span class="storage-size">{row.note || missing ? '' : sizeText(row.bytes)}</span>
               {confirming === row.key ? (
                 <span class="storage-confirm">
                   <SmallAction danger label={`Remove ${row.name} for now`} onClick={() => void remove(row)}>
@@ -272,15 +301,17 @@ function Sources(): JSX.Element | null {
   );
 }
 
-/** The use record's switch, a copy of it as a file, and deleting it after one question. No counts are shown here. */
+/** The use record's switch; once it holds counts, a copy of it as a file, and deleting it after one question. No counts are shown here. */
 function UseRecord(): JSX.Element {
   const [confirming, setConfirming] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
+  void useRecordVersion.value;
+  const kept = hasUseRecord();
   return (
     <>
       <BookSwitch
         label="Keep a use record"
-        hint="Counts of what you do each day, never words or text, for your own look back"
+        hint="When you read, for your own look back"
         checked={useRecordOn.value}
         onChange={(on) => {
           setUseRecord(on);
@@ -304,10 +335,12 @@ function UseRecord(): JSX.Element {
             <SmallAction onClick={() => setConfirming(false)}>Keep it</SmallAction>
           </>
         ) : (
-          <>
-            {saved !== null && `Saved ${saved}. `}
-            <SmallAction onClick={() => setSaved(downloadUseRecord())}>Save as a file</SmallAction> <SmallAction onClick={() => setConfirming(true)}>Delete the record</SmallAction>
-          </>
+          kept && (
+            <>
+              {saved !== null && `Saved ${saved}. `}
+              <SmallAction onClick={() => setSaved(downloadUseRecord())}>Save as a file</SmallAction> <SmallAction onClick={() => setConfirming(true)}>Delete the record</SmallAction>
+            </>
+          )
         )}
       </p>
     </>

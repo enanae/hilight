@@ -42,7 +42,7 @@ export function MarksTab(): JSX.Element {
   const [editing, setEditing] = useState<number | null>(null);
   const [removing, setRemoving] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
-  const sample = sampleWord(language.value);
+  const samples = sampleWords(language.value, config.length);
   const canAdd = config.length - 2 < MAX_READER_LEVELS;
 
   async function add(): Promise<void> {
@@ -63,7 +63,7 @@ export function MarksTab(): JSX.Element {
             level={level}
             index={index}
             count={config.length}
-            sample={sample}
+            sample={samples[index]!}
             editing={editing === level.id}
             removing={removing === level.id}
             onEdit={() => {
@@ -94,12 +94,27 @@ export function MarksTab(): JSX.Element {
   );
 }
 
-/** A word of the language's sample sentence, for the cards: the first of four letters or more, or two characters of a script without spaces. */
-function sampleWord(code: string): { word: string; lang: string } {
+/**
+ * Words of the language's sample sentence for the cards, a different one on
+ * each card as the mockups show: words of four letters or more, or two
+ * characters at a time in a script without spaces. Cards beyond the words start over.
+ */
+function sampleWords(code: string, count: number): { word: string; lang: string }[] {
   const { text, lang } = fontSample(code);
-  const words = text.split(/\s+/).map((w) => w.replace(/[.,!?。]/g, ''));
-  const word = /^(ja|zh|th)$/.test(lang) ? [...text].slice(0, 2).join('') : (words.find((w) => [...w].length >= 4) ?? words[0] ?? text);
-  return { word, lang };
+  const words = /^(ja|zh|th)$/.test(lang)
+    ? pairsOf([...text.replace(/[\s.,!?。、]/g, '')])
+    : text
+        .split(/\s+/)
+        .map((w) => w.replace(/[.,!?¡¿;:]/g, ''))
+        .filter((w) => [...w].length >= 4);
+  const pool = words.length > 0 ? words : [text];
+  return Array.from({ length: count }, (_, i) => ({ word: pool[i % pool.length]!, lang }));
+}
+
+function pairsOf(characters: string[]): string[] {
+  const pairs: string[] = [];
+  for (let i = 0; i + 1 < characters.length; i += 2) pairs.push(characters[i]! + characters[i + 1]!);
+  return pairs;
 }
 
 interface CardProps {

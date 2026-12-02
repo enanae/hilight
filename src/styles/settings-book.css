@@ -1,17 +1,18 @@
 /* === The settings book (components/settings/) ===
    A contents page and four parts turned between with tabs along the bottom
    edge. The page is the book's paper (--bg); the bars are the panel's
-   (--surface). Each part has a colour line, one of the level colours: Try on
-   violet, Study amber, Fix teal, Data blue; Contents the muted text colour.
+   (--surface). Each part has a colour line, in the mockups' colours: Try on
+   violet, Study gold, Fix teal, Data blue, Contents grey. The lines sit beside
+   words that name the part, so they decorate and need no contrast of their own.
    Sizes keep to the app's scale (12, 14, 16, 18 px; the contents page's title
    is the start screen's 24 px); every target is at least 44 px. */
 
 .settings-book {
-  --part-contents: var(--text-muted);
-  --part-try: var(--mark-violet-text);
-  --part-study: var(--mark-amber-text);
-  --part-fix: var(--mark-teal-text);
-  --part-data: var(--mark-blue-text);
+  --part-contents: #8d877d;
+  --part-try: #7353d6;
+  --part-study: #d6a00c;
+  --part-fix: #168383;
+  --part-data: #2f6fd6;
   --book-gutter: var(--space-6);
 }
 [data-part='contents'] {
@@ -401,10 +402,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  min-height: 4.5rem;
-  padding: var(--space-4);
-  border: 1px solid var(--border-control);
+  gap: 6px;
+  min-height: 5.5rem;
+  padding: 10px;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   cursor: pointer;
 }
@@ -452,7 +453,7 @@
   display: grid;
   grid-template-columns: var(--target-min) 1fr var(--target-min);
   align-items: center;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 .size-step {
   width: var(--target-min);
@@ -474,20 +475,21 @@
   opacity: 0.45;
   cursor: default;
 }
-.size-track {
-  position: relative;
-  height: 2px;
-  margin: 0 6px;
-  background: var(--border-control);
-  border-radius: 1px;
+.size-stops {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
 }
-.size-dot {
-  position: absolute;
-  top: 50%;
+.size-stop {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+}
+.size-stop-on {
   width: 12px;
   height: 12px;
-  margin: -6px 0 0 -6px;
-  border-radius: 50%;
   background: var(--text);
 }
 
@@ -502,8 +504,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--target-min);
-  border: 1px solid var(--border-control);
+  min-height: 3.25rem;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--control);
   color: var(--text);
@@ -750,19 +752,20 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-4);
-  min-height: 5.5rem;
+  min-height: 6rem;
   padding: var(--space-4);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-lg);
-  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--control);
   color: var(--text);
   font: inherit;
   cursor: pointer;
   transition: background var(--dur-fast), border-color var(--dur-fast);
 }
 .gesture-square-lit {
-  border: 2px solid var(--accent);
-  background: var(--accent-tint);
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+  background: var(--selected);
 }
 .gesture-gives {
   font-size: var(--text-base);
@@ -895,8 +898,29 @@
   margin: 0;
   font-family: var(--font-book);
   font-size: var(--text-xl);
-  line-height: 2.5;
+  line-height: 2.1;
   color: var(--text);
+}
+/* In a sentence the pill is a word's height, as the mockups draw it; its
+   press area reaches to the lines above and below (an inline target). */
+.ink-sentence-text .ink-pill {
+  display: inline;
+  min-height: 0;
+  padding: 0 7px 1px;
+  border-radius: 8px;
+  line-height: 1.35;
+  /* A long choice in large text breaks onto the next line, each piece a pill. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.ink-sentence-text .ink-pill-caret {
+  margin-inline-start: 0.25em;
+  font-size: 11px;
+  color: var(--text);
+  vertical-align: 2px;
+}
+.ink-sentence-text .ink-pill::after {
+  inset: -6px 0;
 }
 .ink-pill {
   position: relative;
@@ -1093,7 +1117,7 @@
 .storage-bar {
   display: flex;
   gap: 2px;
-  height: 0.75rem;
+  height: 0.875rem;
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: var(--border);
@@ -1101,25 +1125,22 @@
 .storage-rows {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .storage-row {
   display: grid;
-  grid-template-columns: 0.75rem 1fr auto;
+  grid-template-columns: 0.75rem minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--space-4);
-  min-height: 3rem;
-  padding: 0 var(--space-4);
-  font-size: var(--text-lg);
-  border: 1px solid transparent;
-  border-bottom-color: var(--border);
+  min-height: var(--target-min);
+  padding: var(--space-2) 0;
+  font-size: var(--text-base);
+  border-bottom: 1px solid var(--border);
 }
 .storage-row-missing {
-  border: 1px dashed var(--border-control);
-  border-radius: var(--radius);
   color: var(--text-muted);
 }
 .storage-dot {
@@ -1130,11 +1151,15 @@
 .storage-name {
   display: flex;
   flex-direction: column;
-  padding: var(--space-3) 0;
+}
+.storage-note {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
 }
 .storage-size {
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 .storage-confirm {
   display: flex;
