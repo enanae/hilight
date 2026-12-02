@@ -436,3 +436,30 @@
     padding: var(--space-5) var(--space-4);
   }
 }
+
+/* --- Moving words between Safari and the Home Screen app on an iPhone or iPad (HomeScreenMove.tsx) --- */
+.home-screen-move {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.home-screen-note .start-tile-title {
+  padding-inline-end: var(--target-min);
+}
+
+.home-screen-note-hide {
+  position: absolute;
+  top: var(--space-3);
+  inset-inline-end: var(--space-3);
+}
+
+.home-screen-steps {
+  margin: 0;
+  padding-inline-start: 1.4em;
+}
+
+.home-screen-steps > li + li {
+  margin-top: var(--space-2);
+}

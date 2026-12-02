@@ -136,7 +136,7 @@ describe('a backup', () => {
     expect(toolbarBottom.value).toBe(true);
     expect(localStorage.getItem('hilight-lang')).toBe('ko');
 
-    expect(summary).toMatchObject({ kind: 'backup', words: 3, languages: 2, corrections: 4, reload: true });
+    expect(summary).toMatchObject({ kind: 'backup', words: 3, languages: 2, corrections: 4, reload: false, language: 'ko' });
     expect(describeRestore(summary)).toBe('Restored 3 words in 2 languages, 4 corrections and your settings. Reload the page to apply settings.');
     // A second backup of the restored profile holds the same, and now also the configuration that says "No mark" for Unknown.
     const after = await makeBackup();

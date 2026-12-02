@@ -12,6 +12,7 @@ import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
 import { LANGUAGES, language, languageName, learningAsked, levels, markLearningAsked, modal, openVocabulary, vocabularyVersion } from '../state';
 import { BookCover } from './BookCover';
+import { BringFromSafari, HomeScreenNote } from './HomeScreenMove';
 import { Icon } from './Icon';
 import { LevelMark, levelWord } from './LevelMark';
 
@@ -58,6 +59,7 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
   const starter = starterBook(language.value);
   return (
     <>
+      <BringFromSafari />
       <section class="start-intro" aria-labelledby="start-intro-title">
         <h2 id="start-intro-title" class="upload-headline">
           Read books in the language you are learning
@@ -196,6 +198,7 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
         </section>
       )}
       <AnotherBook books={books} onBrowse={onBrowse} />
+      <HomeScreenNote />
     </div>
   );
 }

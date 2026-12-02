@@ -1,0 +1,105 @@
+// A backup made for moving to the Home Screen app holds the books on the shelf with their bytes; restoring it puts them on that shelf.
+import { IDBFactory } from 'fake-indexeddb';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describeBackup, describeRestore, makeBackup, restoreBackup, restoreBackupFile } from '../src/app/backup';
+import { language, toasts } from '../src/app/state';
+import { cleanBackupBooks, fromBase64, toBase64 } from '../src/app/backup-books';
+import { shelf } from '../src/app/shelf';
+import { closeDatabases, loadBook, saveBook, shelfBookFile, shelfBooks, SHELF_MAX } from '../src/vocab/db';
+
+const entry = (id: string) => ({ id, name: `${id}.epub`, title: `Title ${id}`, author: 'Someone', language: 'es', sectionIndex: 2, scrollFraction: 0.5, sectionCount: 9 });
+const text = async (id: string) => (await shelfBookFile(id))?.text();
+const isLanguage = (code: unknown) => code === 'es';
+
+/** A fresh device: no books, nothing stored. */
+async function freshDevice(): Promise<void> {
+  await closeDatabases();
+  indexedDB = new IDBFactory();
+  localStorage.clear();
+  shelf.value = [];
+}
+
+/** A backup with books as it comes out of the file. */
+async function movingFile(): Promise<unknown> {
+  return JSON.parse(JSON.stringify(await makeBackup({ withBooks: true })));
+}
+
+beforeEach(freshDevice);
+
+describe('base64', () => {
+  it('round trip, also for bytes beyond one slice', () => {
+    const bytes = new Uint8Array(100_000).map((_, i) => (i * 7) % 256);
+    expect(fromBase64(toBase64(bytes))).toEqual(bytes);
+  });
+
+  it('text that is not base64 gives null', () => {
+    expect(fromBase64('not base64!')).toBeNull();
+  });
+});
+
+describe('a backup with books', () => {
+  it('holds every shelf book with its place and bytes; the everyday backup holds none', async () => {
+    await saveBook({ ...entry('b'), file: new Blob(['epub b']) });
+    await saveBook({ ...entry('a'), file: new Blob(['epub a']) });
+    expect((await makeBackup()).books).toBeUndefined();
+    const backup = await makeBackup({ withBooks: true });
+    expect(backup.books?.map((b) => b.id)).toEqual(['a', 'b']);
+    expect(backup.books?.[0]).toMatchObject({ title: 'Title a', sectionIndex: 2, scrollFraction: 0.5, sectionCount: 9 });
+    expect(describeBackup(backup, 'f.json')).toBe('f.json holds 0 words, 0 phrases, 0 notes and 2 books.');
+  });
+
+  it('restored on an empty device, puts the books on the shelf in the same order, readable, without opening one', async () => {
+    await saveBook({ ...entry('b'), file: new Blob(['epub b']) });
+    await saveBook({ ...entry('a'), file: new Blob(['epub a']) });
+    const file = await movingFile();
+    await freshDevice();
+
+    const summary = await restoreBackup(file);
+    expect(summary.books).toBe(2);
+    expect(describeRestore(summary)).toContain('2 books');
+    expect((await shelfBooks()).map((b) => b.id)).toEqual(['a', 'b']);
+    expect(await text('a')).toBe('epub a');
+    expect(await text('b')).toBe('epub b');
+    expect(await loadBook()).toBeNull();
+    await expect.poll(() => shelf.value.length).toBe(2);
+  });
+
+  it('keeps the books already on the shelf, their own copy winning, and stops at the shelf’s limit', async () => {
+    for (const id of ['a', 'b', 'c']) await saveBook({ ...entry(id), file: new Blob([`old ${id}`]) });
+    const file = await movingFile();
+    await freshDevice();
+    for (let i = 0; i < SHELF_MAX - 1; i++) await saveBook({ ...entry(`here${i}`), file: new Blob(['here']) });
+    await saveBook({ ...entry('a'), file: new Blob(['mine a']) });
+
+    const summary = await restoreBackup(file);
+    expect(summary.books).toBe(0);
+    expect(await text('a')).toBe('mine a');
+    expect((await shelfBooks()).length).toBe(SHELF_MAX);
+  });
+
+  it('drops malformed books and books in a language HiLight does not have', () => {
+    const good = { ...entry('a'), openedAt: 1, data: toBase64(new Uint8Array([1])) };
+    expect(cleanBackupBooks([good, { ...good, language: 'xx' }, { ...good, data: '' }, { ...good, scrollFraction: 2 }, null, 'a'], isLanguage)).toEqual([good]);
+    expect(cleanBackupBooks(undefined, isLanguage)).toEqual([]);
+  });
+});
+
+describe('restoring a file where no book is open', () => {
+  const fileFor = (lang: string) => new File([JSON.stringify({ app: 'hilight', backup: 1, created: '', words: [], phrases: [], settings: { language: lang } })], 'b.json');
+
+  it('switches to the file’s language at once and asks for no reload', async () => {
+    language.value = 'en';
+    toasts.value = [];
+    const switchLanguage = vi.fn(async () => {});
+    await restoreBackupFile(fileFor('es'), switchLanguage);
+    expect(switchLanguage).toHaveBeenCalledWith('es');
+    expect(toasts.value.at(-1)?.message).toBe('Restored your settings.');
+  });
+
+  it('without a way to switch, asks for a reload as before', async () => {
+    language.value = 'en';
+    toasts.value = [];
+    await restoreBackupFile(fileFor('es'));
+    expect(toasts.value.at(-1)?.message).toBe('Restored your settings. Reload the page to apply settings.');
+  });
+});
