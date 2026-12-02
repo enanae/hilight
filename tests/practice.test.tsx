@@ -12,6 +12,7 @@ import { DAY_MS } from '../src/practice/schedule';
 import { PRACTICE_PHRASES_KEY, practiceCards, practiceDirection, practicePhrases, practiceSentence, practiceSetsLevel } from '../src/practice/settings';
 import { PHRASE_PRACTICE_KEY, PRACTICE_KEY, moveRecords, records, saveRecord } from '../src/practice/store';
 import { forms } from '../src/phrases/forms';
+import { answerShown, practiceAnswered, practiceRoundDone } from '../src/sound/feedback';
 import { phraseStore } from '../src/phrases/store';
 import type { Book, LookupResult } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
@@ -21,6 +22,8 @@ function sessionSummary(): string | null {
   const close = screen.getAllByRole('button', { name: 'Close' }).find((b) => b.hasAttribute('aria-describedby'));
   return close ? (document.getElementById(close.getAttribute('aria-describedby')!)?.textContent ?? null) : null;
 }
+
+vi.mock('../src/sound/feedback', () => ({ answerShown: vi.fn(), practiceAnswered: vi.fn(), practiceRoundDone: vi.fn() }));
 
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn(async () => new Map()) }));
 
@@ -189,6 +192,21 @@ describe('practice', () => {
     expect(screen.getByRole('status').textContent).toBe('6 due now. This session: 6 cards.');
     await startSession();
     expect(currentWord()).toBe('a2');
+  });
+
+  it('turns a page on each answer shown, and marks the round done inside the last answer', async () => {
+    await save(['a1', 'a2']);
+    await open();
+    await startSession();
+    await answerWithKeys('2');
+    expect(answerShown).toHaveBeenCalledTimes(1);
+    expect(practiceRoundDone).not.toHaveBeenCalled();
+    await answerWithKeys('1');
+    expect(practiceRoundDone).not.toHaveBeenCalled(); // the missed card comes back
+    await answerWithKeys('2');
+    expect(answerShown).toHaveBeenCalledTimes(3);
+    expect(vi.mocked(practiceAnswered).mock.calls).toEqual([[true], [false], [true]]);
+    expect(practiceRoundDone).toHaveBeenCalledTimes(1);
   });
 
   it('starts a new session from the end screen with the missed word first', async () => {

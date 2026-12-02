@@ -29,7 +29,7 @@ import { closeLightSurfaces } from './light-surfaces';
 import { closeRing, hoverRing, showRing, tapChangesLevel } from './level-ring';
 import { levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
-import { holdTook } from '../sound/feedback';
+import { holdTook, meaningOpened } from '../sound/feedback';
 import {
   appLanguage,
   bookKey,
@@ -559,6 +559,8 @@ export function openChunk(span: HTMLElement, stop = false): boolean {
 export function defineWord(span: HTMLElement): void {
   const word = span.dataset.word;
   if (!word) return;
+  // Moving word to word in an open popup (Next, Previous) is no new opening.
+  if (definition.peek() === null) meaningOpened();
   // A phrase stays only while one of its own words is open from its sheet ("Back to the phrase"): any other word
   // (Next or Previous from the phrase, a long press, a step out of it) closes it, and its outline with it.
   const shown = phrase.peek();

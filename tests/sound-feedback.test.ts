@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { levels } from '../src/app/state';
 import { DEFAULT_LEVELS } from '../src/levels/config';
-import { holdTook, levelSet, phraseSaved, practiceAnswered, practiceRoundDone, startSoundFeedback, strokeShare, turnSoundsOn } from '../src/sound/feedback';
+import { answerShown, holdTook, levelSet, meaningOpened, phraseSaved, practiceAnswered, practiceRoundDone, startSoundFeedback, strokeShare, turnSoundsOn } from '../src/sound/feedback';
 import { playClip, preloadClips } from '../src/sound/player';
 import { soundsOn, vibrationOn } from '../src/sound/settings';
 import { vibrate } from '../src/sound/vibration';
@@ -42,10 +42,21 @@ describe('strokeShare', () => {
 
 describe('the moments', () => {
   it('sounds a level with a stroke as long as the level is far along', () => {
-    levelSet(2); // Known, last of Unknown, Learning, Known
+    levelSet(1); // Learning, of Unknown, Learning, Known
     levelSet(0);
-    expect(playClip).toHaveBeenNthCalledWith(1, 'stroke', { share: 1 });
+    expect(playClip).toHaveBeenNthCalledWith(1, 'stroke', { share: expect.closeTo(0.65) });
     expect(playClip).toHaveBeenNthCalledWith(2, 'stroke', { share: expect.closeTo(0.3) });
+  });
+
+  it('ticks Known, the last level, as a known answer is ticked', () => {
+    levelSet(2);
+    expect(playClip).toHaveBeenCalledWith('tick');
+  });
+
+  it('turns a page when a meaning opens and when an answer is shown', () => {
+    meaningOpened();
+    answerShown();
+    expect(vi.mocked(playClip).mock.calls).toEqual([['page'], ['page']]);
   });
 
   it('sounds a saved phrase with a whole, slower stroke', () => {
@@ -78,6 +89,8 @@ describe('the switches', () => {
     levelSet(1);
     phraseSaved();
     practiceAnswered(true);
+    meaningOpened();
+    answerShown();
     practiceRoundDone();
     expect(playClip).not.toHaveBeenCalled();
     expect(vibrate).toHaveBeenCalledTimes(1);
@@ -103,8 +116,8 @@ describe('the switches', () => {
 describe('startSoundFeedback', () => {
   it('sounds each level set on the page until stopped', () => {
     const stop = startSoundFeedback();
-    heard.listener?.({ level: 2 });
-    expect(playClip).toHaveBeenCalledWith('stroke', { share: 1 });
+    heard.listener?.({ level: 0 });
+    expect(playClip).toHaveBeenCalledWith('stroke', { share: expect.closeTo(0.3) });
     stop();
     expect(heard.listener).toBeNull();
   });

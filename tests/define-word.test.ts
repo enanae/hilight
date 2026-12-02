@@ -5,6 +5,9 @@ import type { LookupResult } from '../src/types';
 const lookupWord = vi.fn<(language: string, word: string) => Promise<LookupResult>>();
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: (language: string, word: string) => lookupWord(language, word) }));
 
+const meaningOpened = vi.fn();
+vi.mock('../src/sound/feedback', () => ({ meaningOpened: () => meaningOpened(), holdTook: vi.fn() }));
+
 const { defineWord } = await import('../src/app/actions');
 const { definition, language } = await import('../src/app/state');
 
@@ -25,11 +28,21 @@ const missing: LookupResult = { ok: false, reason: 'not-found' };
 
 beforeEach(() => {
   lookupWord.mockReset();
+  meaningOpened.mockReset();
   definition.value = null;
   language.value = 'ko';
 });
 
 describe('defineWord', () => {
+  it('turns a page when the popup opens, not when it moves on to another word', () => {
+    lookupWord.mockResolvedValue(missing);
+    document.body.innerHTML = '<span class="hl-word" data-word="one">one</span> <span class="hl-word" data-word="two">two</span>';
+    const [one, two] = document.querySelectorAll<HTMLElement>('.hl-word');
+    defineWord(one!);
+    defineWord(two!);
+    expect(meaningOpened).toHaveBeenCalledOnce();
+  });
+
   it("looks up a compound's parts when the compound has no entry", async () => {
     lookupWord.mockImplementation(async (_language, word) =>
       word === '이웃' ? found(word, 'neighbour') : word === '사람' ? found(word, 'person') : missing,
