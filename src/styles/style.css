@@ -3096,18 +3096,18 @@ kbd,
   font-weight: 600;
   text-decoration: none;
 }
-/* The word-by-word mode's moves (word-mode.ts): Previous at the start and Next at the end of one slim row,
-   links without a box, the same under a word and under a phrase. Each is still a whole target for a finger. */
+/* The word-by-word mode's moves (word-mode.ts): Previous and Next side by side, each reaching to the middle, so that
+   either thumb finds one on a phone; the same under a word and under a phrase. */
 .hl-popup-moves {
   display: flex;
-  justify-content: space-between;
   gap: var(--space-4);
-  margin: var(--space-2) calc(-1 * var(--space-4)) calc(-1 * var(--space-2));
+  margin-top: var(--space-4);
 }
-.hl-popup-move.popup-link {
-  gap: var(--space-2);
-  font-weight: 600;
-  text-decoration: none;
+.hl-popup-move {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
 }
 
 /* === Scrollbar === */
