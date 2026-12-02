@@ -40,7 +40,7 @@ export function CorrectionSettings() {
               <span class="correction-text">{text}</span>
               <button
                 type="button"
-                class="btn-quiet"
+                class="popup-link"
                 aria-label={`Remove correction: ${text}`}
                 onClick={() => removeCorrections(lang, corrections)}
               >

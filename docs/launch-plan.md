@@ -80,6 +80,7 @@ These come first because much of the work below waits on them. Each one is a cho
 | B7 | A saved note, and the "Add a note" link itself, sit below the visible part of the popup for long entries (phone script 4.1). **Done 2026-12-01** with E6: a saved note's first lines show without scrolling | report, 2026-12-01 | 1 | Should |
 | B8 | Remove the dead `data-unknown='hide'` rules in `book-words.css` | report | 1 | Can wait |
 | B9 | **The reader chooses the accent colour** in Settings (owner, 2026-12-01), from a short list of accents, ink blue first. Each accent is checked for contrast in light, dark and sepia, and against the reader's word-level colours so that the accent never looks like a level. Built after B1 has settled where the accent appears, since B1 reduces its uses from nine meanings to a few | A3 | 3 | Must |
+| B12 | **One look across screens** (owner, 2026-12-02): an audit of every screen in light, sepia and dark found 11 breaks (https://claude.ai/artifact/V68rCkF91JRXv4aUtuAjUE). Fixed: sepia's fields and chosen option; Settings' section headings (16 px, panel titles 18) and choices always under their names; the phone toolbar's even spacing; one control height (40 px, 44 on touch); a word from the book always in the book's face; one style for small actions; Help at 14 px; sizes on the scale; fields in the app's face. The focus ring seen after closing a sheet was the screenshot run pressing keys, not touch. `design.md` updated for these (part of B2). **Done 2026-12-02** | audit | 3 | Should |
 
 ### C. Words, tone and brand
 

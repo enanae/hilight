@@ -17,8 +17,8 @@ const LINE_SPACING_OPTIONS: { value: LineSpacing; label: string }[] = [
 ];
 
 /** Tight, Normal, Loose. */
-export function LineSpacingChoice({ stacked = false }: { stacked?: boolean }) {
-  return <SegmentedChoice label="Line spacing" options={LINE_SPACING_OPTIONS} value={lineSpacing.value} onChange={(v) => (lineSpacing.value = v)} stacked={stacked} />;
+export function LineSpacingChoice() {
+  return <SegmentedChoice label="Line spacing" options={LINE_SPACING_OPTIONS} value={lineSpacing.value} onChange={(v) => (lineSpacing.value = v)} />;
 }
 
 /** Says `text` through a live region when it changes, not when first drawn. */

@@ -15,8 +15,10 @@ Dark, light and sepia, and "System", which follows the device between dark and l
 | Token | Dark | Light | Sepia |
 |---|---|---|---|
 | `--bg` | `#141416` | `#fbfaf7` | `#f4ecd8` |
-| `--surface` (bars, panels, dialogs) | `#1a1a1e` | `#ffffff` | `#f9f3e3` |
-| `--surface-raised` (popup, inputs) | `#232328` | `#f2f0eb` | `#ebe1c8` |
+| `--surface` (panels, dialogs, menus; the bars stay on `--bg`) | `#232327` | `#f3f0e9` | `#f9f3e3` |
+| `--surface-raised` (the popup, toasts, the level menu) | `#232328` | `#f2f0eb` | `#ebe1c8` |
+| `--control` (fields, secondary buttons: a step lighter than the panel in every scheme) | `#2c2c31` | `#ffffff` | `#fdf9ef` |
+| `--selected` (the chosen option; a neutral, never a level's colour) | `#34343a` | `#e8e3d8` | `#e4dbc9` |
 | `--text` | `#dedad2` | `#1f1d1a` | `#3b3126` |
 | `--text-muted` | `#9b978f` | `#6b665e` | `#6e6152` |
 | `--border` | `#2f2f35` | `#e3dfd6` | `#dccfb2` |
@@ -65,10 +67,10 @@ Interface: the device's own interface face (`system-ui`, then -apple-system, Seg
 |---|---|
 | Counts, hints, key chips | 12 / 400 / 1.4, tabular figures |
 | Body, buttons, lists | 14 / 400 or 600 / 1.45 |
-| Popup headword, inputs | 16 / 600 / 1.4 |
-| Dialog title | 18 / 600 / 1.3 |
+| Inputs, section headings (Settings, Help, the start screen) | 16 / 400 or 600 / 1.4 |
+| A word or phrase from the book (the popup's headword, a practice card, the word list) | the book's face for its language: popup 20 / 600, practice 24 / 600, list 16 / 400, each wearing its level's mark |
+| Panel and dialog title | 18 / 600 / 1.3 |
 | Start screen headline | 24 / 600 / 1.25 |
-| Section labels | 12 / 600, upper case, muted |
 
 Book text:
 
@@ -95,7 +97,9 @@ Space: 4, 8, 12, 16, 24, 32, 48 px. Corners: 4 px (chips, badges), 8 px (buttons
 
 ## Controls
 
-Four buttons: primary (accent fill, white text), secondary (raised surface, thin border), quiet (no fill or border; toolbar, menus, close, text actions in the popup), danger (secondary with danger-coloured text). On a raised surface (the popup, a toast) a secondary button keeps `--surface-raised`, lightened or darkened by the hover-tint token, with a `--border-control` border. Hover fills appear only where the pointer can hover, so a tapped button does not keep one. One segmented control for filters and review grades; in review the focused word's current grade is boxed (an inset 2 px `--border-control` line), not filled. With more than three levels the status control wraps into rows of three on a phone, and the vocabulary panel's status filters become chips that wrap. Colour choices are round swatches (radio buttons) beside an "Other colour…" button that opens the browser's picker. Switch rows in Settings: name left, switch right, state in muted text below. Touch targets 44 px.
+Four buttons: primary (accent fill, white text), secondary (raised surface, thin border), quiet (no fill or border; toolbar, menus, close, text actions in the popup), danger (secondary with danger-coloured text). On a raised surface (the popup, a toast) a secondary button keeps `--surface-raised`, lightened or darkened by the hover-tint token, with a `--border-control` border. Hover fills appear only where the pointer can hover, so a tapped button does not keep one. One segmented control for filters and review grades; in review the focused word's current grade is boxed (an inset 2 px `--border-control` line), not filled. With more than three levels the status control wraps into rows of three on a phone, and the vocabulary panel's status filters become chips that wrap. Colour choices are round swatches (radio buttons) beside an "Other colour…" button that opens the browser's picker. Switch rows in Settings: name left, switch right, state in muted text below; a set of choices always goes full width under its name. Every button, field, select and choice row is one height (`--control-h`): 40 px with a mouse, 44 px on a touch screen or under 600 px; only the bottom bar's counts are lower, with a larger hidden target. A small action that is not a button ("Add a note", "Save as a file", "Move up") is 14 px text in the text colour, underlined in `--border-control` (`.popup-link`); a link to another page inside a sentence is the accent, at the sentence's size. On a phone the toolbar's five buttons share its width equally.
+
+Type sizes: 12, 14, 16, 18 and the start screen's 24 px. Two exceptions, each in one place: 11 px for the toolbar's labels and the version number, 13 px for the level menu's cells with five or six levels.
 
 Icons are drawn for this app as inline SVG in the text's colour, 20 px, 1.75 px strokes. No emoji as icons.
 

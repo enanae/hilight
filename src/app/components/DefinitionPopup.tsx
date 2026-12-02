@@ -28,6 +28,7 @@ import { LiveRegion } from './LiveRegion';
 import { sheetSaid } from '../announce';
 import { POPUP_KIND_ID, POPUP_NAME_ID } from './popup-ids';
 import { StatusChoice } from './StatusChoice';
+import { LevelMark } from './LevelMark';
 import { limitText, PhraseBack, PhraseSheet, phraseNote } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
 import { endHandleAt } from '../../phrases/end-handles';
@@ -1320,9 +1321,12 @@ function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: s
   const shown = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   return (
     // The word is in the book's language, so a screen reader reads it with that voice.
-    // Aligned and run by the word's language (right to left for Arabic).
-    <div class="hl-popup-word" lang={language.value} dir="auto">
-      <span id={POPUP_NAME_ID}>{shown}</span>
+    // Aligned and run by the word's language (right to left for Arabic); in the book's face, wearing its level's mark,
+    // as on the page, a practice card and the word list.
+    <div class="hl-popup-word book-lang" lang={language.value} dir="auto">
+      <LevelMark level={vocabulary.level(language.value, popup.word)}>
+        <span id={POPUP_NAME_ID}>{shown}</span>
+      </LevelMark>
       {phonetic && popup.printed === undefined && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
       {popup.lookup && popup.lookup !== shown && <> ({popup.lookup})</>}
       {popup.reading && <> <span class="hl-popup-phonetic">· {popup.reading}</span></>}
