@@ -254,18 +254,23 @@ export function openBookFiles(files: ArrayLike<File>): void {
  * book's own label unless the reader chose another for this book before.
  */
 export async function openBookFile(file: File, language?: string): Promise<void> {
-  fileOpens++;
+  const mine = ++fileOpens;
+  // A file chosen while this one was still being read wins: this one is left, and the opening shown is the other's.
+  const overtaken = () => fileOpens !== mine;
   if (!file.name.toLowerCase().endsWith('.epub')) {
     showError('That file is not an epub book. Please choose a file ending in .epub.');
     return;
   }
   opening.value = { title: null, step: 'unpack', first: reader.book.value === null };
   const book = await readEpub(file);
+  if (overtaken()) return;
   if (!book) {
     opening.value = null;
     return;
   }
-  if (!(await bookHasText(book))) {
+  const hasText = await bookHasText(book);
+  if (overtaken()) return;
+  if (!hasText) {
     // The book stays closed (or the one open stays open): there is nothing here to read.
     opening.value = null;
     showError(NO_TEXT);
@@ -278,16 +283,19 @@ export async function openBookFile(file: File, language?: string): Promise<void>
   try {
     if (language) rememberLanguageOnce(book, language);
     const lang = await bookLanguage(book);
+    if (overtaken()) return;
     await switchLanguage(lang);
     // A book read before opens where it was left; a book from Project Gutenberg opens past its notice and title pages.
     const key = bookKey(book);
     const remembered = key === null ? null : rememberedPosition(key);
     const start = remembered ? null : await storyStart(book, lang);
+    if (overtaken()) return;
     at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : start ? { ...start, scrollFraction: 0 } : undefined;
     await showBook(book, at);
   } finally {
-    opening.value = null;
+    if (!overtaken()) opening.value = null;
   }
+  if (overtaken()) return;
   keepOnShelf(book, file, file.name, at);
 }
 

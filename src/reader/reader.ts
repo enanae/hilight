@@ -948,12 +948,18 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     return mounted !== null && axis().range(mounted.scroller) - axis().offset(mounted.scroller) < 1;
   }
 
+  /** Whether the page is scrolled to the start of the section, with the row of chapter buttons above the text on screen. */
+  function atSectionStart(): boolean {
+    return mounted !== null && axis().offset(mounted.scroller) < 1;
+  }
+
   /**
    * The first word on screen as the number of characters of the section's text before it, or undefined when
-   * there is none, and at the end of the section, a place kept as the end (its scroll fraction, 1) and not as a word.
+   * there is none. At the start or the end of the section, the place is kept as that edge (its scroll fraction,
+   * 0 or 1) and not as a word: a word put at the top would hide the row above the text.
    */
   function firstWordOffset(): number | undefined {
-    if (atSectionEnd()) return undefined;
+    if (atSectionStart() || atSectionEnd()) return undefined;
     const word = mounted ? firstVisibleWord() : null;
     return word && mounted ? textOffsetOf(mounted.view.content, word) : undefined;
   }
