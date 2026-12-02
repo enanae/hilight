@@ -85,11 +85,11 @@ export async function aCountOpensTheVocabularyPanelFiltered(ctx) {
   await page.click(count.x, count.y);
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel open' });
   const filter = await page.waitFor(() => {
-    const pressed = document.querySelector('#vocab-panel .vocab-lvl-btn[aria-pressed="true"]');
-    const words = [...document.querySelectorAll('#vocab-panel .vb-word-text')].map((w) => w.textContent);
+    const pressed = document.querySelector('#vocab-panel .vb-band-key[aria-pressed="true"]');
+    const words = [...document.querySelectorAll('#vocab-panel .vb-row-word')].map((w) => w.textContent);
     return pressed && words.length > 0 ? { pressed: pressed.textContent, words } : null;
   }, { message: 'the Learning filter on, with words listed' });
-  assert.match(filter.pressed, /^Learning/);
+  assert.match(filter.pressed, /learning$/);
   assert.deepEqual(filter.words, ['casa']);
 }
 
@@ -119,10 +119,11 @@ export async function theStartScreenOpensVocabularyAndPracticeWithoutABook(ctx) 
     const p = document.querySelector('#vocab-panel.open');
     if (!p) return null;
     const r = p.getBoundingClientRect();
-    return { visible: r.width > 0 && r.left < innerWidth && r.right > 0, inBook: p.querySelector('.vocab-book-cb') !== null, markKnown: p.querySelector('.vocab-mark-page-btn') !== null };
+    const scope = p.querySelector('select[aria-label="Show"]');
+    return { visible: r.width > 0 && r.left < innerWidth && r.right > 0, inBook: [...(scope?.options ?? [])].some((o) => o.value === 'book'), markKnown: p.querySelector('.vocab-mark-page-btn') !== null };
   }, { message: 'the vocabulary panel open on the start screen' });
   assert.ok(panel.visible, 'the panel is on screen');
-  assert.equal(panel.inBook, false, 'no "In this book" without a book');
+  assert.equal(panel.inBook, false, 'no "Words in this book" without a book');
   assert.equal(panel.markKnown, false, 'no Mark known without a book');
   await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the panel closed' });

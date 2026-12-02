@@ -328,25 +328,31 @@ async function main() {
         await snap('vocab-words');
       });
       await step('vocab-phrases', async () => {
-        await page.clickButton('Phrases', { within: '#vocab-panel' });
+        await page.choose('Show', 'phrases', { within: '#vocab-panel' });
         await pause(page, 300);
         await snap('vocab-phrases');
-        await page.clickButton('Words', { within: '#vocab-panel' });
+        await page.choose('Show', 'book', { within: '#vocab-panel' });
       });
-      await step('vocab-detail', async () => {
+      await step('vocab-peek', async () => {
         const row = await page.evaluate(() => {
-          const b = document.querySelector('#vocab-panel .vb-expand-btn');
+          const b = document.querySelector('#vocab-panel .vb-row-btn');
           if (!b) return null;
           b.scrollIntoView({ block: 'center' });
           return window.__e2e.rect(b);
         });
         if (!row) throw new Error('no word row');
         await pause(page, 150);
-        const fresh = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-expand-btn')));
+        const fresh = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
         await page.click(fresh.x, fresh.y);
-        await page.waitFor(() => document.querySelector('#vocab-panel .vb-word-detail:not(:has(.vb-detail-loading))'), { timeout: 30_000, message: 'detail' });
-        await snap('vocab-detail');
-        await page.click(fresh.x, fresh.y);
+        await page.waitFor(() => document.querySelector('#vocab-panel .vb-peek'), { timeout: 30_000, message: 'peek' });
+        await snap('vocab-peek');
+      });
+      await step('vocab-entry', async () => {
+        await page.clickButton('Open entry', { within: '#vocab-panel' });
+        await page.waitFor(() => document.querySelector('#vocab-panel .vb-entry'), { timeout: 30_000, message: 'entry' });
+        await pause(page, 300);
+        await snap('vocab-entry');
+        await page.clickButton('Vocabulary', { within: '#vocab-panel', partial: true });
       });
       await step('vocab-menu', async () => {
         await page.clickButton('More', { within: '#vocab-panel' });

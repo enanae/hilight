@@ -1,0 +1,166 @@
+/**
+ * A word in the vocabulary panel that wears its level's mark and answers as
+ * a word in the book does (design rule 1, story V4):
+ *
+ * - held (a finger, a pen, or the mouse button kept down) for LONG_PRESS_MS:
+ *   the strip of levels opens above it, as in the book; sliding onto a level
+ *   and lifting sets it. Lifted without choosing, the strip stays open and
+ *   takes a tap. The press that ends a hold does nothing else.
+ * - clicked with a mouse: the word moves one level along, as a click in the
+ *   book does (Ane, 2 December 2026); right-click calls `onMeaning`.
+ * - tapped with a finger: nothing of its own, so the control around it (a
+ *   row, a form, a circle) does what it does.
+ */
+import type { ComponentChildren, JSX } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
+import { nextLevel } from '../../../levels/config';
+import { LONG_PRESS_MS } from '../../../reader/gestures';
+import { holdTook } from '../../../sound/feedback';
+import type { Level } from '../../../types';
+import { vocabulary } from '../../../vocab/vocabulary';
+import { closeRing, hoverRing, levelRing, pinRing, showRing } from '../../level-ring';
+import { levelSetBy } from '../../level-source';
+import { language, levels, showError } from '../../state';
+
+/** A finger that moves further than this before the hold is scrolling, not holding. */
+const MOVE_TOLERANCE_PX = 10;
+
+interface Props {
+  /** The word whose level this is: a dictionary form or a form met in the book (vocabulary.ts follows forms to their dictionary form). */
+  word: string;
+  level: Level;
+  /** Other words that take the same level with it: the forms of a row's word grouped under it by the panel alone. */
+  alsoWords?: readonly string[];
+  /** The words' language, for the book's typeface. */
+  lang?: string;
+  class?: string;
+  /** Right-click with a mouse; the browser's own menu when absent. */
+  onMeaning?: () => void;
+  children: ComponentChildren;
+}
+
+/** What one press on the word is doing. */
+interface Press {
+  pointerId: number;
+  pointerType: string;
+  x: number;
+  y: number;
+  timer: ReturnType<typeof setTimeout>;
+  held: boolean;
+}
+
+export function PanelWord({ word, level, alsoWords = [], lang, class: className, onMeaning, children }: Props): JSX.Element {
+  const element = useRef<HTMLSpanElement>(null);
+  const press = useRef<Press | null>(null);
+  // The click that follows a hold, or a mouse click that changed the level, is not the row's.
+  const swallowClick = useRef(false);
+  // The kind of pointer of the last press: a click event does not always carry it (Safari).
+  const lastPointer = useRef('');
+
+  useEffect(() => () => cancel(), []);
+
+  function cancel(): void {
+    const current = press.current;
+    if (!current) return;
+    clearTimeout(current.timer);
+    press.current = null;
+    if (current.held && levelRing.value && !levelRing.value.pick) closeRing(null);
+  }
+
+  function openStrip(): void {
+    const span = element.current;
+    const current = press.current;
+    if (!span || !current) return;
+    current.held = true;
+    const panel = span.closest('.vocab-panel') ?? document.body;
+    const area = panel.getBoundingClientRect();
+    const box = span.getBoundingClientRect();
+    showRing(box, area, vocabulary.level(language.value, word), levels.value.length, 'horizontal');
+    holdTook();
+  }
+
+  function setLevel(index: number): void {
+    const chosen = levels.value[index]?.id;
+    if (chosen === undefined) return;
+    void store(chosen);
+  }
+
+  async function store(chosen: Level): Promise<void> {
+    levelSetBy('ring', element.current);
+    try {
+      await vocabulary.set(language.value, [word, ...alsoWords].map((w) => ({ word: w, level: chosen })));
+    } catch {
+      showError('Could not save that change. Please try again.');
+    }
+  }
+
+  const onPointerDown = (event: PointerEvent) => {
+    lastPointer.current = event.pointerType;
+    if (event.button !== 0) return;
+    cancel();
+    swallowClick.current = false;
+    press.current = { pointerId: event.pointerId, pointerType: event.pointerType, x: event.clientX, y: event.clientY, timer: setTimeout(openStrip, LONG_PRESS_MS), held: false };
+    // The finger's moves and its lift come here even when it slides off the word into the strip.
+    element.current?.setPointerCapture?.(event.pointerId);
+  };
+
+  const onPointerMove = (event: PointerEvent) => {
+    const current = press.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    if (current.held) return hoverRing(event.clientX, event.clientY);
+    if (Math.hypot(event.clientX - current.x, event.clientY - current.y) > MOVE_TOLERANCE_PX) cancel();
+  };
+
+  const onPointerUp = (event: PointerEvent) => {
+    const current = press.current;
+    if (!current || current.pointerId !== event.pointerId) return;
+    clearTimeout(current.timer);
+    press.current = null;
+    if (!current.held) return;
+    swallowClick.current = true;
+    const ring = levelRing.value;
+    const chosen = ring?.hover ?? null;
+    if (chosen === null) return pinRing(setLevel);
+    closeRing(null);
+    setLevel(chosen);
+  };
+
+  const onClick = (event: MouseEvent) => {
+    if (swallowClick.current) {
+      swallowClick.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    // A finger's tap, or Enter on the control around the word, is the control's.
+    if (lastPointer.current !== 'mouse' || event.detail === 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    void store(nextLevel(levels.value, vocabulary.level(language.value, word)));
+  };
+
+  return (
+    <span
+      ref={element}
+      class={'level-mark panel-word' + (className ? ` ${className}` : '')}
+      data-level={level}
+      lang={lang}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={cancel}
+      onClick={onClick}
+      // While the strip is held open, the finger slides into it instead of scrolling the panel.
+      onTouchMove={(event) => press.current?.held && event.preventDefault()}
+      onContextMenu={(event) => {
+        // A finger's long press brings a context menu on some phones: the hold decides there.
+        if (lastPointer.current !== 'mouse') return event.preventDefault();
+        if (!onMeaning) return;
+        event.preventDefault();
+        onMeaning();
+      }}
+    >
+      {children}
+    </span>
+  );
+}

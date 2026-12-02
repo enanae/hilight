@@ -1,14 +1,16 @@
-/** The slide-in vocabulary panel: saved words or every word of the open book with its count, grouped by dictionary form. */
+/** The slide-in vocabulary panel: a notebook of the reader's words, those of the open book or all saved, by dictionary form. */
 import { LiveRegion } from './LiveRegion';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fetchLemmas } from '../../dictionary/lookup';
 import { normalizeWord } from '../../text/tokenizer';
-import { displayLevel, nextLevel, type LevelConfig } from '../../levels/config';
+import { displayLevel, type LevelConfig } from '../../levels/config';
 import type { Book, Level, WordLevel } from '../../types';
 import { scanBookWords } from '../../vocab/book-scan';
 import { getLemmas, putLemmas } from '../../vocab/db';
 import { groupWords, type CountOrder, type WordGroup } from '../../vocab/groups';
+import { bookCoverage } from '../../vocab/coverage';
+import type { Occurrence } from '../../vocab/occurrences';
 import { sectionNoun } from '../../reader/reader';
 import { formatCount } from '../format';
 import { Icon } from './Icon';
@@ -21,9 +23,12 @@ import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '.
 import { canSuggestNames, suggestsNames } from '../names';
 import { nameSearchOf, startNameSearch } from '../name-search';
 import { language, languageName, levels, openPractice, panel, showError, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
-import { hasDefaultName, LevelMark, levelWord } from './LevelMark';
-import { WordDetail } from './vocab/WordDetail';
+import { LevelMark, levelWord } from './LevelMark';
+import { CoverageBand } from './vocab/CoverageBand';
+import { FamilyTree, useFamilies } from './vocab/FamilyTree';
+import { WordEntry } from './vocab/WordEntry';
 import { WordList } from './vocab/WordList';
+import { WordPeek } from './vocab/WordPeek';
 import { PhraseList } from './vocab/PhraseList';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { forms } from '../../phrases/forms';
@@ -32,33 +37,15 @@ import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { useSwipeDownToClose } from '../swipe-close';
 
-/** Groups rendered at first and added by each "Show more". */
+/** Rows rendered at first and added by each "Show more". */
 const PAGE = 300;
 /** The most dictionary forms looked up in one visit of the panel, and how many at a time (the dictionary refuses bursts). */
 const LEMMA_BUDGET = 30;
 const LEMMA_BATCH = 2;
+/** Below this window width the panel covers the book: "Read there" closes it to show the place. */
+const COVERS_BOOK_PX = 700;
 
 type Filter = 'all' | Level;
-
-/** The tooltips of the default levels' filters, while they keep their default names. */
-const FILTER_TITLES: Partial<Record<Level, string>> = {
-  0: 'Unknown words (only shown when “In this book” is checked)',
-  1: 'Words you are currently learning',
-  2: 'Words you already know',
-};
-
-/** The status filters: All, then one per level, in order; each a name (wearing its words' mark) over the number of words listed with it. */
-function filters(config: LevelConfig): { value: Filter; name: string; title: string }[] {
-  return [
-    { value: 'all', name: 'All', title: 'Show all words' },
-    ...config.map((level) => ({
-      value: level.id,
-      name: level.name,
-      // Placeholder text (a renamed or added level), for the writer's review.
-      title: (hasDefaultName(config, level.id) ? FILTER_TITLES[level.id] : undefined) ?? `Words at level “${level.name}”`,
-    })),
-  ];
-}
 
 /** How long "Forget all" waits for its confirmation. */
 const CONFIRM_MS = 5000;
@@ -72,7 +59,13 @@ interface Scan {
   words: Map<string, number> | null;
 }
 
-/** The slide-in vocabulary panel. Always mounted; visible while `panel.value === 'vocab'`. */
+/**
+ * The slide-in vocabulary panel, a notebook of the reader's words (stories
+ * V1 to V4): the band of how much of the book is known, whose key filters the
+ * list; the list, each row opening a peek in place; and a word's full entry,
+ * which replaces the list until Back, which finds the list as it was left.
+ * Always mounted; visible while `panel.value === 'vocab'`.
+ */
 export function VocabPanel(): JSX.Element {
   const open = panel.value === 'vocab';
   const lang = language.value;
@@ -92,10 +85,14 @@ export function VocabPanel(): JSX.Element {
   // Kept across closing and reopening: the panel stays mounted.
   const [order, setOrder] = useState<CountOrder>('frequency');
   const [limit, setLimit] = useState(PAGE);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  // The row whose peek is open, by its key; and the entries opened, the one shown last: a relative's entry opened from a family goes back to the word it was opened from.
+  const [peeked, setPeeked] = useState<string | null>(null);
+  const [entries, setEntries] = useState<readonly string[]>([]);
+  const entry = entries.at(-1) ?? null;
+  const setEntry = (word: string | null) => setEntries(word === null ? [] : [word]);
   const [lemmas, setLemmas] = useState<ReadonlyMap<string, string | null>>(new Map());
   const [scanState, setScan] = useState<Scan | null>(null);
-  // Words given a new status in the list stay listed until the list is rebuilt, so one that leaves the filter does not vanish.
+  // Words given a new level while the panel is open stay listed until the list is rebuilt, so one that leaves the filter does not vanish.
   const [pinned, setPinned] = useState<ReadonlySet<string>>(new Set());
   // "Forget all" asks first: true while its question is shown, for CONFIRM_MS.
   const [confirming, setConfirming] = useState(false);
@@ -113,7 +110,7 @@ export function VocabPanel(): JSX.Element {
   const scan =
     scanState?.book === book && scanState.language === lang && scanState.splitting === splitting ? scanState : null;
   const bookWords = scan?.words ?? null;
-  // Stays off while no book is open, whatever the checkbox last said.
+  // Stays off while no book is open, whatever the choice last said.
   const bookMode = inBook && book !== null;
 
   function startScan(target: Book): void {
@@ -130,11 +127,13 @@ export function VocabPanel(): JSX.Element {
     if (!open) return;
     setSearch('');
     setLimit(PAGE);
-    setExpanded(null);
+    setPeeked(null);
     setInBook(book !== null);
   }, [open, book, lang]);
+  // Another book or language has other words: its entry is not this one.
+  useEffect(() => setEntry(null), [book, lang]);
 
-  // Another book's or language's status filter could leave the new list looking empty. Not on mounting:
+  // Another book's or language's level filter could leave the new list looking empty. Not on mounting:
   // the panel is fetched when first opened, perhaps by a count in the bottom bar that set the filter.
   const shownFor = useRef({ book, lang });
   useEffect(() => {
@@ -142,6 +141,15 @@ export function VocabPanel(): JSX.Element {
     shownFor.current = { book, lang };
     setFilter('all');
   }, [book, lang]);
+
+  // A word given a new level while the panel is open stays listed (see pinned).
+  useEffect(() => {
+    if (!open) return;
+    return vocabulary.subscribe((change) => {
+      if (change.language !== lang || change.all || change.entries.length === 0) return;
+      setPinned((current) => new Set([...current, ...change.entries.map((e) => e.word)]));
+    });
+  }, [open, lang]);
 
   // The question goes away by itself, and when the panel closes or the language changes.
   useEffect(() => {
@@ -214,7 +222,7 @@ export function VocabPanel(): JSX.Element {
       asked.add(word);
       queue.push(word);
     };
-    const rows = () => root.querySelectorAll('.vb-item[data-word]');
+    const rows = () => root.querySelectorAll('.vb-row[data-word]');
     if (typeof IntersectionObserver === 'undefined') {
       // No way to tell what is on screen: the first rows.
       [...rows()].slice(0, LEMMA_BUDGET).forEach(want);
@@ -223,7 +231,7 @@ export function VocabPanel(): JSX.Element {
     }
     const seen = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) want(entry.target);
+        for (const item of entries) if (item.isIntersecting) want(item.target);
         void pump();
       },
       { root },
@@ -237,7 +245,7 @@ export function VocabPanel(): JSX.Element {
       }
     };
     watch();
-    // Rows added later (another filter, "Show more", a group opened) are watched too.
+    // Rows added later (another filter, "Show more") are watched too.
     const added = new MutationObserver(watch);
     added.observe(root, { childList: true, subtree: true });
     return () => {
@@ -303,47 +311,51 @@ export function VocabPanel(): JSX.Element {
   const showingPhrases = kind === 'phrases';
 
   const query = normalizeWord(search, lang);
-  // A word stored at a level the configuration does not have is listed under the level it is shown as.
-  const visible = useMemo(
-    () =>
-      words.filter(
-        (w) => (filter === 'all' || displayLevel(config, w.level) === filter || pinned.has(w.word)) && (!query || w.word.includes(query) || noteMatches(w.word)),
-      ),
-    [words, filter, query, noteQuery, pinned, config, noteVer],
-  );
-  // The number under each status filter: the words that match the search with that status, each word once
-  // however many of its forms are listed (forms share their dictionary form's level, vocabulary.ts).
-  const levelCounts = useMemo(() => {
-    const tally = new Map<Level, number>();
-    const counted = new Set<string>();
-    for (const w of words) {
-      if (query && !w.word.includes(query) && !noteMatches(w.word)) continue;
+  const counts = bookMode ? bookWords : null;
+  // Every row the search finds, at every level: the filter picks among them, and the band counts them.
+  const found = useMemo(() => {
+    const matching = words.filter((w) => !query || w.word.includes(query) || noteMatches(w.word));
+    // The forms the saved levels follow group words too, where the panel's own lemmas do not know them.
+    const known = new Map(lemmas);
+    for (const w of matching) {
       const key = vocabulary.levelWord(lang, w.word);
-      if (counted.has(key)) continue;
-      counted.add(key);
-      const shown = displayLevel(config, w.level);
-      tally.set(shown, (tally.get(shown) ?? 0) + 1);
+      if (key !== w.word && !known.get(w.word)) known.set(w.word, key);
     }
+    return groupWords(matching, known, counts ? { counts, order } : undefined);
+  }, [words, query, noteQuery, lemmas, counts, order, lang, noteVer]);
+  const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
+  // The number on each key of the band: the rows listed with that level (design rule 3).
+  const rowCounts = useMemo(() => {
+    const tally = new Map<Level, number>();
+    for (const group of found) tally.set(levelOfGroup(group), (tally.get(levelOfGroup(group)) ?? 0) + 1);
     return tally;
-  }, [words, query, noteQuery, config, lang, noteVer]);
+  }, [found, config, version]);
+  const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
+  const groups = useMemo(
+    () => (filter === 'all' ? found : found.filter((group) => levelOfGroup(group) === filter || isPinned(group))),
+    [found, filter, pinned, config, version],
+  );
+  const coverage = useMemo(() => (bookMode && bookWords ? bookCoverage(bookWords, (word) => vocabulary.level(lang, word), config) : null), [bookMode, bookWords, lang, config, version]);
   // A filter for a level that was removed falls back to All.
   useEffect(() => {
     if (filter !== 'all' && !config.some((level) => level.id === filter)) setFilter('all');
   }, [config, filter]);
-  const counts = bookMode ? bookWords : null;
-  const groups = useMemo(
-    () => {
-      // The forms the saved levels follow group words too, where the panel's own lemmas do not know them.
-      const known = new Map(lemmas);
-      for (const w of visible) {
-        const key = vocabulary.levelWord(lang, w.word);
-        if (key !== w.word && !known.get(w.word)) known.set(w.word, key);
-      }
-      return groupWords(visible, known, counts ? { counts, order } : undefined);
-    },
-    [visible, lemmas, counts, order, lang],
-  );
-  const groupCount = useMemo(() => groups.filter((g) => g.words.length > 1).length, [groups]);
+  const entryGroup = entry === null ? null : (found.find((group) => group.key === entry) ?? { key: entry, words: [{ word: entry, level: vocabulary.level(lang, entry) }] });
+  const position = book ? reader.position() : null;
+  const families = useFamilies(lang);
+  // The words the reader has met: those of the open book (by the forms they show too), and every saved word.
+  const met = useMemo(() => {
+    const seen = new Set<string>();
+    for (const word of bookWords?.keys() ?? []) {
+      seen.add(word);
+      seen.add(vocabulary.levelWord(lang, word));
+      const lemma = lemmas.get(word);
+      if (lemma) seen.add(lemma);
+    }
+    return seen;
+  }, [bookWords, lemmas, lang]);
+  const isMet = (word: string) => met.has(word) || vocabulary.level(lang, word) !== 0;
+  const groupOf = (word: string): WordGroup => found.find((group) => group.key === word) ?? { key: word, words: [{ word, level: vocabulary.level(lang, word) }] };
 
   /** Apply level changes; returns the previous levels, or [] when saving failed. */
   async function save(entries: WordLevel[]): Promise<WordLevel[]> {
@@ -361,36 +373,12 @@ export function VocabPanel(): JSX.Element {
     if (previous.length > 0) showUndo(message(previous.length), undoSet(vocabulary, lang, previous));
   }
 
-  function pin(entries: WordLevel[]): void {
-    setPinned((current) => new Set([...current, ...entries.map((w) => w.word)]));
-  }
-
-  function cycle(entry: WordLevel): void {
-    const entries = [{ word: entry.word, level: nextLevel(config, entry.level) }];
-    pin(entries);
-    void save(entries);
-  }
-
-  function markGroup(group: WordGroup, level: Level): void {
-    const entries = group.words.filter((w) => w.level !== level).map((w) => ({ word: w.word, level }));
-    if (entries.length === 0) return;
-    pin(entries);
-    const status = levelWord(config, level);
-    void setLevels(entries, (n) => `Marked ${n} ${n === 1 ? 'word' : 'words'} as ${status}`);
-  }
-
   function forget(inBookOnly: boolean): void {
     setConfirming(false);
     const saved = vocabulary.saved(lang).filter((w) => !inBookOnly || bookWords?.has(w.word));
     const entries = saved.map((w) => ({ word: w.word, level: 0 as const }));
-    setLevels(entries, (n) => `Set ${formatCount(n)} ${n === 1 ? 'word' : 'words'}${inBookOnly ? ' in this book' : ''} back to unknown`);
-  }
-
-  function rememberLemma(word: string, lemma: string | null): void {
-    if (lemmas.get(word) === lemma && lemmas.has(word)) return;
-    setLemmas((current) => new Map(current).set(word, lemma));
-    putLemmas(lang, new Map([[word, lemma]])).catch(() => {});
-    if (lemma) forms.learn(lang, word, lemma);
+    // Forgotten words leave the list: they are not kept listed as words changed while it is open.
+    void setLevels(entries, (n) => `Set ${formatCount(n)} ${n === 1 ? 'word' : 'words'}${inBookOnly ? ' in this book' : ''} back to unknown`).then(() => setPinned(new Set()));
   }
 
   const exportWords = downloadBackup;
@@ -402,56 +390,71 @@ export function VocabPanel(): JSX.Element {
     input.value = '';
   }
 
-  /** Change a filter and go back to the first page. */
+  /** Change what is listed and go back to the first page. */
   function refilter(change: () => void): void {
     change();
     setLimit(PAGE);
     setPinned(new Set());
   }
 
+  /** "Read there": the book at that sentence, the panel closed where it covers the book. */
+  function readThere(occurrence: Occurrence): void {
+    if (window.innerWidth < COVERS_BOOK_PX) panel.value = null;
+    void reader.revealWord({ sectionIndex: occurrence.sectionIndex, word: occurrence.word, nth: occurrence.nth });
+  }
+
   let status = '';
   if (!book) status = 'No book open';
   else if (scan && !scan.words) status = scan.progress > 0 ? `Scanning ${Math.round(scan.progress * 100)}%` : 'Scanning book…';
-  else if (scan?.words) {
-    const n = scan.words.size;
-    status = n > 0 ? `${formatCount(n)} unique ${n === 1 ? 'word' : 'words'}` : 'No words found';
-  }
 
   return (
     <div
       ref={panelElement}
       id="vocab-panel"
-      class={'vocab-panel' + (open ? ' open' : '')}
+      class={'vocab-panel' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '')}
       inert={!open}
       role="region"
       aria-labelledby="vocab-panel-title"
     >
       <div class="vocab-header">
-        <h2 id="vocab-panel-title" class="panel-title">Vocabulary</h2>
+        {entryGroup ? (
+          <button type="button" class="vb-back" onClick={() => setEntries(entries.slice(0, -1))}>
+            <Icon name="chevron-left" size={20} />
+            <span id="vocab-panel-title">{entries.length > 1 ? <span lang={lang}>{entries.at(-2)}</span> : 'Vocabulary'}</span>
+          </button>
+        ) : (
+          <h2 id="vocab-panel-title" class="panel-title">
+            Vocabulary
+          </h2>
+        )}
         <div class="vocab-header-actions">
           {/* At the top, where it is seen without scrolling the list. Placeholder text, for the writer's review (story 22.1). */}
-          <button type="button" class="btn-secondary vocab-practice-btn" title="Practise your saved words with cards (L)" aria-keyshortcuts="L" onClick={openPractice}>
-            <Icon name="practice" size={18} />
-            Practice
-          </button>
-          <VocabMenu
-            open={menuOpen}
-            onOpen={setMenuOpen}
-            confirming={confirming}
-            saved={vocabulary.saved(lang).length}
-            inBookDisabled={!bookWords || bookWords.size === 0}
-            onBackUp={() => void exportWords()}
-            onImport={() => importInput.current?.click()}
-            markKnownNoun={book ? noun : null}
-            onMarkKnown={() => markChapterKnown()}
-            onForgetInBook={() => forget(true)}
-            onAsk={() => setConfirming(true)}
-            onForgetAll={() => {
-              setMenuOpen(false);
-              forget(false);
-            }}
-            onCancel={() => setConfirming(false)}
-          />
+          {!entryGroup && (
+            <button type="button" class="btn-secondary vocab-practice-btn" title="Practise your saved words with cards (L)" aria-keyshortcuts="L" onClick={openPractice}>
+              <Icon name="practice" size={18} />
+              Practice
+            </button>
+          )}
+          {!entryGroup && (
+            <VocabMenu
+              open={menuOpen}
+              onOpen={setMenuOpen}
+              confirming={confirming}
+              saved={vocabulary.saved(lang).length}
+              inBookDisabled={!bookWords || bookWords.size === 0}
+              onBackUp={() => void exportWords()}
+              onImport={() => importInput.current?.click()}
+              markKnownNoun={book ? noun : null}
+              onMarkKnown={() => markChapterKnown()}
+              onForgetInBook={() => forget(true)}
+              onAsk={() => setConfirming(true)}
+              onForgetAll={() => {
+                setMenuOpen(false);
+                forget(false);
+              }}
+              onCancel={() => setConfirming(false)}
+            />
+          )}
           <button type="button" class="toolbar-btn vocab-close-btn" aria-label="Close vocabulary" onClick={() => (panel.value = null)}>
             <Icon name="close" />
           </button>
@@ -466,150 +469,173 @@ export function VocabPanel(): JSX.Element {
           onChange={(e) => importWords(e.currentTarget)}
         />
       </div>
-      {/* Search and the status filters stay at the top while the rest scrolls under them. */}
-      <div class={'vocab-scroll' + (scrolled ? ' scrolled' : '')} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}>
-      <div class="vocab-filters">
-        {/* Placeholder text, for the writer. */}
-        <div class="segmented vocab-level-btns vocab-kind" role="group" aria-label="Show">
-          {(['words', 'phrases'] as const).map((k) => (
-            <button
-              type="button"
-              key={k}
-              class={'vocab-kind-btn' + (kind === k ? ' active' : '')}
-              aria-pressed={kind === k}
-              onClick={() => refilter(() => setKind(k))}
-            >
-              {k === 'words' ? 'Words' : 'Phrases'}
-            </button>
-          ))}
+      {entryGroup && (
+        <div key={entryGroup.key} class="vocab-entry-scroll">
+          <WordEntry
+            group={entryGroup}
+            language={lang}
+            book={book}
+            splitting={splitting}
+            position={position}
+            note={notes.get(lang, entryGroup.key)}
+            onReadThere={readThere}
+            family={
+              families && (
+                <FamilyTree
+                  data={families}
+                  word={entryGroup.key}
+                  language={lang}
+                  book={book}
+                  splitting={splitting}
+                  position={position}
+                  isMet={isMet}
+                  groupOf={groupOf}
+                  onOpenEntry={(word) => setEntries([...entries, word])}
+                />
+              )
+            }
+          />
         </div>
-        <input
-          type="search"
-          class="vocab-search input-full"
-          placeholder={showingPhrases ? 'Search phrases…' : 'Search words…'}
-          aria-label={showingPhrases ? 'Search phrases' : 'Search words'}
-          value={search}
-          onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
-        />
-        {/* With more than three levels the filters do not fit one row of a phone's panel: they wrap as chips (vocab-panel.css). */}
-        <div class={config.length > 3 ? 'vocab-level-btns vocab-level-chips' : 'segmented vocab-level-btns'} role="group" aria-label="Filter by level">
-          {filters(config).map((f) => (
-            <button
-              type="button"
-              key={f.value}
-              class={'vocab-lvl-btn' + (filter === f.value ? ' active' : '')}
-              title={f.title}
-              aria-pressed={filter === f.value}
-              onClick={() => refilter(() => setFilter(f.value))}
-            >
-              {f.value === 'all' ? (
-                <span class="vocab-lvl-name">{f.name}</span>
-              ) : (
-                <>
-                  <LevelMark level={f.value} class="vocab-lvl-name">
-                    {f.name}
-                  </LevelMark>{' '}
-                  <span class="vocab-lvl-count">{formatCount((showingPhrases ? phraseLevelCounts : levelCounts).get(f.value) ?? 0)}</span>
-                </>
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-      {/* Without a book (opened from the start screen) the row would only say so: it is left out. */}
-      {book && !showingPhrases && (
-      <div class="vocab-book-row">
-          <label class="vocab-book-toggle">
-            <input
-              type="checkbox"
-              class="switch vocab-book-cb"
-              disabled={!book}
-              checked={bookMode}
-              onChange={(e) => {
-                const checked = e.currentTarget.checked;
-                refilter(() => setInBook(checked));
-                if (checked && book && !scan) startScan(book);
-              }}
-            />
-            <span class="vocab-book-label">In this book</span>
-          </label>
-          {bookMode && (
-            <select
-              class="vocab-order"
-              aria-label="Order"
-              value={order}
-              onChange={(e) => {
-                const value = e.currentTarget.value === 'alphabetical' ? 'alphabetical' : 'frequency';
-                refilter(() => setOrder(value));
-              }}
-            >
-              <option value="frequency">Most frequent</option>
-              <option value="alphabetical">A to Z</option>
-            </select>
-          )}
-          <span class="vocab-scan-status" title="Total unique words in this book">
-            {status}
-          </span>
-      </div>
       )}
-      {/* A right-to-left book's words run and align right, their counts on the left. */}
-      <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
-        {showingPhrases ? (
-          visiblePhrases.length === 0 ? (
-            <div class="vb-empty">{phraseEmpty(savedPhrases.length, filter, phraseQuery)}</div>
+      {/* Kept while an entry is shown, so that Back finds the list scrolled where it was, with its peek open. */}
+      <div class={'vocab-scroll' + (scrolled ? ' scrolled' : '')} hidden={entryGroup !== null} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}>
+        <div class="vocab-filters">
+          {!showingPhrases && (
+            <CoverageBand config={config} coverage={coverage} rows={rowCounts} filter={filter} onFilter={(value) => refilter(() => setFilter(value))} />
+          )}
+          {showingPhrases && (
+            <PhraseFilters config={config} counts={phraseLevelCounts} filter={filter} onFilter={(value) => refilter(() => setFilter(value))} />
+          )}
+          <input
+            type="search"
+            class="vocab-search input-full"
+            placeholder={showingPhrases ? 'Search your phrases' : 'Search your words'}
+            aria-label={showingPhrases ? 'Search phrases' : 'Search words'}
+            value={search}
+            onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
+          />
+          <div class="vocab-book-row">
+            {/* Placeholder text, for the writer. */}
+            <select
+              class="vocab-scope"
+              aria-label="Show"
+              value={showingPhrases ? 'phrases' : bookMode ? 'book' : 'saved'}
+              onChange={(e) => {
+                const value = e.currentTarget.value;
+                refilter(() => {
+                  setKind(value === 'phrases' ? 'phrases' : 'words');
+                  setInBook(value === 'book');
+                });
+                if (value === 'book' && book && !scan) startScan(book);
+              }}
+            >
+              {book && <option value="book">Words in this book</option>}
+              <option value="saved">All my words</option>
+              <option value="phrases">My phrases</option>
+            </select>
+            {status && <span class="vocab-scan-status">{status}</span>}
+            {bookMode && (
+              <select
+                class="vocab-order"
+                aria-label="Order"
+                value={order}
+                onChange={(e) => {
+                  const value = e.currentTarget.value === 'alphabetical' ? 'alphabetical' : 'frequency';
+                  refilter(() => setOrder(value));
+                }}
+              >
+                <option value="frequency">Most frequent</option>
+                <option value="alphabetical">A to Z</option>
+              </select>
+            )}
+          </div>
+        </div>
+        {/* A right-to-left book's words run and align right. */}
+        <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
+          {showingPhrases ? (
+            visiblePhrases.length === 0 ? (
+              <div class="vb-empty">{phraseEmpty(savedPhrases.length, filter, phraseQuery)}</div>
+            ) : (
+              <PhraseList phrases={visiblePhrases} language={lang} onOpen={openSavedPhrase} />
+            )
+          ) : groups.length === 0 ? (
+            <div class="vb-empty">{emptyMessage(bookMode, scan, words.length, filter, query, book !== null)}</div>
           ) : (
-            <PhraseList phrases={visiblePhrases} language={lang} onOpen={openSavedPhrase} />
-          )
-        ) : visible.length === 0 ? (
-          <div class="vb-empty">{emptyMessage(bookMode, scan, words.length, filter, query, book !== null)}</div>
-        ) : (
-          <>
-            <WordList
-              groups={groups.slice(0, limit)}
-              language={lang}
-              counts={counts}
-              expanded={expanded}
-              onExpand={(word) => setExpanded(expanded === word ? null : word)}
-              onCycle={cycle}
-              onMark={markGroup}
-              hasNote={(word) => notes.get(lang, word) !== null}
-              detail={(word) => (
-                <WordDetail language={lang} word={word} book={book} hasLemma={lemmas.has(word)} onLemma={rememberLemma} note={notes.get(lang, word)} />
+            <>
+              <WordList
+                groups={groups.slice(0, limit)}
+                language={lang}
+                levelOf={levelOfGroup}
+                open={peeked}
+                onToggle={(key) => setPeeked(peeked === key ? null : key)}
+                hasNote={(word) => notes.get(lang, word) !== null}
+                peek={(group) => (
+                  <WordPeek
+                    group={group}
+                    language={lang}
+                    book={book}
+                    splitting={splitting}
+                    position={position}
+                    onOpenEntry={() => setEntry(group.key)}
+                    onReadThere={readThere}
+                  />
+                )}
+              />
+              {groups.length > limit && (
+                <button type="button" class="vb-show-more" onClick={() => setLimit(limit + PAGE)}>
+                  Show more ({formatCount(groups.length - limit)} remaining)
+                </button>
               )}
-            />
-            {groups.length > limit && (
-              <button type="button" class="vb-show-more" onClick={() => setLimit(limit + PAGE)}>
-                Show more ({formatCount(groups.length - limit)} remaining)
+            </>
+          )}
+        </div>
+        {!showingPhrases && (names.length > 0 || findNames) && (
+          <div class="vocab-names-row">
+            {names.length > 0 && (
+              <button type="button" class="vb-show-more vocab-names-btn" title="See or undo names in Settings → Word corrections" onClick={openCorrectionSettings}>
+                {formatCount(names.length)} {names.length === 1 ? 'name' : 'names'} set aside
               </button>
             )}
-          </>
+            {findNames && book && <FindNames book={book} lang={lang} />}
+          </div>
         )}
       </div>
-      </div>
-      {!showingPhrases && (names.length > 0 || findNames) && (
-        <div class="vocab-names-row">
-          {names.length > 0 && (
-            <button type="button" class="vb-show-more vocab-names-btn" title="See or undo names in Settings → Word corrections" onClick={openCorrectionSettings}>
-              {formatCount(names.length)} {names.length === 1 ? 'name' : 'names'} set aside
-            </button>
-          )}
-          {findNames && book && <FindNames book={book} lang={lang} />}
-        </div>
-      )}
-      {/* The summary; Practice is in the header, Mark known, Back up, Import and Forget in its More menu. */}
+      {/* Within a thumb's reach on a touch screen (vocab-panel.css shows it there only; fix story S14). */}
       <div class="vocab-actions">
-        <div class="vocab-summary" title="Words matching your current filters">
-          {showingPhrases
-            ? visiblePhrases.length > 0 && `Showing ${formatCount(visiblePhrases.length)} phrase${visiblePhrases.length === 1 ? '' : 's'}`
-            : visible.length > 0 &&
-            `Showing ${formatCount(visible.length)} word${visible.length === 1 ? '' : 's'}` +
-              (groupCount > 0 ? ` · ${formatCount(groupCount)} group${groupCount === 1 ? '' : 's'}` : '')}
-        </div>
-        {/* Within a thumb's reach on a phone (sizes.css shows it there only; fix story S14). */}
         <button type="button" class="btn-secondary vocab-close-bottom" onClick={() => (panel.value = null)}>
           Close
         </button>
       </div>
+    </div>
+  );
+}
+
+/**
+ * A row's level: its dictionary form's. A form the panel grouped under a dictionary form the saved levels do not
+ * follow (yet) has a level of its own: the row then takes the first form's with a level.
+ */
+function groupLevel(language: string, group: WordGroup): Level {
+  const own = vocabulary.level(language, group.key);
+  if (own !== 0 || group.words.some((w) => w.word === group.key)) return own;
+  return group.words.find((w) => w.level !== 0)?.level ?? 0;
+}
+
+/** The level filters of the phrase list: All, then each level with the number of phrases it lists. */
+function PhraseFilters({ config, counts, filter, onFilter }: { config: LevelConfig; counts: ReadonlyMap<Level, number>; filter: Filter; onFilter: (filter: Filter) => void }): JSX.Element {
+  return (
+    <div class="vb-band-keys" role="group" aria-label="Show phrases at level">
+      {[...config].reverse().map((level) => (
+        <button
+          key={level.id}
+          type="button"
+          class="vb-band-key"
+          aria-pressed={filter === level.id}
+          data-dim={filter === 'all' || filter === level.id ? undefined : ''}
+          onClick={() => onFilter(filter === level.id ? 'all' : level.id)}
+        >
+          <span class="vb-band-count">{formatCount(counts.get(level.id) ?? 0)}</span> <LevelMark level={level.id}>{levelWord(config, level.id)}</LevelMark>
+        </button>
+      ))}
     </div>
   );
 }
@@ -857,7 +883,7 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
       <>
         No readable words were found in this book.
         <br />
-        Uncheck “In this book” above to see all your saved words.
+        Choose “All my words” above to see all your saved words.
       </>
     );
   }
@@ -871,9 +897,9 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
     );
   }
   if (filter === 0 && !inBook) {
-    // Without a book there is no "In this book" to check. Placeholder text, for the writer's review.
+    // Without a book there are no "Words in this book" to choose. Placeholder text, for the writer's review.
     return hasBook
-      ? 'Unknown words are not saved in your vocabulary list. Check “In this book” above to browse unknown words from this book.'
+      ? 'Unknown words are not saved in your vocabulary list. Choose “Words in this book” above to browse unknown words from this book.'
       : 'Unknown words are not saved in your vocabulary list. Open a book to browse its unknown words.';
   }
   if (query) return `No words matching “${query}” in this filter.`;

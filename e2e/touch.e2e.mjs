@@ -65,7 +65,7 @@ export async function touchTargetsAreAtLeast44At375(ctx) {
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.toc-panel.open'), { message: 'Contents closed' });
 
-  // The vocabulary panel's search field and sort control (shown while "In this book" is on, as it is with a book open).
+  // The vocabulary panel's search field and sort control (shown while the book's words are listed, as they are with a book open).
   await page.clickButton('Vocab', { within: '.reader-toolbar' });
   await page.waitFor(() => document.querySelector('.vocab-panel.open .vocab-search'), { message: 'the vocabulary panel' });
   await page.waitFor(() => document.querySelector('.vocab-panel .vocab-order'), { message: 'the sort control' });

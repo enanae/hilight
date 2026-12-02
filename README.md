@@ -130,6 +130,7 @@ Credits and licences:
 - mecab-ko-dic, the Korean dictionary (Apache 2.0)
 - [CC-CEDICT](https://cc-cedict.org/), the Chinese dictionary (MDBG, CC BY-SA 4.0)
 - Definitions come from Wiktionary (CC BY-SA)
+- Word families (the tree in a word's entry, Spanish, Korean and Norwegian) are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0, and for Norwegian compounds also from Bokmålsordboka's open data (Språkrådet and the University of Bergen, ord.uib.no); see `public/families/NOTICE.txt` and `tools/build-families.mjs`
 
 ## Sentence translation
 

@@ -27,6 +27,7 @@ vi.mock('../src/app/actions', async () => {
       counts: signal({ 0: 12, 1: 3, 2: 40 }),
       partLabel: signal('Capítulo uno'),
       rtl: signal(false),
+      position: () => null,
       mount: vi.fn(() => () => {}),
       firstStop: vi.fn(() => null),
     },
@@ -153,11 +154,11 @@ describe('the bottom bar', () => {
     render(<App />);
     await act(() => void fireEvent.click(screen.getByRole('button', { name: /^40 different known words in this/ })));
     const pressed = await vi.waitFor(() => {
-      const found = document.querySelector('#vocab-panel .vocab-lvl-btn[aria-pressed="true"]');
+      const found = document.querySelector('#vocab-panel .vb-band-key[aria-pressed="true"]');
       if (!found) throw new Error('no filter pressed yet');
       return found;
     });
-    expect(pressed.textContent).toMatch(/^Known/);
+    expect(pressed.textContent).toMatch(/known$/);
   });
 });
 

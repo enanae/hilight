@@ -97,32 +97,169 @@
   }
 }
 
-/* The status filters: one segmented control (.segmented), each segment a
-   name over its count. */
-.vocab-level-btns {
+
+.vocab-book-row {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: 0 var(--space-6) var(--space-4);
+  border-bottom: 1px solid var(--border);
 }
 
-.vocab-level-btns > .vocab-lvl-btn {
+/* The order: a quiet text button with a caret, which opens the device's own list of choices. */
+.vocab-order {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: var(--control-h);
+  padding: 0 1.25em 0 var(--space-2);
+  border: none;
+  border-radius: var(--radius);
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right var(--space-2) center / 0.625em;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .vocab-order:hover {
+    background-color: var(--surface-hover);
+    color: var(--text);
+  }
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .vocab-order {
+    min-height: var(--target-min);
+  }
+}
+
+/* Information, not a link: muted, and wrapping under the checkbox when the row is too narrow, never cut short. */
+.vocab-scan-status {
   min-width: 0;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-1);
-}
-
-.vocab-lvl-count {
   font-size: var(--text-sm);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
 }
 
-/* On the selected fill of the filter in use: the text colour. */
-.vocab-lvl-btn.active .vocab-lvl-count {
-  color: inherit;
+.vocab-order {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
-/* More than three levels: chips that wrap, each a name and its count on one
-   line, the one in use filled as a segment is. */
+.vocab-list {
+  padding: var(--space-2) 0;
+}
+
+/* In the More menu: Forget in book and Forget all under a line, or the question in their place. */
+.vocab-forget {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.vocab-forget-question {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.vocab-forget-answers {
+  display: flex;
+  gap: var(--space-3);
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+.vocab-forget-answers > button {
+  flex: 1;
+  padding: 0 var(--space-4);
+}
+
+/* Empty state */
+.vb-empty {
+  padding: 2rem var(--space-7);
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+  line-height: 1.6;
+}
+
+.vb-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The status by name, in its words' mark: a line, a tint, nothing. */
+.vb-badge {
+  display: inline-block;
+  min-width: 3.75rem;
+  padding: 0 var(--space-1);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.vb-badge[data-level] {
+  color: var(--level-text);
+}
+
+/* A row's status: the word's own mark shows it, so this is the control that changes it, as plain muted text. */
+.vb-badge-quiet {
+  box-sizing: border-box;
+  min-width: 3.875rem;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  text-align: end;
+}
+
+/* Centred under the list. */
+.vb-show-more {
+  display: flex;
+  width: fit-content;
+  margin: var(--space-4) auto;
+}
+
+/* The panel's width wins over style.css, which loads first. */
+@media (max-width: 600px) {
+  .vocab-panel {
+    width: 100%;
+  }
+}
+
+/* A finger needs 44 px: the status badge's button, the group buttons and the filters. */
+@media (pointer: coarse) {
+  .vocab-more-btn {
+    min-width: var(--target-min);
+  }
+}
+
+/* A word or phrase with a note (NoteField.tsx): a small icon on its row, the note in the word's detail and under a phrase's translation. */
+.vb-note-mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: var(--space-3);
+  color: var(--text-muted);
+}
+.vb-phrase-head .vb-note-mark {
+  margin-inline-start: auto;
+}
+.vb-note-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+/* Level chips: the practice start screen's levels (PracticeView.tsx), each a name and its count on one line,
+   wrapping; the one in use filled as a segment is. */
 .vocab-level-chips {
   display: flex;
   flex-wrap: wrap;
@@ -171,520 +308,754 @@
   }
 }
 
-.vocab-book-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  padding: 0 var(--space-6) var(--space-4);
-  border-bottom: 1px solid var(--border);
-}
-
-/* A drawn switch (.switch, style.css) and its name. */
-.vocab-book-toggle {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  min-height: 2.5rem;
-  font-size: var(--text-base);
-  color: var(--text);
-  cursor: pointer;
-}
-
-.vocab-book-toggle:has(input:disabled) {
-  opacity: 0.5;
-  cursor: default;
-}
-
-/* The order: a quiet text button with a caret, which opens the device's own list of choices. */
-.vocab-order {
-  appearance: none;
-  -webkit-appearance: none;
-  min-height: var(--control-h);
-  padding: 0 1.25em 0 var(--space-2);
-  border: none;
-  border-radius: var(--radius);
-  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right var(--space-2) center / 0.625em;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: var(--text-sm);
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .vocab-order:hover {
-    background-color: var(--surface-hover);
-    color: var(--text);
-  }
-}
-
-@media (pointer: coarse), (max-width: 600px) {
-  .vocab-book-toggle,
-  .vocab-order {
-    min-height: var(--target-min);
-  }
-}
-
-/* Information, not a link: muted, and wrapping under the checkbox when the row is too narrow, never cut short. */
-.vocab-scan-status {
-  min-width: 0;
+.vocab-lvl-count {
   font-size: var(--text-sm);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
+}
+
+/* On the selected fill of the filter in use: the text colour. */
+.vocab-lvl-btn.active .vocab-lvl-count {
+  color: inherit;
+}
+
+/* ===== The word notebook (stories V1 to V4) =====
+   Book words in the book's face, the interface in the system face; sizes from the scale (12, 14, 16, 18 px) and the
+   headword's 20 and 28 px; touch targets 44 px. */
+
+/* --- The band: how much of the book is known, and its key, which filters the list --- */
+.vb-band-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin: 0;
+}
+.vb-band-line b {
+  font: 600 1.75rem/1 var(--font-book);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.vb-band-line span {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.vb-band-bar {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin-top: var(--space-5);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.vb-band-bar i {
+  display: block;
+  flex: 1 1 0;
+  min-width: 2px;
+  background: var(--level-text);
+}
+.vb-band-bar i.off {
+  opacity: 0.25;
+}
+/* 95% and 98% known: where reading gets comfortable. A notch in the panel's colour across the band. */
+.vb-band-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--surface);
+}
+.vb-band-keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  margin-top: var(--space-2);
+}
+.vb-band-key {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lg);
+  line-height: var(--target-min);
+  cursor: pointer;
+}
+.vb-band-key .level-mark {
+  font-family: var(--font-book);
+}
+.vb-band-key[aria-pressed='true'] {
+  background: var(--selected);
+  font-weight: 600;
+}
+.vb-band-key[data-dim] {
+  opacity: 0.45;
+}
+.vb-band-count {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.vb-band-key[aria-pressed='true'] .vb-band-count {
+  color: var(--text);
+}
+@media (hover: hover) {
+  .vb-band-key:hover {
+    background-color: var(--surface-hover);
+  }
+}
+
+/* Scope and order under the search: quiet selects with a caret (as .vocab-order). */
+.vocab-scope {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: var(--target-min);
+  padding: 0 1.25em 0 0;
+  border: none;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right var(--space-2) center / 0.625em;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  cursor: pointer;
+}
+.vocab-filters .vocab-book-row {
+  padding: 0;
+  border-bottom: 0;
+  justify-content: space-between;
+}
+.vocab-filters .vocab-order {
+  color: var(--text);
+  font-size: var(--text-base);
+}
+
+/* --- Rows --- */
+.vb-row {
+  border-bottom: 1px solid var(--border);
+}
+.vb-row-btn {
+  display: block;
+  width: 100%;
+  padding: var(--space-5) var(--space-6);
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .vb-row-btn:hover {
+    background: var(--surface-hover-faint);
+  }
+}
+.vb-row.open {
+  background: var(--bg);
+}
+.vb-row-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-5);
+}
+.vb-row-word {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(1.25rem * var(--book-lang-scale, 1));
+  line-height: 1.3;
+}
+.vb-row-gloss {
   margin-inline-start: auto;
-}
-
-.vocab-book-toggle,
-.vocab-order {
-  flex-shrink: 0;
+  min-width: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vb-row-forms {
+  display: block;
+  margin-top: var(--space-2);
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-lg);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vb-quiet {
+  color: var(--text-muted);
 }
 
-.vocab-list {
-  padding: var(--space-2) 0;
+/* A word that answers as in the book (PanelWord.tsx): a hold is not a text selection or the phone's own menu. */
+.panel-word {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-/* The footer: the summary and "Mark unknown words…", on one row where both fit, else the summary above. */
-.vocab-actions {
+/* --- The peek --- */
+.vb-peek {
+  padding: 0 var(--space-6) var(--space-6);
+}
+/* Five lines high whatever the sentence, so that the arrows below never move (design rule 2). */
+.vb-peek-sentence {
+  height: calc(5 * 1.5em);
+  margin: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(var(--text-lg) * var(--book-lang-scale, 1));
+  line-height: 1.5;
+}
+.vb-peek-sentence .vb-quiet,
+.vb-quiet {
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+}
+.vb-met {
+  font-weight: 600;
+}
+.vb-peek-where {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.vb-link {
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: var(--text-base);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.vb-step {
+  display: grid;
+  grid-template-columns: var(--target-min) 1fr var(--target-min);
+  gap: var(--space-4);
+  align-items: center;
+}
+.vb-step-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--target-min);
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  cursor: pointer;
+}
+.vb-step-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.vb-peek-forms {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-4);
-  padding: var(--space-3) var(--space-5) var(--space-4);
+  margin-top: var(--space-5);
+}
+.vb-label {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.vb-form {
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .vb-form:hover {
+    background: var(--surface-hover);
+  }
+}
+.vb-open-entry {
+  width: 100%;
+  min-height: var(--target-min);
+  margin-top: var(--space-5);
+}
+.vb-hint {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* --- The track of a word's sentences in the book (BookTrack.tsx) --- */
+.vb-track {
+  min-width: 0;
+}
+.vb-track-line {
+  position: relative;
+  height: 32px;
+  cursor: pointer;
+}
+.vb-track-line::before,
+.vb-track-read {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 3px;
+}
+.vb-track-line::before {
+  right: 0;
+  background: var(--border);
+}
+.vb-track-read {
+  background: color-mix(in srgb, var(--text-muted) 45%, var(--border));
+}
+.vb-track-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.vb-track-dot.current {
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  background: var(--surface);
+  border: 2.5px solid var(--text);
+  box-sizing: border-box;
+  z-index: 1;
+}
+.vb-track-axis {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  height: 1.5em;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+/* "you are here", under a small triangle pointing at the place. */
+.vb-track-here {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--link);
+  white-space: nowrap;
+}
+/* Near an end, the words run inward from the triangle instead of round it, so that they stay inside the track. */
+.vb-track-here[data-edge='start'] {
+  transform: translateX(-6px);
+}
+.vb-track-here[data-edge='end'] {
+  transform: translateX(calc(-100% + 6px));
+}
+.vb-track-here[data-edge='start']::before {
+  left: 6px;
+}
+.vb-track-here[data-edge='end']::before {
+  left: calc(100% - 6px);
+}
+.vb-track-here::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  margin-left: -4px;
+  border: 4px solid transparent;
+  border-top: 0;
+  border-bottom: 5px solid var(--link);
+}
+
+/* --- The entry --- */
+.vocab-entry-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.vb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  padding: 0;
+  margin-inline-start: calc(-1 * var(--space-2));
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+.vb-entry {
+  padding: var(--space-6) var(--space-6) var(--space-8);
+}
+.vb-entry-word {
+  margin: 0;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(1.75rem * var(--book-lang-scale, 1));
+  font-weight: 600;
+  line-height: 1.2;
+}
+.vb-entry-meaning {
+  margin: var(--space-2) 0 var(--space-6);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.vb-refetch {
+  margin-inline-start: var(--space-2);
+  min-height: 0;
+}
+.vb-entry-note {
+  margin: var(--space-6) 0 0;
+  padding-inline-start: var(--space-5);
+  border-inline-start: 2px solid var(--border);
+  font: italic var(--text-lg) / 1.45 var(--font-book);
+  white-space: pre-wrap;
+}
+.vb-entry-section {
+  margin-top: var(--space-8);
+}
+.vb-entry-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.vb-entry-count {
+  font-size: var(--text-base);
+  font-weight: 400;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.vb-forms-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-lg);
+  line-height: 1.8;
+}
+/* Room round each form, so that no mark is cut at its edge. */
+.vb-forms-list li {
+  padding: 0 2px;
+}
+.vb-forms-unmet {
+  color: var(--text-muted);
+}
+.vb-sentences {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.vb-sentence-card {
+  padding: var(--space-5) 0;
   border-top: 1px solid var(--border);
-  flex-shrink: 0;
+}
+.vb-sentence-card.current {
+  background: linear-gradient(to right, var(--accent-tint), transparent);
+}
+.vb-sentence-text {
+  margin: 0;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(var(--text-lg) * var(--book-lang-scale, 1));
+  line-height: 1.5;
+}
+.vb-sentence-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.vb-sentence-meta .vb-link {
+  margin-inline-start: auto;
+}
+
+/* --- The word's family (FamilyTree.tsx, story V5) --- */
+/* The tree keeps one size whatever the family, scaled down as a whole where the panel is narrower. */
+.vb-tree-frame {
+  position: relative;
+  overflow: hidden;
+}
+.vb-tree {
+  position: relative;
+  margin: 0 auto;
+  transform-origin: top left;
+}
+.vb-tree-lines {
+  position: absolute;
+  inset: 0;
+}
+.vb-tree-lines line {
+  stroke: var(--border-control);
+  stroke-width: 1;
+}
+.vb-tree-relatives {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vb-node {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 0;
+  border: 1.2px solid var(--text);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.vb-node-centre {
+  border-width: 2px;
+}
+.vb-node-unmet,
+.vb-node-more {
+  border-style: dashed;
+  border-color: var(--border-control);
+  color: var(--text-muted);
+}
+.vb-node[aria-pressed='true'] {
+  border: 2px solid var(--accent);
+}
+.vb-node-word {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(15px * var(--book-lang-scale, 1));
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.vb-node-word.long {
+  font-size: calc(12.5px * var(--book-lang-scale, 1));
+}
+.vb-node-centre .vb-node-word {
+  font-size: calc(18px * var(--book-lang-scale, 1));
+}
+.vb-node-centre .vb-node-word.long {
+  font-size: calc(14px * var(--book-lang-scale, 1));
+}
+.vb-node-more .vb-node-word {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+}
+/* The part the family shares in bold; the rest of the word lighter. */
+.vb-family .vb-rest {
+  color: var(--text-muted);
+}
+.vb-family b {
+  font-weight: 700;
+}
+.vb-node-gloss,
+.vb-node-hanja {
+  max-width: 66px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.vb-node-hanja b {
+  color: var(--text);
+}
+/* A relative not met, with no level of its own: no mark until it gets one. */
+.panel-word.vb-unmarked {
+  text-decoration: none;
+  background: none;
+  color: inherit;
+}
+.vb-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+/* Always there, at one height, so that nothing below it moves when a relative is tapped. */
+.vb-tpanel {
+  position: relative;
+  box-sizing: border-box;
+  height: 248px;
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  padding-bottom: calc(var(--target-min) + var(--space-6));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.vb-tp-label {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.vb-tp-shared {
+  margin: 0 0 var(--space-2);
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.vb-tp-note {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+.vb-tp-back {
+  display: block;
+  margin: 0 0 var(--space-1);
+}
+.vb-tp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+.vb-tp-word {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(20px * var(--book-lang-scale, 1));
+}
+.vb-tp-gloss {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.vb-tp-how {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.vb-tp-how b {
+  color: var(--text);
+}
+.vb-tp-syllable {
+  margin-right: var(--space-3);
+}
+.vb-tp-sentence {
+  margin: var(--space-2) 0 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(var(--text-base) * var(--book-lang-scale, 1));
+  line-height: 1.45;
+}
+/* Pinned to the panel's foot, so that the arrows never move (design rule 2). */
+.vb-tp-foot {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  left: var(--space-4);
+  display: grid;
+  grid-template-columns: var(--target-min) 1fr var(--target-min) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+.vb-tp-foot .vb-step-btn {
+  width: var(--target-min);
+}
+.vb-tp-where {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  text-align: center;
+}
+.vb-tp-open {
+  min-height: var(--target-min);
+}
+.vb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.vb-chip {
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(var(--text-base) * var(--book-lang-scale, 1));
+}
+.vb-chip-unmet {
+  border-style: dashed;
+  background: none;
+  color: var(--text-muted);
+}
+/* The "N more" list scrolls inside the panel rather than growing it. */
+.vb-tpanel:has(.vb-chips) {
+  overflow-y: auto;
+  padding-bottom: var(--space-4);
+}
+
+/* An entry hides the list but keeps it, scrolled where it was; a layout that gives the list a display of its own
+   (sizes.css, a phone on its side) must not show it then. */
+.vocab-panel .vocab-scroll[hidden] {
+  display: none;
 }
 
 /* A second Close at the bottom, for a thumb on a touch screen (fix story S14); the header's is out of its reach. */
-.vocab-close-bottom {
+.vocab-actions {
   display: none;
 }
 @media (pointer: coarse) {
+  .vocab-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--space-3) var(--space-5) var(--space-4);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
   .vocab-close-bottom {
-    display: inline-flex;
-    flex: 0 0 auto;
-    min-height: 44px;
-  }
-}
-
-.vocab-summary {
-  flex: 1 1 auto;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.vocab-summary:empty {
-  display: none;
-}
-
-/* In the More menu: Forget in book and Forget all under a line, or the question in their place. */
-.vocab-forget {
-  margin-top: var(--space-2);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--border);
-}
-
-.vocab-forget-question {
-  display: block;
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--text);
-}
-
-.vocab-forget-answers {
-  display: flex;
-  gap: var(--space-3);
-  padding: 0 var(--space-2) var(--space-2);
-}
-
-.vocab-forget-answers > button {
-  flex: 1;
-  padding: 0 var(--space-4);
-}
-
-/* Empty state */
-.vb-empty {
-  padding: 2rem var(--space-7);
-  text-align: center;
-  color: var(--text-muted);
-  font-size: var(--text-base);
-  line-height: 1.6;
-}
-
-/* --- The list: ul and li without their bullets and indents --- */
-.vb-list,
-.vb-group-body {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-/* --- Group --- */
-.vb-group {
-  border-bottom: 1px solid var(--border-faint);
-}
-
-.vb-group-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 2.5rem;
-  padding: 0 var(--space-5);
-  cursor: pointer;
-  user-select: none;
-  transition: background 0.1s;
-}
-
-@media (hover: hover) {
-  .vb-group-header:hover {
-    background: var(--surface-hover-faint);
-  }
-}
-
-.vb-group-toggle {
-  flex: 1;
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-.vb-group-chevron {
-  align-self: center;
-  flex-shrink: 0;
-  color: var(--text-muted);
-}
-
-.vb-group.collapsed .vb-group-chevron {
-  transform: rotate(-90deg);
-}
-
-/* Pointing to the inline end, which is the left in a right-to-left list. */
-[dir='rtl'] .vb-group.collapsed .vb-group-chevron {
-  transform: rotate(90deg);
-}
-
-.vb-group-stem {
-  font-family: var(--book-lang-family, var(--font-book));
-  font-weight: 600;
-  font-size: calc(var(--text-lg) * var(--book-lang-scale, 1));
-  color: var(--text);
-}
-
-.vb-group-count {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  background: var(--surface-hover);
-  border-radius: var(--radius);
-  padding: 0 var(--space-2);
-  min-width: 1rem;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.vb-group-actions {
-  margin-inline-start: auto;
-  display: flex;
-  gap: var(--space-2);
-}
-
-/* "learning" and "known" in their marks: what the group becomes. */
-.vb-group-mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 28px;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--control);
-  font: inherit;
-  cursor: pointer;
-  transition: border-color var(--dur-fast);
-}
-
-.vb-group-mark .vb-badge {
-  min-width: 0;
-}
-
-@media (hover: hover) {
-  .vb-group-mark:hover {
-    border-color: var(--border-control);
-  }
-}
-
-.vb-group-body {
-  padding-inline-start: var(--space-7);
-}
-
-/* --- Word row --- */
-/* The word in the book's typeface for its language (lang on the word), at
-   the book's scale for that script: .book-lang in style.css. */
-
-/* The word and its count share a baseline (.vb-expand-btn); the status button sits in the row's middle. */
-.vb-word-row {
-  display: flex;
-  align-items: center;
-  min-height: 2.5rem;
-  padding-inline: var(--space-5) var(--space-3);
-  cursor: pointer;
-  transition: background 0.1s;
-}
-
-@media (hover: hover) {
-  .vb-word-row:hover {
-    background: var(--surface-hover-faint);
-  }
-}
-
-.vb-cycle-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4) var(--space-2);
-  border: none;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-/* As wide as the word, so its mark (.level-mark) is the word's width. */
-.vb-word-text {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-family: var(--book-lang-family, var(--font-book));
-  font-size: calc(var(--text-lg) * var(--book-lang-scale, 1));
-  line-height: 1.3;
-  /* A level with coloured text colours the word, as on the page. */
-  color: var(--mark-text, var(--text));
-}
-
-/* Muted, at the inline end beside the badge, the figures right-aligned in a column; "×12" in that order in a right-to-left list too. */
-.vb-occurrences {
-  direction: ltr;
-  unicode-bidi: isolate;
-  margin: 0 var(--space-3);
-  margin-inline-start: auto;
-  min-width: 4.5em;
-  text-align: end;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-
-/* The status by name, in its words' mark: a line, a tint, nothing. */
-.vb-badge {
-  display: inline-block;
-  min-width: 3.75rem;
-  padding: 0 var(--space-1);
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.vb-badge[data-level] {
-  color: var(--level-text);
-}
-
-/* A row's status: the word's own mark shows it, so this is the control that changes it, as plain muted text. */
-.vb-badge-quiet {
-  box-sizing: border-box;
-  min-width: 3.875rem;
-  padding: 0 var(--space-2);
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  text-align: end;
-}
-
-/* === Word Detail Expansion === */
-.vb-expand-btn {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-4);
-  border: none;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-  padding: var(--space-3) 0;
-}
-
-.vb-chevron {
-  align-self: center;
-  display: flex;
-  color: var(--text-muted);
-  flex-shrink: 0;
-  transition: color var(--dur-fast);
-}
-
-/* Pointing to the inline end, which is the left in a right-to-left list. */
-[dir='rtl'] .vb-chevron .icon {
-  transform: scaleX(-1);
-}
-
-@media (hover: hover) {
-  .vb-expand-btn:hover .vb-chevron {
-    color: var(--text);
-  }
-}
-
-.vb-word-detail {
-  padding: var(--space-4) var(--space-5);
-  padding-inline-start: var(--space-8);
-  border-inline-start: 2px solid var(--border);
-  margin-inline-start: var(--space-5);
-  margin-bottom: var(--space-2);
-  font-size: var(--text-base);
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
-.vb-detail-lemma {
-  font-style: italic;
-  color: var(--text-muted);
-  margin-bottom: var(--space-3);
-}
-
-.vb-detail-defs {
-  margin-bottom: var(--space-4);
-}
-
-.vb-detail-headword {
-  font-weight: 600;
-  color: var(--text);
-  font-size: var(--text-base);
-}
-
-.vb-detail-def {
-  margin-top: var(--space-1);
-}
-
-.vb-detail-def em {
-  color: var(--text-muted);
-  font-style: italic;
-}
-
-.vb-detail-sentences {
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--border);
-}
-
-.vb-sentence {
-  margin-bottom: var(--space-3);
-  font-style: italic;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-
-.vb-sentence strong {
-  color: var(--text);
-  font-style: normal;
-  font-weight: 600;
-}
-
-.vb-detail-loading {
-  color: var(--text-muted);
-  font-style: italic;
-  font-size: var(--text-sm);
-}
-
-.vb-detail-empty {
-  color: var(--text-muted);
-  font-style: italic;
-  font-size: var(--text-sm);
-}
-
-/* Re-fetch and Show more are secondary buttons (style.css, Buttons). */
-.vb-refetch-btn {
-  margin-top: var(--space-4);
-}
-
-/* Centred under the list. */
-.vb-show-more {
-  display: flex;
-  width: fit-content;
-  margin: var(--space-4) auto;
-}
-
-/* The panel's width wins over style.css, which loads first. */
-@media (max-width: 600px) {
-  .vocab-panel {
-    width: 100%;
-  }
-}
-
-/* A finger needs 44 px: the status badge's button, the group buttons and the filters. */
-@media (pointer: coarse) {
-  .vb-word-row {
-    min-height: var(--target-min);
-  }
-  .vb-cycle-btn {
-    min-height: var(--target-min);
-    min-width: var(--target-min);
-    justify-content: center;
-  }
-  .vocab-more-btn {
-    min-width: var(--target-min);
-  }
-  .vb-group-mark {
-    min-width: var(--target-min);
-    min-height: var(--target-min);
-  }
-  .vb-group-header {
-    min-height: var(--target-min);
-  }
-}
-
-/* A word or phrase with a note (NoteField.tsx): a small icon on its row, the note in the word's detail and under a phrase's translation. */
-.vb-note-mark {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  margin-inline-start: var(--space-3);
-  color: var(--text-muted);
-}
-.vb-phrase-head .vb-note-mark {
-  margin-inline-start: auto;
-}
-.vb-note-text {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  color: var(--text);
-}
-.vb-detail-note {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  margin-bottom: var(--space-4);
-}
-.vb-detail-note-label {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-
-/* List rows (a word, a group): 40 px with a pointer, 44 on touch. */
-@media (pointer: coarse), (max-width: 600px) {
-  .vb-word-row,
-  .vb-group-header {
     min-height: var(--target-min);
   }
 }

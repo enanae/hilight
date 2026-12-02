@@ -116,12 +116,12 @@ export async function landscapeShowsLevelsAndRows(ctx) {
     await page.clickButton('Close contents');
 
     await page.clickButton('Vocab', { within: '.reader-toolbar' });
-    await page.waitFor(() => document.querySelectorAll('.vocab-panel.open .vb-item').length >= 5, { message: 'the word list' });
+    await page.waitFor(() => document.querySelectorAll('.vocab-panel.open .vb-row').length >= 5, { message: 'the word list' });
     await sleep(500);
     const vocabRows = await page.evaluate(() => {
-      const items = [...document.querySelectorAll('.vocab-panel.open .vb-item')];
-      const list = document.querySelector('.vocab-panel.open .vocab-list').getBoundingClientRect();
-      const bottom = Math.min(list.bottom, document.querySelector('.vocab-actions').getBoundingClientRect().top);
+      const items = [...document.querySelectorAll('.vocab-panel.open .vb-row')];
+      const list = document.querySelector('.vocab-panel.open .vocab-scroll').getBoundingClientRect();
+      const bottom = Math.min(list.bottom, innerHeight);
       return items.filter((i) => {
         const r = i.getBoundingClientRect();
         return r.top >= list.top - 1 && r.bottom <= bottom + 1;

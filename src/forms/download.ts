@@ -57,7 +57,7 @@ function defaultBase(): string {
   return new URL(`${root}forms/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
 }
 
-async function gunzipText(bytes: Uint8Array): Promise<string> {
+export async function gunzipText(bytes: Uint8Array): Promise<string> {
   // Already plain text: a server that sent it with Content-Encoding has had it decompressed by the browser.
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return new TextDecoder().decode(bytes);
   if (typeof DecompressionStream === 'function') {

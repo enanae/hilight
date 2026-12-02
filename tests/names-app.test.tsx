@@ -6,7 +6,7 @@ import type { Book } from '../src/types';
 
 const book = signal<Book | null>(null);
 const rtl = signal(false);
-vi.mock('../src/app/actions', () => ({ reader: { book, rtl }, markChapterKnown: vi.fn() }));
+vi.mock('../src/app/actions', () => ({ reader: { book, rtl, position: () => null }, markChapterKnown: vi.fn() }));
 
 let ready = true;
 let finish: (names: NameCandidate[]) => void = () => {};

@@ -333,6 +333,28 @@ export class Page {
     await this.click(rect.x, rect.y, options);
   }
 
+  /**
+   * Choose an option of the select with this accessible name (aria-label), as
+   * a person picking from its list does: the value changes and "change" fires.
+   * Fails when there is no such select or option.
+   */
+  async choose(label, value, { within = null } = {}) {
+    await this.waitFor(
+      (l, v, w) => {
+        const select = (w ? document.querySelector(w) : document)?.querySelector(`select[aria-label="${l}"]`);
+        if (!select || ![...select.options].some((option) => option.value === v)) return false;
+        select.value = v;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+      },
+      { message: `a select named "${label}" with the option "${value}"` },
+      label,
+      value,
+      within,
+    );
+    await sleep(40);
+  }
+
   // ─── The reader ────────────────────────────────────────────────────
 
   /**
