@@ -751,16 +751,30 @@ input[type='range'] {
   transform: translateX(0);
 }
 
-/* From 1100 px an open side panel sits beside the text instead of over it. */
+/* Wider than a phone, the side panels open below the toolbar (its height is set by ReaderArea.tsx), which
+   stays whole and in place: Contents and Vocab close their panel from the spot that opened it, and a
+   button just pressed stays under the pointer. The toolbar's menus open over a panel. */
+@media (min-width: 600px) {
+  .reader-area.open ~ .toc-panel,
+  .reader-area.open ~ .vocab-panel {
+    top: var(--hl-toolbar-height, 0px);
+    height: calc(100% - var(--hl-toolbar-height, 0px));
+  }
+  .reader-area.open .reader-toolbar {
+    z-index: var(--z-menu);
+  }
+}
+
+/* From 1100 px an open side panel sits beside the text instead of over it; the toolbar keeps its width. */
 @media (min-width: 1100px) {
-  .main-area:has(.toc-panel.open) .reader-area {
+  .main-area:has(.toc-panel.open) .reader-content-area {
     margin-left: 18.75rem;
   }
-  .main-area:has(.toc-panel.open[dir='rtl']) .reader-area {
+  .main-area:has(.toc-panel.open[dir='rtl']) .reader-content-area {
     margin-left: 0;
     margin-right: 18.75rem;
   }
-  .main-area:has(.vocab-panel.open) .reader-area {
+  .main-area:has(.vocab-panel.open) .reader-content-area {
     margin-right: 21.25rem;
   }
   .toc-panel.open,
