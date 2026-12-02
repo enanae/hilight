@@ -6,7 +6,8 @@ import { peekDefinition } from '../../../dictionary/definition-memory';
 import { fetchLemmas, lookupWord } from '../../../dictionary/lookup';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import type { Book, DictionaryEntry, LookupResult } from '../../../types';
-import { findExamples } from '../../../vocab/book-scan';
+import { findExamplesWhere } from '../../../vocab/book-scan';
+import { standsFor } from '../../../vocab/stands-for';
 import { wordSplitting } from '../../state';
 import { Icon } from '../Icon';
 
@@ -57,7 +58,7 @@ export function WordDetail({ language, word, book, hasLemma, onLemma, note = nul
     if (!book) return;
     const controller = new AbortController();
     setExamples(null);
-    findExamples(book, language, word, MAX_EXAMPLES, controller.signal)
+    findExamplesWhere(book, language, (key) => standsFor(key, word, language), MAX_EXAMPLES, controller.signal)
       .then((found) => controller.signal.aborted || setExamples(found))
       .catch(() => setExamples([]));
     return () => controller.abort();
@@ -151,12 +152,12 @@ function Definition({ entry }: { entry: DictionaryEntry }): JSX.Element {
   );
 }
 
-/** The sentence with each occurrence of the word in bold. */
+/** The sentence with each occurrence of the word, in any form that shows its level, in bold. */
 function Sentence({ text, word, language }: { text: string; word: string; language: string }): JSX.Element {
   return (
     <>
       {tokenize(text, language).map((token, i) =>
-        token.isWord && wordKey(token, language) === word ? <strong key={i}>{token.text}</strong> : token.text,
+        token.isWord && standsFor(wordKey(token, language), word, language) ? <strong key={i}>{token.text}</strong> : token.text,
       )}
     </>
   );

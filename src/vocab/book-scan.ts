@@ -31,23 +31,28 @@ export async function scanBookWords(
 }
 
 /** Up to `max` distinct sentences of the book that contain the word (a word key, as scanBookWords returns). */
-export async function findExamples(
+export function findExamples(book: Book, language: string, word: string, max: number, signal?: AbortSignal): Promise<string[]> {
+  const target = normalizeWord(word, language);
+  return findExamplesWhere(book, language, (key) => key === target, max, signal);
+}
+
+/** Up to `max` distinct sentences of the book with a word whose key matches. */
+export async function findExamplesWhere(
   book: Book,
   language: string,
-  word: string,
+  matches: (key: string) => boolean,
   max: number,
   signal?: AbortSignal,
 ): Promise<string[]> {
-  const target = normalizeWord(word, language);
   const examples: string[] = [];
   for (let i = 0; i < book.sectionCount && examples.length < max; i++) {
     if (signal?.aborted) break;
     const blocks = await book.textBlocks(i).catch(() => []);
     for (const block of blocks) {
-      if (!wordsOf(block, language).includes(target)) continue;
+      if (!wordsOf(block, language).some(matches)) continue;
       for (const sentence of splitSentences(block, language)) {
         const words = wordsOf(sentence, language);
-        if (words.length >= MIN_EXAMPLE_WORDS && words.includes(target) && !examples.includes(sentence)) {
+        if (words.length >= MIN_EXAMPLE_WORDS && words.some(matches) && !examples.includes(sentence)) {
           examples.push(sentence);
           if (examples.length >= max) return examples;
         }
