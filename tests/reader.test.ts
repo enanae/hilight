@@ -116,7 +116,8 @@ describe('opening and showing sections', () => {
   it('opens at a saved position', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en', { sectionIndex: 2, scrollFraction: 0.5 });
-    expect(reader.position()).toEqual({ sectionIndex: 2, scrollFraction: 0, textOffset: 0 });
+    // A page with no height (here, no layout) is at its end: the place is the end, not a word on screen.
+    expect(reader.position()).toEqual({ sectionIndex: 2, scrollFraction: 0 });
     expect(words()).toEqual(['Hello', 'again']);
   });
 

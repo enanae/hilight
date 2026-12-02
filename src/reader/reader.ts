@@ -187,8 +187,11 @@ export interface Reader {
   finishMarking(): void;
 }
 
-/** Where to scroll once a section is shown. */
-type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number; textOffset?: number };
+/**
+ * Where to scroll once a section is shown. `keep`: the chapter button just pressed back where it
+ * was on screen (`line`, see linePosition), so that it can be pressed again without moving.
+ */
+type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number; textOffset?: number } | { keep: HTMLElement; line: number };
 
 const SCREEN_OVERLAP_PX = 40;
 /** The empty margin at the screen's left and right edges in vertical text. */
@@ -297,7 +300,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     releasePlace?.();
     if (!mounted || !laidOut()) return;
     const { scroller, view } = mounted;
-    const atEnd = axis().range(scroller) - axis().offset(scroller) < 1;
+    const atEnd = atSectionEnd();
     const word = atEnd ? null : firstVisibleWord();
     if (!atEnd && !word) return;
     const lineOf = () => (word ? linePosition(word.getBoundingClientRect(), vertical.value).line : 0);
@@ -455,7 +458,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       scrollTo(shown.arrival);
       if (!atOnce) markWords();
       // Once the words on screen are marked (a long section marks them first), the first of them is kept in place.
-      if (shown.arrival === 'bottom' || (typeof shown.arrival === 'object' && 'fraction' in shown.arrival)) holdPlace();
+      if (shown.arrival === 'bottom' || (typeof shown.arrival === 'object' && 'fraction' in shown.arrival) || keptBelowTheTop(shown.arrival)) holdPlace();
     }
     updateProgress();
   }
@@ -808,6 +811,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const a = axis();
     if (arrival === 'top') a.setOffset(scroller, 0);
     else if (arrival === 'bottom') a.setOffset(scroller, a.range(scroller));
+    else if ('keep' in arrival) keepOnScreen(arrival);
     else if ('fraction' in arrival) {
       a.setOffset(scroller, arrival.fraction * a.range(scroller));
       if (arrival.textOffset !== undefined) scrollToText(arrival.textOffset);
@@ -818,6 +822,30 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (target) target.scrollIntoView?.({ block: 'start' });
       else a.setOffset(scroller, 0);
     }
+  }
+
+  /** Where a button is along the scroll axis: its line, as linePosition has it. */
+  function lineOfButton(button: HTMLElement): number {
+    return linePosition(button.getBoundingClientRect(), vertical.value).line;
+  }
+
+  /**
+   * Scroll so that the pressed button is where it was on screen. The row it is in comes at the same
+   * place in every section (the top row above the text, the bottom row at the end or at the screen's
+   * bottom edge, see book-theme.css), so this is the start or the end of the section when the button
+   * was pressed there. A button's line falls by as much as the offset grows (see linePosition).
+   */
+  function keepOnScreen({ keep, line }: { keep: HTMLElement; line: number }): void {
+    if (!mounted) return;
+    const { scroller } = mounted;
+    const a = axis();
+    a.setOffset(scroller, 0);
+    a.setOffset(scroller, Math.min(a.range(scroller), Math.max(0, lineOfButton(keep) - line)));
+  }
+
+  /** Whether the place is a kept button scrolled into the section: that place is held while the page settles, as the end is. */
+  function keptBelowTheTop(arrival: Arrival): boolean {
+    return typeof arrival === 'object' && 'keep' in arrival && !!mounted && axis().offset(mounted.scroller) > 0;
   }
 
   /** Show the previous / next buttons when a section with words lies in their direction. */
@@ -915,8 +943,17 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     a.setOffset(scroller, a.offset(scroller) + (vertical.value ? screen.right - box.right : box.top - screen.top));
   }
 
-  /** The first word on screen as the number of characters of the section's text before it, or undefined when there is none. */
+  /** Whether the page is scrolled to the end of the section, with the row of chapter buttons on screen. */
+  function atSectionEnd(): boolean {
+    return mounted !== null && axis().range(mounted.scroller) - axis().offset(mounted.scroller) < 1;
+  }
+
+  /**
+   * The first word on screen as the number of characters of the section's text before it, or undefined when
+   * there is none, and at the end of the section, a place kept as the end (its scroll fraction, 1) and not as a word.
+   */
   function firstWordOffset(): number | undefined {
+    if (atSectionEnd()) return undefined;
     const word = mounted ? firstVisibleWord() : null;
     return word && mounted ? textOffsetOf(mounted.view.content, word) : undefined;
   }
@@ -941,7 +978,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     else if (/^https?:/i.test(href)) window.open(href, '_blank', 'noopener');
   }
 
-  function banner(doc: Document, className: string, onClick: () => void): HTMLElement {
+  /** onClick is given where the button was on screen when pressed (see keepOnScreen). */
+  function banner(doc: Document, className: string, onClick: (pressed: { keep: HTMLElement; line: number }) => void): HTMLElement {
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = `hl-banner ${className}`;
@@ -951,15 +989,18 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     button.addEventListener('click', () => {
       // Shown as pressed until the section it leads to is shown (showBanners hides it then).
       button.setAttribute('aria-busy', 'true');
-      onClick();
+      onClick({ keep: button, line: lineOfButton(button) });
     });
     return button;
   }
 
-  /** The next (1) or previous (-1) section with words; a press while one is loading does nothing. */
-  function step(dir: 1 | -1): Promise<void> {
+  /**
+   * The next (1) or previous (-1) section with words, at its start going forward and at its end
+   * going back, unless the arrival says otherwise; a press while one is loading does nothing.
+   */
+  function step(dir: 1 | -1, arrival: Arrival = dir === 1 ? 'top' : 'bottom'): Promise<void> {
     if (stepping) return stepping;
-    const loading = show(sectionWithWords(sectionIndex.value + dir, dir), dir === 1 ? 'top' : 'bottom').then(() => {});
+    const loading = show(sectionWithWords(sectionIndex.value + dir, dir), arrival).then(() => {});
     stepping = loading;
     const done = () => {
       if (stepping === loading) stepping = null;
@@ -983,11 +1024,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     mount({ scroller, host }) {
       const view = createSectionView(host);
       const doc = host.ownerDocument;
-      const start = banner(doc, 'hl-start-banner', () => void reader.previousSection());
+      // A pressed button stays under the finger, so that it can be pressed again (see keepOnScreen); except
+      // "Next chapter" under the text, which opens the next chapter at its start, to be read from there.
+      const start = banner(doc, 'hl-start-banner', (pressed) => void step(-1, pressed));
       const end = banner(doc, 'hl-end-banner', () => void reader.nextSection());
       // Both buttons above the text and both below it, each pair in a row.
-      const startNext = banner(doc, 'hl-start-next', () => void reader.nextSection());
-      const endPrevious = banner(doc, 'hl-end-previous', () => void reader.previousSection());
+      const startNext = banner(doc, 'hl-start-next', (pressed) => void step(1, pressed));
+      const endPrevious = banner(doc, 'hl-end-previous', (pressed) => void step(-1, pressed));
       const row = (className: string, ...buttons: HTMLElement[]): HTMLElement => {
         const div = doc.createElement('div');
         div.className = `hl-banner-row ${className}`;
@@ -995,6 +1038,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         div.append(...buttons);
         return div;
       };
+      // The rows' places are kept (book-theme.css): the bottom one at the screen's bottom edge under a short section.
+      host.dataset.chapterRows = '';
       view.content.before(row('hl-banner-row-start', start, startNext));
       const endRow = row('hl-banner-row-end', endPrevious, end);
       view.content.after(endRow);
@@ -1073,6 +1118,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         scroller.removeEventListener('wheel', onWheel);
         scroller.style.writingMode = scroller.style.left = scroller.style.right = '';
         delete host.dataset.writing;
+        delete host.dataset.chapterRows;
         cancelAnimationFrame(frame);
         stopGestures();
         unsubscribe();

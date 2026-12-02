@@ -274,6 +274,20 @@
 .hl-banner[aria-busy='true'] {
   color: var(--accent);
 }
+/* Each row has one place on screen in every section, so that a chapter button
+   pressed there is still under the finger in the section it leads to
+   (reader.ts, keepOnScreen): the top row above the text, and the bottom row at
+   the end of the text or, under a section shorter than the screen, at the
+   screen's bottom edge. The column stays as wide as in a block. */
+:host([data-chapter-rows]:not([data-writing='vertical-rl'])) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+:host([data-chapter-rows]:not([data-writing='vertical-rl'])) .book-content {
+  flex: 1 0 auto;
+  width: calc(100% - 2 * var(--book-pad));
+}
 /* Below the start row the text starts at once: with the heading's own
    space above it, about 48 px between the row and the heading. */
 :host(:not([data-writing='vertical-rl'])) .hl-banner-row-start:not([hidden]) + .book-content {

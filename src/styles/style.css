@@ -522,6 +522,9 @@ input[type='range'] {
   position: absolute;
   inset: 0;
   overflow-y: auto;
+  /* The scrollbar's room is kept under a chapter too short to scroll: the column, and the chapter
+     buttons in it, stay where they are from one chapter to the next (with a scrollbar that takes room). */
+  scrollbar-gutter: stable;
   -webkit-overflow-scrolling: touch;
 }
 

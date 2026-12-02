@@ -35,6 +35,7 @@ export const STARTER_BOOKS: readonly StarterBook[] = [
   { language: 'da', title: 'Fra Mindebo: Jyske Folkeæventyr', author: 'Evald Tang Kristensen', file: 'da.epub' },
   { language: 'fi', title: 'Satukirja lapsille', author: 'Asbjørnsen og Moe', file: 'fi.epub' },
   { language: 'pl', title: 'Sklepy cynamonowe', author: 'Bruno Schulz', file: 'pl.epub' },
+  { language: 'ko', title: '방정환 동화', author: '방정환', file: 'ko.epub' },
 ];
 
 export function starterBook(language: string): StarterBook | null {
