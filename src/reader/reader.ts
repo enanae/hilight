@@ -29,7 +29,7 @@ export interface ReaderElements {
 
 export interface ReaderOptions {
   /** The saved levels: read per word, set by a tap or a key, and heard when they change. */
-  vocabulary: Pick<Vocabulary, 'level' | 'set' | 'subscribe'>;
+  vocabulary: Pick<Vocabulary, 'level' | 'levelWord' | 'set' | 'subscribe'>;
   /** Called when the reader asks for a word's definition (long press, right-click). */
   onDefine(span: HTMLElement, byRightClick?: boolean): void;
   /** A drag across words, Shift+click, and a drag the browser took over (see WordGestureHandlers). */
@@ -794,12 +794,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const config = untracked(levels);
     const next: Partial<Record<Level, number>> = { ...noCounts(config) };
     if (mounted) {
-      // Each word once, however often it appears: marking one word moves a count by one (fix story S10).
+      // Each word once, however often and in whatever form it appears: marking one word moves a count by one (fix
+      // story S10), and the forms of a dictionary word count as that word, as the vocabulary panel's rows do (round finding).
       const counted = new Set<string>();
       for (const span of partSpans(partIndex)) {
         const word = span.dataset.word;
-        if (!word || counted.has(word) || !isVocabularySpan(span)) continue;
-        counted.add(word);
+        if (!word || !isVocabularySpan(span)) continue;
+        const key = vocabulary.levelWord(language, word);
+        if (counted.has(key)) continue;
+        counted.add(key);
         const shown = displayLevel(config, Number(span.dataset.level) || 0);
         next[shown] = (next[shown] ?? 0) + 1;
       }

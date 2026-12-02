@@ -1,8 +1,10 @@
 /**
- * A word's meaning for the vocabulary panel: the short gloss of a row, read
- * only from what this device already has (no lookup per row), and the
- * entry's full definition, looked up when the entry opens.
+ * A word's meaning for the vocabulary panel: the short gloss of a row, from
+ * what this device already has or, for a row on screen, looked up in the
+ * background a few at a time (every row has its meaning, as in the locked
+ * mockup); and the entry's full definition, looked up when the entry opens.
  */
+import type { RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { cachedEntry, peekDefinition, sourceOf } from '../../../dictionary/definition-memory';
 import { lookupWord } from '../../../dictionary/lookup';
@@ -12,10 +14,22 @@ import type { DictionaryEntry, LookupResult } from '../../../types';
 /** A gloss longer than this is cut at its last comma or space before it. */
 const GLOSS_MAX = 32;
 
-/** The first definition of the entry (its dictionary form's, for an inflected form), cut short: "to do, to make". */
-export function shortGloss(entry: DictionaryEntry): string {
+/**
+ * Parts of speech a row's gloss passes over while the entry has another: "de" is first the name of the letter D on
+ * Wiktionary, and "a" the letter A, which is never what a reader met (round finding).
+ */
+const RARELY_MEANT = new Set(['letter', 'symbol', 'abbreviation', 'initialism', 'acronym']);
+
+/** The definition a row's gloss and part of speech come from: the entry's first (its dictionary form's, for an inflected form) that is not a rarely meant kind, else its first. */
+function mainDefinition(entry: DictionaryEntry): DictionaryEntry['definitions'][number] | undefined {
   const inflected = entry.lemma !== undefined && entry.lemma !== entry.word;
-  const first = ((inflected && entry.lemmaDefinitions) || entry.definitions)[0]?.text ?? '';
+  const definitions = (inflected && entry.lemmaDefinitions) || entry.definitions;
+  return definitions.find((definition) => !RARELY_MEANT.has(definition.partOfSpeech.toLowerCase())) ?? definitions[0];
+}
+
+/** The main definition of the entry, cut short: "to do, to make". */
+export function shortGloss(entry: DictionaryEntry): string {
+  const first = mainDefinition(entry)?.text ?? '';
   const plain = first.replace(/\([^)]*\)/g, '').split(/[;:.]/)[0]!.replace(/\s+/g, ' ').trim();
   if (plain.length <= GLOSS_MAX) return plain;
   const cut = plain.slice(0, GLOSS_MAX);
@@ -23,27 +37,79 @@ export function shortGloss(entry: DictionaryEntry): string {
   return `${cut.slice(0, at > 0 ? at : GLOSS_MAX).replace(/[,\s]+$/, '')}…`;
 }
 
-/** The part of speech of the entry's first definition, when it says something ("verb"); else ''. */
+/** The part of speech of the entry's main definition, when it says something ("verb"); else ''. */
 export function partOfSpeech(entry: DictionaryEntry): string {
-  const inflected = entry.lemma !== undefined && entry.lemma !== entry.word;
-  const first = ((inflected && entry.lemmaDefinitions) || entry.definitions)[0];
+  const first = mainDefinition(entry);
   return first ? partOfSpeechLabel(first.partOfSpeech).toLowerCase() : '';
 }
 
-/** The row's gloss from the definitions this device keeps; '' until read, or when there is none. */
-export function useCachedGloss(language: string, word: string): string {
+/** Background lookups for rows on screen at once: few, so that the dictionary is asked politely and taps go first. */
+const ROW_LOOKUPS_AT_ONCE = 2;
+/** At most this many rows looked up in one visit of the page: a long scroll does not ask the dictionary for thousands. */
+const ROW_LOOKUP_BUDGET = 300;
+
+let rowLookupsRunning = 0;
+let rowLookupsSpent = 0;
+const rowLookupQueue: (() => Promise<void>)[] = [];
+
+function pumpRowLookups(): void {
+  while (rowLookupsRunning < ROW_LOOKUPS_AT_ONCE && rowLookupQueue.length > 0) {
+    const next = rowLookupQueue.shift()!;
+    rowLookupsRunning++;
+    void next().finally(() => {
+      rowLookupsRunning--;
+      pumpRowLookups();
+    });
+  }
+}
+
+/**
+ * The row's gloss: from the definitions this device keeps, else looked up in
+ * the background once the row (`row`) is on screen. '' until known, or when
+ * there is none.
+ */
+export function useRowGloss(language: string, word: string, row: RefObject<HTMLElement | null>): string {
   const [gloss, setGloss] = useState(() => {
     const entry = peekDefinition(language, word);
     return entry ? shortGloss(entry) : '';
   });
   useEffect(() => {
     let stale = false;
+    let seen: IntersectionObserver | null = null;
+    const controller = new AbortController();
+    const lookUp = () => {
+      if (stale || rowLookupsSpent >= ROW_LOOKUP_BUDGET || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
+      rowLookupsSpent++;
+      rowLookupQueue.push(async () => {
+        if (stale) return;
+        const found = await lookupWord(language, word, { background: true, signal: controller.signal }).catch(() => null);
+        if (!stale && found?.ok) setGloss(shortGloss(found.entry));
+      });
+      pumpRowLookups();
+    };
     const entry = peekDefinition(language, word);
-    if (entry) return setGloss(shortGloss(entry));
+    if (entry) {
+      setGloss(shortGloss(entry));
+      return;
+    }
     void cachedEntry(language, word, sourceOf(language).source).then((found) => {
-      if (!stale) setGloss(found ? shortGloss(found) : '');
+      if (stale) return;
+      if (found) return setGloss(shortGloss(found));
+      setGloss('');
+      const element = row.current;
+      if (!element || typeof IntersectionObserver === 'undefined') return;
+      seen = new IntersectionObserver((items) => {
+        if (!items.some((item) => item.isIntersecting)) return;
+        seen?.disconnect();
+        lookUp();
+      });
+      seen.observe(element);
     });
-    return () => void (stale = true);
+    return () => {
+      stale = true;
+      seen?.disconnect();
+      controller.abort();
+    };
   }, [language, word]);
   return gloss;
 }

@@ -15,7 +15,8 @@ import { standsFor } from '../../../vocab/stands-for';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { formatCount } from '../../format';
 import { levelSetBy } from '../../level-source';
-import { showError } from '../../state';
+import { levels, showError } from '../../state';
+import { levelWord } from '../LevelMark';
 import { StatusChoice } from '../StatusChoice';
 import { BookTrack } from './BookTrack';
 import { partOfSpeech, shortGloss, useLookup } from './meaning';
@@ -72,12 +73,24 @@ export function WordEntry({ group, language, book, splitting, position, note, on
           meaning
         ) : (
           <span class="vb-quiet">{result.reason === 'offline' ? 'You are offline, so the meaning cannot be looked up now.' : 'No meaning found in the dictionary.'}</span>
-        )}{' '}
-        <button type="button" class="vb-link vb-refetch" title="Look this word up online again instead of using the saved meaning" onClick={() => setAttempt((n) => n + 1)}>
-          Look up again
-        </button>
+        )}
+        {/* Only when the meaning could not be had: a found meaning reads alone, as in the locked mockup. */}
+        {result !== null && !result.ok && (
+          <>
+            {' '}
+            <button type="button" class="vb-link vb-refetch" title="Look this word up online again" onClick={() => setAttempt((n) => n + 1)}>
+              Look up again
+            </button>
+          </>
+        )}
       </p>
-      <StatusChoice current={level} onChoose={(chosen) => void choose(chosen)} class="vb-entry-level" label={`Level of ${group.key}`} />
+      <StatusChoice
+        current={level}
+        onChoose={(chosen) => void choose(chosen)}
+        class="vb-entry-level"
+        label={`Level of ${group.key}`}
+        nameOf={(option) => levelWord(levels.value, option.id)}
+      />
       {note && (
         <blockquote class="vb-entry-note" dir="auto">
           {note}

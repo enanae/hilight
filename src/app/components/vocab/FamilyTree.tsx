@@ -115,7 +115,7 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
         onMore={() => setLook(look.more && look.word === null ? NOTHING : { word: null, more: true })}
         onCentre={() => setLook(NOTHING)}
       />
-      {circles.some((relative) => !isMet(relative.word)) && <p class="vb-hint">Solid circles are words you have met, dashed ones words you haven't.</p>}
+      {circles.some((relative) => !isMet(relative.word)) && <p class="vb-hint">Solid circles are words in this book or ones you have marked; dashed ones are new to you.</p>}
       <div class="vb-tpanel">
         {look.word !== null ? (
           <RelativeLook
@@ -490,7 +490,8 @@ function BuiltFrom({ data, word, family }: { data: FamilyData; word: string; fam
 /** The heading's hint: with a mouse a click on a word changes its level, as in the book, so the circle around it is what to click. */
 function lookHint(): string {
   const mouse = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
-  return mouse ? 'Click a circle to look at it' : 'Tap a word to look at it';
+  // The locked mockup's words for a finger; a mouse's click on a word changes its level, so the circle is what to click.
+  return mouse ? 'click a circle to look, a word to set its level' : 'tap to look, hold to set a level';
 }
 
 /** Where a word has no family to show: said, so that the reader doesn't look for one (round finding). */

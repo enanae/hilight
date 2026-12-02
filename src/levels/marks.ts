@@ -7,6 +7,7 @@
  * not have gets the properties of the level it is shown as (displayLevel).
  *
  *   --level-text        the level's colour as text (counts, badges), whatever its style
+ *   --level-band        the level's colour as its mark shows it: the tint, the line, or the text colour (the vocabulary band)
  *   --mark-decoration   underline when the level has a line, else none (the line as a text decoration)
  *   --mark-line         the line's colour
  *   --mark-line-image   the line as a background layer, for Chinese, Japanese and vertical text; none without one
@@ -41,6 +42,7 @@ function rule(levels: LevelConfig, id: Level): string {
   const has = (style: string) => level.style === style;
   const props: [string, string][] = [
     ['--level-text', text],
+    ['--level-band', has('highlight') ? tint : has('underline') ? line : text],
     ['--mark-decoration', has('underline') ? 'underline' : 'none'],
     ['--mark-line', has('underline') ? line : 'transparent'],
     ['--mark-line-image', has('underline') ? 'linear-gradient(var(--mark-line-paint, var(--mark-line)), var(--mark-line-paint, var(--mark-line)))' : 'none'],

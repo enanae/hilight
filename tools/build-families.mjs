@@ -259,6 +259,11 @@ function* readCompounds(path) {
   }
 }
 
+/** Whether `hanja` writes the Hangul word syllable by syllable, all in Hanja ("歎息" for "탄식"). */
+function isHanjaSpelling(word, hanja) {
+  return typeof hanja === 'string' && [...hanja].length === [...word].length && /^\p{Script=Han}+$/u.test(hanja) && /^\p{Script=Hangul}+$/u.test(word);
+}
+
 async function buildSyllables() {
   const info = new Map(); // word -> { g, h }
   // Words that also have an entry without Hanja: a native word written the same ("우리", we; 牛李 is another word), so which one the book means is unknown.
@@ -266,6 +271,7 @@ async function buildSyllables() {
   const hanja = {};
   const pointedTo = new Map();
   const senses = new Map();
+  const listedWithHanja = new Map(); // word -> Hanja, from the Hanja pages' lists
   for await (const entry of entries(input)) {
     const word = entry.word;
     if (entry.pos === 'character') {
@@ -276,6 +282,11 @@ async function buildSyllables() {
       const gloss = [...new Set(meanings.map(shortGloss))].slice(0, 2).join(', ');
       if (reading && gloss && !hanja[word]) hanja[word] = [reading, shortGloss(gloss)];
       for (const derived of singles(entry.derived)) pointedTo.set(derived, (pointedTo.get(derived) ?? 0) + 1);
+      // A Hanja's page lists words written with it, each with its Hanja ("탄식", 歎息): some have no page of their own.
+      for (const item of [...(entry.derived ?? []), ...(entry.senses ?? []).flatMap((sense) => sense.derived ?? [])]) {
+        const listed = item.word;
+        if (isSingleWord(listed) && isHanjaSpelling(listed, item.alt) && !listedWithHanja.has(listed)) listedWithHanja.set(listed, item.alt);
+      }
       continue;
     }
     if (!isSingleWord(word) || entry.pos === 'name') continue;
@@ -288,6 +299,7 @@ async function buildSyllables() {
     senses.set(word, entry.senses?.length ?? 0);
     for (const other of [...singles(entry.derived), ...singles(entry.related), ...singles(entry.synonyms)]) pointedTo.set(other, (pointedTo.get(other) ?? 0) + 1);
   }
+  for (const [word, written] of listedWithHanja) if (!info.has(word) && !native.has(word)) info.set(word, { h: written });
   for (const word of native) info.delete(word);
   const syllables = {};
   for (const [word, { h }] of info) {
