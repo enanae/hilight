@@ -133,7 +133,7 @@ function SectionSlider({ book }: { book: Book }) {
   const entryLabel = entryPath && entryAt(book.toc, entryPath)?.label.trim();
 
   // What the slider says as its value: the entry it points at (when the book's contents name one), then the file.
-  const valueText = `${entryLabel ? `${entryLabel}, ` : ''}file ${shown} of ${book.sectionCount}`;
+  const valueText = `${entryLabel ? `${entryLabel}, ` : ''}part ${shown} of ${book.sectionCount}`;
 
   return (
     // Not a <label>: the <output> inside would be the element it labels, and the slider would have no name.
@@ -142,7 +142,7 @@ function SectionSlider({ book }: { book: Book }) {
       <span class="toc-slider-label" dir="ltr">
         <span id="toc-slider-name">Jump through book</span>
         <output aria-hidden="true">
-          File {shown} of {book.sectionCount}
+          Part {shown} of {book.sectionCount}
         </output>
       </span>
       <input

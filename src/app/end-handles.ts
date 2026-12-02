@@ -12,6 +12,7 @@ import { hideEndHandles, showEndHandles } from '../phrases/end-handles';
 import { markPhrase, openPhrase, phrase, phraseRange, shownPhrase, type PhraseEnd } from '../phrases/selection';
 import { defineWord, pressedWordSpan } from './actions';
 import { definition } from './state';
+import { tipDone } from './tips';
 
 /** The first and last words the handles stand at now, or null when nothing on the page is open. */
 export function handleEnds(): { first: HTMLElement; last: HTMLElement } | null {
@@ -45,6 +46,7 @@ function onDrop(): void {
   const drag = dragging;
   dragging = null;
   if (!drag) return;
+  tipDone('ends');
   if (openPhrase(drag.fixed, drag.to)) return;
   // Back to one word: its popup, unless it is open already.
   if (pressedWordSpan() !== drag.fixed || !definition.peek()) defineWord(drag.fixed);

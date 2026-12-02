@@ -91,7 +91,7 @@ export async function largeSectionTimings(ctx) {
   ctx.measure(`tap to repaint (${occurrences} occurrences)`, tap);
 
   // Starting the word-by-word mode from Review.
-  const review = await page.buttonCenter('Review', { within: '.reader-toolbar' });
+  const review = await page.buttonCenter('Word by word', { within: '.reader-toolbar' });
   const startResult = await watch(page, 'click', () => window.__e2e.root().querySelector('.hl-pressed') !== null && window.__e2e.popup() !== null);
   await page.click(review.x, review.y);
   const start = await startResult();

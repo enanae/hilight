@@ -187,7 +187,7 @@ describe('entries that share a section', () => {
     reader.sectionIndex.value = 7;
     panel.value = 'toc';
     render(<TocPanel />);
-    expect(document.querySelector('.toc-slider output')?.textContent).toBe('File 8 of 10');
+    expect(document.querySelector('.toc-slider output')?.textContent).toBe('Part 8 of 10');
     expect(document.querySelector('.toc-slider-entry')?.textContent).toBe('Four');
   });
 });
@@ -280,9 +280,9 @@ describe('the slider (audit finding 1)', () => {
     panel.value = 'toc';
     render(<TocPanel />);
     const slider = screen.getByRole('slider', { name: 'Jump through book' });
-    expect(slider.getAttribute('aria-valuetext')).toBe('The river, file 2 of 3');
+    expect(slider.getAttribute('aria-valuetext')).toBe('The river, part 2 of 3');
     fireEvent.input(slider, { target: { value: '3' } });
-    expect(slider.getAttribute('aria-valuetext')).toBe('The letter, file 3 of 3');
+    expect(slider.getAttribute('aria-valuetext')).toBe('The letter, part 3 of 3');
     // The book's title and the entry are its text, in its language.
     expect(document.querySelector('.toc-book-title')?.getAttribute('lang')).toBeTruthy();
   });

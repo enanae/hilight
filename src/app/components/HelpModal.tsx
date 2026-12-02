@@ -8,6 +8,29 @@ import { levels, modal } from '../state';
 import { FEEDBACK_URL } from '../feedback';
 import { levelWord, listOf } from './LevelMark';
 import { Modal } from './Modal';
+import { gestureScheme } from '../gesture-scheme';
+import { startTipsAgain } from '../tips';
+
+/** What a finger does on the page, by the touch gestures chosen in Settings ("Tap for definition", "Tap to change level"). */
+const FINGER_GESTURES: Record<'hold-menu' | 'ring', (levelWords: string[]) => [string, string][]> = {
+  'hold-menu': () => [
+    ['Tap a word', 'See its definition, and go on word by word from there'],
+    ['Hold a word, then slide up', 'Your levels appear above the word. Slide up to one and let go to mark the word. Let go without sliding to see the definition.'],
+    ['Hold a word, then slide along the line', 'Select a phrase (up to 12 words, in one paragraph) and see its translation'],
+  ],
+  ring: (levelWords) => [
+    ['Tap a word', `Change its level: ${levelWords.join(' → ')}`],
+    ['Hold a word', 'See its definition, and go on word by word from there'],
+    ['Hold a word, then slide', 'Your levels appear above the word. Slide to one and let go to mark the word.'],
+    ['Slide along the line from a word', 'Select a phrase (up to 12 words, in one paragraph) and see its translation'],
+  ],
+};
+
+/** Help's "Show the tips again": the tips start over, on the page once Help is closed. */
+function showTipsAgain(): void {
+  startTipsAgain();
+  modal.value = null;
+}
 
 /**
  * How to use the app: touch and toolbar instructions, the word-by-word mode, then the
@@ -24,73 +47,75 @@ export function HelpModal() {
   return (
     <Modal title="Help" class="help-content" onClose={() => (modal.value = null)}>
       <div class="help-touch">
-        <h3>How to use</h3>
+        <h3>With a finger</h3>
         <dl class="help-keys">
-          <dt>Tap a word</dt>
-          <dd>{`Change its status: ${words.join(' → ')}`}</dd>
-          <dt>Press and hold (or right-click)</dt>
-          <dd>Open the dictionary definition for that word, and go on word by word from there</dd>
-          {/* Placeholder text, for the writer. */}
-          <dt>Hold a word, then slide</dt>
-          <dd>On a phone: a ring of your levels opens around your finger. Slide to a level and lift to set it; lift in the middle to cancel.</dd>
-          <dt>Slide along the line from a word</dt>
-          <dd>Select several words (up to 12, in one paragraph) to translate them as a phrase. With a mouse, drag across the words.</dd>
+          {FINGER_GESTURES[gestureScheme.value === 'ring' ? 'ring' : 'hold-menu'](words).map(([gesture, effect]) => (
+            <Fragment key={gesture}>
+              <dt>{gesture}</dt>
+              <dd>{effect}</dd>
+            </Fragment>
+          ))}
           <dt>Drag a dot at either end</dt>
-          <dd>When a word or a phrase is open, a dot marks each end. Drag one to take in more words or fewer; back to one word shows its definition.</dd>
-          <dt>Scroll</dt>
-          <dd>Read through the current {noun}</dd>
+          <dd>When a word or a phrase is open, a dot marks each end. Drag one to take in more words or fewer. Back to one word shows its definition.</dd>
+        </dl>
+        <h3>With a mouse</h3>
+        <dl class="help-keys">
+          <dt>Click a word</dt>
+          <dd>{`Change its level: ${words.join(' → ')}`}</dd>
+          <dt>Right-click a word</dt>
+          <dd>See its definition</dd>
+          <dt>Drag across words</dt>
+          <dd>Select a phrase (up to 12 words, in one paragraph) and see its translation. Shift-click a word to take the phrase up to it.</dd>
+        </dl>
+        <h3>In a definition</h3>
+        <dl class="help-keys">
           <dt>Fix this word</dt>
           <dd>
-            In a definition, under the ⋯ button: join two words together, split a word apart, change its base dictionary form, or mark it as a
-            name. For Chinese books, Settings can scan the book for names automatically.
+            Under the ⋯ button: join two words, split a word, change the form it is looked up under, or mark it as a name. For Chinese books,
+            Settings can look through the book for names.
           </dd>
           <dt>This is a name</dt>
-          <dd>
-            In a definition popup: marks a word as a person or place name so it is never underlined, counted as unknown, or added to your
-            vocabulary.
-          </dd>
+          <dd>Marks a word as a name of a person or place, so it is never underlined, counted as unknown or saved.</dd>
         </dl>
+        <p class="help-note">
+          <button type="button" class="upload-link" onClick={showTipsAgain}>
+            Show the tips again
+          </button>{' '}
+          (one at a time, while you read)
+        </p>
         <h3>Toolbar</h3>
         <dl class="help-keys">
           <dt>Contents</dt>
           <dd>Jump to another {noun} in the book</dd>
           <dt>Text</dt>
           <dd>Change the text size, colour scheme and line spacing</dd>
-          <dt>Review</dt>
+          <dt>Word by word</dt>
           <dd>{`Go word by word from the first ${listOf(notKnown, 'or')} word on screen`}</dd>
           <dt>Vocab</dt>
-          <dd>Browse your saved vocabulary, save a backup file, or restore a previous backup</dd>
+          <dd>Your saved words and phrases. Back up to a file, or import a backup.</dd>
           <dt>More</dt>
-          <dd>
-            Practise, open Help, turn on Focus mode, open Settings, or close the book (plus Reference and Open book on wider screens)
-          </dd>
-          {/* Placeholder text, for the writer. */}
+          <dd>Practice, Help, Focus mode, Settings and Close book. On wider screens also Reference and Open book.</dd>
           <dt>Practice</dt>
-          <dd>In More, at the top of Vocab, or with the L key: practise your saved words with cards</dd>
+          <dd>Practise your saved words with cards. In More, at the top of Vocab, or with the L key.</dd>
           <dt>Settings</dt>
-          <dd>
-            In More (or top-right on the start screen): adjust appearance, text layout, book language, word data, word corrections, and
-            dictionary
-          </dd>
+          <dd>In More, or top right on the start screen: appearance, gestures, levels, book language, word data, word corrections and dictionary.</dd>
           <dt>Exit focus</dt>
           <dd>In focus mode, bring back the top and bottom bars</dd>
         </dl>
-        <p class="help-note">Once loaded, HiLight works offline—you only need an internet connection when looking up a new word's definition.</p>
+        <p class="help-note">Once loaded, HiLight works offline. You only need an internet connection to look up a word for the first time.</p>
       </div>
-      {/* Placeholder text, for the writer, including the mode's name. */}
       <div class="help-touch help-word-mode">
         <h3>Word by word</h3>
         <p>
-          {`One word at a time, with its definition open. Start it by pressing and holding a word, or with Review or Tab, which start at the first ${listOf(notKnown, 'or')} word on screen. Words marked ${known} are skipped unless "All words" is on. It stays on until you close the definition, press Esc, or tap the page outside a word.`}
+          {`One word at a time, with its definition open. Every definition you open is a start, and so are the Word by word button and Tab, which start at the first ${listOf(notKnown, 'or')} word on screen. Words marked ${known} are skipped unless "All words" is on. It ends when you close the definition, press Esc, or tap the page outside a word.`}
         </p>
         <dl class="help-keys">
-          <dt>Touch</dt>
+          <dt>In the definition</dt>
           <dd>
-            {`In the definition: ${config.map((level) => level.name).join(' / ')} to mark the word, Previous and Next to move (or swipe sideways on the handle at the top), and × to stop. Tap another word to go there.`}
+            {`${config.map((level) => level.name).join(', ')}: mark the word. Previous and Next: move (or swipe sideways on the handle at the top). ×: stop. Tap another word to go there.`}
           </dd>
         </dl>
       </div>
-      {/* Placeholder text, for the writer's review. */}
       <div class="help-touch help-privacy">
         <h3>Privacy and feedback</h3>
         <p>

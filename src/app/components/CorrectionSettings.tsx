@@ -148,7 +148,7 @@ function NameSuggestions({ book, lang }: { book: Book; lang: string }) {
 
   return withAnnouncement(
     <div class="names">
-      <p class="hint">These words appear often and look like character or place names. Check each one—some may be ordinary words.</p>
+      <p class="hint">These words appear often and look like character or place names. Check each one, since some may be ordinary words.</p>
       <ul class="names-list">
         {open.slice(0, SHOWN).map((name) => (
           <li class="names-row" key={name.text}>

@@ -139,7 +139,7 @@ function WordRow({ entry, flat, language, counts, expanded, onExpand, onCycle, d
         <button
           type="button"
           class="vb-cycle-btn"
-          title={`Currently ${name} — tap to change`}
+          title={`Level: ${name}. Tap to change.`}
           aria-label={`Status of ${entry.word}: ${name}. Change`}
           onClick={() => onCycle(entry)}
         >

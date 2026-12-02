@@ -154,7 +154,7 @@ describe('the interface with the reader\'s levels', () => {
 
   it('the status control shows every level by name, in order, in its mark, the current one boxed', () => {
     const choose = vi.fn();
-    render(<StatusChoice class="x" label="Word status" current={5} onChoose={choose} />);
+    render(<StatusChoice class="x" label="Word level" current={5} onChoose={choose} />);
     const buttons = screen.getAllByRole('button');
     expect(buttons.map((b) => b.textContent)).toEqual(['Unknown', 'Learning', 'Useful nouns', 'Known']);
     expect(buttons.map((b) => b.querySelector('.level-mark')?.getAttribute('data-level'))).toEqual(['0', '1', '3', '2']);

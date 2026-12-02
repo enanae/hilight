@@ -125,6 +125,26 @@
   outline-offset: 2px;
 }
 
+/* The word a tip on the page suggests trying (TipLine in ReaderArea.tsx, tips.ts): an outline in the
+   accent that breathes twice every four seconds. Readers who asked for less motion get it still. */
+.hl-word.hl-tip-word {
+  border-radius: var(--radius-sm);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  animation: hl-tip-word 4s ease-in-out infinite;
+}
+@keyframes hl-tip-word {
+  0%, 50%, 100% { outline-color: transparent; }
+  12%, 37% { outline-color: var(--accent); }
+  25% { outline-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-word.hl-tip-word {
+    animation: none;
+    outline-color: var(--accent);
+  }
+}
+
 /* Forced colours (Windows high contrast): the browser drops background colours
    and gradients and replaces other colours, so a tint, coloured text and every
    mark drawn as a gradient would vanish. Every mark becomes a text decoration

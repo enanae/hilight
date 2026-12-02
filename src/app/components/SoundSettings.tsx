@@ -19,7 +19,7 @@ export function SoundSettings() {
           label="Vibration"
           checked={vibrationOn.value}
           onChange={(on) => (vibrationOn.value = on)}
-          hint="A short tick when holding a word opens its levels, and a small one when you finish a practice round."
+          hint="A short tick when holding a word opens its levels, and a small one when you finish a practice session."
         />
       )}
     </SettingsSection>

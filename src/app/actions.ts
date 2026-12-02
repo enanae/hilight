@@ -1,6 +1,5 @@
 /** The operations behind the buttons and shortcuts. */
 import { computed, effect, untracked } from '@preact/signals';
-import { heldForMeaning, slidForPhrase } from './first-hint';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
 import { createReader } from '../reader/reader';
@@ -64,15 +63,12 @@ import {
 export const reader = createReader({
   vocabulary,
   // A long press on a word of a saved phrase on the page offers the phrase first (its sheet has the word on its own).
-  onDefine: (span) => {
-    heldForMeaning();
-    showMeaning(span);
-  },
+  onDefine: (span) => showMeaning(span),
   chunks: createChunkSource(phraseStore, forms),
   // A drag across words tints them as it goes and opens the phrase's sheet when it ends (src/phrases/).
   onSelect: (from, to, done) => {
     if (!done) return previewPhrase(from, to);
-    if (openPhrase(from, to)) slidForPhrase();
+    openPhrase(from, to);
   },
   onSelectCancel: () => closePhrase(),
   onExtend: (span) => extendSelection(span),

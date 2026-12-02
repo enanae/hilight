@@ -564,11 +564,11 @@ export const actionToast = signal<ActionToast | null>(null);
 // ─── Storage problems (see storage.ts), each said once per page load ─
 
 export const STORAGE_MESSAGES: Record<StorageProblem, string> = {
-  unavailable: "Private browsing or browser settings are blocking storage—your progress won't be saved when you close this tab.",
+  unavailable: "Private browsing or browser settings are blocking storage. Your words will not be kept when you close this tab.",
   full: "Your browser's storage is full, so new changes may not be saved.",
-  'words-not-saved': 'Could not save your words—download a backup in Vocabulary before closing this tab.',
-  'phrases-not-saved': 'Could not save your phrases—download a backup in Vocabulary before closing this tab.',
-  'notes-not-saved': 'Could not save your notes—download a backup in Vocabulary before closing this tab.',
+  'words-not-saved': 'Could not save your words. Save a backup in Vocabulary before you close this tab.',
+  'phrases-not-saved': 'Could not save your phrases. Save a backup in Vocabulary before you close this tab.',
+  'notes-not-saved': 'Could not save your notes. Save a backup in Vocabulary before you close this tab.',
   blocked: 'Close any other open HiLight tabs, then reload this page to load your saved words.',
   'book-not-kept': 'There is no room in the browser to keep this book for next time. Your words are saved; open the file again to keep reading later.',
 };

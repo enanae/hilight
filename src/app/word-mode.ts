@@ -29,6 +29,7 @@ import { sentenceAround } from './sentence';
 import { definition, language, levels, showNotice } from './state';
 import { undoInPopup } from './popup-undo';
 import { readStored, writeStored } from '../storage';
+import { tipDone } from './tips';
 
 /** Stored as 'on' when the mode also stops on known words. */
 export const STOP_AT_KNOWN_KEY = 'hilight-word-mode-all-words';
@@ -99,13 +100,14 @@ export function focusedWord(): HTMLElement | null {
 const SHEET_BELOW_WIDTH = 600;
 
 /**
- * Start the mode from the Review button, Tab or Enter: at the word last tapped
+ * Start the mode from the Word by word button, Tab or Enter: at the word last tapped
  * if it is on screen, else at the first word on screen it stops at. Returns
  * false when the section has no such word from there on.
  */
 export function startWordMode(): boolean {
   const found = reader.firstStop(stopAtKnown.value);
   if (!found) return false;
+  tipDone('word-by-word');
   open(found.span, found.onScreen);
   return true;
 }

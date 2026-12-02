@@ -439,11 +439,11 @@ describe('custom dictionary addresses in a backup', () => {
     expect(localStorage.getItem('hilight-dict-settings')).toBeNull();
     expect(summary.dictionariesSkipped).toBe(true);
     expect(describeRestore(summary)).toBe(
-      'Restored your settings. Custom dictionary links were skipped—set them in Settings.',
+      'Restored your settings. Custom dictionary links were skipped. Set them in Settings.',
     );
-    expect(describeRestore({ ...summary, settings: 0 })).toBe('Nothing new to restore from this backup. Custom dictionary links were skipped—set them in Settings.');
+    expect(describeRestore({ ...summary, settings: 0 })).toBe('Nothing new to restore from this backup. Custom dictionary links were skipped. Set them in Settings.');
     expect(describeRestore({ ...summary, reload: true })).toBe(
-      'Restored your settings. Reload the page to apply settings. Custom dictionary links were skipped—set them in Settings.',
+      'Restored your settings. Reload the page to apply settings. Custom dictionary links were skipped. Set them in Settings.',
     );
   });
 });

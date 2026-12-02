@@ -150,8 +150,8 @@ async function startAnalyser(language: string): Promise<void> {
     const name = languageName(language);
     showNotice(
       (await isAnalyserDownloaded(language))
-        ? `Could not load ${name} word data. Using basic splitting; retry in Settings.`
-        : `Could not download ${name} word data—check your internet. Retry in Settings.`,
+        ? `Could not load ${name} word data. Words are split more simply for now. Try again in Settings.`
+        : `Could not download ${name} word data. Check your internet connection, then try again in Settings.`,
     );
     return;
   }

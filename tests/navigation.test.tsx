@@ -67,13 +67,13 @@ describe('position in the book', () => {
     const { container } = render(<BottomBar />);
     const position = container.querySelector<HTMLElement>('.bottom-bar-position')!;
     expect(position.textContent).toBe('第二章 消えたガラス · 51%');
-    expect(position.title).toBe('第二章 消えたガラス — File 22 of 25, 51% through the book');
+    expect(position.title).toBe('第二章 消えたガラス, part 22 of 25, 51% through the book');
     act(() => {
       reader.progress.value = 0.52;
       reader.partLabel.value = null;
     });
     expect(position.textContent).toBe('52%');
-    expect(position.title).toBe('File 22 of 25, 52% through the book');
+    expect(position.title).toBe('Part 22 of 25, 52% through the book');
   });
 
   it('the bottom bar shows no percentage while the book is being measured', () => {
@@ -84,7 +84,7 @@ describe('position in the book', () => {
     const { container } = render(<BottomBar />);
     const position = container.querySelector<HTMLElement>('.bottom-bar-position')!;
     expect(position.textContent).toBe('第二章 消えたガラス');
-    expect(position.title).toBe('第二章 消えたガラス — File 22 of 25');
+    expect(position.title).toBe('第二章 消えたガラス, part 22 of 25');
   });
 
   it('the bottom bar shows no position while no book is open', () => {
@@ -102,7 +102,7 @@ describe('contents panel', () => {
     expect(slider.value).toBe('5');
     expect(slider.max).toBe('99');
     fireEvent.input(slider, { target: { value: '50' } });
-    expect(screen.getByText('File 50 of 99')).toBeTruthy();
+    expect(screen.getByText('Part 50 of 99')).toBeTruthy();
     expect(reader.goTo).not.toHaveBeenCalled();
     fireEvent.change(slider, { target: { value: '50' } });
     expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 49, fragment: null });
@@ -149,7 +149,7 @@ describe('chapter or section', () => {
   it('the toolbar has Text where Mark known was: Contents, Text, Review, Vocab, More', () => {
     render(<Toolbar onOpenBook={() => {}} />);
     const names = [...document.querySelectorAll('.reader-toolbar .toolbar-btn')].map((b) => b.getAttribute('aria-label'));
-    expect(names).toEqual(['Contents', 'Text', 'Review', 'Vocab', 'More']);
+    expect(names).toEqual(['Contents', 'Text', 'Word by word', 'Vocab', 'More']);
   });
 });
 

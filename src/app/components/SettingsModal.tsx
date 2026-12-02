@@ -47,12 +47,15 @@ import { SoundSettings } from './SoundSettings';
 const SAVED_SHOWN_MS = 2000;
 
 const GESTURE_OPTIONS: { value: GestureScheme; label: string }[] = [
-  { value: 'ring', label: 'Today' },
-  { value: 'phone', label: 'Phone style' },
-  { value: 'tap-opens', label: 'Tap opens' },
-  { value: 'mix', label: 'Mixed' },
-  { value: 'hold-menu', label: 'Hold menu' },
+  { value: 'hold-menu', label: 'Tap for definition' },
+  { value: 'ring', label: 'Tap to change level' },
 ];
+
+/** What each choice of touch gestures does, under the choice. */
+const GESTURE_HINTS: Partial<Record<GestureScheme, string>> = {
+  'hold-menu': 'Tap a word for its definition. Hold a word, then slide up to a level to mark it, or slide along the line to select a phrase.',
+  ring: 'Tap a word to move it to the next level. Hold a word for its definition, or hold and slide to choose a level. Slide along the line to select a phrase.',
+};
 
 const JUSTIFY_OPTIONS: { value: Justify; label: string }[] = [
   { value: 'auto', label: 'Automatic' },
@@ -91,21 +94,19 @@ export function SettingsModal() {
           onChange={(on) => (showLastSeen.value = on)}
           hint="In a definition: the sentence where you last looked the word up, from any book."
         />
-        {/* On trial (launch plan A9). Placeholder text, for the writer. */}
         <SegmentedChoice
           label="Touch gestures"
           options={GESTURE_OPTIONS}
           value={gestureScheme.value}
           onChange={(v) => (gestureScheme.value = v)}
           stacked
-          hint="Today: tap for the next level, hold for the meaning, hold and slide for the ring. Phone style: hold and slide along a line selects a phrase, hold and slide up opens the ring. Tap opens: tap for the meaning, hold for the ring. Mixed: tap for the meaning, hold and slide along a line for a phrase, hold and slide up for the ring. Hold menu: tap for the meaning; hold shows the levels above the word, slide up to choose one, along the line for a phrase."
+          hint={GESTURE_HINTS[gestureScheme.value]}
         />
-        {/* Placeholder text, for the writer. */}
         <SwitchRow
-          label="Tap a word to change its level"
+          label="Click a word to change its level"
           checked={tapChangesLevel.value}
           onChange={(on) => (tapChangesLevel.value = on)}
-          hint="When off, a tap leaves the word as it is. On a phone, hold a word and slide to choose its level; the definition has the levels too."
+          hint="With a mouse, and with a finger when a tap changes the level. When off, a click or tap leaves the word as it is, and you mark words in the definition."
         />
         <SwitchRow
           label="Vertical text"
@@ -118,7 +119,7 @@ export function SettingsModal() {
           label="Toolbar at the bottom"
           checked={toolbarBottom.value}
           onChange={(on) => (toolbarBottom.value = on)}
-          hint="On a phone, puts Contents, Text, Review, Vocab and More within thumb reach."
+          hint="On a phone, puts Contents, Text, Word by word, Vocab and More within thumb reach."
         />
       </SettingsSection>
       <WordLevelSettings />
@@ -331,9 +332,9 @@ function AnalyserSettings() {
         // Switched on, and not started in this page yet: an analyser starts with the first book in its language.
         const waiting = state.kind === 'off' && analyserAnswer(info.language) === 'yes';
         const stateText = held
-          ? 'Turned off—reload the page to free up memory'
+          ? 'Turned off. Reload the page to free up memory.'
           : waiting
-            ? `Ready—starts automatically when you open a ${name} book`
+            ? `Ready. Starts by itself when you open a ${name} book.`
             : analyserStateText(state);
         return (
           <SwitchRow
@@ -463,7 +464,7 @@ function FormTableSettings() {
   const files = entries.flatMap(([, { files }]) => files);
   return (
     <SettingsSection title="Word forms">
-      <p class="setting-hint">Lets every form of a word show the word's status without a lookup. Downloaded when you open a book in the language.</p>
+      <p class="setting-hint">Lets every form of a word show the word's level without a lookup. Downloaded when you open a book in the language.</p>
       {entries.map(([code, { files }]) => (
         <FormTableRow key={code} code={code} files={files} />
       ))}

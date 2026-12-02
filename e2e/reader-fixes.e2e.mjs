@@ -3,7 +3,7 @@
  * "Sprint U1, test readers A and B" and "C, D and E"): Practice with a book
  * open, the sheet's height while the definition loads, the backup's notice,
  * the menus and panels from the keyboard, saving a phrase, the first visit's
- * hint, undo after a tap, labelled counts, right-to-left and vertical text,
+ * tips, undo after a tap, labelled counts, right-to-left and vertical text,
  * the vocabulary panel's lookups, Contents on a book that opens on a cover,
  * and no toast for a saved phrase. With READER_FIXES_SHOTS set to a folder,
  * the tests also save screenshots of what they check there.
@@ -49,7 +49,7 @@ const FETCH_SCRIPT = `(() => {
 
 /**
  * A page with a book open. Fetch-ahead is off (the tests count the reader's own lookups) and the first
- * visit's hint is taken as seen, unless `hint`.
+ * visit's hint is taken as seen (so no tips show), unless `hint`.
  */
 async function open(ctx, { size = PHONE, book = ctx.books.spanish, settings = {}, hint = false } = {}) {
   const page = await ctx.newPage({ ...size, firstVisit: hint });
@@ -359,7 +359,7 @@ export async function savePhraseByTouchWithItsEnds(ctx) {
     assert.equal(await label(), 'Phrase: vivía en una');
     // No "Save phrase" button: a level saves it; the ends' controls are behind the menu.
     assert.equal(await page.buttonCenter('Save phrase', { within: '.hl-popup' }), null, 'no "Save phrase" button');
-    assert.ok(await page.evaluate(() => /Unknown/.test(document.querySelector('.hl-popup [aria-label="Phrase status"] [aria-current]')?.textContent ?? '')), 'Unknown is pressed until a level saves it');
+    assert.ok(await page.evaluate(() => /Unknown/.test(document.querySelector('.hl-popup [aria-label="Phrase level"] [aria-current]')?.textContent ?? '')), 'Unknown is pressed until a level saves it');
     assert.equal(await page.buttonCenter('Add the word before', { within: '.hl-popup' }), null, 'the ends are not adjusted until asked');
     assert.ok(await page.buttonCenter('Previous', { within: '.hl-popup', partial: true }), 'Previous in the phrase sheet');
     assert.ok(await page.buttonCenter('Next', { within: '.hl-popup', partial: true }), 'Next in the phrase sheet');
@@ -383,7 +383,7 @@ export async function savePhraseByTouchWithItsEnds(ctx) {
       await page.close();
       continue;
     }
-    const learning = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.hl-popup [aria-label="Phrase status"] button')].find((b) => /Learning/.test(b.textContent))));
+    const learning = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.hl-popup [aria-label="Phrase level"] button')].find((b) => /Learning/.test(b.textContent))));
     await page.click(learning.x, learning.y);
     await page.waitFor(() => /Phrase saved as Learning/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: 'the state line says so' });
     await shot(page, 'phone-05-phrase-saved-state-line');
@@ -416,7 +416,7 @@ export async function savePhraseWithNumberKeys(ctx) {
   await page.key('ArrowRight', { shift: true });
   await page.key('ArrowRight', { shift: true });
   await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Phrase: '), { message: 'a phrase of three words' });
-  const chips = await page.evaluate(() => [...document.querySelectorAll('.hl-popup [aria-label="Phrase status"] .key-chip')].map((c) => c.textContent));
+  const chips = await page.evaluate(() => [...document.querySelectorAll('.hl-popup [aria-label="Phrase level"] .key-chip')].map((c) => c.textContent));
   assert.deepEqual(chips, ['1', '2', '3'], 'number chips on the phrase\'s levels');
   await shot(page, 'desktop-05-phrase-sheet-keys');
   await page.key('3');
@@ -444,39 +444,81 @@ export async function savePhraseWithNumberKeys(ctx) {
   await page.waitFor(() => document.activeElement?.classList.contains('hl-note-input'), { message: 'the note view' });
   await shot(page, 'desktop-05-phrase-note-view');
   await page.key('Escape');
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('[aria-label="Phrase status"]'), { message: 'back to the sheet' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('[aria-label="Phrase level"]'), { message: 'back to the sheet' });
 }
 
-// ─── 6. The first visit's hint ────────────────────────────────────────
+// ─── 6. First-time tips (src/app/tips.ts) ─────────────────────────────
 
-export async function hintOnceThenGoneForGood(ctx) {
-  const page = await open(ctx, { hint: true });
-  const hint = () =>
-    page.evaluate(() => {
-      const el = document.querySelector('.first-hint');
-      if (!el) return null;
-      return { top: el.getBoundingClientRect().top, text: el.textContent, viewer: document.querySelector('.epub-viewer').getBoundingClientRect().bottom };
-    });
-  const shown = await hint();
-  assert.ok(shown, 'the hint shows on the first visit');
-  assert.ok(shown.top >= shown.viewer - 0.5, `below the text, not over it (${shown.top} ≥ ${shown.viewer})`);
-  await shot(page, 'phone-06-first-hint');
-  await press(page, 'Marta');
-  await page.tapOutsidePopup();
-  assert.ok(await hint(), 'still there after a hold only');
+/** The tip on the page: its text and where it stands against the text, or null. */
+const tipOnPage = (page) =>
+  page.evaluate(() => {
+    const el = document.querySelector('.tip-line:not(.tip-in-sheet)');
+    if (!el) return null;
+    return { top: el.getBoundingClientRect().top, text: el.textContent, viewer: document.querySelector('.epub-viewer').getBoundingClientRect().bottom };
+  });
+
+/** Close the open definition or phrase with its × (a tap beside a word opens that word where a tap gives the meaning). */
+async function closePopup(page) {
+  const close = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.hl-popup-close')));
+  await page.click(close.x, close.y);
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
+}
+
+/** Hold a word, slide up into its levels and let go on `level`. */
+async function chooseFromLevels(page, word, level) {
+  const at = await page.wordRect(word, 0, { scroll: true });
+  await page.touch('touchStart', [{ x: at.x, y: at.y }]);
+  await sleep(650);
+  await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the levels above the word' });
+  const cell = await page.evaluate((name) => {
+    const label = [...document.querySelectorAll('.level-ring-label')].find((l) => l.textContent === name);
+    const r = label.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }, level);
+  const above = { x: at.x, y: Math.max(cell.y, at.y - 30) };
+  for (const p of [...path({ x: at.x, y: at.y }, above), ...path(above, cell)]) {
+    await sleep(16);
+    await page.touch('touchMove', [p]);
+  }
+  await sleep(16);
+  await page.touch('touchEnd', []);
+  await sleep(200);
+}
+
+export async function tipsTeachOneGestureAtATimeThenGoForGood(ctx) {
+  const page = await open(ctx, { hint: true, settings: { 'hilight-touch-gestures': 'hold-menu' } });
+  const first = await tipOnPage(page);
+  assert.match(first?.text ?? '', /Tap a word to see what it means/, 'the first tip on the first visit');
+  assert.ok(first.top >= first.viewer - 0.5, `below the text, not over it (${first.top} ≥ ${first.viewer})`);
+  assert.ok(await page.evaluate(() => window.__e2e.words().some((s) => s.classList.contains('hl-tip-word'))), 'a word to try it on');
+  await shot(page, 'phone-06-tip-tap');
+
+  const marta = await page.wordRect('Marta', 0, { scroll: true });
+  await page.click(marta.x, marta.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the definition from a tap' });
+  assert.equal(await tipOnPage(page), null, 'no tip while the definition is open');
+  await closePopup(page);
+  await page.waitFor(() => /slide up to a level/.test(document.querySelector('.tip-line')?.textContent ?? ''), { message: 'the second tip' });
+  await shot(page, 'phone-06-tip-levels');
+
+  await chooseFromLevels(page, 'vivía', 'Known');
+  await page.waitFor(() => /slide along the line/.test(document.querySelector('.tip-line')?.textContent ?? ''), { message: 'the third tip' });
+
   await slide(page, 'vivía', 3);
-  await page.tapOutsidePopup();
-  await page.waitFor(() => document.querySelector('.first-hint') === null, { message: 'the hint gone after both' });
+  await page.waitFor(() => /Drag a dot/.test(window.__e2e.popup()?.querySelector('.tip-in-sheet')?.textContent ?? ''), { message: 'the ends tip in the sheet' });
+  await shot(page, 'phone-06-tip-ends');
+  await closePopup(page);
+
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)') || window.__e2e.words().length > 0, { message: 'the app again' });
   await page.openBook(ctx.books.spanish).catch(() => {});
   await page.waitForBook();
-  assert.equal(await hint(), null, 'no hint on a later visit');
+  assert.equal(await tipOnPage(page), null, 'the tips done stay done');
 
-  const other = await open(ctx, { hint: true });
-  await other.clickButton('Dismiss hint');
-  await other.waitFor(() => document.querySelector('.first-hint') === null, { message: 'dismissed' });
-  assert.equal(await other.evaluate(() => localStorage.getItem('hilight-first-hint')), 'dismissed');
+  const other = await open(ctx, { hint: true, settings: { 'hilight-touch-gestures': 'hold-menu' } });
+  await other.clickButton('No more tips');
+  await other.waitFor(() => document.querySelector('.tip-line') === null, { message: 'tips off' });
+  assert.equal(JSON.parse(await other.evaluate(() => localStorage.getItem('hilight-tips'))).off, true);
 }
 
 // ─── 7. Undo after a tap ──────────────────────────────────────────────
@@ -693,9 +735,9 @@ export async function contentsMarksTheEntryAfterACover(ctx) {
     };
     const first = await current();
     // The reader opens on the first file with words (the blurb) or on the cover; either way the cover's entry is only current on the cover.
-    if (first.file === 'File 1 of 5') assert.deepEqual(first.current, ['Cubierta']);
+    if (first.file === 'Part 1 of 5') assert.deepEqual(first.current, ['Cubierta']);
     else {
-      assert.equal(first.file, 'File 2 of 5');
+      assert.equal(first.file, 'Part 2 of 5');
       assert.deepEqual(first.current, blurbEntry ? ['Sinopsis'] : [], `the blurb (${blurbEntry ? 'its own entry' : 'no entry'}): ${JSON.stringify(first)}`);
     }
     await shot(page, `phone-12-contents-after-cover-${blurbEntry ? 'blurb-entry' : 'no-blurb-entry'}`);

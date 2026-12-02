@@ -82,14 +82,14 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
       <div class="toolbar-group toolbar-actions">
         {/* Mark known is in the vocabulary panel and on the K key; its place here is the text sheet's. */}
         <TextButton />
-        <button type="button" id="btn-review" class="toolbar-btn" title={`Go through the ${listOf(levels.value.slice(0, -1).map((level) => levelWord(levels.value, level.id)))} words one by one, with their definitions (Tab)`} aria-label="Review"
+        <button type="button" id="btn-review" class="toolbar-btn" title={`Go through the ${listOf(levels.value.slice(0, -1).map((level) => levelWord(levels.value, level.id)))} words one by one, with their definitions (Tab)`} aria-label="Word by word"
           onClick={(event) => {
             // The word-by-word mode's keys work from the page. Pressed from the keyboard, the button would keep Tab and Space for itself.
             event.currentTarget.blur();
             startWordMode();
           }}
         >
-          <Icon name="review" /><span class="btn-label">Review</span>
+          <Icon name="review" /><span class="btn-label">Word by word</span>
         </button>
         <button
           type="button"

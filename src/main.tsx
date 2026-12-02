@@ -26,12 +26,14 @@ import { startUseRecord } from './app/use-record';
 import { startLevelMarks } from './app/word-levels';
 import { startEndHandles } from './app/end-handles';
 import { startSoundFeedback } from './sound/feedback';
+import { startTipEvents } from './app/tip-events';
 
 startTheme();
 startMarkStrength();
 startLevelMarks();
 startEndHandles();
 startSoundFeedback();
+startTipEvents();
 startUseRecord({ book: reader.book });
 registerServiceWorker();
 
