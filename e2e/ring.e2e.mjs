@@ -159,6 +159,8 @@ export async function phoneRingLiftInTheMiddleOrOutsideCancels(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('.level-ring')), null, 'the ring closed');
   assert.equal(await levelOf(page, 'casa'), before, 'the level did not change');
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no definition');
+  // A user-testing finding: a cancelled slide looked like it might have done something. The word shakes its head.
+  await page.waitFor(() => window.__e2e.words().some((s) => s.classList.contains('hl-unchanged')), { message: 'the word shows nothing changed' });
   // Past the outer edge.
   const again = await page.wordRect('casa', 0);
   ring = await openRing(page, again);

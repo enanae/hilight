@@ -145,10 +145,10 @@ export async function phonePartialMatchIsADottedLineAndThePopupSaysSo(ctx) {
   // The popup of either word says which saved phrase it is like, and opens it.
   await define(page, 'dio', DIO);
   // Above the line that says which dictionary form the word's status follows.
-  assert.equal(await stateLine(page), 'Similar to your phrase: Sin darse cuentaSame phraseDifferent phrase');
+  assert.equal(await stateLine(page), 'Another form of your phrase Sin darse cuenta?Yes, mark it as that phraseNo, don’t suggest it here');
   await page.key('Escape');
   await define(page, 'cuenta', 2);
-  assert.match(await stateLine(page), /^Similar to your phrase: Sin darse cuenta/);
+  assert.match(await stateLine(page), /^Another form of your phrase Sin darse cuenta\?/);
   await page.clickButton('Sin darse cuenta', { within: '.hl-popup-state' });
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Sin darse cuenta', { message: 'the saved phrase opened' });
   await page.key('Escape');
@@ -156,7 +156,7 @@ export async function phonePartialMatchIsADottedLineAndThePopupSaysSo(ctx) {
   // Selecting those words as a phrase says the same in the sheet.
   await select(page, await wordsFrom(page, 'dio', 2, DIO));
   assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: dio cuenta');
-  assert.match(await stateLine(page), /^Similar to your phrase: Sin darse cuenta/);
+  assert.match(await stateLine(page), /^Another form of your phrase Sin darse cuenta\?/);
 }
 
 export async function phoneSameExpressionMakesFullChunksThatSurviveAReload(ctx) {
@@ -165,11 +165,11 @@ export async function phoneSameExpressionMakesFullChunksThatSurviveAReload(ctx) 
   await page.tapOutsidePopup();
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 2, { message: 'the partial matches drawn' });
   await define(page, 'dio', DIO);
-  await page.clickButton('Same phrase', { within: '.hl-popup' });
+  await page.clickButton('Yes, mark it as that phrase', { within: '.hl-popup' });
   // "dio cuenta" and the third inflection, "dieron cuenta", are full chunks; the undo is in the state line.
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length === 0, { message: 'no partial match left' });
   assert.deepEqual(await drawn(page), { chunks: ['Sin darse cuenta', 'dieron cuenta', 'dio cuenta'], partials: [] });
-  assert.equal(await stateLine(page), 'Kept as the same phraseUndo');
+  assert.equal(await stateLine(page), 'Marked as your phraseUndo');
   assert.ok((await page.evaluate(() => window.__e2e.levelsOf('dio'))).every((l) => l === '0'), 'the words keep their own levels');
   await page.key('Escape');
 
@@ -192,7 +192,7 @@ export async function phoneNotTheSameStopsTheSuggestionWithUndo(ctx) {
   await page.tapOutsidePopup();
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 2, { message: 'the partial matches drawn' });
   await define(page, 'dio', DIO);
-  await page.clickButton('Different phrase', { within: '.hl-popup' });
+  await page.clickButton('No, don’t suggest it here', { within: '.hl-popup' });
   // The pair dar + cuenta is not suggested again: both occurrences go.
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length === 0, { message: 'the suggestion gone' });
   assert.equal(await stateLine(page), 'Not suggested here againUndo');

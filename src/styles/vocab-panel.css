@@ -1036,3 +1036,26 @@
   overflow-y: auto;
   padding-bottom: var(--space-4);
 }
+
+/* An entry hides the list but keeps it, scrolled where it was; a layout that gives the list a display of its own
+   (sizes.css, a phone on its side) must not show it then. */
+.vocab-panel .vocab-scroll[hidden] {
+  display: none;
+}
+
+/* A second Close at the bottom, for a thumb on a touch screen (fix story S14); the header's is out of its reach. */
+.vocab-actions {
+  display: none;
+}
+@media (pointer: coarse) {
+  .vocab-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--space-3) var(--space-5) var(--space-4);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .vocab-close-bottom {
+    min-height: var(--target-min);
+  }
+}

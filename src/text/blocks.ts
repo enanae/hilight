@@ -17,8 +17,14 @@ const CODE = new Set(['pre', 'code', 'kbd', 'samp', 'tt', 'math']);
 // Publishers that lay listings out in tables or divs mark the lines with a class.
 const CODE_CLASSES = '.codeline, .programlisting, .sourceCode';
 
-/** Not part of the running text: scripts and styles, code and formulas, and the reading aids above ruby text (furigana). */
-export const NOT_TEXT = `script, style, rt, rp, ${[...CODE].join(', ')}, ${CODE_CLASSES}`;
+/** The notice and licence Project Gutenberg puts before and after a book's own text, in English. */
+export const GUTENBERG_NOTICE = '#pg-header, #pg-footer, .pg-boilerplate';
+
+/**
+ * Not part of the running text: scripts and styles, code and formulas, the
+ * reading aids above ruby text (furigana), and Project Gutenberg's notice.
+ */
+export const NOT_TEXT = `script, style, rt, rp, ${[...CODE].join(', ')}, ${CODE_CLASSES}, ${GUTENBERG_NOTICE}`;
 
 /** A run of text nodes that share their nearest block-level ancestor. */
 export interface TextRun {

@@ -43,13 +43,13 @@ describe('first-time tips', () => {
   it('teach a mouse its own gestures', async () => {
     const tips = await loaded();
     window.dispatchEvent(Object.assign(new Event('pointerdown'), { pointerType: 'mouse' }));
-    expect(tips.currentTip.value?.text).toBe('Click a word to change its level.');
+    expect(tips.currentTip.value?.text).toBe('Click a word to mark it Learning. Click again for Known.');
   });
 
   it('follow the gestures chosen in Settings', async () => {
     const tips = await loaded({ 'hilight-touch-gestures': 'ring' });
     touchThePage();
-    expect(tips.currentTip.value?.text).toBe('Tap a word to change its level.');
+    expect(tips.currentTip.value?.text).toBe('Tap a word to mark it Learning. Tap again for Known.');
   });
 
   it('are not shown to a reader who saw the first-visit hint they replace', async () => {

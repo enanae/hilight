@@ -131,7 +131,7 @@ describe('the bottom bar', () => {
   it('opens the vocabulary panel filtered to a count’s level, and unfiltered from the saved count', () => {
     book.value = fakeBook;
     render(<BottomBar />);
-    fireEvent.click(screen.getByRole('button', { name: /^3 learning words in this/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^3 different learning words in this/ }));
     expect(panel.value).toBe('vocab');
     expect(vocabFilter.value).toBe(1);
     panel.value = null;
@@ -152,7 +152,7 @@ describe('the bottom bar', () => {
   it('the panel opened by a count shows that level’s filter pressed, also when the panel is first fetched then', async () => {
     book.value = fakeBook;
     render(<App />);
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: /^40 known words in this/ })));
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /^40 different known words in this/ })));
     const pressed = await vi.waitFor(() => {
       const found = document.querySelector('#vocab-panel .vb-band-key[aria-pressed="true"]');
       if (!found) throw new Error('no filter pressed yet');

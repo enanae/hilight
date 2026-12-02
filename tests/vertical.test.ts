@@ -176,7 +176,7 @@ describe('the reader with vertical text', () => {
   it('restores a saved position along the horizontal axis', async () => {
     await reader.open(book(true), 'en', { sectionIndex: 0, scrollFraction: 0.5 });
     expect(scroller.scrollLeft).toBe(-500);
-    expect(reader.position()).toEqual({ sectionIndex: 0, scrollFraction: 0.5 });
+    expect(reader.position()).toMatchObject({ sectionIndex: 0, scrollFraction: 0.5 });
   });
 
   it('pages forward to the left, and moves on to the next section at the left end', async () => {

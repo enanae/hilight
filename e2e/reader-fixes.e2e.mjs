@@ -498,7 +498,7 @@ export async function tipsTeachOneGestureAtATimeThenGoForGood(ctx) {
   await page.waitFor(() => window.__e2e.popup(), { message: 'the definition from a tap' });
   assert.equal(await tipOnPage(page), null, 'no tip while the definition is open');
   await closePopup(page);
-  await page.waitFor(() => /slide up to a level/.test(document.querySelector('.tip-line')?.textContent ?? ''), { message: 'the second tip' });
+  await page.waitFor(() => /slide up to Learning or Known/.test(document.querySelector('.tip-line')?.textContent ?? ''), { message: 'the second tip' });
   await shot(page, 'phone-06-tip-levels');
 
   await chooseFromLevels(page, 'vivía', 'Known');
@@ -549,8 +549,8 @@ export async function tapRaisesNoNotice(ctx) {
 export async function countsAreNamed(ctx) {
   const page = await open(ctx);
   const labels = await page.evaluate(() => [...document.querySelectorAll('#bottom-bar .stat-btn')].map((b) => ({ label: b.getAttribute('aria-label'), title: b.title })));
-  assert.match(labels[0].label, /^\d[\d,]* unknown words in this chapter \(counting every time a word appears\)$/);
-  assert.match(labels[1].label, /^\d+ learning words? in this chapter/);
+  assert.match(labels[0].label, /^\d[\d,]* different unknown words in this chapter$/);
+  assert.match(labels[1].label, /^\d+ different learning words? in this chapter/);
   assert.match(labels[3].label, /^0 words and 0 phrases saved in Spanish$/);
   assert.deepEqual(labels.map((l) => l.title), labels.map((l) => l.label), 'the tooltip says the same');
 }

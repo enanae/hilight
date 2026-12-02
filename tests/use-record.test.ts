@@ -177,7 +177,7 @@ describe('the use record', () => {
       expect(todayCounts()['phrase-selected']).toBe(1);
     });
 
-    it('counts a phrase saved, "Same phrase", "Different phrase" and a note on a phrase', async () => {
+    it('counts a phrase saved, a phrase marked as another form, a suggestion turned down and a note on a phrase', async () => {
       stop();
       stop = startUseRecord({ book });
       await vi.waitFor(async () => {

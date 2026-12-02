@@ -3,6 +3,7 @@ import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
 import { createReader } from '../reader/reader';
+import { storyStart } from '../reader/story-start';
 import { closePhrase, firstPiece, openPhrase, phrase, previewPhrase, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { forms } from '../phrases/forms';
@@ -22,6 +23,7 @@ import { offerFormTable } from './form-tables';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
 import { exampleAround } from './sentence';
+import { say } from './announce';
 import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './opening';
 import { closeLightSurfaces } from './light-surfaces';
@@ -36,13 +38,17 @@ import {
   definition,
   dismissUndo,
   focusMode,
+  fontSize,
+  justify,
   language,
   languageName,
   levels,
+  lineSpacing,
   markLearningAsked,
   modal,
   panel,
   referenceOpen,
+  referenceSplit,
   rememberBookLanguage,
   rememberedLanguage,
   rememberedPosition,
@@ -57,6 +63,7 @@ import {
   vocabularyVersion,
   wordSplitting,
   type DefinitionPopup,
+  type ReadingPosition,
   type WordContext,
 } from './state';
 
@@ -75,6 +82,8 @@ export const reader = createReader({
   onSelectCancel: () => closePhrase(),
   onExtend: (span) => extendSelection(span),
   verticalText: computed(() => verticalText.value === 'book'),
+  // What lays the text out again: the first word on screen stays where it is meanwhile.
+  layout: computed(() => [fontSize.value, lineSpacing.value, justify.value, focusMode.value, referenceOpen.value, referenceSplit.value]),
   // In the word-by-word mode (a definition or a phrase's sheet open), a tap on a word moves the mode there.
   // A finger tap just beside a word opens it where a tap only shows the meaning; elsewhere it would change a word not touched.
   onTapNear: (span) => {
@@ -125,6 +134,8 @@ export const reader = createReader({
     ringWord = null;
     const chosen = closeRing(at);
     const level = chosen === null ? undefined : levels.value[chosen]?.id;
+    // Lifted away from the levels: the word shakes its head, so the reader sees nothing was set (fix story S14).
+    if (span && at && level === undefined) showUnchanged(span);
     if (!span || level === undefined || !span.dataset.word) return;
     void setLevelBy('ring', span, () => reader.setLevel(span, level));
   },
@@ -137,6 +148,20 @@ export const reader = createReader({
 /** A word's meaning: the sheet of a saved phrase it is part of, else the word's own definition. */
 function showMeaning(span: HTMLElement): void {
   if (!openChunk(span)) defineWord(span);
+}
+
+/** Said when a finger lifts from the menu of levels away from every level. */
+export const RING_CANCELLED = 'Level not changed';
+/** The class that shakes a word whose level a cancelled slide left as it was (book-words.css). */
+const UNCHANGED_CLASS = 'hl-unchanged';
+const UNCHANGED_MS = 400;
+
+/** A short shake of the word's pieces, and the same said to a screen reader: the slide set nothing. */
+function showUnchanged(span: HTMLElement): void {
+  const pieces = wordPieces(span);
+  for (const piece of pieces) piece.classList.add(UNCHANGED_CLASS);
+  setTimeout(() => pieces.forEach((piece) => piece.classList.remove(UNCHANGED_CLASS)), UNCHANGED_MS);
+  say(`${span.textContent ?? ''}: ${RING_CANCELLED}`);
 }
 
 /** The word the ring of levels is open for. */
@@ -249,14 +274,16 @@ export async function openBookFile(file: File, language?: string): Promise<void>
   opening.value = { title: book.title, step: 'read', first: opening.value?.first ?? true };
   // The book open now is left where the reader is.
   saveReadingPosition();
-  let at: { sectionIndex: number; scrollFraction: number } | undefined;
+  let at: ReadingPosition | undefined;
   try {
     if (language) rememberLanguageOnce(book, language);
-    await switchLanguage(await bookLanguage(book));
-    // A book read before opens where it was left.
+    const lang = await bookLanguage(book);
+    await switchLanguage(lang);
+    // A book read before opens where it was left; a book from Project Gutenberg opens past its notice and title pages.
     const key = bookKey(book);
     const remembered = key === null ? null : rememberedPosition(key);
-    at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : undefined;
+    const start = remembered ? null : await storyStart(book, lang);
+    at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : start ? { ...start, scrollFraction: 0 } : undefined;
     await showBook(book, at);
   } finally {
     opening.value = null;
@@ -406,13 +433,13 @@ export async function restoreLastBook(): Promise<void> {
   if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position());
 }
 
-async function showSavedBook(book: Book, saved: { sectionIndex: number; scrollFraction: number }): Promise<void> {
+async function showSavedBook(book: Book, saved: ReadingPosition): Promise<void> {
   // The per-book place is written at once when the page is hidden; the stored book's record is written in the
   // background and may not have finished before the page went away, so it can be older.
   const key = bookKey(book);
-  const { sectionIndex, scrollFraction } = (key === null ? null : rememberedPosition(key)) ?? saved;
+  const { sectionIndex, scrollFraction, textOffset } = (key === null ? null : rememberedPosition(key)) ?? saved;
   const placed = Number.isInteger(sectionIndex) && sectionIndex >= 0 && sectionIndex < book.sectionCount && Number.isFinite(scrollFraction);
-  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)) } : undefined);
+  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset } : undefined);
 }
 
 async function readEpub(file: Blob, failed = 'Could not open this book. Check that the .epub file is not damaged.'): Promise<Book | null> {
@@ -425,7 +452,7 @@ async function readEpub(file: Blob, failed = 'Could not open this book. Check th
   }
 }
 
-async function showBook(book: Book, at?: { sectionIndex: number; scrollFraction: number }): Promise<void> {
+async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   await vocabulary.load(language.value);
   panel.value = null;
   definition.value = null;

@@ -49,3 +49,15 @@ describe('drop caps drawn as pictures', () => {
     expect(doc.querySelectorAll('img')).toHaveLength(3);
   });
 });
+
+describe('line breaks inside Japanese and Chinese text (fix story S8)', () => {
+  it('are dropped between two of their characters, and kept elsewhere', async () => {
+    const { joinCjkLineBreaks } = await import('../src/epub/cjk-line-breaks');
+    const doc = new DOMParser().parseFromString('<body><p>大きな円柱に、きりぎ\nりすが一匹。広い門 \n の下には</p><p>Two\nlines 日本\nhere</p><pre>行\n行</pre></body>', 'text/html');
+    joinCjkLineBreaks(doc);
+    const [first, second] = [...doc.querySelectorAll('p')].map((p) => p.textContent);
+    expect(first).toBe('大きな円柱に、きりぎりすが一匹。広い門の下には');
+    expect(second).toBe('Two\nlines 日本\nhere');
+    expect(doc.querySelector('pre')!.textContent).toBe('行\n行');
+  });
+});

@@ -35,6 +35,7 @@ import { forms } from '../../phrases/forms';
 import { openSavedPhrase } from '../../phrases/selection';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
+import { useSwipeDownToClose } from '../swipe-close';
 
 /** Rows rendered at first and added by each "Show more". */
 const PAGE = 300;
@@ -101,6 +102,7 @@ export function VocabPanel(): JSX.Element {
   const [scrolled, setScrolled] = useState(false);
   const importInput = useRef<HTMLInputElement>(null);
   const panelElement = useRef<HTMLDivElement>(null);
+  useSwipeDownToClose(panelElement, () => (panel.value = null));
   // Opening moves focus to the close button; closing returns it to the button that opened the panel.
   useFocusReturn(open, panelElement);
 
@@ -597,6 +599,12 @@ export function VocabPanel(): JSX.Element {
             {findNames && book && <FindNames book={book} lang={lang} />}
           </div>
         )}
+      </div>
+      {/* Within a thumb's reach on a touch screen (vocab-panel.css shows it there only; fix story S14). */}
+      <div class="vocab-actions">
+        <button type="button" class="btn-secondary vocab-close-bottom" onClick={() => (panel.value = null)}>
+          Close
+        </button>
       </div>
     </div>
   );

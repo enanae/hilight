@@ -3749,6 +3749,10 @@ kbd,
   white-space: nowrap;
   font-weight: 600;
 }
+/* The question mark right after the phrase, inside the link's padding. */
+.hl-popup-like-mark {
+  margin-inline-start: calc(-1 * var(--space-2));
+}
 .hl-popup-like-actions {
   display: flex;
   flex-wrap: wrap;

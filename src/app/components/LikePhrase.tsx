@@ -1,9 +1,12 @@
 /**
  * The state line's text for words that are part of a saved phrase in another
  * shape (a partial match, src/phrases/chunks.ts): the saved phrase, which
- * opens it, and the reader's answer once: "Same expression" keeps this shape
- * as a variant of the phrase, "Not the same" stops the suggestion for these
- * words (src/phrases/variants.ts). Both have an undo in the same line.
+ * opens it, asked as a question with answers that say what they do (Ane's
+ * note from user testing: "Same phrase" and "Different phrase" did not say
+ * it): "Yes, mark it as that phrase" keeps this shape as a variant of the
+ * phrase, so that it is marked as the phrase wherever it appears; "No, don't
+ * suggest it here" stops the suggestion for these words
+ * (src/phrases/variants.ts). Both have an undo in the same line.
  * Placeholder text, for the writer.
  */
 import { phraseText } from '../../phrases/selection';
@@ -27,7 +30,7 @@ export function LikePhrase({ match }: { match: PartialOnPage }) {
     if (!before || !first) return;
     const sentence = sentenceAround(first, lang)?.text ?? null;
     await phraseStore.put(withVariant(before, variantOf(match, phraseText(match.words), sentence)));
-    offerUndo('Kept as the same phrase', () => phraseStore.put(before));
+    offerUndo('Marked as your phrase', () => phraseStore.put(before));
   }
 
   async function notSame(): Promise<void> {
@@ -40,17 +43,18 @@ export function LikePhrase({ match }: { match: PartialOnPage }) {
   return (
     <div class="hl-popup-like" role="group" aria-label="Similar to a saved phrase">
       <span class="hl-popup-like-text">
-        Similar to your phrase:{' '}
+        Another form of your phrase{' '}
         <button type="button" class="popup-link hl-popup-like-open" lang={lang} dir="auto" onClick={() => openSavedPhrase(row)}>
           {row.text}
         </button>
+        <span class="hl-popup-like-mark">?</span>
       </span>
       <span class="hl-popup-like-actions">
-        <button type="button" class="popup-link" onClick={() => void same()}>
-          Same phrase
+        <button type="button" class="popup-link" title="These words will be marked as your phrase, here and wherever they appear in this form" onClick={() => void same()}>
+          Yes, mark it as that phrase
         </button>
-        <button type="button" class="popup-link" onClick={() => void notSame()}>
-          Different phrase
+        <button type="button" class="popup-link" title="These words will no longer be shown as like your phrase" onClick={() => void notSame()}>
+          No, don’t suggest it here
         </button>
       </span>
     </div>

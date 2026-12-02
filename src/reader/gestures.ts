@@ -81,6 +81,8 @@ export interface WordGestureHandlers {
 export const GESTURE_SCHEMES = ['ring', 'phone', 'tap-opens', 'mix', 'hold-menu'] as const;
 export type GestureScheme = (typeof GESTURE_SCHEMES)[number];
 
+/** A page that scrolled this recently is still gliding after a flick: a finger that comes down then only stops it. */
+const GLIDE_MS = 100;
 export const LONG_PRESS_MS = 500;
 const MOVE_TOLERANCE_PX = 10;
 /** How far a finger held still for LONG_PRESS_MS must then slide to open the ring of levels. */
@@ -345,7 +347,25 @@ export function listenForWordGestures(
   // A selecting drag under way: the word it started on, the word under the pointer, and whether a finger or pen makes it.
   let drag: { id: number; from: HTMLElement; to: HTMLElement; touch: boolean } | null = null;
   // Where the last finger came down, for the click that follows it (see fingerOnWord).
-  let touchDown: { x: number; y: number } | null = null;
+  let touchDown: { x: number; y: number; stopsGlide: boolean } | null = null;
+  // While the page moves under a finger's pan and glides on after it: when it last moved, else null. A finger that
+  // comes down while it still glides after a flick stops it, and opens nothing. A scroll the app makes (no pan
+  // before it, or after a pause) is not a glide.
+  let glidedAt: number | null = null;
+  const onPan = (event: PointerEvent): void => {
+    if (event.pointerType === 'touch') glidedAt = performance.now();
+  };
+  const onScroll = (): void => {
+    if (glidedAt === null) return;
+    const now = performance.now();
+    glidedAt = now - glidedAt < GLIDE_MS ? now : null;
+  };
+  /** Whether the page is still gliding after a finger's pan; asking ends the glide. */
+  const stopGlide = (): boolean => {
+    const gliding = glidedAt !== null && performance.now() - glidedAt < GLIDE_MS;
+    glidedAt = null;
+    return gliding;
+  };
   // Set by a long press or a selecting drag until the next pointerdown: the
   // click and the touch contextmenu that follow it belong to the same gesture.
   let longPressed = false;
@@ -498,7 +518,7 @@ export function listenForWordGestures(
     longPressed = false;
     if (event.button !== 0) return;
     const { target, clientX: x, clientY: y } = event;
-    touchDown = event.pointerType === 'touch' ? { x, y } : null;
+    touchDown = event.pointerType === 'touch' ? { x, y, stopsGlide: stopGlide() } : null;
     const pointer = event.shiftKey ? '' : event.pointerType || 'mouse';
     // The word is looked for when the press has lasted, so a tap costs nothing.
     const timer = setTimeout(() => {
@@ -585,6 +605,7 @@ export function listenForWordGestures(
     }
     const down = touchDown;
     touchDown = null;
+    if (down?.stopsGlide) return;
     // A finger tap is placed where the finger came down, not where the browser moved its click.
     const [x, y] = down ? [down.x, down.y] : [event.clientX, event.clientY];
     const span = wordAt(event.target);
@@ -629,7 +650,14 @@ export function listenForWordGestures(
   for (const [type, listener] of listeners) content.addEventListener(type, listener as EventListener);
   // Not passive: it cancels the touch's scrolling (see onTouchMove).
   content.addEventListener('touchmove', onTouchMove, { passive: false });
+  // Scroll events do not bubble; a capturing listener on the document hears the scroller's.
+  const page = content.ownerDocument;
+  page.addEventListener('scroll', onScroll, { capture: true, passive: true });
+  // The browser takes a finger that pans the page (pointercancel).
+  content.addEventListener('pointercancel', onPan);
   return () => {
+    page.removeEventListener('scroll', onScroll, { capture: true });
+    content.removeEventListener('pointercancel', onPan);
     cancelPress();
     drag = null;
     if (ring) handlers.onRingEnd?.(null);
