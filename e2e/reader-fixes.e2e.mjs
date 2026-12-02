@@ -136,7 +136,7 @@ export async function practiceFromMoreThePanelAndAKey(ctx) {
   await page.clickButton('Practice', { within: '#overflow-menu' });
   await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-due'), { message: 'the practice dialog from More' });
   const due = await page.evaluate(() => document.querySelector('.practice-due').textContent + ' | ' + document.querySelector('.practice-levels').textContent);
-  assert.match(due, /due now/, `the start screen says "due now" (${due})`);
+  assert.match(due, /ready/, `the start screen says what is ready (${due})`);
   await shot(page, 'phone-09-practice-due-now');
   await page.clickButton('Close', { within: 'dialog.modal[open]' });
   await page.waitFor(() => !document.querySelector('dialog.modal[open]'), { message: 'practice closed' });
@@ -498,7 +498,7 @@ export async function tipsTeachOneGestureAtATimeThenGoForGood(ctx) {
   await page.waitFor(() => window.__e2e.popup(), { message: 'the definition from a tap' });
   assert.equal(await tipOnPage(page), null, 'no tip while the definition is open');
   await closePopup(page);
-  await page.waitFor(() => /slide up to a level/.test(document.querySelector('.tip-line')?.textContent ?? ''), { message: 'the second tip' });
+  await page.waitFor(() => /slide up to Learning or Known/.test(document.querySelector('.tip-line')?.textContent ?? ''), { message: 'the second tip' });
   await shot(page, 'phone-06-tip-levels');
 
   await chooseFromLevels(page, 'vivía', 'Known');
@@ -549,8 +549,8 @@ export async function tapRaisesNoNotice(ctx) {
 export async function countsAreNamed(ctx) {
   const page = await open(ctx);
   const labels = await page.evaluate(() => [...document.querySelectorAll('#bottom-bar .stat-btn')].map((b) => ({ label: b.getAttribute('aria-label'), title: b.title })));
-  assert.match(labels[0].label, /^\d[\d,]* unknown words in this chapter \(counting every time a word appears\)$/);
-  assert.match(labels[1].label, /^\d+ learning words? in this chapter/);
+  assert.match(labels[0].label, /^\d[\d,]* different unknown words in this chapter$/);
+  assert.match(labels[1].label, /^\d+ different learning words? in this chapter/);
   assert.match(labels[3].label, /^0 words and 0 phrases saved in Spanish$/);
   assert.deepEqual(labels.map((l) => l.title), labels.map((l) => l.label), 'the tooltip says the same');
 }

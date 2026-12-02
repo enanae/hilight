@@ -125,11 +125,33 @@
   outline-offset: 2px;
 }
 
+/* A word a finger slid from and lifted away from every level (actions.ts, fix story S14): it shakes its
+   head once, so the reader sees the slide set nothing. Readers who asked for less motion see a dashed box. */
+.hl-word.hl-unchanged {
+  position: relative;
+  animation: hl-unchanged 0.4s ease-in-out;
+}
+@keyframes hl-unchanged {
+  20% { left: -3px; }
+  40% { left: 3px; }
+  60% { left: -2px; }
+  80% { left: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-word.hl-unchanged {
+    animation: none;
+    outline: 2px dashed var(--text);
+    outline-offset: 2px;
+  }
+}
+
 /* The word a tip on the page suggests trying (TipLine in ReaderArea.tsx, tips.ts): an outline in the
-   accent that breathes twice every four seconds. Readers who asked for less motion get it still. */
+   accent that breathes twice every four seconds. Readers who asked for less motion get it still. Dashed,
+   so that it is not taken for the solid box of a word chosen (fix story S14: testers saw "a box on a word
+   nobody chose"). */
 .hl-word.hl-tip-word {
   border-radius: var(--radius-sm);
-  outline: 2px solid transparent;
+  outline: 2px dashed transparent;
   outline-offset: 2px;
   animation: hl-tip-word 4s ease-in-out infinite;
 }

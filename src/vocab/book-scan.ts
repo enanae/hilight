@@ -1,6 +1,7 @@
 /** Whole-book reads for the vocabulary panel: every word with its count, and example sentences. */
 import { isVocabulary, normalizeWord, splitSentences, tokenize, wordKey, wordsOf } from '../text/tokenizer';
 import type { Book } from '../types';
+import { isGoodExample, tidyExample } from '../text/examples';
 
 // A one-word "sentence" such as "Once." is a fragment, not an example.
 const MIN_EXAMPLE_WORDS = 2;
@@ -73,9 +74,10 @@ export async function firstExamples(book: Book, language: string, signal?: Abort
     const blocks = await book.textBlocks(i).catch(() => []);
     for (const block of blocks) {
       for (const sentence of splitSentences(block, language)) {
-        const words = wordsOf(sentence, language);
-        if (words.length < MIN_EXAMPLE_WORDS) continue;
-        for (const word of words) if (!examples.has(word)) examples.set(word, sentence);
+        // Only whole sentences of running text: no contents line, heading or piece cut short (fix story S7).
+        if (!isGoodExample(sentence, language)) continue;
+        const example = tidyExample(sentence);
+        for (const word of wordsOf(sentence, language)) if (!examples.has(word)) examples.set(word, example);
       }
     }
   }

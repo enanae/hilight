@@ -12,7 +12,8 @@
 /* --- The bottom bar's key hints --- */
 /* One line, never cut in the middle of a hint: they leave when the counts and the position need the room (the
    hint line is 330 px wide at most; the six-level counts leave less). */
-@media (max-width: 719px) {
+@media (max-width: 719px), (pointer: coarse) {
+  /* Also on a touch screen of any size (fix story S14): Tab, R and ? need a keyboard. */
   .bottom-bar-hints {
     display: none;
   }
@@ -56,5 +57,64 @@
 @media (max-height: 320px) {
   .vocab-actions {
     display: none;
+  }
+}
+
+/* --- A phone on its side: two columns (fix story S5) ---
+   A panel as tall as the short screen showed only one or two rows under its filters. Here the panel is wider, with
+   what chooses on the left (the book and the slider, the search and the filters) and the rows on the right, which
+   take the whole height. */
+@media (max-height: 500px) and (min-width: 560px) {
+  .toc-panel {
+    width: min(40rem, 100vw);
+    display: grid;
+    grid-template-columns: minmax(13rem, 40%) 1fr;
+    grid-template-rows: auto auto 1fr;
+  }
+  .toc-header {
+    grid-column: 1 / -1;
+  }
+  .toc-book {
+    grid-column: 1;
+    grid-row: 2;
+    border-bottom: none;
+  }
+  .toc-slider {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+  }
+  .toc-list {
+    grid-column: 2;
+    grid-row: 2 / -1;
+    min-height: 0;
+    border-inline-start: 1px solid var(--border);
+  }
+
+  .vocab-panel {
+    width: min(44rem, 100vw);
+  }
+  .vocab-scroll {
+    display: grid;
+    grid-template-columns: minmax(15rem, 42%) 1fr;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+  }
+  .vocab-filters {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .vocab-book-row {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+  }
+  .vocab-list {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-inline-start: 1px solid var(--border);
   }
 }

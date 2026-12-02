@@ -167,26 +167,34 @@ export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity:
  * growing ("Fix this word") takes it away from the word. Beside a column of
  * vertical text, on the right if it fits there (the text already read), else
  * on the left. At most 60 % of the visible height; the body scrolls.
+ *
+ * `least` is the height of the parts that do not scroll with a little of the
+ * body (the word, its levels). Where neither above nor below the word has that
+ * much room (a phone on its side), the card goes beside the word, as for
+ * vertical text, and may take the room's whole height, so that the levels
+ * show without scrolling the card.
  */
-export function placeCard(pressed: Box, room: Box, area: Box, height: number, vertical = false): Placement {
+export function placeCard(pressed: Box, room: Box, area: Box, height: number, vertical = false, least = 0): Placement {
   const word = { left: pressed.left - OUTLINE_REACH, top: pressed.top - OUTLINE_REACH, right: pressed.right + OUTLINE_REACH, bottom: pressed.bottom + OUTLINE_REACH };
   const cap = CARD_SHARE * (area.bottom - area.top);
   const width = Math.max(0, Math.min(CARD_WIDTH, room.right - room.left - 2 * GAP));
-  if (vertical) {
+  const roomBelow = room.bottom - GAP - (word.bottom + GAP);
+  const roomAbove = word.top - GAP - (room.top + GAP);
+  const short = Math.max(roomBelow, roomAbove) < Math.min(least, cap);
+  if (vertical || short) {
     const roomRight = room.right - GAP - (word.right + GAP);
     const roomLeft = word.left - GAP - (room.left + GAP);
     if (Math.max(roomRight, roomLeft) >= CARD_LEAST_WIDTH) {
       const right = roomRight >= width || roomRight >= roomLeft;
       const sideWidth = Math.min(width, right ? roomRight : roomLeft);
-      const maxHeight = Math.max(0, Math.min(cap, room.bottom - room.top - 2 * GAP));
+      const tallest = room.bottom - room.top - 2 * GAP;
+      const maxHeight = Math.max(0, vertical ? Math.min(cap, tallest) : tallest);
       const top = Math.max(room.top + GAP, Math.min(pressed.top, room.bottom - GAP - Math.min(height, maxHeight)));
       return { left: right ? word.right + GAP : word.left - GAP - sideWidth, top, width: sideWidth, maxHeight };
     }
   }
   // Lined up with the word itself, not its outline.
   const left = Math.max(room.left + GAP, Math.min(pressed.left, room.right - GAP - width));
-  const roomBelow = room.bottom - GAP - (word.bottom + GAP);
-  const roomAbove = word.top - GAP - (room.top + GAP);
   const below = roomBelow >= cap || roomBelow >= roomAbove;
   const maxHeight = Math.max(0, Math.min(cap, below ? roomBelow : roomAbove));
   return below ? { left, width, maxHeight, top: word.bottom + GAP } : { left, width, maxHeight, bottom: word.top - GAP };
@@ -436,7 +444,7 @@ export function DefinitionPopup() {
       if (rest !== undefined) restFloor.current = rest;
       setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large: largeSheetHeight(room, area, maxHeight), ...(rest !== undefined && { rest }) });
     } else {
-      const placed = placeCard(word, room, area, needed, surface.vertical);
+      const placed = placeCard(word, room, area, needed, surface.vertical, least);
       setPlacement({ ...placed, sheet, cramped: placed.maxHeight < least });
     }
   };
@@ -1292,8 +1300,9 @@ function statusOwner(word: string, entry: DictionaryEntry | null): ComponentChil
   if (offered.length > 1) {
     const current = offered.includes(owner) ? owner : offered[0];
     return (
-      <div class="hl-popup-owner" role="group" aria-label="Same level as">
-        <span>Same level as</span>
+      // Placeholder text, for the writer's review (fix story S11): "Same level as" was not understood.
+      <div class="hl-popup-owner" role="group" aria-label="Counts as" title="Which word this is a form of. It shares that word's level.">
+        <span>Counts as</span>
         {offered.map((form) => (
           <button
             key={form}

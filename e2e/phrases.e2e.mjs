@@ -169,6 +169,12 @@ export async function phoneScrollTapAndHoldStillWork(ctx) {
   await page.waitFor((t) => window.__e2e.scroller().scrollTop > t + 100, { message: 'the page scrolled by the finger' }, top);
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no sheet after a scroll');
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelectorAll('.hl-phrase').length), 0, 'no tint after a scroll');
+  // A tap while the page still glides after the flick only stops it (fix story S14): the glide is let end first.
+  await page.waitFor(async () => {
+    const at = window.__e2e.scroller().scrollTop;
+    await new Promise((r) => setTimeout(r, 200));
+    return window.__e2e.scroller().scrollTop === at;
+  }, { message: 'the page stopped gliding' });
   // A tap still moves a word along.
   const rect = await page.wordRect('casa', 0, { scroll: true });
   await page.click(rect.x, rect.y);

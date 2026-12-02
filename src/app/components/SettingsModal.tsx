@@ -1,3 +1,4 @@
+import type { Book } from '../../types';
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { connectionKnowledge, type ConnectionInfo } from '../../dictionary/fetch-ahead';
@@ -53,7 +54,7 @@ const GESTURE_OPTIONS: { value: GestureScheme; label: string }[] = [
 
 /** What each choice of touch gestures does, under the choice. */
 const GESTURE_HINTS: Partial<Record<GestureScheme, string>> = {
-  'hold-menu': 'Tap a word for its definition. Hold a word, then slide up to a level to mark it, or slide along the line to select a phrase.',
+  'hold-menu': 'Tap a word for its definition. Hold a word, then slide up to Learning or Known to mark it, or slide along the line to select a phrase.',
   ring: 'Tap a word to move it to the next level. Hold a word for its definition, or hold and slide to choose a level. Slide along the line to select a phrase.',
 };
 
@@ -62,6 +63,19 @@ const JUSTIFY_OPTIONS: { value: Justify; label: string }[] = [
   { value: 'on', label: 'On' },
   { value: 'off', label: 'Off' },
 ];
+
+/**
+ * The Vertical text switch's hint. With a Japanese or Chinese book open that is set horizontally, it says why the
+ * switch changes nothing for it (fix story S8). Placeholder text, for the writer's review.
+ */
+function verticalHint(book: Book | null): string {
+  const general = 'Display text top-to-bottom in Japanese and Chinese books designed for vertical reading.';
+  const lang = book?.language?.split('-')[0];
+  if (book && book.vertical !== true && (lang === 'ja' || lang === 'zh')) {
+    return `${general} This book is set left to right, so it stays that way.`;
+  }
+  return general;
+}
 
 /** Appearance, the book's language, the word analysers, word corrections and the dictionary; every change applies at once. */
 export function SettingsModal() {
@@ -111,7 +125,7 @@ export function SettingsModal() {
           label="Vertical text"
           checked={verticalText.value === 'book'}
           onChange={(on) => (verticalText.value = on ? 'book' : 'off')}
-          hint="Display text top-to-bottom in Japanese and Chinese books designed for vertical reading."
+          hint={verticalHint(book)}
         />
         {/* Placeholder text, for the writer's review. */}
         <SwitchRow

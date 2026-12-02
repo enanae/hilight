@@ -258,9 +258,12 @@ export async function sizesBetweenPhoneAndDesktop(ctx) {
       await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));
       const popup = await page.evaluate(() => {
         const r = window.__e2e.popup().getBoundingClientRect();
-        return { height: r.height, top: r.top, bottom: r.bottom, window: innerHeight };
+        return { height: r.height, top: r.top, bottom: r.bottom, left: r.left, right: r.right, window: innerHeight };
       });
-      assert.ok(popup.height <= popup.window * (2 / 3), `${where}: the popup is ${Math.round(popup.height)} of ${popup.window} px tall: a third of the page stays free`);
+      // A phone on its side (fix story S5) has too little room above and below the word: the card stands beside it
+      // and may take the full height, leaving the word and the text on its other side in view.
+      const beside = target.x < popup.left || target.x > popup.right;
+      assert.ok(beside || popup.height <= popup.window * (2 / 3), `${where}: the popup is ${Math.round(popup.height)} of ${popup.window} px tall: a third of the page stays free`);
       assert.ok(popup.top >= 0 && popup.bottom <= popup.window, `${where}: the popup is inside the window`);
       await page.close();
     }

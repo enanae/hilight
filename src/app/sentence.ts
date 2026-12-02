@@ -1,5 +1,7 @@
 /** The sentence around a word: its text as printed, and its words. */
 import { blockOf, textRuns } from '../text/blocks';
+import { isGoodExample, tidyExample } from '../text/examples';
+import { sentenceBounds } from '../text/tokenizer';
 
 export interface Sentence {
   text: string;
@@ -14,18 +16,11 @@ export function sentenceAround(span: HTMLElement, language: string): Sentence | 
   const run = textRuns(blockOf(span)).find((r) => r.nodes.includes(node));
   if (!run) return null;
   const at = run.offsets[run.nodes.indexOf(node)]!;
-  let segmenter: Intl.Segmenter;
-  try {
-    segmenter = new Intl.Segmenter(language, { granularity: 'sentence' });
-  } catch {
-    segmenter = new Intl.Segmenter('und', { granularity: 'sentence' });
-  }
   let start = 0;
   let end = run.text.length;
-  for (const part of segmenter.segment(run.text)) {
-    if (part.index <= at && at < part.index + part.segment.length) {
-      start = part.index;
-      end = part.index + part.segment.length;
+  for (const bound of sentenceBounds(run.text, language)) {
+    if (bound.start <= at && at < bound.end) {
+      ({ start, end } = bound);
       break;
     }
   }
@@ -38,4 +33,26 @@ export function sentenceAround(span: HTMLElement, language: string): Sentence | 
     if (offset >= start && offset < end && parent?.classList.contains('hl-word')) spans.push(parent);
   });
   return { text, spans };
+}
+
+/** Not running text: a heading, the book's own contents, a table. */
+const NOT_RUNNING_TEXT = 'h1, h2, h3, h4, h5, h6, nav, table, [epub|type~="toc"], [role="doc-toc"]';
+
+/**
+ * The sentence around the span's word as an example for a practice card (src/text/examples.ts), tidied;
+ * null when it is not running text or not a whole sentence.
+ */
+export function exampleAround(span: HTMLElement, language: string): string | null {
+  if (closestOutside(span, NOT_RUNNING_TEXT)) return null;
+  const sentence = sentenceAround(span, language)?.text;
+  return sentence && isGoodExample(sentence, language) ? tidyExample(sentence) : null;
+}
+
+/** span.closest(selector), with a selector the browser may not parse (a namespaced attribute) left out. */
+function closestOutside(span: HTMLElement, selector: string): boolean {
+  try {
+    return span.closest(selector) !== null;
+  } catch {
+    return span.closest(selector.split(', [')[0]!) !== null;
+  }
 }

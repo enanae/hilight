@@ -2,6 +2,8 @@ import type { Book, BookLocation, Section, TocItem } from '../types';
 import { hasScheme, resolvePath, splitHref } from './paths';
 import { blockTexts } from '../text/blocks';
 import { cleanCss, sanitizeBody } from './sanitize';
+import { joinCjkLineBreaks } from './cjk-line-breaks';
+import { joinDropCaps } from './drop-caps';
 import { openZip, type Zip } from './zip';
 
 const XLINK = 'http://www.w3.org/1999/xlink';
@@ -131,7 +133,10 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     if (path === undefined) throw new RangeError(`No section ${index}`);
     const text = (await zip.text(path)) ?? '';
     rootIdsByPath.set(path, rootIds(text));
-    return { path, doc: parseMarkup(text) };
+    const doc = parseMarkup(text);
+    joinDropCaps(doc);
+    joinCjkLineBreaks(doc);
+    return { path, doc };
   };
 
   return {
