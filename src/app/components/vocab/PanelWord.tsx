@@ -7,7 +7,7 @@
  *   and lifting sets it. Lifted without choosing, the strip stays open and
  *   takes a tap. The press that ends a hold does nothing else.
  * - clicked with a mouse: the word moves one level along, as a click in the
- *   book does (Ane, 2 December 2026); right-click calls `onMeaning`.
+ *   book does (Ane, 2 December 2026), with an undo; right-click calls `onMeaning`.
  * - tapped with a finger: nothing of its own, so the control around it (a
  *   row, a form, a circle) does what it does.
  */
@@ -17,10 +17,10 @@ import { nextLevel } from '../../../levels/config';
 import { LONG_PRESS_MS } from '../../../reader/gestures';
 import { holdTook } from '../../../sound/feedback';
 import type { Level } from '../../../types';
-import { vocabulary } from '../../../vocab/vocabulary';
+import { undoSet, vocabulary } from '../../../vocab/vocabulary';
 import { closeRing, hoverRing, levelRing, pinRing, showRing } from '../../level-ring';
 import { levelSetBy } from '../../level-source';
-import { language, levels, showError } from '../../state';
+import { language, levels, showError, showUndo } from '../../state';
 
 /** A finger that moves further than this before the hold is scrolling, not holding. */
 const MOVE_TOLERANCE_PX = 10;
@@ -85,12 +85,15 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
     void store(chosen);
   }
 
-  async function store(chosen: Level): Promise<void> {
+  /** Whether the change was saved. */
+  async function store(chosen: Level): Promise<boolean> {
     levelSetBy('ring', element.current);
     try {
       await vocabulary.set(language.value, [word, ...alsoWords].map((w) => ({ word: w, level: chosen })));
+      return true;
     } catch {
       showError('Could not save that change. Please try again.');
+      return false;
     }
   }
 
@@ -136,8 +139,18 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
     if (lastPointer.current !== 'mouse' || event.detail === 0) return;
     event.preventDefault();
     event.stopPropagation();
-    void store(nextLevel(levels.value, vocabulary.level(language.value, word)));
+    void storeWithUndo(nextLevel(levels.value, vocabulary.level(language.value, word)));
   };
+
+  /** A click is easy to give by accident in a list (round finding): the change it makes can be undone. */
+  async function storeWithUndo(chosen: Level): Promise<void> {
+    const lang = language.value;
+    const previous = [word, ...alsoWords].map((w) => ({ word: w, level: vocabulary.level(lang, w) }));
+    if (!(await store(chosen))) return;
+    const name = levels.value.find((l) => l.id === chosen)?.name ?? '';
+    // Made after the change, so that only a later change of the word keeps it from being undone.
+    showUndo(`“${word}” is now ${name}`, undoSet(vocabulary, lang, previous));
+  }
 
   return (
     <span

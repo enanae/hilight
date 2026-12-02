@@ -94,6 +94,10 @@
   .vocab-panel {
     width: min(44rem, 100vw);
   }
+  /* The header's ✕ is in reach on a phone on its side; the footer's Close would take a row of the few the list has. */
+  .vocab-panel .vocab-actions {
+    display: none;
+  }
   .vocab-scroll {
     display: grid;
     grid-template-columns: minmax(15rem, 42%) 1fr;

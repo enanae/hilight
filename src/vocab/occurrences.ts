@@ -4,14 +4,16 @@
  * as a fraction (for the track of dots) and the place in its section (for
  * "Read there"); and where the reader is in the book, as the same fraction.
  */
-import { sentenceBounds, tokenize, wordKey } from '../text/tokenizer';
+import { normalizeWord, sentenceBounds, tokenize, wordKey } from '../text/tokenizer';
 import type { Book } from '../types';
 
 export interface Occurrence {
   /** The section that holds the sentence. */
   sectionIndex: number;
-  /** The word's key as printed there (the form met), see wordKey. */
+  /** The word's key there, see wordKey: the form met, or its dictionary form where the language's analyser gives one. */
   word: string;
+  /** The form as printed there, normalised (see normalizeWord): what the reader met. */
+  form: string;
   /** How many words with the same key come before it in its section: which of the section's word spans it is. */
   nth: number;
   /** The whole sentence, trimmed. */
@@ -65,9 +67,9 @@ function occurrencesInBlock(
   language: string,
   matches: (key: string) => boolean,
   seen: Map<string, number>,
-): { word: string; nth: number; sentence: string; offset: number }[] {
+): Omit<Found, 'sectionIndex'>[] {
   const sentences = sentenceBounds(block, language);
-  const hits: { word: string; nth: number; sentence: string; offset: number }[] = [];
+  const hits: Omit<Found, 'sectionIndex'>[] = [];
   let lastSentence = -1;
   let position = 0;
   for (const token of tokenize(block, language)) {
@@ -82,7 +84,7 @@ function occurrencesInBlock(
     if (sentenceIndex === lastSentence) continue;
     lastSentence = sentenceIndex;
     const bound = sentences[sentenceIndex] ?? { start: 0, end: block.length };
-    hits.push({ word: key, nth, sentence: block.slice(bound.start, bound.end).trim(), offset: bound.start });
+    hits.push({ word: key, form: normalizeWord(token.text, language), nth, sentence: block.slice(bound.start, bound.end).trim(), offset: bound.start });
   }
   return hits;
 }

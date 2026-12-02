@@ -156,6 +156,15 @@ describe('VocabPanel with saved words', () => {
     await waitFor(() => expect(rowWord('casa').dataset.level).toBe('2'));
     // The click is the word's: the row's peek stays closed.
     expect(row('casa').getAttribute('aria-expanded')).toBe('false');
+    // A click is easily given by accident in a list: it can be undone.
+    await waitFor(() => expect(toasts.value.find((toast) => toast.kind === 'undo')?.message).toBe('“casa” is now Known'));
+    const undo = toasts.value.find((toast) => toast.kind === 'undo');
+    await act(async () => {
+      if (undo?.kind === 'undo') await undo.undo?.();
+    });
+    await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(1));
+    clickWithMouse(rowWord('casa'));
+    await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(2));
     clickWithMouse(rowWord('perro'));
     await waitFor(() => expect(vocabulary.level('es', 'perro')).toBe(0));
     // No longer saved, but listed as unknown until the list is rebuilt.
@@ -177,6 +186,8 @@ describe('VocabPanel with saved words', () => {
     clickWithMouse(rowWord('casa'));
     await waitFor(() => expect(rowWord('casa').dataset.level).toBe('2'));
     expect(listedWords()).toEqual(['casa']);
+    // The pressed filter's number is the rows it lists, the word kept there included.
+    expect(filterButton('Learning').textContent).toBe('1 learning');
     // It can be changed again from there.
     clickWithMouse(rowWord('casa'));
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(0));
@@ -184,6 +195,16 @@ describe('VocabPanel with saved words', () => {
     await waitFor(() => expect(listedWords()).toEqual(['perro']));
     fireEvent.click(filterButton('Learning'));
     await waitFor(() => expect(screen.getByText('No words match the current filters.')).toBeTruthy());
+  });
+
+  it('offers to look in all statuses when a search finds nothing under the chosen one', async () => {
+    await openPanel();
+    fireEvent.click(filterButton('Learning'));
+    await waitFor(() => expect(listedWords()).toEqual(['casa']));
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'perro' } });
+    const widen = await screen.findByRole('button', { name: 'Show 1 word in all statuses' });
+    fireEvent.click(widen);
+    await waitFor(() => expect(listedWords()).toEqual(['perro']));
   });
 
   it('starts with all statuses and no search when the language changes', async () => {

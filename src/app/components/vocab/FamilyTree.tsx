@@ -85,7 +85,7 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
 
   const centre = trail.at(-1) ?? { word };
   const family = familyOf(data, centre.word, centre.syllable);
-  if (!family) return null;
+  if (!family) return <NoFamily text="No family is known for this word." />;
   const { circles, rest } = arrange(family.relatives, isMet);
 
   const recentre = (next: Centre) => {
@@ -100,7 +100,7 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
   return (
     <section class="vb-entry-section vb-family" lang={language}>
       <h4 class="vb-entry-heading">
-        Family <span class="vb-entry-count">Tap a word to look at it</span>
+        Family <span class="vb-entry-count">{lookHint()}</span>
       </h4>
       {trail.length > 1 && <Trail data={data} steps={trail} onBack={back} />}
       <Tree
@@ -115,6 +115,7 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
         onMore={() => setLook(look.more && look.word === null ? NOTHING : { word: null, more: true })}
         onCentre={() => setLook(NOTHING)}
       />
+      {circles.some((relative) => !isMet(relative.word)) && <p class="vb-hint">Solid circles are words you have met, dashed ones words you haven't.</p>}
       <div class="vb-tpanel">
         {look.word !== null ? (
           <RelativeLook
@@ -483,5 +484,21 @@ function BuiltFrom({ data, word, family }: { data: FamilyData; word: string; fam
       ))}
       .{' '}
     </>
+  );
+}
+
+/** The heading's hint: with a mouse a click on a word changes its level, as in the book, so the circle around it is what to click. */
+function lookHint(): string {
+  const mouse = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  return mouse ? 'Click a circle to look at it' : 'Tap a word to look at it';
+}
+
+/** Where a word has no family to show: said, so that the reader doesn't look for one (round finding). */
+export function NoFamily({ text }: { text: string }): JSX.Element {
+  return (
+    <section class="vb-entry-section vb-family">
+      <h4 class="vb-entry-heading">Family</h4>
+      <p class="vb-hint">{text}</p>
+    </section>
   );
 }

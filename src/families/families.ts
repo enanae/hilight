@@ -81,10 +81,15 @@ function base(): string {
   return new URL(`${root}families/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
 }
 
+/** Whether the language has a family file. */
+export function hasFamilies(language: string): boolean {
+  return FAMILY_LANGUAGES.includes(language.split('-')[0]!.toLowerCase());
+}
+
 /** The language's family file, or null when it has none or it cannot be fetched (offline before it was ever fetched). */
 export function loadFamilies(language: string, fetchFile: (url: string) => Promise<Response> = (url) => fetch(url)): Promise<FamilyData | null> {
+  if (!hasFamilies(language)) return Promise.resolve(null);
   const code = language.split('-')[0]!.toLowerCase();
-  if (!FAMILY_LANGUAGES.includes(code)) return Promise.resolve(null);
   let data = loaded.get(code);
   if (!data) {
     data = fetchFile(`${base()}${code}.json.gz`)
