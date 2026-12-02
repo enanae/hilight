@@ -6,6 +6,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { changeLanguage } from '../src/app/actions';
 import { downloadBackup, restoreBackupFile } from '../src/app/backup';
 import { HelpModal } from '../src/app/components/HelpModal';
 import { StartScreen } from '../src/app/components/StartScreen';
@@ -48,7 +49,7 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the Home Screen app on an iPhone, with nothing saved', () => {
-  it('says why it is empty and restores the file the reader chooses', async () => {
+  it('says why it is empty and restores the file the reader chooses, switching to its language at once', async () => {
     placed('ios-home-screen');
     const { container } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(await screen.findByRole('heading', { name: 'Bring your words from Safari' })).toBeTruthy();
@@ -59,7 +60,7 @@ describe('the Home Screen app on an iPhone, with nothing saved', () => {
     Object.defineProperty(input, 'files', { value: [file] });
     fireEvent.click(screen.getByRole('button', { name: 'Choose the backup file' }));
     fireEvent.change(input);
-    await waitFor(() => expect(restoreBackupFile).toHaveBeenCalledWith(file));
+    await waitFor(() => expect(restoreBackupFile).toHaveBeenCalledWith(file, changeLanguage));
   });
 
   it('goes once words are saved', async () => {
@@ -120,6 +121,16 @@ describe('Help', () => {
     placed('ios-home-screen');
     render(<HelpModal />);
     expect(screen.getByRole('button', { name: 'Choose the backup file' })).toBeTruthy();
+  });
+
+  it('in the Home Screen app, restores without switching the language, since a book may be open', async () => {
+    placed('ios-home-screen');
+    const { container } = render(<HelpModal />);
+    const file = new File(['{}'], 'hilight-backup.json');
+    const input = container.querySelector<HTMLInputElement>('.help-home-screen input[type="file"]')!;
+    Object.defineProperty(input, 'files', { value: [file] });
+    fireEvent.change(input);
+    await waitFor(() => expect(restoreBackupFile).toHaveBeenCalledWith(file, undefined));
   });
 
   it('elsewhere, says nothing about it', () => {

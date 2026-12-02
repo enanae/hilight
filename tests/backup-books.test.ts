@@ -1,7 +1,8 @@
 // A backup made for moving to the Home Screen app holds the books on the shelf with their bytes; restoring it puts them on that shelf.
 import { IDBFactory } from 'fake-indexeddb';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { describeBackup, describeRestore, makeBackup, restoreBackup } from '../src/app/backup';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describeBackup, describeRestore, makeBackup, restoreBackup, restoreBackupFile } from '../src/app/backup';
+import { language, toasts } from '../src/app/state';
 import { cleanBackupBooks, fromBase64, toBase64 } from '../src/app/backup-books';
 import { shelf } from '../src/app/shelf';
 import { closeDatabases, loadBook, saveBook, shelfBookFile, shelfBooks, SHELF_MAX } from '../src/vocab/db';
@@ -44,7 +45,7 @@ describe('a backup with books', () => {
     const backup = await makeBackup({ withBooks: true });
     expect(backup.books?.map((b) => b.id)).toEqual(['a', 'b']);
     expect(backup.books?.[0]).toMatchObject({ title: 'Title a', sectionIndex: 2, scrollFraction: 0.5, sectionCount: 9 });
-    expect(describeBackup(backup, 'f.json')).toBe('Saved f.json: 0 words, 0 phrases, 0 notes and 2 books.');
+    expect(describeBackup(backup, 'f.json')).toBe('f.json holds 0 words, 0 phrases, 0 notes and 2 books.');
   });
 
   it('restored on an empty device, puts the books on the shelf in the same order, readable, without opening one', async () => {
@@ -80,5 +81,25 @@ describe('a backup with books', () => {
     const good = { ...entry('a'), openedAt: 1, data: toBase64(new Uint8Array([1])) };
     expect(cleanBackupBooks([good, { ...good, language: 'xx' }, { ...good, data: '' }, { ...good, scrollFraction: 2 }, null, 'a'], isLanguage)).toEqual([good]);
     expect(cleanBackupBooks(undefined, isLanguage)).toEqual([]);
+  });
+});
+
+describe('restoring a file where no book is open', () => {
+  const fileFor = (lang: string) => new File([JSON.stringify({ app: 'hilight', backup: 1, created: '', words: [], phrases: [], settings: { language: lang } })], 'b.json');
+
+  it('switches to the file’s language at once and asks for no reload', async () => {
+    language.value = 'en';
+    toasts.value = [];
+    const switchLanguage = vi.fn(async () => {});
+    await restoreBackupFile(fileFor('es'), switchLanguage);
+    expect(switchLanguage).toHaveBeenCalledWith('es');
+    expect(toasts.value.at(-1)?.message).toBe('Restored your settings.');
+  });
+
+  it('without a way to switch, asks for a reload as before', async () => {
+    language.value = 'en';
+    toasts.value = [];
+    await restoreBackupFile(fileFor('es'));
+    expect(toasts.value.at(-1)?.message).toBe('Restored your settings. Reload the page to apply settings.');
   });
 });

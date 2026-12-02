@@ -118,6 +118,8 @@ export interface RestoreSummary {
   settings: number;
   /** Something written only takes effect when the page is loaded again. */
   reload: boolean;
+  /** The language the file chose, when it differs from the one in use: it takes effect on a reload, or when switched to (see restoreBackupFile). */
+  language?: string;
   /** The file held custom dictionary addresses, which a restore leaves out. */
   dictionariesSkipped: boolean;
 }
@@ -475,11 +477,11 @@ const SETTINGS: Setting[] = [
     },
   },
   {
+    // Not applied here: the open book was read in the current language. The summary carries it (see restoreBackupFile).
     name: 'language',
     key: 'hilight-lang',
     format: 'text',
     clean: (v) => (isLanguage(v) ? v : undefined),
-    apply: (v) => v !== language.value,
   },
 ];
 
@@ -612,6 +614,7 @@ async function restore(data: unknown): Promise<RestoreSummary> {
     if (setting.name === 'corrections') summary.corrections = countCorrections(value as Record<string, Corrections>);
     else summary.settings++;
     if (setting.apply?.(value) === true) summary.reload = true;
+    if (setting.name === 'language' && value !== language.value) summary.language = value as string;
   }
   restoreUnknownMark(given);
   return summary;
@@ -650,7 +653,8 @@ export function describeRestore(summary: RestoreSummary): string {
   if (parts.length === 0) return `Nothing new to restore from this backup.${skipped}`;
   const last = parts.pop();
   const list = parts.length > 0 ? `${parts.join(', ')} and ${last}` : last;
-  return `Restored ${list}.` + (summary.reload ? ' Reload the page to apply settings.' : '') + skipped;
+  const reload = summary.reload || summary.language !== undefined;
+  return `Restored ${list}.` + (reload ? ' Reload the page to apply settings.' : '') + skipped;
 }
 
 /** Today's date as YYYY-MM-DD in the reader's time zone. */
@@ -662,15 +666,17 @@ function localDate(): string {
 
 /**
  * What a backup just made holds, said once it is handed to the browser:
- * "Saved hilight-backup-2026-11-30.json: 25 words, 1 phrase and 2 notes."
- * Words count every language's saved words; phrases and notes likewise.
+ * "hilight-backup-2026-11-30.json holds 25 words, 1 phrase and 2 notes."
+ * It does not say the file was saved: Safari on an iPhone still asks, and
+ * the reader can say no. Words count every language's saved words; phrases
+ * and notes likewise.
  * Placeholder text, for the writer.
  */
 export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes' | 'books'>, file: string): string {
   const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
   const parts = [plural(backup.words.length, 'word'), plural(backup.phrases.length, 'phrase'), plural(backup.notes?.length ?? 0, 'note')];
   if (backup.books) parts.push(plural(backup.books.length, 'book'));
-  return `Saved ${file}: ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
+  return `${file} holds ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
 }
 
 /** Make a backup and hand it to the browser as a download, and say what it holds; the backup reminder starts counting again. */
@@ -694,9 +700,11 @@ export async function downloadBackup(options: BackupOptions = {}): Promise<void>
 
 /**
  * Restore the backup or word list the reader chose, and say what it brought
- * back, or why it could not.
+ * back, or why it could not. Where no book is open, `switchLanguage` (the
+ * app's own) switches to the language the file chose at once, so that no
+ * reload is needed for it.
  */
-export async function restoreBackupFile(file: File): Promise<void> {
+export async function restoreBackupFile(file: File, switchLanguage?: (code: string) => Promise<void>): Promise<void> {
   try {
     let data: unknown;
     try {
@@ -704,7 +712,12 @@ export async function restoreBackupFile(file: File): Promise<void> {
     } catch {
       throw new BackupError(NOT_A_BACKUP);
     }
-    showNotice(describeRestore(await restoreBackup(data)));
+    const summary = await restoreBackup(data);
+    if (summary.language !== undefined && switchLanguage) {
+      await switchLanguage(summary.language);
+      delete summary.language;
+    }
+    showNotice(describeRestore(summary));
   } catch (error) {
     if (error instanceof BackupError) showError(error.message);
     else {

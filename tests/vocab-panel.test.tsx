@@ -656,7 +656,7 @@ describe('a backup made from the panel', () => {
     await waitFor(() => expect(toasts.value.some((t) => t.kind === 'notice')).toBe(true));
     click.mockRestore();
     const notice = toasts.value.find((t) => t.kind === 'notice')!.message;
-    expect(notice).toMatch(/^Saved hilight-backup-\d{4}-\d{2}-\d{2}\.json: \d+ words, \d+ phrases? and \d+ notes?\.$/);
+    expect(notice).toMatch(/^hilight-backup-\d{4}-\d{2}-\d{2}\.json holds \d+ words, \d+ phrases? and \d+ notes?\.$/);
     expect(notice).toContain(' words,');
   });
 });

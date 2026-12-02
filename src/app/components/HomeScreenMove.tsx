@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { getAllWords } from '../../vocab/db';
+import { changeLanguage } from '../actions';
 import { currentPlace, hideHomeScreenNote, homeScreenNoteHidden } from '../home-screen';
 import { Icon } from './Icon';
 
@@ -12,7 +13,9 @@ import { Icon } from './Icon';
 
 /** The backup code is fetched only when a button needs it. */
 const saveWordsAndBooks = () => void import('../backup').then((m) => m.downloadBackup({ withBooks: true }));
-const restoreFile = (file: File) => import('../backup').then((m) => m.restoreBackupFile(file));
+/** On the start screen no book is open, so the restored language can be switched to at once (see restoreBackupFile). */
+const restoreFile = (file: File, onStartScreen: boolean) =>
+  import('../backup').then((m) => m.restoreBackupFile(file, onStartScreen ? changeLanguage : undefined));
 
 const WHY = 'On iPhone and iPad, HiLight on the Home Screen keeps its own words and books, apart from Safari’s.';
 
@@ -27,8 +30,11 @@ function MoveSteps() {
   );
 }
 
-/** A button that asks for a backup file and restores it; `restored` runs once it is done. */
-function ChooseFileButton({ class: className, restored }: { class: string; restored?(): void }) {
+/**
+ * A button that asks for a backup file and restores it; `restored` runs once
+ * it is done. `onStartScreen`: no book is open (Help may be open over one).
+ */
+function ChooseFileButton({ class: className, onStartScreen, restored }: { class: string; onStartScreen: boolean; restored?(): void }) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
@@ -44,7 +50,7 @@ function ChooseFileButton({ class: className, restored }: { class: string; resto
           const target = e.currentTarget;
           const file = target.files?.[0];
           if (!file) return;
-          await restoreFile(file);
+          await restoreFile(file, onStartScreen);
           target.value = '';
           restored?.();
         }}
@@ -84,7 +90,7 @@ export function BringFromSafari() {
       </h2>
       <p class="start-tile-text">{`${WHY} That is why it starts empty here. To bring them along:`}</p>
       <MoveSteps />
-      <ChooseFileButton class="btn-secondary start-wide" restored={checkAgain} />
+      <ChooseFileButton class="btn-secondary start-wide" onStartScreen restored={checkAgain} />
     </section>
   );
 }
@@ -134,7 +140,7 @@ export function HomeScreenHelp() {
             Save words and books
           </button>
         ) : (
-          <ChooseFileButton class="upload-link" />
+          <ChooseFileButton class="upload-link" onStartScreen={false} />
         )}
       </p>
     </div>
