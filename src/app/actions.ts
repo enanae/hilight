@@ -225,10 +225,8 @@ export function openBookFiles(files: ArrayLike<File>): void {
  * Open a file the user chose or dropped. `language`, when given, is the
  * book's language as the app knows it (a starter book's), taken over the
  * book's own label unless the reader chose another for this book before.
- * A book read before opens where it was left, unless `fromStart` is set: a
- * place kept for another edition of the book would land somewhere else.
  */
-export async function openBookFile(file: File, language?: string, { fromStart = false } = {}): Promise<void> {
+export async function openBookFile(file: File, language?: string): Promise<void> {
   fileOpens++;
   if (!file.name.toLowerCase().endsWith('.epub')) {
     showError('That file is not an epub book. Please choose a file ending in .epub.');
@@ -255,7 +253,7 @@ export async function openBookFile(file: File, language?: string, { fromStart = 
     await switchLanguage(await bookLanguage(book));
     // A book read before opens where it was left.
     const key = bookKey(book);
-    const remembered = key === null || fromStart ? null : rememberedPosition(key);
+    const remembered = key === null ? null : rememberedPosition(key);
     at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : undefined;
     await showBook(book, at);
   } finally {

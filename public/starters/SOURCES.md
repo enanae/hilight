@@ -1,12 +1,8 @@
 # Starter books
 
-One public-domain book per language, offered on the start screen: the easiest children's book, fairy tales or folk tales Project Gutenberg has in the language, else a short classic. Every author, and every translator, died before 1955.
+One public-domain book per language, offered on the start screen: the easiest children's book, fairy tales or folk tales Project Gutenberg has in the language, else a short classic. Each file is Project Gutenberg's own EPUB, unchanged, with Project Gutenberg's licence inside. Every author, and every translator, died before 1955.
 
-`gutenberg/` holds Project Gutenberg's own EPUBs, unchanged. The app ships the books in `public/starters/`, made from these by `node tools/clean-starters.mjs`: each opens on its first story, one story per chapter, without Project Gutenberg's notice and licence, title pages, contents, transcriber's notes, or the English prefaces, notes and vocabularies of the books made for English-speaking learners. How each book is cut is in `books.mjs`.
-
-Project Gutenberg's licence (section 1.C) allows a changed copy of a public-domain text when every reference to Project Gutenberg is removed from it, so the shipped books carry none. This list, kept beside the originals, is where the texts are credited.
-
-After changing how a book is cut, raise `STARTER_EDITION` in `src/app/starter-books.ts` when places in the book move: readers who kept the older cut then get the new one, opened at its start.
+The French reader's file is labelled English (its preface is in English); the app opens every starter book in the language listed in `src/app/starter-books.ts`.
 
 | File | Title | Author (died) | Gutenberg |
 |---|---|---|---|
