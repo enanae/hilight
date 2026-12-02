@@ -2,6 +2,7 @@ import type { Book, BookLocation, Section, TocItem } from '../types';
 import { hasScheme, resolvePath, splitHref } from './paths';
 import { blockTexts } from '../text/blocks';
 import { cleanCss, sanitizeBody } from './sanitize';
+import { joinCjkLineBreaks } from './cjk-line-breaks';
 import { joinDropCaps } from './drop-caps';
 import { openZip, type Zip } from './zip';
 
@@ -134,6 +135,7 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     rootIdsByPath.set(path, rootIds(text));
     const doc = parseMarkup(text);
     joinDropCaps(doc);
+    joinCjkLineBreaks(doc);
     return { path, doc };
   };
 

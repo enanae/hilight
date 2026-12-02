@@ -461,7 +461,8 @@ function Card(props: {
   const headword = (
     <div class="practice-word book-lang" lang={lang} dir="auto">
       <LevelMark level={level}>{word}</LevelMark>
-      {reading && <span class="practice-reading"> · {reading}</span>}
+      {/* The reading gives the answer away for a word in kanji: it shows with the back of the card (fix story S8). */}
+      {reading && revealed && <span class="practice-reading"> · {reading}</span>}
     </div>
   );
   const definitions =

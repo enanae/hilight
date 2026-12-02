@@ -1,3 +1,4 @@
+import type { Book } from '../../types';
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { connectionKnowledge, type ConnectionInfo } from '../../dictionary/fetch-ahead';
@@ -63,6 +64,19 @@ const JUSTIFY_OPTIONS: { value: Justify; label: string }[] = [
   { value: 'off', label: 'Off' },
 ];
 
+/**
+ * The Vertical text switch's hint. With a Japanese or Chinese book open that is set horizontally, it says why the
+ * switch changes nothing for it (fix story S8). Placeholder text, for the writer's review.
+ */
+function verticalHint(book: Book | null): string {
+  const general = 'Display text top-to-bottom in Japanese and Chinese books designed for vertical reading.';
+  const lang = book?.language?.split('-')[0];
+  if (book && book.vertical !== true && (lang === 'ja' || lang === 'zh')) {
+    return `${general} This book is set left to right, so it stays that way.`;
+  }
+  return general;
+}
+
 /** Appearance, the book's language, the word analysers, word corrections and the dictionary; every change applies at once. */
 export function SettingsModal() {
   const book = reader.book.value;
@@ -111,7 +125,7 @@ export function SettingsModal() {
           label="Vertical text"
           checked={verticalText.value === 'book'}
           onChange={(on) => (verticalText.value = on ? 'book' : 'off')}
-          hint="Display text top-to-bottom in Japanese and Chinese books designed for vertical reading."
+          hint={verticalHint(book)}
         />
         {/* Placeholder text, for the writer's review. */}
         <SwitchRow
