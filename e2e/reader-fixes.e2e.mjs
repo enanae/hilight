@@ -246,7 +246,7 @@ export async function backupSaysWhatItSaved(ctx) {
   await page.clickButton('More', { within: '#vocab-panel' });
   await page.clickButton('Back up', { within: '#vocab-menu' });
   const notice = await page.waitFor(() => document.querySelector('.notice-toast')?.textContent, { message: 'the backup notice' });
-  assert.match(notice, /^Saved hilight-backup-\d{4}-\d{2}-\d{2}\.json: 2 words, 0 phrases and 0 notes\.$/);
+  assert.match(notice, /^hilight-backup-\d{4}-\d{2}-\d{2}\.json holds 2 words, 0 phrases and 0 notes\.$/);
   await shot(page, 'phone-03-backup-notice');
   await page.waitFor((d) => readdirSync(d).some((f) => f.endsWith('.json')), { message: 'the file' }, dir).catch(() => {});
   await sleep(300);
@@ -294,7 +294,7 @@ export async function menusAndPanelsFromTheKeyboard(ctx) {
   await page.key(' ');
   await page.waitFor(() => document.activeElement?.textContent?.trim() === 'Back up', { message: 'Space opens it' });
   await page.key('Enter');
-  await page.waitFor(() => document.querySelector('.notice-toast')?.textContent?.startsWith('Saved hilight-backup'), { message: 'Enter made a backup' });
+  await page.waitFor(() => document.querySelector('.notice-toast')?.textContent?.startsWith('hilight-backup'), { message: 'Enter made a backup' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Escape closes the panel' });
   const afterPanel = await active(page);

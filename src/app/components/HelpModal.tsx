@@ -8,6 +8,7 @@ import { levels, modal } from '../state';
 import { FEEDBACK_URL } from '../feedback';
 import { levelWord, listOf } from './LevelMark';
 import { Modal } from './Modal';
+import { HomeScreenHelp } from './HomeScreenMove';
 import { gestureScheme } from '../gesture-scheme';
 import { startTipsAgain } from '../tips';
 
@@ -116,6 +117,7 @@ export function HelpModal() {
           </dd>
         </dl>
       </div>
+      <HomeScreenHelp />
       <div class="help-touch help-privacy">
         <h3>Privacy and feedback</h3>
         <p>
