@@ -36,13 +36,17 @@ import {
   definition,
   dismissUndo,
   focusMode,
+  fontSize,
+  justify,
   language,
   languageName,
   levels,
+  lineSpacing,
   markLearningAsked,
   modal,
   panel,
   referenceOpen,
+  referenceSplit,
   rememberBookLanguage,
   rememberedLanguage,
   rememberedPosition,
@@ -57,6 +61,7 @@ import {
   vocabularyVersion,
   wordSplitting,
   type DefinitionPopup,
+  type ReadingPosition,
   type WordContext,
 } from './state';
 
@@ -73,6 +78,8 @@ export const reader = createReader({
   onSelectCancel: () => closePhrase(),
   onExtend: (span) => extendSelection(span),
   verticalText: computed(() => verticalText.value === 'book'),
+  // What lays the text out again: the first word on screen stays where it is meanwhile.
+  layout: computed(() => [fontSize.value, lineSpacing.value, justify.value, focusMode.value, referenceOpen.value, referenceSplit.value]),
   // In the word-by-word mode (a definition or a phrase's sheet open), a tap on a word moves the mode there.
   // A finger tap just beside a word opens it where a tap only shows the meaning; elsewhere it would change a word not touched.
   onTapNear: (span) => {
@@ -247,7 +254,7 @@ export async function openBookFile(file: File, language?: string): Promise<void>
   opening.value = { title: book.title, step: 'read', first: opening.value?.first ?? true };
   // The book open now is left where the reader is.
   saveReadingPosition();
-  let at: { sectionIndex: number; scrollFraction: number } | undefined;
+  let at: ReadingPosition | undefined;
   try {
     if (language) rememberLanguageOnce(book, language);
     await switchLanguage(await bookLanguage(book));
@@ -404,13 +411,13 @@ export async function restoreLastBook(): Promise<void> {
   if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position());
 }
 
-async function showSavedBook(book: Book, saved: { sectionIndex: number; scrollFraction: number }): Promise<void> {
+async function showSavedBook(book: Book, saved: ReadingPosition): Promise<void> {
   // The per-book place is written at once when the page is hidden; the stored book's record is written in the
   // background and may not have finished before the page went away, so it can be older.
   const key = bookKey(book);
-  const { sectionIndex, scrollFraction } = (key === null ? null : rememberedPosition(key)) ?? saved;
+  const { sectionIndex, scrollFraction, textOffset } = (key === null ? null : rememberedPosition(key)) ?? saved;
   const placed = Number.isInteger(sectionIndex) && sectionIndex >= 0 && sectionIndex < book.sectionCount && Number.isFinite(scrollFraction);
-  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)) } : undefined);
+  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset } : undefined);
 }
 
 async function readEpub(file: Blob, failed = 'Could not open this book. Check that the .epub file is not damaged.'): Promise<Book | null> {
@@ -423,7 +430,7 @@ async function readEpub(file: Blob, failed = 'Could not open this book. Check th
   }
 }
 
-async function showBook(book: Book, at?: { sectionIndex: number; scrollFraction: number }): Promise<void> {
+async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   await vocabulary.load(language.value);
   panel.value = null;
   definition.value = null;

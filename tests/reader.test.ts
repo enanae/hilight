@@ -116,7 +116,7 @@ describe('opening and showing sections', () => {
   it('opens at a saved position', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en', { sectionIndex: 2, scrollFraction: 0.5 });
-    expect(reader.position()).toEqual({ sectionIndex: 2, scrollFraction: 0 });
+    expect(reader.position()).toEqual({ sectionIndex: 2, scrollFraction: 0, textOffset: 0 });
     expect(words()).toEqual(['Hello', 'again']);
   });
 
