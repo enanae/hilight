@@ -157,10 +157,24 @@ function syllableFamily(data: SyllablesData, word: string, syllable?: string): F
 /** The syllable keys of a Korean word ("학교" written 學校: "학學", "교校"), of those with a family. */
 export function syllablesOf(data: FamilyData, word: string): string[] {
   if (data.kind !== 'syllables') return [];
-  const hanja = data.words[word]?.h;
-  if (!hanja) return [];
-  const sounds = [...word];
+  const base = data.words[word]?.h ? word : sinoKoreanStem(data, word);
+  const hanja = base ? data.words[base]?.h : undefined;
+  if (!base || !hanja) return [];
+  const sounds = [...base];
   return [...hanja].map((char, i) => `${sounds[i] ?? ''}${char}`).filter((key) => data.syllables[key] !== undefined);
+}
+
+/** Verb and adjective endings that turn a Sino-Korean noun into a verb: 정직 → 정직하다, 시작 → 시작되다. */
+const VERB_ENDINGS = ['하다', '되다', '시키다', '스럽다'];
+
+/** The Sino-Korean noun a verb is built on ("정직하다" → "정직"), where the file knows its Hanja; else undefined. */
+function sinoKoreanStem(data: SyllablesData, word: string): string | undefined {
+  for (const ending of VERB_ENDINGS) {
+    if (!word.endsWith(ending)) continue;
+    const stem = word.slice(0, -ending.length);
+    if (data.words[stem]?.h) return stem;
+  }
+  return undefined;
 }
 
 /** A Korean syllable key's reading, character and meaning: "학學" → { sound: "학", hanja: "學", meaning: "to learn, to study" }. */
