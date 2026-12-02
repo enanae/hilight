@@ -14,6 +14,8 @@ import type { Occurrence } from '../../vocab/occurrences';
 import { sectionNoun } from '../../reader/reader';
 import { formatCount } from '../format';
 import { Icon } from './Icon';
+import { PanelResizer } from './PanelResizer';
+import { QuietSelect, type QuietOption } from './QuietSelect';
 import { undoSet, vocabulary } from '../../vocab/vocabulary';
 import { markChapterKnown, reader } from '../actions';
 import { correctionsOf, openCorrectionSettings } from '../corrections';
@@ -50,6 +52,17 @@ type Filter = 'all' | Level;
 
 /** How long "Forget all" waits for its confirmation. */
 const CONFIRM_MS = 5000;
+
+/** What the list shows. Placeholder text, for the writer. */
+const IN_BOOK: QuietOption<'book' | 'saved' | 'phrases'> = { value: 'book', label: 'Words in this book' };
+const SCOPES: readonly QuietOption<'book' | 'saved' | 'phrases'>[] = [
+  { value: 'saved', label: 'All my words' },
+  { value: 'phrases', label: 'My phrases' },
+];
+const ORDERS: readonly QuietOption<CountOrder>[] = [
+  { value: 'frequency', label: 'Most frequent' },
+  { value: 'alphabetical', label: 'A to Z' },
+];
 
 /** A scan of one book in one language with one word splitting: each word's occurrences; `words` is null while it runs. */
 interface Scan {
@@ -530,38 +543,21 @@ export function VocabPanel(): JSX.Element {
           />
           <div class="vocab-book-row">
             {/* Placeholder text, for the writer. */}
-            <select
+            <QuietSelect
               class="vocab-scope"
-              aria-label="Show"
+              label="Show"
               value={showingPhrases ? 'phrases' : bookMode ? 'book' : 'saved'}
-              onChange={(e) => {
-                const value = e.currentTarget.value;
+              options={book ? [IN_BOOK, ...SCOPES] : SCOPES}
+              onChange={(value) => {
                 refilter(() => {
                   setKind(value === 'phrases' ? 'phrases' : 'words');
                   setInBook(value === 'book');
                 });
                 if (value === 'book' && book && !scan) startScan(book);
               }}
-            >
-              {book && <option value="book">Words in this book</option>}
-              <option value="saved">All my words</option>
-              <option value="phrases">My phrases</option>
-            </select>
+            />
             {status && <span class="vocab-scan-status">{status}</span>}
-            {bookMode && (
-              <select
-                class="vocab-order"
-                aria-label="Order"
-                value={order}
-                onChange={(e) => {
-                  const value = e.currentTarget.value === 'alphabetical' ? 'alphabetical' : 'frequency';
-                  refilter(() => setOrder(value));
-                }}
-              >
-                <option value="frequency">Most frequent</option>
-                <option value="alphabetical">A to Z</option>
-              </select>
-            )}
+            {bookMode && <QuietSelect class="vocab-order" label="Order" value={order} options={ORDERS} onChange={(value) => refilter(() => setOrder(value))} />}
           </div>
         </div>
         {/* A right-to-left book's words run and align right. */}
@@ -628,6 +624,8 @@ export function VocabPanel(): JSX.Element {
           Close
         </button>
       </div>
+      {/* Last in the panel, so that opening it puts focus on its first control, not on the edge. */}
+      <PanelResizer panel={panelElement} />
     </div>
   );
 }

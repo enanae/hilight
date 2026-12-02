@@ -3,7 +3,8 @@
   position: absolute;
   top: 0;
   right: 0;
-  width: 21.25rem;
+  /* Its own 21.25rem, or the width its edge was dragged to (style.css, .main-area). */
+  width: var(--hl-vocab-w, 21.25rem);
   max-width: 100vw;
   height: 100%;
   background: var(--surface);
@@ -25,6 +26,52 @@
 .vocab-panel.open {
   transform: translateX(0);
   pointer-events: auto;
+}
+
+/* The left edge, which a drag moves (PanelResizer.tsx): a strip 8 px wide over the border, a line in the accent while
+   the pointer is on it or it is dragged. Wider than a phone only (below). */
+.panel-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -5px;
+  z-index: 2;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.panel-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+  background: transparent;
+  transition: background-color var(--dur-panel) ease;
+}
+.panel-resizer:hover::after,
+.vocab-panel.resizing .panel-resizer::after {
+  background: var(--accent);
+}
+/* From the keyboard: the usual ring, drawn inside the strip so the panel's edge does not cut it. */
+.panel-resizer:focus-visible {
+  outline-offset: -2px;
+}
+/* While the edge is dragged the panel follows the pointer at once, and nothing on the page is selected on the way. */
+.vocab-panel.resizing {
+  transition: none;
+}
+:root.resizing-panel,
+:root.resizing-panel * {
+  cursor: col-resize !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (max-width: 600px), (max-height: 500px) {
+  .panel-resizer {
+    display: none;
+  }
 }
 
 /* The header is the shared frame header (style.css, === Frames ===). */
@@ -64,6 +111,15 @@
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+}
+
+/* The panel's scrollbars: thin, in the colour of its lines, so that a mouse user's scrollbar does not read as a grey bar
+   beside the words. */
+.vocab-scroll,
+.vocab-entry-scroll,
+.vb-tpanel {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-control) transparent;
 }
 
 /* On the panel's colour, so the words scroll under it; a line below it once they do. */
@@ -107,31 +163,39 @@
   border-bottom: 1px solid var(--border);
 }
 
-/* The order: a quiet text button with a caret, which opens the device's own list of choices. */
-.vocab-order {
-  appearance: none;
-  -webkit-appearance: none;
-  min-height: var(--control-h);
-  padding: 0 1.25em 0 var(--space-2);
-  border: none;
+/* Scope and order: quiet text with a caret right after it (QuietSelect.tsx); the select lies invisibly over the text and
+   opens the device's own list of choices. */
+.quiet-select {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 calc(0.625em + var(--space-4)) 0 var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
   border-radius: var(--radius);
   background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right var(--space-2) center / 0.625em;
-  color: var(--text-muted);
+  color: var(--text);
+  font-size: var(--text-base);
+  white-space: nowrap;
+}
+.quiet-select > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
   font: inherit;
-  font-size: var(--text-sm);
   cursor: pointer;
 }
-
-@media (hover: hover) {
-  .vocab-order:hover {
-    background-color: var(--surface-hover);
-    color: var(--text);
-  }
+.quiet-select:has(> select:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 0;
 }
-
-@media (pointer: coarse), (max-width: 600px) {
-  .vocab-order {
-    min-height: var(--target-min);
+@media (hover: hover) {
+  .quiet-select:hover {
+    background-color: var(--surface-hover);
   }
 }
 
@@ -142,11 +206,6 @@
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   margin-inline-start: auto;
-}
-
-.vocab-order {
-  flex-shrink: 0;
-  white-space: nowrap;
 }
 
 .vocab-list {
@@ -375,6 +434,8 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 var(--space-4);
+  /* As wide as a phone's panel at most: in a panel dragged wider the key stays together instead of spreading out. */
+  max-width: 20rem;
   margin-top: var(--space-2);
 }
 .vb-band-key {
@@ -417,27 +478,11 @@
   }
 }
 
-/* Scope and order under the search: quiet selects with a caret (as .vocab-order). */
-.vocab-scope {
-  appearance: none;
-  -webkit-appearance: none;
-  min-height: var(--target-min);
-  padding: 0 1.25em 0 0;
-  border: none;
-  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right var(--space-2) center / 0.625em;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-base);
-  cursor: pointer;
-}
+/* Scope and order under the search (QuietSelect.tsx, above): their text lines up with the search field's edges. */
 .vocab-filters .vocab-book-row {
   padding: 0;
   border-bottom: 0;
   justify-content: space-between;
-}
-.vocab-filters .vocab-order {
-  color: var(--text);
-  font-size: var(--text-base);
 }
 
 /* --- Rows --- */
@@ -520,6 +565,14 @@
   font-size: calc(var(--text-lg) * var(--book-lang-scale, 1));
   line-height: 1.5;
 }
+/* In a panel dragged wide a sentence takes fewer lines: three lines high there, still one height whatever the sentence. */
+@container (min-width: 30rem) {
+  .vb-peek-sentence {
+    height: calc(3 * 1.5em);
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}
 .vb-peek-sentence .vb-quiet,
 .vb-quiet {
   font-family: var(--font-ui);
@@ -569,7 +622,9 @@
   cursor: pointer;
 }
 .vb-step-btn:disabled {
-  opacity: 0.35;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.5;
   cursor: default;
 }
 .vb-peek-forms {
@@ -608,7 +663,6 @@
   margin: var(--space-4) 0 0;
   font-size: var(--text-sm);
   color: var(--text-muted);
-  text-align: center;
 }
 
 /* --- The track of a word's sentences in the book (BookTrack.tsx) --- */
@@ -696,11 +750,13 @@
 }
 
 /* --- The entry --- */
+/* The entry is on the page's paper, as the peek is: one word taken out of the list. The header stays on the panel's colour. */
 .vocab-entry-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  background: var(--bg);
 }
 .vb-back {
   display: inline-flex;
@@ -722,18 +778,25 @@
 .vb-entry-word {
   margin: 0;
   font-family: var(--book-lang-family, var(--font-book));
-  font-size: calc(1.75rem * var(--book-lang-scale, 1));
+  font-size: calc(2rem * var(--book-lang-scale, 1));
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 .vb-entry-meaning {
   margin: var(--space-2) 0 var(--space-6);
   font-size: var(--text-base);
   color: var(--text-muted);
 }
+/* After the meaning, a space between them; on a line of its own when the meaning fills one, at the line's start. */
 .vb-refetch {
-  margin-inline-start: var(--space-2);
   min-height: 0;
+  color: var(--text-muted);
+}
+/* The level choice names the levels in the book's face, each wearing its words' mark, as the band's key does. */
+.vb-entry-level .level-mark {
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
 }
 .vb-entry-note {
   margin: var(--space-6) 0 0;

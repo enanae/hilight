@@ -1,0 +1,97 @@
+/**
+ * The vocabulary panel's left edge, which a drag moves to make the panel
+ * wider or narrower, wider than a phone (vocab-panel.css hides it on one).
+ * The width is kept for next time (panel-width.ts) and set as --hl-vocab-width
+ * on the panel's parent, where both the panel and, from 1100 px, the book's
+ * margin read it (style.css). From the keyboard the edge is a separator:
+ * Left widens, Right narrows, Home goes back to the panel's own width; so
+ * does a double click.
+ */
+import type { JSX, RefObject } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import { clampWidth, KEY_STEP_PX, readPanelWidth, savePanelWidth, widthBounds } from '../panel-width';
+
+const WIDTH_PROPERTY = '--hl-vocab-width';
+/** What each arrow key does to the width: the panel sits at the right, so Left widens it. */
+const KEY_STEPS: Readonly<Record<string, number>> = { ArrowLeft: KEY_STEP_PX, ArrowRight: -KEY_STEP_PX };
+
+interface Props {
+  /** The panel whose width the edge sets. */
+  panel: RefObject<HTMLElement | null>;
+}
+
+export function PanelResizer({ panel }: Props): JSX.Element {
+  const [width, setWidth] = useState<number | null>(readPanelWidth);
+  const [dragging, setDragging] = useState(false);
+
+  // The stored width on the parent; none leaves the panel its own.
+  useEffect(() => {
+    const parent = panel.current?.parentElement;
+    if (!parent) return;
+    if (width === null) parent.style.removeProperty(WIDTH_PROPERTY);
+    else parent.style.setProperty(WIDTH_PROPERTY, `${width}px`);
+  }, [panel, width]);
+
+  // While dragging, the panel follows the pointer without its sliding transition, and nothing is selected on the way.
+  useEffect(() => {
+    panel.current?.classList.toggle('resizing', dragging);
+    document.documentElement.classList.toggle('resizing-panel', dragging);
+  }, [panel, dragging]);
+
+  const bounds = () => widthBounds(window.innerWidth, parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+  const shownWidth = () => panel.current?.getBoundingClientRect().width ?? bounds().min;
+
+  const resizeTo = (next: number | null, keep: boolean) => {
+    const chosen = next === null ? null : clampWidth(next, bounds());
+    setWidth(chosen);
+    if (keep) savePanelWidth(chosen);
+  };
+
+  const onPointerDown = (event: PointerEvent) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const handle = event.currentTarget as HTMLElement;
+    handle.setPointerCapture?.(event.pointerId);
+    const startX = event.clientX;
+    const startWidth = shownWidth();
+    setDragging(true);
+    // The panel sits at the right: moving the pointer left widens it.
+    const move = (e: PointerEvent) => resizeTo(startWidth + (startX - e.clientX), false);
+    const end = (e: PointerEvent) => {
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', end);
+      handle.removeEventListener('pointercancel', end);
+      setDragging(false);
+      resizeTo(startWidth + (startX - e.clientX), true);
+    };
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+  };
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const step = KEY_STEPS[event.key];
+    if (step !== undefined) resizeTo(shownWidth() + step, true);
+    else if (event.key === 'Home') resizeTo(null, true);
+    else return;
+    event.preventDefault();
+  };
+
+  const { min, max } = bounds();
+  return (
+    <div
+      class="panel-resizer"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Panel width"
+      aria-valuemin={Math.round(min)}
+      aria-valuemax={Math.round(max)}
+      aria-valuenow={clampWidth(width ?? min, { min, max })}
+      title="Drag to widen the panel. Double-click for its usual width."
+      tabIndex={0}
+      onPointerDown={onPointerDown}
+      onKeyDown={onKeyDown}
+      onDblClick={() => resizeTo(null, true)}
+    />
+  );
+}
