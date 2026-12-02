@@ -26,22 +26,31 @@ const LAYOUT_OPTIONS = [
 export function FixPage(): JSX.Element {
   const book = reader.book.value;
   const lang = language.value;
+  const namesHere = book !== null && suggestsNames(lang);
   return (
     <div class="book-page-body">
       <BookSection title="Language">
         <LanguageSentence hasBook={book !== null} />
         <DictionaryLinkField />
       </BookSection>
-      <BookSection title="Word corrections">
-        <Corrections lang={lang} />
-      </BookSection>
-      {book && suggestsNames(lang) && (
+      {namesHere && (
         <BookSection title="Names in this book">
           <Names key={lang} book={book} lang={lang} />
         </BookSection>
       )}
+      <BookSection title="Word corrections">
+        <Corrections lang={lang} shownAsNames={namesHere ? namesFound(book, lang) : NO_NAMES} />
+      </BookSection>
     </div>
   );
+}
+
+const NO_NAMES: ReadonlySet<string> = new Set();
+
+/** The names the book's search found: shown once, as chips under Names in this book, not again as corrections. */
+function namesFound(book: Book, lang: string): ReadonlySet<string> {
+  const search = nameSearchOf(book, lang);
+  return search.kind === 'done' ? new Set(search.names.map((name) => name.text)) : NO_NAMES;
 }
 
 function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
@@ -84,9 +93,9 @@ function correctionParts(correction: Correction): [string, string, string] {
   }
 }
 
-/** The language's corrections, a name and its join as one row (taken back together). */
-function Corrections({ lang }: { lang: string }): JSX.Element {
-  const list = correctionList(lang);
+/** The language's corrections, a name and its join as one row (taken back together); names found by the search are left to their own section. */
+function Corrections({ lang, shownAsNames }: { lang: string; shownAsNames: ReadonlySet<string> }): JSX.Element {
+  const list = correctionList(lang).filter((c) => !((c.kind === 'name' || c.kind === 'join') && shownAsNames.has(c.text)));
   const joinsOfNames = new Set(list.flatMap((c) => (c.kind === 'name' ? [c.text] : [])));
   const rows = list.flatMap((c): Correction[][] => {
     if (c.kind === 'join' && joinsOfNames.has(c.text)) return [];

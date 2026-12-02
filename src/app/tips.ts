@@ -6,7 +6,9 @@
  *
  * Which tips, and in what order, follows how the reader touches the page: a
  * finger in the scheme where a tap gives the meaning (the hold menu, the
- * default), a finger in a scheme where a tap changes the level, or a mouse.
+ * default), a finger in a scheme where a tap changes the level, or a mouse,
+ * whose click changes the level or, with the gesture map's mouse row swapped,
+ * gives the meaning.
  *
  * Only new readers get tips: a device that has shown the earlier first-visit
  * hint (first-hint, before 2026-12-02) belongs to a reader who knows the
@@ -15,6 +17,7 @@
 import { computed, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
+import { clickChangesLevel } from './level-ring';
 
 export const TIPS_KEY = 'hilight-tips';
 /** Written by the first-visit hint that the tips replace: its reader has read with HiLight before. */
@@ -38,7 +41,7 @@ export interface Tip {
 }
 
 /** How the reader touches the page, which decides the tips. */
-export type TipWay = 'tap-for-meaning' | 'tap-for-level' | 'mouse';
+export type TipWay = 'tap-for-meaning' | 'tap-for-level' | 'mouse' | 'click-for-meaning';
 
 const DRAG_ENDS: Tip = { event: 'ends', text: 'Drag a dot at either end to make the phrase longer or shorter.', demo: 'drag-dot', place: 'phrase' };
 
@@ -58,6 +61,12 @@ export const TIPS: Record<TipWay, readonly Tip[]> = {
   mouse: [
     { event: 'level-tap', text: 'Click a word to mark it Learning. Click again for Known.', demo: 'click', place: 'page' },
     { event: 'meaning', text: 'Right-click a word to see what it means.', demo: 'right-click', place: 'page' },
+    { event: 'phrase', text: 'Drag across words to select a phrase.', demo: 'drag', place: 'page' },
+    { event: 'word-by-word', text: 'Press Tab to go through unfamiliar words one by one.', demo: 'key', place: 'page' },
+  ],
+  'click-for-meaning': [
+    { event: 'meaning', text: 'Click a word to see what it means.', demo: 'click', place: 'page' },
+    { event: 'level-tap', text: 'Right-click a word to mark it Learning. Right-click again for Known.', demo: 'right-click', place: 'page' },
     { event: 'phrase', text: 'Drag across words to select a phrase.', demo: 'drag', place: 'page' },
     { event: 'word-by-word', text: 'Press Tab to go through unfamiliar words one by one.', demo: 'key', place: 'page' },
   ],
@@ -98,7 +107,7 @@ if (typeof window !== 'undefined') {
 
 /** How the reader touches the page now. */
 export const tipWay = computed<TipWay>(() => {
-  if (!fingerInUse.value) return 'mouse';
+  if (!fingerInUse.value) return clickChangesLevel.value ? 'mouse' : 'click-for-meaning';
   return tapGivesMeaning(gestureScheme.value) ? 'tap-for-meaning' : 'tap-for-level';
 });
 

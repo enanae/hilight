@@ -154,16 +154,18 @@ export function lowerName(level: LevelDef): string {
 /**
  * A new level, added just before known: the first free id (preferring one
  * no saved word has, see `inUse`), the first curated colour no level uses, a
- * tint, and the name "Learning 2" (or the next free number).
+ * tint, and the name "New level" ("New level 2" and on when that is taken):
+ * a name that says nothing about the levels around it, which may have been renamed.
  */
 export function addLevel(levels: LevelConfig, inUse: ReadonlySet<Level> = new Set()): LevelConfig {
   const free = READER_LEVEL_IDS.filter((id) => !levels.some((level) => level.id === id));
   if (free.length === 0) return levels;
   const id = free.find((f) => !inUse.has(f)) ?? free[0]!;
   const color = CURATED_COLOURS.find((c) => !levels.some((level) => level.color === c)) ?? 'blue';
-  let n = 2;
-  while (levels.some((level) => level.name === `Learning ${n}`)) n++;
-  const level: LevelDef = { id, name: `Learning ${n}`, color, style: 'highlight' };
+  const taken = (name: string) => levels.some((level) => level.name === name);
+  let name = 'New level';
+  for (let n = 2; taken(name); n++) name = `New level ${n}`;
+  const level: LevelDef = { id, name, color, style: 'highlight' };
   return [...levels.slice(0, -1), level, levels.at(-1)!];
 }
 

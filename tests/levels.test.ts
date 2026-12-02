@@ -121,7 +121,7 @@ describe('the order', () => {
   it('adds before known with a free id (one no word has where possible), a free colour and a new name; at most four', () => {
     const added = addLevel(FOUR);
     expect(added.map((l) => l.id)).toEqual([0, 1, 3, 4, 2]);
-    expect(added[3]).toEqual({ id: 4, name: 'Learning 2', color: 'blue', style: 'highlight' });
+    expect(added[3]).toEqual({ id: 4, name: 'New level', color: 'blue', style: 'highlight' });
     expect(addLevel(FOUR, new Set<Level>([4])).map((l) => l.id)).toEqual([0, 1, 3, 5, 2]);
     expect(addLevel(SIX)).toBe(SIX);
     expect(removeLevel(FOUR, 0)).toBe(FOUR);
