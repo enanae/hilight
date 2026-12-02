@@ -13,7 +13,7 @@ import { bookCoverage } from '../../vocab/coverage';
 import type { Occurrence } from '../../vocab/occurrences';
 import { sectionNoun } from '../../reader/reader';
 import { formatCount } from '../format';
-import { dueCount } from '../practice-due';
+import { warmUpCount } from '../warm-up';
 import { Icon } from './Icon';
 import { PanelResizer } from './PanelResizer';
 import { QuietSelect, type QuietOption } from './QuietSelect';
@@ -303,8 +303,16 @@ export function VocabPanel(): JSX.Element {
 
   // Saved phrases of this language, newest first (loaded when the panel opens).
   const phraseVer = phrasesVersion.value;
-  // Practice's badge: the cards due now among the saved words and phrases (practice-due.ts).
-  const due = useMemo(() => dueCount(lang), [lang, version, phraseVer]);
+  // Practice's badge: the words and phrases a warm-up for the pages ahead would hold now (warm-up.ts).
+  const [due, setDue] = useState(0);
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    void warmUpCount(lang, config).then((count) => live && setDue(count), () => live && setDue(0));
+    return () => {
+      live = false;
+    };
+  }, [open, lang, config, version, phraseVer]);
   useEffect(() => {
     if (open) void phraseStore.load(lang).then(() => phrasesVersion.value++);
   }, [open, lang]);
@@ -465,7 +473,7 @@ export function VocabPanel(): JSX.Element {
               onClick={openPractice}
             >
               Practice
-              {/* The cards due now, as in the locked mockup: the button keeps its name, and a screen reader adds "4 cards due". */}
+              {/* The warm-up's size, as in the locked mockup: the button keeps its name, and a screen reader adds "4 to warm up". */}
               {due > 0 && (
                 <span class="vocab-due" aria-hidden="true">
                   {formatCount(due)}
@@ -475,7 +483,7 @@ export function VocabPanel(): JSX.Element {
           )}
           {!entryGroup && due > 0 && (
             <span id="vocab-due" class="visually-hidden">
-              {formatCount(due)} {due === 1 ? 'card' : 'cards'} due
+              {formatCount(due)} to warm up for the pages ahead
             </span>
           )}
           {!entryGroup && (
