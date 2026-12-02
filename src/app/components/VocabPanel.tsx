@@ -13,6 +13,7 @@ import { bookCoverage } from '../../vocab/coverage';
 import type { Occurrence } from '../../vocab/occurrences';
 import { sectionNoun } from '../../reader/reader';
 import { formatCount } from '../format';
+import { dueCount } from '../practice-due';
 import { Icon } from './Icon';
 import { PanelResizer } from './PanelResizer';
 import { QuietSelect, type QuietOption } from './QuietSelect';
@@ -302,6 +303,8 @@ export function VocabPanel(): JSX.Element {
 
   // Saved phrases of this language, newest first (loaded when the panel opens).
   const phraseVer = phrasesVersion.value;
+  // Practice's badge: the cards due now among the saved words and phrases (practice-due.ts).
+  const due = useMemo(() => dueCount(lang), [lang, version, phraseVer]);
   useEffect(() => {
     if (open) void phraseStore.load(lang).then(() => phrasesVersion.value++);
   }, [open, lang]);
@@ -458,11 +461,22 @@ export function VocabPanel(): JSX.Element {
               class="btn-secondary vocab-practice-btn"
               title="Practise your saved words with cards (L)"
               aria-keyshortcuts="L"
+              aria-describedby={due > 0 ? 'vocab-due' : undefined}
               onClick={openPractice}
             >
-              {/* No count of cards due: practice has no pile waiting (practice design rule 2). */}
               Practice
+              {/* The cards due now, as in the locked mockup: the button keeps its name, and a screen reader adds "4 cards due". */}
+              {due > 0 && (
+                <span class="vocab-due" aria-hidden="true">
+                  {formatCount(due)}
+                </span>
+              )}
             </button>
+          )}
+          {!entryGroup && due > 0 && (
+            <span id="vocab-due" class="visually-hidden">
+              {formatCount(due)} {due === 1 ? 'card' : 'cards'} due
+            </span>
           )}
           {!entryGroup && (
             <VocabMenu
