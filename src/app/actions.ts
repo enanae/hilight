@@ -223,8 +223,12 @@ export function openBookFiles(files: ArrayLike<File>): void {
   if (files.length > 1) showNotice(ONE_BOOK_AT_A_TIME);
 }
 
-/** Open a file the user chose or dropped. */
-export async function openBookFile(file: File): Promise<void> {
+/**
+ * Open a file the user chose or dropped. `language`, when given, is the
+ * book's language as the app knows it (a starter book's), taken over the
+ * book's own label unless the reader chose another for this book before.
+ */
+export async function openBookFile(file: File, language?: string): Promise<void> {
   fileOpens++;
   if (!file.name.toLowerCase().endsWith('.epub')) {
     showError('That file is not an epub book. Please choose a file ending in .epub.');
@@ -247,6 +251,7 @@ export async function openBookFile(file: File): Promise<void> {
   saveReadingPosition();
   let at: { sectionIndex: number; scrollFraction: number } | undefined;
   try {
+    if (language) rememberLanguageOnce(book, language);
     await switchLanguage(await bookLanguage(book));
     // A book read before opens where it was left.
     const key = bookKey(book);
@@ -305,6 +310,12 @@ async function bookHasText(book: Book): Promise<boolean> {
     if (blocks.some((block) => /[\p{L}\p{N}]/u.test(block))) return true;
   }
   return false;
+}
+
+/** Keep a language for the book unless one is kept already (the reader's own choice wins). */
+function rememberLanguageOnce(book: Book, code: string): void {
+  const key = bookKey(book);
+  if (key && !rememberedLanguage(key)) rememberBookLanguage(key, code);
 }
 
 /** The language to open a book in (see chooseBookLanguage); says so when the text overrides the book's tag. */

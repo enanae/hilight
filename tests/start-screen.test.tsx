@@ -136,7 +136,8 @@ describe('opening a starter book', () => {
   it('fetches the file shipped with the app and opens it', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('epub bytes')));
     await openStarterBook(starter);
-    const file = vi.mocked(openBookFile).mock.calls[0]![0];
+    const [file, lang] = vi.mocked(openBookFile).mock.calls[0]!;
+    expect(lang).toBe('es');
     expect(file.name).toBe('es.epub');
     expect(await file.text()).toBe('epub bytes');
     vi.unstubAllGlobals();

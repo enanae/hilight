@@ -63,7 +63,8 @@ export async function openStarterBook(book: StarterBook): Promise<void> {
     showError(STARTER_FAILED);
     return;
   }
-  await openBookFile(file);
+  // Some of Gutenberg's files label the book by the language of its preface: the catalogue's language wins.
+  await openBookFile(file, book.language);
 }
 
 async function fetchStarter(book: StarterBook): Promise<File | null> {
