@@ -5,7 +5,8 @@ import {
   counts,
   DAY_MS,
   dueWords,
-  fromLastBox,
+  MAX_RETURNS,
+  answerCard as answerOne,
   isDue,
   isRecord,
   LAST_BOX,
@@ -41,10 +42,21 @@ describe('answer', () => {
     expect(answer({ box: 0, due: NOW, missed: true }, true, NOW)).toEqual({ box: 1, due: NOW + DAY_MS });
   });
 
-  it('tells a correct answer from the last box', () => {
-    expect(fromLastBox({ box: LAST_BOX, due: 0 })).toBe(true);
-    expect(fromLastBox({ box: LAST_BOX - 1, due: 0 })).toBe(false);
-    expect(fromLastBox(undefined)).toBe(false);
+  it('keeps a step and the level it was given at, and validates them', () => {
+    expect(isRecord({ box: 1, due: 0, step: 2, level: 3 })).toBe(true);
+    expect(isRecord({ box: 1, due: 0, step: 3 })).toBe(false);
+    expect(isRecord({ box: 1, due: 0, level: 1.5 })).toBe(false);
+    expect(LAST_BOX).toBe(5);
+  });
+
+  it('brings a missed card back at most MAX_RETURNS times in a session', () => {
+    let session = startSession(['a', 'b'], 10);
+    for (let i = 0; i < MAX_RETURNS + 1; i++) {
+      while (session.queue[0] !== 'a') session = answerOne(session, true);
+      session = answerOne(session, false);
+    }
+    expect(session.queue).not.toContain('a');
+    expect(session.log.filter((entry) => entry.item === 'a')).toHaveLength(MAX_RETURNS + 1);
   });
 });
 

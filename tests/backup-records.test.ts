@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { describeRestore, makeBackup, restoreBackup } from '../src/app/backup';
 import { vocabulary } from '../src/vocab/vocabulary';
 import { moveAfterMark, stopAtKnown } from '../src/app/word-mode';
-import { practiceCards, practiceDirection, practiceSentence, practiceSetsLevel } from '../src/practice/settings';
+import { chosenStartSteps, practicePhrases } from '../src/practice/settings';
 
 beforeEach(async () => {
   await vocabulary.load('es');
@@ -16,45 +16,37 @@ describe('word-by-word and practice settings in a backup', () => {
   it('make the round trip and are shown on the open page', async () => {
     localStorage.setItem('hilight-word-mode-all-words', 'on');
     localStorage.setItem('hilight-word-mode-move-on', 'on');
-    localStorage.setItem('hilight-practice-direction', 'mixed');
-    localStorage.setItem('hilight-practice-sentence', 'off');
-    localStorage.setItem('hilight-practice-cards', '30');
-    localStorage.setItem('hilight-practice-sets-level', 'on');
+    localStorage.setItem('hilight-practice-start-steps', JSON.stringify({ '1': 1, '3': 'off' }));
     const made = JSON.parse(JSON.stringify(await makeBackup())) as { settings: Record<string, unknown> };
-    expect(made.settings).toMatchObject({
-      wordModeAllWords: 'on',
-      wordModeMoveOn: 'on',
-      practiceDirection: 'mixed',
-      practiceSentence: 'off',
-      practiceCards: 30,
-      practiceSetsLevel: 'on',
-    });
+    expect(made.settings).toMatchObject({ wordModeAllWords: 'on', wordModeMoveOn: 'on', practiceStartSteps: { '1': 1, '3': 'off' } });
 
     localStorage.clear();
     stopAtKnown.value = false;
     moveAfterMark.value = false;
-    practiceDirection.value = 'word';
-    practiceSentence.value = true;
-    practiceCards.value = 20;
-    practiceSetsLevel.value = false;
+    chosenStartSteps.value = {};
     localStorage.clear();
     const summary = await restoreBackup(made);
-    expect(summary.settings).toBe(6);
+    expect(summary.settings).toBe(3);
     expect(stopAtKnown.value).toBe(true);
     expect(moveAfterMark.value).toBe(true);
-    expect(practiceDirection.value).toBe('mixed');
-    expect(practiceSentence.value).toBe(false);
-    expect(practiceCards.value).toBe(30);
-    expect(practiceSetsLevel.value).toBe(true);
+    expect(chosenStartSteps.value).toEqual({ '1': 1, '3': 'off' });
     expect(localStorage.getItem('hilight-word-mode-all-words')).toBe('on');
-    expect(localStorage.getItem('hilight-practice-cards')).toBe('30');
   });
 
-  it('drop values they do not take', async () => {
-    const summary = await restoreBackup(file({ wordModeAllWords: 'maybe', wordModeMoveOn: 1, practiceDirection: 'sideways', practiceCards: '15' }));
+  it('drop values they do not take, and the practice settings of older versions', async () => {
+    const summary = await restoreBackup(
+      file({ wordModeAllWords: 'maybe', wordModeMoveOn: 1, practiceDirection: 'mixed', practiceCards: 30, practiceSentence: 'off', practiceSetsLevel: 'on', practiceStartSteps: { '2': 1, '9': 0 } }),
+    );
     expect(summary.settings).toBe(0);
     expect(localStorage.getItem('hilight-word-mode-all-words')).toBeNull();
     expect(localStorage.getItem('hilight-practice-cards')).toBeNull();
+  });
+
+  it('read saved phrases "after the words" from an older backup as mixed in', async () => {
+    practicePhrases.value = 'off';
+    const summary = await restoreBackup(file({ practicePhrases: 'after' }));
+    expect(summary.settings).toBe(1);
+    expect(practicePhrases.value).toBe('mixed');
   });
 });
 

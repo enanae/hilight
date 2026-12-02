@@ -378,3 +378,116 @@
   max-width: none;
   margin: auto var(--space-6) auto 0;
 }
+
+/* === The warm-up for the next chapter (src/app/chapter-offer.tsx, story P5) ===
+   Part of the page, under the chapter's last line: a title, what the reader knows of the next chapter, how many
+   words, and two buttons of the same height. */
+.hl-warmup-row:empty {
+  display: none;
+}
+.hl-warmup {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: calc(34 * var(--book-size) + 2 * var(--book-pad));
+  margin: var(--space-7, 32px) auto 0;
+  padding: var(--space-5) var(--book-pad);
+  border-top: 1px solid var(--border);
+  font: 400 var(--text-base) / 1.4 var(--font-ui);
+  color: var(--text);
+}
+:host([data-writing='vertical-rl']) .hl-warmup {
+  writing-mode: horizontal-tb;
+}
+.hl-warmup p {
+  margin: 0;
+}
+.hl-warmup-title {
+  font-weight: 600;
+  font-size: var(--text-lg);
+}
+.hl-warmup .practice-ready {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.hl-warmup .practice-ready-line {
+  font-variant-numeric: tabular-nums;
+}
+.hl-warmup .practice-ready-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--border);
+}
+.hl-warmup .practice-ready-bar i {
+  display: block;
+  height: 100%;
+  background: var(--level-text);
+}
+.hl-warmup .practice-ready-bar i[data-level='0'] {
+  opacity: 0.45;
+}
+.hl-warmup .practice-ready-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.hl-warmup .practice-ready-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.hl-warmup .practice-ready-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--level-text);
+}
+.hl-warmup-sizes {
+  display: flex;
+  border: 1px solid var(--border-control, var(--border));
+  border-radius: var(--radius, 8px);
+  overflow: hidden;
+}
+.hl-warmup-sizes button {
+  flex: 1 1 0;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.hl-warmup-sizes button + button {
+  border-inline-start: 1px solid var(--border-control, var(--border));
+}
+.hl-warmup-sizes button[aria-pressed='true'] {
+  background: var(--selected);
+  font-weight: 600;
+}
+.hl-warmup-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.hl-warmup-actions button {
+  min-height: 48px;
+  border: 1px solid var(--border-control, var(--border));
+  border-radius: var(--radius, 8px);
+  background: none;
+  color: var(--text);
+  font: 600 var(--text-base) / 1.3 var(--font-ui);
+  cursor: pointer;
+}
+.hl-warmup-actions .hl-warmup-go {
+  border-color: var(--primary-fill);
+  background: var(--primary-fill);
+  color: var(--on-primary);
+}

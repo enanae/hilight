@@ -1164,3 +1164,8 @@
 .data-sources[open] > summary::before {
   transform: rotate(45deg);
 }
+
+/* "In practice, starts at" under a level's colours (practice story P8). */
+.level-editor .level-practice {
+  margin: var(--space-4) 0 0;
+}

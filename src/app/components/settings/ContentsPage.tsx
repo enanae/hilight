@@ -9,7 +9,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { getDictionarySetting } from '../../../dictionary/settings';
 import { soundsOn, vibrationOn } from '../../../sound/settings';
 import { canVibrate } from '../../../sound/vibration';
-import { practiceCards, practiceDirection } from '../../../practice/settings';
+import { practicePhrases } from '../../../practice/settings';
 import { gestureScheme, tapGivesMeaning } from '../../gesture-scheme';
 import { clickChangesLevel } from '../../level-ring';
 import { fontSize, language, languageName, levels, theme } from '../../state';
@@ -17,7 +17,6 @@ import type { SettingsPlace, SettingsPage } from '../../settings-book';
 import { moveAfterMark, stopAtKnown } from '../../word-mode';
 
 const THEME_WORDS = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Device colours' } as const;
-const DIRECTION_WORDS = { word: 'word first', meaning: 'meaning first', mixed: 'mixed' } as const;
 
 /** The heading over each part's lines, and the part's colour (its tab's line). */
 export const PART_NAMES: Record<Exclude<SettingsPage, 'contents'>, string> = {
@@ -38,7 +37,7 @@ export function ContentsPage({ onGo }: { onGo(place: SettingsPlace): void }): JS
     ],
     study: [
       ['Word by word', `${stopAtKnown.value ? 'Stops at known' : 'Skips known'} · ${moveAfterMark.value ? 'goes on' : 'stays'}`, { page: 'study' }],
-      ['Practice', `${practiceCards.value} cards · ${DIRECTION_WORDS[practiceDirection.value]}`, { page: 'study' }],
+      ['Practice', practicePhrases.value === 'off' ? 'Words only' : 'Words and phrases', { page: 'study' }],
     ],
     fix: [['Language', `${languageName(language.value)} · ${getDictionarySetting(language.value) ? 'your dictionary' : 'Wiktionary'}`, { page: 'fix' }]],
     data: [['Downloads and privacy', stored ?? 'What leaves this device', { page: 'data' }]],

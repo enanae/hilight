@@ -5,7 +5,6 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { changeLanguage, openShelfBook, removeFromShelf } from '../actions';
 import { FEEDBACK_URL } from '../feedback';
 import { formatCount } from '../format';
-import { dueCount } from '../practice-due';
 import { shelf } from '../shelf';
 import { freeBooksUrl, openStarterBook, starterBook } from '../starter-books';
 import { readerLevels } from '../../levels/config';
@@ -293,18 +292,12 @@ function useLanguageLoaded(): void {
   }, [lang]);
 }
 
-/** The practice cards ready now in the reader's language; the tile opens practice. */
+/** Practice, with no count of cards waiting (practice design rule 2, no guilt pile); the tile opens it. */
 function PracticeTile() {
-  const lang = language.value;
-  vocabularyVersion.value;
-  phrasesVersion.value;
-  const due = dueCount(lang);
   return (
     <button type="button" class="start-tile start-stat" onClick={() => (modal.value = 'practice')}>
       <span class="start-label">Practice</span>
-      <span class="start-stat-number">{formatCount(due)}</span>
-      {/* Placeholder text, for the writer's review: the same words as Practice's start (fix story S9). */}
-      <span class="start-tile-text">{due === 1 ? 'card to practise today' : 'cards to practise today'}</span>
+      <span class="start-tile-text">A few minutes with your saved words</span>
     </button>
   );
 }

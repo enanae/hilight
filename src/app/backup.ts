@@ -32,7 +32,7 @@ import {
 } from './backup-records';
 import { cleanKinds, kindsText, PHRASE_WORD_CARDS_KEY, phraseWordCards } from '../practice/phrase-words';
 import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
-import { CARD_COUNTS, DIRECTIONS, PHRASE_ORDERS, PRACTICE_PHRASES_KEY, practiceCards, practiceDirection, practicePhrases, practiceSentence, practiceSetsLevel, type Direction, type PhraseOrder } from '../practice/settings';
+import { chosenStartSteps, cleanStartSteps, PRACTICE_PHRASES_KEY, practicePhrases, readPhraseOrder, START_STEPS_KEY } from '../practice/settings';
 import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
 import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
 import { STRONGER_MARKS_KEY, strongerMarks } from './mark-strength';
@@ -379,42 +379,15 @@ const SETTINGS: Setting[] = [
     },
   },
   {
-    name: 'practiceDirection',
-    key: 'hilight-practice-direction',
-    format: 'text',
-    clean: (v) => (DIRECTIONS.includes(v as Direction) ? v : undefined),
-    apply: (v) => {
-      practiceDirection.value = v as Direction;
-    },
-  },
-  {
-    name: 'practiceSentence',
-    key: 'hilight-practice-sentence',
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      practiceSentence.value = v === 'on';
-    },
-  },
-  {
-    name: 'practiceCards',
-    key: 'hilight-practice-cards',
-    format: 'text',
+    name: 'practiceStartSteps',
+    key: START_STEPS_KEY,
+    format: 'json',
     clean: (v) => {
-      const n = typeof v === 'string' ? Number(v) : v;
-      return CARD_COUNTS.includes(n as never) ? n : undefined;
+      const steps = cleanStartSteps(v);
+      return Object.keys(steps).length > 0 ? steps : undefined;
     },
     apply: (v) => {
-      practiceCards.value = v as number;
-    },
-  },
-  {
-    name: 'practiceSetsLevel',
-    key: 'hilight-practice-sets-level',
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      practiceSetsLevel.value = v === 'on';
+      chosenStartSteps.value = cleanStartSteps(v);
     },
   },
   {
@@ -430,9 +403,9 @@ const SETTINGS: Setting[] = [
     name: 'practicePhrases',
     key: PRACTICE_PHRASES_KEY,
     format: 'text',
-    clean: (v) => (PHRASE_ORDERS.includes(v as PhraseOrder) ? v : undefined),
+    clean: (v) => readPhraseOrder(v),
     apply: (v) => {
-      practicePhrases.value = v as PhraseOrder;
+      practicePhrases.value = readPhraseOrder(v) ?? 'mixed';
     },
   },
   {

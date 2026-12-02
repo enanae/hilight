@@ -66,11 +66,23 @@ export interface ReaderOptions {
    */
   onMarkRest?(): Promise<void>;
   /**
+   * Something shown at the end of a chapter, above "Mark unknown words" (the
+   * warm-up for the next chapter, src/app/chapter-offer.tsx): made once with its
+   * row, then told the section shown (null while one loads or none is shown).
+   */
+  chapterEnd?(doc: Document): ChapterEnd;
+  /**
    * Changes whenever a setting changes how the text is laid out (text size,
    * line spacing, justification, the page's width). The first word on screen
    * is kept where it is while the text is laid out again.
    */
   layout?: ReadonlySignal<unknown>;
+}
+
+/** What the reader shows at a chapter's end besides its own buttons (see ReaderOptions.chapterEnd). */
+export interface ChapterEnd {
+  readonly row: HTMLElement;
+  show(sectionIndex: number | null): void;
 }
 
 /**
@@ -236,7 +248,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalText: verticalSetting, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame, chunks, layout, onMarkRest }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalText: verticalSetting, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame, chunks, layout, onMarkRest, chapterEnd }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -262,6 +274,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     startNext: HTMLElement;
     endPrevious: HTMLElement;
     markRest: MarkRest | null;
+    endOffer: ChapterEnd | null;
   } | null = null;
   /** Bumped by every navigation, so a section that finishes loading late is dropped. */
   let navigation = 0;
@@ -858,6 +871,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     // At once, unlike Previous and Next: it does not wait for the sections around, and the place is set after it.
     mounted.markRest?.reset('shown');
     const index = sectionIndex.value;
+    mounted.endOffer?.show(index);
     const b = book.value;
     const noun = sectionNoun(b);
     // In vertical text and in right-to-left text the start banner is at the right end and the end banner at the left.
@@ -885,6 +899,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (button.parentElement) button.parentElement.hidden = rows;
     }
     markRest?.reset(rows ? 'gone' : 'waiting');
+    mounted.endOffer?.show(null);
   }
 
   /** Whether any part of the span is inside the scroller's box. */
@@ -1055,7 +1070,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         ? createMarkRest(doc, { noun: () => sectionNoun(book.value), count: () => reader.countSectionUnknown(), mark: onMarkRest })
         : null;
       if (markRest) endRow.before(markRest.row);
-      mounted = { scroller, host, view, start, end, startNext, endPrevious, markRest };
+      const endOffer = chapterEnd?.(doc) ?? null;
+      if (endOffer) (markRest?.row ?? endRow).before(endOffer.row);
+      mounted = { scroller, host, view, start, end, startNext, endPrevious, markRest, endOffer };
 
       const stopGestures = listenForWordGestures(view.content, {
         onTap: (span, finger) => {

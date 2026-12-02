@@ -1,0 +1,159 @@
+/** Pieces the practice cards share: the sentence with the word marked or blanked, the definitions, the placeholder. */
+import type { JSX } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
+import { hasAnalyser, tokenize, wordKey } from '../../../text/tokenizer';
+import type { Definition, DictionaryEntry, Level } from '../../../types';
+import { standsFor } from '../../../vocab/stands-for';
+import { LevelMark } from '../LevelMark';
+import { PanelWord } from '../vocab/PanelWord';
+
+/** How the word is read, from the language's analyser (Japanese); undefined without one. */
+export function readingOf(word: string, lang: string): string | undefined {
+  if (!hasAnalyser(lang)) return undefined;
+  const readings = tokenize(word, lang).map((token) => (token.isWord ? token.reading : token.text));
+  const reading = readings.every((r) => r !== undefined) ? readings.join('') : undefined;
+  return reading && reading !== word ? reading : undefined;
+}
+
+/** Finds a card's example sentence, at once or later; null when there is none. */
+export type FindSentence = (word: string, lang: string, signal: AbortSignal) => string | null | Promise<string | null>;
+
+/** The example sentence for the card's word, once found; null while looking, or when none is found. */
+export function useCardSentence(word: string, lang: string, find: FindSentence): string | null {
+  const [found, setFound] = useState<{ word: string; text: string | null } | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    const show = (text: string | null) => controller.signal.aborted || setFound({ word, text });
+    const result = find(word, lang, controller.signal);
+    if (result instanceof Promise) result.then(show, () => show(null));
+    else show(result);
+    return () => controller.abort();
+  }, [word, lang, find]);
+  return found?.word === word ? found.text : null;
+}
+
+/**
+ * The sentence with the word (in any form that shows its level) in its level's mark, as on the page, answering
+ * tap and hold as there (design rule 8); or blanked out while it is the answer.
+ */
+export function CardSentence({ text, word, lang, level, blank }: { text: string; word: string; lang: string; level: Level; blank: boolean }) {
+  return (
+    <p class="practice-sentence" lang={lang} dir="auto">
+      {tokenize(text, lang).map((token, i) =>
+        token.isWord && standsFor(wordKey(token, lang), word, lang) ? (
+          blank ? (
+            <span key={i} class="practice-blank" aria-label="missing word">
+              ___
+            </span>
+          ) : (
+            <mark key={i} class="practice-mark">
+              <PanelWord word={word} level={level} lang={lang}>
+                {token.text}
+              </PanelWord>
+            </mark>
+          )
+        ) : (
+          token.text
+        ),
+      )}
+    </p>
+  );
+}
+
+/** The sentence a phrase came from, with the phrase under one mark, or blanked out while it is the answer. */
+export function PhraseSentence({ text, phrase, lang, level, blank }: { text: string; phrase: string; lang: string; level: Level; blank: boolean }) {
+  const at = text.indexOf(phrase);
+  if (at < 0) {
+    return (
+      <p class="practice-sentence" lang={lang} dir="auto">
+        {text}
+      </p>
+    );
+  }
+  return (
+    <p class="practice-sentence" lang={lang} dir="auto">
+      {text.slice(0, at)}
+      {blank ? (
+        <span class="practice-blank" aria-label="hidden phrase">
+          ___
+        </span>
+      ) : (
+        <mark class="practice-mark">
+          <LevelMark level={level}>{phrase}</LevelMark>
+        </mark>
+      )}
+      {text.slice(at + phrase.length)}
+    </p>
+  );
+}
+
+/** A text with every verbatim occurrence of the hidden words (any case) replaced by a blank. */
+function withHidden(text: string, hide: readonly string[]): JSX.Element | string {
+  const words = hide.filter((w) => w.length > 0).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  if (words.length === 0) return text;
+  const parts = text.split(new RegExp(`(${words.join('|')})`, 'giu'));
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 === 1 ? (
+          <span key={i} class="practice-blank" aria-label="missing word">
+            ___
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  );
+}
+
+/** The room of a typical card's definitions, as grey bars (style.css, .hl-ph-line); a screen reader hears "Looking up". */
+export function CardPlaceholder() {
+  return (
+    <div class="practice-defs hl-placeholder">
+      <span class="visually-hidden">Looking up…</span>
+      <ul class="hl-popup-defs hl-ph-list" aria-hidden="true">
+        {['90%', '75%', '55%'].map((width) => (
+          <li key={width}>
+            <span class="hl-ph-line" style={{ width }} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The entry's definitions as the popup lists them: its senses, its dictionary form's senses, then the forms it is. */
+export function CardDefinitions({ lang, entry, hide }: { lang: string; entry: DictionaryEntry; hide: readonly string[] }) {
+  const senses = entry.definitions.filter((d) => !d.formOf);
+  const forms = entry.definitions.filter((d) => d.formOf);
+  const lemma = entry.lemma && entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []) : [];
+  const list = (definitions: Definition[], extra = '') =>
+    definitions.length > 0 && (
+      <ul class={`hl-popup-defs${extra}`}>
+        {definitions.map((d, i) => {
+          const label = partOfSpeechLabel(d.partOfSpeech);
+          return (
+            <li key={i}>
+              {label && <><em>{label}</em> </>}
+              {withHidden(d.text, hide)}
+            </li>
+          );
+        })}
+      </ul>
+    );
+  return (
+    <div class="practice-defs">
+      {hide.length === 0 && entry.phonetic && <p class="practice-reading">{entry.phonetic}</p>}
+      {list(senses)}
+      {lemma.length > 0 && (
+        <div class={senses.length > 0 ? 'hl-popup-related' : undefined}>
+          {hide.length === 0 && <div class="hl-popup-word book-lang" lang={lang}>{entry.lemma}</div>}
+          {list(lemma)}
+        </div>
+      )}
+      {list(forms, ' hl-popup-forms')}
+    </div>
+  );
+}

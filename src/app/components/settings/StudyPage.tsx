@@ -3,15 +3,15 @@
  * sentence from the reader's book with a numbered dot under every word the
  * mode stops at, the first stop outlined, and a bar of levels that marks the
  * outlined word as the mode does (on to the next stop, or staying, as the
- * second switch says). Practice: one sentence of ink pills, short enough that
- * both fit a phone's screen, and the rarer card types behind a link.
+ * second switch says). Practice: one sentence with an ink pill for saved
+ * phrases, and the rarer card types behind a button.
  */
 import type { JSX } from 'preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { blockOf } from '../../../text/blocks';
 import { isVocabularySpan, wordSpans } from '../../../reader/highlighter';
 import { phraseWordCards, type PhraseWordKind } from '../../../practice/phrase-words';
-import { CARD_COUNTS, practiceCards, practiceDirection, practicePhrases, practiceSentence, practiceSetsLevel, type Direction, type PhraseOrder } from '../../../practice/settings';
+import { practicePhrases, type PhraseOrder } from '../../../practice/settings';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader, wordPieces } from '../../actions';
@@ -165,52 +165,21 @@ function TracedSentence(): JSX.Element {
   );
 }
 
-const CARD_OPTIONS = CARD_COUNTS.map((n) => ({ value: String(n), label: `${n} cards` }));
-const DIRECTION_OPTIONS: { value: Direction; label: string }[] = [
-  { value: 'word', label: 'word first' },
-  { value: 'meaning', label: 'meaning first' },
-  { value: 'mixed', label: 'word or meaning, mixed' },
-];
-const SENTENCE_OPTIONS = [
-  { value: 'on', label: 'a sentence from the book' },
-  { value: 'off', label: 'no sentence' },
-] as const;
 const PHRASE_OPTIONS: { value: PhraseOrder; label: string }[] = [
-  { value: 'after', label: 'after single words' },
   { value: 'mixed', label: 'mixed in with words' },
   { value: 'off', label: 'never' },
 ];
 
+/**
+ * Practice's one choice here: whether saved phrases come up. How many words a session takes is chosen at its
+ * start, and where each level starts is on its card in Marks (story P8).
+ */
 function PracticeSentence(): JSX.Element {
-  const known = levels.value.at(-1)!.name;
   return (
     <div class="ink-sentence">
       <p class="ink-sentence-text">
-        Practise{' '}
-        <InkPill name="Cards per session" question="How many cards in a session?" options={CARD_OPTIONS} value={String(practiceCards.value)} onChange={(v) => (practiceCards.value = Number(v))} />
-        , showing the{' '}
-        <InkPill name="Front of a card" question="What does the front of a card show?" options={DIRECTION_OPTIONS} value={practiceDirection.value} onChange={(v) => (practiceDirection.value = v)} />
-        . Put{' '}
-        <InkPill
-          name="Sentence on cards"
-          question="Show the sentence you met the word in?"
-          options={SENTENCE_OPTIONS}
-          value={practiceSentence.value ? 'on' : 'off'}
-          onChange={(v) => (practiceSentence.value = v === 'on')}
-        />{' '}
-        on each card, and bring in saved phrases{' '}
+        In practice, bring in saved phrases{' '}
         <InkPill name="Saved phrases" question="When do saved phrases come up?" options={PHRASE_OPTIONS} value={practicePhrases.value} onChange={(v) => (practicePhrases.value = v)} />
-        . When I know a word again and again,{' '}
-        <InkPill
-          name="Answers change levels"
-          question="What happens when you know a word again and again?"
-          options={[
-            { value: 'on', label: `move it to ${known}` },
-            { value: 'off', label: 'leave its level alone' },
-          ]}
-          value={practiceSetsLevel.value ? 'on' : 'off'}
-          onChange={(v) => (practiceSetsLevel.value = v === 'on')}
-        />
         .
       </p>
       <CardTypes />

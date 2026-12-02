@@ -1,0 +1,132 @@
+/**
+ * The warm-up for the pages ahead in the open book (stories P4 to P6): where
+ * those pages are, the saved words and phrases on them that practice takes,
+ * and how much of them the reader knows (src/practice/ahead.ts).
+ */
+import { signal } from '@preact/signals';
+import { displayLevel, type LevelConfig } from '../levels/config';
+import { phraseStore } from '../phrases/store';
+import { entriesIn } from '../reader/parts';
+import { chapterAhead, knewLately, knownThere, mostFirst, readiness, restAhead, scanAhead, wordCount, type AheadScan, type Readiness } from '../practice/ahead';
+import { isStep, startSteps, type StartStep } from '../practice/steps';
+import { chosenStartSteps } from '../practice/settings';
+import { PHRASE_PRACTICE_KEY, records } from '../practice/store';
+import { tokenize } from '../text/tokenizer';
+import type { Book, Level } from '../types';
+import { vocabulary } from '../vocab/vocabulary';
+import { chunkSource, reader } from './actions';
+
+/** A card's item is a saved word, or a saved phrase as this prefix and its id (no word holds a line break). */
+const PHRASE_ITEM = 'phrase\n';
+export const phraseItem = (id: string): string => PHRASE_ITEM + id;
+export const phraseIdOf = (item: string): string | null => (item.startsWith(PHRASE_ITEM) ? item.slice(PHRASE_ITEM.length) : null);
+
+/** The pages a warm-up is for. */
+export interface PagesAhead {
+  book: Book;
+  language: string;
+  /** The section they are in. */
+  sectionIndex: number;
+  /** The chapter's name from the contents ("Chapter III"), or null when the contents does not name it. */
+  label: string | null;
+  /** The next chapter (offered at a chapter's end), or the rest of the one being read. */
+  kind: 'next' | 'rest';
+  scan: AheadScan;
+}
+
+/** The first section from `from` on with words, or null. */
+async function sectionWithWords(book: Book, language: string, from: number): Promise<number | null> {
+  for (let i = from; i < book.sectionCount; i++) {
+    const blocks = await book.textBlocks(i).catch(() => []);
+    if (blocks.some((block) => tokenize(block, language).some((t) => t.isWord))) return i;
+  }
+  return null;
+}
+
+function labelOf(book: Book, sectionIndex: number): string | null {
+  return entriesIn(book.toc, sectionIndex)[0]?.label ?? null;
+}
+
+/** The chapter after section `after`, as the warm-up offered at a chapter's end takes it; null at the book's end. */
+export async function nextChapter(book: Book, language: string, after: number): Promise<PagesAhead | null> {
+  const index = await sectionWithWords(book, language, after + 1);
+  if (index === null) return null;
+  const blocks = await book.textBlocks(index).catch(() => []);
+  const patterns = chunkSource.patterns(language);
+  return { book, language, sectionIndex: index, label: labelOf(book, index), kind: 'next', scan: scanAhead(chapterAhead(blocks, language), language, patterns) };
+}
+
+/** The pages ahead of the place being read in the open book; null without a book, or at its end. */
+export async function pagesAheadNow(language: string): Promise<PagesAhead | null> {
+  const book = reader.book.peek();
+  if (!book) return null;
+  const index = reader.sectionIndex.peek();
+  const blocks = await book.textBlocks(index).catch(() => []);
+  const from = Math.round(reader.position().scrollFraction * wordCount(blocks, language));
+  const rest = restAhead(blocks, language, from);
+  if (rest === null) return nextChapter(book, language, index);
+  return { book, language, sectionIndex: index, label: labelOf(book, index), kind: 'rest', scan: scanAhead(rest, language, chunkSource.patterns(language)) };
+}
+
+/** Whether a level's words and phrases are practised, and where they start. */
+export function practisedStarts(config: LevelConfig): Map<Level, StartStep> {
+  return startSteps(config, chosenStartSteps.value);
+}
+
+export const isPractised = (starts: ReadonlyMap<Level, StartStep>, level: Level): boolean => isStep(starts.get(level));
+
+/**
+ * The warm-up's items: the saved words and phrases on the pages ahead, at a practised level, that the reader
+ * does not already know there (knewLately), the ones that come up most first; words and phrases in turn.
+ */
+export function warmUpItems(ahead: PagesAhead, config: LevelConfig, withPhrases: boolean, now: number): string[] {
+  const { language } = ahead;
+  const starts = practisedStarts(config);
+  const wordRecords = records(language);
+  const counts = new Map<string, number>();
+  for (const [key, count] of ahead.scan.words) {
+    const level = displayLevel(config, vocabulary.level(language, key));
+    if (!isPractised(starts, level)) continue;
+    const saved = vocabulary.levelWord(language, key);
+    if (knewLately(wordRecords[saved], now)) continue;
+    counts.set(saved, (counts.get(saved) ?? 0) + count);
+  }
+  const words = mostFirst(counts, [...counts.keys()]);
+  if (!withPhrases) return words;
+  const phraseRecords = records(language, PHRASE_PRACTICE_KEY);
+  const phrases = mostFirst(
+    ahead.scan.phrases,
+    [...ahead.scan.phrases.keys()].filter((id) => {
+      const row = phraseStore.get(language, id);
+      return row !== undefined && isPractised(starts, displayLevel(config, row.level)) && !knewLately(phraseRecords[id], now);
+    }),
+  ).map(phraseItem);
+  return inTurn(words, phrases);
+}
+
+/** Words and phrases in turn (a word, then a phrase) until one runs out, then the rest. */
+export function inTurn<T>(words: readonly T[], phrases: readonly T[]): T[] {
+  const out: T[] = [];
+  for (let i = 0; i < Math.max(words.length, phrases.length); i++) {
+    if (i < words.length) out.push(words[i]!);
+    if (i < phrases.length) out.push(phrases[i]!);
+  }
+  return out;
+}
+
+/** How much of the pages ahead the reader knows now. */
+export function readinessOf(ahead: PagesAhead, config: LevelConfig, now: number): Readiness {
+  const { language } = ahead;
+  const wordRecords = records(language);
+  return readiness(
+    ahead.scan.words,
+    (key) => displayLevel(config, vocabulary.level(language, key)),
+    (key) => knewLately(wordRecords[vocabulary.levelWord(language, key)], now),
+  );
+}
+
+/** The percentage shown: whole percent, rounded down so that 99.6 % is not shown as all of it. */
+export const percentText = (r: Readiness): string => `${Math.floor(knownThere(r) * 100)}%`;
+
+/** A warm-up asked for from a chapter's end (story P5): practice opens and starts it at once. */
+export const warmUpRequest = signal<{ ahead: PagesAhead; size: number } | null>(null);

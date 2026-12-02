@@ -1,0 +1,115 @@
+// The step model of practice (P1, P8), the pages ahead (P4) and the choices at Recognise.
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
+import { chapterAhead, knewLately, knownThere, readiness, restAhead, scanAhead, sliceWords, wordCount, PAGE_WORDS, AHEAD_PAGES, LONG_CHAPTER_PAGES } from '../src/practice/ahead';
+import { shortMeaning, threeChoices } from '../src/practice/choices';
+import { REMEMBER, RECOGNISE, SAY_IT, spreadSteps, startSteps, stepAfter, stepChangeText, stepNow, suggestion } from '../src/practice/steps';
+import { KNOWN } from '../src/types';
+
+const levels = (n: number): LevelConfig => [
+  DEFAULT_LEVELS[0]!,
+  ...[1, 3, 4, 5].slice(0, n).map((id) => ({ id: id as 1, name: `L${id}`, color: 'amber' as const, style: 'highlight' as const })),
+  DEFAULT_LEVELS[2]!,
+];
+
+describe('steps', () => {
+  it('spreads one to four levels over the three steps', () => {
+    expect(spreadSteps(1)).toEqual([RECOGNISE]);
+    expect(spreadSteps(2)).toEqual([RECOGNISE, REMEMBER]);
+    expect(spreadSteps(3)).toEqual([RECOGNISE, REMEMBER, SAY_IT]);
+    expect(spreadSteps(4)).toEqual([RECOGNISE, REMEMBER, REMEMBER, SAY_IT]);
+  });
+
+  it('takes the reader\'s own starting steps over the spread', () => {
+    expect([...startSteps(levels(3), { '3': 'off' }).entries()]).toEqual([
+      [1, RECOGNISE],
+      [3, 'off'],
+      [4, SAY_IT],
+    ]);
+  });
+
+  it('keeps a word\'s own step while it stays at its level, else its level\'s', () => {
+    expect(stepNow({ step: SAY_IT, level: 1 }, 1, RECOGNISE)).toBe(SAY_IT);
+    expect(stepNow({ step: SAY_IT, level: 1 }, 3, REMEMBER)).toBe(REMEMBER);
+    expect(stepNow(undefined, 1, REMEMBER)).toBe(REMEMBER);
+  });
+
+  it('moves one step up or down, and passes Say it', () => {
+    expect(stepAfter(RECOGNISE, true)).toEqual({ step: REMEMBER, passed: false });
+    expect(stepAfter(RECOGNISE, false)).toEqual({ step: RECOGNISE, passed: false });
+    expect(stepAfter(SAY_IT, false)).toEqual({ step: REMEMBER, passed: false });
+    expect(stepAfter(SAY_IT, true)).toEqual({ step: SAY_IT, passed: true });
+    expect(stepChangeText(RECOGNISE, true)).toBe('Recognise → Remember');
+    expect(stepChangeText(REMEMBER, false)).toBe('back to Recognise');
+    expect(stepChangeText(SAY_IT, true)).toBe('passed Say it');
+  });
+
+  it('suggests one level up once a word climbs into its step, and Known after Say it at the last practised level', () => {
+    const config = levels(3);
+    const starts = startSteps(config, {});
+    expect(suggestion(config, starts, 1, REMEMBER, false)).toEqual({ to: 3 });
+    expect(suggestion(config, starts, 3, SAY_IT, false)).toEqual({ to: 4 });
+    expect(suggestion(config, starts, 3, SAY_IT, true)).toEqual({ to: 4 });
+    expect(suggestion(config, starts, 4, SAY_IT, true)).toEqual({ to: KNOWN });
+    expect(suggestion(config, starts, 4, SAY_IT, false)).toBeNull();
+    // Climbing back to its own level's step after a miss suggests nothing.
+    expect(suggestion(config, starts, 3, REMEMBER, false)).toBeNull();
+    // Four levels: the two that share Remember are one level apart, never skipped.
+    const four = levels(4);
+    const fourStarts = startSteps(four, {});
+    expect(suggestion(four, fourStarts, 3, SAY_IT, false)).toEqual({ to: 4 });
+    // A level not practised is passed over.
+    expect(suggestion(config, startSteps(config, { '3': 'off' }), 1, SAY_IT, false)).toEqual({ to: 4 });
+    // One level: Known after Say it.
+    expect(suggestion(DEFAULT_LEVELS, startSteps(DEFAULT_LEVELS, {}), 1, SAY_IT, true)).toEqual({ to: KNOWN });
+  });
+});
+
+describe('the pages ahead', () => {
+  const words = (n: number) => Array.from({ length: n }, (_, i) => `w${i}`).join(' ');
+
+  it('takes a chapter whole, or its first pages when it is long', () => {
+    expect(chapterAhead([words(100)], 'en')).toEqual([words(100)]);
+    const long = [words(LONG_CHAPTER_PAGES * PAGE_WORDS + 1)];
+    expect(wordCount(chapterAhead(long, 'en'), 'en')).toBe(AHEAD_PAGES * PAGE_WORDS);
+  });
+
+  it('takes the rest of a chapter from a word on, or nothing when less than a page is left', () => {
+    const blocks = ['One two three.', 'Four five six.'];
+    expect(sliceWords(blocks, 'en', 2, 3)).toEqual(['three.', 'Four five']);
+    expect(restAhead([words(PAGE_WORDS + 10)], 'en', 20)).toBeNull();
+    expect(wordCount(restAhead([words(2000)], 'en', 100)!, 'en')).toBe(AHEAD_PAGES * PAGE_WORDS);
+  });
+
+  it('counts the words there, and what the reader knows of them', () => {
+    const scan = scanAhead(['El rabo y el regalo, el rabo.'], 'es', null);
+    expect(scan.words.get('rabo')).toBe(2);
+    const levelOf = (word: string) => (word === 'rabo' ? 1 : word === 'regalo' ? 1 : 2);
+    const r = readiness(scan.words, levelOf as never, (word) => word === 'regalo');
+    expect(r.learning).toBe(2);
+    expect(r.lately).toBe(1);
+    expect(knownThere(r)).toBe((r.known + 1) / r.total);
+    expect(knewLately({ box: 1, due: 10 }, 5)).toBe(true);
+    expect(knewLately({ box: 0, due: 10, missed: true }, 5)).toBe(false);
+    expect(knewLately({ box: 1, due: 4 }, 5)).toBe(false);
+  });
+});
+
+describe('choices at Recognise', () => {
+  it('a short meaning: the first sense up to a semicolon, cut at a word when long', () => {
+    expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'house; home' }] })).toBe('house');
+    const long = shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'a '.repeat(60) + 'end' }] })!;
+    expect(long.length).toBeLessThanOrEqual(81);
+    expect(long.endsWith('…')).toBe(true);
+    expect(shortMeaning({ word: 'x', phonetic: '', definitions: [{ partOfSpeech: 'verb', text: 'plural of y', formOf: true }] })).toBeNull();
+  });
+
+  it('three different meanings, the same each time for a word, or none without two others', () => {
+    const three = threeChoices('house', ['dog', 'House', 'cat', 'sun'], 'casa')!;
+    expect(three).toHaveLength(3);
+    expect(three).toContain('house');
+    expect(three.filter((m) => m.toLowerCase() === 'house')).toHaveLength(1);
+    expect(threeChoices('house', ['dog', 'House', 'cat', 'sun'], 'casa')).toEqual(three);
+    expect(threeChoices('house', ['dog', 'house'], 'casa')).toBeNull();
+  });
+});
