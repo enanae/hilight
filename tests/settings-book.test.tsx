@@ -121,3 +121,22 @@ describe('the gesture map', () => {
     expect(lit[0]!.getAttribute('aria-label')).toMatch(/^Mouse, Right-click/);
   });
 });
+
+describe('what the pages say after the simulated readers (S10)', () => {
+  it('says on Data what fetching ahead sends, what "on Wi-Fi" means here, and that sentences are translated on the device', async () => {
+    requestSettingsPlace({ page: 'data' });
+    render(<SettingsBook />);
+    const page = dialog().textContent ?? '';
+    expect(page).toContain('Sends the dictionary the new words on the page you are reading, a few at a time');
+    // jsdom has no Network Information API: it can't tell Wi-Fi apart.
+    expect(page).toContain('so “on Wi-Fi” works like “always”');
+    expect(page).toContain('Sentences you translate are translated on this device too.');
+  });
+
+  it("says on Study that trying a mark marks the word in the reader's book", () => {
+    requestSettingsPlace({ page: 'study' });
+    render(<SettingsBook />);
+    const status = [...dialog().querySelectorAll('[role="status"]')].map((el) => el.textContent).join(' ');
+    expect(status).toMatch(/Try it: mark .+\. This marks it in your book too\./);
+  });
+});

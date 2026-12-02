@@ -46,6 +46,17 @@ describe('first-time tips', () => {
     expect(tips.currentTip.value?.text).toBe('Click a word to mark it Learning. Click again for Known.');
   });
 
+  it("follow the gesture map's mouse row once it is swapped, at once", async () => {
+    const tips = await loaded();
+    const { clickChangesLevel } = await import('../src/app/level-ring');
+    window.dispatchEvent(Object.assign(new Event('pointerdown'), { pointerType: 'mouse' }));
+    clickChangesLevel.value = false;
+    expect(tips.currentTip.value?.text).toBe('Click a word to see what it means.');
+    tips.tipDone('meaning');
+    expect(tips.currentTip.value?.text).toBe('Right-click a word to mark it Learning. Right-click again for Known.');
+    clickChangesLevel.value = true;
+  });
+
   it('follow the gestures chosen in Settings', async () => {
     const tips = await loaded({ 'hilight-touch-gestures': 'ring' });
     touchThePage();

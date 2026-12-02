@@ -62,7 +62,7 @@ export function FetchAheadPill(): JSX.Element {
   return (
     <InkPill
       name="Fetch words before reading"
-      question={`When are words fetched before you read?${wifiNote()}`}
+      question="When are words fetched before you read?"
       options={FETCH_OPTIONS}
       value={fetchAheadSetting.value}
       onChange={(v) => (fetchAheadSetting.value = v)}
@@ -70,11 +70,13 @@ export function FetchAheadPill(): JSX.Element {
   );
 }
 
-/** How "on Wi-Fi" is decided in this browser, when it cannot tell Wi-Fi apart. */
-function wifiNote(): string {
+/** What "on Wi-Fi" means in this browser, when it cannot tell Wi-Fi from mobile data: a sentence's ending, or nothing. */
+export function wifiHint(): string {
   const known = connectionKnowledge((navigator as Navigator & { connection?: ConnectionInfo }).connection);
-  if (known === 'type') return '';
-  return known === 'speed' ? ' (here: on any fast connection)' : ' (here: on Wi-Fi works as always)';
+  if (known === 'type') return '.';
+  return known === 'speed'
+    ? '. This browser can’t tell Wi-Fi from mobile data, so “on Wi-Fi” means on any fast connection.'
+    : '. This browser can’t tell Wi-Fi from mobile data, so “on Wi-Fi” works like “always”.';
 }
 
 /** How long "Saved" shows beside the link after a change. */

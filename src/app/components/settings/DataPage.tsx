@@ -19,6 +19,7 @@ import { deleteUseRecord, downloadUseRecord, setUseRecord, useRecordOn } from '.
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryPill, FetchAheadPill, usesOwnDictionary } from './DictionaryChoices';
 import { BookSection, BookSwitch, SmallAction } from './parts';
+import { wifiHint } from './DictionaryChoices';
 
 export function DataPage(): JSX.Element {
   return (
@@ -36,7 +37,10 @@ export function DataPage(): JSX.Element {
             <DictionaryPill />
           </div>
           <div class="data-row">
-            <span class="data-row-text">Fetch words before reading</span>
+            <span class="data-row-text">
+              Fetch words before reading
+              <span class="try-hint">{`Sends the dictionary the new words on the page you are reading, a few at a time${wifiHint()}`}</span>
+            </span>
             <FetchAheadPill />
           </div>
         </div>
@@ -46,7 +50,7 @@ export function DataPage(): JSX.Element {
         <Downloads />
       </BookSection>
       <BookSection title="Stays here">
-        <p class="try-hint">Your books, words, levels and corrections never leave this device.</p>
+        <p class="try-hint">Your books, words, levels and corrections never leave this device. Sentences you translate are translated on this device too.</p>
         <UseRecord />
       </BookSection>
     </div>

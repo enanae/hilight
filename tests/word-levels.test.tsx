@@ -232,7 +232,7 @@ describe('the interface with the reader\'s levels', () => {
       await act(async () => void fireEvent.click(screen.getByRole('button', { name: '+ Add a level before Known' })));
       await waitFor(() => expect(levels.value).toHaveLength(6));
       expect(screen.queryByRole('button', { name: /Add a level/ })).toBeNull();
-      expect(levels.value.map((l) => l.name)).toEqual(['Unknown', 'Learning', 'Useful nouns', 'Learning 2', 'Learning 3', 'Known']);
+      expect(levels.value.map((l) => l.name)).toEqual(['Unknown', 'Learning', 'Useful nouns', 'New level', 'New level 2', 'Known']);
     });
   });
 });

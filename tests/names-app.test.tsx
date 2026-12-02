@@ -103,9 +103,10 @@ describe('names on the Fix page', () => {
     expect(toasts.value).toEqual([]);
     expect(screen.getByText('3 names found')).toBeTruthy();
     expect(screen.getByText("822 places in the book are no longer unknown words. Tap a name that isn't one.")).toBeTruthy();
-    // The join and the name are one correction row, and its Undo takes out both.
-    expect(screen.getByRole('button', { name: 'Undo: 骆闻舟 is a name' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Undo: 骆闻舟 is one word' })).toBeNull();
+    // Shown once: as chips under Names in this book, which comes before Word corrections, and not again there as corrections.
+    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['Language', 'Names in this book', 'Word corrections']);
+    expect(screen.queryByRole('button', { name: /^Undo: 骆闻舟/ })).toBeNull();
+    expect(screen.getByText('No corrections in this language yet.')).toBeTruthy();
   });
 
   it('crosses out a name that is not one, and gives it back on a second tap', async () => {
@@ -128,6 +129,32 @@ describe('names on the Fix page', () => {
     expect(screen.queryByRole('button', { name: 'Find names' })).toBeNull();
     expect(chip('燕城', false)).toBeTruthy();
     expect(corrections.value.zh?.names).toEqual(['骆闻舟', '费渡']);
+  });
+
+  it('keeps a name the reader set aside from a definition in Word corrections', async () => {
+    const { addName } = await import('../src/app/corrections');
+    await search(NAMES);
+    addName('zh', '小白', '小白');
+    cleanup();
+    render(<FixPage />);
+    expect(screen.getByRole('button', { name: 'Undo: 小白 is a name' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Undo: 骆闻舟/ })).toBeNull();
+  });
+
+  it('has a line on the contents page that says what the search found', async () => {
+    const { ContentsPage } = await import('../src/app/components/settings/ContentsPage');
+    const onGo = vi.fn();
+    const { unmount } = render(<ContentsPage onGo={onGo} />);
+    const line = () => screen.getByRole('button', { name: /^Names in this book/ });
+    expect(line().textContent).toContain('Not looked for yet');
+    fireEvent.click(line());
+    expect(onGo).toHaveBeenCalledWith({ page: 'fix' });
+    unmount();
+    await search(NAMES);
+    fireEvent.click(chip('燕城', true));
+    cleanup();
+    render(<ContentsPage onGo={onGo} />);
+    expect(line().textContent).toContain('2 found');
   });
 
   it('says so when nothing is found', async () => {

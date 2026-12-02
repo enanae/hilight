@@ -159,7 +159,7 @@ function TracedSentence(): JSX.Element {
         ))}
       </div>
       <p class="try-hint" role="status">
-        {word === null ? 'Word by word has no stop in this sentence.' : stayed ? `The outline stays on ${word}, as Go to the next word is off.` : <>Try it: mark <strong>{word}</strong>.</>}
+        {word === null ? 'Word by word has no stop in this sentence.' : stayed ? `The outline stays on ${word}, as Go to the next word is off.` : <>Try it: mark <strong>{word}</strong>. This marks it in your book too.</>}
       </p>
     </div>
   );

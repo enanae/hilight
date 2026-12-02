@@ -1,12 +1,17 @@
 /**
  * The settings book's contents page (story S1): "Settings", then one group per
  * part under a small heading with its tab's colour line, and one line per
- * setting group: its name, a dotted leader, and what it is set to now.
+ * setting group: its name, a dotted leader, and what it is set to now (for
+ * names in a book, how many the search found).
  * Tapping a line turns to that page (and tab, inside Try on).
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { getDictionarySetting } from '../../../dictionary/settings';
+import { reader } from '../../actions';
+import { formatCount } from '../../format';
+import { nameSearchOf } from '../../name-search';
+import { suggestsNames } from '../../names';
 import { soundsOn, vibrationOn } from '../../../sound/settings';
 import { canVibrate } from '../../../sound/vibration';
 import { practiceCards, practiceDirection } from '../../../practice/settings';
@@ -40,7 +45,7 @@ export function ContentsPage({ onGo }: { onGo(place: SettingsPlace): void }): JS
       ['Word by word', `${stopAtKnown.value ? 'Stops at known' : 'Skips known'} · ${moveAfterMark.value ? 'goes on' : 'stays'}`, { page: 'study' }],
       ['Practice', `${practiceCards.value} cards · ${DIRECTION_WORDS[practiceDirection.value]}`, { page: 'study' }],
     ],
-    fix: [['Language', `${languageName(language.value)} · ${getDictionarySetting(language.value) ? 'your dictionary' : 'Wiktionary'}`, { page: 'fix' }]],
+    fix: [['Language', `${languageName(language.value)} · ${getDictionarySetting(language.value) ? 'your dictionary' : 'Wiktionary'}`, { page: 'fix' }], ...namesLine()],
     data: [['Downloads and privacy', stored ?? 'What leaves this device', { page: 'data' }]],
   };
   return (
@@ -64,6 +69,17 @@ export function ContentsPage({ onGo }: { onGo(place: SettingsPlace): void }): JS
       ))}
     </div>
   );
+}
+
+/** "Names in this book", for an open book whose language has the name search: what the search has found so far. */
+function namesLine(): [string, string, SettingsPlace][] {
+  const book = reader.book.value;
+  const lang = language.value;
+  if (!book || !suggestsNames(lang)) return [];
+  const search = nameSearchOf(book, lang);
+  const value =
+    search.kind === 'done' ? `${formatCount(search.names.length - search.rejected.size)} found` : search.kind === 'running' ? 'Looking…' : 'Not looked for yet';
+  return [['Names in this book', value, { page: 'fix' }]];
 }
 
 /** "164 MB": what this site stores on the device, when the browser says. */
