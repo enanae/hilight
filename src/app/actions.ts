@@ -21,7 +21,7 @@ import { offerAnalyser } from './analysers';
 import { offerFormTable } from './form-tables';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
-import { sentenceAround } from './sentence';
+import { exampleAround } from './sentence';
 import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './opening';
 import { closeLightSurfaces } from './light-surfaces';
@@ -62,6 +62,8 @@ import {
 
 export const reader = createReader({
   vocabulary,
+  // The button at a chapter's end asks first, then marks as K and the vocabulary's menu do.
+  onMarkRest: () => markChapterKnown(),
   // A long press on a word of a saved phrase on the page offers the phrase first (its sheet has the word on its own).
   onDefine: (span) => showMeaning(span),
   chunks: createChunkSource(phraseStore, forms),
@@ -601,7 +603,8 @@ export function defineWord(span: HTMLElement): void {
 /** Put the word's previous lookup on the popup, then remember this one in its place. */
 function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPopup, 'result'>): void {
   const lang = language.value;
-  const sentence = sentenceAround(span, lang)?.text;
+  // Remembered as a practice card's example (card-sentence.ts): only a whole sentence of running text.
+  const sentence = exampleAround(span, lang) ?? undefined;
   const previous = lastEncounter(lang, word);
   // Opening the same word in the same sentence again says nothing new.
   if (previous && previous.sentence !== sentence) popup.lastSeen = previous;

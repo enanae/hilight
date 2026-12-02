@@ -307,3 +307,56 @@
 :host([data-writing='vertical-rl']) .hl-banner {
   margin-inline-start: 0;
 }
+
+/* "Mark unknown words in this chapter as known" (mark-rest.ts), centred
+   between the chapter's last line and Previous / Next. A press asks in its
+   place, with Mark known and Cancel. */
+.hl-mark-rest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3) var(--space-4);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(34 * var(--book-size) + 2 * var(--book-pad));
+  min-height: 44px;
+  margin: var(--space-6) auto 0;
+  padding: 0 var(--book-pad);
+  font: 400 var(--text-sm) / 1.4 var(--font-ui);
+  color: var(--text-muted);
+  text-align: center;
+}
+.hl-mark-rest[hidden] {
+  display: none;
+}
+/* The question on a line of its own, its two answers side by side under it. */
+.hl-mark-rest-question {
+  flex-basis: 100%;
+}
+.hl-mark-rest button {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: 600 var(--text-sm) / 1.4 var(--font-ui);
+  cursor: pointer;
+}
+.hl-mark-rest .hl-mark-rest-yes {
+  border-color: var(--primary-fill);
+  background: var(--primary-fill);
+  color: var(--on-primary);
+}
+.hl-mark-rest button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+:host([data-writing='vertical-rl']) .hl-mark-rest {
+  writing-mode: horizontal-tb;
+  flex-direction: column;
+  width: auto;
+  max-width: none;
+  margin: auto var(--space-6) auto 0;
+}

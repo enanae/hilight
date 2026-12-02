@@ -645,3 +645,68 @@ describe('where the word-by-word mode starts, and crossing sections', () => {
   });
 });
 
+
+describe('Mark unknown words at the end of a chapter', () => {
+  let onMarkRest: ReturnType<typeof vi.fn<() => Promise<void>>>;
+  const row = () => host.shadowRoot!.querySelector<HTMLElement>('.hl-mark-rest')!;
+  const button = (cls: string) => row().querySelector<HTMLButtonElement>(cls)!;
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  beforeEach(() => {
+    detach();
+    onMarkRest = vi.fn(async () => {
+      await reader.markSectionKnown();
+    });
+    reader = createReader({ vocabulary, onDefine, onMarkRest });
+    detach = reader.mount({ scroller, host });
+  });
+
+  it('sits after the text and before Previous / Next, named as they are', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    await settle();
+    expect(row().hidden).toBe(false);
+    expect(row().previousElementSibling).toBe(content());
+    expect(row().nextElementSibling!.classList.contains('hl-banner-row-end')).toBe(true);
+    expect(button('.hl-mark-rest-btn').textContent).toBe('Mark unknown words in this section as known');
+  });
+
+  it('asks once with the number of words, and marks only after Mark known', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    await settle();
+    button('.hl-mark-rest-btn').click();
+    await settle();
+    expect(row().textContent).toContain('Mark 4 unknown words as known?');
+    expect(vocabulary.set).not.toHaveBeenCalled();
+    button('.hl-mark-rest-yes').click();
+    await settle();
+    expect(onMarkRest).toHaveBeenCalledTimes(1);
+    expect(span('world').dataset.level).toBe('2');
+    // Back to the button, for the next chapter.
+    expect(button('.hl-mark-rest-btn')).not.toBeNull();
+  });
+
+  it('changes nothing on Cancel', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    await settle();
+    button('.hl-mark-rest-btn').click();
+    await settle();
+    button('.hl-mark-rest-cancel').click();
+    expect(onMarkRest).not.toHaveBeenCalled();
+    expect(button('.hl-mark-rest-btn')).not.toBeNull();
+  });
+
+  it('counts only words still at unknown, and says so when none are left', async () => {
+    const { book } = fakeBook();
+    await reader.open(book, 'en');
+    await reader.setLevel(span('world'), 1);
+    expect(await reader.countSectionUnknown()).toBe(3);
+    await reader.markSectionKnown();
+    await settle();
+    button('.hl-mark-rest-btn').click();
+    await settle();
+    expect(row().textContent).toBe('No unknown words left in this section');
+  });
+});

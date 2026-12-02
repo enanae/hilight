@@ -15,7 +15,7 @@ import { levelForms } from '../vocab/level-forms';
 import { standsFor } from '../vocab/stands-for';
 import { reader } from './actions';
 import { lastEncounter } from './encounters';
-import { sentenceAround } from './sentence';
+import { exampleAround } from './sentence';
 
 /** The sentence for a card: found at once when it can be, else by reading the open book. Null when none is found. */
 export function cardSentence(word: string, language: string, signal: AbortSignal): string | null | Promise<string | null> {
@@ -26,8 +26,12 @@ export function cardSentence(word: string, language: string, signal: AbortSignal
 function sectionSentence(word: string, language: string): string | null {
   const root = document.querySelector('.epub-scroller > div')?.shadowRoot;
   const spans = root?.querySelectorAll<HTMLElement>('.hl-word') ?? [];
-  const span = [...spans].find((s) => s.dataset.word !== undefined && standsFor(s.dataset.word, word, language));
-  return span ? (sentenceAround(span, language)?.text ?? null) : null;
+  for (const span of spans) {
+    if (span.dataset.word === undefined || !standsFor(span.dataset.word, word, language)) continue;
+    const sentence = exampleAround(span, language);
+    if (sentence) return sentence;
+  }
+  return null;
 }
 
 /** The newest sentence where the word or one of its forms was looked up, or null. */

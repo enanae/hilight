@@ -293,7 +293,7 @@ function useLanguageLoaded(): void {
   }, [lang]);
 }
 
-/** The practice cards due now in the reader's language; the tile opens practice. */
+/** The practice cards ready now in the reader's language; the tile opens practice. */
 function PracticeTile() {
   const lang = language.value;
   vocabularyVersion.value;
@@ -303,7 +303,8 @@ function PracticeTile() {
     <button type="button" class="start-tile start-stat" onClick={() => (modal.value = 'practice')}>
       <span class="start-label">Practice</span>
       <span class="start-stat-number">{formatCount(due)}</span>
-      <span class="start-tile-text">{due === 1 ? 'card due' : 'cards due'}</span>
+      {/* Placeholder text, for the writer's review: the same words as Practice's start (fix story S9). */}
+      <span class="start-tile-text">{due === 1 ? 'card to practise today' : 'cards to practise today'}</span>
     </button>
   );
 }
