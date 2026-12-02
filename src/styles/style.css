@@ -372,6 +372,11 @@ input[type='range'] {
    book's title in the middle sits over the centre of the text. */
 .reader-toolbar {
   container-type: inline-size;
+  /* The container makes the toolbar a layer of its own in iOS 18 Safari, so its More menu and Text sheet
+     counted their z-index only inside it and the reading area, later in the page, covered them.
+     Lifting the whole toolbar keeps them on top; panels, dialogs and popups stay above it. */
+  position: relative;
+  z-index: 1;
   display: grid;
   /* The outer columns at least as wide as their buttons on one line; the title gives way, cut short. */
   grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
@@ -3054,7 +3059,8 @@ kbd,
     flex-grow: 3;
   }
 
-  .reader-toolbar .toolbar-group > *,
+  /* Not the More menu, which hangs from its button and keeps its own width. */
+  .reader-toolbar .toolbar-group > :not(.overflow-menu),
   .reader-toolbar .text-sheet-wrap > .toolbar-btn {
     flex: 1 1 0;
     min-width: 0;
