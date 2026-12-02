@@ -165,3 +165,34 @@ export async function wordByWordCardKeepsItsButtonsUnderThePointer(ctx) {
   }
   assert.deepEqual(problems, [], 'Previous and Next stay under the pointer, and the word stays clear of the card');
 }
+
+/**
+ * Wider than a phone, Contents and Vocab open their panel below the toolbar,
+ * which keeps its place: a second press, without moving, closes the panel.
+ * Beside the text (from 1100 px) and over it (600 to 1100 px).
+ */
+async function panelTogglesStay(ctx, size) {
+  const page = await openBook(ctx, ctx.books.spanish, size);
+  for (const [name, panel] of [['Contents', '#toc-panel'], ['Vocab', '#vocab-panel']]) {
+    const before = await page.buttonCenter(name, { within: '.reader-toolbar' });
+    assert.ok(before, `${name} in the toolbar`);
+    await page.click(before.x, before.y);
+    await page.waitFor((sel) => document.querySelector(`${sel}.open`), { message: `${name} opens its panel` }, panel);
+    await settle(500);
+    const after = await page.buttonCenter(name, { within: '.reader-toolbar' });
+    assert.deepEqual(after && { x: Math.round(after.x), y: Math.round(after.y) }, { x: Math.round(before.x), y: Math.round(before.y) }, `${name} stays under the pointer with its panel open`);
+    const hit = await page.evaluate((x, y, n) => document.elementFromPoint(x, y)?.closest('button') === window.__e2e.button(n, document.querySelector('.reader-toolbar')), before.x, before.y, name);
+    assert.ok(hit, `the panel leaves ${name} uncovered`);
+    await page.click(before.x, before.y);
+    await page.waitFor((sel) => !document.querySelector(`${sel}.open`), { message: `a second press of ${name} closes its panel` }, panel);
+    await settle(500);
+  }
+}
+
+export async function panelTogglesStayUnderThePointerBesideTheText(ctx) {
+  await panelTogglesStay(ctx, DESKTOP);
+}
+
+export async function panelTogglesStayUnderThePointerOverTheText(ctx) {
+  await panelTogglesStay(ctx, { width: 900, height: 700, mobile: false });
+}
