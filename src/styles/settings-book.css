@@ -752,19 +752,20 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-4);
-  min-height: 5.5rem;
+  min-height: 6rem;
   padding: var(--space-4);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-lg);
-  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--control);
   color: var(--text);
   font: inherit;
   cursor: pointer;
   transition: background var(--dur-fast), border-color var(--dur-fast);
 }
 .gesture-square-lit {
-  border: 2px solid var(--accent);
-  background: var(--accent-tint);
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+  background: var(--selected);
 }
 .gesture-gives {
   font-size: var(--text-base);
