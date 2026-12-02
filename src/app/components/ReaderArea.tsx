@@ -18,6 +18,24 @@ export const OPENING_STEPS: Record<OpeningStep, string> = {
 export const MARKING_WORDS = 'Marking words…';
 
 /**
+ * Keep the toolbar's height in --hl-toolbar-height on the main area, where the side panels read it to open
+ * below the toolbar (style.css); 0 while it is hidden (focus mode). Returns the cleanup.
+ */
+function keepToolbarHeight(area: HTMLElement): () => void {
+  const toolbar = area.querySelector<HTMLElement>('.reader-toolbar');
+  const main = area.parentElement;
+  if (!toolbar || !main || typeof ResizeObserver === 'undefined') return () => {};
+  const update = () => main.style.setProperty('--hl-toolbar-height', `${toolbar.getBoundingClientRect().height}px`);
+  const observer = new ResizeObserver(update);
+  observer.observe(toolbar);
+  update();
+  return () => {
+    observer.disconnect();
+    main.style.removeProperty('--hl-toolbar-height');
+  };
+}
+
+/**
  * The reading screen. It stays mounted while no book is open (hidden), so
  * the reader has its elements before a book is restored.
  */
@@ -27,13 +45,15 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
 
   // A layout effect runs during render(), before main.tsx restores the last book.
   useLayoutEffect(() => reader.mount({ scroller: scroller.current!, host: host.current! }), []);
+  const area = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => keepToolbarHeight(area.current!), []);
 
   const split = referenceOpen.value && !focusMode.value ? referenceSplit.value : null;
   // The page's heading for a screen reader: the book's title (the start screen's "HiLight" is hidden while reading).
   const title = reader.book.value?.title ?? opening.value?.title ?? null;
 
   return (
-    <div id="reader-area" class={open ? 'reader-area open' : 'reader-area'}>
+    <div ref={area} id="reader-area" class={open ? 'reader-area open' : 'reader-area'}>
       {open && title && (
         <h1 class="visually-hidden" lang={language.value} dir="auto">
           {title}
