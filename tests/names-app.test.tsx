@@ -91,7 +91,7 @@ describe('name suggestions in Settings', () => {
     await act(async () => finish(NAMES));
     expect(document.querySelector('[aria-live="polite"]')).toBe(region);
     expect(region.textContent).toBe('Found 3 likely names');
-    expect(screen.getByText('These words appear often and look like character or place names. Check each one—some may be ordinary words.')).toBeTruthy();
+    expect(screen.getByText('These words appear often and look like character or place names. Check each one, since some may be ordinary words.')).toBeTruthy();
     const rows = [...document.querySelectorAll('.names-row .names-word')].map((row) => row.textContent);
     expect(rows).toEqual(['骆闻舟 (appears 520 times)', '费渡 (appears 280 times)', '燕城 (appears 22 times)']);
     expect(screen.getByText('…找骆闻舟，让他带人亲自跑一趟…')).toBeTruthy();

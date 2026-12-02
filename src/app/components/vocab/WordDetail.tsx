@@ -80,7 +80,7 @@ export function WordDetail({ language, word, book, hasLemma, onLemma, note = nul
         <Definition entry={result.entry} />
       ) : (
         <div class="vb-detail-empty">
-          {result.reason === 'offline' ? 'You are offline—cannot look up a definition right now' : 'No definition found in the dictionary'}
+          {result.reason === 'offline' ? 'You are offline, so the definition cannot be looked up now.' : 'No definition found in the dictionary'}
         </div>
       )}
       {book && (

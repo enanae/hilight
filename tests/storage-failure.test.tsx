@@ -5,9 +5,9 @@ import { IDBFactory } from 'fake-indexeddb';
 import { openDB } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const UNAVAILABLE = "Private browsing or browser settings are blocking storage—your progress won't be saved when you close this tab.";
+const UNAVAILABLE = "Private browsing or browser settings are blocking storage. Your words will not be kept when you close this tab.";
 const FULL = "Your browser's storage is full, so new changes may not be saved.";
-const NOT_SAVED = 'Could not save your words—download a backup in Vocabulary before closing this tab.';
+const NOT_SAVED = 'Could not save your words. Save a backup in Vocabulary before you close this tab.';
 const BLOCKED = 'Close any other open HiLight tabs, then reload this page to load your saved words.';
 
 const ownLocalStorage = Object.getOwnPropertyDescriptor(window, 'localStorage');

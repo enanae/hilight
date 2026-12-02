@@ -241,7 +241,7 @@ async function main() {
       server,
       /** A new tab with fresh storage for the app's origin. */
       /** `formTables`: 'none' (public/forms/ answers 404; the default, or HILIGHT_E2E_FORMS), 'small' (e2e-forms/) or 'real'. */
-      // firstVisit: the first visit's hint (src/app/first-hint.ts) may show; otherwise it is taken as seen, so that it takes no room from the text.
+      // firstVisit: the first-time tips (src/app/tips.ts) may show; otherwise the old first-visit hint is taken as seen, which turns them off, so that they take no room from the text.
       // newReaderDefaults: "Toolbar at the bottom" and "Go to the next word after marking" start on, as for a new reader (launch plan A5);
       // otherwise both start off, as the tests were written for.
       // gestures: the touch gestures a page starts with, unless a test stores its own: 'ring' (a tap changes the level), which

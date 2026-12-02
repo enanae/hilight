@@ -601,7 +601,7 @@ export function VocabPanel(): JSX.Element {
       {!showingPhrases && (names.length > 0 || findNames) && (
         <div class="vocab-names-row">
           {names.length > 0 && (
-            <button type="button" class="vb-show-more vocab-names-btn" title="View or undo ignored names in Settings → Word corrections" onClick={openCorrectionSettings}>
+            <button type="button" class="vb-show-more vocab-names-btn" title="See or undo names in Settings → Word corrections" onClick={openCorrectionSettings}>
               {formatCount(names.length)} {names.length === 1 ? 'name' : 'names'} set aside
             </button>
           )}
@@ -774,7 +774,7 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
                   class="overflow-item vocab-mark-page-btn"
                   role="menuitem"
                   tabIndex={-1}
-                  title={`Mark every unknown word in this ${props.markKnownNoun} as known—words you are learning stay untouched (K)`}
+                  title={`Mark every unknown word in this ${props.markKnownNoun} as known. Words you are learning stay as they are. (K)`}
                   onClick={item(props.onMarkKnown)}
                 >
                   <Icon name="mark-known" /> Mark unknown words in this {props.markKnownNoun} as known

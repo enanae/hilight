@@ -222,7 +222,7 @@ describe('a whole sentence in the phrase sheet', () => {
     // Not cut, so nothing says it was.
     expect(screen.queryByText('A phrase can have up to 12 words.')).toBeNull();
     expect(screen.getByText('7 more words')).toBeTruthy();
-    const status = await screen.findByRole('group', { name: 'Phrase status' });
+    const status = await screen.findByRole('group', { name: 'Phrase level' });
     fireEvent.click(within(status).getByRole('button', { name: 'Learning' }));
     await waitFor(() => expect(popupUndo.value?.message).toBe('Phrase saved as Learning'));
     const saved = phraseStore.list('es');
@@ -240,7 +240,7 @@ describe('a whole sentence in the phrase sheet', () => {
   it('shows a sentence of one word with its translation and the word on its own, and no phrase status', async () => {
     const words = sentence(1, 'Antes. ¡Sí! Después.');
     await screen.findByText('[¡Sí!]');
-    expect(screen.queryByRole('group', { name: 'Phrase status' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Phrase level' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Only “Sí” →' }));
     expect(definition.value?.word).toBe(words[1]!.dataset.word);
   });
@@ -289,21 +289,21 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
   it('saves with a level, says so in the state line, and raises no toast when the sheet closes', async () => {
     open(0, 2, 'El gato duerme mucho.');
     expect(screen.queryByRole('button', { name: 'Save phrase' })).toBeNull();
-    const status = await screen.findByRole('group', { name: 'Phrase status' });
+    const status = await screen.findByRole('group', { name: 'Phrase level' });
     expect(within(status).getByRole('button', { name: /Unknown/ }).getAttribute('aria-current')).toBe('true');
     fireEvent.click(within(status).getByRole('button', { name: /Learning/ }));
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
     expect(phraseStore.list('es')[0]!.level).toBe(1);
     await waitFor(() => expect(document.querySelector('.hl-popup-state')?.textContent).toBe('Phrase saved as LearningUndo'));
     // Saved: the levels stay for choosing another.
-    expect(screen.getByRole('group', { name: 'Phrase status' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Phrase level' })).toBeTruthy();
     act(() => closePopup());
     expect(toasts.value).toEqual([]);
   });
 
   it('takes the number keys for the levels, with their chips on the buttons', async () => {
     open(0, 2, 'El gato duerme mucho.');
-    const status = await screen.findByRole('group', { name: 'Phrase status' });
+    const status = await screen.findByRole('group', { name: 'Phrase level' });
     expect([...status.querySelectorAll('.key-chip')].map((chip) => chip.textContent)).toEqual(['1', '2', '3']);
     act(() => handleKeydown(new KeyboardEvent('keydown', { key: '3', code: 'Digit3' })));
     await waitFor(() => expect(phraseStore.list('es')[0]?.level).toBe(2));
@@ -346,7 +346,7 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
   it('keeps a translation made later on a phrase saved without one', async () => {
     route.translationSupport.mockImplementation(async () => 'none');
     open(0, 1, 'El gato duerme mucho.');
-    fireEvent.click(within(await screen.findByRole('group', { name: 'Phrase status' })).getByRole('button', { name: /Learning/ }));
+    fireEvent.click(within(await screen.findByRole('group', { name: 'Phrase level' })).getByRole('button', { name: /Learning/ }));
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
     expect(phraseStore.list('es')[0]!.translation).toBeNull();
     act(() => closePopup());

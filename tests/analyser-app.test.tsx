@@ -217,7 +217,7 @@ describe('asking whether to download the analyser', () => {
     await act(() => openTestBook('ja', JAPANESE));
     expect(
       await screen.findByText(
-        'Could not download Japanese word data—check your internet. Retry in Settings.',
+        'Could not download Japanese word data. Check your internet connection, then try again in Settings.',
       ),
     ).toBeTruthy();
     expect(toasts.value).toHaveLength(1);
@@ -235,7 +235,7 @@ describe('asking whether to download the analyser', () => {
     await act(() => openTestBook('ja', JAPANESE));
     expect(
       await screen.findByText(
-        'Could not load Japanese word data. Using basic splitting; retry in Settings.',
+        'Could not load Japanese word data. Words are split more simply for now. Try again in Settings.',
       ),
     ).toBeTruthy();
   });
@@ -259,7 +259,7 @@ describe('the Word analysis settings', () => {
     expect(unloadAnalyser).toHaveBeenCalledWith('ja');
     expect(reader.setLanguage).toHaveBeenCalledWith('ja');
     expect(answers()).toEqual({ ja: 'no' });
-    expect(await screen.findByText('Turned off—reload the page to free up memory')).toBeTruthy();
+    expect(await screen.findByText('Turned off. Reload the page to free up memory.')).toBeTruthy();
   });
 
   it('shows that the data is on this device, and Remove data turns the analyser off and deletes it', async () => {
@@ -319,7 +319,7 @@ describe('start timings and held memory in Settings', () => {
     expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
 
     fireEvent.click(screen.getByRole('switch', { name: 'Japanese' }));
-    expect(await screen.findByText('Turned off—reload the page to free up memory')).toBeTruthy();
+    expect(await screen.findByText('Turned off. Reload the page to free up memory.')).toBeTruthy();
     const reload = vi.fn();
     vi.stubGlobal('location', { ...window.location, reload });
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
@@ -354,7 +354,7 @@ describe('start timings and held memory in Settings', () => {
     render(<SettingsModal />);
     expect(screen.getByText('Not in use')).toBeTruthy();
     act(() => cancelled());
-    expect(await screen.findByText('Turned off—reload the page to free up memory')).toBeTruthy();
+    expect(await screen.findByText('Turned off. Reload the page to free up memory.')).toBeTruthy();
     expect(analyserHeld.value.ja).toBe(true);
   });
 });

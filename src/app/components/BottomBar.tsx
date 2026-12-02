@@ -139,7 +139,7 @@ function Position({ sectionCount }: { sectionCount: number }) {
     <button
       type="button"
       class="bottom-bar-position"
-      title={`${label ? `${label} — ` : ''}File ${number} of ${sectionCount}${through}`}
+      title={`${label ? `${label}, part` : 'Part'} ${number} of ${sectionCount}${through}`}
       aria-controls="toc-panel"
       aria-expanded={panel.value === 'toc'}
       onClick={() => togglePanel('toc')}

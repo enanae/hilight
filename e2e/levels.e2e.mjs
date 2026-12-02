@@ -136,7 +136,7 @@ export async function levelsSetInSettingsCycleAndShow(ctx) {
   await page.clickButton('Close definition', { within: '.hl-popup' });
 
   // From Review (the word-by-word mode), the digit 3 marks with the third level.
-  await page.clickButton('Review', { within: '.reader-toolbar' });
+  await page.clickButton('Word by word', { within: '.reader-toolbar' });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-pressed') && window.__e2e.popup(), { message: 'a word in focus' });
   const focused = await page.evaluate(() => window.__e2e.root().querySelector('.hl-pressed').dataset.word);
   await page.key('3');

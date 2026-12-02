@@ -211,7 +211,7 @@ export async function sizesBetweenPhoneAndDesktop(ctx) {
       await assertBars(page, `${where}, reading`);
 
       // The word-by-word mode, started from Review: the bars are as when reading, and the popup's moves fit it.
-      await page.clickButton('Review', { within: '.reader-toolbar' });
+      await page.clickButton('Word by word', { within: '.reader-toolbar' });
       await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-moves'), { message: 'the mode on, with its moves' });
       await assertBars(page, `${where}, word by word`);
       const moves = await page.evaluate(() => {

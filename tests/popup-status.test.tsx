@@ -55,7 +55,7 @@ afterEach(() => {
 describe("the popup's status control", () => {
   it("shows the word's status between the definition and Fix this word, and sets another without closing", async () => {
     const popup = open();
-    const group = within(popup).getByRole('group', { name: 'Word status' });
+    const group = within(popup).getByRole('group', { name: 'Word level' });
     const text = popup.textContent ?? '';
     expect(text.indexOf('house')).toBeLessThan(text.indexOf('Unknown'));
     expect(within(group).getByRole('button', { name: 'Unknown' }).getAttribute('aria-current')).toBe('true');
@@ -82,11 +82,11 @@ describe("the popup's status control", () => {
   it('is absent for a name and for a grammar word', () => {
     pressed!.dataset.name = '';
     const popup = open();
-    expect(within(popup).queryByRole('group', { name: 'Word status' })).toBeNull();
+    expect(within(popup).queryByRole('group', { name: 'Word level' })).toBeNull();
     cleanup();
     delete pressed!.dataset.name;
     pressed!.dataset.grammar = '';
-    expect(within(open()).queryByRole('group', { name: 'Word status' })).toBeNull();
+    expect(within(open()).queryByRole('group', { name: 'Word level' })).toBeNull();
   });
 });
 
@@ -141,7 +141,7 @@ describe('Unknown puts a word back where it is (owner, 2026-12-01)', () => {
   afterEach(() => void (moveAfterMark.value = false));
 
   it('stays on the word with "Go to the next word after marking", from the button', async () => {
-    const group = within(open()).getByRole('group', { name: 'Word status' });
+    const group = within(open()).getByRole('group', { name: 'Word level' });
     await act(async () => void fireEvent.click(within(group).getByRole('button', { name: 'Unknown' })));
     expect(vocabulary.level('es', 'casa')).toBe(0);
     expect(definition.value?.word).toBe('casa');

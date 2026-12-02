@@ -16,15 +16,16 @@ describe('the touch gestures setting', () => {
     expect(await loaded({})).toBe('hold-menu');
   });
 
-  it("is the hold menu where the trial stored today's scheme, which it did for every reader", async () => {
+  it('ignores what the trial stored', async () => {
     expect(await loaded({ 'hilight-gestures': 'ring' })).toBe('hold-menu');
+    expect(await loaded({ 'hilight-gestures': 'phone' })).toBe('hold-menu');
   });
 
-  it('keeps another scheme a reader chose during the trial', async () => {
-    expect(await loaded({ 'hilight-gestures': 'phone' })).toBe('phone');
+  it('keeps the gestures from before when the reader chose them', async () => {
+    expect(await loaded({ 'hilight-touch-gestures': 'ring' })).toBe('ring');
   });
 
-  it('keeps what the reader chose since, today\'s included', async () => {
-    expect(await loaded({ 'hilight-gestures': 'phone', 'hilight-touch-gestures': 'ring' })).toBe('ring');
+  it('gives the default to a reader who chose a scheme that is no longer offered', async () => {
+    expect(await loaded({ 'hilight-touch-gestures': 'mix' })).toBe('hold-menu');
   });
 });

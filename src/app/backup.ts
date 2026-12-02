@@ -630,7 +630,7 @@ export function describeRestore(summary: RestoreSummary): string {
   if (summary.practice > 0) parts.push(plural(summary.practice, 'practice record'));
   if (summary.corrections > 0) parts.push(plural(summary.corrections, 'correction'));
   if (summary.settings > 0) parts.push('your settings');
-  const skipped = summary.dictionariesSkipped ? ' Custom dictionary links were skipped—set them in Settings.' : '';
+  const skipped = summary.dictionariesSkipped ? ' Custom dictionary links were skipped. Set them in Settings.' : '';
   if (parts.length === 0) return `Nothing new to restore from this backup.${skipped}`;
   const last = parts.pop();
   const list = parts.length > 0 ? `${parts.join(', ')} and ${last}` : last;

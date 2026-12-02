@@ -24,6 +24,8 @@ import { chunksDrawn } from '../../phrases/recognise';
 import { LikePhrase, selectionPartial } from './LikePhrase';
 import { sentenceAround } from '../sentence';
 import { language, levels } from '../state';
+import { currentTip, endsTipShown } from '../tips';
+import { PhraseTip } from './TipLine';
 import { offerUndo } from '../popup-undo';
 import { say } from '../announce';
 import { levelLabel } from '../level-source';
@@ -104,6 +106,11 @@ export function PhraseSheet({
   }, [phrase.words]);
   useLayoutEffect(onResize, [adjusting]);
   const canAdjust = !saved && !single && phrase.words.length > 0;
+  // The tip for the handles on the page (tips.ts), in the first phrases of the page a new reader opens.
+  const tip = currentTip.value;
+  const endsTip = canAdjust && tip?.place === 'phrase' ? tip : null;
+  // Counted when that phrase closes, so the last showing stays while its sheet is open.
+  useEffect(() => (endsTip ? endsTipShown : undefined), [endsTip !== null, phrase.anchorRect]);
   const noted = single ? null : phraseNote(phrase);
   const items: PopupMenuItem[] = [];
   if (canAdjust) items.push({ id: 'phrase-menu-ends', label: 'Adjust the ends', run: () => setAdjusting(true) });
@@ -158,6 +165,7 @@ export function PhraseSheet({
       controls={
         <div class="hl-popup-controls">
           {/* First, so that the level row and Previous / Next keep their place at the bottom whether it is there or not. */}
+          {endsTip && <PhraseTip tip={endsTip} />}
           <StateLine first={note} text={phrase.limit ? limitText(phrase.limit) : like ? <LikePhrase match={like} /> : null} />
           {!single && <PhraseStatus phrase={phrase} translation={row ? { current: row.translation } : translation} onResize={onResize} />}
           {moves}
@@ -294,7 +302,7 @@ function PhraseStatus({ phrase, translation, onResize }: { phrase: Phrase; trans
   phraseLevelChooser.current = (level) => void choose(level);
 
   // Not saved yet: a level other than Unknown saves it at that level.
-  return <StatusChoice class="hl-popup-status" label="Phrase status" current={current?.level ?? UNKNOWN} keys onChoose={(level) => void choose(level)} />;
+  return <StatusChoice class="hl-popup-status" label="Phrase level" current={current?.level ?? UNKNOWN} keys onChoose={(level) => void choose(level)} />;
 }
 
 /**

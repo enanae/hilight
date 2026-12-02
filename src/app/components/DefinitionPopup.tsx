@@ -1207,7 +1207,7 @@ function WordControls({ word, entry }: { word: string; entry: DictionaryEntry | 
       {marks && (
         <StatusChoice
           class="hl-popup-status"
-          label="Word status"
+          label="Word level"
           keys
           current={vocabulary.level(language.value, word)}
           // Unknown puts a word back as it was, a correction: the popup stays on it.
@@ -1239,8 +1239,8 @@ function statusOwner(word: string, entry: DictionaryEntry | null): ComponentChil
   if (offered.length > 1) {
     const current = offered.includes(owner) ? owner : offered[0];
     return (
-      <div class="hl-popup-owner" role="group" aria-label="Status follows">
-        <span>Status follows</span>
+      <div class="hl-popup-owner" role="group" aria-label="Level follows">
+        <span>Level follows</span>
         {offered.map((form) => (
           <button
             key={form}
@@ -1422,7 +1422,7 @@ function Result(props: {
   return (
     <>
       {/* The printed form has no entry; this one was found through its inflection table and may be the wrong word. */}
-      {entry.via === 'search' && <div class="hl-popup-phonetic hl-popup-source">Matched from a related word form—double-check that this is the right meaning</div>}
+      {entry.via === 'search' && <div class="hl-popup-phonetic hl-popup-source">Found under a related form of the word. Check that this is the right meaning.</div>}
       <Entry headword={showHeadword ? entry.word : null} phonetic={entry.phonetic} definitions={senses} />
       {entry.lemma && lemmaDefinitions.length > 0 && (
         <div class={senses.length > 0 ? 'hl-popup-related' : undefined}>

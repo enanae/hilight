@@ -83,7 +83,7 @@ export async function nameKeepsTheModeOnAndMovesOn(ctx) {
 /** A digit marks and stays; Shift with a digit marks and moves; Space gives the last level again and moves. Started from the Review button. */
 export async function digitsMarkAndStayShiftAndSpaceMove(ctx) {
   const page = await openBook(ctx, ctx.books.spanish);
-  await page.clickButton('Review', { within: '.reader-toolbar' });
+  await page.clickButton('Word by word', { within: '.reader-toolbar' });
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'Review opened a definition' });
   const first = await focus(page);
   const firstVisible = await page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible()));
@@ -223,7 +223,7 @@ export async function shiftArrowAndSentenceKeyOpenThePhrase(ctx) {
 /** On a phone the sheet is the mode: Previous and Next in it, and the word in focus stays visible above it, 45 words in a row (past the sheet's top, so the page must scroll). */
 export async function phoneSheetMovesAndKeepsTheWordAboveIt(ctx) {
   const page = await openBook(ctx, ctx.books.spanish, {});
-  await page.clickButton('Review', { within: '.reader-toolbar' });
+  await page.clickButton('Word by word', { within: '.reader-toolbar' });
   await page.waitFor(() => window.__e2e.popup()?.classList.contains('hl-popup-sheet'), { message: 'Review opened the sheet' });
   assert.ok(await page.buttonCenter('Previous', { within: '.hl-popup', partial: true }), 'a Previous button in the sheet');
   const hidden = [];

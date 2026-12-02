@@ -57,7 +57,7 @@ function Introduction() {
       </h2>
       <ExampleLine />
       <p class="upload-lead">
-        Words you have not met yet are underlined. Touch a word to see what it means, and mark how well you know it. HiLight remembers your
+        Words you have not met yet are underlined. See what any word means, and mark how well you know it. HiLight remembers your
         words from book to book, and you can practise them.
       </p>
     </section>
