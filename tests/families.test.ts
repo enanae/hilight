@@ -35,6 +35,12 @@ describe('a Korean word\'s family, sharing a syllable', () => {
     expect(familyOf(KOREAN, '학생', '생生')!.relatives.map((r) => r.word)).toEqual(['생일']);
   });
 
+  it('finds the family of the noun a 하다 verb is built on', () => {
+    expect(syllablesOf(KOREAN, '학생하다')).toEqual(['학學', '생生']);
+    expect(familyOf(KOREAN, '학생하다')!.relatives.map((r) => r.word)).toEqual(['학교', '학생', '대학']);
+    expect(syllablesOf(KOREAN, '하다')).toEqual([]);
+  });
+
   it('reads a syllable key', () => {
     expect(syllableFacts(KOREAN, '학學')).toEqual({ sound: '학', hanja: '學', meaning: 'to learn' });
   });

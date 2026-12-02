@@ -115,7 +115,7 @@ export function FamilyTree({ data, word, language, book, splitting, position, is
         onMore={() => setLook(look.more && look.word === null ? NOTHING : { word: null, more: true })}
         onCentre={() => setLook(NOTHING)}
       />
-      {circles.some((relative) => !isMet(relative.word)) && <p class="vb-hint">Solid circles are words you have met, dashed ones words you haven't.</p>}
+      {circles.some((relative) => !isMet(relative.word)) && <p class="vb-hint">Solid circles are words in this book or ones you have marked; dashed ones are new to you.</p>}
       <div class="vb-tpanel">
         {look.word !== null ? (
           <RelativeLook

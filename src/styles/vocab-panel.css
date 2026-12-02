@@ -182,6 +182,8 @@
 @media (pointer: coarse), (max-width: 600px) {
   .vocab-search {
     min-height: var(--target-min);
+    /* Under 16 px, Safari on an iPhone zooms in on the field when tapped and leaves the page cut off (round finding). */
+    font-size: max(16px, var(--text-base));
   }
 }
 
