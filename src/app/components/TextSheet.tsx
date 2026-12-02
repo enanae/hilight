@@ -1,3 +1,4 @@
+import { signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { keepInView } from '../fit-in-view';
 import { textSheetOpen } from '../light-surfaces';
@@ -11,25 +12,29 @@ import { ThemeChoice } from './ThemeChoice';
  * On a phone it is a sheet at the bottom of the screen, elsewhere a small
  * card under the button (style.css). Escape, a click outside or the button
  * closes it; focus inside it goes back to the button.
+ *
+ * On a phone the sheet is drawn beside the toolbar, not in it (ReaderArea.tsx):
+ * iOS 18 Safari places a fixed element inside a container (the toolbar has
+ * container-type, style.css) against the container rather than the screen,
+ * which put the sheet above the top of the screen with the toolbar at the top.
  */
 export function TextButton() {
   const open = textSheetOpen.value;
   const setOpen = (value: boolean) => (textSheetOpen.value = value);
   const wrap = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => () => void (textSheetOpen.value = false), []);
-  // On screen whole, or scrolling inside it: never starting left of the window or ending below it.
-  useLayoutEffect(() => (open ? keepInView(sheet.current) : undefined), [open]);
 
   useEffect(() => {
     if (!open) return;
     const close = () => {
-      if (wrap.current?.contains(document.activeElement)) button.current?.focus();
+      if (wrap.current?.contains(document.activeElement) || sheetElement()?.contains(document.activeElement)) button.current?.focus();
       setOpen(false);
     };
     const onClick = (event: MouseEvent) => {
-      if (!(wrap.current && event.composedPath().includes(wrap.current))) close();
+      const path = event.composedPath();
+      const sheet = sheetElement();
+      if (!((wrap.current && path.includes(wrap.current)) || (sheet && path.includes(sheet)))) close();
     };
     // Captured before the shortcut handler, so that this Escape only closes the sheet.
     const onKeyDown = (event: KeyboardEvent) => {
@@ -64,16 +69,41 @@ export function TextButton() {
         </span>
         <span class="btn-label">Text</span>
       </button>
-      <div ref={sheet} id="text-sheet" class={open ? 'text-sheet open' : 'text-sheet'} role="group" aria-label="Text">
-        {/* Rendered while open only: its live size readout is a status that would be found on the page otherwise. */}
-        {open && (
-          <>
-            <TextSize preview={false} />
-            <ThemeChoice />
-            <LineSpacingChoice />
-          </>
-        )}
-      </div>
+      <TextSheet besideToolbar={false} />
+    </div>
+  );
+}
+
+/** Phone widths, where the sheet is fixed to the bottom of the screen (style.css). */
+const PHONE_QUERY = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 599.98px)') : null;
+const onPhone = signal(PHONE_QUERY?.matches ?? false);
+PHONE_QUERY?.addEventListener('change', () => (onPhone.value = PHONE_QUERY.matches));
+
+function sheetElement(): HTMLElement | null {
+  return document.getElementById('text-sheet');
+}
+
+/**
+ * The sheet itself: under the button (`besideToolbar` false) on a wider screen,
+ * after the toolbar (`besideToolbar` true) on a phone; the other one draws nothing.
+ */
+export function TextSheet({ besideToolbar }: { besideToolbar: boolean }) {
+  const open = textSheetOpen.value;
+  const sheet = useRef<HTMLDivElement>(null);
+  const shown = besideToolbar === onPhone.value;
+  // On screen whole, or scrolling inside it: never starting left of the window or ending below it.
+  useLayoutEffect(() => (open && shown ? keepInView(sheet.current) : undefined), [open, shown]);
+  if (!shown) return null;
+  return (
+    <div ref={sheet} id="text-sheet" class={open ? 'text-sheet open' : 'text-sheet'} role="group" aria-label="Text">
+      {/* Rendered while open only: its live size readout is a status that would be found on the page otherwise. */}
+      {open && (
+        <>
+          <TextSize preview={false} />
+          <ThemeChoice />
+          <LineSpacingChoice />
+        </>
+      )}
     </div>
   );
 }

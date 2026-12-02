@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 import { TipLine } from './TipLine';
 import { ReferencePane } from './ReferencePane';
 import { Toolbar } from './Toolbar';
+import { TextSheet } from './TextSheet';
 
 /** Placeholder text, for the writer's review: what the reader waits for while a book opens. */
 export const OPENING_STEPS: Record<OpeningStep, string> = {
@@ -45,6 +46,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
         <AnalyserProgress />
       </div>
       <Toolbar onOpenBook={onOpenBook} />
+      <TextSheet besideToolbar />
       <div
         id="reader-content-area"
         class={referenceOpen.value ? 'reader-content-area ref-open' : 'reader-content-area'}
