@@ -120,7 +120,7 @@ export function PhraseSheet({
       <PopupMenu resetKey={phrase.anchorRect} items={items} />
     ) : null;
   const printed = (extra = '') => (
-    <div id={POPUP_NAME_ID} class={`hl-popup-word phrase-text${extra}`} lang={lang} dir="auto">
+    <div id={POPUP_NAME_ID} class={`hl-popup-word book-lang phrase-text${extra}`} lang={lang} dir="auto">
       {text}
     </div>
   );
