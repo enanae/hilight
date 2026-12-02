@@ -1,4 +1,4 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import { reader } from '../actions';
 import { phrase } from '../../phrases/selection';
@@ -21,8 +21,10 @@ export function TipLine({ host, scroller }: { host: RefObject<HTMLElement | null
   const tip = currentTip.value;
   const shown = tip?.place === 'page' && reader.book.value !== null && definition.value === null && phrase.value === null && modal.value === null && panel.value === null;
   const suggestsWord = shown && tip.demo !== 'key';
-  useEffect(() => (suggestsWord ? suggestWordWhileShown(host.current, scroller.current) : undefined), [suggestsWord, tip?.event]);
-  if (!shown) return null;
+  // A gesture tip waits while no word is in view (a cover picture, say), since there is nothing to try it on.
+  const [wordInView, setWordInView] = useState(true);
+  useEffect(() => (suggestsWord ? suggestWordWhileShown(host.current, scroller.current, setWordInView) : undefined), [suggestsWord, tip?.event]);
+  if (!shown || (suggestsWord && !wordInView)) return null;
   return (
     <div class="tip-line" role="note">
       <TipDemoDrawing demo={tip.demo} />
@@ -65,8 +67,8 @@ function TipDemoDrawing({ demo }: { demo: TipDemo }) {
   );
 }
 
-/** Outline a word to try the tip on until the returned function is called, choosing again after each scroll. */
-function suggestWordWhileShown(host: HTMLElement | null, scroller: HTMLElement | null): () => void {
+/** Outline a word to try the tip on until the returned function is called, choosing again after each scroll or change of text; `onFound` says whether one is in view. */
+function suggestWordWhileShown(host: HTMLElement | null, scroller: HTMLElement | null, onFound: (found: boolean) => void): () => void {
   const root = host?.shadowRoot;
   if (!root || !scroller) return () => undefined;
   let word: HTMLElement | null = null;
@@ -75,6 +77,7 @@ function suggestWordWhileShown(host: HTMLElement | null, scroller: HTMLElement |
     word?.classList.remove(TIP_WORD_CLASS);
     word = wordToTry(root, scroller.getBoundingClientRect());
     word?.classList.add(TIP_WORD_CLASS);
+    onFound(word !== null);
   };
   const onScroll = () => {
     clearTimeout(timer);
@@ -82,8 +85,12 @@ function suggestWordWhileShown(host: HTMLElement | null, scroller: HTMLElement |
   };
   choose();
   scroller.addEventListener('scroll', onScroll, { passive: true });
+  // A new chapter (or the text after a cover picture) arrives without a scroll.
+  const textChanges = new MutationObserver(onScroll);
+  textChanges.observe(root, { childList: true, subtree: true });
   return () => {
     clearTimeout(timer);
+    textChanges.disconnect();
     scroller.removeEventListener('scroll', onScroll);
     word?.classList.remove(TIP_WORD_CLASS);
   };

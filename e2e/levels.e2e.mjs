@@ -61,7 +61,7 @@ async function fourLevels(ctx) {
     name.value = 'Useful nouns';
     name.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  await clickRadio(page, '#new-level', 'Text');
+  await clickRadio(page, '#new-level', 'Coloured text');
   await page.evaluate(() => {
     const picker = document.querySelector('#new-level input[type="color"]');
     picker.value = '#c2185b';

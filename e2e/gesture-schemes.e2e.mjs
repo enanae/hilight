@@ -55,7 +55,8 @@ export async function phonePhoneStyleHoldAndSlideUpOpensTheRing(ctx) {
   await page.close();
 }
 
-export async function phoneTapOpensGivesTheMeaningAndChangesNoLevel(ctx) {
+export async function phoneOldTapOpensChoiceGivesTheMeaningAndChangesNoLevel(ctx) {
+  // "tap-opens" is no longer offered: a reader who chose it gets "Tap for definition".
   const page = await openBook(ctx, 'tap-opens');
   const casa = await page.wordRect('casa', 0, { scroll: true });
   await page.click(casa.x, casa.y);
@@ -64,7 +65,7 @@ export async function phoneTapOpensGivesTheMeaningAndChangesNoLevel(ctx) {
   await page.close();
 }
 
-export async function phoneTapOpensHoldShowsTheRingAndLiftingInPlaceChangesNothing(ctx) {
+export async function phoneOldTapOpensChoiceHoldShowsTheRingAndLiftingInPlaceGivesTheMeaning(ctx) {
   const page = await openBook(ctx, 'tap-opens');
   const casa = await page.wordRect('casa', 0, { scroll: true });
   await page.touch('touchStart', [casa]);
@@ -74,7 +75,7 @@ export async function phoneTapOpensHoldShowsTheRingAndLiftingInPlaceChangesNothi
   await sleep(200);
   assert.equal(await ringShown(page), false, 'lifting closes it');
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), '0', 'no level chosen');
-  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no meaning either');
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'lifting in place opens the meaning' });
   await page.close();
 }
 

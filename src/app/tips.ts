@@ -24,7 +24,7 @@ const OLD_HINT_KEY = 'hilight-first-hint';
 export type TipEvent = 'meaning' | 'level-menu' | 'level-tap' | 'phrase' | 'ends' | 'word-by-word';
 
 /** How the small drawing beside a tip moves (style.css, .tip-demo). */
-export type TipDemo = 'tap' | 'hold-up' | 'hold-along' | 'drag-dot' | 'click' | 'right-click' | 'drag' | 'key';
+export type TipDemo = 'tap' | 'hold' | 'hold-up' | 'hold-along' | 'slide-along' | 'drag-dot' | 'click' | 'right-click' | 'drag' | 'key';
 
 /** Where a tip shows: the line under the text, or inside the phrase's sheet. */
 export type TipPlace = 'page' | 'phrase';
@@ -51,8 +51,8 @@ export const TIPS: Record<TipWay, readonly Tip[]> = {
   ],
   'tap-for-level': [
     { event: 'level-tap', text: 'Tap a word to change its level.', demo: 'tap', place: 'page' },
-    { event: 'meaning', text: 'Hold a word and let go to see what it means.', demo: 'hold-up', place: 'page' },
-    { event: 'phrase', text: 'Slide along the line from a word to select a phrase.', demo: 'hold-along', place: 'page' },
+    { event: 'meaning', text: 'Hold a word and let go to see what it means.', demo: 'hold', place: 'page' },
+    { event: 'phrase', text: 'Slide along the line from a word to select a phrase.', demo: 'slide-along', place: 'page' },
     DRAG_ENDS,
   ],
   mouse: [
