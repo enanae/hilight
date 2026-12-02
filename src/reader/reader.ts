@@ -66,7 +66,7 @@ export interface ReaderOptions {
   onMarkRest?(): Promise<void>;
 }
 
-/** Word spans by the level they are shown as (see displayLevel): every configured level's id, 0 when it has none. */
+/** Different words by the level they are shown as (see displayLevel): every configured level's id, 0 when it has none. */
 export type WordCounts = Readonly<Partial<Record<Level, number>>>;
 
 export interface Reader {
@@ -82,7 +82,7 @@ export interface Reader {
   readonly marking: ReadonlySignal<boolean>;
   /** How much of the shown section's text is marked, 0..1, while marking. */
   readonly markProgress: ReadonlySignal<number>;
-  /** Word spans in the part of the shown section on screen (see partLabel), by the level they are shown as; names and grammar words are not counted. */
+  /** Different words in the part of the shown section on screen (see partLabel), by the level they are shown as, each counted once; names and grammar words are not counted. */
   readonly counts: ReadonlySignal<WordCounts>;
   /**
    * The label of the contents entry for the chapter on screen, or null when
@@ -760,8 +760,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const config = untracked(levels);
     const next: Partial<Record<Level, number>> = { ...noCounts(config) };
     if (mounted) {
+      // Each word once, however often it appears: marking one word moves a count by one (fix story S10).
+      const counted = new Set<string>();
       for (const span of partSpans(partIndex)) {
-        if (!isVocabularySpan(span)) continue;
+        const word = span.dataset.word;
+        if (!word || counted.has(word) || !isVocabularySpan(span)) continue;
+        counted.add(word);
         const shown = displayLevel(config, Number(span.dataset.level) || 0);
         next[shown] = (next[shown] ?? 0) + 1;
       }

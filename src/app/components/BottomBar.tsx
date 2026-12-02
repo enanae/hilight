@@ -65,13 +65,12 @@ export function BottomBar() {
 }
 
 /**
- * "143 unknown words in this chapter (counting every time a word appears)" with a default name; a name the reader
- * chose is quoted. The tooltip and the screen reader's name of a count. Placeholder text, for the writer's review.
+ * "143 different unknown words in this chapter" with a default name; a name the reader chose is quoted. The tooltip
+ * and the screen reader's name of a count. Placeholder text, for the writer's review.
  */
 function countTitle(config: LevelConfig, level: LevelDef, noun: string, n: number): string {
-  const counting = '(counting every time a word appears)';
-  if (hasDefaultName(config, level.id)) return `${formatCount(n)} ${level.name.toLowerCase()} ${n === 1 ? 'word' : 'words'} in this ${noun} ${counting}`;
-  return `${formatCount(n)} ${n === 1 ? 'word' : 'words'} marked “${level.name}” in this ${noun} ${counting}`;
+  if (hasDefaultName(config, level.id)) return `${formatCount(n)} different ${level.name.toLowerCase()} ${n === 1 ? 'word' : 'words'} in this ${noun}`;
+  return `${formatCount(n)} different ${n === 1 ? 'word' : 'words'} marked “${level.name}” in this ${noun}`;
 }
 
 /** "25 words and 1 phrase saved in Spanish": the saved count's tooltip and name. Placeholder text, for the writer. */

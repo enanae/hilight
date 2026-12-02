@@ -549,8 +549,8 @@ export async function tapRaisesNoNotice(ctx) {
 export async function countsAreNamed(ctx) {
   const page = await open(ctx);
   const labels = await page.evaluate(() => [...document.querySelectorAll('#bottom-bar .stat-btn')].map((b) => ({ label: b.getAttribute('aria-label'), title: b.title })));
-  assert.match(labels[0].label, /^\d[\d,]* unknown words in this chapter \(counting every time a word appears\)$/);
-  assert.match(labels[1].label, /^\d+ learning words? in this chapter/);
+  assert.match(labels[0].label, /^\d[\d,]* different unknown words in this chapter$/);
+  assert.match(labels[1].label, /^\d+ different learning words? in this chapter/);
   assert.match(labels[3].label, /^0 words and 0 phrases saved in Spanish$/);
   assert.deepEqual(labels.map((l) => l.title), labels.map((l) => l.label), 'the tooltip says the same');
 }

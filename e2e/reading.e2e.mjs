@@ -98,8 +98,9 @@ export async function tapCyclesAWord(ctx) {
     await page.waitFor((w, l) => window.__e2e.levelsOf(w).every((x) => x === l), { message: `every "casa" at level ${expected}` }, rect.word, expected);
     states.push(await page.counts());
   }
-  assert.deepEqual(states[0], { unknown: before.unknown - occurrences, learning: before.learning + occurrences, known: before.known }, 'one tap: unknown → learning for every occurrence');
-  assert.deepEqual(states[1], { unknown: before.unknown - occurrences, learning: before.learning, known: before.known + occurrences }, 'two taps: learning → known');
+  // The counts count each word once, however often it appears (fix story S10).
+  assert.deepEqual(states[0], { unknown: before.unknown - 1, learning: before.learning + 1, known: before.known }, 'one tap: unknown → learning, one word');
+  assert.deepEqual(states[1], { unknown: before.unknown - 1, learning: before.learning, known: before.known + 1 }, 'two taps: learning → known');
   assert.deepEqual(states[2], before, 'three taps: back to unknown');
 }
 
@@ -359,7 +360,8 @@ export async function nameIsSetAside(ctx) {
   assert.notEqual(style.name, style.unknown, `a name is not marked as an unknown word (${style.name})`);
   assert.match(style.name, /dotted/, `a name has a dotted line (${style.name})`);
   const after = await page.counts();
-  assert.equal(after.unknown, before.unknown - info.count, `the unknown count drops by the ${info.count} occurrences`);
+  // Each word is counted once (fix story S10): the name leaves the unknown count as one word.
+  assert.equal(after.unknown, before.unknown - 1, 'the unknown count drops by one word');
 
   await page.clickButton('Vocab', { within: '.reader-toolbar' });
   const text = await page.waitFor(() => document.querySelector('#vocab-panel.open .vocab-names-row')?.textContent ?? null, { message: 'the names row in the vocabulary panel' });
@@ -447,7 +449,7 @@ export async function popupSetsTheWordsStatus(ctx) {
   await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: 'every "casa" repainted as learning' }, rect.word);
   assert.notEqual(await page.evaluate(() => window.__e2e.popup()), null, 'the popup stays open');
   await page.waitFor(() => window.__e2e.text(window.__e2e.popup()?.querySelector('.hl-popup-status [aria-current="true"]') ?? document.createElement('i')) === 'Learning', { message: 'Learning marked as current' });
-  assert.deepEqual(await page.counts(), { ...before, unknown: before.unknown - occurrences, learning: before.learning + occurrences }, 'the counts follow');
+  assert.deepEqual(await page.counts(), { ...before, unknown: before.unknown - 1, learning: before.learning + 1 }, 'the counts follow, one word');
 
   // On a wider screen, from the keyboard: Tab into the card, on to Known, Enter.
   const desk = await spanishBook(ctx, { width: 1280, height: 800, mobile: false });

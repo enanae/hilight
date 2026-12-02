@@ -139,7 +139,7 @@ describe('chapter or section', () => {
     render(<BottomBar />);
     // Mark known is no longer in the toolbar: the vocabulary panel and the K key have it.
     expect(screen.queryByRole('button', { name: 'Mark known' })).toBeNull();
-    expect(screen.getByTitle(/^\d+ unknown words in this section/)).toBeTruthy();
+    expect(screen.getByTitle(/^\d+ different unknown words in this section/)).toBeTruthy();
     const markKnown = SHORTCUTS.find((s) => s.keys.includes('k'))!;
     expect(markKnown.help).toBe('Mark current section as known');
     reader.book.value = chapters;
