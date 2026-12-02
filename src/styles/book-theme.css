@@ -38,9 +38,13 @@
   font-size: calc(var(--book-size) * var(--book-scale));
   line-height: calc(var(--book-leading) * var(--hl-line-factor, 1));
   text-align: var(--book-align);
-  /* A ragged line has no gaps to fill: a word stays whole, its mark and target in one piece. */
-  -webkit-hyphens: manual;
-  hyphens: manual;
+  /* A ragged line has no gaps to fill: a word stays whole, its mark and target in one piece. Only a long word that
+     no longer fits (beside a picture on a phone, fix story S14) breaks, with a hyphen, not anywhere without one. */
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 5 5;
+  -webkit-hyphenate-limit-before: 5;
+  -webkit-hyphenate-limit-after: 5;
   overflow-wrap: break-word;
 }
 /* Ragged on phones, justified from 600 px with hyphenation limited to long

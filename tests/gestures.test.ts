@@ -133,6 +133,22 @@ describe('a long press or right-click between words', () => {
     expect(onTap.mock.calls).toEqual([[second, true], [second, true]]);
   });
 
+  it('lets a finger that comes down while the page still glides after a flick stop it, without changing the word', () => {
+    // A scroll the app makes is not a glide.
+    document.body.dispatchEvent(new Event('scroll'));
+    fingerTap(second, 30, 10);
+    expect(onTap).toHaveBeenCalledTimes(1);
+    onTap.mockClear();
+    // A finger's pan, taken by the browser, and the page moving on after it.
+    p.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch' }));
+    document.body.dispatchEvent(new Event('scroll'));
+    fingerTap(second, 30, 10);
+    expect(onTap).not.toHaveBeenCalled();
+    // The next tap, once the glide has stopped, counts.
+    fingerTap(second, 30, 10);
+    expect(onTap).toHaveBeenCalledWith(second, true);
+  });
+
   it('leaves mouse clicks as they are', () => {
     p.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse', clientX: 57, clientY: 10 }));
     tap(second, 57, 10);

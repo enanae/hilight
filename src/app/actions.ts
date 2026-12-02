@@ -23,6 +23,7 @@ import { offerFormTable } from './form-tables';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
 import { exampleAround } from './sentence';
+import { say } from './announce';
 import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './opening';
 import { closeLightSurfaces } from './light-surfaces';
@@ -133,6 +134,8 @@ export const reader = createReader({
     ringWord = null;
     const chosen = closeRing(at);
     const level = chosen === null ? undefined : levels.value[chosen]?.id;
+    // Lifted away from the levels: the word shakes its head, so the reader sees nothing was set (fix story S14).
+    if (span && at && level === undefined) showUnchanged(span);
     if (!span || level === undefined || !span.dataset.word) return;
     void setLevelBy('ring', span, () => reader.setLevel(span, level));
   },
@@ -145,6 +148,20 @@ export const reader = createReader({
 /** A word's meaning: the sheet of a saved phrase it is part of, else the word's own definition. */
 function showMeaning(span: HTMLElement): void {
   if (!openChunk(span)) defineWord(span);
+}
+
+/** Said when a finger lifts from the menu of levels away from every level. */
+export const RING_CANCELLED = 'Level not changed';
+/** The class that shakes a word whose level a cancelled slide left as it was (book-words.css). */
+const UNCHANGED_CLASS = 'hl-unchanged';
+const UNCHANGED_MS = 400;
+
+/** A short shake of the word's pieces, and the same said to a screen reader: the slide set nothing. */
+function showUnchanged(span: HTMLElement): void {
+  const pieces = wordPieces(span);
+  for (const piece of pieces) piece.classList.add(UNCHANGED_CLASS);
+  setTimeout(() => pieces.forEach((piece) => piece.classList.remove(UNCHANGED_CLASS)), UNCHANGED_MS);
+  say(`${span.textContent ?? ''}: ${RING_CANCELLED}`);
 }
 
 /** The word the ring of levels is open for. */
