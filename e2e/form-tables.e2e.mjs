@@ -113,7 +113,7 @@ export async function desktopTurningTheTableOffInSettings(ctx) {
   const row = await page.waitFor(() => [...document.querySelectorAll('.modal .storage-row')].find((r) => r.textContent.includes('Spanish word forms') && r.querySelector('button')?.textContent === 'Get')?.textContent, {
     message: 'the row offers to get the forms again',
   });
-  assert.match(row, /Not on this device/);
+  assert.match(row, /Not on this (device|computer|phone|tablet)/);
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-form-tables')), '{"es":"off"}');
 }
 

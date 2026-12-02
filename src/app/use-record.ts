@@ -196,6 +196,11 @@ function allDays(): Record<string, DayCounts> {
   return days;
 }
 
+/** Whether any day has a count: there is something to save or delete. */
+export function hasUseRecord(): boolean {
+  return Object.keys(allDays()).length > 0;
+}
+
 /** The last `n` days up to today, oldest first, each with its counts (an empty object for a day with none). */
 export function lastDays(n: number, now = new Date()): { date: string; counts: DayCounts }[] {
   useRecordVersion.value;

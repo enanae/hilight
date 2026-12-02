@@ -98,16 +98,19 @@ describe('App', () => {
     });
   });
 
-  it('opens the settings book from the header at its contents, and the text size steps within its range on Try on', async () => {
+  it('opens the settings book from the header at its contents, and the text size steps from dot to dot within its range on Try on', async () => {
     render(<App />);
     // The header's button; the toolbar's menu has a Settings item too.
     fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Settings' }));
     const dialog = await findDialog('Settings');
     fireEvent.click(within(dialog).getByRole('button', { name: /^Page/ }));
     const book = screen.getByRole('dialog', { name: 'Try on your book' });
-    act(() => void (fontSize.value = 18));
+    act(() => void (fontSize.value = 17));
     const larger = within(book).getByRole<HTMLButtonElement>('button', { name: 'Larger text' });
+    // A size kept from before the dots steps to the next dot: 17, then 18, then 20.
     fireEvent.click(larger);
+    expect(fontSize.value).toBe(18);
+    expect(book.querySelectorAll('.size-stop-on')).toHaveLength(1);
     fireEvent.click(larger);
     expect(fontSize.value).toBe(20);
     expect(book.querySelector('.try-value')?.textContent).toBe('20 px');

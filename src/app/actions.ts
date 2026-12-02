@@ -42,6 +42,7 @@ import {
   fontSize,
   justify,
   language,
+  defaultBookLanguage,
   languageName,
   levels,
   lineSpacing,
@@ -383,7 +384,7 @@ async function bookLanguage(book: Book): Promise<string> {
   const remembered = key === null ? null : rememberedLanguage(key);
   // The sample is only read when there is no remembered choice.
   const sample = remembered ? '' : await textSample(book);
-  const choice = chooseBookLanguage({ remembered, tag: book.language, sample, current: language.value });
+  const choice = chooseBookLanguage({ remembered, tag: book.language, sample, current: defaultBookLanguage.value ?? language.value });
   if (key && choice.source === 'remembered') rememberBookLanguage(key, choice.language);
   const tag = appLanguage(book.language);
   if (choice.source === 'script') {

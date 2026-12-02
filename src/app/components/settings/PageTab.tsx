@@ -1,7 +1,7 @@
 /** Try on your book → Page (story S2): colours, text size, line spacing and an even right edge, each seen on the book card at once. */
 import type { JSX } from 'preact';
 import { useId } from 'preact/hooks';
-import { FONT_SIZE, LINE_SPACINGS, THEMES, fontSize, justify, lineSpacing, theme, type LineSpacing, type Theme } from '../../state';
+import { LINE_SPACINGS, THEMES, fontSize, justify, lineSpacing, theme, type LineSpacing, type Theme } from '../../state';
 import { SCHEME_COLOURS } from '../../theme';
 import { SaidOnChange } from '../AppearanceControls';
 import { BookSwitch } from './parts';
@@ -56,12 +56,21 @@ function thumbStyle(choice: Theme): Record<string, string> {
   return { background: bg, color: text, '--thumb-ink': text };
 }
 
-/** A small A, a track with the size's place on it, a large A; the size in px on the label's line. Both buttons stay put. */
+/** The sizes the stepper stops at, one dot each, from the smallest to the largest the book allows. */
+const SIZE_STOPS = [12, 14, 16, 18, 20, 22, 24, 28, 32] as const;
+
+/** The stop nearest a size, for a size kept from before the stops (17, say). */
+function nearestStop(size: number): number {
+  return SIZE_STOPS.reduce<number>((best, stop) => (Math.abs(stop - size) < Math.abs(best - size) ? stop : best), SIZE_STOPS[0]);
+}
+
+/** A small A, a row of dots with the chosen size's dot filled, a large A; the size in px on the label's line. Both buttons stay put. */
 function TextSizeChoice(): JSX.Element {
   const id = useId();
   const size = fontSize.value;
-  const { min, max } = FONT_SIZE;
-  const step = (by: number) => (fontSize.value = Math.min(max, Math.max(min, size + by)));
+  const larger = SIZE_STOPS.find((stop) => stop > size);
+  const smaller = [...SIZE_STOPS].reverse().find((stop) => stop < size);
+  const shown = nearestStop(size);
   return (
     <div class="try-field" role="group" aria-labelledby={id}>
       <p class="try-label-line">
@@ -71,13 +80,15 @@ function TextSizeChoice(): JSX.Element {
         <span class="try-value">{size} px</span>
       </p>
       <div class="size-stepper">
-        <button type="button" class="size-step size-smaller" aria-label="Smaller text" disabled={size <= min} onClick={() => step(-1)}>
+        <button type="button" class="size-step size-smaller" aria-label="Smaller text" disabled={smaller === undefined} onClick={() => smaller !== undefined && (fontSize.value = smaller)}>
           A
         </button>
-        <span class="size-track" aria-hidden="true">
-          <span class="size-dot" style={{ left: `${((size - min) / (max - min)) * 100}%` }} />
+        <span class="size-stops" aria-hidden="true">
+          {SIZE_STOPS.map((stop) => (
+            <i key={stop} class={stop === shown ? 'size-stop size-stop-on' : 'size-stop'} />
+          ))}
         </span>
-        <button type="button" class="size-step size-larger" aria-label="Larger text" disabled={size >= max} onClick={() => step(1)}>
+        <button type="button" class="size-step size-larger" aria-label="Larger text" disabled={larger === undefined} onClick={() => larger !== undefined && (fontSize.value = larger)}>
           A
         </button>
       </div>
@@ -112,16 +123,9 @@ function SpacingChoice(): JSX.Element {
   );
 }
 
-/** On or off as the reader sees it now; until they choose, it follows the screen (automatic), and says so. */
+/** On or off as the reader sees it now; until they choose, it follows the screen (on wide screens, off on phones). */
 function EvenEdge(): JSX.Element {
   const auto = justify.value === 'auto';
   const on = auto ? window.innerWidth >= WIDE_SCREEN_PX : justify.value === 'on';
-  return (
-    <BookSwitch
-      label="Even right edge"
-      hint={auto ? 'Lines end at the same place. Now automatic: on wide screens' : 'Lines end at the same place'}
-      checked={on}
-      onChange={(value) => (justify.value = value ? 'on' : 'off')}
-    />
-  );
+  return <BookSwitch label="Even right edge" hint="Lines end at the same place" checked={on} onChange={(value) => (justify.value = value ? 'on' : 'off')} />;
 }

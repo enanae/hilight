@@ -158,6 +158,12 @@ const LEARNING_ASKED_KEY = 'hilight-learning-asked';
 export const language = signal(readStored('hilight-lang') ?? guessLearningLanguage(browserLanguages()));
 
 /**
+ * The language a book is read as when it doesn't say its language and its
+ * script doesn't tell: the reader's choice under Fix, or (null) the language in use.
+ */
+export const defaultBookLanguage = signal<string | null>(readStored('hilight-default-lang'));
+
+/**
  * Whether the reader has told the start screen which language they are
  * learning, or opened a book, which tells it too. A reader of a version
  * before the question who has opened a book (a place is kept for it) is not asked.
@@ -212,6 +218,7 @@ const storedTheme = readStored(THEME_KEY);
 export const theme = signal<Theme>(isTheme(storedTheme) ? storedTheme : 'system');
 
 effect(() => void writeStored('hilight-lang', language.value));
+effect(() => void (defaultBookLanguage.value !== null && writeStored('hilight-default-lang', defaultBookLanguage.value)));
 effect(() => void writeStored('hilight-vertical', verticalText.value));
 effect(() => void writeStored('hilight-toolbar-bottom', toolbarBottom.value ? 'on' : 'off'));
 effect(() => void writeStored(THEME_KEY, theme.value));

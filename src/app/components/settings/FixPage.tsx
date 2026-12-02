@@ -11,7 +11,7 @@ import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName
 import { formatCount } from '../../format';
 import { canSuggestNames, suggestsNames } from '../../names';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
-import { LANGUAGES, language, verticalText } from '../../state';
+import { LANGUAGES, defaultBookLanguage, language, verticalText } from '../../state';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
 import { InkPill } from './InkPill';
@@ -54,17 +54,23 @@ function namesFound(book: Book, lang: string): ReadonlySet<string> {
 }
 
 function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
-  const languagePill = (name: string, question: string) => (
-    <InkPill name={name} question={question} options={LANGUAGE_OPTIONS} value={language.value} onChange={(code) => changeLanguage(code)} />
-  );
+  const fallback = defaultBookLanguage.value ?? language.value;
+  const chooseFallback = (code: string): void => {
+    defaultBookLanguage.value = code;
+    // With no book open, the language in use is the one books will be read as.
+    if (!hasBook) void changeLanguage(code);
+  };
   return (
     <div class="ink-sentence">
       <p class="ink-sentence-text">
-        {hasBook ? (
-          <>This book is in {languagePill('Book language', 'What language is this book in?')}. </>
-        ) : (
-          <>Books that don't say their language are read as {languagePill('Default book language', "Books that don't say their language are read as")}. </>
+        {hasBook && (
+          <>
+            This book is in{' '}
+            <InkPill name="Book language" question="What language is this book in?" options={LANGUAGE_OPTIONS} value={language.value} onChange={(code) => changeLanguage(code)} />.{' '}
+          </>
         )}
+        Books that don't say are read as{' '}
+        <InkPill name="Default book language" question="Books that don't say their language are read as" options={LANGUAGE_OPTIONS} value={fallback} onChange={chooseFallback} />.{' '}
         Look words up in <DictionaryPill />, and fetch them <FetchAheadPill /> before you read. Lay out Japanese and Chinese books{' '}
         <InkPill
           name="Layout of Japanese and Chinese books"

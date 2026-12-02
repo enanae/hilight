@@ -5,6 +5,8 @@ import { TapsTab } from '../src/app/components/settings/TapsTab';
 import { gestureScheme } from '../src/app/gesture-scheme';
 import { clickChangesLevel } from '../src/app/level-ring';
 import { requestSettingsPlace, takeSettingsPlace, turnedPage } from '../src/app/settings-book';
+import { chooseBookLanguage, defaultBookLanguage } from '../src/app/state';
+import { USE_RECORD_KEY, useRecordVersion } from '../src/app/use-record';
 
 afterEach(() => {
   cleanup();
@@ -130,7 +132,7 @@ describe('what the pages say after the simulated readers (S10)', () => {
     expect(page).toContain('Sends the dictionary the new words on the page you are reading, a few at a time');
     // jsdom has no Network Information API: it can't tell Wi-Fi apart.
     expect(page).toContain('so “on Wi-Fi” works like “always”');
-    expect(page).toContain('Sentences you translate are translated on this device too.');
+    expect(page).toContain('Sentences you translate are translated on this computer too.');
   });
 
   it("says on Study that trying a mark marks the word in the reader's book", () => {
@@ -138,5 +140,39 @@ describe('what the pages say after the simulated readers (S10)', () => {
     render(<SettingsBook />);
     const status = [...dialog().querySelectorAll('[role="status"]')].map((el) => el.textContent).join(' ');
     expect(status).toMatch(/Try it: mark .+\. This marks it in your book too\./);
+  });
+});
+
+describe('what the pages show, as the mockups draw them', () => {
+  afterEach(() => {
+    defaultBookLanguage.value = null;
+    localStorage.clear();
+  });
+
+  it('shows each level card with its own word of the sample sentence', () => {
+    requestSettingsPlace({ page: 'try', tab: 'marks' });
+    render(<SettingsBook />);
+    const words = [...dialog().querySelectorAll('.level-card-word')].map((el) => el.textContent);
+    expect(words.length).toBeGreaterThan(1);
+    expect(new Set(words).size).toBe(words.length);
+  });
+
+  it('asks on Fix what books that don’t say their language are read as, and opens such books in it', () => {
+    requestSettingsPlace({ page: 'fix' });
+    render(<SettingsBook />);
+    expect(dialog().textContent).toContain('Books that don\'t say are read as');
+    act(() => void (defaultBookLanguage.value = 'fr'));
+    expect(chooseBookLanguage({ remembered: null, tag: null, sample: '', current: defaultBookLanguage.value ?? 'es' })).toEqual({ language: 'fr', source: 'current' });
+  });
+
+  it('offers to save or delete the use record only once it holds counts', () => {
+    requestSettingsPlace({ page: 'data' });
+    render(<SettingsBook />);
+    expect(within(dialog()).queryByRole('button', { name: 'Delete the record' })).toBeNull();
+    act(() => {
+      localStorage.setItem(USE_RECORD_KEY, JSON.stringify({ on: true, days: { '2026-12-01': { book: 1 } } }));
+      useRecordVersion.value++;
+    });
+    expect(within(dialog()).getByRole('button', { name: 'Delete the record' })).toBeTruthy();
   });
 });
