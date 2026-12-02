@@ -1,0 +1,19 @@
+HiLight word-family files (files <language>.json.gz)
+
+The word families, short meanings, etymology lines, word parts and Hanja in these files are derived from
+English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through
+the Wiktextract export (https://kaikki.org, Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable
+Structured Data", LREC 2022), export of 2026-12.
+Licence: Creative Commons Attribution-ShareAlike 4.0 International
+(https://creativecommons.org/licenses/by-sa/4.0/).
+Changes: only single words were kept; for each word, the words built from it (read from the structured
+etymology and the lists of derived and related terms), the first meaning cut short, the first step of the
+etymology, the parts the word is built from, and for Korean the Hanja of each word and the reading and
+meaning of each character; the relatives were ranked by how often other entries point to them. Built by
+tools/build-families.mjs. These files are shared under the same licence, CC BY-SA 4.0.
+
+Norwegian (nb.json.gz) also holds the compounds of Bokmålsordboka, from its open data
+(https://ord.uib.no/bm/fil/article.json.gz), by Språkrådet and the University of Bergen
+(https://ordbokene.no/eng/about/open-data): for each compound, its first and last part were read from the
+article and the compound was added to the family of each part of at least three letters. The data is openly available for any
+use under the terms given there.

@@ -1,0 +1,180 @@
+/**
+ * Word families for the family tree in a word's entry (stories V5 and V6),
+ * from the files tools/build-families.mjs builds out of Wiktionary
+ * (public/families/<language>.json.gz). Two kinds:
+ *
+ * - roots (Spanish, Norwegian): the words built from one dictionary word ("hacer":
+ *   deshacer, rehacer, quehacer…), with the stem they share when the build
+ *   was sure of it, and how each is built ("des-" + "hacer");
+ * - syllables (Korean): the Sino-Korean words that share a syllable written
+ *   with one Hanja character (학 學: 학교, 대학, 학생…).
+ *
+ * A file is fetched the first time an entry in its language opens, and kept
+ * for the session (and by the browser's cache). A language without a file, or
+ * a word the file says nothing about, has no family: nothing is made up.
+ */
+import { gunzipText } from '../forms/download';
+
+/** What the file says about one word: its short meaning, its etymology's first step, its parts, its Hanja. */
+export interface WordFacts {
+  g?: string;
+  e?: string;
+  p?: string[];
+  h?: string;
+}
+
+export interface RootsData {
+  format: 1;
+  kind: 'roots';
+  words: Record<string, WordFacts>;
+  /** A root and the words built from it, most common first. */
+  families: Record<string, string[]>;
+  /** A word built from a root: that root. */
+  roots: Record<string, string>;
+  /** The part of a root its family shares, where the build was sure of it. */
+  stems: Record<string, string>;
+  /** Prefixes and suffixes, with a short meaning: "re-": "again". */
+  affixes: Record<string, string>;
+}
+
+export interface SyllablesData {
+  format: 1;
+  kind: 'syllables';
+  words: Record<string, WordFacts>;
+  /** A syllable with its Hanja ("학學") and the words that have it, most common first. */
+  syllables: Record<string, string[]>;
+  /** A Hanja character's reading and meaning: "學": ["학", "to learn, to study"]. */
+  hanja: Record<string, [string, string]>;
+}
+
+export type FamilyData = RootsData | SyllablesData;
+
+/** The languages that have a family file. */
+export const FAMILY_LANGUAGES: readonly string[] = ['es', 'ko', 'nb'];
+
+/** A word of a family, with what the file says about it. */
+export interface Relative extends WordFacts {
+  word: string;
+}
+
+/** A word's family, ready to draw: the word in the middle, its relatives around it. */
+export interface Family {
+  kind: 'roots' | 'syllables';
+  /** The word the tree is drawn around. */
+  centre: Relative;
+  /** Every other word of the family, in the file's order (most common first). */
+  relatives: Relative[];
+  /** The part the family shares, shown in bold where a word has it: a stem ("hac") or a syllable ("학"); null when unsure. */
+  shared: string | null;
+  /** What the shared part is: the root word and its etymology, or the Hanja with its reading and meaning. */
+  about: { root?: string; etymology?: string; hanja?: string; meaning?: string };
+  /** The family's key: a root word, or a syllable with its Hanja ("학學"). */
+  key: string;
+}
+
+/** The fetched files, by language: a promise, so that two entries opening at once fetch once. */
+const loaded = new Map<string, Promise<FamilyData | null>>();
+
+/** The folder of the family files, ending in "/". */
+function base(): string {
+  const root = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
+  return new URL(`${root}families/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
+}
+
+/** The language's family file, or null when it has none or it cannot be fetched (offline before it was ever fetched). */
+export function loadFamilies(language: string, fetchFile: (url: string) => Promise<Response> = (url) => fetch(url)): Promise<FamilyData | null> {
+  const code = language.split('-')[0]!.toLowerCase();
+  if (!FAMILY_LANGUAGES.includes(code)) return Promise.resolve(null);
+  let data = loaded.get(code);
+  if (!data) {
+    data = fetchFile(`${base()}${code}.json.gz`)
+      .then(async (response) => (response.ok ? (JSON.parse(await gunzipText(new Uint8Array(await response.arrayBuffer()))) as FamilyData) : null))
+      .catch(() => null);
+    // A failed fetch is tried again by the next entry.
+    void data.then((result) => result === null && loaded.delete(code));
+    loaded.set(code, data);
+  }
+  return data;
+}
+
+/** Forget the fetched files (tests). */
+export function forgetFamilies(): void {
+  loaded.clear();
+}
+
+/**
+ * The word's family, or null when it has none. For Korean, `syllable` picks
+ * which of the word's syllables the family shares ("생生"); the first one with
+ * a family when absent.
+ */
+export function familyOf(data: FamilyData, word: string, syllable?: string): Family | null {
+  return data.kind === 'roots' ? rootFamily(data, word) : syllableFamily(data, word, syllable);
+}
+
+function relative(data: FamilyData, word: string): Relative {
+  return { word, ...data.words[word] };
+}
+
+function rootFamily(data: RootsData, word: string): Family | null {
+  const root = data.families[word] ? word : data.roots[word];
+  if (!root) return null;
+  const members = [root, ...(data.families[root] ?? [])].filter((w) => w !== word);
+  if (members.length === 0) return null;
+  return {
+    kind: 'roots',
+    key: root,
+    centre: relative(data, word),
+    relatives: members.map((w) => relative(data, w)),
+    shared: data.stems[root] ?? null,
+    about: { root, etymology: data.words[root]?.e },
+  };
+}
+
+function syllableFamily(data: SyllablesData, word: string, syllable?: string): Family | null {
+  const keys = syllable ? [syllable] : syllablesOf(data, word);
+  for (const key of keys) {
+    const members = (data.syllables[key] ?? []).filter((w) => w !== word);
+    if (members.length === 0) continue;
+    const [sound = '', char = ''] = [...key];
+    const [, meaning] = data.hanja[char] ?? [];
+    return {
+      kind: 'syllables',
+      key,
+      centre: relative(data, word),
+      relatives: members.map((w) => relative(data, w)),
+      shared: sound,
+      about: { hanja: char, meaning },
+    };
+  }
+  return null;
+}
+
+/** The syllable keys of a Korean word ("학교" written 學校: "학學", "교校"), of those with a family. */
+export function syllablesOf(data: FamilyData, word: string): string[] {
+  if (data.kind !== 'syllables') return [];
+  const hanja = data.words[word]?.h;
+  if (!hanja) return [];
+  const sounds = [...word];
+  return [...hanja].map((char, i) => `${sounds[i] ?? ''}${char}`).filter((key) => data.syllables[key] !== undefined);
+}
+
+/** A Korean syllable key's reading, character and meaning: "학學" → { sound: "학", hanja: "學", meaning: "to learn, to study" }. */
+export function syllableFacts(data: FamilyData, key: string): { sound: string; hanja: string; meaning: string | undefined } {
+  const [sound = '', hanja = ''] = [...key];
+  return { sound, hanja, meaning: data.kind === 'syllables' ? data.hanja[hanja]?.[1] : undefined };
+}
+
+/** A prefix's or suffix's short meaning, when the file has it. */
+export function affixMeaning(data: FamilyData, affix: string): string | undefined {
+  return data.kind === 'roots' ? data.affixes[affix] : undefined;
+}
+
+/**
+ * The word cut where the shared part is, to set that part in bold: [before,
+ * shared, after], or null when the word does not hold it.
+ */
+export function splitShared(word: string, shared: string | null): [string, string, string] | null {
+  if (!shared) return null;
+  const at = word.indexOf(shared);
+  return at < 0 ? null : [word.slice(0, at), shared, word.slice(at + shared.length)];
+}
