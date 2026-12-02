@@ -45,18 +45,18 @@ const DRAG_ENDS: Tip = { event: 'ends', text: 'Drag a dot at either end to make 
 export const TIPS: Record<TipWay, readonly Tip[]> = {
   'tap-for-meaning': [
     { event: 'meaning', text: 'Tap a word to see what it means.', demo: 'tap', place: 'page' },
-    { event: 'level-menu', text: 'Hold a word, slide up to a level, and let go.', demo: 'hold-up', place: 'page' },
+    { event: 'level-menu', text: 'Hold a word, slide up to Learning or Known, and let go.', demo: 'hold-up', place: 'page' },
     { event: 'phrase', text: 'Hold a word and slide along the line to select a phrase.', demo: 'hold-along', place: 'page' },
     DRAG_ENDS,
   ],
   'tap-for-level': [
-    { event: 'level-tap', text: 'Tap a word to change its level.', demo: 'tap', place: 'page' },
+    { event: 'level-tap', text: 'Tap a word to mark it Learning. Tap again for Known.', demo: 'tap', place: 'page' },
     { event: 'meaning', text: 'Hold a word and let go to see what it means.', demo: 'hold', place: 'page' },
     { event: 'phrase', text: 'Slide along the line from a word to select a phrase.', demo: 'slide-along', place: 'page' },
     DRAG_ENDS,
   ],
   mouse: [
-    { event: 'level-tap', text: 'Click a word to change its level.', demo: 'click', place: 'page' },
+    { event: 'level-tap', text: 'Click a word to mark it Learning. Click again for Known.', demo: 'click', place: 'page' },
     { event: 'meaning', text: 'Right-click a word to see what it means.', demo: 'right-click', place: 'page' },
     { event: 'phrase', text: 'Drag across words to select a phrase.', demo: 'drag', place: 'page' },
     { event: 'word-by-word', text: 'Press Tab to go through unfamiliar words one by one.', demo: 'key', place: 'page' },

@@ -53,7 +53,7 @@ const GESTURE_OPTIONS: { value: GestureScheme; label: string }[] = [
 
 /** What each choice of touch gestures does, under the choice. */
 const GESTURE_HINTS: Partial<Record<GestureScheme, string>> = {
-  'hold-menu': 'Tap a word for its definition. Hold a word, then slide up to a level to mark it, or slide along the line to select a phrase.',
+  'hold-menu': 'Tap a word for its definition. Hold a word, then slide up to Learning or Known to mark it, or slide along the line to select a phrase.',
   ring: 'Tap a word to move it to the next level. Hold a word for its definition, or hold and slide to choose a level. Slide along the line to select a phrase.',
 };
 

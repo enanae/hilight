@@ -1248,8 +1248,9 @@ function statusOwner(word: string, entry: DictionaryEntry | null): ComponentChil
   if (offered.length > 1) {
     const current = offered.includes(owner) ? owner : offered[0];
     return (
-      <div class="hl-popup-owner" role="group" aria-label="Same level as">
-        <span>Same level as</span>
+      // Placeholder text, for the writer's review (fix story S11): "Same level as" was not understood.
+      <div class="hl-popup-owner" role="group" aria-label="Counts as" title="Which word this is a form of. It shares that word's level.">
+        <span>Counts as</span>
         {offered.map((form) => (
           <button
             key={form}

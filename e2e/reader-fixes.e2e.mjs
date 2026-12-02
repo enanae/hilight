@@ -498,7 +498,7 @@ export async function tipsTeachOneGestureAtATimeThenGoForGood(ctx) {
   await page.waitFor(() => window.__e2e.popup(), { message: 'the definition from a tap' });
   assert.equal(await tipOnPage(page), null, 'no tip while the definition is open');
   await closePopup(page);
-  await page.waitFor(() => /slide up to a level/.test(document.querySelector('.tip-line')?.textContent ?? ''), { message: 'the second tip' });
+  await page.waitFor(() => /slide up to Learning or Known/.test(document.querySelector('.tip-line')?.textContent ?? ''), { message: 'the second tip' });
   await shot(page, 'phone-06-tip-levels');
 
   await chooseFromLevels(page, 'vivía', 'Known');
