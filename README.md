@@ -169,6 +169,19 @@ Credits and licences:
 - [Bergamot translator](https://github.com/mozilla/translations) (Mozilla, University of Edinburgh, Charles University and others; built on [Marian](https://marian-nmt.github.io/)), Mozilla Public License 2.0. The engine is Mozilla's Firefox build (release v0.6.0), shipped unmodified in `public/translation-engine/` with its licence and a `NOTICE` naming the source revision.
 - [Firefox Translations models](https://github.com/mozilla/firefox-translations-models) (Mozilla), Mozilla Public License 2.0.
 
+## Sounds and vibration
+
+Settings → Sounds. Off by default: a reading app should not make a sound nobody asked for. When on, the moments a reader decides something have a quiet sound from a writing desk, and reading itself stays silent:
+
+- setting a word's or a phrase's level: a soft marker stroke, a short dab for Unknown up to the whole stroke for Known
+- saving a phrase: one long, slower stroke
+- practice: a pencil tick for a known answer, the pen touching the paper for a missed one
+- finishing a practice round: a page turning
+
+On an iPhone the sounds follow the ring/silent switch and do not stop music playing in another app. Vibration (on by default, on phones that have it) is kept for two moments: a held finger opening the menu of levels, and a finished practice round. iPhone Safari gives web pages one system tick (iOS 18 and later), so there every vibration is that tick.
+
+The sounds are four recordings, softened (low-passed at 800 Hz, faded in) and under 3 KB each, in `src/sound/clips/`. Credits (all CC0, from [Freesound](https://freesound.org/)): "Marker Circle" by TubbsMedia (sound 371330), "pencil_check_mark_2" by jakobhandersen (181056), "Putting a pencil on paper to write" by ani_music (632474), "Page Turn 01" by LilMati (397548).
+
 ## Offline use
 
 After the first visit, hilight opens without a network. A service worker keeps the app's own files (the page, its scripts and styles, about 1 MB) in the browser, and everything else you use is already stored on your device. Without a network you have:

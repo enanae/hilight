@@ -148,6 +148,13 @@ export function HelpModal() {
           ))}
           <li>Tables of word forms: see Settings, "Sources and licences"</li>
           <li>
+            Sounds: recordings from{' '}
+            <a href="https://freesound.org/" target="_blank" rel="noopener noreferrer">
+              Freesound
+            </a>{' '}
+            in the public domain (CC0), softened for HiLight: "Marker Circle" by TubbsMedia, "pencil_check_mark_2" by jakobhandersen, "Putting a pencil on paper to write" by ani_music, "Page Turn 01" by LilMati
+          </li>
+          <li>
             Book font: Literata by TypeTogether, under the{' '}
             <a href="https://openfontlicense.org/" target="_blank" rel="noopener noreferrer">
               SIL Open Font License
