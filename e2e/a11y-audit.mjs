@@ -953,19 +953,22 @@ async function main() {
         await openVia('Vocab', '.reader-toolbar', () => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'));
         await pause(page, 300);
         await survey('vocab-words', { scope: '#vocab-panel', opener: 'Vocab' });
-        await page.clickButton('Phrases', { within: '#vocab-panel' });
+        await page.choose('Show', 'phrases', { within: '#vocab-panel' });
         await pause(page, 300);
         await survey('vocab-phrases', { scope: '#vocab-panel', keys: false });
-        await page.clickButton('Words', { within: '#vocab-panel' });
+        await page.choose('Show', 'book', { within: '#vocab-panel' });
         await pause(page, 200);
-        const fresh = await page.evaluate(() => { const b = document.querySelector('#vocab-panel .vb-expand-btn'); if (!b) return null; b.scrollIntoView({ block: 'center' }); return window.__e2e.rect(b); });
+        const fresh = await page.evaluate(() => { const b = document.querySelector('#vocab-panel .vb-row-btn'); if (!b) return null; b.scrollIntoView({ block: 'center' }); return window.__e2e.rect(b); });
         if (fresh) {
           await pause(page, 150);
-          const f2 = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-expand-btn')));
+          const f2 = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
           await page.click(f2.x, f2.y);
-          await page.waitFor(() => document.querySelector('#vocab-panel .vb-word-detail:not(:has(.vb-detail-loading))'), { timeout: 30_000, message: 'detail' });
-          await survey('vocab-detail', { scope: '#vocab-panel', keys: false });
-          await page.click(f2.x, f2.y);
+          await page.waitFor(() => document.querySelector('#vocab-panel .vb-peek'), { timeout: 30_000, message: 'peek' });
+          await survey('vocab-peek', { scope: '#vocab-panel', keys: false });
+          await page.clickButton('Open entry', { within: '#vocab-panel' });
+          await page.waitFor(() => document.querySelector('#vocab-panel .vb-entry'), { timeout: 30_000, message: 'entry' });
+          await survey('vocab-entry', { scope: '#vocab-panel', keys: false });
+          await page.clickButton('Vocabulary', { within: '#vocab-panel', partial: true });
         }
         await page.clickButton('More', { within: '#vocab-panel' });
         await page.waitFor(() => document.querySelector('#vocab-menu.open'), { message: 'vocab menu' });

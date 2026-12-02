@@ -1,0 +1,96 @@
+/**
+ * Where a word occurs in a book, for the vocabulary panel's peek and entry:
+ * every sentence that holds it, in reading order, with the place in the book
+ * as a fraction (for the track of dots) and the place in its section (for
+ * "Read there"); and where the reader is in the book, as the same fraction.
+ */
+import { sentenceBounds, tokenize, wordKey } from '../text/tokenizer';
+import type { Book } from '../types';
+
+export interface Occurrence {
+  /** The section that holds the sentence. */
+  sectionIndex: number;
+  /** The word's key as printed there (the form met), see wordKey. */
+  word: string;
+  /** How many words with the same key come before it in its section: which of the section's word spans it is. */
+  nth: number;
+  /** The whole sentence, trimmed. */
+  sentence: string;
+  /** Where the sentence starts in the book's text, 0 (the start) to 1 (the end). */
+  at: number;
+}
+
+/** A word's sentences in a book, and where each section starts, as fractions of the book's text. */
+export interface BookOccurrences {
+  occurrences: Occurrence[];
+  /** Where each section starts, 0..1; one more entry than sections, the last being 1. */
+  sectionStarts: number[];
+}
+
+/** A sentence found before the book's length is known: its start in characters from the book's start. */
+type Found = Omit<Occurrence, 'at'> & { offset: number };
+
+/**
+ * Every sentence of the book with a word whose key matches, once per
+ * sentence (the first matching word in it), in reading order. Sections that
+ * fail to load count as empty. Stops early, with what it found, when aborted.
+ */
+export async function findOccurrences(book: Book, language: string, matches: (key: string) => boolean, signal?: AbortSignal): Promise<BookOccurrences> {
+  const found: Found[] = [];
+  const starts: number[] = [];
+  let bookOffset = 0;
+  for (let index = 0; index < book.sectionCount; index++) {
+    if (signal?.aborted) break;
+    starts.push(bookOffset);
+    const blocks = await book.textBlocks(index).catch(() => [] as string[]);
+    const seen = new Map<string, number>();
+    for (const block of blocks) {
+      found.push(...occurrencesInBlock(block, language, matches, seen).map((hit) => ({ ...hit, sectionIndex: index, offset: bookOffset + hit.offset })));
+      bookOffset += block.length;
+    }
+  }
+  const length = Math.max(bookOffset, 1);
+  return {
+    occurrences: found.map(({ offset, ...hit }) => ({ ...hit, at: Math.min(offset / length, 1) })),
+    sectionStarts: [...starts.map((start) => start / length), 1],
+  };
+}
+
+/**
+ * The matching sentences of one block of text. `seen` counts the words of
+ * each key met so far in the section, and is updated with this block's.
+ */
+function occurrencesInBlock(
+  block: string,
+  language: string,
+  matches: (key: string) => boolean,
+  seen: Map<string, number>,
+): { word: string; nth: number; sentence: string; offset: number }[] {
+  const sentences = sentenceBounds(block, language);
+  const hits: { word: string; nth: number; sentence: string; offset: number }[] = [];
+  let lastSentence = -1;
+  let position = 0;
+  for (const token of tokenize(block, language)) {
+    const start = position;
+    position += token.text.length;
+    if (!token.isWord) continue;
+    const key = wordKey(token, language);
+    const nth = seen.get(key) ?? 0;
+    seen.set(key, nth + 1);
+    if (!matches(key)) continue;
+    const sentenceIndex = sentences.findIndex((bound) => start >= bound.start && start < bound.end);
+    if (sentenceIndex === lastSentence) continue;
+    lastSentence = sentenceIndex;
+    const bound = sentences[sentenceIndex] ?? { start: 0, end: block.length };
+    hits.push({ word: key, nth, sentence: block.slice(bound.start, bound.end).trim(), offset: bound.start });
+  }
+  return hits;
+}
+
+/** Where a place in a section is in the whole book, 0..1, from the section starts findOccurrences gave. */
+export function placeInBook(sectionStarts: readonly number[], sectionIndex: number, fraction: number): number {
+  const start = sectionStarts[sectionIndex];
+  if (start === undefined) return 0;
+  const end = sectionStarts[sectionIndex + 1] ?? 1;
+  return start + Math.min(Math.max(fraction, 0), 1) * (end - start);
+}

@@ -173,16 +173,18 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
   await type(page, 'sik');
   const rows = await page.waitFor(
     () => {
-      const list = [...document.querySelectorAll('#vocab-panel .vb-word-row')];
-      return list.length > 0 ? list.map((r) => ({ text: r.querySelector('.vb-word-text')?.textContent, note: r.querySelector('.vb-note-mark') !== null })) : null;
+      const list = [...document.querySelectorAll('#vocab-panel .vb-row')];
+      return list.length > 0 ? list.map((r) => ({ text: r.querySelector('.vb-row-word')?.textContent, note: r.querySelector('.vb-note-mark') !== null })) : null;
     },
     { message: 'the word found by its note' },
   );
-  // The panel lists the book's words: both forms show the note of their dictionary form.
-  assert.deepEqual(rows.sort((a, b) => a.text.localeCompare(b.text)), [{ text: 'mostraba', note: true }, { text: 'mostraban', note: true }], 'the search finds the word by its note');
-  const expand = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-expand-btn')));
-  await page.click(expand.x, expand.y);
-  await page.waitFor((t) => document.querySelector('#vocab-panel .vb-detail-note')?.textContent.includes(t), { message: 'the note in the word\'s detail' }, text);
+  // The panel lists the book's words by dictionary form: each row found wears the note's mark.
+  assert.ok(rows.length > 0 && rows.every((r) => r.note), `the search finds the word by its note (${JSON.stringify(rows)})`);
+  // A tap on the row opens its peek, and Open entry the word's entry, which shows the note.
+  const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
+  await page.click(row.x, row.y);
+  await page.clickButton('Open entry', { within: '#vocab-panel' });
+  await page.waitFor((t) => document.querySelector('#vocab-panel .vb-entry-note')?.textContent.includes(t), { message: 'the note in the word\'s entry' }, text);
   await shot(page, 'panel-word-note');
 }
 
@@ -241,7 +243,7 @@ export async function noteOnASavedPhrase(ctx) {
   await page.waitForBook();
   await page.clickButton('Vocab', { within: '.reader-toolbar' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  await page.clickButton('Phrases');
+  await page.choose('Show', 'phrases', { within: '#vocab-panel' });
   const search = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-search')));
   await page.click(search.x, search.y);
   await type(page, 'she lived');

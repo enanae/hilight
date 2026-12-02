@@ -19,6 +19,11 @@ export interface OpenRing {
   hover: number | null;
   /** How many cells: the number of levels when it opened. */
   count: number;
+  /**
+   * Set once the finger lifted without choosing, for a strip opened from a word in a panel (PanelWord.tsx): the strip
+   * stays open, its cells take taps, and a tap gives the cell's index here. Absent while a finger holds the strip.
+   */
+  pick?: (index: number) => void;
 }
 
 /** The menu on screen, or null. */
@@ -46,6 +51,12 @@ export function closeRing(at: { x: number; y: number } | null): number | null {
   levelRing.value = null;
   if (!ring || !at) return null;
   return cellAt(ring.layout, ring.count, at.x, at.y);
+}
+
+/** Keep the strip open after the finger lifted without choosing: its cells then take taps, each calling `pick`. */
+export function pinRing(pick: (index: number) => void): void {
+  const ring = levelRing.value;
+  if (ring) levelRing.value = { ...ring, hover: null, pick };
 }
 
 /** Where the reader's choice "a tap changes the word's level" is kept: 'off' when turned off. */

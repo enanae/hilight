@@ -1,152 +1,82 @@
-/** The grouped word list of the vocabulary panel: flat rows for single words, collapsible groups for the rest. */
+/**
+ * The vocabulary panel's list (story V1): one row per word, by its dictionary
+ * form where known. A row shows the word in the book's typeface wearing its
+ * level's mark, a short meaning when this device has one, and the forms met.
+ * A tap on the row opens its peek in place (story V2), and another row's
+ * closes it. Every marked word in it answers as in the book (PanelWord).
+ */
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
-import { displayLevel, readerLevels } from '../../../levels/config';
-import { KNOWN, type Level, type WordLevel } from '../../../types';
+import type { Level } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
 import { formatCount } from '../../format';
-import { levels } from '../../state';
 import { Icon } from '../Icon';
-import { LevelMark, levelWord } from '../LevelMark';
+import { useCachedGloss } from './meaning';
+import { PanelWord } from './PanelWord';
 
-/**
- * A status as its name wearing the words' mark (style.css, .level-mark): a line, a tint, coloured text, nothing.
- * `all`: "All learning", for a group's buttons. `quiet`: the name alone in muted text, for a row whose word already
- * wears the mark.
- */
-function Badge({ level, all = false, quiet = false }: { level: Level; all?: boolean; quiet?: boolean }): JSX.Element {
-  const name = levelWord(levels.value, level);
-  if (quiet) return <span class="vb-badge vb-badge-quiet">{name}</span>;
-  return (
-    <span class="vb-badge" data-level={level}>
-      {all && 'All '}
-      <LevelMark level={level}>{name}</LevelMark>
-    </span>
-  );
-}
+/** How many forms a row shows before "and N more". */
+const ROW_FORMS = 4;
 
 interface Props {
   groups: WordGroup[];
-  /** The words' language, so that each is set in the book's typeface for it. */
-  language?: string;
-  /** Each word's occurrences in the book, shown next to its badge; null hides them. */
-  counts: ReadonlyMap<string, number> | null;
-  /** The word whose detail is open, if any. */
-  expanded: string | null;
-  onExpand: (word: string) => void;
-  onCycle: (entry: WordLevel) => void;
-  onMark: (group: WordGroup, level: Level) => void;
-  /** The detail shown under the expanded word. */
-  detail: (word: string) => JSX.Element;
-  /** Whether the word has a note (marked with a small icon); none when absent. */
-  hasNote?: (word: string) => boolean;
+  language: string;
+  /** Each row's level: its dictionary form's. */
+  levelOf: (group: WordGroup) => Level;
+  /** The row whose peek is open, by its key. */
+  open: string | null;
+  onToggle: (key: string) => void;
+  /** The peek shown under the open row. */
+  peek: (group: WordGroup) => JSX.Element;
+  hasNote: (word: string) => boolean;
 }
 
-/** A list (ul) so that a screen reader says how many items it has; a group is an item holding a list of its words. */
+/** A list (ul) so that a screen reader says how many words it holds. */
 export function WordList({ groups, ...rowProps }: Props): JSX.Element {
   return (
     <ul class="vb-list">
-      {groups.map((group) =>
-        group.words.length === 1 && group.words[0] ? (
-          <WordRow key={group.key} entry={group.words[0]} flat {...rowProps} />
-        ) : (
-          <GroupView key={group.key} group={group} {...rowProps} />
-        ),
-      )}
+      {groups.map((group) => (
+        <WordRow key={group.key} group={group} {...rowProps} />
+      ))}
     </ul>
   );
 }
 
-function GroupView({ group, onMark, ...rowProps }: Omit<Props, 'groups'> & { group: WordGroup }): JSX.Element {
-  const [collapsed, setCollapsed] = useState(false);
-  // The first of the reader's own levels (Learning, by default) and known; with no level between, known alone.
-  const config = levels.value;
-  const marks = [readerLevels(config)[0]?.id, KNOWN].filter((id): id is Level => id !== undefined);
-  return (
-    <li class={'vb-group' + (collapsed ? ' collapsed' : '')}>
-      <div class="vb-group-header">
-        <button
-          type="button"
-          class="vb-group-toggle"
-          aria-expanded={!collapsed}
-          onClick={() => setCollapsed(!collapsed)}
-        >
-          <Icon name="chevron-down" size={16} class="vb-group-chevron" />
-          <span class="vb-group-stem" lang={rowProps.language}>
-            {group.key}
-          </span>
-          <span class="vb-group-count">{formatCount(group.words.length)}</span>
-          {group.count !== undefined && <span class="vb-occurrences">×{formatCount(group.count)}</span>}
-        </button>
-        <span class="vb-group-actions">
-          {marks.map((level) => (
-            <button
-              key={level}
-              type="button"
-              class="vb-group-mark"
-              title={`Mark all words in this group as ${levelWord(config, level)}`}
-              aria-label={`Mark the ${group.key} group as ${levelWord(config, level)}`}
-              onClick={() => onMark(group, level)}
-            >
-              <Badge level={level} all />
-            </button>
-          ))}
-        </span>
-      </div>
-      {!collapsed && (
-        <ul class="vb-group-body">
-          {group.words.map((entry) => (
-            <WordRow key={entry.word} entry={entry} {...rowProps} />
-          ))}
-        </ul>
-      )}
-    </li>
-  );
-}
-
-type RowProps = Omit<Props, 'groups' | 'onMark'> & { entry: WordLevel; flat?: boolean };
-
-function WordRow({ entry, flat, language, counts, expanded, onExpand, onCycle, detail, hasNote }: RowProps): JSX.Element {
-  const open = expanded === entry.word;
-  const count = counts?.get(entry.word);
-  const name = levelWord(levels.value, entry.level);
+function WordRow({ group, language, levelOf, open, onToggle, peek, hasNote }: Omit<Props, 'groups'> & { group: WordGroup }): JSX.Element {
+  const isOpen = open === group.key;
+  const gloss = useCachedGloss(language, group.key);
+  const forms = group.words.filter((w) => w.word !== group.key || group.words.length > 1);
+  const shown = forms.slice(0, ROW_FORMS);
+  const others = group.words.map((w) => w.word).filter((w) => w !== group.key);
   return (
     // data-word: the panel looks up the dictionary form of the rows on screen (VocabPanel.tsx).
-    <li class="vb-item" data-word={entry.word}>
-      <div class={'vb-word-row' + (flat ? ' vb-flat-row' : '')}>
-        <button
-          type="button"
-          class="vb-expand-btn"
-          title="Show definition and examples from this book"
-          aria-expanded={open}
-          onClick={() => onExpand(entry.word)}
-        >
-          <span class="vb-chevron" aria-hidden="true">
-            <Icon name={open ? 'chevron-down' : 'chevron-right'} size={16} />
-          </span>
-          {/* The word wears its status's mark, as on the page. */}
-          <LevelMark level={entry.level} class="vb-word-text" lang={language}>
-            {entry.word}
-          </LevelMark>
-          {hasNote?.(entry.word) && (
+    <li class={'vb-row' + (isOpen ? ' open' : '')} data-word={group.words[0]?.word ?? group.key}>
+      <button type="button" class="vb-row-btn" aria-expanded={isOpen} onClick={() => onToggle(group.key)}>
+        <span class="vb-row-line">
+          <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onToggle(group.key)}>
+            {group.key}
+          </PanelWord>
+          {hasNote(group.key) && (
             <span class="vb-note-mark" title="Has a note">
               <Icon name="note" size={16} />
               <span class="visually-hidden">Has a note</span>
             </span>
           )}
-          {count !== undefined && <span class="vb-occurrences">×{formatCount(count)}</span>}
-        </button>
-        <button
-          type="button"
-          class="vb-cycle-btn"
-          title={`Level: ${name}. Tap to change.`}
-          aria-label={`Level of ${entry.word}: ${name}. Change`}
-          onClick={() => onCycle(entry)}
-        >
-          <Badge level={displayLevel(levels.value, entry.level)} quiet />
-        </button>
-      </div>
-      {open && detail(entry.word)}
+          <span class="vb-row-gloss">{gloss}</span>
+        </span>
+        {!isOpen && shown.length > 0 && (
+          <span class="vb-row-forms" lang={language}>
+            {shown.map((form, i) => (
+              <span key={form.word}>
+                {i > 0 && ', '}
+                <PanelWord word={form.word} level={form.level}>
+                  {form.word}
+                </PanelWord>
+              </span>
+            ))}
+            {forms.length > shown.length && <span class="vb-quiet">, and {formatCount(forms.length - shown.length)} more</span>}
+          </span>
+        )}
+      </button>
+      {isOpen && peek(group)}
     </li>
   );
 }

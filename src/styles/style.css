@@ -4225,3 +4225,14 @@ kbd,
     white-space: normal;
   }
 }
+
+/* A strip a panel's word left open after the finger lifted (LevelRing.tsx): its cells are buttons that take taps. */
+.level-ring-pinned {
+  pointer-events: auto;
+}
+.level-ring-pinned button.level-ring-label {
+  border: 0;
+  border-radius: 0;
+  font-family: inherit;
+  cursor: pointer;
+}

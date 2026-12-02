@@ -18,7 +18,7 @@ vi.mock('../src/dictionary/lookup', () => ({
 
 vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
-  return { reader: { book: signal(null), rtl: signal(false) }, markChapterKnown: vi.fn() };
+  return { reader: { book: signal(null), rtl: signal(false), position: () => null, revealWord: vi.fn() }, markChapterKnown: vi.fn() };
 });
 
 const bookSignal = reader.book as ReadonlySignal<Book | null> as Signal<Book | null>;
@@ -39,20 +39,41 @@ async function saveWords(entries: WordLevel[]): Promise<void> {
   await vocabulary.set('es', entries);
 }
 
-/** The button that opens a listed word. */
+/** A listed word: the headword of its row, wearing its level's mark. */
+function rowWord(word: string): HTMLElement {
+  return screen.getByText(word, { selector: '.vb-row-word' });
+}
+
+/** The button of a listed word's row, which opens its peek. */
 function row(word: string): HTMLElement {
-  const text = screen.getByText(word, { selector: '.vb-word-text' });
-  return text.closest('button') as HTMLElement;
+  return rowWord(word).closest('button') as HTMLElement;
 }
 
-/** The status badge button of a listed word. */
-function statusButton(word: string): HTMLElement {
-  return screen.getByRole('button', { name: new RegExp(`^Level of ${word}: `) });
+/** A click with a mouse, which moves a marked word to its next level as in the book (a finger's tap is the row's). */
+function clickWithMouse(element: HTMLElement): void {
+  fireEvent.pointerDown(element, { pointerType: 'mouse', button: 0, pointerId: 1 });
+  fireEvent.pointerUp(element, { pointerType: 'mouse', button: 0, pointerId: 1 });
+  fireEvent.click(element, { detail: 1 });
 }
 
-/** A status filter by its name; the others also show a count after it. */
+/** A key of the band under the list, which is the level filter: "12 learning". */
 function filterButton(name: string): HTMLElement {
-  return screen.getByRole('button', { name: new RegExp(`^${name}( [0-9,]+)?$`) });
+  return screen.getByRole('button', { name: new RegExp(`^([0-9,]+ )?${name}$`, 'i') });
+}
+
+/** Whether no level is listed alone. */
+function allLevelsListed(): boolean {
+  return Array.from(document.querySelectorAll('.vb-band-key')).every((key) => key.getAttribute('aria-pressed') === 'false');
+}
+
+/** Wait for the book's scan, which the band's "N% of this book's words you know" shows. */
+async function scanned(): Promise<void> {
+  await waitFor(() => expect(document.querySelector('.vb-band-line')).toBeTruthy());
+}
+
+/** The list's "Show" choice: words in this book, all my words, or my phrases. */
+function scope(): HTMLSelectElement {
+  return screen.getByRole('combobox', { name: 'Show' }) as HTMLSelectElement;
 }
 
 /** The header's More menu, opened. */
@@ -68,7 +89,7 @@ function forgetAll(): void {
 }
 
 function listedWords(): string[] {
-  return Array.from(document.querySelectorAll('.vb-word-text'), (el) => el.textContent ?? '');
+  return Array.from(document.querySelectorAll('.vb-row-word'), (el) => el.textContent ?? '');
 }
 
 /** Render the panel and open it, running the effects of opening. */
@@ -104,12 +125,10 @@ describe('VocabPanel with saved words', () => {
     panel.value = 'vocab';
     await waitFor(() => expect(listedWords()).toEqual(['casa', 'perro']));
     expect(document.getElementById('vocab-panel')?.classList.contains('open')).toBe(true);
-    // Without a book there is no "In this book" row and no Mark known button.
-    expect(screen.queryByRole('checkbox', { name: 'In this book' })).toBeNull();
-    expect(document.querySelector('.vocab-mark-page-btn')).toBeNull();
-    expect(screen.getByText('Showing 2 words')).toBeTruthy();
+    // Without a book there is no "Words in this book" to choose, no band of the book, and no order.
+    expect(Array.from(scope().options, (option) => option.value)).toEqual(['saved', 'phrases']);
+    expect(document.querySelector('.vb-band-line')).toBeNull();
     expect(screen.queryByRole('combobox', { name: 'Order' })).toBeNull();
-    expect(document.querySelector('.vb-occurrences')).toBeNull();
   });
 
   it('filters by level', async () => {
@@ -128,18 +147,19 @@ describe('VocabPanel with saved words', () => {
     await waitFor(() => expect(screen.getByText(/No words matching “xyz”/)).toBeTruthy());
   });
 
-  it('cycles the level when the status badge is clicked', async () => {
+  it('moves a word to its next level when its word is clicked with a mouse, as in the book', async () => {
     await openPanel();
     await waitFor(() => row('perro'));
-    expect(statusButton('casa').getAttribute('aria-label')).toBe('Level of casa: learning. Change');
-    fireEvent.click(statusButton('casa'));
+    expect(rowWord('casa').dataset.level).toBe('1');
+    clickWithMouse(rowWord('casa'));
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(2));
-    await waitFor(() => expect(statusButton('casa').querySelector('.vb-badge')?.textContent).toBe('known'));
-    expect(statusButton('casa').getAttribute('aria-label')).toBe('Level of casa: known. Change');
-    fireEvent.click(statusButton('perro'));
+    await waitFor(() => expect(rowWord('casa').dataset.level).toBe('2'));
+    // The click is the word's: the row's peek stays closed.
+    expect(row('casa').getAttribute('aria-expanded')).toBe('false');
+    clickWithMouse(rowWord('perro'));
     await waitFor(() => expect(vocabulary.level('es', 'perro')).toBe(0));
     // No longer saved, but listed as unknown until the list is rebuilt.
-    await waitFor(() => expect(statusButton('perro').querySelector('.vb-badge')?.textContent).toBe('unknown'));
+    await waitFor(() => expect(rowWord('perro').dataset.level).toBe('0'));
     expect(listedWords()).toEqual(['casa', 'perro']);
     await act(() => {
       panel.value = null;
@@ -154,11 +174,11 @@ describe('VocabPanel with saved words', () => {
     await openPanel();
     fireEvent.click(filterButton('Learning'));
     await waitFor(() => expect(listedWords()).toEqual(['casa']));
-    fireEvent.click(statusButton('casa'));
-    await waitFor(() => expect(statusButton('casa').querySelector('.vb-badge')?.textContent).toBe('known'));
+    clickWithMouse(rowWord('casa'));
+    await waitFor(() => expect(rowWord('casa').dataset.level).toBe('2'));
     expect(listedWords()).toEqual(['casa']);
     // It can be changed again from there.
-    fireEvent.click(statusButton('casa'));
+    clickWithMouse(rowWord('casa'));
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(0));
     fireEvent.click(filterButton('Known'));
     await waitFor(() => expect(listedWords()).toEqual(['perro']));
@@ -177,7 +197,7 @@ describe('VocabPanel with saved words', () => {
     await act(() => {
       language.value = 'es';
     });
-    expect(filterButton('All').getAttribute('aria-pressed')).toBe('true');
+    expect(allLevelsListed()).toBe(true);
     expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('');
     expect(listedWords()).toEqual(['casa', 'perro']);
   });
@@ -192,17 +212,17 @@ describe('VocabPanel with saved words', () => {
     expect(vocabulary.level('es', 'perro')).toBe(2);
   });
 
-  it('opens and closes a row when its word is clicked, without changing the level', async () => {
+  it('opens and closes a row\'s peek when the row is tapped, without changing the level', async () => {
     await openPanel();
     await waitFor(() => row('casa'));
     expect(row('casa').getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(row('casa'));
     await waitFor(() => expect(row('casa').getAttribute('aria-expanded')).toBe('true'));
-    expect(document.querySelector('.vb-word-detail')).toBeTruthy();
+    expect(document.querySelector('.vb-peek')).toBeTruthy();
     expect(vocabulary.level('es', 'casa')).toBe(1);
     fireEvent.click(row('casa'));
     await waitFor(() => expect(row('casa').getAttribute('aria-expanded')).toBe('false'));
-    expect(document.querySelector('.vb-word-detail')).toBeNull();
+    expect(document.querySelector('.vb-peek')).toBeNull();
   });
 
   it('forgets all words, with undo', async () => {
@@ -316,18 +336,21 @@ describe('VocabPanel with a book open', () => {
 
   it('lists every word of the book with its level', async () => {
     await openPanel();
-    await waitFor(() => expect(screen.getByText('11 unique words')).toBeTruthy());
-    expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(true);
+    await scanned();
+    expect(scope().value).toBe('book');
+    // One row per dictionary word: "casas" is listed under "casa".
+    await waitFor(() => expect(listedWords()).toHaveLength(10));
+    expect(listedWords()).not.toContain('casas');
     expect(listedWords()).toContain('grande');
     expect(listedWords()).not.toContain('lejos');
-    expect(statusButton('grande').querySelector('.vb-badge')?.textContent).toBe('unknown');
+    expect(rowWord('grande').dataset.level).toBe('0');
     fireEvent.click(filterButton('Unknown'));
     await waitFor(() => expect(listedWords()).not.toContain('casa'));
   });
 
   it('scans the book again when the word splitting changes', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique words'));
+    await waitFor(() => expect(row('casa').querySelector('.vb-row-forms')?.textContent).toContain('casas'));
     // An analyser that gives "casas" the dictionary form "casa".
     setAnalyser('es', {
       tokenize: (text) =>
@@ -338,29 +361,26 @@ describe('VocabPanel with a book open', () => {
     });
     try {
       act(() => void (wordSplitting.value = { count: wordSplitting.value.count + 1, language: 'es' }));
-      await waitFor(() => screen.getByText('10 unique words'));
-      expect(listedWords()).not.toContain('casas');
-      expect(row('casa').querySelector('.vb-occurrences')?.textContent).toBe('×2');
+      // The book is read again: "casas" is now counted as "casa" itself, so the row has no other form.
+      await waitFor(() => expect(row('casa').querySelector('.vb-row-forms')).toBeNull());
     } finally {
       setAnalyser('es', null);
     }
   });
 
-  it('lists the most frequent word first with its count, and switches to A to Z', async () => {
+  it('lists the most frequent word first, and switches to A to Z', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique words'));
+    await waitFor(() => expect(listedWords()).toHaveLength(10));
     expect(listedWords().slice(0, 2)).toEqual(['la', 'casa']);
-    expect(row('la').querySelector('.vb-occurrences')?.textContent).toBe('×4');
     const order = screen.getByRole('combobox', { name: 'Order' }) as HTMLSelectElement;
     expect(order.value).toBe('frequency');
     fireEvent.change(order, { target: { value: 'alphabetical' } });
-    await waitFor(() => expect(listedWords().slice(0, 3)).toEqual(['casa', 'casas', 'come']));
-    expect(row('la').querySelector('.vb-occurrences')?.textContent).toBe('×4');
+    await waitFor(() => expect(listedWords().slice(0, 3)).toEqual(['casa', 'come', 'el']));
   });
 
   it('keeps the chosen order after closing and reopening', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique words'));
+    await scanned();
     fireEvent.change(screen.getByRole('combobox', { name: 'Order' }), { target: { value: 'alphabetical' } });
     await act(() => {
       panel.value = null;
@@ -372,18 +392,18 @@ describe('VocabPanel with a book open', () => {
     expect(listedWords()[0]).toBe('casa');
   });
 
-  it('shows the saved words again when "In this book" is unchecked', async () => {
+  it('shows the saved words again when "All my words" is chosen', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique words'));
-    fireEvent.click(screen.getByRole('checkbox'));
+    await scanned();
+    fireEvent.change(scope(), { target: { value: 'saved' } });
     await waitFor(() => expect(listedWords()).toEqual(['casa', 'lejos']));
     expect(screen.queryByRole('combobox', { name: 'Order' })).toBeNull();
-    expect(document.querySelector('.vb-occurrences')).toBeNull();
+    expect(document.querySelector('.vb-band-line')).toBeNull();
   });
 
   it('forgets the saved words of the book', async () => {
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique words'));
+    await scanned();
     fireEvent.click(screen.getByText('Forget in book'));
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(0));
     expect(vocabulary.level('es', 'lejos')).toBe(2);
@@ -392,7 +412,7 @@ describe('VocabPanel with a book open', () => {
   it('undoes "Forget in book" except for a word changed since', async () => {
     await saveWords([{ word: 'perro', level: 2 }]);
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique words'));
+    await scanned();
     fireEvent.click(screen.getByText('Forget in book'));
     await waitFor(() => expect(vocabulary.level('es', 'perro')).toBe(0));
     await vocabulary.set('es', [{ word: 'casa', level: 2 }]);
@@ -405,10 +425,11 @@ describe('VocabPanel with a book open', () => {
     // casas is a form of casa, so it shows casa's level and is listed with it (F1.2).
     forms.learn('es', 'casas', 'casa');
     await openPanel();
-    await waitFor(() => screen.getByText('11 unique words'));
+    await scanned();
     fireEvent.click(filterButton('Learning'));
-    await waitFor(() => expect(listedWords()).toEqual(['casa', 'casas']));
-    // Two forms of one word: counted once.
+    await waitFor(() => expect(listedWords()).toEqual(['casa']));
+    // Two forms of one word: one row, counted once.
+    expect(row('casa').querySelector('.vb-row-forms')?.textContent).toContain('casas');
     expect(filterButton('Learning').textContent?.replace(/\D/g, '')).toBe('1');
     await act(() => {
       panel.value = null;
@@ -418,10 +439,10 @@ describe('VocabPanel with a book open', () => {
       panel.value = 'vocab';
     });
     await waitFor(() => expect(listedWords()).toEqual(['duerme', 'el', 'gato']));
-    expect(filterButton('All').getAttribute('aria-pressed')).toBe('true');
+    expect(allLevelsListed()).toBe(true);
   });
 
-  it('shows the definition and examples of an expanded word, and re-fetches it', async () => {
+  it('shows a sentence of a word in its peek, and its meaning in its entry, which looks it up again on request', async () => {
     vi.mocked(lookupWord).mockResolvedValue({
       ok: true,
       entry: {
@@ -433,15 +454,19 @@ describe('VocabPanel with a book open', () => {
       },
     });
     await openPanel();
-    await waitFor(() => row('casas'));
-    fireEvent.click(row('casas'));
-    await waitFor(() => expect(screen.getByText('plural of casa')).toBeTruthy());
-    expect(screen.getByText('house')).toBeTruthy();
-    const bold = await screen.findByText('casas', { selector: 'strong' });
-    expect(bold.closest('.vb-sentence')?.textContent).toBe('“Las casas son rojas.”');
-    expect(lookupWord).toHaveBeenLastCalledWith('es', 'casas', { fresh: false, signal: expect.any(AbortSignal) });
-    fireEvent.click(screen.getByText(/Re-fetch/));
-    await waitFor(() => expect(lookupWord).toHaveBeenLastCalledWith('es', 'casas', { fresh: true, signal: expect.any(AbortSignal) }));
+    await waitFor(() => row('casa'));
+    fireEvent.click(row('casa'));
+    const met = await screen.findByText('casa', { selector: '.vb-peek-sentence .vb-met' });
+    expect(met.closest('.vb-peek-sentence')?.textContent).toBe('La casa es grande.');
+    // The next sentence holds the other form.
+    fireEvent.click(screen.getByRole('button', { name: 'Next sentence' }));
+    await screen.findByText('casas', { selector: '.vb-peek-sentence .vb-met' });
+    fireEvent.click(screen.getByRole('button', { name: 'Open entry' }));
+    // An inflected form shows its dictionary form's meaning.
+    await waitFor(() => expect(document.querySelector('.vb-entry-meaning')?.textContent).toContain('house · noun'));
+    expect(lookupWord).toHaveBeenLastCalledWith('es', 'casa', { fresh: false, signal: expect.any(AbortSignal) });
+    fireEvent.click(screen.getByText('Look up again'));
+    await waitFor(() => expect(lookupWord).toHaveBeenLastCalledWith('es', 'casa', { fresh: true, signal: expect.any(AbortSignal) }));
   });
 });
 
@@ -472,7 +497,7 @@ describe('VocabPanel with names', () => {
   it('leaves names out of the words of the book and their number', async () => {
     bookSignal.value = fakeBook;
     await openPanel();
-    await waitFor(() => screen.getByText('10 unique words'));
+    await waitFor(() => expect(listedWords()).toHaveLength(9));
     expect(listedWords()).not.toContain('perro');
     expect(listedWords()).toContain('come');
   });
@@ -507,13 +532,13 @@ describe('the status filters and Forget all', () => {
   it('name each status with the number of words listed with it', async () => {
     await openPanel();
     await waitFor(() => expect(listedWords()).toHaveLength(3));
-    expect(filterButton('All').textContent).toBe('All');
-    expect(filterButton('Unknown').textContent).toBe('Unknown 0');
-    expect(filterButton('Learning').textContent).toBe('Learning 1');
-    expect(filterButton('Known').textContent).toBe('Known 2');
+    // The number first, as in "109 known" (design rule 4).
+    expect(filterButton('Unknown').textContent).toBe('0 unknown');
+    expect(filterButton('Learning').textContent).toBe('1 learning');
+    expect(filterButton('Known').textContent).toBe('2 known');
     // The counts follow the search.
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'per' } });
-    await waitFor(() => expect(filterButton('Known').textContent).toBe('Known 1'));
+    await waitFor(() => expect(filterButton('Known').textContent).toBe('1 known'));
   });
 
   it('asks before forgetting all words, and Cancel forgets nothing', async () => {
@@ -571,7 +596,7 @@ describe('the word list of a right-to-left book', () => {
     expect(document.querySelector('.vocab-list')?.getAttribute('dir')).toBe('rtl');
     // The filters and buttons, the interface's own, keep their direction.
     expect(document.querySelector('.vocab-filters')?.closest('[dir]')).toBeNull();
-    expect(document.querySelector('.vb-word-text')?.getAttribute('lang')).toBe('es');
+    expect(document.querySelector('.vb-row-word')?.getAttribute('lang')).toBe('es');
   });
 });
 
@@ -585,7 +610,7 @@ describe('the More menu of the vocabulary panel', () => {
     expect(more.getAttribute('aria-controls')).toBe('vocab-menu');
     expect(menu.classList.contains('open')).toBe(false);
     for (const name of ['Back up', 'Import', 'Forget in book', 'Forget all']) expect(menu.textContent).toContain(name);
-    expect(document.querySelector('.vocab-actions')?.textContent).not.toMatch(/Back up|Import|Forget/);
+    for (const name of [/Back up/, /Import/, /Forget/]) expect(screen.getAllByText(name).every((element) => menu.contains(element))).toBe(true);
     openMenu();
     expect(menu.classList.contains('open')).toBe(true);
     (screen.getByText('Forget all') as HTMLButtonElement).focus();
@@ -662,17 +687,14 @@ describe('a backup made from the panel', () => {
 });
 
 describe('a word row', () => {
-  it('shows the word in its own mark and the status as a quiet button', async () => {
+  it('shows the word in its own mark', async () => {
     await saveWords([{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }]);
     await openPanel();
     await waitFor(() => expect(listedWords()).toHaveLength(2));
-    const casa = screen.getByText('casa', { selector: '.vb-word-text' });
-    const perro = screen.getByText('perro', { selector: '.vb-word-text' });
+    const casa = rowWord('casa');
+    const perro = rowWord('perro');
     expect(casa.matches('.level-mark[data-level="1"]')).toBe(true);
     expect(perro.matches('.level-mark[data-level="2"]')).toBe(true);
-    const badge = statusButton('casa').querySelector('.vb-badge');
-    expect(badge?.classList.contains('vb-badge-quiet')).toBe(true);
-    expect(badge?.querySelector('.level-mark')).toBeNull();
   });
 });
 
@@ -690,22 +712,24 @@ describe('the status filters with the reader\'s levels', () => {
   });
   afterEach(() => void (levels.value = DEFAULT_LEVELS));
 
-  it('are All and one per level, in order, as chips with counts', async () => {
+  it('are one per level, known first and then the furthest along, each with its count; a second tap lists every level again', async () => {
     await openPanel();
     await waitFor(() => expect(listedWords()).toHaveLength(4));
-    const group = screen.getByRole('group', { name: 'Filter by level' });
-    expect(group.classList.contains('vocab-level-chips')).toBe(true);
-    expect([...group.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['All', 'Unknown 0', 'Learning 1', 'Useful nouns 2', 'Known 1']);
+    const group = screen.getByRole('group', { name: 'Show words at level' });
+    expect([...group.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['1 known', '2 Useful nouns', '1 learning', '0 unknown']);
     fireEvent.click(filterButton('Useful nouns'));
     await waitFor(() => expect(listedWords().sort()).toEqual(['gato', 'mesa']));
-    expect(statusButton('gato').textContent).toBe('Useful nouns');
-    expect(filterButton('Useful nouns').getAttribute('title')).toBe('Words at level “Useful nouns”');
+    // Shown as the level it falls under.
+    expect(rowWord('gato').dataset.level).toBe('3');
+    expect(filterButton('Useful nouns').getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(filterButton('Useful nouns'));
+    await waitFor(() => expect(listedWords()).toHaveLength(4));
   });
 
-  it('a tap on a status moves the word to the next level in order', async () => {
+  it('a mouse click on a word moves it to the next level in order', async () => {
     await openPanel();
     await waitFor(() => expect(listedWords()).toHaveLength(4));
-    fireEvent.click(statusButton('casa'));
+    clickWithMouse(rowWord('casa'));
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(3));
   });
 });

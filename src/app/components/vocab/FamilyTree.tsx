@@ -1,0 +1,487 @@
+/**
+ * A word's family in its entry (story V5): the word in the middle, its
+ * relatives around it, and under the tree a panel of fixed height that is
+ * always there (Ane, 2 December 2026: nothing appears where nothing was).
+ *
+ * - The panel starts with what the family shares: the stem or syllable, and
+ *   where it comes from.
+ * - A tap on a relative shows that word in the panel: its meaning, how it is
+ *   built, a sentence it is in, and the way into its own entry. A tap on the
+ *   middle word goes back to what the family shares.
+ * - A family bigger than the tree gives its last circle to "N more", which
+ *   lists the rest in the panel.
+ * - Korean: a relative's other syllables lead to their own families ("All 생
+ *   words"), which re-centres the tree on that word, with a trail back.
+ *
+ * Relatives met in the open book come first with a solid edge; the others
+ * have a dashed edge and no mark until they get a level. Every word answers
+ * as in the book (PanelWord): a hold opens the level strip.
+ */
+import type { JSX } from 'preact';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { familyOf, loadFamilies, splitShared, syllableFacts, syllablesOf, type Family, type FamilyData, type Relative } from '../../../families/families';
+import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, RELATIVE_RADIUS, CENTRE_RADIUS, TREE_HEIGHT, TREE_WIDTH, type Place } from '../../../families/tree';
+import type { Book } from '../../../types';
+import type { WordGroup } from '../../../vocab/groups';
+import { placeInBook } from '../../../vocab/occurrences';
+import { standsFor } from '../../../vocab/stands-for';
+import { vocabulary } from '../../../vocab/vocabulary';
+import { formatCount } from '../../format';
+import { Icon } from '../Icon';
+import { PanelWord } from './PanelWord';
+import { SentenceText } from './SentenceText';
+import { useOccurrences } from './use-occurrences';
+import { changeHint, lastMet, percentIn } from './WordPeek';
+
+/** The language's family file once fetched; null while it is fetched, or when the language has none. */
+export function useFamilies(language: string): FamilyData | null {
+  const [data, setData] = useState<{ language: string; data: FamilyData | null } | null>(null);
+  useEffect(() => {
+    let current = true;
+    void loadFamilies(language).then((loaded) => current && setData({ language, data: loaded }));
+    return () => {
+      current = false;
+    };
+  }, [language]);
+  return data?.language === language ? data.data : null;
+}
+
+interface Props {
+  data: FamilyData;
+  /** The entry's word. */
+  word: string;
+  language: string;
+  book: Book | null;
+  splitting: number;
+  position: { sectionIndex: number; scrollFraction: number } | null;
+  /** Whether the reader has met a word: it is in the open book, or has a level. */
+  isMet: (word: string) => boolean;
+  /** A word with the forms the panel knows of it, for its sentences. */
+  groupOf: (word: string) => WordGroup;
+  onOpenEntry: (word: string) => void;
+}
+
+/** A word the tree is centred on: the entry's word, or for Korean a relative reached through one of its syllables. */
+interface Centre {
+  word: string;
+  syllable?: string;
+}
+
+/** What the panel under the tree shows: what the family shares, a relative, or the relatives beyond the tree. */
+interface Look {
+  word: string | null;
+  more: boolean;
+}
+
+const NOTHING: Look = { word: null, more: false };
+
+export function FamilyTree({ data, word, language, book, splitting, position, isMet, groupOf, onOpenEntry }: Props): JSX.Element | null {
+  const [trail, setTrail] = useState<Centre[]>([]);
+  const [look, setLook] = useState<Look>(NOTHING);
+  useEffect(() => {
+    setTrail([]);
+    setLook(NOTHING);
+  }, [word, data]);
+
+  const centre = trail.at(-1) ?? { word };
+  const family = familyOf(data, centre.word, centre.syllable);
+  if (!family) return null;
+  const { circles, rest } = arrange(family.relatives, isMet);
+
+  const recentre = (next: Centre) => {
+    setTrail((steps) => [...(steps.length === 0 ? [{ word }] : steps), next]);
+    setLook(NOTHING);
+  };
+  const back = (index: number) => {
+    setTrail((steps) => (index === 0 ? [] : steps.slice(0, index + 1)));
+    setLook(NOTHING);
+  };
+
+  return (
+    <section class="vb-entry-section vb-family" lang={language}>
+      <h4 class="vb-entry-heading">
+        Family <span class="vb-entry-count">Tap a word to look at it</span>
+      </h4>
+      {trail.length > 1 && <Trail data={data} steps={trail} onBack={back} />}
+      <Tree
+        family={family}
+        data={data}
+        language={language}
+        circles={circles}
+        rest={rest.length}
+        look={look}
+        isMet={isMet}
+        onLook={(relative) => setLook(look.word === relative && !look.more ? NOTHING : { word: relative, more: false })}
+        onMore={() => setLook(look.more && look.word === null ? NOTHING : { word: null, more: true })}
+        onCentre={() => setLook(NOTHING)}
+      />
+      <div class="vb-tpanel">
+        {look.word !== null ? (
+          <RelativeLook
+            key={look.word}
+            family={family}
+            data={data}
+            word={look.word}
+            language={language}
+            book={book}
+            splitting={splitting}
+            position={position}
+            group={groupOf(look.word)}
+            backToMore={look.more ? rest.length : 0}
+            onBackToMore={() => setLook({ word: null, more: true })}
+            onRecentre={(syllable) => recentre({ word: look.word!, syllable })}
+            onOpenEntry={onOpenEntry}
+          />
+        ) : look.more ? (
+          <MoreLook family={family} rest={rest} language={language} isMet={isMet} onLook={(relative) => setLook({ word: relative, more: true })} />
+        ) : (
+          <SharedLook family={family} data={data} />
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** The Korean trail: the words the tree was centred on, each a way back. */
+function Trail({ data, steps, onBack }: { data: FamilyData; steps: Centre[]; onBack: (index: number) => void }): JSX.Element {
+  return (
+    <nav class="vb-trail" aria-label="Families looked at">
+      {steps.map((step, i) => {
+        const label = step.syllable ? `${step.word} (${syllableFacts(data, step.syllable).sound})` : step.word;
+        return (
+          <span key={i}>
+            {i > 0 && <span aria-hidden="true"> › </span>}
+            {i < steps.length - 1 ? (
+              <button type="button" class="vb-link" onClick={() => onBack(i)}>
+                {label}
+              </button>
+            ) : (
+              <span aria-current="true">{label}</span>
+            )}
+          </span>
+        );
+      })}
+    </nav>
+  );
+}
+
+interface TreeProps {
+  family: Family;
+  data: FamilyData;
+  language: string;
+  circles: Relative[];
+  rest: number;
+  look: Look;
+  isMet: (word: string) => boolean;
+  onLook: (word: string) => void;
+  onMore: () => void;
+  onCentre: () => void;
+}
+
+/** The circles and their branches, drawn at full size and scaled down to fit a narrow panel. */
+function Tree({ family, data, language, circles, rest, look, isMet, onLook, onMore, onCentre }: TreeProps): JSX.Element {
+  const frame = useRef<HTMLDivElement>(null);
+  const scale = useFitScale(frame);
+  const places = ringPlaces(circles.length + (rest > 0 ? 1 : 0));
+  const morePlace = rest > 0 ? places[circles.length] : undefined;
+  return (
+    <div ref={frame} class="vb-tree-frame" style={{ height: `${TREE_HEIGHT * scale}px` }}>
+      <div class="vb-tree" style={{ width: `${TREE_WIDTH}px`, height: `${TREE_HEIGHT}px`, transform: scale < 1 ? `scale(${scale})` : undefined }}>
+        <svg class="vb-tree-lines" viewBox={`0 0 ${TREE_WIDTH} ${TREE_HEIGHT}`} width={TREE_WIDTH} height={TREE_HEIGHT} aria-hidden="true">
+          {places.map((place, i) => {
+            const line = branch(place);
+            return <line key={i} x1={line.from.x} y1={line.from.y} x2={line.to.x} y2={line.to.y} />;
+          })}
+        </svg>
+        <ul class="vb-tree-relatives" aria-label={`${formatCount(family.relatives.length)} ${family.relatives.length === 1 ? 'word' : 'words'} in the family`}>
+          {circles.map((relative, i) => (
+            <li key={relative.word}>
+              <Circle
+                place={places[i]!}
+                radius={RELATIVE_RADIUS}
+                relative={relative}
+                family={family}
+                data={data}
+                language={language}
+                met={isMet(relative.word)}
+                pressed={look.word === relative.word && !look.more}
+                onPress={() => onLook(relative.word)}
+              />
+            </li>
+          ))}
+          {morePlace && (
+            <li>
+              <button
+                type="button"
+                class="vb-node vb-node-more"
+                aria-pressed={look.more && look.word === null}
+                style={circleStyle(morePlace, RELATIVE_RADIUS)}
+                onClick={onMore}
+              >
+                <span class="vb-node-word">{formatCount(rest)} more</span>
+                <span class="vb-node-gloss">tap to list</span>
+              </button>
+            </li>
+          )}
+        </ul>
+        <Circle place={centrePlace()} radius={CENTRE_RADIUS} relative={family.centre} family={family} data={data} language={language} met centre pressed={false} onPress={onCentre} />
+      </div>
+    </div>
+  );
+}
+
+/** The scale that fits the tree's full width into its frame: 1 when it fits. */
+function useFitScale(frame: { current: HTMLElement | null }): number {
+  const [scale, setScale] = useState(1);
+  useLayoutEffect(() => {
+    const element = frame.current;
+    if (!element) return;
+    const fit = () => setScale(Math.min(1, element.clientWidth / TREE_WIDTH) || 1);
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return scale;
+}
+
+function circleStyle(place: Place, radius: number): Record<string, string> {
+  return { left: `${place.x - radius}px`, top: `${place.y - radius}px`, width: `${radius * 2}px`, height: `${radius * 2}px` };
+}
+
+interface CircleProps {
+  place: Place;
+  radius: number;
+  relative: Relative;
+  family: Family;
+  data: FamilyData;
+  language: string;
+  met: boolean;
+  centre?: boolean;
+  pressed: boolean;
+  onPress: () => void;
+}
+
+/** One word of the tree: the word with the shared part in bold, for Korean its Hanja, and a short meaning. */
+function Circle({ place, radius, relative, family, data, language, met, centre = false, pressed, onPress }: CircleProps): JSX.Element {
+  const hanja = data.kind === 'syllables' ? relative.h : undefined;
+  return (
+    <button
+      type="button"
+      class={'vb-node' + (centre ? ' vb-node-centre' : '') + (met ? '' : ' vb-node-unmet')}
+      aria-pressed={centre ? undefined : pressed}
+      title={centre ? 'Show what the family shares' : undefined}
+      style={circleStyle(place, radius)}
+      onClick={onPress}
+    >
+      <span class={'vb-node-word book-lang' + (relative.word.length > 8 ? ' long' : '')} lang={language}>
+        <MarkedWord word={relative.word} shared={family.shared} language={language} met={met} onMeaning={onPress} />
+      </span>
+      {hanja && <SharedHanja hanja={hanja} word={relative.word} sound={family.shared} />}
+      <span class="vb-node-gloss">{circleGloss(relative.g)}</span>
+    </button>
+  );
+}
+
+/**
+ * A word of the family wearing its level's mark, with the shared part in
+ * bold. A word not met and without a level wears no mark (it is not in a
+ * book yet), but a hold still gives it one.
+ */
+function MarkedWord({ word, shared, language, met, onMeaning }: { word: string; shared: string | null; language: string; met: boolean; onMeaning?: () => void }): JSX.Element {
+  const level = vocabulary.level(language, word);
+  const cut = splitShared(word, shared);
+  return (
+    <PanelWord word={word} level={level} lang={language} class={!met && level === 0 ? 'vb-unmarked' : undefined} onMeaning={onMeaning}>
+      {cut ? (
+        <>
+          {cut[0] && <span class="vb-rest">{cut[0]}</span>}
+          <b>{cut[1]}</b>
+          {cut[2] && <span class="vb-rest">{cut[2]}</span>}
+        </>
+      ) : (
+        word
+      )}
+    </PanelWord>
+  );
+}
+
+/** A Korean word's Hanja, the character of the shared syllable in bold. */
+function SharedHanja({ hanja, word, sound }: { hanja: string; word: string; sound: string | null }): JSX.Element {
+  const at = sound ? [...word].indexOf(sound) : -1;
+  return (
+    <span class="vb-node-hanja" lang="ko">
+      {[...hanja].map((char, i) => (i === at ? <b key={i}>{char}</b> : <span key={i}>{char}</span>))}
+    </span>
+  );
+}
+
+/** The panel at rest: what the family shares, and where it comes from. */
+function SharedLook({ family, data }: { family: Family; data: FamilyData }): JSX.Element {
+  if (family.kind === 'syllables') {
+    const { sound, hanja, meaning } = syllableFacts(data, family.key);
+    return (
+      <>
+        <p class="vb-tp-label">What the family shares</p>
+        <p class="vb-tp-shared" lang="ko">
+          {sound} {hanja}
+        </p>
+        <p class="vb-tp-note">
+          <b lang="ko">{sound}</b> is written with the Hanja <b lang="ko">{hanja}</b>
+          {meaning ? `, "${meaning}"` : ''}. Words with this syllable share its meaning, at the start of a word or at its end.
+        </p>
+      </>
+    );
+  }
+  const root = family.about.root ?? family.key;
+  return (
+    <>
+      <p class="vb-tp-label">What the family shares</p>
+      <p class="vb-tp-shared book-lang">{family.shared ?? root}</p>
+      <p class="vb-tp-note">
+        Words built from <b class="book-lang">{root}</b>
+        {family.shared ? (
+          <>
+            , most of them with <b class="book-lang">{family.shared}</b> in them
+          </>
+        ) : null}
+        .{family.about.etymology ? ` ${sentence(family.about.etymology)}` : ''}
+      </p>
+    </>
+  );
+}
+
+/** "From Latin pōnere" → "From Latin pōnere." */
+function sentence(text: string): string {
+  return /[.!?…]$/.test(text) ? text : `${text}.`;
+}
+
+/** The relatives beyond the tree, each a tap away. */
+function MoreLook({ family, rest, language, isMet, onLook }: { family: Family; rest: Relative[]; language: string; isMet: (word: string) => boolean; onLook: (word: string) => void }): JSX.Element {
+  return (
+    <>
+      <p class="vb-tp-label">{formatCount(rest.length)} more in the family. Tap one to look at it.</p>
+      <ul class="vb-chips">
+        {rest.map((relative) => {
+          const met = isMet(relative.word);
+          return (
+            <li key={relative.word}>
+              <button type="button" class={'vb-chip book-lang' + (met ? '' : ' vb-chip-unmet')} lang={language} onClick={() => onLook(relative.word)}>
+                <MarkedWord word={relative.word} shared={family.shared} language={language} met={met} onMeaning={() => onLook(relative.word)} />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+interface RelativeLookProps {
+  family: Family;
+  data: FamilyData;
+  word: string;
+  language: string;
+  book: Book | null;
+  splitting: number;
+  position: { sectionIndex: number; scrollFraction: number } | null;
+  group: WordGroup;
+  /** When the relative was picked from "N more": how many, for the way back; else 0. */
+  backToMore: number;
+  onBackToMore: () => void;
+  onRecentre: (syllable: string) => void;
+  onOpenEntry: (word: string) => void;
+}
+
+/** One relative in the panel: its meaning, how it is built, a sentence it is in, and the way into its entry. */
+function RelativeLook({ family, data, word, language, book, splitting, position, group, backToMore, onBackToMore, onRecentre, onOpenEntry }: RelativeLookProps): JSX.Element {
+  const found = useOccurrences(book, language, splitting, group);
+  const occurrences = found?.occurrences ?? [];
+  // The sentence last met, as in the peek, until the arrows pick another.
+  const [picked, setIndex] = useState<number | null>(null);
+  const readTo = found && position ? placeInBook(found.sectionStarts, position.sectionIndex, position.scrollFraction) : null;
+  const index = picked ?? lastMet(occurrences, readTo);
+  const occurrence = occurrences[index];
+  const members = new Set(group.words.map((w) => w.word));
+  const matches = (key: string) => members.has(key) || standsFor(key, group.key, language);
+  const others = data.kind === 'syllables' ? syllablesOf(data, word).filter((key) => key !== family.key) : [];
+
+  return (
+    <>
+      {backToMore > 0 && (
+        <button type="button" class="vb-link vb-tp-back" onClick={onBackToMore}>
+          ‹ All {formatCount(backToMore)} more
+        </button>
+      )}
+      <div class="vb-tp-head">
+        <span class="vb-tp-word book-lang" lang={language}>
+          <MarkedWord word={word} shared={null} language={language} met />
+        </span>
+        <span class="vb-tp-gloss">{data.words[word]?.g ?? ''}</span>
+      </div>
+      <p class="vb-tp-how">
+        <BuiltFrom data={data} word={word} family={family} />
+        {others.map((key) => (
+          <button key={key} type="button" class="vb-link vb-tp-syllable" onClick={() => onRecentre(key)}>
+            All {syllableFacts(data, key).sound} words
+          </button>
+        ))}
+      </p>
+      <p class="vb-tp-sentence book-lang" lang={language}>
+        {!book ? (
+          <span class="vb-quiet">Open a book to see the sentences this word is in.</span>
+        ) : found === null ? (
+          <span class="vb-quiet">Finding the sentences in this book…</span>
+        ) : occurrence ? (
+          <SentenceText text={occurrence.sentence} language={language} matches={matches} />
+        ) : (
+          <span class="vb-quiet">Not in the book open now. {changeHint().replace('any marked word', 'the word')}</span>
+        )}
+      </p>
+      <div class="vb-tp-foot">
+        <button type="button" class="vb-step-btn" aria-label="Previous sentence" disabled={index === 0} onClick={() => setIndex(index - 1)}>
+          <Icon name="chevron-left" size={20} />
+        </button>
+        <span class="vb-tp-where" aria-live="polite">
+          {occurrence ? `${formatCount(index + 1)} of ${formatCount(occurrences.length)} · ${percentIn(occurrence.at)} in` : 'No sentences'}
+        </span>
+        <button type="button" class="vb-step-btn" aria-label="Next sentence" disabled={index >= occurrences.length - 1} onClick={() => setIndex(index + 1)}>
+          <Icon name="chevron-right" size={20} />
+        </button>
+        <button type="button" class="btn-secondary vb-tp-open" onClick={() => onOpenEntry(word)}>
+          Open entry
+        </button>
+      </div>
+    </>
+  );
+}
+
+/** How a relative is built: "des- (undoing) + hacer", or for Korean "대 大 big + 학 學 to learn". */
+function BuiltFrom({ data, word, family }: { data: FamilyData; word: string; family: Family }): JSX.Element | null {
+  const parts = howBuilt(data, word);
+  if (parts.length === 0) {
+    const root = family.about.root;
+    if (!root || root === word) return null;
+    return (
+      <>
+        Built from <b class="book-lang">{root}</b>.{' '}
+      </>
+    );
+  }
+  return (
+    <>
+      {parts.map((piece, i) => (
+        <span key={i}>
+          {i > 0 && ' + '}
+          <b class="book-lang">
+            {piece.part}
+            {piece.hanja ? ` ${piece.hanja}` : ''}
+          </b>
+          {piece.meaning ? ` "${circleGloss(piece.meaning)}"` : ''}
+        </span>
+      ))}
+      .{' '}
+    </>
+  );
+}

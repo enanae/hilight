@@ -653,10 +653,7 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   // A visit: the saved words listed (not only this book's), then scrolled to the end.
   await page.clickButton('Vocab', { within: '.reader-toolbar' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the panel again' });
-  await page.evaluate(() => {
-    const box = document.querySelector('.vocab-book-cb');
-    if (box?.checked) box.click();
-  });
+  await page.choose('Show', 'saved', { within: '#vocab-panel' });
   await sleep(3000);
   const onOpen = (await page.evaluate(() => window.__dict.count)) - start;
   for (let i = 0; i < 20; i++) {

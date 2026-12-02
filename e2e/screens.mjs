@@ -109,7 +109,8 @@ const CATALOG = [
   ['contents', 'contents', BOTH, 'The contents panel.'],
   ['contents-scrolled', 'contents-scrolled', BOTH, 'The contents panel scrolled down its list.'],
   ['vocab-list', 'vocab-list', BOTH, 'The vocabulary panel: the word list.'],
-  ['vocab-detail', 'vocab-detail', BOTH, "The vocabulary panel with a word's detail opened."],
+  ['vocab-peek', 'vocab-peek', BOTH, "The vocabulary panel with a word's peek open under its row."],
+  ['vocab-detail', 'vocab-detail', BOTH, "The vocabulary panel showing a word's full entry."],
   ['vocab-filter', 'vocab-filter', BOTH, 'The vocabulary panel with the Learning filter on.'],
   ['vocab-bottom', 'vocab-bottom', BOTH, 'The vocabulary panel scrolled down its list: search and filters stay at the top.'],
   ['settings', 'settings', BOTH, 'Settings, from the top to the end, one capture per screenful.'],
@@ -622,40 +623,40 @@ const SCENES = [
   },
   {
     name: 'vocab',
-    keys: ['vocab-list', 'vocab-detail', 'vocab-filter', 'vocab-bottom', 'vocab-menu'],
+    keys: ['vocab-list', 'vocab-peek', 'vocab-detail', 'vocab-filter', 'vocab-bottom', 'vocab-menu'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await page.clickButton('Vocab', { within: '.reader-toolbar' });
       await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'), { message: 'the vocabulary panel' });
       await pause(page, 300);
       await ctx.capture('vocab-list');
-      await page.clickButton('Learning', { within: '.vocab-level-btns', partial: true });
+      await page.clickButton('learning', { within: '.vb-band-keys', partial: true });
       await pause(page, 300);
       await ctx.capture('vocab-filter');
-      // A learning word's detail (the filter still on): its definition and example sentences.
+      // A learning word's peek, then its entry (the filter still on).
       const row = await page.evaluate(() => {
-        const items = [...document.querySelectorAll('#vocab-panel .vb-item')];
-        const item = items.find((i) => /: learning\./i.test(i.querySelector('.vb-cycle-btn')?.getAttribute('aria-label') ?? '')) ?? items[0];
-        if (!item) return null;
-        const button = item.querySelector('.vb-expand-btn');
+        const button = document.querySelector('#vocab-panel .vb-row-btn');
+        if (!button) return null;
         button.scrollIntoView({ block: 'center' });
-        return { ...window.__e2e.rect(button), word: item.querySelector('.vb-word-text').textContent };
+        return { ...window.__e2e.rect(button), word: button.querySelector('.vb-row-word').textContent };
       });
       if (row) {
         await pause(page, 100);
-        const fresh = await page.evaluate((w) => {
-          const b = [...document.querySelectorAll('#vocab-panel .vb-expand-btn')].find((x) => x.querySelector('.vb-word-text').textContent === w);
-          return window.__e2e.rect(b);
-        }, row.word);
+        const fresh = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
         await page.click(fresh.x, fresh.y);
-        await page.waitFor(() => {
-          const d = document.querySelector('#vocab-panel .vb-word-detail');
-          return d && !d.querySelector('.vb-detail-loading');
-        }, { timeout: 30_000, message: 'the word detail loaded' });
-        await ctx.capture('vocab-detail', { note: `"${row.word}", with the Learning filter on` });
+        await page.waitFor(() => document.querySelector('#vocab-panel .vb-peek'), { timeout: 30_000, message: 'the peek open' });
+        await ctx.capture('vocab-peek', { note: `"${row.word}", with the Learning filter on` });
+        await page.clickButton('Open entry', { within: '#vocab-panel' });
+        await page.waitFor(() => document.querySelector('#vocab-panel .vb-entry .vb-entry-meaning:not(:has(.vb-quiet))') ?? document.querySelector('#vocab-panel .vb-entry'), { timeout: 30_000, message: 'the entry' });
+        await pause(page, 300);
+        await ctx.capture('vocab-detail', { note: `the entry of "${row.word}"` });
+        await page.clickButton('Vocabulary', { within: '#vocab-panel', partial: true });
         await page.click(fresh.x, fresh.y);
-      } else ctx.skip('vocab-detail', 'the list has no words');
-      await page.clickButton('All', { within: '.vocab-level-btns' });
+      } else {
+        ctx.skip('vocab-peek', 'the list has no words');
+        ctx.skip('vocab-detail', 'the list has no words');
+      }
+      await page.clickButton('learning', { within: '.vb-band-keys', partial: true });
       await page.evaluate(() => {
         const scroller = document.querySelector('#vocab-panel .vocab-scroll');
         scroller.scrollTop = Math.min(scroller.scrollHeight, 1200);

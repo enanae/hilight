@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DefinitionPopup, OFFLINE_MESSAGE } from '../src/app/components/DefinitionPopup';
-import { WordDetail } from '../src/app/components/vocab/WordDetail';
+import { WordEntry } from '../src/app/components/vocab/WordEntry';
 import { definition, language, toasts } from '../src/app/state';
 import { forgetRemembered, isDefinitionCached } from '../src/dictionary/definition-memory';
 import { noteRequest, resetNetworkState } from '../src/dictionary/network';
@@ -58,17 +58,18 @@ describe('placeholders while a definition loads', () => {
     expect(popup.textContent).toContain('house');
   });
 
-  it('take the vocabulary detail\'s room too, and are skipped there for a remembered entry', async () => {
-    const { container, unmount } = render(<WordDetail language="es" word="nube" book={null} hasLemma onLemma={() => {}} />);
-    expect(container.querySelector('.vb-detail-placeholder .hl-ph-line')).not.toBeNull();
-    expect(container.textContent).toContain('Loading definition…');
+  it('are a quiet line in a word\'s entry, which is skipped for a remembered entry', async () => {
+    const props = { language: 'es', book: null, splitting: 0, position: null, note: null, onReadThere: () => {} };
+    const { container, unmount } = render(<WordEntry {...props} group={{ key: 'nube', words: [{ word: 'nube', level: 0 }] }} />);
+    expect(container.querySelector('.vb-entry-meaning')?.textContent).toContain('Looking up the meaning…');
     unmount();
     await putDefinition('es', 'casa', 'wiktionary:2', ENTRY);
     await isDefinitionCached('es', 'casa');
-    const shown = render(<WordDetail language="es" word="casa" book={null} hasLemma onLemma={() => {}} />);
-    expect(shown.container.querySelector('.hl-ph-line')).toBeNull();
-    expect(shown.container.textContent).toContain('house');
+    const shown = render(<WordEntry {...props} group={{ key: 'casa', words: [{ word: 'casa', level: 0 }] }} />);
+    expect(shown.container.textContent).not.toContain('Looking up the meaning…');
+    expect(shown.container.querySelector('.vb-entry-meaning')?.textContent).toContain('house');
   });
+
 });
 
 describe('a slow lookup', () => {

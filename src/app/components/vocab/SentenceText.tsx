@@ -1,0 +1,29 @@
+/** A sentence from the book with the word met in it wearing its level's mark, and answering as in the book (PanelWord). */
+import type { JSX } from 'preact';
+import { tokenize, wordKey } from '../../../text/tokenizer';
+import { vocabulary } from '../../../vocab/vocabulary';
+import { PanelWord } from './PanelWord';
+
+interface Props {
+  text: string;
+  language: string;
+  /** Whether a word of the sentence (by its key) is the one looked at. */
+  matches: (key: string) => boolean;
+}
+
+export function SentenceText({ text, language, matches }: Props): JSX.Element {
+  return (
+    <>
+      {tokenize(text, language).map((token, i) => {
+        if (!token.isWord) return token.text;
+        const key = wordKey(token, language);
+        if (!matches(key)) return token.text;
+        return (
+          <PanelWord key={i} word={key} level={vocabulary.level(language, key)} class="vb-met">
+            {token.text}
+          </PanelWord>
+        );
+      })}
+    </>
+  );
+}

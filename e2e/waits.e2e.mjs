@@ -623,7 +623,7 @@ const OPEN_FIRST = {
     frame: fn(() => document.querySelector('#vocab-panel.open') !== null),
     done: fn(() => {
       const p = document.querySelector('#vocab-panel.open');
-      return p !== null && p.querySelector('.vocab-list')?.children.length > 0 && p.querySelector('.vocab-summary') !== null;
+      return p !== null && p.querySelector('.vocab-list')?.children.length > 0 && p.querySelector('.vb-band') !== null;
     }),
     tracked: [{ name: 'panel', get: fn(() => document.querySelector('#vocab-panel')) }, { name: 'list', get: fn(() => document.querySelector('#vocab-panel .vocab-list')) }],
     book: true,
@@ -699,10 +699,10 @@ export async function desktop6Practice(ctx) {
   await firstOpen(ctx, DESKTOP, false, 'practice');
 }
 
-// ─── 7. Vocabulary panel, "In this book", large book ─────────────────
+// ─── 7. Vocabulary panel, the book's words, large book ─────────────────
 
 export async function phone7VocabInBook(ctx) {
-  // The panel turns "In this book" on by itself when it opens with a book, so opening it is the wait.
+  // The panel lists the book's words by itself when it opens with a book, so opening it is the wait: done when the rows and the band of the book are there.
   const page = await open(ctx, PHONE);
   await page.goto(ctx.appUrl);
   await openFrom(page, ctx.books.large);
@@ -714,12 +714,12 @@ export async function phone7VocabInBook(ctx) {
     {
       done: fn(() => {
         const p = document.querySelector('#vocab-panel');
-        return !!p?.querySelector('.vb-list li') && /unique words/.test(p.querySelector('.vocab-scan-status')?.textContent ?? '');
+        return !!p?.querySelector('.vb-list li') && !!p.querySelector('.vb-band-line');
       }),
       frame: fn(() => document.querySelector('#vocab-panel.open') !== null),
       tracked: [
         { name: 'panel', get: fn(() => document.querySelector('#vocab-panel')) },
-        { name: 'summary', get: fn(() => document.querySelector('#vocab-panel .vocab-summary')) },
+        { name: 'band', get: fn(() => document.querySelector('#vocab-panel .vb-band')) },
         { name: 'list', get: fn(() => document.querySelector('#vocab-panel .vocab-list')) },
         { name: 'filters', get: fn(() => document.querySelector('#vocab-panel .vocab-filters')) },
       ],
@@ -728,8 +728,8 @@ export async function phone7VocabInBook(ctx) {
     'Vocab',
     { within: '.reader-toolbar' },
   );
-  const status = await page.evaluate(() => document.querySelector('#vocab-panel .vocab-scan-status')?.textContent ?? null);
-  const got = record(ctx, PHONE, '7 open the vocabulary panel (In this book turns on by itself), 30,000-word section', r, { extra: { status } });
+  const status = await page.evaluate(() => document.querySelector('#vocab-panel .vb-band-line')?.textContent ?? null);
+  const got = record(ctx, PHONE, '7 open the vocabulary panel (the book\'s words listed by themselves), 30,000-word section', r, { extra: { status } });
   sane('vocab in book', got, 80_000);
 }
 
@@ -793,7 +793,7 @@ export async function phone9Restore(ctx) {
       frame: fn(() => document.querySelector('.notice-toast, .error-toast') !== null),
       tracked: [
         { name: 'panel', get: fn(() => document.querySelector('#vocab-panel')) },
-        { name: 'summary', get: fn(() => document.querySelector('#vocab-panel .vocab-summary')) },
+        { name: 'band', get: fn(() => document.querySelector('#vocab-panel .vb-band')) },
         { name: 'list', get: fn(() => document.querySelector('#vocab-panel .vocab-list')) },
       ],
       limit: 60_000,

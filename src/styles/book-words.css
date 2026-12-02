@@ -115,6 +115,27 @@
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
+/* A word "Read there" in the vocabulary panel led to (reader.ts, revealWord): the same outline in the accent, fading. */
+.hl-word.hl-found {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+  animation: hl-found-fade 2.4s ease-in forwards;
+}
+@keyframes hl-found-fade {
+  0%,
+  60% {
+    outline-color: var(--accent);
+  }
+  100% {
+    outline-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-word.hl-found {
+    animation: none;
+  }
+}
 /* Chinese and Japanese words have no space beside them: closer, so the box clears the next character. */
 .hl-word:is(.hl-pressed, .hl-held):is(:lang(zh), :lang(ja)) {
   outline-offset: 1px;

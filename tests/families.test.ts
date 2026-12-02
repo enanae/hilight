@@ -1,0 +1,108 @@
+import { describe, expect, it, vi } from 'vitest';
+import { affixMeaning, familyOf, forgetFamilies, loadFamilies, splitShared, syllableFacts, syllablesOf } from '../src/families/families';
+import { arrange, branch, centrePlace, circleGloss, howBuilt, ringPlaces, TREE_PLACES } from '../src/families/tree';
+import { KOREAN, SPANISH } from './family-fixtures';
+
+describe('a word\'s family, built from a root', () => {
+  it('is the root and the words built from it, around the word', () => {
+    const family = familyOf(SPANISH, 'deshacer')!;
+    expect(family.key).toBe('hacer');
+    expect(family.centre).toEqual({ word: 'deshacer', g: 'to undo', p: ['des-', 'hacer'] });
+    expect(family.relatives.map((r) => r.word)).toEqual(['hacer', 'rehacer', 'quehacer']);
+    expect(family.shared).toBe('hac');
+    expect(family.about).toEqual({ root: 'hacer', etymology: 'From Old Spanish fazer' });
+    expect(familyOf(SPANISH, 'hacer')!.relatives.map((r) => r.word)).toEqual(['deshacer', 'rehacer', 'quehacer']);
+  });
+
+  it('is none for a word the file says nothing about', () => {
+    expect(familyOf(SPANISH, 'perro')).toBeNull();
+  });
+
+  it('gives an affix its meaning', () => {
+    expect(affixMeaning(SPANISH, 're-')).toBe('again');
+    expect(affixMeaning(KOREAN, 're-')).toBeUndefined();
+  });
+});
+
+describe('a Korean word\'s family, sharing a syllable', () => {
+  it('is the words with its first syllable that has a family, or the one asked for', () => {
+    expect(syllablesOf(KOREAN, '학생')).toEqual(['학學', '생生']);
+    const first = familyOf(KOREAN, '학생')!;
+    expect(first.key).toBe('학學');
+    expect(first.relatives.map((r) => r.word)).toEqual(['학교', '대학']);
+    expect(first.shared).toBe('학');
+    expect(first.about).toEqual({ hanja: '學', meaning: 'to learn' });
+    expect(familyOf(KOREAN, '학생', '생生')!.relatives.map((r) => r.word)).toEqual(['생일']);
+  });
+
+  it('reads a syllable key', () => {
+    expect(syllableFacts(KOREAN, '학學')).toEqual({ sound: '학', hanja: '學', meaning: 'to learn' });
+  });
+});
+
+describe('the shared part of a word', () => {
+  it('is cut out to be set in bold, where the word has it', () => {
+    expect(splitShared('deshacer', 'hac')).toEqual(['des', 'hac', 'er']);
+    expect(splitShared('satisfacer', 'hac')).toBeNull();
+    expect(splitShared('hacer', null)).toBeNull();
+  });
+});
+
+describe('the family files', () => {
+  it('are fetched once per language, and a language without one has none', async () => {
+    forgetFamilies();
+    // Sent as plain JSON, as a server that compresses it itself does (the browser unpacks it).
+    const fetchFile = vi.fn(async (_url: string) => new Response(JSON.stringify(SPANISH)));
+    const [first, second] = await Promise.all([loadFamilies('es-ES', fetchFile), loadFamilies('es', fetchFile)]);
+    expect(first).toEqual(SPANISH);
+    expect(second).toBe(first);
+    expect(fetchFile).toHaveBeenCalledTimes(1);
+    expect(fetchFile.mock.calls[0]![0]).toMatch(/families\/es\.json\.gz$/);
+    expect(await loadFamilies('fr', fetchFile)).toBeNull();
+  });
+
+  it('are fetched again after a failure', async () => {
+    forgetFamilies();
+    const fetchFile = vi.fn(async () => new Response('', { status: 404 }));
+    expect(await loadFamilies('ko', fetchFile)).toBeNull();
+    expect(await loadFamilies('ko', fetchFile)).toBeNull();
+    expect(fetchFile).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('the tree\'s layout', () => {
+  it('puts the relatives met first, and gives the last place to "N more" when the family is bigger than the tree', () => {
+    const relatives = 'abcdefgh'.split('').map((word) => ({ word }));
+    const { circles, rest } = arrange(relatives, (word) => word === 'g');
+    expect(circles.map((r) => r.word)).toEqual(['g', 'a', 'b', 'c', 'd']);
+    expect(rest.map((r) => r.word)).toEqual(['e', 'f', 'h']);
+    expect(circles.length + 1).toBe(TREE_PLACES);
+    expect(arrange(relatives.slice(0, 6), () => false).rest).toEqual([]);
+  });
+
+  it('places the circles around the middle, the first at the top, and draws each branch between the circles\' edges', () => {
+    const [top, right] = ringPlaces(4);
+    const middle = centrePlace();
+    expect(top!.x).toBeCloseTo(middle.x);
+    expect(top!.y).toBeLessThan(middle.y);
+    expect(right!.x).toBeGreaterThan(middle.x);
+    const line = branch(top!);
+    expect(line.from.y).toBeLessThan(middle.y);
+    expect(line.to.y).toBeGreaterThan(top!.y);
+  });
+
+  it('writes a short meaning in a circle', () => {
+    expect(circleGloss('to do, perform')).toBe('to do');
+    expect(circleGloss('a tooth (of a person)')).toBe('a tooth');
+    expect(circleGloss(undefined)).toBe('');
+  });
+
+  it('says how a word is built: its parts with the affixes\' meanings, or each Korean syllable with its Hanja', () => {
+    expect(howBuilt(SPANISH, 'deshacer')).toEqual([{ part: 'des-', meaning: 'undoing' }, { part: 'hacer', meaning: undefined }]);
+    expect(howBuilt(SPANISH, 'quehacer')).toEqual([]);
+    expect(howBuilt(KOREAN, '대학')).toEqual([
+      { part: '대', hanja: '大', meaning: 'big' },
+      { part: '학', hanja: '學', meaning: 'to learn' },
+    ]);
+  });
+});

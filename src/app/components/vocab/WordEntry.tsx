@@ -1,0 +1,161 @@
+/**
+ * A word's full entry in the vocabulary panel (story V3): the headword with
+ * its meaning and level, the reader's note, every form of the word (those met
+ * wearing their level's mark, the others muted), the word's family when it
+ * has one, and every sentence of the open book it is in, each with "Read
+ * there". Every marked word answers as in the book (PanelWord).
+ */
+import type { ComponentChildren, JSX } from 'preact';
+import { useState } from 'preact/hooks';
+import { registryTables } from '../../../phrases/forms';
+import type { Book, Level } from '../../../types';
+import type { WordGroup } from '../../../vocab/groups';
+import { placeInBook, type Occurrence } from '../../../vocab/occurrences';
+import { standsFor } from '../../../vocab/stands-for';
+import { vocabulary } from '../../../vocab/vocabulary';
+import { formatCount } from '../../format';
+import { levelSetBy } from '../../level-source';
+import { showError } from '../../state';
+import { StatusChoice } from '../StatusChoice';
+import { BookTrack } from './BookTrack';
+import { partOfSpeech, shortGloss, useLookup } from './meaning';
+import { PanelWord } from './PanelWord';
+import { SentenceText } from './SentenceText';
+import { useOccurrences } from './use-occurrences';
+import { percentIn } from './WordPeek';
+
+interface Props {
+  group: WordGroup;
+  language: string;
+  book: Book | null;
+  splitting: number;
+  position: { sectionIndex: number; scrollFraction: number } | null;
+  note: string | null;
+  onReadThere: (occurrence: Occurrence) => void;
+  /** The word's family (story V5), between the forms and the sentences; nothing when absent. */
+  family?: ComponentChildren;
+}
+
+export function WordEntry({ group, language, book, splitting, position, note, onReadThere, family }: Props): JSX.Element {
+  const level = vocabulary.level(language, group.key);
+  const [attempt, setAttempt] = useState(0);
+  const result = useLookup(language, group.key, attempt);
+  const found = useOccurrences(book, language, splitting, group);
+  // The sentence picked on the track, marked in the list; none until one is picked.
+  const [current, setCurrent] = useState(-1);
+  const occurrences = found?.occurrences ?? [];
+  const readTo = found && position ? placeInBook(found.sectionStarts, position.sectionIndex, position.scrollFraction) : null;
+  const members = new Set(group.words.map((w) => w.word));
+  const matches = (key: string) => members.has(key) || standsFor(key, group.key, language);
+
+  const choose = async (chosen: Level) => {
+    levelSetBy('button', null);
+    try {
+      await vocabulary.set(language, [{ word: group.key, level: chosen }]);
+    } catch {
+      showError('Could not save that change. Please try again.');
+    }
+  };
+
+  const meaning = result?.ok ? [shortGloss(result.entry), partOfSpeech(result.entry)].filter(Boolean).join(' · ') : '';
+  return (
+    <div class="vb-entry">
+      <h3 class="vb-entry-word book-lang" lang={language}>
+        <PanelWord word={group.key} level={level}>
+          {group.key}
+        </PanelWord>
+      </h3>
+      <p class="vb-entry-meaning">
+        {result === null ? (
+          <span class="vb-quiet">Looking up the meaning…</span>
+        ) : result.ok ? (
+          meaning
+        ) : (
+          <span class="vb-quiet">{result.reason === 'offline' ? 'You are offline, so the meaning cannot be looked up now.' : 'No meaning found in the dictionary.'}</span>
+        )}{' '}
+        <button type="button" class="vb-link vb-refetch" title="Look this word up online again instead of using the saved meaning" onClick={() => setAttempt((n) => n + 1)}>
+          Look up again
+        </button>
+      </p>
+      <StatusChoice current={level} onChoose={(chosen) => void choose(chosen)} class="vb-entry-level" label={`Level of ${group.key}`} />
+      {note && (
+        <blockquote class="vb-entry-note" dir="auto">
+          {note}
+        </blockquote>
+      )}
+      <FormsSection group={group} language={language} />
+      {family}
+      {book && (
+        <section class="vb-entry-section">
+          <h4 class="vb-entry-heading">
+            Every sentence <span class="vb-entry-count">{found ? formatCount(occurrences.length) : ''}</span>
+          </h4>
+          {found === null ? (
+            <p class="vb-quiet">Finding the sentences in this book…</p>
+          ) : occurrences.length === 0 ? (
+            <p class="vb-quiet">This word is not in the book open now.</p>
+          ) : (
+            <>
+              <BookTrack places={occurrences.map((o) => o.at)} current={current} readTo={readTo} onPick={(i) => focusSentence(i, setCurrent)} />
+              <ol class="vb-sentences">
+                {occurrences.map((occurrence, i) => (
+                  <li key={i} id={`vb-sentence-${i}`} class={'vb-sentence-card' + (i === current ? ' current' : '')}>
+                    <p class="vb-sentence-text book-lang" lang={language}>
+                      <SentenceText text={occurrence.sentence} language={language} matches={matches} />
+                    </p>
+                    <p class="vb-sentence-meta">
+                      <span lang={language}>{occurrence.word}</span> · {percentIn(occurrence.at)} into the book
+                      <button type="button" class="vb-link" onClick={() => onReadThere(occurrence)}>
+                        Read there
+                      </button>
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** Show a sentence of the list: mark it and scroll it into view. */
+function focusSentence(index: number, setCurrent: (index: number) => void): void {
+  setCurrent(index);
+  document.getElementById(`vb-sentence-${index}`)?.scrollIntoView?.({ block: 'nearest' });
+}
+
+/**
+ * Every form of the word as one plain list (story V3; Ane, 2 December 2026:
+ * a plain list where tense labels cannot be fetched reliably): the forms met
+ * first, most frequent first, wearing their level's mark, then the other forms
+ * the language's table of forms knows, muted.
+ */
+function FormsSection({ group, language }: { group: WordGroup; language: string }): JSX.Element {
+  const met = group.words;
+  const metWords = new Set(met.map((w) => w.word));
+  const others = [group.key, ...registryTables.formsOf(language, group.key)].filter((form, i, all) => !metWords.has(form) && all.indexOf(form) === i);
+  return (
+    <section class="vb-entry-section">
+      <h4 class="vb-entry-heading">
+        Forms <span class="vb-entry-count">{formatCount(met.length)} met</span>
+      </h4>
+      <ul class="vb-forms-list book-lang" lang={language}>
+        {met.map((form) => (
+          <li key={form.word} class="vb-forms-met">
+            <PanelWord word={form.word} level={form.level}>
+              {form.word}
+            </PanelWord>
+          </li>
+        ))}
+        {others.map((form) => (
+          <li key={form} class="vb-forms-unmet">
+            {form}
+          </li>
+        ))}
+      </ul>
+      {others.length > 0 && <p class="vb-hint">Muted forms are ones you haven't met yet.</p>}
+    </section>
+  );
+}

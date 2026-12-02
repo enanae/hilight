@@ -18,7 +18,7 @@ vi.mock('../src/dictionary/lookup', () => ({
 
 const { defineWord, retryDefinition } = await import('../src/app/actions');
 const { definition, language } = await import('../src/app/state');
-const { WordDetail } = await import('../src/app/components/vocab/WordDetail');
+const { WordEntry } = await import('../src/app/components/vocab/WordEntry');
 
 function span(word: string, parts?: string): HTMLElement {
   const element = document.createElement('span');
@@ -62,16 +62,15 @@ describe('the popup lookup', () => {
   });
 });
 
-describe('the word detail lookup', () => {
-  const props = { language: 'nb', book: null, hasLemma: false, onLemma: () => {} };
+describe('the word entry\'s lookup', () => {
+  const props = { language: 'nb', book: null, splitting: 0, position: null, note: null, onReadThere: () => {} };
+  const group = (word: string) => ({ key: word, words: [{ word, level: 0 as const }] });
 
-  it('is cancelled when the detail shows another word', () => {
-    const { rerender } = render(<WordDetail {...props} word="hund" />);
+  it('is cancelled when the entry shows another word', () => {
+    const { rerender } = render(<WordEntry {...props} group={group('hund')} />);
     const first = signals.get('hund');
-    const lemma = signals.get('lemma:hund');
-    rerender(<WordDetail {...props} word="katt" />);
+    rerender(<WordEntry {...props} group={group('katt')} />);
     expect(first?.aborted).toBe(true);
-    expect(lemma?.aborted).toBe(true);
     expect(signals.get('katt')?.aborted).toBe(false);
   });
 });

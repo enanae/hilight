@@ -1,6 +1,7 @@
+import { useEffect } from 'preact/hooks';
 import { displayLevel } from '../../levels/config';
 import { cellPlace, type StripLayout } from '../../levels/strip';
-import { levelRing } from '../level-ring';
+import { closeRing, levelRing } from '../level-ring';
 import { levels } from '../state';
 import { LevelMark } from './LevelMark';
 
@@ -16,23 +17,28 @@ const GRID_COLUMNS = 6;
  * the cells, and the shadow. The cell under the finger is filled with the
  * main button's ink; the word's current level has the pressed shade of the
  * level row in the word's sheet (StatusChoice). Each name wears the mark its
- * words wear in the book, except on the ink. It takes no input of its own
- * (the finger's events go to the text, gestures.ts) and is hidden from
- * screen readers: the popup's buttons set the same levels. In forced colours
+ * words wear in the book, except on the ink. While a finger holds it, it takes no input of its own
+ * (the finger's events go to the word, gestures.ts and PanelWord.tsx) and is hidden from
+ * screen readers: the popup's buttons set the same levels. A strip a panel's word left open after the finger
+ * lifted (`pick`) takes taps: its cells are buttons, and a press outside it or Escape closes it. In forced colours
  * (style.css) the edges are the system's.
  */
 export function LevelRing() {
   const ring = levelRing.value;
+  const pinned = ring?.pick !== undefined;
+  useClosesOutside(pinned);
   if (!ring) return null;
   const config = levels.value;
   const count = Math.min(ring.count, config.length);
   const current = displayLevel(config, ring.current);
-  const { layout } = ring;
+  const { layout, pick } = ring;
   const { box } = layout;
   return (
     <div
-      class={`level-ring level-ring-${layout.placement}`}
-      aria-hidden="true"
+      class={`level-ring level-ring-${layout.placement}` + (pinned ? ' level-ring-pinned' : '')}
+      aria-hidden={pinned ? undefined : 'true'}
+      role={pinned ? 'group' : undefined}
+      aria-label={pinned ? 'Level' : undefined}
       style={{ left: `${box.left}px`, top: `${box.top}px`, width: `${box.right - box.left}px`, height: `${box.bottom - box.top}px` }}
     >
       <span class="level-ring-pointer" style={pointerStyle(layout)} />
@@ -40,15 +46,55 @@ export function LevelRing() {
         {config.slice(0, count).map((level, i) => {
           const chosen = ring.hover === i;
           const classes = ['level-ring-label', level.id === current ? 'current' : '', chosen ? 'hover' : ''].filter(Boolean).join(' ');
+          const style = { gridColumn: `span ${GRID_COLUMNS / cellPlace(layout.rows, i).cells}` };
+          const name = <span class="level-ring-name">{chosen ? level.name : <LevelMark level={level.id}>{level.name}</LevelMark>}</span>;
+          if (!pick) {
+            return (
+              <span key={level.id} class={classes} style={style}>
+                {name}
+              </span>
+            );
+          }
           return (
-            <span key={level.id} class={classes} style={{ gridColumn: `span ${GRID_COLUMNS / cellPlace(layout.rows, i).cells}` }}>
-              <span class="level-ring-name">{chosen ? level.name : <LevelMark level={level.id}>{level.name}</LevelMark>}</span>
-            </span>
+            <button
+              key={level.id}
+              type="button"
+              class={classes}
+              style={style}
+              aria-pressed={level.id === current}
+              onClick={() => {
+                closeRing(null);
+                pick(i);
+              }}
+            >
+              {name}
+            </button>
           );
         })}
       </div>
     </div>
   );
+}
+
+/** While the strip takes taps, a press outside it or Escape closes it. */
+function useClosesOutside(pinned: boolean): void {
+  useEffect(() => {
+    if (!pinned) return;
+    const onDown = (event: PointerEvent) => {
+      if (!(event.target instanceof Element && event.target.closest('.level-ring'))) closeRing(null);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      closeRing(null);
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      window.removeEventListener('keydown', onKey, true);
+    };
+  }, [pinned]);
 }
 
 /** The small point toward the word, where it meets the bar's edge, from the bar's top left. */

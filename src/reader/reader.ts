@@ -114,6 +114,13 @@ export interface Reader {
   /** The reader's setting: show books that ask for vertical text that way. Keeps the reading position. */
   setVerticalText(on: boolean): void;
   goTo(location: BookLocation): Promise<void>;
+  /**
+   * Show one word of the book: its section, scrolled so that the word is in
+   * the middle of the screen and marked for a moment (book-words.css,
+   * .hl-found). `nth`: which of the section's words with that key, counted
+   * from 0 (vocab/occurrences.ts); the first when the section has fewer.
+   */
+  revealWord(at: { sectionIndex: number; word: string; nth: number }): Promise<void>;
   nextSection(): Promise<void>;
   previousSection(): Promise<void>;
   /** Scroll one screen (with 40 px overlap), or move to the next / previous section at the end. */
@@ -175,6 +182,9 @@ const END_SLACK_PX = 5;
 const FIRST_WORD_STEPS = 200;
 /** How long a restored place is kept while the page settles (see holdPlace). */
 const HOLD_PLACE_MS = 3000;
+/** Marks a word revealed from the vocabulary panel (revealWord) for FOUND_MS (book-words.css). */
+const FOUND_CLASS = 'hl-found';
+const FOUND_MS = 2400;
 /** A section with more HTML than this (about 3,000 words) is shown a frame after it is read, and its words are marked in slices. */
 const LONG_SECTION_CHARS = 20_000;
 /** Level changes to at most this many spans are painted at once; more are painted in slices. */
@@ -1115,6 +1125,19 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         return;
       }
       await show(index, fragment ? { fragment } : 'top');
+    },
+
+    async revealWord({ sectionIndex: index, word, nth }) {
+      if (!(shown && mounted && index === sectionIndex.value && !busy.value) && !(await show(index, 'top'))) return;
+      settle();
+      if (!mounted) return;
+      const spans = wordSpans(mounted.view.content).filter((span) => span.dataset.word === word);
+      const span = spans[nth] ?? spans[0];
+      if (!span) return;
+      releasePlace?.();
+      span.scrollIntoView?.({ block: 'center' });
+      span.classList.add(FOUND_CLASS);
+      setTimeout(() => span.classList.remove(FOUND_CLASS), FOUND_MS);
     },
 
     nextSection() {

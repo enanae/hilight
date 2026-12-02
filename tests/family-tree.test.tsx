@@ -1,0 +1,99 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { FamilyTree } from '../src/app/components/vocab/FamilyTree';
+import type { RootsData } from '../src/families/families';
+import { KOREAN, SPANISH } from './family-fixtures';
+
+vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(async () => ({ ok: false, reason: 'not-found' })), fetchLemmas: vi.fn(async () => new Map()) }));
+
+afterEach(cleanup);
+
+function renderTree(props: Partial<Parameters<typeof FamilyTree>[0]> = {}) {
+  const onOpenEntry = vi.fn();
+  render(
+    <FamilyTree
+      data={SPANISH}
+      word="hacer"
+      language="es"
+      book={null}
+      splitting={0}
+      position={null}
+      isMet={(word) => word === 'rehacer'}
+      groupOf={(word) => ({ key: word, words: [{ word, level: 0 }] })}
+      onOpenEntry={onOpenEntry}
+      {...props}
+    />,
+  );
+  return { onOpenEntry };
+}
+
+/** The circle of a word of the tree. */
+function circle(word: string): HTMLElement {
+  return [...document.querySelectorAll<HTMLElement>('.vb-node')].find((node) => node.querySelector('.vb-node-word')?.textContent === word)!;
+}
+
+const panel = () => document.querySelector('.vb-tpanel')!;
+
+describe('a word\'s family tree', () => {
+  it('puts the word in the middle and its relatives around it, those met first, with the shared part in bold', () => {
+    renderTree();
+    const words = [...document.querySelectorAll('.vb-tree-relatives .vb-node-word')].map((node) => node.textContent);
+    expect(words).toEqual(['rehacer', 'deshacer', 'quehacer']);
+    expect(circle('rehacer').classList.contains('vb-node-unmet')).toBe(false);
+    expect(circle('deshacer').classList.contains('vb-node-unmet')).toBe(true);
+    expect(circle('deshacer').querySelector('b')?.textContent).toBe('hac');
+    expect(circle('hacer').classList.contains('vb-node-centre')).toBe(true);
+    expect(circle('rehacer').querySelector('.vb-node-gloss')?.textContent).toBe('to redo');
+    // A relative not met and without a level wears no mark yet.
+    expect(circle('deshacer').querySelector('.panel-word.vb-unmarked')).toBeTruthy();
+  });
+
+  it('says under it what the family shares, and shows a tapped relative there instead, until the middle word is tapped', () => {
+    const { onOpenEntry } = renderTree();
+    expect(panel().textContent).toContain('What the family shares');
+    expect(panel().querySelector('.vb-tp-shared')?.textContent).toBe('hac');
+    expect(panel().textContent).toContain('From Old Spanish fazer.');
+    fireEvent.click(circle('deshacer'));
+    expect(circle('deshacer').getAttribute('aria-pressed')).toBe('true');
+    expect(panel().querySelector('.vb-tp-gloss')?.textContent).toBe('to undo');
+    expect(panel().querySelector('.vb-tp-how')?.textContent).toBe('des- "undoing" + hacer. ');
+    fireEvent.click(screen.getByRole('button', { name: 'Open entry' }));
+    expect(onOpenEntry).toHaveBeenCalledWith('deshacer');
+    fireEvent.click(circle('hacer'));
+    expect(panel().textContent).toContain('What the family shares');
+  });
+
+  it('gives the last circle of a big family to "N more", which lists the rest in the panel', () => {
+    const big: RootsData = { ...SPANISH, families: { hacer: ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'] } };
+    renderTree({ data: big, isMet: () => false });
+    expect(document.querySelectorAll('.vb-tree-relatives .vb-node')).toHaveLength(6);
+    fireEvent.click(screen.getByRole('button', { name: /^2 more/ }));
+    const chips = [...panel().querySelectorAll('.vb-chip')].map((chip) => chip.textContent);
+    expect(chips).toEqual(['a6', 'a7']);
+    fireEvent.click(panel().querySelector('.vb-chip')!);
+    expect(screen.getByRole('button', { name: '‹ All 2 more' })).toBeTruthy();
+  });
+
+  it('is nothing for a word without a family', () => {
+    renderTree({ word: 'perro' });
+    expect(document.querySelector('.vb-family')).toBeNull();
+  });
+});
+
+describe('a Korean family tree', () => {
+  it('shows each word\'s Hanja, and leads through a relative\'s other syllable to that family, with a trail back', () => {
+    renderTree({ data: KOREAN, word: '학교', language: 'ko', isMet: () => true });
+    expect(panel().querySelector('.vb-tp-shared')?.textContent).toBe('학 學');
+    expect(circle('학생').querySelector('.vb-node-hanja')?.textContent).toBe('學生');
+    expect(circle('학생').querySelector('.vb-node-hanja b')?.textContent).toBe('學');
+    fireEvent.click(circle('학생'));
+    fireEvent.click(screen.getByRole('button', { name: 'All 생 words' }));
+    expect(circle('학생').classList.contains('vb-node-centre')).toBe(true);
+    expect([...document.querySelectorAll('.vb-tree-relatives .vb-node-word')].map((node) => node.textContent)).toEqual(['생일']);
+    const trail = screen.getByRole('navigation', { name: 'Families looked at' });
+    expect(trail.textContent).toBe('학교 › 학생 (생)');
+    fireEvent.click(screen.getByRole('button', { name: '학교' }));
+    expect(circle('학교').classList.contains('vb-node-centre')).toBe(true);
+    expect(screen.queryByRole('navigation', { name: 'Families looked at' })).toBeNull();
+  });
+});

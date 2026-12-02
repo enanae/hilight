@@ -81,10 +81,12 @@ export async function phoneFocusRingOnAChosenOptionStandsOutInEveryScheme(ctx) {
     ctx.measure(`focus ring on a chosen segment, ${theme}`, segment.ratio, ':1');
     await page.key('Escape');
     await sleep(300);
-    // The vocabulary panel's Words / Phrases and its filter in use.
+    // The vocabulary panel's level filter in use: a key of the band, pressed.
     await page.clickButton('Vocab', { within: '.reader-toolbar' });
-    await page.waitFor(() => document.querySelector('#vocab-panel.open .vocab-kind-btn.active'), { message: 'the vocabulary panel' });
-    for (const sel of ['#vocab-panel .vocab-kind .active', '#vocab-panel .vocab-level-btns:not(.vocab-kind) .active']) {
+    await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-band-key'), { message: 'the vocabulary panel' });
+    await page.evaluate(() => document.querySelector('#vocab-panel .vb-band-key').click());
+    await page.waitFor(() => document.querySelector('#vocab-panel .vb-band-key[aria-pressed="true"]'), { message: 'a level filter on' });
+    for (const sel of ['#vocab-panel .vb-band-keys .vb-band-key[aria-pressed="true"]']) {
       const ring = await ringOnChosen(page, sel);
       assert.ok(ring?.focused && ring.ratio >= 3, `${theme}: ${sel} ring ${JSON.stringify(ring)}`);
       ctx.measure(`focus ring on ${sel.split(' ').at(-2)}, ${theme}`, ring.ratio, ':1');

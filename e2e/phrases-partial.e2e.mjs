@@ -181,7 +181,7 @@ export async function phoneSameExpressionMakesFullChunksThatSurviveAReload(ctx) 
   // The variant shows under the phrase in the vocabulary panel.
   await page.clickButton('Vocab');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  await page.clickButton('Phrases', { within: '#vocab-panel' });
+  await page.choose('Show', 'phrases', { within: '#vocab-panel' });
   const row = await page.waitFor(() => document.querySelector('#vocab-panel .vb-phrase-variant')?.textContent ?? null, { message: 'the variant under the phrase' });
   assert.equal(row, 'Also as dio cuentaTomás no se dio cuenta de nada hasta que se apagó la linterna.');
 }
