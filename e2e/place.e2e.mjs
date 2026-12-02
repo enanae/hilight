@@ -1,0 +1,162 @@
+/**
+ * The reading place (story S3 of the user-testing epic): the first word on
+ * screen stays on screen when the text size or line spacing changes, and a
+ * reopened book shows the same first word as when it was left. Each test
+ * runs with the browser's scroll anchoring as Chrome and Firefox have it,
+ * and turned off as in Safari, which has none.
+ */
+import assert from 'node:assert/strict';
+
+export const knownDefects = {};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** A phone-size tab with the app loaded; without anchoring, the page behaves as Safari's does. */
+async function newPage(ctx, anchoring) {
+  const page = await ctx.newPage();
+  if (!anchoring) {
+    await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '.epub-scroller { overflow-anchor: none !important }'; document.head.append(s); });`,
+    });
+  }
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  return page;
+}
+
+async function chooseChapter(page, label) {
+  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel open' });
+  await page.clickButton(label, { within: '#toc-panel' });
+  await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'the contents panel closed' });
+}
+
+/** The long chapter of the large book, scrolled to `fraction` of the way through, its words all marked. */
+async function deepInTheLargeBook(ctx, anchoring, fraction = 0.4) {
+  const page = await newPage(ctx, anchoring);
+  await page.openBook(ctx.books.large);
+  await chooseChapter(page, 'La parte larga');
+  await page.waitFor(() => window.__e2e.words().length > 25_000, { timeout: 30_000, message: 'the long chapter marked' });
+  await page.evaluate((f) => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = f * (s.scrollHeight - s.clientHeight);
+  }, fraction);
+  await sleep(400);
+  return page;
+}
+
+/** The first word on screen: its place among the section's words, its text, and how far its top is from the top of the page, in lines. */
+function firstWord(page) {
+  return page.evaluate(() => {
+    const word = window.__e2e.firstVisible();
+    const words = window.__e2e.words();
+    const box = window.__e2e.scroller().getBoundingClientRect();
+    const line = parseFloat(getComputedStyle(word).lineHeight) || word.getBoundingClientRect().height;
+    return { index: words.indexOf(word), text: word.textContent, linesDown: (word.getBoundingClientRect().top - box.top) / line };
+  });
+}
+
+/** Where the word that was at `index` is now, in lines from the top of the page (negative: above it). */
+function linesDownOf(page, index) {
+  return page.evaluate((i) => {
+    const word = window.__e2e.words()[i];
+    const box = window.__e2e.scroller().getBoundingClientRect();
+    const line = parseFloat(getComputedStyle(word).lineHeight) || word.getBoundingClientRect().height;
+    return (word.getBoundingClientRect().top - box.top) / line;
+  }, index);
+}
+
+/** Choose a line spacing in the open text sheet. */
+function chooseSpacing(page, value) {
+  return page.evaluate((v) => [...document.querySelectorAll(`[role="radiogroup"] input[value="${v}"]`)].at(-1).click(), value);
+}
+
+async function textSizeKeepsTheFirstWord(ctx, anchoring) {
+  const page = await deepInTheLargeBook(ctx, anchoring);
+  const before = await firstWord(page);
+  await page.clickButton('Text', { within: '.reader-toolbar' });
+  await page.waitFor(() => window.__e2e.button('Larger text'), { message: 'the text sheet' });
+  const changes = [
+    ['Larger text', () => page.clickButton('Larger text')],
+    ['Larger text', () => page.clickButton('Larger text')],
+    ['Smaller text', () => page.clickButton('Smaller text')],
+    ['Loose spacing', () => chooseSpacing(page, 'loose')],
+    ['Tight spacing', () => chooseSpacing(page, 'tight')],
+  ];
+  for (const [what, change] of changes) {
+    await change();
+    await sleep(500);
+    const at = await linesDownOf(page, before.index);
+    assert.ok(at > -1 && at < 1, `after ${what}, "${before.text}" is within a line of the top of the page (${at.toFixed(2)} lines down)`);
+  }
+}
+
+export async function textSizeKeepsTheFirstWordOnScreen(ctx) {
+  await textSizeKeepsTheFirstWord(ctx, true);
+}
+export async function textSizeKeepsTheFirstWordOnScreenWithoutScrollAnchoring(ctx) {
+  await textSizeKeepsTheFirstWord(ctx, false);
+}
+
+async function reopenShowsTheSameFirstWord(ctx, anchoring) {
+  const page = await deepInTheLargeBook(ctx, anchoring);
+  // Partly above the top of the page, as a place usually is.
+  await page.evaluate(() => window.__e2e.scroller().scrollBy(0, 9));
+  await sleep(1500);
+  const before = await firstWord(page);
+  for (const time of ['first', 'second']) {
+    await page.reload();
+    await page.waitForBook({ timeout: 30_000 });
+    await sleep(800);
+    const after = await firstWord(page);
+    assert.equal(after.index, before.index, `reopened a ${time} time, the first word on screen is "${before.text}" (#${before.index}), not "${after.text}" (#${after.index})`);
+  }
+  // With another text size the same word comes back too: the place is the word, not the share of the chapter scrolled.
+  await page.clickButton('Text', { within: '.reader-toolbar' });
+  await page.waitFor(() => window.__e2e.button('Larger text'), { message: 'the text sheet' });
+  await page.clickButton('Larger text');
+  await page.clickButton('Larger text');
+  await sleep(1500);
+  const larger = await firstWord(page);
+  await page.reload();
+  await page.waitForBook({ timeout: 30_000 });
+  await sleep(800);
+  assert.equal((await firstWord(page)).index, larger.index, 'reopened after a change of text size, the same first word');
+}
+
+export async function reopenedBookShowsTheSameFirstWord(ctx) {
+  await reopenShowsTheSameFirstWord(ctx, true);
+}
+export async function reopenedBookShowsTheSameFirstWordWithoutScrollAnchoring(ctx) {
+  await reopenShowsTheSameFirstWord(ctx, false);
+}
+
+/** In a section that holds two chapters, the bottom bar names the one on screen, also after the text size changes. */
+async function chapterNameFollowsTheText(ctx, anchoring) {
+  const page = await newPage(ctx, anchoring);
+  await page.openBook(ctx.books.spanish);
+  await chooseChapter(page, 'La montaña');
+  const label = () => page.evaluate(() => document.querySelector('#bottom-bar .position-label')?.textContent ?? null);
+  const firstIsInChapterThree = () =>
+    page.evaluate(() => {
+      const cap3 = window.__e2e.root().querySelector('#cap3');
+      const word = window.__e2e.firstVisible();
+      return Boolean(cap3.compareDocumentPosition(word) & (Node.DOCUMENT_POSITION_FOLLOWING | Node.DOCUMENT_POSITION_CONTAINED_BY));
+    });
+  await page.waitFor(() => document.querySelector('#bottom-bar .position-label')?.textContent === 'La montaña', { message: 'the bottom bar names La montaña' });
+  await page.clickButton('Text', { within: '.reader-toolbar' });
+  await page.waitFor(() => window.__e2e.button('Larger text'), { message: 'the text sheet' });
+  for (let i = 0; i < 3; i++) {
+    await page.clickButton('Larger text');
+    await sleep(500);
+    assert.ok(await firstIsInChapterThree(), 'the text on screen is still chapter three');
+    assert.equal(await label(), 'La montaña', 'the bottom bar still names chapter three');
+  }
+}
+
+export async function chapterNameFollowsTheTextOnScreen(ctx) {
+  await chapterNameFollowsTheText(ctx, true);
+}
+export async function chapterNameFollowsTheTextOnScreenWithoutScrollAnchoring(ctx) {
+  await chapterNameFollowsTheText(ctx, false);
+}
