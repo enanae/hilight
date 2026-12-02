@@ -127,7 +127,7 @@ export async function droppedFileOnTheReadingScreenOpensTheBook(ctx) {
   }, b64);
   assert.ok(result.overPrevented && result.dropPrevented, `the page takes the drop (${JSON.stringify(result)})`);
   await page.waitFor(() => window.__e2e.words().length === 1 && !window.__e2e.busy(), { timeout: 15_000, message: 'the dropped book is open' });
-  assert.match(await page.evaluate(() => document.querySelector('.app').textContent), /Only one book opens at a time/, 'two files: the notice');
+  assert.match(await page.evaluate(() => document.querySelector('.app').textContent), /Only one book can open at a time/, 'two files: the notice');
 }
 
 /** A second book chosen while the first is still loading: the second is the one shown, and the one that comes back after a reload. */

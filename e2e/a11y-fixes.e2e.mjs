@@ -163,7 +163,7 @@ export async function phoneContentsSliderHasANameAndSaysItsChapter(ctx) {
     return { name: document.getElementById(input.getAttribute('aria-labelledby'))?.textContent, value: input.getAttribute('aria-valuetext') };
   });
   assert.equal(slider.name, 'Jump to part');
-  assert.match(slider.value, /^.+, file \d+ of \d+$/, `names the chapter (${slider.value})`);
+  assert.match(slider.value, /^.+, part \d+ of \d+$/, `names the chapter (${slider.value})`);
   await page.close();
 }
 

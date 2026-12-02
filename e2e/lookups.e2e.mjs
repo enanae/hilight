@@ -67,13 +67,13 @@ export async function networkCutMidLookup(ctx) {
   await page.evaluate(() => (window.__dict.hold = true));
   const casa = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(casa.x, casa.y);
-  // Waiting: grey bars, no "could not connect" yet.
+  // Waiting: grey bars, no "could not reach the dictionary" yet.
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-ph-line') !== null, { message: 'the placeholders' });
   assert.equal(await offlineNotices(page), 0);
 
   await page.setOffline(true);
   await page.evaluate(() => window.__cut());
-  await page.waitFor(() => /Could not connect/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the popup says it could not connect' });
+  await page.waitFor(() => /Could not reach the dictionary/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the popup says it could not connect' });
   assert.ok(await page.evaluate(() => window.__e2e.button('Try again', '.hl-popup') !== null), 'Try again is offered');
   await page.waitFor(() => window.__notices.some((t) => /offline/i.test(t)), { message: 'the offline notice' });
 
@@ -81,7 +81,7 @@ export async function networkCutMidLookup(ctx) {
   await page.tapOutsidePopup();
   const hablaba = await page.wordRect('hablaba', 0, { scroll: true });
   await page.longPress(hablaba.x, hablaba.y);
-  await page.waitFor(() => /Could not connect/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the second popup says it could not connect' });
+  await page.waitFor(() => /Could not reach the dictionary/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the second popup says it could not connect' });
   await sleep(300);
   assert.equal(await offlineNotices(page), 1, 'offline is said once');
 

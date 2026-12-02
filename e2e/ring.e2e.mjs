@@ -364,7 +364,7 @@ export async function phoneTapOffLeavesTheWordAndTheRingStillWorks(ctx) {
   await page.clickButton('More', { within: '.reader-toolbar' });
   await page.clickButton('Settings');
   const checked = await page.waitFor(() => {
-    const row = [...document.querySelectorAll('.setting-switch')].find((el) => el.querySelector('.setting-label')?.textContent === 'Tap a word to change its level');
+    const row = [...document.querySelectorAll('.setting-switch')].find((el) => el.querySelector('.setting-label')?.textContent === 'Click or tap a word to change its level');
     return row ? String(row.querySelector('input').checked) : null;
   }, { message: 'the switch in Settings' });
   assert.equal(checked, 'false');

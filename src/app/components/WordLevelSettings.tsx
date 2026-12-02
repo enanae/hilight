@@ -75,7 +75,7 @@ export function WordLevelSettings() {
   return (
     <section class="settings-section word-levels" aria-labelledby="word-levels-title">
       <h3 id="word-levels-title">Word levels</h3>
-      <p class="setting-hint">How each level is marked in the book, and what it is called. Tap a word to move it to the next level.</p>
+      <p class="setting-hint">How each level is marked in the book and what it is called, in the order a word moves through them.</p>
       <ol class="level-list">
         {config.map((level, i) => (
           <LevelRow key={level.id} level={level} index={i} count={config.length} sample={sample} />

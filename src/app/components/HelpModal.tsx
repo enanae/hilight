@@ -47,6 +47,12 @@ export function HelpModal() {
   return (
     <Modal title="Help" class="help-content" onClose={() => (modal.value = null)}>
       <div class="help-touch">
+        <p class="help-note">
+          <button type="button" class="upload-link" onClick={showTipsAgain}>
+            Show the tips again
+          </button>{' '}
+          (one at a time, while you read)
+        </p>
         <h3>On a touch screen</h3>
         <dl class="help-keys">
           {FINGER_GESTURES[gestureScheme.value === 'ring' ? 'ring' : 'hold-menu'](words).map(([gesture, effect]) => (
@@ -77,12 +83,6 @@ export function HelpModal() {
           <dt>This is a name</dt>
           <dd>Marks a word as a name of a person or place, so it is never underlined, counted as unknown or saved.</dd>
         </dl>
-        <p class="help-note">
-          <button type="button" class="upload-link" onClick={showTipsAgain}>
-            Show the tips again
-          </button>{' '}
-          (one at a time, while you read)
-        </p>
         <h3>Toolbar</h3>
         <dl class="help-keys">
           <dt>Contents</dt>
