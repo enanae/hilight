@@ -11,6 +11,7 @@ import { freeBooksUrl, openStarterBook, starterBook } from '../starter-books';
 import { LANGUAGES, language, languageName, learningAsked, markLearningAsked, modal, openVocabulary, vocabularyVersion } from '../state';
 import { ExampleLine } from './ExampleLine';
 import { Icon } from './Icon';
+import { mockVariant, StartMockup } from './StartMockups';
 
 /**
  * The start screen (plan A6, D1, D6). A new reader gets what HiLight is, a
@@ -21,6 +22,8 @@ import { Icon } from './Icon';
  */
 export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse(): void }) {
   const [dragOver, setDragOver] = useState(false);
+  const variant = mockVariant();
+  if (variant && !hidden) return <StartMockup variant={variant} />;
   const returning = shelf.value.length > 0;
 
   // Only the highlight is the start screen's: the window opens what is dropped (App.tsx).
