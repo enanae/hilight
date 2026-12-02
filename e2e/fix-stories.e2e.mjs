@@ -3,6 +3,8 @@
  *
  * - S4: at the end of a chapter, "Mark unknown words in this chapter as known"
  *   asks once with the number of words, marks them, and offers Undo.
+ * - S5: on a phone on its side, a word's card shows its levels and close
+ *   button without scrolling, and Contents and Vocabulary show five rows.
  */
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -53,4 +55,75 @@ export async function markRestAtChapterEnd(ctx) {
   // Undo puts them back.
   await page.clickButton('Undo');
   await page.waitFor((n) => window.__e2e.counts().unknown === n, { message: 'the words back at unknown' }, before.unknown);
+}
+
+const LANDSCAPES = [
+  { name: 'iPhone SE', width: 667, height: 375 },
+  { name: 'iPhone Pro Max', width: 932, height: 430 },
+];
+
+/** Whether the element is wholly inside the window and not cut off by a scrolling ancestor. */
+function wholeShown(selector) {
+  const el = document.querySelector(selector);
+  if (!el) return false;
+  const r = el.getBoundingClientRect();
+  if (r.width === 0 || r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) return false;
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    if (getComputedStyle(p).overflowY === 'visible') continue;
+    const b = p.getBoundingClientRect();
+    if (r.top < b.top - 1 || r.bottom > b.bottom + 1) return false;
+  }
+  return true;
+}
+
+export async function landscapeShowsLevelsAndRows(ctx) {
+  for (const size of LANDSCAPES) {
+    const page = await openBook(ctx, { width: size.width, height: size.height, mobile: true });
+    // A word in the middle of the screen: the room above and below it is short.
+    const rect = await page.evaluate(() => {
+      const mid = innerHeight / 2;
+      const word = window.__e2e.words().find((w) => {
+        const r = w.getBoundingClientRect();
+        return r.top > mid - 30 && r.bottom < mid + 30 && r.left > innerWidth * 0.3 && r.right < innerWidth * 0.7;
+      });
+      return word ? window.__e2e.rect(word) : null;
+    });
+    assert.ok(rect, `${size.name}: a word in the middle of the screen`);
+    await page.longPress(rect.x, rect.y);
+    await page.waitFor(() => document.querySelector('.hl-popup .hl-popup-controls .segmented, .hl-popup .hl-popup-controls button'), { message: 'the card with its levels' });
+    await sleep(500);
+    if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/s5-card-${size.width}.png`);
+    const shown = await page.evaluate((fn) => {
+      const whole = new Function(`return (${fn})`)();
+      return { levels: whole('.hl-popup .hl-popup-controls'), close: whole('.hl-popup .hl-popup-close'), word: whole('.hl-popup .hl-popup-head') };
+    }, wholeShown.toString());
+    assert.deepEqual(shown, { levels: true, close: true, word: true }, `${size.name}: the word, its levels and the close button show without scrolling`);
+    await page.clickButton('Close definition');
+
+    await page.clickButton('Contents', { within: '.reader-toolbar' });
+    await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'contents' });
+    await sleep(500);
+    const tocRows = await page.evaluate(() => {
+      const list = document.querySelector('#toc-panel .toc-list').getBoundingClientRect();
+      const row = document.querySelector('#toc-panel .toc-link').getBoundingClientRect();
+      return Math.floor(Math.min(list.bottom, innerHeight) - list.top) / row.height;
+    });
+    assert.ok(tocRows >= 5, `${size.name}: Contents has room for ${tocRows.toFixed(1)} rows`);
+    await page.clickButton('Close contents');
+
+    await page.clickButton('Vocab', { within: '.reader-toolbar' });
+    await page.waitFor(() => document.querySelectorAll('.vocab-panel.open .vb-item').length >= 5, { message: 'the word list' });
+    await sleep(500);
+    const vocabRows = await page.evaluate(() => {
+      const items = [...document.querySelectorAll('.vocab-panel.open .vb-item')];
+      const list = document.querySelector('.vocab-panel.open .vocab-list').getBoundingClientRect();
+      const bottom = Math.min(list.bottom, document.querySelector('.vocab-actions').getBoundingClientRect().top);
+      return items.filter((i) => {
+        const r = i.getBoundingClientRect();
+        return r.top >= list.top - 1 && r.bottom <= bottom + 1;
+      }).length;
+    });
+    assert.ok(vocabRows >= 5, `${size.name}: the word list shows ${vocabRows} whole rows`);
+    await page.close?.();
+  }
 }

@@ -789,6 +789,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (!mounted) return;
     const { start, end, startNext, endPrevious } = mounted;
     hideBanners();
+    // At once, unlike Previous and Next: it does not wait for the sections around, and the place is set after it.
+    mounted.markRest?.reset('shown');
     const index = sectionIndex.value;
     const b = book.value;
     const noun = sectionNoun(b);
@@ -800,7 +802,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (mounted?.start !== start || book.value !== b || sectionIndex.value !== index) return;
     start.hidden = endPrevious.hidden = previous === null;
     end.hidden = startNext.hidden = next === null;
-    mounted.markRest?.reset(true);
     for (const row of [start.parentElement, end.parentElement]) if (row) row.hidden = previous === null && next === null;
   }
 
@@ -817,7 +818,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       button.removeAttribute('aria-busy');
       if (button.parentElement) button.parentElement.hidden = rows;
     }
-    markRest?.reset(false);
+    markRest?.reset(rows ? 'gone' : 'waiting');
   }
 
   /** Whether any part of the span is inside the scroller's box. */

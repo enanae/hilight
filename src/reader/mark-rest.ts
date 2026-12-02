@@ -18,8 +18,12 @@ export interface MarkRestOptions {
 export interface MarkRest {
   /** The row to place after the text. */
   readonly row: HTMLElement;
-  /** Show the button for the section now on screen, or hide the row; either way a question asked is dropped. */
-  reset(show: boolean): void;
+  /**
+   * Show the button for the section now on screen; keep its room but show nothing while a section loads
+   * (so that the text does not move under a restored place when it appears); or take the row away.
+   * Each drops a question asked.
+   */
+  reset(state: 'shown' | 'waiting' | 'gone'): void;
 }
 
 /** Placeholder text, for the writer's review. */
@@ -112,9 +116,10 @@ export function createMarkRest(doc: Document, options: MarkRestOptions): MarkRes
 
   return {
     row,
-    reset(show) {
+    reset(state) {
       asked++;
-      row.hidden = !show;
+      row.hidden = state === 'gone';
+      row.style.visibility = state === 'waiting' ? 'hidden' : '';
       showButton();
     },
   };
