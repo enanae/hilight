@@ -8,6 +8,8 @@
  *   takes a tap. The press that ends a hold does nothing else.
  * - clicked with a mouse: the word moves one level along, as a click in the
  *   book does (Ane, 2 December 2026), with an undo; right-click calls `onMeaning`.
+ *   A reader who swapped the mouse's gestures (Settings → Taps) gets the two the
+ *   other way round, as in the book.
  * - tapped with a finger: nothing of its own, so the control around it (a
  *   row, a form, a circle) does what it does.
  */
@@ -18,7 +20,7 @@ import { LONG_PRESS_MS } from '../../../reader/gestures';
 import { holdTook } from '../../../sound/feedback';
 import type { Level } from '../../../types';
 import { undoSet, vocabulary } from '../../../vocab/vocabulary';
-import { closeRing, hoverRing, levelRing, pinRing, showRing } from '../../level-ring';
+import { clickChangesLevel, closeRing, hoverRing, levelRing, pinRing, showRing } from '../../level-ring';
 import { levelSetBy } from '../../level-source';
 import { language, levels, showError, showUndo } from '../../state';
 
@@ -137,10 +139,16 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
     }
     // A finger's tap, or Enter on the control around the word, is the control's.
     if (lastPointer.current !== 'mouse' || event.detail === 0) return;
+    if (!clickChangesLevel.value && !onMeaning) return;
     event.preventDefault();
     event.stopPropagation();
-    void storeWithUndo(nextLevel(levels.value, vocabulary.level(language.value, word)));
+    if (clickChangesLevel.value) stepLevel();
+    else onMeaning?.();
   };
+
+  function stepLevel(): void {
+    void storeWithUndo(nextLevel(levels.value, vocabulary.level(language.value, word)));
+  }
 
   /** A click is easy to give by accident in a list (round finding): the change it makes can be undone. */
   async function storeWithUndo(chosen: Level): Promise<void> {
@@ -168,6 +176,10 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
       onContextMenu={(event) => {
         // A finger's long press brings a context menu on some phones: the hold decides there.
         if (lastPointer.current !== 'mouse') return event.preventDefault();
+        if (!clickChangesLevel.value) {
+          event.preventDefault();
+          return stepLevel();
+        }
         if (!onMeaning) return;
         event.preventDefault();
         onMeaning();

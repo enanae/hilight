@@ -9,6 +9,7 @@ import { isLocalStorage, readStored, writeStored } from '../storage';
 import { isEmpty, setCorrections, type Corrections } from '../text/corrections';
 import { normalizeWord } from '../text/tokenizer';
 import { modal, showUndo, wordSplitting, type WordContext } from './state';
+import { requestSettingsPlace } from './settings-book';
 
 const CORRECTIONS_KEY = 'hilight-corrections';
 
@@ -105,20 +106,10 @@ export function correctionsOf(language: string): Corrections {
   return corrections.value[language] ?? NONE;
 }
 
-/** Set while Settings opens to show the word corrections; CorrectionSettings scrolls to them and clears it. */
-let showCorrections = false;
-
-/** Open Settings at "Word corrections". */
+/** Open Settings at "When something looks wrong", where the word corrections are. */
 export function openCorrectionSettings(): void {
-  showCorrections = true;
+  requestSettingsPlace({ page: 'fix' });
   modal.value = 'settings';
-}
-
-/** Whether Settings was opened to show the word corrections; asking clears it. */
-export function takeShowCorrections(): boolean {
-  const show = showCorrections;
-  showCorrections = false;
-  return show;
 }
 
 function toList({ joins, splits, forms, names }: Corrections): Correction[] {
@@ -377,6 +368,29 @@ export function joinName(language: string, text: string): void {
   if (!current.some((c) => c.kind === 'name' && c.text === joined)) added.push({ kind: 'name', text: joined });
   if (removed.length === 0 && added.length === 0) return;
   change(language, { removed, added }, `${joined} is now marked as a name`, true);
+}
+
+/**
+ * Mark each of `texts` as a name (one word, not vocabulary), in one change and
+ * without an undo toast: the names found in a book, listed in Settings with a
+ * way to cross each one out (FixPage.tsx).
+ */
+export function joinNames(language: string, texts: readonly string[]): void {
+  const current = correctionList(language);
+  const has = (kind: 'join' | 'name', text: string) => current.some((c) => c.kind === kind && c.text === text);
+  const added: Correction[] = [];
+  for (const text of new Set(texts.map((t) => normalizeWord(t, language)).filter(Boolean))) {
+    if (!has('join', text)) added.push({ kind: 'join', text });
+    if (!has('name', text)) added.push({ kind: 'name', text });
+  }
+  if (added.length > 0) change(language, { removed: [], added }, '', true);
+}
+
+/** A name found in a book crossed out: it is no longer one word nor a name. No undo toast: tapping it again gives it back. */
+export function unjoinName(language: string, text: string): void {
+  const word = normalizeWord(text, language);
+  const removed = correctionList(language).filter((c) => (c.kind === 'join' || c.kind === 'name') && c.text === word);
+  if (removed.length > 0) change(language, { removed, added: [] }, '', true);
 }
 
 /**

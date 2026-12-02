@@ -3,6 +3,7 @@ import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
 import { createReader } from '../reader/reader';
+import { isVocabularySpan } from '../reader/highlighter';
 import { storyStart } from '../reader/story-start';
 import { closePhrase, firstPiece, openPhrase, phrase, previewPhrase, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
@@ -27,7 +28,7 @@ import { say } from './announce';
 import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './opening';
 import { closeLightSurfaces } from './light-surfaces';
-import { closeRing, hoverRing, showRing, tapChangesLevel } from './level-ring';
+import { clickChangesLevel, closeRing, hoverRing, showRing } from './level-ring';
 import { levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
@@ -72,7 +73,15 @@ export const reader = createReader({
   // The button at a chapter's end asks first, then marks as K and the vocabulary's menu do.
   onMarkRest: () => markChapterKnown(),
   // A long press on a word of a saved phrase on the page offers the phrase first (its sheet has the word on its own).
-  onDefine: (span) => showMeaning(span),
+  // A right-click changes the level instead when the reader swapped the mouse's gestures (Settings → Taps).
+  onDefine: (span, byRightClick) => {
+    if (byRightClick && !clickChangesLevel.value && isVocabularySpan(span)) {
+      levelSetBy('tap', span);
+      void reader.cycle(span);
+      return;
+    }
+    showMeaning(span);
+  },
   chunks: createChunkSource(phraseStore, forms),
   // A drag across words tints them as it goes and opens the phrase's sheet when it ends (src/phrases/).
   onSelect: (from, to, done) => {
@@ -96,16 +105,22 @@ export const reader = createReader({
   onTapWord: (span, finger) => {
     // A tap on the page while the More menu or the Text sheet is open only closes it.
     if (closeLightSurfaces()) return true;
-    // A finger's tap gives the meaning in the schemes that say so (the hold menu, the default); a click keeps changing the level.
-    if (finger && tapGivesMeaning(gestureScheme.value)) {
+    // A finger's tap gives the meaning in the schemes that say so (the hold menu, the default); a click changes the
+    // level, unless the reader swapped the mouse's gestures (Settings → Taps).
+    const meaningFirst = finger ? tapGivesMeaning(gestureScheme.value) : !clickChangesLevel.value;
+    if (finger && meaningFirst) {
       closePhrase();
       showMeaning(span);
       return true;
     }
     if (!definition.value && !shownPhrase()) {
+      if (meaningFirst) {
+        showMeaning(span);
+        return true;
+      }
       // The reader then moves the word one level along (reader.ts, cycle).
-      if (tapChangesLevel.value) levelSetBy('tap', span);
-      return !tapChangesLevel.value;
+      levelSetBy('tap', span);
+      return false;
     }
     movedBy('tap');
     closePhrase();

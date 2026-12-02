@@ -3,7 +3,7 @@ import { signal } from '@preact/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeBackup, restoreBackup } from '../src/app/backup';
 import { StatusChoice } from '../src/app/components/StatusChoice';
-import { WordLevelSettings } from '../src/app/components/WordLevelSettings';
+import { MarksTab } from '../src/app/components/settings/MarksTab';
 import { levels, toasts } from '../src/app/state';
 import { removeReaderLevel, restoreLevel } from '../src/app/word-levels';
 import { DEFAULT_LEVELS, parseLevels, type LevelConfig } from '../src/levels/config';
@@ -170,71 +170,68 @@ describe('the interface with the reader\'s levels', () => {
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Unknown', 'Nouns', 'Useful nouns', 'Known']);
   });
 
-  describe('Settings → Word levels', () => {
-    it('lists the levels with their names, styles and colours, as form controls with names', () => {
-      render(<WordLevelSettings />);
-      const names = screen.getAllByRole<HTMLInputElement>('textbox', { name: /^Name of level \d$/ });
-      expect(names.map((n) => n.value)).toEqual(['Unknown', 'Learning', 'Useful nouns', 'Known']);
-      expect(screen.getByRole('radiogroup', { name: 'Style of Useful nouns' })).toBeTruthy();
-      expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Your colour #c2185b for Useful nouns' }).checked).toBe(true);
-      // "No mark" for every level, each named with its level.
-      expect(screen.getAllByRole('radio', { name: /No mark/ }).map((r) => r.getAttribute('aria-label'))).toEqual(['No mark for Unknown', 'No mark for Learning', 'No mark for Useful nouns', 'No mark for Known']);
-      // Each level is a group named by it, and no two controls share a name.
-      expect(screen.getAllByRole('group').map((g) => g.getAttribute('aria-label'))).toEqual(['Unknown', 'Learning', 'Useful nouns', 'Known']);
-      const named = [...document.querySelectorAll('input, button')].map((el) => el.getAttribute('aria-label') ?? el.textContent?.trim());
-      expect(new Set(named).size).toBe(named.length);
-      // Unknown and known cannot be moved or removed.
-      expect(screen.getAllByRole('button', { name: /^Remove / }).map((b) => b.getAttribute('aria-label'))).toEqual(['Remove Learning', 'Remove Useful nouns']);
-      expect((screen.getByRole('button', { name: 'Move Learning up' }) as HTMLButtonElement).disabled).toBe(true);
-      expect((screen.getByRole('button', { name: 'Move Useful nouns down' }) as HTMLButtonElement).disabled).toBe(true);
+  describe('Settings → Try on your book → Marks', () => {
+    const cards = () => [...document.querySelectorAll('.level-card')].map((card) => card.getAttribute('aria-label'));
+
+    it('shows each level as a card, in order; only the levels between unknown and known can be moved or removed', () => {
+      render(<MarksTab />);
+      expect(cards()).toEqual(['Unknown', 'Learning', 'Useful nouns', 'Known']);
+      expect(screen.getAllByRole('button', { name: /^Remove the level / }).map((b) => b.getAttribute('aria-label'))).toEqual([
+        'Remove the level Learning',
+        'Remove the level Useful nouns',
+      ]);
+      expect(screen.getAllByRole('button', { name: /^Move / })).toHaveLength(2);
+      expect(screen.getByRole('button', { name: '+ Add a level before Known' })).toBeTruthy();
     });
 
-    it('applies a new name, style and colour at once, and reorders', () => {
-      render(<WordLevelSettings />);
-      fireEvent.input(screen.getByRole('textbox', { name: 'Name of level 2' }), { target: { value: 'Verbs ' } });
+    it('opens one card at a time to rename it and change its mark and colour, applied at once', () => {
+      render(<MarksTab />);
+      fireEvent.click(screen.getByRole('button', { name: 'Change Learning' }));
+      expect(screen.getByRole('button', { name: 'Change Learning' }).getAttribute('aria-expanded')).toBe('true');
+      fireEvent.input(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Verbs ' } });
       expect(levels.value[1]!.name).toBe('Verbs');
-      fireEvent.click(screen.getAllByRole('radio', { name: /Underline/ })[1]!);
+      fireEvent.click(screen.getByRole('radio', { name: 'Underline' }));
       expect(levels.value[1]!.style).toBe('underline');
-      fireEvent.click(screen.getByRole('radio', { name: 'Teal for Verbs' }));
+      fireEvent.click(screen.getByRole('radio', { name: 'Teal' }));
       expect(levels.value[1]!.color).toBe('teal');
-      fireEvent.click(screen.getByRole('button', { name: 'Move Verbs down' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Change Known' }));
+      expect(screen.getAllByRole('textbox')).toHaveLength(1);
+      expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Name' }).value).toBe('Known');
+    });
+
+    it('moves a level with the arrow keys on its handle, and resets to the defaults', () => {
+      render(<MarksTab />);
+      fireEvent.keyDown(screen.getByRole('button', { name: /^Move Learning/ }), { key: 'ArrowDown' });
       expect(levels.value.map((l) => l.id)).toEqual([0, 3, 1, 2]);
       fireEvent.click(screen.getByRole('button', { name: 'Reset word levels to default' }));
       expect(levels.value).toBe(DEFAULT_LEVELS);
     });
 
-    it('warns when a custom colour used as text is too light for the page, and still uses it', () => {
-      document.documentElement.style.setProperty('--bg', '#fbfaf7');
-      render(<WordLevelSettings />);
-      expect(screen.queryByText(/too light to read as text/)).toBeNull();
-      const pickers = document.querySelectorAll<HTMLInputElement>('input[type="color"]');
-      fireEvent.input(pickers[2]!, { target: { value: '#f0e68c' } });
-      expect(levels.value[2]!.color).toBe('#f0e68c');
-      expect(screen.getByText(/too light to read as text on this page \(contrast 1\.\d to 1/)).toBeTruthy();
-      document.documentElement.style.removeProperty('--bg');
-    });
-
-    it('asks where the words go when a level that has some is removed', async () => {
+    it('asks before removing a level, says where its words go, and Keep it leaves it', async () => {
       await vocabulary.set('es', [{ word: 'mesa', level: 3 }]);
-      render(<WordLevelSettings />);
-      fireEvent.click(screen.getByRole('button', { name: 'Remove Useful nouns' }));
-      await waitFor(() => expect(screen.getByText(/1 word in 1 language is at “Useful nouns”/)).toBeTruthy());
-      // The level before it is offered first.
-      expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Move the words to' }).value).toBe('1');
+      render(<MarksTab />);
+      fireEvent.click(screen.getByRole('button', { name: 'Remove the level Useful nouns' }));
+      const question = screen.getByRole('alertdialog', { name: 'Remove Useful nouns?' });
+      await waitFor(() => expect(question.textContent).toContain('Its 1 word goes back to Learning.'));
+      expect(question.textContent).toContain("This can't be undone.");
+      fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
+      expect(screen.queryByRole('alertdialog')).toBeNull();
+      expect(levels.value).toHaveLength(4);
+      fireEvent.click(screen.getByRole('button', { name: 'Remove the level Useful nouns' }));
+      await waitFor(() => expect((screen.getByRole<HTMLButtonElement>('button', { name: 'Remove level' })).disabled).toBe(false));
       await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Remove level' })));
       await waitFor(() => expect(levels.value.map((l) => l.id)).toEqual([0, 1, 2]));
       expect(vocabulary.level('es', 'mesa')).toBe(1);
       await vocabulary.set('es', [{ word: 'mesa', level: 0 }]);
     });
 
-    it('adds a level, up to four between unknown and known', async () => {
-      render(<WordLevelSettings />);
-      const add = screen.getByRole<HTMLButtonElement>('button', { name: 'Add a level' });
-      await act(async () => void fireEvent.click(add));
+    it('adds a level before known, up to four between unknown and known', async () => {
+      render(<MarksTab />);
+      await act(async () => void fireEvent.click(screen.getByRole('button', { name: '+ Add a level before Known' })));
       await waitFor(() => expect(levels.value).toHaveLength(5));
-      await act(async () => void fireEvent.click(add));
+      await act(async () => void fireEvent.click(screen.getByRole('button', { name: '+ Add a level before Known' })));
       await waitFor(() => expect(levels.value).toHaveLength(6));
-      expect(add.disabled).toBe(true);
+      expect(screen.queryByRole('button', { name: /Add a level/ })).toBeNull();
       expect(levels.value.map((l) => l.name)).toEqual(['Unknown', 'Learning', 'Useful nouns', 'Learning 2', 'Learning 3', 'Known']);
     });
   });

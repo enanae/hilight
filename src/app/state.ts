@@ -10,6 +10,7 @@ import { onStorageProblem, readStored, writeStored, type StorageProblem } from '
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, levelRank, migrateUnderlineSwitch, parseLevels, unknownIsMarked, type LevelConfig } from '../levels/config';
 import type { Book, DictionaryEntry, Level, LookupResult } from '../types';
 import { setLevelOrder, vocabulary } from '../vocab/vocabulary';
+import { requestSettingsPlace } from './settings-book';
 
 export const LANGUAGES = [
   { code: 'en', name: 'English' },
@@ -399,11 +400,12 @@ export function openPractice(): void {
   modal.value = 'practice';
 }
 
-/** Settings opened from the practice dialog: shown at its Practice section, and closing it goes back to practice. */
+/** Settings opened from the practice dialog: shown at How you study, and closing it goes back to practice. */
 export const settingsFromPractice = signal(false);
 
 export function openPracticeSettings(): void {
   settingsFromPractice.value = true;
+  requestSettingsPlace({ page: 'study' });
   modal.value = 'settings';
 }
 

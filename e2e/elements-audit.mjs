@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * An element audit for a design review: the states `screens.mjs` does not capture (the Phrases list with entries,
- * Settings one section at a time, six word levels, a practice card) as pictures, and for every state the computed
+ * Settings one page at a time, six word levels, a practice card) as pictures, and for every state the computed
  * style of each control, heading and piece of text, written to <out>/<theme>/<size>/audit.json:
  * size, type, radius, padding, border, colours, the contrast of text against what is behind it, and the height of
  * every control. `e2e/elements-summary.mjs` groups them.
@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { Connection } from './lib/cdp.mjs';
 import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { Page } from './lib/page.mjs';
+import { turnSettingsTo } from './lib/settings.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
@@ -129,7 +130,7 @@ function auditInPage(state) {
     return !el.closest('.visually-hidden');
   };
   const root = document.querySelector('dialog[open]') ?? document;
-  const controls = 'label.settings-segment, label.level-swatch, label.level-other, button, a[href], select, input:not([type=radio]):not([type=checkbox]), input[type=radio], input[type=checkbox], textarea, summary, [role=button], [role=switch]';
+  const controls = 'label.theme-thumb, label.spacing-option, label.level-style, label.level-swatch, button, a[href], select, input:not([type=radio]):not([type=checkbox]), input[type=radio], input[type=checkbox], textarea, summary, [role=button], [role=switch]';
   const out = [];
   const record = (el, kind) => {
     if (!visible(el)) return;
@@ -412,11 +413,12 @@ async function main() {
       await step('settings', async () => {
         await page.clickButton('More', { within: '.reader-toolbar' });
         await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
-        await page.waitFor(() => document.querySelector('.modal .modal-body h3'), { message: 'Settings' });
+        await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings' });
         // Six levels: the most.
+        await turnSettingsTo(page, 'try', 'marks');
         for (let i = 0; i < 4; i++) {
           const added = await page.evaluate(() => {
-            const b = [...document.querySelectorAll('.modal .level-actions button')].find((x) => x.textContent.trim() === 'Add a level');
+            const b = document.querySelector('.modal .level-add');
             if (!b || b.disabled) return false;
             b.click();
             return true;
@@ -424,14 +426,12 @@ async function main() {
           if (!added) break;
           await pause(page, 250);
         }
-        const titles = await page.evaluate(() => [...document.querySelectorAll('.modal .settings-section')].map((s) => s.querySelector('h3')?.textContent.trim() ?? ''));
-        for (let i = 0; i < titles.length; i++) {
-          await page.evaluate((k) => {
-            const section = document.querySelectorAll('.modal .settings-section')[k];
-            section.scrollIntoView({ block: 'start' });
-          }, i);
+        // Each page of the book (and each tab of Try on your book), photographed from its top.
+        for (const [at, tab] of [['contents'], ['try', 'page'], ['try', 'marks'], ['try', 'taps'], ['try', 'sound'], ['study'], ['fix'], ['data']]) {
+          await turnSettingsTo(page, at, tab ?? null);
+          await page.evaluate(() => document.querySelector('.modal-body')?.scrollTo(0, 0));
           await pause(page, 150);
-          await snap(`settings-${String(i + 1).padStart(2, '0')}-${titles[i].toLowerCase().replace(/[^a-z]+/g, '-')}`);
+          await snap(`settings-${tab ?? at}`);
         }
         await closeAll();
       });

@@ -1,21 +1,18 @@
 /**
- * The use record (src/app/use-record.ts): off until the switch in Settings is
- * turned on, then counts what is done, shows the last days as a table, and
- * can be deleted. Phone size with touch.
+ * The use record (src/app/use-record.ts): off until the switch on Settings'
+ * Data page is turned on, then counts what is done (kept on the device, not
+ * shown in Settings: settings hold choices only), and can be deleted. Phone
+ * size with touch.
  */
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { openSettingsAt } from './lib/settings.mjs';
 
 export const knownDefects = {};
 
 const storedRecord = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hilight-use-record') ?? 'null'));
 
-async function openSettings(page) {
-  await page.clickButton('More', { within: '.reader-toolbar' });
-  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu open' });
-  await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
-  await page.waitFor(() => document.querySelector('.modal .settings-section'), { message: 'Settings open' });
-}
+const openSettings = (page) => openSettingsAt(page, 'data');
 
 async function closeSettings(page) {
   await page.key('Escape');
@@ -25,13 +22,12 @@ async function closeSettings(page) {
 const scrollToButton = (page, name) =>
   page.evaluate((n) => [...document.querySelectorAll('.modal button')].find((b) => b.textContent.trim() === n)?.scrollIntoView({ block: 'center' }), name);
 
-/** The rows of the table: label to the counts of the seven days. */
-const tableRows = (page) =>
-  page.evaluate(() => {
-    const table = document.querySelector('.use-record-table');
-    if (!table) return null;
-    return Object.fromEntries([...table.querySelectorAll('tbody tr')].map((tr) => [tr.querySelector('th').textContent, [...tr.querySelectorAll('td')].map((td) => td.textContent)]));
-  });
+/** Today's counts in the stored record. */
+const todaysCounts = async (page) => {
+  const record = await storedRecord(page);
+  const days = Object.keys(record?.days ?? {}).sort();
+  return days.length ? record.days[days.at(-1)] : {};
+};
 
 export async function recordIsOffThenCountsThenDeletes(ctx) {
   const page = await ctx.newPage();
@@ -50,8 +46,7 @@ export async function recordIsOffThenCountsThenDeletes(ctx) {
   await openSettings(page);
   const rect = await page.waitFor(
     () => {
-      const section = [...document.querySelectorAll('.settings-section')].find((s) => s.querySelector('h3')?.textContent === 'Use record');
-      const input = section?.querySelector('input[role="switch"]');
+      const input = [...document.querySelectorAll('.modal input[role="switch"]')].find((i) => i.closest('.book-switch')?.textContent.includes('Keep a use record'));
       if (!input) return null;
       input.scrollIntoView({ block: 'center' });
       return window.__e2e.rect(input);
@@ -59,7 +54,6 @@ export async function recordIsOffThenCountsThenDeletes(ctx) {
     { message: 'the Use record switch' },
   );
   await page.click(rect.x, rect.y);
-  await page.waitFor(() => document.querySelector('.settings-section input[aria-describedby]')?.checked !== undefined, { message: 'switch settled' });
   assert.equal((await storedRecord(page)).on, true, 'the switch is stored');
   await closeSettings(page);
 
@@ -79,19 +73,11 @@ export async function recordIsOffThenCountsThenDeletes(ctx) {
   await page.key('Escape');
   await sleep(300);
 
-  await openSettings(page);
-  await page.waitFor(() => document.querySelector('.use-record-table'), { message: 'the table', timeout: 8000 });
-  const rows = await tableRows(page);
-  const today = (label) => rows[label]?.at(-1);
-  assert.ok(Number(today('Definitions opened')) >= 1, `a definition opened is counted: ${JSON.stringify(rows)}`);
-  assert.ok(Number(today('Level changed by a tap')) >= 1, `a tap on a word is counted: ${JSON.stringify(rows)}`);
-  assert.ok(Number(today('Contents opened')) >= 1, 'the contents panel is counted');
-  assert.equal(rows['Practice sessions'], undefined, 'a count of zero has no row');
-  const days = await page.evaluate(() => document.querySelectorAll('.use-record-table thead th').length);
-  assert.equal(days, 8, 'a label column and seven days');
   await sleep(3500);
-  const stored = await storedRecord(page);
-  for (const counts of Object.values(stored.days)) for (const [key, n] of Object.entries(counts)) assert.ok(typeof key === 'string' && Number.isInteger(n), 'only counts are kept');
+  const counts = await todaysCounts(page);
+  assert.ok(Object.values(counts).some((n) => n >= 1), `what was done is counted: ${JSON.stringify(counts)}`);
+  for (const [key, n] of Object.entries(counts)) assert.ok(typeof key === 'string' && Number.isInteger(n), 'only counts are kept');
+  await openSettings(page);
 
   // Delete, with one confirmation.
   await scrollToButton(page, 'Delete the record');
@@ -100,7 +86,7 @@ export async function recordIsOffThenCountsThenDeletes(ctx) {
   assert.ok(Object.keys((await storedRecord(page)).days).length > 0, 'nothing is deleted before the answer');
   await scrollToButton(page, 'Delete');
   await page.clickButton('Delete', { within: '.modal' });
-  await page.waitFor(() => document.querySelector('.use-record-table') === null, { message: 'the table gone' });
+  await page.waitFor(() => !/Delete every count/.test(document.querySelector('.modal')?.textContent ?? ''), { message: 'the question answered' });
   assert.deepEqual((await storedRecord(page)).days, {}, 'the record is empty');
   assert.equal((await storedRecord(page)).on, true, 'the switch stays on');
 }

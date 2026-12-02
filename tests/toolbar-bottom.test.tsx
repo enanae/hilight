@@ -29,7 +29,7 @@ vi.mock('../src/app/actions', async () => {
   };
 });
 
-beforeAll(() => import('../src/app/components/SettingsModal'), 30_000);
+beforeAll(() => import('../src/app/components/settings/SettingsBook'), 30_000);
 
 beforeEach(() => void (toolbarBottom.value = false));
 
@@ -47,7 +47,9 @@ describe('the toolbar at the bottom', () => {
     expect(app.classList.contains('toolbar-bottom')).toBe(true);
   });
 
-  it('is a switch under Appearance in Settings, stored when turned on', async () => {
+  it('is a switch on the Taps tab of "Try on your book" in Settings, stored when turned on', async () => {
+    const { requestSettingsPlace } = await import('../src/app/settings-book');
+    requestSettingsPlace({ page: 'try', tab: 'taps' });
     render(<App />);
     await act(() => void (modal.value = 'settings'));
     const toggle = await screen.findByRole('switch', { name: /Toolbar at the bottom/ });

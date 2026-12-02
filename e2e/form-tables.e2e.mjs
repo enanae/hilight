@@ -6,6 +6,7 @@
  * last, which loads the real Spanish table once.
  */
 import assert from 'node:assert/strict';
+import { openSettingsAt } from './lib/settings.mjs';
 
 export const knownDefects = {};
 
@@ -44,16 +45,20 @@ async function tap(page, text) {
 
 const levels = (page, text) => page.evaluate((t) => window.__e2e.levelsOf(t).join(','), text);
 
-/** Click a Settings switch by its label. */
-async function flip(page, label) {
-  await page.clickButton('More', { within: '.reader-toolbar' });
-  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu open' });
-  await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
-  await page.waitFor((l) => [...document.querySelectorAll('.modal label.setting-label')].some((x) => x.textContent === l), { message: `the switch "${label}"` }, label);
-  await page.evaluate((l) => {
-    const found = [...document.querySelectorAll('.modal label.setting-label')].find((x) => x.textContent === l);
-    document.getElementById(found.htmlFor).click();
-  }, label);
+/** On Settings' Data page, get a download that is not on the device, or remove one that is (answering its question). */
+async function flip(page, name) {
+  await openSettingsAt(page, 'data');
+  const action = await page.waitFor(
+    (n) => {
+      const b = window.__e2e.button(`Get ${n}`, '.modal') ?? window.__e2e.button(`Remove ${n}`, '.modal');
+      b?.scrollIntoView({ block: 'center' });
+      return b?.getAttribute('aria-label') ?? null;
+    },
+    { message: `Get or Remove for "${name}"` },
+    name,
+  );
+  await page.clickButton(action, { within: '.modal' });
+  if (action.startsWith('Remove')) await page.clickButton(`Remove ${name} for now`, { within: '.modal' });
 }
 
 export async function phoneAFormTakesItsWordsLevelWithNoLookup(ctx) {
@@ -105,8 +110,10 @@ export async function desktopTurningTheTableOffInSettings(ctx) {
   await page.waitFor(() => window.__e2e.levelsOf('preguntó').join() === '0' && window.__e2e.levelsOf('preguntaba').join() === '0', {
     message: 'the forms back to their own levels',
   });
-  const hint = await page.evaluate(() => [...document.querySelectorAll('.modal .setting-row')].find((r) => r.textContent.includes('Spanish word forms'))?.textContent);
-  assert.match(hint, /On this device/);
+  const row = await page.waitFor(() => [...document.querySelectorAll('.modal .storage-row')].find((r) => r.textContent.includes('Spanish word forms') && r.querySelector('button')?.textContent === 'Get')?.textContent, {
+    message: 'the row offers to get the forms again',
+  });
+  assert.match(row, /Not on this device/);
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-form-tables')), '{"es":"off"}');
 }
 

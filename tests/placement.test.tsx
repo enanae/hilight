@@ -48,7 +48,7 @@ const book = reader.book as unknown as Signal<Book | null>;
 const fakeBook = { title: 'Test', author: '', language: 'es', toc: [], sectionCount: 3 } as unknown as Book;
 
 beforeAll(async () => {
-  await import('../src/app/components/SettingsModal');
+  await import('../src/app/components/settings/SettingsBook');
   await import('../src/app/components/VocabPanel');
   await import('../src/app/components/PracticeView');
 }, 30_000);
@@ -163,24 +163,26 @@ describe('the bottom bar', () => {
 });
 
 describe('the book language', () => {
-  it('is in Settings under "This book", first, while a book is open', async () => {
-    book.value = fakeBook;
+  /** Opens Settings and turns to the Fix page ("When something looks wrong"). */
+  async function fixPage() {
     render(<App />);
     await act(() => void (modal.value = 'settings'));
-    const dialog = await findDialog('Settings');
-    const first = dialog.querySelector('.settings-section h3');
-    expect(first?.textContent).toBe('This book');
-    expect(within(dialog).getByRole('combobox', { name: 'Book language' })).toBeTruthy();
+    const contents = await findDialog('Settings');
+    await act(() => void fireEvent.click(within(contents).getByRole('button', { name: 'Fix' })));
+    return findDialog('When something looks wrong');
+  }
+
+  it('is the first choice on the Fix page while a book is open', async () => {
+    book.value = fakeBook;
+    const dialog = await fixPage();
+    const pills = dialog.querySelectorAll('.ink-pill');
+    expect(pills[0]?.getAttribute('aria-label')).toMatch(/^Book language: /);
   });
 
-  it('is "Default language", not first, with no book open', async () => {
-    render(<App />);
-    await act(() => void (modal.value = 'settings'));
-    const dialog = await findDialog('Settings');
-    const headings = [...dialog.querySelectorAll('.settings-section h3')].map((h) => h.textContent);
-    expect(headings).not.toContain('This book');
-    expect(headings).toContain('Default language');
-    expect(headings[0]).toBe('Appearance');
+  it('is "Default book language" with no book open', async () => {
+    const dialog = await fixPage();
+    expect(within(dialog).getByRole('button', { name: /^Default book language: / })).toBeTruthy();
+    expect(within(dialog).queryByRole('button', { name: /^Book language: / })).toBeNull();
   });
 });
 
@@ -215,7 +217,8 @@ describe('practice settings from the practice dialog', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Practice settings' }));
     expect(modal.value).toBe('settings');
     expect(settingsFromPractice.value).toBe(true);
-    const dialog = await findDialog('Settings');
+    // Settings opens at the practice choices.
+    const dialog = await findDialog('How you study');
     await act(() => void fireEvent.click(within(dialog).getByRole('button', { name: 'Close' })));
     expect(modal.value).toBe('practice');
     expect(settingsFromPractice.value).toBe(false);

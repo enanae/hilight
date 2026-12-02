@@ -60,7 +60,7 @@ function found(word: string): LookupResult {
   return { ok: true, entry: { word, phonetic: '', definitions: [{ partOfSpeech: 'noun', text: `meaning of ${word}, as in ${word}s` }] } };
 }
 
-beforeAll(() => import('../src/app/components/SettingsModal'), 30_000);
+beforeAll(() => import('../src/app/components/settings/SettingsBook'), 30_000);
 
 beforeEach(async () => {
   language.value = 'es';
@@ -418,25 +418,28 @@ describe('practice', () => {
 });
 
 describe('practice settings', () => {
-  it('has direction, sentence, cards per session and level changes under Settings, stored when changed', async () => {
+  /** Opens a pill on the Study page and picks one of its options. */
+  async function choose(pill: RegExp, option: string) {
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: pill })));
+    await act(() => void fireEvent.click(screen.getByRole('menuitemradio', { name: new RegExp(option) })));
+  }
+
+  it('has cards per session, the front, the sentence and level changes as pills on the Study page, stored when changed', async () => {
+    const { requestSettingsPlace } = await import('../src/app/settings-book');
+    requestSettingsPlace({ page: 'study' });
     render(<App />);
     await act(() => void (modal.value = 'settings'));
     await screen.findByRole('heading', { name: 'Practice' });
-    const direction = screen.getByRole('radiogroup', { name: 'Card direction' });
-    await act(() => void fireEvent.click(direction.querySelector('input[value="meaning"]')!));
+    expect(screen.getByRole('button', { name: 'Cards per session: 20 cards' })).toBeTruthy();
+    await choose(/^Cards per session/, '10 cards');
+    expect(practiceCards.value).toBe(10);
+    await choose(/^Front of a card/, 'meaning first');
     expect(practiceDirection.value).toBe('meaning');
     expect(localStorage.getItem('hilight-practice-direction')).toBe('meaning');
-    const cards = screen.getByRole('radiogroup', { name: 'Cards per session' });
-    expect((cards.querySelector('input[value="20"]') as HTMLInputElement).checked).toBe(true);
-    await act(() => void fireEvent.click(cards.querySelector('input[value="10"]')!));
-    expect(practiceCards.value).toBe(10);
-    const sentence = screen.getByRole('switch', { name: 'Sentence on cards' }) as HTMLInputElement;
-    expect(sentence.checked).toBe(true);
-    await act(() => void fireEvent.click(sentence));
+    await choose(/^Sentence on cards/, 'no sentence');
     expect(localStorage.getItem('hilight-practice-sentence')).toBe('off');
-    const level = screen.getByRole('switch', { name: 'Answers change levels' }) as HTMLInputElement;
-    expect(level.checked).toBe(false);
-    await act(() => void fireEvent.click(level));
+    expect(screen.getByRole('button', { name: 'Answers change levels: leave its level alone' })).toBeTruthy();
+    await choose(/^Answers change levels/, 'move it to');
     expect(practiceSetsLevel.value).toBe(true);
   });
 });

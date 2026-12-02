@@ -1,0 +1,132 @@
+/**
+ * A choice inside a sentence (design rule 6): a soft grey pill, without an
+ * edge, that shows the value chosen. Tapping it opens a small menu right under
+ * it: the question in one line, then the options, the chosen one ticked. A
+ * choice applies at once and closes the menu; a tap anywhere outside it or
+ * Escape closes it without a change. Only one menu of a page is open at a time.
+ */
+import { signal } from '@preact/signals';
+import type { JSX } from 'preact';
+import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
+
+export interface PillOption<T extends string> {
+  value: T;
+  /** What the pill says when this option is chosen, and the option's line in the menu. */
+  label: string;
+}
+
+/** The pill whose menu is open, by its id. */
+export const openPill = signal<string | null>(null);
+
+/** The gap between the pill and its menu, and the least space kept between the menu and the sentence's edges. */
+const GAP_PX = 6;
+
+export function InkPill<T extends string>(props: {
+  question: string;
+  options: readonly PillOption<T>[];
+  value: T;
+  onChange(value: T): void;
+  /** The pill's name for a screen reader when its label alone says little ("Fetch words before reading"). */
+  name?: string;
+}): JSX.Element {
+  const { question, options, value, onChange, name } = props;
+  const id = useId();
+  const pill = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const open = openPill.value === id;
+  const chosen = options.find((o) => o.value === value) ?? options[0]!;
+
+  useEffect(() => () => void (openPill.value === id && (openPill.value = null)), []);
+  useClosesOutside(open, pill, menu, id);
+  useLayoutEffect(() => {
+    if (open) placeMenu(pill.current!, menu.current!);
+    if (open) menu.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
+  }, [open]);
+
+  function choose(option: T): void {
+    openPill.value = null;
+    if (option !== value) onChange(option);
+    pill.current?.focus({ preventScroll: true });
+  }
+
+  function onMenuKey(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      // Kept from the dialog, which Escape would close.
+      event.preventDefault();
+      event.stopPropagation();
+      openPill.value = null;
+      pill.current?.focus({ preventScroll: true });
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const items = [...menu.current!.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      items[(at + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]?.focus();
+    }
+  }
+
+  return (
+    <>
+      <button
+        ref={pill}
+        type="button"
+        class="ink-pill"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={name ? `${name}: ${chosen.label}` : undefined}
+        onClick={() => (openPill.value = open ? null : id)}
+      >
+        {chosen.label}
+        <span class="ink-pill-caret" aria-hidden="true">
+          ▾
+        </span>
+      </button>
+      {open && (
+        <div ref={menu} class="ink-menu" role="menu" aria-label={question} onKeyDown={onMenuKey}>
+          <p class="ink-menu-question" aria-hidden="true">
+            {question}
+          </p>
+          {options.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              role="menuitemradio"
+              aria-checked={option.value === value}
+              class="ink-menu-option"
+              onClick={() => choose(option.value)}
+            >
+              <span class="ink-menu-tick" aria-hidden="true">
+                {option.value === value ? '✓' : ''}
+              </span>
+              {option.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Close the open menu when a press starts outside it and its pill (the press itself does what it does). */
+export function useClosesOutside(open: boolean, pill: { current: HTMLElement | null }, menu: { current: HTMLElement | null }, id: string): void {
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (pill.current?.contains(target) || menu.current?.contains(target)) return;
+      if (openPill.value === id) openPill.value = null;
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  }, [open]);
+}
+
+/** Under the pill, kept inside the width of its sentence's box (the menu's offset parent). */
+export function placeMenu(pill: HTMLElement, menu: HTMLElement): void {
+  const frame = menu.offsetParent as HTMLElement | null;
+  if (!frame) return;
+  const box = frame.getBoundingClientRect();
+  const at = pill.getBoundingClientRect();
+  const left = Math.max(0, Math.min(box.width - menu.offsetWidth, at.left - box.left));
+  menu.style.left = `${left}px`;
+  menu.style.top = `${at.bottom - box.top + GAP_PX}px`;
+}

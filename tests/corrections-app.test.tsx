@@ -8,7 +8,7 @@ vi.mock('../src/dictionary/lookup', () => ({ lookupWord: (language: string, word
 
 const { defineWord } = await import('../src/app/actions');
 const { corrections, joinWords, setDictionaryForm } = await import('../src/app/corrections');
-const { CorrectionSettings } = await import('../src/app/components/CorrectionSettings');
+const { FixPage } = await import('../src/app/components/settings/FixPage');
 const { DefinitionPopup } = await import('../src/app/components/DefinitionPopup');
 const { handleKeydown } = await import('../src/app/shortcuts');
 const { definition, language, toasts } = await import('../src/app/state');
@@ -231,47 +231,44 @@ describe('Fix this word', () => {
 });
 
 describe('Word corrections in Settings', () => {
-  it('lists a name, and scrolls into view when Settings was opened to show the corrections', async () => {
-    language.value = 'en';
-    const { addName, openCorrectionSettings } = await import('../src/app/corrections');
+  it('opens Settings at the Fix page from a definition', async () => {
+    const { openCorrectionSettings } = await import('../src/app/corrections');
+    const { takeSettingsPlace } = await import('../src/app/settings-book');
     const { modal } = await import('../src/app/state');
-    addName('en', 'Albus', 'albus');
-    const scrolled = vi.fn();
-    const original = Element.prototype.scrollIntoView;
-    Element.prototype.scrollIntoView = scrolled;
     openCorrectionSettings();
     expect(modal.value).toBe('settings');
-    render(<CorrectionSettings />);
-    expect(screen.getByRole('button', { name: 'Remove correction: albus is marked as a name' })).toBeTruthy();
-    expect(scrolled).toHaveBeenCalledTimes(1);
-    cleanup();
-    // Opened another way: no scrolling.
-    render(<CorrectionSettings />);
-    expect(scrolled).toHaveBeenCalledTimes(1);
-    Element.prototype.scrollIntoView = original;
+    expect(takeSettingsPlace()).toEqual({ page: 'fix' });
+    // Asked once: the next opening shows the contents again.
+    expect(takeSettingsPlace()).toEqual({ page: 'contents' });
     modal.value = null;
   });
 
-  it('shows nothing when the language has no corrections', () => {
+  it('says so when the language has no corrections', () => {
     language.value = 'zh';
-    const { container } = render(<CorrectionSettings />);
-    expect(container.textContent).toBe('');
+    render(<FixPage />);
+    expect(screen.getByText('No corrections in this language yet.')).toBeTruthy();
   });
 
-  it("lists the current language's corrections in plain words, and Remove removes one", () => {
+  it("lists the current language's corrections in plain words, and Undo takes one back", () => {
     language.value = 'ko';
     joinWords('zh', '骆闻舟');
     setDictionaryForm('ko', '팔을', '팔');
     joinWords('ko', '대학 생활');
-    render(<CorrectionSettings />);
+    render(<FixPage />);
     expect(screen.getByRole('heading', { name: 'Word corrections' })).toBeTruthy();
-    expect(screen.getAllByRole('listitem').map((item) => item.querySelector('.correction-text')?.textContent)).toEqual([
-      '대학 생활 is treated as one word',
-      '팔을 is looked up as 팔',
-    ]);
-    fireEvent.click(screen.getByRole('button', { name: 'Remove correction: 팔을 is looked up as 팔' }));
+    expect([...document.querySelectorAll('.correction-words')].map((row) => row.textContent)).toEqual(['대학 생활 is one word ', '팔을 is a form of 팔']);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo: 팔을 is a form of 팔' }));
     expect(corrections.value.ko?.forms).toEqual([]);
-    expect(screen.queryByText('팔을 is looked up as 팔')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Undo: 팔을 is a form of 팔' })).toBeNull();
     expect(toasts.value.at(-1)?.message).toBe('Removed word correction for 팔을');
+  });
+
+  it('shows a name and the join it came with as one row, taken back together', async () => {
+    language.value = 'en';
+    const { addName } = await import('../src/app/corrections');
+    addName('en', 'Albus', 'albus');
+    render(<FixPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo: albus is a name' }));
+    expect(corrections.value.en).toBeUndefined();
   });
 });

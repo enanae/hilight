@@ -1,0 +1,1166 @@
+/* === The settings book (components/settings/) ===
+   A contents page and four parts turned between with tabs along the bottom
+   edge. The page is the book's paper (--bg); the bars are the panel's
+   (--surface). Each part has a colour line, one of the level colours: Try on
+   violet, Study amber, Fix teal, Data blue; Contents the muted text colour.
+   Sizes keep to the app's scale (12, 14, 16, 18 px; the contents page's title
+   is the start screen's 24 px); every target is at least 44 px. */
+
+.settings-book {
+  --part-contents: var(--text-muted);
+  --part-try: var(--mark-violet-text);
+  --part-study: var(--mark-amber-text);
+  --part-fix: var(--mark-teal-text);
+  --part-data: var(--mark-blue-text);
+  --book-gutter: var(--space-6);
+}
+[data-part='contents'] {
+  --part: var(--part-contents);
+}
+[data-part='try'] {
+  --part: var(--part-try);
+}
+[data-part='study'] {
+  --part: var(--part-study);
+}
+[data-part='fix'] {
+  --part: var(--part-fix);
+}
+[data-part='data'] {
+  --part: var(--part-data);
+}
+
+/* A phone's width on a wide screen, a phone's whole screen on a phone. */
+.modal.settings-book {
+  width: 26rem;
+  max-width: calc(100vw - 1.5rem);
+  height: min(52rem, calc(100dvh - 1.5rem));
+}
+@media (max-width: 600px) {
+  .modal.settings-book {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+  }
+}
+.settings-book .modal-header > .toolbar-btn {
+  margin-inline-start: auto;
+}
+.settings-book .modal-header h2 {
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+.settings-book .modal-body {
+  flex: 1;
+  padding: 0;
+  background: var(--bg);
+  /* A sideways swipe turns the page (SettingsBook.tsx): the browser keeps only the scrolling up and down. */
+  touch-action: pan-y;
+}
+.settings-book .modal-body p {
+  color: inherit;
+}
+
+/* --- A page, and its turning --- */
+.book-page-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding: var(--book-gutter);
+}
+.book-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.book-section-title {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--text);
+}
+.book-folio {
+  margin: 0;
+  padding: var(--space-4) 0 var(--space-6);
+  text-align: center;
+  font-family: var(--font-book);
+  font-size: var(--text-sm);
+  color: var(--text-muted) !important;
+}
+.book-page-next {
+  animation: book-turn-next 0.18s ease-out;
+}
+.book-page-back {
+  animation: book-turn-back 0.18s ease-out;
+}
+@keyframes book-turn-next {
+  from {
+    opacity: 0.4;
+    transform: translateX(24px);
+  }
+}
+@keyframes book-turn-back {
+  from {
+    opacity: 0.4;
+    transform: translateX(-24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-page-next,
+  .book-page-back {
+    animation: none;
+  }
+}
+
+/* --- The tabs along the bottom edge: the open one is the page's paper, joined to it --- */
+.book-tabs {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  padding: 0 var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.book-tab {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: 3.25rem;
+  margin-top: -1px;
+  padding: var(--space-3) var(--space-1);
+  border: 1px solid transparent;
+  border-top: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--surface-hover-strong);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-base);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.book-tab[aria-current='page'] {
+  background: var(--bg);
+  border-color: var(--border);
+  color: var(--text);
+  font-weight: 600;
+}
+.book-tab-line {
+  width: 1rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--part);
+}
+.book-tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* --- The contents page --- */
+.contents {
+  gap: var(--space-7);
+}
+.contents-title {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.contents-group {
+  display: flex;
+  flex-direction: column;
+}
+.contents-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted) !important;
+}
+.contents-heading::before {
+  content: '';
+  width: 1rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--part);
+}
+.contents-line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  min-height: 3rem;
+  padding: var(--space-4) 0;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+/* At very large text, a long name wraps onto a second line rather than running off the page (the value gives up its room first). */
+.contents-name {
+  flex-shrink: 1;
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+}
+.contents-leader {
+  flex: 1 1 1rem;
+  min-width: 1rem;
+  border-bottom: 1px dotted var(--border-control);
+}
+.contents-value {
+  flex-shrink: 4;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+/* --- Try on your book: the card and the tabs under it stay pinned while the settings scroll --- */
+.try-pinned {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: var(--book-gutter) var(--book-gutter) 0;
+  background: var(--bg);
+}
+.try-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--book-gutter);
+}
+.try-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+.try-tab-button {
+  flex: 1 1 0;
+  min-height: var(--target-min);
+  margin-bottom: -1px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+.try-tab-button[aria-selected='true'] {
+  border-bottom-color: var(--text);
+  color: var(--text);
+  font-weight: 600;
+}
+.try-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.try-label {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--text);
+}
+.try-label-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0;
+}
+.try-value {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.try-hint {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text-muted) !important;
+}
+.try-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+/* A small action is the app's button, sized to its words (see SmallAction). */
+.settings-action {
+  flex: none;
+  padding-inline: var(--space-3);
+}
+
+/* The book card: 164 px whatever its text, so nothing under it moves when the text changes. */
+.book-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 164px;
+  margin-bottom: var(--space-4);
+  overflow: hidden;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.book-card-text {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.book-card-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-shrink: 0;
+  height: 1.75rem;
+  padding: 0 var(--space-6);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.book-card[data-toolbar='bottom'] .book-card-toolbar {
+  margin-top: auto;
+}
+.book-card[data-toolbar='top'] .book-card-toolbar {
+  border-top: none;
+  border-bottom: 1px solid var(--border);
+}
+.book-card-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-book);
+  font-weight: 600;
+}
+.book-card-bubble {
+  position: absolute;
+  inset: auto var(--space-4) var(--space-4);
+  z-index: 1;
+  padding: var(--space-4) 2.75rem var(--space-4) var(--space-5);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-popup);
+}
+.book-card-bubble-word {
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--text);
+}
+.book-card-bubble-seen {
+  display: block;
+  font-size: var(--text-sm);
+}
+.book-card-bubble-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--target-min);
+  height: var(--target-min);
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--text-xl);
+  cursor: pointer;
+}
+
+/* Page: colours as small pages */
+.theme-thumbs {
+  display: grid;
+  /* Four in a row; two rows when large text would make them too narrow for their names. */
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+  gap: var(--space-4);
+}
+.theme-thumb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 4.5rem;
+  padding: var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.theme-thumb > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.theme-thumb:has(input:checked) {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.theme-thumb:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+.theme-thumb-aa {
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1;
+}
+.theme-thumb-lines {
+  height: 7px;
+  background:
+    linear-gradient(var(--thumb-ink), var(--thumb-ink)) 0 0 / 100% 2px no-repeat,
+    linear-gradient(var(--thumb-ink), var(--thumb-ink)) 0 100% / 70% 2px no-repeat;
+  opacity: 0.45;
+}
+.theme-thumb-name {
+  align-self: flex-start;
+  margin-top: auto;
+  font-size: var(--text-sm);
+}
+/* Device: light and dark halves; its name on a scrap of the light page, readable on both. */
+.theme-thumb-device > .theme-thumb-name {
+  padding: 0 var(--space-2);
+  margin-inline-start: calc(-1 * var(--space-2));
+  border-radius: var(--radius-sm);
+  background: var(--thumb-paper);
+}
+
+/* Page: text size, a small A and a large A around a track with the size's place on it */
+.size-stepper {
+  display: grid;
+  grid-template-columns: var(--target-min) 1fr var(--target-min);
+  align-items: center;
+  gap: var(--space-5);
+}
+.size-step {
+  width: var(--target-min);
+  height: var(--target-min);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font-family: var(--font-book);
+  cursor: pointer;
+}
+.size-smaller {
+  font-size: var(--text-base);
+}
+.size-larger {
+  font-size: 1.375rem;
+}
+.size-step:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.size-track {
+  position: relative;
+  height: 2px;
+  margin: 0 6px;
+  background: var(--border-control);
+  border-radius: 1px;
+}
+.size-dot {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+/* Page: line spacing, each drawn as lines */
+.spacing-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.spacing-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  cursor: pointer;
+}
+.spacing-option > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.spacing-option:has(input:checked) {
+  border: 2px solid var(--text);
+}
+.spacing-option:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* An on/off row */
+.book-switch {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: var(--target-min);
+}
+.book-switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.book-switch-label {
+  font-size: var(--text-lg);
+  color: var(--text);
+}
+.book-switch-hint {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* Marks: one card per level */
+.level-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.level-card {
+  background: var(--bg);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-lg);
+}
+.level-card-dragging {
+  position: relative;
+  z-index: 3;
+  box-shadow: var(--shadow-popup);
+}
+.level-card-removing {
+  border-color: var(--danger);
+}
+.level-card-head {
+  display: grid;
+  grid-template-columns: 2rem 1fr var(--target-min);
+  align-items: center;
+  min-height: 3.5rem;
+}
+.level-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: var(--target-min);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--text-lg);
+  letter-spacing: -0.2em;
+  cursor: grab;
+  /* Only the handle drags; anywhere else on a card a finger scrolls the page. */
+  touch-action: none;
+}
+.level-handle-fixed {
+  cursor: default;
+}
+.level-card-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 3.5rem;
+  padding: 0 var(--space-4) 0 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.level-card-word {
+  font-family: var(--font-book);
+  font-size: 1.25rem;
+}
+.level-card-name {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.level-bin {
+  width: var(--target-min);
+  height: var(--target-min);
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.level-remove,
+.level-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6) var(--space-6);
+  border-top: 1px solid var(--border);
+}
+/* The name field is a target for a finger like every other control here. */
+.level-editor .level-name {
+  min-height: var(--target-min);
+}
+.level-remove > p {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.45;
+}
+.level-remove-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+.level-remove-answers > button {
+  min-height: var(--target-min);
+}
+.level-remove-answers > .btn-danger {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--bg);
+}
+.level-styles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.level-style,
+.level-swatch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-min);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  cursor: pointer;
+}
+.level-style > input,
+.level-swatch > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.level-style:has(input:checked),
+.level-swatch:has(input:checked) {
+  border: 2px solid var(--text);
+}
+.level-style:has(input:focus-visible),
+.level-swatch:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.level-style-sample {
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  color: var(--text);
+}
+.level-style-underline {
+  text-decoration: underline var(--swatch) 2px;
+  text-underline-offset: 4px;
+}
+.level-style-highlight {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--swatch);
+}
+.level-style-text {
+  color: var(--swatch);
+}
+.level-style-none {
+  color: var(--text-muted);
+}
+.level-swatches {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.level-swatch {
+  background: var(--swatch);
+  border-color: transparent;
+}
+.level-swatch:has(input:checked) {
+  box-shadow: inset 0 0 0 2px var(--bg);
+}
+.level-add {
+  min-height: var(--target-min);
+  border: 1px dashed var(--border-control);
+  border-radius: var(--radius-lg);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-base);
+  cursor: pointer;
+}
+
+/* Taps: the gesture map */
+.gesture-map {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+}
+.gesture-column {
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--text-muted);
+}
+.gesture-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-base);
+}
+.gesture-square {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 5.5rem;
+  padding: var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+.gesture-square-lit {
+  border: 2px solid var(--accent);
+  background: var(--accent-tint);
+}
+.gesture-gives {
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+/* At very large text a square keeps to its column: its picture and word shrink or wrap inside it. */
+.gesture-square {
+  min-width: 0;
+}
+.gesture-square > * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.gesture-meaning {
+  padding: var(--space-1) var(--space-4);
+  font-family: var(--font-book);
+  font-size: var(--text-base);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-popup);
+}
+.gesture-strip {
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+.gesture-strip-cell {
+  width: 0.875rem;
+  height: 1rem;
+}
+
+/* Sound */
+.sound-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sound-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 3.25rem;
+  font-size: var(--text-lg);
+  border-bottom: 1px solid var(--border);
+}
+.sound-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  border: 1px solid var(--border-control);
+  border-radius: 50%;
+  background: var(--control);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* --- How you study: Word by word traced --- */
+.trace {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.trace-text {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  line-height: 2.6;
+}
+.trace-word {
+  position: relative;
+  display: inline-block;
+  line-height: 1.5;
+  padding: 0 3px;
+  margin: 0 -3px;
+  border: 1.5px solid transparent;
+  border-radius: 6px;
+}
+.trace-word-outlined {
+  border-color: var(--text);
+}
+.trace-dot {
+  position: absolute;
+  left: 50%;
+  bottom: -0.875rem;
+  width: 1rem;
+  height: 1rem;
+  margin-left: -0.5rem;
+  border-radius: 50%;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1rem;
+  text-align: center;
+  color: var(--bg);
+  background: var(--text);
+}
+.trace-dot-known {
+  background: var(--text-muted);
+}
+.mark-bar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.mark-bar-button {
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Choices inside sentences: ink pills and their menus --- */
+.ink-sentence {
+  position: relative;
+}
+.ink-sentence-text {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  line-height: 2.5;
+  color: var(--text);
+}
+.ink-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius);
+  background: var(--selected);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.3;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+/* 44 px for a finger, beyond the pill's own height. */
+.ink-pill::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.ink-pill-caret {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+.ink-pill[aria-expanded='true'] {
+  outline: 2px solid var(--text);
+}
+.ink-menu {
+  position: absolute;
+  z-index: 4;
+  min-width: 12rem;
+  max-width: 100%;
+  padding: var(--space-3) 0;
+  font-family: var(--font-ui);
+  font-size: var(--text-lg);
+  line-height: 1.3;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-menu);
+}
+.ink-menu-question {
+  margin: 0;
+  padding: var(--space-3) var(--space-6) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--text-muted) !important;
+}
+.ink-menu-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--target-min);
+  padding: 0 var(--space-6) 0 var(--space-4);
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ink-menu-option:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .ink-menu-option:hover {
+    background: var(--surface-hover);
+  }
+}
+.ink-menu-tick {
+  width: 1rem;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+/* --- When something looks wrong --- */
+.dictionary-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.correction-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.correction-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 3rem;
+  border-bottom: 1px solid var(--border);
+}
+.correction-words {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.book-word {
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+}
+.correction-how {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.names-found {
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.names-find {
+  align-self: flex-start;
+}
+.name-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+}
+.name-chip {
+  min-height: var(--target-min);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  text-decoration: underline dotted var(--name) 1.5px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+.name-chip-off {
+  color: var(--text-muted);
+  text-decoration: line-through var(--text-muted) 1.5px;
+}
+
+/* --- Your data --- */
+.data-drawing {
+  margin: 0;
+  color: var(--text);
+}
+.data-drawing > svg {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+}
+.data-drawing-text {
+  fill: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 12px;
+}
+.data-drawing-name {
+  fill: var(--text);
+  font-weight: 600;
+}
+.data-rows {
+  display: flex;
+  flex-direction: column;
+}
+.data-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 3.5rem;
+  font-size: var(--text-lg);
+  border-bottom: 1px solid var(--border);
+  /* At very large text the pill goes under its name rather than off the page. */
+  flex-wrap: wrap;
+  padding-block: var(--space-2);
+}
+.data-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.data-row-text > .try-hint {
+  font-size: var(--text-sm);
+}
+.data-row > .ink-pill {
+  font-family: var(--font-ui);
+  font-size: var(--text-lg);
+  flex-shrink: 0;
+}
+.storage-bar {
+  display: flex;
+  gap: 2px;
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+.storage-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.storage-row {
+  display: grid;
+  grid-template-columns: 0.75rem 1fr auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 3rem;
+  padding: 0 var(--space-4);
+  font-size: var(--text-lg);
+  border: 1px solid transparent;
+  border-bottom-color: var(--border);
+}
+.storage-row-missing {
+  border: 1px dashed var(--border-control);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+}
+.storage-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+}
+.storage-name {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) 0;
+}
+.storage-size {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.storage-confirm {
+  display: flex;
+  gap: var(--space-2);
+}
+/* A fold-out drawn as a row with a chevron, so that it reads as something to press. */
+.data-sources > summary {
+  min-height: var(--target-min);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  list-style: none;
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+.data-sources > summary::-webkit-details-marker {
+  display: none;
+}
+.data-sources > summary::before {
+  content: '';
+  width: 0.45em;
+  height: 0.45em;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.data-sources[open] > summary::before {
+  transform: rotate(45deg);
+}

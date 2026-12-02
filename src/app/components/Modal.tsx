@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, Ref } from 'preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { focusReturn } from '../focus';
 import { focusedByKeyboard } from '../input-modality';
@@ -14,6 +14,12 @@ interface ModalProps {
   openedByApp?: boolean;
   onClose(): void;
   children: ComponentChildren;
+  /** The title names the dialog but is not shown in its bar (the body shows it, as the settings book's contents page). */
+  titleHidden?: boolean;
+  /** Below the body, outside its scrolling: the settings book's tabs. */
+  footer?: ComponentChildren;
+  /** The scrolling body, for a dialog that turns its content like pages. */
+  bodyRef?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -30,7 +36,7 @@ interface ModalProps {
  * correction, say); the page's copy is hidden meanwhile (style.css). A
  * finger's swipe down from the top of its content closes it (swipe-close.ts).
  */
-export function Modal({ title, class: extraClass, openedByApp = false, onClose, children }: ModalProps) {
+export function Modal({ title, class: extraClass, openedByApp = false, onClose, children, titleHidden = false, footer, bodyRef }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -78,12 +84,17 @@ export function Modal({ title, class: extraClass, openedByApp = false, onClose, 
       }}
     >
       <div class="modal-header">
-        <h2 id={titleId}>{title}</h2>
+        <h2 id={titleId} class={titleHidden ? 'visually-hidden' : undefined}>
+          {title}
+        </h2>
         <button ref={closeButton} type="button" class="toolbar-btn" aria-label="Close" onClick={onClose} onBlur={showFocus}>
           <Icon name="close" />
         </button>
       </div>
-      <div class="modal-body">{children}</div>
+      <div class="modal-body" ref={bodyRef}>
+        {children}
+      </div>
+      {footer}
       <Toasts />
     </dialog>
   );

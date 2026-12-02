@@ -4,6 +4,7 @@
  * stays above Practice's Start button, the focus-mode exit has at least 3:1 at rest.
  */
 import assert from 'node:assert/strict';
+import { openSettingsAt } from './lib/settings.mjs';
 import { writeFileSync } from 'node:fs';
 
 export const knownDefects = {};
@@ -21,11 +22,11 @@ async function pageWith(ctx, storage) {
   return page;
 }
 
+/** Settings at Try on your book → Marks, with the Learning card open (its name field showing). */
 async function openWordLevels(page) {
-  await page.clickButton('More', { within: '.reader-toolbar' });
-  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu open' });
-  await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
-  await page.waitFor(() => document.querySelector('.modal .word-levels'), { message: 'the Word levels section' });
+  await openSettingsAt(page, 'try', 'marks');
+  await page.clickButton('Change Learning');
+  await page.waitFor(() => document.querySelector('.level-editor input.level-name'), { message: 'a level open' });
 }
 
 const heights = (page, selector) =>
@@ -73,11 +74,12 @@ export async function touchTargetsAreAtLeast44At375(ctx) {
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.vocab-panel.open'), { message: 'the panel closed' });
 
-  // The level-name field in Settings.
+  // The level-name field, and every control on the Marks tab, in Settings.
   await openWordLevels(page);
-  const fields = await heights(page, '.word-levels input.level-name');
-  assert.equal(fields.length, 3, 'a name field per level');
+  const fields = await heights(page, '.level-editor input.level-name');
+  assert.equal(fields.length, 1, 'the open level has a name field');
   for (const h of fields) assert.ok(h >= MIN_TARGET, `level name field ${h}`);
+  for (const h of await heights(page, '.level-card-open, .level-handle:not(.level-handle-fixed), .level-bin, .level-style, .level-swatch, .level-add, .settings-action')) assert.ok(h >= MIN_TARGET, `Marks control ${h}`);
 }
 
 export async function toastTextIsNeverCutAndItsActionIsQuiet(ctx) {

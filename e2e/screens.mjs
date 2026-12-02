@@ -34,6 +34,7 @@ import { fileURLToPath } from 'node:url';
 import { Connection } from './lib/cdp.mjs';
 import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { Page } from './lib/page.mjs';
+import { turnSettingsTo } from './lib/settings.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
@@ -113,7 +114,7 @@ const CATALOG = [
   ['vocab-detail', 'vocab-detail', BOTH, "The vocabulary panel showing a word's full entry."],
   ['vocab-filter', 'vocab-filter', BOTH, 'The vocabulary panel with the Learning filter on.'],
   ['vocab-bottom', 'vocab-bottom', BOTH, 'The vocabulary panel scrolled down its list: search and filters stay at the top.'],
-  ['settings', 'settings', BOTH, 'Settings, from the top to the end, one capture per screenful.'],
+  ['settings', 'settings', BOTH, 'Settings, each page of the book (and each tab of Try on your book) from its top to its end, one capture per screenful.'],
   ['help', 'help', BOTH, 'Help, from the top to the end, one capture per screenful.'],
   ['word-data-question', 'word-data-question', BOTH, 'The question whether to download the Japanese word data, on opening the Japanese book.'],
   ['review', 'review', BOTH, 'The word-by-word mode, started from Review and moved on four words with Next: the word in focus and its definition with the moves.'],
@@ -142,15 +143,15 @@ const CATALOG = [
   ['toolbar-bottom-menu', 'toolbar-bottom-menu', ['phone'], 'The same, with the More menu opened upward.'],
   ['toolbar-bottom-popup', 'toolbar-bottom-popup', ['phone'], 'The same, with the definition sheet above the bars.'],
   ['toolbar-bottom-aa', 'toolbar-bottom-aa', ['phone'], 'The same, with the Text (Aa) sheet open above the toolbar.'],
-  ['levels-settings', 'levels-settings', BOTH, 'Settings → Word levels with the default levels.'],
-  ['levels-settings-four', 'levels-settings-four', BOTH, 'Word levels with four levels: unknown underlined, Learning tinted, "Useful nouns" in a custom colour as coloured text, known plain.'],
+  ['levels-settings', 'levels-settings', BOTH, 'Settings → Try on your book → Marks with the default levels.'],
+  ['levels-settings-four', 'levels-settings-four', BOTH, 'Marks with four levels: unknown underlined, Learning tinted, "Useful nouns" in a custom colour as coloured text, known plain.'],
   ['levels-reading', 'levels-reading', BOTH, 'Reading with those four levels, words at each of them.'],
   ['levels-popup', 'levels-popup', BOTH, 'The popup\'s status control with four levels.'],
   ['levels-review', 'levels-review', BOTH, 'The word-by-word mode with four levels: the level buttons and the counts.'],
   ['levels-vocab', 'levels-vocab', BOTH, 'The vocabulary panel\'s filters with four levels (chips).'],
   ['levels-six-reading', 'levels-six-reading', BOTH, 'Reading with six levels (the most): underline, tint, coloured text in several colours.'],
   ['levels-six-review', 'levels-six-review', BOTH, 'The word-by-word mode with six levels: the level buttons and the counts on one screen.'],
-  ['levels-six-settings', 'levels-six-settings', BOTH, 'Word levels with six levels.'],
+  ['levels-six-settings', 'levels-six-settings', BOTH, 'Marks with six levels.'],
   ['levels-ja', 'levels-ja', BOTH, 'Japanese, horizontal, with six levels.'],
   ['levels-ja-vertical', 'levels-ja-vertical', BOTH, 'Japanese, vertical text, with six levels.'],
   ['practice-start', 'practice-start', BOTH, 'Practice: the start screen, from the vocabulary panel, with "casa" and "hablaba" saved as learning.'],
@@ -677,8 +678,15 @@ const SCENES = [
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await openMenuItem(page, 'Settings');
-      await page.waitFor(() => document.querySelector('.modal .modal-body h3'), { message: 'Settings open' });
-      await captureScrolled(page, ctx, 'settings');
+      await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings open' });
+      // Each page of the book (and each tab of Try on your book), from its top to its end.
+      let part = 1;
+      for (const [at, tab] of [['contents'], ['try', 'page'], ['try', 'marks'], ['try', 'taps'], ['try', 'sound'], ['study'], ['fix'], ['data']]) {
+        await turnSettingsTo(page, at, tab ?? null);
+        await page.evaluate(() => document.querySelector('.modal .modal-body')?.scrollTo(0, 0));
+        await pause(page, 200);
+        part = await captureScrolled(page, ctx, 'settings', part);
+      }
       await page.key('Escape');
     },
   },
@@ -1171,8 +1179,9 @@ const SCENES = [
   },
 ];
 
-async function captureScrolled(page, ctx, key) {
-  // Step through the dialog's scrolling body one screenful (less 48 px) at a time.
+async function captureScrolled(page, ctx, key, firstPart = 1) {
+  // Step through the dialog's scrolling body one screenful (less 48 px) at a time; returns the next part's number.
+  let next = firstPart;
   for (let part = 0; part < 10; part++) {
     const state = await page.evaluate((i) => {
       const el = document.querySelector('.modal .modal-body');
@@ -1191,9 +1200,10 @@ async function captureScrolled(page, ctx, key) {
       return { headings, end: scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2 };
     }, part);
     if (!state) break;
-    await ctx.capture(key, { part: part + 1, note: state.headings.length ? `headings in view: ${state.headings.join(', ')}` : 'continued' });
+    await ctx.capture(key, { part: next++, note: state.headings.length ? `headings in view: ${state.headings.join(', ')}` : 'continued' });
     if (state.end) break;
   }
+  return next;
 }
 
 /** Wait until the language's word data is in use; false when it failed or took too long. */
@@ -1207,37 +1217,32 @@ async function waitForAnalyser(page) {
   }
 }
 
-/** The "Vertical text" switch, through Settings (as layout.e2e.mjs does). */
+/** The layout of Japanese and Chinese books, through Settings' Fix page (as layout.e2e.mjs does). */
 async function setVertical(page, on) {
   await openMenuItem(page, 'Settings');
-  const find = () => [...document.querySelectorAll('.modal [role="switch"]')].find((s) => s.labels?.[0]?.textContent.trim() === 'Vertical text');
-  const row = await page.waitFor(`(() => {
-    const input = (${find})();
-    if (!input) return null;
-    input.scrollIntoView({ block: 'center' });
-    return { ...window.__e2e.rect(input), checked: input.checked };
-  })()`, { message: 'the vertical text switch' });
-  if (row.checked !== on) {
-    const fresh = await page.evaluate(`window.__e2e.rect((${find})())`);
-    await page.click(fresh.x, fresh.y);
-  }
-  await page.waitFor(`(${find})().checked === ${on}`, { message: `vertical text ${on ? 'on' : 'off'}` });
+  await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings open' });
+  await turnSettingsTo(page, 'fix');
+  const pill = 'Layout of Japanese and Chinese books';
+  await page.evaluate((n) => window.__e2e.button(n, '.modal', true).scrollIntoView({ block: 'center' }), pill);
+  await page.clickButton(pill, { within: '.modal', partial: true });
+  await page.clickButton(on ? 'top to bottom, when made for it' : 'across the page', { within: '.ink-menu', partial: true });
+  await page.waitFor((want) => localStorage.getItem('hilight-vertical') === want, { message: `vertical text ${on ? 'on' : 'off'}` }, on ? 'book' : 'off');
   await page.clickButton('Close', { within: '.modal' });
   await page.waitFor(() => document.querySelector('.modal') === null && !window.__e2e.busy(), { message: 'Settings closed' });
   await pause(page, 300);
 }
 
-/** Settings → Practice → Direction ("word", "meaning" or "mixed"), then Settings closed. */
+const DIRECTION_LABELS = { word: 'word first', meaning: 'meaning first', mixed: 'word or meaning, mixed' };
+
+/** Settings → How you study → the front of a card ("word", "meaning" or "mixed"), then Settings closed. */
 async function setPracticeDirection(page, value) {
   await openMenuItem(page, 'Settings');
-  const rect = await page.waitFor((v) => {
-    const input = document.querySelector(`.modal input[type="radio"][value="${v}"]`);
-    if (!input) return null;
-    input.closest('label').scrollIntoView({ block: 'center' });
-    return window.__e2e.rect(input.closest('label'));
-  }, { message: `the practice direction "${value}"` }, value);
-  await page.click(rect.x, rect.y);
-  await page.waitFor((v) => document.querySelector(`.modal input[type="radio"][value="${v}"]`).checked, { message: `direction ${value}` }, value);
+  await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings open' });
+  await turnSettingsTo(page, 'study');
+  await page.evaluate(() => window.__e2e.button('Front of a card', '.modal', true).scrollIntoView({ block: 'center' }));
+  await page.clickButton('Front of a card', { within: '.modal', partial: true });
+  await page.clickButton(DIRECTION_LABELS[value], { within: '.ink-menu' });
+  await page.waitFor((v) => localStorage.getItem('hilight-practice-direction') === v, { message: `direction ${value}` }, value);
   await page.clickButton('Close', { within: '.modal' });
   await page.waitFor(() => document.querySelector('.modal') === null, { message: 'Settings closed' });
 }
@@ -1300,8 +1305,9 @@ async function tapSome(page, from, n, times = 1) {
 /** Settings open at the Word levels section. */
 async function wordLevelsSection(page) {
   await openMenuItem(page, 'Settings');
-  await page.waitFor(() => document.querySelector('.modal .word-levels'), { message: 'the Word levels section' });
-  await page.evaluate(() => document.querySelector('.modal .word-levels').scrollIntoView({ block: 'start' }));
+  await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings open' });
+  await turnSettingsTo(page, 'try', 'marks');
+  await page.evaluate(() => document.querySelector('.modal .level-cards').scrollIntoView({ block: 'start' }));
   await pause(page, 200);
 }
 

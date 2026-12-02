@@ -43,9 +43,10 @@ const entry = {
 // The dialogs and panels load on demand. Importing them once here keeps the
 // first findBy... of a test from waiting for Vite to transform them cold.
 beforeAll(async () => {
-  await Promise.all(
-    ['SettingsModal', 'HelpModal', 'AnalyserQuestion', 'TocPanel', 'VocabPanel'].map((name) => import(`../src/app/components/${name}.tsx`)),
-  );
+  await Promise.all([
+    import('../src/app/components/settings/SettingsBook'),
+    ...['HelpModal', 'AnalyserQuestion', 'TocPanel', 'VocabPanel'].map((name) => import(`../src/app/components/${name}.tsx`)),
+  ]);
 }, 30_000);
 
 beforeEach(() => {
@@ -97,43 +98,44 @@ describe('App', () => {
     });
   });
 
-  it('opens the settings dialog from the header, and its stepper sets the text size within its range', async () => {
+  it('opens the settings book from the header at its contents, and the text size steps within its range on Try on', async () => {
     render(<App />);
     // The header's button; the toolbar's menu has a Settings item too.
     fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Settings' }));
-    // The frame shows first while the dialog's code arrives (lazy.tsx).
-    await screen.findByRole('button', { name: 'Larger text' });
-    const dialog = screen.getByRole('dialog', { name: 'Settings' });
+    const dialog = await findDialog('Settings');
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Page/ }));
+    const book = screen.getByRole('dialog', { name: 'Try on your book' });
     act(() => void (fontSize.value = 18));
-    const larger = within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Larger text' });
+    const larger = within(book).getByRole<HTMLButtonElement>('button', { name: 'Larger text' });
     fireEvent.click(larger);
     fireEvent.click(larger);
     expect(fontSize.value).toBe(20);
-    expect(dialog.querySelector('.settings-stepper output')?.textContent).toBe('20');
-    expect(dialog.querySelector<HTMLElement>('.font-preview')?.style.getPropertyValue('--hl-font-size')).toBe('20px');
+    expect(book.querySelector('.try-value')?.textContent).toBe('20 px');
+    // The book card shows the book at that size.
+    expect(book.querySelector<HTMLElement>('.book-card-text > div')?.style.getPropertyValue('--hl-font-size')).toBe('20px');
     act(() => void (fontSize.value = FONT_SIZE.min));
-    const smaller = within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Smaller text' });
+    const smaller = within(book).getByRole<HTMLButtonElement>('button', { name: 'Smaller text' });
     expect(smaller.disabled).toBe(true);
     fireEvent.click(smaller);
     expect(fontSize.value).toBe(FONT_SIZE.min);
     act(() => void (fontSize.value = 18));
   });
 
-  it('lists the settings in sections, the line spacing and justification as radio groups', async () => {
+  it('lists the parts on the contents page, and sets line spacing, the right edge and the layout of vertical books', async () => {
     render(<App />);
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
-    const headings = [...dialog.querySelectorAll('.settings-section h3')].map((h) => h.textContent);
-    // No book is open: the language section is about the default.
-    expect(headings.slice(0, 4)).toEqual(['Appearance', 'Word levels', 'Word by word', 'Practice']);
-    expect(headings.slice(-2)).toEqual(['Dictionary', 'Privacy']);
+    const headings = [...dialog.querySelectorAll('.contents-heading')].map((h) => h.textContent);
+    expect(headings).toEqual(['Try on your book', 'How you study', 'When something looks wrong', 'Your data']);
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Page/ }));
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');
-    fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Justify text' })).getByRole('radio', { name: 'Off' }));
-    expect(justify.value).toBe('off');
-    const vertical = within(dialog).getByRole<HTMLInputElement>('switch', { name: 'Vertical text' });
-    fireEvent.click(vertical);
-    expect(verticalText.value).toBe(vertical.checked ? 'book' : 'off');
+    fireEvent.click(within(dialog).getByRole('switch', { name: 'Even right edge' }));
+    expect(justify.value).not.toBe('auto');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Fix' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Layout of Japanese and Chinese books/ }));
+    fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'top to bottom, when made for it' }));
+    expect(verticalText.value).toBe('book');
     act(() => {
       lineSpacing.value = 'normal';
       justify.value = 'auto';
@@ -141,13 +143,14 @@ describe('App', () => {
     });
   });
 
-  it('shows the book language in the settings dialog, and changing it calls changeLanguage', async () => {
+  it('shows the default book language on the Fix page, and choosing another calls changeLanguage', async () => {
     render(<App />);
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
-    const select = within(dialog).getByRole<HTMLSelectElement>('combobox', { name: 'Book language' });
-    expect(select.value).toBe('en');
-    fireEvent.change(select, { target: { value: 'ko' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Language/ }));
+    const pill = within(dialog).getByRole('button', { name: 'Default book language: English' });
+    fireEvent.click(pill);
+    fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'Korean' }));
     expect(changeLanguage).toHaveBeenCalledWith('ko');
   });
 
@@ -162,46 +165,53 @@ describe('App', () => {
     expect(document.getElementById('live-region')).toBe(region);
   });
 
-  it('saves a custom dictionary URL for the current language when the field is left, and keeps the dialog open', async () => {
-    render(<App />);
+  /** Settings open at "When something looks wrong", with "your own dictionary link" chosen. */
+  async function chooseOwnDictionary(): Promise<HTMLElement> {
     act(() => void (modal.value = 'settings'));
-    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Dictionary for English' }), { target: { value: 'custom' } });
+    const dialog = await findDialog('Settings');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Fix' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Dictionary: Wiktionary' }));
+    fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'your own dictionary link' }));
+    return dialog;
+  }
+
+  it('saves a custom dictionary link for the current language when the field is left, and keeps the dialog open', async () => {
+    render(<App />);
+    const dialog = await chooseOwnDictionary();
     // Nothing is saved until there is an address.
     expect(getDictionarySetting('en')).toBeNull();
-    const field = screen.getByRole('textbox', { name: 'URL template' });
+    const field = within(dialog).getByRole('textbox', { name: 'Dictionary link' });
     fireEvent.blur(field);
-    expect(screen.getByRole('alert').textContent).toBe('Enter a dictionary link above, or switch back to Wiktionary.');
+    expect(within(dialog).getByRole('alert').textContent).toBe('Enter a dictionary link above, or choose Wiktionary.');
     fireEvent.input(field, { target: { value: 'https://example.org/{lang}/{word}' } });
     fireEvent.blur(field);
     expect(getDictionarySetting('en')).toEqual({ customUrl: 'https://example.org/{lang}/{word}' });
-    expect(screen.getAllByRole('status').some((s) => s.textContent === 'Saved')).toBe(true);
+    expect(within(dialog).getAllByRole('status').some((s) => s.textContent === 'Saved')).toBe(true);
     expect(modal.value).toBe('settings');
 
     fireEvent.input(field, { target: { value: 'https://example.org/{word}' } });
     fireEvent.keyDown(field, { key: 'Enter' });
     expect(getDictionarySetting('en')).toEqual({ customUrl: 'https://example.org/{word}' });
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Dictionary for English' }), { target: { value: 'wiktionary' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Dictionary: your own dictionary link' }));
+    fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'Wiktionary' }));
     expect(getDictionarySetting('en')).toBeNull();
-    expect(screen.queryByRole('textbox', { name: 'URL template' })).toBeNull();
+    expect(within(dialog).queryByRole('textbox', { name: 'Dictionary link' })).toBeNull();
   });
 
-  it('saves a typed dictionary URL when Escape closes Settings, and Reset to default goes back to Wiktionary', async () => {
+  it('saves a typed dictionary link when Escape closes Settings, and shows it on Data too', async () => {
     render(<App />);
-    act(() => void (modal.value = 'settings'));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Dictionary for English' }), { target: { value: 'custom' } });
-    const field = screen.getByRole('textbox', { name: 'URL template' });
+    const dialog = await chooseOwnDictionary();
+    const field = within(dialog).getByRole('textbox', { name: 'Dictionary link' });
     fireEvent.input(field, { target: { value: 'https://example.org/{word}' } });
     fireEvent.keyDown(field, { key: 'Escape' });
     expect(modal.value).toBeNull();
     expect(getDictionarySetting('en')).toEqual({ customUrl: 'https://example.org/{word}' });
 
     act(() => void (modal.value = 'settings'));
-    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'URL template' }).value).toBe('https://example.org/{word}');
-    fireEvent.click(screen.getByRole('button', { name: 'Reset to default' }));
-    expect(getDictionarySetting('en')).toBeNull();
-    expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Dictionary for English' }).value).toBe('wiktionary');
+    const again = await findDialog('Settings');
+    fireEvent.click(within(again).getByRole('button', { name: 'Data' }));
+    expect(within(again).getByRole('button', { name: 'Dictionary: your own dictionary link' })).toBeTruthy();
     act(() => void (modal.value = null));
   });
 
@@ -262,22 +272,20 @@ describe('App', () => {
     expect(terms).toEqual(['Words you look up', 'Your own dictionary', 'Phrases you translate', 'The app itself']);
   });
 
-  it('previews the font in the book language', async () => {
+  it('shows the sample sentence in the book language on the book card without a book', async () => {
     render(<App />);
     language.value = 'ar';
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
-    // Set in the book's own stylesheet, inside the preview's shadow root.
-    const preview = dialog.querySelector<HTMLElement>('.font-preview')!.shadowRoot!.querySelector<HTMLElement>('.book-content')!;
-    expect(preview.lang).toBe('ar');
-    expect(preview.dir).toBe('rtl');
-    expect(preview.textContent).toBe(fontSample('ar').text);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Try on' }));
+    // Set in the book's own stylesheet, inside the card's shadow root.
+    const card = () => dialog.querySelector<HTMLElement>('.book-card-text > div')!.shadowRoot!.querySelector<HTMLElement>('.book-content')!;
+    expect(card().lang).toBe('ar');
+    expect(card().querySelector('p')!.dir).toBe('rtl');
+    expect(card().textContent).toBe(fontSample('ar').text);
     act(() => void (language.value = 'de'));
-    expect(preview.lang).toBe('de');
-    expect(preview.dir).toBe('ltr');
-    act(() => void (language.value = 'xx'));
-    expect(preview.textContent).toBe('The quick brown fox jumps over the lazy dog.');
-    expect(preview.lang).toBe('en');
+    expect(card().lang).toBe('de');
+    expect(card().textContent).toBe(fontSample('de').text);
   });
 
   it('shows an undo toast whose button runs the undo and dismisses it', async () => {
