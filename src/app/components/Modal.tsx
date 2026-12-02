@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { focusReturn } from '../focus';
 import { focusedByKeyboard } from '../input-modality';
+import { useSwipeDownToClose } from '../swipe-close';
 import { Icon } from './Icon';
 import { Toasts } from './Toasts';
 
@@ -26,12 +27,15 @@ interface ModalProps {
  * opened by a pointer, a shortcut or a book opening, a ring there looks like
  * a stray mark beside the title. The page behind is inert, so the dialog
  * carries its own copy of the toasts (an Undo after removing a word
- * correction, say); the page's copy is hidden meanwhile (style.css).
+ * correction, say); the page's copy is hidden meanwhile (style.css). A
+ * finger's swipe down from the top of its content closes it (swipe-close.ts).
  */
 export function Modal({ title, class: extraClass, openedByApp = false, onClose, children }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  // On a touch screen the close button is out of a thumb's reach: a swipe down closes too (fix story S14).
+  useSwipeDownToClose(dialog, onClose);
   /** Whether the pointer went down on the backdrop: a press inside that ends outside (selecting text) does not close. */
   const downOnBackdrop = useRef(false);
 

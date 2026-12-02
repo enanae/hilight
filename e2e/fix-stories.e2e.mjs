@@ -8,6 +8,7 @@
  * - S12: after a mark, the word shows its new level for a moment before the
  *   popup moves on, and a second tap in that moment marks nothing.
  * - S13: on a laptop, Enter in the Practice dialog presses Start.
+ * - S14: on a phone, Vocabulary has a Close at the bottom, and a swipe down closes it and Practice.
  */
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -169,4 +170,57 @@ export async function aMarkShowsBeforeThePopupMovesOn(ctx) {
   const next = await page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup()).replace('Definition of ', ''));
   await sleep(500);
   assert.equal((await page.evaluate((w) => window.__e2e.levelsOf(w)[0], next)), '0', `the next word, ${next}, was not marked by the second tap`);
+}
+
+/** A finger's swipe from one point to another, a frame at a time. */
+async function swipe(page, from, to, steps = 10) {
+  await page.touch('touchStart', [from]);
+  for (let i = 1; i <= steps; i += 1) {
+    await sleep(16);
+    await page.touch('touchMove', [{ x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps }]);
+  }
+  await page.touch('touchEnd', []);
+  await sleep(100);
+}
+
+/** S14: on a phone, Vocabulary has a Close within a thumb's reach, and a swipe down closes it and Practice. */
+export async function closeWithOneThumb(ctx) {
+  const page = await openBook(ctx, { width: 390, height: 844, mobile: true });
+  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
+  await sleep(400);
+  const bottomClose = await page.evaluate(() => {
+    const b = document.querySelector('#vocab-panel .vocab-close-bottom');
+    const r = b?.getBoundingClientRect();
+    return r && r.height > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2, top: r.top } : null;
+  });
+  assert.ok(bottomClose && bottomClose.top > 844 * 0.75, `the bottom Close is in the lower quarter of the screen (${JSON.stringify(bottomClose)})`);
+  await page.click(bottomClose.x, bottomClose.y);
+  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the panel closed by the bottom Close' });
+
+  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel again' });
+  await sleep(400);
+  // The panel's "..." menu opens whole on the screen of an iPhone 15 (393 × 852; this page is 390 × 844).
+  await page.clickButton('More', { within: '#vocab-panel .vocab-header' });
+  const menu = await page.waitFor(() => {
+    const m = document.querySelector('#vocab-menu.open');
+    const r = m?.getBoundingClientRect();
+    return r && r.height > 0 ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
+  }, { message: 'the vocabulary menu' });
+  assert.ok(menu.left >= 0 && menu.top >= 0 && menu.right <= 390 && menu.bottom <= 844, `the menu is on screen ${JSON.stringify(menu)}`);
+  await page.clickButton('More', { within: '#vocab-panel .vocab-header' });
+  await page.waitFor(() => !document.querySelector('#vocab-menu.open'), { message: 'the menu closed' });
+  const header = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-header')));
+  await swipe(page, { x: header.x, y: header.y }, { x: header.x + 5, y: header.y + 200 });
+  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the panel closed by a swipe down' });
+
+  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel a third time' });
+  await page.clickButton('Practice', { within: '#vocab-panel' });
+  await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'the practice dialog' });
+  await sleep(400);
+  const title = await page.evaluate(() => window.__e2e.rect(document.querySelector('.modal[open] .modal-header')));
+  await swipe(page, { x: title.x, y: title.y }, { x: title.x, y: title.y + 200 });
+  await page.waitFor(() => !document.querySelector('.modal[open]'), { message: 'practice closed by a swipe down' });
 }

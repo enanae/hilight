@@ -255,6 +255,18 @@
   flex-shrink: 0;
 }
 
+/* A second Close at the bottom, for a thumb on a touch screen (fix story S14); the header's is out of its reach. */
+.vocab-close-bottom {
+  display: none;
+}
+@media (pointer: coarse) {
+  .vocab-close-bottom {
+    display: inline-flex;
+    flex: 0 0 auto;
+    min-height: 44px;
+  }
+}
+
 .vocab-summary {
   flex: 1 1 auto;
   font-size: var(--text-sm);
