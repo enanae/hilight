@@ -6,6 +6,9 @@ import { openEpub } from '../src/epub/epub';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
 
+/** Files whose label names another language (the preface's); the app opens them in the catalogue's language (openStarterBook). */
+const LABELLED_OTHERWISE: Record<string, string> = { 'fr.epub': 'en' };
+
 describe('the starter books', () => {
   it('have at most one book per language, each a language HiLight lists', () => {
     const languages = STARTER_BOOKS.map((book) => book.language);
@@ -15,8 +18,8 @@ describe('the starter books', () => {
 
   it.each(STARTER_BOOKS.map((book) => [book.file, book] as const))('%s opens in its language, with text', async (_file, starter) => {
     const book = await openEpub(new Uint8Array(readFileSync(`public/starters/${starter.file}`)).buffer);
-    expect(appLanguage(book.language)).toBe(starter.language);
-    expect(book.title).toContain(starter.title);
+    expect(appLanguage(book.language)).toBe(LABELLED_OTHERWISE[starter.file] ?? starter.language);
+    expect(book.title.toLowerCase()).toContain(starter.title.toLowerCase());
     let text = '';
     for (let i = 0; i < book.sectionCount && text.length < 2000; i++) text += (await book.textBlocks(i)).join(' ');
     expect(text.length).toBeGreaterThan(2000);

@@ -70,5 +70,22 @@ export async function starterBookOpensAtOnce(ctx) {
   });
   // It is on the shelf like any book.
   await closeBook(page);
-  assert.deepEqual(await recentTitles(page), ['Marianela']);
+  const [title] = await recentTitles(page);
+  assert.match(title, /^Ratón Pérez/);
+}
+
+export async function starterBookOpensInTheCatalogueLanguage(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#start-language-select'), { message: 'the language question' });
+  // The French reader's file is labelled English, the language of its preface.
+  await page.evaluate(() => {
+    const select = document.querySelector('#start-language-select');
+    select.value = 'fr';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await page.clickButton('Start with this book', { within: '#upload-area' });
+  await page.waitFor(() => document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), { timeout: 30_000, message: 'the starter book open' });
+  await closeBook(page);
+  await page.waitFor(() => document.querySelector('.start-book-meta')?.textContent.includes('French'), { message: 'the book listed as French' });
 }

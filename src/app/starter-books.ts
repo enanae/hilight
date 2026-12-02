@@ -21,19 +21,19 @@ export interface StarterBook {
 
 /** The files in public/starters/; where each comes from is in SOURCES.md there. */
 export const STARTER_BOOKS: readonly StarterBook[] = [
-  { language: 'en', title: "Alice's Adventures in Wonderland", author: 'Lewis Carroll', file: 'en.epub' },
-  { language: 'es', title: 'Marianela', author: 'Benito Pérez Galdós', file: 'es.epub' },
-  { language: 'fr', title: 'Lettres de mon moulin', author: 'Alphonse Daudet', file: 'fr.epub' },
-  { language: 'de', title: 'Die Verwandlung', author: 'Franz Kafka', file: 'de.epub' },
-  { language: 'it', title: 'Le avventure di Pinocchio', author: 'Carlo Collodi', file: 'it.epub' },
-  { language: 'pt', title: 'Historias Sem Data', author: 'Machado de Assis', file: 'pt.epub' },
+  { language: 'en', title: 'A Collection of Beatrix Potter Stories', author: 'Beatrix Potter', file: 'en.epub' },
+  { language: 'es', title: 'Ratón Pérez', author: 'Luis Coloma', file: 'es.epub' },
+  { language: 'fr', title: 'Contes et légendes', author: 'H. A. Guerber', file: 'fr.epub' },
+  { language: 'de', title: 'Märchen und Erzählungen für Anfänger', author: 'H. A. Guerber', file: 'de.epub' },
+  { language: 'it', title: 'Lezioni e racconti per i bambini', author: 'Ida Baccini', file: 'it.epub' },
+  { language: 'pt', title: 'Contos para a infância', author: 'Guerra Junqueiro (ed.)', file: 'pt.epub' },
   { language: 'ja', title: '羅生門', author: '芥川龍之介', file: 'ja.epub' },
   { language: 'zh', title: '吶喊', author: '魯迅', file: 'zh.epub' },
-  { language: 'nl', title: 'De kleine Johannes', author: 'Frederik van Eeden', file: 'nl.epub' },
-  { language: 'sv', title: 'Bannlyst', author: 'Selma Lagerlöf', file: 'sv.epub' },
+  { language: 'nl', title: 'Dubbele Twee', author: 'Jacob van der Klei', file: 'nl.epub' },
+  { language: 'sv', title: 'Helena Nybloms sagor', author: 'Helena Nyblom', file: 'sv.epub' },
   { language: 'nb', title: 'Sult', author: 'Knut Hamsun', file: 'nb.epub' },
-  { language: 'da', title: 'Excentriske Noveller', author: 'Herman Bang', file: 'da.epub' },
-  { language: 'fi', title: 'Ensimmäiset novellit', author: 'Juhani Aho', file: 'fi.epub' },
+  { language: 'da', title: 'Fra Mindebo: Jyske Folkeæventyr', author: 'Evald Tang Kristensen', file: 'da.epub' },
+  { language: 'fi', title: 'Satukirja lapsille', author: 'Asbjørnsen og Moe', file: 'fi.epub' },
   { language: 'pl', title: 'Sklepy cynamonowe', author: 'Bruno Schulz', file: 'pl.epub' },
 ];
 
