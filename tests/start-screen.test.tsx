@@ -83,7 +83,7 @@ describe('a new reader', () => {
     render(<StartScreen hidden={false} onBrowse={browse} />);
     fireEvent.click(screen.getByRole('button', { name: 'Open an epub' }));
     expect(browse).toHaveBeenCalledOnce();
-    expect(screen.getByRole('button', { name: 'What HiLight sends' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Privacy & data' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Send feedback' })).toBeTruthy();
   });
 
@@ -115,7 +115,7 @@ describe('a returning reader', () => {
 
   it('can take a book off the list', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Remove Marianela from this list' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Marianela from recent books' }));
     expect(removeFromShelf).toHaveBeenCalledWith('b');
   });
 });

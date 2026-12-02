@@ -17,7 +17,7 @@ import { focusMode, modal, panel, toolbarBottom } from './state';
 const closeFrame = () => (modal.value = null);
 const SettingsModal = lazyComponent(() => import('./components/SettingsModal').then((m) => m.SettingsModal), { frame: { title: 'Settings', onClose: closeFrame } });
 const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) => m.HelpModal), { frame: { title: 'Help', onClose: closeFrame } });
-const PrivacyModal = lazyComponent(() => import('./components/PrivacyModal').then((m) => m.PrivacyModal), { frame: { title: 'What HiLight sends', onClose: closeFrame } });
+const PrivacyModal = lazyComponent(() => import('./components/PrivacyModal').then((m) => m.PrivacyModal), { frame: { title: 'Privacy & data', onClose: closeFrame } });
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel));
 const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel));

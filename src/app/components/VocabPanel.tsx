@@ -54,7 +54,7 @@ function filters(config: LevelConfig): { value: Filter; name: string; title: str
       value: level.id,
       name: level.name,
       // Placeholder text (a renamed or added level), for the writer's review.
-      title: (hasDefaultName(config, level.id) ? FILTER_TITLES[level.id] : undefined) ?? `Words marked “${level.name}”`,
+      title: (hasDefaultName(config, level.id) ? FILTER_TITLES[level.id] : undefined) ?? `Words at level “${level.name}”`,
     })),
   ];
 }
@@ -504,7 +504,7 @@ export function VocabPanel(): JSX.Element {
           onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
         />
         {/* With more than three levels the filters do not fit one row of a phone's panel: they wrap as chips (vocab-panel.css). */}
-        <div class={config.length > 3 ? 'vocab-level-btns vocab-level-chips' : 'segmented vocab-level-btns'} role="group" aria-label="Filter by word status">
+        <div class={config.length > 3 ? 'vocab-level-btns vocab-level-chips' : 'segmented vocab-level-btns'} role="group" aria-label="Filter by level">
           {filters(config).map((f) => (
             <button
               type="button"
@@ -874,7 +874,7 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
       <>
         No vocabulary saved yet.
         <br />
-        Tap words while reading to mark them as learning or known.
+        Mark words while you read to save them here.
       </>
     );
   }

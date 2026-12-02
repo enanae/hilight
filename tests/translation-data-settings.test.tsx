@@ -78,7 +78,7 @@ describe('Settings, translation data', () => {
     const first = render(<SettingsModal />);
     await waitFor(() => expect(document.querySelector('.settings-section')).not.toBeNull());
     await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(screen.queryByText('Translation data')).toBeNull();
+    expect(screen.queryByText('Offline translation data')).toBeNull();
     first.unmount();
 
     vi.stubGlobal('caches', fakeCaches([5_000_000]).api);
@@ -87,7 +87,7 @@ describe('Settings, translation data', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove translation data' }));
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
     // Nothing left and nothing to download: the section goes.
-    await waitFor(() => expect(screen.queryByText('Translation data')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('Offline translation data')).toBeNull());
     expect(onDevice.removeOnDeviceData).not.toHaveBeenCalled();
   });
 });

@@ -651,9 +651,9 @@ const SCENES = [
       await page.key('n');
       await page.waitFor(() => /End of this/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the chapter end line' });
       await page.key('n');
-      await page.waitFor(() => /No next word in this book/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the end of the book line' });
+      await page.waitFor(() => /last word in this book/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the end of the book line' });
       await settle(page);
-      await t.cap('', 'End of the book', 'N twice on the last word of the last chapter: "No next word in this book."');
+      await t.cap('', 'End of the book', 'N twice on the last word of the last chapter: "This is the last word in this book."');
     },
   },
   {
@@ -663,28 +663,28 @@ const SCENES = [
       await waitForLookup(page);
       await page.clickButton('More', { within: '.hl-popup' });
       await pause(page, 200);
-      await t.cap('', '"All words" on', 'The setting "Stop on every word" is on: the menu row says On. (Off is the default, shown under "The ⋯ menu open".)');
+      await t.cap('', '"Include known words" on', 'The setting "Include known words" is on: the menu row says On. (Off is the default, shown under "The ⋯ menu open".)');
     },
   },
   // ── Whole sentence
   {
-    id: 'translate-ask', group: 'Whole sentence', translator: 'none', dark: true,
+    id: 'translate-ask', group: 'Translate sentence', translator: 'none', dark: true,
     async run(page, t) {
       await define(page, 'casa', 1);
       await waitForLookup(page);
       await page.clickButton('More', { within: '.hl-popup' });
-      await page.clickButton('Whole sentence', { within: '.hl-popup' });
+      await page.clickButton('Translate sentence', { within: '.hl-popup' });
       await page.waitFor(() => document.querySelector('.hl-popup .phrase-translation .question-main'), { message: 'the download question' });
       await pause(page, 400);
       await t.cap('', 'Whole sentence: the download question', 'From the menu: the sentence in the phrase sheet. No browser translator: the on-device engine asks before a one-time download (nothing is downloaded). The sheet at its default height.');
       await page.evaluate(() => window.__e2e.button('No thanks', '.hl-popup').click());
       await page.waitFor(() => document.querySelector('.hl-popup .phrase-translation a'), { message: 'the fallback link' });
       await pause(page, 500);
-      await t.cap('link', 'Whole sentence: the fallback link', '"No thanks" gives the link to a translation site (on a phone with a share sheet, also "Send it to an app on this phone"); the sheet is back at its usual height.');
+      await t.cap('link', 'Whole sentence: the fallback link', '"No thanks" gives the link to a translation site (on a phone with a share sheet, also "Open in a translation app on this phone"); the sheet is back at its usual height.');
     },
   },
   {
-    id: 'translate-progress', group: 'Whole sentence', translator: 'progress',
+    id: 'translate-progress', group: 'Translate sentence', translator: 'progress',
     async run(page, t) {
       await define(page, 'casa', 1);
       await waitForLookup(page);
@@ -695,12 +695,12 @@ const SCENES = [
     },
   },
   {
-    id: 'translate-result', group: 'Whole sentence', translator: 'ready',
+    id: 'translate-result', group: 'Translate sentence', translator: 'ready',
     async run(page, t) {
       await define(page, 'ventana');
       await waitForLookup(page);
       await page.clickButton('More', { within: '.hl-popup' });
-      await page.clickButton('Whole sentence', { within: '.hl-popup' });
+      await page.clickButton('Translate sentence', { within: '.hl-popup' });
       await page.waitFor(() => document.querySelector('.hl-popup .sentence-translation-text'), { message: 'the translation' });
       await pause(page, 500);
       await t.cap('', 'Whole sentence: a sentence of 15 words, translated', '"ventana": the whole sentence with its punctuation (more than the 12 words of a dragged phrase), the translation (a stand-in), the levels; the per-word lines stop at 8 with "7 more words".');

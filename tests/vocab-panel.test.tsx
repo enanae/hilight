@@ -47,7 +47,7 @@ function row(word: string): HTMLElement {
 
 /** The status badge button of a listed word. */
 function statusButton(word: string): HTMLElement {
-  return screen.getByRole('button', { name: new RegExp(`^Status of ${word}: `) });
+  return screen.getByRole('button', { name: new RegExp(`^Level of ${word}: `) });
 }
 
 /** A status filter by its name; the others also show a count after it. */
@@ -131,11 +131,11 @@ describe('VocabPanel with saved words', () => {
   it('cycles the level when the status badge is clicked', async () => {
     await openPanel();
     await waitFor(() => row('perro'));
-    expect(statusButton('casa').getAttribute('aria-label')).toBe('Status of casa: learning. Change');
+    expect(statusButton('casa').getAttribute('aria-label')).toBe('Level of casa: learning. Change');
     fireEvent.click(statusButton('casa'));
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(2));
     await waitFor(() => expect(statusButton('casa').querySelector('.vb-badge')?.textContent).toBe('known'));
-    expect(statusButton('casa').getAttribute('aria-label')).toBe('Status of casa: known. Change');
+    expect(statusButton('casa').getAttribute('aria-label')).toBe('Level of casa: known. Change');
     fireEvent.click(statusButton('perro'));
     await waitFor(() => expect(vocabulary.level('es', 'perro')).toBe(0));
     // No longer saved, but listed as unknown until the list is rebuilt.
@@ -693,13 +693,13 @@ describe('the status filters with the reader\'s levels', () => {
   it('are All and one per level, in order, as chips with counts', async () => {
     await openPanel();
     await waitFor(() => expect(listedWords()).toHaveLength(4));
-    const group = screen.getByRole('group', { name: 'Filter by word status' });
+    const group = screen.getByRole('group', { name: 'Filter by level' });
     expect(group.classList.contains('vocab-level-chips')).toBe(true);
     expect([...group.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['All', 'Unknown 0', 'Learning 1', 'Useful nouns 2', 'Known 1']);
     fireEvent.click(filterButton('Useful nouns'));
     await waitFor(() => expect(listedWords().sort()).toEqual(['gato', 'mesa']));
     expect(statusButton('gato').textContent).toBe('Useful nouns');
-    expect(filterButton('Useful nouns').getAttribute('title')).toBe('Words marked “Useful nouns”');
+    expect(filterButton('Useful nouns').getAttribute('title')).toBe('Words at level “Useful nouns”');
   });
 
   it('a tap on a status moves the word to the next level in order', async () => {

@@ -124,7 +124,7 @@ export const SHORTCUTS: Shortcut[] = [
   {
     mode: 'popup', section: 'Word by word', keys: [], label: 'A',
     get help() {
-      return `Stop on every word, or skip ${lowerName(levels.value.at(-1)!)} words`;
+      return `Include or skip ${lowerName(levels.value.at(-1)!)} words`;
     },
     run: () => {},
   },

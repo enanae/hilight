@@ -49,7 +49,7 @@ function Marked({ text, range, as, lang, class: className }: { text: string; ran
         <>
           {text.slice(0, range.start)}
           {as === 'blank' ? (
-            <span class="practice-blank" aria-label="hidden word">
+            <span class="practice-blank" aria-label="missing word">
               ___
             </span>
           ) : (
@@ -174,7 +174,7 @@ export function PhraseWordCard(props: PhraseWordCardProps) {
       body = (
         <>
           <p class="practice-note practice-prompt">
-            What does “<span lang={lang}>{printed}</span>” mean here?
+            What does “<span lang={lang}>{printed}</span>” mean in this phrase?
           </p>
           <Marked class="practice-word practice-phrase" text={row.text} range={inPhrase} as="mark" lang={lang} />
           {props.showSentence && sentence && <Marked class="practice-sentence" text={sentence} range={inSentence} as="mark" lang={lang} />}
@@ -212,13 +212,13 @@ export function PhraseWordCard(props: PhraseWordCardProps) {
       body = (
         <>
           <p class="practice-note practice-prompt">
-            What does “<span lang={lang}>{parsed.form}</span>” mean in each?
+            What does “<span lang={lang}>{parsed.form}</span>” mean in each phrase?
           </p>
           <ul class="practice-side-list">
             {lines.map((line) => (
               <li key={line.key}>
                 <Marked class="practice-sentence" text={line.text} range={line.range} as="mark" lang={lang} />
-                {revealed && <p class="practice-translation-text">{line.translation ?? 'No translation was saved with this phrase.'}</p>}
+                {revealed && <p class="practice-translation-text">{line.translation ?? 'No translation was saved for this phrase.'}</p>}
               </li>
             ))}
           </ul>
@@ -231,7 +231,7 @@ export function PhraseWordCard(props: PhraseWordCardProps) {
     <>
       <p class="practice-position">{props.position}</p>
       <div ref={card} class="practice-card practice-phrase-word" tabIndex={-1} data-kind={parsed?.kind}>
-        {body ?? <p class="practice-note">This card’s phrase is no longer saved.</p>}
+        {body ?? <p class="practice-note">The phrase for this card is no longer saved.</p>}
       </div>
       <div class="practice-actions">
         {body === null ? (

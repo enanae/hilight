@@ -90,7 +90,7 @@ export async function phoneMarkingAFormMarksEveryFormInTheSameFrame(ctx) {
   await page.waitFor(() => Number(document.querySelector('#bottom-bar .stat-saved')?.textContent.replace(/[^0-9]/g, '')) === 1, { message: 'one word saved' });
   assert.equal((await page.counts()).learning, 2);
 
-  // The popup on either form does not add "Status of mostrar, shared by its forms" (the owner's finding: the entry names mostrar).
+  // The popup on either form does not add "Level of mostrar, shared by its forms" (the owner's finding: the entry names mostrar).
   await lookUp(page, 'mostraba', { close: false });
   const owner = await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-owner')?.textContent ?? null);
   assert.equal(owner, null);
@@ -153,7 +153,7 @@ export async function desktopAFormWithTwoDictionaryFormsFollowsTheReadersChoice(
   await lookUp(page, 'mostraba', { close: false });
   await page.key('2');
   await page.waitFor(() => window.__e2e.levelsOf('mostraban').join('') === '1', { message: 'mostraban learning, marked on mostraba' });
-  assert.equal(await page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-owner') ?? null), null, 'no "Status of …" line');
+  assert.equal(await page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-owner') ?? null), null, 'no "Level of …" line');
   await shot(page, 'desktop-status-of-mostrar');
 }
 

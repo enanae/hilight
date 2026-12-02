@@ -10,8 +10,8 @@ import { Toolbar } from './Toolbar';
 
 /** Placeholder text, for the writer's review: what the reader waits for while a book opens. */
 export const OPENING_STEPS: Record<OpeningStep, string> = {
-  unpack: 'Unpacking the book…',
-  read: 'Reading the chapter…',
+  unpack: 'Opening the book…',
+  read: 'Loading chapter…',
 };
 /** Placeholder text, for the writer's review: beside the line that fills while a long chapter's words are marked. */
 export const MARKING_WORDS = 'Marking words…';

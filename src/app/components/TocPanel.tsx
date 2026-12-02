@@ -140,7 +140,7 @@ function SectionSlider({ book }: { book: Book }) {
     <div class="toc-slider">
       {/* The label is the interface's, left to right; the slider itself follows the panel's direction. */}
       <span class="toc-slider-label" dir="ltr">
-        <span id="toc-slider-name">Jump through book</span>
+        <span id="toc-slider-name">Jump to part</span>
         <output aria-hidden="true">
           Part {shown} of {book.sectionCount}
         </output>

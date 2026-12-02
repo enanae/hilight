@@ -66,8 +66,8 @@ export function ReferencePane() {
         style={{ flex: `0 0 ${(1 - referenceSplit.value) * 100}%` }}
       >
         <div class="ref-toolbar">
-          <span class="ref-file-name">{reference?.name ?? 'No file open'}</span>
-          <button type="button" class="toolbar-btn" title="Open a reference book or PDF" onClick={() => fileInput.current?.click()}>
+          <span class="ref-file-name">{reference?.name ?? 'No reference open'}</span>
+          <button type="button" class="toolbar-btn" title="Open a second book or PDF side by side" onClick={() => fileInput.current?.click()}>
             <Icon name="open-book" /> Open
           </button>
           <button
@@ -116,9 +116,9 @@ function DropZone({ onFile, onBrowse }: { onFile(file: File): Promise<void>; onB
         if (file) void onFile(file);
       }}
     >
-      Drag and drop an epub or PDF here
+      Drop an epub or PDF here
       <br />
-      or select Open above
+      or click Open above
     </button>
   );
 }

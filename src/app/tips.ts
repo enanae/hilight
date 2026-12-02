@@ -40,18 +40,18 @@ export interface Tip {
 /** How the reader touches the page, which decides the tips. */
 export type TipWay = 'tap-for-meaning' | 'tap-for-level' | 'mouse';
 
-const DRAG_ENDS: Tip = { event: 'ends', text: 'Drag a dot at either end to take in more words.', demo: 'drag-dot', place: 'phrase' };
+const DRAG_ENDS: Tip = { event: 'ends', text: 'Drag a dot at either end to make the phrase longer or shorter.', demo: 'drag-dot', place: 'phrase' };
 
 export const TIPS: Record<TipWay, readonly Tip[]> = {
   'tap-for-meaning': [
     { event: 'meaning', text: 'Tap a word to see what it means.', demo: 'tap', place: 'page' },
-    { event: 'level-menu', text: 'Hold a word, then slide up to a level and let go.', demo: 'hold-up', place: 'page' },
-    { event: 'phrase', text: 'Hold a word, then slide along the line to select a phrase.', demo: 'hold-along', place: 'page' },
+    { event: 'level-menu', text: 'Hold a word, slide up to a level, and let go.', demo: 'hold-up', place: 'page' },
+    { event: 'phrase', text: 'Hold a word and slide along the line to select a phrase.', demo: 'hold-along', place: 'page' },
     DRAG_ENDS,
   ],
   'tap-for-level': [
     { event: 'level-tap', text: 'Tap a word to change its level.', demo: 'tap', place: 'page' },
-    { event: 'meaning', text: 'Hold a word, then let go, to see what it means.', demo: 'hold-up', place: 'page' },
+    { event: 'meaning', text: 'Hold a word and let go to see what it means.', demo: 'hold-up', place: 'page' },
     { event: 'phrase', text: 'Slide along the line from a word to select a phrase.', demo: 'hold-along', place: 'page' },
     DRAG_ENDS,
   ],
@@ -59,7 +59,7 @@ export const TIPS: Record<TipWay, readonly Tip[]> = {
     { event: 'level-tap', text: 'Click a word to change its level.', demo: 'click', place: 'page' },
     { event: 'meaning', text: 'Right-click a word to see what it means.', demo: 'right-click', place: 'page' },
     { event: 'phrase', text: 'Drag across words to select a phrase.', demo: 'drag', place: 'page' },
-    { event: 'word-by-word', text: 'Press Tab to go word by word.', demo: 'key', place: 'page' },
+    { event: 'word-by-word', text: 'Press Tab to go through unfamiliar words one by one.', demo: 'key', place: 'page' },
   ],
 };
 

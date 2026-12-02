@@ -145,12 +145,12 @@ describe('practice', () => {
 
   it('says when there are no saved words, and when nothing is due', async () => {
     await open();
-    expect(screen.getByText('No saved words in Spanish yet.')).toBeTruthy();
+    expect(screen.getByText('No saved words yet in Spanish.')).toBeTruthy();
     cleanup();
     await save(['casa']);
     saveRecord('es', 'casa', { box: 1, due: NOW + DAY_MS });
     await open();
-    expect(screen.getByRole('status').textContent).toBe('Nothing due.');
+    expect(screen.getByRole('status').textContent).toBe('Nothing due right now.');
     expect((screen.getByRole('button', { name: 'Start' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -422,7 +422,7 @@ describe('practice settings', () => {
     render(<App />);
     await act(() => void (modal.value = 'settings'));
     await screen.findByRole('heading', { name: 'Practice' });
-    const direction = screen.getByRole('radiogroup', { name: 'Direction' });
+    const direction = screen.getByRole('radiogroup', { name: 'Card direction' });
     await act(() => void fireEvent.click(direction.querySelector('input[value="meaning"]')!));
     expect(practiceDirection.value).toBe('meaning');
     expect(localStorage.getItem('hilight-practice-direction')).toBe('meaning');
@@ -482,7 +482,7 @@ describe('phrases in practice', () => {
     expect(records('es')['no mostraba señales']).toBeUndefined();
     expect(currentWord()).toBe('de vez');
     await act(() => void fireEvent.keyDown(document.activeElement ?? document.body, { key: ' ' }));
-    expect(cardText()).toContain('No translation was saved with this phrase.');
+    expect(cardText()).toContain('No translation was saved for this phrase.');
     expect(vocabulary.level('es', 'mostraba')).toBe(0);
   });
 

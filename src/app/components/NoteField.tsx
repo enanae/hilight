@@ -140,7 +140,7 @@ export function NoteEditor({
         maxLength={NOTE_MAX}
         dir="auto"
         enterkeyhint={enterIsNewLine() ? 'enter' : 'done'}
-        placeholder="Your note"
+        placeholder="Write a note…"
         value={draft}
         onInput={(event) => setDraft(event.currentTarget.value)}
         onKeyDown={(event) => {

@@ -27,7 +27,7 @@ export function TipLine({ host, scroller }: { host: RefObject<HTMLElement | null
     <div class="tip-line" role="note">
       <TipDemoDrawing demo={tip.demo} />
       <p class="tip-text">{tip.text}</p>
-      <button type="button" class="hl-popup-icon tip-close" aria-label="No more tips" title="No more tips" onClick={turnTipsOff}>
+      <button type="button" class="hl-popup-icon tip-close" aria-label="Hide tips" title="Hide tips. You can turn them back on in Help." onClick={turnTipsOff}>
         <Icon name="close" size={18} />
       </button>
     </div>

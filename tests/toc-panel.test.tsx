@@ -274,12 +274,12 @@ describe('a book that opens on a cover', () => {
 });
 
 describe('the slider (audit finding 1)', () => {
-  it('is named "Jump through book" and says the chapter it points at as its value', () => {
+  it('is named "Jump to part" and says the chapter it points at as its value', () => {
     reader.book.value = book([entry('Prologue', 0), entry('The river', 1), entry('The letter', 2)], 3);
     reader.sectionIndex.value = 1;
     panel.value = 'toc';
     render(<TocPanel />);
-    const slider = screen.getByRole('slider', { name: 'Jump through book' });
+    const slider = screen.getByRole('slider', { name: 'Jump to part' });
     expect(slider.getAttribute('aria-valuetext')).toBe('The river, part 2 of 3');
     fireEvent.input(slider, { target: { value: '3' } });
     expect(slider.getAttribute('aria-valuetext')).toBe('The letter, part 3 of 3');

@@ -134,7 +134,7 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
           <button type="button" id="btn-practice" class="overflow-item" role="menuitem" tabIndex={-1} aria-keyshortcuts="L" title="Practise your saved words with cards (L)" onClick={item(openPractice)}>
             <Icon name="practice" /> Practice
           </button>
-          <button type="button" id="btn-help" class="overflow-item" role="menuitem" tabIndex={-1} title="How to read, go word by word, and use shortcuts (?)" onClick={item(() => (modal.value = 'help'))}>
+          <button type="button" id="btn-help" class="overflow-item" role="menuitem" tabIndex={-1} title="Help with reading, gestures and shortcuts (?)" onClick={item(() => (modal.value = 'help'))}>
             <Icon name="help" /> Help
           </button>
           <button
@@ -158,7 +158,7 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
             class="overflow-item"
             role="menuitem"
             tabIndex={-1}
-            title="Appearance, language, word data & dictionary settings"
+            title="Appearance, language, word data and dictionary settings"
             onClick={item(() => (modal.value = 'settings'))}
           >
             <Icon name="settings" /> Settings

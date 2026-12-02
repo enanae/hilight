@@ -241,7 +241,7 @@ describe('App', () => {
     fireEvent.keyDown(document.body, { key: '?' });
     const dialog = await findDialog('Help');
     const headings = [...dialog.querySelectorAll('h3')].map((h) => h.textContent);
-    expect(headings.slice(0, 5)).toEqual(['With a finger', 'With a mouse', 'In a definition', 'Toolbar', 'Word by word']);
+    expect(headings.slice(0, 5)).toEqual(['On a touch screen', 'With a mouse', 'In a definition', 'Toolbar', 'Word by word']);
     expect(headings.indexOf('Keyboard shortcuts')).toBe(headings.indexOf('Credits') - 1);
     // The shortcut sections are headings under "Keyboard shortcuts", one level down.
     expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'Word by word', 'General']);
@@ -256,8 +256,8 @@ describe('App', () => {
     render(<App />);
     const feedback = screen.getByRole('link', { name: 'Send feedback' });
     expect(feedback.getAttribute('href')).toMatch(/^https:\/\/github\.com\/enanae\/hilight\/issues\/new\?/);
-    fireEvent.click(screen.getByRole('button', { name: 'What HiLight sends' }));
-    const dialog = await findDialog('What HiLight sends');
+    fireEvent.click(screen.getByRole('button', { name: 'Privacy & data' }));
+    const dialog = await findDialog('Privacy & data');
     const terms = [...dialog.querySelectorAll('dt')].map((t) => t.textContent);
     expect(terms).toEqual(['Words you look up', 'Your own dictionary', 'Phrases you translate', 'The app itself']);
   });
@@ -365,11 +365,11 @@ describe('App', () => {
     act(() => {
       definition.value = { word: 'xyz', anchor, result: { ok: false, reason: 'not-found' } };
     });
-    expect((await screen.findByRole('dialog')).textContent).toContain('No definition found for "xyz"');
+    expect((await screen.findByRole('dialog')).textContent).toContain('No definition found for “xyz”');
     act(() => {
       definition.value = { word: 'xyz', anchor, result: { ok: false, reason: 'offline' } };
     });
-    expect(await screen.findByText('Could not connect to the dictionary. Check your internet connection and try again.')).toBeTruthy();
+    expect(await screen.findByText('Could not reach the dictionary. Check your internet connection and try again.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
@@ -386,7 +386,7 @@ describe('App', () => {
       };
     });
     const text = (await screen.findByRole('dialog')).textContent;
-    expect(text).toContain('No dictionary entry for "이웃사람" as a whole. Here are its parts:');
+    expect(text).toContain('No dictionary entry for “이웃사람” as a whole. Here are its parts:');
     expect(text).toContain('이웃');
     expect(text).toContain('neighbour');
     expect(text).toContain('person');
@@ -397,7 +397,7 @@ describe('App', () => {
     act(() => {
       definition.value = { word: 'casas', anchor: new DOMRect(10, 10, 40, 16), result: { ok: false, reason: 'timeout' } };
     });
-    expect(await screen.findByText('The dictionary is taking too long to respond. Try again in a moment.')).toBeTruthy();
+    expect(await screen.findByText('The dictionary took too long to answer. Try again in a moment.')).toBeTruthy();
     vi.mocked(retryDefinition).mockClear();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(retryDefinition).toHaveBeenCalledOnce();

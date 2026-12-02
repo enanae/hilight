@@ -274,7 +274,7 @@ export async function phoneDownloadQuestionIsWholeInTheSheet(ctx) {
     await page.longPress(rect.x, rect.y);
     await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
     await page.clickButton('More', { within: '.hl-popup' });
-    await page.clickButton('Whole sentence', { within: '.hl-popup' });
+    await page.clickButton('Translate sentence', { within: '.hl-popup' });
     await page.waitFor(() => document.querySelector('.hl-popup .phrase-translation .question-main'), { message: 'the download question' });
     await sleep(400);
     const seen = await page.evaluate(() => {
@@ -311,7 +311,7 @@ export async function phoneOutlineFollowsEachLineOfALongSentence(ctx) {
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of ventana', { message: 'the definition of ventana' });
   await page.clickButton('More', { within: '.hl-popup' });
-  await page.clickButton('Whole sentence', { within: '.hl-popup' });
+  await page.clickButton('Translate sentence', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-phrase-outline svg path'), { message: 'the outline' });
   await sleep(300);
   const seen = await page.evaluate(() => {

@@ -955,7 +955,7 @@ export function DefinitionPopup() {
                   {slow && (
                     // Placeholder text, for the writer.
                     <div class="hl-popup-slow">
-                      <p class="hl-popup-empty">The dictionary is slow to answer.</p>
+                      <p class="hl-popup-empty">The dictionary is taking a while to answer.</p>
                       <div class="hl-popup-slow-actions">
                         <button type="button" class="popup-link" onClick={keepWaiting}>
                           Keep waiting
@@ -1000,11 +1000,11 @@ function phraseSaid(phrase: Phrase): string | null {
  * and whether the word-by-word mode stops on every word.
  */
 function menuItems(popup: DefinitionPopupState, fix: () => void): PopupMenuItem[] {
-  const items: PopupMenuItem[] = [{ id: 'hl-menu-sentence', label: 'Whole sentence', key: 'S', run: takeSentence }];
+  const items: PopupMenuItem[] = [{ id: 'hl-menu-sentence', label: 'Translate sentence', key: 'S', run: takeSentence }];
   const name = nameLabel(popup);
   if (name !== null && !offersNameOnMiss(popup)) items.push({ id: 'hl-menu-name', label: name, key: 'I', run: toggleName });
   if (popup.context) items.push({ id: 'hl-menu-fix', label: 'Fix this word', run: fix });
-  items.push({ id: 'hl-menu-all', label: 'All words', key: 'A', checked: stopAtKnown.value, run: () => (stopAtKnown.value = !stopAtKnown.value) });
+  items.push({ id: 'hl-menu-all', label: 'Include known words', key: 'A', checked: stopAtKnown.value, run: () => (stopAtKnown.value = !stopAtKnown.value) });
   return items;
 }
 
@@ -1017,10 +1017,10 @@ function headPhonetic(popup: DefinitionPopupState, result: LookupResult | null):
 /** After this long without an answer the popup says the dictionary is slow, and offers to keep waiting or stop. */
 const SLOW_MS = 5000;
 /** Placeholder text, for the writer. */
-const SLOW_MESSAGE = 'The dictionary is slow to answer.';
+const SLOW_MESSAGE = 'The dictionary is taking a while to answer.';
 /** Said once per offline period, as a notice. Placeholder text, for the writer. */
 export const OFFLINE_MESSAGE =
-  'You are offline. Reading and marking still work, and so do definitions you have looked up before and practice with those words.';
+  'You are offline. You can still read, mark words, see definitions you already looked up, and practise saved words.';
 
 /**
  * The reader's note on the word, under its definition (NoteField.tsx): kept
@@ -1239,8 +1239,8 @@ function statusOwner(word: string, entry: DictionaryEntry | null): ComponentChil
   if (offered.length > 1) {
     const current = offered.includes(owner) ? owner : offered[0];
     return (
-      <div class="hl-popup-owner" role="group" aria-label="Level follows">
-        <span>Level follows</span>
+      <div class="hl-popup-owner" role="group" aria-label="Same level as">
+        <span>Same level as</span>
         {offered.map((form) => (
           <button
             key={form}
@@ -1293,13 +1293,13 @@ function stepText(note: WordModeNote): string {
   const noun = sectionNoun(reader.book.value);
   switch (note) {
     case 'last':
-      return `End of this ${noun}. Press again to go on to the next ${noun}.`;
+      return `End of this ${noun}. Press Next again to go to the next ${noun}.`;
     case 'first':
       return `Start of this ${noun}. Press again to go back to the previous ${noun}.`;
     case 'book-end':
-      return 'No next word in this book.';
+      return 'This is the last word in this book.';
     case 'book-start':
-      return 'No previous word in this book.';
+      return 'This is the first word in this book.';
   }
 }
 
@@ -1339,8 +1339,8 @@ function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: s
 }
 
 const FAILURE_MESSAGES = {
-  offline: 'Could not connect to the dictionary. Check your internet connection and try again.',
-  timeout: 'The dictionary is taking too long to respond. Try again in a moment.',
+  offline: 'Could not reach the dictionary. Check your internet connection and try again.',
+  timeout: 'The dictionary took too long to answer. Try again in a moment.',
 };
 
 /** Text as compared with the gloss: lower case, without punctuation or spaces at its ends. */
@@ -1383,7 +1383,7 @@ function Result(props: {
         return (
           <>
             <div class="hl-popup-empty">
-              No dictionary entry for "<strong>{printed}</strong>" as a whole. Here are its parts:
+              No dictionary entry for “<strong>{printed}</strong>” as a whole. Here are its parts:
             </div>
             {nameLink}
             {partEntries.map((entry) => (
@@ -1395,7 +1395,7 @@ function Result(props: {
       return (
         <>
           <div class="hl-popup-empty">
-            No definition found for "<strong>{printed}</strong>"
+            No definition found for “<strong>{printed}</strong>”
           </div>
           {nameLink}
         </>

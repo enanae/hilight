@@ -23,7 +23,7 @@ export function BottomBar() {
 
   return (
     // A right-to-left book's bar is mirrored: the counts at the right, the position at the left.
-    <div id="bottom-bar" class="bottom-bar visible" role="region" aria-label="Word counts and position" dir={book !== null && reader.rtl.value ? 'rtl' : undefined}>
+    <div id="bottom-bar" class="bottom-bar visible" role="region" aria-label="Word counts and reading progress" dir={book !== null && reader.rtl.value ? 'rtl' : undefined}>
       {/* Each count wears its words' mark: a line, a tint, coloured text, nothing; its name follows where there is room
           (style.css; with more than three levels the middle levels' names go first), and is always there for screen readers. */}
       <div class={config.length > 3 ? 'bottom-bar-stats stats-many' : 'bottom-bar-stats'}>

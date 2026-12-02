@@ -12,10 +12,10 @@ import { Modal } from './Modal';
  */
 export function PrivacyModal() {
   return (
-    <Modal title="What HiLight sends" class="privacy-content" onClose={() => (modal.value = null)}>
+    <Modal title="Privacy & data" class="privacy-content" onClose={() => (modal.value = null)}>
       <p>
-        <strong>Your books, words, notes and practice stay on this device.</strong> HiLight has no accounts and no server of its own. It
-        does not collect, count or track anything about you. Backups are files you save yourself; HiLight never uploads them.
+        <strong>Your books, words, notes and practice history stay on this device.</strong> HiLight has no accounts and no server of its own. It
+        does not collect, count or track anything about you. Backups are files you save yourself. HiLight never uploads them.
       </p>
       <h3>What leaves your device</h3>
       <dl class="privacy-list">
@@ -28,15 +28,15 @@ export function PrivacyModal() {
             Wikimedia's privacy policy
           </a>
           ). HiLight also looks up a few unknown words on the page before you ask, so their definitions open at once. You can turn that
-          off in Settings, under "Look up words ahead".
+          off in Settings, under "Look up words in advance".
         </dd>
         <dt>Your own dictionary</dt>
         <dd>If you set a dictionary link in Settings, words you look up go to that address instead of Wiktionary.</dd>
         <dt>Phrases you translate</dt>
         <dd>
-          Are translated on your device when your browser has a translator of its own (Chrome and Edge on a computer). The first time, the
-          browser may download the language pair. Otherwise HiLight offers a link to Google Translate, and only if you follow it does the
-          phrase go to Google.
+          When your browser has its own translator (Chrome and Edge on a computer), phrases are translated on your device, after a
+          one-time language download. In other browsers, HiLight shows a link to Google Translate, and nothing goes to Google unless you
+          follow it.
         </dd>
         <dt>The app itself</dt>
         <dd>

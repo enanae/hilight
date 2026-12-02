@@ -225,7 +225,7 @@ describe('a backup', () => {
     expect(Object.keys(localStorage).filter((k) => k !== 'hilight-backup-reminder').sort()).toEqual(['hilight-analysers', 'hilight-book-languages']);
   });
 
-  it('keeps and restores the "Look up words ahead" setting, and ignores a value it does not know', async () => {
+  it('keeps and restores the "Look up words in advance" setting, and ignores a value it does not know', async () => {
     localStorage.setItem('hilight-fetch-ahead', 'always');
     expect((await makeBackup()).settings.fetchAhead).toBe('always');
     fetchAheadSetting.value = 'wifi';
@@ -267,7 +267,7 @@ describe('a file that is not a backup', () => {
   );
 
   it('is refused when it comes from a different version', async () => {
-    await expect(restoreBackup({ app: 'hilight', backup: 2 })).rejects.toThrow('newer or incompatible version');
+    await expect(restoreBackup({ app: 'hilight', backup: 2 })).rejects.toThrow('newer or different version');
   });
 });
 

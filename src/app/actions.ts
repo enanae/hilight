@@ -159,8 +159,8 @@ vocabulary.subscribe(({ language: lang, moved, merged }) => {
   // Placeholder text, for the writer.
   const message =
     n === 1
-      ? `Forms of “${merged[0]!.word}” had different levels; it now has the one further along`
-      : `Forms of ${formatCount(n)} words had different levels; each now has the one further along`;
+      ? `Forms of “${merged[0]!.word}” had different levels. They now all have the one further along.`
+      : `Forms of ${formatCount(n)} words had different levels. Each word now has the one further along.`;
   showUndo(message, undoSet(vocabulary, lang, merged.map(({ word, earlier }) => ({ word, level: earlier }))));
 });
 // A reminder held back by a dialog or the word-by-word mode comes when both are over.
@@ -211,7 +211,7 @@ async function switchLanguage(code: string): Promise<void> {
 let fileOpens = 0;
 
 /** Placeholder text, for the writer: said when more than one file is dropped or chosen at once. */
-export const ONE_BOOK_AT_A_TIME = 'Only one book opens at a time. Opened the first.';
+export const ONE_BOOK_AT_A_TIME = 'Only one book can open at a time. Opened the first file.';
 
 /** Open the first of the files the user chose or dropped; with more than one, a notice says the others were left. */
 export function openBookFiles(files: ArrayLike<File>): void {
@@ -278,7 +278,7 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
 }
 
 /** Placeholder text, for the writer: a book on the start screen whose stored copy is gone. */
-export const SHELF_BOOK_GONE = 'This book is no longer stored in the browser. Open its file again to keep reading.';
+export const SHELF_BOOK_GONE = 'This book is no longer saved in the browser. Open the epub file again to keep reading from where you were.';
 
 /** Open a book from the shelf (the start screen's recent books), where it was left. */
 export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Promise<void> {
