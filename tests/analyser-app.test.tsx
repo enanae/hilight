@@ -4,7 +4,7 @@ import { defineWord, openBookFile, reader, retryDefinition } from '../src/app/ac
 import { setAnalyserEnabled } from '../src/app/analysers';
 import { AnalyserQuestion } from '../src/app/components/AnalyserQuestion';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
-import { SettingsModal } from '../src/app/components/SettingsModal';
+import { DataPage } from '../src/app/components/settings/DataPage';
 import { Toasts } from '../src/app/components/Toasts';
 import { analyserDownloaded, analyserHeld, analyserStates, analyserTimes, definition, language, modal, toasts } from '../src/app/state';
 import { lookupWord } from '../src/dictionary/lookup';
@@ -241,121 +241,55 @@ describe('asking whether to download the analyser', () => {
   });
 });
 
-describe('the Word analysis settings', () => {
-  it('shows the state, the size and the credit, and the switch unloads and highlights again', async () => {
-    language.value = 'ja';
-    setAnalyserEnabled('ja', true);
-    await waitFor(() => expect(analyserStates.value.ja).toEqual({ kind: 'on' }));
-    vi.mocked(reader.setLanguage).mockClear();
+describe('word data on the Data page', () => {
+  /** The row of the language's word data. */
+  const row = () => screen.getByText('Japanese word data').closest('li')!;
 
-    render(<SettingsModal />);
-    const toggle = screen.getByRole<HTMLInputElement>('switch', { name: 'Japanese' });
-    expect(toggle.checked).toBe(true);
-    expect(screen.getByText('Active')).toBeTruthy();
-    expect(document.body.textContent).toContain('Verbs become whole words. Download size: 17.8 MB. Uses about 115 MB of memory while active.');
-    expect(screen.queryByRole('button', { name: 'Remove data' })).toBeNull();
-
-    fireEvent.click(toggle);
-    expect(unloadAnalyser).toHaveBeenCalledWith('ja');
-    expect(reader.setLanguage).toHaveBeenCalledWith('ja');
-    expect(answers()).toEqual({ ja: 'no' });
-    expect(await screen.findByText('Turned off. Reload the page to free up memory.')).toBeTruthy();
-  });
-
-  it('shows that the data is on this device, and Remove data turns the analyser off and deletes it', async () => {
+  it('lists the data on this device with its size, and Remove asks first, then turns the analyser off and deletes it', async () => {
     language.value = 'ja';
     stored = true;
     setAnalyserEnabled('ja', true);
     await waitFor(() => expect(analyserStates.value.ja).toEqual({ kind: 'on' }));
     vi.mocked(reader.setLanguage).mockClear();
 
-    render(<SettingsModal />);
-    expect(await screen.findByText(/Already on this device \(17\.8 MB\)/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove data' }));
+    render(<DataPage />);
+    await waitFor(() => expect(row().textContent).toContain('18 MB'));
+    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Japanese word data' }));
+    expect(removeAnalyserData).not.toHaveBeenCalled();
+    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Japanese word data for now' }));
     await waitFor(() => expect(removeAnalyserData).toHaveBeenCalledWith('ja'));
     expect(answers()).toEqual({ ja: 'no' });
     expect(reader.setLanguage).toHaveBeenCalledWith('ja');
-    expect(await screen.findByText(/Download size: 17\.8 MB/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Remove data' })).toBeNull();
-    expect(screen.getByRole<HTMLInputElement>('switch', { name: 'Japanese' }).checked).toBe(false);
+    await waitFor(() => expect(row().textContent).toContain('Not on this device'));
+    expect(row().classList.contains('storage-row-missing')).toBe(true);
   });
 
-  it('shows the download progress and a failure with a way to try again', async () => {
-    render(<SettingsModal />);
-    act(() => void (analyserStates.value = { ja: { kind: 'loading', progress: 0.42 } }));
-    expect(screen.getByText('Downloading 42%')).toBeTruthy();
-
-    act(() => void (analyserStates.value = { ja: { kind: 'failed' } }));
-    expect(screen.getByText('Could not be loaded')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  it('offers to get the data of the language being read when it is not on this device', async () => {
+    language.value = 'ja';
+    render(<DataPage />);
+    await waitFor(() => expect(row().textContent).toContain('Not on this device'));
+    fireEvent.click(within(row()).getByRole('button', { name: 'Get Japanese word data' }));
+    expect(answers()).toEqual({ ja: 'yes' });
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
   });
-});
 
-describe('start timings and held memory in Settings', () => {
-  it('shows the last start, saves it, and words a first download and a cached start differently', async () => {
+  it('leaves out the data of other languages that is not on this device', async () => {
+    language.value = 'es';
+    render(<DataPage />);
+    await waitFor(() => expect(screen.queryByText('Korean word data')).toBeNull());
+    expect(screen.queryByText('Japanese word data')).toBeNull();
+  });
+
+  it('shows the download progress and a failure, which Get tries again', async () => {
     language.value = 'ja';
-    vi.mocked(analyserTimings).mockReturnValue({ downloadMs: 7700, startMs: 2100, cached: false });
-    setAnalyserEnabled('ja', true);
-    await waitFor(() => expect(analyserStates.value.ja).toEqual({ kind: 'on' }));
-    expect(JSON.parse(localStorage.getItem('hilight-analyser-timings') ?? '{}')).toEqual({ ja: { downloadMs: 7700, startMs: 2100, cached: false } });
+    render(<DataPage />);
+    act(() => void (analyserStates.value = { ja: { kind: 'loading', progress: 0.42 } }));
+    expect(row().textContent).toContain('Downloading 42%');
 
-    render(<SettingsModal />);
-    expect(screen.getByText('Last loaded in 9.8 seconds (7.7 s to download, 2.1 s to prepare).')).toBeTruthy();
-    act(() => void (analyserTimes.value = { ja: { downloadMs: 300, startMs: 2100, cached: true } }));
-    expect(screen.getByText('Last loaded in 2.4 seconds (0.3 s from device storage, 2.1 s to prepare).')).toBeTruthy();
-  });
-
-  it('shows nothing about timings before a start', () => {
-    render(<SettingsModal />);
-    expect(document.body.textContent).not.toContain('Last loaded');
-  });
-
-  it('says the memory is held after switching off, with a Reload button, until it is switched on again', async () => {
-    language.value = 'ja';
-    setAnalyserEnabled('ja', true);
-    await waitFor(() => expect(analyserStates.value.ja).toEqual({ kind: 'on' }));
-    render(<SettingsModal />);
-    expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
-
-    fireEvent.click(screen.getByRole('switch', { name: 'Japanese' }));
-    expect(await screen.findByText('Turned off. Reload the page to free up memory.')).toBeTruthy();
-    const reload = vi.fn();
-    vi.stubGlobal('location', { ...window.location, reload });
-    fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
-    expect(reload).toHaveBeenCalledOnce();
-    vi.unstubAllGlobals();
-    vi.stubGlobal('matchMedia', () => ({ matches: false }));
-
-    fireEvent.click(screen.getByRole('switch', { name: 'Japanese' }));
-    await waitFor(() => expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull());
-    expect(screen.queryByText(/freed when the page reloads/)).toBeNull();
-  });
-
-  it('shows plain "Not in use" when the analyser was never started', async () => {
-    render(<SettingsModal />);
-    expect(screen.getByText('Not in use')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
-  });
-
-  it('says the memory is held when a load switched off during start-up finishes starting', async () => {
-    let cancelled!: () => void;
-    vi.mocked(loadAnalyser).mockImplementation(
-      (code) =>
-        new Promise((_, reject) => {
-          cancelled = () => {
-            started.add(code);
-            reject(new Error('The Japanese analyser was unloaded while loading'));
-          };
-        }),
-    );
-    setAnalyserEnabled('ja', true);
-    setAnalyserEnabled('ja', false);
-    render(<SettingsModal />);
-    expect(screen.getByText('Not in use')).toBeTruthy();
-    act(() => cancelled());
-    expect(await screen.findByText('Turned off. Reload the page to free up memory.')).toBeTruthy();
-    expect(analyserHeld.value.ja).toBe(true);
+    act(() => void (analyserStates.value = { ja: { kind: 'failed' } }));
+    expect(row().textContent).toContain('Could not be loaded');
+    fireEvent.click(within(row()).getByRole('button', { name: 'Get Japanese word data' }));
+    expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
   });
 });
 

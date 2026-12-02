@@ -31,7 +31,7 @@ export interface ReaderOptions {
   /** The saved levels: read per word, set by a tap or a key, and heard when they change. */
   vocabulary: Pick<Vocabulary, 'level' | 'set' | 'subscribe'>;
   /** Called when the reader asks for a word's definition (long press, right-click). */
-  onDefine(span: HTMLElement): void;
+  onDefine(span: HTMLElement, byRightClick?: boolean): void;
   /** A drag across words, Shift+click, and a drag the browser took over (see WordGestureHandlers). */
   onSelect?: WordGestureHandlers['onSelect'];
   onSelectCancel?: WordGestureHandlers['onSelectCancel'];
@@ -159,6 +159,8 @@ export interface Reader {
   whenMarked(): Promise<void>;
   /** Move a word span's level on to the next in the configured order: unknown, the reader's levels, known, unknown. */
   cycle(span: HTMLElement): Promise<void>;
+  /** The first word on screen, or null when no section is shown (Settings' book card starts its text there). */
+  firstWordOnScreen(): HTMLElement | null;
   /** Set a word span's level, as a tap does (the definition popup's status control). */
   setLevel(span: HTMLElement, level: Level): Promise<void>;
   /**
@@ -1290,6 +1292,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     whenMarked,
 
+    firstWordOnScreen() {
+      return firstVisibleWord();
+    },
     cycle(span) {
       return setLevel(span, nextLevel(levels(), Number(span.dataset.level) || 0));
     },

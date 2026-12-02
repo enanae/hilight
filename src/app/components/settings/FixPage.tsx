@@ -1,0 +1,212 @@
+/**
+ * When something looks wrong (story S7): the language settings as one
+ * sentence of ink pills, the word corrections the reader made from a
+ * definition, and, for a book whose language has it, the search for names.
+ */
+import type { JSX } from 'preact';
+import { useEffect } from 'preact/hooks';
+import type { Book } from '../../../types';
+import { reader, changeLanguage } from '../../actions';
+import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName, type Correction } from '../../corrections';
+import { formatCount } from '../../format';
+import { canSuggestNames, suggestsNames } from '../../names';
+import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
+import { LANGUAGES, language, verticalText } from '../../state';
+import { LiveRegion } from '../LiveRegion';
+import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
+import { InkPill } from './InkPill';
+import { BookSection } from './parts';
+
+const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
+const LAYOUT_OPTIONS = [
+  { value: 'off', label: 'across the page' },
+  { value: 'book', label: 'top to bottom, when made for it' },
+] as const;
+
+export function FixPage(): JSX.Element {
+  const book = reader.book.value;
+  const lang = language.value;
+  return (
+    <div class="book-page-body">
+      <BookSection title="Language">
+        <LanguageSentence hasBook={book !== null} />
+        <DictionaryLinkField />
+      </BookSection>
+      <BookSection title="Word corrections">
+        <Corrections lang={lang} />
+      </BookSection>
+      {book && suggestsNames(lang) && (
+        <BookSection title="Names in this book">
+          <Names key={lang} book={book} lang={lang} />
+        </BookSection>
+      )}
+    </div>
+  );
+}
+
+function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
+  const languagePill = (name: string, question: string) => (
+    <InkPill name={name} question={question} options={LANGUAGE_OPTIONS} value={language.value} onChange={(code) => changeLanguage(code)} />
+  );
+  return (
+    <div class="ink-sentence">
+      <p class="ink-sentence-text">
+        {hasBook ? (
+          <>This book is in {languagePill('Book language', 'What language is this book in?')}. </>
+        ) : (
+          <>Books that don't say their language are read as {languagePill('Default book language', "Books that don't say their language are read as")}. </>
+        )}
+        Look words up in <DictionaryPill />, and fetch them <FetchAheadPill /> before you read. Lay out Japanese and Chinese books{' '}
+        <InkPill
+          name="Layout of Japanese and Chinese books"
+          question="How are Japanese and Chinese books laid out?"
+          options={LAYOUT_OPTIONS}
+          value={verticalText.value === 'book' ? 'book' : 'off'}
+          onChange={(v) => (verticalText.value = v)}
+        />
+        .
+      </p>
+    </div>
+  );
+}
+
+/** One correction as words: the word in the book face, what was done to it in the interface's face. */
+function correctionParts(correction: Correction): [string, string, string] {
+  switch (correction.kind) {
+    case 'form':
+      return [correction.printed, 'is a form of', correction.form];
+    case 'join':
+      return [correction.text, 'is one word', ''];
+    case 'split':
+      return [correction.text, 'is split into', correction.parts.join(' + ')];
+    case 'name':
+      return [correction.text, 'is a name', ''];
+  }
+}
+
+/** The language's corrections, a name and its join as one row (taken back together). */
+function Corrections({ lang }: { lang: string }): JSX.Element {
+  const list = correctionList(lang);
+  const joinsOfNames = new Set(list.flatMap((c) => (c.kind === 'name' ? [c.text] : [])));
+  const rows = list.flatMap((c): Correction[][] => {
+    if (c.kind === 'join' && joinsOfNames.has(c.text)) return [];
+    if (c.kind === 'name') return [[c, ...list.filter((j) => j.kind === 'join' && j.text === c.text)]];
+    return [[c]];
+  });
+  return (
+    <>
+      <p class="try-hint">Added from a definition when a word was looked up wrong.</p>
+      {rows.length === 0 ? (
+        <p class="try-hint">No corrections in this language yet.</p>
+      ) : (
+        <ul class="correction-rows">
+          {rows.map((group) => {
+            const [word, how, target] = correctionParts(group[0]!);
+            return (
+              <li key={`${group[0]!.kind}:${word}`} class="correction-row">
+                <span class="correction-words">
+                  <span class="book-word" lang={lang}>
+                    {word}
+                  </span>{' '}
+                  <span class="correction-how">{how}</span>{' '}
+                  {target && (
+                    <span class="book-word" lang={lang}>
+                      {target}
+                    </span>
+                  )}
+                </span>
+                <button type="button" class="btn btn-secondary settings-action" aria-label={`Undo: ${word} ${how} ${target}`.trim()} onClick={() => removeCorrections(lang, group)}>
+                  Undo
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/**
+ * Before a search: what finding names does, and Find names. After it: how many
+ * names were found and how many places stopped counting as unknown, and every
+ * name in the dotted name mark. All of them are made names at once; tapping
+ * one that isn't crosses it out, and tapping it again gives it back.
+ */
+function Names({ book, lang }: { book: Book; lang: string }): JSX.Element {
+  const search = nameSearchOf(book, lang);
+  useEffect(() => {
+    if (search.kind !== 'done' || search.confirmed) return;
+    joinNames(lang, search.names.filter((name) => !search.rejected.has(name.text)).map((name) => name.text));
+    markNamesConfirmed(book, lang);
+  }, [search]);
+  const { body, said } = namesView(book, lang, search);
+  // One region for the whole search, there from its start, so that its start and its end are both heard.
+  return (
+    <>
+      <LiveRegion text={said} />
+      {body}
+    </>
+  );
+}
+
+function namesView(book: Book, lang: string, search: NameSearchState): { body: JSX.Element; said: string | null } {
+  if (search.kind === 'running') {
+    return { body: <p class="try-hint">{`Looking through the book for names… ${Math.round(search.progress * 100)}%`}</p>, said: 'Looking through the book for names' };
+  }
+  if (search.kind === 'idle') {
+    const ready = canSuggestNames(lang);
+    return {
+      body: (
+        <>
+          <p class="try-hint">
+            {ready
+              ? 'Names look like unknown words until they are found. Finding them stops them being marked or counted.'
+              : 'Turn on this language’s word data (on the Data page) first, so that the book can be searched for names.'}
+          </p>
+          <button type="button" class="btn-secondary names-find" disabled={!ready} onClick={() => startNameSearch(book, lang)}>
+            Find names
+          </button>
+        </>
+      ),
+      said: null,
+    };
+  }
+  if (search.names.length === 0) return { body: <p class="try-hint">No likely names found.</p>, said: 'No likely names found.' };
+  const named = new Set(correctionsOf(lang).names);
+  const kept = search.names.filter((name) => named.has(name.text) && !search.rejected.has(name.text));
+  const places = kept.reduce((sum, name) => sum + name.count, 0);
+  const said = `${formatCount(kept.length)} ${kept.length === 1 ? 'name' : 'names'} found`;
+  return {
+    body: (
+      <>
+        <p class="names-found">{said}</p>
+        <p class="try-hint">{`${formatCount(places)} ${places === 1 ? 'place' : 'places'} in the book are no longer unknown words. Tap a name that isn't one.`}</p>
+        <div class="name-chips">
+          {search.names.map((name) => (
+            <NameChip key={name.text} book={book} lang={lang} text={name.text} on={!search.rejected.has(name.text)} />
+          ))}
+        </div>
+      </>
+    ),
+    said,
+  };
+}
+
+/** A name found: tapping it says it isn't one (crossed out, and no longer one word); tapping again gives it back. */
+function NameChip({ book, lang, text, on }: { book: Book; lang: string; text: string; on: boolean }): JSX.Element {
+  function toggle(): void {
+    if (on) {
+      rejectName(book, lang, text);
+      unjoinName(lang, text);
+    } else {
+      acceptName(book, lang, text);
+      joinNames(lang, [text]);
+    }
+  }
+  return (
+    <button type="button" class={'name-chip' + (on ? '' : ' name-chip-off')} lang={lang} aria-pressed={on} aria-label={`${text}: ${on ? 'a name' : 'not a name'}`} onClick={toggle}>
+      {text}
+    </button>
+  );
+}

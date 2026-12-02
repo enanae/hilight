@@ -1,0 +1,123 @@
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
+import { afterEach, describe, expect, it } from 'vitest';
+import { SettingsBook } from '../src/app/components/settings/SettingsBook';
+import { TapsTab } from '../src/app/components/settings/TapsTab';
+import { gestureScheme } from '../src/app/gesture-scheme';
+import { clickChangesLevel } from '../src/app/level-ring';
+import { requestSettingsPlace, takeSettingsPlace, turnedPage } from '../src/app/settings-book';
+
+afterEach(() => {
+  cleanup();
+  takeSettingsPlace();
+});
+
+const dialog = () => screen.getByRole('dialog');
+const openTab = () => within(dialog()).getByRole('navigation', { name: 'Settings pages' }).querySelector('[aria-current="page"]')?.textContent;
+
+/** A finger's swipe from (x0, y0) to (x1, y1), starting on `target`. */
+function swipe(target: Element, [x0, y0]: [number, number], [x1, y1]: [number, number]): void {
+  const touch = (type: string, x: number, y: number) => {
+    const event = new MouseEvent(type, { bubbles: true, clientX: x, clientY: y });
+    Object.assign(event, { pointerId: 1, pointerType: 'touch' });
+    target.dispatchEvent(event);
+  };
+  act(() => {
+    touch('pointerdown', x0, y0);
+    touch('pointerup', x1, y1);
+  });
+}
+
+describe('the place Settings opens at', () => {
+  it('is the contents page, unless something asked for another place, and only once', () => {
+    expect(takeSettingsPlace()).toEqual({ page: 'contents' });
+    requestSettingsPlace({ page: 'try', tab: 'sound' });
+    expect(takeSettingsPlace()).toEqual({ page: 'try', tab: 'sound' });
+    expect(takeSettingsPlace()).toEqual({ page: 'contents' });
+  });
+
+  it('turns to the next and previous page, and stops at either end', () => {
+    expect(turnedPage('contents', 1)).toBe('try');
+    expect(turnedPage('fix', -1)).toBe('study');
+    expect(turnedPage('contents', -1)).toBeNull();
+    expect(turnedPage('data', 1)).toBeNull();
+  });
+});
+
+describe('the settings book', () => {
+  it('opens at the contents, with the Contents tab current and the title hidden', async () => {
+    render(<SettingsBook />);
+    expect(openTab()).toBe('Contents');
+    expect(dialog().querySelector('.book-folio')?.textContent).toBe('1');
+  });
+
+  it('turns with its tabs, which stay in the same place, and names the open part', () => {
+    requestSettingsPlace({ page: 'study' });
+    render(<SettingsBook />);
+    expect(screen.getByRole('dialog', { name: 'How you study' })).toBeTruthy();
+    const tabs = [...dialog().querySelectorAll('.book-tab')];
+    fireEvent.click(within(dialog()).getByRole('button', { name: 'Data' }));
+    expect(screen.getByRole('dialog', { name: 'Your data' })).toBeTruthy();
+    expect(openTab()).toBe('Data');
+    // The same five buttons, in the same order: none moved under the finger.
+    expect([...dialog().querySelectorAll('.book-tab')]).toEqual(tabs);
+  });
+
+  it('turns to the next page on a swipe to the left and back on a swipe to the right', () => {
+    requestSettingsPlace({ page: 'study' });
+    render(<SettingsBook />);
+    const page = () => dialog().querySelector('.book-page')!;
+    swipe(page(), [300, 400], [150, 410]);
+    expect(openTab()).toBe('Fix');
+    expect(page().classList.contains('book-page-next')).toBe(true);
+    swipe(page(), [100, 400], [260, 395]);
+    expect(openTab()).toBe('Study');
+    expect(page().classList.contains('book-page-back')).toBe(true);
+  });
+
+  it("does not turn on a short or mostly up-and-down swipe, or one that is a level's drag", () => {
+    requestSettingsPlace({ page: 'try', tab: 'marks' });
+    render(<SettingsBook />);
+    const page = dialog().querySelector('.book-page')!;
+    swipe(page, [300, 400], [270, 400]);
+    swipe(page, [300, 400], [200, 250]);
+    swipe(within(dialog()).getByRole('button', { name: /^Move Learning/ }), [300, 400], [100, 400]);
+    expect(openTab()).toBe('Try on');
+  });
+
+  it('opens Try on at the tab asked for', () => {
+    requestSettingsPlace({ page: 'try', tab: 'sound' });
+    render(<SettingsBook />);
+    expect(within(dialog()).getByRole('tab', { name: 'Sound' }).getAttribute('aria-selected')).toBe('true');
+  });
+});
+
+describe('the gesture map', () => {
+  afterEach(() => {
+    gestureScheme.value = 'hold-menu';
+    clickChangesLevel.value = false;
+  });
+
+  it('shows what each gesture gives, and a square swaps its own row only', () => {
+    gestureScheme.value = 'hold-menu';
+    clickChangesLevel.value = false;
+    render(<TapsTab lit={null} />);
+    const square = (name: RegExp) => screen.getByRole('button', { name });
+    expect(square(/^Finger, Tap: Meaning/)).toBeTruthy();
+    expect(square(/^Finger, Hold: Level/)).toBeTruthy();
+    expect(square(/^Mouse, Click: Meaning/)).toBeTruthy();
+    fireEvent.click(square(/^Finger, Hold/));
+    expect(gestureScheme.value).toBe('ring');
+    expect(square(/^Finger, Tap: Level/)).toBeTruthy();
+    expect(square(/^Mouse, Click: Meaning/)).toBeTruthy();
+    fireEvent.click(square(/^Mouse, Right-click/));
+    expect(clickChangesLevel.value).toBe(true);
+    expect(square(/^Mouse, Right-click: Meaning/)).toBeTruthy();
+  });
+
+  it('lights the square of the gesture just used on the book card', () => {
+    render(<TapsTab lit={{ row: 'mouse', column: 'hold' }} />);
+    const lit = [...document.querySelectorAll('.gesture-square-lit')];
+    expect(lit).toHaveLength(1);
+    expect(lit[0]!.getAttribute('aria-label')).toMatch(/^Mouse, Right-click/);
+  });
+});

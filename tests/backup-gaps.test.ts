@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { makeBackup, restoreBackup } from '../src/app/backup';
 import { formTablesOff, FORM_TABLES_KEY } from '../src/app/form-tables';
-import { tapChangesLevel, TAP_CHANGES_LEVEL_KEY } from '../src/app/level-ring';
+import { clickChangesLevel, TAP_CHANGES_LEVEL_KEY } from '../src/app/level-ring';
 import { showLastSeen } from '../src/app/state';
 import { PHRASE_PRACTICE_KEY, PRACTICE_KEY } from '../src/practice/store';
 import { PRACTICE_PHRASES_KEY, practicePhrases } from '../src/practice/settings';
@@ -18,7 +18,7 @@ beforeEach(() => {
   localStorage.clear();
   practicePhrases.value = 'after';
   showLastSeen.value = true;
-  tapChangesLevel.value = true;
+  clickChangesLevel.value = true;
   formTablesOff.value = {};
 });
 
@@ -57,7 +57,7 @@ describe('settings added to the backup', () => {
   it('round trip: phrases in practice, show last lookup, tap changes level, word forms', async () => {
     practicePhrases.value = 'mixed';
     showLastSeen.value = false;
-    tapChangesLevel.value = false;
+    clickChangesLevel.value = false;
     localStorage.setItem(FORM_TABLES_KEY, JSON.stringify({ es: 'off' }));
     const made = JSON.parse(JSON.stringify(await makeBackup()));
     expect(made.settings).toMatchObject({ practicePhrases: 'mixed', showLastLookup: 'off', tapChangesLevel: 'off', wordForms: { es: 'off' } });
@@ -65,12 +65,12 @@ describe('settings added to the backup', () => {
     localStorage.clear();
     practicePhrases.value = 'after';
     showLastSeen.value = true;
-    tapChangesLevel.value = true;
+    clickChangesLevel.value = true;
     formTablesOff.value = {};
     const summary = await restoreBackup(made);
     expect(practicePhrases.value).toBe('mixed');
     expect(showLastSeen.value).toBe(false);
-    expect(tapChangesLevel.value).toBe(false);
+    expect(clickChangesLevel.value).toBe(false);
     expect(formTablesOff.value).toEqual({ es: true });
     expect(localStorage.getItem(PRACTICE_PHRASES_KEY)).toBe('mixed');
     expect(localStorage.getItem('hilight-last-seen')).toBe('off');
@@ -82,12 +82,12 @@ describe('settings added to the backup', () => {
 
   it('an older file has none of them: the device keeps its own', async () => {
     practicePhrases.value = 'off';
-    tapChangesLevel.value = false;
+    clickChangesLevel.value = false;
     localStorage.setItem(PRACTICE_PHRASES_KEY, 'off');
     localStorage.setItem(TAP_CHANGES_LEVEL_KEY, 'off');
     await restoreBackup(file({ settings: { theme: 'dark' } }));
     expect(practicePhrases.value).toBe('off');
-    expect(tapChangesLevel.value).toBe(false);
+    expect(clickChangesLevel.value).toBe(false);
     expect(localStorage.getItem(PRACTICE_PHRASES_KEY)).toBe('off');
   });
 

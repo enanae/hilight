@@ -1,8 +1,7 @@
 /**
  * The menu of levels while a finger holds it open (hold a word, then slide:
  * gestures.ts; drawn by components/LevelRing.tsx; geometry in
- * levels/strip.ts), and the reader's setting that turns the tap's level
- * change off for readers who choose levels with the menu and the popup only.
+ * levels/strip.ts), and the reader's choice of what a mouse click does.
  * It was a ring, and keeps that name in the code: a strip of levels above the
  * word, like the phone's own edit menu.
  */
@@ -59,9 +58,14 @@ export function pinRing(pick: (index: number) => void): void {
   if (ring) levelRing.value = { ...ring, hover: null, pick };
 }
 
-/** Where the reader's choice "a tap changes the word's level" is kept: 'off' when turned off. */
+/** Where the reader's choice for a mouse is kept: 'on' (a click changes the word's level), 'off' (a click gives the meaning). */
 export const TAP_CHANGES_LEVEL_KEY = 'hilight-tap-changes-level';
 
-/** Whether a tap on a word moves it one level along (the default); off, a tap on a word does nothing to it. */
-export const tapChangesLevel = signal(readStored(TAP_CHANGES_LEVEL_KEY) !== 'off');
-effect(() => void writeStored(TAP_CHANGES_LEVEL_KEY, tapChangesLevel.value ? 'on' : 'off'));
+/**
+ * The mouse row of the gesture map (Settings → Try on → Taps): on, the
+ * default, a click moves a word one level along and a right-click gives its
+ * meaning; off, the two swap. It was the switch "Click or tap a word to change
+ * its level", kept under the same key, so a reader's choice carries over.
+ */
+export const clickChangesLevel = signal(readStored(TAP_CHANGES_LEVEL_KEY) !== 'off');
+effect(() => void writeStored(TAP_CHANGES_LEVEL_KEY, clickChangesLevel.value ? 'on' : 'off'));

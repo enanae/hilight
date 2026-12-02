@@ -34,7 +34,7 @@ import { cleanKinds, kindsText, PHRASE_WORD_CARDS_KEY, phraseWordCards } from '.
 import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
 import { CARD_COUNTS, DIRECTIONS, PHRASE_ORDERS, PRACTICE_PHRASES_KEY, practiceCards, practiceDirection, practicePhrases, practiceSentence, practiceSetsLevel, type Direction, type PhraseOrder } from '../practice/settings';
 import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
-import { TAP_CHANGES_LEVEL_KEY, tapChangesLevel } from './level-ring';
+import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
 import { STRONGER_MARKS_KEY, strongerMarks } from './mark-strength';
 import { backupMade } from './backup-reminder';
 import { backupBooks, cleanBackupBooks, restoreBackupBooks, type BackupBook } from './backup-books';
@@ -459,7 +459,7 @@ const SETTINGS: Setting[] = [
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
     apply: (v) => {
-      tapChangesLevel.value = v === 'on';
+      clickChangesLevel.value = v === 'on';
     },
   },
   {

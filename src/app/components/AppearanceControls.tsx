@@ -22,7 +22,7 @@ export function LineSpacingChoice() {
 }
 
 /** Says `text` through a live region when it changes, not when first drawn. */
-function SaidOnChange({ text }: { text: string }) {
+export function SaidOnChange({ text }: { text: string }) {
   const first = useRef(text);
   const changed = useRef(false);
   if (text !== first.current) changed.current = true;

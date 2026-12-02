@@ -46,8 +46,8 @@ export interface WordGestureHandlers {
    * For a scheme whose tap only shows the meaning, which changes nothing.
    */
   onTapNear?(span: HTMLElement): boolean;
-  /** Long press (any pointer) or right-click on a word, or in the gap beside one (see wordNear). */
-  onDefine(span: HTMLElement): void;
+  /** Long press (any pointer) or right-click on a word, or in the gap beside one (see wordNear); `byRightClick` for a right-click. */
+  onDefine(span: HTMLElement, byRightClick?: boolean): void;
   /**
    * Tap on no word and no link, in the outer 15 % of the visible width on that side, and not on a line of
    * text; in vertical text also a tap in the outer 8 % that is not on a word (see VERTICAL_EDGE_FRACTION).
@@ -497,10 +497,11 @@ export function listenForWordGestures(
     else handlers.onSelect?.(from, to, true);
   }
 
-  function define(span: HTMLElement): void {
+  function define(span: HTMLElement, byRightClick = false): void {
     cancelPress();
     longPressed = true;
-    handlers.onDefine(span);
+    if (byRightClick) handlers.onDefine(span, true);
+    else handlers.onDefine(span);
   }
 
   function onPointerDown(event: PointerEvent): void {
@@ -636,7 +637,7 @@ export function listenForWordGestures(
     event.preventDefault();
     // A finger's long press brings a contextmenu on some phones (Chrome on Android): the finger's own hold decides there.
     if (ring || press?.pointer === 'touch') return;
-    if (!longPressed) define(span);
+    if (!longPressed) define(span, true);
   }
 
   const listeners = [

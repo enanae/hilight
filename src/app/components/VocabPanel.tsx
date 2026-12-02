@@ -614,7 +614,7 @@ export function VocabPanel(): JSX.Element {
         {!showingPhrases && (names.length > 0 || findNames) && (
           <div class="vocab-names-row">
             {names.length > 0 && (
-              <button type="button" class="vb-show-more vocab-names-btn" title="See or undo names in Settings → Word corrections" onClick={openCorrectionSettings}>
+              <button type="button" class="vb-show-more vocab-names-btn" title="See or undo names in Settings, under When something looks wrong" onClick={openCorrectionSettings}>
                 {formatCount(names.length)} {names.length === 1 ? 'name' : 'names'} set aside
               </button>
             )}
@@ -871,7 +871,7 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
     if (n === 0) return live('No likely names found.', 'No likely names found.');
     // Placeholder text, for the writer's review.
     return (
-      <button type="button" class="vb-show-more vocab-find-names-btn" title="Confirm or dismiss each name in Settings → Word corrections" onClick={openCorrectionSettings}>
+      <button type="button" class="vb-show-more vocab-find-names-btn" title="Check the names in Settings, under When something looks wrong" onClick={openCorrectionSettings}>
         {`Check ${formatCount(n)} likely ${n === 1 ? 'name' : 'names'}`}
       </button>
     );
@@ -881,7 +881,7 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
     <button
       type="button"
       class="vb-show-more vocab-find-names-btn"
-      title={runHere ? 'Scan this book for character and place names' : 'Open Settings → Word corrections to scan this book for character and place names'}
+      title={runHere ? 'Scan this book for character and place names' : 'Open Settings, under When something looks wrong, to look through this book for names'}
       onClick={() => (runHere ? startNameSearch(book, lang) : openCorrectionSettings())}
     >
       Find names in this book

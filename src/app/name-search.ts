@@ -8,7 +8,7 @@ import { suggestNames } from './names';
 export type NameSearchState =
   | { kind: 'idle' }
   | { kind: 'running'; progress: number }
-  | { kind: 'done'; names: NameCandidate[]; rejected: Set<string> };
+  | { kind: 'done'; names: NameCandidate[]; rejected: Set<string>; confirmed?: boolean };
 
 /**
  * The last search, for one book in one language; kept for the session, so
@@ -52,4 +52,19 @@ export function rejectName(book: Book, lang: string, text: string): void {
   const state = nameSearchOf(book, lang);
   if (state.kind !== 'done') return;
   nameSearch.value = { book, lang, state: { ...state, rejected: new Set(state.rejected).add(text) } };
+}
+
+/** Take back "not a name" for a suggested name. */
+export function acceptName(book: Book, lang: string, text: string): void {
+  const state = nameSearchOf(book, lang);
+  if (state.kind !== 'done' || !state.rejected.has(text)) return;
+  const rejected = new Set(state.rejected);
+  rejected.delete(text);
+  nameSearch.value = { book, lang, state: { ...state, rejected } };
+}
+
+/** Remember that the search's names were all marked as names at once (Settings does that once, when it shows them). */
+export function markNamesConfirmed(book: Book, lang: string): void {
+  const state = nameSearchOf(book, lang);
+  if (state.kind === 'done' && !state.confirmed) nameSearch.value = { book, lang, state: { ...state, confirmed: true } };
 }

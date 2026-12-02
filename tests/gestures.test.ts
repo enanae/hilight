@@ -90,11 +90,11 @@ describe('a long press or right-click between words', () => {
     target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX, clientY }));
   }
 
-  it('defines the nearest word on that line', () => {
+  it('defines the nearest word on that line, saying it was a right-click', () => {
     rightClick(p, 58, 10);
-    expect(onDefine).toHaveBeenCalledWith(first);
+    expect(onDefine).toHaveBeenCalledWith(first, true);
     rightClick(p, 56, 10);
-    expect(onDefine).toHaveBeenLastCalledWith(second);
+    expect(onDefine).toHaveBeenLastCalledWith(second, true);
   });
 
   it('defines the nearest word after a long press in the gap, and swallows the click that ends it', () => {

@@ -6,7 +6,7 @@ import type { Book } from '../src/types';
 
 const book = signal<Book | null>(null);
 const rtl = signal(false);
-vi.mock('../src/app/actions', () => ({ reader: { book, rtl, position: () => null }, markChapterKnown: vi.fn() }));
+vi.mock('../src/app/actions', () => ({ reader: { book, rtl, position: () => null }, markChapterKnown: vi.fn(), changeLanguage: vi.fn() }));
 
 let ready = true;
 let finish: (names: NameCandidate[]) => void = () => {};
@@ -24,8 +24,8 @@ vi.mock('../src/app/names', () => ({
   suggestNames: (b: Book, l: string, onProgress?: (fraction: number) => void) => suggestNames(b, l, onProgress),
 }));
 
-const { corrections, joinWords } = await import('../src/app/corrections');
-const { CorrectionSettings } = await import('../src/app/components/CorrectionSettings');
+const { corrections } = await import('../src/app/corrections');
+const { FixPage } = await import('../src/app/components/settings/FixPage');
 const { language, modal, panel, toasts } = await import('../src/app/state');
 const { VocabPanel } = await import('../src/app/components/VocabPanel');
 const { setCorrections } = await import('../src/text/corrections');
@@ -40,10 +40,12 @@ let bookCount = 0;
 const fakeBook = (): Book => ({ title: `Book ${++bookCount}`, author: '', language: 'zh', toc: [], sectionCount: 1 }) as unknown as Book;
 
 async function search(names: NameCandidate[]) {
-  render(<CorrectionSettings />);
-  fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
+  render(<FixPage />);
+  fireEvent.click(screen.getByRole('button', { name: 'Find names' }));
   await act(async () => finish(names));
 }
+
+const chip = (text: string, on: boolean) => screen.getByRole('button', { name: `${text}: ${on ? 'a name' : 'not a name'}` });
 
 beforeEach(() => {
   localStorage.clear();
@@ -58,110 +60,74 @@ beforeEach(() => {
 
 afterEach(() => cleanup());
 
-describe('name suggestions in Settings', () => {
-  it('shows the section for an open Chinese book with no corrections yet, and not for another language', () => {
-    const { unmount } = render(<CorrectionSettings />);
-    expect(screen.getByRole('heading', { name: 'Word corrections' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Find names in this book' })).toBeTruthy();
+describe('names on the Fix page', () => {
+  it('shows the section for an open Chinese book, and not for another language or without a book', () => {
+    const { unmount } = render(<FixPage />);
+    expect(screen.getByRole('heading', { name: 'Names in this book' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Find names' })).toBeTruthy();
     unmount();
     language.value = 'en';
-    const { container } = render(<CorrectionSettings />);
-    expect(container.textContent).toBe('');
+    const second = render(<FixPage />);
+    expect(screen.queryByRole('heading', { name: 'Names in this book' })).toBeNull();
+    second.unmount();
+    language.value = 'zh';
+    book.value = null;
+    render(<FixPage />);
+    expect(screen.queryByRole('heading', { name: 'Names in this book' })).toBeNull();
   });
 
-  it('asks for the analyser when it is not in use', () => {
+  it('asks for the word data when it is not in use', () => {
     ready = false;
-    render(<CorrectionSettings />);
-    expect(screen.queryByRole('button', { name: 'Find names in this book' })).toBeNull();
-    expect(screen.getByText('Turn on Chinese word data above first so the app can scan this book for names.')).toBeTruthy();
+    render(<FixPage />);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Find names' }).disabled).toBe(true);
+    expect(screen.getByText(/Turn on this language’s word data \(on the Data page\) first/)).toBeTruthy();
   });
 
-  it('shows progress while it looks, then the names, most frequent first, with a sample each', async () => {
-    render(<CorrectionSettings />);
-    fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
+  it('shows progress while it looks, announcing only the start and the end', async () => {
+    render(<FixPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Find names' }));
     expect(suggestNames).toHaveBeenCalledWith(book.value, 'zh', expect.any(Function));
-    const region = document.querySelector<HTMLElement>('[aria-live="polite"]')!;
-    expect(screen.getByText('Scanning the book for names… 0%')).toBeTruthy();
-    expect(region.textContent).toBe('Looking through the book for names');
+    expect(screen.getByText('Looking through the book for names… 0%')).toBeTruthy();
     act(() => report(0.5));
-    expect(screen.getByText('Scanning the book for names… 50%')).toBeTruthy();
-    // Not every percent is announced: the region is the same element, its text unchanged.
-    expect(document.querySelector('[aria-live="polite"]')).toBe(region);
-    expect(region.textContent).toBe('Looking through the book for names');
+    expect(screen.getByText('Looking through the book for names… 50%')).toBeTruthy();
+    await act(async () => void (await new Promise((r) => setTimeout(r, 200))));
+    expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe('Looking through the book for names');
     await act(async () => finish(NAMES));
-    expect(document.querySelector('[aria-live="polite"]')).toBe(region);
-    expect(region.textContent).toBe('Found 3 likely names');
-    expect(screen.getByText('These words appear often and look like character or place names. Check each one, since some may be ordinary words.')).toBeTruthy();
-    const rows = [...document.querySelectorAll('.names-row .names-word')].map((row) => row.textContent);
-    expect(rows).toEqual(['骆闻舟 (appears 520 times)', '费渡 (appears 280 times)', '燕城 (appears 22 times)']);
-    expect(screen.getByText('…找骆闻舟，让他带人亲自跑一趟…')).toBeTruthy();
+    expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe('3 names found');
   });
 
-  it('stores "Name" as a join and a name in one change without an undo toast, and lists both with the corrections', async () => {
+  it('makes every name found a name at once, quietly, and says how many places stop being unknown words', async () => {
     await search(NAMES);
-    fireEvent.click(screen.getByRole('button', { name: 'Name: 骆闻舟' }));
-    expect(corrections.value.zh?.joins).toEqual(['骆闻舟']);
-    expect(corrections.value.zh?.names).toEqual(['骆闻舟']);
+    expect(corrections.value.zh?.joins).toEqual(['骆闻舟', '费渡', '燕城']);
+    expect(corrections.value.zh?.names).toEqual(['骆闻舟', '费渡', '燕城']);
     expect(toasts.value).toEqual([]);
-    expect(screen.queryByRole('button', { name: 'Name: 骆闻舟' })).toBeNull();
-    // The join and the name are one row, and its Remove takes out both.
-    expect(screen.getByText('骆闻舟 is marked as a name (one word)')).toBeTruthy();
-    expect(screen.queryByText('骆闻舟 is treated as one word')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Name: 费渡' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Remove correction: 骆闻舟 is marked as a name (one word)' }));
-    expect(corrections.value.zh).toBeUndefined();
-    // One change, one undo, and the undo brings back both.
-    expect(toasts.value.map((toast) => toast.message)).toEqual(['Removed word correction for 骆闻舟']);
-    await act(async () => {
-      await toasts.value[0]!.undo?.();
-    });
-    expect(corrections.value.zh?.joins).toEqual(['骆闻舟']);
-    expect(corrections.value.zh?.names).toEqual(['骆闻舟']);
+    expect(screen.getByText('3 names found')).toBeTruthy();
+    expect(screen.getByText("822 places in the book are no longer unknown words. Tap a name that isn't one.")).toBeTruthy();
+    // The join and the name are one correction row, and its Undo takes out both.
+    expect(screen.getByRole('button', { name: 'Undo: 骆闻舟 is a name' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Undo: 骆闻舟 is one word' })).toBeNull();
   });
 
-  it('disables the list for a moment after an answer, so that a double tap does not answer the next row', async () => {
+  it('crosses out a name that is not one, and gives it back on a second tap', async () => {
     await search(NAMES);
-    vi.useFakeTimers();
-    try {
-      fireEvent.click(screen.getByRole('button', { name: 'Name: 骆闻舟' }));
-      // The next row has moved up under the finger.
-      expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Name: 费渡' }).disabled).toBe(true);
-      fireEvent.click(screen.getByRole('button', { name: 'Name: 费渡' }));
-      expect(corrections.value.zh?.names).toEqual(['骆闻舟']);
-      act(() => void vi.advanceTimersByTime(400));
-      fireEvent.click(screen.getByRole('button', { name: 'Not a name: 费渡' }));
-      expect(screen.queryByText('费渡')).toBeNull();
-    } finally {
-      vi.useRealTimers();
-    }
+    fireEvent.click(chip('燕城', true));
+    expect(corrections.value.zh?.names).toEqual(['骆闻舟', '费渡']);
+    expect(corrections.value.zh?.joins).toEqual(['骆闻舟', '费渡']);
+    expect(screen.getByText('2 names found')).toBeTruthy();
+    // The chip stays where it was, under the finger.
+    fireEvent.click(chip('燕城', false));
+    expect(corrections.value.zh?.names).toContain('燕城');
+    expect(screen.getByText('3 names found')).toBeTruthy();
   });
 
-  it('still offers a suggestion that is joined but not yet a name, and keeps the join when it is confirmed', async () => {
+  it('keeps the result and the answers when Settings is opened again, without making the names again', async () => {
     await search(NAMES);
-    joinWords('zh', '费渡', { quiet: true });
-    fireEvent.click(screen.getByRole('button', { name: 'Name: 费渡' }));
-    expect(corrections.value.zh).toEqual({ joins: ['费渡'], splits: [], forms: [], names: ['费渡'] });
-  });
-
-  it('removes a name on "Not a name", for as long as the session lasts', async () => {
-    await search(NAMES);
-    fireEvent.click(screen.getByRole('button', { name: 'Not a name: 燕城' }));
-    expect(screen.queryByText('燕城')).toBeNull();
-    expect(corrections.value.zh).toBeUndefined();
+    fireEvent.click(chip('燕城', true));
     cleanup();
-    // Settings closed and opened again: the result and the answer are kept.
-    render(<CorrectionSettings />);
-    expect(screen.queryByRole('button', { name: 'Find names in this book' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Name: 骆闻舟' })).toBeTruthy();
-    expect(screen.queryByText('燕城')).toBeNull();
-  });
-
-  it('lists at most 30 at a time', async () => {
-    const many = Array.from({ length: 35 }, (_, i) => ({ text: `名${String.fromCodePoint(0x4e00 + i)}`, count: 100 - i, sample: '' }));
-    await search(many);
-    expect(screen.getAllByRole('button', { name: /^Name:/ })).toHaveLength(30);
-    fireEvent.click(screen.getByRole('button', { name: `Not a name: ${many[0]!.text}` }));
-    expect(screen.getByRole('button', { name: `Name: ${many[30]!.text}` })).toBeTruthy();
+    render(<FixPage />);
+    expect(screen.queryByRole('button', { name: 'Find names' })).toBeNull();
+    expect(chip('燕城', false)).toBeTruthy();
+    expect(corrections.value.zh?.names).toEqual(['骆闻舟', '费渡']);
   });
 
   it('says so when nothing is found', async () => {
@@ -188,8 +154,8 @@ describe('name suggestions from the vocabulary panel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Check 3 likely names' }));
     expect(modal.value).toBe('settings');
     // Settings shows the same search's result, without searching again.
-    render(<CorrectionSettings />);
-    expect(screen.getByRole('button', { name: 'Name: 骆闻舟' })).toBeTruthy();
+    render(<FixPage />);
+    expect(screen.getByRole('button', { name: '骆闻舟: a name' })).toBeTruthy();
     expect(suggestNames).toHaveBeenCalledTimes(1);
   });
 

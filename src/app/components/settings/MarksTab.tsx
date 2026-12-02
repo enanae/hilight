@@ -1,0 +1,309 @@
+/**
+ * Try on your book → Marks (story S3): one card per level, in order, each
+ * with a sample word wearing its mark. Tapping a card opens its editor inside
+ * it (name, mark, colour), and the card and the book card change as the reader
+ * types or picks. The levels between Unknown and Known can be dragged by their
+ * ⋮⋮ handle (only the handle drags: a swipe elsewhere scrolls) and removed
+ * with the bin, which asks first, inside the card, because removing is for
+ * good. Then: add a level, Stronger marks, and a way back to the defaults.
+ */
+import type { JSX } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import {
+  CURATED_COLOURS,
+  DEFAULT_LEVELS,
+  isDefaultLevels,
+  LEVEL_STYLES,
+  MAX_READER_LEVELS,
+  NAME_MAX,
+  moveLevel,
+  updateLevel,
+  type CuratedColour,
+  type LevelDef,
+  type LevelStyle,
+} from '../../../levels/config';
+import { colourValues } from '../../../levels/marks';
+import { formatCount } from '../../format';
+import { strongerMarks } from '../../mark-strength';
+import { fontSample, language, levels } from '../../state';
+import { addReaderLevel, removeReaderLevel, wordsAtLevel } from '../../word-levels';
+import { LevelMark } from '../LevelMark';
+import { BookSwitch, SmallAction } from './parts';
+
+const STYLE_NAMES: Record<LevelStyle, string> = { underline: 'Underline', highlight: 'Highlight', text: 'Coloured text', none: 'No mark' };
+const COLOUR_NAMES: Record<CuratedColour, string> = { violet: 'Violet', blue: 'Blue', teal: 'Teal', green: 'Green', amber: 'Amber', orange: 'Orange', red: 'Red', grey: 'Grey' };
+
+export function MarksTab(): JSX.Element {
+  const config = levels.value;
+  const [editing, setEditing] = useState<number | null>(null);
+  const [removing, setRemoving] = useState<number | null>(null);
+  const [adding, setAdding] = useState(false);
+  const sample = sampleWord(language.value);
+  const canAdd = config.length - 2 < MAX_READER_LEVELS;
+
+  async function add(): Promise<void> {
+    setAdding(true);
+    try {
+      await addReaderLevel();
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  return (
+    <div class="try-tab">
+      <ol class="level-cards" aria-label="Levels, in the order a word moves through them">
+        {config.map((level, index) => (
+          <LevelCard
+            key={level.id}
+            level={level}
+            index={index}
+            count={config.length}
+            sample={sample}
+            editing={editing === level.id}
+            removing={removing === level.id}
+            onEdit={() => {
+              setRemoving(null);
+              setEditing(editing === level.id ? null : level.id);
+            }}
+            onAskRemove={() => {
+              setEditing(null);
+              setRemoving(level.id);
+            }}
+            onKeep={() => setRemoving(null)}
+          />
+        ))}
+      </ol>
+      {canAdd && (
+        <button type="button" class="level-add" disabled={adding} onClick={() => void add()}>
+          + Add a level before {config.at(-1)!.name}
+        </button>
+      )}
+      <p class="try-hint">Tap a card to rename it or change its mark. Drag ⋮⋮ to move it.</p>
+      <BookSwitch label="Stronger marks" hint="Bolder lines; on when your device asks for more contrast" checked={strongerMarks.value} onChange={(on) => (strongerMarks.value = on)} />
+      <p class="try-actions">
+        <SmallAction label="Reset word levels to default" disabled={isDefaultLevels(config)} onClick={() => (levels.value = DEFAULT_LEVELS)}>
+          Reset to the defaults
+        </SmallAction>
+      </p>
+    </div>
+  );
+}
+
+/** A word of the language's sample sentence, for the cards: the first of four letters or more, or two characters of a script without spaces. */
+function sampleWord(code: string): { word: string; lang: string } {
+  const { text, lang } = fontSample(code);
+  const words = text.split(/\s+/).map((w) => w.replace(/[.,!?。]/g, ''));
+  const word = /^(ja|zh|th)$/.test(lang) ? [...text].slice(0, 2).join('') : (words.find((w) => [...w].length >= 4) ?? words[0] ?? text);
+  return { word, lang };
+}
+
+interface CardProps {
+  level: LevelDef;
+  index: number;
+  count: number;
+  sample: { word: string; lang: string };
+  editing: boolean;
+  removing: boolean;
+  onEdit(): void;
+  onAskRemove(): void;
+  onKeep(): void;
+}
+
+function LevelCard({ level, index, count, sample, editing, removing, onEdit, onAskRemove, onKeep }: CardProps): JSX.Element {
+  const own = index > 0 && index < count - 1;
+  const card = useRef<HTMLLIElement>(null);
+  const drag = useDrag(card, level, own);
+  return (
+    <li ref={card} class={'level-card' + (removing ? ' level-card-removing' : '') + (drag.active ? ' level-card-dragging' : '')} style={drag.style} aria-label={level.name}>
+      <div class="level-card-head">
+        {own ? (
+          <button
+            type="button"
+            class="level-handle"
+            aria-label={`Move ${level.name}: drag, or press the up and down arrow keys`}
+            onPointerDown={drag.onPointerDown}
+            onKeyDown={drag.onKeyDown}
+          >
+            ⋮⋮
+          </button>
+        ) : (
+          <span class="level-handle level-handle-fixed" aria-hidden="true" />
+        )}
+        <button type="button" class="level-card-open" aria-expanded={editing} aria-label={`Change ${level.name}`} onClick={onEdit}>
+          <span class="level-card-word book-lang" lang={sample.lang}>
+            <LevelMark level={level.id}>{sample.word}</LevelMark>
+          </span>
+          <span class="level-card-name">{level.name}</span>
+        </button>
+        {own ? (
+          <button type="button" class="level-bin" aria-label={`Remove the level ${level.name}`} onClick={onAskRemove}>
+            <BinIcon />
+          </button>
+        ) : (
+          <span class="level-bin-space" />
+        )}
+      </div>
+      {removing && <RemoveQuestion level={level} previous={levels.value[index - 1]!} onKeep={onKeep} />}
+      {editing && <LevelEditor level={level} />}
+    </li>
+  );
+}
+
+function BinIcon(): JSX.Element {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+      <path d="M3 5h12M7 5V3h4v2M5 5l1 10h6l1-10M8 8v5M10 8v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  );
+}
+
+/** Asked inside the card: removing a level cannot be undone. "Keep it" is on the right, under the thumb. */
+function RemoveQuestion({ level, previous, onKeep }: { level: LevelDef; previous: LevelDef; onKeep(): void }): JSX.Element {
+  const [words, setWords] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let stale = false;
+    void wordsAtLevel(level.id).then((found) => stale || setWords([...found.values()].reduce((n, list) => n + list.length, 0)));
+    return () => void (stale = true);
+  }, [level.id]);
+  const what = words === null ? '' : words === 0 ? 'It has no words yet.' : `Its ${formatCount(words)} ${words === 1 ? 'word goes' : 'words go'} back to ${previous.name}.`;
+  return (
+    <div class="level-remove" role="alertdialog" aria-label={`Remove ${level.name}?`}>
+      <p>
+        <strong>Remove “{level.name}” for good?</strong> {what} This can't be undone.
+      </p>
+      <div class="level-remove-answers">
+        <button
+          type="button"
+          class="btn-danger"
+          disabled={busy || words === null}
+          onClick={async () => {
+            setBusy(true);
+            await removeReaderLevel(level.id, previous.id);
+          }}
+        >
+          Remove level
+        </button>
+        <button type="button" class="btn-secondary" onClick={onKeep}>
+          Keep it
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Inside the card: the name (saved as it is typed), the four marks and the eight colours. */
+function LevelEditor({ level }: { level: LevelDef }): JSX.Element {
+  const [draft, setDraft] = useState(level.name);
+  const change = (patch: Partial<Omit<LevelDef, 'id'>>) => (levels.value = updateLevel(levels.value, level.id, patch));
+  return (
+    <div class="level-editor">
+      <label class="try-label" for={`level-name-${level.id}`}>
+        Name
+      </label>
+      <input
+        id={`level-name-${level.id}`}
+        type="text"
+        class="input-full level-name"
+        maxLength={NAME_MAX}
+        enterKeyHint="done"
+        value={draft}
+        onInput={(event) => {
+          const value = event.currentTarget.value;
+          setDraft(value);
+          if (value.trim()) change({ name: value });
+        }}
+        onBlur={() => setDraft(level.name)}
+      />
+      <p class="try-label" id={`level-mark-${level.id}`}>
+        Mark
+      </p>
+      <div class="level-styles" role="radiogroup" aria-labelledby={`level-mark-${level.id}`}>
+        {LEVEL_STYLES.map((style) => (
+          <label key={style} class="level-style">
+            <input type="radio" name={`style-${level.id}`} aria-label={STYLE_NAMES[style]} checked={level.style === style} onChange={() => change({ style })} />
+            <span class={`level-style-sample level-style-${style}`} style={{ '--swatch': shade(level.color, style) }} aria-hidden="true">
+              aa
+            </span>
+          </label>
+        ))}
+      </div>
+      <p class="try-label" id={`level-colour-${level.id}`}>
+        Colour
+      </p>
+      <div class="level-swatches" role="radiogroup" aria-labelledby={`level-colour-${level.id}`}>
+        {CURATED_COLOURS.map((colour) => (
+          <label key={colour} class="level-swatch" style={{ '--swatch': shade(colour, 'text') }}>
+            <input type="radio" name={`colour-${level.id}`} aria-label={COLOUR_NAMES[colour]} checked={level.color === colour} onChange={() => change({ color: colour })} />
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The shade of a colour that a style draws: the tint for Highlight, the line for Underline, else the text shade. */
+function shade(colour: LevelDef['color'], style: LevelStyle): string {
+  const { line, tint, text } = colourValues(colour);
+  return style === 'highlight' ? tint : style === 'underline' ? line : text;
+}
+
+/** A card's height and the gap below it: a drag that has moved this far has passed one card. */
+const CARD_STEP_FALLBACK_PX = 64;
+
+/** Dragging a level's card by its handle, and moving it with the arrow keys there; each step past a card moves the level one place. */
+function useDrag(card: { current: HTMLElement | null }, level: LevelDef, own: boolean) {
+  const [offset, setOffset] = useState<number | null>(null);
+  const start = useRef<{ y: number; moved: number; step: number } | null>(null);
+
+  function moveBy(by: -1 | 1): void {
+    levels.value = moveLevel(levels.value, level.id, by);
+  }
+
+  function onPointerDown(event: PointerEvent): void {
+    if (!own || event.button !== 0) return;
+    event.preventDefault();
+    const handle = event.currentTarget as HTMLElement;
+    handle.setPointerCapture?.(event.pointerId);
+    const box = card.current?.getBoundingClientRect();
+    start.current = { y: event.clientY, moved: 0, step: box ? box.height + 8 : CARD_STEP_FALLBACK_PX };
+    setOffset(0);
+    const onMove = (move: PointerEvent) => {
+      const from = start.current;
+      if (!from) return;
+      const travel = move.clientY - from.y - from.moved * from.step;
+      // Past half a card: the level takes the next place, and the card's offset starts again from there.
+      if (Math.abs(travel) > from.step / 2) {
+        const by = travel > 0 ? 1 : -1;
+        const before = levels.value;
+        moveBy(by);
+        if (levels.value !== before) from.moved += by;
+      }
+      setOffset(move.clientY - from.y - from.moved * from.step);
+    };
+    const onEnd = () => {
+      start.current = null;
+      setOffset(null);
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onEnd);
+      handle.removeEventListener('pointercancel', onEnd);
+    };
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onEnd);
+    handle.addEventListener('pointercancel', onEnd);
+  }
+
+  function onKeyDown(event: KeyboardEvent): void {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    moveBy(event.key === 'ArrowUp' ? -1 : 1);
+  }
+
+  return {
+    active: offset !== null,
+    style: offset === null ? undefined : { transform: `translateY(${offset}px)` },
+    onPointerDown,
+    onKeyDown,
+  };
+}

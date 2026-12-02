@@ -1007,9 +1007,8 @@ input[type='range'] {
   outline: none;
 }
 
-/* Settings and Help take the whole screen on a phone; the title bar stays put while the body scrolls. */
+/* Help takes the whole screen on a phone (as Settings does, in settings-book.css); the title bar stays put while the body scrolls. */
 @media (max-width: 600px) {
-  .modal.settings-content,
   .modal.help-content {
     width: 100%;
     max-width: none;
@@ -1044,31 +1043,6 @@ input[type='range'] {
 
 .input-full::placeholder {
   color: var(--text-muted);
-}
-
-/* === Settings === */
-/* Sections 24 px apart, rows 16 px apart. */
-.settings-section + .settings-section {
-  margin-top: var(--space-8);
-  padding-top: var(--space-8);
-  border-top: 1px solid var(--border);
-}
-
-.settings-section > * + * {
-  margin-top: var(--space-6);
-}
-
-/* Section headings: 16/600 in the text colour, in sentence case, as Help's and the start screen's: a step above a
-   setting's name (14/600) and a step below the panel's title (18/600). */
-.settings-section > h3 {
-  font-size: var(--text-lg);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--text);
-}
-
-.settings-section > h3 + * {
-  margin-top: var(--space-4);
 }
 
 /* A setting: its name on the left, its control on the right, a muted line under them. */
@@ -1114,8 +1088,7 @@ label.setting-label {
 }
 
 .setting-hint,
-.setting-detail,
-.settings-section .hint {
+.setting-detail {
   margin: 0;
   font-size: var(--text-sm);
   line-height: 1.4;
@@ -1364,12 +1337,7 @@ label.setting-label {
   color: var(--known);
 }
 
-.settings-reset {
-  display: flex;
-  justify-content: flex-start;
-}
-
-.settings-section .field-error {
+.settings-book .field-error {
   margin: 0;
   font-size: var(--text-sm);
 }
@@ -1379,8 +1347,7 @@ label.setting-label {
   .settings-segment,
   .settings-select,
   .settings-stepper > button,
-  .setting-actions > button,
-  .level-name.input-full {
+  .setting-actions > button {
     min-height: var(--target-min);
   }
 }
@@ -3334,68 +3301,6 @@ kbd,
   outline: none;
   border-color: var(--accent);
 }
-.correction-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.correction-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5);
-}
-.correction-text {
-  overflow-wrap: anywhere;
-}
-.correction-row > .btn-secondary {
-  padding: var(--space-1) 0.625rem;
-  flex-shrink: 0;
-}
-
-/* === Name suggestions === */
-.names-find {
-  margin-top: 0.625rem;
-}
-.names-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-  margin-top: var(--space-4);
-}
-.names-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5);
-}
-.names-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.names-sample {
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  overflow-wrap: anywhere;
-}
-.names-actions {
-  display: flex;
-  gap: var(--space-3);
-  flex-shrink: 0;
-}
-.names-actions > .btn-secondary {
-  padding: var(--space-1) 0.625rem;
-}
-@media (max-width: 480px) {
-  .names-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-}
-
 /* "12 names set aside" and "Find names in this book", under the vocabulary panel's count line */
 .vocab-names-row {
   display: flex;
@@ -3447,208 +3352,6 @@ kbd,
 /* === The word's last lookup (in the definition popup) === */
 .hl-popup-last-seen { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--border); }
 .hl-popup-last-sentence { margin: var(--space-2) 0; font-family: var(--font-book); font-size: var(--text-base); line-height: 1.5; color: var(--text); }
-
-/* === Word levels (Settings) ===
-   One card per level: its preview and name on one line, with the move and
-   remove buttons at the end; its style and its colour under them. */
-.level-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.level-row {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-}
-
-.level-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-/* A word as the book shows it with this level's mark, on the page colour. */
-.level-preview {
-  flex-shrink: 0;
-  min-width: 4.5em;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--book-lang-family, var(--font-book));
-  font-size: calc(var(--text-xl) * var(--book-lang-scale, 1));
-  line-height: 1.6;
-  text-align: center;
-}
-
-.level-name.input-full {
-  min-height: var(--control-h);
-  flex: 1 1 auto;
-  min-width: 0;
-  margin-top: 0;
-}
-
-/* Move up, Move down, Remove: quiet text buttons at the end of a reader-defined level's card. */
-.level-tools {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2);
-  margin-top: calc(-1 * var(--space-2));
-}
-
-.level-tool {
-  min-height: var(--control-h);
-}
-
-.level-remove-btn {
-  color: var(--danger);
-}
-
-.level-tool:disabled {
-  opacity: 0.35;
-}
-
-.level-styles {
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.level-styles > .settings-segment {
-  padding: var(--space-3) var(--space-2);
-}
-
-/* "Aa" in the style itself, in the text colour, on each option. */
-.level-style-sample {
-  font-family: var(--font-book);
-  font-size: var(--text-base);
-  line-height: 1.4;
-}
-.level-style-underline {
-  text-decoration: underline currentColor 1.5px;
-  text-underline-offset: 0.22em;
-}
-.level-style-highlight {
-  background: linear-gradient(color-mix(in srgb, currentColor 22%, transparent), color-mix(in srgb, currentColor 22%, transparent)) 0 100% / 100% 60% no-repeat;
-}
-.level-style-text {
-  font-weight: 400;
-  opacity: 0.75;
-}
-/* "No mark": quieter than the others, as plain text beside marked text reads, at 4.5:1 (not faded below it). */
-.level-style-none {
-  color: var(--text-muted);
-}
-.settings-segment:has(input:checked) .level-style-none {
-  color: inherit;
-}
-
-.level-colours {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-/* A colour: a circle of the shade the level's style draws (tint, line or text; set in WordLevelSettings.tsx); the chosen one ringed. */
-.level-swatch {
-  position: relative;
-  width: 1.75rem;
-  height: 1.75rem;
-  border-radius: 50%;
-  background: var(--swatch);
-  box-shadow: inset 0 0 0 1px var(--border-control);
-  cursor: pointer;
-}
-.level-swatch > input {
-  position: absolute;
-  inset: -0.375rem;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.level-swatch:has(input:checked) {
-  outline: 2px solid var(--text);
-  outline-offset: 2px;
-}
-.level-swatch:has(input:focus-visible) {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
-}
-
-/* The native colour picker, opened by its label. */
-.level-other {
-  position: relative;
-  min-height: var(--control-h);
-  padding: 0 var(--space-5);
-  display: inline-flex;
-  align-items: center;
-  cursor: pointer;
-}
-.level-picker {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-.level-other:has(.level-picker:focus-visible) {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-.level-warning {
-  margin-top: var(--space-3);
-  color: var(--danger);
-}
-
-.level-remove {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-4);
-}
-.level-remove > p {
-  flex: 1 1 100%;
-  margin: 0;
-}
-.level-remove-answers {
-  display: flex;
-  gap: var(--space-3);
-}
-
-.level-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-}
-
-@media (max-width: 600px) {
-  .level-swatch {
-    width: 2rem;
-    height: 2rem;
-  }
-  .level-tool,
-  .level-other {
-    min-height: var(--target-min);
-  }
-}
-
-/* The counts: the middle levels' names give way first, below 900 px. */
-@media (max-width: 899px) {
-  .stats-many .stat-middle .stat-name {
-    display: none;
-  }
-}
 
 /* === Phrase sheet (PhraseSheet.tsx), in the definition popup's place === */
 /* The phrase as printed wraps like text, not like a headword. */
@@ -4226,12 +3929,6 @@ kbd,
     flex: 1 1 40%;
     white-space: normal;
     text-align: center;
-  }
-  .level-head {
-    flex-wrap: wrap;
-  }
-  .level-head > .level-name {
-    flex: 1 1 100%;
   }
   .vocab-header {
     flex-wrap: wrap;

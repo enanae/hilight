@@ -15,7 +15,7 @@ import { focusMode, modal, panel, toolbarBottom } from './state';
 // is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
 // Settings, Help and Practice show their frame at once while their code is still on its way (lazy.tsx).
 const closeFrame = () => (modal.value = null);
-const SettingsModal = lazyComponent(() => import('./components/SettingsModal').then((m) => m.SettingsModal), { frame: { title: 'Settings', onClose: closeFrame } });
+const SettingsBook = lazyComponent(() => import('./components/settings/SettingsBook').then((m) => m.SettingsBook), { frame: { title: 'Settings', onClose: closeFrame } });
 const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) => m.HelpModal), { frame: { title: 'Help', onClose: closeFrame } });
 const PrivacyModal = lazyComponent(() => import('./components/PrivacyModal').then((m) => m.PrivacyModal), { frame: { title: 'Privacy & data', onClose: closeFrame } });
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
@@ -89,14 +89,15 @@ export function App() {
         hidden
         onChange={onFileChosen}
       />
-      {modal.value === 'settings' && <SettingsModal onFail={() => closeModal('settings')} />}
+      {modal.value === 'settings' && <SettingsBook onFail={() => closeModal('settings')} />}
       {modal.value === 'help' && <HelpModal onFail={() => closeModal('help')} />}
       {modal.value === 'privacy' && <PrivacyModal onFail={() => closeModal('privacy')} />}
       {modal.value === 'analyser' && <AnalyserQuestion onFail={() => closeModal('analyser')} />}
       {modal.value === 'practice' && <PracticeView onFail={() => closeModal('practice')} />}
       <DefinitionPopup />
       <Toasts />
-      <LevelRing />
+      {/* The settings book is a modal dialog, above the page: it draws its own strip of levels (SettingsBook.tsx). */}
+      {modal.value !== 'settings' && <LevelRing />}
     </div>
   );
 }
