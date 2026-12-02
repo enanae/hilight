@@ -32,12 +32,17 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const require = createRequire(import.meta.url);
-const { chromium, devices } = require('playwright');
+const playwright = require('playwright');
+const { devices } = playwright;
 
 const SETTLE_MS = 700;
 const SLIDE_STEPS = 12;
 
-/** The setups from the plan that Chromium can stand in for. Safari and Firefox runs need their own engines. */
+/**
+ * The setups from the plan. Chromium stands in for the phones and tablet (sizes, touch); the laptop Safari and
+ * Firefox setups need Playwright's WebKit and Firefox (npx playwright install webkit firefox), which the cloud
+ * does not have. Real iOS Safari is tried in Xcode's iOS Simulator instead.
+ */
 const SETUPS = {
   'iphone-se': { device: 'iPhone SE (3rd gen)' },
   'iphone-15': { device: 'iPhone 15' },
@@ -46,7 +51,9 @@ const SETUPS = {
   'iphone-home-screen': { device: 'iPhone 15', standalone: true, viewport: { width: 393, height: 852 } },
   'ipad-portrait': { device: 'iPad (gen 11)' },
   android: { device: 'Pixel 7' },
-  'laptop-chrome': { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false },
+  'laptop-chrome': { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false },
+  'laptop-safari': { engine: 'webkit', viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false },
+  'laptop-firefox': { engine: 'firefox', viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false },
 };
 
 const LANGUAGE_NAMES = { es: 'Spanish', fr: 'French', de: 'German', it: 'Italian', ja: 'Japanese', nb: 'Norwegian', sv: 'Swedish', da: 'Danish', nl: 'Dutch', pt: 'Portuguese', pl: 'Polish', fi: 'Finnish', zh: 'Chinese' };
@@ -63,7 +70,7 @@ function options() {
 }
 
 function contextOptions({ setup, language, theme }) {
-  const { device, standalone, ...custom } = SETUPS[setup];
+  const { device, standalone, engine, ...custom } = SETUPS[setup];
   const base = device ? { ...devices[device], ...custom } : custom;
   return { ...base, deviceScaleFactor: 1, locale: 'en-GB', colorScheme: theme === 'dark' ? 'dark' : 'light', extraHTTPHeaders: { 'Accept-Language': `en-GB,${language};q=0.9` }, standalone };
 }
@@ -182,19 +189,21 @@ async function openApp(browser, opts) {
   return { ctx, touch: Boolean(context.hasTouch) };
 }
 
-async function newTab(ctx, app) {
+/** A new tab on the app; `cdp` (for held and moved fingers) only in Chromium, the one engine that needs it. */
+async function newTab(ctx, app, engine) {
   const page = await ctx.newPage();
   await page.goto(app, { waitUntil: 'load' });
-  return { page, cdp: await ctx.newCDPSession(page) };
+  return { page, cdp: engine === 'chromium' ? await ctx.newCDPSession(page) : null };
 }
 
 async function main() {
   const opts = options();
   mkdirSync(opts.out, { recursive: true });
   const logFile = join(opts.out, 'actions.jsonl');
-  const browser = await chromium.launch();
+  const engine = SETUPS[opts.setup].engine ?? 'chromium';
+  const browser = await playwright[engine].launch();
   const { ctx, touch } = await openApp(browser, opts);
-  let { page, cdp } = await newTab(ctx, opts.app);
+  let { page, cdp } = await newTab(ctx, opts.app, engine);
   let input = pointer(page, cdp, touch);
   let shots = 0;
   let task = 0;
@@ -233,7 +242,7 @@ async function main() {
 
   async function reopen() {
     await page.close();
-    ({ page, cdp } = await newTab(ctx, opts.app));
+    ({ page, cdp } = await newTab(ctx, opts.app, engine));
     input = pointer(page, cdp, touch);
   }
 
