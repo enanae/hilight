@@ -95,3 +95,26 @@ export async function starterBookOpensInTheCatalogueLanguage(ctx) {
   await closeBook(page);
   await page.waitFor(() => document.querySelector('.start-book-meta')?.textContent.includes('French'), { message: 'the book listed as French' });
 }
+
+export async function koreanStarterBookOpensWithItsWordsMarked(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#start-language-select'), { message: 'the language question' });
+  await page.evaluate(() => {
+    const select = document.querySelector('#start-language-select');
+    select.value = 'ko';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await page.clickButton('Start with this book', { within: '#upload-area' });
+  await page.waitFor(() => document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), { timeout: 30_000, message: 'the Korean starter book open' });
+  // It opens on its title page; the first tale is next.
+  await page.waitFor(() => window.__e2e.words().some((word) => word.textContent === '방정환'), { timeout: 30_000, message: 'the title page with its words marked' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-start-next').click());
+  await page.waitFor(() => !window.__e2e.busy() && document.querySelector('#bottom-bar .position-label')?.textContent === '금도끼', { timeout: 30_000, message: 'the first tale' });
+  await page.waitFor(() => window.__e2e.words().length > 50, { timeout: 30_000, message: 'the first tale with its words marked' });
+  // Korean asks once whether to download better word data; the words are marked either way.
+  await page.waitFor(() => window.__e2e.button('No thanks'), { timeout: 10_000, message: 'the question about Korean word data' });
+  await page.clickButton('No thanks');
+  await closeBook(page);
+  await page.waitFor(() => document.querySelector('.start-book-meta')?.textContent.includes('Korean'), { message: 'the book listed as Korean' });
+}
