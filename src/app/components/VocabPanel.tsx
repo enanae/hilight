@@ -25,7 +25,8 @@ import { nameSearchOf, startNameSearch } from '../name-search';
 import { language, languageName, levels, openPractice, panel, showError, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { LevelMark, levelWord } from './LevelMark';
 import { CoverageBand } from './vocab/CoverageBand';
-import { FamilyTree, useFamilies } from './vocab/FamilyTree';
+import { hasFamilies } from '../../families/families';
+import { FamilyTree, NoFamily, useFamilies } from './vocab/FamilyTree';
 import { WordEntry } from './vocab/WordEntry';
 import { WordList } from './vocab/WordList';
 import { WordPeek } from './vocab/WordPeek';
@@ -312,17 +313,24 @@ export function VocabPanel(): JSX.Element {
 
   const query = normalizeWord(search, lang);
   const counts = bookMode ? bookWords : null;
-  // Every row the search finds, at every level: the filter picks among them, and the band counts them.
-  const found = useMemo(() => {
-    const matching = words.filter((w) => !query || w.word.includes(query) || noteMatches(w.word));
+  // Every row, grouped before the search so that a row keeps all its forms whatever is typed.
+  const allGroups = useMemo(() => {
     // The forms the saved levels follow group words too, where the panel's own lemmas do not know them.
     const known = new Map(lemmas);
-    for (const w of matching) {
+    for (const w of words) {
       const key = vocabulary.levelWord(lang, w.word);
       if (key !== w.word && !known.get(w.word)) known.set(w.word, key);
     }
-    return groupWords(matching, known, counts ? { counts, order } : undefined);
-  }, [words, query, noteQuery, lemmas, counts, order, lang, noteVer]);
+    return groupWords(words, known, counts ? { counts, order } : undefined);
+  }, [words, lemmas, counts, order, lang]);
+  // Every row the search finds, by its word or any of its forms, at every level: the filter picks among them, and the band counts them.
+  const found = useMemo(
+    () =>
+      query || noteQuery
+        ? allGroups.filter((group) => [group.key, ...group.words.map((w) => w.word)].some((w) => (query && w.includes(query)) || noteMatches(w)))
+        : allGroups,
+    [allGroups, query, noteQuery, noteVer],
+  );
   const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
   // The number on each key of the band: the rows listed with that level (design rule 3).
   const rowCounts = useMemo(() => {
@@ -335,6 +343,8 @@ export function VocabPanel(): JSX.Element {
     () => (filter === 'all' ? found : found.filter((group) => levelOfGroup(group) === filter || isPinned(group))),
     [found, filter, pinned, config, version],
   );
+  // A word changed while listed stays listed under the filter in use, so that filter's number counts it too (design rule 3).
+  const keyCounts = filter === 'all' ? rowCounts : new Map(rowCounts).set(filter, groups.length);
   const coverage = useMemo(() => (bookMode && bookWords ? bookCoverage(bookWords, (word) => vocabulary.level(lang, word), config) : null), [bookMode, bookWords, lang, config, version]);
   // A filter for a level that was removed falls back to All.
   useEffect(() => {
@@ -480,18 +490,22 @@ export function VocabPanel(): JSX.Element {
             note={notes.get(lang, entryGroup.key)}
             onReadThere={readThere}
             family={
-              families && (
-                <FamilyTree
-                  data={families}
-                  word={entryGroup.key}
-                  language={lang}
-                  book={book}
-                  splitting={splitting}
-                  position={position}
-                  isMet={isMet}
-                  groupOf={groupOf}
-                  onOpenEntry={(word) => setEntries([...entries, word])}
-                />
+              !hasFamilies(lang) ? (
+                <NoFamily text={`Word families aren't available for ${languageName(lang)} yet.`} />
+              ) : (
+                families && (
+                  <FamilyTree
+                    data={families}
+                    word={entryGroup.key}
+                    language={lang}
+                    book={book}
+                    splitting={splitting}
+                    position={position}
+                    isMet={isMet}
+                    groupOf={groupOf}
+                    onOpenEntry={(word) => setEntries([...entries, word])}
+                  />
+                )
               )
             }
           />
@@ -501,7 +515,7 @@ export function VocabPanel(): JSX.Element {
       <div class={'vocab-scroll' + (scrolled ? ' scrolled' : '')} hidden={entryGroup !== null} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}>
         <div class="vocab-filters">
           {!showingPhrases && (
-            <CoverageBand config={config} coverage={coverage} rows={rowCounts} filter={filter} onFilter={(value) => refilter(() => setFilter(value))} />
+            <CoverageBand config={config} coverage={coverage} rows={keyCounts} filter={filter} onFilter={(value) => refilter(() => setFilter(value))} />
           )}
           {showingPhrases && (
             <PhraseFilters config={config} counts={phraseLevelCounts} filter={filter} onFilter={(value) => refilter(() => setFilter(value))} />
@@ -559,7 +573,15 @@ export function VocabPanel(): JSX.Element {
               <PhraseList phrases={visiblePhrases} language={lang} onOpen={openSavedPhrase} />
             )
           ) : groups.length === 0 ? (
-            <div class="vb-empty">{emptyMessage(bookMode, scan, words.length, filter, query, book !== null)}</div>
+            <div class="vb-empty">
+              {emptyMessage(bookMode, scan, words.length, filter, query, book !== null)}
+              {/* A search typed under a status finds nothing there but may elsewhere (round finding): one press widens it. */}
+              {query && filter !== 'all' && found.length > 0 && (
+                <button type="button" class="vb-link vb-search-all" onClick={() => refilter(() => setFilter('all'))}>
+                  Show {formatCount(found.length)} {found.length === 1 ? 'word' : 'words'} in all statuses
+                </button>
+              )}
+            </div>
           ) : (
             <>
               <WordList

@@ -25,4 +25,17 @@ describe('every sentence of a word\'s entry', () => {
     expect(cards.map((card) => card.querySelector('.vb-met')?.textContent)).toEqual(['cantaba', 'cantar']);
     expect(cards[0]!.querySelector('.vb-sentence-meta')?.textContent).toMatch(/^cantaba · \d+% into the book/);
   });
+
+  it('lists as met the forms its sentences mark, most frequent first, before the forms not met', async () => {
+    forms.learn('es', 'bailaba', 'bailar');
+    forms.learn('es', 'bailó', 'bailar');
+    const book = bookOf(['Ella bailaba sola. Él bailó. Ellos bailaba mal.']);
+    const group = { key: 'bailar', words: [{ word: 'bailar', level: 1 as const }] };
+    const { container } = render(<WordEntry group={group} language="es" book={book} splitting={0} position={null} note={null} onReadThere={() => {}} />);
+    await waitFor(() => expect(container.querySelectorAll('.vb-sentence-card')).toHaveLength(3));
+    const met = [...container.querySelectorAll('.vb-forms-met')].map((item) => item.textContent);
+    expect(met).toEqual(['bailaba', 'bailó', 'bailar']);
+    const unmet = [...container.querySelectorAll('.vb-forms-unmet')].map((item) => item.textContent);
+    expect(unmet).not.toContain('bailaba');
+  });
 });

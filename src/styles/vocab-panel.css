@@ -188,6 +188,10 @@
   font-size: var(--text-base);
   line-height: 1.6;
 }
+.vb-empty .vb-search-all {
+  display: block;
+  margin: var(--space-3) auto 0;
+}
 
 .vb-list {
   list-style: none;

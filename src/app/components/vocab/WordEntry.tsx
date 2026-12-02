@@ -83,7 +83,7 @@ export function WordEntry({ group, language, book, splitting, position, note, on
           {note}
         </blockquote>
       )}
-      <FormsSection group={group} language={language} />
+      <FormsSection group={group} language={language} seen={found ? occurrences.map((o) => o.form) : null} />
       {family}
       {book && (
         <section class="vb-entry-section">
@@ -104,7 +104,7 @@ export function WordEntry({ group, language, book, splitting, position, note, on
                       <SentenceText text={occurrence.sentence} language={language} matches={matches} />
                     </p>
                     <p class="vb-sentence-meta">
-                      <span lang={language}>{occurrence.word}</span> · {percentIn(occurrence.at)} into the book
+                      <span lang={language}>{occurrence.form}</span> · {percentIn(occurrence.at)} into the book
                       <button type="button" class="vb-link" onClick={() => onReadThere(occurrence)}>
                         Read there
                       </button>
@@ -120,6 +120,23 @@ export function WordEntry({ group, language, book, splitting, position, note, on
   );
 }
 
+/** How many forms not met the entry shows before "Show all N forms", so that a verb's hundred forms don't push the family out of reach. */
+const SHOWN_UNMET = 12;
+
+/**
+ * The forms met: those of the sentences found in the open book (the same ones
+ * the sentences mark), most frequent first, with the forms the list grouped
+ * under the word; without a book, the list's alone.
+ */
+function metForms(group: WordGroup, language: string, seen: readonly string[] | null): WordGroup['words'] {
+  if (!seen) return group.words;
+  const times = new Map<string, number>();
+  for (const word of seen) times.set(word, (times.get(word) ?? 0) + 1);
+  const fromBook = [...times.keys()].sort((a, b) => times.get(b)! - times.get(a)! || a.localeCompare(b));
+  const words = [...fromBook, ...group.words.map((w) => w.word).filter((w) => !times.has(w))];
+  return words.map((word) => group.words.find((w) => w.word === word) ?? { word, level: vocabulary.level(language, word) });
+}
+
 /** Show a sentence of the list: mark it and scroll it into view. */
 function focusSentence(index: number, setCurrent: (index: number) => void): void {
   setCurrent(index);
@@ -132,9 +149,10 @@ function focusSentence(index: number, setCurrent: (index: number) => void): void
  * first, most frequent first, wearing their level's mark, then the other forms
  * the language's table of forms knows, muted.
  */
-function FormsSection({ group, language }: { group: WordGroup; language: string }): JSX.Element {
-  const met = group.words;
+function FormsSection({ group, language, seen }: { group: WordGroup; language: string; seen: readonly string[] | null }): JSX.Element {
+  const met = metForms(group, language, seen);
   const metWords = new Set(met.map((w) => w.word));
+  const [allForms, setAllForms] = useState(false);
   const others = [group.key, ...registryTables.formsOf(language, group.key)].filter((form, i, all) => !metWords.has(form) && all.indexOf(form) === i);
   return (
     <section class="vb-entry-section">
@@ -149,12 +167,17 @@ function FormsSection({ group, language }: { group: WordGroup; language: string 
             </PanelWord>
           </li>
         ))}
-        {others.map((form) => (
+        {(allForms ? others : others.slice(0, SHOWN_UNMET)).map((form) => (
           <li key={form} class="vb-forms-unmet">
             {form}
           </li>
         ))}
       </ul>
+      {others.length > SHOWN_UNMET && !allForms && (
+        <button type="button" class="vb-link vb-all-forms" onClick={() => setAllForms(true)}>
+          Show all {formatCount(met.length + others.length)} forms
+        </button>
+      )}
       {others.length > 0 && <p class="vb-hint">Muted forms are ones you haven't met yet.</p>}
     </section>
   );
