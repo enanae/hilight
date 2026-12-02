@@ -40,6 +40,6 @@
 
 .use-record-table th[scope='col']:not(:first-child),
 .use-record-table td {
-  padding-inline: 3px;
+  padding-inline: 0.1875rem;
   min-width: 2em;
 }

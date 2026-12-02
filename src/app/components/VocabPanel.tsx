@@ -1,4 +1,5 @@
 /** The slide-in vocabulary panel: saved words or every word of the open book with its count, grouped by dictionary form. */
+import { LiveRegion } from './LiveRegion';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fetchLemmas } from '../../dictionary/lookup';
@@ -453,6 +454,8 @@ export function VocabPanel(): JSX.Element {
             inBookDisabled={!bookWords || bookWords.size === 0}
             onBackUp={() => void exportWords()}
             onImport={() => importInput.current?.click()}
+            markKnownNoun={book ? noun : null}
+            onMarkKnown={() => markChapterKnown()}
             onForgetInBook={() => forget(true)}
             onAsk={() => setConfirming(true)}
             onForgetAll={() => {
@@ -531,7 +534,7 @@ export function VocabPanel(): JSX.Element {
           <label class="vocab-book-toggle">
             <input
               type="checkbox"
-              class="vocab-book-cb"
+              class="switch vocab-book-cb"
               disabled={!book}
               checked={bookMode}
               onChange={(e) => {
@@ -605,7 +608,7 @@ export function VocabPanel(): JSX.Element {
           {findNames && book && <FindNames book={book} lang={lang} />}
         </div>
       )}
-      {/* The summary and the one frequent action; Back up, Import and Forget are in the header's More menu. */}
+      {/* The summary; Practice is in the header, Mark known, Back up, Import and Forget in its More menu. */}
       <div class="vocab-actions">
         <div class="vocab-summary" title="Words matching your current filters">
           {showingPhrases
@@ -614,16 +617,6 @@ export function VocabPanel(): JSX.Element {
             `Showing ${formatCount(visible.length)} word${visible.length === 1 ? '' : 's'}` +
               (groupCount > 0 ? ` · ${formatCount(groupCount)} group${groupCount === 1 ? '' : 's'}` : '')}
         </div>
-        {book && !showingPhrases && (
-          <button
-            type="button"
-            class="btn-secondary vocab-mark-page-btn"
-            title={`Mark every unknown word in this ${noun} as known—words you are learning stay untouched (K)`}
-            onClick={() => markChapterKnown()}
-          >
-            Mark unknown words in this {noun} as known
-          </button>
-        )}
       </div>
     </div>
   );
@@ -636,6 +629,9 @@ interface VocabMenuProps {
   /** The number of saved words in this language, which "Forget all" would forget. */
   saved: number;
   inBookDisabled: boolean;
+  /** "chapter" or "section" when a book is open, for "Mark unknown words in this chapter as known"; null hides it. */
+  markKnownNoun: string | null;
+  onMarkKnown(): void;
   onBackUp(): void;
   onImport(): void;
   onForgetInBook(): void;
@@ -646,7 +642,8 @@ interface VocabMenuProps {
 
 /**
  * The header's More button and its menu (the toolbar's menu classes): Back up
- * and Import, then the two Forget buttons under a line. A click outside or
+ * and Import, then under a line the actions that change many words at once:
+ * Mark known (with a book open) and the two Forget buttons. A click outside or
  * Escape closes it. "Forget all" asks first, in the menu, in place of the two
  * Forget buttons: "Set all 1,534 words back to unknown?" with Yes and Cancel,
  * until an answer or for a few seconds. The focus goes to Cancel while it
@@ -753,9 +750,11 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
           <Icon name="import" /> Import
         </button>
         <div ref={forgetRow} class="vocab-forget">
+          {/* The question is said from a region that is there before it. */}
+          <LiveRegion text={props.confirming ? `Set all ${words} back to unknown?` : null} />
           {props.confirming ? (
             <>
-              <span class="vocab-forget-question" role="status">
+              <span class="vocab-forget-question">
                 Set all {words} back to unknown?
               </span>
               <span class="vocab-forget-answers">
@@ -769,6 +768,18 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
             </>
           ) : (
             <>
+              {props.markKnownNoun && (
+                <button
+                  type="button"
+                  class="overflow-item vocab-mark-page-btn"
+                  role="menuitem"
+                  tabIndex={-1}
+                  title={`Mark every unknown word in this ${props.markKnownNoun} as known—words you are learning stay untouched (K)`}
+                  onClick={item(props.onMarkKnown)}
+                >
+                  <Icon name="mark-known" /> Mark unknown words in this {props.markKnownNoun} as known
+                </button>
+              )}
               <button
                 type="button"
                 class="overflow-item overflow-danger"
@@ -807,15 +818,17 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
  */
 function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
   const search = nameSearchOf(book, lang);
-  const live = (text: string) => (
-    <span class="vocab-names-status" role="status">
-      {text}
-    </span>
+  // Shown as it runs; said (from a region there from the start of the search) when it starts and when it ends.
+  const live = (text: string, said: string) => (
+    <>
+      <span class="vocab-names-status">{text}</span>
+      <LiveRegion text={said} />
+    </>
   );
-  if (search.kind === 'running') return live(`Scanning the book for names… ${Math.round(search.progress * 100)}%`);
+  if (search.kind === 'running') return live(`Scanning the book for names… ${Math.round(search.progress * 100)}%`, 'Scanning the book for names…');
   if (search.kind === 'done') {
     const n = search.names.length;
-    if (n === 0) return live('No likely names found.');
+    if (n === 0) return live('No likely names found.', 'No likely names found.');
     // Placeholder text, for the writer's review.
     return (
       <button type="button" class="vb-show-more vocab-find-names-btn" title="Confirm or dismiss each name in Settings → Word corrections" onClick={openCorrectionSettings}>

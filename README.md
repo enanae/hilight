@@ -11,7 +11,7 @@ Free, open-source epub vocabulary builder. Open an epub, and every word is highl
 - **Reference pane**: open a second epub or a PDF beside the book.
 - **Many languages**: a separate vocabulary for each of 21 languages. The language is taken from the book's metadata when it names one.
 - **Works offline** once opened, and can be added to a phone's home screen.
-- **No server, no account**: your vocabulary stays in your browser (IndexedDB). Looking up a word, and grouping saved words by dictionary form, sends those words to the dictionary service; the page loads its font from Google Fonts.
+- **No server, no account**: your vocabulary stays in your browser (IndexedDB). Looking up a word, and grouping saved words by dictionary form, sends those words to the dictionary service (Wiktionary, unless you set your own). The font comes with the app. The app explains this in plain words under "What HiLight sends" on the start screen, in Help and in Settings.
 - **GitHub Pages ready**: deploy for free as a static site.
 
 ## Quick start
@@ -38,7 +38,7 @@ Development commands are listed under [Development](#development).
 - **Focus mode** (the F key, or ◉ Focus under More) hides the header and toolbars. A faint button in the top corner of the text, or F again, brings them back.
 - **Vertical text**: Settings > Reading > vertical text shows Japanese and Chinese books that the publisher set in vertical lines the same way. The page then scrolls sideways, from right to left. With the setting off, these books are shown in horizontal lines.
 - **Review mode** (▶ Review, or Tab) outlines one highlighted word of the chapter at a time. Grade it with 1, 2 or 3, or with the buttons at the bottom of the screen on a phone. Words you already know are skipped, unless **All words** beside the exit cross (or the A key) is on.
-- **With a definition open**, a level digit (1 for the first level) marks the word and closes the popup; N or the forward arrow opens the next word that is not known, P or the back arrow the previous one, within the chapter; Shift with a digit marks the word and opens the next. A word off screen is not scrolled to on the first press: the popup says where it is, and the same key again goes there.
+- **With a definition open**, a level digit (1 for the first level) marks the word and closes the popup; N or the forward arrow opens the next word that is not known, P or the back arrow goes back to the word just left (whatever its level), within the chapter; Shift with a digit marks the word and opens the next. A word off screen is not scrolled to on the first press: the popup says where it is, and the same key again goes there.
 - **Book language** is set in Settings, under "This book", while a book is open.
 - **Backup reminder**: after 200 words have been saved or changed since the last backup, a message offers **Back up**. It comes once per 200 changes, and not while a dialog is open or during review.
 - **Keyboard shortcuts**: press `?`, or open Help in the app, for the full list. It is generated from the same table that handles the keys.
@@ -168,6 +168,19 @@ Credits and licences:
 
 - [Bergamot translator](https://github.com/mozilla/translations) (Mozilla, University of Edinburgh, Charles University and others; built on [Marian](https://marian-nmt.github.io/)), Mozilla Public License 2.0. The engine is Mozilla's Firefox build (release v0.6.0), shipped unmodified in `public/translation-engine/` with its licence and a `NOTICE` naming the source revision.
 - [Firefox Translations models](https://github.com/mozilla/firefox-translations-models) (Mozilla), Mozilla Public License 2.0.
+
+## Sounds and vibration
+
+Settings → Sounds. Off by default: a reading app should not make a sound nobody asked for. When on, the moments a reader decides something have a quiet sound from a writing desk, and reading itself stays silent:
+
+- setting a word's or a phrase's level: a soft marker stroke, a short dab for Unknown up to the whole stroke for Known
+- saving a phrase: one long, slower stroke
+- practice: a pencil tick for a known answer, the pen touching the paper for a missed one
+- finishing a practice round: a page turning
+
+On an iPhone the sounds follow the ring/silent switch and do not stop music playing in another app. Vibration (on by default, on phones that have it) is kept for two moments: a held finger opening the menu of levels, and a finished practice round. iPhone Safari gives web pages one system tick (iOS 18 and later), so there every vibration is that tick.
+
+The sounds are four recordings, softened (low-passed at 800 Hz, faded in) and under 3 KB each, in `src/sound/clips/`. Credits (all CC0, from [Freesound](https://freesound.org/)): "Marker Circle" by TubbsMedia (sound 371330), "pencil_check_mark_2" by jakobhandersen (181056), "Putting a pencil on paper to write" by ani_music (632474), "Page Turn 01" by LilMati (397548).
 
 ## Offline use
 

@@ -1,8 +1,9 @@
 /**
- * The ring of levels on a phone (gestures.ts, levels/ring.ts, LevelRing.tsx):
- * a finger held on a word for 500 ms, then slid more than 12 px without
- * lifting, opens a ring of the reader's levels around it; lifting on a
- * sector sets that level, lifting in the middle or outside chooses nothing.
+ * The menu of levels on a phone (gestures.ts, levels/strip.ts, LevelRing.tsx),
+ * with today's gestures ('ring', which the test pages start with): a finger
+ * held on a word for 500 ms, then slid more than 12 px without lifting, opens
+ * a strip of the reader's levels above it; lifting on a level sets it,
+ * lifting back on the word or outside the strip chooses nothing.
  * A hold released without sliding opens the definition when the finger
  * lifts. Phone size with touch. With RING_SHOTS set to a folder, the tests
  * write screenshots there (every colour scheme for the edge test).
@@ -80,19 +81,17 @@ async function lift(page) {
   await sleep(120);
 }
 
-/** The ring on screen: its box, its centre, the sector shown as chosen and as current, and its labels; null when closed. */
+/** The strip on screen: its box, the level shown as chosen and as current, and its labels; null when closed. */
 function ringState(page) {
   return page.evaluate(() => {
     const ring = document.querySelector('.level-ring');
     if (!ring) return null;
     const r = ring.getBoundingClientRect();
-    const sectors = [...ring.querySelectorAll('.level-ring-sector')];
     const labels = [...ring.querySelectorAll('.level-ring-label')];
     return {
       box: { left: r.left, top: r.top, right: r.right, bottom: r.bottom },
-      centre: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
-      hover: sectors.findIndex((s) => s.classList.contains('hover')),
-      current: sectors.findIndex((s) => s.classList.contains('current')),
+      hover: labels.findIndex((l) => l.classList.contains('hover')),
+      current: labels.findIndex((l) => l.classList.contains('current')),
       labels: labels.map((l) => l.textContent),
       labelBoxes: labels.map((l) => {
         const b = l.getBoundingClientRect();
@@ -103,10 +102,10 @@ function ringState(page) {
   });
 }
 
-/** Where sector i of n is, halfway across the band, from the ring's centre. */
-function sectorPoint(centre, i, n, distance = 68) {
-  const r = (2 * Math.PI * i) / n;
-  return { x: centre.x + distance * Math.sin(r), y: centre.y - distance * Math.cos(r) };
+/** The middle of the cell of level i in the open strip (its label fills the cell). */
+function cellPoint(ring, i) {
+  const b = ring.labelBoxes[i];
+  return { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2 };
 }
 
 /** Hold the word at `at`, slide 16 px up to open the ring, and return its state. */
@@ -129,10 +128,10 @@ export async function phoneHoldSlideSetsEachOfSixLevels(ctx) {
     const at = await page.wordRect('casa', 0);
     const before = await levelOf(page, 'casa');
     const ring = await openRing(page, at);
-    assert.deepEqual(ring.labels, LEVELS[6].map((l) => l.name), 'the six levels in order, unknown at the top');
+    assert.deepEqual(ring.labels, LEVELS[6].map((l) => l.name), 'the six levels in order, unknown first on the left');
     assert.equal(ring.hidden, 'true', 'the ring is hidden from screen readers');
     assert.equal(ring.current, ids.indexOf(Number(before)), 'the current level is marked');
-    const target = sectorPoint(ring.centre, i, 6);
+    const target = cellPoint(ring, i);
     await moveThrough(page, path({ x: at.x, y: at.y - 16 }, target));
     assert.equal((await ringState(page)).hover, i, `sector ${i} is shown as chosen under the finger`);
     if (SHOTS && i === 4) await page.screenshot(`${SHOTS}/ring-6-choosing-light.png`);
@@ -150,12 +149,12 @@ export async function phoneRingLiftInTheMiddleOrOutsideCancels(ctx) {
   const page = await openWith(ctx, { count: 4 });
   const at = await page.wordRect('casa', 0, { scroll: true });
   const before = await levelOf(page, 'casa');
-  // Out to a sector and back into the middle.
+  // Up into a level and back onto the word.
   let ring = await openRing(page, at);
-  await moveThrough(page, path({ x: at.x, y: at.y - 16 }, sectorPoint(ring.centre, 1, 4)));
+  await moveThrough(page, path({ x: at.x, y: at.y - 16 }, cellPoint(ring, 1)));
   assert.equal((await ringState(page)).hover, 1);
-  await moveThrough(page, path(sectorPoint(ring.centre, 1, 4), { x: ring.centre.x + 6, y: ring.centre.y + 4 }));
-  assert.equal((await ringState(page)).hover, -1, 'nothing chosen in the middle');
+  await moveThrough(page, path(cellPoint(ring, 1), { x: at.x, y: at.y }));
+  assert.equal((await ringState(page)).hover, -1, 'nothing chosen back on the word');
   await lift(page);
   assert.equal(await page.evaluate(() => document.querySelector('.level-ring')), null, 'the ring closed');
   assert.equal(await levelOf(page, 'casa'), before, 'the level did not change');
@@ -163,7 +162,7 @@ export async function phoneRingLiftInTheMiddleOrOutsideCancels(ctx) {
   // Past the outer edge.
   const again = await page.wordRect('casa', 0);
   ring = await openRing(page, again);
-  await moveThrough(page, path({ x: again.x, y: again.y - 16 }, { x: ring.centre.x, y: ring.centre.y + 140 }));
+  await moveThrough(page, path({ x: again.x, y: again.y - 16 }, { x: again.x, y: ring.box.top - 60 }));
   assert.equal((await ringState(page)).hover, -1, 'nothing chosen outside');
   await lift(page);
   assert.equal(await levelOf(page, 'casa'), before, 'still the same level');
@@ -187,7 +186,7 @@ export async function phoneHoldAndLiftOpensTheDefinition(ctx) {
   // A finger never stays perfectly still: a few px are still a hold.
   await moveThrough(page, [{ x: at.x + 4, y: at.y + 3 }]);
   await lift(page);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'the definition of casa' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
   const { up, shown } = await page.evaluate(() => window.__lift);
   assert.ok(up > 0 && shown > 0, 'timed');
   ctx.measure('definition after the finger lifts', Math.round(shown - up), 'ms');
@@ -207,7 +206,7 @@ export async function phoneSlideBeforeTheHoldTimeStillSelectsAPhrase(ctx) {
   await hold(page, words[0], 350);
   await moveThrough(page, path(words[0], words[2], 8));
   await lift(page);
-  const label = await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label'), { message: 'the phrase sheet' });
+  const label = await page.waitFor(() => window.__e2e.popupLabel(), { message: 'the phrase sheet' });
   assert.equal(label, 'Phrase: Marta vivía en');
   assert.equal(await page.evaluate(() => document.querySelector('.level-ring')), null, 'no ring');
 }
@@ -274,16 +273,17 @@ async function staysWholeNearTheEdges(ctx, count) {
         // Slid toward the middle of the screen, as a thumb near an edge would.
         const ring = await openRing(page, at, where === 'bottom' ? { dx: 0, dy: -16 } : where === 'right' ? { dx: -16, dy: 0 } : {});
         const { box } = ring;
-        assert.ok(box.left >= 0 && box.top >= 0 && box.right <= 375 && box.bottom <= 812, `${count} levels, ${where}: the ring is on screen ${JSON.stringify(box)}`);
+        assert.ok(box.left >= 0 && box.top >= 0 && box.right <= 375 && box.bottom <= 812, `${count} levels, ${where}: the strip is on screen ${JSON.stringify(box)}`);
         assert.ok(box.top >= area.top && box.bottom <= area.bottom, `${count} levels, ${where}: inside the reading area ${JSON.stringify({ box, area })}`);
+        assert.ok(box.bottom <= at.y - at.height / 2 || box.top >= at.y + at.height / 2, `${count} levels, ${where}: the word stays in view ${JSON.stringify({ box, at })}`);
         for (const label of ring.labelBoxes) assert.ok(label.left >= box.left - 1 && label.right <= box.right + 1, `${count} levels, ${where}: a label inside the ring`);
-        // Each sector can be reached from here: move to the one opposite the edge and see it chosen.
+        // Each level can be reached from here: move to the last and see it chosen.
         const target = count - 1;
-        await moveThrough(page, path({ x: at.x, y: at.y }, sectorPoint(ring.centre, target, count), 20));
+        await moveThrough(page, path({ x: at.x, y: at.y }, cellPoint(ring, target), 20));
         assert.equal((await ringState(page)).hover, target, `${count} levels, ${where}: the last sector is reachable`);
         if (SHOTS) await page.screenshot(`${SHOTS}/ring-${count}-${where}-${theme}.png`);
-        // Lift outside the ring: nothing changes.
-        await moveThrough(page, path(sectorPoint(ring.centre, target, count), { x: ring.centre.x, y: ring.centre.y + (where === 'bottom' ? -150 : 150) }, 20));
+        // Back onto the word and lift: nothing changes.
+        await moveThrough(page, path(cellPoint(ring, target), { x: at.x, y: at.y }, 20));
         await lift(page);
       }
       await page.close();
@@ -310,7 +310,7 @@ export async function phoneRingOnRightToLeftAndVerticalPages(ctx) {
     return h.rect(span);
   });
   const ring = await openRing(page, word);
-  await moveThrough(page, path({ x: word.x, y: word.y - 16 }, sectorPoint(ring.centre, 2, 4)));
+  await moveThrough(page, path({ x: word.x, y: word.y - 16 }, cellPoint(ring, 2)));
   assert.equal((await ringState(page)).hover, 2);
   if (SHOTS) await page.screenshot(`${SHOTS}/ring-4-arabic-light.png`);
   await lift(page);
@@ -339,8 +339,8 @@ export async function phoneRingOnRightToLeftAndVerticalPages(ctx) {
     return span ? { ...h.rect(span), word: span.dataset.word, level: span.dataset.level } : null;
   });
   assert.ok(kana, 'a word in the middle of the screen');
-  const vring = await openRing(ja, kana, { dx: -16, dy: 0 });
-  await moveThrough(ja, path({ x: kana.x - 16, y: kana.y }, sectorPoint(vring.centre, 1, 6)));
+  const vring = await openRing(ja, kana, { dx: 16, dy: 0 });
+  await moveThrough(ja, path({ x: kana.x + 16, y: kana.y }, cellPoint(vring, 1)));
   assert.equal((await ringState(ja)).hover, 1);
   if (SHOTS) await ja.screenshot(`${SHOTS}/ring-6-vertical-light.png`);
   await lift(ja);
@@ -357,7 +357,7 @@ export async function phoneTapOffLeavesTheWordAndTheRingStillWorks(ctx) {
   assert.equal(await levelOf(page, 'casa'), before, 'a tap changed nothing');
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'a tap opened nothing');
   const ring = await openRing(page, at);
-  await moveThrough(page, path({ x: at.x, y: at.y - 16 }, sectorPoint(ring.centre, 1, 3)));
+  await moveThrough(page, path({ x: at.x, y: at.y - 16 }, cellPoint(ring, 1)));
   await lift(page);
   await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: 'casa set to learning by the ring' }, 'casa');
   // The switch is in Settings, on by default for others.

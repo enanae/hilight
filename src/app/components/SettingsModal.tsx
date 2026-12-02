@@ -17,6 +17,7 @@ import {
   justify,
   language,
   languageName,
+  modal,
   showLastSeen,
   closeSettings,
   settingsFromPractice,
@@ -35,11 +36,23 @@ import { Modal } from './Modal';
 import { SegmentedChoice, ThemeChoice } from './ThemeChoice';
 import { moveAfterMark, stopAtKnown } from '../word-mode';
 import { tapChangesLevel } from '../level-ring';
+import { strongerMarks } from '../mark-strength';
+import { gestureScheme } from '../gesture-scheme';
+import type { GestureScheme } from '../../reader/gestures';
 import { WordLevelSettings } from './WordLevelSettings';
 import { UseRecordSettings } from './UseRecordSettings';
+import { SoundSettings } from './SoundSettings';
 
 /** How long "Saved" shows beside a dictionary field after a change. */
 const SAVED_SHOWN_MS = 2000;
+
+const GESTURE_OPTIONS: { value: GestureScheme; label: string }[] = [
+  { value: 'ring', label: 'Today' },
+  { value: 'phone', label: 'Phone style' },
+  { value: 'tap-opens', label: 'Tap opens' },
+  { value: 'mix', label: 'Mixed' },
+  { value: 'hold-menu', label: 'Hold menu' },
+];
 
 const JUSTIFY_OPTIONS: { value: Justify; label: string }[] = [
   { value: 'auto', label: 'Automatic' },
@@ -65,11 +78,27 @@ export function SettingsModal() {
           onChange={(v) => (justify.value = v)}
           hint="Automatic: uneven right edge on phones, aligned on both edges on wider screens. Chinese and Japanese are always aligned on both edges."
         />
+        {/* Placeholder text, for the writer. */}
+        <SwitchRow
+          label="Stronger marks"
+          checked={strongerMarks.value}
+          onChange={(on) => (strongerMarks.value = on)}
+          hint="Draws the line under unknown words in full colour and puts a line under tinted words, so the marks stand out more from the page. Always on when your device is set to increase contrast."
+        />
         <SwitchRow
           label="Show last lookup"
           checked={showLastSeen.value}
           onChange={(on) => (showLastSeen.value = on)}
           hint="In a definition: the sentence where you last looked the word up, from any book."
+        />
+        {/* On trial (launch plan A9). Placeholder text, for the writer. */}
+        <SegmentedChoice
+          label="Touch gestures"
+          options={GESTURE_OPTIONS}
+          value={gestureScheme.value}
+          onChange={(v) => (gestureScheme.value = v)}
+          stacked
+          hint="Today: tap for the next level, hold for the meaning, hold and slide for the ring. Phone style: hold and slide along a line selects a phrase, hold and slide up opens the ring. Tap opens: tap for the meaning, hold for the ring. Mixed: tap for the meaning, hold and slide along a line for a phrase, hold and slide up for the ring. Hold menu: tap for the meaning; hold shows the levels above the word, slide up to choose one, along the line for a phrase."
         />
         {/* Placeholder text, for the writer. */}
         <SwitchRow
@@ -95,6 +124,7 @@ export function SettingsModal() {
       <WordLevelSettings />
       <WordModeSettings />
       <PracticeSettings />
+      <SoundSettings />
       {!book && <LanguageSection book={false} />}
       <AnalyserSettings />
       <TranslationDataSettings />
@@ -102,6 +132,15 @@ export function SettingsModal() {
       <CorrectionSettings />
       <UseRecordSettings />
       <DictionarySettings key={language.value} languageCode={language.value} languageName={languageName(language.value)} />
+      {/* Placeholder text, for the writer's review. */}
+      <SettingsSection title="Privacy">
+        <p class="setting-hint">
+          Your books and words stay on this device. Words you look up go to Wiktionary, or to your own dictionary if you set one above.{' '}
+          <button type="button" class="upload-link" onClick={() => (modal.value = 'privacy')}>
+            What HiLight sends
+          </button>
+        </p>
+      </SettingsSection>
     </Modal>
   );
 }

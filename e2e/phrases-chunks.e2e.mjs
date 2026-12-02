@@ -63,7 +63,7 @@ async function select(page, [a, b, c], mobile = true) {
     const last = points.at(-1);
     await page.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1 });
   }
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label')?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
 }
 
 async function choose(page, name) {
@@ -98,7 +98,7 @@ export async function phoneSavedPhraseIsDrawnWhereItOccursAgain(ctx) {
   const words = await phraseWords(page, 'mostraba');
   assert.deepEqual(words.map((w) => w.text), ['no', 'mostraba', 'señales']);
   await select(page, words);
-  assert.equal(await page.evaluate(() => window.__e2e.popup().getAttribute('aria-label')), 'Phrase: no mostraba señales');
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: no mostraba señales');
   // The line for mostraba shows its dictionary form once it is looked up.
   await page.waitFor(() => window.__e2e.popup()?.textContent.includes('mostrar'), { message: 'mostraba looked up as a form of mostrar' });
   await choose(page, 'Learning');
@@ -109,7 +109,7 @@ export async function phoneSavedPhraseIsDrawnWhereItOccursAgain(ctx) {
   // The dictionary form of "mostraban" arrives with its lookup: the other occurrence becomes a chunk.
   const other = await page.wordRect('mostraban', 0, { scroll: true });
   await page.longPress(other.x, other.y);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of mostraban', { message: 'the definition of mostraban' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of mostraban', { message: 'the definition of mostraban' });
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-chunk').length === 2, { message: 'no mostraban señales drawn as a chunk' });
   await page.key('Escape');
   assert.deepEqual(await chunks(page), ['1:no mostraban señales', '1:no mostraba señales']);
@@ -130,13 +130,13 @@ export async function phoneSavedPhraseIsDrawnWhereItOccursAgain(ctx) {
   // A long press inside a chunk offers the phrase, with the word on its own.
   const inside = await page.wordRect('mostraban', 0, { scroll: true });
   await page.longPress(inside.x, inside.y);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: no mostraban señales', { message: 'the phrase offered first' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: no mostraban señales', { message: 'the phrase offered first' });
   assert.ok(await page.evaluate(() => window.__e2e.button('Only “mostraban” →', '.hl-popup')), 'the word on its own');
   // Forgetting the phrase (Unknown) takes both chunks away.
   await choose(page, 'Unknown');
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-chunk').length === 0, { message: 'no chunks once the phrase is forgotten' });
   await page.clickButton('Only “mostraban” →', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of mostraban', { message: 'the word’s own definition' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of mostraban', { message: 'the word’s own definition' });
 }
 
 export async function desktopWordModeStopsOnAChunkOnce(ctx) {
@@ -150,14 +150,14 @@ export async function desktopWordModeStopsOnAChunkOnce(ctx) {
   // The second "suelo", just before the chunk.
   const before = await page.wordRect('suelo', 1, { scroll: true });
   await page.longPress(before.x, before.y);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of suelo', { message: 'the definition of suelo' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of suelo', { message: 'the definition of suelo' });
   await page.key('n');
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: no mostraba señales', { message: 'the mode stopped on the chunk' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: no mostraba señales', { message: 'the mode stopped on the chunk' });
   assert.ok(await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-moves')), 'the sheet has the mode’s moves');
   await page.key('n');
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of de', { message: 'the next word after the chunk' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of de', { message: 'the next word after the chunk' });
   await page.key('p');
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: no mostraba señales', { message: 'back on the chunk' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: no mostraba señales', { message: 'back on the chunk' });
   await page.key('p');
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of suelo', { message: 'the word before the chunk' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of suelo', { message: 'the word before the chunk' });
 }

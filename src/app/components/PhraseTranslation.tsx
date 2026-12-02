@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { DOWNLOAD_FAILURE_MESSAGES, type DownloadBytes } from '../../translate/files';
 import { stopTranslationDownload, targetLanguage, translate, TranslationDownloadError, translationLink, translationSupport } from '../../translate/translator';
 import { language, languageName } from '../state';
+import { sheetSaid } from '../announce';
 
-type State =
+export type State =
   | { kind: 'idle' }
   /** Translating here first needs a download: the reader is asked before it starts. */
   | { kind: 'ask'; downloadMb: number; memoryMb: number }
@@ -27,6 +28,30 @@ function offersShare(): boolean {
 /** A download from which nothing has arrived after this long has not started: the sheet says so and offers Try again. */
 export const STALLED_MS = 15_000;
 
+/**
+ * What the sheet's live region says for a state of the translation, or null to say nothing new: the progress of a
+ * download when it passes a quarter (25, 50, 75 %), then the translation, the question, or why there is none;
+ * each as the sheet shows it.
+ */
+export function translationSaid(state: State, quarter: { current: number }, from: string, to: string): string | null {
+  if (state.kind === 'working') {
+    if (state.progress === null) return null;
+    const reached = Math.floor(state.progress * 4);
+    if (reached <= quarter.current || reached === 0 || reached >= 4) {
+      if (quarter.current < 0) quarter.current = 0;
+      return null;
+    }
+    quarter.current = reached;
+    return `Getting ${languageName(from)} to ${languageName(to)} ready: ${reached * 25}%`;
+  }
+  quarter.current = -1;
+  if (state.kind === 'done') return state.text;
+  if (state.kind === 'ask') return `To translate ${languageName(from)} into ${languageName(to)} on this device, a one-time download is needed.`;
+  if (state.kind === 'failed') return state.message;
+  if (state.kind === 'link') return `This browser cannot translate ${languageName(from)} here.`;
+  return null;
+}
+
 /** Megabytes, with one decimal under 10. */
 function megabytes(bytes: number): string {
   const mb = bytes / 1e6;
@@ -48,6 +73,14 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
   const to = targetLanguage(from);
 
   useEffect(onResize, [state.kind]);
+  // Said through the sheet's live region (DefinitionPopup.tsx): the download's progress at most every quarter, and the
+  // end (the translation, or why there is none). Emptied when the sheet closes, so nothing more is said after it.
+  const quarter = useRef(-1);
+  useEffect(() => {
+    const said = translationSaid(state, quarter, from, to);
+    if (said !== null) sheetSaid.value = said;
+  }, [state]);
+  useEffect(() => () => void (sheetSaid.value = ''), []);
   useEffect(() => {
     void run();
   }, []);
@@ -108,7 +141,7 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
   );
   return (
     // The download question with its buttons is shown whole: the sheet grows for it (DefinitionPopup.tsx, wholeHeight).
-    <div class="phrase-translation" role="status" data-sheet-whole={state.kind === 'ask' ? '' : undefined}>
+    <div class="phrase-translation" data-sheet-whole={state.kind === 'ask' ? '' : undefined}>
       {(state.kind === 'idle' || (state.kind === 'working' && state.progress === null)) && <p class="hint">Translating...</p>}
       {state.kind === 'working' && state.progress !== null && (
         <p class="hint">

@@ -1,6 +1,7 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as actions from '../src/app/actions';
+import { resetSaid } from '../src/app/announce';
 import { Modal } from '../src/app/components/Modal';
 import { TocPanel } from '../src/app/components/TocPanel';
 import { Toasts } from '../src/app/components/Toasts';
@@ -171,14 +172,23 @@ describe('the toolbar', () => {
 });
 
 describe('the toasts', () => {
-  it('announce errors as alerts, and notices and undo messages as status without the undo buttons', () => {
-    showError('Bad');
-    showNotice('Fine');
-    showUndo('Marked 3 words', async () => {});
+  it('announce errors as alerts, and say notices and undo messages through the page live region that is there before them, without the undo buttons', async () => {
+    resetSaid();
     render(<Toasts />);
+    const region = document.getElementById('live-region')!;
+    expect(region.getAttribute('aria-live')).toBe('polite');
+    expect(region.textContent).toBe('');
+    act(() => {
+      showError('Bad');
+      showNotice('Fine');
+      showUndo('Marked 3 words', async () => {});
+    });
     expect(screen.getByRole('alert').textContent).toBe('Bad');
-    expect(screen.getAllByRole('status').map((s) => s.textContent)).toEqual(['Fine', 'Marked 3 words']);
+    // Two messages at once are said together; the region is the same element, its text swapped in.
+    await waitFor(() => expect(region.textContent).toBe('Fine Marked 3 words'));
+    expect(document.getElementById('live-region')).toBe(region);
+    expect(document.querySelectorAll('[aria-live], [role="status"]')).toHaveLength(1);
     const undo = screen.getByRole('button', { name: 'Undo' });
-    expect(undo.closest('[role="status"]')).toBeNull();
+    expect(undo.closest('[aria-live]')).toBeNull();
   });
 });

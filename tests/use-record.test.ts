@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import useRecordSource from '../src/app/use-record.ts?raw';
 import { menuOpen, textSheetOpen } from '../src/app/light-surfaces';
 import { offerUndo } from '../src/app/popup-undo';
+import { pageSaid, resetSaid } from '../src/app/announce';
+import { levelSetBy, movedBy, setLevelBy } from '../src/app/level-source';
 import { definition, modal, panel, showError, showUndo, toasts, type DefinitionPopup } from '../src/app/state';
 import {
   count,
@@ -32,6 +34,18 @@ const book = signal<unknown>(null);
 let stop: () => void;
 
 const todayCounts = (): DayCounts => lastDays(1)[0]!.counts;
+
+/** A word on a page, as the reader marks it up. */
+function wordSpan(word: string): HTMLElement {
+  const p = document.createElement('p');
+  const span = document.createElement('span');
+  span.className = 'hl-word';
+  span.dataset.word = word;
+  span.textContent = word;
+  p.append(span);
+  document.body.append(p);
+  return span;
+}
 
 function popup(word: string): DefinitionPopup {
   return { word, anchor: new DOMRect(), result: null };
@@ -96,27 +110,50 @@ describe('the use record', () => {
   describe('counts', () => {
     beforeEach(() => setUseRecord(true));
 
-    it('a definition opened is a lookup; loading its result is not another; another word with the popup open is a step', () => {
+    it('a definition opened is a lookup; loading its result is not another; Next or Previous is a step, a tap on another word is told apart', () => {
       const first = popup('casa');
       definition.value = first;
       definition.value = { ...first, result: { ok: false, reason: 'not-found' } as never };
       expect(todayCounts()).toEqual({ lookup: 1 });
+      movedBy('step');
       definition.value = popup('perro');
       expect(todayCounts()).toEqual({ lookup: 1, stepped: 1 });
+      movedBy('tap');
+      definition.value = popup('gato');
+      expect(todayCounts()).toEqual({ lookup: 1, stepped: 1, 'tapped-to': 1 });
+      // Another word reached some other way (a word of the phrase sheet) is neither.
+      definition.value = popup('mesa');
+      expect(todayCounts()).toEqual({ lookup: 1, stepped: 1, 'tapped-to': 1 });
       definition.value = null;
       definition.value = popup('perro');
       expect(todayCounts().lookup).toBe(2);
     });
 
-    it('a level set with a popup open is counted from the popup, one set otherwise from a tap', async () => {
+    it('a level is counted by what set it: a tap, a popup button, a key, the ring; one with no source told is not counted', async () => {
+      const span = wordSpan('casa');
+      levelSetBy('tap', span);
       await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
       expect(todayCounts()).toEqual({ 'tap-level': 1 });
       definition.value = popup('casa');
-      await vocabulary.set('es', [{ word: 'casa', level: 2 }]);
+      await setLevelBy('button', span, async () => void (await vocabulary.set('es', [{ word: 'casa', level: 2 }])));
+      await setLevelBy('key', span, async () => void (await vocabulary.set('es', [{ word: 'casa', level: 1 }])));
+      definition.value = null;
+      await setLevelBy('ring', span, async () => void (await vocabulary.set('es', [{ word: 'casa', level: 2 }])));
+      expect(todayCounts()).toEqual({ lookup: 1, 'tap-level': 1, 'popup-level': 1, 'key-level': 1, 'ring-level': 1 });
+      // A change that changes nothing is not announced, and its source is not used by a later change with none.
+      await setLevelBy('button', span, async () => void (await vocabulary.set('es', [{ word: 'casa', level: 2 }])));
+      await vocabulary.set('es', [{ word: 'casa', level: 0 }]);
       expect(todayCounts()['popup-level']).toBe(1);
-      // A change that changes nothing is not announced.
-      await vocabulary.set('es', [{ word: 'casa', level: 2 }]);
-      expect(todayCounts()['popup-level']).toBe(1);
+      span.parentElement!.remove();
+    });
+
+    it('a level set with a source is said by the page live region as "word: level"', async () => {
+      resetSaid();
+      const span = wordSpan('Perro');
+      levelSetBy('tap', span);
+      await vocabulary.set('es', [{ word: 'perro', level: 1 }]);
+      expect(pageSaid.value).toBe('Perro: Learning');
+      span.parentElement!.remove();
     });
 
     it('does not count levels set in the vocabulary panel, in a dialog or several at once', async () => {
@@ -204,7 +241,10 @@ describe('the use record', () => {
     });
 
     it('counts an undo from a toast and one from the popup, once each, and not the levels the undo restores', async () => {
+      const span = wordSpan('casa');
+      levelSetBy('tap', span);
       await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
+      span.parentElement!.remove();
       const back = vi.fn(() => vocabulary.set('es', [{ word: 'casa', level: 0 }]));
       showUndo('Marked', back);
       const toast = toasts.value.find((t) => t.kind === 'undo')!;

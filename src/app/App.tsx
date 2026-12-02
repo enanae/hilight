@@ -6,7 +6,7 @@ import { Header } from './components/Header';
 import { ReaderArea } from './components/ReaderArea';
 import { Toasts } from './components/Toasts';
 import { LevelRing } from './components/LevelRing';
-import { UploadArea } from './components/UploadArea';
+import { StartScreen } from './components/StartScreen';
 import { lazyComponent } from './lazy';
 import { handleKeydown } from './shortcuts';
 import { focusMode, modal, panel, toolbarBottom } from './state';
@@ -17,6 +17,7 @@ import { focusMode, modal, panel, toolbarBottom } from './state';
 const closeFrame = () => (modal.value = null);
 const SettingsModal = lazyComponent(() => import('./components/SettingsModal').then((m) => m.SettingsModal), { frame: { title: 'Settings', onClose: closeFrame } });
 const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) => m.HelpModal), { frame: { title: 'Help', onClose: closeFrame } });
+const PrivacyModal = lazyComponent(() => import('./components/PrivacyModal').then((m) => m.PrivacyModal), { frame: { title: 'What HiLight sends', onClose: closeFrame } });
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel));
 const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel));
@@ -26,7 +27,7 @@ const PracticeView = lazyComponent(() => import('./components/PracticeView').the
 function closePanel(which: 'toc' | 'vocab'): void {
   if (panel.value === which) panel.value = null;
 }
-function closeModal(which: 'settings' | 'help' | 'analyser' | 'practice'): void {
+function closeModal(which: 'settings' | 'help' | 'privacy' | 'analyser' | 'practice'): void {
   if (modal.value === which) modal.value = null;
 }
 
@@ -74,7 +75,7 @@ export function App() {
     <div class={'app' + (focusMode.value ? ' focus-mode' : '') + (toolbarBottom.value ? ' toolbar-bottom' : '')}>
       <Header />
       <main class="main-area">
-        <UploadArea hidden={hasBook} onBrowse={chooseBook} />
+        <StartScreen hidden={hasBook} onBrowse={chooseBook} />
         <ReaderArea open={hasBook} onOpenBook={chooseBook} />
         <TocPanel when={panel.value === 'toc'} onFail={() => closePanel('toc')} />
         <VocabPanel when={panel.value === 'vocab'} onFail={() => closePanel('vocab')} />
@@ -90,6 +91,7 @@ export function App() {
       />
       {modal.value === 'settings' && <SettingsModal onFail={() => closeModal('settings')} />}
       {modal.value === 'help' && <HelpModal onFail={() => closeModal('help')} />}
+      {modal.value === 'privacy' && <PrivacyModal onFail={() => closeModal('privacy')} />}
       {modal.value === 'analyser' && <AnalyserQuestion onFail={() => closeModal('analyser')} />}
       {modal.value === 'practice' && <PracticeView onFail={() => closeModal('practice')} />}
       <DefinitionPopup />

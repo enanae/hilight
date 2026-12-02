@@ -5,6 +5,7 @@ import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
 import { handleKeydown } from '../src/app/shortcuts';
 import { definition, language } from '../src/app/state';
 import { vocabulary } from '../src/vocab/vocabulary';
+import { moveAfterMark } from '../src/app/word-mode';
 
 /** The span of the word whose popup is open, as the page has it. */
 let pressed: HTMLElement | null = null;
@@ -129,5 +130,20 @@ describe("the sheet's handle", () => {
   it('is not on the card of a wider screen', () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 });
     expect(within(open()).queryByRole('button', { name: 'Expand definition' })).toBeNull();
+  });
+});
+
+describe('Unknown puts a word back where it is (owner, 2026-12-01)', () => {
+  beforeEach(async () => {
+    moveAfterMark.value = true;
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
+  });
+  afterEach(() => void (moveAfterMark.value = false));
+
+  it('stays on the word with "Go to the next word after marking", from the button', async () => {
+    const group = within(open()).getByRole('group', { name: 'Word status' });
+    await act(async () => void fireEvent.click(within(group).getByRole('button', { name: 'Unknown' })));
+    expect(vocabulary.level('es', 'casa')).toBe(0);
+    expect(definition.value?.word).toBe('casa');
   });
 });

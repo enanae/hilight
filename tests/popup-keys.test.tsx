@@ -161,6 +161,39 @@ describe('a level digit in the word-by-word mode', () => {
     expect(definition.value).not.toBeNull();
   });
 
+  it('never passes keys to the reader while a note is being written, even with focus left on the page (E11)', () => {
+    const popup = open();
+    const field = document.createElement('textarea');
+    popup.append(field);
+    for (const [key, code] of [['2', 'Digit2'], ['n', 'KeyN'], ['s', 'KeyS'], ['ArrowRight', 'ArrowRight'], [' ', 'Space']]) {
+      press({ key, code });
+    }
+    expect(mocked.setLevel).not.toHaveBeenCalled();
+    expect(mocked.wordBeside).not.toHaveBeenCalled();
+    expect(shownPhrase()).toBeNull();
+    expect(definition.value).not.toBeNull();
+  });
+
+  it('moves focus into the open note field at the first typed letter, so that the rest is written there', () => {
+    const popup = open();
+    const field = document.createElement('textarea');
+    popup.append(field);
+    press({ key: 'ArrowDown', code: 'ArrowDown' });
+    expect(document.activeElement).not.toBe(field);
+    press({ key: 'h', code: 'KeyH' });
+    expect(document.activeElement).toBe(field);
+  });
+
+  it("leaves Enter and Space to the writing view's own buttons", () => {
+    const popup = open();
+    popup.append(document.createElement('textarea'));
+    const save = Object.assign(document.createElement('button'), { textContent: 'Save' });
+    popup.append(save);
+    press({ key: ' ', code: 'Space' }, save);
+    expect(document.activeElement).not.toBe(popup.querySelector('textarea'));
+    expect(mocked.setLevel).not.toHaveBeenCalled();
+  });
+
   it('does nothing for a name or a grammar word, which have no status', () => {
     pressed.dataset.name = '';
     open();
@@ -190,8 +223,17 @@ describe('a level digit in the word-by-word mode', () => {
   it('a plain digit moves on too with the setting "move on after marking"', async () => {
     moveAfterMark.value = true;
     open();
-    press({ key: '1', code: 'Digit1' });
+    press({ key: '2', code: 'Digit2' });
     await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
+  });
+
+  it('Unknown stays on the word with the setting, as a correction (owner, 2026-12-01)', async () => {
+    moveAfterMark.value = true;
+    open();
+    press({ key: '1', code: 'Digit1' });
+    expect(mocked.setLevel).toHaveBeenLastCalledWith(pressed, 0);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(defineWord).not.toHaveBeenCalledWith(next);
   });
 
   it('Space gives the last level again and moves on', async () => {
@@ -235,6 +277,51 @@ describe('moving in the word-by-word mode', () => {
     expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, -1, false);
     expect(defineWord).toHaveBeenCalledTimes(6);
     expect(definition.value).not.toBeNull();
+  });
+
+  it('goes back with Previous to the word just left, whatever its level, though Next passed over known words (E10)', () => {
+    const casa = pressed;
+    const after = wordSpan('tarde');
+    open();
+    // Next passes over a known word: the reader finds "tarde", beyond it.
+    mocked.wordBeside.mockReturnValue({ span: after, onScreen: true });
+    press({ key: 'n', code: 'KeyN' });
+    expect(defineWord).toHaveBeenLastCalledWith(after);
+    pressed = after;
+    mocked.wordBeside.mockClear();
+    press({ key: 'p', code: 'KeyP' });
+    expect(defineWord).toHaveBeenLastCalledWith(casa);
+    expect(mocked.wordBeside).not.toHaveBeenCalled();
+  });
+
+  it('walks back several steps, and steps back along the text once the trail runs out', () => {
+    const casa = pressed;
+    const third = wordSpan('tarde');
+    open();
+    press({ key: 'n', code: 'KeyN' });
+    pressed = next;
+    mocked.wordBeside.mockReturnValue({ span: third, onScreen: true });
+    press({ key: 'n', code: 'KeyN' });
+    pressed = third;
+    press({ key: 'p', code: 'KeyP' });
+    expect(defineWord).toHaveBeenLastCalledWith(next);
+    pressed = next;
+    press({ key: 'p', code: 'KeyP' });
+    expect(defineWord).toHaveBeenLastCalledWith(casa);
+    pressed = casa;
+    mocked.wordBeside.mockClear();
+    press({ key: 'p', code: 'KeyP' });
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(casa, -1, false);
+  });
+
+  it('forgets the way back when a word is opened another way, as by a tap', () => {
+    const elsewhere = wordSpan('luna');
+    open();
+    press({ key: 'n', code: 'KeyN' });
+    pressed = elsewhere;
+    mocked.wordBeside.mockClear();
+    press({ key: 'p', code: 'KeyP' });
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(elsewhere, -1, false);
   });
 
   it('mirrors left and right in right-to-left text; in vertical text goes along the column with down and up, and between columns with left and right', () => {

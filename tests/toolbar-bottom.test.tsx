@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { act } from 'preact/test-utils';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
 import { modal, toolbarBottom } from '../src/app/state';
 
@@ -31,9 +31,10 @@ vi.mock('../src/app/actions', async () => {
 
 beforeAll(() => import('../src/app/components/SettingsModal'), 30_000);
 
+beforeEach(() => void (toolbarBottom.value = false));
+
 afterEach(() => {
   cleanup();
-  toolbarBottom.value = false;
   modal.value = null;
 });
 
@@ -46,7 +47,7 @@ describe('the toolbar at the bottom', () => {
     expect(app.classList.contains('toolbar-bottom')).toBe(true);
   });
 
-  it('is a switch under Appearance in Settings, off by default, stored when turned on', async () => {
+  it('is a switch under Appearance in Settings, stored when turned on', async () => {
     render(<App />);
     await act(() => void (modal.value = 'settings'));
     const toggle = await screen.findByRole('switch', { name: /Toolbar at the bottom/ });

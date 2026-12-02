@@ -10,6 +10,7 @@ import { sentenceAround } from '../src/app/sentence';
 import { closePopup, MAX_PHRASE_WORDS, openPhrase, openSentence, phrase, phraseRange, phraseText } from '../src/phrases/selection';
 import { phraseStore } from '../src/phrases/store';
 import { highlightWords } from '../src/reader/highlighter';
+import { vocabulary } from '../src/vocab/vocabulary';
 import type { DictionaryEntry, LookupResult } from '../src/types';
 
 const route = vi.hoisted(() => ({
@@ -119,6 +120,30 @@ describe('the phrase sheet', () => {
     expect(words[3]!.classList.contains('hl-phrase')).toBe(false);
     act(() => closePopup());
     expect(words.some((w) => w.classList.contains('hl-phrase'))).toBe(false);
+  });
+
+  it('gives a line only to the words not known yet, and counts the known ones', async () => {
+    await vocabulary.set('es', [{ word: 'el', level: 2 }]);
+    try {
+      open(0, 2, 'El gato duerme mucho.');
+      await screen.findByText('sleeps');
+      expect([...document.querySelectorAll('.phrase-word .phrase-word-head')].map((head) => head.textContent)).toEqual(['gato', 'duerme']);
+      expect(screen.getByText('1 known word not listed')).toBeTruthy();
+      expect(dictionary.calls).not.toContain('el');
+    } finally {
+      await vocabulary.set('es', []);
+    }
+  });
+
+  it('shows the translation under the phrase, outside the part that scrolls', async () => {
+    open(0, 2, 'El gato duerme mucho.');
+    const translation = await screen.findByText('[El gato duerme]');
+    const lead = translation.closest('.hl-popup-lead');
+    expect(lead).toBeTruthy();
+    expect(lead!.closest('.hl-popup-body')).toBeNull();
+    expect(lead!.previousElementSibling?.classList.contains('hl-popup-head') || lead!.previousElementSibling?.classList.contains('hl-popup-icon')).toBe(true);
+    // The lines' lookups end before the next test counts its own.
+    await waitFor(() => expect(dictionary.running === 0 && document.querySelector('.phrase-word .hl-placeholder') === null).toBe(true));
   });
 
   it('looks the words up at most two at a time', async () => {
@@ -261,17 +286,16 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     for (const row of phraseStore.list('es')) await phraseStore.remove('es', row.id);
   });
 
-  it('says "Save as" above the levels until a level saves it, says so in the state line, and raises no toast when the sheet closes', async () => {
+  it('saves with a level, says so in the state line, and raises no toast when the sheet closes', async () => {
     open(0, 2, 'El gato duerme mucho.');
     expect(screen.queryByRole('button', { name: 'Save phrase' })).toBeNull();
     const status = await screen.findByRole('group', { name: 'Phrase status' });
-    expect(document.querySelector('.phrase-save-caption')?.textContent).toBe('Save as');
+    expect(within(status).getByRole('button', { name: /Unknown/ }).getAttribute('aria-current')).toBe('true');
     fireEvent.click(within(status).getByRole('button', { name: /Learning/ }));
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
     expect(phraseStore.list('es')[0]!.level).toBe(1);
     await waitFor(() => expect(document.querySelector('.hl-popup-state')?.textContent).toBe('Phrase saved as LearningUndo'));
-    // Saved: the caption goes, the levels stay for choosing another.
-    expect(document.querySelector('.phrase-save-caption')).toBeNull();
+    // Saved: the levels stay for choosing another.
     expect(screen.getByRole('group', { name: 'Phrase status' })).toBeTruthy();
     act(() => closePopup());
     expect(toasts.value).toEqual([]);

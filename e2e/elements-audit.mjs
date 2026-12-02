@@ -304,7 +304,7 @@ async function main() {
           }
           await page.mouse('mouseReleased', c.x, c.y, { button: 'left', buttons: 0, clickCount: 1 });
         }
-        await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label')?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+        await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
         await page.waitFor(() => !/Translating/.test(window.__e2e.popup()?.textContent ?? ''), { timeout: 30_000, message: 'translation settled' }).catch(() => {});
       };
       await step('phrases-save', async () => {

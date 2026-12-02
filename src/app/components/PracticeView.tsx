@@ -28,6 +28,7 @@ import { formatCount } from '../format';
 import { language, languageName, levels, modal, openPracticeSettings, vocabularyVersion } from '../state';
 import { LevelMark } from './LevelMark';
 import { Modal } from './Modal';
+import { practiceAnswered, practiceRoundDone } from '../../sound/feedback';
 
 /** How the word is read, from the language's analyser (Japanese); undefined without one. */
 function readingOf(word: string, lang: string): string | undefined {
@@ -188,6 +189,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
       }
       setAnswers((n) => n + 1);
     }
+    practiceAnswered(correct);
     setRevealed(false);
     setSession(answerCard(session, correct));
   }
@@ -409,9 +411,10 @@ function Card(props: {
   const reading = readingOf(word, lang);
   const failed = result !== null && !result.ok;
   const hidden = direction === 'meaning' && !revealed;
+  const level = shownLevel(lang, word);
   const headword = (
     <div class="practice-word" lang={lang} dir="auto">
-      {word}
+      <LevelMark level={level}>{word}</LevelMark>
       {reading && <span class="practice-reading"> · {reading}</span>}
     </div>
   );
@@ -431,13 +434,13 @@ function Card(props: {
         {direction === 'word' || failed ? (
           <>
             {headword}
-            {sentence && <CardSentence text={sentence} word={word} lang={lang} blank={false} />}
+            {sentence && <CardSentence text={sentence} word={word} lang={lang} level={level} blank={false} />}
             {(revealed || failed) && <div class="practice-back">{definitions}</div>}
           </>
         ) : (
           <>
             {definitions}
-            {sentence && <CardSentence text={sentence} word={word} lang={lang} blank={!revealed} />}
+            {sentence && <CardSentence text={sentence} word={word} lang={lang} level={level} blank={!revealed} />}
             {revealed && <div class="practice-back">{headword}</div>}
           </>
         )}
@@ -496,18 +499,19 @@ function PhraseCard(props: {
   }, [revealed]);
   // Without a translation there is only one side: the phrase first.
   const meaningFirst = direction === 'meaning' && row.translation !== null;
+  const level = displayLevel(levels.value, row.level);
   const phrase = (
     <div class="practice-word practice-phrase" lang={row.language} dir="auto">
-      {row.text}
+      <LevelMark level={level}>{row.text}</LevelMark>
     </div>
   );
   const translation = <p class="practice-note practice-translation">{row.translation ?? 'No translation was saved with this phrase.'}</p>;
-  const sentence = props.showSentence && row.sentence && row.sentence !== row.text ? <PhraseSentence text={row.sentence} phrase={row.text} lang={row.language} blank={meaningFirst && !revealed} /> : null;
+  const sentence = props.showSentence && row.sentence && row.sentence !== row.text ? <PhraseSentence text={row.sentence} phrase={row.text} lang={row.language} level={level} blank={meaningFirst && !revealed} /> : null;
   // A second example: the shape last kept as the same expression (src/phrases/variants.ts), in its sentence when sentences are shown.
   const variant = row.variants?.at(-1);
   const hidden = meaningFirst && !revealed;
   const second = !variant ? null : props.showSentence && variant.sentence ? (
-    <PhraseSentence text={variant.sentence} phrase={variant.text} lang={row.language} blank={hidden} />
+    <PhraseSentence text={variant.sentence} phrase={variant.text} lang={row.language} level={level} blank={hidden} />
   ) : hidden ? null : (
     <p class="practice-sentence practice-variant">
       Also as{' '}
@@ -556,8 +560,13 @@ function PhraseCard(props: {
   );
 }
 
-/** The sentence a phrase came from, with the phrase marked, or blanked out while it is the answer. */
-function PhraseSentence({ text, phrase, lang, blank }: { text: string; phrase: string; lang: string; blank: boolean }) {
+/** The level a saved word is shown at: the level of the word it follows (its dictionary form, when known). */
+function shownLevel(lang: string, word: string): Level {
+  return displayLevel(levels.value, vocabulary.level(lang, vocabulary.levelWord(lang, word)));
+}
+
+/** The sentence a phrase came from, with the phrase in its level's mark, or blanked out while it is the answer. */
+function PhraseSentence({ text, phrase, lang, level, blank }: { text: string; phrase: string; lang: string; level: Level; blank: boolean }) {
   const at = text.indexOf(phrase);
   if (at < 0) {
     return (
@@ -574,15 +583,17 @@ function PhraseSentence({ text, phrase, lang, blank }: { text: string; phrase: s
           ___
         </span>
       ) : (
-        <mark class="practice-mark">{phrase}</mark>
+        <mark class="practice-mark">
+          <LevelMark level={level}>{phrase}</LevelMark>
+        </mark>
       )}
       {text.slice(at + phrase.length)}
     </p>
   );
 }
 
-/** The sentence with the word (in any form that shows its level) marked, or blanked out while it is the answer. */
-function CardSentence({ text, word, lang, blank }: { text: string; word: string; lang: string; blank: boolean }) {
+/** The sentence with the word (in any form that shows its level) in its level's mark, as on the page, or blanked out while it is the answer. */
+function CardSentence({ text, word, lang, level, blank }: { text: string; word: string; lang: string; level: Level; blank: boolean }) {
   return (
     <p class="practice-sentence" lang={lang} dir="auto">
       {tokenize(text, lang).map((token, i) =>
@@ -593,7 +604,7 @@ function CardSentence({ text, word, lang, blank }: { text: string; word: string;
             </span>
           ) : (
             <mark key={i} class="practice-mark">
-              {token.text}
+              <LevelMark level={level}>{token.text}</LevelMark>
             </mark>
           )
         ) : (
@@ -691,14 +702,19 @@ function SessionEnd({ session, onAgain, onClose }: { session: Session; onAgain()
   const done = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => done.current?.focus({ preventScroll: true }), []);
   const answered = session.answered.length;
+  // Every card skipped (none could be shown) is no round to mark.
+  useEffect(() => {
+    if (answered > 0) practiceRoundDone();
+  }, []);
   const missed = session.missed.length;
   return (
     <>
-      <p class="practice-summary" role="status">
+      {/* Read with Close, which takes focus when the session ends. */}
+      <p id="practice-summary" class="practice-summary">
         Session done. {answeredText(session.answered)}, {formatCount(answered - missed)} known, {formatCount(missed)} missed.
       </p>
       <div class="practice-actions practice-end-actions">
-        <button ref={done} type="button" class="btn-primary" onClick={onClose}>
+        <button ref={done} type="button" class="btn-primary" aria-describedby="practice-summary" onClick={onClose}>
           Close
         </button>
         <button type="button" class="btn-secondary" onClick={onAgain}>

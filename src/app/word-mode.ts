@@ -10,6 +10,10 @@
  * Two settings, kept in localStorage: whether it stops on every word or only
  * on words not known (`stopAtKnown`), and whether marking a word moves on to
  * the next (`moveAfterMark`). The keys are in popup-keys.ts.
+ *
+ * Next passes over known words unless `stopAtKnown` is on; Previous always
+ * goes back to the word just left, whatever its level, so that a word marked
+ * Known by mistake can be put right where it happened (launch plan E10).
  */
 import { effect, signal } from '@preact/signals';
 import { smoothScroll } from '../reader/axis';
@@ -17,7 +21,8 @@ import { isVocabularySpan } from '../reader/highlighter';
 import { closePopup, firstPiece, openSentence, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { blockOf, textRuns } from '../text/blocks';
-import type { Level } from '../types';
+import { UNKNOWN, type Level } from '../types';
+import { movedBy, setLevelBy, type LevelSource } from './level-source';
 import { defineWord, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
 import { addName, removeName, storedName } from './corrections';
 import { sentenceAround } from './sentence';
@@ -32,8 +37,11 @@ export const MOVE_AFTER_MARK_KEY = 'hilight-word-mode-move-on';
 
 /** The mode stops on every word, known ones too; off: only on words not known. */
 export const stopAtKnown = signal(readStored(STOP_AT_KNOWN_KEY) === 'on');
-/** Marking a word (a digit, a level button in the popup) moves on to the next word. */
-export const moveAfterMark = signal(readStored(MOVE_AFTER_MARK_KEY) === 'on');
+/**
+ * Marking a word (a digit, a level button in the popup) moves on to the next word.
+ * On for a new reader (launch plan A5); a reader who has used the app has 'off' or 'on' stored and keeps it.
+ */
+export const moveAfterMark = signal(readStored(MOVE_AFTER_MARK_KEY) !== 'off');
 effect(() => void writeStored(STOP_AT_KNOWN_KEY, stopAtKnown.value ? 'on' : 'off'));
 effect(() => void writeStored(MOVE_AFTER_MARK_KEY, moveAfterMark.value ? 'on' : 'off'));
 
@@ -131,9 +139,69 @@ export const onPhraseSheet = (): boolean => {
   return shown !== null && !shown.saved && shown.words.length > 0 && shown.words[0]!.isConnected;
 };
 
-/** The next (1) or previous (-1) word along the text; at the chapter's edge the popup says so, and a second press goes on. */
+/**
+ * The next (1) or previous (-1) word along the text; at the chapter's edge the
+ * popup says so, and a second press goes on. Previous first walks back the
+ * steps that led here.
+ */
 export function stepWord(dir: 1 | -1): void {
+  if (dir === -1 && goBackToWordJustLeft()) return;
   step(dir, (from) => reader.wordBeside(from, dir, stopAtKnown.value));
+}
+
+/** A forward step: the stop it left and the stop it reached, each by its first word. */
+interface Step {
+  from: HTMLElement;
+  to: HTMLElement;
+}
+
+/** The forward steps that led to the stop in focus, latest last. */
+const trail: Step[] = [];
+/** Enough steps back for a long session; the oldest are let go. */
+const TRAIL_LIMIT = 500;
+
+function rememberStep(from: HTMLElement, to: HTMLElement): void {
+  trail.push({ from: firstPiece(from), to: firstPiece(to) });
+  if (trail.length > TRAIL_LIMIT) trail.shift();
+}
+
+/** The words of the stop in focus: the word whose definition is open, or the words of the phrase shown. */
+function wordsInFocus(): HTMLElement[] {
+  const word = definition.value ? focusedWord() : null;
+  if (word) return [word];
+  return onPhraseSheet() ? shownPhrase()!.words : [];
+}
+
+/**
+ * The word left by the step that reached the stop in focus, taken off the
+ * trail. None when the stop was reached another way (a tap, a new start), or
+ * the word is no longer on the page: the trail is then forgotten.
+ */
+function takeWordJustLeft(): HTMLElement | null {
+  const last = trail.at(-1);
+  if (!last || !wordsInFocus().includes(last.to) || !last.from.isConnected) {
+    trail.length = 0;
+    return null;
+  }
+  trail.pop();
+  return last.from;
+}
+
+/** Previous, along the trail: back to the word just left, whatever its level. Returns false when there is none to go back to. */
+function goBackToWordJustLeft(): boolean {
+  const word = takeWordJustLeft();
+  if (!word) return false;
+  clearWordModeNote();
+  movedBy('step');
+  open(word, isOnScreen(word));
+  return true;
+}
+
+/** Whether a word is inside its scroller's visible area. */
+function isOnScreen(span: HTMLElement): boolean {
+  const box = scrollerOf(span)?.getBoundingClientRect();
+  const rect = span.getBoundingClientRect();
+  return !box || (rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right);
 }
 
 /** The nearest word on the next (1) or previous (-1) line; in vertical text the next column is to the left. */
@@ -155,6 +223,8 @@ function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onS
   const around = definition.value ? chunkWordsAround(from) : null;
   while (found && around?.words.includes(firstPiece(found.span))) found = find(found.span);
   if (found) {
+    if (dir === 1) rememberStep(from, found.span);
+    movedBy('step');
     open(found.span, found.onScreen);
     return;
   }
@@ -176,21 +246,21 @@ async function cross(from: HTMLElement, dir: 1 | -1): Promise<void> {
     // Placeholder text, for the writer.
     showNotice(found.label ? `Moved to “${found.label}”` : `Moved to the ${dir === 1 ? 'next' : 'previous'} chapter`);
   }
-  const box = scrollerOf(found.span)?.getBoundingClientRect();
-  const rect = found.span.getBoundingClientRect();
-  const visible = !box || (rect.bottom > box.top && rect.top < box.bottom && rect.right > box.left && rect.left < box.right);
-  open(found.span, visible);
+  if (dir === 1) rememberStep(from, found.span);
+  movedBy('step');
+  open(found.span, isOnScreen(found.span));
 }
 
 /**
  * Mark the word in focus with the level at place `place` (1 for the first) of
  * the reader's levels. It stays on the word, unless `move` or the "move on
- * after marking" setting says to go on to the next word. A name or a grammar
- * word has no level: the key does nothing.
+ * after marking" setting says to go on to the next word; Unknown, which puts
+ * a word back as it was, always stays. A name or a grammar word has no level:
+ * the key does nothing.
  */
 export function markFocused(place: number, move = false): void {
   const level = levels.value[place - 1];
-  if (level) markWith(level.id, move || moveAfterMark.value);
+  if (level) markWith(level.id, (move || moveAfterMark.value) && level.id !== UNKNOWN, 'key');
 }
 
 /** Give the focused word the level given last again, and move on. */
@@ -199,15 +269,15 @@ export function repeatLastLevel(): void {
     stepWord(1);
     return;
   }
-  markWith(lastLevel, true);
+  markWith(lastLevel, true, 'key');
 }
 
-/** Set the focused word's level (also the popup's level buttons); `move`: then the next word. */
-export function markWith(level: Level, move: boolean): void {
+/** Set the focused word's level (also the popup's level buttons); `move`: then the next word; `source`: a popup button or a key (level-source.ts). */
+export function markWith(level: Level, move: boolean, source: LevelSource): void {
   const word = focusedWord();
   if (!word || !isVocabularySpan(word)) return;
   lastLevel = level;
-  const stored = reader.setLevel(word, level);
+  const stored = setLevelBy(source, word, () => reader.setLevel(word, level));
   // The step waits for the level, so that a later copy of the same word, now known, is passed over.
   if (move) void stored.then(() => stepWord(1));
 }
@@ -271,7 +341,10 @@ function reopenAfter(change: () => void, then: 'same' | 'next'): void {
     return;
   }
   const found = reader.wordBeside(span, 1, stopAtKnown.value);
-  if (found) open(found.span, found.onScreen);
+  if (found) {
+    rememberStep(span, found.span);
+    open(found.span, found.onScreen);
+  }
   else {
     // The last word of the chapter was a name: its definition stays, and the popup says there is no next word here.
     defineWord(span);

@@ -161,9 +161,11 @@ export async function fetchAheadTargetOnASlowedPhone(ctx) {
   await page.longPress(casa.x, casa.y, { ms: 1200 });
   const shown = await page.waitFor(() => window.__shown, { timeout: 20_000, message: 'the definition' });
   // The press itself takes the long-press time (gestures.ts, 500 ms) before the popup can open.
-  const hold = 500;
+  // On touch the definition opens when the finger lifts (a hold that then slides opens the level ring), so the
+  // time that is the app's own starts at the lift: the press here lasts 1,200 ms.
+  const hold = 1200;
   ctx.measure('fetch-ahead target | long press to definition shown, slowed phone, word on screen 6 s (includes the long-press hold)', Math.round(shown), 'ms');
-  ctx.measure('fetch-ahead target | the same, less the hold', Math.round(shown - hold), 'ms');
+  ctx.measure('fetch-ahead target | the same, from the finger lifting', Math.round(shown - hold), 'ms');
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  assert.ok(shown - hold < 100, `under 100 ms after the hold (was ${Math.round(shown - hold)} ms)`);
+  assert.ok(shown - hold < 100, `under 100 ms after the finger lifts (was ${Math.round(shown - hold)} ms)`);
 }

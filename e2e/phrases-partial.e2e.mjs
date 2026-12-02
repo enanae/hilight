@@ -76,7 +76,7 @@ async function select(page, words, mobile = true) {
     const last = points.at(-1);
     await page.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1 });
   }
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label')?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
   // The sheet is placed in the frame after it opens.
   await sleep(150);
 }
@@ -108,32 +108,11 @@ const drawn = (page) =>
     return out;
   });
 
-/** Save "Sin darse cuenta" as Learning from a drag over its words; with `aside`, set those words aside first. */
-async function saveTheExpression(page, { aside = [], mobile = true } = {}) {
+/** Save "Sin darse cuenta" as Learning from a drag over its words. */
+async function saveTheExpression(page, { mobile = true } = {}) {
   const words = await wordsFrom(page, 'Sin', 3);
   assert.deepEqual(words.map((w) => w.text), ['Sin', 'darse', 'cuenta']);
   await select(page, words, mobile);
-  if (aside.length > 0) {
-    // The "Set aside" links show once the menu's "Set words aside" is chosen.
-    assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-word-set-aside')), null, 'no "Set aside" before the menu');
-    await page.clickButton('More', { within: '.hl-popup' });
-    await page.clickButton('Set words aside', { within: '.hl-popup', partial: true });
-  }
-  for (const word of aside) {
-    const rect = await page.waitFor(
-      (w) => {
-        const line = [...window.__e2e.popup().querySelectorAll('.phrase-words > li')].find((li) => li.querySelector('.phrase-word-head')?.textContent.startsWith(w));
-        const button = line?.querySelector('.phrase-word-set-aside');
-        // The sheet's body scrolls: the line is brought into its view first.
-        button?.scrollIntoView({ block: 'nearest' });
-        return button ? window.__e2e.rect(button) : null;
-      },
-      { message: `the "Set aside" button of ${word}` },
-      word,
-    );
-    await page.click(rect.x, rect.y);
-    await page.waitFor((w) => [...window.__e2e.popup().querySelectorAll('.phrase-word-aside .phrase-word-head')].some((h) => h.textContent.startsWith(w)), { message: `${word} set aside` }, word);
-  }
   await choose(page, 'Learning');
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]'), { message: 'the saved phrase drawn as a chunk' });
 }
@@ -142,7 +121,7 @@ async function saveTheExpression(page, { aside = [], mobile = true } = {}) {
 async function define(page, word, nth = 0) {
   const rect = await page.wordRect(word, nth, { scroll: true });
   await page.longPress(rect.x, rect.y);
-  await page.waitFor((w) => window.__e2e.popup()?.getAttribute('aria-label') === `Definition of ${w}`, { message: `the definition of ${word}` }, word);
+  await page.waitFor((w) => window.__e2e.popupLabel() === `Definition of ${w}`, { message: `the definition of ${word}` }, word);
 }
 
 const stateLine = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-state')?.textContent ?? null);
@@ -171,12 +150,12 @@ export async function phonePartialMatchIsADottedLineAndThePopupSaysSo(ctx) {
   await define(page, 'cuenta', 2);
   assert.match(await stateLine(page), /^Like your phrase: Sin darse cuenta/);
   await page.clickButton('Sin darse cuenta', { within: '.hl-popup-state' });
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Phrase: Sin darse cuenta', { message: 'the saved phrase opened' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Sin darse cuenta', { message: 'the saved phrase opened' });
   await page.key('Escape');
 
   // Selecting those words as a phrase says the same in the sheet.
   await select(page, await wordsFrom(page, 'dio', 2, DIO));
-  assert.equal(await page.evaluate(() => window.__e2e.popup().getAttribute('aria-label')), 'Phrase: dio cuenta');
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: dio cuenta');
   assert.match(await stateLine(page), /^Like your phrase: Sin darse cuenta/);
 }
 
@@ -225,38 +204,17 @@ export async function phoneNotTheSameStopsTheSuggestionWithUndo(ctx) {
   await page.waitFor(() => window.__e2e.root()?.querySelectorAll('.hl-partial').length >= 2, { timeout: 15_000, message: 'still suggested after a reload' });
 }
 
-export async function phoneSettingAWordAsideMakesTheRestTheExpression(ctx) {
-  const page = await openChapterThree(ctx);
-  await saveTheExpression(page, { aside: ['Sin'] });
-  await page.tapOutsidePopup();
-  // The expression is "darse cuenta": it matches in full wherever dar and cuenta follow each other.
-  await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-chunk').length >= 3, { message: 'the expression drawn in full' });
-  assert.deepEqual(await drawn(page), { chunks: ['darse cuenta', 'dieron cuenta', 'dio cuenta'], partials: [] });
-
-  // Brought back, the phrase is "Sin darse cuenta" again and the others are partial matches.
-  const sin = await page.wordRect('Sin', 0, { scroll: true });
-  await page.longPress(sin.x, sin.y);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of sin', { message: 'the definition of sin (outside the chunk)' });
-  await page.key('Escape');
-  await select(page, await wordsFrom(page, 'Sin', 3));
-  // In the sheet's scrolling body: brought into its view first.
-  await page.waitFor(() => window.__e2e.button('Bring back', document.querySelector('.hl-popup'))?.scrollIntoView({ block: 'nearest' }) ?? window.__e2e.button('Bring back', document.querySelector('.hl-popup')), { message: 'Bring back' });
-  await page.clickButton('Bring back', { within: '.hl-popup' });
-  await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 2, { message: 'partial matches again' });
-  assert.deepEqual(await drawn(page), { chunks: ['Sin darse cuenta'], partials: ['dieron cuenta', 'dio cuenta'] });
-}
-
 export async function desktopEscapeInFixThisWordGoesBackToTheWord(ctx) {
   const page = await openChapterThree(ctx, DESKTOP);
   const rect = await page.wordRect('cabaña', 0, { scroll: true });
   await page.rightClick(rect.x, rect.y);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of cabaña', { message: 'the definition of cabaña' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of cabaña', { message: 'the definition of cabaña' });
   await page.clickButton('More', { within: '.hl-popup' });
   await page.clickButton('Fix this word', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('.hl-popup .word-fix'), { message: 'Fix this word open' });
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.hl-popup .word-fix'), { message: 'back to the definition' });
-  assert.equal(await page.evaluate(() => window.__e2e.popup().getAttribute('aria-label')), 'Definition of cabaña');
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Definition of cabaña');
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'a second Escape closes it' });
 }

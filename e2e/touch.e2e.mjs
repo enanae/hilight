@@ -86,6 +86,7 @@ export async function toastTextIsNeverCutAndItsActionIsQuiet(ctx) {
   // "Mark unknown words in this chapter as known" gives an Undo toast.
   await page.clickButton('Vocab', { within: '.reader-toolbar' });
   await page.waitFor(() => document.querySelector('.vocab-panel.open'), { message: 'the panel' });
+  await page.clickButton('More', { within: '.vocab-panel .vocab-header' });
   await page.clickButton('Mark unknown', { within: '.vocab-panel', partial: true });
   const toast = await page.waitFor(
     () => {

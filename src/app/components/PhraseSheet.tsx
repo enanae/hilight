@@ -15,17 +15,18 @@ import { phraseId, phraseStore, phrasesVersion, setPhraseNote, type SavedPhrase 
 import { backToPhrase, moveShownPhraseEnd, phrase as phraseSignal, phraseEndStep, piecesOf, viewPhraseWord, type Phrase, type PhraseEnd, type PhraseLimit } from '../../phrases/selection';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { normalizeWord } from '../../text/tokenizer';
-import { formArrow } from '../../text/script';
-import { KNOWN, type DictionaryEntry, type LookupResult } from '../../types';
+import { KNOWN, UNKNOWN, type DictionaryEntry, type LookupResult } from '../../types';
+import { PopupLayout } from './PopupLayout';
 import { vocabulary } from '../../vocab/vocabulary';
 import { defineWord, pressedWordSpan, reader } from '../actions';
 import { partialAround } from '../../phrases/chunks';
 import { chunksDrawn } from '../../phrases/recognise';
-import { asideAfter } from '../../phrases/aside';
 import { LikePhrase, selectionPartial } from './LikePhrase';
 import { sentenceAround } from '../sentence';
 import { language, levels } from '../state';
 import { offerUndo } from '../popup-undo';
+import { say } from '../announce';
+import { levelLabel } from '../level-source';
 import { phraseLevelChooser } from '../popup-keys';
 import type { Level } from '../../types';
 import { LevelMark, levelWord } from './LevelMark';
@@ -35,6 +36,8 @@ import { StatusChoice } from './StatusChoice';
 import { PhraseTranslation } from './PhraseTranslation';
 import { NoteShown } from './NoteField';
 import { PopupMenu, type PopupMenuItem } from './PopupMenu';
+import { POPUP_NAME_ID } from './popup-ids';
+import { levelSet, phraseSaved } from '../../sound/feedback';
 
 /** Lines shown before "N more words". */
 const SHOWN_LINES = 8;
@@ -49,15 +52,19 @@ export function limitText(limit: PhraseLimit): string {
 }
 
 /**
- * The sheet's three parts: a header (the phrase, unless it is long, with the
- * "⋯" menu), the part that scrolls (`bodyRef`: the translation first, the
- * note, then one line per word, or the controls of the two ends while they are
- * adjusted), and the part under it that stays (the state line, "Save as" while
- * the phrase is not saved, the levels and `moves`: Previous and Next).
- * `note`: the mode's step text, newest in the state line. `onNote` opens the
- * note view (DefinitionPopup.tsx), which replaces the sheet's body.
+ * The sheet, in the layout it shares with a word's popup (PopupLayout): a
+ * header (the phrase, unless it is long, with the "⋯" menu); the lead, which
+ * does not scroll (the translation, the thing the phrase was chosen for); the
+ * part that scrolls (`bodyRef`: the note, then one line per word not known
+ * yet, or the controls of the two ends while they are adjusted); and the part
+ * under it that stays (the state line, the levels and `moves`: Previous and
+ * Next). A long phrase starts the scrolling part instead of the header, with
+ * its translation under it. `note`: the mode's step text, newest in the state
+ * line. `onNote` opens the note view (DefinitionPopup.tsx), which replaces the
+ * sheet's body.
  */
 export function PhraseSheet({
+  corner,
   phrase,
   onResize,
   bodyRef,
@@ -65,6 +72,8 @@ export function PhraseSheet({
   note,
   onNote,
 }: {
+  /** The sheet's handle and close button (DefinitionPopup.tsx): placed after the phrase in the accessibility tree. */
+  corner: ComponentChildren;
   phrase: Phrase;
   onResize(): void;
   bodyRef: Ref<HTMLDivElement>;
@@ -85,25 +94,19 @@ export function PhraseSheet({
   // The words selected are a partial match of a saved phrase: said in the state line, as in a word's popup.
   chunksDrawn.value;
   const like = saved || single ? null : selectionPartial(phrase.words, partialAround);
-  // Words set aside as surroundings (aside.ts, a trial): kept with the saved phrase, or here until it is saved.
-  const aside = useAside(phrase);
-  // "Adjust the ends" and "Set words aside" (the menu), open until closed or until another phrase is shown.
+  // "Adjust the ends" (the menu, the keyboard's way; a finger drags the handles on the page), open until closed or until another phrase is shown.
   const [adjusting, setAdjusting] = useState(false);
-  const [settingAside, setSettingAside] = useState(false);
   const previous = useRef(phrase.words);
   useLayoutEffect(() => {
     const before = new Set(previous.current);
     previous.current = phrase.words;
-    if (phrase.words.some((w) => before.has(w))) return;
-    setAdjusting(false);
-    setSettingAside(false);
+    if (!phrase.words.some((w) => before.has(w))) setAdjusting(false);
   }, [phrase.words]);
-  useLayoutEffect(onResize, [adjusting, settingAside]);
+  useLayoutEffect(onResize, [adjusting]);
   const canAdjust = !saved && !single && phrase.words.length > 0;
   const noted = single ? null : phraseNote(phrase);
   const items: PopupMenuItem[] = [];
   if (canAdjust) items.push({ id: 'phrase-menu-ends', label: 'Adjust the ends', run: () => setAdjusting(true) });
-  if (aside && !adjusting) items.push({ id: 'phrase-menu-aside', label: 'Set words aside', checked: settingAside, run: () => setSettingAside(!settingAside) });
   if (noted) items.push({ id: 'phrase-menu-note', label: noted.text ? 'Edit note' : 'Add a note', run: onNote });
   const text = row?.text ?? phrase.text;
   const long = text.length > HEADER_TEXT_MAX;
@@ -116,71 +119,78 @@ export function PhraseSheet({
     ) : items.length > 0 ? (
       <PopupMenu resetKey={phrase.anchorRect} items={items} />
     ) : null;
-  return (
-    <>
-      {long ? (
-        menu && <div class="phrase-menu-corner">{menu}</div>
-      ) : (
-        <div class="hl-popup-head">
-          <div class="hl-popup-head-main">
-            <div class="hl-popup-word phrase-text" lang={lang} dir="auto">
-              {text}
-            </div>
-          </div>
-          {menu}
-        </div>
-      )}
-      <div ref={bodyRef} class="hl-popup-body">
-        {long && (
-          <div class={menu ? 'hl-popup-word phrase-text phrase-text-menu' : 'hl-popup-word phrase-text'} lang={lang} dir="auto">
-            {text}
-          </div>
-        )}
-        {row ? (
-          <>
-            {/* Saved while no translation could be made: translated now, and kept with the phrase. */}
-            {row.translation ? (
-              <p class="sentence-translation-text">{row.translation}</p>
-            ) : (
-              <PhraseTranslation key={row.text} text={row.text} noun="phrase" onResize={onResize} onTranslated={(text) => keepTranslation(row.language, row.id, text)} />
-            )}
-            {row.sentence && (
-              <p class="phrase-sentence" lang={row.language} dir="auto">
-                {row.sentence}
-              </p>
-            )}
-          </>
-        ) : (
-          <PhraseTranslation
-            key={phrase.text}
-            text={phrase.text}
-            noun={phrase.sentence ? 'sentence' : 'phrase'}
-            onResize={onResize}
-            onTranslated={(text) => {
-              translation.current = text;
-              // A phrase of the page already saved without a translation gets this one.
-              keepTranslation(lang, statusId(phrase, lang), text);
-            }}
-          />
-        )}
-        {only && <JustTheWord word={only} />}
-        {/* The note on a saved phrase, kept in its row; written and changed from the menu. */}
-        {noted?.text && <NoteShown text={noted.text} />}
-        {canAdjust && adjusting ? (
-          <PhraseEnds words={phrase.words} />
-        ) : (
-          !saved &&
-          !single && <PhraseWords key={phrase.words.map((w) => w.dataset.word).join(' ')} words={phrase.words} onResize={onResize} aside={aside} showAside={settingAside} />
-        )}
-      </div>
-      <div class="hl-popup-controls">
-        {/* First, so that the level row and Previous / Next keep their place at the bottom whether it is there or not. */}
-        <StateLine first={note} text={phrase.limit ? limitText(phrase.limit) : like ? <LikePhrase match={like} /> : null} />
-        {!single && <PhraseStatus phrase={phrase} translation={row ? { current: row.translation } : translation} aside={aside?.places ?? []} onResize={onResize} />}
-        {moves}
-      </div>
-    </>
+  const printed = (extra = '') => (
+    <div id={POPUP_NAME_ID} class={`hl-popup-word phrase-text${extra}`} lang={lang} dir="auto">
+      {text}
+    </div>
   );
+  const shownTranslation = row ? (
+    <SavedTranslation row={row} onResize={onResize} />
+  ) : (
+    <PhraseTranslation
+      key={phrase.text}
+      text={phrase.text}
+      noun={phrase.sentence ? 'sentence' : 'phrase'}
+      onResize={onResize}
+      onTranslated={(text) => {
+        translation.current = text;
+        // A phrase of the page already saved without a translation gets this one.
+        keepTranslation(lang, statusId(phrase, lang), text);
+      }}
+    />
+  );
+  return (
+    <PopupLayout
+      head={
+        long ? (
+          menu && <div class="phrase-menu-corner">{menu}</div>
+        ) : (
+          <div class="hl-popup-head">
+            <div class="hl-popup-head-main">{printed()}</div>
+            {menu}
+          </div>
+        )
+      }
+      corner={corner}
+      cornerAfterBody={long}
+      lead={long ? null : shownTranslation}
+      bodyRef={bodyRef}
+      controls={
+        <div class="hl-popup-controls">
+          {/* First, so that the level row and Previous / Next keep their place at the bottom whether it is there or not. */}
+          <StateLine first={note} text={phrase.limit ? limitText(phrase.limit) : like ? <LikePhrase match={like} /> : null} />
+          {!single && <PhraseStatus phrase={phrase} translation={row ? { current: row.translation } : translation} onResize={onResize} />}
+          {moves}
+        </div>
+      }
+    >
+      {long && (
+        <>
+          {printed(menu ? ' phrase-text-menu' : '')}
+          <div class="phrase-lead-inline">{shownTranslation}</div>
+        </>
+      )}
+      {row?.sentence && (
+        <p class="phrase-sentence" lang={row.language} dir="auto">
+          {row.sentence}
+        </p>
+      )}
+      {only && <JustTheWord word={only} />}
+      {/* The note on a saved phrase, kept in its row; written and changed from the menu. */}
+      {noted?.text && <NoteShown text={noted.text} />}
+      {canAdjust && adjusting ? (
+        <PhraseEnds words={phrase.words} />
+      ) : (
+        !saved && !single && <PhraseWords key={phrase.words.map((w) => w.dataset.word).join(' ')} words={phrase.words} onResize={onResize} />
+      )}
+    </PopupLayout>
+  );
+}
+
+/** A saved phrase's translation; one saved while none could be made is translated now, and kept with the phrase. */
+function SavedTranslation({ row, onResize }: { row: SavedPhrase; onResize(): void }) {
+  if (row.translation) return <p class="sentence-translation-text">{row.translation}</p>;
+  return <PhraseTranslation key={row.text} text={row.text} noun="phrase" onResize={onResize} onTranslated={(text) => keepTranslation(row.language, row.id, text)} />;
 }
 
 /**
@@ -210,13 +220,12 @@ function keepTranslation(lang: string, id: string, text: string): void {
 }
 
 /** The saved row for a phrase of the page: its words' saved forms, the translation, the sentence and the book. */
-function rowFor(phrase: Phrase, translation: string | null, level: SavedPhrase['level'], aside: number[]): SavedPhrase | null {
+function rowFor(phrase: Phrase, translation: string | null, level: SavedPhrase['level']): SavedPhrase | null {
   const lang = language.value;
   const words = phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean);
   if (words.length < 2) return null;
   const book = reader.book.value?.title ?? null;
   return {
-    ...(aside.length > 0 && words.length === phrase.words.length && { aside }),
     language: lang,
     id: phraseId(words),
     text: phrase.text,
@@ -226,45 +235,6 @@ function rowFor(phrase: Phrase, translation: string | null, level: SavedPhrase['
     book: book || null,
     level,
     saved: new Date().toISOString(),
-  };
-}
-
-/** The words set aside in the sheet (aside.ts): their places among the phrase's words, and a way to set one aside or bring it back. */
-interface Aside {
-  places: number[];
-  toggle(place: number): void;
-}
-
-/**
- * Words set aside, for a phrase of the page whose saved row (if any) has its
- * words: the saved row's, changed in the store; before saving, the sheet's
- * own, saved with the phrase. Null where the trial does not apply (a chunk of
- * another inflection or a variant, a saved phrase opened from the panel).
- */
-function useAside(phrase: Phrase): Aside | null {
-  const [local, setLocal] = useState<number[]>([]);
-  phrasesVersion.value;
-  if (phrase.saved || phrase.words.length < 3) return null;
-  const lang = language.value;
-  const pageId = phraseId(phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean));
-  if (phrase.savedId && phrase.savedId !== pageId && phraseStore.get(lang, phrase.savedId)) return null;
-  const stored = phraseStore.get(lang, pageId);
-  const length = phrase.words.length;
-  if (stored && stored.words.length !== length) return null;
-  const places = stored ? (stored.aside ?? []) : local;
-  return {
-    places,
-    toggle(place) {
-      const next = asideAfter(places, place, length);
-      if (!stored) {
-        setLocal(next);
-        return;
-      }
-      const row: SavedPhrase = { ...stored };
-      if (next.length > 0) row.aside = next;
-      else delete row.aside;
-      void phraseStore.put(row);
-    },
   };
 }
 
@@ -283,7 +253,7 @@ function statusId(phrase: Phrase, lang: string): string {
  * saves the phrase (its words keep their own statuses); Unknown forgets it.
  * The undo shows in the sheet's state line (popup-undo.ts), not as a toast.
  */
-function PhraseStatus({ phrase, translation, aside, onResize }: { phrase: Phrase; translation: { current: string | null }; aside: number[]; onResize(): void }) {
+function PhraseStatus({ phrase, translation, onResize }: { phrase: Phrase; translation: { current: string | null }; onResize(): void }) {
   phrasesVersion.value;
   const lang = language.value;
   const [ready, setReady] = useState(false);
@@ -301,32 +271,30 @@ function PhraseStatus({ phrase, translation, aside, onResize }: { phrase: Phrase
     const before = phraseStore.get(lang, id) ?? null;
     if (level === 0) {
       const removed = await phraseStore.remove(lang, id);
-      if (removed) offerUndo('Phrase forgotten', () => phraseStore.put(removed), { lineOnly: true });
+      if (removed) {
+        say(`${removed.text}: ${levelLabel(0)}`);
+        offerUndo('Phrase forgotten', () => phraseStore.put(removed), { lineOnly: true, quiet: true });
+      }
       return;
     }
     if (before?.level === level) return;
-    const row = before ? { ...before, level: level as SavedPhrase['level'] } : rowFor(phrase, translation.current, level as SavedPhrase['level'], aside);
+    const row = before ? { ...before, level: level as SavedPhrase['level'] } : rowFor(phrase, translation.current, level as SavedPhrase['level']);
     if (!row) return;
     await phraseStore.put(row);
+    if (before) levelSet(level);
+    else phraseSaved();
     // The level's name as the reader wrote it, as on its button.
     const name = levels.value.find((l) => l.id === displayLevel(levels.value, level))?.name ?? levelWord(levels.value, level);
-    offerUndo(`Phrase saved as ${name}`, () => (before ? phraseStore.put(before) : phraseStore.remove(lang, id)), { lineOnly: true });
+    // Said by the page's live region, as a word's level is ("el gato: Learning"); the state line's offer is not said again.
+    say(`${row.text}: ${name}`);
+    offerUndo(`Phrase saved as ${name}`, () => (before ? phraseStore.put(before) : phraseStore.remove(lang, id)), { lineOnly: true, quiet: true });
   }
 
   // The number keys choose a level here as in a word's popup (popup-keys.ts).
   phraseLevelChooser.current = (level) => void choose(level);
 
-  // Not saved yet: a level other than Unknown saves it at that level, which the caption says.
-  return (
-    <>
-      {!current && (
-        <div class="phrase-save-caption" id="phrase-save-caption">
-          Save as
-        </div>
-      )}
-      <StatusChoice class="hl-popup-status" label="Phrase status" current={current?.level ?? 0} keys onChoose={(level) => void choose(level)} />
-    </>
-  );
+  // Not saved yet: a level other than Unknown saves it at that level.
+  return <StatusChoice class="hl-popup-status" label="Phrase status" current={current?.level ?? UNKNOWN} keys onChoose={(level) => void choose(level)} />;
 }
 
 /**
@@ -393,76 +361,81 @@ export function PhraseBack() {
 /** One word's line: the entry once looked up, or the analyser's gloss; null while waiting. */
 type Line = { entry: DictionaryEntry | null; gloss?: string; missing?: boolean };
 
-function PhraseWords({ words, onResize, aside, showAside }: { words: HTMLElement[]; onResize(): void; aside: Aside | null; showAside: boolean }) {
-  // Names and grammar words (Japanese particles) have no line; they are in the phrase above.
-  const shown = words.filter(isVocabularySpan);
+/** Whether the reader knows a word of the page already: its line is left out, and counted. */
+function isKnown(span: HTMLElement): boolean {
+  return vocabulary.level(language.value, span.dataset.word ?? '') === KNOWN;
+}
+
+/**
+ * One line per word of the phrase that the reader does not know yet, each
+ * opening that word's definition, and how many known words are left out.
+ * Names and grammar words (Japanese particles) have no line and are not
+ * counted; they are in the phrase above.
+ */
+function PhraseWords({ words, onResize }: { words: HTMLElement[]; onResize(): void }) {
+  const vocabularyWords = words.filter(isVocabularySpan);
   const [all, setAll] = useState(false);
   const [lines, setLines] = useState<Map<HTMLElement, Line>>(() => new Map());
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
-  useLayoutEffect(onResize, [all, lines]);
-
-  useEffect(() => {
-    const lang = language.value;
-    const controller = new AbortController();
-    const set = (span: HTMLElement, line: Line) => {
-      if (!controller.signal.aborted) setLines((old) => new Map(old).set(span, line));
-    };
-    for (const span of shown) {
-      const gloss = piecesOf([span]).find((piece) => piece.dataset.gloss)?.dataset.gloss;
-      const key = lookupKey(span);
-      // The analyser's gloss (Chinese, Japanese) and an entry this session has read show at once.
-      const known = peekDefinition(lang, key);
-      if (gloss || known) {
-        set(span, { entry: known, ...(gloss && { gloss }) });
-        continue;
-      }
-      // A word marked known is not looked up: its line shows the word alone.
-      if (vocabulary.level(lang, span.dataset.word ?? '') === KNOWN) continue;
-      void lineLookups(async () => {
-        if (controller.signal.aborted) return;
-        const result: LookupResult = await lookupWord(lang, key, { signal: controller.signal });
-        set(span, result.ok ? { entry: result.entry } : { entry: null, missing: result.reason === 'not-found' });
-      });
-    }
-    return () => controller.abort();
-  }, []);
+  const shown = vocabularyWords.filter((span) => !isKnown(span));
+  const known = vocabularyWords.length - shown.length;
+  useLayoutEffect(onResize, [all, lines, known]);
+  useEffect(() => lookUpLines(shown, (span, line) => setLines((old) => new Map(old).set(span, line))), []);
 
   const visible = all ? shown : shown.slice(0, SHOWN_LINES);
   const hidden = shown.length - visible.length;
   return (
-    <>
-      <ul class="phrase-words">
-        {visible.map((span, i) => {
-          const place = words.indexOf(span);
-          const isAside = aside?.places.includes(place) === true;
-          // Setting this word aside would leave fewer than two words.
-          const locked = !isAside && aside !== null && words.length - aside.places.length <= 2;
-          return (
-            <li key={i} class={isAside ? 'phrase-word-aside' : undefined}>
+    <div class="phrase-words-part">
+      {visible.length > 0 && (
+        <ul class="phrase-words">
+          {visible.map((span, i) => (
+            <li key={i}>
               <WordLine span={span} line={lines.get(span) ?? null} />
-              {aside && (showAside || isAside) && (
-                <button
-                  type="button"
-                  class="popup-link phrase-word-set-aside"
-                  aria-pressed={isAside}
-                  disabled={locked}
-                  onClick={() => aside.toggle(place)}
-                >
-                  {isAside ? 'Bring back' : 'Set aside'}
-                </button>
-              )}
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+      )}
       {hidden > 0 && (
         <button type="button" class="popup-link" onClick={() => setAll(true)}>
           {hidden} more {hidden === 1 ? 'word' : 'words'}
         </button>
       )}
-    </>
+      {known > 0 && (
+        <p class="phrase-words-known">
+          {known} known {known === 1 ? 'word' : 'words'} not listed
+        </p>
+      )}
+    </div>
   );
+}
+
+/**
+ * Look up the words' first meanings, two at a time, and hand each line over
+ * as it comes. The analyser's gloss (Chinese, Japanese) and an entry this
+ * session has read come at once. Returns a function that stops the lookups.
+ */
+function lookUpLines(spans: HTMLElement[], set: (span: HTMLElement, line: Line) => void): () => void {
+  const lang = language.value;
+  const controller = new AbortController();
+  const give = (span: HTMLElement, line: Line) => {
+    if (!controller.signal.aborted) set(span, line);
+  };
+  for (const span of spans) {
+    const gloss = piecesOf([span]).find((piece) => piece.dataset.gloss)?.dataset.gloss;
+    const key = lookupKey(span);
+    const read = peekDefinition(lang, key);
+    if (gloss || read) {
+      give(span, { entry: read, ...(gloss && { gloss }) });
+      continue;
+    }
+    void lineLookups(async () => {
+      if (controller.signal.aborted) return;
+      const result: LookupResult = await lookupWord(lang, key, { signal: controller.signal });
+      give(span, result.ok ? { entry: result.entry } : { entry: null, missing: result.reason === 'not-found' });
+    });
+  }
+  return () => controller.abort();
 }
 
 /** What the dictionary is asked for: the analyser's lookup form where it gives one, else the saved word. */
@@ -480,34 +453,41 @@ function firstMeaning(entry: DictionaryEntry): string | null {
   );
 }
 
+/** A word as printed on the page, from all its pieces. */
+function printedOf(span: HTMLElement): string {
+  return piecesOf([span]).map((piece) => piece.textContent ?? '').join('');
+}
+
+/** What a word's line says after the word: its first meaning, why there is none, or a placeholder while it is looked up. */
+function lineMeaning(line: Line | null): ComponentChildren {
+  const meaning = line?.gloss?.split('\n')[0]?.split('\t').at(-1) ?? (line?.entry ? firstMeaning(line.entry) : null);
+  if (meaning) return meaning;
+  if (line === null) return <span class="hl-ph-line" aria-hidden="true" />;
+  return line.missing ? 'No definition found' : 'Could not look this word up';
+}
+
+/** A word's line, on one line: the word as printed, then its dictionary form where that differs and its first meaning, cut at the edge. */
 function WordLine({ span, line }: { span: HTMLElement; line: Line | null }) {
   const lang = language.value;
   const word = span.dataset.word ?? '';
-  const printed = piecesOf([span]).map((piece) => piece.textContent ?? '').join('');
-  const level = vocabulary.level(lang, word);
+  const printed = printedOf(span);
   // The dictionary form: the analyser's saved form (Japanese 食べる for 食べた), else the entry's lemma.
   const lemma = normalizeWord(printed, lang) !== word ? word : (line?.entry?.lemma ?? null);
   const showLemma = lemma !== null && lemma.toLowerCase() !== printed.toLowerCase();
-  const meaning = line?.gloss?.split('\n')[0]?.split('\t').at(-1) ?? (line?.entry ? firstMeaning(line.entry) : null);
-  const waiting = line === null && level !== KNOWN;
   return (
     <button type="button" class="phrase-word" onClick={() => viewPhraseWord(span, defineWord)}>
-      {/* Aligned and run by the word's language; the arrow points from the printed form to the dictionary form, the way the line reads. */}
       <span class="phrase-word-head" lang={lang} dir="auto">
-        <LevelMark level={level}>{printed}</LevelMark>
-        {showLemma && <span class="hl-popup-lemma"> {formArrow(lang)} {lemma}</span>}
+        <LevelMark level={vocabulary.level(lang, word)}>{printed}</LevelMark>
       </span>
-      {meaning ? (
-        <span class="phrase-word-meaning">{meaning}</span>
-      ) : waiting ? (
-        <span class="phrase-word-meaning hl-placeholder" aria-hidden="true">
-          <span class="hl-ph-line" style={{ width: '70%' }} />
-        </span>
-      ) : line?.missing ? (
-        <span class="phrase-word-meaning">No definition found</span>
-      ) : line && !line.entry ? (
-        <span class="phrase-word-meaning">Could not look this word up</span>
-      ) : null}
+      {/* "vivir: to live": the dictionary form, where it is not the word as printed, then the meaning. */}
+      <span class={line === null ? 'phrase-word-meaning hl-placeholder' : 'phrase-word-meaning'}>
+        {showLemma && (
+          <span class="phrase-word-lemma" lang={lang} dir="auto">
+            {lemma}:{' '}
+          </span>
+        )}
+        {lineMeaning(line)}
+      </span>
     </button>
   );
 }

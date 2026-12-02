@@ -11,7 +11,7 @@
  *   --mark-line         the line's colour
  *   --mark-line-image   the line as a background layer, for Chinese, Japanese and vertical text; none without one
  *   --mark-tint-image   the tint as a background layer; none without one
- *   --mark-edge-image   with more contrast, a line along the tint's lower edge; none without a tint
+ *   --mark-edge-image   a line along the tint's lower edge, drawn --mark-edge-width tall (0 unless the marks are strong); none without a tint
  *   --mark-text         the word's text colour with the "coloured text" style; initial (the text colour) otherwise
  *   --mark-forced-*     forced colours: a text decoration whose style, colour and width depend on the level's place in the order
  */

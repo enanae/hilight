@@ -16,6 +16,12 @@ import { phraseStore } from '../src/phrases/store';
 import type { Book, LookupResult } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
 
+/** The session's summary as a screen reader hears it with Close, which takes focus at the end (aria-describedby). */
+function sessionSummary(): string | null {
+  const close = screen.getAllByRole('button', { name: 'Close' }).find((b) => b.hasAttribute('aria-describedby'));
+  return close ? (document.getElementById(close.getAttribute('aria-describedby')!)?.textContent ?? null) : null;
+}
+
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn(async () => new Map()) }));
 
 vi.mock('../src/app/actions', async () => {
@@ -157,7 +163,7 @@ describe('practice', () => {
     await screen.findByText(/meaning of casa/);
     await act(() => void fireEvent.click(screen.getByRole('button', { name: /Knew it/ })));
     expect(records('es')).toEqual({ casa: { box: 1, due: NOW + DAY_MS } });
-    expect(screen.getByRole('status').textContent).toBe('Session done. 1 word, 1 known, 0 missed.');
+    expect(sessionSummary()).toBe('Session done. 1 word, 1 known, 0 missed.');
   });
 
   it('brings a missed card back later in the session, and first in the next session', async () => {
@@ -173,7 +179,7 @@ describe('practice', () => {
       await answerWithKeys(word === 'a2' && !order.slice(0, -1).includes('a2') ? '1' : '2');
     }
     expect(order).toEqual(['a1', 'a2', 'a3', 'a4', 'a5', 'a2', 'a6']);
-    expect(screen.getByRole('status').textContent).toBe('Session done. 6 words, 5 known, 1 missed.');
+    expect(sessionSummary()).toBe('Session done. 6 words, 5 known, 1 missed.');
     // The repeat did not count: a2 stays missed, in the first box.
     expect(records('es').a2).toEqual({ box: 0, due: NOW, missed: true });
 
@@ -218,7 +224,7 @@ describe('practice', () => {
       await answerWithKeys('1');
       await answerWithKeys('2');
       await answerWithKeys('2');
-      expect(screen.getByRole('status').textContent).toMatch(/^Session done\. 2 words, 1 known, 1 missed\./);
+      expect(sessionSummary()).toMatch(/^Session done\. 2 words, 1 known, 1 missed\./);
       const kept = records('es');
       expect(Object.keys(kept).sort()).toEqual(['casa', 'hablar']);
       await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Practise again' })));
@@ -245,7 +251,7 @@ describe('practice', () => {
     await open();
     await startSession();
     for (let i = 0; i < 20; i++) await answerWithKeys('2');
-    expect(screen.getByRole('status').textContent).toBe('Session done. 20 words, 20 known, 0 missed.');
+    expect(sessionSummary()).toBe('Session done. 20 words, 20 known, 0 missed.');
     expect(Object.keys(records('es'))).toHaveLength(20);
   });
 

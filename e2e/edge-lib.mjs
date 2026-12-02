@@ -55,7 +55,7 @@ export function snap(page) {
       menu: document.querySelector('#overflow-menu.open') !== null,
       dialog: dialog ? (dialog.querySelector('h2')?.textContent ?? '?') : null,
       popup: h.popup() !== null,
-      popupLabel: h.popup()?.getAttribute('aria-label') ?? null,
+      popupLabel: h.popupLabel() ?? null,
       pressed: pressed ? words.indexOf(pressed) : -1,
       pressedText: pressed?.textContent ?? null,
       focusMode: document.querySelector('.app.focus-mode') !== null,

@@ -1,49 +1,51 @@
 /**
- * The ring of levels while a finger holds it open (hold a word, then slide:
+ * The menu of levels while a finger holds it open (hold a word, then slide:
  * gestures.ts; drawn by components/LevelRing.tsx; geometry in
- * levels/ring.ts), and the reader's setting that turns the tap's level
- * change off for readers who choose levels with the ring and the popup only.
+ * levels/strip.ts), and the reader's setting that turns the tap's level
+ * change off for readers who choose levels with the menu and the popup only.
+ * It was a ring, and keeps that name in the code: a strip of levels above the
+ * word, like the phone's own edit menu.
  */
 import { effect, signal } from '@preact/signals';
-import { placeRing, sectorAt, type RingBox } from '../levels/ring';
+import { cellAt, layoutStrip, type StripBox, type StripLayout, type StripOrientation } from '../levels/strip';
 import { readStored, writeStored } from '../storage';
 
 export interface OpenRing {
-  /** Where the finger came down. */
-  start: { x: number; y: number };
-  /** The ring's centre on screen: the start, unless that put the ring past an edge of the reading area (placeRing). */
-  centre: { x: number; y: number };
+  /** Where the strip is and how its cells lie. */
+  layout: StripLayout;
   /** The word's level now, as a stored id. */
   current: number;
-  /** The sector under the finger (an index into the levels), or null in the hole or outside the ring. */
+  /** The cell under the finger (an index into the levels), or null outside the strip's zone. */
   hover: number | null;
-  /** How many sectors: the number of levels when it opened. */
+  /** How many cells: the number of levels when it opened. */
   count: number;
 }
 
-/** The ring on screen, or null. */
+/** The menu on screen, or null. */
 export const levelRing = signal<OpenRing | null>(null);
 
-/** Open the ring for a finger that came down at (x, y), inside `area` (the reading area between the bars). */
-export function showRing(x: number, y: number, area: RingBox, current: number, count: number): void {
-  const centre = placeRing(x, y, area);
-  levelRing.value = { start: { x, y }, centre: { x: centre.x, y: centre.y }, current, hover: null, count };
+/**
+ * Open the menu for a finger on `word` (its box on screen), inside `area` (the reading area between the bars): a row
+ * above the word, or a column right of it in vertical text.
+ */
+export function showRing(word: StripBox, area: StripBox, current: number, count: number, orientation: StripOrientation): void {
+  levelRing.value = { layout: layoutStrip(count, word, area, orientation), current, hover: null, count };
 }
 
-/** The finger moved to (x, y): the sector under it is the one shown as chosen. */
+/** The finger moved to (x, y): the cell under it is the one shown as chosen. */
 export function hoverRing(x: number, y: number): void {
   const ring = levelRing.value;
   if (!ring) return;
-  const hover = sectorAt(x - ring.centre.x, y - ring.centre.y, ring.count);
+  const hover = cellAt(ring.layout, ring.count, x, y);
   if (hover !== ring.hover) levelRing.value = { ...ring, hover };
 }
 
-/** Close the ring; returns the sector under (x, y), or null when nothing is chosen (lifted in the hole, outside, or cancelled). */
+/** Close the menu; returns the cell under (x, y), or null when nothing is chosen (lifted outside its zone, or cancelled). */
 export function closeRing(at: { x: number; y: number } | null): number | null {
   const ring = levelRing.value;
   levelRing.value = null;
   if (!ring || !at) return null;
-  return sectorAt(at.x - ring.centre.x, at.y - ring.centre.y, ring.count);
+  return cellAt(ring.layout, ring.count, at.x, at.y);
 }
 
 /** Where the reader's choice "a tap changes the word's level" is kept: 'off' when turned off. */

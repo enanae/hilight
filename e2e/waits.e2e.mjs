@@ -641,7 +641,11 @@ const OPEN_FIRST = {
   },
   practice: {
     title: '6e first open of Practice (from the start screen)',
-    start: async () => ({ name: 'Practice', within: '#upload-area' }),
+    // The link is at the foot of the start screen, below the first screen.
+    start: async (page) => {
+      await page.evaluate(() => document.querySelector('.start-links').scrollIntoView({ block: 'center' }));
+      return { name: 'Practice', within: '.start-links' };
+    },
     frame: fn(() => document.querySelector('dialog[open]') !== null),
     done: fn(() => (document.querySelector('dialog[open]')?.textContent.trim().length ?? 0) > 30),
     tracked: [{ name: 'dialog', get: fn(() => document.querySelector('dialog[open]')) }],

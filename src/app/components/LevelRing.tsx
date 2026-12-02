@@ -1,17 +1,25 @@
 import { displayLevel } from '../../levels/config';
-import { labelPoint, RING_INNER_PX, RING_OUTER_PX, sectorPath } from '../../levels/ring';
+import { cellPlace, type StripLayout } from '../../levels/strip';
 import { levelRing } from '../level-ring';
 import { levels } from '../state';
 import { LevelMark } from './LevelMark';
 
+/** The grid the cells lie on: six columns, so that a row of one, two or three cells each spans a whole share (style.css). */
+const GRID_COLUMNS = 6;
+
 /**
- * The ring of levels around a finger (level-ring.ts): one sector per level,
- * each with the level's name in the mark its words wear in the book; the
- * word's current level has a darker fill and heavier text (as in the popup's
- * status control), the sector under the finger the accent's tint and edge.
- * A dot marks where the finger came down. It takes no input of its own (the
- * finger's events go to the text, gestures.ts) and is hidden from screen
- * readers: the popup's buttons set the same levels.
+ * The menu of levels beside a held word (level-ring.ts): one bar of cells,
+ * like the phone's own edit menu, above the word (right of it in vertical
+ * text), with a small point toward the word. The cells lie as the level row
+ * in the word's sheet lays its options (levels/strip.ts), so none is empty. It is drawn as the app's other
+ * floating panels are: the panel's colour, one hairline round it and between
+ * the cells, and the shadow. The cell under the finger is filled with the
+ * main button's ink; the word's current level has the pressed shade of the
+ * level row in the word's sheet (StatusChoice). Each name wears the mark its
+ * words wear in the book, except on the ink. It takes no input of its own
+ * (the finger's events go to the text, gestures.ts) and is hidden from
+ * screen readers: the popup's buttons set the same levels. In forced colours
+ * (style.css) the edges are the system's.
  */
 export function LevelRing() {
   const ring = levelRing.value;
@@ -19,36 +27,31 @@ export function LevelRing() {
   const config = levels.value;
   const count = Math.min(ring.count, config.length);
   const current = displayLevel(config, ring.current);
-  const size = 2 * RING_OUTER_PX;
-  // The chord of a sector halfway across the band, less some room, is as wide as a label can be.
-  const radius = Math.hypot(labelPoint(0, count).x, labelPoint(0, count).y);
-  const labelWidth = Math.min(104, Math.floor(2 * radius * Math.sin(Math.PI / Math.max(count, 2))));
-  const dot = { x: ring.start.x - ring.centre.x, y: ring.start.y - ring.centre.y };
+  const { layout } = ring;
+  const { box } = layout;
   return (
-    <div class={count >= 5 ? 'level-ring level-ring-many' : 'level-ring'} aria-hidden="true" style={{ left: `${ring.centre.x - RING_OUTER_PX}px`, top: `${ring.centre.y - RING_OUTER_PX}px`, width: `${size}px`, height: `${size}px` }}>
-      <svg width={size} height={size} viewBox={`${-RING_OUTER_PX} ${-RING_OUTER_PX} ${size} ${size}`}>
-        {config.slice(0, count).map((level, i) => (
-          <path
-            key={level.id}
-            class={['level-ring-sector', level.id === current ? 'current' : '', ring.hover === i ? 'hover' : ''].filter(Boolean).join(' ')}
-            d={sectorPath(i, count)}
-          />
-        ))}
-        <circle class="level-ring-hole" r={RING_INNER_PX} />
-        <circle class="level-ring-start" cx={dot.x} cy={dot.y} r={4} />
-      </svg>
-      {config.slice(0, count).map((level, i) => {
-        const at = labelPoint(i, count);
-        return (
-          <span
-            key={level.id}
-            class={['level-ring-label', level.id === current ? 'current' : '', ring.hover === i ? 'hover' : ''].filter(Boolean).join(' ')}
-            style={{ left: `${RING_OUTER_PX + at.x}px`, top: `${RING_OUTER_PX + at.y}px`, maxWidth: `${labelWidth}px` }}
-          >
-            <LevelMark level={level.id}>{level.name}</LevelMark>
-          </span>
-        );
-      })}
+    <div
+      class={`level-ring level-ring-${layout.placement}`}
+      aria-hidden="true"
+      style={{ left: `${box.left}px`, top: `${box.top}px`, width: `${box.right - box.left}px`, height: `${box.bottom - box.top}px` }}
+    >
+      <span class="level-ring-pointer" style={pointerStyle(layout)} />
+      <div class="level-ring-cells">
+        {config.slice(0, count).map((level, i) => {
+          const chosen = ring.hover === i;
+          const classes = ['level-ring-label', level.id === current ? 'current' : '', chosen ? 'hover' : ''].filter(Boolean).join(' ');
+          return (
+            <span key={level.id} class={classes} style={{ gridColumn: `span ${GRID_COLUMNS / cellPlace(layout.rows, i).cells}` }}>
+              <span class="level-ring-name">{chosen ? level.name : <LevelMark level={level.id}>{level.name}</LevelMark>}</span>
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
+}
+
+/** The small point toward the word, where it meets the bar's edge, from the bar's top left. */
+function pointerStyle({ box, pointer }: StripLayout): Record<string, string> {
+  return { left: `${pointer.x - box.left}px`, top: `${pointer.y - box.top}px` };
 }

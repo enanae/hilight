@@ -1,0 +1,24 @@
+# Starter books
+
+One public-domain book per language, offered on the start screen: the easiest children's book, fairy tales or folk tales Project Gutenberg has in the language, else a short classic. Each file is Project Gutenberg's own EPUB, unchanged, with Project Gutenberg's licence inside. Every author, and every translator, died before 1955.
+
+The French reader's file is labelled English (its preface is in English); the app opens every starter book in the language listed in `src/app/starter-books.ts`.
+
+| File | Title | Author (died) | Gutenberg |
+|---|---|---|---|
+| en.epub | A Collection of Beatrix Potter Stories | Beatrix Potter (1943) | [582](https://www.gutenberg.org/ebooks/582.epub3.images) |
+| es.epub | Ratón Pérez: cuento infantil | Luis Coloma (1915) | [36558](https://www.gutenberg.org/ebooks/36558.epub3.images) |
+| fr.epub | Contes et légendes. 1re Partie | H. A. Guerber (1929) | [18873](https://www.gutenberg.org/ebooks/18873.epub3.images) |
+| de.epub | Märchen und Erzählungen für Anfänger. Erster Teil | H. A. Guerber (1929) | [35794](https://www.gutenberg.org/ebooks/35794.epub3.images) |
+| it.epub | Lezioni e Racconti per i bambini | Ida Baccini (1911) | [17805](https://www.gutenberg.org/ebooks/17805.epub.noimages) |
+| pt.epub | Contos para a infância | Guerra Junqueiro (selector) (1923) | [16429](https://www.gutenberg.org/ebooks/16429.epub3.images) |
+| ja.epub | 羅生門 | 芥川龍之介 (1927) | [1982](https://www.gutenberg.org/ebooks/1982.epub3.images) |
+| zh.epub | 吶喊 | 魯迅 (1936) | [27166](https://www.gutenberg.org/ebooks/27166.epub3.images) |
+| nl.epub | Dubbele Twee: Leesboek voor het vierde leerjaar | Jacob van der Klei (1951) | [29144](https://www.gutenberg.org/ebooks/29144.epub3.images) |
+| sv.epub | Helena Nybloms Sagor | Helena Nyblom (1926) | [53173](https://www.gutenberg.org/ebooks/53173.epub3.images) |
+| nb.epub | Sult | Knut Hamsun (1952) | [30027](https://www.gutenberg.org/ebooks/30027.epub3.images) |
+| da.epub | Fra Mindebo: Jyske Folkeæventyr | Evald Tang Kristensen (1929) | [46278](https://www.gutenberg.org/ebooks/46278.epub3.images) |
+| fi.epub | Satukirja lapsille | Peter Christen Asbjørnsen and Jørgen Moe (1885), translated by D. K. Wyyryläinen (1917) | [74758](https://www.gutenberg.org/ebooks/74758.epub3.images) |
+| pl.epub | Sklepy cynamonowe | Bruno Schulz (1942) | [8119](https://www.gutenberg.org/ebooks/8119.epub3.images) |
+
+Japanese, Chinese, Norwegian and Polish keep a short classic: Gutenberg has no easier book in them whose rights are clear. No starter book yet for Russian, Korean, Arabic, Hindi, Thai, Vietnamese or Turkish. Those readers get the link to Project Gutenberg's list and their own file.

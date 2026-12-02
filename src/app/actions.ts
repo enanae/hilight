@@ -13,7 +13,9 @@ import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
 import type { Book } from '../types';
-import { clearBook, loadBook, saveBook, saveBookPosition } from '../vocab/db';
+import { clearBook, loadBook, removeShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
+import { reportStorageProblem } from '../storage';
+import { refreshShelf } from './shelf';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from '../practice/store';
 import { offerAnalyser } from './analysers';
@@ -25,6 +27,9 @@ import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './opening';
 import { closeLightSurfaces } from './light-surfaces';
 import { closeRing, hoverRing, showRing, tapChangesLevel } from './level-ring';
+import { levelSetBy, movedBy, setLevelBy } from './level-source';
+import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
+import { holdTook } from '../sound/feedback';
 import {
   appLanguage,
   bookKey,
@@ -35,6 +40,7 @@ import {
   language,
   languageName,
   levels,
+  markLearningAsked,
   modal,
   panel,
   referenceOpen,
@@ -60,7 +66,7 @@ export const reader = createReader({
   // A long press on a word of a saved phrase on the page offers the phrase first (its sheet has the word on its own).
   onDefine: (span) => {
     heldForMeaning();
-    if (!openChunk(span)) defineWord(span);
+    showMeaning(span);
   },
   chunks: createChunkSource(phraseStore, forms),
   // A drag across words tints them as it goes and opens the phrase's sheet when it ends (src/phrases/).
@@ -72,21 +78,46 @@ export const reader = createReader({
   onExtend: (span) => extendSelection(span),
   verticalText: computed(() => verticalText.value === 'book'),
   // In the word-by-word mode (a definition or a phrase's sheet open), a tap on a word moves the mode there.
-  onTapWord: (span) => {
+  // A finger tap just beside a word opens it where a tap only shows the meaning; elsewhere it would change a word not touched.
+  onTapNear: (span) => {
+    if (!tapGivesMeaning(gestureScheme.value)) return false;
+    if (closeLightSurfaces()) return true;
+    closePhrase();
+    showMeaning(span);
+    return true;
+  },
+  onTapWord: (span, finger) => {
     // A tap on the page while the More menu or the Text sheet is open only closes it.
     if (closeLightSurfaces()) return true;
-    if (!definition.value && !shownPhrase()) return !tapChangesLevel.value;
+    // A finger's tap gives the meaning in the schemes that say so (the hold menu, the default); a click keeps changing the level.
+    if (finger && tapGivesMeaning(gestureScheme.value)) {
+      closePhrase();
+      showMeaning(span);
+      return true;
+    }
+    if (!definition.value && !shownPhrase()) {
+      // The reader then moves the word one level along (reader.ts, cycle).
+      if (tapChangesLevel.value) levelSetBy('tap', span);
+      return !tapChangesLevel.value;
+    }
+    movedBy('tap');
     closePhrase();
     defineWord(span);
     return true;
   },
-  // The ring of levels (hold a word, then slide; level-ring.ts): it opens around the finger, inside the reading area.
-  onRingStart: (span, x, y) => {
+  // The menu of levels (level-ring.ts): a strip beside the held word, inside the reading area.
+  onRingStart: (span) => {
     const area = scrollerOf(span)?.getBoundingClientRect();
     const view = { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
     const box = area ? { left: Math.max(area.left, view.left), top: Math.max(area.top, view.top), right: Math.min(area.right, view.right), bottom: Math.min(area.bottom, view.bottom) } : view;
     ringWord = span;
-    showRing(x, y, box, Number(span.dataset.level) || 0, levels.value.length);
+    // The word's own box (all its pieces), beside which the strip stands.
+    const pieces = wordPieces(span).map((piece) => piece.getBoundingClientRect());
+    const word = { left: Math.min(...pieces.map((r) => r.left)), top: Math.min(...pieces.map((r) => r.top)), right: Math.max(...pieces.map((r) => r.right)), bottom: Math.max(...pieces.map((r) => r.bottom)) };
+    // On the side away from the thumb: above the word, or right of it in vertical text (whose lines run down).
+    const orientation = getComputedStyle(span).writingMode?.startsWith('vertical') ? 'vertical' : 'horizontal';
+    showRing(word, box, Number(span.dataset.level) || 0, levels.value.length, orientation);
+    holdTook();
     return true;
   },
   onRingMove: (x, y) => hoverRing(x, y),
@@ -97,12 +128,18 @@ export const reader = createReader({
     const chosen = closeRing(at);
     const level = chosen === null ? undefined : levels.value[chosen]?.id;
     if (!span || level === undefined || !span.dataset.word) return;
-    void reader.setLevel(span, level);
+    void setLevelBy('ring', span, () => reader.setLevel(span, level));
   },
+  gestureScheme: () => gestureScheme.value,
   inFocus: () => pressedWordSpan(),
   textLengths: textLengthStore,
   levels,
 });
+
+/** A word's meaning: the sheet of a saved phrase it is part of, else the word's own definition. */
+function showMeaning(span: HTMLElement): void {
+  if (!openChunk(span)) defineWord(span);
+}
 
 /** The word the ring of levels is open for. */
 let ringWord: HTMLElement | null = null;
@@ -188,8 +225,12 @@ export function openBookFiles(files: ArrayLike<File>): void {
   if (files.length > 1) showNotice(ONE_BOOK_AT_A_TIME);
 }
 
-/** Open a file the user chose or dropped. */
-export async function openBookFile(file: File): Promise<void> {
+/**
+ * Open a file the user chose or dropped. `language`, when given, is the
+ * book's language as the app knows it (a starter book's), taken over the
+ * book's own label unless the reader chose another for this book before.
+ */
+export async function openBookFile(file: File, language?: string): Promise<void> {
   fileOpens++;
   if (!file.name.toLowerCase().endsWith('.epub')) {
     showError('That file is not an epub book. Please choose a file ending in .epub.');
@@ -212,6 +253,7 @@ export async function openBookFile(file: File): Promise<void> {
   saveReadingPosition();
   let at: { sectionIndex: number; scrollFraction: number } | undefined;
   try {
+    if (language) rememberLanguageOnce(book, language);
     await switchLanguage(await bookLanguage(book));
     // A book read before opens where it was left.
     const key = bookKey(book);
@@ -221,8 +263,43 @@ export async function openBookFile(file: File): Promise<void> {
   } finally {
     opening.value = null;
   }
-  // Kept so that a reload can resume the book; failing to keep it is harmless.
-  saveBook({ file, name: file.name, sectionIndex: at?.sectionIndex ?? 0, scrollFraction: at?.scrollFraction ?? 0 }).catch(() => {});
+  keepOnShelf(book, file, file.name, at);
+}
+
+/**
+ * Put the book shown first on the shelf, so that a reload resumes it and the
+ * start screen lists it. Failing to keep it is harmless, except that the
+ * reader is told when there was no room for it.
+ */
+function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: number; scrollFraction: number }): void {
+  const place = at ?? { sectionIndex: 0, scrollFraction: 0 };
+  saveBook({ id: bookKey(book) ?? name, name, title: book.title || name, author: book.author, language: language.value, ...place, file }).then(
+    refreshShelf,
+    (error: unknown) => {
+      if (error instanceof DOMException && error.name === 'QuotaExceededError') reportStorageProblem('book-not-kept');
+    },
+  );
+}
+
+/** Placeholder text, for the writer: a book on the start screen whose stored copy is gone. */
+export const SHELF_BOOK_GONE = 'This book is no longer stored in the browser. Open its file again to keep reading.';
+
+/** Open a book from the shelf (the start screen's recent books), where it was left. */
+export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Promise<void> {
+  const file = await shelfBookFile(entry.id).catch(() => null);
+  if (!file) {
+    showError(SHELF_BOOK_GONE);
+    await removeShelfBook(entry.id).catch(() => {});
+    refreshShelf();
+    return;
+  }
+  await openBookFile(new File([file], entry.name, { type: file.type }));
+}
+
+/** Take a book off the shelf; its words and its place are kept. */
+export async function removeFromShelf(id: string): Promise<void> {
+  await removeShelfBook(id).catch(() => {});
+  refreshShelf();
 }
 
 /** Placeholder text, for the writer: what a book with no text in any section is told. */
@@ -235,6 +312,12 @@ async function bookHasText(book: Book): Promise<boolean> {
     if (blocks.some((block) => /[\p{L}\p{N}]/u.test(block))) return true;
   }
   return false;
+}
+
+/** Keep a language for the book unless one is kept already (the reader's own choice wins). */
+function rememberLanguageOnce(book: Book, code: string): void {
+  const key = bookKey(book);
+  if (key && !rememberedLanguage(key)) rememberBookLanguage(key, code);
 }
 
 /** The language to open a book in (see chooseBookLanguage); says so when the text overrides the book's tag. */
@@ -303,7 +386,7 @@ export async function restoreLastBook(): Promise<void> {
   if (!book) {
     opening.value = null;
     forget();
-    clearBook().catch(() => {});
+    (saved.id === undefined ? clearBook() : removeShelfBook(saved.id)).then(refreshShelf, () => {});
     return;
   }
   opening.value = { title: book.title, step: 'read', first: opening.value?.first ?? true };
@@ -312,6 +395,8 @@ export async function restoreLastBook(): Promise<void> {
   } finally {
     opening.value = null;
   }
+  // A book kept by a version before the shelf moves onto it.
+  if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position());
 }
 
 async function showSavedBook(book: Book, saved: { sectionIndex: number; scrollFraction: number }): Promise<void> {
@@ -344,6 +429,8 @@ async function showBook(book: Book, at?: { sectionIndex: number; scrollFraction:
     opening.value = null;
   }
   rememberLastTitle(book.title);
+  // Opening a book tells the start screen the language being learned.
+  markLearningAsked();
   // The panel may have been opened while the book was loading.
   panel.value = null;
   // The book is shown with the browser's splitting until the analyser, if any, has loaded.
@@ -363,7 +450,7 @@ export function closeBook(): void {
   dismissUndo();
   opening.value = null;
   forgetLastTitle();
-  clearBook().catch(() => {});
+  clearBook().then(refreshShelf, () => {});
 }
 
 /** Enter or leave focus mode; entering closes the panels, dialogs and the reference pane first. */
@@ -376,7 +463,7 @@ export function toggleFocusMode(): void {
   focusMode.value = !focusMode.value;
 }
 
-/** Remember where the reader is, for restoreLastBook() and, per book, for opening it again (see openBookFile). */
+/** Remember where the reader is, for restoreLastBook() and the shelf, and per book for opening it again (see openBookFile). */
 export function saveReadingPosition(): void {
   const book = reader.book.value;
   if (!book) return;

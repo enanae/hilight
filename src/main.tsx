@@ -1,3 +1,6 @@
+// The book face is served with the app, so no font request leaves it (Literata, OFL; see Help > Credits).
+import '@fontsource-variable/literata/opsz.css';
+import '@fontsource-variable/literata/opsz-italic.css';
 import './styles/style.css';
 import './styles/vocab-panel.css';
 import './styles/practice.css';
@@ -8,6 +11,7 @@ import { render } from 'preact';
 import { App } from './app/App';
 import { loadVocabulary, reader, restoreLastBook, saveReadingPosition } from './app/actions';
 import { expectLastBook } from './app/opening';
+import { refreshShelf } from './app/shelf';
 // Registers the reader's word corrections before any text is split.
 import './app/corrections';
 // A note follows a dictionary form given by hand.
@@ -17,11 +21,17 @@ import { keepStoredData } from './app/persist';
 import { registerServiceWorker } from './app/service-worker';
 import { showError } from './app/state';
 import { startTheme } from './app/theme';
+import { startMarkStrength } from './app/mark-strength';
 import { startUseRecord } from './app/use-record';
 import { startLevelMarks } from './app/word-levels';
+import { startEndHandles } from './app/end-handles';
+import { startSoundFeedback } from './sound/feedback';
 
 startTheme();
+startMarkStrength();
 startLevelMarks();
+startEndHandles();
+startSoundFeedback();
 startUseRecord({ book: reader.book });
 registerServiceWorker();
 
@@ -58,6 +68,7 @@ async function start(): Promise<void> {
   // With a book stored from the last visit, the reading screen comes first, not the start screen.
   expectLastBook();
   render(<App />, root);
+  refreshShelf();
   await loadVocabulary();
   await restoreLastBook();
   void keepStoredData();

@@ -115,7 +115,7 @@ export async function desktopStatusFollowsListsTheTablesTwoCandidates(ctx) {
   await tableInUse(page);
   const rect = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(rect.x, rect.y);
-  await page.waitFor(() => window.__e2e.popup()?.getAttribute('aria-label') === 'Definition of casa', { message: 'the definition of casa' });
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
   await page.waitFor(() => window.__e2e.popup()?.querySelectorAll('.hl-popup-owner button').length === 2, { message: 'two dictionary forms offered' });
   const offered = await page.evaluate(() =>
     [...window.__e2e.popup().querySelectorAll('.hl-popup-owner button')].map((b) => `${b.textContent}:${b.getAttribute('aria-pressed')}`),

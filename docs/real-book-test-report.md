@@ -2148,3 +2148,192 @@ Checked: type check clean, 1,411 unit tests. Browser tests in batches (the full 
 - **Backup** now also holds the whole-phrase practice records and the settings for phrases in practice, "show last lookup", "tap changes level" and the per-language word-forms switches; every stored key is listed in `backup.ts` with whether it is backed up and why not.
 
 Open: with a note saved, its text sits just below the visible part of the popup at the default height (one scroll away); "haya" follows the noun and not "haber" (needs word frequencies); "Save as" shows above a row whose Unknown button looks pressed; the menus work (S1 to S4, S6, S8) waits for the owner's two answers; the accessibility audit is running.
+
+## Browser tests moved off the owner's Chrome (2026-12-01)
+
+Every test run had launched `/Applications/Google Chrome.app` headless. Two effects on the owner's Mac: macOS took the windowless test process for "the" Chrome app, so the owner could not open Chrome while tests ran; and each launch woke Chrome's updater, whose helper processes were never reaped while an update was pending (about 1,800 of them, load average 20 to 30), which stretched a seven-minute suite to an hour and caused the "stalls" recorded since 2026-11-28.
+
+`e2e/lib/chrome.mjs` now prefers a Chrome for Testing: `CHROME_PATH`, then this project's copy under `~/Library/Caches/hilight-chrome-for-testing` (installed with `npx @puppeteer/browsers install chrome@stable --path …`, version 158.0.8127.88, downloaded with the owner's approval), then other tools' cached copies, and only last the installed Chrome, with a printed warning. Every script that launches a browser goes through this one function.
+
+A first full run on an older cached copy (version 145) lost the browser in one test and failed everything after it: not used further. On version 158 the full suite ran in one go without a stall: 217 of 219 passed in 626 s; `edge-surfaces:phoneSheetAndPanel` passed when run alone; `lookups:fetchAheadTargetOnASlowedPhone` timed the definition from the hold time, and since the level ring the definition opens when the finger lifts: the test now times from the lift (about 50 ms on the slowed phone, three runs). The updater's process count did not grow during the runs.
+
+## Unknown as a button, or no button: six simulated readers (launch plan B11, 2026-12-01)
+
+Both ways are built behind a setting (Settings, Word levels, "Back to unknown"; `src/levels/unknown-choice.ts`). **Unknown button** (the default, as before): Unknown is a button of the level row of words and phrases, pressed while nothing is saved. **Tap level again**: no Unknown button; nothing is pressed until a level is chosen, and tapping the pressed level again makes the word or phrase unknown again (the popup then stays on its word). The phrase sheet's "Save as" caption is gone in both. The number keys follow the buttons shown.
+
+Six readers played by an agent acting only on 375 × 812 screenshots, through a phone driven over HTTP (`e2e/simulated-reader.mjs`, every touch logged per task), on the Spanish test book with "Go to the next word after marking" and "Toolbar at the bottom" on. Three personas, each once on each way: Kim (careful, new to reading apps), Lars (two years of LingQ, acts from habit), Noor (one thumb, impatient). No reader knew there were two ways. Tasks: mark the first paragraph word by word (13 words given as known, the rest new); save "junto al río"; mark "taller" known, then put it back as it was; forget the saved phrase.
+
+All six ended every task in the right state (one known word left at Learning by Lars on A, through the tap on the text, not the level row).
+
+| Touches per task | 1 Paragraph | 2 Phrase | 3 Word back | 4 Phrase forgotten |
+|---|---|---|---|---|
+| A, Unknown button: Kim, Lars, Noor | 55, 50, 41 | 6, 7, 13 | 6, 5, 6 | 4, 14, 3 |
+| B, Tap level again: Kim, Lars, Noor | 40, 43, 59 | 12, 15, 4 | 6, 5, 7 | 4, 4, 2 |
+
+The fewest touches possible are the same in both: one to put a word back once its popup is open, one to forget a phrase once its sheet is open. The counts differ by reader far more than by way.
+
+**How readers got back to unknown.**
+
+| | Word (task 3) | Phrase (task 4) |
+|---|---|---|
+| A | Unknown in the popup, all three. None had to guess. | Unknown in the sheet, all three. Lars first looked for "Remove" in the ⋯ menu (14 touches, two stray taps on the page); "using the same Unknown button to remove a phrase surprised me". Kim: "I did not know in advance that Unknown on a phrase would delete it; 'Phrase forgotten' explained it afterwards". |
+| B | Kim and Lars tapped the pressed Known again, both by guessing ("nothing says that tapping a selected button turns it off"; "there is no New or Reset button, so I guessed"). Noor never opened a word's popup and cycled the word on the page back to new with taps. | All three tapped the pressed Learning again, by guessing, and it worked first time. Noor: "clearer than the word case". |
+
+Sureness that it had worked, as the readers put it: A 90 % for the word, 95 % for the phrase (Kim); B 85 % and 90 % (Lars). Every reader on both ways checked the counts in the bottom bar and the word's underline, and for phrases the "Phrase forgotten" line.
+
+**Seen with A only.** Unknown moves on to the next word when "Go to the next word after marking" is on, as any level does: after putting "taller" back, Kim and Lars were taken on to "donde" and Lars worried that "donde" had been changed. With B a clear stays on the word.
+
+**Seen with both, not about the level row** (for other items of the plan):
+
+- 6 of 6 marked words by tapping them on the page before finding the popup; the tap's cycle (new, learning, known, new) has no label, and known words took two taps with the first one saving the word as Learning. Three readers overshot or missed and went round again.
+- 6 of 6 first tried hold-then-slide for a phrase; it does nothing. All found the plain slide by trying.
+- The popup skipping known words in Word by word put three readers out of step: "tenía" was marked Known by mistake twice (Lars on B, Noor on A), "amarillas" was left unmarked.
+- Previous skips known words, so going back to a word just marked Known by mistake does not reach it (Kim on A and on B); both closed the popup and held the word instead.
+
+**Reading.** Both ways work and cost the same. A is self-explaining: nobody had to guess where unknown was. B was guessed correctly by every reader who used the row, but every one of them said they guessed. A's one real cost is the phrase: "Unknown" does not read as "remove" until the sheet says "Phrase forgotten". Six simulated readers are a small sample, and the simulation cannot judge feel or how the row looks; the owner tries both on the phone.
+
+**Decided by the owner (2026-12-01): the Unknown button stays, and it no longer moves on to the next word.** Unknown puts a word back as it was, which is a correction, so the popup stays on that word, whether Unknown is chosen with the button or with its number key, and whether "Go to the next word after marking" is on or off. The second way ("Tap level again") and the setting for it are removed. The phrase sheet keeps its new look without the "Save as" caption.
+
+## Three gesture schemes, nine naive simulated readers (launch plan A9, 2026-12-01)
+
+The three options of `docs/gestures.md`, behind a setting (Settings, Appearance, "Touch gestures"; `src/reader/gestures.ts`, `src/app/gesture-scheme.ts`):
+
+- **Today**: tap moves a word one level along; hold and lift gives the meaning; hold and slide opens the ring; a quick slide along the line selects a phrase.
+- **Phone style**: as today, but hold and slide *along the line* selects a phrase (as text is selected elsewhere on a phone), and hold and slide *up* opens the ring. The ring is drawn as today, not as a half ring.
+- **Tap opens**: tap gives the meaning (the sheet with its levels); a hold opens the ring at once, and lifting without sliding closes it; a quick slide along the line selects a phrase.
+
+Same method as for B11, with no teaching at all (no hint line, no Help opened by anyone). The rig now has `/down`, `/move` and `/up`, so that a reader can see what appears under a finger that is still down. Three personas (Kim, careful; Lars, ex-LingQ; Noor, one thumb, impatient), each once on each scheme, nine readers. "Go to the next word after marking" and "Toolbar at the bottom" on. Tasks: mark the first two sentences (13 known words given); find the meaning of "jardín"; get the translation of "un árbol viejo" (the translation model cannot be fetched in this test browser, so reaching the phrase's sheet counts); tap "hermano" once and undo whatever that did; mark "relojes" known in as few touches as possible.
+
+All nine ended every task in the right state.
+
+**What the readers expected before they started.** 9 of 9: a tap shows the meaning. For a hold, most expected options, marking or selecting. For a slide: scrolling, or selecting several words.
+
+**What they tried first, and touches per task** (Kim, Lars, Noor):
+
+| | 1 Mark two sentences | 2 Meaning | 3 Phrase | 4 Stray tap undone | 5 Known, fewest |
+|---|---|---|---|---|---|
+| Today | tap ×3; 27, 38, 36 | tap, hold, hold; 3, 1, 1 | hold-slide ×2, tap; 6, 2, 8 | changed the word ×3; 4, 4, 4 | ring ×3; 1, 1, 1 |
+| Phone style | tap ×3; 27, 27, 41 | hold ×3; 1, 1, 1 | hold-slide ×3; **1, 1, 2** | changed the word ×2; 4, 2, 4 | slide ×3, none found the ring; 3, 3, 3 |
+| Tap opens | tap ×3; 28, 25, 25 | **tap ×3; 1, 1, 1** | hold ×2, slide; 7, 4, 3 | **changed nothing ×3**; 3, 2, 1 | ring ×2, hold; 1, 1, 5 |
+
+(Lars on Phone style tapped "hermano" with the sheet already open, so his tap only moved the sheet.)
+
+**Findings.**
+
+1. **A tap is expected to show the meaning (9 of 9).** On Today and Phone style the first tap silently turned a word yellow; three readers did not notice it at all ("nothing visible happened"); three others learned the cycle and marked by tapping, and two of them overshot it (a third tap sends a word back to new). On Tap opens the first tap opened the sheet, and all three then marked the sentences with its buttons, one press per word (25 to 28 touches, the fewest).
+2. **A phrase is first tried with hold, then slide (8 of 9: 3 of 3 on Today, 3 of 3 on Phone style, 2 of 3 on Tap opens).** On Phone style it worked at once for all three (1 to 2 touches). On Today and Tap opens it opened the ring instead; every reader then found the quick slide by trial, at 2 to 8 touches, and one reader's finger landed on Known in the ring by accident.
+3. **A stray tap costs nothing on Tap opens (3 of 3).** On the other two it changed the word, which then took 2 to 4 touches to undo; nobody saw an undo, and two readers did not trust tapping on round the cycle and used the sheet's Unknown.
+4. **The ring was found only by accident, while looking for phrases.** Readers who had met it in task 3 used it in task 5 as a one-gesture "Known" (Today 3 of 3, Tap opens 2 of 3). On Phone style, where hold and slide along selects, nobody met the ring and nobody found "slide up": they used the sheet (2 touches).
+5. **Defect found and fixed: on Tap opens a hold near the right edge chose a level.** The ring is moved inwards near an edge, so the finger lifted where it came down was over a sector: Noor's "relojes" turned Learning by a plain hold. Now a ring opened by the hold alone and lifted without sliding chooses nothing.
+6. As in B11: marking one word changes every copy of it (surprised 5 readers), and the sheet's Next skips known words (two readers marked "tenía", the first word of the next sentence, by running past the end).
+
+**Reading.** No scheme wins on every task. Tap opens matches what every reader expected of a tap, made the stray-tap task free, and was as fast or faster for marking; it loses the one-tap level change, which nobody in this test missed. Phone style is the only scheme on which the phrase worked at the first try for everyone, because hold-then-slide is what readers do. The ring is the hard part in all three: it is found by accident, and on Phone style not at all.
+
+The combination these results point to: **tap opens the meaning; hold and slide along the line selects a phrase; hold and slide up (or hold still, then slide) opens the ring.** That is Tap opens with Phone style's hold. It was not tested as a whole; its weak spot is the same as Phone style's (a finger drifting up while selecting), and the ring would still need to be taught (D2). Nine simulated readers on screenshots are a small sample and cannot judge feel; the owner tries the schemes on the phone.
+
+## Two more schemes: Mixed and Hold menu, six naive simulated readers (launch plan A9, 2026-12-01)
+
+Two schemes were added behind the same "Touch gestures" setting and tested as a whole, with the same method, personas and five tasks as above:
+
+- **Mixed** (the combination the last section pointed to): tap gives the meaning; hold and lift gives it too; hold and slide along the line selects a phrase; hold and slide up opens the ring.
+- **Hold menu** (the owner's idea: as a phone shows a menu over a word it selects): tap gives the meaning; a hold outlines the word and at once shows the top half of the ring above it, Unknown on the left, Learning straight up, Known on the right. Sliding up into it (rising more than 20° from the line) chooses a level; sliding along the line or down closes it and selects a phrase from the held word; lifting without sliding closes it and gives the meaning. Below and beside the finger nothing is drawn, so the slide along the line stays free.
+
+All six ended every task in the right state.
+
+**Touches per task** (Kim, Lars, Noor), with the earlier rows for comparison:
+
+| | 1 Mark two sentences | 2 Meaning | 3 Phrase | 4 Stray tap undone | 5 Known, fewest |
+|---|---|---|---|---|---|
+| Today | 27, 38, 36 | 3, 1, 1 | 6, 2, 8 | 4, 4, 4 | 1, 1, 1 |
+| Phone style | 27, 27, 41 | 1, 1, 1 | 1, 1, 2 | 4, 2, 4 | 3, 3, 3 |
+| Tap opens | 28, 25, 25 | 1, 1, 1 | 7, 4, 3 | 3, 2, 1 | 1, 1, 5 |
+| **Mixed** | 25, 25, 27 | 1, 1, 1 | 4, 1, 5 | 2, 3, 2 (changed nothing ×3) | 2, 3, 3 (sheet ×3, nobody found the ring) |
+| **Hold menu** | 27, 25, 27 | 1, 2, 1 | **2, 2, 2** | 2, 3, 1 (changed nothing ×3) | **1**, 2, **1** (ring ×2) |
+
+(Task 4 counts include closing the sheet. Noor on Mixed reached "jardín" with the sheet's Next.)
+
+**Findings.**
+
+1. **On Hold menu the ring was found without teaching (2 of 3).** Kim and Noor met it while reaching for the phrase in task 3, understood it as a quick way to mark ("a quick-mark wheel"), and used it in task 5 as one gesture for Known. Lars never saw it: the rig's `/hold` lifts after 0.7 s and shows the screen after lifting, so a reader who only holds sees the meaning and never the menu that a real finger would see while still down. On Mixed, as on Phone style, nobody found "slide up" (0 of 3).
+2. **On Hold menu the phrase worked in 2 touches for all three,** and the menu did not get in the way of it: Kim slid out of it towards the text and the selection grew from the held word ("sliding away from the fan extends a selection"). Two readers were briefly worried by it: Kim that lifting would change "un", Noor that it "covers the line above" and is "easy to trigger by accident" (her hold landed on the wrong word, she slid to its current level and lifted, and nothing changed). On Mixed the phrase took 1 to 5 touches; Kim tried the sheet's "..." menu first.
+3. **A tap giving the meaning was again what everyone expected (6 of 6),** and the stray tap again changed nothing (6 of 6).
+4. **A hold that does the same as a tap disappointed.** On Mixed (and for Lars on Hold menu) readers hoping for a shortcut held the word and got the same sheet as a tap: "a hold did the same as a tap, so I got nothing extra". On Hold menu, readers who saw the menu said the hold "did open both a panel and a fan", as they had expected.
+5. **Side finding, in every scheme: a tap one pixel past a word does nothing.** Four of six readers' first tap, on "vivía", landed at x = 100, just past the word's right edge (x = 99), in the gap before "en", and nothing happened ("wondered if the tap was broken"). A tap in a gap is ignored on purpose, because on Today it would change a word the reader did not touch. Where a tap only opens the meaning (Tap opens, Mixed, Hold menu), it changes nothing, so a tap in a gap could open the nearest word instead. **Built 2026-12-01** (owner's yes): in those schemes a finger tap in the gap, or within 12 px of a word, opens the nearest word's meaning; on Today it still changes nothing.
+
+**Reading.** Hold menu did best on the two hard tasks (phrase and the one-gesture Known) and is the only scheme on which readers discovered the ring without teaching; it keeps Tap opens' safe tap and its marking speed. Its cost is that a hold always shows the menu, which some readers find surprising, and a reader who wanted a phrase must slide out of it. Mixed fixes the tap but hides the ring as completely as Phone style did. Recommendation: **keep Hold menu** as the candidate, and make a tap near a word open that word's meaning in the schemes where a tap only shows the meaning. Six simulated readers on screenshots are a small sample and cannot judge feel or the 20° rule against a real thumb; the owner tries it on the phone.
+
+## Measured accessibility audit (U3.1), 2026-12-01
+
+Script `e2e/a11y-audit.mjs`; three colour schemes at 375 × 667 and 1280 × 800, plus 320 px, 200 % and 400 % zoom, reduced motion, forced colours, and the accessibility tree. Measured on the code before the phone fixes of the same day, on a Chrome for Testing of version 145; raw records in the scratchpad (temporary). No screen reader was run: announcements are inferred from the accessibility tree and from changes to live regions.
+
+**Blocks a keyboard or screen-reader user**
+1. Contents: the "Jump through book" slider has no name.
+2. A level set in the word popup is not announced: the pressed button changes, nothing is spoken.
+3. Focus cannot be seen on the selected option of a segmented control (Settings, the vocabulary filters): the ring is drawn inside a fill of nearly its own colour, 1.0 to 2.0:1.
+
+**Hard to use**
+4. The phrase sheet's "Set aside" buttons all have the same name. 5. In Settings' word levels the name field, style options and colours repeat the same names for every level. 6. In the popup the close button is read before the word. 7. Notices, undo offers and status lines are inserted together with their text, which many screen readers announce late or not at all (only the error notice is an alert). 8. The translation progress line keeps announcing after its sheet has closed. 9. In forced colours the ring's sector under the finger shows a blank label. 10. On a narrow phone the phrase sheet's close button lies over a neighbouring control (measured before the sheet was thinned out). 11. The interface does not grow with the browser's own text size: its sizes are in pixels, and the app's text-size setting changes the book only. 12. Bottom-bar count names are cut at 320 and 375 px. 13. At 400 % zoom the More menu and the Text sheet are taller than the screen and cannot be scrolled. 14. At 200 % zoom the Text sheet's labels start left of the screen. 15. The reading page has one landmark and no top heading. 16. The book's title and chapter name in the bars, and the popup's label, are not marked with the book's language.
+
+**Below a threshold but usable**
+Text under 4.5:1: the "no mark" sample in Settings (2.4 to 3.4), the "Tinted" caption on the start screen (3.1 to 4.5), the key chip on a chosen level button (3.9), one count in the dark scheme (4.49); all other text passes in all three schemes. Word marks against the page: the unknown underline 1.9 light, 2.2 sepia, 3.2 dark; the learning tint 1.2, 1.3, 2.0 (the text on it passes; `prefers-contrast: more` already strengthens both). Borders of secondary buttons 1.3 to 1.4:1. Targets under 24 px on a phone: the three links on the start screen (16 px high) and two bottom-bar counts (16 px wide); level buttons are 42 px high.
+
+**Passed outright**
+Reduced motion stops every animation; closed panels hold nothing focusable; dialogs keep Tab inside and return focus to their opener; menus work from the keyboard, the vocabulary panel's included; no control lacks a name except the slider; no sideways scrolling at 320 px, 200 % or 400 %; focus rings elsewhere are 5.4 to 6.1:1; Tab order follows the visual order.
+
+Not measured: a vertical Japanese book (the popup did not open in that run); real screen-reader speech.
+
+## Accessibility fixes; the level ring redrawn (2026-12-01)
+
+Built from the sixteen audit findings above, the four contrast items under a threshold, three leftovers (unsaved phrase, saved note, use record sources) and the owner's request for a softer ring with a clear middle.
+
+Checks run on the final code: type check clean; 1,417 unit tests (three time out when the Mac is under heavy load from other jobs and pass when their files run alone); browser suite 231 tests, 230 passed in one run. The one that failed, `edge-surfaces:phoneSheetAndPanel`, counted the canned 404 answers of definitions fetched ahead as console errors; it now ignores them as the other tests in that file do, and passes. No real screen reader was run: what one would say is inferred from the accessibility tree and the live regions.
+
+The audit script was corrected in five places (it measured the focus ring on a hidden radio, judged inset rings against the wrong colour, counted controls scrolled under a pinned footer as overlaps, counted a popup with an empty live region as "inserted with its text", and read a ring element that no longer exists), so some before and after counts are not like for like.
+
+| Finding | Before | After (375 px, three colour schemes) |
+|---|---|---|
+| Controls without a name | 1 (Contents slider) | 0; the slider is "Jump through book" with the entry as its value |
+| A level change is announced | nothing said | "{word}: {level}" from one page live region, for tap, button, key and ring |
+| Weak focus rings on a chosen option | 18 / 19 / 19 | 0 / 0 / 0 (lowest ring contrast measured 5.41) |
+| Repeated control names | 31 | 5 (Off/Mixed radios inside named groups; the two "Next chapter" banners) |
+| Popup reading order | Expand, Close, word | word, More, Expand, Close |
+| Live regions inserted with their text | 10 | 3 (the error alert and two lines that appear with their dialog) |
+| Translation progress | silent | said at 25, 50 and 75 %, then the result |
+| Forced colours, ring's chosen sector | blank name | HighlightText on Highlight, 19.09 |
+| Text at 200 % root size | 6 clipped, 9 overlaps | 1 clipped on purpose (chapter name), 0 overlaps; 150 % also 0 |
+| Bottom-bar names at 320 px | 6 clipped | 0 |
+| More menu and Text sheet at 320 × 200 | 2 too tall | 0 |
+| Text sheet labels at 200 % zoom | 4 off screen | 0 |
+| Landmarks on the reading page | main only, no heading | main, nav "Book", region for the counts, h1 with the book title |
+| Book language | not marked | title, chapter names, Contents entries and the popup's word carry the book's `lang` |
+| Text under 4.5 | 2 per scheme | 0 |
+| Control borders under 3 | 16 | 0 |
+| Start-screen links on a phone | 16 px tall | 47 px (Project Gutenberg), 32 px (Vocab Tracker, LingQ; 44 px would need looser line spacing) |
+
+Sizes moved from px to rem so the interface follows the browser's text size; hairlines, radii, the 44 px finger target and the ring's geometry stay in px.
+
+Leftovers: an unsaved phrase shows no level as chosen; a saved note's first three lines are in view without scrolling; the use record tells apart a level set by a tap, a popup button, a key and the ring.
+
+The level ring: no disc, rim or spokes. Paper at 0.92 opacity seen through a radial mask, clear to 40 px from the centre, full from about 53 to 97 px, gone by 110 px. The sector under the finger gets a 16 % tint and its name turns semibold; the word's current level is semibold with a dot. When the ring is moved in from a screen edge, the mask leaves the held word's box clear. Label contrast with the darkest book text behind it: 4.74 at worst (the blue "Almost there…" in light). Timings, directions and the cancel zone are unchanged. In the iPhone simulator a hold and slide set a word's level as before; the simulator cannot take a picture with a finger down, so the ring's look in iOS Safari is unconfirmed.
+
+Open, for the owner: the word marks are below 3:1 against the page in light and sepia (Unknown underline 1.85 / 2.22 / 3.19, Learning tint 1.21 / 1.30 / 2.00 in light / sepia / dark). Options: (a) a 1 px darker edge under each tint and a darker underline, (b) stronger colours everywhere, (c) a "Stronger marks" setting.
+
+## The accessibility work brought onto main (2026-12-01)
+
+The audit and its fixes were made on the branch `rewrite` from `abcf291`, before the menus and panels work (B1) and the Unknown decision (B11) reached `main`. Brought across with `main` winning where the two differ:
+
+- An unsaved phrase shows Unknown pressed, with no "Save as" caption (B4, B11), not "no level chosen". The tests that expected the caption now expect Unknown.
+- Unknown does not move on to the next word (B11); the use record still tells a button from a key.
+- B1's colours, secondary buttons (`--border` on `--control`) and frame header stay. The branch's contrast fixes were measured on the violet and white colours B1 replaced.
+- B1's new sizes in px that hold text are in rem as well (list rows 2.5rem, the practice word 1.5rem).
+- One new fix: a marked word in the start screen's caption ("Tinted") takes the text colour, since muted text on the learning tint was under 4.5:1.
+
+The audit run again on the result, at 375 × 667 in the three colour schemes and in layout at 320 px, 200 % and 400 % zoom (Chromium on Linux, so the fallback typefaces):
+
+- Text under 4.5:1: none in light and sepia; in dark one count in the bottom bar at 4.49.
+- Control edges under 3:1: the secondary buttons (Smaller and Larger text, Practice, Re-fetch, Did not know, Practise again, Other colour), 1.17 light, 1.39 sepia, 1.18 dark, from B1's choice of `--border`. Their text names them, so they stay usable; whether their edge should reach 3:1 is a design question for B1.
+- Targets under 24 px: the two bottom-bar counts are 16 px wide (44 px tall); four Settings rows are 21 to 22 px tall.
+- Layout: no sideways scrolling, nothing too tall, nothing off screen. The book title is cut with an ellipsis at 200 % on purpose. At 320 px the vocabulary panel's filters overlap the list rows scrolled under them, which is the sticky header doing its job.
+
+Browser tests touched by the merge (93): 89 pass. The other four: `unknown-choice:phoneUnknownForgetsASavedPhrase` read the popup's old name and now reads `popupLabel()` (passes); `phrases:phoneScrollTapAndHoldStillWork`, `phrases:phoneVerticalTextSelectsDownAColumn` and `wordmode:phoneSheetMovesAndKeepsTheWordAboveIt` fail the same way on `main` in this Linux container, so they are not caused by the merge. The full suite was not run here: it belongs on the owner's Mac.
+

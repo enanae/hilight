@@ -41,7 +41,7 @@ async function lookUp(page, text, { close = true, nth = 0 } = {}) {
   const rect = await page.wordRect(text, nth, { scroll: true });
   assert.ok(rect, `"${text}" is on the page`);
   await page.longPress(rect.x, rect.y);
-  await page.waitFor((t) => window.__e2e.popup()?.getAttribute('aria-label') === `Definition of ${t}`, { message: `the definition of ${text}` }, text);
+  await page.waitFor((t) => window.__e2e.popupLabel() === `Definition of ${t}`, { message: `the definition of ${text}` }, text);
   await page.waitFor(() => !window.__e2e.popup()?.querySelector('.hl-placeholder'), { message: 'the entry shown' });
   if (close) {
     await page.key('Escape');
@@ -155,4 +155,36 @@ export async function desktopAFormWithTwoDictionaryFormsFollowsTheReadersChoice(
   await page.waitFor(() => window.__e2e.levelsOf('mostraban').join('') === '1', { message: 'mostraban learning, marked on mostraba' });
   assert.equal(await page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-owner') ?? null), null, 'no "Status of …" line');
   await shot(page, 'desktop-status-of-mostrar');
+}
+
+/**
+ * The owner's finding (2026-12-01): choosing which word the status follows, when that word is
+ * Known, ended the word-by-word mode. The popup stays open, on the same word, either way.
+ */
+export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(ctx) {
+  const page = await openChapter(ctx, null);
+  // As in Safari, which has no scroll anchoring to hide a jump of the text.
+  await page.evaluate(() => (window.__e2e.scroller().style.overflowAnchor = 'none'));
+  await lookUp(page, 'era', { close: false });
+  const eraTop = () => page.evaluate(() => Math.round(window.__e2e.rect(window.__e2e.words('era')[0]).y));
+  const top = await eraTop();
+  const stays = async (why) => {
+    await sleep(400);
+    assert.equal(await page.evaluate(() => window.__e2e.popupLabel() ?? null), 'Definition of era', why);
+    assert.ok(await page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-moves') !== null), `${why}: Previous and Next are there`);
+    assert.equal(await eraTop(), top, `${why}: the text did not move`);
+  };
+  await page.clickButton('ser', { within: '.hl-popup-owner' });
+  await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser'), { message: 'era saved as ser' });
+  await stays('the popup stays on era after following ser');
+  // ser becomes Known; then era is its own word again (Undo), and following ser, now Known, keeps the popup too.
+  await page.clickButton('Known', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.levelsOf('ser').every((l) => l === '2'), { message: 'ser known' });
+  await stays('the popup stays on era after marking it Known');
+  await page.clickButton('Undo', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'era'), { message: 'era its own word again' });
+  await stays('the popup stays on era after the undo');
+  await page.clickButton('ser', { within: '.hl-popup-owner' });
+  await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser' && s.dataset.level === '2'), { message: 'era follows ser, which is Known' });
+  await stays('the popup stays on era after following ser, which is Known');
 }

@@ -126,7 +126,7 @@ describe('App', () => {
     const headings = [...dialog.querySelectorAll('.settings-section h3')].map((h) => h.textContent);
     // No book is open: the language section is about the default.
     expect(headings.slice(0, 4)).toEqual(['Appearance', 'Word levels', 'Word by word', 'Practice']);
-    expect(headings.at(-1)).toBe('Dictionary');
+    expect(headings.slice(-2)).toEqual(['Dictionary', 'Privacy']);
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Justify text' })).getByRole('radio', { name: 'Off' }));
@@ -153,8 +153,13 @@ describe('App', () => {
 
   it('shows a notice toast', async () => {
     render(<App />);
+    const region = document.getElementById('live-region')!;
+    expect(region.getAttribute('aria-live')).toBe('polite');
     act(() => showNotice('Reading it as Korean'));
-    expect((await screen.findByRole('status')).textContent).toBe('Reading it as Korean');
+    expect(screen.getByText('Reading it as Korean', { selector: '.notice-toast *' })).toBeTruthy();
+    // Said by the page's live region, which was there before the notice.
+    await waitFor(() => expect(region.textContent).toBe('Reading it as Korean'));
+    expect(document.getElementById('live-region')).toBe(region);
   });
 
   it('saves a custom dictionary URL for the current language when the field is left, and keeps the dialog open', async () => {
@@ -247,6 +252,16 @@ describe('App', () => {
     expect(dialog.querySelectorAll('.help-keyboard dt kbd').length).toBe(SHORTCUTS.length);
   });
 
+  it('says what the app sends, from the start screen, with a feedback link to GitHub issues', async () => {
+    render(<App />);
+    const feedback = screen.getByRole('link', { name: 'Send feedback' });
+    expect(feedback.getAttribute('href')).toMatch(/^https:\/\/github\.com\/enanae\/hilight\/issues\/new\?/);
+    fireEvent.click(screen.getByRole('button', { name: 'What HiLight sends' }));
+    const dialog = await findDialog('What HiLight sends');
+    const terms = [...dialog.querySelectorAll('dt')].map((t) => t.textContent);
+    expect(terms).toEqual(['Words you look up', 'Your own dictionary', 'Phrases you translate', 'The app itself']);
+  });
+
   it('previews the font in the book language', async () => {
     render(<App />);
     language.value = 'ar';
@@ -271,7 +286,7 @@ describe('App', () => {
     act(() => showUndo('Marked 3 words as known', undo));
     fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
     expect(undo).toHaveBeenCalledOnce();
-    expect(screen.queryByText('Marked 3 words as known')).toBeNull();
+    expect(screen.queryByText('Marked 3 words as known', { selector: '.toast-area *' })).toBeNull();
   });
 
   it('keeps an undo toast for 20 s, until it is dismissed, used or replaced by another', async () => {
@@ -280,14 +295,14 @@ describe('App', () => {
       render(<App />);
       act(() => showUndo('Marked 3 words as known', async () => {}));
       act(() => void vi.advanceTimersByTime(15 * 1000));
-      expect(screen.getByText('Marked 3 words as known')).toBeTruthy();
+      expect(screen.getByText('Marked 3 words as known', { selector: '.toast-area *' })).toBeTruthy();
       // A newer toast of the same kind replaces it; the older one's timer cannot touch the new one.
       act(() => showUndo('Marked 5 words', async () => {}));
-      expect(screen.queryByText('Marked 3 words as known')).toBeNull();
+      expect(screen.queryByText('Marked 3 words as known', { selector: '.toast-area *' })).toBeNull();
       act(() => void vi.advanceTimersByTime(15 * 1000));
-      expect(screen.getByText('Marked 5 words')).toBeTruthy();
+      expect(screen.getByText('Marked 5 words', { selector: '.toast-area *' })).toBeTruthy();
       fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
-      expect(screen.queryByText('Marked 5 words')).toBeNull();
+      expect(screen.queryByText('Marked 5 words', { selector: '.toast-area *' })).toBeNull();
     } finally {
       vi.useRealTimers();
     }
@@ -301,12 +316,12 @@ describe('App', () => {
       act(() => void vi.advanceTimersByTime(5000));
       act(() => showNotice('Second'));
       act(() => void vi.advanceTimersByTime(4000));
-      expect(screen.getByText('Second')).toBeTruthy();
+      expect(screen.getByText('Second', { selector: '.toast-area *' })).toBeTruthy();
       act(() => void vi.advanceTimersByTime(4000));
-      expect(screen.queryByText('Second')).toBeNull();
+      expect(screen.queryByText('Second', { selector: '.toast-area *' })).toBeNull();
       act(() => showError('Broken'));
       act(() => void vi.advanceTimersByTime(5000));
-      expect(screen.queryByText('Broken')).toBeNull();
+      expect(screen.queryByText('Broken', { selector: '.toast-area *' })).toBeNull();
     } finally {
       vi.useRealTimers();
     }
@@ -333,6 +348,11 @@ describe('App', () => {
     expect(popup.textContent).toContain('/ˈka.sas/');
     expect(popup.querySelector('em')?.textContent).toBe('Noun');
     expect(popup.querySelector('.hl-popup-related')?.textContent).toContain('house');
+    // Named by the word as shown, in the book's language, which comes before the close button (audit findings 6 and 16).
+    const name = document.getElementById('hl-popup-name')!;
+    expect(name.closest('[lang]')?.getAttribute('lang')).toBe(language.value);
+    const close = screen.getByRole('button', { name: 'Close definition' });
+    expect(name.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     fireEvent.keyDown(document.body, { key: 'Escape' });
     expect(definition.value).toBeNull();

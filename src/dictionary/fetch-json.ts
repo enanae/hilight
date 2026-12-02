@@ -12,9 +12,9 @@ export type Fetched =
 /**
  * The JSON answer for a URL. The whole answer must arrive within 8 seconds,
  * or the result is a timeout; a failed connection and an abort through the
- * signal count as offline.
+ * signal count as offline. `headers` are sent with the request.
  */
-export async function fetchJson(url: string, signal?: AbortSignal): Promise<Fetched> {
+export async function fetchJson(url: string, signal?: AbortSignal, headers?: Record<string, string>): Promise<Fetched> {
   if (signal?.aborted) return { kind: 'offline' };
   const controller = new AbortController();
   let timedOut = false;
@@ -25,7 +25,7 @@ export async function fetchJson(url: string, signal?: AbortSignal): Promise<Fetc
   const abort = () => controller.abort();
   signal?.addEventListener('abort', abort);
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetch(url, { signal: controller.signal, ...(headers && { headers }) });
     noteRequest('answered');
     if (!res.ok) return { kind: 'status', status: res.status };
     return { kind: 'data', data: await res.json() };

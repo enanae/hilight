@@ -1,6 +1,8 @@
 /* The design tokens shared by the app and the book's shadow root (custom
-   properties inherit into it). Text colours keep 4.5:1 against --bg, --surface
-   and --surface-raised; --border-control and --focus-ring keep 3:1. No colour
+   properties inherit into it). Text colours keep 4.5:1 against --bg, --surface,
+   --surface-raised and --control; inside a selected option (--selected) all
+   text takes --text. --border-control and --focus-ring keep 3:1 against --bg
+   and --surface. tests/tokens.test.ts checks every pair. No colour
    but `transparent` is written anywhere else under src/, except the copies in
    src/app/theme.ts that a test compares with this file.
    Every token is set on :root only: a token made of other tokens resolves
@@ -10,6 +12,12 @@
   /* === Made of the scheme's own values === */
   --link: var(--accent);
   --focus-ring: var(--accent);
+  /* The main button is ink: the text colour as a fill, the page colour as its text.
+     The accent is kept for the focus ring, links and progress, so that a reader's
+     own accent (launch plan B9) changes those and nothing else. */
+  --primary-fill: var(--text);
+  --primary-fill-hover: color-mix(in srgb, var(--text) 84%, var(--bg));
+  --on-primary: var(--bg);
 
   /* === Shadows: one for whatever floats; a side panel's falls away from its edge === */
   --shadow-toast: var(--shadow);
@@ -20,9 +28,9 @@
   /* === Type === */
   /* The device's own interface face: no download, and the same offline. */
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', sans-serif;
-  /* Literata is requested with its optical-size axis (opsz 7 to 72, index.html);
+  /* Literata comes with the app, with its optical-size axis (opsz 7 to 72, main.tsx);
      font-optical-sizing: auto, the default, picks the cut for the font size. */
-  --font-book: 'Literata', Georgia, 'Iowan Old Style', 'Noto Serif', 'Times New Roman', serif;
+  --font-book: 'Literata Variable', Georgia, 'Iowan Old Style', 'Noto Serif', 'Times New Roman', serif;
   /* The book's face per language, for the book and for book-language strings in panels. */
   --font-book-ja: 'Hiragino Mincho ProN', 'Yu Mincho', YuMincho, 'Noto Serif JP', 'Noto Serif CJK JP', 'Source Han Serif JP', serif;
   --font-book-zh: 'Songti SC', STSong, 'Noto Serif SC', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
@@ -33,22 +41,22 @@
   /* Arabic is set larger than other scripts at the same size. */
   --book-scale-ar: 1.15;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
-  --text-xs: 11px;
-  --text-sm: 12px;
-  --text-md: 13px;
-  --text-base: 14px;
-  --text-lg: 16px;
-  --text-xl: 18px;
+  --text-xs: 0.6875rem;
+  --text-sm: 0.75rem;
+  --text-md: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.125rem;
 
   /* === Space (padding, margin, gap) === */
   --space-1: 2px;
-  --space-2: 4px;
-  --space-3: 6px;
-  --space-4: 8px;
-  --space-5: 12px;
-  --space-6: 16px;
-  --space-7: 20px;
-  --space-8: 24px;
+  --space-2: 0.25rem;
+  --space-3: 0.375rem;
+  --space-4: 0.5rem;
+  --space-5: 0.75rem;
+  --space-6: 1rem;
+  --space-7: 1.25rem;
+  --space-8: 1.5rem;
 
   /* === Shape, layers, motion, targets === */
   --radius-sm: 4px;
@@ -62,10 +70,12 @@
   --z-popup: 10000;
   --dur-fast: 0.15s;
   --dur-panel: 0.25s;
-  /* The smallest target a finger can hit. */
+  /* The smallest target a finger can hit: in px, since a finger does not grow with the text (what holds text grows with it). */
   --target-min: 44px;
   /* The line under an unknown word; 1 px on low-density screens, where 1.5 px renders as a soft 2 px. */
   --unknown-line-width: 1.5px;
+  /* The line along the bottom of a tint: none unless the marks are strong (below). */
+  --mark-edge-width: 0px;
 }
 @media (max-resolution: 1.5dppx) {
   :root {
@@ -78,10 +88,14 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #141416;
-  /* Bars, panels, dialogs. */
-  --surface: #1a1a1e;
-  /* The popup, fields, secondary buttons. */
+  /* Panels, dialogs and menus: a step apart from the page. The bars stay on --bg. */
+  --surface: #232327;
+  /* What floats over the page: the popup, toasts, the level ring. */
   --surface-raised: #232328;
+  /* Inside a control: fields, secondary buttons, a switch that is off, key chips. */
+  --control: #2c2c31;
+  /* The chosen option of a segmented control, a toggle that is on. */
+  --selected: #34343a;
   /* Fills over the surfaces: a row under the pointer, a chip, a small button under the pointer. */
   --surface-hover-faint: rgba(255, 255, 255, 0.03);
   --surface-hover: rgba(255, 255, 255, 0.05);
@@ -93,13 +107,11 @@
   --border-faint: rgba(255, 255, 255, 0.04);
   /* The edge of a text field or select, which must be seen to find it. */
   --border-control: #706e76;
-  --accent: #a58cf0;
-  /* Behind --on-accent-fill text (the primary button), and under the pointer. */
-  --accent-fill: #6f52d9;
-  --accent-fill-hover: #5d41c4;
-  --accent-tint: rgba(165, 140, 240, 0.14);
+  /* Ink blue: the focus ring, links, progress. Never a fill behind text. */
+  --accent: #93aef0;
+  --accent-tint: rgba(147, 174, 240, 0.14);
   /* What a phone flashes on a tapped word. */
-  --tap-highlight: rgba(165, 140, 240, 0.2);
+  --tap-highlight: rgba(147, 174, 240, 0.2);
   /* The unknown word's line; the tint behind its count. */
   --unknown: #a48feb;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
@@ -117,7 +129,6 @@
   /* Behind --danger text, on hover. */
   --danger-tint: rgba(240, 122, 110, 0.12);
   /* Text on the fill of the same name. */
-  --on-accent-fill: #fff;
   --on-known: #141416;
   /* Behind a dialog. */
   --overlay: rgba(0, 0, 0, 0.6);
@@ -161,8 +172,10 @@
 :root[data-theme='light'] {
   color-scheme: light;
   --bg: #fbfaf7;
-  --surface: #ffffff;
+  --surface: #f3f0e9;
   --surface-raised: #f2f0eb;
+  --control: #ffffff;
+  --selected: #e8e3d8;
   --surface-hover-faint: rgba(0, 0, 0, 0.025);
   --surface-hover: rgba(0, 0, 0, 0.045);
   --surface-hover-strong: rgba(0, 0, 0, 0.08);
@@ -171,11 +184,9 @@
   --border: #e3dfd6;
   --border-faint: rgba(0, 0, 0, 0.05);
   --border-control: #8d877d;
-  --accent: #6849cf;
-  --accent-fill: #5b3fc0;
-  --accent-fill-hover: #4a31a3;
-  --accent-tint: rgba(109, 79, 209, 0.1);
-  --tap-highlight: rgba(109, 79, 209, 0.15);
+  --accent: #2b4f96;
+  --accent-tint: rgba(43, 79, 150, 0.1);
+  --tap-highlight: rgba(43, 79, 150, 0.15);
   --unknown: #6d4ad1;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
   --unknown-line: rgba(124, 92, 214, 0.45);
@@ -187,7 +198,6 @@
   --name: #a8a296;
   --danger: #b8342a;
   --danger-tint: rgba(192, 54, 44, 0.08);
-  --on-accent-fill: #fff;
   --on-known: #fff;
   --overlay: rgba(31, 29, 26, 0.35);
   --veil: rgba(251, 250, 247, 0.6);
@@ -230,6 +240,8 @@
   --bg: #f4ecd8;
   --surface: #f9f3e3;
   --surface-raised: #ebe1c8;
+  --control: #ebe1c8;
+  --selected: #e6d9bb;
   --surface-hover-faint: rgba(60, 40, 10, 0.03);
   --surface-hover: rgba(60, 40, 10, 0.055);
   --surface-hover-strong: rgba(60, 40, 10, 0.1);
@@ -238,11 +250,9 @@
   --border: #dccfb2;
   --border-faint: rgba(60, 40, 10, 0.06);
   --border-control: #8b7c66;
-  --accent: #6b48a3;
-  --accent-fill: #5d3d94;
-  --accent-fill-hover: #4c3079;
-  --accent-tint: rgba(110, 74, 168, 0.1);
-  --tap-highlight: rgba(110, 74, 168, 0.15);
+  --accent: #2c4d8a;
+  --accent-tint: rgba(44, 77, 138, 0.1);
+  --tap-highlight: rgba(44, 77, 138, 0.15);
   --unknown: #6849a5;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
   --unknown-line: rgba(125, 95, 184, 0.6);
@@ -254,7 +264,6 @@
   --name: #a89a80;
   --danger: #a2362a;
   --danger-tint: rgba(168, 56, 44, 0.08);
-  --on-accent-fill: #fff;
   --on-known: #fff;
   --overlay: rgba(40, 30, 10, 0.35);
   --veil: rgba(244, 236, 216, 0.6);
@@ -293,46 +302,47 @@
 }
 
 /* === More contrast, when the device asks for it ===
-   The quiet marks above stay under 3:1 against the page by design (the line
-   under an unknown word is 1.9 to 3.2:1). Here the line takes --unknown at
-   2 px, muted text and control borders move halfway and 40 % toward --text,
-   and the name's dots take the scheme's usual muted colour. The learning
-   tint gets a line under it in book-words.css. */
+   Muted text and control borders move halfway and 40 % toward --text, and
+   the name's dots take the scheme's usual muted colour. The marks get
+   stronger as well, through data-marks (mark-strength.ts, below). */
 @media (prefers-contrast: more) {
-  :root {
-    --unknown-line-width: 2px;
-  }
   :root,
   :root[data-theme='dark'] {
-    --unknown-line: var(--unknown);
     --text-muted: #bdb9b1;
     --border-control: #9c999b;
     --name: #9b978f;
   }
   :root[data-theme='light'] {
-    --unknown-line: var(--unknown);
     --text-muted: #45423c;
     --border-control: #615d55;
     --name: #6b665e;
   }
   :root[data-theme='sepia'] {
-    --unknown-line: var(--unknown);
     --text-muted: #55493c;
     --border-control: #6b5e4c;
     --name: #6e6152;
   }
-  /* Every level colour's line takes its text colour (as the unknown line takes --unknown above). */
-  :root,
-  :root[data-theme='dark'],
-  :root[data-theme='light'],
-  :root[data-theme='sepia'] {
-    --mark-violet-line: var(--mark-violet-text);
-    --mark-blue-line: var(--mark-blue-text);
-    --mark-teal-line: var(--mark-teal-text);
-    --mark-green-line: var(--mark-green-text);
-    --mark-amber-line: var(--mark-amber-text);
-    --mark-orange-line: var(--mark-orange-text);
-    --mark-red-line: var(--mark-red-text);
-    --mark-grey-line: var(--mark-grey-text);
-  }
+}
+
+/* === Stronger marks ===
+   The quiet marks above stay under 3:1 against the page (the line under an
+   unknown word is 1.8 to 3.2:1, a tint 1.2 to 2.0:1). Strong marks, which
+   the reader chooses in Settings or the device asks for (data-marks on
+   <html>: mark-strength.ts), reach it: every line takes its colour's text
+   colour, the unknown line --unknown at 2 px, and a tint gets a 1.5 px line
+   of its text colour along its lower edge (book-words.css). Listed with each
+   scheme so that these win over the schemes' own values. */
+:root[data-marks='strong'],
+:root[data-marks='strong'][data-theme] {
+  --unknown-line-width: 2px;
+  --mark-edge-width: 1.5px;
+  --unknown-line: var(--unknown);
+  --mark-violet-line: var(--mark-violet-text);
+  --mark-blue-line: var(--mark-blue-text);
+  --mark-teal-line: var(--mark-teal-text);
+  --mark-green-line: var(--mark-green-text);
+  --mark-amber-line: var(--mark-amber-text);
+  --mark-orange-line: var(--mark-orange-text);
+  --mark-red-line: var(--mark-red-text);
+  --mark-grey-line: var(--mark-grey-text);
 }

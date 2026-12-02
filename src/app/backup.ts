@@ -35,6 +35,7 @@ import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } fr
 import { CARD_COUNTS, DIRECTIONS, PHRASE_ORDERS, PRACTICE_PHRASES_KEY, practiceCards, practiceDirection, practicePhrases, practiceSentence, practiceSetsLevel, type Direction, type PhraseOrder } from '../practice/settings';
 import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
 import { TAP_CHANGES_LEVEL_KEY, tapChangesLevel } from './level-ring';
+import { STRONGER_MARKS_KEY, strongerMarks } from './mark-strength';
 import { backupMade } from './backup-reminder';
 import { withoutCounting } from './use-record';
 import {
@@ -427,6 +428,15 @@ const SETTINGS: Setting[] = [
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
     apply: (v) => {
       showLastSeen.value = v === 'on';
+    },
+  },
+  {
+    name: 'strongerMarks',
+    key: STRONGER_MARKS_KEY,
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      strongerMarks.value = v === 'on';
     },
   },
   {
