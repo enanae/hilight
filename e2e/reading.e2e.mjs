@@ -571,12 +571,16 @@ async function endOfChapterKeptAfterAReload(ctx, anchoring) {
   assert.ok(reflowed.rowShown, 'the bottom row is still on screen after a late reflow');
   await page.evaluate(() => window.__e2e.scroller().style.removeProperty('--hl-line-factor'));
   await new Promise((resolve) => setTimeout(resolve, 3200));
-  // Back into this chapter from the next one lands at its end too, with the row on screen.
+  // Back into this chapter from the end of the next one, with Previous under the text, lands at its end too,
+  // with the row on screen. (Previous above the text lands at the top, under the finger: press-in-place.e2e.mjs.)
   await page.evaluate(() => window.__e2e.scroller().scrollTop = 0);
   await tapBanner(page, '.hl-start-next');
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words('sombrero').length > 0, { message: 'the next chapter' });
-  await page.evaluate(() => window.__e2e.scroller().scrollTop = 0);
-  await tapBanner(page, '.hl-start-banner');
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight;
+  });
+  await tapBanner(page, '.hl-end-previous');
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words('sombrero').length === 0, { message: 'back in the first chapter' });
   await new Promise((resolve) => setTimeout(resolve, 600));
   const back = await endState(page);
