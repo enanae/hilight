@@ -2,6 +2,7 @@
 import '@fontsource-variable/literata/opsz.css';
 import '@fontsource-variable/literata/opsz-italic.css';
 import './styles/style.css';
+import './styles/start-screen.css';
 import './styles/vocab-panel.css';
 import './styles/practice.css';
 import './styles/sizes.css';

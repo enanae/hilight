@@ -1,0 +1,438 @@
+/* === Start screen: a desk of tiles (StartScreen.tsx) ===
+   Each part of the screen is a tile: a panel on the page with a fine edge,
+   as in Settings. The one main button (ink) is the way into a book. */
+
+.start-tile {
+  box-sizing: border-box;
+  padding: var(--space-7);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+}
+
+.upload-content > * + *,
+.start-books > * + * {
+  margin-top: var(--space-5);
+}
+
+.upload-lead {
+  margin-top: var(--space-5);
+}
+
+/* A tile's small heading: what the tile is about. */
+.start-label {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.start-tile-title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.start-tile-text {
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.start-wide {
+  width: 100%;
+}
+
+/* A book's title in the book face, and who wrote it. */
+.start-book-name {
+  display: block;
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.start-book-meta {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+/* --- A book's cover (BookCover.tsx): a board in the book's own soft colour with a darker spine. --- */
+.book-cover {
+  --cover-ink: hsl(var(--cover-hue) 35% 48%);
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  aspect-ratio: 2 / 3;
+  padding: 0.8em 0.7em 0.7em 1.05em;
+  overflow: hidden;
+  border-radius: 3px 6px 6px 3px;
+  background: color-mix(in oklab, var(--cover-ink) 22%, var(--surface));
+  color: color-mix(in oklab, var(--cover-ink) 45%, var(--text));
+  box-shadow:
+    inset 4px 0 0 color-mix(in oklab, var(--cover-ink) 45%, var(--surface)),
+    0 1px 2px rgba(0, 0, 0, 0.12);
+  text-align: start;
+}
+
+.book-cover-title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--font-book);
+  font-weight: 500;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+.book-cover-author {
+  overflow: hidden;
+  font-size: 0.65em;
+  opacity: 0.85;
+}
+
+.book-cover-large {
+  width: 112px;
+  font-size: 15px;
+}
+
+.book-cover-medium {
+  width: 84px;
+  font-size: 12px;
+}
+
+/* A small cover is too small for words: its colour and spine say which book it is. */
+.book-cover-small {
+  width: 36px;
+  font-size: 6px;
+}
+
+.book-cover-small > * {
+  visibility: hidden;
+}
+
+/* --- New reader: three steps, a first book, their own book. --- */
+.start-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-7) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.start-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6) var(--space-5);
+  counter-increment: step;
+}
+
+.start-step::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--primary-fill);
+  color: var(--on-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.start-step-picture {
+  margin-top: auto;
+  color: var(--text-muted);
+}
+
+.start-step-word {
+  font-family: var(--font-book);
+  font-size: var(--text-xl);
+  color: var(--text);
+}
+
+.start-first {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+.start-language {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.start-language-label {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+.start-language .settings-select {
+  width: 100%;
+}
+
+.start-starter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.start-starter-text {
+  min-width: 0;
+}
+
+.start-starter-text .start-label {
+  margin-bottom: var(--space-3);
+}
+
+.start-tile .upload-gutenberg {
+  margin-top: 0;
+}
+
+.start-own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.start-own .start-tile-text {
+  margin-top: var(--space-2);
+}
+
+.start-tile .upload-browse {
+  margin-top: 0;
+}
+
+/* --- Returning reader --- */
+.start-current {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6) var(--space-7);
+}
+
+.start-current .start-wide {
+  grid-column: 1 / -1;
+}
+
+.start-current .start-label {
+  margin-bottom: var(--space-3);
+  padding-inline-end: var(--target-min);
+}
+
+.start-current .start-book-remove {
+  position: absolute;
+  top: var(--space-3);
+  inset-inline-end: var(--space-3);
+}
+
+.start-book-remove {
+  flex: none;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  color: var(--text-muted);
+}
+
+.start-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.start-progress-bar {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.start-progress-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--text-muted);
+}
+
+.start-progress-text {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* Practice and words side by side; each tile is a button into its screen. */
+.start-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-5);
+}
+
+.start-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .start-stat:hover {
+    border-color: var(--border-control);
+  }
+}
+
+.start-stat:active {
+  background: var(--surface-hover-strong);
+}
+
+.start-stat-number {
+  margin-top: var(--space-2);
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.start-words-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  font-size: var(--text-base);
+}
+
+.start-words-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  color: var(--text-muted);
+}
+
+.start-words-count {
+  min-width: 2.5em;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The other recent books: a row each, the whole row opens the book. */
+.start-recent-list {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start-recent-book {
+  display: flex;
+  align-items: center;
+}
+
+.start-recent-book + .start-recent-book {
+  border-top: 1px solid var(--border);
+}
+
+.start-recent-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-6);
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: var(--space-4) 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.start-recent-text {
+  min-width: 0;
+}
+
+.start-recent-text .start-book-name {
+  overflow: hidden;
+  font-size: var(--text-lg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .start-recent-open:hover .start-book-name {
+    text-decoration: underline;
+  }
+}
+
+.start-another {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.start-another-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.start-another-actions > * {
+  flex: 1 1 10rem;
+}
+
+/* --- Where the idea comes from, and the links: quiet, under the tiles. --- */
+.start-footer {
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+}
+
+.start-about-title {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.start-about {
+  margin-top: var(--space-3);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.start-about a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.start-links {
+  margin-top: var(--space-6);
+}
+
+.start-links .upload-links:first-child {
+  margin-top: 0;
+}
+
+/* A narrow phone: the steps stay three across, with less room inside each. */
+@media (max-width: 380px) {
+  .start-step {
+    padding: var(--space-5) var(--space-4);
+  }
+}

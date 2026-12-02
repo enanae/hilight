@@ -3,7 +3,7 @@
  * they are learning and offered a starter book; a returning reader gets the
  * recent books first, and the practice that is due.
  */
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeLanguage, openBookFile, openShelfBook, removeFromShelf } from '../src/app/actions';
 import { StartScreen } from '../src/app/components/StartScreen';
@@ -100,17 +100,39 @@ describe('a returning reader', () => {
     shelf.value = [book('a', 'Niebla'), book('b', 'Marianela')];
   });
 
-  it('gets the recent books first, most recent first, in place of the introduction', () => {
-    render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    const list = screen.getByRole('list');
-    expect(within(list).getAllByRole('listitem').map((item) => item.querySelector('.start-book-title')?.textContent)).toEqual(['Niebla', 'Marianela']);
+  it('gets the book read last first, then the other recent books, in place of the introduction', () => {
+    const { container } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(Array.from(container.querySelectorAll('.start-book-title'), (title) => title.textContent)).toEqual(['Niebla', 'Marianela']);
+    expect(screen.getByRole('heading', { name: 'Keep reading' })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Read books in the language you are learning' })).toBeNull();
   });
 
-  it('reopens a book with one tap', () => {
+  it('goes on with the book read last with one tap, and reopens another from its row', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: /^Niebla/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(openShelfBook).toHaveBeenCalledWith(shelf.value[0]);
+    fireEvent.click(screen.getByRole('button', { name: /^Marianela/ }));
+    expect(openShelfBook).toHaveBeenCalledWith(shelf.value[1]);
+  });
+
+  it('is still pointed to free books in their language', () => {
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getByRole('link', { name: 'Project Gutenberg' }).getAttribute('href')).toBe(freeBooksUrl('es'));
+  });
+
+  it('shows how far into the book read last they are, when its number of parts is known', () => {
+    shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 11 }];
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getByText('Part 3 of 11')).toBeTruthy();
+  });
+
+  it('is offered the starter book only while it is not one of their books', () => {
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Start with this book' })).toBeTruthy();
+    cleanup();
+    shelf.value = [...shelf.value, { ...book('c', 'Ratón Pérez'), name: 'es.epub' }];
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Start with this book' })).toBeNull();
   });
 
   it('can take a book off the list', () => {

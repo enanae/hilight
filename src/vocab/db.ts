@@ -52,6 +52,8 @@ export interface ShelfBook {
   language: string;
   sectionIndex: number;
   scrollFraction: number;
+  /** How many parts the book has; absent for books kept before it was saved. */
+  sectionCount?: number;
   /** When the book was last opened, in milliseconds since 1970. */
   openedAt: number;
 }
