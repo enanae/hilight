@@ -48,7 +48,7 @@ export function CoverageBand({ config, coverage, rows, filter, onFilter }: Props
           </div>
         </>
       )}
-      <div class="vb-band-keys" role="group" aria-label="Show words at level">
+      <div class={config.length > 3 ? 'vb-band-keys many' : 'vb-band-keys'} role="group" aria-label="Show words at level">
         {order.map((level) => (
           <button
             key={level}

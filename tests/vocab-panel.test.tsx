@@ -463,7 +463,7 @@ describe('VocabPanel with a book open', () => {
     expect(allLevelsListed()).toBe(true);
   });
 
-  it('shows a sentence of a word in its peek, and its meaning in its entry, which looks it up again on request', async () => {
+  it('shows a sentence of a word in its peek, and its meaning in its entry, which offers to look it up again when it failed', async () => {
     vi.mocked(lookupWord).mockResolvedValue({
       ok: true,
       entry: {
@@ -486,7 +486,12 @@ describe('VocabPanel with a book open', () => {
     // An inflected form shows its dictionary form's meaning.
     await waitFor(() => expect(document.querySelector('.vb-entry-meaning')?.textContent).toContain('house · noun'));
     expect(lookupWord).toHaveBeenLastCalledWith('es', 'casa', { fresh: false, signal: expect.any(AbortSignal) });
-    fireEvent.click(screen.getByText('Look up again'));
+    // A meaning found reads alone, as in the locked mockup.
+    expect(screen.queryByText('Look up again')).toBeNull();
+    vi.mocked(lookupWord).mockResolvedValue({ ok: false, reason: 'offline' });
+    fireEvent.click(screen.getByRole('button', { name: /Vocabulary/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open entry' }));
+    fireEvent.click(await screen.findByText('Look up again'));
     await waitFor(() => expect(lookupWord).toHaveBeenLastCalledWith('es', 'casa', { fresh: true, signal: expect.any(AbortSignal) }));
   });
 });

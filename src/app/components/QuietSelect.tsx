@@ -18,11 +18,13 @@ interface Props<T extends string> {
   label: string;
   value: T;
   options: readonly QuietOption<T>[];
+  /** The text shown in place of the chosen option's label ("16 words in this book"); the list keeps the labels. */
+  shown?: string;
   onChange(value: T): void;
 }
 
-export function QuietSelect<T extends string>({ class: selectClass, label, value, options, onChange }: Props<T>): JSX.Element {
-  const shown = options.find((option) => option.value === value)?.label ?? '';
+export function QuietSelect<T extends string>({ class: selectClass, label, value, options, shown: text, onChange }: Props<T>): JSX.Element {
+  const shown = text ?? options.find((option) => option.value === value)?.label ?? '';
   return (
     <span class="quiet-select">
       <span class="quiet-select-text" aria-hidden="true">

@@ -3,8 +3,8 @@
  * end, the part already read shaded, one dot per sentence and a small
  * triangle under "you are here". The shown sentence's dot is a ring on the
  * line. A tap or click on the line shows the sentence of the nearest dot. The
- * line is cut into stretches, and a stretch's dots are stacked, at most three
- * high, so that a word met often reads as heaps where it is met most. The line is hidden from screen readers: the arrows
+ * line is cut into stretches, and a stretch's dots are stacked, at most three,
+ * on the line, above it and below it, so that a word met often reads as heaps where it is met most. The line is hidden from screen readers: the arrows
  * beside it and the "3 of 19" line say the same.
  */
 import type { JSX } from 'preact';
@@ -13,6 +13,8 @@ import type { JSX } from 'preact';
 const STRETCHES = 28;
 /** Stacks are at most this many dots high: a stretch with more sentences shows this many. */
 const MAX_STACK = 3;
+/** Where each dot of a stack sits from the line, in px: on it, above it, below it (as in the locked mockup). */
+const LANES = [0, -8, 8];
 /** Within this share of the line's ends, "you are here" stands in for "start" or "end". */
 const LABEL_ROOM = 0.18;
 
@@ -39,7 +41,7 @@ export function BookTrack({ places, current, readTo, onPick }: Props): JSX.Eleme
       <div class="vb-track-line" onClick={pick}>
         <span class="vb-track-read" style={{ width: `${(readTo ?? 0) * 100}%` }} />
         {places.map((place, i) =>
-          rows[i] === null ? null : <span key={i} class="vb-track-dot" style={{ left: `${stretchCentre(place) * 100}%`, top: `calc(50% - ${rows[i]! * 7}px)` }} />,
+          rows[i] === null ? null : <span key={i} class="vb-track-dot" style={{ left: `${stretchCentre(place) * 100}%`, top: `calc(50% + ${LANES[rows[i]!] ?? 0}px)` }} />,
         )}
         {places[current] !== undefined && <span class="vb-track-dot current" style={{ left: `${places[current]! * 100}%` }} />}
       </div>

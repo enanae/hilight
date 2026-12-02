@@ -28,8 +28,10 @@ export function StatusChoice(props: {
   label?: string;
   title?(option: StatusOption): string;
   keys?: boolean;
+  /** Each level's name as shown; its configured name when absent. */
+  nameOf?(level: LevelDef): string;
 }) {
-  const { onChoose, buttonClass, label, title, keys } = props;
+  const { onChoose, buttonClass, label, title, keys, nameOf } = props;
   const config = levels.value;
   const current = props.current === null ? null : displayLevel(config, props.current);
   return (
@@ -49,7 +51,7 @@ export function StatusChoice(props: {
               {i + 1}
             </kbd>
           )}
-          <LevelMark level={level.id}>{level.name}</LevelMark>
+          <LevelMark level={level.id}>{nameOf ? nameOf(level) : level.name}</LevelMark>
         </button>
       ))}
     </div>

@@ -13,6 +13,7 @@ import { bookCoverage } from '../../vocab/coverage';
 import type { Occurrence } from '../../vocab/occurrences';
 import { sectionNoun } from '../../reader/reader';
 import { formatCount } from '../format';
+import { dueCount } from '../practice-due';
 import { Icon } from './Icon';
 import { PanelResizer } from './PanelResizer';
 import { QuietSelect, type QuietOption } from './QuietSelect';
@@ -302,6 +303,8 @@ export function VocabPanel(): JSX.Element {
 
   // Saved phrases of this language, newest first (loaded when the panel opens).
   const phraseVer = phrasesVersion.value;
+  // Practice's badge: the cards due now among the saved words and phrases (practice-due.ts).
+  const due = useMemo(() => dueCount(lang), [lang, version, phraseVer]);
   useEffect(() => {
     if (open) void phraseStore.load(lang).then(() => phrasesVersion.value++);
   }, [open, lang]);
@@ -453,10 +456,27 @@ export function VocabPanel(): JSX.Element {
         <div class="vocab-header-actions">
           {/* At the top, where it is seen without scrolling the list. Placeholder text, for the writer's review (story 22.1). */}
           {!entryGroup && (
-            <button type="button" class="btn-secondary vocab-practice-btn" title="Practise your saved words with cards (L)" aria-keyshortcuts="L" onClick={openPractice}>
-              <Icon name="practice" size={18} />
+            <button
+              type="button"
+              class="btn-secondary vocab-practice-btn"
+              title="Practise your saved words with cards (L)"
+              aria-keyshortcuts="L"
+              aria-describedby={due > 0 ? 'vocab-due' : undefined}
+              onClick={openPractice}
+            >
               Practice
+              {/* The cards due now, as in the locked mockup: the button keeps its name, and a screen reader adds "4 cards due". */}
+              {due > 0 && (
+                <span class="vocab-due" aria-hidden="true">
+                  {formatCount(due)}
+                </span>
+              )}
             </button>
+          )}
+          {!entryGroup && due > 0 && (
+            <span id="vocab-due" class="visually-hidden">
+              {formatCount(due)} {due === 1 ? 'card' : 'cards'} due
+            </span>
           )}
           {!entryGroup && (
             <VocabMenu
@@ -533,14 +553,17 @@ export function VocabPanel(): JSX.Element {
           {showingPhrases && (
             <PhraseFilters config={config} counts={phraseLevelCounts} filter={filter} onFilter={(value) => refilter(() => setFilter(value))} />
           )}
-          <input
-            type="search"
-            class="vocab-search input-full"
-            placeholder={showingPhrases ? 'Search your phrases' : 'Search your words'}
-            aria-label={showingPhrases ? 'Search phrases' : 'Search words'}
-            value={search}
-            onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
-          />
+          <div class="vocab-search-field">
+            <Icon name="search" size={18} />
+            <input
+              type="search"
+              class="vocab-search input-full"
+              placeholder={showingPhrases ? 'Search your phrases' : 'Search your words'}
+              aria-label={showingPhrases ? 'Search phrases' : 'Search words'}
+              value={search}
+              onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
+            />
+          </div>
           <div class="vocab-book-row">
             {/* Placeholder text, for the writer. */}
             <QuietSelect
@@ -548,6 +571,7 @@ export function VocabPanel(): JSX.Element {
               label="Show"
               value={showingPhrases ? 'phrases' : bookMode ? 'book' : 'saved'}
               options={book ? [IN_BOOK, ...SCOPES] : SCOPES}
+              shown={scopeText(showingPhrases ? 'phrases' : bookMode ? 'book' : 'saved', showingPhrases ? visiblePhrases.length : groups.length)}
               onChange={(value) => {
                 refilter(() => {
                   setKind(value === 'phrases' ? 'phrases' : 'words');
@@ -896,6 +920,14 @@ function phraseEmpty(total: number, filter: Filter, query: string): string {
 }
 
 /** Why the list is empty. */
+/** The scope as the row under the search shows it, with the rows listed: "16 words in this book", as in the locked mockup. */
+function scopeText(scope: 'book' | 'saved' | 'phrases', rows: number): string {
+  const n = formatCount(rows);
+  if (scope === 'book') return `${n} ${rows === 1 ? 'word' : 'words'} in this book`;
+  if (scope === 'saved') return `${n} saved ${rows === 1 ? 'word' : 'words'}`;
+  return `${n} saved ${rows === 1 ? 'phrase' : 'phrases'}`;
+}
+
 function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter: Filter, query: string, hasBook = true): JSX.Element | string {
   if (inBook && scan && !scan.words) return 'Reading through the book to list its words…';
   if (inBook && total === 0) {
