@@ -4123,8 +4123,11 @@ kbd,
   .tip-demo-tap .tip-demo-finger { animation: tip-tap 2.4s ease-out infinite; }
   .tip-demo-hold-up .tip-demo-finger { animation: tip-hold-up 2.4s ease-in-out infinite; }
   .tip-demo-hold-up .tip-demo-menu { animation: tip-menu 2.4s ease-in-out infinite; }
+  .tip-demo-hold .tip-demo-finger { animation: tip-hold 2.4s ease-in-out infinite; }
   .tip-demo-hold-along .tip-demo-finger { animation: tip-hold-along 2.4s ease-in-out infinite; }
+  .tip-demo-slide-along .tip-demo-finger { animation: tip-slide-along 2.4s ease-in-out infinite; }
   .tip-demo-hold-along .tip-demo-span,
+  .tip-demo-slide-along .tip-demo-span,
   .tip-demo-drag .tip-demo-span,
   .tip-demo-drag-dot .tip-demo-span { transform-box: fill-box; transform-origin: left; animation: tip-span 2.4s ease-in-out infinite; }
   .tip-demo-drag-dot .tip-demo-finger { animation: tip-drag-dot 2.4s ease-in-out infinite; }
@@ -4135,7 +4138,7 @@ kbd,
 @media (prefers-reduced-motion: reduce) {
   .tip-demo :is(.tip-demo-finger) { opacity: 0.8; }
   .tip-demo-hold-up .tip-demo-menu { opacity: 1; }
-  .tip-demo:is(.tip-demo-hold-along, .tip-demo-drag, .tip-demo-drag-dot) .tip-demo-span { opacity: 0.3; }
+  .tip-demo:is(.tip-demo-hold-along, .tip-demo-slide-along, .tip-demo-drag, .tip-demo-drag-dot) .tip-demo-span { opacity: 0.3; }
 }
 @keyframes tip-tap {
   0%, 10% { opacity: 0; transform: scale(1.6); }
@@ -4156,6 +4159,19 @@ kbd,
 @keyframes tip-hold-along {
   0%, 8% { opacity: 0; transform: translate(0, 0); }
   15%, 40% { opacity: 0.8; transform: translate(0, 0); }
+  70%, 78% { opacity: 0.8; transform: translate(16px, 0); }
+  92%, 100% { opacity: 0; transform: translate(16px, 0); }
+}
+/* A finger that rests on the word, then lifts: no sliding. */
+@keyframes tip-hold {
+  0%, 8% { opacity: 0; transform: scale(1.6); }
+  15%, 70% { opacity: 0.8; transform: scale(1); }
+  85%, 100% { opacity: 0; transform: scale(1.3); }
+}
+/* A finger that slides along the line at once, without resting first. */
+@keyframes tip-slide-along {
+  0%, 25% { opacity: 0; transform: translate(0, 0); }
+  32% { opacity: 0.8; transform: translate(0, 0); }
   70%, 78% { opacity: 0.8; transform: translate(16px, 0); }
   92%, 100% { opacity: 0; transform: translate(16px, 0); }
 }
