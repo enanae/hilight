@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { isGoodExample, tidyExample } from '../src/text/examples';
+import { splitSentences } from '../src/text/tokenizer';
+import { joinDropCaps } from '../src/epub/drop-caps';
+
+describe('example sentences for practice cards (fix story S7)', () => {
+  it('takes whole sentences of running text', () => {
+    expect(isGoodExample('Marta vivía en una casa pequeña junto al río.', 'es')).toBe(true);
+    expect(isGoodExample('—¿Y por qué soy yo Rey?', 'es')).toBe(true);
+    expect(isGoodExample('El niño comenzó a rezar:', 'es')).toBe(true);
+    expect(isGoodExample('«Sucesores de Rivadeneyra».', 'es')).toBe(true);
+    expect(isGoodExample('一人の下人が、羅生門の下で雨やみを待っていた。', 'ja')).toBe(true);
+  });
+
+  it('leaves out contents lines, headings, page numbers and pieces cut short', () => {
+    expect(isGoodExample('« 11Una donnina', 'it')).toBe(false);
+    expect(isGoodExample('Capítulo uno: La casa del río', 'es')).toBe(false);
+    expect(isGoodExample('Buenas noches.', 'es')).toBe(false);
+    expect(isGoodExample('ntre la muerte del rey que rabió y el advenimiento.', 'es')).toBe(false);
+    expect(isGoodExample('Acordóse, sin embargo, de que', 'es')).toBe(false);
+  });
+
+  it('drops a quote mark that opens or closes a quotation running on beyond the sentence', () => {
+    expect(tidyExample('«Hola, Marta, ¿cómo estás?')).toBe('Hola, Marta, ¿cómo estás?');
+    expect(tidyExample('Ya es tarde.»')).toBe('Ya es tarde.');
+    expect(tidyExample('Dijo «basta» y se fue.')).toBe('Dijo «basta» y se fue.');
+    expect(tidyExample('"Come here.')).toBe('Come here.');
+    expect(tidyExample('He said "no" twice.')).toBe('He said "no" twice.');
+  });
+
+  it('does not end a sentence at an initial', () => {
+    expect(splitSentences('Pero S. M. no dijo nada. Luego se fue.', 'es')).toEqual(['Pero S. M. no dijo nada.', 'Luego se fue.']);
+  });
+});
+
+describe('drop caps drawn as pictures', () => {
+  const parse = (html: string) => new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
+
+  it('puts the letter back into its word', () => {
+    const doc = parse('<p class="nind"><span class="figleftup"><img alt="E" src="e.png"/></span>ntre la muerte</p>');
+    expect(joinDropCaps(doc)).toBe(1);
+    expect(doc.body.textContent).toBe('Entre la muerte');
+    expect(doc.querySelector('span.figleftup')?.textContent).toBe('E');
+  });
+
+  it('leaves other pictures alone', () => {
+    const doc = parse('<p>Una casa <img alt="A" src="a.png"/> grande.</p><p><img alt="Mapa" src="m.png"/>al norte</p><p><img alt="B" src="b.png"/> Bonito.</p>');
+    expect(joinDropCaps(doc)).toBe(0);
+    expect(doc.querySelectorAll('img')).toHaveLength(3);
+  });
+});

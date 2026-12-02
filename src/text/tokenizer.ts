@@ -146,5 +146,29 @@ export function wordsOf(text: string, locale: string): string[] {
 
 /** Trimmed, non-empty sentences. */
 export function splitSentences(text: string, locale: string): string[] {
-  return Array.from(segmenterFor(locale, 'sentence').segment(text), (part) => part.segment.trim()).filter(Boolean);
+  return sentenceBounds(text, locale)
+    .map(({ start, end }) => text.slice(start, end).trim())
+    .filter(Boolean);
+}
+
+/** A sentence's piece ends with an initial ("S. M.", "J. R. Jiménez"), not the sentence's end. */
+const ENDS_WITH_INITIAL = /(?:^|[\s(«"“‘])\p{Lu}\.\s*$/u;
+/** A piece that starts with a lowercase letter goes on the sentence before it. */
+const STARTS_LOWER = /^\s*\p{Ll}/u;
+
+/**
+ * Where each sentence of the text starts and ends, as the browser's sentence
+ * segmenter finds them, with its pieces put back together where it broke a
+ * sentence at an initial ("Pero S. M. no dijo nada") or before a lowercase word.
+ */
+export function sentenceBounds(text: string, locale: string): { start: number; end: number }[] {
+  const bounds: { start: number; end: number }[] = [];
+  for (const part of segmenterFor(locale, 'sentence').segment(text)) {
+    const start = part.index;
+    const end = part.index + part.segment.length;
+    const last = bounds.at(-1);
+    if (last && (ENDS_WITH_INITIAL.test(text.slice(last.start, last.end)) || STARTS_LOWER.test(part.segment))) last.end = end;
+    else bounds.push({ start, end });
+  }
+  return bounds;
 }
