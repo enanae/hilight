@@ -3,6 +3,7 @@ import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
 import { createReader } from '../reader/reader';
+import { storyStart } from '../reader/story-start';
 import { closePhrase, firstPiece, openPhrase, phrase, previewPhrase, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { forms } from '../phrases/forms';
@@ -257,11 +258,13 @@ export async function openBookFile(file: File, language?: string): Promise<void>
   let at: ReadingPosition | undefined;
   try {
     if (language) rememberLanguageOnce(book, language);
-    await switchLanguage(await bookLanguage(book));
-    // A book read before opens where it was left.
+    const lang = await bookLanguage(book);
+    await switchLanguage(lang);
+    // A book read before opens where it was left; a book from Project Gutenberg opens past its notice and title pages.
     const key = bookKey(book);
     const remembered = key === null ? null : rememberedPosition(key);
-    at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : undefined;
+    const start = remembered ? null : await storyStart(book, lang);
+    at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : start ? { ...start, scrollFraction: 0 } : undefined;
     await showBook(book, at);
   } finally {
     opening.value = null;
