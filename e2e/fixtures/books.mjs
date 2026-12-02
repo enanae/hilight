@@ -8,6 +8,8 @@
  * - arabic.epub: one right-to-left chapter (dir="rtl" on <html>, spine rtl).
  * - japanese.epub: vertical-rl in its stylesheet, spine rtl, ruby.
  * - large.epub: a short first section, then one of about 30,000 words.
+ * - chapters.epub: six chapters, long and shorter than a screen in turn,
+ *   for pressing the chapter buttons again and again.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -233,10 +235,32 @@ function large() {
   });
 }
 
+// ─── Chapters ────────────────────────────────────────────────────────
+
+/** Paragraphs per chapter: long and short in turn, a short one shorter than a phone's screen. */
+const CHAPTER_LENGTHS = [9, 1, 6, 2, 8, 1];
+
+function chapters() {
+  const source = [...SPANISH_CHAPTER_ONE, ...SPANISH_CHAPTER_TWO, ...SPANISH_CHAPTER_THREE];
+  const sections = CHAPTER_LENGTHS.map((length, i) => ({
+    file: `c${i + 1}.xhtml`,
+    title: `Capítulo ${i + 1}`,
+    body: `<h2>Capítulo ${i + 1}</h2>\n${paragraphs(Array.from({ length }, (_, j) => source[(i * 3 + j) % source.length]))}`,
+  }));
+  return epub({
+    id: 'e2e-es-chapters',
+    title: 'Seis capítulos',
+    author: 'Prueba E2E',
+    lang: 'es',
+    sections,
+    toc: sections.map((s) => ({ label: s.title, href: s.file })),
+  });
+}
+
 /** Write the books into dir; returns their paths. */
 export function writeBooks(dir) {
   mkdirSync(dir, { recursive: true });
-  const books = { spanish: spanish(), arabic: arabic(), japanese: japanese(), large: large() };
+  const books = { spanish: spanish(), arabic: arabic(), japanese: japanese(), large: large(), chapters: chapters() };
   const paths = {};
   for (const [name, bytes] of Object.entries(books)) {
     paths[name] = join(dir, `${name}.epub`);

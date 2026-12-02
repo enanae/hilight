@@ -64,6 +64,8 @@ const CARD_WIDTH = 360;
 const CARD_SHARE = 0.6;
 /** How far the pressed word's outline reaches beyond the word (2 px away, 2 px wide; book-words.css): the card's gap is measured from it. */
 const OUTLINE_REACH = 4;
+/** How long after a press of the card's Previous, Next or a level the step it leads to keeps the card's place (a level waits for the word to be saved). */
+const KEEP_CARD_MS = 2000;
 /** Narrower than this beside a column of vertical text, the card goes above or below the word instead. */
 const CARD_LEAST_WIDTH = 240;
 /** The least room the popup's body keeps beside the parts that do not scroll, in lines of its text: three whole lines. */
@@ -328,7 +330,8 @@ export function DefinitionPopup() {
   /** `large`: the sheet's large height. */
   /** `cramped`: too low for the parts that do not scroll, so the whole popup scrolls. */
   /** `rest`: a word's sheet's height at the default height (SHEET_BODY). */
-  const [placement, setPlacement] = useState<(Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean }) | null>(null);
+  /** `minHeight`: a card kept where it was (see keepCard). */
+  const [placement, setPlacement] = useState<(Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean; minHeight?: number }) | null>(null);
   /** The sheet's height, for the word it was chosen for: back to the default for another word. */
   const [sized, setSized] = useState<{ anchor: DOMRect; height: SheetHeight } | null>(null);
   const sheetHeight: SheetHeight = surface && sized?.anchor === surface.anchor ? sized.height : 'default';
@@ -365,6 +368,15 @@ export function DefinitionPopup() {
     setNoteFor(on ? surface.anchor : null);
   };
 
+  /**
+   * A control under the card's body just pressed with a pointer (Previous, Next, a level that moves on): the
+   * card's box then, the word's or the phrase's, and when. The next word's card takes the same box (`kept`),
+   * so that the control is still under the pointer, and the page scrolls the next word onto the line of the
+   * last one, which the card did not cover (see keepCard). On a phone the sheet keeps its place by itself.
+   */
+  const pressedControl = useRef<{ box: DOMRect; cramped: boolean; from: DOMRect; word: DOMRect; at: number } | null>(null);
+  const keptCard = useRef<{ anchor: DOMRect; box: DOMRect; cramped: boolean } | null>(null);
+
   /** The reader's scroller while it scrolls the word clear of the sheet; its scroll events do not close the popup. */
   const ownScroll = useRef<HTMLElement | null>(null);
 
@@ -386,6 +398,11 @@ export function DefinitionPopup() {
     // little of the body. A card keeps clear of its word instead; where its side of the word is too short for those
     // parts, the whole card scrolls (cramped), as a wide window that is very low (a phone on its side) needs.
     const least = fixed + leastBody(inner);
+    const keep = keptCard.current;
+    if (!sheet && keep?.anchor === surface.anchor) {
+      const { box, cramped } = keep;
+      return setPlacement({ left: box.left, width: box.width, top: box.top, maxHeight: box.height, minHeight: box.height, sheet, cramped });
+    }
     if (sheet && noting) {
       // Writing a note: the sheet stands on the bottom of the visible area (on a phone's keyboard, when it is open),
       // as tall as the note view, up to the whole room; no handle, no second height.
@@ -461,6 +478,32 @@ export function DefinitionPopup() {
     place();
     keepFocus();
   };
+  /**
+   * After a press of one of the card's controls moved it to another word (see pressedControl): scroll that
+   * word onto the line of the last one, and keep the card's box, if the word is then clear of it.
+   */
+  const keepCard = () => {
+    if (!surface || keptCard.current?.anchor === surface.anchor) return;
+    keptCard.current = null;
+    const pressed = pressedControl.current;
+    if (!pressed || pressed.from === surface.anchor) return;
+    pressedControl.current = null;
+    if (Date.now() - pressed.at > KEEP_CARD_MS || asSheet() || surface.vertical) return;
+    const scroller = liveScroller();
+    const word = liveRect();
+    if (!scroller || !word) return;
+    scroller.scrollBy({ top: word.top - pressed.word.top, behavior: 'auto' });
+    const next = { anchor: surface.anchor, box: pressed.box, cramped: pressed.cramped };
+    if (clearOfCard(next.box)) keptCard.current = next;
+  };
+  /** Whether the word or the phrase is in the room between the bars, and clear of a card in this box. */
+  const clearOfCard = (box: DOMRect): boolean => {
+    const word = liveRect();
+    const room = roomBetweenBars(visibleArea());
+    if (!word || word.top < room.top || word.bottom > room.bottom) return false;
+    return word.right + OUTLINE_REACH <= box.left || word.left - OUTLINE_REACH >= box.right || word.bottom + OUTLINE_REACH <= box.top || word.top - OUTLINE_REACH >= box.bottom;
+  };
+  useLayoutEffect(keepCard, [surface?.anchor]);
   useLayoutEffect(reveal, [surface?.anchor]);
   useLayoutEffect(settle, [popup ?? phrase]);
   // Measured again once drawn as a sheet: its padding is the sheet's, which the first measure, before placing, did not have.
@@ -516,6 +559,7 @@ export function DefinitionPopup() {
     if (!surface) return;
     const replace = () => {
       revealFocus.current = true;
+      keptCard.current = null;
       latestPlace.current();
     };
     const view = window.visualViewport;
@@ -551,6 +595,8 @@ export function DefinitionPopup() {
       frame ||= requestAnimationFrame(() => {
         frame = 0;
         if (asSheet()) return;
+        // A kept card stays where it is while its word is clear of it; once the word is under it, it follows the word again.
+        if (keptCard.current && !clearOfCard(keptCard.current.box)) keptCard.current = null;
         const word = liveRect();
         const room = roomBetweenBars(visibleArea());
         if (word && word.bottom > room.top && word.top < room.bottom) latestPlace.current();
@@ -631,6 +677,11 @@ export function DefinitionPopup() {
   const onClickCapture = (event: MouseEvent) => {
     const pressed = pressedInside.current;
     pressedInside.current = false;
+    const control = event.target instanceof Element ? event.target.closest('.hl-popup-controls button') : null;
+    const word = liveRect();
+    if (pressed && event.detail !== 0 && control && surface && word && element.current && placement && !placement.sheet) {
+      pressedControl.current = { box: element.current.getBoundingClientRect(), cramped: placement.cramped === true, from: surface.anchor, word, at: Date.now() };
+    }
     // A click from the keyboard (Enter or Space) has no pointer behind it.
     if (event.detail === 0 || pressed) return;
     event.preventDefault();
@@ -820,6 +871,7 @@ export function DefinitionPopup() {
         left: `${placement.left}px`,
         width: `${placement.width}px`,
         maxHeight: `${placement.maxHeight}px`,
+        ...(placement.minHeight !== undefined && { minHeight: `${placement.minHeight}px` }),
         ...('top' in placement ? { top: `${placement.top}px` } : { bottom: `${layoutHeight() - placement.bottom}px` }),
         ...sheetStyle(placement, sheetHeight, pose),
       };
