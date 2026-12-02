@@ -12,15 +12,10 @@
 import type { Book } from '../types';
 import { firstExamples } from '../vocab/book-scan';
 import { levelForms } from '../vocab/level-forms';
-import { vocabulary } from '../vocab/vocabulary';
+import { standsFor } from '../vocab/stands-for';
 import { reader } from './actions';
 import { lastEncounter } from './encounters';
 import { sentenceAround } from './sentence';
-
-/** Whether a word as the text keys it shows (and sets) the saved word's level. */
-export function standsFor(key: string, word: string, language: string): boolean {
-  return key === word || vocabulary.levelWord(language, key) === word;
-}
 
 /** The sentence for a card: found at once when it can be, else by reading the open book. Null when none is found. */
 export function cardSentence(word: string, language: string, signal: AbortSignal): string | null | Promise<string | null> {
