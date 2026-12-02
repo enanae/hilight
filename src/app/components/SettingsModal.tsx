@@ -347,17 +347,17 @@ function AnalyserSettings() {
             actions={
               <>
                 {held && (
-                  <button type="button" class="btn-quiet" onClick={() => location.reload()}>
+                  <button type="button" class="popup-link" onClick={() => location.reload()}>
                     Reload
                   </button>
                 )}
                 {state.kind === 'failed' && (
-                  <button type="button" class="btn-quiet" onClick={() => setAnalyserEnabled(info.language, true)}>
+                  <button type="button" class="popup-link" onClick={() => setAnalyserEnabled(info.language, true)}>
                     Try again
                   </button>
                 )}
                 {state.kind !== 'loading' && onDevice && (
-                  <button type="button" class="btn-quiet" onClick={() => void removeAnalyserFile(info.language)}>
+                  <button type="button" class="popup-link" onClick={() => void removeAnalyserFile(info.language)}>
                     Remove data
                   </button>
                 )}
@@ -423,15 +423,15 @@ function TranslationDataSettings() {
             <span class="setting-actions">
               {confirming ? (
                 <>
-                  <button type="button" class="btn-quiet" disabled={removing} onClick={() => void remove()}>
+                  <button type="button" class="popup-link" disabled={removing} onClick={() => void remove()}>
                     Remove
                   </button>
-                  <button type="button" class="btn-quiet" disabled={removing} onClick={() => setConfirming(false)}>
+                  <button type="button" class="popup-link" disabled={removing} onClick={() => setConfirming(false)}>
                     Cancel
                   </button>
                 </>
               ) : (
-                <button type="button" class="btn-quiet" onClick={() => setConfirming(true)}>
+                <button type="button" class="popup-link" onClick={() => setConfirming(true)}>
                   Remove translation data
                 </button>
               )}
@@ -526,15 +526,15 @@ function FormTableRow({ code, files }: { code: string; files: TableFile[] }) {
         bytes > 0 &&
         (confirming ? (
           <>
-            <button type="button" class="btn-quiet" disabled={removing} onClick={() => void remove()}>
+            <button type="button" class="popup-link" disabled={removing} onClick={() => void remove()}>
               Remove
             </button>
-            <button type="button" class="btn-quiet" disabled={removing} onClick={() => setConfirming(false)}>
+            <button type="button" class="popup-link" disabled={removing} onClick={() => setConfirming(false)}>
               Cancel
             </button>
           </>
         ) : (
-          <button type="button" class="btn-quiet" onClick={() => setConfirming(true)}>
+          <button type="button" class="popup-link" onClick={() => setConfirming(true)}>
             Remove
           </button>
         ))
@@ -697,7 +697,7 @@ function DictionarySettings(props: { languageCode: string; languageName: string 
       )}
       {(custom || saved !== null) && (
         <div class="settings-reset">
-          <button type="button" class="btn-quiet" onClick={reset}>
+          <button type="button" class="popup-link" onClick={reset}>
             Reset to default
           </button>
         </div>

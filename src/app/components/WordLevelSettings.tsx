@@ -99,7 +99,7 @@ export function WordLevelSettings() {
         </button>
         <button
           type="button"
-          class="btn-quiet"
+          class="popup-link"
           aria-label="Reset word levels to default"
           disabled={isDefaultLevels(config)}
           onClick={() => (levels.value = DEFAULT_LEVELS)}
@@ -141,19 +141,19 @@ function LevelRow({ level, index, count, sample }: { level: LevelDef; index: num
           <ColourChoice level={level} onChange={(color) => change({ color })} />
           {own && (
             <div class="level-tools">
-              <button type="button" class="btn-quiet level-tool" aria-label={`Move ${level.name} up`} disabled={index <= 1} onClick={() => (levels.value = moveLevel(levels.value, level.id, -1))}>
+              <button type="button" class="popup-link level-tool" aria-label={`Move ${level.name} up`} disabled={index <= 1} onClick={() => (levels.value = moveLevel(levels.value, level.id, -1))}>
                 Move up
               </button>
               <button
                 type="button"
-                class="btn-quiet level-tool"
+                class="popup-link level-tool"
                 aria-label={`Move ${level.name} down`}
                 disabled={index >= count - 2}
                 onClick={() => (levels.value = moveLevel(levels.value, level.id, 1))}
               >
                 Move down
               </button>
-              <button type="button" class="btn-quiet level-tool level-remove-btn" aria-label={`Remove ${level.name}`} onClick={() => void askRemove()}>
+              <button type="button" class="popup-link level-tool level-remove-btn" aria-label={`Remove ${level.name}`} onClick={() => void askRemove()}>
                 Remove
               </button>
             </div>

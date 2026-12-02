@@ -82,7 +82,7 @@ export function UseRecordSettings() {
               <>
                 <button
                   type="button"
-                  class="btn-quiet"
+                  class="popup-link"
                   onClick={() => {
                     deleteUseRecord();
                     setConfirming(false);
@@ -91,16 +91,16 @@ export function UseRecordSettings() {
                 >
                   Delete
                 </button>
-                <button type="button" class="btn-quiet" onClick={() => setConfirming(false)}>
+                <button type="button" class="popup-link" onClick={() => setConfirming(false)}>
                   Cancel
                 </button>
               </>
             ) : (
               <>
-                <button type="button" class="btn-quiet" onClick={() => setSaved(downloadUseRecord())}>
+                <button type="button" class="popup-link" onClick={() => setSaved(downloadUseRecord())}>
                   Save as a file
                 </button>
-                <button type="button" class="btn-quiet" onClick={() => setConfirming(true)}>
+                <button type="button" class="popup-link" onClick={() => setConfirming(true)}>
                   Delete the record
                 </button>
               </>

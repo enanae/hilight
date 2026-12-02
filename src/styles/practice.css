@@ -54,8 +54,8 @@
 }
 
 .practice-word {
-  font-family: var(--font-book);
-  font-size: 1.5rem;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(1.5rem * var(--book-lang-scale, 1));
   font-weight: 600;
   line-height: 1.25;
   color: var(--text);
@@ -178,7 +178,7 @@
 
 /* The question a card asks, above what it shows. */
 .modal-body .practice-prompt {
-  font-size: var(--text-md);
+  font-size: var(--text-base);
 }
 
 /* A word's saved phrases, one under another, each with its translation once turned. */

@@ -31,15 +31,16 @@ export function SegmentedChoice<T extends string>(props: {
   options: readonly SegmentedOption<T>[];
   value: T;
   onChange(value: T): void;
-  /** Label above the options rather than beside them. */
+  /** No longer changes anything: every set of choices goes under its name. Still accepted while the wording branch
+   *  (PR 62) passes it; remove it, and its uses in SettingsModal.tsx, once that branch has merged. */
   stacked?: boolean;
   hint?: ComponentChildren;
 }) {
   const id = useId();
-  const { label, options, value, onChange, stacked, hint } = props;
+  const { label, options, value, onChange, hint } = props;
   return (
     <div
-      class={stacked ? 'setting-row setting-stacked' : 'setting-row'}
+      class="setting-row setting-stacked"
       role="radiogroup"
       aria-labelledby={`${id}-label`}
       aria-describedby={hint ? `${id}-hint` : undefined}
@@ -77,5 +78,5 @@ const THEME_OPTIONS = THEMES.map((choice) => ({
 
 /** The four colour schemes as joined options, each with a swatch of its page and text; the choice applies at once. */
 export function ThemeChoice() {
-  return <SegmentedChoice label="Colour scheme" options={THEME_OPTIONS} value={theme.value} onChange={(choice) => (theme.value = choice)} stacked />;
+  return <SegmentedChoice label="Colour scheme" options={THEME_OPTIONS} value={theme.value} onChange={(choice) => (theme.value = choice)} />;
 }

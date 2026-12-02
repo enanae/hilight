@@ -30,6 +30,13 @@ button, a[href], summary, label, input, select, textarea, [role='button'],
   touch-action: manipulation;
 }
 
+/* Controls take the app's face and size; browsers otherwise give fields Arial and buttons 13.33 px. A class that sets
+   its own size still wins (this is an element selector). */
+button, input, select, textarea {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
 /* Titles and headlines balanced over their lines (Baseline 2024; ignored where unsupported). */
 h1, h2, h3, h4 {
   text-wrap: balance;
@@ -111,7 +118,7 @@ input[type='range'] {
 }
 
 .tagline {
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 
@@ -157,7 +164,7 @@ input[type='range'] {
 
 .field-error {
   margin-top: var(--space-2);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   color: var(--danger);
 }
 
@@ -362,6 +369,12 @@ input[type='range'] {
   .upload-link {
     min-height: var(--target-min);
   }
+  /* Inside a sentence (Help, Settings' privacy line) the link keeps the line's height, as the links above do. */
+  p .upload-link {
+    min-height: 0;
+    padding-block: 14px;
+    margin-block: -14px;
+  }
 }
 
 /* The start screen's parts, as the sections of Settings: a line between them, a 14/600 heading. */
@@ -373,7 +386,7 @@ input[type='range'] {
 }
 
 .start-title {
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   font-weight: 600;
   line-height: 1.4;
   color: var(--text);
@@ -769,7 +782,7 @@ input[type='range'] {
 
 .ref-file-name {
   flex: 1;
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--text-muted);
   overflow: hidden;
@@ -958,7 +971,7 @@ input[type='range'] {
 /* === Frames ===
    Every panel, dialog and sheet of the menus is one frame: a header, a body,
    and an optional footer. The header is 48 px, as tall as the toolbar, so the
-   rules line up across the split: the title (16 px, 600) at the start, the
+   rules line up across the split: the title (18 px, 600) at the start, the
    header's buttons at the end, a hairline under it. */
 .toc-header,
 .vocab-header,
@@ -978,7 +991,7 @@ input[type='range'] {
 .toc-header .panel-title,
 .vocab-header .panel-title,
 .modal-header h2 {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-weight: 600;
   line-height: 1.3;
   color: var(--text);
@@ -1004,7 +1017,7 @@ input[type='range'] {
 
 .toc-book-author {
   margin-top: var(--space-1);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   color: var(--text-muted);
   overflow-wrap: anywhere;
 }
@@ -1104,7 +1117,7 @@ input[type='range'] {
   gap: var(--space-3);
   padding: var(--space-5) var(--space-7);
   border-bottom: 1px solid var(--border);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 
@@ -1230,9 +1243,10 @@ input[type='range'] {
   margin-top: var(--space-6);
 }
 
-/* Section headings: 14/600 in the text colour, in sentence case, as Help's. */
+/* Section headings: 16/600 in the text colour, in sentence case, as Help's and the start screen's: a step above a
+   setting's name (14/600) and a step below the panel's title (18/600). */
 .settings-section > h3 {
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   font-weight: 600;
   line-height: 1.4;
   color: var(--text);
@@ -1320,9 +1334,7 @@ label.setting-label {
 }
 
 .setting-actions > button {
-  min-height: 32px;
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--text-sm);
+  min-height: var(--control-h);
 }
 
 /* The size, memory and start-up time of a word analyser: quieter than its state. */
@@ -1394,7 +1406,8 @@ label.setting-label {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 38px;
+  /* Inside the control's 1 px border. */
+  min-height: calc(var(--control-h) - 2px);
   padding: 0 var(--space-5);
   color: var(--text);
   font-size: var(--text-base);
@@ -1443,22 +1456,17 @@ label.setting-label {
   width: 100%;
 }
 
-/* Line spacing and Justify: one height and one width, at the row's end, so
-   their edges line up under each other and with the colour scheme's. */
-.setting-row:not(.setting-stacked) > .settings-segmented {
-  box-sizing: border-box;
-  width: 15rem;
-  max-width: 100%;
-  justify-self: end;
+/* Every set of choices goes under its name at the row's full width (SegmentedChoice is always .setting-stacked): one
+   layout, the name on one line, room for each option. A switch or the size stepper stays beside its name, being one
+   small control. */
+.settings-segment {
+  padding: var(--space-2) var(--space-2);
+  white-space: normal;
+  text-align: center;
 }
 
-.setting-row:not(.setting-stacked) > .settings-segmented > .settings-segment {
-  /* 44 px with the control's 1 px border. */
-  min-height: calc(var(--target-min) - 2px);
-  padding: 0 var(--space-4);
-}
-
-.setting-stacked .settings-segment {
+/* The colour scheme's options hold a sample over the name. */
+.setting-stacked .settings-segment:has(.theme-swatch) {
   padding: var(--space-4) var(--space-2);
 }
 
@@ -1478,7 +1486,7 @@ label.setting-label {
 .settings-select {
   min-width: 8.75rem;
   max-width: 100%;
-  min-height: 40px;
+  min-height: var(--control-h);
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
@@ -1498,7 +1506,7 @@ label.setting-label {
 
 .settings-stepper > button {
   min-width: var(--target-min);
-  min-height: 40px;
+  min-height: var(--control-h);
   padding: 0 var(--space-4);
   font-family: var(--font-book);
   font-size: var(--text-base);
@@ -1642,7 +1650,7 @@ label.setting-label {
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  min-height: 40px;
+  min-height: var(--control-h);
   padding: 0 var(--space-6);
   border: 1px solid transparent;
   border-radius: var(--radius);
@@ -1794,7 +1802,7 @@ label.setting-label {
 
 :is(.btn, .btn-primary, .btn-secondary, .btn-quiet, .btn-danger, .vocab-export-btn, .vocab-import-btn, .vb-show-more, .vb-refetch-btn,
     .hl-popup-retry, .undo-btn, .toolbar-btn, .icon-btn, .overflow-item, .toast-close, .hl-popup-close, .vocab-forget-btn,
-    .segmented > button):disabled {
+    .segmented > button, .popup-link):disabled {
   opacity: 0.4;
   cursor: default;
 }
@@ -1844,7 +1852,8 @@ label.setting-label {
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  min-height: 38px;
+  /* Inside the control's 1 px border. */
+  min-height: calc(var(--control-h) - 2px);
   padding: 0 var(--space-5);
   border: none;
   background-color: transparent;
@@ -2109,7 +2118,7 @@ kbd,
   align-items: center;
   justify-content: center;
   min-width: 0;
-  min-height: 38px;
+  min-height: calc(var(--control-h) - 2px);
   padding: var(--space-2) var(--space-3);
   border: none;
   background-color: var(--surface-raised);
@@ -2170,14 +2179,14 @@ kbd,
   max-width: 37.5rem;
 }
 
-/* Sections 24 px apart, with no line between them; their headings in sentence case, 14/600, in the text colour. */
+/* Sections 24 px apart, with no line between them; their headings in sentence case, 16/600 as Settings', in the text colour. */
 .help-content .modal-body > div + div {
   margin-top: var(--space-8);
 }
 
 .help-content h3 {
   margin: 0 0 var(--space-5);
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   font-weight: 600;
   line-height: 1.4;
   color: var(--text);
@@ -2224,6 +2233,7 @@ kbd,
 }
 
 .help-word-mode p,
+.help-privacy p,
 .modal-body .help-note {
   margin: 0 0 var(--space-5);
   font-size: var(--text-base);
@@ -2233,8 +2243,6 @@ kbd,
 
 .modal-body .help-note {
   margin: var(--space-5) 0 0;
-  font-size: var(--text-sm);
-  line-height: 1.4;
 }
 
 /* A touch screen with no pointer that hovers has no keyboard to speak of: the review section's touch instructions do the work. */
@@ -2277,7 +2285,7 @@ kbd,
 }
 .privacy-content h3 {
   margin: var(--space-8) 0 0;
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -2478,7 +2486,7 @@ kbd,
   padding: 0 var(--space-2);
   border-radius: var(--radius);
   background: var(--bg);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 
@@ -2774,7 +2782,7 @@ kbd,
 }
 .hl-popup-menu-state {
   color: var(--text-muted);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
 }
 .hl-popup-menu-item[aria-checked='true'] .hl-popup-menu-state {
   color: var(--text);
@@ -2834,10 +2842,13 @@ kbd,
 .hl-popup-controls:empty {
   display: none;
 }
+/* A word or phrase from the book is set in the book's face for its language (.book-lang), as on a practice card and in
+   the word list; its reading, form and arrow stay in the interface's face. */
 .hl-popup-word {
+  font-family: var(--book-lang-family, var(--font-book));
   font-weight: 600;
-  font-size: var(--text-lg);
-  line-height: 1.4;
+  font-size: calc(1.25rem * var(--book-lang-scale, 1));
+  line-height: 1.35;
   margin-bottom: var(--space-4);
   color: var(--text);
 }
@@ -2849,6 +2860,10 @@ kbd,
 }
 .hl-popup-body > .hl-popup-entry-word:first-child {
   margin-top: 0;
+}
+.hl-popup-phonetic,
+.hl-popup-lemma {
+  font-family: var(--font-ui);
 }
 .hl-popup-phonetic {
   font-weight: 400;
@@ -2954,16 +2969,16 @@ kbd,
 .hl-popup-forms {
   margin-top: var(--space-3);
   color: var(--text-muted);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
 }
-/* A plain link of the popup and the phrase's sheet: the text colour, underlined in the control colour, a 44 px
-   target; the one style besides the secondary button and the level control. Inline in running text it keeps the
-   text's height. */
+/* A small action that is not a button, anywhere in the app (the popup, the phrase's sheet, Settings, practice): the
+   text colour, 14 px, underlined in the control colour, as tall as a button. A link to another page inside a
+   sentence is the accent instead, at the sentence's size. Inline in running text it keeps the text's height. */
 .popup-link {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--target-min);
+  min-height: var(--control-h);
   padding: 0 var(--space-4);
   border: none;
   border-radius: var(--radius-sm);
@@ -3071,7 +3086,7 @@ kbd,
   gap: 0 var(--space-4);
   /* Above the level row: the level row and Previous / Next stay last, at the same height whether this line is there or not. */
   margin-bottom: var(--space-3);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   line-height: 1.4;
   color: var(--text);
 }
@@ -3081,7 +3096,7 @@ kbd,
 }
 .hl-popup-state .popup-link {
   margin-right: calc(-1 * var(--space-4));
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
 }
 .hl-popup-owner {
   color: var(--text-muted);
@@ -3093,7 +3108,7 @@ kbd,
   gap: 0 var(--space-1);
 }
 .hl-popup-owner-form {
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   color: var(--text-muted);
 }
 .hl-popup-owner-form[aria-pressed='true'] {
@@ -3222,27 +3237,38 @@ kbd,
     padding: var(--space-6);
   }
 
-  /* Reader toolbar: one row of buttons, each an icon over its name, spread
-     across the width. The title is left out; five named buttons need about
-     280 px, so they fit at 320 px. */
+  /* Reader toolbar: one row of buttons, each an icon over its name, sharing
+     the width equally, as a phone's own tab bar does. The title is left out;
+     five named buttons need about 280 px, so they fit at 320 px. */
   .reader-toolbar {
     display: flex;
     padding: var(--space-2) var(--space-4);
-    gap: var(--space-2);
-    justify-content: space-between;
+    gap: 0;
   }
 
-  /* Its groups spread out with the others. */
+  /* Its groups take a share of the width by the number of buttons they hold
+     (1, 3, 1); every button, and the Text button's wrapper, fills its share. */
   .reader-toolbar .toolbar-end {
     display: contents;
   }
 
   .reader-toolbar .toolbar-group {
-    gap: var(--space-2);
+    flex: 1 1 0;
+    gap: 0;
   }
 
-  .reader-toolbar .toolbar-nav {
-    flex: 0 0 auto;
+  .reader-toolbar .toolbar-actions {
+    flex-grow: 3;
+  }
+
+  .reader-toolbar .toolbar-group > *,
+  .reader-toolbar .text-sheet-wrap > .toolbar-btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .reader-toolbar .text-sheet-wrap {
+    display: flex;
   }
 
   /* Quiet like everywhere, with the name under the icon. */
@@ -3535,7 +3561,7 @@ kbd,
   min-width: 0;
 }
 .names-sample {
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   color: var(--text-muted);
   overflow-wrap: anywhere;
 }
@@ -3580,7 +3606,7 @@ kbd,
 .phrase-translation { margin-top: var(--space-2); }
 .phrase-translation .hint { margin: 0; }
 .phrase-translation .question-main { margin: 0 0 var(--space-3); }
-.phrase-translation .question-detail { margin: 0 0 var(--space-4); font-size: var(--text-md); color: var(--text-muted); }
+.phrase-translation .question-detail { margin: 0 0 var(--space-4); font-size: var(--text-sm); color: var(--text-muted); }
 .phrase-translation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); margin-left: calc(-1 * var(--space-4)); }
 .phrase-translation-actions > .btn-secondary { margin-left: var(--space-4); }
 .sentence-translation-text { margin: 0; font-family: var(--font-book); font-size: var(--text-base); line-height: 1.5; color: var(--text); }
@@ -3648,6 +3674,7 @@ kbd,
 }
 
 .level-name.input-full {
+  min-height: var(--control-h);
   flex: 1 1 auto;
   min-width: 0;
   margin-top: 0;
@@ -3663,9 +3690,7 @@ kbd,
 }
 
 .level-tool {
-  min-height: 36px;
-  padding: 0 var(--space-4);
-  font-size: var(--text-sm);
+  min-height: var(--control-h);
 }
 
 .level-remove-btn {
@@ -3746,11 +3771,10 @@ kbd,
 /* The native colour picker, opened by its label. */
 .level-other {
   position: relative;
-  min-height: 36px;
+  min-height: var(--control-h);
   padding: 0 var(--space-5);
   display: inline-flex;
   align-items: center;
-  font-size: var(--text-sm);
   cursor: pointer;
 }
 .level-picker {
@@ -3833,7 +3857,7 @@ kbd,
   margin: 0;
   padding: var(--space-2) var(--space-5);
   color: var(--text-muted);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
 }
 /* One word's line: a quiet full-width button, the word then its meaning on one line, cut at the edge. */
 .phrase-word {
@@ -3841,7 +3865,7 @@ kbd,
   align-items: baseline;
   gap: var(--space-3);
   width: 100%;
-  min-height: 36px;
+  min-height: var(--control-h);
   padding: var(--space-2) var(--space-5);
   border: none;
   border-radius: var(--radius);
@@ -3938,9 +3962,9 @@ kbd,
 }
 /* "Back to the phrase", above the word in the header of a word opened from the phrase's sheet. */
 .phrase-back {
-  min-height: 32px;
+  min-height: var(--control-h);
   margin-left: calc(-1 * var(--space-4));
-  font-size: var(--text-md);
+  font-size: var(--text-base);
 }
 
 /* === Saved phrases (PhraseSheet.tsx, vocab/PhraseList.tsx) === */
@@ -3955,7 +3979,8 @@ kbd,
 }
 .vocab-kind > button {
   flex: 1;
-  min-height: var(--target-min);
+  /* Inside the control's 1 px border. */
+  min-height: calc(var(--control-h) - 2px);
 }
 .vb-phrase-row {
   display: flex;
@@ -3987,7 +4012,7 @@ kbd,
 }
 .vb-phrase-sentence {
   color: var(--text-muted);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
   overflow-wrap: anywhere;
 }
 /* Another shape kept with the phrase: under its sentence, set in from the row's text. */
@@ -3998,7 +4023,7 @@ kbd,
   padding-inline-start: var(--space-4);
   border-inline-start: 2px dotted var(--border);
   color: var(--text-muted);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }
 
@@ -4042,7 +4067,7 @@ kbd,
 .phrase-end-label {
   padding: 0 var(--space-2);
   color: var(--text-muted);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
 }
 .phrase-end-btn.popup-link {
   justify-content: center;
@@ -4068,7 +4093,7 @@ kbd,
   background: var(--surface-raised);
   color: var(--text);
   font-family: var(--font-ui);
-  font-size: var(--text-md);
+  font-size: var(--text-base);
 }
 .tip-line.tip-in-sheet {
   padding: 0;
@@ -4373,9 +4398,6 @@ kbd,
   .setting-row > .switch,
   .setting-row > .settings-stepper {
     justify-self: start;
-  }
-  .setting-row:not(.setting-stacked) > .settings-segmented {
-    width: 100%;
   }
   .settings-segmented {
     flex-wrap: wrap;

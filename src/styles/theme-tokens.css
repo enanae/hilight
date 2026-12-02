@@ -41,6 +41,9 @@
   /* Arabic is set larger than other scripts at the same size. */
   --book-scale-ar: 1.15;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
+  /* The interface's sizes are 12, 14, 16 and 18 px (and the start screen's 24 px headline). Two exceptions, each
+     for one place: 11 px for the toolbar's labels under their icons and the version number (a phone's own tab-bar
+     size), 13 px for the level menu's cells when it holds five or six levels. */
   --text-xs: 0.6875rem;
   --text-sm: 0.75rem;
   --text-md: 0.8125rem;
@@ -72,10 +75,18 @@
   --dur-panel: 0.25s;
   /* The smallest target a finger can hit: in px, since a finger does not grow with the text (what holds text grows with it). */
   --target-min: 44px;
+  /* The one height of every button, field, select and choice row: 40 px with a mouse, 44 px on a touch screen or a
+     phone-sized window (set below). Only text drawn as a button (the bottom bar's counts) is lower. */
+  --control-h: 40px;
   /* The line under an unknown word; 1 px on low-density screens, where 1.5 px renders as a soft 2 px. */
   --unknown-line-width: 1.5px;
   /* The line along the bottom of a tint: none unless the marks are strong (below). */
   --mark-edge-width: 0px;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  :root {
+    --control-h: var(--target-min);
+  }
 }
 @media (max-resolution: 1.5dppx) {
   :root {
@@ -240,8 +251,8 @@
   --bg: #f4ecd8;
   --surface: #f9f3e3;
   --surface-raised: #ebe1c8;
-  --control: #ebe1c8;
-  --selected: #e6d9bb;
+  --control: #fdf9ef;
+  --selected: #e4dbc9;
   --surface-hover-faint: rgba(60, 40, 10, 0.03);
   --surface-hover: rgba(60, 40, 10, 0.055);
   --surface-hover-strong: rgba(60, 40, 10, 0.1);

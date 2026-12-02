@@ -390,7 +390,7 @@ function StartScreen(props: {
         </button>
       </div>
       {/* Placeholder text, for the writer's review. */}
-      <button type="button" class="btn-quiet practice-settings-link" onClick={openPracticeSettings}>
+      <button type="button" class="popup-link practice-settings-link" onClick={openPracticeSettings}>
         Practice settings
       </button>
     </>
@@ -425,7 +425,7 @@ function Card(props: {
   const hidden = direction === 'meaning' && !revealed;
   const level = shownLevel(lang, word);
   const headword = (
-    <div class="practice-word" lang={lang} dir="auto">
+    <div class="practice-word book-lang" lang={lang} dir="auto">
       <LevelMark level={level}>{word}</LevelMark>
       {reading && <span class="practice-reading"> · {reading}</span>}
     </div>
@@ -434,7 +434,7 @@ function Card(props: {
     result === null ? (
       <CardPlaceholder />
     ) : result.ok ? (
-      <CardDefinitions entry={result.entry} hide={hidden ? [word, result.entry.word, result.entry.lemma ?? ''] : []} />
+      <CardDefinitions lang={lang} entry={result.entry} hide={hidden ? [word, result.entry.word, result.entry.lemma ?? ''] : []} />
     ) : (
       <p class="practice-note">{result.reason === 'not-found' ? 'No definition found.' : 'Could not reach the dictionary.'}</p>
     );
@@ -513,7 +513,7 @@ function PhraseCard(props: {
   const meaningFirst = direction === 'meaning' && row.translation !== null;
   const level = displayLevel(levels.value, row.level);
   const phrase = (
-    <div class="practice-word practice-phrase" lang={row.language} dir="auto">
+    <div class="practice-word book-lang practice-phrase" lang={row.language} dir="auto">
       <LevelMark level={level}>{row.text}</LevelMark>
     </div>
   );
@@ -664,7 +664,7 @@ function CardPlaceholder() {
 }
 
 /** The entry's definitions as the popup lists them: its senses, its dictionary form's senses, then the forms it is. */
-function CardDefinitions({ entry, hide }: { entry: DictionaryEntry; hide: string[] }) {
+function CardDefinitions({ lang, entry, hide }: { lang: string; entry: DictionaryEntry; hide: string[] }) {
   const senses = entry.definitions.filter((d) => !d.formOf);
   const forms = entry.definitions.filter((d) => d.formOf);
   const lemma = entry.lemma && entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []) : [];
@@ -688,7 +688,7 @@ function CardDefinitions({ entry, hide }: { entry: DictionaryEntry; hide: string
       {list(senses)}
       {lemma.length > 0 && (
         <div class={senses.length > 0 ? 'hl-popup-related' : undefined}>
-          {hide.length === 0 && <div class="hl-popup-word">{entry.lemma}</div>}
+          {hide.length === 0 && <div class="hl-popup-word book-lang" lang={lang}>{entry.lemma}</div>}
           {list(lemma)}
         </div>
       )}
