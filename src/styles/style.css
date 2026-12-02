@@ -3261,7 +3261,8 @@ kbd,
     flex-grow: 3;
   }
 
-  .reader-toolbar .toolbar-group > *,
+  /* Not the More menu, which hangs from its button and keeps its own width. */
+  .reader-toolbar .toolbar-group > :not(.overflow-menu),
   .reader-toolbar .text-sheet-wrap > .toolbar-btn {
     flex: 1 1 0;
     min-width: 0;
