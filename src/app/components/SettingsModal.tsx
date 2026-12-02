@@ -99,7 +99,6 @@ export function SettingsModal() {
           options={GESTURE_OPTIONS}
           value={gestureScheme.value}
           onChange={(v) => (gestureScheme.value = v)}
-          stacked
           hint={GESTURE_HINTS[gestureScheme.value]}
         />
         <SwitchRow
@@ -208,7 +207,7 @@ function PracticeSettings() {
   }, []);
   return (
     <SettingsSection title="Practice" sectionRef={section}>
-      <SegmentedChoice label="Card direction" options={DIRECTION_OPTIONS} value={practiceDirection.value} onChange={(v) => (practiceDirection.value = v)} stacked />
+      <SegmentedChoice label="Card direction" options={DIRECTION_OPTIONS} value={practiceDirection.value} onChange={(v) => (practiceDirection.value = v)} />
       <SwitchRow
         label="Sentence on cards"
         checked={practiceSentence.value}
@@ -579,7 +578,6 @@ function FetchAheadChoice() {
       options={FETCH_AHEAD_OPTIONS}
       value={fetchAheadSetting.value}
       onChange={(v) => (fetchAheadSetting.value = v)}
-      stacked
       hint={`Looks up a few unknown words on the page in advance, so their definitions open at once. Paused when your device’s data saver is on.${wifiNote}`}
     />
   );
