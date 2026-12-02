@@ -89,7 +89,7 @@ export function PhraseSentence({ text, phrase, lang, level, blank }: { text: str
 }
 
 /** A text with every verbatim occurrence of the hidden words (any case) replaced by a blank. */
-function withHidden(text: string, hide: readonly string[]): JSX.Element | string {
+export function withHidden(text: string, hide: readonly string[]): JSX.Element | string {
   const words = hide.filter((w) => w.length > 0).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   if (words.length === 0) return text;
   const parts = text.split(new RegExp(`(${words.join('|')})`, 'giu'));

@@ -16,11 +16,12 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { shortMeaning } from '../../../practice/choices';
 import { RECOGNISE, SAY_IT, type Step } from '../../../practice/steps';
 import type { Level, LookupResult } from '../../../types';
 import { PanelWord } from '../vocab/PanelWord';
 import { LevelMark } from '../LevelMark';
-import { CardDefinitions, CardPlaceholder, CardSentence, PhraseSentence, readingOf, useCardSentence, type FindSentence } from './card-parts';
+import { CardDefinitions, CardPlaceholder, withHidden, CardSentence, PhraseSentence, readingOf, useCardSentence, type FindSentence } from './card-parts';
 
 interface Answers {
   onAnswer(correct: boolean): void;
@@ -29,7 +30,7 @@ interface Answers {
 }
 
 /** The keys of a card: picks at Recognise, show and answer at the other steps. */
-function useCardKeys(handle: (key: string) => boolean): void {
+export function useCardKeys(handle: (key: string) => boolean): void {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -58,15 +59,18 @@ function AnswerButtons({ onAnswer }: Pick<Answers, 'onAnswer'>): JSX.Element {
   );
 }
 
-/** The room the card keeps for the answer: a button that shows it, then the answer in its place (design rule 7). */
-function AnswerRoom({ shown, label, onShow, children }: { shown: boolean; label: string; onShow(): void; children: ComponentChildren }): JSX.Element {
+/**
+ * The room the card keeps for the answer, under a line (design rule 7): a quiet hint until the answer shows
+ * there. The hint is a button for keys and screen readers; a tap anywhere on the card does the same.
+ */
+function AnswerRoom({ shown, hint, onShow, children }: { shown: boolean; hint: string; onShow(): void; children: ComponentChildren }): JSX.Element {
   return (
     <div class="practice-answer-room">
       {shown ? (
         <div class="practice-answer">{children}</div>
       ) : (
         <button type="button" class="practice-show" onClick={onShow}>
-          {label} <kbd>Space</kbd>
+          {hint}
         </button>
       )}
     </div>
@@ -111,7 +115,8 @@ function Recognise({ choices, right, onAnswer, onShown, children }: Answers & { 
               disabled={picked !== null && picked !== choice && choice !== right}
               onClick={() => pick(choice)}
             >
-              <kbd>{i + 1}</kbd> {choice}
+              <kbd>{i + 1}</kbd> <span class="practice-choice-text">{choice}</span>
+              {picked !== null && choice === right && <span aria-label="right"> ✓</span>}
             </button>
           ))}
         </div>
@@ -126,7 +131,7 @@ function Recognise({ choices, right, onAnswer, onShown, children }: Answers & { 
 }
 
 /** A card whose answer is recalled: the answer shows on a tap of the card or of its room, and the reader says how it went. */
-function Recall({ label, front, answer, onAnswer, onShown }: Answers & { label: string; front(shown: boolean): ComponentChildren; answer: ComponentChildren }): JSX.Element {
+function Recall({ hint, front, answer, onAnswer, onShown }: Answers & { hint: string; front(shown: boolean): ComponentChildren; answer: ComponentChildren }): JSX.Element {
   const [shown, setShown] = useState(false);
   const show = () => {
     if (shown) return;
@@ -149,7 +154,7 @@ function Recall({ label, front, answer, onAnswer, onShown }: Answers & { label: 
       {/* A tap anywhere on the card shows the answer; the button in its room does the same for keys and screen readers. */}
       <div class="practice-card" onClick={show}>
         {front(shown)}
-        <AnswerRoom shown={shown} label={label} onShow={show}>
+        <AnswerRoom shown={shown} hint={hint} onShow={show}>
           {answer}
         </AnswerRoom>
       </div>
@@ -169,6 +174,10 @@ export interface WordCardProps extends Answers {
   choices: readonly string[] | null;
   right: string | null;
   findSentence: FindSentence;
+  /** The language's name, for the hint at Say it ("Say the Spanish word to yourself"). */
+  languageName: string;
+  /** Label the card "Word": a session with phrases in it labels each card (round 5). */
+  labelled: boolean;
   onSkip(): void;
   onRetry(): void;
 }
@@ -198,37 +207,42 @@ export function WordCard(props: WordCardProps): JSX.Element {
   const definitions =
     result === null ? <CardPlaceholder /> : result.ok ? <CardDefinitions lang={lang} entry={result.entry} hide={[]} /> : <p class="practice-note">No definition found.</p>;
   const inSentence = (blank: boolean) => sentence && <CardSentence text={sentence} word={word} lang={lang} level={level} blank={blank} />;
+  const label = props.labelled && <p class="practice-kind">Word</p>;
   if (step === RECOGNISE && props.choices && props.right) {
     return (
       <Recognise choices={props.choices} right={props.right} onAnswer={props.onAnswer} onShown={props.onShown}>
+        {label}
         <Headword word={word} level={level} lang={lang} reading={reading} />
         {inSentence(false)}
       </Recognise>
     );
   }
   if (step === SAY_IT && result?.ok) {
+    // The meaning is the question; the word comes back into its sentence (or, without one, under the line).
     return (
       <Recall
-        label="Show the word"
+        hint={`Say the ${props.languageName} word to yourself, or tap the card to see it`}
         onAnswer={props.onAnswer}
         onShown={props.onShown}
         front={(shown) => (
           <>
-            <CardDefinitions lang={lang} entry={result.entry} hide={[word, result.entry.word, result.entry.lemma ?? '']} />
+            {label}
+            <p class="practice-meaning">{withHidden(shortMeaning(result.entry) ?? word, [word])}</p>
             {inSentence(!shown)}
           </>
         )}
-        answer={<Headword word={word} level={level} lang={lang} reading={reading} />}
+        answer={!sentence && <Headword word={word} level={level} lang={lang} reading={reading} />}
       />
     );
   }
   return (
     <Recall
-      label="Show the meaning"
+      hint="Think of the meaning, or tap the card to see it"
       onAnswer={props.onAnswer}
       onShown={props.onShown}
       front={(shown) => (
         <>
+          {label}
           {/* The reading gives the answer away for a word in kanji: it shows with the meaning (fix story S8). */}
           <Headword word={word} level={level} lang={lang} reading={shown ? reading : undefined} />
           {inSentence(false)}
@@ -261,6 +275,7 @@ export interface PhraseCardProps extends Answers {
   /** What else was saved with it (its note), shown when it has no translation. */
   note: string | null;
   choices: readonly string[] | null;
+  languageName: string;
 }
 
 /** A saved phrase's card, labelled "Phrase", with one mark across its words; Say it blanks the whole phrase. */
@@ -286,23 +301,23 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   if (step === SAY_IT && translation) {
     return (
       <Recall
-        label="Show the phrase"
+        hint={`Say the ${props.languageName} phrase to yourself, or tap the card to see it`}
         onAnswer={props.onAnswer}
         onShown={props.onShown}
         front={(shown) => (
           <>
             {label}
-            <p class="practice-translation">{translation}</p>
+            <p class="practice-meaning">{translation}</p>
             {inSentence(!shown)}
           </>
         )}
-        answer={phrase}
+        answer={!inSentence(false) && phrase}
       />
     );
   }
   return (
     <Recall
-      label="Show the meaning"
+      hint="Think of the meaning, or tap the card to see it"
       onAnswer={props.onAnswer}
       onShown={props.onShown}
       front={() => (

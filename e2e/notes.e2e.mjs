@@ -298,11 +298,12 @@ export async function wordsInPhrasesSessionWithAGapCardAndASideBySideCard(ctx) {
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await page.clickButton('Practice', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'the practice dialog' });
+  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
   await page.clickButton('Words in phrases', { within: '.practice' });
-  const due = await page.waitFor(() => /ready/.test(document.querySelector('.practice-due')?.textContent ?? '') && document.querySelector('.practice-due').textContent, { message: 'the number ready' });
-  assert.match(due, /^\d+ cards? ready to practise today\./, `cards are due: ${due}`);
+  await page.clickButton('20', { within: '.practice-size' });
+  await page.waitFor(() => document.querySelector('.practice-start:not(:disabled)'), { message: 'cards to practise' });
   await shot(page, 'practice-start');
-  await page.clickButton('Start', { within: '.practice' });
+  await page.evaluate(() => document.querySelector('.practice-start').click());
 
   const kinds = new Map();
   for (let i = 0; i < 20; i++) {
@@ -316,7 +317,7 @@ export async function wordsInPhrasesSessionWithAGapCardAndASideBySideCard(ctx) {
       { message: 'a card or the end' },
     );
     if (state.summary) {
-      assert.match(state.summary, /^Session done\. \d+ cards, /, `the end says cards: ${state.summary}`);
+      assert.match(state.summary, /^\d+ cards: \d+ known, \d+ missed\.$/, `the end says cards: ${state.summary}`);
       break;
     }
     const first = !kinds.has(state.kind);
@@ -329,7 +330,9 @@ export async function wordsInPhrasesSessionWithAGapCardAndASideBySideCard(ctx) {
     if (state.kind === 'side') assert.equal(await page.evaluate(() => document.querySelectorAll('.practice-side-list .practice-translation-text').length), 2, 'translations shown once turned');
     if (state.kind === 'meaning') await page.waitFor(() => document.querySelector('.practice-side-by-side .hl-popup-defs, .practice-side-by-side .practice-note + .practice-note'), { message: 'the dictionary meaning' });
     if (first) await shot(page, `card-${state.kind}-back`);
+    const position = await page.evaluate(() => document.querySelector('.practice-position')?.textContent ?? '');
     await page.key('2');
+    await page.waitFor((p) => document.querySelector('.practice-summary') || (document.querySelector('.practice-position')?.textContent ?? '') !== p, { message: 'the next card' }, position);
   }
   assert.ok(kinds.has('gap'), 'the session had a gap card');
   assert.ok(kinds.has('side'), 'the session had a side-by-side card');

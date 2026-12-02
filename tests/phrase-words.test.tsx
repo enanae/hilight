@@ -196,7 +196,8 @@ describe('a "Words in phrases" session', () => {
     expect(phraseStore.list('es').map((p) => p.level)).toEqual([1, 1]);
 
     // Scheduled apart: nothing of these is due the next session, while the word itself still is.
-    fireEvent.click(screen.getByRole('button', { name: 'Practise again' }));
+    cleanup();
+    render(<PracticeView now={() => NOW} sentenceFor={() => null} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Words in phrases' }));
     expect(screen.getByRole('status').textContent).toBe('Nothing to practise right now.');
     fireEvent.click(screen.getByRole('button', { name: 'Saved words' }));

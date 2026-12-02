@@ -1,16 +1,17 @@
 /**
  * The start of a session from the menu (stories P2 and P6): two large
  * choices, a warm-up for the next pages of the open book (with how much of
- * them the reader knows) and any of the reader's words; how many words, 6, 12
+ * them the reader knows, in words) and any of the reader's words; how many words, 6, 12
  * or 20; and a start button that names the session. No count of words due or
  * waiting is shown anywhere (design rule 2). "Words in phrases", today's
  * separate session, is reached from "Any of my words".
  */
 import type { JSX } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
 import { SESSION_SIZES, sessionSize } from '../../../practice/settings';
 import { languageName, openPracticeSettings } from '../../state';
-import { ReadinessBar } from './ReadinessBar';
+import { percentText } from '../../warm-up';
 
 export type Source = 'ahead' | 'any' | 'in-phrases';
 
@@ -31,6 +32,7 @@ export function StartChoice({ lang, source, onSource, ahead, inPhrases, availabl
   const size = sessionSize.value;
   const any = source === 'any' || source === 'in-phrases';
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
+  useEnterStarts(available > 0, onStart);
   return (
     <>
       <div class="practice-sources" role="group" aria-label="What to practise">
@@ -38,14 +40,13 @@ export function StartChoice({ lang, source, onSource, ahead, inPhrases, availabl
           <button type="button" class="practice-source" aria-pressed={source === 'ahead'} onClick={() => onSource('ahead')}>
             <span class="practice-source-name">Warm up for the next pages</span>
             <span class="practice-source-detail">
-              {ahead.title}, {ahead.place}.
+              {ahead.title}, {ahead.place}. You know {percentText(ahead.readiness)} of the words there.
             </span>
-            <ReadinessBar readiness={ahead.readiness} />
           </button>
         )}
         <button type="button" class="practice-source" aria-pressed={any} onClick={() => onSource('any')}>
           <span class="practice-source-name">Any of my {languageName(lang)} words</span>
-          <span class="practice-source-detail">The ones that have waited longest.</span>
+          <span class="practice-source-detail">The ones that have waited longest, from every book.</span>
         </button>
       </div>
       {any && inPhrases && (
@@ -79,14 +80,36 @@ export function StartChoice({ lang, source, onSource, ahead, inPhrases, availabl
           {source === 'ahead' ? 'You know every saved word on those pages for now.' : 'Nothing to practise right now.'}
         </p>
       )}
+      <button type="button" class="btn-secondary practice-settings-link" onClick={openPracticeSettings}>
+        Practice settings
+      </button>
       <div class="practice-actions">
-        <button type="button" class="btn-secondary practice-settings-link" onClick={openPracticeSettings}>
-          Practice settings
-        </button>
         <button type="button" class="btn-primary practice-start" disabled={available === 0} onClick={onStart}>
           {verb} with {size} words
         </button>
       </div>
     </>
   );
+}
+
+/**
+ * Enter on the start screen presses Start, also while the focus is still on the close button where the dialog put
+ * it (fix story S13). Once Tab has moved the focus, the focused control keeps its own Enter.
+ */
+function useEnterStarts(canStart: boolean, onStart: () => void): void {
+  const tabbed = useRef(false);
+  useEffect(() => {
+    if (!canStart) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Tab') tabbed.current = true;
+      if (event.key !== 'Enter' || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      const target = event.target as Element | null;
+      if (target?.closest('input, select, textarea')) return;
+      if (tabbed.current && target?.closest('button, a')) return;
+      event.preventDefault();
+      onStart();
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  });
 }

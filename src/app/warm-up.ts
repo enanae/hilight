@@ -43,7 +43,7 @@ async function sectionWithWords(book: Book, language: string, from: number): Pro
   return null;
 }
 
-function labelOf(book: Book, sectionIndex: number): string | null {
+export function labelOf(book: Book, sectionIndex: number): string | null {
   return entriesIn(book.toc, sectionIndex)[0]?.label ?? null;
 }
 

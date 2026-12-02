@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
@@ -10,7 +10,7 @@ import { warmUpRequest, type PagesAhead } from '../src/app/warm-up';
 import { lookupWord } from '../src/dictionary/lookup';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { DAY_MS } from '../src/practice/schedule';
-import { chosenStartSteps, practicePhrases, sessionSize, suggestionExplained } from '../src/practice/settings';
+import { chosenStartSteps, practicePhrases, sessionSize } from '../src/practice/settings';
 import { PHRASE_PRACTICE_KEY, moveRecords, records, saveRecord } from '../src/practice/store';
 import { phraseStore } from '../src/phrases/store';
 import { forms } from '../src/phrases/forms';
@@ -75,7 +75,6 @@ beforeEach(async () => {
   sessionSize.value = 6;
   chosenStartSteps.value = {};
   practicePhrases.value = 'mixed';
-  suggestionExplained.value = false;
   vi.mocked(lookupWord).mockImplementation(async (_lang, word) => found(word));
 });
 
@@ -95,9 +94,9 @@ async function save(words: string[], level: 1 | 2 | 3 | 4 = 1): Promise<void> {
   await vocabulary.set('es', words.map((word) => ({ word, level })));
 }
 
-async function open(props: Parameters<typeof PracticeView>[0] = {}) {
+async function open(props: Parameters<typeof PracticeView>[0] = {}, title = 'Practice') {
   render(<PracticeView now={now} sentenceFor={() => null} {...props} />);
-  await findDialog('Practice');
+  await findDialog(title);
 }
 
 function currentWord(): string | null {
@@ -216,17 +215,17 @@ describe('practice: three steps', () => {
     expect(records('es').casa).toEqual({ box: 2, due: NOW + 3 * DAY_MS, step: 2, level: 1 });
   });
 
-  it('Say it: the meaning and the sentence with the word blanked; Show the word fills it; a miss goes back to Remember', async () => {
+  it('Say it: the meaning and the sentence with the word blanked; a tap fills it; a miss goes back to Remember', async () => {
     await save(['casa']);
     saveRecord('es', 'casa', { box: 2, due: NOW, step: 2, level: 1 });
     await open({ sentenceFor: (word) => `La ${word} es grande.` });
     await start();
     expect(currentWord()).toBeNull();
     // The word is hidden in its meaning too.
-    expect(document.querySelector('.practice-defs')?.textContent).toBe('noun ___-meaning');
+    expect(document.querySelector('.practice-meaning')?.textContent).toBe('___-meaning');
     expect(document.querySelector('.practice-sentence .practice-blank')).toBeTruthy();
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Show the word/ })));
-    expect(currentWord()).toBe('casa');
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Say the Spanish word to yourself/ })));
+    expect(document.querySelector('.practice-sentence')?.textContent).toContain('La casa es grande.');
     expect(document.querySelector('.practice-sentence .practice-blank')).toBeNull();
     await answer(false);
     expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 1, level: 1 });
@@ -238,7 +237,7 @@ describe('practice: three steps', () => {
     await open();
     await start();
     expect(document.querySelector('.practice-choice')).toBeNull();
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Show the meaning/ })));
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Think of the meaning/ })));
     expect(screen.getByText('No definition found.')).toBeTruthy();
     await answer(true);
     expect(records('es').casa?.step).toBe(2);
@@ -329,15 +328,17 @@ describe('practice: the end screen', () => {
     expect(vocabulary.level('es', 'casa')).toBe(1);
   });
 
-  it('closes with Close after any words, or starts again', async () => {
+  it('ends any-words practice with how many words are Known, and Close', async () => {
     await save(['casa']);
     saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
     modal.value = 'practice';
     await open();
     await start();
     await answer(true);
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Practise again' })));
-    expect(screen.getByRole('button', { name: 'Start with 6 words' })).toBeTruthy();
+    expect(document.querySelector('.practice-end .practice-ready-line')?.textContent).toBe('Known in Spanish 0');
+    expect(screen.queryByRole('button', { name: 'Practise again' })).toBeNull();
+    await act(() => void fireEvent.click(within(document.querySelector<HTMLElement>('.practice-end-actions')!).getByRole('button', { name: 'Close' })));
+    expect(modal.value).toBeNull();
   });
 });
 
@@ -375,7 +376,7 @@ describe('practice: levels set the starting step (P8)', () => {
     expect(dots()).toEqual(['now:1']);
   });
 
-  it('suggests the next level once a word climbs into its step, explained the first time; Move to changes the level and keeps the step', async () => {
+  it('suggests the next level once a word climbs into its step, saying why; Move to changes the level and keeps the step', async () => {
     levels.value = THREE_LEVELS;
     await save(['casa', 'perro', 'gato']);
     await open();
@@ -384,20 +385,12 @@ describe('practice: levels set the starting step (P8)', () => {
     await answer(false);
     await answer(true);
     for (let i = 0; i < 2 && !screen.queryByText('Done for now'); i++) await answer(true);
-    expect(document.querySelector('.practice-explain')?.textContent).toBe('Seen starts at Remember, so casa is ready for Seen.');
-    expect(suggestionExplained.value).toBe(true);
+    expect(document.querySelector('.practice-calm')?.textContent).toBe('2 words are ready for a new level.');
+    expect([...document.querySelectorAll('.practice-end-ask')].map((p) => p.textContent)).toEqual(['Its step now belongs to Seen.', 'Its step now belongs to Seen.']);
     expect(screen.getAllByRole('button', { name: 'Keep New' })).toHaveLength(2);
     await act(async () => void fireEvent.click(screen.getAllByRole('button', { name: 'Move to Seen' })[0]!));
     expect(vocabulary.level('es', 'casa')).toBe(3);
     expect(records('es').casa).toMatchObject({ step: 1, level: 3 });
-    // Not explained a second time.
-    cleanup();
-    await save(['perro', 'gato'], 1);
-    localStorage.removeItem('hilight-practice');
-    await open();
-    await start();
-    while (!screen.queryByText('Done for now')) await answer(true);
-    expect(document.querySelector('.practice-explain')).toBeNull();
   });
 
   it('puts "In practice, starts at" on each of the reader\'s levels in Marks, stored when changed', async () => {
@@ -482,7 +475,7 @@ describe('phrases in practice (P9)', () => {
     await start();
     await answer(true);
     expect(cardText()).toContain('de vez');
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Show the meaning/ })));
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Think of the meaning/ })));
     expect(cardText()).toContain('No meaning was saved with this phrase.');
     expect(cardText()).toContain('de vez en cuando');
   });
@@ -531,15 +524,15 @@ describe('the warm-up (P4)', () => {
     expect(ahead.label).toBe('Chapter III');
     warmUpRequest.value = { ahead, size: 6 };
     modal.value = 'practice';
-    await open();
+    await open({}, 'Warm-up');
     await act(async () => {});
     // Three of the saved words come up, the commonest first; sombrero does not.
     expect(dots()).toHaveLength(3);
     expect(currentWord()).toBe('rabo');
     for (let i = 0; i < 3; i++) await answer(true);
-    expect(screen.getByText('Done for now')).toBeTruthy();
+    expect(screen.getByText('Ready for Chapter III')).toBeTruthy();
     const line = document.querySelector('.practice-ready-line')!.textContent;
-    expect(line).toMatch(/Words you know there \d+% → \d+%/);
+    expect(line).toMatch(/Words you know in it \d+% → \d+%/);
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Start Chapter III' })));
     expect(modal.value).toBe(null);
     expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 1, fragment: null });

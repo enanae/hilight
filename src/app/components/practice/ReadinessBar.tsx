@@ -4,7 +4,7 @@
  * With `before`, the number reads "86% → 90%" and the bar grows from the old
  * share to the new one.
  */
-import type { JSX } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { knownThere, type Readiness } from '../../../practice/ahead';
 import { KNOWN, UNKNOWN } from '../../../types';
@@ -16,9 +16,11 @@ interface Props {
   readiness: Readiness;
   before?: Readiness;
   label?: string;
+  /** More lines in the same box (the phrases at the end of a warm-up). */
+  children?: ComponentChildren;
 }
 
-export function ReadinessBar({ readiness, before, label = 'Words you know there' }: Props): JSX.Element {
+export function ReadinessBar({ readiness, before, label = 'Words you know there', children }: Props): JSX.Element {
   const config = levels.value;
   // Learning words wear the colour of the first of the reader's own levels.
   const learningLevel = config.length > 2 ? config[1]!.id : UNKNOWN;
@@ -61,6 +63,7 @@ export function ReadinessBar({ readiness, before, label = 'Words you know there'
           {config[0]!.name}
         </span>
       </p>
+      {children}
     </div>
   );
 }

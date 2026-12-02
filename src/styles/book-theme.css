@@ -380,8 +380,8 @@
 }
 
 /* === The warm-up for the next chapter (src/app/chapter-offer.tsx, story P5) ===
-   Part of the page, under the chapter's last line: a title, what the reader knows of the next chapter, how many
-   words, and two buttons of the same height. */
+   Part of the page, under the chapter's last line, as practice-r3 draws it: where the reader is, a title, what
+   they know of the next chapter, how many words, and two full-width buttons of the same height. */
 .hl-warmup-row:empty {
   display: none;
 }
@@ -389,14 +389,14 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 10px;
   width: 100%;
   max-width: calc(34 * var(--book-size) + 2 * var(--book-pad));
-  margin: var(--space-7, 32px) auto 0;
+  margin: var(--space-7, 24px) auto 0;
   padding: var(--space-5) var(--book-pad);
   border-top: 1px solid var(--border);
-  font: 400 var(--text-base) / 1.4 var(--font-ui);
-  color: var(--text);
+  font: 400 var(--text-sm, 14px) / 1.5 var(--font-ui);
+  color: var(--text-muted);
 }
 :host([data-writing='vertical-rl']) .hl-warmup {
   writing-mode: horizontal-tb;
@@ -405,50 +405,73 @@
   margin: 0;
 }
 .hl-warmup-title {
-  font-weight: 600;
-  font-size: var(--text-lg);
+  font: 600 1.125rem / 1.3 var(--font-book);
+  color: var(--text);
 }
 .hl-warmup .practice-ready {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 6px;
 }
 .hl-warmup .practice-ready-line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
   font-variant-numeric: tabular-nums;
+}
+.hl-warmup .practice-ready-line b {
+  color: var(--text);
+  font-weight: 600;
 }
 .hl-warmup .practice-ready-bar {
   display: flex;
   height: 8px;
   border-radius: 4px;
   overflow: hidden;
-  background: var(--border);
+  background: var(--selected);
+}
+.hl-warmup .practice-ready-bar i,
+.hl-warmup .practice-ready-key i {
+  display: block;
+  background-color: var(--level-text);
+  background-image: var(--mark-tint-image, none);
 }
 .hl-warmup .practice-ready-bar i {
-  display: block;
   height: 100%;
-  background: var(--level-text);
+}
+.hl-warmup .practice-ready-bar i[data-level='2'],
+.hl-warmup .practice-ready-key i[data-level='2'] {
+  background-color: var(--known);
+  background-image: none;
 }
 .hl-warmup .practice-ready-bar i[data-level='0'] {
-  opacity: 0.45;
+  background: none;
+}
+.hl-warmup .practice-ready-key i[data-level='0'] {
+  background: var(--selected);
 }
 .hl-warmup .practice-ready-key {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-  font-size: var(--text-sm);
-  color: var(--text-muted);
+  gap: var(--space-2) var(--space-4);
+  font-size: 0.8125rem;
 }
 .hl-warmup .practice-ready-key span {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 4px;
 }
 .hl-warmup .practice-ready-key i {
   display: inline-block;
   width: 10px;
   height: 10px;
   border-radius: 2px;
-  background: var(--level-text);
+}
+.hl-warmup-label {
+  margin-top: var(--space-2) !important;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text);
 }
 .hl-warmup-sizes {
   display: flex;
@@ -460,9 +483,9 @@
   flex: 1 1 0;
   min-height: 44px;
   border: none;
-  background: none;
+  background: var(--control);
   color: var(--text);
-  font: inherit;
+  font: 400 1rem / 1 var(--font-ui);
   cursor: pointer;
 }
 .hl-warmup-sizes button + button {
@@ -475,15 +498,15 @@
 .hl-warmup-actions {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 10px;
 }
 .hl-warmup-actions button {
-  min-height: 48px;
+  min-height: 44px;
   border: 1px solid var(--border-control, var(--border));
   border-radius: var(--radius, 8px);
-  background: none;
+  background: var(--control);
   color: var(--text);
-  font: 600 var(--text-base) / 1.3 var(--font-ui);
+  font: 400 1rem / 1.3 var(--font-ui);
   cursor: pointer;
 }
 .hl-warmup-actions .hl-warmup-go {

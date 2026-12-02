@@ -1,6 +1,7 @@
 /**
  * The warm-up offered at a chapter's end (story P5), below its last line, as
- * part of the page (nothing pops up over the text): "Warm up for chapter
+ * part of the page (nothing pops up over the text): "End of chapter II",
+ * "Warm up for chapter
  * III?", how much of it the reader knows, the 6, 12 or 20 choice, and two
  * buttons of the same height, "Warm up with 6 words" and "Not now", which goes
  * straight to the next chapter. Shown only when the next chapter has at least
@@ -17,7 +18,7 @@ import type { ChapterEnd } from '../reader/reader';
 import { ReadinessBar } from './components/practice/ReadinessBar';
 import { reader } from './actions';
 import { language, levels, modal, vocabularyVersion } from './state';
-import { nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
+import { labelOf, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 
 /** Fewer items than this to practise in the next chapter: no offer. */
 export const MIN_ITEMS = 3;
@@ -52,11 +53,16 @@ function ChapterOffer({ sectionIndex }: { sectionIndex: number }): JSX.Element |
   if (items.length < MIN_ITEMS) return null;
   const size = sessionSize.value;
   const name = ahead.label ?? 'the next chapter';
+  const here = labelOf(ahead.book, sectionIndex);
   return (
     <section class="hl-warmup" aria-label={`Warm up for ${name}`}>
+      {here && <p class="hl-warmup-place">End of {here}</p>}
       <p class="hl-warmup-title">Warm up for {name}?</p>
       <ReadinessBar readiness={readinessOf(ahead, config, Date.now())} label="Words you know in it" />
-      <div class="hl-warmup-sizes" role="group" aria-label="How many words?">
+      <p class="hl-warmup-label" id={`hl-warmup-sizes-${sectionIndex}`}>
+        How many words?
+      </p>
+      <div class="hl-warmup-sizes" role="group" aria-labelledby={`hl-warmup-sizes-${sectionIndex}`}>
         {SESSION_SIZES.map((n) => (
           <button key={n} type="button" aria-pressed={size === n} onClick={() => (sessionSize.value = n)}>
             {n}

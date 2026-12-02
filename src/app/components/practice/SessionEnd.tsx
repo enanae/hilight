@@ -4,15 +4,14 @@
  * every word and phrase of the session with what the session did to its
  * step. A word that passed Say it gets "Keep practising" and "Known"; a word
  * that climbed into the next level's starting step gets "Keep <level>" and
- * "Move to <next level>" (story P8). The two sit side by side and stay in
+ * "Move to <next level>" (story P8), each under a line that says why. The two sit side by side and stay in
  * place, so a choice can be changed until the screen is closed. Practice
  * changes no level by itself (design rule 4).
  */
 import type { JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
-import { STEP_NAMES, stepChangeText, type StartStep, type Step } from '../../../practice/steps';
-import { suggestionExplained } from '../../../practice/settings';
+import { stepChangeText, type Step } from '../../../practice/steps';
 import { KNOWN, type Level } from '../../../types';
 import { formatCount } from '../../format';
 import { levels } from '../../state';
@@ -38,30 +37,35 @@ interface Props {
   rows: readonly EndRow[];
   /** What was practised and how it went, in one line: heard with the main button, and shown when there are no rows. */
   summary: string;
-  starts: ReadonlyMap<Level, StartStep>;
-  /** For a warm-up: the share known before and now, and how the phrases went. */
+  /** "Ready for chapter III" after a warm-up, else "Done for now". */
+  title: string;
+  /** For a warm-up: the share known before and now, and what the line calls it ("Words you know in it"). */
+  readyLabel: string;
   warmUp: { before: Readiness; after: Readiness } | null;
+  /** For any other session: the language's name and how many of its saved words are Known and saved, before the session's choices. */
+  known: { language: string; count: number; saved: number } | null;
   /** The main button: "Start chapter III", "Read on" or "Close". */
   doneLabel: string;
   onDone(): void;
-  onAgain(): void;
   /** Set the item's level (the reader chose a level the screen offered, or went back to the one it had). */
   onLevel(row: EndRow, level: Level): void;
 }
 
-export function SessionEnd({ rows, summary, starts, warmUp, doneLabel, onDone, onAgain, onLevel }: Props): JSX.Element {
+/** "One word is ready for a new level." (round 4); nothing when none is. */
+function offersText(count: number): string | null {
+  if (count === 0) return null;
+  return count === 1 ? 'One word is ready for a new level.' : `${formatCount(count)} words are ready for a new level.`;
+}
+
+export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, doneLabel, onDone, onLevel }: Props): JSX.Element {
   const config = levels.value;
   const done = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => done.current?.focus({ preventScroll: true }), []);
   const [chosen, setChosen] = useState<ReadonlyMap<string, Level>>(new Map());
-  // The first time a level is offered, one line says why (story P8).
-  const [explain] = useState(() => !suggestionExplained.value);
-  const firstOffer = rows.find((row) => row.offer !== null && row.offer !== KNOWN && !row.phrase);
-  useLayoutEffect(() => {
-    if (firstOffer) suggestionExplained.value = true;
-  }, []);
   const name = (level: Level) => config.find((l) => l.id === level)?.name ?? '';
   const phrases = rows.filter((row) => row.phrase);
+  const offers = offersText(rows.filter((row) => row.offer !== null).length);
+  const madeKnown = rows.filter((row) => row.level !== KNOWN && chosen.get(row.item) === KNOWN && !row.phrase).length;
 
   function choose(row: EndRow, level: Level): void {
     setChosen(new Map(chosen).set(row.item, level));
@@ -70,62 +74,72 @@ export function SessionEnd({ rows, summary, starts, warmUp, doneLabel, onDone, o
 
   return (
     <>
-      <h3 class="practice-end-title">Done for now</h3>
-      <p id="practice-summary" class={rows.length > 0 ? 'visually-hidden' : 'practice-summary'}>
-        {summary}
-      </p>
-      {warmUp && (
-        <>
-          <ReadinessBar readiness={warmUp.after} before={warmUp.before} />
-          {phrases.length > 0 && (
-            <p class="practice-note">
-              Saved phrases in it you knew today: {formatCount(phrases.filter((row) => row.correct).length)} of {formatCount(phrases.length)}
-            </p>
-          )}
-        </>
-      )}
-      {explain && firstOffer && (
-        <p class="practice-note practice-explain">
-          {name(firstOffer.offer!)} starts at {STEP_NAMES[starts.get(firstOffer.offer!) as Step]}, so <span lang={firstOffer.lang}>{firstOffer.text}</span> is ready for {name(firstOffer.offer!)}.
+      <div class="practice-end">
+        <h3 class="practice-end-title">{title}</h3>
+        <p id="practice-summary" class={rows.length > 0 ? 'visually-hidden' : 'practice-summary'}>
+          {summary}
         </p>
-      )}
-      <ul class="practice-end-rows">
-        {rows.map((row) => {
-          const pick = chosen.get(row.item) ?? row.level;
-          return (
-            <li key={row.item}>
-              <div class="practice-end-row">
-                <span class="practice-end-item book-lang" lang={row.lang} dir="auto">
-                  {row.phrase ? (
-                    <LevelMark level={pick}>{row.text}</LevelMark>
-                  ) : (
-                    <PanelWord word={row.text} level={pick} lang={row.lang}>
-                      {row.text}
-                    </PanelWord>
-                  )}
-                </span>
-                <span class="practice-end-change">{stepChangeText(row.before, row.correct)}</span>
-              </div>
-              {row.offer !== null && (
-                <div class="practice-end-choice" role="group" aria-label={`Level of ${row.text}`}>
-                  <button type="button" class="btn-secondary" aria-pressed={pick === row.level} onClick={() => choose(row, row.level)}>
-                    {row.offer === KNOWN ? 'Keep practising' : `Keep ${name(row.level)}`}
-                  </button>
-                  <button type="button" class="btn-secondary" aria-pressed={pick === row.offer} onClick={() => choose(row, row.offer!)}>
-                    {row.offer === KNOWN ? name(KNOWN) : `Move to ${name(row.offer)}`}
-                  </button>
+        {warmUp && (
+          <ReadinessBar readiness={warmUp.after} before={warmUp.before} label={readyLabel}>
+            {phrases.length > 0 && (
+              <p class="practice-ready-line">
+                <span>Saved phrases in it you knew today</span>{' '}
+                <b>
+                  {formatCount(phrases.filter((row) => row.correct).length)} of {formatCount(phrases.length)}
+                </b>
+              </p>
+            )}
+          </ReadinessBar>
+        )}
+        {known && (
+          <div class="practice-ready">
+            <p class="practice-ready-line">
+              <span>Known in {known.language}</span> <b>{formatCount(known.count + madeKnown)}</b>
+            </p>
+            <div class="practice-ready-bar" aria-hidden="true">
+              <i data-level={KNOWN} style={{ width: `${known.saved === 0 ? 0 : ((known.count + madeKnown) / known.saved) * 100}%` }} />
+            </div>
+          </div>
+        )}
+        {offers && <p class="practice-calm">{offers}</p>}
+        <ul class="practice-end-rows">
+          {rows.map((row) => {
+            const pick = chosen.get(row.item) ?? row.level;
+            return (
+              <li key={row.item}>
+                <div class="practice-end-row">
+                  <span class="practice-end-item book-lang" lang={row.lang} dir="auto">
+                    {row.phrase ? (
+                      <LevelMark level={pick}>{row.text}</LevelMark>
+                    ) : (
+                      <PanelWord word={row.text} level={pick} lang={row.lang}>
+                        {row.text}
+                      </PanelWord>
+                    )}
+                  </span>
+                  <span class={'practice-end-change' + (row.correct ? ' climbed' : '')}>{stepChangeText(row.before, row.correct)}</span>
                 </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+                {row.offer !== null && (
+                  <>
+                    <p class="practice-end-ask">{row.offer === KNOWN ? 'Do you know it now?' : `Its step now belongs to ${name(row.offer)}.`}</p>
+                    <div class="practice-end-choice" role="group" aria-label={`Level of ${row.text}`}>
+                      <button type="button" class="btn-secondary" aria-pressed={pick === row.level} onClick={() => choose(row, row.level)}>
+                        {row.offer === KNOWN ? 'Keep practising' : `Keep ${name(row.level)}`}
+                      </button>
+                      <button type="button" class="btn-secondary" aria-pressed={pick === row.offer} onClick={() => choose(row, row.offer!)}>
+                        {row.offer === KNOWN ? name(KNOWN) : `Move to ${name(row.offer)}`}
+                      </button>
+                    </div>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
       <div class="practice-actions practice-end-actions">
         <button ref={done} type="button" class="btn-primary" aria-describedby="practice-summary" onClick={onDone}>
           {doneLabel}
-        </button>
-        <button type="button" class="btn-secondary" onClick={onAgain}>
-          Practise again
         </button>
       </div>
     </>

@@ -51,8 +51,3 @@ function readStartSteps(): Record<string, StartStep> {
 
 export const chosenStartSteps = signal<Readonly<Record<string, StartStep>>>(readStartSteps());
 effect(() => void writeStored(START_STEPS_KEY, JSON.stringify(chosenStartSteps.value)));
-
-/** Whether the one-line explanation of a level suggestion was shown once (story P8). */
-const EXPLAINED_KEY = 'hilight-practice-suggestion-explained';
-export const suggestionExplained = signal(readStored(EXPLAINED_KEY) === 'yes');
-effect(() => void writeStored(EXPLAINED_KEY, suggestionExplained.value ? 'yes' : 'no'));

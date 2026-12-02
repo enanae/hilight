@@ -29,7 +29,7 @@ import { grammarWords } from '../../phrases/grammar-words';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { wordIndex } from '../../phrases/word-index-live';
 import { answerShown, practiceAnswered, practiceRoundDone } from '../../sound/feedback';
-import type { Level, LookupResult } from '../../types';
+import { KNOWN, type Level, type LookupResult } from '../../types';
 import { vocabulary } from '../../vocab/vocabulary';
 import { reader } from '../actions';
 import { cardSentence } from '../card-sentence';
@@ -42,7 +42,7 @@ import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
 import { SessionEnd, type EndRow } from './practice/SessionEnd';
 import { StartChoice, type Source } from './practice/StartChoice';
-import { PhraseCard, WordCard } from './practice/StepCard';
+import { PhraseCard, useCardKeys, WordCard } from './practice/StepCard';
 
 interface Props {
   /** The time, injectable for tests. */
@@ -95,7 +95,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     void pagesAheadNow(lang).then((found) => {
       if (!live || !found) return;
       setAhead(found);
-      setSource((current) => (current === 'any' ? 'ahead' : current));
+      // The warm-up is the first choice only when the pages ahead have something to practise.
+      if (warmUpItems(found, levels.peek(), practicePhrases.peek() !== 'off', now()).length > 0) setSource((current) => (current === 'any' ? 'ahead' : current));
     });
     return () => {
       live = false;
@@ -329,7 +330,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   } else {
     body = (
       <>
-        {run.source !== 'in-phrases' && <SessionDots dots={dotsOf(run)} />}
+        {run.source !== 'in-phrases' && <SessionDots dots={dotsOf(run)} phrases={withPhraseCards(run)} />}
         {cardFor(item, run)}
       </>
     );
@@ -365,6 +366,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
           sentence={row.sentence}
           note={row.note ?? null}
           choices={shown.choices}
+          languageName={languageName(lang)}
           onAnswer={grade}
           onShown={answerShown}
         />
@@ -381,12 +383,19 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
         choices={shown.choices}
         right={shown.right}
         findSentence={sentenceFor}
+        languageName={languageName(lang)}
+        labelled={withPhraseCards(current)}
         onAnswer={grade}
         onShown={answerShown}
         onSkip={skip}
         onRetry={() => look(target, true)}
       />
     );
+  }
+
+  /** Whether the session holds a phrase: its cards are labelled Word and Phrase, and its key names the two (round 5). */
+  function withPhraseCards(current: Run): boolean {
+    return [...current.levels.keys()].some((target) => phraseIdOf(target) !== null);
   }
 
   function dotsOf(current: Run): Dot[] {
@@ -425,17 +434,24 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
       <SessionEnd
         rows={rows}
         summary={`${answeredText(current.session.answered)}: ${formatCount(current.session.answered.length - current.session.missed.length)} known, ${formatCount(current.session.missed.length)} missed.`}
-        starts={starts}
+        title={aheadDone && current.from === 'book' && ahead.label ? `Ready for ${ahead.label}` : 'Done for now'}
+        readyLabel={current.from === 'book' ? 'Words you know in it' : 'Words you know on the next pages'}
         warmUp={warmUp}
+        known={warmUp ? null : knownIn()}
         doneLabel={doneLabel}
         onDone={() => {
           close();
           if (aheadDone && current.from === 'book' && reader.book.peek() === ahead.book) void reader.goTo({ sectionIndex: ahead.sectionIndex, fragment: null });
         }}
-        onAgain={() => setRun(null)}
         onLevel={(row, level) => void setItemLevel(row, level)}
       />
     );
+  }
+
+  /** How many of the language's saved words are Known, for the end of a session that is not a warm-up. */
+  function knownIn(): { language: string; count: number; saved: number } {
+    const saved = vocabulary.saved(lang);
+    return { language: languageName(lang), count: saved.filter((w) => w.level === KNOWN).length, saved: saved.length };
   }
 
   /** The reader's choice on the end screen: the item's level, and its record's level, so that its step stays. */
@@ -453,7 +469,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   }
 
   return (
-    <Modal title="Practice" class="practice-content" onClose={close}>
+    <Modal title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} class="practice-content" onClose={close}>
       <div class="practice">{body}</div>
     </Modal>
   );
@@ -474,6 +490,23 @@ function aheadSummary(ahead: PagesAhead, config: LevelConfig, now: number): { ti
 /** A card of a "Words in phrases" session, with Show answer as before (story F4 may fold it into the steps). */
 function PhraseWordCardSession(props: { lang: string; item: string; position: string; formOf(word: string): string; onGrade(correct: boolean): void; onSkip(): void }) {
   const [revealed, setRevealed] = useState(false);
+  const reveal = () => {
+    if (revealed) return;
+    setRevealed(true);
+    answerShown();
+  };
+  // Space or Enter shows the answer, 1 did not know, 2 knew it, as on the other cards.
+  useCardKeys((key) => {
+    if (!revealed && (key === ' ' || key === 'Enter')) {
+      reveal();
+      return true;
+    }
+    if (revealed && (key === '1' || key === '2')) {
+      props.onGrade(key === '2');
+      return true;
+    }
+    return false;
+  });
   return (
     <PhraseWordCard
       lang={props.lang}
@@ -483,10 +516,7 @@ function PhraseWordCardSession(props: { lang: string; item: string; position: st
       formOf={props.formOf}
       showSentence
       revealed={revealed}
-      onReveal={() => {
-        setRevealed(true);
-        answerShown();
-      }}
+      onReveal={reveal}
       onGrade={props.onGrade}
       onSkip={props.onSkip}
     />

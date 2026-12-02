@@ -16,9 +16,9 @@ export interface Dot {
   again: boolean;
 }
 
-export function SessionDots({ dots }: { dots: readonly Dot[] }): JSX.Element {
+/** `phrases`: the session holds phrases, and the key names a word's dot and a phrase's (round 5); else the steps (round 3). */
+export function SessionDots({ dots, phrases }: { dots: readonly Dot[]; phrases: boolean }): JSX.Element {
   const at = dots.findIndex((dot) => dot.state === 'now');
-  const phrases = dots.some((dot) => dot.phrase);
   return (
     <div class="practice-dots-area">
       <p class="visually-hidden">{at >= 0 ? `Card ${at + 1} of ${dots.length}` : `${dots.length} cards`}</p>
@@ -32,17 +32,25 @@ export function SessionDots({ dots }: { dots: readonly Dot[] }): JSX.Element {
         ))}
       </div>
       <div class="practice-dots-key" aria-hidden="true">
-        {STEP_NAMES.map((name, step) => (
-          <span key={name}>
-            <i class="practice-dot ahead" data-step={step} />
-            {name}
-          </span>
-        ))}
-        {phrases && (
-          <span>
-            <i class="practice-dot ahead phrase" data-step={2} />
-            Phrase
-          </span>
+        {phrases ? (
+          <>
+            <span>
+              <i class="practice-dot ahead" data-step={1} />
+              word
+            </span>
+            <span>
+              <i class="practice-dot ahead phrase" data-step={1} />
+              phrase
+            </span>
+            <span>filled in thirds: the step</span>
+          </>
+        ) : (
+          STEP_NAMES.map((name, step) => (
+            <span key={name}>
+              <i class="practice-dot ahead" data-step={step} />
+              {name}
+            </span>
+          ))
         )}
       </div>
     </div>

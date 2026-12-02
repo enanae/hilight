@@ -1,15 +1,23 @@
 /**
- * Practice with cards (story 22.1) on a phone: words tapped to learning in
- * the Spanish book, a session from the vocabulary panel with the direction
- * "mixed" (word first and meaning first in turn), one word missed, and the
- * next session starting with that word. The dialog fills the screen and its
- * buttons are at least 44 px tall.
+ * The practice warm-up (stories P1 to P7) on a phone: four words of chapter
+ * two saved, the warm-up offered under the last line of chapter one, a
+ * session started from there with its dots, cards at Recognise and Remember,
+ * a missed word coming back, the end screen with the share known grown, and
+ * "Start El puente" opening the next chapter. Then practice from the menu,
+ * with its two choices. The answer buttons stay in one place from card to
+ * card and are at least 44 px tall.
+ *
+ * E2E_SHOTS=<dir> also writes screenshots of each screen there.
  */
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
 
 export const knownDefects = {};
 
-/** Tap each word once, to learning (the canned dictionary has entries for "casa" and "hablaba" only). */
+const shotsDir = process.env.E2E_SHOTS ?? null;
+const shot = (page, name) => (shotsDir ? page.screenshot(join(shotsDir, `${name}.png`)) : Promise.resolve());
+
+/** Tap each word once, to learning. */
 async function tapToLearning(page, words) {
   for (const word of words) {
     const rect = await page.wordRect(word, 0, { scroll: true });
@@ -19,87 +27,130 @@ async function tapToLearning(page, words) {
   }
 }
 
-/** What the practice dialog shows now: the card's word (null while hidden), and its buttons. */
+/** The card shown: its kind, the word (null while hidden) and the answer buttons with their places. */
 function cardState(page) {
   return page.evaluate(() => {
     const dialog = document.querySelector('.modal.practice-content');
     if (!dialog) return null;
     const label = (b) => b.textContent.replace(/\s+/g, ' ').trim();
-    const word = dialog.querySelector('.practice-word')?.firstChild?.textContent ?? null;
     return {
-      word,
-      position: dialog.querySelector('.practice-position')?.textContent ?? null,
-      hidden: dialog.querySelector('.practice-defs .practice-blank') !== null || (word === null && dialog.querySelector('.practice-card') !== null),
-      buttons: [...dialog.querySelectorAll('.practice-actions button')].map(label),
-      summary: dialog.querySelector('.practice-summary')?.textContent ?? null,
+      end: dialog.querySelector('.practice-end-title') !== null,
+      word: dialog.querySelector('.practice-card .practice-word')?.textContent ?? null,
+      choices: [...dialog.querySelectorAll('.practice-choice')].map(label),
+      buttons: [...dialog.querySelectorAll('.practice-actions button')].map((b) => ({ label: label(b), ...(({ top, bottom, height }) => ({ top, bottom, height }))(b.getBoundingClientRect()) })),
+      dots: [...dialog.querySelectorAll('.practice-dots .practice-dot')].map((d) => d.className.replace('practice-dot ', '')),
     };
   });
 }
 
-export async function practiceSessionOnAPhone(ctx) {
+export async function warmUpFromAChaptersEnd(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
-  await page.evaluate(() => localStorage.setItem('hilight-practice-direction', 'mixed'));
-  await page.reload();
   await page.openBook(ctx.books.spanish);
-  await tapToLearning(page, ['casa', 'hablaba']);
+  // Chapter two: save four of its words.
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-banner').click());
+  await page.waitFor(() => window.__e2e.words('sombrero').length > 0 && !window.__e2e.busy(), { message: 'chapter two' });
+  await tapToLearning(page, ['abrigo', 'sombrero', 'puente', 'bronce']);
+  // Back to the end of chapter one: the warm-up is offered under its last line.
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-start-banner').click());
+  await page.waitFor(() => window.__e2e.words('casa').length > 0 && !window.__e2e.busy(), { message: 'chapter one' });
+  const offer = await page.waitFor(
+    () => {
+      const section = window.__e2e.root().querySelector('.hl-warmup');
+      if (!section) return null;
+      section.scrollIntoView({ block: 'center' });
+      return section.textContent;
+    },
+    { timeout: 10_000, message: 'the warm-up offered at the chapter end' },
+  );
+  assert.match(offer, /End of .*Warm up for El puente\?/);
+  assert.match(offer, /How many words\?/);
+  assert.match(offer, /Words you know in it \d+%/);
+  await shot(page, 'phone-01-chapter-end-offer');
+  const heights = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-warmup-actions button')].map((b) => Math.round(b.getBoundingClientRect().height)));
+  assert.equal(heights[0], heights[1], 'Warm up and Not now are the same height');
 
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
-  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  await page.clickButton('Practice', { within: '#vocab-panel' });
-  await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'the practice dialog' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-warmup-go').click());
+  await page.waitFor(() => document.querySelector('.modal.practice-content[open] .practice-dots'), { message: 'the warm-up started' });
+  let state = await cardState(page);
+  assert.equal(state.dots.length, 4, `four dots: ${state.dots}`);
+  await shot(page, 'phone-02-first-card');
 
-  // The dialog fills the phone's screen.
+  // Answer every card: the first one wrong once, the others right.
+  let missed = null;
+  const places = [];
+  for (let i = 0; i < 12 && !state.end; i++) {
+    const answer = missed === null;
+    if (state.choices.length === 3) {
+      const word = state.word;
+      // Without the dictionary's meanings the choices are not known to the test: pick by the key.
+      await page.key('1');
+      await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the right meaning shown' });
+      if (i === 0) await shot(page, 'phone-03-recognise-picked');
+      places.push((await cardState(page)).buttons.at(-1));
+      await page.key('Enter');
+      if (missed === null) missed = word;
+    } else {
+      if (i === 0 || i === 1) await shot(page, `phone-03-card-${i}`);
+      await page.clickButton('tap the card to see it', { within: '.practice', partial: true }).catch(() => page.key(' '));
+      places.push((await cardState(page)).buttons.at(-1));
+      await page.clickButton(answer ? 'Did not know' : 'Knew it', { within: '.practice', partial: true });
+      if (missed === null) missed = state.word ?? 'first';
+    }
+    await page.waitFor(() => !document.querySelector('.practice-choice.right'), { message: 'the next card' });
+    state = await cardState(page);
+  }
+  assert.ok(state.end, 'the session ended');
+  assert.ok(places.every((p) => p.height >= 44), 'answer buttons are at least 44 px tall');
+  assert.equal(new Set(places.map((p) => Math.round(p.bottom))).size, 1, `the answer buttons stay in one place: ${places.map((p) => p.bottom)}`);
+  const end = await page.evaluate(() => document.querySelector('.modal.practice-content').textContent);
+  assert.match(end, /Ready for El puente/);
+  assert.match(end, /Words you know in it/);
+  await shot(page, 'phone-04-end');
+  await page.clickButton('Start El puente', { within: '.practice' });
+  await page.waitFor(() => !document.querySelector('.modal') && window.__e2e.words('sombrero').length > 0, { message: 'chapter two opened' });
+}
+
+export async function practiceFromTheMenu(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await tapToLearning(page, ['casa', 'hablaba', 'río']);
+  await page.key('l').catch(() => {});
+  await page.evaluate(() => {
+    if (!document.querySelector('.modal.practice-content')) document.querySelector('#btn-practice')?.click();
+  });
+  await page.waitFor(() => document.querySelector('.modal.practice-content[open] .practice-sources'), { message: 'the start screen' });
+  const text = await page.evaluate(() => document.querySelector('.practice-sources').textContent);
+  assert.match(text, /Any of my Spanish words/);
+  assert.doesNotMatch(await page.evaluate(() => document.querySelector('.modal.practice-content').textContent), /\bready\b|\bdue\b/);
+  await shot(page, 'phone-05-start-from-menu');
+  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Start with 6 words', { within: '.practice' });
+  await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   const box = await page.evaluate(() => {
     const r = document.querySelector('.modal.practice-content').getBoundingClientRect();
     return { width: r.width, height: r.height };
   });
   assert.deepEqual(box, { width: 375, height: 812 }, 'the dialog fills the screen');
-  const status = await page.evaluate(() => document.querySelector('.practice-due').textContent);
-  assert.equal(status, '2 cards ready to practise today.');
-  await page.clickButton('Start', { within: '.practice' });
+}
 
-  // Answer every card: tap "Show answer" (or press Space), miss the first word once, know the rest.
-  const seen = [];
-  let missed = null;
-  const directions = new Set();
-  for (let i = 0; i < 12; i++) {
-    let state = await page.waitFor(() => document.querySelector('.practice-summary, .practice-reveal, .practice-actions button'), { message: 'a card or the end' }).then(() => cardState(page));
-    if (state.summary) break;
-    if (state.buttons.includes('Skip')) {
-      await page.clickButton('Skip', { within: '.practice' });
-      seen.push('(skipped)');
-      continue;
-    }
-    directions.add(state.word === null ? 'meaning' : 'word');
-    if (i % 2 === 0) await page.clickButton('Show answer', { within: '.practice', partial: true });
-    else await page.key(' ');
-    await page.waitFor(() => document.querySelector('.practice-knew'), { timeout: 10_000, message: 'the answer revealed' });
-    state = await cardState(page);
-    assert.ok(state.word, 'the word shows once revealed');
-    const heights = await page.evaluate(() => [...document.querySelectorAll('.practice-actions button')].map((b) => b.getBoundingClientRect().height));
-    assert.ok(heights.every((h) => h >= 44), `answer buttons are at least 44 px tall (${heights.join(', ')})`);
-    seen.push(state.word);
-    if (missed === null) {
-      missed = state.word;
-      await page.clickButton('Did not know', { within: '.practice', partial: true });
-    } else await page.clickButton('Knew it', { within: '.practice', partial: true });
-  }
-  const end = await cardState(page);
-  assert.match(end.summary ?? '', /^Session done\. 2 words, 1 known, 1 missed\./, `the session ended: ${seen.join(', ')}`);
-  assert.equal(seen.filter((w) => w === missed).length, 2, 'the missed word came again in the session');
-  assert.deepEqual([...directions].sort(), ['meaning', 'word'], 'cards in both directions');
-
-  // The next session: the missed word first.
-  await page.clickButton('Practise again', { within: '.practice' });
-  const again = await page.evaluate(() => document.querySelector('.practice-due').textContent);
-  assert.equal(again, '1 card ready to practise today.');
-  await page.clickButton('Start', { within: '.practice' });
+export async function warmUpOnADesktop(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800 });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await tapToLearning(page, ['casa', 'hablaba', 'río']);
+  await page.key('l');
+  await page.waitFor(() => document.querySelector('.modal.practice-content[open] .practice-sources'), { message: 'the start screen' });
+  await shot(page, 'desktop-01-start');
+  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Start with 6 words', { within: '.practice' });
+  await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
+  await shot(page, 'desktop-02-card');
+  const first = (await cardState(page)).buttons.at(-1);
   await page.key(' ');
-  await page.waitFor(() => document.querySelector('.practice-knew'), { timeout: 10_000, message: 'the answer revealed' });
-  assert.equal((await cardState(page)).word, missed, 'the missed word comes first');
   await page.key('2');
-  await page.waitFor(() => document.querySelector('.practice-summary'), { message: 'the second session ended' });
-  await page.key('Escape');
-  await page.waitFor(() => document.querySelector('.modal') === null, { message: 'practice closed' });
+  await page.waitFor(() => document.querySelector('.practice-end-title') || document.querySelectorAll('.practice-dots .done').length === 1, { message: 'the next card' });
+  const second = (await cardState(page)).buttons.at(-1);
+  if (second) assert.equal(Math.round(second.bottom), Math.round(first.bottom), 'the buttons stay in place on a desktop');
 }

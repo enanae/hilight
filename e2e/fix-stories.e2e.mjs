@@ -144,7 +144,7 @@ export async function enterStartsPractice(ctx) {
   await page.waitFor(() => document.querySelector('.modal.practice-content[open] .practice-start'), { message: 'the practice dialog' });
   await sleep(200);
   await page.key('Enter');
-  await page.waitFor(() => document.querySelector('.practice-reveal'), { message: 'the first card after Enter' });
+  await page.waitFor(() => document.querySelector('.practice-card'), { message: 'the first card after Enter' });
   assert.ok(await page.evaluate(() => document.querySelector('.modal.practice-content[open]') !== null), 'the dialog is still open');
 }
 
