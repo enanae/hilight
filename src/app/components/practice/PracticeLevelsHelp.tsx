@@ -1,0 +1,51 @@
+/**
+ * Help's "How practice uses your levels" (story P8), drawn as in practice-r4:
+ * the reader's own levels in a row as marked in the book, and under each the
+ * step a word at that level starts on in practice. Unknown is never practised
+ * and Known is out of practice. Then the rules in a few lines.
+ */
+import type { JSX } from 'preact';
+import { STEP_NAMES, startSteps, type StartStep } from '../../../practice/steps';
+import { chosenStartSteps } from '../../../practice/settings';
+import { KNOWN, UNKNOWN } from '../../../types';
+import { levels } from '../../state';
+import { LevelMark } from '../LevelMark';
+
+function stepName(step: StartStep | undefined): string {
+  return step === undefined || step === 'off' ? 'not practised' : STEP_NAMES[step]!;
+}
+
+export function PracticeLevelsHelp(): JSX.Element {
+  const config = levels.value;
+  const starts = startSteps(config, chosenStartSteps.value);
+  return (
+    <div class="help-touch help-practice-levels">
+      <h3>How practice uses your levels</h3>
+      <p>Practice has three steps: Recognise (pick the meaning from three), Remember (recall the meaning), and Say it (recall the word from its meaning). Your levels set the step a word starts on.</p>
+      <div class="help-levels-drawing" style={{ '--columns': config.length }} role="table" aria-label="The step each level starts on">
+        <div role="row" class="help-levels-row">
+          {config.map((level) => (
+            <span key={level.id} role="columnheader" class="help-levels-cell">
+              <LevelMark level={level.id}>{level.name}</LevelMark>
+            </span>
+          ))}
+        </div>
+        <div role="row" class="help-levels-row">
+          {config.map((level) => (
+            <span key={level.id} role="cell" class={'help-levels-cell' + (level.id === UNKNOWN || level.id === KNOWN || starts.get(level.id) === 'off' ? ' quiet' : ' step')}>
+              {level.id === UNKNOWN ? 'not saved, not practised' : level.id === KNOWN ? 'out of practice' : stepName(starts.get(level.id))}
+            </span>
+          ))}
+        </div>
+      </div>
+      <dl class="help-keys">
+        <dt>Marking in the book moves the step</dt>
+        <dd>Mark a word up while reading, and practice starts it at that level’s step the next time. Marking it down moves it back.</dd>
+        <dt>Practice only suggests</dt>
+        <dd>When a word climbs into the step of the next level up, the end of the session offers that level. After Say it, it asks whether you know the word now. Nothing changes until you choose.</dd>
+        <dt>Levels you don’t practise stay out</dt>
+        <dd>In Settings, each of your levels has “In practice, starts at”. Choose Not practised for a level you keep for something else, such as names.</dd>
+      </dl>
+    </div>
+  );
+}

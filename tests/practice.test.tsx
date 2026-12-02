@@ -393,6 +393,15 @@ describe('practice: levels set the starting step (P8)', () => {
     expect(records('es').casa).toMatchObject({ step: 1, level: 3 });
   });
 
+  it('draws in Help the step each of the reader\'s levels starts on', async () => {
+    levels.value = THREE_LEVELS;
+    chosenStartSteps.value = { '4': 'off' };
+    const { PracticeLevelsHelp } = await import('../src/app/components/practice/PracticeLevelsHelp');
+    render(<PracticeLevelsHelp />);
+    const cells = [...document.querySelectorAll('.help-levels-row:last-child .help-levels-cell')].map((c) => c.textContent);
+    expect(cells).toEqual(['not saved, not practised', 'Recognise', 'Remember', 'not practised', 'out of practice']);
+  });
+
   it('puts "In practice, starts at" on each of the reader\'s levels in Marks, stored when changed', async () => {
     levels.value = THREE_LEVELS;
     const { requestSettingsPlace } = await import('../src/app/settings-book');

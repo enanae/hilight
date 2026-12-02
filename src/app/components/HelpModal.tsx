@@ -9,6 +9,7 @@ import { FEEDBACK_URL } from '../feedback';
 import { levelWord, listOf } from './LevelMark';
 import { Modal } from './Modal';
 import { HomeScreenHelp } from './HomeScreenMove';
+import { PracticeLevelsHelp } from './practice/PracticeLevelsHelp';
 import { gestureScheme } from '../gesture-scheme';
 import { startTipsAgain } from '../tips';
 
@@ -97,7 +98,7 @@ export function HelpModal() {
           <dt>More</dt>
           <dd>Practice, Help, Focus mode, Settings and Close book. On wider screens also Reference and Open book.</dd>
           <dt>Practice</dt>
-          <dd>Practise your saved words with cards. In More, at the top of Vocab, or with the L key.</dd>
+          <dd>Warm up for the pages ahead, or practise any of your saved words, a few minutes at a time. In More, at the top of Vocab, or with the L key; at the end of a chapter, the page offers a warm-up for the next one.</dd>
           <dt>Settings</dt>
           <dd>In More, or top right on the start screen: appearance, gestures, levels, book language, word data, word corrections and dictionary.</dd>
           <dt>Exit focus</dt>
@@ -117,6 +118,7 @@ export function HelpModal() {
           </dd>
         </dl>
       </div>
+      <PracticeLevelsHelp />
       <HomeScreenHelp />
       <div class="help-touch help-privacy">
         <h3>Privacy and feedback</h3>

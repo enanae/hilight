@@ -627,3 +627,40 @@
 .practice-end-choice > button {
   font-size: 0.9375rem;
 }
+
+/* Help's drawing of the levels and the step each starts on (PracticeLevelsHelp.tsx, story P8, as in practice-r4). */
+.help-levels-drawing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+.help-levels-row {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.help-levels-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-2);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.help-levels-row:first-child .help-levels-cell {
+  font-family: var(--font-book);
+  font-size: 1rem;
+}
+.help-levels-cell.step {
+  font-weight: 600;
+}
+.help-levels-cell.quiet {
+  border-style: dashed;
+  color: var(--text-muted);
+  font-size: var(--text-xs, 0.75rem);
+}
