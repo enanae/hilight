@@ -297,8 +297,8 @@ export async function wordsInPhrasesSessionWithAGapCardAndASideBySideCard(ctx) {
   await page.clickButton('Practice', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'the practice dialog' });
   await page.clickButton('Words in phrases', { within: '.practice' });
-  const due = await page.waitFor(() => /due/.test(document.querySelector('.practice-due')?.textContent ?? '') && document.querySelector('.practice-due').textContent, { message: 'the number due' });
-  assert.match(due, /^\d+ due now\./, `cards are due: ${due}`);
+  const due = await page.waitFor(() => /ready/.test(document.querySelector('.practice-due')?.textContent ?? '') && document.querySelector('.practice-due').textContent, { message: 'the number ready' });
+  assert.match(due, /^\d+ cards? ready to practise today\./, `cards are due: ${due}`);
   await shot(page, 'practice-start');
   await page.clickButton('Start', { within: '.practice' });
 

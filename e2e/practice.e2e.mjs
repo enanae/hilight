@@ -56,7 +56,7 @@ export async function practiceSessionOnAPhone(ctx) {
   });
   assert.deepEqual(box, { width: 375, height: 812 }, 'the dialog fills the screen');
   const status = await page.evaluate(() => document.querySelector('.practice-due').textContent);
-  assert.equal(status, '2 due now. This session: 2 cards.');
+  assert.equal(status, '2 cards ready to practise today.');
   await page.clickButton('Start', { within: '.practice' });
 
   // Answer every card: tap "Show answer" (or press Space), miss the first word once, know the rest.
@@ -93,7 +93,7 @@ export async function practiceSessionOnAPhone(ctx) {
   // The next session: the missed word first.
   await page.clickButton('Practise again', { within: '.practice' });
   const again = await page.evaluate(() => document.querySelector('.practice-due').textContent);
-  assert.equal(again, '1 due now. This session: 1 card.');
+  assert.equal(again, '1 card ready to practise today.');
   await page.clickButton('Start', { within: '.practice' });
   await page.key(' ');
   await page.waitFor(() => document.querySelector('.practice-knew'), { timeout: 10_000, message: 'the answer revealed' });

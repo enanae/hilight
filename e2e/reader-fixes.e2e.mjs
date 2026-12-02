@@ -136,7 +136,7 @@ export async function practiceFromMoreThePanelAndAKey(ctx) {
   await page.clickButton('Practice', { within: '#overflow-menu' });
   await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-due'), { message: 'the practice dialog from More' });
   const due = await page.evaluate(() => document.querySelector('.practice-due').textContent + ' | ' + document.querySelector('.practice-levels').textContent);
-  assert.match(due, /due now/, `the start screen says "due now" (${due})`);
+  assert.match(due, /ready/, `the start screen says what is ready (${due})`);
   await shot(page, 'phone-09-practice-due-now');
   await page.clickButton('Close', { within: 'dialog.modal[open]' });
   await page.waitFor(() => !document.querySelector('dialog.modal[open]'), { message: 'practice closed' });

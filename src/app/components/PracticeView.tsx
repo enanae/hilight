@@ -233,6 +233,25 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     return () => document.removeEventListener('keydown', onKey);
   });
 
+  // Enter on the start screen presses Start, also while the focus is still on the close button where the dialog put
+  // it (fix story S13). Once Tab has moved the focus, the focused control keeps its own Enter.
+  const canStart = !session && (sessionType === 'in-phrases' ? dueInPhrases.length : due.length) > 0;
+  const tabbed = useRef(false);
+  useEffect(() => {
+    if (!canStart) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Tab') tabbed.current = true;
+      if (event.key !== 'Enter' || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      const target = event.target as Element | null;
+      if (target?.closest('input, select, textarea')) return;
+      if (tabbed.current && target?.closest('button, a')) return;
+      event.preventDefault();
+      start();
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  });
+
   const close = () => (modal.value = null);
   let body: JSX.Element;
   if (!session) {
@@ -244,7 +263,11 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
         onType={setSessionType}
         noKinds={kinds.length === 0}
         picked={picked}
-        dueByLevel={(id) => dueWords(byLevel.get(id) ?? [], stored, now()).length}
+        dueByLevel={(id) =>
+          // Phrases are counted at their level too, as the total counts them (fix story S9).
+          dueWords(byLevel.get(id) ?? [], stored, now()).length +
+          dueWords(savedPhrases.filter((p) => displayLevel(config, p.level) === id).map((p) => p.id), storedPhrases, now()).length
+        }
         due={sessionType === 'in-phrases' ? dueInPhrases.length : due.length}
         onPick={(id) => {
           const nextPicked = new Set(picked);
@@ -320,6 +343,17 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   );
 }
 
+/**
+ * Placeholder text, for the writer's review: one number for what Start gives (fix story S9). With more cards ready
+ * than a session takes (Settings → Practice), the session's size comes first.
+ */
+export function readyText(ready: number, session: number): string {
+  const cards = (n: number) => `${formatCount(n)} ${n === 1 ? 'card' : 'cards'}`;
+  if (ready === 0) return 'Nothing to practise today.';
+  if (session >= ready) return `${cards(ready)} ready to practise today.`;
+  return `This session: ${formatCount(session)} of the ${cards(ready)} ready today.`;
+}
+
 function StartScreen(props: {
   lang: string;
   savedCount: number;
@@ -375,14 +409,14 @@ function StartScreen(props: {
             <LevelMark level={level.id} class="vocab-lvl-name">
               {level.name}
             </LevelMark>{' '}
-            {/* Placeholder text, for the writer: the count is of the cards due now, not of the words saved at the level. */}
-            <span class="vocab-lvl-count">{formatCount(props.dueByLevel(level.id))} due now</span>
+            {/* Placeholder text, for the writer: the count is of the cards (words and phrases) ready now, not of the words saved at the level. */}
+            <span class="vocab-lvl-count">{formatCount(props.dueByLevel(level.id))} ready</span>
           </button>
         ))}
       </div>
       )}
       <p class="practice-due" role="status">
-        {props.due === 0 ? 'Nothing due right now.' : `${formatCount(props.due)} due now. This session: ${formatCount(size)} ${size === 1 ? 'card' : 'cards'}.`}
+        {readyText(props.due, size)}
       </p>
       <div class="practice-actions">
         <button type="button" class="btn-primary practice-start" disabled={props.due === 0} onClick={props.onStart}>

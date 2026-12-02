@@ -5,6 +5,7 @@
  *   asks once with the number of words, marks them, and offers Undo.
  * - S5: on a phone on its side, a word's card shows its levels and close
  *   button without scrolling, and Contents and Vocabulary show five rows.
+ * - S13: on a laptop, Enter in the Practice dialog presses Start.
  */
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -126,4 +127,20 @@ export async function landscapeShowsLevelsAndRows(ctx) {
     assert.ok(vocabRows >= 5, `${size.name}: the word list shows ${vocabRows} whole rows`);
     await page.close?.();
   }
+}
+
+export async function enterStartsPractice(ctx) {
+  const page = await openBook(ctx, { width: 1280, height: 800, mobile: false });
+  // A click on a word changes its level on a laptop: one word to Learning.
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  await page.click(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa at Learning' });
+  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
+  await page.clickButton('Practice', { within: '#vocab-panel' });
+  await page.waitFor(() => document.querySelector('.modal.practice-content[open] .practice-start'), { message: 'the practice dialog' });
+  await sleep(200);
+  await page.key('Enter');
+  await page.waitFor(() => document.querySelector('.practice-reveal'), { message: 'the first card after Enter' });
+  assert.ok(await page.evaluate(() => document.querySelector('.modal.practice-content[open]') !== null), 'the dialog is still open');
 }
