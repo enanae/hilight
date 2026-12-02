@@ -20,6 +20,7 @@ import { createMarkRest, type MarkRest } from './mark-rest';
 import { afterFrame, frameStep, runSliced, type SliceOptions, type SlicedJob } from './slices';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopsAt, wordOnAdjacentLine } from './word-stops';
+import { textBoxAt, textOffsetOf } from './text-place';
 
 export interface ReaderElements {
   scroller: HTMLElement;
@@ -64,6 +65,24 @@ export interface ReaderOptions {
    * question is answered (mark-rest.ts): marks them and offers undo. No button when absent.
    */
   onMarkRest?(): Promise<void>;
+  /**
+   * Changes whenever a setting changes how the text is laid out (text size,
+   * line spacing, justification, the page's width). The first word on screen
+   * is kept where it is while the text is laid out again.
+   */
+  layout?: ReadonlySignal<unknown>;
+}
+
+/**
+ * Where the reader is in a book: the section, how far it is scrolled (0..1),
+ * and, when known, the first word on screen as the number of characters of
+ * the section's text before it (see text-place.ts). The word is what a
+ * place is restored by; the fraction is the fallback.
+ */
+export interface ReadingPlace {
+  sectionIndex: number;
+  scrollFraction: number;
+  textOffset?: number;
 }
 
 /** Different words by the level they are shown as (see displayLevel): every configured level's id, 0 when it has none. */
@@ -106,7 +125,7 @@ export interface Reader {
 
   /** Attach to the page; call once the elements exist. Returns a detach function. */
   mount(elements: ReaderElements): () => void;
-  open(book: Book, language: string, at?: { sectionIndex: number; scrollFraction: number }): Promise<void>;
+  open(book: Book, language: string, at?: ReadingPlace): Promise<void>;
   /** Close the book (book.close()). */
   close(): void;
   /** Re-highlight the shown section in another language. */
@@ -119,8 +138,8 @@ export interface Reader {
   /** Scroll one screen (with 40 px overlap), or move to the next / previous section at the end. */
   pageForward(): Promise<void>;
   pageBack(): Promise<void>;
-  /** Where the reader is, for saving: section and scroll position as a fraction 0..1. */
-  position(): { sectionIndex: number; scrollFraction: number };
+  /** Where the reader is, for saving. */
+  position(): ReadingPlace;
   /**
    * Set every unknown word (level 0) of the part on screen to known; words at the reader's own levels and names stay.
    * Waits for the marking to end, and reads the words a slice at a time. Returns the previous levels (for undo) and
@@ -162,7 +181,7 @@ export interface Reader {
 }
 
 /** Where to scroll once a section is shown. */
-type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number };
+type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number; textOffset?: number };
 
 const SCREEN_OVERLAP_PX = 40;
 /** The empty margin at the screen's left and right edges in vertical text. */
@@ -202,7 +221,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalText: verticalSetting, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame, chunks, onMarkRest }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalText: verticalSetting, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, slices, frame: drawFrame = afterFrame, chunks, layout, onMarkRest }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -779,7 +798,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const a = axis();
     if (arrival === 'top') a.setOffset(scroller, 0);
     else if (arrival === 'bottom') a.setOffset(scroller, a.range(scroller));
-    else if ('fraction' in arrival) a.setOffset(scroller, arrival.fraction * a.range(scroller));
+    else if ('fraction' in arrival) {
+      a.setOffset(scroller, arrival.fraction * a.range(scroller));
+      if (arrival.textOffset !== undefined) scrollToText(arrival.textOffset);
+    }
     else {
       const target = view.content.querySelector(`#${CSS.escape(arrival.fragment)}`);
       // 'start' is the start of the block direction: the top, or the right edge in vertical text.
@@ -866,6 +888,27 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (onScreen(spans[i]!)) return spans[i]!;
     }
     return spans[low] ?? null;
+  }
+
+  /**
+   * Put the start of the line that holds the character at offset at the
+   * start of the screen (its top, or its right edge in vertical text). Does
+   * nothing when the section's text is shorter or not laid out.
+   */
+  function scrollToText(offset: number): void {
+    if (!mounted) return;
+    const { scroller, view } = mounted;
+    const box = textBoxAt(view.content, offset);
+    if (!box) return;
+    const screen = scroller.getBoundingClientRect();
+    const a = axis();
+    a.setOffset(scroller, a.offset(scroller) + (vertical.value ? screen.right - box.right : box.top - screen.top));
+  }
+
+  /** The first word on screen as the number of characters of the section's text before it, or undefined when there is none. */
+  function firstWordOffset(): number | undefined {
+    const word = mounted ? firstVisibleWord() : null;
+    return word && mounted ? textOffsetOf(mounted.view.content, word) : undefined;
   }
 
   function scrollFraction(): number {
@@ -1014,7 +1057,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       render();
 
       return () => {
-        if (shown) shown.arrival = { fraction: scrollFraction() };
+        if (shown) shown.arrival = { fraction: scrollFraction(), textOffset: firstWordOffset() };
         scroller.removeEventListener('scroll', onScroll);
         resized?.disconnect();
         scroller.removeEventListener('wheel', onWheel);
@@ -1048,7 +1091,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       measuring?.abort();
       measuring = null;
       sectionLengths = null;
-      if (at) await show(at.sectionIndex, { fraction: at.scrollFraction });
+      if (at) await show(at.sectionIndex, { fraction: at.scrollFraction, textOffset: at.textOffset });
       else await show(sectionWithWords(0, 1).then((index) => index ?? 0), 'top');
       // Measured after the book is shown, so that the first section is not kept waiting.
       if (book.value === newBook && !sectionLengths && !measuring) measureText(newBook);
@@ -1150,7 +1193,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     position() {
-      return { sectionIndex: sectionIndex.value, scrollFraction: scrollFraction() };
+      const place: ReadingPlace = { sectionIndex: sectionIndex.value, scrollFraction: scrollFraction() };
+      // Read from the page only once the section on screen is the one counted.
+      const textOffset = shown && mounted && !busy.value ? firstWordOffset() : shown && typeof shown.arrival === 'object' && 'fraction' in shown.arrival ? shown.arrival.textOffset : undefined;
+      if (textOffset !== undefined) place.textOffset = textOffset;
+      return place;
     },
 
     async markSectionKnown() {
@@ -1237,6 +1284,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     effect(() => {
       const on = verticalSetting.value;
       untracked(() => reader.setVerticalText(on));
+    });
+  }
+  if (layout) {
+    // Runs as the setting changes, before the page is drawn with it: the first word on screen is still the reader's.
+    let first = true;
+    effect(() => {
+      void layout.value;
+      if (first) first = false;
+      else untracked(holdPlace);
     });
   }
   return reader;

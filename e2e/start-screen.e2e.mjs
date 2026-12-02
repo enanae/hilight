@@ -64,11 +64,14 @@ export async function starterBookOpensAtOnce(ctx) {
     select.dispatchEvent(new Event('change', { bubbles: true }));
   });
   await page.clickButton('Start with this book', { within: '#upload-area' });
-  // Gutenberg's books open on their cover, a section with no words: the reader is open and done loading.
   await page.waitFor(() => document.querySelector('.reader-area.open') && document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), {
     timeout: 30_000,
     message: 'the starter book open',
   });
+  // It opens past Gutenberg's notice and the title pages, on the first sentence of the book's own text.
+  await page.waitFor(() => window.__e2e.firstVisible()?.textContent === 'Hace', { timeout: 10_000, message: 'the book open on its first sentence' });
+  // Gutenberg's notice, still in the book above it, has no marked words.
+  assert.equal(await page.evaluate(() => window.__e2e.root().querySelectorAll('#pg-header .hl-word, #pg-footer .hl-word, .pg-boilerplate .hl-word').length), 0);
   // It is on the shelf like any book.
   await closeBook(page);
   const [title] = await recentTitles(page);
@@ -87,6 +90,8 @@ export async function starterBookOpensInTheCatalogueLanguage(ctx) {
   });
   await page.clickButton('Start with this book', { within: '#upload-area' });
   await page.waitFor(() => document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), { timeout: 30_000, message: 'the starter book open' });
+  // Past the English notes for the teacher, on the first sentence of the first story.
+  await page.waitFor(() => window.__e2e.firstVisible()?.textContent === 'Il', { timeout: 10_000, message: 'the book open on "Il y avait une fois"' });
   await closeBook(page);
   await page.waitFor(() => document.querySelector('.start-book-meta')?.textContent.includes('French'), { message: 'the book listed as French' });
 }

@@ -285,13 +285,15 @@ export const BOOK_POSITIONS_MAX = 200;
 export interface ReadingPosition {
   sectionIndex: number;
   scrollFraction: number;
+  /** The first word on screen, as the characters of the section's text before it (see reader/text-place.ts); restores the place exactly. */
+  textOffset?: number;
 }
 
 export interface BookPosition extends ReadingPosition {
   book: string;
 }
 
-/** A book key, a whole section index of 0 or more and a fraction from 0 to 1. */
+/** A book key, a whole section index of 0 or more and a fraction from 0 to 1 (and, when there is one, a whole text offset of 0 or more). */
 export function isBookPosition(value: unknown): value is BookPosition {
   if (typeof value !== 'object' || value === null) return false;
   const e = value as Record<string, unknown>;
@@ -302,7 +304,8 @@ export function isBookPosition(value: unknown): value is BookPosition {
     (e.sectionIndex as number) >= 0 &&
     typeof e.scrollFraction === 'number' &&
     e.scrollFraction >= 0 &&
-    e.scrollFraction <= 1
+    e.scrollFraction <= 1 &&
+    (e.textOffset === undefined || (Number.isSafeInteger(e.textOffset) && (e.textOffset as number) >= 0))
   );
 }
 
@@ -319,14 +322,18 @@ function storedBookPositions(): BookPosition[] {
 /** Where the reader left a book (see bookKey), or null. */
 export function rememberedPosition(key: string): ReadingPosition | null {
   const entry = storedBookPositions().find((e) => e.book === key);
-  return entry ? { sectionIndex: entry.sectionIndex, scrollFraction: entry.scrollFraction } : null;
+  if (!entry) return null;
+  const { sectionIndex, scrollFraction, textOffset } = entry;
+  return textOffset === undefined ? { sectionIndex, scrollFraction } : { sectionIndex, scrollFraction, textOffset };
 }
 
 /** Remember where a book was left; the books read longest ago beyond 200 are dropped. */
-export function rememberPosition(key: string, { sectionIndex, scrollFraction }: ReadingPosition): void {
+export function rememberPosition(key: string, { sectionIndex, scrollFraction, textOffset }: ReadingPosition): void {
   const rest = storedBookPositions().filter((e) => e.book !== key);
   // Clamped here, as a stored fraction outside 0 to 1 is dropped when read.
-  const entries = [{ book: key, sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)) }, ...rest].slice(0, BOOK_POSITIONS_MAX);
+  const entry: BookPosition = { book: key, sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)) };
+  if (textOffset !== undefined) entry.textOffset = textOffset;
+  const entries = [entry, ...rest].slice(0, BOOK_POSITIONS_MAX);
   // Not kept when there is no space: the book opens at its start next time.
   writeStored(BOOK_POSITIONS_KEY, JSON.stringify(entries));
 }

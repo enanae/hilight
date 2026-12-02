@@ -15,12 +15,12 @@ import { Icon } from './Icon';
 import { undoSet, vocabulary } from '../../vocab/vocabulary';
 import { markChapterKnown, reader } from '../actions';
 import { correctionsOf, openCorrectionSettings } from '../corrections';
-import { BackupError, describeRestore, downloadBackup, NOT_A_BACKUP, restoreBackup } from '../backup';
+import { downloadBackup, restoreBackupFile } from '../backup';
 import { useFocusReturn } from '../focus';
 import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '../menu-keys';
 import { canSuggestNames, suggestsNames } from '../names';
 import { nameSearchOf, startNameSearch } from '../name-search';
-import { language, languageName, levels, openPractice, panel, showError, showNotice, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
+import { language, languageName, levels, openPractice, panel, showError, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { hasDefaultName, LevelMark, levelWord } from './LevelMark';
 import { WordDetail } from './vocab/WordDetail';
 import { WordList } from './vocab/WordList';
@@ -396,21 +396,7 @@ export function VocabPanel(): JSX.Element {
   async function importWords(input: HTMLInputElement): Promise<void> {
     const file = input.files?.[0];
     if (!file) return;
-    try {
-      let data: unknown;
-      try {
-        data = JSON.parse(await file.text());
-      } catch {
-        throw new BackupError(NOT_A_BACKUP);
-      }
-      showNotice(describeRestore(await restoreBackup(data)));
-    } catch (error) {
-      if (error instanceof BackupError) showError(error.message);
-      else {
-        console.error('[vocab] import failed:', error);
-        showError('Could not restore that file. Nothing in your vocabulary was changed.');
-      }
-    }
+    await restoreBackupFile(file);
     input.value = '';
   }
 

@@ -1,0 +1,121 @@
+/**
+ * A book from Project Gutenberg opens on its first full sentence in the
+ * book's language, past Gutenberg's English notice, the title pages and any
+ * English notes; the pages before it stay in the book (story S2).
+ */
+import { describe, expect, it, vi } from 'vitest';
+import { STARTER_BOOKS } from '../src/app/starter-books';
+import { openEpub } from '../src/epub/epub';
+import { firstFullSentence, storyStart } from '../src/reader/story-start';
+import { textPointAt } from '../src/reader/text-place';
+import { blockTexts } from '../src/text/blocks';
+import type { Book } from '../src/types';
+
+const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
+
+/** How each starter book's own text begins. */
+const OPENS_ON: Record<string, string> = {
+  'en.epub': 'ONCE upon a time there were four little Rabbits',
+  'es.epub': 'Hace cerca de veinte años que escribí estas páginas',
+  'fr.epub': 'Il y avait une fois un, deux, trois ours',
+  'de.epub': 'Es war einmal ein Mann',
+  'it.epub': 'Ella cortesemente mi chiede quattro righe di prefazione',
+  'pt.epub': 'Estava uma mãe muito afflicta',
+  'ja.epub': '或日の暮方の事である。',
+  'zh.epub': '我在年青時候也曾經做過許多夢',
+  'nl.epub': "'t Was in 't laatst van November.",
+  'sv.epub': 'Det var en gång en yngling som hette Walter.',
+  'nb.epub': 'Det var i den Tid, jeg gik omkring og sulted i Kristiania',
+  'da.epub': 'Da Forlæggeren af de tre forudgaaende Samlinger',
+  'fi.epub': 'Pässi ja porsas, jotka menivät metsään asumaan.',
+  'pl.epub': 'W lipcu ojciec mój wyjeżdżał do wód',
+};
+
+/** The text from offset on in an element made of html, whitespace collapsed. */
+function textFrom(html: string, offset: number): string {
+  const root = document.createElement('div');
+  root.innerHTML = html;
+  const point = textPointAt(root, offset)!;
+  const range = document.createRange();
+  range.setStart(point.node, point.index);
+  range.setEndAfter(root.lastChild!);
+  return range.toString().replace(/\s+/g, ' ').trim();
+}
+
+function at(html: string, language = 'es'): string | null {
+  const root = document.createElement('div');
+  root.innerHTML = html;
+  const offset = firstFullSentence(root, language);
+  return offset === null ? null : textFrom(html, offset);
+}
+
+const NOTICE = '<section id="pg-header" lang="en"><p>This eBook is for the use of anyone anywhere in the United States and most other parts of the world at no cost.</p></section>';
+
+describe('the first full sentence of a section', () => {
+  it('is past Gutenberg’s notice, the title and the imprint', () => {
+    expect(at(`${NOTICE}<h1>NIEBLA</h1><p>Madrid. Imprenta de la Viuda.</p><p>Al aparecer Augusto a la puerta de su casa extendió el brazo.</p>`)).toBe(
+      'Al aparecer Augusto a la puerta de su casa extendió el brazo.',
+    );
+  });
+
+  it('is past a list of contents and a transcriber’s note', () => {
+    expect(at(`<p>Uno. El perro de la casa.<br>Dos. La niña y el gato.<br>Tres. Un día de lluvia.<br>Cuatro. Fin.</p><div class="tnote"><p>El texto se ha dejado tal como estaba en la edición.</p></div><p>Era un día de lluvia en la ciudad.</p>`)).toBe(
+      'Era un día de lluvia en la ciudad.',
+    );
+  });
+
+  it('is past an English note, also a sentence of the book’s language quoted in one', () => {
+    expect(at(`<p>The pupils read the sentence and then the teacher gives the meaning of the new words.</p><p>«Y avait-il un ours de grandeur moyenne?»</p><p>The answers are all given in French, as quickly as the pupils can.</p><p>Il y avait une fois trois ours dans la forêt.</p>`, 'fr')).toBe(
+      'Il y avait une fois trois ours dans la forêt.',
+    );
+  });
+
+  it('may be an English one in an English book', () => {
+    expect(at(`<p>The pupils read the sentence and then the teacher gives the meaning.</p>`, 'en')).toBe('The pupils read the sentence and then the teacher gives the meaning.');
+  });
+
+  it('starts on the line it starts on, in a book made from plain text', () => {
+    expect(at(`<p>W lipcu ojciec mój wyjeżdżał do wód i zostawiał mnie z matką i</p>\n<p>starszym bratem na pastwę białych od żaru dni letnich.</p>`, 'pl')).toBe(
+      'W lipcu ojciec mój wyjeżdżał do wód i zostawiał mnie z matką i starszym bratem na pastwę białych od żaru dni letnich.',
+    );
+  });
+
+  it('starts where it starts in a long block broken into lines', () => {
+    expect(at(`<div><h3>A MÃE</h3><br><br>Estava uma mãe muito afflicta, sentada ao pé do berço do seu filho, com medo que lhe morresse.\n<br><br>N'isto bateram á porta, e entrou um pobre homem muito velho.</div>`, 'pt')).toBe(
+      "Estava uma mãe muito afflicta, sentada ao pé do berço do seu filho, com medo que lhe morresse. N'isto bateram á porta, e entrou um pobre homem muito velho.",
+    );
+  });
+
+  it('in Chinese or Japanese is ten characters or more', () => {
+    expect(at(`<p>吶喊。</p><p>我在年青時候也曾經做過許多夢。</p>`, 'zh')).toBe('我在年青時候也曾經做過許多夢。');
+  });
+
+  it('is not there in a section of titles only', () => {
+    expect(at(`${NOTICE}<h1>NIEBLA</h1><p>Madrid, 1914.</p>`)).toBeNull();
+  });
+});
+
+describe('Gutenberg’s notice', () => {
+  it('is not part of a section’s text, so its words are not counted or marked', () => {
+    const root = document.createElement('div');
+    root.innerHTML = `${NOTICE}<p>Hola.</p><section id="pg-footer"><p>Updated editions will replace the previous one.</p></section><p class="pg-boilerplate">Project Gutenberg</p>`;
+    expect(blockTexts(root)).toEqual(['Hola.']);
+  });
+});
+
+describe('a book that is not from Gutenberg', () => {
+  it('has no story start: it opens at its beginning', async () => {
+    const book = { sectionCount: 5, section: async () => ({ html: '<p>Era un día de lluvia en la ciudad.</p>' }) } as unknown as Book;
+    expect(await storyStart(book, 'es')).toBeNull();
+  });
+});
+
+describe('each starter book', () => {
+  it.each(STARTER_BOOKS.map((book) => [book.file, book] as const))('%s opens on its own first sentence', async (file, starter) => {
+    const book = await openEpub(new Uint8Array(readFileSync(`public/starters/${file}`)).buffer);
+    const start = await storyStart(book, starter.language);
+    expect(start).not.toBeNull();
+    const text = textFrom((await book.section(start!.sectionIndex)).html, start!.textOffset);
+    expect(text.startsWith(OPENS_ON[file]!)).toBe(true);
+  });
+});
