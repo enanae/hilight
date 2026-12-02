@@ -21,4 +21,10 @@ The French reader's file is labelled English (its preface is in English); the ap
 | fi.epub | Satukirja lapsille | Peter Christen Asbjørnsen and Jørgen Moe (1885), translated by D. K. Wyyryläinen (1917) | [74758](https://www.gutenberg.org/ebooks/74758.epub3.images) |
 | pl.epub | Sklepy cynamonowe | Bruno Schulz (1942) | [8119](https://www.gutenberg.org/ebooks/8119.epub3.images) |
 
-Japanese, Chinese, Norwegian and Polish keep a short classic: Gutenberg has no easier book in them whose rights are clear. No starter book yet for Russian, Korean, Arabic, Hindi, Thai, Vietnamese or Turkish. Those readers get the link to Project Gutenberg's list and their own file.
+Japanese, Chinese, Norwegian and Polish keep a short classic: Gutenberg has no easier book in them whose rights are clear.
+
+## Korean
+
+Gutenberg has no Korean book, so ko.epub is built by HiLight (`node tools/starters/korean-book.mjs <folder>`) from Korean Wikisource: twelve fairy tales by 방정환 (Bang Jeong-hwan, died 1931), first published in the children's magazine 《어린이》 between 1923 and 1930. The tales are public domain in Korea (life plus 70 years), in the United States (they were already public domain in Korea in 1996, so their US copyright was never restored) and in the EU. The text is Wikisource's transcription in modern spelling; Wikisource's edits are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), so the book carries that licence and credits [위키문헌](https://ko.wikisource.org/wiki/저자:방정환) on its last page, in Korean.
+
+No starter book yet for Russian, Arabic, Hindi, Thai, Vietnamese or Turkish. Those readers get the link to Project Gutenberg's list and their own file.

@@ -108,10 +108,16 @@ describe('a book that is not from Gutenberg', () => {
     const book = { sectionCount: 5, section: async () => ({ html: '<p>Era un día de lluvia en la ciudad.</p>' }) } as unknown as Book;
     expect(await storyStart(book, 'es')).toBeNull();
   });
+
+  it('such as the Korean starter book, which opens on its title page', async () => {
+    const book = await openEpub(new Uint8Array(readFileSync('public/starters/ko.epub')).buffer);
+    expect(await storyStart(book, 'ko')).toBeNull();
+    expect(book.toc.map((item) => item.label).slice(0, 3)).toEqual(['방정환 동화', '금도끼', '호랑이 형님']);
+  });
 });
 
-describe('each starter book', () => {
-  it.each(STARTER_BOOKS.map((book) => [book.file, book] as const))('%s opens on its own first sentence', async (file, starter) => {
+describe('each starter book from Gutenberg', () => {
+  it.each(STARTER_BOOKS.filter((book) => book.file in OPENS_ON).map((book) => [book.file, book] as const))('%s opens on its own first sentence', async (file, starter) => {
     const book = await openEpub(new Uint8Array(readFileSync(`public/starters/${file}`)).buffer);
     const start = await storyStart(book, starter.language);
     expect(start).not.toBeNull();

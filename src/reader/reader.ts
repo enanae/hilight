@@ -270,7 +270,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     releasePlace?.();
     if (!mounted || !laidOut()) return;
     const { scroller, view } = mounted;
-    const atEnd = axis().range(scroller) - axis().offset(scroller) < 1;
+    const atEnd = atSectionEnd();
     const word = atEnd ? null : firstVisibleWord();
     if (!atEnd && !word) return;
     const lineOf = () => (word ? linePosition(word.getBoundingClientRect(), vertical.value).line : 0);
@@ -851,8 +851,17 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     a.setOffset(scroller, a.offset(scroller) + (vertical.value ? screen.right - box.right : box.top - screen.top));
   }
 
-  /** The first word on screen as the number of characters of the section's text before it, or undefined when there is none. */
+  /** Whether the page is scrolled to the end of the section, with the row of chapter buttons on screen. */
+  function atSectionEnd(): boolean {
+    return mounted !== null && axis().range(mounted.scroller) - axis().offset(mounted.scroller) < 1;
+  }
+
+  /**
+   * The first word on screen as the number of characters of the section's text before it, or undefined when
+   * there is none, and at the end of the section, a place kept as the end (its scroll fraction, 1) and not as a word.
+   */
   function firstWordOffset(): number | undefined {
+    if (atSectionEnd()) return undefined;
     const word = mounted ? firstVisibleWord() : null;
     return word && mounted ? textOffsetOf(mounted.view.content, word) : undefined;
   }
