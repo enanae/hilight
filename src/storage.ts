@@ -14,8 +14,9 @@
  * phrases-not-saved: a change to saved phrases could not be written.
  * notes-not-saved: a change to notes on words could not be written.
  * blocked: another tab holds an older version of the database open.
+ * book-not-kept: a book could not be kept for next time, for want of space.
  */
-export type StorageProblem = 'unavailable' | 'full' | 'words-not-saved' | 'phrases-not-saved' | 'notes-not-saved' | 'blocked';
+export type StorageProblem = 'unavailable' | 'full' | 'words-not-saved' | 'phrases-not-saved' | 'notes-not-saved' | 'blocked' | 'book-not-kept';
 
 const reported = new Set<StorageProblem>();
 const listeners = new Set<(problem: StorageProblem) => void>();

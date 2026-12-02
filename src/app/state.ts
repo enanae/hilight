@@ -76,6 +76,18 @@ export function appLanguage(code: string | null): string | null {
   return LANGUAGES.some((l) => l.code === mapped) ? mapped : null;
 }
 
+/**
+ * A first guess at the language a new reader is learning, from the browser's
+ * languages (navigator.languages): the first one listed after the reader's own
+ * (the first), as a browser lists the languages its user reads; else the
+ * reader's own; else English. Only languages in LANGUAGES are chosen.
+ */
+export function guessLearningLanguage(browserLanguages: readonly string[]): string {
+  const codes = [...new Set(browserLanguages.map((tag) => tag.toLowerCase().split('-')[0] ?? ''))].map(appLanguage);
+  const [own, ...others] = codes;
+  return others.find((code) => code !== null) ?? own ?? 'en';
+}
+
 /** A language's name from LANGUAGES, or the code itself. */
 export function languageName(code: string): string {
   return LANGUAGES.find((l) => l.code === code)?.name ?? code;
@@ -139,8 +151,30 @@ export const isJustify = (value: unknown): value is Justify => JUSTIFY_CHOICES.i
 
 // ─── Settings, kept in localStorage ──────────────────────────────────
 
-/** The language of the open book; vocabulary and lookups are per language. Change it with changeLanguage(). */
-export const language = signal(readStored('hilight-lang') ?? 'en');
+const LEARNING_ASKED_KEY = 'hilight-learning-asked';
+
+/** The language of the open book; vocabulary and lookups are per language. Change it with changeLanguage(). A new reader's is guessed. */
+export const language = signal(readStored('hilight-lang') ?? guessLearningLanguage(browserLanguages()));
+
+/**
+ * Whether the reader has told the start screen which language they are
+ * learning, or opened a book, which tells it too. A reader of a version
+ * before the question who has opened a book (a place is kept for it) is not asked.
+ */
+export const learningAsked = signal(readStored(LEARNING_ASKED_KEY) !== null || readStored('hilight-book-positions') !== null); // BOOK_POSITIONS_KEY, below
+
+export function markLearningAsked(): void {
+  learningAsked.value = true;
+  writeStored(LEARNING_ASKED_KEY, 'yes');
+}
+
+function browserLanguages(): readonly string[] {
+  try {
+    return navigator.languages?.length ? navigator.languages : [navigator.language];
+  } catch {
+    return [];
+  }
+}
 export const fontSize = signal(storedFontSize());
 const storedSpacing = readStored('hilight-line-spacing');
 export const lineSpacing = signal<LineSpacing>(isLineSpacing(storedSpacing) ? storedSpacing : 'normal');
@@ -536,6 +570,7 @@ export const STORAGE_MESSAGES: Record<StorageProblem, string> = {
   'phrases-not-saved': 'Could not save your phrases—download a backup in Vocabulary before closing this tab.',
   'notes-not-saved': 'Could not save your notes—download a backup in Vocabulary before closing this tab.',
   blocked: 'Close any other open HiLight tabs, then reload this page to load your saved words.',
+  'book-not-kept': 'There is no room in the browser to keep this book for next time. Your words are saved; open the file again to keep reading later.',
 };
 
 // Registered here, after the toasts: the reads above may already have reported a problem, which is passed on now.

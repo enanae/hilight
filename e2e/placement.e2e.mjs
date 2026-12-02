@@ -111,7 +111,10 @@ export async function theStartScreenOpensVocabularyAndPracticeWithoutABook(ctx) 
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen again' });
 
-  await page.clickButton('Vocabulary', { within: '#upload-area' });
+  // The links are at the foot of the start screen, below the first screen.
+  const showLinks = () => page.evaluate(() => document.querySelector('.start-links').scrollIntoView({ block: 'center' }));
+  await showLinks();
+  await page.clickButton('Vocabulary', { within: '.start-links' });
   const panel = await page.waitFor(() => {
     const p = document.querySelector('#vocab-panel.open');
     if (!p) return null;
@@ -124,7 +127,8 @@ export async function theStartScreenOpensVocabularyAndPracticeWithoutABook(ctx) 
   await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the panel closed' });
 
-  await page.clickButton('Practice', { within: '#upload-area' });
+  await showLinks();
+  await page.clickButton('Practice', { within: '.start-links' });
   const dialog = await page.waitFor(() => document.querySelector('dialog[open]')?.textContent ?? null, { message: 'the practice dialog' });
   assert.match(dialog, /No saved words in Spanish yet|due/, `practice opens with the stored language: "${dialog.slice(0, 80)}"`);
 }

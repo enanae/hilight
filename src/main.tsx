@@ -11,6 +11,7 @@ import { render } from 'preact';
 import { App } from './app/App';
 import { loadVocabulary, reader, restoreLastBook, saveReadingPosition } from './app/actions';
 import { expectLastBook } from './app/opening';
+import { refreshShelf } from './app/shelf';
 // Registers the reader's word corrections before any text is split.
 import './app/corrections';
 // A note follows a dictionary form given by hand.
@@ -65,6 +66,7 @@ async function start(): Promise<void> {
   // With a book stored from the last visit, the reading screen comes first, not the start screen.
   expectLastBook();
   render(<App />, root);
+  refreshShelf();
   await loadVocabulary();
   await restoreLastBook();
   void keepStoredData();
