@@ -12,10 +12,22 @@ import type { DictionaryEntry, LookupResult } from '../../../types';
 /** A gloss longer than this is cut at its last comma or space before it. */
 const GLOSS_MAX = 32;
 
-/** The first definition of the entry (its dictionary form's, for an inflected form), cut short: "to do, to make". */
-export function shortGloss(entry: DictionaryEntry): string {
+/**
+ * Parts of speech a row's gloss passes over while the entry has another: "de" is first the name of the letter D on
+ * Wiktionary, and "a" the letter A, which is never what a reader met (round finding).
+ */
+const RARELY_MEANT = new Set(['letter', 'symbol', 'abbreviation', 'initialism', 'acronym']);
+
+/** The definition a row's gloss and part of speech come from: the entry's first (its dictionary form's, for an inflected form) that is not a rarely meant kind, else its first. */
+function mainDefinition(entry: DictionaryEntry): DictionaryEntry['definitions'][number] | undefined {
   const inflected = entry.lemma !== undefined && entry.lemma !== entry.word;
-  const first = ((inflected && entry.lemmaDefinitions) || entry.definitions)[0]?.text ?? '';
+  const definitions = (inflected && entry.lemmaDefinitions) || entry.definitions;
+  return definitions.find((definition) => !RARELY_MEANT.has(definition.partOfSpeech.toLowerCase())) ?? definitions[0];
+}
+
+/** The main definition of the entry, cut short: "to do, to make". */
+export function shortGloss(entry: DictionaryEntry): string {
+  const first = mainDefinition(entry)?.text ?? '';
   const plain = first.replace(/\([^)]*\)/g, '').split(/[;:.]/)[0]!.replace(/\s+/g, ' ').trim();
   if (plain.length <= GLOSS_MAX) return plain;
   const cut = plain.slice(0, GLOSS_MAX);
@@ -23,10 +35,9 @@ export function shortGloss(entry: DictionaryEntry): string {
   return `${cut.slice(0, at > 0 ? at : GLOSS_MAX).replace(/[,\s]+$/, '')}…`;
 }
 
-/** The part of speech of the entry's first definition, when it says something ("verb"); else ''. */
+/** The part of speech of the entry's main definition, when it says something ("verb"); else ''. */
 export function partOfSpeech(entry: DictionaryEntry): string {
-  const inflected = entry.lemma !== undefined && entry.lemma !== entry.word;
-  const first = ((inflected && entry.lemmaDefinitions) || entry.definitions)[0];
+  const first = mainDefinition(entry);
   return first ? partOfSpeechLabel(first.partOfSpeech).toLowerCase() : '';
 }
 
