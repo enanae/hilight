@@ -1,5 +1,7 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { keepStoredData } from '../src/app/persist';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BACKUP_REMINDER_KEY, backupMade, countChanges } from '../src/app/backup-reminder';
+import { keepStoredData, KEEP_DATA_NOTE_KEY, NOT_KEPT, NOT_KEPT_IN_SAFARI, tellIfDataNotKept } from '../src/app/persist';
+import { actionToast } from '../src/app/state';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -25,5 +27,60 @@ describe('asking the browser to keep stored data', () => {
     expect(await keepStoredData()).toBe(false);
     withStorage({ persist: async () => Promise.reject(new Error('no')) });
     expect(await keepStoredData()).toBe(false);
+  });
+});
+
+describe('telling the reader when the browser did not promise to keep the data', () => {
+  const backUp = vi.fn();
+  /** Read through a function, so that the type is not narrowed by an assignment above the read. */
+  const toast = () => actionToast.value;
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+  const withUserAgent = (userAgent: string) =>
+    vi.stubGlobal('navigator', { ...navigator, userAgent, maxTouchPoints: 5, standalone: false });
+
+  beforeEach(() => {
+    localStorage.removeItem(KEEP_DATA_NOTE_KEY);
+    localStorage.removeItem(BACKUP_REMINDER_KEY);
+    actionToast.value = null;
+    backUp.mockClear();
+  });
+  afterEach(() => {
+    actionToast.value = null;
+  });
+
+  it('says so once, with a Back up button, when there are words in no backup', () => {
+    countChanges(3, () => true, backUp);
+    tellIfDataNotKept(false, backUp);
+    expect(toast()?.message).toBe(NOT_KEPT);
+    expect(toast()?.label).toBe('Back up');
+    toast()!.run();
+    expect(backUp).toHaveBeenCalledOnce();
+    actionToast.value = null;
+    tellIfDataNotKept(false, backUp);
+    expect(toast()).toBeNull();
+  });
+
+  it('names Safari, its seven days and the Home Screen in a Safari tab on an iPhone', () => {
+    withUserAgent(IPHONE);
+    countChanges(3, () => true, backUp);
+    tellIfDataNotKept(false, backUp);
+    expect(toast()?.message).toBe(NOT_KEPT_IN_SAFARI);
+  });
+
+  it('says nothing when the data is kept, when every word is in a backup, or while another message waits', () => {
+    countChanges(3, () => true, backUp);
+    tellIfDataNotKept(true, backUp);
+    expect(toast()).toBeNull();
+    backupMade();
+    tellIfDataNotKept(false, backUp);
+    expect(toast()).toBeNull();
+    countChanges(3, () => true, backUp);
+    const waiting = { message: 'Could not save your words', label: 'Open vocabulary', run: () => {} };
+    actionToast.value = waiting;
+    tellIfDataNotKept(false, backUp);
+    expect(toast()).toBe(waiting);
+    actionToast.value = null;
+    tellIfDataNotKept(false, backUp);
+    expect(toast()?.message).toBe(NOT_KEPT);
   });
 });

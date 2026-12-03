@@ -4,7 +4,7 @@ import { blockTexts } from '../text/blocks';
 import { cleanCss, sanitizeBody } from './sanitize';
 import { joinCjkLineBreaks } from './cjk-line-breaks';
 import { joinDropCaps } from './drop-caps';
-import { openZip, type Zip } from './zip';
+import { openZip, UnsafeArchiveError, type Zip } from './zip';
 
 const XLINK = 'http://www.w3.org/1999/xlink';
 const OPS = 'http://www.idpf.org/2007/ops';
@@ -33,7 +33,8 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
   let zip: Zip;
   try {
     zip = await openZip(data);
-  } catch {
+  } catch (error) {
+    if (error instanceof UnsafeArchiveError) throw error;
     throw new Error('Not an epub: the file is not a zip archive');
   }
 

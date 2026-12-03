@@ -19,7 +19,7 @@ import './app/corrections';
 // A note follows a dictionary form given by hand.
 import './app/note-corrections';
 import { preloadLazyParts } from './app/lazy';
-import { keepStoredData } from './app/persist';
+import { keepStoredData, tellIfDataNotKept } from './app/persist';
 import { registerServiceWorker } from './app/service-worker';
 import { showError } from './app/state';
 import { startTheme } from './app/theme';
@@ -77,7 +77,7 @@ async function start(): Promise<void> {
   refreshShelf();
   await loadVocabulary();
   await restoreLastBook();
-  void keepStoredData();
+  void keepStoredData().then((kept) => tellIfDataNotKept(kept, () => void import('./app/backup').then((m) => m.downloadBackup())));
   preloadLazyParts();
 }
 

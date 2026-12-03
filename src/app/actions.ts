@@ -4,6 +4,7 @@ import { createChapterOffer } from './chapter-offer';
 import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
+import { UnsafeArchiveError } from '../epub/zip';
 import { createReader } from '../reader/reader';
 import { isVocabularySpan } from '../reader/highlighter';
 import { storyStart } from '../reader/story-start';
@@ -519,12 +520,15 @@ async function showSavedBook(book: Book, saved: ReadingPosition): Promise<void> 
   await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset } : undefined);
 }
 
+/** Placeholder text, for the writer: a book file that would unpack to more than a device can hold (a "zip bomb"). */
+export const UNSAFE_BOOK = 'This book file looks damaged or unsafe, so HiLight did not open it.';
+
 async function readEpub(file: Blob, failed = 'Could not open this book. Check that the .epub file is not damaged.'): Promise<Book | null> {
   try {
     return await openEpub(file);
   } catch (error) {
     console.error('[hilight] could not open epub:', error);
-    showError(failed);
+    showError(error instanceof UnsafeArchiveError ? UNSAFE_BOOK : failed);
     return null;
   }
 }

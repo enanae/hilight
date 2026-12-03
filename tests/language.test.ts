@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeLanguage, closeBook, openBookFile } from '../src/app/actions';
+import { changeLanguage, closeBook, openBookFile, UNSAFE_BOOK } from '../src/app/actions';
 import {
   bookKey,
   chooseBookLanguage,
@@ -12,6 +12,7 @@ import {
   toasts,
 } from '../src/app/state';
 import { openEpub } from '../src/epub/epub';
+import { UnsafeArchiveError } from '../src/epub/zip';
 import { languageOfScript } from '../src/text/script';
 import type { Book } from '../src/types';
 
@@ -171,6 +172,14 @@ describe('opening a book', () => {
     await openBookFile(epubFile());
     expect(language.value).toBe('ko');
     expect(toasts.value).toEqual([]);
+  });
+
+  it('says a book that would unpack to too much is unsafe, and leaves it closed', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(openEpub).mockRejectedValue(new UnsafeArchiveError('a.xhtml would unpack from 5 to 2000000000 bytes'));
+    await openBookFile(epubFile());
+    expect(openBook.value).toBeNull();
+    expect(toasts.value).toEqual([expect.objectContaining({ kind: 'error', message: UNSAFE_BOOK })]);
   });
 
   it('does not remember a language changed while no book is open', async () => {

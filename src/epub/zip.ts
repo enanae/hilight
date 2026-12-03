@@ -1,4 +1,4 @@
-import { Inflate, inflateSync, unzipSync } from 'fflate';
+import { Inflate, unzipSync } from 'fflate';
 
 /**
  * A zip archive whose files are unpacked when first read. Names are looked up
@@ -21,7 +21,29 @@ interface Located {
   method: number;
   encrypted: boolean;
   compressedSize: number;
+  /** The size the entry says it unpacks to; no more than this is ever unpacked. */
+  size: number;
   localHeader: number;
+}
+
+/**
+ * Thrown when an archive would unpack to more than a phone can hold: a "zip
+ * bomb", made on purpose or by a broken tool. No real book comes near these
+ * limits; the largest pictures in illustrated books are a few megabytes.
+ */
+export class UnsafeArchiveError extends Error {}
+
+/** The most one entry may unpack to. */
+export const MAX_ENTRY_BYTES = 64 * 2 ** 20;
+/** The most one entry may grow by when unpacked, once it is larger than RATIO_FROM bytes. Text packs to about a fifth. */
+export const MAX_RATIO = 100;
+const RATIO_FROM = 2 ** 20;
+
+/** Throws UnsafeArchiveError when an entry of `compressedSize` bytes says it unpacks to an unsafe `size`. */
+function checkSize(name: string, compressedSize: number, size: number): void {
+  if (size > MAX_ENTRY_BYTES || (size > RATIO_FROM && size > compressedSize * MAX_RATIO)) {
+    throw new UnsafeArchiveError(`${name} would unpack from ${compressedSize} to ${size} bytes`);
+  }
 }
 
 /** An entry that was unpacked with the whole archive (the Zip64 fallback). */
@@ -54,7 +76,12 @@ export async function openZip(data: Blob | ArrayBuffer | Uint8Array): Promise<Zi
   const located = zip64 ? null : centralDirectory(await read(cdOffset, cdOffset + cdSize), count);
   const entries = new Map<string, Entry>(located
     ? located.map((entry) => [entry.name, entry])
-    : Object.entries(unzipSync(await read(0, size))));
+    : Object.entries(unzipSync(await read(0, size), {
+      filter: (file) => {
+        checkSize(file.name, file.size, file.originalSize);
+        return true;
+      },
+    })));
   return lazyZip(entries, read);
 }
 
@@ -92,11 +119,15 @@ function centralDirectory(cd: Uint8Array, count: number): Located[] | null {
       method: view.getUint16(at + 10, true),
       encrypted: (flags & 1) !== 0,
       compressedSize: view.getUint32(at + 20, true),
+      size: view.getUint32(at + 24, true),
       localHeader: view.getUint32(at + 42, true),
     };
     if (entry.compressedSize === 0xffffffff || entry.localHeader === 0xffffffff
-      || view.getUint32(at + 24, true) === 0xffffffff) return null;
-    if (!entry.name.endsWith('/')) entries.push(entry);
+      || entry.size === 0xffffffff) return null;
+    if (!entry.name.endsWith('/')) {
+      checkSize(entry.name, entry.compressedSize, entry.size);
+      entries.push(entry);
+    }
     at = next;
   }
   return entries;
@@ -136,7 +167,7 @@ function lazyZip(entries: Map<string, Entry>, read: (start: number, end: number)
     const whole = limit >= entry.compressedSize;
     const stored = await read(start, start + Math.min(entry.compressedSize, limit));
     if (entry.method === 0) return stored;
-    return whole ? inflateSync(stored) : inflateStart(stored);
+    return inflateUpTo(stored, entry.size, whole);
   };
 
   return {
@@ -159,15 +190,26 @@ function lazyZip(entries: Map<string, Entry>, read: (start: number, end: number)
   };
 }
 
-/** What the first part of a deflate stream unpacks to. */
-function inflateStart(stored: Uint8Array): Uint8Array {
-  const chunks: Uint8Array[] = [];
-  new Inflate((chunk) => chunks.push(chunk)).push(stored, false);
-  const out = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
+/** Compressed bytes given to the inflater at a time; it can stop between two of them. */
+const INFLATE_STEP = 64 * 1024;
+
+/**
+ * What a deflate stream, or with `whole` false its first part, unpacks to, up
+ * to `size` bytes. Unpacking stops once `size` bytes have come out, so an
+ * entry that lies about its size costs no more time or memory than one that
+ * tells it.
+ */
+function inflateUpTo(stored: Uint8Array, size: number, whole: boolean): Uint8Array {
+  const out = new Uint8Array(size);
   let at = 0;
-  for (const chunk of chunks) {
-    out.set(chunk, at);
-    at += chunk.length;
+  const inflater = new Inflate((chunk) => {
+    const taken = Math.min(chunk.length, size - at);
+    out.set(chunk.subarray(0, taken), at);
+    at += taken;
+  });
+  for (let from = 0; from < stored.length && at < size; from += INFLATE_STEP) {
+    const last = from + INFLATE_STEP >= stored.length;
+    inflater.push(stored.subarray(from, from + INFLATE_STEP), whole && last);
   }
-  return out;
+  return out.subarray(0, at);
 }
