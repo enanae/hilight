@@ -144,7 +144,7 @@ describe('opening and showing sections', () => {
     await vi.waitFor(() => expect(end.hidden).toBe(false));
     expect(start.hidden).toBe(true);
     // The fake book has no table of contents, so its sections are not called chapters.
-    expect(end.textContent).toBe('Next section →');
+    expect(end.textContent).toBe('Go on to the next section');
     end.click();
     await vi.waitFor(() => expect(reader.sectionIndex.value).toBe(2));
     await vi.waitFor(() => expect(start.hidden).toBe(false));
@@ -288,12 +288,12 @@ describe('right-to-left sections', () => {
     const { book } = fakeBook(RTL);
     await reader.open(book, 'en');
     const start = host.shadowRoot!.querySelector<HTMLElement>('.hl-start-banner')!;
-    const end = host.shadowRoot!.querySelector<HTMLElement>('.hl-end-banner')!;
+    const next = host.shadowRoot!.querySelector<HTMLElement>('.hl-start-next')!;
     expect(start.textContent).toBe('Previous section →');
-    expect(end.textContent).toBe('← Next section');
+    expect(next.textContent).toBe('← Next section');
     await reader.goTo({ sectionIndex: 1, fragment: null });
     expect(start.textContent).toBe('← Previous section');
-    expect(end.textContent).toBe('Next section →');
+    expect(next.textContent).toBe('Next section →');
   });
 
   it('mirrors the edge taps', async () => {
@@ -647,67 +647,52 @@ describe('where the word-by-word mode starts, and crossing sections', () => {
 });
 
 
-describe('Mark unknown words at the end of a chapter', () => {
-  let onMarkRest: ReturnType<typeof vi.fn<() => Promise<void>>>;
-  const row = () => host.shadowRoot!.querySelector<HTMLElement>('.hl-mark-rest')!;
-  const button = (cls: string) => row().querySelector<HTMLButtonElement>(cls)!;
+describe('The end of a chapter', () => {
   const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+  let shown: (number | null)[];
+  let row: HTMLElement;
 
   beforeEach(() => {
     detach();
-    onMarkRest = vi.fn(async () => {
-      await reader.markSectionKnown();
+    shown = [];
+    reader = createReader({
+      vocabulary,
+      onDefine,
+      chapterEnd: (doc) => {
+        row = doc.createElement('div');
+        row.className = 'chapter-end';
+        return { row, show: (index) => shown.push(index) };
+      },
     });
-    reader = createReader({ vocabulary, onDefine, onMarkRest });
     detach = reader.mount({ scroller, host });
   });
 
-  it('sits after the text and before Previous / Next, named as they are', async () => {
+  it('sits after the text and before "Go on to …", and is told the section shown', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en');
     await settle();
-    expect(row().hidden).toBe(false);
-    expect(row().previousElementSibling).toBe(content());
-    expect(row().nextElementSibling!.classList.contains('hl-banner-row-end')).toBe(true);
-    expect(button('.hl-mark-rest-btn').textContent).toBe('Mark unknown words in this section as known');
+    expect(row.previousElementSibling).toBe(content());
+    expect(row.nextElementSibling!.classList.contains('hl-banner-row-end')).toBe(true);
+    expect(shown.at(-1)).toBe(0);
+    // "Go on to …" is the only button below the text.
+    expect([...row.nextElementSibling!.querySelectorAll('button')].map((b) => b.className)).toEqual(['hl-banner hl-end-banner']);
   });
 
-  it('asks once with the number of words, and marks only after Mark known', async () => {
+  it('takes the bottom row away at the end of the book', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en');
-    await settle();
-    button('.hl-mark-rest-btn').click();
-    await settle();
-    expect(row().textContent).toContain('Mark 4 unknown words as known?');
-    expect(vocabulary.set).not.toHaveBeenCalled();
-    button('.hl-mark-rest-yes').click();
-    await settle();
-    expect(onMarkRest).toHaveBeenCalledTimes(1);
-    expect(span('world').dataset.level).toBe('2');
-    // Back to the button, for the next chapter.
-    expect(button('.hl-mark-rest-btn')).not.toBeNull();
+    await reader.goTo({ sectionIndex: 2, fragment: null });
+    const endRow = row.nextElementSibling as HTMLElement;
+    await vi.waitFor(() => expect(endRow.hidden).toBe(true));
   });
 
-  it('changes nothing on Cancel', async () => {
-    const { book } = fakeBook();
-    await reader.open(book, 'en');
-    await settle();
-    button('.hl-mark-rest-btn').click();
-    await settle();
-    button('.hl-mark-rest-cancel').click();
-    expect(onMarkRest).not.toHaveBeenCalled();
-    expect(button('.hl-mark-rest-btn')).not.toBeNull();
-  });
-
-  it('counts only words still at unknown, and says so when none are left', async () => {
+  it('counts only words still at unknown, and marks them', async () => {
     const { book } = fakeBook();
     await reader.open(book, 'en');
     await reader.setLevel(span('world'), 1);
-    expect(await reader.countSectionUnknown()).toBe(3);
-    await reader.markSectionKnown();
-    await settle();
-    button('.hl-mark-rest-btn').click();
-    await settle();
-    expect(row().textContent).toBe('No unknown words left in this section');
+    expect(await reader.countSectionUnknown(true)).toBe(3);
+    await reader.markSectionKnown(true);
+    expect(await reader.countSectionUnknown(true)).toBe(0);
+    expect(span('world').dataset.level).toBe('1');
   });
 });

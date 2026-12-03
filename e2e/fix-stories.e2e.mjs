@@ -47,7 +47,7 @@ export async function markRestAtChapterEnd(ctx) {
   assert.ok(before.unknown > 0, 'the chapter starts with unknown words');
   await tapInBook(page, '.hl-mark-rest-btn');
   const question = await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-question')?.textContent, { message: 'the question' });
-  assert.match(question, /^Mark \d+ unknown words? as known\?$/);
+  assert.match(question, /^Mark \d+ words? as Known\?$/);
   // Nothing changes before the answer.
   assert.equal((await page.evaluate(() => window.__e2e.counts())).unknown, before.unknown);
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/s4-question.png`);

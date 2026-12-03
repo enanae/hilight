@@ -63,12 +63,8 @@ export async function warmUpFromAChaptersEnd(ctx) {
     },
     { timeout: 10_000, message: 'the warm-up offered at the chapter end' },
   );
-  assert.match(offer, /End of .*Warm up for El puente\?/);
-  assert.match(offer, /How many words\?/);
-  assert.match(offer, /Words you know in El puente \d+%/);
+  assert.match(offer, /^El puente: you know \d+% of its words\.\s*4 words to warm up/);
   await shot(page, 'phone-01-chapter-end-offer');
-  const heights = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-warmup-actions button')].map((b) => Math.round(b.getBoundingClientRect().height)));
-  assert.equal(heights[0], heights[1], 'Warm up and Not now are the same height');
 
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-warmup-go').click());
   await page.waitFor(() => document.querySelector('.modal.practice-content[open] .practice-dots'), { message: 'the warm-up started' });

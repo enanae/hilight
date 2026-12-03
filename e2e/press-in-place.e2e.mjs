@@ -1,7 +1,7 @@
 /**
  * A button just pressed, if it is still on screen, stays exactly under the
  * finger or the pointer, so that it can be pressed again without moving
- * (Ane's rule, 2026-12-02): the chapter buttons above and below the text, and
+ * (Ane's rule, 2026-12-02): the chapter buttons above the text, "Go on to …" below it, and
  * the word-by-word card's Previous and Next on a wider screen. Each test
  * presses a button again and again and compares where it is before and after
  * every press. Phone size and desktop size.
@@ -75,15 +75,6 @@ async function chapterButtons(ctx, size) {
   assert.deepEqual(await pressChapterButton(page, '.hl-start-next', 5, 1), [2, 3, 4, 5, 6]);
   assert.deepEqual(await pressChapterButton(page, '.hl-start-banner', 5, -1), [5, 4, 3, 2, 1]);
   assert.equal(await page.evaluate(() => window.__e2e.scroller().scrollTop), 0, 'Previous above the text keeps the top of the chapter on screen');
-  // Below the text, at the end of the last chapter: Previous back to the first, each time at the chapter's end.
-  await pressChapterButton(page, '.hl-start-next', 5, 1);
-  await scrollToEnd(page);
-  assert.deepEqual(await pressChapterButton(page, '.hl-end-previous', 5, -1), [5, 4, 3, 2, 1]);
-  const end = await page.evaluate(() => {
-    const s = window.__e2e.scroller();
-    return s.scrollHeight - s.clientHeight - s.scrollTop;
-  });
-  assert.ok(end < 1, `Previous below the text lands at the end of the chapter (${end} px short)`);
 }
 
 export async function chapterButtonsStayUnderTheFingerOnAPhone(ctx) {
@@ -95,7 +86,7 @@ export async function chapterButtonsStayUnderThePointerOnADesktop(ctx) {
 }
 
 /**
- * Next below the text opens the next chapter at its start, to be read from
+ * "Go on to …" below the text opens the next chapter at its start, to be read from
  * there: the button is then off screen, except under a chapter shorter than
  * the screen, where the row stands at the screen's bottom edge, where it was.
  */

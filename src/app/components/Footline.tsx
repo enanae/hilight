@@ -150,6 +150,8 @@ function Position() {
   const label = reader.partLabel.value;
   const progress = reader.progress.value;
   const percent = progress === null ? null : `${Math.round(progress * 100)}%`;
+  // At the end of the book, as its cover on the shelf says (story Q14).
+  if (percent === '100%') return <span class="footline-place">Finished</span>;
   return (
     <span class="footline-place">
       {/* The chapter's name is the book's text, read in its language. */}
