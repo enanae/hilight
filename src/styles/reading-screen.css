@@ -213,7 +213,8 @@
   bottom: 100%;
   inset-inline: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* Six places, two rows of three (DD7). */
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   /* In a short window (a phone on its side, a large zoom) it scrolls inside the room above the footline. */
   max-height: calc(100dvh - var(--hl-foot-h));
@@ -308,6 +309,39 @@
   /* A short window (a phone's width at 400 % zoom): the sheet keeps below the running head and scrolls. */
   max-height: calc(100% - var(--hl-foot-h) - var(--hl-head-h));
   overflow-y: auto;
+}
+
+/* A sheet's or panel's title, a book page's heading (the book look): Text, Contents. */
+.sheet-title {
+  margin: 0;
+  font: 600 1.1875rem/1.25 var(--font-book);
+  color: var(--text);
+}
+
+/* The Text sheet holds Settings' own Page controls (DD3), set closer together so that most of the page stays in view. */
+.text-sheet.open {
+  row-gap: var(--space-5);
+}
+.text-sheet .try-field {
+  gap: var(--space-3);
+}
+.text-sheet .theme-thumb {
+  min-height: 4.5rem;
+}
+.text-sheet .spacing-option {
+  min-height: var(--target-min);
+}
+
+/* The Text sheet's last row: the rest of the page's settings, one button away (D1). */
+.text-sheet-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin: 0;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+  color: var(--text);
 }
 
 /* Wider than a phone: the desk and the text sheet are a card at the footline's end, under the pointer's ⋯. */

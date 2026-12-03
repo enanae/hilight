@@ -351,8 +351,8 @@ export class Page {
   }
 
   /**
-   * Press one of the desk's places, as the toolbar's buttons were pressed: Vocabulary, Practice, Other books,
-   * Contents, Text, Settings or Help. A panel or the Text sheet the place opens closes again with the footline's
+   * Press one of the desk's places, as the toolbar's buttons were pressed: Vocabulary, Practice, Contents, Text,
+   * Settings or Help. A panel or the Text sheet the place opens closes again with the footline's
    * Close, as its button did; with something else open over the page, that is closed first.
    */
   async openPlace(name) {
@@ -371,6 +371,16 @@ export class Page {
     }
     await this.openDesk();
     await this.clickButton(name, { within: '#desk' });
+  }
+
+  /** Open the shelf from the book's name and go to the start page with its "More books" tile, keeping the book (DD7). */
+  async moreBooks() {
+    if (!(await this.evaluate(() => document.querySelector('#shelf:not([hidden])') !== null))) {
+      const name = await this.evaluate(() => window.__e2e.rect(document.querySelector('#btn-shelf')));
+      await this.click(name.x, name.y);
+    }
+    await this.waitFor(() => document.querySelector('#shelf:not([hidden])'), { message: 'the shelf open' });
+    await this.clickButton('More books', { within: '#shelf' });
   }
 
   /** Click the button with this accessible name; fails when there is none on screen. */

@@ -278,7 +278,8 @@ export async function textSheetOpenedByKeyboardIsWalkedWithTab(ctx) {
   assert.ok(await tabTo(page, 'btn-desk', { shift: true }), 'Shift+Tab reaches the footline');
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('#desk'), { message: 'Enter opened the desk' });
-  for (let i = 0; i < 4; i++) await page.key('Tab');
+  // Text is the desk's fourth place: Vocabulary, Practice, Contents, Text (DD7).
+  for (let i = 0; i < 3; i++) await page.key('Tab');
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'Enter on Text opened the sheet' });
   await page.key('Tab');
@@ -306,57 +307,40 @@ export async function sidePanelsDoNotCloseOnAClickOutside(ctx) {
 /** The practice dialog opened from the vocabulary panel with the mouse and closed with Escape twice: Tab starts the words. */
 export async function practiceClosedAfterMouseUseThenTabStartsTheWords(ctx) {
   const page = await openApp(ctx);
-  await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'vocabulary' });
-  await sleep(400);
-  await page.clickButton('Practice', { within: '#vocab-panel' });
+  // Practice is opened with the mouse from the desk, its one door on the reading screen (DD5).
+  await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'practice' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('dialog[open]'), { message: 'practice closed' });
-  assert.ok((await snap(page)).vocab, 'the vocabulary panel is still open under it');
-  await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the panel closed' });
   await settle();
   const { s } = await tabAfter(page);
   assert.ok(s.popup, `Tab starts the words (focus ${s.focus})`);
 }
 
-/** The owner's case with letter keys: V, Tab to Practice, Space, Escape, Escape, Tab. */
+/** The owner's case with letter keys, now that Practice lives on the desk (DD5): L, Escape, Tab. */
 export async function practiceClosedAfterShortcutKeyThenTabStartsTheWords(ctx) {
   const page = await openApp(ctx);
-  await page.key('v');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'vocabulary' });
-  await sleep(400);
-  // The list has a button for every word, so Tab would take a long time: focus the button as a Tab would have.
-  await page.evaluate(() => document.querySelector('.vocab-practice-btn').focus());
-  await page.key(' ');
-  await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'Space opened practice' });
+  await page.key('l');
+  await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'L opened practice' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('dialog[open]'), { message: 'Escape closed practice' });
-  assert.ok(await page.evaluate(() => document.activeElement?.classList.contains('vocab-practice-btn')), `focus is back on the Practice button (${await active(page)})`);
-  await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Escape closed the panel' });
   await settle();
   const { s } = await tabAfter(page);
   assert.ok(s.popup, `Tab starts the words (focus ${s.focus})`);
 }
 
-/** The owner's case as seen: Tab to the footline, Space, Space on Vocabulary, Tab to Practice, Space, Escape, Escape, Tab. */
+/** The owner's case as seen: Tab to the footline, Space, Tab to the desk's Practice, Space, Escape, Tab. */
 export async function practiceClosedAfterTabbingToTheDeskThenTabStartsTheWords(ctx) {
   const page = await openApp(ctx);
   assert.ok(await tabTo(page, 'btn-desk', { shift: true }), 'Shift+Tab reaches the footline');
   await page.key(' ');
   await page.waitFor(() => document.querySelector('#desk'), { message: 'Space opened the desk' });
-  await page.key(' ');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Space on Vocabulary opened the panel' });
-  await sleep(400);
-  await page.evaluate(() => document.querySelector('.vocab-practice-btn').focus());
+  await page.key('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Practice', 'Tab reaches the desk\'s Practice');
   await page.key(' ');
   await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'practice open' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('dialog[open]'), { message: 'practice closed' });
-  await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'panel closed' });
   await settle();
   assert.equal(await active(page), '#btn-desk', 'focus is back on the footline');
   const { s } = await tabAfter(page);

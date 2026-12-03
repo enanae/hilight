@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ThemeChoice } from '../src/app/components/ThemeChoice';
+import { ColourChoice } from '../src/app/components/settings/PageTab';
 import { isTheme, theme, THEMES, type Theme } from '../src/app/state';
 import { resolveTheme, SCHEME_COLOURS, startTheme } from '../src/app/theme';
 
@@ -152,20 +152,20 @@ describe('the copies of the palette in theme.ts', () => {
   });
 });
 
-describe('the Colour scheme choice in Settings', () => {
+describe('the Colours choice in Settings and the Text sheet', () => {
   it('is a group of four labelled radio buttons with the current one checked', () => {
     theme.value = 'light';
-    render(<ThemeChoice />);
-    const group = screen.getByRole('radiogroup', { name: 'Colour scheme' });
+    render(<ColourChoice />);
+    const group = screen.getByRole('radiogroup', { name: 'Colours' });
     const radios = screen.getAllByRole<HTMLInputElement>('radio');
-    expect(radios.map((r) => r.closest('label')?.textContent?.replace('Aa', ''))).toEqual(['Device', 'Light', 'Sepia', 'Dark']);
+    expect(radios.map((r) => r.closest('label')?.textContent?.replace('Aa', ''))).toEqual(['Light', 'Sepia', 'Dark', 'Device']);
     expect(radios.every((r) => group.contains(r) && r.name === radios[0]!.name)).toBe(true);
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Light' }).checked).toBe(true);
     expect(radios.filter((r) => r.checked)).toHaveLength(1);
   });
 
   it('applies and stores a choice at once', () => {
-    render(<ThemeChoice />);
+    render(<ColourChoice />);
     fireEvent.click(screen.getByRole('radio', { name: 'Sepia' }));
     expect(theme.value).toBe('sepia');
     expect(localStorage.getItem('hilight-theme')).toBe('sepia');

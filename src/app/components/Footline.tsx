@@ -1,7 +1,7 @@
 /**
  * The footline and the desk (stories R2 and R3): one thin line at the bottom of the reading screen in place of the
  * toolbar and the bottom bar. It shows where the reader is (the chapter and how far through the book), one bar of
- * the book's words in their levels, and ⋯, which opens the desk: the seven places that are not the page, each a
+ * the book's words in their levels, and ⋯, which opens the desk: the six places that are not the page, each a
  * drawn desk object, Vocabulary first. The desk lies over the page (design rule 1). Its "Close ▾" is the same
  * button as ⋯, in the same place (design rule 2); it also closes a panel or the text sheet the desk opened.
  */
@@ -11,7 +11,7 @@ import { displayLevel } from '../../levels/config';
 import { bookCoverage } from '../../vocab/coverage';
 import { vocabulary } from '../../vocab/vocabulary';
 import { openBookWords } from '../book-words';
-import { closeBook, reader } from '../actions';
+import { reader } from '../actions';
 import { deskOpen, textSheetOpen } from '../light-surfaces';
 import { offPath } from '../level-order';
 import { analyserStates, language, languageName, levels, modal, openPractice, openVocabulary, panel, vocabularyVersion } from '../state';
@@ -26,13 +26,12 @@ interface Place {
   main?: boolean;
 }
 
-/** The desk's places, in the locked order (R3): Vocabulary first, as the way to practice and to the known words.
- * "Other books" goes to the start page, keeping the book and its place (seam fix Q3); the shelf under the book's name
- * stays the quick switch. The cup is called Practice and opens the practice start choice (Q4). */
+/** The desk's places, in the locked order (R3): Vocabulary first. The desk holds only places: other books are reached
+ * from the shelf under the book's name, whose last tile opens the start page (DD7). The cup is called Practice and is
+ * the reading screen's one door to practice (Q4, DD5). */
 const PLACES: Place[] = [
-  { icon: 'vocabulary', name: 'Vocabulary', title: 'Your words and phrases, and practice (V)', run: () => openVocabulary('all'), main: true },
+  { icon: 'vocabulary', name: 'Vocabulary', title: 'Your words and phrases (V)', run: () => openVocabulary('all'), main: true },
   { icon: 'warm-up', name: 'Practice', title: 'Practise your words, or the words of the pages ahead (L)', run: () => openPractice() },
-  { icon: 'books', name: 'Other books', title: 'All your books, and opening another one', run: () => closeBook() },
   { icon: 'contents', name: 'Contents', title: 'Go to another chapter (T)', run: () => (panel.value = 'toc') },
   { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true) },
   { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings') },
@@ -120,7 +119,7 @@ export function Footline() {
         aria-expanded={closes}
         aria-controls={open ? 'desk' : undefined}
         aria-label={closes ? 'Close' : 'Desk'}
-        title={closes ? 'Close' : 'Vocabulary, Practice, Other books, Contents, Text, Settings and Help'}
+        title={closes ? 'Close' : 'Vocabulary, Practice, Contents, Text, Settings and Help'}
         dir={reader.rtl.value ? 'rtl' : undefined}
         onClick={toggle}
       >

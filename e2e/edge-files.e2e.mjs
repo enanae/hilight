@@ -218,10 +218,7 @@ const OPEN = {
     await page.waitFor(() => /^Phrase: /.test(window.__e2e.popupLabel() ?? ''), { message: 'phrase' });
   },
   practice: async (page) => {
-    await page.key('v');
-    await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'vocabulary' });
-    await sleep(400);
-    await page.clickButton('Practice', { within: '#vocab-panel' });
+    await page.openPlace('Practice');
     await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'practice' });
   },
 };

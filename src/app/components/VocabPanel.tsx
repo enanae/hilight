@@ -13,7 +13,6 @@ import { groupWords, type CountOrder, type WordGroup } from '../../vocab/groups'
 import { bookCoverage } from '../../vocab/coverage';
 import type { Occurrence } from '../../vocab/occurrences';
 import { formatCount } from '../format';
-import { warmUpCount } from '../warm-up';
 import { offPath, shownLevels } from '../level-order';
 import { digitOf } from '../popup-keys';
 import { listKeyAction } from './vocab/list-keys';
@@ -27,7 +26,7 @@ import { useFocusReturn } from '../focus';
 import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '../menu-keys';
 import { canSuggestNames, suggestsNames } from '../names';
 import { nameSearchOf, startNameSearch } from '../name-search';
-import { definition, language, languageName, lastLooked, levels, modal, openPractice, panel, vocabularySeek, showError, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
+import { definition, language, languageName, lastLooked, levels, modal, panel, vocabularySeek, showError, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { CoverageBand, LevelKey } from './vocab/CoverageBand';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
@@ -361,16 +360,6 @@ export function VocabPanel(): JSX.Element {
 
   // Saved phrases of this language, newest first (loaded when the panel opens).
   const phraseVer = phrasesVersion.value;
-  // Practice's badge: the words and phrases a warm-up for the pages ahead would hold now (warm-up.ts).
-  const [due, setDue] = useState(0);
-  useEffect(() => {
-    if (!open) return;
-    let live = true;
-    void warmUpCount(lang, config).then((count) => live && setDue(count), () => live && setDue(0));
-    return () => {
-      live = false;
-    };
-  }, [open, lang, config, version, phraseVer]);
   useEffect(() => {
     if (open) void phraseStore.load(lang).then(() => phrasesVersion.value++);
   }, [open, lang]);
@@ -616,30 +605,6 @@ export function VocabPanel(): JSX.Element {
           </h2>
         )}
         <div class="vocab-header-actions">
-          {/* At the top, where it is seen without scrolling the list. Placeholder text, for the writer's review (story 22.1). */}
-          {!entryGroup && (
-            <button
-              type="button"
-              class="btn-secondary vocab-practice-btn"
-              title="Practise your saved words with cards (L)"
-              aria-keyshortcuts="L"
-              aria-describedby={due > 0 ? 'vocab-due' : undefined}
-              onClick={() => openPractice(showingPhrases ? 'phrases' : null)}
-            >
-              Practice
-              {/* The warm-up's size, as in the locked mockup: the button keeps its name, and a screen reader adds "4 to warm up". */}
-              {due > 0 && (
-                <span class="vocab-due" aria-hidden="true">
-                  {formatCount(due)}
-                </span>
-              )}
-            </button>
-          )}
-          {!entryGroup && due > 0 && (
-            <span id="vocab-due" class="visually-hidden">
-              {formatCount(due)} to warm up for the pages ahead
-            </span>
-          )}
           {!entryGroup && (
             <VocabMenu
               open={menuOpen}

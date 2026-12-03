@@ -44,7 +44,8 @@ export async function textSheetChangesTheTextSizeWithThePageVisible(ctx) {
     assert.equal(await page.evaluate(() => document.querySelector('#btn-desk').getAttribute('aria-label')), 'Close', 'the footline closes the sheet');
     const shown = await pageVisibleAbove(page);
     assert.ok(shown.inReader, `${phone ? 'phone' : 'desktop'}: the page shows above the sheet, with no backdrop over it`);
-    if (phone) assert.ok(Math.abs(shown.sheetBottom - shown.footlineTop) <= 1 && shown.sheetTop > shown.height / 2, `phone: a sheet on the footline, in the lower half (${JSON.stringify(shown)})`);
+    // Settings' own Page controls (DD3) make the sheet a little taller than half the screen; the top of the page stays in view.
+    if (phone) assert.ok(Math.abs(shown.sheetBottom - shown.footlineTop) <= 1 && shown.sheetTop > shown.height / 3, `phone: a sheet on the footline, in the lower part (${JSON.stringify(shown)})`);
     else assert.ok(shown.sheetTop > shown.height / 3 && shown.height - shown.sheetBottom < 80, `desktop: a small card just above the footline (${JSON.stringify(shown)})`);
 
     await page.clickButton('Larger text', { within: '#text-sheet' });
@@ -61,7 +62,7 @@ export async function textSheetChangesTheTextSizeWithThePageVisible(ctx) {
     await page.key('Escape');
     await page.waitFor(() => !document.querySelector('#text-sheet.open'), { message: 'Escape closed the sheet' });
     // The size is the one Settings shows.
-    assert.equal(await page.evaluate(() => localStorage.getItem('hilight-text-size')), '20');
+    assert.equal(await page.evaluate(() => localStorage.getItem('hilight-text-size')), '22');
   }
 }
 

@@ -249,7 +249,7 @@ describe('App', () => {
     expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'In a definition', 'General']);
     // The desk's terms are its places' visible names.
     const terms = [...dialog.querySelectorAll('.help-touch dt')].map((t) => t.textContent);
-    for (const label of ['Vocabulary', 'Practice', 'Other books', 'Contents', 'Text', 'Settings', 'Fix this word']) expect(terms).toContain(label);
+    for (const label of ['Vocabulary', 'Practice', 'Contents', 'Text', 'Settings', 'Fix this word']) expect(terms).toContain(label);
     // The keys are chips; the shortcuts section is hidden by a media query on touch screens (style.css).
     expect(dialog.querySelectorAll('.help-keyboard dt kbd').length).toBe(SHORTCUTS.length);
   });

@@ -380,10 +380,7 @@ async function main() {
           const later = Date.now() + 30 * 86_400_000;
           localStorage.setItem('hilight-practice', JSON.stringify({ es: Object.fromEntries(others.map((w) => [w, { box: 3, due: later }])) }));
         });
-        await page.openPlace('Vocabulary');
-        await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'vocab' });
-        // A toast may cover the footer on a phone: the button is pressed in the page.
-        await page.evaluate(() => document.querySelector('#vocab-panel .vocab-practice-btn').click());
+        await page.openPlace('Practice');
         await page.waitFor(() => document.querySelector('.practice-start'), { message: 'practice start' });
         await snap('practice-start');
         await page.evaluate(() => { document.querySelector('.practice-source:last-of-type')?.click(); }); await page.evaluate(() => document.querySelector('.practice-start').click());

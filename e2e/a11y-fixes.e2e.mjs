@@ -348,9 +348,9 @@ export async function zoomedWindowTextSheetLabelsStayOnScreen(ctx) {
   // 640 × 400: a 1280 × 800 window at 200 % zoom.
   const page = await withBook(ctx, { width: 640, height: 400, mobile: false });
   await page.openPlace('Text');
-  await page.waitFor(() => document.querySelector('#text-sheet.open .setting-label'), { message: 'the Text sheet' });
+  await page.waitFor(() => document.querySelector('#text-sheet.open .try-label'), { message: 'the Text sheet' });
   await sleep(200);
-  const lefts = await page.evaluate(() => [...document.querySelectorAll('#text-sheet .setting-label, #text-sheet .settings-segment')].map((e) => Math.round(e.getBoundingClientRect().left)));
+  const lefts = await page.evaluate(() => [...document.querySelectorAll('#text-sheet .try-label, #text-sheet .theme-thumb, #text-sheet .spacing-option')].map((e) => Math.round(e.getBoundingClientRect().left)));
   assert.ok(lefts.length > 0 && lefts.every((x) => x >= 0), `every label starts on screen (${lefts})`);
   await page.close();
 }

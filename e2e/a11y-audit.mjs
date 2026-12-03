@@ -998,11 +998,9 @@ async function main() {
           localStorage.setItem('hilight-practice', JSON.stringify({ es: Object.fromEntries(others.map((w) => [w, { box: 3, due: later }])) }));
         });
         await page.evaluate(() => document.querySelectorAll('.toast-area .toast-close').forEach((b) => b.click()));
-        await page.openPlace('Vocabulary');
-        await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Vocabulary open' });
-        await page.evaluate(() => document.querySelector('#vocab-panel .vocab-practice-btn').click());
+        await page.openPlace('Practice');
         await page.waitFor(() => document.querySelector('.practice-start'), { message: 'practice start' });
-        await survey('practice-start', { scope: '.practice', opener: 'Practice (in the vocabulary panel)' });
+        await survey('practice-start', { scope: '.practice', opener: 'Desk > Practice' });
         await page.evaluate(() => { document.querySelector('.practice-source:last-of-type')?.click(); }); await page.evaluate(() => document.querySelector('.practice-start').click());
         await page.waitFor(() => document.querySelector('.practice-card'), { message: 'a card' });
         await pause(page, 200);
@@ -1272,7 +1270,7 @@ async function langMode(page, books, server, result, shots, size) {
         await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list'), { message: 'vocab list' });
         await pause(page, 600);
         rec.vocab = await page.evaluate(() => { const A = window.__a11y; const rows = [...document.querySelectorAll('#vocab-panel .vb-list li, #vocab-panel .vb-row')].slice(0, 2); return rows.map((r) => ({ sel: A.selector(r), text: A.text(r).slice(0, 30), words: [...r.querySelectorAll('[lang]')].map((e) => ({ text: A.text(e).slice(0, 20), lang: e.getAttribute('lang') })), resolved: A.langOf(r) })); });
-        await page.evaluate(() => document.querySelector('#vocab-panel .vocab-practice-btn')?.click());
+        await page.openPlace('Practice');
         await pause(page, 500);
         if (await page.evaluate(() => document.querySelector('.practice-start') !== null)) {
           await page.clickButton('Start', { within: '.practice' }).catch(() => {});

@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as actions from '../src/app/actions';
 import { Footline } from '../src/app/components/Footline';
+import { RunningHead } from '../src/app/components/RunningHead';
 import { TocPanel } from '../src/app/components/TocPanel';
 import { SHORTCUTS } from '../src/app/shortcuts';
 import { appLanguage, modal, panel } from '../src/app/state';
@@ -23,6 +24,7 @@ vi.mock('../src/app/actions', async () => {
       firstStop: vi.fn(() => null),
     },
     closeBook: vi.fn(),
+    openShelfBook: vi.fn(async () => {}),
     markChapterKnown: vi.fn(async () => {}),
   };
 });
@@ -138,14 +140,14 @@ describe('chapter or section', () => {
 });
 
 describe('the desk (R3)', () => {
-  it('⋯ opens the seven places in the locked order, Vocabulary first and marked as main; Close ▾ is the same button', () => {
+  it('⋯ opens the six places in the locked order, Vocabulary first and marked as main; Close ▾ is the same button', () => {
     reader.book.value = book(10, []);
     render(<Footline />);
     const row = screen.getByRole('button', { name: 'Desk' });
     expect(row.textContent).toContain('⋯');
     fireEvent.click(row);
     const places = [...document.querySelectorAll('#desk .desk-place')];
-    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Other books', 'Contents', 'Text', 'Settings', 'Help']);
+    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Contents', 'Text', 'Settings', 'Help']);
     expect(places[0]!.classList.contains('main')).toBe(true);
     expect(row.textContent).toContain('Close ▾');
     expect(row.getAttribute('aria-label')).toBe('Close');
@@ -164,16 +166,27 @@ describe('the desk (R3)', () => {
     expect(panel.value).toBeNull();
   });
 
-  it('Practice opens the practice start choice, and Other books goes to the start page (Q3, Q4)', () => {
+  it('Practice opens the practice start choice (Q4); other books are on the shelf, not the desk (DD7)', () => {
     reader.book.value = book(10, []);
     render(<Footline />);
     fireEvent.click(screen.getByRole('button', { name: 'Desk' }));
+    expect(screen.queryByRole('button', { name: 'Other books' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Practice' }));
     expect(modal.value).toBe('practice');
-    act(() => void (modal.value = null));
-    fireEvent.click(screen.getByRole('button', { name: 'Desk' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Other books' }));
+  });
+});
+
+describe('the shelf (DD7)', () => {
+  it('ends with Open an epub and More books, which goes to the start page keeping the book (Q3)', () => {
+    reader.book.value = book(10, []);
+    const openFile = vi.fn();
+    render(<RunningHead onOpenBook={openFile} />);
+    fireEvent.click(screen.getByRole('button', { name: /T/ }));
+    const tiles = [...document.querySelectorAll('#shelf .shelf-tile')].map((tile) => tile.textContent);
+    expect(tiles.slice(-2)).toEqual(['Open an epub', 'More books']);
+    fireEvent.click(screen.getByRole('button', { name: 'More books' }));
     expect(actions.closeBook).toHaveBeenCalled();
+    expect(document.querySelector('#shelf')?.hasAttribute('hidden')).toBe(true);
   });
 });
 

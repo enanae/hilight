@@ -1,25 +1,5 @@
-import { changeLanguage } from '../actions';
-import { LANGUAGES, language, modal } from '../state';
+import { modal } from '../state';
 import { Icon } from './Icon';
-
-/** The book-language selector, shown in the settings dialog. */
-export function LanguageSelect(props: { id: string; class?: string }) {
-  return (
-    <select
-      id={props.id}
-      class={props.class}
-      aria-label="Book language"
-      value={language.value}
-      onChange={(e) => changeLanguage(e.currentTarget.value)}
-    >
-      {LANGUAGES.map((l) => (
-        <option key={l.code} value={l.code}>
-          {l.name}
-        </option>
-      ))}
-    </select>
-  );
-}
 
 /**
  * Logo and the settings button. Shown on the start screen only (style.css

@@ -146,14 +146,13 @@ export async function practiceFromTheDeskThePanelAndAKey(ctx) {
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await sleep(400);
-  const top = await page.evaluate(() => document.querySelector('#vocab-panel .vocab-practice-btn').getBoundingClientRect().top);
-  assert.ok(top < 60, `Practice is at the top of the panel (top ${top})`);
+  // Practice has one door on the reading screen, the desk (story DD5): the panel has no Practice button.
+  assert.equal(await page.evaluate(() => window.__e2e.button('Practice', '#vocab-panel')), null, 'no Practice button in the panel');
   await shot(page, 'phone-01-vocab-panel-practice');
-  await page.clickButton('Practice', { within: '#vocab-panel' });
-  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-sources'), { message: 'the practice dialog from the panel' });
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-sources'), { message: 'the practice dialog from the desk' });
   await page.clickButton('Close', { within: 'dialog.modal[open]' });
-  await page.clickButton('Close', { within: '#footline' });
-  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'panel closed' });
+  await page.waitFor(() => !document.querySelector('dialog.modal[open]') && !document.querySelector('#vocab-panel.open'), { message: 'practice and the panel closed' });
 
   await page.key('l');
   await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-sources'), { message: 'the practice dialog from L' });
@@ -271,9 +270,8 @@ export async function menusAndPanelsFromTheKeyboard(ctx) {
   }
   await page.key('v');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  await page.waitFor(() => document.activeElement?.classList.contains('vocab-practice-btn'), { message: 'focus on Practice, the panel\'s first control' });
-  await page.key('Tab');
-  assert.equal((await active(page)).label, 'More', 'Tab reaches the ⋯ button');
+  // The ⋯ button is the panel's first control (Practice lives on the desk, story DD5).
+  await page.waitFor(() => document.activeElement?.getAttribute('aria-label') === 'More', { message: 'focus on the ⋯ button, the panel\'s first control' });
   await page.waitFor(() => [...document.querySelectorAll('#vocab-menu [role="menuitem"]')].every((b) => !b.disabled), { message: 'both Forget buttons usable' });
   await page.key('Enter');
   await page.waitFor(() => document.activeElement?.textContent?.trim() === 'Forget in book', { message: 'focus on the first item' });
