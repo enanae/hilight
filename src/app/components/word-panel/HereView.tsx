@@ -18,7 +18,7 @@ import { retryDefinition } from '../../actions';
 import { wordTab } from '../../panel-state';
 import { language, languageName } from '../../state';
 import { PhraseTranslation } from '../PhraseTranslation';
-import type { Sense } from './senses';
+import { meaningParts, type Sense } from './senses';
 import type { SentenceWindow } from './sentence-window';
 
 export interface Waiting {
@@ -44,7 +44,8 @@ export function HereView(props: {
   const [translating, setTranslating] = useState(false);
   const lang = language.value;
   return (
-    <div class="here-view">
+    // Shown whole at the sheet's default height: the sheet grows to it rather than scroll (DefinitionPopup's SHEET_WHOLE_ATTRIBUTE).
+    <div class="here-view" data-sheet-whole="">
       <Meaning word={word} result={result} sense={sense} waiting={waiting} nameLink={nameLink} />
       {sense && index > 0 && <p class="here-where">Meaning {index + 1} in the dictionary, picked for this sentence</p>}
       {shown && (
@@ -71,7 +72,15 @@ export function HereView(props: {
 
 /** The meaning, or what stands in its place while there is none. Placeholder text, for the writer. */
 function Meaning({ word, result, sense, waiting, nameLink }: { word: string; result: LookupResult | null; sense: Sense | null; waiting: Waiting; nameLink: ComponentChildren }) {
-  if (sense) return <div class="here-meaning">{sense.text}</div>;
+  if (sense) {
+    const { gloss, explanation } = meaningParts(sense.text);
+    return (
+      <div class="here-meaning here-sense">
+        {gloss}
+        {explanation && <span class="here-explanation">{explanation}</span>}
+      </div>
+    );
+  }
   if (!result) {
     return (
       <div class="here-meaning here-waiting hl-popup-loading hl-placeholder">

@@ -38,7 +38,7 @@ function focus(page) {
       rect: span ? h.rect(span) : null,
       open: popup !== null,
       label: window.__e2e.labelOf(popup) ?? null,
-      step: popup?.querySelector('.hl-popup-state')?.textContent ?? null,
+      step: popup?.querySelector('.word-panel-state')?.textContent ?? null,
     };
   });
 }
@@ -75,6 +75,8 @@ export async function nameKeepsTheModeOnAndMovesOn(ctx) {
   // Tomás may lie under the card: the mode is ended first, then started again on him.
   await page.key('Escape');
   const tomas = await define(page, 'Tomás');
+  // The name button is under "No definition found", else on the Forms tab.
+  if (!(await page.buttonCenter('This is a name', { within: '.hl-popup' }))) await page.clickButton('Forms', { within: '.hl-popup' });
   await page.clickButton('This is a name', { within: '.hl-popup' });
   const next = await movedFrom(page, tomas.index, 'the button moved on from Tomás');
   assert.ok(next.index > tomas.index && next.open, `the mode moved to ${next.text} and stays on`);
@@ -191,7 +193,7 @@ export async function crossingAChapterNeedsOneMorePress(ctx) {
   });
   const from = await define(page, last.text, last.nth);
   await page.key('n');
-  await page.waitFor(() => /End of this chapter/.test(window.__e2e.popup()?.querySelector('.hl-popup-state')?.textContent ?? ''), { message: 'the popup says the chapter ends' });
+  await page.waitFor(() => /^End of /.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'the popup says the chapter ends' });
   const still = await focus(page);
   assert.equal(still.index, from.index, 'the first press stays on the word');
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('#cap2')), null, 'still in chapter 1');
@@ -231,7 +233,7 @@ export async function phoneSheetMovesAndKeepsTheWordAboveIt(ctx) {
   const startTop = await page.evaluate(() => window.__e2e.scroller().scrollTop);
   // Enough steps to pass the sheet's top edge: the text starts higher since the running head replaced the toolbar.
   for (let i = 0; i < 70; i++) {
-    if (i % 4 === 1) await page.clickButton('Learning', { within: '.hl-popup-status', partial: true });
+    if (i % 4 === 1) await page.clickButton('Learning', { within: '.level-band', partial: true });
     await page.clickButton('Next', { within: '.hl-popup-moves', partial: true, timeout: 3000 });
     const next = await movedFrom(page, current.index, `Next ${i + 1}`);
     // The sheet scrolls the word up above it; a smooth scroll takes a moment.

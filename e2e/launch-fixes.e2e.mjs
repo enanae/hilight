@@ -64,24 +64,17 @@ export async function keysTypedWhileTheNoteFieldLostFocusNeverMarkWords(ctx) {
   const [word] = await visibleWords(page);
   await define(page, word);
   const before = await page.evaluate(() => window.__e2e.counts());
-  const add = await page.evaluate(() => {
-    const el = window.__e2e.popup()?.querySelector('.hl-note-add');
-    el?.scrollIntoView({ block: 'nearest' });
-    return el ? window.__e2e.rect(el) : null;
-  });
-  assert.ok(add, '"Add a note" is in the popup');
-  await sleep(100);
-  await page.click(add.x, add.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-note-input'), { message: 'the note view' });
+  await page.clickButton('Note', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field'), { message: 'the Note tab' });
   // As on iOS, where the field may not get focus: the keys arrive at the page.
   await page.evaluate(() => document.activeElement?.blur());
   for (const key of ['2', 'n', 's', 'k', ' ', 'ArrowRight']) await page.key(key);
   await sleep(200);
   assert.deepEqual(await page.evaluate(() => window.__e2e.counts()), before, 'no word changed level');
   assert.equal(await shownWord(page), word, 'the popup stayed on its word');
-  assert.ok(await page.evaluate(() => document.activeElement?.classList.contains('hl-note-input')), 'a typed key moved focus into the note field');
+  assert.ok(await page.evaluate(() => document.activeElement?.classList.contains('note-tab-field')), 'a typed key moved focus into the note field');
   await page.key('h');
-  assert.ok((await page.evaluate(() => window.__e2e.popup().querySelector('.hl-note-input').value)).endsWith('h'), 'what follows is written in the field');
+  assert.ok((await page.evaluate(() => window.__e2e.popup().querySelector('.note-tab-field').value)).endsWith('h'), 'what follows is written in the field');
 }
 
 export async function aQuickSecondTapOnTheSheetIsNotADoubleTapZoom(ctx) {
@@ -91,11 +84,13 @@ export async function aQuickSecondTapOnTheSheetIsNotADoubleTapZoom(ctx) {
   const actions = await page.evaluate(() => {
     const popup = window.__e2e.popup();
     const of = (el) => (el ? getComputedStyle(el).touchAction : null);
-    const [previous, next] = popup.querySelectorAll('.hl-popup-moves button');
+    const previous = popup.querySelector('[aria-label="Previous word"]');
+    const next = popup.querySelector('[aria-label="Next word"]');
     return {
       previous: of(previous),
       next: of(next),
-      level: of(popup.querySelector('.hl-popup-status button')),
+      level: of(popup.querySelector('.level-band button')),
+      tab: of(popup.querySelector('.word-panel-tabs button')),
       popup: of(popup),
       footline: of(document.querySelector('#footline .footline-row')),
       runningHead: of(document.querySelector('.running-head-title')),

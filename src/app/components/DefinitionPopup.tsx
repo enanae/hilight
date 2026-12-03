@@ -184,7 +184,8 @@ export function placeCard(pressed: Box, room: Box, area: Box, height: number, ve
       const tallest = room.bottom - room.top - 2 * GAP;
       const maxHeight = Math.max(0, vertical ? Math.min(cap, tallest) : tallest);
       const top = Math.max(room.top + GAP, Math.min(pressed.top, room.bottom - GAP - Math.min(height, maxHeight)));
-      return { left: right ? word.right + GAP : word.left - GAP - sideWidth, top, width: sideWidth, maxHeight };
+      // No taller than the room below its top: content that grows later (another tab) scrolls in the body.
+      return { left: right ? word.right + GAP : word.left - GAP - sideWidth, top, width: sideWidth, maxHeight: Math.min(maxHeight, room.bottom - GAP - top) };
     }
   }
   // Lined up with the word itself, not its outline.
@@ -336,7 +337,7 @@ export function DefinitionPopup() {
   /** `cramped`: too low for the parts that do not scroll, so the whole popup scrolls. */
   /** `rest`: a word's sheet's height at the default height (SHEET_BODY). */
   /** `minHeight`: a card kept where it was (see keepCard). */
-  const [placement, setPlacement] = useState<(Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean; minHeight?: number }) | null>(null);
+  const [placement, setPlacement] = useState<(Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean }) | null>(null);
   /** The sheet's height, for the word it was chosen for: back to the default for another word. */
   const [sized, setSized] = useState<{ anchor: DOMRect; height: SheetHeight } | null>(null);
   const sheetHeight: SheetHeight = surface && sized?.anchor === surface.anchor ? sized.height : 'default';
@@ -408,6 +409,11 @@ export function DefinitionPopup() {
       const { box, cramped } = keep;
       return setPlacement({ left: box.left, width: box.width, top: box.top, maxHeight: box.height, minHeight: box.height, sheet, cramped });
     }
+    // Writing in the Note tab with a phone's keyboard up (the visible area is shorter than the page): the sheet stands
+    // on the keyboard, as the note view does, and leaves the levels and the moves out (CSS) so that the field shows.
+    if (sheet && popup && wordTab.value === 'note' && area.bottom < layoutHeight() - 1) {
+      return setPlacement({ left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight: Math.max(0, room.bottom - room.top - GAP), sheet, cramped: false, overKeyboard: true });
+    }
     if (sheet && noting) {
       // Writing a note: the sheet stands on the bottom of the visible area (on a phone's keyboard, when it is open),
       // as tall as the note view, up to the whole room; no handle, no second height.
@@ -421,6 +427,8 @@ export function DefinitionPopup() {
       // A part of the body that must be whole at the default height (the phrase sheet's download question, with its
       // buttons): the sheet grows down to its lower edge, up to the room there is.
       if (!('top' in placed)) maxHeight = Math.max(maxHeight, Math.min(wholeHeight(inner, fixed), room.bottom - room.top - GAP));
+      // While a word's sheet stays open it keeps its height from tab to tab: Here grew it, and Meanings or Note keep it.
+      if (popup && !('top' in placed)) maxHeight = Math.max(maxHeight, Math.min(restFloor.current, room.bottom - room.top - GAP));
       // At the top of the room (a word low in a column of vertical text) the sheet has one height, its content's, and no handle.
       if ('top' in placed) return setPlacement({ ...placed, sheet, cramped: maxHeight < least });
       // A word's sheet has one height at the default height, not its content's: see SHEET_BODY. A phrase's follows its words.
@@ -429,6 +437,8 @@ export function DefinitionPopup() {
       const head = el.querySelector<HTMLElement>(':scope > .hl-popup-head');
       const headExtra = head ? Math.max(0, head.getBoundingClientRect().height - (parseFloat(getComputedStyle(head).minHeight) || 0)) : 0;
       let usual = fixed - stateHeight(el) - headExtra + sheetBody();
+      // Here is shown whole (a word not found, with its actions and the sentence): the sheet grows to it, up to SHEET_GROW_SHARE.
+      if (popup) usual = Math.max(usual, Math.min(wholeHeight(inner, fixed), growShare() * (area.bottom - area.top), room.bottom - room.top - GAP));
       // A saved note: the sheet grows by what the note's first NOTE_LINES lines need, so that its text shows without
       // scrolling under a usual entry (within SHEET_GROW_SHARE; a longer note shows those lines, then the fade).
       const note = popup ? noteRoom(inner) : null;
@@ -441,7 +451,10 @@ export function DefinitionPopup() {
       if (rest !== undefined) restFloor.current = rest;
       setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large: largeSheetHeight(room, area, maxHeight), ...(rest !== undefined && { rest }) });
     } else {
-      const placed = placeCard(word, room, area, needed, surface.vertical, least);
+      // A word's card shows Here whole: where neither above nor below the word has room for it, the card stands beside the word.
+      const cardLeast = popup ? Math.max(least, wholeHeight(inner, fixed)) : least;
+      const placed = placeCard(word, room, area, Math.max(needed, cardLeast), surface.vertical, cardLeast);
+      // Only where even three lines of the body do not fit does the whole card scroll: the controls stay in view.
       setPlacement({ ...placed, sheet, cramped: placed.maxHeight < least });
     }
   };
@@ -622,7 +635,7 @@ export function DefinitionPopup() {
   useLayoutEffect(() => {
     const el = element.current;
     if (!el || !placement?.sheet) return;
-    if (sheetHeight === 'default' && !pose && !noting) restHeight.current = shownHeight.current = el.getBoundingClientRect().height;
+    if (sheetHeight === 'default' && !pose && !noting && !placement.overKeyboard) restHeight.current = shownHeight.current = el.getBoundingClientRect().height;
     const from = settleFrom.current;
     settleFrom.current = null;
     if (!from || reducedMotion() || typeof el.animate !== 'function') return;
@@ -923,7 +936,7 @@ export function DefinitionPopup() {
   return (
     <div
       ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting', popup && !fixing && !noting && 'word-panel'].filter(Boolean).join(' ')}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', popup && !fixing && !noting && 'word-panel'].filter(Boolean).join(' ')}
       role="dialog"
       tabIndex={-1}
       aria-labelledby={named ? `${POPUP_KIND_ID} ${POPUP_NAME_ID}` : undefined}
@@ -1059,7 +1072,7 @@ function WordPanelBody(props: {
           index={here}
           window={span ? sentenceWindow(span, lang) : null}
           waiting={waiting}
-          nameLink={offersNameOnMiss(popup) ? <NameLink /> : null}
+          nameLink={offersNameOnMiss(popup) ? <NameLink look="here-action" /> : null}
           onResize={onResize}
         />
       );

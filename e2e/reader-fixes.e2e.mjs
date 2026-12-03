@@ -78,7 +78,7 @@ async function press(page, text, nth = 0) {
   const rect = await page.wordRect(text, nth, { scroll: true });
   assert.ok(rect, `"${text}" is in the book`);
   await page.longPress(rect.x, rect.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-menu-btn, .phrase-text'), { message: `the popup of ${text}` });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-tabs, .phrase-text'), { message: `the popup of ${text}` });
   return rect;
 }
 
@@ -193,9 +193,9 @@ export async function sheetKeepsItsHeightWhileTheDefinitionLoads(ctx) {
           const h = (sel) => Math.round((p.querySelector(sel)?.getBoundingClientRect().height ?? -1) * 10) / 10;
           return {
             label: window.__e2e.labelOf(p),
-            more: y('.hl-popup-menu-btn'),
-            close: y('.hl-popup-close'),
-            levels: y('.hl-popup-status'),
+            more: y('.word-panel-tabs'),
+            close: y('.panel-nav-close'),
+            levels: y('.level-band'),
             scrolls: body.scrollHeight > body.clientHeight + 1,
             parts: { popup: h(':scope'), style: p.style.height, head: h('.hl-popup-head'), controls: h('.hl-popup-controls'), state: h('.hl-popup-state'), body: h('.hl-popup-body') },
           };
@@ -209,16 +209,16 @@ export async function sheetKeepsItsHeightWhileTheDefinitionLoads(ctx) {
       await sleep(300);
       const after = await measure();
       await shot(page, `phone-02-sheet-loaded-short-${theme}`);
-      await page.clickButton('Next', { within: '.hl-popup' });
+      await page.clickButton('Next word', { within: '.hl-popup' });
       await page.waitFor((l) => window.__e2e.popupLabel() !== l, { message: 'the next word' }, after.label);
       await loaded(page);
       await sleep(300);
       const next = await measure();
       await shot(page, `phone-02-sheet-next-long-${theme}`);
-      ctx.measure(`sheet | "⋯" top, ${theme}: placeholder / loaded / next word`, `${first.more} / ${after.more} / ${next.more}`, 'px');
-      assert.ok(next.scrolls, `the next word (${next.label}) has a long definition that scrolls inside`);
+      ctx.measure(`sheet | tabs top, ${theme}: placeholder / loaded / next word`, `${first.more} / ${after.more} / ${next.more}`, 'px');
+      assert.ok(!next.scrolls, `the next word (${next.label}) has a long definition, and Here still does not scroll`);
       for (const [name, m] of [['loaded', after], ['next', next]]) {
-        assert.ok(Math.abs(m.more - first.more) < 0.5, `"⋯" stays: ${first.more} at first paint, ${m.more} ${name} (${JSON.stringify(first.parts)} → ${JSON.stringify(m.parts)})`);
+        assert.ok(Math.abs(m.more - first.more) < 0.5, `the tabs stay: ${first.more} at first paint, ${m.more} ${name} (${JSON.stringify(first.parts)} → ${JSON.stringify(m.parts)})`);
         assert.ok(Math.abs(m.close - first.close) < 0.5, `close stays (${name})`);
         assert.ok(first.levels === null || Math.abs(m.levels - first.levels) < 0.5, `the level row stays (${name}: ${first.levels} → ${m.levels})`);
       }
@@ -492,7 +492,7 @@ export async function tipsTeachOneGestureAtATimeThenGoForGood(ctx) {
   // An open word, then its ›.
   await page.click(marta.x, marta.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the definition again' });
-  await page.clickButton('Next', { within: '.hl-popup' });
+  await page.clickButton('Next word', { within: '.hl-popup' });
   await closePopup(page);
   await page.waitFor(() => /slide along the line/.test(document.querySelector('.slip-tip')?.textContent ?? ''), { message: 'the third tip: a phrase' });
 

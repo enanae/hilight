@@ -19,7 +19,7 @@ import { DESKTOP, PHONE, active, define, openApp, pressedIndex, sleep, snap } fr
 
 export const knownDefects = {};
 
-const step = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-step')?.textContent ?? null);
+const step = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? null);
 const label = (page) => page.evaluate(() => window.__e2e.popupLabel() ?? null);
 const pressedText = (page) => page.evaluate(() => window.__e2e.root()?.querySelector('.hl-pressed')?.textContent ?? null);
 
@@ -254,6 +254,8 @@ export async function arrowsAtTheTopAndBottomLines(ctx) {
     const span = words.at(-1);
     return { text: span.textContent, nth: window.__e2e.words(span.textContent).indexOf(span) };
   });
+  // The card may cover the last word once it is scrolled into view: closed first.
+  await page.key('Escape');
   await define(page, last.text, last.nth);
   const end = await pressedIndex(page);
   await page.key('ArrowDown');

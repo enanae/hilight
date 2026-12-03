@@ -87,6 +87,16 @@ export function partSenses(parts: readonly DictionaryEntry[]): Sense[] {
   ];
 }
 
+/**
+ * A meaning split for Here's large type: the gloss itself, and the explanation in brackets after it, which Here
+ * shows smaller ("time (the indefinite continued progress of existence…)": "time", "the indefinite…").
+ */
+export function meaningParts(text: string): { gloss: string; explanation: string } {
+  const open = text.indexOf(' (');
+  if (open <= 0 || !text.endsWith(')')) return { gloss: text, explanation: '' };
+  return { gloss: text.slice(0, open), explanation: text.slice(open + 2, -1) };
+}
+
 /** Which of the senses Here shows: the picked one when it is among them, else the first; -1 when there are none. */
 export function hereIndex(senses: readonly Sense[], picked: string | null): number {
   if (senses.length === 0) return -1;

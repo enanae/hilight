@@ -623,6 +623,22 @@
   font-size: 20px;
   line-height: 1.35;
 }
+.here-sense {
+  /* Here never scrolls: a long meaning is cut, and Meanings has all of it. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* The explanation in brackets after a gloss, smaller, on lines of its own. */
+.here-explanation {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
 .here-waiting .hl-ph-line {
   height: 0.8em;
 }
@@ -937,4 +953,10 @@
   font: inherit;
   font-size: 14px;
   cursor: pointer;
+}
+
+/* Writing a note with a phone's keyboard up: the sheet stands on the keyboard, with the field and the tabs only. */
+.word-panel-over-keyboard .word-panel-band,
+.word-panel-over-keyboard .panel-nav {
+  display: none;
 }
