@@ -96,9 +96,7 @@ export async function koreanStarterBookOpensWithItsWordsMarked(ctx) {
   await page.choose('Language you are learning', 'ko', { within: '.start-language' });
   await page.clickButton('Start with this book', { within: '#upload-area' });
   await page.waitFor(() => document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), { timeout: 30_000, message: 'the Korean starter book open' });
-  // It opens on its title page; the first tale is next.
-  await page.waitFor(() => window.__e2e.words().some((word) => word.textContent === '방정환'), { timeout: 30_000, message: 'the title page with its words marked' });
-  await page.evaluate(() => window.__e2e.root().querySelector('.hl-start-next').click());
+  // It opens past its title page, at the first tale (story O2).
   await page.waitFor(() => !window.__e2e.busy() && document.querySelector('#footline .footline-chapter')?.textContent === '금도끼', { timeout: 30_000, message: 'the first tale' });
   await page.waitFor(() => window.__e2e.words().length > 50, { timeout: 30_000, message: 'the first tale with its words marked' });
   // Korean asks once whether to download better word data; the words are marked either way.

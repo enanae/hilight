@@ -7,7 +7,7 @@ import { openEpub } from '../epub/epub';
 import { UnsafeArchiveError } from '../epub/zip';
 import { createReader } from '../reader/reader';
 import { isVocabularySpan } from '../reader/highlighter';
-import { storyStart } from '../reader/story-start';
+import { findStoryStart } from '../reader/story-start';
 import { closePhrase, firstPiece, openPhrase, phrase, previewPhrase, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { forms } from '../phrases/forms';
@@ -17,7 +17,11 @@ import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
 import type { Book } from '../types';
-import { clearBook, loadBook, removeShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
+import { clearBook, loadBook, removeShelfBook, renameShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
+import { asRead, assumedSlip, type AsRead } from './book-as-read';
+import { onePage } from './contents';
+import { nameBook, titleInside, titleOf } from './book-titles';
+import { bookAsReadOpen } from './light-surfaces';
 import { reportStorageProblem } from '../storage';
 import { refreshShelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
@@ -37,7 +41,7 @@ import { levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
 import {
-  appLanguage,
+  actionToast,
   bookKey,
   chooseBookLanguage,
   definition,
@@ -48,7 +52,6 @@ import {
   justify,
   language,
   defaultBookLanguage,
-  languageName,
   levels,
   lineSpacing,
   markLearningAsked,
@@ -70,6 +73,8 @@ import {
   vocabularyVersion,
   wordSplitting,
   type DefinitionPopup,
+  type ActionToast,
+  type LanguageSource,
   type ReadingPosition,
   type WordContext,
 } from './state';
@@ -351,22 +356,31 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     showError(NO_TEXT);
     return;
   }
-  openingStep('start', { title: book.title });
+  // A book whose label is only its file's name is named by the title inside it (story O2), unless the reader named it.
+  if (titleOf(book) === book.title) {
+    const inside = await titleInside(book, file.name);
+    if (overtaken()) return;
+    if (inside) nameBook(book, inside);
+  }
+  openingStep('start', { title: titleOf(book) });
   // The book open now is left where the reader is.
   saveReadingPosition();
   let at: ReadingPosition | undefined;
   let keptOnShelf: (kept: boolean) => void = () => {};
+  let firstOpen: AsRead | null = null;
   try {
     if (language) rememberLanguageOnce(book, language);
-    const lang = await bookLanguage(book);
+    const choice = await bookLanguage(book);
+    const lang = choice.language;
     if (overtaken()) return;
     await switchLanguage(lang);
     // A book read before opens where it was left; a book from Project Gutenberg opens past its notice and title pages.
     const key = bookKey(book);
     const remembered = key === null ? null : rememberedPosition(key);
-    const start = remembered ? null : await storyStart(book, lang);
+    const start = remembered ? null : await findStoryStart(book, lang);
     if (overtaken()) return;
-    at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : start ? { ...start, scrollFraction: 0 } : undefined;
+    at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : start ? { sectionIndex: start.sectionIndex, textOffset: start.textOffset, scrollFraction: 0 } : undefined;
+    firstOpen = remembered ? null : { language: lang, source: choice.source, tag: book.language, start };
     keptOnShelf = awaitKeeping();
     openingStep('mark');
     await showBook(book, at);
@@ -380,7 +394,49 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     keptOnShelf(false);
     return;
   }
+  sayWhatWasAssumed(firstOpen);
   void keepOnShelf(book, file, file.name, at).then(keptOnShelf);
+}
+
+/** Placeholder text, for the writer: the slip's button that opens "This book, as HiLight read it". */
+export const CHANGE_ASSUMED = 'Change';
+
+/** The slip saying what was assumed, while it is offered, and where the reader was when it was (Reader.progress). */
+let assumedOffer: ActionToast | null = null;
+let assumedAt: number | null = null;
+
+/**
+ * The slip after a book's first opening: what HiLight decided, when it differs from the file, with Change (story
+ * O2). It has no ×, as drawn: it goes by itself once the reader reads on for a page, or another book opens.
+ */
+function sayWhatWasAssumed(read: AsRead | null): void {
+  asRead.value = read;
+  if (actionToast.peek() === assumedOffer) actionToast.value = null;
+  const slip = read && assumedSlip(read);
+  assumedOffer = slip && { ...slip, label: CHANGE_ASSUMED, run: () => (bookAsReadOpen.value = true), lasting: true };
+  assumedAt = reader.progress.peek();
+  if (!assumedOffer) return;
+  actionToast.value = assumedOffer;
+  stopWatchingReadingOn ??= effect(() => {
+    const progress = reader.progress.value;
+    if (assumedAt === null) assumedAt = progress;
+    if (!assumedOffer || progress === null || assumedAt === null || Math.abs(progress - assumedAt) < onePage(reader.sectionLengths.value)) return;
+    if (actionToast.peek() === assumedOffer) actionToast.value = null;
+    assumedOffer = null;
+  });
+}
+
+/** Watches for the reader reading on, from the first slip saying what was assumed. */
+let stopWatchingReadingOn: (() => void) | undefined;
+
+/** The title the reader gives the open book in "This book, as HiLight read it": shown at once, and on the shelf. */
+export function renameOpenBook(title: string): void {
+  const book = reader.book.peek();
+  if (!book) return;
+  nameBook(book, title);
+  rememberLastTitle(titleOf(book));
+  const id = bookKey(book);
+  if (id) void renameShelfBook(id, titleOf(book)).then((found) => found && refreshShelf(), () => {});
 }
 
 /**
@@ -405,7 +461,7 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
   return saveBook({
     id: bookKey(book) ?? name,
     name,
-    title: book.title || name,
+    title: titleOf(book) || name,
     author: book.author,
     language: language.value,
     sectionCount: book.sectionCount,
@@ -462,24 +518,15 @@ function rememberLanguageOnce(book: Book, code: string): void {
   if (key && !rememberedLanguage(key)) rememberBookLanguage(key, code);
 }
 
-/** The language to open a book in (see chooseBookLanguage); says so when the text overrides the book's tag. */
-async function bookLanguage(book: Book): Promise<string> {
+/** The language to open a book in (see chooseBookLanguage), and where it came from: the slip says so when HiLight chose it (story O2). */
+async function bookLanguage(book: Book): Promise<{ language: string; source: LanguageSource }> {
   const key = bookKey(book);
   const remembered = key === null ? null : rememberedLanguage(key);
   // The sample is only read when there is no remembered choice.
   const sample = remembered ? '' : await textSample(book);
   const choice = chooseBookLanguage({ remembered, tag: book.language, sample, current: defaultBookLanguage.value ?? language.value });
   if (key && choice.source === 'remembered') rememberBookLanguage(key, choice.language);
-  const tag = appLanguage(book.language);
-  if (choice.source === 'script') {
-    const name = languageName(choice.language);
-    showNotice(
-      tag
-        ? `This book is written in ${name} (listed as ${languageName(tag)}). Change in Settings.`
-        : `Detected ${name} (this book has no language label). Change in Settings.`,
-    );
-  }
-  return choice.language;
+  return choice;
 }
 
 const SAMPLE_PARTS = 5;
@@ -535,7 +582,7 @@ export async function restoreLastBook(): Promise<void> {
     return;
   }
   // Its place is kept: no start to find.
-  openingStep('mark', { title: book.title });
+  openingStep('mark', { title: titleOf(book) });
   // Stored already: a reload opens it again.
   reloadForAnalyser.shownBookKept = () => Promise.resolve(true);
   try {
@@ -580,7 +627,7 @@ async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   } finally {
     opening.value = null;
   }
-  rememberLastTitle(book.title);
+  rememberLastTitle(titleOf(book));
   // Opening a book tells the start screen the language being learned.
   markLearningAsked();
   // The panel may have been opened while the book was loading.

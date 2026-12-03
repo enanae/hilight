@@ -31,6 +31,7 @@ import { clickChangesLevel, closeRing, hoverRing, levelRing, pinRing, showRing }
 import { levelSetBy } from '../../level-source';
 import { LINE_SPACINGS, fontSample, fontSize, justify, language, levels, lineSpacing, showError, showLastSeen, vocabularyVersion } from '../../state';
 import { shortGloss, useLookup } from '../vocab/meaning';
+import { titleOf } from '../../book-titles';
 
 /** A row and a column of the gesture map. */
 export interface GestureUsed {
@@ -92,7 +93,7 @@ export function BookCard({ onGesture }: { onGesture(used: GestureUsed): void }):
 
 /** The reading screen's top line, small: the book's title. Only a picture of the page around the text. */
 function MiniRunningHead(): JSX.Element {
-  const title = reader.book.value?.title ?? 'Your book';
+  const title = (reader.book.value && titleOf(reader.book.value)) ?? 'Your book';
   return (
     <div class="book-card-head" aria-hidden="true">
       <span class="book-card-title">

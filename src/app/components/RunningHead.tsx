@@ -15,12 +15,14 @@ import { shelf, shelfOfLanguages } from '../shelf';
 import { bookKey, language, languageName } from '../state';
 import { shelfProgress, type ShelfBook } from '../../vocab/db';
 import { BookCover } from './BookCover';
+import { titleOf } from '../book-titles';
 
 export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   const open = shelfOpen.value;
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const title = reader.book.value?.title ?? opening.value?.title ?? '';
+  const book = reader.book.value;
+  const title = (book && titleOf(book)) ?? opening.value?.title ?? '';
 
   useEffect(() => () => void (shelfOpen.value = false), []);
   useEffect(() => {

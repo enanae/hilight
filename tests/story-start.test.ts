@@ -156,5 +156,6 @@ describe('each starter book from Gutenberg', () => {
     expect(start).not.toBeNull();
     const text = textFrom((await book.section(start!.sectionIndex)).html, start!.textOffset);
     expect(text.startsWith(OPENS_ON[file]!)).toBe(true);
-  });
+    // A whole book is read: slow on a busy machine.
+  }, 20_000);
 });

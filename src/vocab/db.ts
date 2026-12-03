@@ -421,6 +421,17 @@ export async function saveBookStart(id: string, start: BookStart): Promise<boole
   return kept;
 }
 
+/** Give a shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */
+export async function renameShelfBook(id: string, title: string): Promise<boolean> {
+  const tx = (await library()).transaction('books', 'readwrite');
+  const shelf = await tx.store.get(SHELF);
+  const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
+  const found = books.some((b) => b.id === id);
+  if (found) void tx.store.put(books.map((b) => (b.id === id ? { ...b, title } : b)), SHELF);
+  await tx.done;
+  return found;
+}
+
 function isQuotaError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'QuotaExceededError';
 }

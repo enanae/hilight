@@ -257,10 +257,37 @@ function chapters() {
   });
 }
 
+/**
+ * A messy download (story O2): its title is its file's name, its label says English, and its text, in Spanish,
+ * comes after a title page, a copyright page and a list of contents.
+ */
+function messy() {
+  return epub({
+    id: 'e2e-es-messy',
+    title: 'el_reloj_de_la_montana',
+    author: 'Prueba E2E',
+    lang: 'en',
+    sections: [
+      { file: 'title.xhtml', title: 'Portada', body: '<h1>El reloj de la montaña</h1>\n<p>NOVELA</p>\n<p>MADRID. 1911.</p>' },
+      {
+        file: 'rights.xhtml',
+        title: 'Derechos',
+        body: '<p>© 1911 Editorial de Prueba. Todos los derechos reservados.</p>\n<p>Impreso en Madrid.</p>',
+      },
+      { file: 'c1.xhtml', title: 'Capítulo I', body: `<h2 id="cap1">CAPÍTULO I.</h2>\n${paragraphs(SPANISH_CHAPTER_ONE)}` },
+      { file: 'c2.xhtml', title: 'Capítulo II', body: `<h2 id="cap2">CAPÍTULO II.</h2>\n${paragraphs(SPANISH_CHAPTER_TWO)}` },
+    ],
+    toc: [
+      { label: 'Capítulo I', href: 'c1.xhtml' },
+      { label: 'Capítulo II', href: 'c2.xhtml' },
+    ],
+  });
+}
+
 /** Write the books into dir; returns their paths. */
 export function writeBooks(dir) {
   mkdirSync(dir, { recursive: true });
-  const books = { spanish: spanish(), arabic: arabic(), japanese: japanese(), large: large(), chapters: chapters() };
+  const books = { spanish: spanish(), arabic: arabic(), japanese: japanese(), large: large(), chapters: chapters(), messy: messy() };
   const paths = {};
   for (const [name, bytes] of Object.entries(books)) {
     paths[name] = join(dir, `${name}.epub`);

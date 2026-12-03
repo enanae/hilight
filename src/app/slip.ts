@@ -6,7 +6,7 @@
  * Text sheet takes the slip's place; an error never waits.
  */
 import { computed, signal } from '@preact/signals';
-import { deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
+import { bookAsReadOpen, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
 import { panel } from './state';
 import { whatChangedDue } from './what-changed';
 
@@ -14,7 +14,7 @@ import { whatChangedDue } from './what-changed';
 export const tipInSlip = signal(false);
 
 /** Something takes the slip's place above the footline (the What changed card waits for a book, then lies there). */
-const slipCovered = computed(() => deskOpen.value || shelfOpen.value || textSheetOpen.value || whatChangedDue.value);
+const slipCovered = computed(() => deskOpen.value || shelfOpen.value || textSheetOpen.value || bookAsReadOpen.value || whatChangedDue.value);
 
 /** Something lies over the page: a tip steps aside. */
 export const slipAside = computed(() => panel.value !== null || slipCovered.value);

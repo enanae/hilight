@@ -10,6 +10,7 @@ import {
   rememberedPosition,
   rememberPosition,
   toasts,
+  actionToast,
 } from '../src/app/state';
 import { openEpub } from '../src/epub/epub';
 import { UnsafeArchiveError } from '../src/epub/zip';
@@ -161,12 +162,8 @@ describe('opening a book', () => {
     vi.mocked(openEpub).mockResolvedValue(fakeBook({ language: 'en', sections }));
     await openBookFile(epubFile());
     expect(language.value).toBe('ko');
-    expect(toasts.value).toEqual([
-      expect.objectContaining({
-        kind: 'notice',
-        message: 'This book is written in Korean (listed as English). Change in Settings.',
-      }),
-    ]);
+    // The slip says it, with Change (story O2).
+    expect(actionToast.value).toEqual(expect.objectContaining({ message: expect.stringMatching(/^Opened in Korean\b/), detail: expect.stringMatching(/The book said English\.$/), label: 'Change' }));
   });
 
   it('remembers a language chosen while the book is open, and uses it when the book is opened again', async () => {

@@ -9,6 +9,8 @@ import { TipLine } from './TipLine';
 import { ReferencePane } from './ReferencePane';
 import { WhatChanged } from './WhatChanged';
 import { TextSheet } from './TextSheet';
+import { BookAsRead } from './BookAsRead';
+import { titleOf } from '../book-titles';
 
 /** The steps of opening a book, as the page names them (story O1). */
 export const OPENING_STEPS: Record<OpeningStep, string> = {
@@ -52,7 +54,8 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
 
   const split = referenceOpen.value ? referenceSplit.value : null;
   // The page's heading for a screen reader: the book's title (the start screen's "HiLight" is hidden while reading).
-  const title = reader.book.value?.title ?? opening.value?.title ?? null;
+  const book = reader.book.value;
+  const title = (book && titleOf(book)) ?? opening.value?.title ?? null;
 
   return (
     <div id="reader-area" class={open ? 'reader-area open' : 'reader-area'}>
@@ -84,6 +87,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
       </div>
       <TipLine host={host} scroller={scroller} />
       <TextSheet />
+      <BookAsRead />
       <WhatChanged />
     </div>
   );

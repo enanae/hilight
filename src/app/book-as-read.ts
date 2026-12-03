@@ -1,0 +1,63 @@
+/**
+ * What HiLight decided about a book the first time it opened (story O2): the language it reads it in, why, and where
+ * the story starts. The slip says it, but only what differs from the file; its Change opens the sheet "This book, as
+ * HiLight read it" (BookAsRead.tsx), where each decision is one tap to correct.
+ */
+import { signal } from '@preact/signals';
+import type { FoundStart } from '../reader/story-start';
+import { formatCount } from './format';
+import { languageName, type LanguageSource } from './state';
+
+export interface AsRead {
+  /** The language the book is read in, and where that came from. */
+  language: string;
+  source: LanguageSource;
+  /** The book's own language label, as given (a primary subtag such as "en"), or null when it has none. */
+  tag: string | null;
+  /** Where the story was found to start, or null when the book opens at its beginning. */
+  start: FoundStart | null;
+}
+
+/** What was decided for the book open now, when it opened for the first time in this visit; else null. */
+export const asRead = signal<AsRead | null>(null);
+
+/** The language a label names, as the reader would say it ("English"), or null for none. */
+export function labelName(tag: string | null): string | null {
+  if (!tag || tag === 'und') return null;
+  const known = languageName(tag);
+  if (known !== tag) return known;
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'language' }).of(tag) ?? tag;
+  } catch {
+    return tag;
+  }
+}
+
+/** The language was decided by HiLight, not taken from the book's label. */
+export function languageAssumed(read: AsRead): boolean {
+  return read.source === 'script' || read.source === 'words' || read.source === 'current';
+}
+
+/** Placeholder text, for the writer: why the language differs from the label ("The book said English."). */
+export function saidLanguage(read: AsRead): string {
+  const said = labelName(read.tag);
+  return said ? `The book said ${said}.` : 'The book did not say its language.';
+}
+
+/** Placeholder text, for the writer: "Skipped 9 pages before it." */
+export function skippedPages(start: FoundStart): string {
+  return start.skippedPages === 1 ? 'Skipped 1 page before it.' : `Skipped ${formatCount(start.skippedPages)} pages before it.`;
+}
+
+/**
+ * The slip's two lines for a book just opened, saying only what differs from the file: the language when HiLight
+ * chose it, the place when it passed pages over. Null when nothing differs (no slip shows).
+ */
+export function assumedSlip(read: AsRead): { message: string; detail: string } | null {
+  const language = languageAssumed(read);
+  if (!language && !read.start) return null;
+  const inLanguage = language ? ` in ${languageName(read.language)}` : '';
+  const at = read.start ? (read.start.label ? ` at ${read.start.label}` : ' where the story starts') : '';
+  const detail = [read.start && skippedPages(read.start), language && saidLanguage(read)].filter(Boolean).join(' ');
+  return { message: `Opened${inLanguage}${at}.`, detail };
+}

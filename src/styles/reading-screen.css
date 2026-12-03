@@ -364,6 +364,62 @@
   color: var(--text);
 }
 
+/* "This book, as HiLight read it" (O2): rows of a label and its control, each under a rule, then Done across the sheet. */
+.book-as-read.open {
+  row-gap: var(--space-5);
+}
+.as-read-rows {
+  display: grid;
+}
+.as-read-row {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border);
+}
+.as-read-label {
+  color: var(--text-muted);
+  font-size: var(--text-base);
+}
+.as-read-field {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  /* 16 px: a smaller field makes Safari on a phone zoom in. */
+  font-size: var(--text-lg);
+}
+.as-read-control {
+  display: grid;
+  gap: var(--space-2);
+}
+.as-read-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-buttons);
+}
+.as-read-choices > .joined-row {
+  flex: 1 1 auto;
+}
+.as-read-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.as-read-other.chosen {
+  font-weight: 600;
+}
+.as-read-done {
+  width: 100%;
+}
+
 /* Wider than a phone: the desk and the text sheet are a card at the footline's end, under the pointer's ⋯. */
 @media (min-width: 600px) {
   .desk,
@@ -374,6 +430,11 @@
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-menu);
+  }
+
+  /* Its rows of a label and three choices need more room than the Text sheet's. */
+  .reader-area .book-as-read {
+    width: 28rem;
   }
 
   /* Contents and Vocabulary (F5, Ane 3 Dec): a column over the right margin. The text does not move. */
