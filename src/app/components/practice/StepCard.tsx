@@ -263,7 +263,8 @@ export function WordCard(props: WordCardProps): JSX.Element {
             {inSentence(!shown)}
           </>
         )}
-        answer={!sentence && <Headword word={word} level={level} lang={lang} reading={reading} />}
+        // Back in its sentence the word needs no headword, unless it has a reading to show (FS9).
+        answer={(!sentence || reading) && <Headword word={word} level={level} lang={lang} reading={reading} />}
       />
     );
   }
@@ -313,9 +314,12 @@ export interface PhraseCardProps extends Answers {
 /** A saved phrase's card, labelled "Phrase", with one mark across its words; Say it blanks the whole phrase. */
 export function PhraseCard(props: PhraseCardProps): JSX.Element {
   const { lang, text, level, step, translation, sentence } = props;
-  const phrase = (
+  const reading = readingOf(text, lang);
+  // Its reading shows wherever the word's would: always at Recognise, once turned over at the other steps (FS9).
+  const phrase = (withReading: boolean) => (
     <div class="practice-word book-lang practice-phrase" lang={lang} dir="auto">
       <LevelMark level={level}>{text}</LevelMark>
+      {withReading && reading && <span class="practice-reading"> · {reading}</span>}
     </div>
   );
   const label = <p class="practice-kind">Phrase</p>;
@@ -325,7 +329,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
     return (
       <Recognise choices={props.choices} right={translation} onAnswer={props.onAnswer} onShown={props.onShown}>
         {label}
-        {phrase}
+        {phrase(true)}
         {inSentence(false)}
       </Recognise>
     );
@@ -343,7 +347,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
             {inSentence(!shown)}
           </>
         )}
-        answer={!inSentence(false) && phrase}
+        answer={(!inSentence(false) || reading) && phrase(true)}
       />
     );
   }
@@ -352,10 +356,10 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
       hint="Think of the meaning, or tap the card to see it"
       onAnswer={props.onAnswer}
       onShown={props.onShown}
-      front={() => (
+      front={(shown) => (
         <>
           {label}
-          {phrase}
+          {phrase(shown)}
           {inSentence(false)}
         </>
       )}
