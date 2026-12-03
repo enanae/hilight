@@ -172,9 +172,13 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
   );
   // The panel lists the book's words by dictionary form: each row found wears the note's mark.
   assert.ok(rows.length > 0 && rows.every((r) => r.note), `the search finds the word by its note (${JSON.stringify(rows)})`);
-  // A tap on the row opens its peek, and Open entry the word's entry, which shows the note.
-  const row = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
-  await page.click(row.x, row.y);
+  // The row's peek is open already: Vocabulary opens on the word looked at last (story W3), which is this one.
+  // Otherwise a tap on the row opens it. Open entry then shows the word's entry, with the note.
+  const row = await page.evaluate(() => {
+    const first = document.querySelector('#vocab-panel .vb-row');
+    return { ...window.__e2e.rect(first.querySelector('.vb-row-btn')), open: first.classList.contains('open') };
+  });
+  if (!row.open) await page.click(row.x, row.y);
   await page.clickButton('Open entry', { within: '#vocab-panel' });
   await page.waitFor((t) => document.querySelector('#vocab-panel .vb-entry-note')?.textContent.includes(t), { message: 'the note in the word\'s entry' }, text);
   await shot(page, 'panel-word-note');
