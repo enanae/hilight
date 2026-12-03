@@ -534,8 +534,7 @@ describe('restoring a file can be undone', () => {
     expect(await saved('es')).toEqual({ casa: 3, perro: 2, gato: 2 });
     const toast = toasts.value.at(-1);
     expect(toast).toMatchObject({ kind: 'undo', message: 'Restored 2 words in 1 language.' });
-    if (toast?.kind !== 'undo') throw new Error('no undo');
-    await toast.undo();
+    await toast?.undo?.();
     expect(await saved('es')).toEqual({ casa: 1, perro: 2 });
   });
 
