@@ -1167,6 +1167,68 @@
   display: none;
 }
 
+/* Beside the columns of vertical text on a phone (story V1, study 1A): a column on the right over the columns already
+   read, from below the book's name to above the footline. The same parts in the same order as the bottom panel; the
+   tabs wrap to two rows, the levels stand one above another, and Close is the footline's. */
+.hl-popup-sheet.hl-popup-side.word-panel {
+  --panel-gutter: 12px;
+  border: none;
+  border-left: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: -6px 0 20px rgba(0, 0, 0, 0.08);
+  padding: 12px 0 0;
+}
+.hl-popup-side.hl-popup-side-left.word-panel {
+  border-left: none;
+  border-right: 1px solid var(--border);
+  box-shadow: 6px 0 20px rgba(0, 0, 0, 0.08);
+}
+.hl-popup-side .word-panel-head {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.hl-popup-side .word-panel-state {
+  flex-basis: 100%;
+  margin-left: 0;
+  text-align: start;
+}
+/* The sentence runs to its end here (V1): no cut after three lines; the body scrolls if it must. */
+.hl-popup-side .here-context {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+}
+.hl-popup-side .word-panel-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.hl-popup-side .level-band-row {
+  flex-direction: column;
+}
+.hl-popup-side .level-band-row > button {
+  flex: none;
+  border-left: none;
+  border-top: 1px solid var(--border-control);
+}
+.hl-popup-side .level-band-row > :first-child {
+  border-top: none;
+}
+.hl-popup-side .level-band-gap {
+  width: auto;
+  height: 8px;
+  border-left: none;
+  border-top: 1px solid var(--border-control);
+}
+/* The arrows in vertical text carry a small "next" and "back" under them (V1). */
+.panel-nav-vertical .panel-nav-arrow {
+  flex-direction: column;
+  gap: 0;
+  line-height: 1;
+}
+.panel-nav-label {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
 /* "This is a name" among Here's actions: a button in the row, not the old popup's link. */
 .here-actions .hl-popup-name {
   margin: 0;

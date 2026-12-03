@@ -5,6 +5,8 @@
  * drawn desk object, Vocabulary first. The desk lies over the page (design rule 1). Its "Close ▾" is the same
  * button as ⋯, in the same place (design rule 2); it also closes a panel or the text sheet the desk opened.
  */
+import { sidePanelOpen } from '../side-panel';
+import { closePopup } from '../../phrases/selection';
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../../levels/config';
@@ -56,7 +58,9 @@ function closeOver(): void {
 export function Footline() {
   const book = reader.book.value;
   const open = deskOpen.value;
-  const closes = open || openedFromDesk();
+  // A word's panel beside the columns of vertical text (story V1) is closed here too, where ⋯ was.
+  const beside = sidePanelOpen.value;
+  const closes = open || openedFromDesk() || beside;
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   /** Set when the desk opens from the keyboard, so that its first place takes focus. */
@@ -89,6 +93,7 @@ export function Footline() {
   // Stays mounted without a book (empty and hidden with the reading screen): the toasts measure it (Toasts.tsx).
   if (!book) return <div ref={root} id="footline" class="footline" />;
   const toggle = (event: MouseEvent) => {
+    if (beside && !open) return closePopup();
     if (closes) return closeOver();
     // From the keyboard (Enter or Space: a click without a pointer) the first place takes focus.
     focusFirst.current = event.detail === 0;
@@ -132,7 +137,7 @@ export function Footline() {
           {closes ? (
             <>
               Close
-              <Icon name="chevron-down" class="footline-end-icon" />
+              {!beside && <Icon name="chevron-down" class="footline-end-icon" />}
             </>
           ) : (
             <Icon name="more" class="footline-end-icon" />

@@ -9,6 +9,15 @@ import { sentenceAround } from '../../sentence';
 /** How many words of the sentence the window shows, the word included. */
 export const WINDOW_WORDS = 13;
 
+/**
+ * Whether the window shows the whole sentence (story V1): in Japanese and Chinese the verb and what the sentence turns
+ * on often come at its end, and a word there is a character or two, so thirteen of them leave the sentence cut short.
+ */
+export function wholeSentence(language: string): boolean {
+  const base = language.toLowerCase().split('-')[0];
+  return base === 'ja' || base === 'zh';
+}
+
 export interface SentenceWindow {
   before: string;
   word: string;
@@ -53,7 +62,7 @@ export function sentenceWindow(span: HTMLElement, language: string): SentenceWin
   if (first < 0 || last < first) return null;
   // Spaces inside a word's text were made single by sentenceAround; the words' own text is matched the same way.
   const words = found.spans.map((piece) => (piece.textContent ?? '').replace(/\s+/g, ' '));
-  return windowOver(found.text, words, first, last);
+  return windowOver(found.text, words, first, last, wholeSentence(language) ? words.length : WINDOW_WORDS);
 }
 
 /** The window around a phrase of the page (story R12): its words marked as one, the window as wide as for a word. */
@@ -68,7 +77,7 @@ export function phraseWindow(spans: readonly HTMLElement[], language: string): S
   const to = found.spans.indexOf(lastPieces[lastPieces.length - 1] ?? last);
   if (from < 0 || to < from) return null;
   const words = found.spans.map((piece) => (piece.textContent ?? '').replace(/\s+/g, ' '));
-  return windowOver(found.text, words, from, to, Math.max(WINDOW_WORDS, to - from + 1 + 6));
+  return windowOver(found.text, words, from, to, wholeSentence(language) ? words.length : Math.max(WINDOW_WORDS, to - from + 1 + 6));
 }
 
 /**

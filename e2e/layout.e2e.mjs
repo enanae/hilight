@@ -23,8 +23,8 @@ async function setVerticalSetting(page, on) {
 }
 
 /** The Japanese book with the setting on. The analyser question is answered "no" beforehand, so the browser splits the words. */
-async function verticalBook(ctx) {
-  const page = await ctx.newPage(DESKTOP);
+async function verticalBook(ctx, size = DESKTOP) {
+  const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
   await setVerticalSetting(page, true);
@@ -105,6 +105,62 @@ export async function verticalJapanese(ctx) {
 }
 
 export const knownDefects = {};
+
+const PHONE = { width: 375, height: 812, mobile: true };
+
+/** Where a word's box and the panel's stand, and what the footline's button says. */
+const besideState = (page, index) =>
+  page.evaluate((i) => {
+    const h = window.__e2e;
+    const panel = document.querySelector('.hl-popup[role="dialog"]');
+    const r = (el) => el && el.getBoundingClientRect().toJSON();
+    return { word: r(h.words()[i]), panel: r(panel), side: panel?.classList.contains('hl-popup-side') ?? false, footline: document.querySelector('#btn-desk')?.getAttribute('aria-label'), scrollLeft: h.scroller().scrollLeft };
+  }, index);
+
+/**
+ * Story V1: in vertical text on a phone the word panel stands on the right, from below the book's name to above the
+ * footline, over the columns already read; a word under it is scrolled back just clear of it, and the footline's
+ * button reads Close and closes it without opening the desk.
+ */
+export async function phoneVerticalPanelBesideTheColumns(ctx) {
+  const page = await verticalBook(ctx, PHONE);
+  await page.waitFor(() => window.__e2e.scroller().scrollWidth > window.__e2e.scroller().clientWidth * 2, { message: 'columns laid out' });
+  // Forward a little, so that the first columns can go back.
+  await page.evaluate(() => (window.__e2e.scroller().scrollLeft = -150));
+  // A word on the right, which the panel would cover.
+  const index = await page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words();
+    return words.findIndex((s) => {
+      const r = s.getBoundingClientRect();
+      return r.left > 220 && r.right < 370 && r.top > 120 && r.bottom < 600 && s.dataset.word;
+    });
+  });
+  assert.ok(index >= 0, 'a word on the right of the screen');
+  const word = await besideState(page, index);
+  // A hold opens the panel (a tap may mark the word, by the tests' settings).
+  await page.longPress(word.word.left + word.word.width / 2, word.word.top + word.word.height / 2);
+  await page.waitFor(() => document.querySelector('.hl-popup-side'), { message: 'the panel beside the columns' });
+  await page.waitFor((i) => {
+    const w = window.__e2e.words()[i].getBoundingClientRect();
+    return w.right <= document.querySelector('.hl-popup-side').getBoundingClientRect().left;
+  }, { message: 'the word moved clear of the panel' }, index);
+  const open = await besideState(page, index);
+  assert.equal(Math.round(open.panel.right), 375, 'on the right edge');
+  assert.equal(Math.round(open.panel.width), 190, '190 px wide');
+  const head = await page.evaluate(() => document.querySelector('.running-head-title').getBoundingClientRect().bottom);
+  const foot = await page.evaluate(() => document.querySelector('#footline .footline-row').getBoundingClientRect().top);
+  assert.ok(Math.abs(open.panel.top - head) <= 1 && Math.abs(open.panel.bottom - foot) <= 1, `between the bars (${open.panel.top}-${open.panel.bottom}, bars ${head} and ${foot})`);
+  // The least scroll (design rule 1): the column ends 8 px before the panel.
+  assert.ok(open.panel.left - open.word.right <= 9, `moved no more than needed (gap ${open.panel.left - open.word.right})`);
+  assert.equal(open.footline, 'Close');
+  // The arrows point the way the text runs: next on the left.
+  const arrows = await page.evaluate(() => [...document.querySelectorAll('.hl-popup-side .panel-nav-arrow')].map((b) => b.getAttribute('aria-label')));
+  assert.deepEqual(arrows, ['Next word', 'Previous word']);
+  await page.clickButton('Close', { within: '#footline' });
+  await page.waitFor(() => !document.querySelector('.hl-popup[role="dialog"]'), { message: 'the panel closed' });
+  await page.waitFor(() => document.querySelector('#btn-desk').getAttribute('aria-label') === 'Desk' && !document.querySelector('#desk'), { message: 'the desk stays shut' });
+}
 
 export async function verticalMarginTapPagesForward(ctx) {
   const page = await verticalBook(ctx);
