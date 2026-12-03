@@ -23,7 +23,7 @@ import { refreshShelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from '../practice/store';
-import { offerAnalyser } from './analysers';
+import { offerAnalyser, reloadForAnalyser } from './analysers';
 import { offerFormTable } from './form-tables';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
@@ -350,6 +350,7 @@ export async function openBookFile(file: File, language?: string): Promise<void>
   // The book open now is left where the reader is.
   saveReadingPosition();
   let at: ReadingPosition | undefined;
+  let keptOnShelf: (kept: boolean) => void = () => {};
   try {
     if (language) rememberLanguageOnce(book, language);
     const lang = await bookLanguage(book);
@@ -361,12 +362,31 @@ export async function openBookFile(file: File, language?: string): Promise<void>
     const start = remembered ? null : await storyStart(book, lang);
     if (overtaken()) return;
     at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : start ? { ...start, scrollFraction: 0 } : undefined;
+    keptOnShelf = awaitKeeping();
     await showBook(book, at);
+  } catch (error) {
+    keptOnShelf(false);
+    throw error;
   } finally {
     if (!overtaken()) opening.value = null;
   }
-  if (overtaken()) return;
-  keepOnShelf(book, file, file.name, at);
+  if (overtaken()) {
+    keptOnShelf(false);
+    return;
+  }
+  void keepOnShelf(book, file, file.name, at).then(keptOnShelf);
+}
+
+/**
+ * Say, from the time a book is shown, whether it is on the shelf yet: a
+ * reload to start an analyser (see reloadForAnalyser) waits for that, so that
+ * the page opens this book again and not the one before. Returns the answer's setter.
+ */
+function awaitKeeping(): (kept: boolean) => void {
+  let answer: (kept: boolean) => void = () => {};
+  const kept = new Promise<boolean>((resolve) => (answer = resolve));
+  reloadForAnalyser.shownBookKept = () => kept;
+  return answer;
 }
 
 /**
@@ -374,9 +394,9 @@ export async function openBookFile(file: File, language?: string): Promise<void>
  * start screen lists it. Failing to keep it is harmless, except that the
  * reader is told when there was no room for it.
  */
-function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: number; scrollFraction: number }): void {
+function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: number; scrollFraction: number }): Promise<boolean> {
   const place = at ?? { sectionIndex: 0, scrollFraction: 0 };
-  saveBook({
+  return saveBook({
     id: bookKey(book) ?? name,
     name,
     title: book.title || name,
@@ -386,9 +406,13 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
     ...place,
     file,
   }).then(
-    refreshShelf,
+    () => {
+      refreshShelf();
+      return true;
+    },
     (error: unknown) => {
       if (error instanceof DOMException && error.name === 'QuotaExceededError') reportStorageProblem('book-not-kept');
+      return false;
     },
   );
 }
@@ -502,6 +526,8 @@ export async function restoreLastBook(): Promise<void> {
     return;
   }
   opening.value = { title: book.title, step: 'read', first: opening.value?.first ?? true };
+  // Stored already: a reload opens it again.
+  reloadForAnalyser.shownBookKept = () => Promise.resolve(true);
   try {
     await showSavedBook(book, saved);
   } finally {

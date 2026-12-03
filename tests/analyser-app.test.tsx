@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineWord, openBookFile, reader, retryDefinition } from '../src/app/actions';
-import { setAnalyserEnabled } from '../src/app/analysers';
+import { reloadForAnalyser, setAnalyserEnabled } from '../src/app/analysers';
 import { AnalyserQuestion } from '../src/app/components/AnalyserQuestion';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
 import { DataPage } from '../src/app/components/settings/DataPage';
@@ -10,7 +10,7 @@ import { analyserDownloaded, analyserHeld, analyserStates, analyserTimes, chines
 import { chineseScript } from '../src/text/chinese-script';
 import { lookupWord } from '../src/dictionary/lookup';
 import { openEpub } from '../src/epub/epub';
-import { analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../src/text/analysers/index';
+import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, otherAnalyserHeld, removeAnalyserData, unloadAnalyser } from '../src/text/analysers/index';
 import { setAnalyser, type Token } from '../src/text/tokenizer';
 import type { Book, LookupResult } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
@@ -46,6 +46,7 @@ vi.mock('../src/text/analysers/index', () => ({
   removeAnalyserData: vi.fn(),
   isAnalyserLoaded: vi.fn(),
   loadAnalyser: vi.fn(),
+  otherAnalyserHeld: vi.fn(),
   unloadAnalyser: vi.fn(),
 }));
 
@@ -138,6 +139,7 @@ beforeEach(async () => {
     });
   vi.mocked(analyserTimings).mockReset().mockReturnValue(null);
   vi.mocked(analyserWasStarted).mockReset().mockImplementation((code) => started.has(code));
+  vi.mocked(otherAnalyserHeld).mockReset().mockImplementation((code) => [...started].find((other) => other !== code) ?? null);
   started.clear();
   stored = false;
   vi.mocked(isAnalyserDownloaded).mockReset().mockImplementation(async () => stored);
@@ -458,5 +460,48 @@ describe('Chinese words in the script the reader chose', () => {
     act(() => void (chineseVariant.value = 'tw'));
     await waitFor(() => expect(vocabulary.level('zh', '電話')).toBe(1));
     expect(vocabulary.level('zh', '电话')).toBe(0);
+  });
+});
+
+describe('one analyser per page (safety epic, S13)', () => {
+  const CHINESE = '我打电话给朋友。';
+  const reloads = vi.fn();
+  const kept = vi.fn<() => Promise<boolean>>();
+
+  beforeEach(() => {
+    reloads.mockReset();
+    reloadForAnalyser.reload = reloads;
+    localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'yes', zh: 'yes' }));
+    const real = vi.mocked(analyserFor).getMockImplementation()!;
+    vi.mocked(analyserFor).mockImplementation((code) => (code === 'zh' ? { ...real('ja')!, language: 'zh', name: 'Chinese' } : real(code)));
+    return () => vi.mocked(analyserFor).mockImplementation(real);
+  });
+
+  it('reloads, once the book is kept, instead of starting a second analyser', async () => {
+    await act(() => openTestBook('ja', JAPANESE));
+    await waitFor(() => expect(analyserStates.value.ja).toEqual({ kind: 'on' }));
+    await act(() => openTestBook('zh', CHINESE));
+    await waitFor(() => expect(reloads).toHaveBeenCalledTimes(1));
+    expect(loadAnalyser).not.toHaveBeenCalledWith('zh', expect.anything());
+  });
+
+  it('starts the analyser here when the book could not be kept, so the reader keeps their book', async () => {
+    await act(() => openTestBook('ja', JAPANESE));
+    await waitFor(() => expect(analyserStates.value.ja).toEqual({ kind: 'on' }));
+    const real = reloadForAnalyser.shownBookKept;
+    kept.mockResolvedValue(false);
+    vi.mocked(openEpub).mockResolvedValue(fakeBook('zh', CHINESE));
+    // The shelf refuses the book: no room.
+    reloadForAnalyser.shownBookKept = kept;
+    setAnalyserEnabled('zh', true);
+    await waitFor(() => expect(loadAnalyser).toHaveBeenCalledWith('zh', expect.any(Function)));
+    expect(reloads).not.toHaveBeenCalled();
+    reloadForAnalyser.shownBookKept = real;
+  });
+
+  it('starts the first analyser without a reload', async () => {
+    await act(() => openTestBook('zh', CHINESE));
+    await waitFor(() => expect(analyserStates.value.zh).toEqual({ kind: 'on' }));
+    expect(reloads).not.toHaveBeenCalled();
   });
 });

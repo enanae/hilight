@@ -1,0 +1,196 @@
+{
+ "databases": [
+  {
+   "name": "hilight-vocab",
+   "version": 3,
+   "stores": [
+    {
+     "name": "definition-cache",
+     "keyPath": [
+      "language",
+      "word"
+     ],
+     "autoIncrement": false,
+     "indexes": [],
+     "rows": []
+    },
+    {
+     "name": "lemma-cache",
+     "keyPath": [
+      "language",
+      "word"
+     ],
+     "autoIncrement": false,
+     "indexes": [
+      {
+       "name": "by_language",
+       "keyPath": "language",
+       "multiEntry": false,
+       "unique": false
+      }
+     ],
+     "rows": []
+    },
+    {
+     "name": "words",
+     "keyPath": [
+      "language",
+      "word"
+     ],
+     "autoIncrement": false,
+     "indexes": [
+      {
+       "name": "by_language",
+       "keyPath": "language",
+       "multiEntry": false,
+       "unique": false
+      },
+      {
+       "name": "by_level",
+       "keyPath": [
+        "language",
+        "level"
+       ],
+       "multiEntry": false,
+       "unique": false
+      }
+     ],
+     "rows": [
+      {
+       "value": {
+        "language": "es",
+        "word": "casa",
+        "level": 1
+       }
+      },
+      {
+       "value": {
+        "language": "es",
+        "word": "gato",
+        "level": 3
+       }
+      },
+      {
+       "value": {
+        "language": "es",
+        "word": "perro",
+        "level": 2
+       }
+      },
+      {
+       "value": {
+        "language": "es",
+        "word": "río",
+        "level": 4
+       }
+      },
+      {
+       "value": {
+        "language": "fr",
+        "word": "chat",
+        "level": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hilight-phrases",
+   "version": 1,
+   "stores": [
+    {
+     "name": "phrases",
+     "keyPath": [
+      "language",
+      "id"
+     ],
+     "autoIncrement": false,
+     "indexes": [
+      {
+       "name": "by_language",
+       "keyPath": "language",
+       "multiEntry": false,
+       "unique": false
+      }
+     ],
+     "rows": [
+      {
+       "value": {
+        "language": "es",
+        "id": "no mostraba señales",
+        "text": "no mostraba señales",
+        "words": [
+         "no",
+         "mostraba",
+         "señales"
+        ],
+        "translation": "showed no signs",
+        "sentence": "No mostraba señales.",
+        "book": "Libro",
+        "level": 1,
+        "saved": "2026-11-29T10:00:00.000Z"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hilight-notes",
+   "version": 1,
+   "stores": [
+    {
+     "name": "notes",
+     "keyPath": [
+      "language",
+      "word"
+     ],
+     "autoIncrement": false,
+     "indexes": [
+      {
+       "name": "by_language",
+       "keyPath": "language",
+       "multiEntry": false,
+       "unique": false
+      }
+     ],
+     "rows": [
+      {
+       "value": {
+        "language": "es",
+        "word": "casa",
+        "text": "a house, also home",
+        "updated": "2026-12-03T14:01:20.434Z"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "localStorage": {
+  "hilight-backup-reminder": "{\"changed\":5,\"reminded\":0}",
+  "hilight-book-positions": "[{\"book\":\"Libro\\nAutora\",\"sectionIndex\":2,\"scrollFraction\":0.5}]",
+  "hilight-corrections": "{\"es\":{\"joins\":[\"casa blanca\"],\"splits\":[],\"forms\":[],\"names\":[\"Marta\"]}}",
+  "hilight-fetch-ahead": "wifi",
+  "hilight-justify": "auto",
+  "hilight-lang": "en",
+  "hilight-last-seen": "on",
+  "hilight-line-spacing": "normal",
+  "hilight-mark-unknown": "on",
+  "hilight-practice-cards": "20",
+  "hilight-practice-direction": "word",
+  "hilight-practice-phrase-word-cards": "gap,side",
+  "hilight-practice-phrases": "after",
+  "hilight-practice-sentence": "on",
+  "hilight-practice-sets-level": "off",
+  "hilight-ref-split": "0.500",
+  "hilight-tap-changes-level": "on",
+  "hilight-theme": "sepia",
+  "hilight-toolbar-bottom": "off",
+  "hilight-vertical": "off",
+  "hilight-word-mode-all-words": "off",
+  "hilight-word-mode-move-on": "off"
+ }
+}

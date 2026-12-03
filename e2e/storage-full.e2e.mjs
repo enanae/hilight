@@ -1,0 +1,215 @@
+/**
+ * The storage-full drill (safety epic, S5). The browser's storage is filled
+ * to the brim: IndexedDB through a tiny quota for the site, localStorage with
+ * filler. The reader then opens a book, marks 50 words, saves a phrase and
+ * writes a note. Every refused write must be said, nothing may crash, a
+ * backup must still hold everything, and once there is room again everything
+ * must be stored, with no further change needed, and the reader told so.
+ * Phone size, touch.
+ */
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { closeSettings, openSettingsAt } from './lib/settings.mjs';
+
+export const knownDefects = {};
+
+const WORDS = 50;
+const NOTE = 'escrita sin sitio';
+const FILLER = 'e2e-filler-';
+
+/** Fill localStorage until it refuses; returns how many filler keys it took. */
+const fillLocalStorage = (page) =>
+  page.evaluate((prefix) => {
+    const chunk = 'x'.repeat(256 * 1024);
+    let i = 0;
+    for (let size = chunk.length; size >= 16; ) {
+      try {
+        localStorage.setItem(`${prefix}${i}`, chunk.slice(0, size));
+        i++;
+      } catch {
+        size = Math.floor(size / 2);
+      }
+    }
+    return i;
+  }, FILLER);
+
+const emptyLocalStorage = (page) =>
+  page.evaluate((prefix) => {
+    for (const key of Object.keys(localStorage)) if (key.startsWith(prefix)) localStorage.removeItem(key);
+  }, FILLER);
+
+/** Give the site's IndexedDB and caches `bytes` of room in all, or (null) the browser's own quota again. */
+async function setQuota(page, origin, bytes) {
+  await page.session.send('Storage.overrideQuotaForOrigin', bytes === null ? { origin } : { origin, quotaSize: bytes });
+}
+
+const messages = (page) => page.evaluate(() => [...document.querySelectorAll('.toast-message, .slip-text')].map((m) => m.textContent));
+
+async function pageForward(page) {
+  const box = await page.evaluate(() => window.__e2e.rect(window.__e2e.scroller()));
+  const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+  await page.click(box.right - 12, box.top + box.height / 2);
+  await page.waitFor((b) => window.__e2e.scroller().scrollTop > b, { message: 'paged forward' }, before);
+}
+
+/** Tap `count` different unknown words, paging on when the screen has none left; returns the words. */
+async function markWords(page, count) {
+  const marked = [];
+  while (marked.length < count) {
+    const next = await page.evaluate((done) => {
+      const h = window.__e2e;
+      const span = h.words().find((s) => h.inView(s) && s.dataset.level === '0' && s.textContent.length > 3 && !done.includes(s.dataset.word));
+      return span ? { ...h.rect(span), word: span.dataset.word } : null;
+    }, marked);
+    if (!next) {
+      await pageForward(page);
+      continue;
+    }
+    await page.click(next.x, next.y);
+    await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: `"${next.word}" learning` }, next.word);
+    marked.push(next.word);
+  }
+  return marked;
+}
+
+/** Drag along "Marta vivía en" and mark the phrase Learning. */
+async function savePhrase(page) {
+  await page.evaluate(() => (window.__e2e.scroller().scrollTop = 0));
+  await sleep(300);
+  const run = await page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words();
+    const first = words.findIndex((s) => h.inView(s) && s.textContent === 'Marta');
+    return words.slice(first, first + 3).map((s) => h.rect(s));
+  });
+  await page.touch('touchStart', [run[0]]);
+  for (let i = 1; i <= 12; i++) {
+    await sleep(16);
+    await page.touch('touchMove', [{ x: run[0].x + ((run[2].x - run[0].x) * i) / 12, y: run[0].y }]);
+  }
+  await sleep(16);
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
+  const learning = await page.waitFor(() => {
+    const b = [...(window.__e2e.popup()?.querySelectorAll('.status-choice button') ?? [])].find((x) => window.__e2e.text(x).trim() === 'Learning');
+    return b ? window.__e2e.rect(b) : null;
+  }, { message: 'the Learning button of the phrase sheet' });
+  await page.click(learning.x, learning.y);
+  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.status-choice .current')?.textContent ?? ''), { message: 'the phrase saved as Learning' });
+  await closePopup(page);
+}
+
+/** Long press "casa" and write a note on it. */
+async function writeNote(page) {
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.labelOf(window.__e2e.popup()) === 'Definition of casa' && window.__e2e.popup().querySelector('.hl-popup-controls'), { message: 'the entry of casa', timeout: 8000 });
+  await page.clickButton('Note', { within: '.hl-popup' });
+  const field = await page.waitFor(() => {
+    const f = window.__e2e.popup()?.querySelector('.note-tab-field');
+    if (!f) return null;
+    f.scrollIntoView({ block: 'nearest' });
+    return window.__e2e.rect(f);
+  }, { message: 'the Note tab' });
+  await page.click(field.x, field.y);
+  await page.waitFor(() => document.activeElement?.classList.contains('note-tab-field'), { message: 'the note field focused' });
+  for (const char of NOTE) await page.key(char);
+  await page.key('Enter');
+  await sleep(500);
+  await closePopup(page);
+}
+
+async function closePopup(page) {
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
+}
+
+/** Save a backup from Settings' Data page; returns the parsed file. */
+async function backUp(page, ctx) {
+  const downloads = ctx.tempDir('downloads');
+  await page.allowDownloads(downloads);
+  await openSettingsAt(page, 'data');
+  await page.evaluate(() => document.querySelector('.backup-open-input').closest('.data-row').scrollIntoView({ block: 'center' }));
+  await sleep(300);
+  await page.clickButton('Back up', { within: '.modal' });
+  let file = null;
+  for (const deadline = Date.now() + 10_000; !file && Date.now() < deadline; await sleep(100)) {
+    file = readdirSync(downloads).find((f) => f.endsWith('.json'));
+  }
+  assert.ok(file, 'a backup was saved while storage was full');
+  await closeSettings(page);
+  return JSON.parse(readFileSync(join(downloads, file), 'utf8'));
+}
+
+const storedNow = (page) =>
+  page.evaluate(async () => {
+    const all = (name, store) =>
+      new Promise((resolve) => {
+        const open = indexedDB.open(name);
+        open.onsuccess = () => {
+          const db = open.result;
+          if (!db.objectStoreNames.contains(store)) return resolve([]);
+          const get = db.transaction(store).objectStore(store).getAll();
+          get.onsuccess = () => {
+            db.close();
+            resolve(get.result);
+          };
+        };
+        open.onerror = () => resolve([]);
+      });
+    const [words, phrases, notes] = await Promise.all([all('hilight-vocab', 'words'), all('hilight-phrases', 'phrases'), all('hilight-notes', 'notes')]);
+    return { words: words.map((w) => w.word), phrases: phrases.map((p) => p.text), notes: notes.map((n) => n.text) };
+  });
+
+export async function aFullStorageLosesNothingAndSaysSo(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start screen' });
+  const filler = await fillLocalStorage(page);
+  assert.ok(filler > 0, 'localStorage took some filler before refusing');
+  await setQuota(page, ctx.origin, 1);
+
+  try {
+    // The book opens and can be read, though it cannot be kept for next time.
+    await page.openBook(ctx.books.spanish);
+    await page.waitFor(() => [...document.querySelectorAll('.toast-message, .slip-text')].some((m) => /no room in the browser to keep this book/.test(m.textContent)), {
+      message: 'the reader is told the book could not be kept',
+    });
+
+    const marked = await markWords(page, WORDS);
+    await page.waitFor(() => [...document.querySelectorAll('.slip-text')].some((m) => /Could not save your words/.test(m.textContent)), { message: 'the reader is told the words were not saved' });
+    await savePhrase(page);
+    await writeNote(page);
+    const said = await messages(page);
+
+    // Nothing is stored, nothing crashed, and every change still shows.
+    const stored = await storedNow(page);
+    assert.deepEqual(stored.words, [], `no word could be stored (${stored.words.length} were)`);
+    assert.deepEqual(page.errors.filter((e) => !e.includes('Failed to load resource') && !/could not save|QuotaExceeded|quota/i.test(e)), [], 'no uncaught errors');
+    for (const word of marked.slice(0, 5)) assert.ok((await page.evaluate((w) => window.__e2e.levelsOf(w), word)).every((l) => l === '1'), `"${word}" still shows learning`);
+
+    // A backup, made now, holds every change: the way out the messages point to.
+    const backup = await backUp(page, ctx);
+    const backedUp = new Set(backup.words.map((w) => w.word));
+    assert.deepEqual(marked.filter((w) => !backedUp.has(w)), [], 'the backup holds every marked word');
+    assert.ok(backup.phrases.some((p) => p.text === 'Marta vivía en'), 'the backup holds the phrase');
+    assert.ok(backup.notes.some((n) => n.text === NOTE), 'the backup holds the note');
+
+    // Room again: the next change of each kind stores what waited, and a reload finds it all.
+    await emptyLocalStorage(page);
+    await setQuota(page, ctx.origin, null);
+    await markWords(page, 1);
+    await page.waitFor(() => [...document.querySelectorAll('.toast-message')].some((m) => /There is room again/.test(m.textContent)), {
+      message: 'the reader is told everything is saved again',
+    });
+    const after = await storedNow(page);
+    assert.deepEqual(marked.filter((w) => !after.words.includes(w)), [], 'every marked word is stored once there is room');
+    assert.ok(after.phrases.includes('Marta vivía en'), `the phrase is stored once there is room (stored: ${JSON.stringify(after.phrases)}; said: ${JSON.stringify(said)})`);
+    assert.ok(after.notes.includes(NOTE), `the note is stored once there is room (stored: ${JSON.stringify(after.notes)})`);
+  } finally {
+    await emptyLocalStorage(page).catch(() => {});
+    await setQuota(page, ctx.origin, null).catch(() => {});
+  }
+}

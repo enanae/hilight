@@ -15,7 +15,7 @@
  * changes no level, and a word needs no level to have one.
  */
 import { signal } from '@preact/signals';
-import { reportStorageProblem } from '../storage';
+import { onRetrySaving, reportStorageProblem, storedOnce } from '../storage';
 import { DatabaseBlockedError } from '../vocab/db';
 import { deleteNotes, getAllNotes, getNotes, putNotes, type NoteRow } from './db';
 
@@ -170,6 +170,7 @@ export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) =>
     }
     // A note changed again during the write is left for the next one.
     for (const [word, row] of batch) if (pending.get(word) === row) pending.delete(word);
+    storedOnce();
   }
 
   /** The changes that move the note at `from` to `to`, joined to a note there; none when there is nothing to move. */
@@ -217,6 +218,12 @@ export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) =>
   });
 
   const keyOf = (language: string, word: string) => forms.keyOf(language, word);
+
+  // Changes that waited for room are tried again (src/storage.ts), not only with the next change to their language.
+  onRetrySaving(async () => {
+    for (const language of unsaved.keys()) await flush(language);
+    return [...unsaved].every(([language, waiting]) => waiting.size === 0 || unread.has(language));
+  });
 
   return {
     load: (language) => notesOf(language).then(() => undefined),
