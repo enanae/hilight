@@ -38,6 +38,7 @@ vi.mock('../src/reader/reader', async () => {
         book.value = opened;
       }),
       position: () => ({ sectionIndex: 0, scrollFraction: 0 }),
+      progress: signal(null),
       close: () => void (book.value = null),
       setLanguage: vi.fn(),
     }),

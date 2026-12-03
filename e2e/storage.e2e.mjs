@@ -82,6 +82,9 @@ export async function backupAndImport(ctx) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start screen after clearing storage' });
   await page.openBook(ctx.books.spanish);
   assert.deepEqual([...new Set(await page.evaluate(() => window.__e2e.levelsOf('casa')))], ['0'], 'after clearing, "casa" is unknown');
+  // The place in the book was stored again as the page unloaded, so this device counts as one that read before
+  // (what-changed.ts) and shows "Where things moved" once, over the footline.
+  if (await page.evaluate(() => window.__e2e.button('Back to the book') !== null)) await page.clickButton('Back to the book');
   await page.openPlace('Vocabulary');
   await page.clickButton('More', { within: '#vocab-panel' });
   await page.waitFor(() => window.__e2e.button('Import', '#vocab-panel', true), { message: 'the Import button' });

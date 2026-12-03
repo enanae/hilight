@@ -256,7 +256,7 @@ describe('the shelf of books', () => {
 
   it('saves, updates the position, and on closing keeps the book on the shelf but does not reopen it', async () => {
     await saveBook({ ...entry('a'), file: new Blob(['epub']) });
-    await saveBookPosition(3, 0.5);
+    await saveBookPosition(3, 0.5, null);
     expect(await loadBook()).toMatchObject({ id: 'a', name: 'a.epub', sectionIndex: 3, scrollFraction: 0.5 });
     await clearBook();
     expect(await loadBook()).toBeNull();
@@ -265,9 +265,9 @@ describe('the shelf of books', () => {
 
   it('lists the books most recently opened first, each with its own place', async () => {
     await saveBook({ ...entry('a'), file: new Blob(['a']) });
-    await saveBookPosition(2, 0.25);
+    await saveBookPosition(2, 0.25, null);
     await saveBook({ ...entry('b'), file: new Blob(['b']) });
-    await saveBookPosition(5, 0.75);
+    await saveBookPosition(5, 0.75, null);
     expect(await shelfBooks()).toMatchObject([
       { id: 'b', sectionIndex: 5, scrollFraction: 0.75 },
       { id: 'a', sectionIndex: 2, scrollFraction: 0.25 },
@@ -297,7 +297,7 @@ describe('the shelf of books', () => {
   it('keeps the bytes apart from the list, and does not rewrite them when the place changes', async () => {
     await saveBook({ ...entry('a'), file: new Blob(['epub bytes']) });
     expect((await raw('data:a')).byteLength).toBe(10);
-    await saveBookPosition(3, 0.5);
+    await saveBookPosition(3, 0.5, null);
     expect((await raw('data:a')).byteLength).toBe(10);
     expect(await (await loadBook())!.file.text()).toBe('epub bytes');
   });
@@ -326,7 +326,7 @@ describe('the shelf of books', () => {
   });
 
   it('ignores a position update when no book is saved', async () => {
-    await saveBookPosition(2, 0.1);
+    await saveBookPosition(2, 0.1, null);
     expect(await loadBook()).toBeNull();
   });
 });

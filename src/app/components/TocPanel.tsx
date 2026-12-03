@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { useFocusReturn } from '../focus';
 import { language, panel } from '../state';
+import { partIndexOf, textSections } from '../../reader/text-lengths';
 import type { Book, TocItem } from '../../types';
 import { Icon } from './Icon';
 
@@ -127,13 +128,16 @@ function useCoverBehind(book: Book | null, toc: TocItem[], path: number[] | null
 /** Jumps on release (change), not while dragging (input), and shows the target meanwhile. */
 function SectionSlider({ book }: { book: Book }) {
   const [target, setTarget] = useState<number | null>(null);
-  const shown = target ?? reader.sectionIndex.value + 1;
-  // The slider counts spine sections, which front matter and split files keep from matching the book's chapter numbers.
-  const entryPath = pathTo(book.toc, shown - 1, null);
+  // Parts are the sections with text, so a cover before the first chapter does not count as part 1.
+  const parts = textSections(reader.sectionLengths.value, book.sectionCount);
+  const shown = target ?? partIndexOf(parts, reader.sectionIndex.value) + 1;
+  const section = parts[shown - 1] ?? 0;
+  // Split files and front matter still keep the part numbers from matching the book's chapter numbers.
+  const entryPath = pathTo(book.toc, section, null);
   const entryLabel = entryPath && entryAt(book.toc, entryPath)?.label.trim();
 
-  // What the slider says as its value: the entry it points at (when the book's contents name one), then the file.
-  const valueText = `${entryLabel ? `${entryLabel}, ` : ''}part ${shown} of ${book.sectionCount}`;
+  // What the slider says as its value: the entry it points at (when the book's contents name one), then the part.
+  const valueText = `${entryLabel ? `${entryLabel}, ` : ''}part ${shown} of ${parts.length}`;
 
   return (
     // Not a <label>: the <output> inside would be the element it labels, and the slider would have no name.
@@ -142,7 +146,7 @@ function SectionSlider({ book }: { book: Book }) {
       <span class="toc-slider-label" dir="ltr">
         <span id="toc-slider-name">Jump to part</span>
         <output aria-hidden="true">
-          Part {shown} of {book.sectionCount}
+          Part {shown} of {parts.length}
         </output>
       </span>
       <input
@@ -150,7 +154,7 @@ function SectionSlider({ book }: { book: Book }) {
         aria-labelledby="toc-slider-name"
         aria-valuetext={valueText}
         min={1}
-        max={book.sectionCount}
+        max={parts.length}
         step={1}
         value={shown}
         onInput={(event) => setTarget(Number(event.currentTarget.value))}
@@ -158,7 +162,9 @@ function SectionSlider({ book }: { book: Book }) {
           const number = Number(event.currentTarget.value);
           setTarget(number);
           // Held until the section is shown, so the thumb does not jump back meanwhile.
-          void reader.goTo({ sectionIndex: number - 1, fragment: null }).then(() => setTarget((t) => (t === number ? null : t)));
+          void reader
+            .goTo({ sectionIndex: parts[number - 1] ?? 0, fragment: null })
+            .then(() => setTarget((t) => (t === number ? null : t)));
         }}
       />
       {entryLabel && (

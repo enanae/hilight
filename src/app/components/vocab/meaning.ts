@@ -20,11 +20,18 @@ const GLOSS_MAX = 32;
  */
 const RARELY_MEANT = new Set(['letter', 'symbol', 'abbreviation', 'initialism', 'acronym']);
 
+/** A letter's name filed as a noun: Spanish "de" is "The name of the Latin-script letter D/d." under Noun. */
+const LETTER_NAME = /^(?:the )?name of the\b.*\bletter\b/i;
+
+function rarelyMeant(definition: DictionaryEntry['definitions'][number]): boolean {
+  return RARELY_MEANT.has(definition.partOfSpeech.toLowerCase()) || LETTER_NAME.test(definition.text.trim());
+}
+
 /** The definition a row's gloss and part of speech come from: the entry's first (its dictionary form's, for an inflected form) that is not a rarely meant kind, else its first. */
 function mainDefinition(entry: DictionaryEntry): DictionaryEntry['definitions'][number] | undefined {
   const inflected = entry.lemma !== undefined && entry.lemma !== entry.word;
   const definitions = (inflected && entry.lemmaDefinitions) || entry.definitions;
-  return definitions.find((definition) => !RARELY_MEANT.has(definition.partOfSpeech.toLowerCase())) ?? definitions[0];
+  return definitions.find((definition) => !rarelyMeant(definition)) ?? definitions[0];
 }
 
 /** The main definition of the entry, cut short: "to do, to make". */
@@ -45,6 +52,8 @@ export function partOfSpeech(entry: DictionaryEntry): string {
 
 /** Background lookups for rows on screen at once: few, so that the dictionary is asked politely and taps go first. */
 const ROW_LOOKUPS_AT_ONCE = 2;
+/** How long a row stays on screen before its meaning is looked up: rows flicked past are not looked up. */
+export const ROW_DWELL_MS = 400;
 /** At most this many rows looked up in one visit of the page: a long scroll does not ask the dictionary for thousands. */
 const ROW_LOOKUP_BUDGET = 300;
 
@@ -77,13 +86,21 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
     let stale = false;
     let seen: IntersectionObserver | null = null;
     const controller = new AbortController();
+    /** Whether the row is on screen now: a row scrolled past before its turn in the queue is not looked up. */
+    let visible = false;
+    let queued = false;
+    let dwell: ReturnType<typeof setTimeout> | undefined;
     const lookUp = () => {
-      if (stale || rowLookupsSpent >= ROW_LOOKUP_BUDGET || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
-      rowLookupsSpent++;
+      if (queued || stale || rowLookupsSpent >= ROW_LOOKUP_BUDGET || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
+      queued = true;
       rowLookupQueue.push(async () => {
-        if (stale) return;
+        queued = false;
+        if (stale || !visible || rowLookupsSpent >= ROW_LOOKUP_BUDGET) return;
+        rowLookupsSpent++;
         const found = await lookupWord(language, word, { background: true, signal: controller.signal }).catch(() => null);
-        if (!stale && found?.ok) setGloss(shortGloss(found.entry));
+        if (stale || !found) return;
+        seen?.disconnect();
+        if (found.ok) setGloss(shortGloss(found.entry));
       });
       pumpRowLookups();
     };
@@ -99,14 +116,15 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
       const element = row.current;
       if (!element || typeof IntersectionObserver === 'undefined') return;
       seen = new IntersectionObserver((items) => {
-        if (!items.some((item) => item.isIntersecting)) return;
-        seen?.disconnect();
-        lookUp();
+        visible = items.at(-1)?.isIntersecting ?? false;
+        clearTimeout(dwell);
+        if (visible) dwell = setTimeout(() => visible && lookUp(), ROW_DWELL_MS);
       });
       seen.observe(element);
     });
     return () => {
       stale = true;
+      clearTimeout(dwell);
       seen?.disconnect();
       controller.abort();
     };

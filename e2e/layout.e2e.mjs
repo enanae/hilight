@@ -53,10 +53,11 @@ export async function verticalJapanese(ctx) {
   assert.ok(layout.columns >= 2, `the first paragraph spans ${layout.columns} columns`);
   assert.ok(layout.box.right - layout.first.right < 150, `the first word "${layout.firstText}" is near the right edge (${Math.round(layout.box.right - layout.first.right)} px from it)`);
 
-  // Paging forward (the arrow that points the way the text runs) moves the view to the left.
+  // Paging forward (Space; the arrow that points the way the text runs opens the first word since seam fix Q5) moves
+  // the view to the left.
   const before = await scrollLeft(page);
   const firstBefore = await page.evaluate(() => window.__e2e.rect(window.__e2e.words()[0]).x);
-  await page.key('ArrowLeft');
+  await page.key(' ');
   const after = await page.waitFor((b) => window.__e2e.scroller().scrollLeft < b - 100 && window.__e2e.scroller().scrollLeft, { message: 'scrolled to the left' }, before);
   const firstAfter = await page.evaluate(() => window.__e2e.rect(window.__e2e.words()[0]).x);
   assert.ok(firstAfter > firstBefore, 'the text moved right, so the view moved left');
@@ -66,7 +67,8 @@ export async function verticalJapanese(ctx) {
   // A long press on a word shows its popup.
   const target = await page.evaluate(() => {
     const h = window.__e2e;
-    const span = h.words().find((s) => h.inView(s) && s.textContent.length >= 2);
+    // A word with a box of its own: one broken across two columns has an empty box, and a press at its middle lands between them.
+    const span = h.words().find((s) => h.inView(s) && s.textContent.length >= 2 && s.getClientRects().length === 1 && h.rect(s).height > 0);
     return { ...h.rect(span), word: span.dataset.word };
   });
   await page.longPress(target.x, target.y);
