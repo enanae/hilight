@@ -25,4 +25,8 @@ describe('pageShift', () => {
   it('never moves the page right', () => {
     expect(pageShift({ roomLeft: 0, roomRight: 900, textLeft: 10, textRight: 890, column: 340 })).toBe(0);
   });
+
+  it('steps a block of vertical columns left as one piece (story V5: 16 columns of 42 px in a 1280 px window)', () => {
+    expect(pageShift({ roomLeft: 0, roomRight: 1280, textLeft: 304, textRight: 976, column: 340 })).toBe(-170);
+  });
 });

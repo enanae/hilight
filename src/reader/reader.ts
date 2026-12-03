@@ -216,8 +216,6 @@ export interface Reader {
 type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number; textOffset?: number } | { keep: HTMLElement; line: number };
 
 const SCREEN_OVERLAP_PX = 40;
-/** The empty margin at the screen's left and right edges in vertical text. */
-const VERTICAL_MARGIN_PX = 32;
 /** How far one line of a mouse wheel scrolls vertical text. */
 const WHEEL_LINE_PX = 40;
 /** Scroll positions this close to an end count as at the end. */
@@ -449,10 +447,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const { scroller, host } = mounted;
     // writing-mode on the scroller makes it scroll sideways from the right edge; the host and the shadow root inherit it.
     scroller.style.writingMode = vertical.value ? 'vertical-rl' : '';
-    // Columns end short of the screen's edges, not cut off at them.
-    scroller.style.left = scroller.style.right = vertical.value ? `${VERTICAL_MARGIN_PX}px` : '';
-    if (vertical.value) host.dataset.writing = 'vertical-rl';
-    else delete host.dataset.writing;
+    // The scroller's margins in vertical text are in style.css (.epub-scroller[data-writing]): the screen's edges on a
+    // phone, a block of columns in the middle of the window on a computer (story V5).
+    for (const element of [scroller, host]) {
+      if (vertical.value) element.dataset.writing = 'vertical-rl';
+      else delete element.dataset.writing;
+    }
   }
 
   const axis = () => scrollAxis(vertical.value);
@@ -1194,7 +1194,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         scroller.removeEventListener('scroll', onScroll);
         resized?.disconnect();
         scroller.removeEventListener('wheel', onWheel);
-        scroller.style.writingMode = scroller.style.left = scroller.style.right = '';
+        scroller.style.writingMode = '';
+        delete scroller.dataset.writing;
         delete host.dataset.writing;
         delete host.dataset.chapterRows;
         cancelAnimationFrame(frame);

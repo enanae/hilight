@@ -156,6 +156,7 @@ describe('the reader with vertical text', () => {
     await reader.open(book(true), 'en');
     expect(reader.vertical.value).toBe(true);
     expect(scroller.style.writingMode).toBe('vertical-rl');
+    expect(scroller.dataset.writing).toBe('vertical-rl');
     expect(host.dataset.writing).toBe('vertical-rl');
     // A book without contents has sections, not chapters.
     expect(banners()).toEqual(['Previous section →', '← Next section', 'Go on to the next section ←']);
@@ -165,6 +166,7 @@ describe('the reader with vertical text', () => {
     await reader.open(book(false), 'en');
     expect(reader.vertical.value).toBe(false);
     expect(scroller.style.writingMode).toBe('');
+    expect(scroller.dataset.writing).toBeUndefined();
     expect(host.dataset.writing).toBeUndefined();
 
     setting.value = false;

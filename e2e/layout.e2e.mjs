@@ -164,6 +164,38 @@ export async function phoneVerticalPanelBesideTheColumns(ctx) {
   await page.waitFor(() => document.querySelector('#btn-desk').getAttribute('aria-label') === 'Desk' && !document.querySelector('#desk'), { message: 'the desk stays shut' });
 }
 
+/** Story V5 (Ane's 5B): on a computer one block of about 16 columns in the middle of the window; Contents steps it left. */
+export async function desktopVerticalTextIsOneBlockInTheMiddle(ctx) {
+  const page = await verticalBook(ctx, { width: 1280, height: 800, mobile: false });
+  const block = () =>
+    page.evaluate(() => {
+      const scroller = window.__e2e.scroller();
+      const box = scroller.getBoundingClientRect();
+      const column = parseFloat(getComputedStyle(window.__e2e.content()).lineHeight);
+      return { left: box.left, right: box.right, window: document.documentElement.clientWidth, columns: box.width / column };
+    });
+  const shut = await block();
+  assert.ok(Math.abs(shut.left - (shut.window - shut.right)) <= 1, `the block is in the middle (${shut.left} px left, ${shut.window - shut.right} px right)`);
+  assert.ok(Math.abs(shut.columns - 16) < 0.5, `the block is 16 columns wide (${shut.columns.toFixed(1)})`);
+
+  await page.key('t');
+  await page.waitFor(() => document.querySelector('.toc-panel.open'), { message: 'Contents open' });
+  const open = await page.waitFor(
+    () => {
+      const box = window.__e2e.scroller().getBoundingClientRect();
+      const column = document.querySelector('.toc-panel.open').getBoundingClientRect();
+      return box.right <= column.left && !window.__e2e.scroller().getAnimations().length && { right: box.right, column: column.left };
+    },
+    { message: 'the block stepped left of the column' },
+  );
+  assert.ok(open.right <= open.column, `the block ends at ${open.right}, the column starts at ${open.column}`);
+  const host = await page.evaluate(() => getComputedStyle(window.__e2e.scroller().querySelector('.book-host')).translate);
+  assert.equal(host, 'none', 'the page in the block does not move as well');
+
+  await page.key('Escape');
+  await page.waitFor((left) => Math.abs(window.__e2e.scroller().getBoundingClientRect().left - left) < 1, { message: 'the block back in the middle' }, shut.left);
+}
+
 export async function verticalMarginTapPagesForward(ctx) {
   const page = await verticalBook(ctx);
   const before = await scrollLeft(page);

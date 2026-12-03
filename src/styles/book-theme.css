@@ -357,8 +357,16 @@
   max-width: none;
   max-inline-size: var(--book-measure);
   margin: auto 0;
-  /* 32 px where the columns begin and end, at the screen's top and bottom. */
-  padding: 32px 1rem;
+  /* Where the columns begin and end, at the screen's top and bottom: 32 px on a phone, 40 px on a computer (V5). */
+  padding: var(--book-column-ends) 1rem;
+}
+:host([data-writing='vertical-rl']) {
+  --book-column-ends: 32px;
+}
+@media (min-width: 600px) {
+  :host([data-writing='vertical-rl']) {
+    --book-column-ends: 40px;
+  }
 }
 :host([data-writing='vertical-rl']) .book-content :is(img, svg, video, canvas) {
   max-inline-size: 100%;
@@ -404,8 +412,8 @@
   flex-direction: row;
   align-items: center;
   width: min(34 * var(--book-size), 80vw);
-  /* The columns' own 32 px at the top and the bottom (.book-content). */
-  padding: 32px 0;
+  /* The columns' own space at the top and the bottom (.book-content). */
+  padding: var(--book-column-ends) 0;
   margin: 0 var(--space-6) 0 0;
 }
 :host([data-writing='vertical-rl']) .hl-chapter-end > :not(.hl-end-ornament) {

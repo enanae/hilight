@@ -460,6 +460,30 @@ input[type='range'] {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Vertical text: the columns end short of the screen's edges, not cut off at them. */
+.epub-scroller[data-writing='vertical-rl'] {
+  left: 32px;
+  right: 32px;
+  /* Room for Contents or Vocabulary (page-room.ts, story W1): the block of columns moves, not the page in it. */
+  translate: var(--hl-block-shift, none);
+  transition: translate 0.3s ease;
+}
+/* On a computer (story V5, Ane's 5B): one block of about 16 columns in the middle of the window, with margins at
+   both sides, scrolling to the left as on a phone. A column is the book's size times its leading (2, book-theme.css). */
+@media (min-width: 600px) {
+  .epub-scroller[data-writing='vertical-rl'] {
+    --hl-block: calc(16 * 2 * var(--hl-font-size, 18px) * var(--hl-line-factor, 1));
+    left: max(32px, (100% - var(--hl-block)) / 2);
+    right: max(32px, (100% - var(--hl-block)) / 2);
+  }
+}
+@media (min-width: 1024px) {
+  .epub-scroller[data-writing='vertical-rl'] {
+    /* The book's size is 3 px larger here (book-theme.css). */
+    --hl-block: calc(16 * 2 * (var(--hl-font-size, 18px) + 3px) * var(--hl-line-factor, 1));
+  }
+}
+
 /* === Split Layout (Reference Pane) === */
 .reader-content-area {
   display: flex;
