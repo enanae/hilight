@@ -120,3 +120,84 @@ export async function vocabularyListWorksFromTheKeyboard(ctx) {
   state = await step('Escape');
   assert.equal(state.open, false, 'Escape with nothing open closes Vocabulary');
 }
+
+/** W5 (4B): with Vocabulary open, right-clicking a word finds it in the list; with it closed, or Contents open, the card opens. */
+export async function pointingAtTheBookSearchesTheWordList(ctx) {
+  const page = await openBook(ctx, WIDE);
+  await openColumn(page, 'Vocabulary', '#vocab-panel');
+  const { x, y } = await page.wordRect('ventana');
+  await page.rightClick(x, y);
+  await settle(800);
+  const found = await page.evaluate(() => {
+    const scroller = document.querySelector('#vocab-panel .vocab-scroll');
+    const row = scroller.querySelector('.vb-row.open');
+    const view = scroller.getBoundingClientRect();
+    const box = row?.getBoundingClientRect();
+    return {
+      popup: window.__e2e.popup() !== null,
+      open: row?.dataset.key ?? null,
+      inView: box ? box.top >= view.top && box.bottom <= view.bottom + 400 : false,
+      outlined: window.__e2e.words('ventana')[0].classList.contains('hl-pressed'),
+    };
+  });
+  assert.equal(found.popup, false, 'no card opens');
+  assert.equal(found.open, 'ventana', "the word's row has its sentence open");
+  assert.ok(found.inView, 'the row is on screen');
+  assert.ok(found.outlined, 'the word keeps its outline in the book');
+
+  // A left click still changes the level, and the row follows at once.
+  const levelOfRow = () => page.evaluate(() => document.querySelector('#vocab-panel .vb-row[data-key="ventana"] .vb-row-word')?.dataset.level);
+  const before = await levelOfRow();
+  await page.click(x, y);
+  await page.waitFor((b) => document.querySelector('#vocab-panel .vb-row[data-key="ventana"] .vb-row-word')?.dataset.level !== b, { message: 'the row takes the new level' }, before);
+
+  await page.clickButton('Close', { within: '#footline' });
+  await settle(700);
+  assert.equal(await page.evaluate(() => window.__e2e.words('ventana')[0].classList.contains('hl-pressed')), false, 'the outline goes with the column');
+  const closed = await page.wordRect('ventana');
+  await page.rightClick(closed.x, closed.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'with the column closed, right-click opens the card' });
+  await page.key('Escape');
+  await settle();
+  await openColumn(page, 'Contents', '#toc-panel');
+  const withContents = await page.wordRect('ventana');
+  await page.rightClick(withContents.x, withContents.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'with Contents open, right-click opens the card' });
+}
+
+/** W5: a word of a saved phrase, right-clicked with Vocabulary open, shows the saved phrase in the list. */
+export async function pointingAtASavedPhraseShowsItInTheList(ctx) {
+  const page = await openBook(ctx, WIDE);
+  const run = await page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words();
+    const first = words.findIndex((s) => h.inView(s) && s.textContent === 'una');
+    return words.slice(first, first + 3).map((s) => h.rect(s));
+  });
+  const [a, , c] = run;
+  const steps = 12;
+  await page.mouse('mouseMoved', a.x, a.y);
+  await page.mouse('mousePressed', a.x, a.y, { button: 'left', buttons: 1, clickCount: 1 });
+  for (let i = 1; i <= steps; i++) {
+    await settle(16);
+    await page.mouse('mouseMoved', a.x + ((c.x - a.x) * i) / steps, a.y + ((c.y - a.y) * i) / steps, { button: 'left', buttons: 1 });
+  }
+  await page.mouse('mouseReleased', c.x, c.y, { button: 'left', buttons: 0, clickCount: 1 });
+  await page.waitFor(() => (window.__e2e.labelOf(window.__e2e.popup()) ?? '').startsWith('Phrase: '), { message: 'the phrase sheet' });
+  // Picking a level saves the phrase.
+  const learning = await page.waitFor(
+    () => {
+      const b = [...window.__e2e.popup().querySelectorAll('.status-choice button')].find((x) => window.__e2e.text(x).trim() === 'Learning');
+      return b ? window.__e2e.rect(b) : null;
+    },
+    { message: 'the Learning button' },
+  );
+  await page.click(learning.x, learning.y);
+  await settle(400);
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the sheet closes' });
+  await openColumn(page, 'Vocabulary', '#vocab-panel');
+  await page.rightClick(run[1].x, run[1].y);
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-item.shown'), { message: 'the saved phrase is shown in the list' });
+  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no card or sheet opens');
+}

@@ -498,6 +498,12 @@ effect(() => {
   if (word) lastLooked.value = { language: language.peek(), word };
 });
 
+/**
+ * A word pointed at in the book while Vocabulary is open on a computer (story W5): the list finds it and opens its
+ * sentence. A new object each time, so that pointing at the same word again finds it again.
+ */
+export const vocabularySeek = signal<{ language: string; word: string; phraseId?: string } | null>(null);
+
 /** A word next to the defined one in the same block of text. */
 export interface NeighbourWord {
   printed: string;

@@ -6,12 +6,13 @@ import { levels } from '../../state';
 import { Icon } from '../Icon';
 import { LevelMark, levelName } from '../LevelMark';
 
-export function PhraseList({ phrases, language, onOpen }: { phrases: SavedPhrase[]; language: string; onOpen(row: SavedPhrase): void }): JSX.Element {
+/** `shown`: the phrase pointed at in the book (story W5), marked as the chosen row. */
+export function PhraseList({ phrases, language, onOpen, shown = null }: { phrases: SavedPhrase[]; language: string; onOpen(row: SavedPhrase): void; shown?: string | null }): JSX.Element {
   const config = levels.value;
   return (
     <ul class="vb-list vb-phrases">
       {phrases.map((row) => (
-        <li key={row.id} class="vb-item">
+        <li key={row.id} class={row.id === shown ? 'vb-item shown' : 'vb-item'} data-id={row.id}>
           <button type="button" class="vb-phrase-row" title="Open this phrase" onClick={() => onOpen(row)}>
             <span class="vb-phrase-head">
               <LevelMark level={row.level} class="vb-phrase-text" lang={language}>

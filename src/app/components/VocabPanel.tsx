@@ -27,7 +27,7 @@ import { useFocusReturn } from '../focus';
 import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '../menu-keys';
 import { canSuggestNames, suggestsNames } from '../names';
 import { nameSearchOf, startNameSearch } from '../name-search';
-import { definition, language, languageName, lastLooked, levels, modal, openPractice, panel, showError, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
+import { definition, language, languageName, lastLooked, levels, modal, openPractice, panel, vocabularySeek, showError, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { CoverageBand, LevelKey } from './vocab/CoverageBand';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
@@ -152,11 +152,43 @@ export function VocabPanel(): JSX.Element {
     setPeeked(null);
     setFocused(null);
     setPeekedByReader(false);
+    setShownPhrase(null);
     setInBook(book !== null);
     // Opens on the word looked at last, with its sentence open (story W3); at the top when there is none.
     const last = lastLooked.peek();
     setGoingTo(last?.language === lang ? last.word : null);
   }, [open, book, lang]);
+  // A word pointed at in the book (story W5): the word list, cleared of a search that would hide it, finds its row.
+  const seek = vocabularySeek.value;
+  const seeking = useRef<string | null>(null);
+  const [shownPhrase, setShownPhrase] = useState<string | null>(null);
+  // The phrase pointed at comes on screen once its list is shown.
+  useEffect(() => {
+    if (!open || shownPhrase === null) return;
+    const row = [...(listScroll.current?.querySelectorAll<HTMLElement>('.vb-item') ?? [])].find((r) => r.dataset.id === shownPhrase);
+    row?.scrollIntoView?.({ block: 'center' });
+  }, [open, shownPhrase, kind]);
+  useEffect(() => {
+    if (!open || !seek || seek.language !== lang) return;
+    setEntries([]);
+    setFocused(null);
+    if (seek.phraseId) {
+      refilter(() => {
+        setKind('phrases');
+        setFilter('all');
+        setSearch('');
+      });
+      setShownPhrase(seek.phraseId);
+      return;
+    }
+    setShownPhrase(null);
+    setKind('words');
+    setSearch('');
+    setFocused(null);
+    setPeekedByReader(true);
+    seeking.current = seek.word;
+    setGoingTo(seek.word);
+  }, [seek]);
   // Another book or language has other words: its entry is not this one.
   useEffect(() => setEntry(null), [book, lang]);
 
@@ -457,6 +489,12 @@ export function VocabPanel(): JSX.Element {
     if (!open || goingTo === null || showingPhrases) return;
     const index = groups.findIndex((group) => group.key === goingTo || group.words.some((w) => w.word === goingTo));
     if (index < 0) {
+      // A word pointed at in the book that the level filter hides is found among all of them (not so on opening, W3:
+      // a filter chosen to open the list keeps).
+      if (seeking.current === goingTo && filter !== 'all' && found.some((group) => group.key === goingTo || group.words.some((w) => w.word === goingTo))) {
+        setFilter('all');
+        return;
+      }
       if (settled) setGoingTo(null);
       return;
     }
@@ -473,7 +511,7 @@ export function VocabPanel(): JSX.Element {
       scroller.scrollTop = Math.max(0, firstTop - sticky);
     }
     if (settled) setGoingTo(null);
-  }, [open, goingTo, groups, limit, peeked, settled, showingPhrases]);
+  }, [open, goingTo, groups, found, filter, limit, peeked, settled, showingPhrases]);
 
   // The list's keys (story W2). Taken before the page's shortcuts, while nothing lies over the list (the word card, a
   // dialog, a menu) and focus is not in a field; from the search, ↓ goes into the list.
@@ -705,7 +743,7 @@ export function VocabPanel(): JSX.Element {
             visiblePhrases.length === 0 ? (
               <div class="vb-empty">{phraseEmpty(savedPhrases.length, filter, phraseQuery)}</div>
             ) : (
-              <PhraseList phrases={visiblePhrases} language={lang} onOpen={openSavedPhrase} />
+              <PhraseList phrases={visiblePhrases} language={lang} onOpen={openSavedPhrase} shown={shownPhrase} />
             )
           ) : groups.length === 0 ? (
             <div class="vb-empty">
