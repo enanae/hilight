@@ -91,7 +91,7 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
           <ReadinessBar readiness={warmUp.after} before={warmUp.before} label={readyLabel}>
             {phrases.length > 0 && (
               <p class="practice-ready-line">
-                <span>Saved phrases in it you knew today</span>{' '}
+                <span>Saved phrases there you knew today</span>{' '}
                 <b>
                   {formatCount(phrases.filter((row) => row.correct).length)} of {formatCount(phrases.length)}
                 </b>

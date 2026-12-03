@@ -491,9 +491,8 @@ function keepStep(lang: string, item: string, level: Level, key?: string): void 
 }
 
 /** The warm-up choice on the start screen: the book, which pages, and what the reader knows there. */
-function aheadSummary(ahead: PagesAhead, config: LevelConfig, now: number): { title: string; place: string; scope: string; readiness: Readiness } {
-  const place = ahead.kind === 'next' ? (ahead.label ?? 'the next chapter') : 'the next pages';
-  return { title: ahead.book.title, place, scope: scopeOf(ahead), readiness: readinessOf(ahead, config, now) };
+function aheadSummary(ahead: PagesAhead, config: LevelConfig, now: number): { title: string; scope: string; readiness: Readiness } {
+  return { title: ahead.book.title, scope: scopeOf(ahead), readiness: readinessOf(ahead, config, now) };
 }
 
 /** What was practised, by kind: "3 words", "2 phrases" or "3 words and 2 phrases". */
