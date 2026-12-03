@@ -25,7 +25,7 @@ export function PageTab(): JSX.Element {
   );
 }
 
-/** Light, Sepia, Dark and Device as small pages: "Aa" over two lines of text, in the scheme's own colours. */
+/** Light, Sepia, Dark and Device as a joined row: in each cell a small "Aa" in the scheme's own colours over its name. */
 export function ColourChoice(): JSX.Element {
   const id = useId();
   return (
@@ -33,14 +33,13 @@ export function ColourChoice(): JSX.Element {
       <p id={id} class="try-label">
         Colours
       </p>
-      <div class="theme-thumbs">
+      <div class="joined-row theme-thumbs">
         {[...THEMES.filter((t) => t !== 'system'), 'system' as const].map((choice) => (
-          <label key={choice} class={choice === 'system' ? 'theme-thumb theme-thumb-device' : 'theme-thumb'} style={thumbStyle(choice)}>
+          <label key={choice} class="theme-thumb">
             <input type="radio" name={id} value={choice} checked={theme.value === choice} onChange={() => (theme.value = choice)} />
-            <span class="theme-thumb-aa" aria-hidden="true">
+            <span class="theme-thumb-aa" style={thumbStyle(choice)} aria-hidden="true">
               Aa
             </span>
-            <span class="theme-thumb-lines" aria-hidden="true" />
             <span class="theme-thumb-name">{THEME_NAMES[choice]}</span>
           </label>
         ))}
@@ -53,10 +52,10 @@ export function ColourChoice(): JSX.Element {
 function thumbStyle(choice: Theme): Record<string, string> {
   if (choice === 'system') {
     const { light, dark } = SCHEME_COLOURS;
-    return { background: `linear-gradient(135deg, ${light.bg} 50%, ${dark.bg} 50%)`, color: light.text, '--thumb-ink': light.text, '--thumb-paper': light.bg };
+    return { background: `linear-gradient(135deg, ${light.bg} 50%, ${dark.bg} 50%)`, color: light.text };
   }
   const { bg, text } = SCHEME_COLOURS[choice];
-  return { background: bg, color: text, '--thumb-ink': text };
+  return { background: bg, color: text };
 }
 
 /** The sizes the stepper stops at, one dot each, from the smallest to the largest the book allows. */
@@ -108,7 +107,7 @@ export function SpacingChoice(): JSX.Element {
       <p id={id} class="try-label">
         Line spacing
       </p>
-      <div class="spacing-choice">
+      <div class="joined-row spacing-choice">
         {(Object.keys(LINE_SPACINGS) as LineSpacing[]).map((choice) => (
           <label key={choice} class="spacing-option">
             <input type="radio" name={id} aria-label={SPACING_NAMES[choice]} checked={lineSpacing.value === choice} onChange={() => (lineSpacing.value = choice)} />

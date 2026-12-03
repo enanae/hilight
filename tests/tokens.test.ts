@@ -30,7 +30,7 @@ describe('the colour tokens', () => {
     const token = tokensOf(scheme);
 
     it(`keep text readable on every fill in ${scheme}`, () => {
-      for (const bg of ['--bg', '--surface', '--surface-raised', '--control', '--selected']) expectContrast(scheme, token, '--text', bg, 4.5);
+      for (const bg of ['--bg', '--surface', '--surface-raised', '--control', '--selected', '--chosen']) expectContrast(scheme, token, '--text', bg, 4.5);
       for (const bg of ['--bg', '--surface', '--surface-raised', '--control']) {
         for (const fg of ['--text-muted', '--accent', '--danger']) expectContrast(scheme, token, fg, bg, 4.5);
       }

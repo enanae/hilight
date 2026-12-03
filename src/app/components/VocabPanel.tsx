@@ -795,7 +795,7 @@ function groupLevel(language: string, group: WordGroup): Level {
 /** The level filters of the phrase list: All, then each level with the number of phrases it lists. */
 function PhraseFilters({ config, counts, filter, onFilter }: { config: LevelConfig; counts: ReadonlyMap<Level, number>; filter: Filter; onFilter: (filter: Filter) => void }): JSX.Element {
   return (
-    <div class="vb-band-keys" role="group" aria-label="Show phrases at level">
+    <div class="joined-row vb-band-keys" role="group" aria-label="Show phrases at level">
       {[...config].reverse().sort((a, b) => Number(offPath.value.has(a.id)) - Number(offPath.value.has(b.id))).map((level) => (
         <LevelKey
           key={level.id}

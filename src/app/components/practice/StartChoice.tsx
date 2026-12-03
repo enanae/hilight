@@ -38,7 +38,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
   useEnterStarts(available > 0, onStart);
   return (
     <>
-      <div class="practice-sources" role="group" aria-label="What to practise">
+      <div class="joined-row joined-column practice-sources" role="group" aria-label="What to practise">
         {ahead && (
           <button type="button" class="practice-source" aria-pressed={source === 'ahead'} onClick={() => onSource('ahead')}>
             <span class="practice-source-name">Warm up for the next pages</span>
@@ -53,7 +53,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
         </button>
       </div>
       {any && (
-        <div class="segmented practice-type" role="group" aria-label="Session">
+        <div class="joined-row practice-type" role="group" aria-label="Session">
           {(
             [
               ['any', 'Saved words'],
@@ -73,7 +73,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
         <p class="practice-size-label" id="practice-size-label">
           How many {unit}?
         </p>
-        <div class="segmented" role="group" aria-labelledby="practice-size-label">
+        <div class="joined-row" role="group" aria-labelledby="practice-size-label">
           {SESSION_SIZES.map((n) => (
             <button type="button" key={n} class={size === n ? 'active' : undefined} aria-pressed={size === n} onClick={() => (sessionSize.value = n)}>
               {n}

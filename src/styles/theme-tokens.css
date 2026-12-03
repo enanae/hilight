@@ -107,6 +107,10 @@
   --control: #2c2c31;
   /* The chosen option of a segmented control, a toggle that is on. */
   --selected: #34343a;
+  /* The chosen cell of a joined row (joined-row.css) and a pressed toggle: a light tint with a faint shade along
+     its top edge (look D, Ane, 3 Dec 2026). Dark takes its own tint step and a deeper shade. */
+  --chosen: #36363c;
+  --chosen-edge: inset 0 1px 0 rgba(0, 0, 0, 0.35);
   /* Fills over the surfaces: a row under the pointer, a chip, a small button under the pointer. */
   --surface-hover-faint: rgba(255, 255, 255, 0.03);
   --surface-hover: rgba(255, 255, 255, 0.05);
@@ -189,6 +193,8 @@
   --surface-raised: #f2f0eb;
   --control: #ffffff;
   --selected: #e8e3d8;
+  --chosen: #efebe2;
+  --chosen-edge: inset 0 1px 0 rgba(0, 0, 0, 0.06);
   --surface-hover-faint: rgba(0, 0, 0, 0.025);
   --surface-hover: rgba(0, 0, 0, 0.045);
   --surface-hover-strong: rgba(0, 0, 0, 0.08);
@@ -257,6 +263,8 @@
   --surface-raised: #ebe1c8;
   --control: #fdf9ef;
   --selected: #e4dbc9;
+  --chosen: #ece3cf;
+  --chosen-edge: inset 0 1px 0 rgba(0, 0, 0, 0.06);
   --surface-hover-faint: rgba(60, 40, 10, 0.03);
   --surface-hover: rgba(60, 40, 10, 0.055);
   --surface-hover-strong: rgba(60, 40, 10, 0.1);

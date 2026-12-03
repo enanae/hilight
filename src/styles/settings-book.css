@@ -400,61 +400,24 @@
   cursor: pointer;
 }
 
-/* Page: colours as small pages */
-.theme-thumbs {
-  display: grid;
-  /* Four in a row; two rows when large text would make them too narrow for their names. */
-  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
-  gap: var(--space-4);
-}
-.theme-thumb {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 5.5rem;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  cursor: pointer;
-}
-.theme-thumb > input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.theme-thumb:has(input:checked) {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-.theme-thumb:has(input:focus-visible) {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
+/* Page: colours as a joined row (CS1), a small "Aa" page in the scheme's colours over its name in each cell */
+.theme-thumbs > .theme-thumb {
+  padding: var(--space-4) var(--space-2) var(--space-3);
 }
 .theme-thumb-aa {
+  width: 40px;
+  height: 30px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-sm);
   font-family: var(--font-book);
-  font-size: var(--text-xl);
+  font-size: var(--text-sm);
   font-weight: 600;
-  line-height: 1;
-}
-.theme-thumb-lines {
-  height: 7px;
-  background:
-    linear-gradient(var(--thumb-ink), var(--thumb-ink)) 0 0 / 100% 2px no-repeat,
-    linear-gradient(var(--thumb-ink), var(--thumb-ink)) 0 100% / 70% 2px no-repeat;
-  opacity: 0.45;
+  line-height: 28px;
+  text-align: center;
 }
 .theme-thumb-name {
-  align-self: flex-start;
-  margin-top: auto;
   font-size: var(--text-sm);
-}
-/* Device: light and dark halves; its name on a scrap of the light page, readable on both. */
-.theme-thumb-device > .theme-thumb-name {
-  padding: 0 var(--space-2);
-  margin-inline-start: calc(-1 * var(--space-2));
-  border-radius: var(--radius-sm);
-  background: var(--thumb-paper);
 }
 
 /* Page: text size, a small A and a large A around a track with the size's place on it */
@@ -502,35 +465,9 @@
   background: var(--text);
 }
 
-/* Page: line spacing, each drawn as lines */
-.spacing-choice {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-.spacing-option {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Page: line spacing as a joined row (CS1), each cell drawn as lines */
+.spacing-choice > .spacing-option {
   min-height: 3.25rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
-  cursor: pointer;
-}
-.spacing-option > input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.spacing-option:has(input:checked) {
-  border: 2px solid var(--text);
-}
-.spacing-option:has(input:focus-visible) {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
 }
 
 /* An on/off row */

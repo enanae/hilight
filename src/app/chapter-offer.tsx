@@ -64,7 +64,7 @@ function ChapterOffer({ sectionIndex }: { sectionIndex: number }): JSX.Element |
       <p class="hl-warmup-label" id={`hl-warmup-sizes-${sectionIndex}`}>
         How many words?
       </p>
-      <div class="hl-warmup-sizes" role="group" aria-labelledby={`hl-warmup-sizes-${sectionIndex}`}>
+      <div class="joined-row hl-warmup-sizes" role="group" aria-labelledby={`hl-warmup-sizes-${sectionIndex}`}>
         {SESSION_SIZES.map((n) => (
           <button key={n} type="button" aria-pressed={size === n} onClick={() => (sessionSize.value = n)}>
             {n}
