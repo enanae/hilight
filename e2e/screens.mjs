@@ -556,7 +556,7 @@ const SCENES = [
       await openPopup(page, word);
       await settle(page);
       await ctx.capture('panel-here', { note: `"${word}"` });
-      for (const [tab, key] of [['Meanings', 'panel-meanings'], ['Forms', 'panel-forms'], ['Note', 'panel-note']]) {
+      for (const [tab, key] of [['Definitions', 'panel-meanings'], ['Forms', 'panel-forms'], ['Note', 'panel-note']]) {
         await page.clickButton(tab, { within: '.hl-popup' });
         await settle(page);
         await ctx.capture(key, { note: `"${word}"` });

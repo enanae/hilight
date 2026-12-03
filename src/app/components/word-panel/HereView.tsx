@@ -49,7 +49,7 @@ export function HereView(props: {
     // Shown whole at the sheet's default height: the sheet grows to it rather than scroll (DefinitionPopup's SHEET_WHOLE_ATTRIBUTE).
     <div class="here-view" data-sheet-whole="">
       <Meaning word={word} result={result} sense={sense} waiting={waiting} nameLink={nameLink} />
-      {sense && index > 0 && <p class="here-where">Meaning {index + 1} in the dictionary, picked for this sentence</p>}
+      {sense && index > 0 && <p class="here-where">Definition {index + 1} in the dictionary, picked for this sentence</p>}
       {like}
       {shown && (
         <>

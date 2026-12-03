@@ -106,12 +106,12 @@ export async function tabsByMouseKeyboardAndTouch(ctx) {
   const desk = await openBook(ctx, DESKTOP);
   await define(desk, 'casa');
   const tabs = await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].map((b) => b.textContent));
-  assert.deepEqual(tabs, ['Here', 'Meanings', 'Forms', 'Note'], 'the four tabs');
+  assert.deepEqual(tabs, ['Here', 'Definitions', 'Forms', 'Note'], 'the four tabs');
   await desk.clickButton('Forms', { within: '.hl-popup' });
   await desk.waitFor(() => document.querySelector('.hl-popup .forms-view'), { message: 'the Forms tab' });
   for (const name of ['This is a name', 'Fix this word']) assert.ok(await desk.evaluate((n) => window.__e2e.button(n, '.hl-popup') !== null, name), `Forms offers "${name}"`);
   // From the keyboard: Enter on a tab shows it; Escape closes the panel.
-  await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].find((b) => b.textContent === 'Meanings').focus());
+  await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].find((b) => b.textContent === 'Definitions').focus());
   await desk.key('Enter');
   await desk.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'Meanings from the keyboard' });
   await desk.key('Escape');
@@ -190,8 +190,8 @@ export async function longDefinitionKeepsControlsInView(ctx) {
       const page = await openBook(ctx, size);
       await define(page, 'tiempo');
       assert.ok(!(await boxes(page)).body.scrolls, `${label}: Here does not scroll`);
-      await page.clickButton('Meanings', { within: '.hl-popup' });
-      await page.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'Meanings' });
+      await page.clickButton('Definitions', { within: '.hl-popup' });
+      await page.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'Definitions' });
       const b = await boxes(page);
       assert.equal(b.sheet, label === 'phone', `${label}: sheet or card`);
       assert.ok(b.body.scrolls, `${label}: the long list of meanings scrolls in the body`);

@@ -352,7 +352,7 @@ describe('App', () => {
     expect(popup.textContent).toContain('/ˈka.sas/');
     // The header names the word class and the dictionary form; Meanings lists the form's meanings too.
     expect(popup.querySelector('.word-panel-class')?.textContent).toBe('noun · casa');
-    fireEvent.click(within(popup).getByRole('button', { name: 'Meanings' }));
+    fireEvent.click(within(popup).getByRole('button', { name: 'Definitions' }));
     expect(popup.querySelector('.meanings-list')?.textContent).toContain('house');
     // Named by the word as shown, in the book's language, which comes before Close (audit findings 6 and 16).
     const name = document.getElementById('hl-popup-name')!;
@@ -393,7 +393,7 @@ describe('App', () => {
     });
     const popup = await screen.findByRole('dialog');
     expect(popup.querySelector('.here-meaning')?.textContent).toBe('이웃 neighbour + 사람 person');
-    fireEvent.click(within(popup).getByRole('button', { name: 'Meanings' }));
+    fireEvent.click(within(popup).getByRole('button', { name: 'Definitions' }));
     const text = popup.textContent;
     expect(text).toContain('No dictionary entry for “이웃사람” as a whole. Here are its parts:');
     expect(text).toContain('이웃: neighbour');

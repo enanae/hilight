@@ -13,7 +13,7 @@ import type { Sense } from './senses';
 export function MeaningsView(props: { word: string; entry: DictionaryEntry | null; senses: readonly Sense[]; here: number; glossSource?: string; note?: string }) {
   const { word, entry, senses, here, glossSource, note } = props;
   const lang = language.value;
-  if (senses.length === 0) return <p class="panel-empty-line">No meanings to show for this word.</p>;
+  if (senses.length === 0) return <p class="panel-empty-line">No definitions to show for this word.</p>;
   // The heading already names the word class; each meaning names its own only when they differ.
   const mixed = new Set(senses.map((sense) => sense.partOfSpeech)).size > 1;
   return (

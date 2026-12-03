@@ -226,7 +226,7 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
     const page = await openBook(ctx);
     await define(page, 'tiempo');
     // Here does not scroll (story R6): the long list is on Meanings, which stays open from word to word.
-    await page.clickButton('Meanings', { within: '.hl-popup' });
+    await page.clickButton('Definitions', { within: '.hl-popup' });
     const scrollToEnd = () =>
       page.evaluate(() => {
         const body = window.__e2e.popup().querySelector('.hl-popup-body');
