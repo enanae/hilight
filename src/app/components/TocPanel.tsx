@@ -331,6 +331,8 @@ function TocEntries({ items, path, depth, nested, currentKey, placeKey, lookingK
                     <b style={{ width: `${Math.round(about.done * 100)}%` }} />
                   </span>
                 )}
+                {/* A row that takes you somewhere ends in › (rule 20). */}
+                <Icon name="chevron-right" class="row-go" />
               </button>
             </div>
             {isOpen && (

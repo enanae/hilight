@@ -1419,6 +1419,9 @@ label.setting-label {
   height: 1.05em;
   margin-inline-end: calc(-1 * var(--space-2));
 }
+.btn-arrow.btn-arrow-back {
+  margin-inline: calc(-1 * var(--space-2)) 0;
+}
 
 /* Kind 5, a small side action beside a line or in a row: 32 px tall, 14 px text, and still a finger's 44 px to tap. */
 :is(.btn, .btn-secondary, .btn-danger).btn-small {
@@ -2165,7 +2168,8 @@ kbd,
 }
 
 /* With buttons at the end, the close button sits near the edge. */
-.undo-toast {
+.undo-toast,
+.toast-area > .error-toast {
   padding-inline-end: var(--space-2);
 }
 
@@ -3043,8 +3047,13 @@ kbd,
   padding-top: var(--space-2);
   border-top: 1px solid var(--border);
 }
-.phrase-words-part > .popup-link {
-  margin-left: var(--space-1);
+.phrase-words-part > .phrase-words-more {
+  margin: var(--space-2) var(--space-5);
+}
+/* Words from the book are set in the book's face (rule B1). */
+.phrase-word-head,
+.phrase-word-lemma {
+  font-family: var(--book-lang-family, var(--font-book));
 }
 .phrase-words {
   list-style: none;
@@ -3158,9 +3167,8 @@ kbd,
 }
 /* "Back to the phrase", above the word in the header of a word opened from the phrase's sheet. */
 .phrase-back {
-  min-height: var(--control-h);
-  margin-left: calc(-1 * var(--space-4));
-  font-size: var(--text-base);
+  align-self: flex-start;
+  margin-bottom: var(--space-3);
 }
 
 /* === Saved phrases (PhraseSheet.tsx, vocab/PhraseList.tsx) === */
@@ -3594,4 +3602,45 @@ kbd,
   border-radius: 0;
   font-family: inherit;
   cursor: pointer;
+}
+
+/* The phrase sheet's bottom row (‹ Close ›, as under a word), 8 px under its levels (rule C3). */
+.hl-popup-controls:not(.word-panel-controls) > .panel-nav {
+  margin-top: var(--gap-buttons);
+}
+
+/* Signs on controls are the app's icons (CS22): one down chevron for things that open or move downward. */
+.footline-end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2em;
+}
+.footline-end-icon,
+.running-head-caret,
+.book-card-caret {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+.running-head-caret,
+.book-card-caret {
+  margin-inline-start: 0.25em;
+  vertical-align: -0.15em;
+  transition: transform var(--dur-fast);
+}
+.running-head-caret.open {
+  transform: rotate(180deg);
+}
+
+/* A row that takes you somewhere ends in a muted › (rule 20): Contents' chapters, the Settings contents page. */
+.row-go {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  color: var(--text-muted);
+}
+.toc-link > .row-go,
+.contents-line > .row-go {
+  align-self: center;
 }

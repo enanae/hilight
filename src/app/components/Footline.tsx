@@ -16,6 +16,7 @@ import { deskOpen, textSheetOpen } from '../light-surfaces';
 import { offPath } from '../level-order';
 import { analyserStates, language, languageName, levels, modal, openPractice, openVocabulary, panel, vocabularyVersion } from '../state';
 import { DeskIcon, type DeskIconName } from './DeskIcon';
+import { Icon } from './Icon';
 
 interface Place {
   icon: DeskIconName;
@@ -126,7 +127,14 @@ export function Footline() {
         <Position />
         <WordsBar />
         <span class="footline-end" aria-hidden="true">
-          {closes ? 'Close ▾' : '⋯'}
+          {closes ? (
+            <>
+              Close
+              <Icon name="chevron-down" class="footline-end-icon" />
+            </>
+          ) : (
+            <Icon name="more" class="footline-end-icon" />
+          )}
         </span>
       </button>
       <AnalyserAnnouncer />

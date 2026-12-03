@@ -683,6 +683,21 @@ export function VocabPanel(): JSX.Element {
               value={search}
               onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
             />
+            {/* The same clear × on every device, while the field holds text (CS22). */}
+            {search && (
+              <button
+                type="button"
+                class="vocab-search-clear"
+                aria-label="Clear the search"
+                title="Clear the search"
+                onClick={(e) => {
+                  refilter(() => setSearch(''));
+                  (e.currentTarget.parentElement?.querySelector('input') as HTMLInputElement | null)?.focus();
+                }}
+              >
+                <Icon name="close" size={18} />
+              </button>
+            )}
           </div>
           <div class="vocab-book-row">
             {/* Placeholder text, for the writer. */}
@@ -711,7 +726,7 @@ export function VocabPanel(): JSX.Element {
         <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
           {showingPhrases ? (
             visiblePhrases.length === 0 ? (
-              <div class="vb-empty">{phraseEmpty(savedPhrases.length, filter, phraseQuery)}</div>
+              <div class="vb-empty">{phraseEmpty(savedPhrases.length, filter, phraseQuery, book !== null)}</div>
             ) : (
               <PhraseList phrases={visiblePhrases} language={lang} onOpen={openSavedPhrase} shown={shownPhrase} />
             )
@@ -1017,14 +1032,28 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
 }
 
 /** Why the phrase list is empty. Placeholder text, for the writer. */
-function phraseEmpty(total: number, filter: Filter, query: string): string {
-  if (total === 0) return 'No phrases saved yet. Select several words in the book and choose a status for the phrase.';
+function phraseEmpty(total: number, filter: Filter, query: string, hasBook: boolean): JSX.Element | string {
+  if (total === 0) return <EmptyPlace text="No phrases yet. Hold a word in the book and slide along the line, then give the phrase a level." hasBook={hasBook} />;
   if (query) return `No phrases matching “${query}” in this filter.`;
   if (filter === 0) return 'Phrases are not saved as unknown.';
   return 'No phrases match the current filters.';
 }
 
-/** Why the list is empty. */
+/** An empty list with nothing to filter (rule B5): one sentence in the book's face, and the way back to the book when one is open. */
+function EmptyPlace({ text, hasBook }: { text: string; hasBook: boolean }): JSX.Element {
+  return (
+    <>
+      <p class="vb-empty-text">{text}</p>
+      {hasBook && (
+        <button type="button" class="btn btn-secondary vb-empty-back" onClick={() => (panel.value = null)}>
+          Back to the book
+          <Icon name="chevron-right" class="btn-arrow" />
+        </button>
+      )}
+    </>
+  );
+}
+
 /** The scope as the row under the search shows it, with the rows listed: "16 words in this book", as in the locked mockup. */
 function scopeText(scope: 'book' | 'saved' | 'phrases', rows: number): string {
   const n = formatCount(rows);
@@ -1044,15 +1073,7 @@ function emptyMessage(inBook: boolean, scan: Scan | null, total: number, filter:
       </>
     );
   }
-  if (total === 0) {
-    return (
-      <>
-        No vocabulary saved yet.
-        <br />
-        Mark words while you read to save them here.
-      </>
-    );
-  }
+  if (total === 0) return <EmptyPlace text="No words yet. Hold a word while you read and choose how well you know it." hasBook={hasBook} />;
   if (filter === 0 && !inBook) {
     // Without a book there are no "Words in this book" to choose. Placeholder text, for the writer's review.
     return hasBook

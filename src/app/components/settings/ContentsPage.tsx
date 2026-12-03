@@ -5,6 +5,7 @@
  * names in a book, how many the search found).
  * Tapping a line turns to that page (and tab, inside Try on).
  */
+import { Icon } from '../Icon';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { getDictionarySetting } from '../../../dictionary/settings';
@@ -62,6 +63,7 @@ export function ContentsPage({ onGo }: { onGo(place: SettingsPlace): void }): JS
               <span class="contents-name">{name}</span>
               <span class="contents-leader" aria-hidden="true" />
               <span class="contents-value">{value}</span>
+              <Icon name="chevron-right" class="row-go" />
             </button>
           ))}
         </section>

@@ -157,7 +157,8 @@ function ReferenceBook({ book }: { book: Book }) {
       <div ref={host} />
       {index < book.sectionCount - 1 && (
         <button type="button" class="ref-chapter-btn" onClick={() => setIndex(index + 1)}>
-          Next {sectionNoun(book)} →
+          Next {sectionNoun(book)}
+          <Icon name="chevron-right" class="btn-arrow" />
         </button>
       )}
     </div>

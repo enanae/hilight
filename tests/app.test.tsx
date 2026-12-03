@@ -334,7 +334,7 @@ describe('App', () => {
     }
   });
 
-  it('still hides notice and error toasts after their time, and an old timer does not remove a newer toast', async () => {
+  it('hides a notice after its time, an old timer does not remove a newer toast, and an error stays until closed', async () => {
     vi.useFakeTimers();
     try {
       render(<App />);
@@ -346,7 +346,9 @@ describe('App', () => {
       act(() => void vi.advanceTimersByTime(4000));
       expect(screen.queryByText('Second', { selector: '.toast-area *' })).toBeNull();
       act(() => showError('Broken'));
-      act(() => void vi.advanceTimersByTime(5000));
+      act(() => void vi.advanceTimersByTime(60_000));
+      expect(screen.getByText('Broken', { selector: '.toast-area *' })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
       expect(screen.queryByText('Broken', { selector: '.toast-area *' })).toBeNull();
     } finally {
       vi.useRealTimers();

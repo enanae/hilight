@@ -162,7 +162,7 @@ export async function wholeSentenceLongAndOneWord(ctx) {
   await define(page, 'Marta');
   await page.key('s');
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: ¡Marta!', { message: 'the one-word sentence in the sheet' });
-  assert.ok(await page.evaluate(() => window.__e2e.button('Only “Marta” →', '.hl-popup') !== null), 'the word is offered on its own');
+  assert.ok(await page.evaluate(() => window.__e2e.button('Only “Marta”', '.hl-popup') !== null), 'the word is offered on its own');
 }
 
 /** Six levels: two rows of three at 375 px and on the desktop card (Q15, study 3B), every level whole. */

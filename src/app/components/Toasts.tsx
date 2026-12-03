@@ -190,6 +190,9 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
           <div key={toast} class="error-toast" role="alert">
             <Icon name="alert" class="toast-icon" />
             <span class="toast-message">{toast.message}</span>
+            <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => dismissToast(toast)}>
+              <Icon name="close" />
+            </button>
           </div>
         ) : toast.kind === 'notice' ? (
           <div key={toast} class="notice-toast">
@@ -221,6 +224,9 @@ function ToastSlip({ toast }: { toast: Toast }) {
       <div class="slip slip-toast error-toast" role="alert">
         <Icon name="alert" class="toast-icon" />
         <p class="slip-text toast-message">{toast.message}</p>
+        <button type="button" class="slip-close" aria-label="Dismiss" onClick={() => dismissToast(toast)}>
+          <Icon name="close" />
+        </button>
       </div>
     );
   }

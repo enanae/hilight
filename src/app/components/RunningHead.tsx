@@ -5,6 +5,7 @@
  * the shelf is the one door to other books. The book open now has an outline. A tap on the name again folds it away, and so do
  * a click outside, Escape and a tap on a word.
  */
+import { Icon } from './Icon';
 import { useEffect, useRef } from 'preact/hooks';
 import { formatCount } from '../format';
 import { closeBook, openShelfBook, reader } from '../actions';
@@ -58,7 +59,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
         <span id="book-title" class="running-head-name" lang={language.value} dir="auto">
           {title}
         </span>
-        <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+        <Icon name="chevron-down" class={open ? 'running-head-caret open' : 'running-head-caret'} />
       </button>
       <div id="shelf" class="shelf" role="group" aria-label="Your books" hidden={!open}>
         {open && (

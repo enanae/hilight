@@ -242,7 +242,7 @@ describe('a whole sentence in the phrase sheet', () => {
     const words = sentence(1, 'Antes. ¡Sí! Después.');
     await screen.findByText('[¡Sí!]');
     expect(screen.queryByRole('group', { name: 'Phrase level' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Only “Sí” →' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Only “Sí”' }));
     expect(definition.value?.word).toBe(words[1]!.dataset.word);
   });
 });

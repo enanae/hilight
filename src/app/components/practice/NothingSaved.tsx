@@ -6,6 +6,7 @@
  */
 import type { JSX } from 'preact';
 import { reader } from '../../actions';
+import { Icon } from '../Icon';
 import { languageName } from '../../state';
 import { openStarterBook, starterBook } from '../../starter-books';
 
@@ -30,8 +31,9 @@ export function NothingSaved({ lang, onClose }: Props): JSX.Element {
         </p>
       </div>
       <div class="practice-actions">
-        <button type="button" class="btn-primary practice-onward" onClick={next.act}>
+        <button type="button" class="btn-secondary practice-onward" onClick={next.act}>
           {next.label}
+          <Icon name="chevron-right" class="btn-arrow" />
         </button>
       </div>
     </>

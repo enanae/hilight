@@ -163,6 +163,17 @@ describe('VocabPanel with saved words', () => {
     await waitFor(() => expect(screen.getByText(/No words matching “xyz”/)).toBeTruthy());
   });
 
+  it('clears the search with its own ×, shown only while the field holds text', async () => {
+    await openPanel();
+    expect(screen.queryByRole('button', { name: 'Clear the search' })).toBeNull();
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'PER' } });
+    await waitFor(() => expect(listedWords()).toEqual(['perro']));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear the search' }));
+    await waitFor(() => expect(listedWords()).toEqual(['casa', 'perro']));
+    expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('');
+    expect(screen.queryByRole('button', { name: 'Clear the search' })).toBeNull();
+  });
+
   it('moves a word to its next level when its word is clicked with a mouse, as in the book', async () => {
     await openPanel();
     await waitFor(() => row('perro'));
@@ -267,7 +278,7 @@ describe('VocabPanel with saved words', () => {
     expect((screen.getByText('Forget this book’s words') as HTMLButtonElement).disabled).toBe(true);
     forgetAll();
     await waitFor(() => expect(vocabulary.saved('es')).toEqual([]));
-    await waitFor(() => expect(screen.getByText(/No vocabulary saved yet/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/No words yet/)).toBeTruthy());
     const toast = toasts.value.find((t) => t.kind === 'undo');
     expect(toast?.message).toBe('Set 2 words back to unknown');
     await toast?.undo?.();

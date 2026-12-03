@@ -12,7 +12,7 @@ import { peekDefinition } from '../../dictionary/definition-memory';
 import { limiter } from '../../dictionary/limit';
 import { lookupWord } from '../../dictionary/lookup';
 import { phraseId, phraseStore, phrasesVersion, setPhraseNote, type SavedPhrase } from '../../phrases/store';
-import { backToPhrase, moveShownPhraseEnd, phrase as phraseSignal, phraseEndStep, piecesOf, viewPhraseWord, type Phrase, type PhraseEnd, type PhraseLimit } from '../../phrases/selection';
+import { backToPhrase, closePopup, moveShownPhraseEnd, phrase as phraseSignal, phraseEndStep, piecesOf, viewPhraseWord, type Phrase, type PhraseEnd, type PhraseLimit } from '../../phrases/selection';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { normalizeWord } from '../../text/tokenizer';
 import { KNOWN, UNKNOWN, type DictionaryEntry, type LookupResult } from '../../types';
@@ -120,7 +120,7 @@ export function PhraseSheet({
   // While the ends are adjusted, Done takes the menu's place in the header, where it stays in view.
   const menu =
     canAdjust && adjusting ? (
-      <button type="button" class="popup-link phrase-ends-done" onClick={() => setAdjusting(false)}>
+      <button type="button" class="btn btn-small phrase-ends-done" onClick={() => setAdjusting(false)}>
         Done
       </button>
     ) : items.length > 0 ? (
@@ -347,8 +347,9 @@ function PhraseEnds({ words }: { words: HTMLElement[] }) {
 function JustTheWord({ word }: { word: HTMLElement }) {
   const printed = piecesOf([word]).map((piece) => piece.textContent ?? '').join('');
   return (
-    <button type="button" class="popup-link phrase-just-word" onClick={() => viewPhraseWord(word, defineWord)}>
-      Only “{printed}” →
+    <button type="button" class="btn btn-small phrase-just-word" onClick={() => viewPhraseWord(word, defineWord)}>
+      Only “{printed}”
+      <Icon name="chevron-right" class="btn-arrow" />
     </button>
   );
 }
@@ -359,8 +360,8 @@ export function PhraseBack() {
   const span = pressedWordSpan();
   if (!p?.viewing || !span || !p.words.includes(span)) return null;
   return (
-    <button type="button" class="popup-link phrase-back" onClick={backToPhrase}>
-      <Icon name="chevron-left" size={16} />
+    <button type="button" class="btn btn-small phrase-back" onClick={backToPhrase}>
+      <Icon name="chevron-left" class="btn-arrow btn-arrow-back" />
       Back to the phrase
     </button>
   );
@@ -405,7 +406,7 @@ function PhraseWords({ words, onResize }: { words: HTMLElement[]; onResize(): vo
         </ul>
       )}
       {hidden > 0 && (
-        <button type="button" class="popup-link" onClick={() => setAll(true)}>
+        <button type="button" class="btn btn-small phrase-words-more" onClick={() => setAll(true)}>
           {hidden} more {hidden === 1 ? 'word' : 'words'}
         </button>
       )}
@@ -497,5 +498,18 @@ function WordLine({ span, line }: { span: HTMLElement; line: Line | null }) {
         {lineMeaning(line)}
       </span>
     </button>
+  );
+}
+
+/** The bottom row of a phrase with no words to step through (a saved phrase): Close where the word panel has it. */
+export function PhraseClose() {
+  return (
+    <div class="hl-popup-moves panel-nav" role="group" aria-label="Close">
+      <span aria-hidden="true" />
+      <button type="button" class="panel-nav-close" onClick={closePopup}>
+        Close
+      </button>
+      <span aria-hidden="true" />
+    </div>
   );
 }
