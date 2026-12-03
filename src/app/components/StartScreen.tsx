@@ -9,7 +9,7 @@ import { shelf, shelfOfLanguages } from '../shelf';
 import { freeBooksUrl, openStarterBook, starterBook } from '../starter-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
-import { LANGUAGES, language, languageName, learningAsked, levels, markLearningAsked, modal, openVocabulary, vocabularyVersion } from '../state';
+import { LANGUAGES, language, languageName, learningAsked, levels, markLearningAsked, modal, openDataPage, openVocabulary, vocabularyVersion } from '../state';
 import { BookCover } from './BookCover';
 import { BringFromSafari, HomeScreenNote } from './HomeScreenMove';
 import { Icon } from './Icon';
@@ -46,7 +46,7 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
         {returning ? <Returning books={shelf.value} onBrowse={onBrowse} /> : <Welcome onBrowse={onBrowse} />}
         <footer class="start-footer">
           <Inspiration />
-          <Links />
+          <Links returning={returning} />
         </footer>
       </div>
     </div>
@@ -396,21 +396,27 @@ function Inspiration() {
   );
 }
 
-/** Saved words and practice need no book; what the app sends. */
-function Links() {
+/**
+ * Saved words and practice need no book; what the app sends. A returning reader has the Practice and Words tiles,
+ * so Vocabulary and Practice are not offered here a second time (story DD1); without books there are no tiles,
+ * and these are the way in.
+ */
+function Links({ returning }: { returning: boolean }) {
   return (
     <div class="start-links">
+      {!returning && (
+        <p class="upload-links">
+          <button type="button" class="upload-link" aria-controls="vocab-panel" onClick={() => openVocabulary('all')}>
+            Vocabulary
+          </button>
+          <span aria-hidden="true"> · </span>
+          <button type="button" class="upload-link" onClick={() => (modal.value = 'practice')}>
+            Practice
+          </button>
+        </p>
+      )}
       <p class="upload-links">
-        <button type="button" class="upload-link" aria-controls="vocab-panel" onClick={() => openVocabulary('all')}>
-          Vocabulary
-        </button>
-        <span aria-hidden="true"> · </span>
-        <button type="button" class="upload-link" onClick={() => (modal.value = 'practice')}>
-          Practice
-        </button>
-      </p>
-      <p class="upload-links">
-        <button type="button" class="upload-link" onClick={() => (modal.value = 'privacy')}>
+        <button type="button" class="upload-link" onClick={openDataPage}>
           Privacy & data
         </button>
       </p>

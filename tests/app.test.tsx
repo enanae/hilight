@@ -253,16 +253,18 @@ describe('App', () => {
     expect(dialog.querySelectorAll('.help-keyboard dt kbd').length).toBe(SHORTCUTS.length);
   });
 
-  it('says what the app sends, from the start screen, with a hello to GitHub discussions and a problem to GitHub issues', async () => {
+  it('says what the app sends, from the start screen, on the Data page, with a hello to GitHub discussions and a problem to GitHub issues', async () => {
     render(<App />);
     const hello = screen.getByRole('link', { name: 'Say hello' });
     expect(hello.getAttribute('href')).toBe('https://github.com/enanae/hilight/discussions/new?category=say-hello');
     const problem = screen.getByRole('link', { name: 'Report a problem' });
     expect(problem.getAttribute('href')).toMatch(/^https:\/\/github\.com\/enanae\/hilight\/issues\/new\?/);
+    // One description of what goes out: Settings at the Data page (story DD8).
     fireEvent.click(screen.getByRole('button', { name: 'Privacy & data' }));
-    const dialog = await findDialog('Privacy & data');
-    const terms = [...dialog.querySelectorAll('dt')].map((t) => t.textContent);
-    expect(terms).toEqual(['Words you look up', 'Your own dictionary', 'Phrases you translate', 'A visit count', 'The app itself']);
+    const dialog = await findDialog('Your data');
+    expect(dialog.textContent).toContain('Goes out');
+    expect(dialog.textContent).toContain("Wikimedia's privacy policy");
+    expect(dialog.textContent).toContain('GoatCounter');
   });
 
   it('shows the sample sentence in the book language on the book card without a book', async () => {

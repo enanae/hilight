@@ -51,14 +51,15 @@ const SURFACES = {
     open: (page) => page.openPlace('Contents'),
     isOpen: (s) => s.toc,
     opener: '#btn-desk',
-    closeButton: '#toc-panel [aria-label="Close contents"]',
+    // With a book open, the footline's Close closes the panel (story DD2).
+    closeButton: '#btn-desk',
     toggle: (page) => page.openPlace('Contents'),
   },
   vocabulary: {
     open: (page) => page.openPlace('Vocabulary'),
     isOpen: (s) => s.vocab,
     opener: '#btn-desk',
-    closeButton: '#vocab-panel [aria-label="Close vocabulary"]',
+    closeButton: '#btn-desk',
     toggle: (page) => page.openPlace('Vocabulary'),
   },
   more: {

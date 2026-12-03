@@ -86,6 +86,9 @@ describe('a new reader', () => {
     expect(screen.getByRole('button', { name: 'Privacy & data' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Say hello' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Report a problem' })).toBeTruthy();
+    // Without books there are no tiles, so the links are the way to saved words and practice.
+    expect(screen.getByRole('button', { name: 'Vocabulary' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Practice' })).toBeTruthy();
   });
 
   it('is told where the idea comes from', () => {
@@ -114,6 +117,14 @@ describe('a returning reader', () => {
     expect(openShelfBook).toHaveBeenCalledWith(shelf.value[0]);
     fireEvent.click(screen.getByRole('button', { name: /^Marianela/ }));
     expect(openShelfBook).toHaveBeenCalledWith(shelf.value[1]);
+  });
+
+  it('has one door each to Vocabulary and Practice: the tiles, with no second link line (DD1)', () => {
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getAllByRole('button', { name: /^Practice/ })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Vocabulary' })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Words in/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Privacy & data' })).toBeTruthy();
   });
 
   it('is still pointed to free books in their language', () => {

@@ -524,17 +524,23 @@ describe('practice: levels set the starting step (P8)', () => {
     expect(cells).toEqual(['not saved, not practised', 'Recognise', 'Remember', 'not practised', 'out of practice']);
   });
 
-  it('puts "In practice, starts at" on each of the reader\'s levels in Marks, stored when changed', async () => {
+  it('leaves where a level starts in practice off its card in Marks: it is chosen on the Study page (DD10)', async () => {
     levels.value = THREE_LEVELS;
     const { requestSettingsPlace } = await import('../src/app/settings-book');
     const { SettingsBook } = await import('../src/app/components/settings/SettingsBook');
     requestSettingsPlace({ page: 'try', tab: 'marks' });
     render(<SettingsBook />);
     await act(async () => void fireEvent.click(await screen.findByRole('button', { name: 'Change Seen' })));
-    expect(screen.getByText(/In practice, starts at/)).toBeTruthy();
-    const pills = () => screen.getAllByRole('button', { name: /in practice:/ }).map((b) => b.getAttribute('aria-label') ?? b.textContent);
-    expect(pills()).toEqual(['Seen in practice: Remember']);
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Seen in practice: Remember' })));
+    expect(screen.queryAllByRole('button', { name: /in practice:/ })).toEqual([]);
+  });
+
+  it('chooses where each of the reader\'s levels starts in practice on the Study page, stored when changed', async () => {
+    levels.value = THREE_LEVELS;
+    const { requestSettingsPlace } = await import('../src/app/settings-book');
+    const { SettingsBook } = await import('../src/app/components/settings/SettingsBook');
+    requestSettingsPlace({ page: 'study' });
+    render(<SettingsBook />);
+    await act(async () => void fireEvent.click(await screen.findByRole('button', { name: 'Seen in practice: Remember' })));
     await act(() => void fireEvent.click(screen.getByRole('menuitemradio', { name: /Not practised/ })));
     expect(chosenStartSteps.value).toEqual({ '3': 'off' });
     expect(localStorage.getItem('hilight-practice-start-steps')).toBe('{"3":"off"}');

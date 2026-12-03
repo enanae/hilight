@@ -4,7 +4,7 @@ import { reader } from '../actions';
 import { LANGUAGES } from '../state';
 import { analyserFor } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
-import { levels, modal } from '../state';
+import { levels, modal, openDataPage } from '../state';
 import { ContactButtons } from './ContactButtons';
 import { levelWord, listOf } from './LevelMark';
 import { Modal } from './Modal';
@@ -122,7 +122,7 @@ export function HelpModal() {
         <p>
           Your books and words stay on this device. Words you look up go to Wiktionary, and HiLight counts that someone opened it today,
           nothing more.{' '}
-          <button type="button" class="btn btn-secondary help-inline-btn" onClick={() => (modal.value = 'privacy')}>
+          <button type="button" class="btn btn-secondary help-inline-btn" onClick={openDataPage}>
             Privacy & data
           </button>
         </p>
