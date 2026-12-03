@@ -30,7 +30,7 @@ import { lastEncounter, recordEncounter } from './encounters';
 import { exampleAround, sentenceAround } from './sentence';
 import { say } from './announce';
 import { formatCount } from './format';
-import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './opening';
+import { forgetLastTitle, lastTitle, opening, openingStep, rememberLastTitle, type OpeningFrom } from './opening';
 import { closeLightSurfaces } from './light-surfaces';
 import { clickChangesLevel, closeRing, hoverRing, showRing } from './level-ring';
 import { levelSetBy, movedBy, setLevelBy } from './level-source';
@@ -326,7 +326,7 @@ export function openBookFiles(files: ArrayLike<File>): void {
  * book's language as the app knows it (a starter book's), taken over the
  * book's own label unless the reader chose another for this book before.
  */
-export async function openBookFile(file: File, language?: string): Promise<void> {
+export async function openBookFile(file: File, language?: string, from: OpeningFrom = 'files'): Promise<void> {
   const mine = ++fileOpens;
   // A file chosen while this one was still being read wins: this one is left, and the opening shown is the other's.
   const overtaken = () => fileOpens !== mine;
@@ -334,7 +334,9 @@ export async function openBookFile(file: File, language?: string): Promise<void>
     showError('That file is not an epub book. Please choose a file ending in .epub.');
     return;
   }
-  opening.value = { title: null, step: 'unpack', first: reader.book.value === null };
+  // A starter book's title is known before its file is read: it stays.
+  const known = from === 'starter' ? (opening.peek()?.title ?? null) : null;
+  opening.value = { title: known, step: 'unpack', first: reader.book.value === null || (opening.peek()?.first ?? false), file: { name: file.name.replace(/\.epub$/i, ''), from, size: file.size } };
   const book = await readEpub(file);
   if (overtaken()) return;
   if (!book) {
@@ -349,7 +351,7 @@ export async function openBookFile(file: File, language?: string): Promise<void>
     showError(NO_TEXT);
     return;
   }
-  opening.value = { title: book.title, step: 'read', first: opening.value?.first ?? true };
+  openingStep('start', { title: book.title });
   // The book open now is left where the reader is.
   saveReadingPosition();
   let at: ReadingPosition | undefined;
@@ -366,6 +368,7 @@ export async function openBookFile(file: File, language?: string): Promise<void>
     if (overtaken()) return;
     at = remembered && remembered.sectionIndex < book.sectionCount ? remembered : start ? { ...start, scrollFraction: 0 } : undefined;
     keptOnShelf = awaitKeeping();
+    openingStep('mark');
     await showBook(book, at);
   } catch (error) {
     keptOnShelf(false);
@@ -432,7 +435,7 @@ export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Prom
     refreshShelf();
     return;
   }
-  await openBookFile(new File([file], entry.name, { type: file.type }));
+  await openBookFile(new File([file], entry.name, { type: file.type }), undefined, 'device');
 }
 
 /** Take a book off the shelf; its words and its place are kept. */
@@ -505,6 +508,8 @@ export const RESTORE_FAILED = 'Could not reopen your last book. Open the file ag
  * or the record is damaged) is forgotten, and the upload screen stays.
  */
 export async function restoreLastBook(): Promise<void> {
+  // A file chosen before the restore began (on a slow phone, while the words were still loading) wins outright.
+  if (fileOpens > 0) return;
   const opens = fileOpens;
   const title = lastTitle();
   // Forgotten only while it is the title seen at the start: another tab may have kept a newer one meanwhile.
@@ -520,7 +525,7 @@ export async function restoreLastBook(): Promise<void> {
     forget();
     return;
   }
-  opening.value = { title: opening.value?.title ?? null, step: 'unpack', first: true };
+  openingStep('unpack', { first: true, file: { name: (saved.name ?? opening.peek()?.title ?? '').replace(/\.epub$/i, ''), from: 'device', size: saved.file.size } });
   const book = await readEpub(saved.file, RESTORE_FAILED);
   if (!book) {
     opening.value = null;
@@ -528,7 +533,8 @@ export async function restoreLastBook(): Promise<void> {
     (saved.id === undefined ? clearBook() : removeShelfBook(saved.id)).then(refreshShelf, () => {});
     return;
   }
-  opening.value = { title: book.title, step: 'read', first: opening.value?.first ?? true };
+  // Its place is kept: no start to find.
+  openingStep('mark', { title: book.title });
   // Stored already: a reload opens it again.
   reloadForAnalyser.shownBookKept = () => Promise.resolve(true);
   try {

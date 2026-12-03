@@ -2080,11 +2080,71 @@ kbd,
 
 .hl-opening-title {
   max-width: 34em;
-  font-size: var(--text-lg);
+  margin: 0;
+  font-family: var(--font-book);
+  font-size: var(--text-2xl);
   font-weight: 600;
+  line-height: 1.25;
   color: var(--text);
   text-align: center;
   text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* While a book opens with none on screen (story O1): where it came from, a bar, and the three steps. */
+.hl-opening-from {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.hl-opening-bar {
+  width: 200px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+.hl-opening-bar > b {
+  display: block;
+  height: 100%;
+  background: var(--text);
+  transition: width var(--dur-fast);
+}
+.hl-opening-steps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.hl-opening-steps li::before {
+  content: '';
+  display: inline-block;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border: 2px solid var(--border-control);
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+.hl-opening-steps .done {
+  color: var(--text);
+}
+.hl-opening-steps .done::before {
+  border-color: var(--known);
+  background: var(--known);
+}
+.hl-opening-steps .now {
+  color: var(--text);
+  font-weight: 600;
+}
+.hl-opening-steps .now::before {
+  border-color: var(--text);
+  background: radial-gradient(var(--text) 35%, transparent 40%);
 }
 
 .hl-loading-step {

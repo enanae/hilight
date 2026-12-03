@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
-import { opening, type OpeningStep } from '../opening';
+import { OPENING_STEP_ORDER, opening, type Opening, type OpeningFrom, type OpeningStep } from '../opening';
 import { makeRoomForColumn } from '../page-room';
 import { fontSize, justify, language, LINE_SPACINGS, lineSpacing, modal, panel, referenceOpen, referenceSplit } from '../state';
 import { Footline } from './Footline';
@@ -10,11 +10,28 @@ import { ReferencePane } from './ReferencePane';
 import { WhatChanged } from './WhatChanged';
 import { TextSheet } from './TextSheet';
 
-/** Placeholder text, for the writer's review: what the reader waits for while a book opens. */
+/** The steps of opening a book, as the page names them (story O1). */
 export const OPENING_STEPS: Record<OpeningStep, string> = {
-  unpack: 'Opening the book…',
-  read: 'Loading chapter…',
+  unpack: 'Unpacked',
+  start: 'Finding where the story starts',
+  mark: 'Marking the words you know',
 };
+/** Over a book already on screen, the step in a word or two beside the spinner. */
+const OPENING_STEP_SHORT: Record<OpeningStep, string> = {
+  unpack: 'Opening the book…',
+  start: 'Finding where the story starts…',
+  mark: 'Marking the words you know…',
+};
+/** How far the bar is along at each step. */
+const OPENING_PROGRESS: Record<OpeningStep, number> = { unpack: 0.15, start: 0.45, mark: 0.75 };
+const FROM: Record<OpeningFrom, string> = { files: 'from Files', device: 'kept on this device', starter: 'from the starter books' };
+
+/** "1.4 MB", "640 KB": a file's size as the page says it. */
+export function fileSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
 /** Placeholder text, for the writer's review: beside the line that fills while a long chapter's words are marked. */
 export const MARKING_WORDS = 'Marking words…';
 
@@ -89,9 +106,14 @@ function Waiting() {
     <>
       {/* For the browser tests: the reader is loading or marking (e2e/lib/page.mjs, busy). */}
       <div class={`hl-loading-overlay${loading ? ' visible' : ''}${first ? ' first' : ''}`} aria-live="polite" data-hl-busy={loading || marking ? '' : undefined}>
-        {first && open.title && <p class="hl-opening-title">{open.title}</p>}
-        <div class="hl-loading-spinner" aria-hidden="true" />
-        {open && <p class="hl-loading-step">{OPENING_STEPS[open.step]}</p>}
+        {first ? (
+          <OpeningPage open={open} />
+        ) : (
+          <>
+            <div class="hl-loading-spinner" aria-hidden="true" />
+            {open && <p class="hl-loading-step">{OPENING_STEP_SHORT[open.step]}</p>}
+          </>
+        )}
       </div>
       {marking && (
         <div class="hl-marking" role="progressbar" aria-label={MARKING_WORDS} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((reader.markProgress?.value ?? 0) * 100)}>
@@ -99,6 +121,33 @@ function Waiting() {
           <span class="hl-marking-label">{MARKING_WORDS}</span>
         </div>
       )}
+    </>
+  );
+}
+
+/**
+ * In the page's place while a book opens with none on screen (story O1): the book's title (the file's name until the
+ * title is read), where it came from and its size, a bar, and the three steps with the current one in bold.
+ */
+function OpeningPage({ open }: { open: Opening }) {
+  const at = OPENING_STEP_ORDER.indexOf(open.step);
+  const name = open.title ?? open.file?.name ?? null;
+  const { file } = open;
+  const from = file ? [FROM[file.from], file.size > 0 ? fileSize(file.size) : null].filter(Boolean).join(' · ') : null;
+  return (
+    <>
+      {name && <p class="hl-opening-title">{name}</p>}
+      {from && <p class="hl-opening-from">{from}</p>}
+      <div class="hl-opening-bar" aria-hidden="true">
+        <b style={{ width: `${OPENING_PROGRESS[open.step] * 100}%` }} />
+      </div>
+      <ol class="hl-opening-steps">
+        {OPENING_STEP_ORDER.map((step, i) => (
+          <li key={step} class={i < at ? 'done' : i === at ? 'now' : undefined} aria-current={i === at ? 'step' : undefined}>
+            {step === 'unpack' && i === at ? 'Unpacking' : OPENING_STEPS[step]}
+          </li>
+        ))}
+      </ol>
     </>
   );
 }
