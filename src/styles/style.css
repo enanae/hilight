@@ -1674,7 +1674,10 @@ kbd,
 }
 .help-map-unknown {
   color: var(--text);
-  text-decoration: underline 1.5px var(--hl-unknown-line, var(--unknown));
+  /* Longhands: Safari drops a text-decoration shorthand that holds a thickness, and the line with it. */
+  text-decoration-line: underline;
+  text-decoration-color: var(--hl-unknown-line, var(--unknown));
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
 }
 .help-map-learning {
