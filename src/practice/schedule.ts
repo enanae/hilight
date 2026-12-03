@@ -34,7 +34,10 @@ export interface PracticeRecord {
   passes?: number;
 }
 
-/** How many sessions in a row a word passes Say it in before the end screen offers Known: one right answer is not yet remembering (Ane, 3 Dec). */
+/**
+ * How many on-time passes of Say it in a row a word needs before the end screen offers Known: a recall after a real
+ * gap shows memory, not a lucky guess (Ane, 3 Dec, as in Anki).
+ */
 export const PASSES_FOR_KNOWN = 3;
 
 /** Whether a stored value is a record. */
@@ -60,16 +63,24 @@ export function answer(record: PracticeRecord | undefined, correct: boolean, now
   return { box, due: now + INTERVAL_DAYS[box - 1]! * DAY_MS };
 }
 
+/** Whether a right answer comes before the word's gap has run out: it practised the word, but proves no memory yet. */
+export function isEarly(record: PracticeRecord | undefined, now: number): boolean {
+  return record !== undefined && !record.missed && record.due > now;
+}
+
 /**
  * The record after an answer, with the step the answer moved the word to and the level the word is at now.
- * `passed`: a right answer at Say it, counted among the passes in a row; any other answer ends the run.
+ * `passed`: a right answer at Say it. As in Anki, a right answer before the word is due (a warm-up, say) moves its
+ * step but neither its box nor its due time, and an early pass doesn't count toward Known; an on-time pass adds to
+ * the passes in a row, and any miss ends the run.
  */
 export function answerAtStep(record: PracticeRecord | undefined, correct: boolean, now: number, next: Step, level: number, passed = false): PracticeRecord {
+  if (correct && isEarly(record, now)) return { ...record!, step: next, level };
   const after: PracticeRecord = { ...answer(record, correct, now), step: next, level };
   return passed ? { ...after, passes: (record?.passes ?? 0) + 1 } : after;
 }
 
-/** Whether the word has passed Say it in enough sessions in a row for the end screen to offer Known. */
+/** Whether the word has passed Say it on time, over growing gaps, often enough for the end screen to offer Known. */
 export function readyForKnown(record: PracticeRecord | undefined): boolean {
   return (record?.passes ?? 0) >= PASSES_FOR_KNOWN;
 }
