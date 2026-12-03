@@ -11,7 +11,7 @@ import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName
 import { formatCount } from '../../format';
 import { canSuggestNames, suggestsNames } from '../../names';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
-import { LANGUAGES, defaultBookLanguage, language, verticalText } from '../../state';
+import { LANGUAGES, chineseVariant, defaultBookLanguage, language, verticalText } from '../../state';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
 import { InkPill } from './InkPill';
@@ -21,6 +21,10 @@ const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label
 const LAYOUT_OPTIONS = [
   { value: 'off', label: 'across the page' },
   { value: 'book', label: 'top to bottom, when made for it' },
+] as const;
+const CHINESE_OPTIONS = [
+  { value: 'tw', label: 'as in Taiwan' },
+  { value: 'cn', label: 'as on the mainland' },
 ] as const;
 
 export function FixPage(): JSX.Element {
@@ -80,6 +84,19 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
           onChange={(v) => (verticalText.value = v)}
         />
         .
+        {language.value === 'zh' && (
+          <>
+            {' '}Write Chinese words{' '}
+            <InkPill
+              name="Chinese as written in"
+              question="Which characters should Chinese words use?"
+              options={CHINESE_OPTIONS}
+              value={chineseVariant.value}
+              onChange={(v) => (chineseVariant.value = v)}
+            />
+            .
+          </>
+        )}
       </p>
     </div>
   );
