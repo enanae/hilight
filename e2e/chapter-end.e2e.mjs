@@ -211,3 +211,27 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
   await page.close();
 }
+
+/**
+ * The end of the Spanish starter book, opened from Contents at its notes (the live walk, 3 Dec): the empty listing
+ * left in the notes is not drawn as an empty box, and "Words you knew" draws its point on a whole track.
+ */
+export async function desktopBookEndHasATrackAndNoEmptyBox(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(`${process.cwd()}/public/starters/es.epub`);
+  await page.openPlace('Contents');
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents' });
+  await page.evaluate(() => [...document.querySelectorAll('#toc-panel button')].find((b) => /NOTAS/.test(b.textContent))?.click());
+  await page.waitFor(() => !window.__e2e.busy() && /NOTAS/.test(window.__e2e.root().textContent) && window.__e2e.root().querySelector('.hl-book-end .hl-dumbbell'), { message: 'the notes and the end of the book' });
+  await scrollToEnd(page);
+  const shown = await page.evaluate(() => {
+    const root = window.__e2e.root();
+    const boxes = [...root.querySelectorAll('pre')].filter((p) => p.textContent.trim() === '' && p.getBoundingClientRect().height > 0).length;
+    const dumbbell = root.querySelector('.hl-dumbbell');
+    const track = getComputedStyle(dumbbell, '::before');
+    return { boxes, track: track.content !== 'none' && parseFloat(track.width) >= dumbbell.getBoundingClientRect().width - 1 };
+  });
+  assert.deepEqual(shown, { boxes: 0, track: true });
+}
