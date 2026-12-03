@@ -1231,6 +1231,9 @@
 }
 
 /* The paragraphs of a fold-out (More about what goes out) are apart, as paragraphs. */
+.data-sources a {
+  color: var(--accent);
+}
 .data-sources > p + p {
   margin-top: var(--space-3);
 }
