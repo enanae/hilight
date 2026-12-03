@@ -914,6 +914,12 @@ input[type='range'] {
   color: var(--text-muted);
 }
 
+/* The word card takes focus itself (opened from the keyboard, or when the control that had focus is replaced as the
+   card moves on); the card is a place to Tab from, not a control, so it wears no ring (Ane, 3 Dec). Its controls do. */
+.hl-popup:focus-visible {
+  outline: none;
+}
+
 /* The close button focused on opening, when the dialog was not opened from the keyboard (Modal.tsx). */
 .modal-header [data-quiet-focus]:focus-visible {
   outline: none;
@@ -1695,7 +1701,10 @@ kbd,
 }
 .help-map-unknown {
   color: var(--text);
-  text-decoration: underline 1.5px var(--hl-unknown-line, var(--unknown));
+  /* Longhands: Safari drops a text-decoration shorthand that holds a thickness, and the line with it. */
+  text-decoration-line: underline;
+  text-decoration-color: var(--hl-unknown-line, var(--unknown));
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
 }
 .help-map-learning {

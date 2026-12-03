@@ -202,7 +202,10 @@
   #hilight-book .hl-word[data-name]:not([data-grammar]),
   #hilight-book .hl-word:is(:lang(zh), :lang(ja))[data-name]:not([data-grammar]),
   :host([data-writing='vertical-rl']) #hilight-book .hl-word[data-name]:not([data-grammar]) {
-    text-decoration: underline dotted CanvasText 1px;
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: CanvasText;
+    text-decoration-thickness: 1px;
   }
   /* "Mark unknown words" off still hides the line (the vertical rule above is as specific). */
   :host([data-unknown='hide']) #hilight-book .hl-word[data-level='0']:not([data-name]) {
@@ -355,9 +358,9 @@
   }
 }
 
-/* The handles at the ends of the word or the phrase in focus (src/phrases/end-handles.ts): a bar on the
-   outline's line, as tall as the line, with a 12 px dot above it at the start and below it at the end, as a
-   phone draws them around selected text. The overlay takes no room and scrolls with the text, as the
+/* The handles at the ends of the word or the phrase in focus (src/phrases/end-handles.ts): a 12 px dot above the
+   outline's start and below its end. The handle element is as tall as the line and draws nothing itself, so that
+   the outline keeps its rounded ends (Ane, 3 Dec: no straight bars across them). The overlay takes no room and scrolls with the text, as the
    outline's. Nothing in it takes a press: end-handles.ts decides which presses are the handles'. */
 .hl-end-handles {
   position: absolute;
@@ -372,15 +375,6 @@
 .hl-end-handle {
   position: absolute;
   width: 0;
-}
-.hl-end-handle::before {
-  content: '';
-  position: absolute;
-  left: -1px;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--text);
 }
 /* The dot is drawn by a pseudo-element: the book's rules take every background off its elements (book-theme.css). */
 .hl-end-handle-knob {
@@ -404,7 +398,6 @@
   top: calc(100% - 1px);
 }
 @media (forced-colors: active) {
-  .hl-end-handle::before,
   .hl-end-handle-knob::after {
     forced-color-adjust: none;
     background: CanvasText;

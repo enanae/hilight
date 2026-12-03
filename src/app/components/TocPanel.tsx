@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { useFocusReturn } from '../focus';
-import { contentsStaysOpen, goBack, jumpTo, keptPlace, placeName } from '../back-to-place';
+import { chosenEntry, contentsStaysOpen, goBack, jumpTo, keptPlace, placeName } from '../back-to-place';
 import { entryFacts, type EntryFacts } from '../contents';
 import { language, panel } from '../state';
 import type { Book, BookLocation, TocItem } from '../../types';
@@ -22,9 +22,8 @@ export function TocPanel() {
   const open = panel.value === 'toc';
   const book = reader.book.value;
   const toc = book?.toc ?? [];
-  // The entry last chosen here: several entries can share a section, and this tells them apart. State, not a ref: beside
-  // the page Contents stays open after a jump (W4), and a jump within the section must show the new entry.
-  const [chosen, setChosen] = useState<{ toc: TocItem[]; path: number[] } | null>(null);
+  // The entry last chosen here, or gone back to: several entries can share a section, and this tells them apart.
+  const chosen = chosenEntry.value;
   const section = reader.sectionIndex.value;
   const foundPath = pathTo(toc, section, chosen?.toc === toc ? chosen.path : null);
   // A section no entry points into belongs to the entry before it, unless that entry's section has no text (a cover):
@@ -76,6 +75,7 @@ export function TocPanel() {
   // How far into its entry the reader is, when the entry's length is known (not for entries that share a file).
   const currentFacts = currentKey ? facts.get(currentKey) : undefined;
   const here = {
+    path: currentPath,
     label: currentPath ? (entryAt(toc, currentPath)?.label.trim() ?? null) : null,
     done: currentFacts && currentFacts.pages !== null ? currentFacts.done : null,
   };
@@ -133,7 +133,7 @@ export function TocPanel() {
           expanded={expanded}
           toggle={toggle}
           choose={(key, location, label) => {
-            setChosen({ toc, path: key.split('/').map(Number) });
+            chosenEntry.value = { toc, path: key.split('/').map(Number) };
             if (!contentsStaysOpen()) panel.value = null;
             void jumpTo(location, label, here);
           }}
