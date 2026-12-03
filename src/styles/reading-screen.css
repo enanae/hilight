@@ -442,6 +442,14 @@
   overflow-wrap: anywhere;
 }
 
+/* A second line under a slip's message: "You were 62% into II." (D2). */
+.slip-detail {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
 /* The tip's looping drawing, in a small round frame. */
 .slip-demo {
   display: grid;

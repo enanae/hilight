@@ -161,16 +161,17 @@ export async function phonePopupIsNamedByItsWordWhichIsReadBeforeTheClose(ctx) {
   await page.close();
 }
 
-export async function phoneContentsSliderHasANameAndSaysItsChapter(ctx) {
+export async function phoneContentsEntriesSayWhereTheReaderIs(ctx) {
   const page = await withBook(ctx);
   await page.openPlace('Contents');
-  await page.waitFor(() => document.querySelector('#toc-panel.open input[type=range]'), { message: 'Contents' });
-  const slider = await page.evaluate(() => {
-    const input = document.querySelector('#toc-panel input[type=range]');
-    return { name: document.getElementById(input.getAttribute('aria-labelledby'))?.textContent, value: input.getAttribute('aria-valuetext') };
+  await page.waitFor(() => document.querySelector('#toc-panel.open [aria-current="true"]'), { message: 'Contents' });
+  // The note under the current entry describes it, so a screen reader hears where the reader is after its name.
+  const note = await page.evaluate(() => {
+    const link = document.querySelector('#toc-panel [aria-current="true"]');
+    return document.getElementById(link.getAttribute('aria-describedby'))?.textContent;
   });
-  assert.equal(slider.name, 'Jump to part');
-  assert.match(slider.value, /^.+, part \d+ of \d+$/, `names the chapter (${slider.value})`);
+  assert.match(note ?? '', /^You are here/, `the current entry says so (${note})`);
+  assert.equal(await page.evaluate(() => document.querySelector('#toc-panel input[type=range]')), null, 'no slider (D2)');
   await page.close();
 }
 

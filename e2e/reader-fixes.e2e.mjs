@@ -270,8 +270,10 @@ export async function menusAndPanelsFromTheKeyboard(ctx) {
   }
   await page.key('v');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  // The ⋯ button is the panel's first control (Practice lives on the desk, story DD5).
-  await page.waitFor(() => document.activeElement?.getAttribute('aria-label') === 'More', { message: 'focus on the ⋯ button, the panel\'s first control' });
+  // The panel's title takes focus (so the list's keys work at once); Tab goes on to the ⋯ button, its first control.
+  await page.waitFor(() => document.activeElement?.id === 'vocab-panel-title', { message: 'focus on the panel\'s title' });
+  await page.key('Tab');
+  await page.waitFor(() => document.activeElement?.getAttribute('aria-label') === 'More', { message: 'Tab reaches the ⋯ button, the panel\'s first control' });
   await page.waitFor(() => [...document.querySelectorAll('#vocab-menu [role="menuitem"]')].every((b) => !b.disabled), { message: 'both Forget buttons usable' });
   await page.key('Enter');
   await page.waitFor(() => document.activeElement?.textContent?.trim() === 'Forget in book', { message: 'focus on the first item' });
@@ -330,8 +332,10 @@ export async function menusAndPanelsFromTheKeyboard(ctx) {
   await page.key('Escape');
   await page.key('t');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents' });
-  for (let i = 0; i < 6 && (await focused()) !== 'El puente'; i++) await page.key('Tab');
-  assert.equal(await focused(), 'El puente', 'Tab reaches an entry');
+  // An entry's name, without the note under it.
+  const entry = () => page.evaluate(() => document.activeElement?.querySelector('.toc-name')?.textContent ?? null);
+  for (let i = 0; i < 6 && (await entry()) !== 'El puente'; i++) await page.key('Tab');
+  assert.equal(await entry(), 'El puente', 'Tab reaches an entry');
   await page.key('Enter');
   await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'El puente shown' });
   const afterContents = await active(page);
@@ -711,15 +715,12 @@ export async function contentsMarksTheEntryAfterACover(ctx) {
       await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents' });
       await sleep(400);
       const result = await page.evaluate(() => ({
-        file: document.querySelector('.toc-slider output')?.textContent,
-        current: [...document.querySelectorAll('#toc-panel [aria-current="true"]')].map((e) => e.textContent.trim()),
+        current: [...document.querySelectorAll('#toc-panel [aria-current="true"] .toc-name')].map((e) => e.textContent.trim()),
       }));
       return result;
     };
     const first = await current();
     // The reader opens on the first file with words (the blurb) or on the cover; either way the cover's entry is only current on the cover.
-    // Parts count the files with text, so the cover is not part 1 of its own and the blurb after it is part 1.
-    assert.match(first.file, /^Part 1 of \d$/, 'the first part with text is part 1');
     if (first.current.includes('Cubierta')) assert.deepEqual(first.current, ['Cubierta']);
     else {
       assert.deepEqual(first.current, blurbEntry ? ['Sinopsis'] : [], `the blurb (${blurbEntry ? 'its own entry' : 'no entry'}): ${JSON.stringify(first)}`);
