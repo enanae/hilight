@@ -23,8 +23,7 @@ export const knownDefects = {};
 export async function reloadRestoresBookPlaceAndWords(ctx) {
   const page = await openSpanish(ctx);
   // Into the second file, then two screens down.
-  await page.openPlace('Contents');
-  await page.clickButton('El puente', { within: '#toc-panel' });
+  await page.goToChapter('El puente', { message: 'chapter 2' });
   await page.waitFor(() => window.__e2e.root().querySelector('#cap2') && !window.__e2e.busy(), { message: 'chapter 2 shown' });
   for (let i = 0; i < 2; i++) {
     const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);

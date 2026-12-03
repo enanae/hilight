@@ -404,7 +404,7 @@ export class Page {
    * beside the page after a jump (story W4), so it is closed here; on a phone it closes by itself.
    */
   async goToChapter(name, { message = name } = {}) {
-    await this.openPlace('Contents');
+    if (!(await this.evaluate(() => document.querySelector('#toc-panel.open') !== null))) await this.openPlace('Contents');
     await this.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
     await this.clickButton(name, { within: '#toc-panel' });
     await this.waitFor(

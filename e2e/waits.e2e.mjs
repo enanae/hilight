@@ -495,8 +495,8 @@ async function chapterWaits(ctx, size, throttled, { large }) {
     sane('contents', record(ctx, size, '4a chapter change via Contents (small chapter)', viaContents));
 
     // Back to the start, then the Next chapter button above the text.
-    await page.openPlace('Contents');
-    await page.clickButton('La casa del río', { within: '#toc-panel' });
+    // On a computer Contents is still open beside the page from the jump above (W4).
+    await page.goToChapter('La casa del río', { message: 'chapter 1' });
     await page.waitFor(() => !!window.__e2e.root()?.querySelector('#cap1') && !window.__e2e.busy(), { timeout: 30_000, message: 'back in chapter 1' });
     await sleep(500);
     const next = await page.waitFor(
