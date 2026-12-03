@@ -129,6 +129,15 @@
   font-weight: 400;
 }
 
+/* Back: a square button at the start of every row of answers, in the same place on every card. */
+.practice-actions > .practice-back {
+  flex: none;
+  width: var(--target-min);
+  min-width: var(--target-min);
+  padding: 0;
+  margin-inline-end: auto;
+}
+
 /* The answer buttons share the width. */
 .practice-actions > .practice-reveal,
 .practice-actions > .practice-missed,

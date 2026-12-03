@@ -57,6 +57,12 @@ export function saveRecord(language: string, word: string, record: PracticeRecor
   for (const listener of [...savedListeners]) listener();
 }
 
+/** Put back a record as it was before an answer that was taken back: `record` undefined drops it. */
+export function restoreRecord(language: string, word: string, record: PracticeRecord | undefined, key = PRACTICE_KEY): void {
+  const { [word]: _, ...others } = records(language, key);
+  write(stored(key), language, record ? { ...others, [word]: record } : others, key);
+}
+
 /** Drop the records of words that are not in `saved` (forgotten or removed since). */
 export function prune(language: string, saved: ReadonlySet<string>, key = PRACTICE_KEY): void {
   const current = records(language, key);

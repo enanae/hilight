@@ -19,6 +19,7 @@ import { formatCount } from '../../format';
 import { levels } from '../../state';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
+import { BackButton } from './BackButton';
 import { ReadinessBar } from './ReadinessBar';
 
 export interface EndRow {
@@ -154,6 +155,7 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
         <button ref={done} type="button" class="btn-primary" aria-describedby="practice-summary" onClick={onDone}>
           {doneLabel}
         </button>
+        <BackButton />
       </div>
     </>
   );
