@@ -32,7 +32,7 @@ describe('What changed (story Q12)', () => {
   it('shows a reader who read before one card with the three changes and one button', async () => {
     const { WhatChanged } = await loaded({ [POSITIONS]: '[]' });
     render(<WhatChanged />);
-    const card = screen.getByRole('dialog', { name: 'The reading screen is quieter now' });
+    const card = screen.getByRole('dialog', { name: 'Where things moved' });
     expect(card.querySelectorAll('.what-changed-row')).toHaveLength(3);
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Back to the book']);
   });

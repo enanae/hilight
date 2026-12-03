@@ -40,7 +40,7 @@ export function WhatChanged() {
   return (
     <section class="what-changed" role="dialog" aria-modal="false" aria-labelledby="what-changed-title">
       <h2 id="what-changed-title" class="what-changed-title">
-        The reading screen is quieter now
+        Where things moved
       </h2>
       {CHANGES.map((change) => (
         <div key={change.picture} class="what-changed-row">
