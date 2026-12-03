@@ -28,7 +28,7 @@ export const STARTER_BOOKS: readonly StarterBook[] = [
   { language: 'it', title: 'Lezioni e racconti per i bambini', author: 'Ida Baccini', file: 'it.epub' },
   { language: 'pt', title: 'Contos para a infância', author: 'Guerra Junqueiro (ed.)', file: 'pt.epub' },
   { language: 'ja', title: '羅生門', author: '芥川龍之介', file: 'ja.epub' },
-  { language: 'zh', title: '吶喊', author: '魯迅', file: 'zh.epub' },
+  { language: 'zh', title: '非洲故事集', author: 'African Storybook', file: 'zh.epub' },
   { language: 'nl', title: 'Dubbele Twee', author: 'Jacob van der Klei', file: 'nl.epub' },
   { language: 'sv', title: 'Helena Nybloms sagor', author: 'Helena Nyblom', file: 'sv.epub' },
   { language: 'nb', title: 'Fortellinger fra Global Storybooks', author: 'African Storybook', file: 'nb.epub' },
