@@ -243,12 +243,11 @@
   text-align: center !important;
 }
 
-/* A drawing in black on white (section-view.ts): no backing, and laid onto the page in its colours, so
-   that it is not a white box on a dark or sepia page. */
+/* A drawing in black on white, shown as its ink alone (section-view.ts): no backing, so the page shows where its
+   paper was; in dark the ink is turned light. */
 #hilight-book.book-content img[data-hl-line-art] {
   background: transparent !important;
   filter: var(--line-art-filter, none);
-  mix-blend-mode: var(--line-art-blend, normal);
 }
 /* A block holding only a picture (section-view.ts): centred. */
 #hilight-book[data-hl-probed] [data-hl-figure][data-hl-figure] {
