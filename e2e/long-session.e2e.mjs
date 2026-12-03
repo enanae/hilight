@@ -87,7 +87,7 @@ async function openDefinitions(page, count) {
 
 async function practise(page) {
   await page.key('l');
-  await page.waitFor(() => document.querySelector('.modal.practice-content[open] .practice-sources'), { message: 'the practice start' });
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the practice start' });
   await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a practice session' });
@@ -99,7 +99,7 @@ async function practise(page) {
   }
   await page.waitFor(() => document.querySelector('.practice-end-title'), { timeout: 10_000, message: 'the end of the session' });
   await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('.modal.practice-content[open]'), { message: 'practice closed' });
+  await page.waitFor(() => !document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'practice closed' });
 }
 
 /** A few words marked Learning, so that practice has cards. */

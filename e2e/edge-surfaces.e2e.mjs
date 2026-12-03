@@ -109,6 +109,8 @@ export async function everySurfaceClosesByEachRouteAndTabStartsTheWords(ctx) {
       if (name === 'contents' && route === 'outside') continue;
       // A side panel has no outside to click (see sidePanelsDoNotCloseOnAClickOutside).
       if (name === 'vocabulary' && route === 'outside') continue;
+      // On a computer Help is a page the window's size (CS12): there is no outside to click.
+      if (name === 'help' && route === 'outside') continue;
       const label = `${name} closed by ${route}`;
       await clearAll(page);
       await surface.open(page);
@@ -309,9 +311,9 @@ export async function practiceClosedAfterMouseUseThenTabStartsTheWords(ctx) {
   const page = await openApp(ctx);
   // Practice is opened with the mouse from the desk, its one door on the reading screen (DD5).
   await page.openPlace('Practice');
-  await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'practice' });
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'practice' });
   await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('dialog[open]'), { message: 'practice closed' });
+  await page.waitFor(() => !document.querySelector('.practice-content'), { message: 'practice closed' });
   await settle();
   const { s } = await tabAfter(page);
   assert.ok(s.popup, `Tab starts the words (focus ${s.focus})`);
@@ -321,9 +323,9 @@ export async function practiceClosedAfterMouseUseThenTabStartsTheWords(ctx) {
 export async function practiceClosedAfterShortcutKeyThenTabStartsTheWords(ctx) {
   const page = await openApp(ctx);
   await page.key('l');
-  await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'L opened practice' });
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'L opened practice' });
   await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('dialog[open]'), { message: 'Escape closed practice' });
+  await page.waitFor(() => !document.querySelector('.practice-content'), { message: 'Escape closed practice' });
   await settle();
   const { s } = await tabAfter(page);
   assert.ok(s.popup, `Tab starts the words (focus ${s.focus})`);
@@ -338,9 +340,9 @@ export async function practiceClosedAfterTabbingToTheDeskThenTabStartsTheWords(c
   await page.key('Tab');
   assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Practice', 'Tab reaches the desk\'s Practice');
   await page.key(' ');
-  await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'practice open' });
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'practice open' });
   await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('dialog[open]'), { message: 'practice closed' });
+  await page.waitFor(() => !document.querySelector('.practice-content'), { message: 'practice closed' });
   await settle();
   assert.equal(await active(page), '#btn-desk', 'focus is back on the footline');
   const { s } = await tabAfter(page);

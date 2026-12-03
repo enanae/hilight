@@ -219,7 +219,7 @@ const OPEN = {
   },
   practice: async (page) => {
     await page.openPlace('Practice');
-    await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'practice' });
+    await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'practice' });
   },
 };
 

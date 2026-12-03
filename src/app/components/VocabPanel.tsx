@@ -597,8 +597,8 @@ export function VocabPanel(): JSX.Element {
     >
       <div class="vocab-header">
         {entryGroup ? (
-          <button type="button" class="vb-back" onClick={() => setEntries(entries.slice(0, -1))}>
-            <Icon name="chevron-left" size={20} />
+          <button type="button" class="btn btn-secondary vb-back" onClick={() => setEntries(entries.slice(0, -1))}>
+            <Icon name="chevron-left" class="btn-arrow btn-arrow-back" />
             <span id="vocab-panel-title">{entries.length > 1 ? <span lang={lang}>{entries.at(-2)}</span> : 'Vocabulary'}</span>
           </button>
         ) : (
@@ -622,12 +622,6 @@ export function VocabPanel(): JSX.Element {
               }}
               onCancel={() => setConfirming(false)}
             />
-          )}
-          {/* With a book open, the footline's Close (where ⋯ was) closes the panel; the × is for the start page, which has no footline (story DD2). */}
-          {book === null && (
-            <button type="button" class="toolbar-btn vocab-close-btn" aria-label="Close vocabulary" onClick={() => (panel.value = null)}>
-              <Icon name="close" />
-            </button>
           )}
         </div>
       </div>
@@ -787,11 +781,11 @@ export function VocabPanel(): JSX.Element {
           </div>
         )}
       </div>
-      {/* Within a thumb's reach on a touch screen (vocab-panel.css shows it there only; fix story S14). With a book open,
-          the footline's Close sits just below, so this one would be a second Close (story DD2). */}
+      {/* The one Close, at the bottom in reach (rule A6). With a book open the footline's Close sits just below, so this one
+          would be a second Close (story DD2). */}
       {book === null && (
         <div class="vocab-actions">
-          <button type="button" class="btn-secondary vocab-close-bottom" onClick={() => (panel.value = null)}>
+          <button type="button" class="btn-secondary vocab-close-bottom" aria-label="Close vocabulary" onClick={() => (panel.value = null)}>
             Close
           </button>
         </div>

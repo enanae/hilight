@@ -41,13 +41,15 @@ const PLACES: Place[] = [
 
 /** Whether something the desk opened lies over the page now, so that the footline's button closes it. */
 function openedFromDesk(): boolean {
-  return panel.value !== null || textSheetOpen.value;
+  // Practice, too, in the column on a computer (on a phone it is a dialog over the footline).
+  return panel.value !== null || textSheetOpen.value || modal.value === 'practice';
 }
 
 /** Close what the footline's button closes: the desk, or a panel or the text sheet it opened. */
 function closeOver(): void {
   deskOpen.value = false;
   panel.value = null;
+  if (modal.value === 'practice') modal.value = null;
   textSheetOpen.value = false;
 }
 
