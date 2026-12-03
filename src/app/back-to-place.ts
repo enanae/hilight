@@ -21,6 +21,8 @@ export interface KeptPlace {
 /** The place kept by the last jump from Contents, until it is let go. */
 export const keptPlace = signal<KeptPlace | null>(null);
 
+/** Where the kept place is (Reader.progress), to tell a jump that went nowhere. */
+let keptAt: number | null = null;
 /** Where the reader landed after the last jump (Reader.progress), to tell when they have read on for a page. */
 let landedAt: number | null = null;
 /** The slip offered for the kept place, so that only that one is taken away. */
@@ -28,10 +30,15 @@ let offered: ActionToast | null = null;
 
 /** Go to an entry of the contents, keeping the place left (unless one is kept already), and offer the way back. */
 export async function jumpTo(location: BookLocation, to: string | null, from: Omit<KeptPlace, 'place'>): Promise<void> {
-  keptPlace.value ??= { place: reader.position(), ...from };
+  if (!keptPlace.value) {
+    keptPlace.value = { place: reader.position(), ...from };
+    keptAt = reader.progress.value;
+  }
   landedAt = null;
   await reader.goTo(location);
   landedAt = reader.progress.value;
+  // Landed within a page of the kept place (the start of the chapter the reader is at the start of): nothing to go back to.
+  if (landedAt !== null && keptAt !== null && Math.abs(landedAt - keptAt) < onePage(reader.sectionLengths.value)) return letGo();
   offer(to, keptPlace.value);
 }
 
@@ -59,6 +66,7 @@ function offer(to: string | null, kept: KeptPlace): void {
 
 function letGo(): void {
   keptPlace.value = null;
+  keptAt = null;
   landedAt = null;
   if (actionToast.peek() === offered) actionToast.value = null;
   offered = null;

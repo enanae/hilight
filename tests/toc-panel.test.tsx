@@ -267,6 +267,10 @@ describe('a contents page (D2)', () => {
     // Halfway into Tres: 4,500 + 3,000 of 12,000 characters.
     reader.sectionIndex.value = 2;
     reader.progress.value = 7500 / 12000;
+    // A jump lands at the start of its section.
+    reader.goTo.mockImplementation(async ({ sectionIndex }: { sectionIndex: number }) => {
+      reader.progress.value = [0, 3000, 4500, 10500][sectionIndex] / 12000;
+    });
     panel.value = 'toc';
   });
 
@@ -323,5 +327,18 @@ describe('a contents page (D2)', () => {
     act(() => void (reader.progress.value = (7500 / 12000) + 0.13));
     expect(keptPlace.value).toBeNull();
     expect(actionToast.value).toBeNull();
+  });
+
+  it('offers nothing when the jump lands within a page of where the reader was', async () => {
+    reader.sectionIndex.value = 1;
+    reader.progress.value = 3100 / 12000;
+    render(<TocPanel />);
+    fireEvent.click(row('Dos'));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(reader.goTo).toHaveBeenCalled();
+    expect(actionToast.value).toBeNull();
+    expect(keptPlace.value).toBeNull();
   });
 });
