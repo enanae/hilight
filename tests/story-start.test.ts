@@ -1,12 +1,13 @@
 /**
  * A book from Project Gutenberg opens on its first full sentence in the
  * book's language, past Gutenberg's English notice, the title pages and any
- * English notes; the pages before it stay in the book (story S2).
+ * English notes; the pages before it stay in the book (story S2). Any other
+ * book opens past its title page, copyright page and contents (story O2).
  */
 import { describe, expect, it, vi } from 'vitest';
 import { STARTER_BOOKS } from '../src/app/starter-books';
 import { openEpub } from '../src/epub/epub';
-import { firstFullSentence, storyStart } from '../src/reader/story-start';
+import { findStoryStart, firstFullSentence, storyStart } from '../src/reader/story-start';
 import { textPointAt } from '../src/reader/text-place';
 import { blockTexts } from '../src/text/blocks';
 import type { Book } from '../src/types';
@@ -102,26 +103,48 @@ describe('Gutenberg’s notice', () => {
 });
 
 describe('a book that is not from Gutenberg', () => {
-  it('has no story start: it opens at its beginning', async () => {
-    const book = { sectionCount: 5, section: async () => ({ html: '<p>Era un día de lluvia en la ciudad.</p>' }) } as unknown as Book;
-    expect(await storyStart(book, 'es')).toBeNull();
+  const bookOf = (...sections: string[]) => ({ title: 'El reloj', sectionCount: sections.length, section: async (i: number) => ({ html: sections[i] }) }) as unknown as Book;
+  const CHAPTER = '<h2>CAPÍTULO I.</h2><p>Era un día de lluvia en la ciudad, y nadie salía de su casa.</p>';
+
+  it('has no story start when its own text comes first: it opens at its beginning', async () => {
+    expect(await storyStart(bookOf(CHAPTER, CHAPTER), 'es')).toBeNull();
+    expect(await storyStart(bookOf('<p>Era un día de lluvia en la ciudad.</p>'), 'es')).toBeNull();
   });
 
-  it('such as the Korean starter book, which opens on its title page', async () => {
+  it('opens past its title page, copyright page and contents, at the chapter heading (story O2)', async () => {
+    const title = '<h1>El reloj</h1><p>Novela</p><p>MADRID. 1911.</p>';
+    const copyright = '<p>© 2020 Editorial Ejemplo. Todos los derechos reservados. ISBN 978-0-00-000000-0.</p>';
+    const contents = '<nav><ol><li>Capítulo I</li><li>Capítulo II</li></ol></nav>';
+    const found = await findStoryStart(bookOf(title, copyright, contents, CHAPTER), 'es');
+    expect(found).toEqual({ sectionIndex: 3, textOffset: 0, label: 'Capítulo I', skippedPages: 3 });
+  });
+
+  it('opens past front matter in the same section as the text, at the heading over the first sentence', async () => {
+    const html = `<h1>El reloj</h1><p>© 2020 Editorial Ejemplo. Todos los derechos reservados.</p>${CHAPTER}`;
+    const found = await findStoryStart(bookOf(html), 'es');
+    expect(textFrom(html, found!.textOffset)).toMatch(/^CAPÍTULO I\.\s*Era un día/);
+    expect(found!.label).toBe('Capítulo I');
+  });
+
+  it('takes a page of a story for children, a sentence or two, for text', async () => {
+    expect(await storyStart(bookOf('<h1>Jeg liker å lese</h1><p>Jeg liker å lese.</p>'), 'nb')).toBeNull();
+  });
+
+  it('such as the Korean starter book, which opens past its title page at its first story', async () => {
     const book = await openEpub(new Uint8Array(readFileSync('public/starters/ko.epub')).buffer);
-    expect(await storyStart(book, 'ko')).toBeNull();
+    expect(await findStoryStart(book, 'ko')).toMatchObject({ sectionIndex: 1, textOffset: 0, label: '금도끼' });
     expect(book.toc.map((item) => item.label).slice(0, 3)).toEqual(['방정환 동화', '금도끼', '호랑이 형님']);
   });
 
-  it('such as the Norwegian starter book, which opens on its title page and starts with the easiest story', async () => {
+  it('such as the Norwegian starter book, which opens past its title page at the easiest story', async () => {
     const book = await openEpub(new Uint8Array(readFileSync('public/starters/nb.epub')).buffer);
-    expect(await storyStart(book, 'nb')).toBeNull();
+    expect(await findStoryStart(book, 'nb')).toMatchObject({ sectionIndex: 1, textOffset: 0, label: 'Jeg liker å lese' });
     expect(book.toc.map((item) => item.label).slice(0, 3)).toEqual(['Fortellinger fra Global Storybooks', 'Jeg liker å lese', 'Å telle dyr']);
   });
 
   it('such as the Chinese starter book, the same stories in Traditional characters as written in Taiwan', async () => {
     const book = await openEpub(new Uint8Array(readFileSync('public/starters/zh.epub')).buffer);
-    expect(await storyStart(book, 'zh')).toBeNull();
+    expect(await findStoryStart(book, 'zh')).toMatchObject({ sectionIndex: 1, textOffset: 0, label: '我喜歡看書' });
     expect(book.toc.map((item) => item.label).slice(0, 3)).toEqual(['非洲故事集', '我喜歡看書', '數數動物']);
   });
 });

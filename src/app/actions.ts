@@ -485,7 +485,7 @@ async function bookLanguage(book: Book): Promise<string> {
 const SAMPLE_PARTS = 5;
 const SAMPLE_PART_CHARS = 1000;
 
-/** Text from the first non-empty section of each fifth of the book, up to 1,000 characters from each. */
+/** Text from the first non-empty section of each fifth of the book, up to 1,000 characters from the middle of each, past its front matter. */
 async function textSample(book: Book): Promise<string> {
   const parts: string[] = [];
   for (let part = 0; part < SAMPLE_PARTS; part++) {
@@ -493,7 +493,8 @@ async function textSample(book: Book): Promise<string> {
     for (let i = Math.floor((part * book.sectionCount) / SAMPLE_PARTS); i < end; i++) {
       const text = (await book.textBlocks(i).catch(() => [])).join(' ');
       if (!text) continue;
-      parts.push(text.slice(0, SAMPLE_PART_CHARS));
+      const middle = Math.max(0, Math.floor((text.length - SAMPLE_PART_CHARS) / 2));
+      parts.push(text.slice(middle, middle + SAMPLE_PART_CHARS));
       break;
     }
   }

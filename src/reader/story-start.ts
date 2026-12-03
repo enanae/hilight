@@ -1,9 +1,8 @@
 /**
- * Where a Project Gutenberg book's own text starts. Gutenberg puts an English
- * notice before the book, and many books open with a title page, a list of
- * contents or a transcriber's note. A reader opening such a book for the
- * first time is taken to the first full sentence in the book's language
- * instead; the pages before it stay in the book.
+ * Where a book's own text starts (stories S2 and O2). Gutenberg puts an English notice before the book, and many
+ * books open with a title page, a copyright page, a list of contents or a dedication. A reader opening such a book
+ * for the first time is taken past them instead: in a Gutenberg book to the first full sentence in the book's
+ * language, in any other to the first section of real text, at its chapter heading. The pages before stay in the book.
  */
 import type { Book } from '../types';
 import { blockOf, NOT_TEXT, textRuns, type TextRun } from '../text/blocks';
@@ -37,32 +36,160 @@ const MIN_CHARACTERS = 10;
 /** Sections a Gutenberg book has at most before the one with its notice. */
 const SECTIONS_BEFORE_NOTICE = 3;
 
+/** Sections a book that is not from Gutenberg has at most before its own text. */
+const MAX_FRONT_SECTIONS = 12;
+
+/** What a copyright page or a dedication says, in the languages HiLight reads. */
+const FRONT_MARKS =
+  /©|\bcopyright\b|\bisbn\b|all rights reserved|derechos reservados|droits réservés|rechte vorbehalten|diritti riservati|direitos reservados|dedicated to|dedicad[oa]|dédié|gewidmet|opgedragen|tillägnad|tilegnet/iu;
+/** Characters a copyright page or a dedication has at most: a longer section with those words in it is text. */
+const FRONT_MAX_CHARS = 3000;
+/** Characters the front matter before a section's first sentence has at most when it is not worth passing over. */
+const SHORT_LEAD = 300;
+
+/** The characters of text on a printed page, about: for saying how many pages were passed over. */
+export const CHARS_PER_PAGE = 1500;
+
+/** A heading that names a chapter or a part: a word for it, a number or a Roman numeral, or 第…章. */
+const CHAPTER_HEADING =
+  /^(chapter|capítulo|capitulo|chapitre|kapitel|capitolo|hoofdstuk|kapittel|luku|rozdział|bölüm|chương|part|parte|partie|teil|book|libro|livre|buch|[ivxlc]+\b|\d+\b)|^第.{1,6}[章回節节]/iu;
+
+const HEADINGS = 'h1, h2, h3, h4, h5, h6';
+/** Characters a heading has at most to name the place a book opens at: a longer one is a title with its author. */
+const MAX_LABEL = 40;
+
 /** A place to open a book at: a section and how far into its text. */
 export interface StoryStart {
   sectionIndex: number;
   textOffset: number;
 }
 
-/** Where the first full sentence of a Gutenberg book is, or null for a book that is not from Gutenberg or has none. */
+/** A story start as found, with what is said about it: the heading it is under, and about how many pages come before it. */
+export interface FoundStart extends StoryStart {
+  label: string | null;
+  skippedPages: number;
+}
+
+/** Where a book's own text starts, or null for a book that starts at its beginning. */
 export async function storyStart(book: Book, language: string): Promise<StoryStart | null> {
+  const found = await findStoryStart(book, language);
+  return found && { sectionIndex: found.sectionIndex, textOffset: found.textOffset };
+}
+
+/** Where a book's own text starts, with the heading it is under and the pages passed over, or null (see storyStart). */
+export async function findStoryStart(book: Pick<Book, 'sectionCount' | 'section' | 'title'>, language: string): Promise<FoundStart | null> {
   const copy = document.implementation.createHTMLDocument('').createElement('div');
   let fromGutenberg = false;
+  const passed: number[] = [];
+  const found = (sectionIndex: number, textOffset: number): FoundStart => ({
+    sectionIndex,
+    textOffset,
+    label: headingAt(copy, textOffset, book.title),
+    skippedPages: [...passed, textOffset].filter((n, i) => i < passed.length || n > 0).reduce((sum, n) => sum + Math.max(1, Math.round(n / CHARS_PER_PAGE)), 0),
+  });
   for (let sectionIndex = 0; sectionIndex < book.sectionCount; sectionIndex++) {
     copy.innerHTML = (await book.section(sectionIndex).catch(() => null))?.html ?? '';
     fromGutenberg ||= copy.querySelector('#pg-header') !== null;
-    // Gutenberg's notice comes before the book's text, after at most a cover and a title page.
-    if (!fromGutenberg) {
-      if (sectionIndex >= SECTIONS_BEFORE_NOTICE) return null;
-      continue;
+    if (fromGutenberg) {
+      const textOffset = firstFullSentence(copy, language);
+      if (textOffset !== null) return found(sectionIndex, textOffset);
+    } else if (sectionIndex >= Math.max(MAX_FRONT_SECTIONS, SECTIONS_BEFORE_NOTICE)) {
+      return null;
+    } else if (!isFrontMatter(copy, language)) {
+      const textOffset = startWithin(copy, language);
+      return sectionIndex === 0 && textOffset === 0 ? null : found(sectionIndex, textOffset);
     }
-    const textOffset = firstFullSentence(copy, language);
-    if (textOffset !== null) return { sectionIndex, textOffset };
+    passed.push(copy.textContent?.replace(/\s+/gu, ' ').trim().length ?? 0);
   }
   return null;
 }
 
-/** How many characters of text under root come before the first full sentence in `language`, or null when there is none. */
-export function firstFullSentence(root: Element, language: string): number | null {
+/** A section before a book's own text: a list of contents, a page with no sentence (a title page), a short copyright page or dedication. */
+function isFrontMatter(root: Element, language: string): boolean {
+  if (root.querySelector('nav, [role="doc-toc"]') || /\btoc\b/u.test([...root.querySelectorAll('[epub\\:type]')].map((e) => e.getAttribute('epub:type')).join(' '))) return true;
+  if (!hasSentence(root)) return true;
+  // A copyright page or a dedication, with no text of the book after it.
+  const marks = pastFrontMarks(root);
+  return marks > 0 && (root.textContent?.length ?? 0) < FRONT_MAX_CHARS && firstFullSentence(root, language, marks) === null;
+}
+
+/** Where the last copyright notice or dedication in a section's first characters ends, or 0 when there is none. */
+function pastFrontMarks(root: Element): number {
+  const lead = (root.textContent ?? '').slice(0, FRONT_MAX_CHARS);
+  const marks = [...lead.matchAll(new RegExp(FRONT_MARKS, 'giu'))].at(-1);
+  if (!marks) return 0;
+  // To the end of the sentence the mark is in; the next block's text may follow with no space between.
+  const end = /[.!?…](?=$|[\s"'»”’)\]]|\p{Lu})/u.exec(lead.slice(marks.index));
+  return marks.index + (end ? end.index + end[0].length : marks[0].length);
+}
+
+/** Lowercase words, or Chinese and Japanese characters, a short sentence has at least (a story for children has many). */
+const MIN_SHORT_WORDS = 3;
+const MIN_SHORT_CHARACTERS = 4;
+
+/** Whether any sentence is under root, however short ("Jeg liker å lese."), as a title page has none. */
+function hasSentence(root: Element): boolean {
+  return textRuns(root, SKIPPED).some((run) =>
+    sentenceStarts(run.text).some((at) => {
+      const sentence = sentenceAt(run.text, at);
+      if (!SENTENCE_END.test(sentence)) return false;
+      const characters = sentence.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu)?.length ?? 0;
+      return characters >= MIN_SHORT_CHARACTERS || lowercaseWords(sentence) >= MIN_SHORT_WORDS;
+    }),
+  );
+}
+
+function lowercaseWords(sentence: string): number {
+  return sentence.match(/(?<![\p{L}\p{M}])\p{Ll}[\p{Ll}\p{M}'’-]*(?![\p{L}\p{M}])/gu)?.length ?? 0;
+}
+
+/** Where a section of real text starts: at its beginning, unless front matter comes first, then at the heading over its first sentence. */
+function startWithin(root: Element, language: string): number {
+  const marks = pastFrontMarks(root);
+  const sentence = firstFullSentence(root, language, marks) ?? marks;
+  if (marks === 0 && (root.textContent ?? '').slice(0, sentence).replace(/\s+/gu, '').length < SHORT_LEAD) return 0;
+  // The chapter's heading stays on the page.
+  const heading = headingsOf(root, sentence).filter((h) => h.offset >= marks).at(-1);
+  return heading?.offset ?? sentence;
+}
+
+/** The headings under root that start at or before `until` characters of its text, with the characters before each. */
+function headingsOf(root: Element, until: number): { offset: number; text: string }[] {
+  const headings: { offset: number; text: string }[] = [];
+  const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  let offset = 0;
+  for (let node = walker.nextNode(); node && offset <= until; node = walker.nextNode()) {
+    if (node.nodeType === Node.TEXT_NODE) offset += (node as Text).data.length;
+    else if ((node as Element).matches(HEADINGS)) headings.push({ offset, text: node.textContent?.replace(/\s+/gu, ' ').trim() ?? '' });
+  }
+  return headings.filter((h) => h.offset <= until);
+}
+
+/**
+ * The name of the place a book opens at, as the reader would say it ("Capítulo I"): the last heading at or before
+ * it, or else one right after it, in sentence case when printed in capitals. Null when there is none, or it is only
+ * the book's title.
+ */
+function headingAt(root: Element, offset: number, title: string): string | null {
+  const headings = headingsOf(root, offset + SHORT_LEAD).filter((h) => h.text);
+  const near = headings.filter((h) => h.offset <= offset).at(-1) ?? headings.find((h) => h.offset - offset < SHORT_LEAD);
+  // Without a footnote's mark ("Les trois ours. [1]") and the full stop after it.
+  const text = near?.text.replace(/\s*[[(]\d+[\])]$/u, '').replace(/[.:]$/u, '') ?? '';
+  if (!near || !text || text.length > MAX_LABEL || text.toLowerCase() === title.trim().toLowerCase()) return null;
+  return CHAPTER_HEADING.test(text) || near.offset >= offset - SHORT_LEAD ? sentenceCase(text) : null;
+}
+
+/** "CAPÍTULO I" as "Capítulo I": a heading printed in capitals, each word in lowercase after its first letter, Roman numerals kept. */
+function sentenceCase(text: string): string {
+  if (/\p{Ll}/u.test(text) || !/\p{Lu}.*\p{Lu}/u.test(text)) return text;
+  return text
+    .split(' ')
+    .map((word, i) => (/^[IVXLC]+\.?$/u.test(word) ? word : i === 0 ? word.charAt(0) + word.slice(1).toLowerCase() : word.toLowerCase()))
+    .join(' ');
+}
+
+/** How many characters of text under root come before the first full sentence in `language` (at or past `after`), or null when there is none. */
+export function firstFullSentence(root: Element, language: string, after = 0): number | null {
   // A sentence in the book's language quoted in an English note is not where the book starts.
   const english = (run: TextRun) => language !== 'en' && isEnglish(run.text);
   const lettered = textRuns(root, SKIPPED).filter((run) => /\p{L}/u.test(run.text));
@@ -73,7 +200,7 @@ export function firstFullSentence(root: Element, language: string): number | nul
   const runs = lettered.filter((run) => !isList(run, root) && !english(run));
   for (const [index, run] of runs.entries()) {
     if (followedByEnglish(run)) continue;
-    const start = sentenceStarts(run.text).find((at) => isFullSentence(sentenceAt(run.text, at), language));
+    const start = sentenceStarts(run.text).find((at) => isFullSentence(sentenceAt(run.text, at), language) && (after === 0 || offsetIn(root, run, at) >= after));
     if (start === undefined) continue;
     // A book made from plain text has each line as a paragraph: a sentence that starts a line may start on an earlier one.
     let first = index;
@@ -109,7 +236,7 @@ function isFullSentence(sentence: string, language: string): boolean {
   if (language !== 'en' && isEnglish(sentence)) return false;
   const characters = sentence.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu)?.length ?? 0;
   if (characters >= MIN_CHARACTERS) return true;
-  return (sentence.match(/(?<![\p{L}\p{M}])\p{Ll}[\p{Ll}\p{M}'’-]*(?![\p{L}\p{M}])/gu)?.length ?? 0) >= MIN_WORDS;
+  return lowercaseWords(sentence) >= MIN_WORDS;
 }
 
 /** A block of short lines broken by hand: a list of contents, an imprint, a dedication set as lines. */

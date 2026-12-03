@@ -123,6 +123,13 @@ describe('chooseBookLanguage', () => {
     expect(choose({ tag: 'no', sample: ENGLISH })).toEqual({ language: 'nb', source: 'tag' });
   });
 
+  it('takes the language the common words plainly point to, in the Latin alphabet, over a tag that names another (story O2)', () => {
+    const spanish = 'Era una noche de invierno y el viento soplaba en la calle. La niña miraba por la ventana, y su madre le decía que no tuviera miedo, porque el ratón pasaba por la casa como cada año. '.repeat(3);
+    expect(choose({ tag: 'en', sample: spanish })).toEqual({ language: 'es', source: 'words' });
+    expect(choose({ tag: null, sample: spanish })).toEqual({ language: 'es', source: 'words' });
+    expect(choose({ tag: 'es', sample: spanish })).toEqual({ language: 'es', source: 'tag' });
+  });
+
   it('keeps the current language when neither tag nor script names one', () => {
     expect(choose({ tag: 'und', sample: ENGLISH })).toEqual({ language: 'fr', source: 'current' });
   });

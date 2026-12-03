@@ -5,6 +5,7 @@
 import { computed, effect, signal } from '@preact/signals';
 import type { TextLengthStore } from '../reader/text-lengths';
 import { languageOfScript } from '../text/script';
+import { languageOfWords } from '../text/language-of-words';
 import type { Encounter } from './encounters';
 import { onSavingRecovered, onStorageProblem, readStored, writeStored, type StorageProblem } from '../storage';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, levelRank, migrateUnderlineSwitch, parseLevels, unknownIsMarked, type LevelConfig } from '../levels/config';
@@ -96,12 +97,14 @@ export function languageName(code: string): string {
 }
 
 /** Where chooseBookLanguage() took a book's language from. */
-export type LanguageSource = 'remembered' | 'script' | 'tag' | 'current';
+export type LanguageSource = 'remembered' | 'script' | 'words' | 'tag' | 'current';
 
 /**
  * The language to read a book in: the reader's remembered choice; else the
  * language the text's script points to, when the tag names another language or
- * none the app knows; else the tag; else the current language.
+ * none the app knows; else, in the Latin alphabet, the language the text's
+ * common words clearly point to when the tag names another; else the tag;
+ * else the current language.
  */
 export function chooseBookLanguage(input: {
   remembered: string | null;
@@ -114,6 +117,9 @@ export function chooseBookLanguage(input: {
   const tagged = appLanguage(input.tag);
   const written = languageOfScript(input.sample);
   if (written && written !== tagged) return { language: written, source: 'script' };
+  // In the Latin alphabet, the text's common words (story O2): a label that is plainly wrong gives way to them.
+  const worded = written ? null : appLanguage(languageOfWords(input.sample));
+  if (worded && worded !== tagged) return { language: worded, source: 'words' };
   if (tagged) return { language: tagged, source: 'tag' };
   return { language: input.current, source: 'current' };
 }
