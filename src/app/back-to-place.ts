@@ -5,7 +5,7 @@
  */
 import { effect, signal } from '@preact/signals';
 import type { ReadingPlace } from '../reader/reader';
-import type { BookLocation } from '../types';
+import type { BookLocation, TocItem } from '../types';
 import { reader } from './actions';
 import { onePage } from './contents';
 import { actionToast, type ActionToast } from './state';
@@ -14,6 +14,8 @@ export interface KeptPlace {
   place: ReadingPlace;
   /** The Contents entry the reader was in ("La casa del río"), or null when the book's contents name none there. */
   label: string | null;
+  /** That entry's path in the contents (child indices from the top), or null when the contents name none there. */
+  path?: number[] | null;
   /** How far into that entry, from 0 to 1, or null when its length is not known (an entry sharing a file). */
   done: number | null;
   /** How far through the book's text, from 0 to 1 (Reader.progress), for the desktop Contents column (W4). */
@@ -22,6 +24,12 @@ export interface KeptPlace {
 
 /** The place kept by the last jump from Contents, until it is let go. */
 export const keptPlace = signal<KeptPlace | null>(null);
+
+/**
+ * The Contents entry the reader went to last, or went back to: several entries can share one section (one file of the
+ * epub), and only this tells them apart. Contents marks it as where the reader is while its section is shown.
+ */
+export const chosenEntry = signal<{ toc: readonly TocItem[]; path: number[] } | null>(null);
 
 /** Where the kept place is (Reader.progress), to tell a jump that went nowhere. */
 let keptAt: number | null = null;
@@ -65,6 +73,8 @@ export async function goBack(): Promise<void> {
   const kept = keptPlace.value;
   if (!kept) return;
   letGo();
+  const toc = reader.book.peek()?.toc;
+  chosenEntry.value = toc && kept.path ? { toc, path: kept.path } : null;
   await reader.returnTo(kept.place);
 }
 
@@ -97,5 +107,6 @@ effect(() => {
 });
 effect(() => {
   void reader.book.value;
+  chosenEntry.value = null;
   if (keptPlace.peek()) letGo();
 });

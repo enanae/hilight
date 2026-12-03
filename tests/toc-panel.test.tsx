@@ -358,5 +358,15 @@ describe('a contents page (D2)', () => {
       await Promise.resolve();
     });
     expect(actionToast.value).toMatchObject({ message: 'Now in Tod.', detail: 'You were in Peter.', label: 'Back to my place' });
+    // Going back marks the tale left as where the reader is again, so the next jump names it.
+    await act(async () => {
+      actionToast.value?.run();
+      await Promise.resolve();
+    });
+    panel.value = 'toc';
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect([noteOf('Peter'), noteOf('Tod')]).toEqual(['You are here', null]);
   });
 });
