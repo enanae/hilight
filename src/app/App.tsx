@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { openBookFiles, reader } from './actions';
 import { opening } from './opening';
 import { openFailure } from './open-failure';
+import { HomeScreenWelcome, useHomeScreenWelcome } from './components/HomeScreenMove';
 import { DefinitionPopup } from './components/DefinitionPopup';
 import { Header } from './components/Header';
 import { ReaderArea } from './components/ReaderArea';
@@ -37,6 +38,7 @@ export function App() {
   // A book being opened shows the reading screen at once, with its title and the step (see opening).
   // So does a file that did not open, whose reason takes the page's place (story O4).
   const hasBook = reader.book.value !== null || opening.value !== null || openFailure.value !== null;
+  const welcome = useHomeScreenWelcome();
 
   useEffect(() => {
     document.addEventListener('keydown', handleKeydown);
@@ -76,7 +78,9 @@ export function App() {
     <div class="app">
       <Header />
       <main class="main-area">
-        <StartScreen hidden={hasBook} onBrowse={chooseBook} />
+        {/* An empty Home Screen app on an iPhone opens on its welcome, in the start page's place (story O6). */}
+        {!hasBook && welcome === 'shown' && <HomeScreenWelcome />}
+        <StartScreen hidden={hasBook || welcome !== 'hidden'} onBrowse={chooseBook} />
         <ReaderArea open={hasBook} onOpenBook={chooseBook} />
         <TocPanel when={panel.value === 'toc'} onFail={() => closePanel('toc')} />
         <VocabPanel when={panel.value === 'vocab'} onFail={() => closePanel('vocab')} />

@@ -224,3 +224,68 @@ export async function desktopFailureScreen(ctx) {
   const [main, back] = await page.evaluate(() => [...document.querySelectorAll('.open-failure-actions button')].map((b) => window.__e2e.rect(b)));
   assert.ok(back.top - (main.top + main.height) >= 8 || back.left - (main.left + main.width) >= 8, 'buttons 8 px apart');
 }
+
+/** An iPhone's Safari, or with `homeScreen` the app opened from its Home Screen (home-screen.ts reads these). */
+async function asIphone(page, { homeScreen = false, script = '' } = {}) {
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
+      ${homeScreen ? "Object.defineProperty(navigator, 'standalone', { get: () => true });" : ''}
+      ${script}`,
+  });
+}
+
+export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
+  const page = await ctx.newPage({});
+  // 49 words saved already: the next one is the fiftieth.
+  await asIphone(page, { script: `try { if (localStorage.getItem('hilight-home-screen-invite') === null) localStorage.setItem('hilight-home-screen-invite', '{"saved":49,"declined":0,"next":50,"taken":false}'); } catch {}` });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  const word = await page.evaluate(() => {
+    const h = window.__e2e;
+    const span = h.words().find((s) => h.inView(s) && s.dataset.level === '0' && s.textContent.length > 3);
+    return { ...h.rect(span), word: span.dataset.word };
+  });
+  await page.click(word.x, word.y);
+  const slip = await page.waitFor(
+    () => {
+      const s = document.querySelector('.action-toast');
+      return s && { message: s.querySelector('.toast-message').firstChild.textContent, detail: s.querySelector('.slip-detail').textContent, act: s.querySelector('.slip-act').textContent, close: s.querySelector('.slip-close') !== null };
+    },
+    { message: 'the invitation' },
+  );
+  assert.deepEqual(slip, { message: 'Keep HiLight on your Home Screen?', detail: 'It opens like an app and keeps your words safer.', act: 'How', close: true });
+
+  await page.clickButton('How', { within: '.action-toast' });
+  const sheet = await page.waitFor(
+    () => {
+      const s = document.querySelector('#home-screen-how.open');
+      return s && { title: s.querySelector('h2').textContent, steps: [...s.querySelectorAll('li')].map((li) => li.textContent), button: s.querySelector('.home-screen-make').textContent };
+    },
+    { message: 'the How sheet' },
+  );
+  assert.deepEqual(sheet, {
+    title: 'HiLight on your Home Screen',
+    steps: ['In Safari, tap Share', 'Choose Add to Home Screen', 'Open it there, and bring your words with the file HiLight makes now'],
+    button: 'Make the file for my words',
+  });
+  assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'the slip gave way to the sheet');
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#home-screen-how.open'), { message: 'the sheet closed' });
+}
+
+export async function phoneHomeScreenAppWelcomesWithTheFileFromSafari(ctx) {
+  const page = await ctx.newPage({});
+  await asIphone(page, { homeScreen: true });
+  await page.goto(ctx.appUrl);
+  const welcome = await page.waitFor(
+    () => {
+      const w = document.querySelector('.home-screen-welcome');
+      return w && { title: w.querySelector('h2').textContent, buttons: [...w.querySelectorAll('button')].map((b) => b.textContent), start: !document.querySelector('#upload-area.hidden') };
+    },
+    { message: 'the welcome' },
+  );
+  assert.deepEqual(welcome, { title: 'Welcome to HiLight on your Home Screen', buttons: ['Open the file from Safari', 'Go to the start page'], start: false });
+  await page.clickButton('Go to the start page');
+  await page.waitFor(() => !document.querySelector('.home-screen-welcome') && document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
+}

@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { getAllWords } from '../../vocab/db';
-import { changeLanguage } from '../actions';
+import { signal } from '@preact/signals';
+import { getAllWords, shelfBooks } from '../../vocab/db';
+import { changeLanguage, openShelfBook } from '../actions';
 import { currentPlace, hideHomeScreenNote, homeScreenNoteHidden } from '../home-screen';
 import { Icon } from './Icon';
 
 /**
  * Moving words and books between Safari and the Home Screen app on an iPhone
  * or iPad, which keep separate storage (see home-screen.ts). A file made in
- * Safari carries them across. All text here is placeholder text, for the
- * writer's pass.
+ * Safari carries them across: the empty Home Screen app's welcome (story O6)
+ * opens it. All text here is placeholder text, for the writer's pass.
  */
 
 /** The backup code is fetched only when a button needs it. */
@@ -59,38 +60,95 @@ function ChooseFileButton({ class: className, onStartScreen, restored }: { class
   );
 }
 
-/** True once it is known that no word is saved in any language; false while that is read, or when it cannot be. */
-function useNoSavedWords(): [boolean, () => void] {
-  const [empty, setEmpty] = useState(false);
-  const [checks, setChecks] = useState(0);
+/** Placeholder text, for the writer (story O6, mockup 3B). */
+const WELCOME = 'Welcome to HiLight on your Home Screen';
+const HAVE_WORDS = 'Have words in Safari?';
+const HAVE_WORDS_TEXT = 'This app keeps its own copy, so it starts empty. Open the file you made in Safari to bring your words and books here.';
+export const OPEN_THE_FILE = 'Open the file from Safari';
+const FRESH = 'Starting fresh?';
+export const GO_TO_START = 'Go to the start page';
+
+/** The welcome is put away for this visit with "Go to the start page". */
+export const welcomePutAway = signal(false);
+
+export type WelcomeState = 'checking' | 'shown' | 'hidden';
+
+/**
+ * Whether the Home Screen app's welcome shows (story O6): opened from the Home Screen of an iPhone or iPad, with no
+ * word saved and no book kept. 'checking' while that is read, so that the start page does not show first.
+ */
+export function useHomeScreenWelcome(): WelcomeState {
+  const [empty, setEmpty] = useState<boolean | null>(null);
+  const place = currentPlace();
   useEffect(() => {
+    if (place !== 'ios-home-screen') return;
     let current = true;
-    getAllWords().then(
-      (rows) => current && setEmpty(rows.length === 0),
+    Promise.all([getAllWords(), shelfBooks()]).then(
+      ([words, books]) => current && setEmpty(words.length === 0 && books.length === 0),
       () => current && setEmpty(false),
     );
     return () => {
       current = false;
     };
-  }, [checks]);
-  return [empty, () => setChecks((n) => n + 1)];
+  }, [place]);
+  if (place !== 'ios-home-screen' || welcomePutAway.value || empty === false) return 'hidden';
+  return empty === null ? 'checking' : 'shown';
+}
+
+/** Restore the file made in Safari, then open the book read last there, at its place. */
+async function bringFromSafari(file: File): Promise<void> {
+  await restoreFile(file, true);
+  const books = await shelfBooks().catch(() => []);
+  const latest = books.reduce<(typeof books)[number] | null>((last, book) => (last === null || book.openedAt > last.openedAt ? book : last), null);
+  if (latest) {
+    welcomePutAway.value = true;
+    await openShelfBook(latest);
+  } else {
+    // Words only: the start page, with them.
+    welcomePutAway.value = (await getAllWords().catch(() => [])).length > 0;
+  }
 }
 
 /**
- * On the start screen of an empty Home Screen app on an iPhone or iPad: why
- * it is empty, and how to bring the words from Safari. It goes once a word is saved.
+ * The Home Screen app's first open (story O6): why it is empty, the file from Safari first, and the start page for a
+ * reader starting fresh. In place of the start page.
  */
-export function BringFromSafari() {
-  const [empty, checkAgain] = useNoSavedWords();
-  if (currentPlace() !== 'ios-home-screen' || !empty) return null;
+export function HomeScreenWelcome() {
+  const input = useRef<HTMLInputElement>(null);
   return (
-    <section class="start-tile home-screen-move" aria-labelledby="home-screen-move-title">
-      <h2 id="home-screen-move-title" class="start-tile-title">
-        Bring your words from Safari
+    <section class="home-screen-welcome" aria-labelledby="home-screen-welcome-title">
+      <h2 id="home-screen-welcome-title" class="home-screen-welcome-title">
+        {WELCOME}
       </h2>
-      <p class="start-tile-text">{`${WHY} That is why it starts empty here. To bring them along:`}</p>
-      <MoveSteps />
-      <ChooseFileButton class="btn-secondary start-wide" onStartScreen restored={checkAgain} />
+      <div class="home-screen-welcome-card">
+        <p>
+          <b>{HAVE_WORDS}</b>
+        </p>
+        <p>{HAVE_WORDS_TEXT}</p>
+        <button type="button" class="btn btn-primary" onClick={() => input.current?.click()}>
+          {OPEN_THE_FILE}
+        </button>
+        <input
+          ref={input}
+          type="file"
+          accept=".json"
+          hidden
+          onChange={(event) => {
+            const target = event.currentTarget;
+            const file = target.files?.[0];
+            target.value = '';
+            if (file) void bringFromSafari(file);
+          }}
+        />
+      </div>
+      <div class="home-screen-welcome-card">
+        <p>
+          <b>{FRESH}</b>
+        </p>
+        <button type="button" class="btn btn-secondary" onClick={() => (welcomePutAway.value = true)}>
+          {GO_TO_START}
+        </button>
+      </div>
     </section>
   );
 }

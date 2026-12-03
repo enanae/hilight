@@ -6,14 +6,15 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeLanguage } from '../src/app/actions';
+import { changeLanguage, openShelfBook } from '../src/app/actions';
 import { downloadBackup, restoreBackupFile } from '../src/app/backup';
 import { HelpModal } from '../src/app/components/HelpModal';
+import { GO_TO_START, HomeScreenWelcome, OPEN_THE_FILE, useHomeScreenWelcome, welcomePutAway } from '../src/app/components/HomeScreenMove';
 import { StartScreen } from '../src/app/components/StartScreen';
 import { currentPlace, type HomeScreenPlace } from '../src/app/home-screen';
 import { shelf } from '../src/app/shelf';
 import { language } from '../src/app/state';
-import { closeDatabases, putWords, type ShelfBook } from '../src/vocab/db';
+import { addShelfBooks, closeDatabases, putWords, type ShelfBook } from '../src/vocab/db';
 
 vi.mock('../src/app/actions', () => ({
   changeLanguage: vi.fn(async () => {}),
@@ -42,43 +43,54 @@ beforeEach(async () => {
   indexedDB = new IDBFactory();
   localStorage.clear();
   shelf.value = [];
+  welcomePutAway.value = false;
   language.value = 'es';
   vi.clearAllMocks();
 });
 
 afterEach(cleanup);
 
-describe('the Home Screen app on an iPhone, with nothing saved', () => {
-  it('says why it is empty and restores the file the reader chooses, switching to its language at once', async () => {
-    placed('ios-home-screen');
-    const { container } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(await screen.findByRole('heading', { name: 'Bring your words from Safari' })).toBeTruthy();
-    expect(screen.getByText(/In Safari, open HiLight and tap Save words and books/)).toBeTruthy();
+describe('the Home Screen app on an iPhone, with nothing saved (story O6)', () => {
+  function Welcome() {
+    return useHomeScreenWelcome() === 'shown' ? <HomeScreenWelcome /> : <p>start page</p>;
+  }
 
+  it('welcomes the reader and offers the file from Safari first; once opened, the book read last there opens', async () => {
+    placed('ios-home-screen');
+    const { container } = render(<Welcome />);
+    expect(await screen.findByRole('heading', { name: 'Welcome to HiLight on your Home Screen' })).toBeTruthy();
+    const buttons = screen.getAllByRole('button').map((b) => b.textContent);
+    expect(buttons).toEqual([OPEN_THE_FILE, GO_TO_START]);
+
+    const older = { ...book, id: 'old', openedAt: 1 };
+    const latest = { ...book, id: 'new', title: 'Marianela', openedAt: 5 };
+    vi.mocked(restoreBackupFile).mockImplementation(async () => void (await addShelfBooks([older, latest].map((b) => ({ ...b, bytes: new ArrayBuffer(1) })))));
     const file = new File(['{}'], 'hilight-backup.json');
-    const input = container.querySelector<HTMLInputElement>('.home-screen-move input[type="file"]')!;
+    const input = container.querySelector<HTMLInputElement>('.home-screen-welcome input[type="file"]')!;
     Object.defineProperty(input, 'files', { value: [file] });
-    fireEvent.click(screen.getByRole('button', { name: 'Choose the backup file' }));
     fireEvent.change(input);
     await waitFor(() => expect(restoreBackupFile).toHaveBeenCalledWith(file, changeLanguage));
+    await waitFor(() => expect(openShelfBook).toHaveBeenCalledWith(expect.objectContaining({ id: 'new' })));
   });
 
-  it('goes once words are saved', async () => {
+  it('Go to the start page puts it away', async () => {
     placed('ios-home-screen');
-    await putWords([{ language: 'es', word: 'casa', level: 1 }]);
-    render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(screen.queryByRole('heading', { name: 'Bring your words from Safari' })).toBeNull();
+    render(<Welcome />);
+    fireEvent.click(await screen.findByRole('button', { name: GO_TO_START }));
+    expect(await screen.findByText('start page')).toBeTruthy();
   });
 
-  it('is not shown in a Safari tab or on other devices', async () => {
+  it('is not shown once words are saved, or in a Safari tab or on other devices', async () => {
     for (const place of ['ios-browser', 'elsewhere'] as const) {
       placed(place);
-      render(<StartScreen hidden={false} onBrowse={() => {}} />);
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      expect(screen.queryByRole('heading', { name: 'Bring your words from Safari' })).toBeNull();
+      render(<Welcome />);
+      expect(screen.getByText('start page')).toBeTruthy();
       cleanup();
     }
+    placed('ios-home-screen');
+    await putWords([{ language: 'es', word: 'casa', level: 1 }]);
+    render(<Welcome />);
+    expect(await screen.findByText('start page')).toBeTruthy();
   });
 });
 
