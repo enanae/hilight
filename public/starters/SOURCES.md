@@ -1,6 +1,6 @@
 # Starter books
 
-One public-domain book per language, offered on the start screen: the easiest children's book, fairy tales or folk tales Project Gutenberg has in the language, else a short classic. Each file is Project Gutenberg's own EPUB, unchanged, with Project Gutenberg's licence inside. Every author, and every translator, died before 1955.
+One free book per language, offered on the start screen: the easiest children's book, fairy tales or folk tales Project Gutenberg has in the language, else a short classic. Each file is Project Gutenberg's own EPUB, unchanged, with Project Gutenberg's licence inside. Every author, and every translator, died before 1955.
 
 The French reader's file is labelled English (its preface is in English); the app opens every starter book in the language listed in `src/app/starter-books.ts`.
 
@@ -16,12 +16,17 @@ The French reader's file is labelled English (its preface is in English); the ap
 | zh.epub | 吶喊 | 魯迅 (1936) | [27166](https://www.gutenberg.org/ebooks/27166.epub3.images) |
 | nl.epub | Dubbele Twee: Leesboek voor het vierde leerjaar | Jacob van der Klei (1951) | [29144](https://www.gutenberg.org/ebooks/29144.epub3.images) |
 | sv.epub | Helena Nybloms Sagor | Helena Nyblom (1926) | [53173](https://www.gutenberg.org/ebooks/53173.epub3.images) |
-| nb.epub | Sult | Knut Hamsun (1952) | [30027](https://www.gutenberg.org/ebooks/30027.epub3.images) |
 | da.epub | Fra Mindebo: Jyske Folkeæventyr | Evald Tang Kristensen (1929) | [46278](https://www.gutenberg.org/ebooks/46278.epub3.images) |
 | fi.epub | Satukirja lapsille | Peter Christen Asbjørnsen and Jørgen Moe (1885), translated by D. K. Wyyryläinen (1917) | [74758](https://www.gutenberg.org/ebooks/74758.epub3.images) |
 | pl.epub | Sklepy cynamonowe | Bruno Schulz (1942) | [8119](https://www.gutenberg.org/ebooks/8119.epub3.images) |
 
-Japanese, Chinese, Norwegian and Polish keep a short classic: Gutenberg has no easier book in them whose rights are clear.
+Japanese, Chinese and Polish keep a short classic: Gutenberg has no easier book in them whose rights are clear.
+
+## Norwegian
+
+Gutenberg's Norwegian books are in the spelling of their time (Hamsun's *Sult* of 1890 was the starter until December 2026), which would teach a learner forms that today's Bokmål and its dictionary no longer use. So nb.epub is built by HiLight (`node tools/starters/norwegian-book.mjs <folder>`) from [Global Storybooks](https://global-asp.github.io/storybooks-minnesota/stories/nb/): 29 short stories from [African Storybook](https://africanstorybook.org/), translated into modern Bokmål (mostly by Espen Stranger-Johannessen), ordered by level from 1 (one sentence a page) to 5. Only the text is taken, not the pictures.
+
+Only stories under CC BY 3.0 or CC BY 4.0 are in the book; the eleven under CC BY-NC 3.0 are left out, so the book can be shared and changed freely as long as its writers and translators are credited. The book credits each story's writer, translator, source and licence on its last page, in Norwegian.
 
 ## Korean
 
