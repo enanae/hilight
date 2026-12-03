@@ -817,25 +817,10 @@
 .trace-dot-known {
   background: var(--text-muted);
 }
-.mark-bar {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: var(--space-4);
-}
-.mark-bar-button {
-  min-height: var(--target-min);
-  padding: 0 var(--space-2);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
-  font-family: var(--font-book);
-  font-size: var(--text-lg);
-  cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* The mark bar is the word panel's level row (LevelBand, reading-screen.css), the same as in the book (CS2). */
+.mark-bar .level-band-row > button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* --- Choices inside sentences: ink pills and their menus --- */

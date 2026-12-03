@@ -82,11 +82,11 @@ function Row({ row, lit }: { row: GestureUsed['row']; lit: GestureUsed['column']
   );
 }
 
-/** A small meaning bubble. */
+/** A small definition bubble. */
 function MeaningPicture(): JSX.Element {
   return (
     <span class="gesture-picture gesture-meaning" aria-hidden="true">
-      meaning
+      definition
     </span>
   );
 }
