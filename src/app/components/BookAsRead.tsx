@@ -1,13 +1,12 @@
 import { useSignal } from '@preact/signals';
-import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
+import { useEffect, useId, useRef } from 'preact/hooks';
 import { changeLanguage, reader, renameOpenBook, saveReadingPosition } from '../actions';
 import { asRead, labelName, languageAssumed, type AsRead } from '../book-as-read';
 import { titleOf } from '../book-titles';
-import { keepInView } from '../fit-in-view';
-import { lastInput } from '../input-modality';
 import { bookAsReadOpen } from '../light-surfaces';
 import { LANGUAGES, appLanguage, language, languageName, panel } from '../state';
 import { InkPill, openPill } from './InkPill';
+import { focusBackToFootline, useSheet } from './use-sheet';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
 
@@ -40,36 +39,17 @@ export function BookAsRead() {
   const titleId = useId();
   const startAt = useSignal<'story' | 'first' | 'other'>('story');
 
-  useLayoutEffect(() => (open ? keepInView(sheet.current) : undefined), [open]);
   useEffect(() => () => void (bookAsReadOpen.value = false), []);
   // A book closed or another opened: the sheet was about the one before.
   useEffect(() => {
     if (!read) bookAsReadOpen.value = false;
     startAt.value = read?.start ? 'story' : 'first';
   }, [read]);
-  useEffect(() => {
-    if (!open) return;
-    if (lastInput() === 'keyboard') sheet.current?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true });
-    const onClick = (event: MouseEvent) => {
-      const path = event.composedPath();
-      if (!(sheet.current && path.includes(sheet.current))) close();
-    };
-    // Captured before the shortcut handler, so that this Escape only closes the sheet; a language menu open in it closes first.
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || openPill.value !== null) return;
-      event.stopPropagation();
-      close();
-    };
-    document.addEventListener('click', onClick);
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => {
-      document.removeEventListener('click', onClick);
-      window.removeEventListener('keydown', onKeyDown, true);
-    };
-  }, [open]);
+  // A language menu open in it takes Escape first.
+  useSheet(open, sheet, close, () => openPill.value !== null);
 
   function close(): void {
-    if (sheet.current?.contains(document.activeElement)) document.querySelector<HTMLElement>('#footline .footline-row')?.focus();
+    focusBackToFootline(sheet.current);
     bookAsReadOpen.value = false;
   }
 

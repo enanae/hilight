@@ -10,6 +10,7 @@ import { ReferencePane } from './ReferencePane';
 import { WhatChanged } from './WhatChanged';
 import { TextSheet } from './TextSheet';
 import { BookAsRead } from './BookAsRead';
+import { HomeScreenHow } from './HomeScreenHow';
 import { WordListQuestion } from './WordListQuestion';
 import { OpenFailurePage } from './OpenFailure';
 import { titleOf } from '../book-titles';
@@ -92,6 +93,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
       <TipLine host={host} scroller={scroller} />
       <TextSheet />
       <BookAsRead />
+      <HomeScreenHow />
       <WhatChanged />
     </div>
   );

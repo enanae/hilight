@@ -420,6 +420,40 @@
   width: 100%;
 }
 
+/* "HiLight on your Home Screen" (story O5): why, three drawn steps, and the button that makes the file. */
+.home-screen-how.open {
+  row-gap: var(--space-5);
+}
+.home-screen-why {
+  margin: 0;
+}
+.home-screen-howto {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-screen-howto > li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: calc(var(--space-4) + var(--space-1));
+  align-items: center;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border);
+}
+.home-screen-step-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+.home-screen-make {
+  width: 100%;
+  min-height: 48px;
+}
+
 /* Wider than a phone: the desk and the text sheet are a card at the footline's end, under the pointer's ⋯. */
 @media (min-width: 600px) {
   .desk,
@@ -433,7 +467,8 @@
   }
 
   /* Its rows of a label and three choices need more room than the Text sheet's. */
-  .reader-area .book-as-read {
+  .reader-area .book-as-read,
+  .reader-area .home-screen-how {
     width: 28rem;
   }
 

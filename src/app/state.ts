@@ -633,6 +633,8 @@ export interface ActionToast {
   run: () => void;
   /** Goes by itself when it no longer applies (Back to my place), so it has no Dismiss button. */
   lasting?: boolean;
+  /** Runs when the reader puts it away with ×. */
+  dismissed?: () => void;
 }
 export const actionToast = signal<ActionToast | null>(null);
 

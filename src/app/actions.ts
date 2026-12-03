@@ -20,6 +20,7 @@ import type { Book } from '../types';
 import { clearBook, loadBook, removeShelfBook, renameShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { onePage } from './contents';
+import { countSavedWords } from './home-screen-invite';
 import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
 import { bookAsReadOpen } from './light-surfaces';
@@ -238,6 +239,8 @@ const reminderBusy = () => modal.value !== null || defining.value;
 /** The backup code is fetched with the vocabulary panel's; the reminder's button fetches it if needed. */
 const backUpNow = () => void import('./backup').then((m) => m.downloadBackup());
 vocabulary.subscribe(({ entries }) => countChanges(entries.length, reminderBusy, backUpNow));
+// The Home Screen invitation (story O5) counts the words saved.
+vocabulary.subscribe(({ entries }) => countSavedWords(entries.filter((entry) => entry.level !== 0).length));
 
 // ─── Levels joined under a dictionary form (vocabulary.ts) ───────────
 
