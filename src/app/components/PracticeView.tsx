@@ -33,7 +33,7 @@ import { reader } from '../actions';
 import { cardSentence } from '../card-sentence';
 import { formatCount } from '../format';
 import { language, languageName, levels, modal, practiceSource, vocabularyVersion } from '../state';
-import { inTurn, isPractised, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
+import { inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { Modal } from './Modal';
 import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
@@ -60,7 +60,7 @@ interface Run {
   shownSteps: Step[];
   /** Each item's first answer: the step it was given at. */
   firstSteps: Map<string, Step>;
-  /** For a warm-up: what the reader knew of the pages ahead when it started. */
+  /** What the reader knew of the pages ahead when it started, when there are pages ahead. */
   before: Readiness | null;
 }
 
@@ -140,7 +140,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     lookups.current.clear();
     const session = startSession(itemsOf(chosen), size);
     const itemLevels = new Map(session.queue.map((item) => [item, levelOfItem(item)]));
-    setRun({ session, source: chosen, from, levels: itemLevels, shownSteps: [], firstSteps: new Map(), before: chosen === 'ahead' && ahead ? readinessOf(ahead, config, now()) : null });
+    setRun({ session, source: chosen, from, levels: itemLevels, shownSteps: [], firstSteps: new Map(), before: ahead ? readinessOf(ahead, config, now()) : null });
     lookAll(session.queue);
   }
 
@@ -421,7 +421,10 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
       const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : vocabulary.levelWord(lang, target);
       return [{ item: target, phrase: id !== null, text, lang, level, before, correct, offer }];
     });
-    const warmUp = current.before && ahead ? { before: current.before, after: readinessOf(ahead, config, now()) } : null;
+    // The pages ahead before and after: for a warm-up, and for any session that practised words found there (FS7).
+    const there = ahead && itemsAhead(ahead);
+    const touchedAhead = there !== null && (current.source === 'ahead' || current.session.answered.some((target) => there.has(target)));
+    const warmUp = current.before && ahead && touchedAhead ? { before: current.before, after: readinessOf(ahead, config, now()) } : null;
     const aheadDone = current.source === 'ahead' && ahead;
     const doneLabel = !aheadDone ? 'Close' : current.from === 'book' ? `Start ${ahead.label ?? 'the next chapter'}` : 'Read on';
     return (
@@ -429,7 +432,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
         rows={rows}
         summary={`${answeredText(current.session.answered)}: ${formatCount(current.session.answered.length - current.session.missed.length)} known, ${formatCount(current.session.missed.length)} missed.`}
         title={aheadDone && current.from === 'book' && ahead.label ? `Ready for ${ahead.label}` : 'Done for now'}
-        readyLabel={current.from === 'book' ? 'Words you know in it' : 'Words you know on the next pages'}
+        readyLabel={ahead ? `Words you know ${scopeOf(ahead)}` : ''}
         warmUp={warmUp}
         known={warmUp ? null : knownIn()}
         doneLabel={doneLabel}
@@ -488,9 +491,9 @@ function keepStep(lang: string, item: string, level: Level, key?: string): void 
 }
 
 /** The warm-up choice on the start screen: the book, which pages, and what the reader knows there. */
-function aheadSummary(ahead: PagesAhead, config: LevelConfig, now: number): { title: string; place: string; readiness: Readiness } {
+function aheadSummary(ahead: PagesAhead, config: LevelConfig, now: number): { title: string; place: string; scope: string; readiness: Readiness } {
   const place = ahead.kind === 'next' ? (ahead.label ?? 'the next chapter') : 'the next pages';
-  return { title: ahead.book.title, place, readiness: readinessOf(ahead, config, now) };
+  return { title: ahead.book.title, place, scope: scopeOf(ahead), readiness: readinessOf(ahead, config, now) };
 }
 
 /** What was practised, by kind: "3 words", "2 phrases" or "3 words and 2 phrases". */

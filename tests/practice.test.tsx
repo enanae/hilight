@@ -663,7 +663,7 @@ describe('the warm-up (P4)', () => {
     for (let i = 0; i < 3; i++) await answer(true);
     expect(screen.getByText('Ready for Chapter III')).toBeTruthy();
     const line = document.querySelector('.practice-ready-line')!.textContent;
-    expect(line).toMatch(/Words you know in it \d+% → \d+%/);
+    expect(line).toMatch(/Words you know in Chapter III \d+% → \d+%/);
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Start Chapter III' })));
     expect(modal.value).toBe(null);
     expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 1, fragment: null });

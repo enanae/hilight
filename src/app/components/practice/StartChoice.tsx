@@ -22,7 +22,7 @@ interface Props {
   source: Source;
   onSource(source: Source): void;
   /** The pages ahead in the open book, and how much of them the reader knows; null without a book (or at its end). */
-  ahead: { title: string; place: string; readiness: Readiness } | null;
+  ahead: { title: string; place: string; scope: string; readiness: Readiness } | null;
   /** How many phrases the language has saved, and why My phrases has nothing to practise, when chosen and empty. */
   phrases: { saved: number; reason: string | null };
   /** How many items the chosen source has now (only whether there are any is said). */
@@ -43,7 +43,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
           <button type="button" class="practice-source" aria-pressed={source === 'ahead'} onClick={() => onSource('ahead')}>
             <span class="practice-source-name">Warm up for the next pages</span>
             <span class="practice-source-detail">
-              {ahead.title}, {ahead.place}. You know {percentText(ahead.readiness)} of the words there.
+              {ahead.title}, {ahead.place}. You know {percentText(ahead.readiness)} of the words {ahead.scope}.
             </span>
           </button>
         )}

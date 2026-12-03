@@ -111,6 +111,17 @@ export function warmUpItems(ahead: PagesAhead, config: LevelConfig, withPhrases:
   return inTurn(words, phrases);
 }
 
+/** Where a figure about the pages ahead counts, for its label (FS7): "in Capítulo III", or "on the next pages". */
+export function scopeOf(ahead: PagesAhead): string {
+  return ahead.kind === 'next' ? `in ${ahead.label ?? 'the next chapter'}` : 'on the next pages';
+}
+
+/** Every saved word and phrase item found on the pages ahead, practised or not. */
+export function itemsAhead(ahead: PagesAhead): Set<string> {
+  const words = [...ahead.scan.words.keys()].map((key) => vocabulary.levelWord(ahead.language, key));
+  return new Set([...words, ...[...ahead.scan.phrases.keys()].map(phraseItem)]);
+}
+
 /** Words and phrases in turn (a word, then a phrase) until one runs out, then the rest. */
 export function inTurn<T>(words: readonly T[], phrases: readonly T[]): T[] {
   const out: T[] = [];
