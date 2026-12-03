@@ -15,7 +15,7 @@ import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader, wordPieces } from '../../actions';
 import { levelSetBy } from '../../level-source';
-import { fontSample, language, levels, showError, vocabularyVersion } from '../../state';
+import { coverLearning, fontSample, language, levels, showError, vocabularyVersion } from '../../state';
 import { moveAfterMark, stopAtKnown } from '../../word-mode';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
@@ -35,6 +35,14 @@ export function StudyPage(): JSX.Element {
         <BookSwitch label="Stop at known words too" checked={stopAtKnown.value} onChange={(on) => (stopAtKnown.value = on)} />
         <BookSwitch label="Go to the next word after marking" checked={moveAfterMark.value} onChange={(on) => (moveAfterMark.value = on)} />
         <TracedSentence />
+      </BookSection>
+      <BookSection title="Recall">
+        <BookSwitch
+          label="Cover the definition of Learning words"
+          hint="A Learning word opens on Recall: where you met it before, and Show definition"
+          checked={coverLearning.value}
+          onChange={(on) => (coverLearning.value = on)}
+        />
       </BookSection>
       <BookSection title="Practice">
         <PracticeSentence />

@@ -45,12 +45,19 @@ async function deepInTheLargeBook(ctx, anchoring, fraction = 0.4) {
   return page;
 }
 
-/** The first word on screen: its place among the section's words, its text, and how far its top is from the top of the page, in lines. */
+/**
+ * The first word on screen: its place among the section's words, its text, and how far its top is from the top of the
+ * page, in lines. As the app counts it: the first word at least half visible. A word's box reaches below its letters
+ * (the room for its mark), so the line above a place put at the top shows a sliver of empty box, not of text.
+ */
 function firstWord(page) {
   return page.evaluate(() => {
-    const word = window.__e2e.firstVisible();
     const words = window.__e2e.words();
     const box = window.__e2e.scroller().getBoundingClientRect();
+    const word = words.find((s) => {
+      const r = s.getBoundingClientRect();
+      return r.height > 0 && r.top + r.height / 2 > box.top && r.top < box.bottom;
+    });
     const line = parseFloat(getComputedStyle(word).lineHeight) || word.getBoundingClientRect().height;
     return { index: words.indexOf(word), text: word.textContent, linesDown: (word.getBoundingClientRect().top - box.top) / line };
   });
@@ -66,9 +73,9 @@ function linesDownOf(page, index) {
   }, index);
 }
 
-/** Choose a line spacing in the open text sheet. */
+/** Choose a line spacing (Tight, Normal, Loose) in the open text sheet. */
 function chooseSpacing(page, value) {
-  return page.evaluate((v) => [...document.querySelectorAll(`[role="radiogroup"] input[value="${v}"]`)].at(-1).click(), value);
+  return page.evaluate((v) => [...document.querySelectorAll(`.spacing-choice input[aria-label="${v}"]`)].at(-1).click(), value);
 }
 
 async function textSizeKeepsTheFirstWord(ctx, anchoring) {
@@ -80,8 +87,8 @@ async function textSizeKeepsTheFirstWord(ctx, anchoring) {
     ['Larger text', () => page.clickButton('Larger text')],
     ['Larger text', () => page.clickButton('Larger text')],
     ['Smaller text', () => page.clickButton('Smaller text')],
-    ['Loose spacing', () => chooseSpacing(page, 'loose')],
-    ['Tight spacing', () => chooseSpacing(page, 'tight')],
+    ['Loose spacing', () => chooseSpacing(page, 'Loose')],
+    ['Tight spacing', () => chooseSpacing(page, 'Tight')],
   ];
   for (const [what, change] of changes) {
     await change();

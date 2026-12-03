@@ -10,7 +10,7 @@
  * then the stored phrases and the session's changes are merged.
  */
 import { signal } from '@preact/signals';
-import { reportStorageProblem } from '../storage';
+import { onRetrySaving, reportStorageProblem, storedOnce } from '../storage';
 import { isStoredLevel } from '../types';
 import { DatabaseBlockedError } from '../vocab/db';
 import { deletePhrases, getAllPhrases, getPhrases, putPhrases, type PhraseVariant, type SavedPhrase } from './db';
@@ -164,6 +164,7 @@ export function createPhraseStore(): PhraseStore {
     }
     // A phrase changed again during the write is left for the next one.
     for (const [id, row] of batch) if (pending.get(id) === row) pending.delete(id);
+    storedOnce();
   }
 
   async function change(language: string, changes: [string, SavedPhrase | null][]): Promise<void> {
@@ -173,6 +174,12 @@ export function createPhraseStore(): PhraseStore {
     await flush(language);
     notify({ language, ids: changes.map(([id]) => id) });
   }
+
+  // Changes that waited for room are tried again (src/storage.ts), not only with the next change to their language.
+  onRetrySaving(async () => {
+    for (const language of unsaved.keys()) await flush(language);
+    return [...unsaved].every(([language, waiting]) => waiting.size === 0 || unread.has(language));
+  });
 
   return {
     load: (language) => phrasesOf(language).then(() => undefined),

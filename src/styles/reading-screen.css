@@ -296,6 +296,26 @@
   }
 }
 
+/* Contents on a phone (story D2, mockup C1): a sheet rising from the footline, the top of the page left in view. */
+@media (max-width: 599.98px) and (min-height: 500.02px) {
+  .reader-area.open ~ .toc-panel,
+  .reader-area.open ~ .toc-panel[dir='rtl'] {
+    top: max(var(--hl-head-h), 22svh);
+    border: solid var(--border);
+    border-width: 1px 0 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.1);
+    transform: translateY(calc(100% + var(--hl-foot-h)));
+    visibility: hidden;
+    transition: transform var(--dur-panel) ease, visibility 0s linear var(--dur-panel);
+  }
+  .reader-area.open ~ .toc-panel.open {
+    transform: none;
+    visibility: visible;
+    transition: transform var(--dur-panel) ease;
+  }
+}
+
 /* The text sheet: over the page just above the footline, the screen's width on a phone. */
 .reader-area .text-sheet {
   position: absolute;
@@ -440,6 +460,14 @@
   min-width: 0;
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* A second line under a slip's message: "You were 62% into II." (D2). */
+.slip-detail {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
 }
 
 /* The tip's looping drawing, in a small round frame. */
@@ -730,6 +758,20 @@
   border-radius: 3px;
   padding: 0 2px;
 }
+/* Recall (story R7): the hint from a sentence met before, where that was, and Show definition where Translate is. */
+.recall-hint {
+  margin: 4px 0 0;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: 14px;
+  line-height: 1.5;
+}
+.recall-show {
+  margin-top: auto;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  font-size: 15px;
+}
 .here-translate {
   margin-top: auto;
   align-self: flex-start;
@@ -787,8 +829,10 @@
 .meanings-list li.here {
   font-weight: 600;
 }
+/* A block, so the list's number stands by its first line, not its last. */
 .meanings-pick {
-  display: inline;
+  display: block;
+  width: 100%;
   padding: 2px 0;
   border: none;
   background: none;

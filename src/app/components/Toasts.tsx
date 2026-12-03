@@ -151,7 +151,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   useEffect(() => {
     if (action && !said.has(action)) {
       said.add(action);
-      say(action.message);
+      say(action.detail ? `${action.message} ${action.detail}` : action.message);
     }
   }, [action]);
 
@@ -163,14 +163,19 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
           {inSlip && <ToastSlip key={inSlip} toast={inSlip} />}
           {actionInSlip && (
             <div class="slip slip-toast undo-toast action-toast">
-              <p class="slip-text toast-message">{actionInSlip.message}</p>
+              <p class="slip-text toast-message">
+                {actionInSlip.message}
+                {actionInSlip.detail && <small class="slip-detail">{actionInSlip.detail}</small>}
+              </p>
               <button type="button" class="slip-act" onClick={() => act(actionInSlip)}>
                 {actionInSlip.label}
               </button>
-              {/* It has no time of its own, so it can be put away. */}
-              <button type="button" class="slip-close" aria-label="Dismiss" onClick={() => (actionToast.value = null)}>
-                <Icon name="close" size={20} />
-              </button>
+              {/* It has no time of its own, so it can be put away, unless it goes by itself. */}
+              {!actionInSlip.lasting && (
+                <button type="button" class="slip-close" aria-label="Dismiss" onClick={() => (actionToast.value = null)}>
+                  <Icon name="close" size={20} />
+                </button>
+              )}
             </div>
           )}
         </div>

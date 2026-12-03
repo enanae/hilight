@@ -7,7 +7,7 @@
 import { effect } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { setChineseReading, setChineseScript } from '../text/chinese-script';
-import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../text/analysers/index';
+import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, otherAnalyserHeld, removeAnalyserData, unloadAnalyser } from '../text/analysers/index';
 import { levelRank } from '../levels/config';
 import { conversionEntries, planConversion } from '../vocab/convert';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
@@ -123,6 +123,21 @@ function splittingChanged(language: string): void {
   wordSplitting.value = { count: wordSplitting.value.count + 1, language };
 }
 
+/**
+ * A page holds one analyser at a time (safety epic, S13). Japanese, Chinese
+ * and Korean analysers are WebAssembly, whose memory (100 to 300 MB) cannot
+ * be given back without a reload; an iPhone closes a tab that holds two.
+ * So when another language's analyser has started in this page, the page
+ * reloads instead, once the book shown is kept, and the book opens again
+ * where it was with only this language's analyser. When the book could not
+ * be kept (no room), the analyser starts here, as before.
+ */
+export const reloadForAnalyser = {
+  /** Resolves to whether the book shown is stored, so that a reload opens it again (set by actions.ts). */
+  shownBookKept: (): Promise<boolean> => Promise.resolve(true),
+  reload: (): void => location.reload(),
+};
+
 /** The load in progress per language; a load that is no longer listed was cancelled and reports nothing. */
 const attempts = new Map<string, object>();
 
@@ -133,6 +148,11 @@ async function startAnalyser(language: string): Promise<void> {
     return;
   }
   if (attempts.has(language)) return;
+  if (otherAnalyserHeld(language) !== null && (await reloadForAnalyser.shownBookKept().catch(() => false))) {
+    reloadForAnalyser.reload();
+    return;
+  }
+  if (attempts.has(language) || isAnalyserLoaded(language)) return;
   const attempt = {};
   attempts.set(language, attempt);
   const current = () => attempts.get(language) === attempt;

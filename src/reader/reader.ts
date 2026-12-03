@@ -149,6 +149,8 @@ export interface Reader {
   /** The reader's setting: show books that ask for vertical text that way. Keeps the reading position. */
   setVerticalText(on: boolean): void;
   goTo(location: BookLocation): Promise<void>;
+  /** Go back to a place kept with position(): its section, scrolled to the same spot (Contents' "Back to my place"). */
+  returnTo(place: ReadingPlace): Promise<void>;
   /**
    * Show one word of the book: its section, scrolled so that the word is in
    * the middle of the screen and marked for a moment (book-words.css,
@@ -1264,6 +1266,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         return;
       }
       await show(index, fragment ? { fragment } : 'top');
+    },
+
+    async returnTo(place) {
+      await show(place.sectionIndex, { fraction: place.scrollFraction, textOffset: place.textOffset });
     },
 
     async revealWord({ sectionIndex: index, word, nth }) {

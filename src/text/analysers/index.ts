@@ -187,6 +187,15 @@ export function unloadAnalyser(language: string): void {
   current.release();
 }
 
+/**
+ * Another language whose analyser has started in this page, other than
+ * `language`, or null. Its WebAssembly memory stays until a reload (see
+ * analyserWasStarted), so starting `language`'s too would hold both.
+ */
+export function otherAnalyserHeld(language: string): string | null {
+  return [...started].find((other) => other !== language) ?? null;
+}
+
 /** Whether the language's analyser file is stored on this device. */
 export async function isAnalyserDownloaded(language: string): Promise<boolean> {
   const entry = ENTRIES.get(language);

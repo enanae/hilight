@@ -21,11 +21,87 @@ export type StorageProblem = 'unavailable' | 'full' | 'words-not-saved' | 'phras
 const reported = new Set<StorageProblem>();
 const listeners = new Set<(problem: StorageProblem) => void>();
 
-/** Report a problem; each kind reaches the listeners once per page load. */
+/** Report a problem; each kind reaches the listeners once, until saving works again (see retrySaving). */
 export function reportStorageProblem(problem: StorageProblem): void {
+  if (UNSAVED.has(problem)) keepRetrying();
   if (reported.has(problem)) return;
   reported.add(problem);
   for (const listener of [...listeners]) listener(problem);
+}
+
+// ─── Saving again once there is room (safety epic, S5) ───────────────
+
+/** The problems that leave changes waiting in memory. */
+const UNSAVED = new Set<StorageProblem>(['words-not-saved', 'phrases-not-saved', 'notes-not-saved']);
+/** How often waiting changes are tried again while any wait. */
+export const RETRY_SAVING_MS = 20_000;
+
+/** Each store's retry: writes what waits, and resolves to whether nothing waits any more. */
+const retries = new Set<() => Promise<boolean>>();
+const recoveredListeners = new Set<() => void>();
+let retryTimer: ReturnType<typeof setInterval> | null = null;
+
+/** Register a store's retry; returns a function that removes it. */
+export function onRetrySaving(retry: () => Promise<boolean>): () => void {
+  retries.add(retry);
+  return () => {
+    retries.delete(retry);
+  };
+}
+
+/** Hear when every change that waited for room has been stored. */
+export function onSavingRecovered(listener: () => void): () => void {
+  recoveredListeners.add(listener);
+  return () => {
+    recoveredListeners.delete(listener);
+  };
+}
+
+function keepRetrying(): void {
+  if (retryTimer !== null) return;
+  retryTimer = setInterval(() => void retrySaving(), RETRY_SAVING_MS);
+  // Also as the page goes away: the last chance to store what waits.
+  try {
+    document.addEventListener('visibilitychange', retryWhenHidden);
+  } catch {
+    // No document.
+  }
+}
+
+function retryWhenHidden(): void {
+  if (document.visibilityState === 'hidden') void retrySaving();
+}
+
+/**
+ * Try every store's waiting changes again. When none waits any more, the
+ * retries stop, the problems may be reported again, and the listeners hear
+ * that saving works again.
+ */
+export function retrySaving(): Promise<void> {
+  if (retryTimer === null) return Promise.resolve();
+  retrying ??= retryAll().finally(() => (retrying = null));
+  return retrying;
+}
+
+let retrying: Promise<void> | null = null;
+
+/** A store's write went through: while changes wait elsewhere, there may be room for them now too. */
+export function storedOnce(): void {
+  if (retryTimer !== null && retrying === null) void retrySaving();
+}
+
+async function retryAll(): Promise<void> {
+  const done = await Promise.all([...retries].map((retry) => retry().catch(() => false)));
+  if (!done.every(Boolean) || retryTimer === null) return;
+  clearInterval(retryTimer);
+  retryTimer = null;
+  try {
+    document.removeEventListener('visibilitychange', retryWhenHidden);
+  } catch {
+    // No document.
+  }
+  for (const problem of UNSAVED) reported.delete(problem);
+  for (const listener of [...recoveredListeners]) listener();
 }
 
 /** Hear each problem once; problems reported before the call are passed on at once. */

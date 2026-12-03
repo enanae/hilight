@@ -38,6 +38,7 @@ import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
 import { STRONGER_MARKS_KEY, strongerMarks } from './mark-strength';
 import { backupMade } from './backup-reminder';
 import { backupBooks, cleanBackupBooks, restoreBackupBooks, type BackupBook } from './backup-books';
+import { type BackupCheck, backupIsWhole, sealBackup } from './backup-check';
 import { refreshShelf } from './shelf';
 import { withoutCounting } from './use-record';
 import {
@@ -59,6 +60,8 @@ import {
   markUnknown,
   showError,
   showLastSeen,
+  coverLearning,
+  COVER_LEARNING_KEY,
   showNotice,
   showUndo,
   theme,
@@ -92,6 +95,8 @@ export interface Backup {
   books?: BackupBook[];
   /** Setting name (see SETTINGS) to its cleaned value. */
   settings: Record<string, unknown>;
+  /** Counts and a hash of the rest, added as the file is saved (backup-check.ts). Absent from older files. */
+  check?: BackupCheck;
 }
 
 export interface BackupOptions {
@@ -128,6 +133,8 @@ export interface RestoreSummary {
 export class BackupError extends Error {}
 
 export const NOT_A_BACKUP = 'That file is not a HiLight backup or word list.';
+/** For a backup whose seal does not match: cut short (a download or sync that stopped) or changed by hand. */
+export const DAMAGED_BACKUP = 'That backup file is incomplete or was changed after it was saved, so nothing was restored. Try another copy of it.';
 
 interface Setting {
   /** Its name in the file. */
@@ -411,6 +418,15 @@ const SETTINGS: Setting[] = [
     },
   },
   {
+    name: 'coverLearning',
+    key: COVER_LEARNING_KEY,
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      coverLearning.value = v === 'on';
+    },
+  },
+  {
     name: 'strongerMarks',
     key: STRONGER_MARKS_KEY,
     format: 'text',
@@ -648,7 +664,7 @@ export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes
 /** Make a backup and hand it to the browser as a download, and say what it holds; the backup reminder starts counting again. */
 export async function downloadBackup(options: BackupOptions = {}): Promise<void> {
   try {
-    const backup = await makeBackup(options);
+    const backup = await sealBackup(await makeBackup(options));
     const url = URL.createObjectURL(new Blob([JSON.stringify(backup)], { type: 'application/json' }));
     const link = document.createElement('a');
     const file = `hilight-backup-${options.withBooks ? 'with-books-' : ''}${localDate()}.json`;
@@ -678,6 +694,7 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
     } catch {
       throw new BackupError(NOT_A_BACKUP);
     }
+    if (isObject(data) && !(await backupIsWhole(data))) throw new BackupError(DAMAGED_BACKUP);
     const before = await levelsBefore(data);
     let summary: RestoreSummary;
     try {

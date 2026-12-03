@@ -6,7 +6,7 @@ import { computed, effect, signal } from '@preact/signals';
 import type { TextLengthStore } from '../reader/text-lengths';
 import { languageOfScript } from '../text/script';
 import type { Encounter } from './encounters';
-import { onStorageProblem, readStored, writeStored, type StorageProblem } from '../storage';
+import { onSavingRecovered, onStorageProblem, readStored, writeStored, type StorageProblem } from '../storage';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, levelRank, migrateUnderlineSwitch, parseLevels, unknownIsMarked, type LevelConfig } from '../levels/config';
 import type { Book, DictionaryEntry, Level, LookupResult } from '../types';
 import { setLevelOrder, vocabulary } from '../vocab/vocabulary';
@@ -199,6 +199,9 @@ export const markUnknown = computed(() => unknownIsMarked(levels.value));
 setLevelOrder((level) => levelRank(levels.peek(), level));
 /** Whether the definition shows the sentence in which the word was last looked up. */
 export const showLastSeen = signal(readStored('hilight-last-seen') !== 'off');
+/** Story R7: a Learning word's panel opens on Recall, its definition covered until Show. On unless switched off. */
+export const COVER_LEARNING_KEY = 'hilight-cover-learning';
+export const coverLearning = signal(readStored(COVER_LEARNING_KEY) !== 'off');
 /** Share of the width the book gets while the reference pane is open. */
 export const referenceSplit = signal(storedNumber('hilight-ref-split', 0.5, 0.25, 0.75));
 /** 'book': show a book set top to bottom that way (see Book.vertical); 'off': always in horizontal lines. */
@@ -236,6 +239,7 @@ effect(() => void writeStored('hilight-line-spacing', lineSpacing.value));
 effect(() => void writeStored('hilight-justify', justify.value));
 effect(() => void writeStored(MARK_UNKNOWN_KEY, markUnknown.value ? 'on' : 'off'));
 effect(() => void writeStored('hilight-last-seen', showLastSeen.value ? 'on' : 'off'));
+effect(() => void writeStored(COVER_LEARNING_KEY, coverLearning.value ? 'on' : 'off'));
 effect(() => void writeStored('hilight-ref-split', referenceSplit.value.toFixed(3)));
 effect(() => {
   // Not written while it is the default and nothing was stored: a reader who never changed it follows a new default.
@@ -602,8 +606,12 @@ export function dismissUndo(): void {
 /** A message with a button, shown beside the toasts until the reader uses the button or dismisses it; no timer. */
 export interface ActionToast {
   message: string;
+  /** A second, smaller line under the message. */
+  detail?: string;
   label: string;
   run: () => void;
+  /** Goes by itself when it no longer applies (Back to my place), so it has no Dismiss button. */
+  lasting?: boolean;
 }
 export const actionToast = signal<ActionToast | null>(null);
 
@@ -625,6 +633,16 @@ onStorageProblem((problem) => {
   // Unsaved words stay at risk until backed up, so that message waits for the reader.
   if (problem === 'words-not-saved' || problem === 'phrases-not-saved' || problem === 'notes-not-saved') actionToast.value = { message, label: 'Open vocabulary', run: () => (panel.value = 'vocab') };
   else showNotice(message);
+});
+
+/** Said once changes that waited for room have all been stored (storage.ts retries them). */
+export const SAVED_AGAIN = 'There is room again: all your changes are saved.';
+
+onSavingRecovered(() => {
+  const waiting = [STORAGE_MESSAGES['words-not-saved'], STORAGE_MESSAGES['phrases-not-saved'], STORAGE_MESSAGES['notes-not-saved']];
+  // The message that asked for a backup no longer stands.
+  if (actionToast.value && waiting.includes(actionToast.value.message)) actionToast.value = null;
+  showNotice(SAVED_AGAIN);
 });
 
 // ─── Word analysers (see analysers.ts) ───────────────────────────────

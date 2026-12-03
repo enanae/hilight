@@ -1,19 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { useFocusReturn } from '../focus';
+import { jumpTo } from '../back-to-place';
+import { entryFacts, type EntryFacts } from '../contents';
 import { language, panel } from '../state';
-import { partIndexOf, textSections } from '../../reader/text-lengths';
-import type { Book, TocItem } from '../../types';
+import type { Book, BookLocation, TocItem } from '../../types';
+import { formatCount } from '../format';
 import { Icon } from './Icon';
 
 /** A table of contents with at most this many entries, nested ones included, opens fully expanded. */
 const SMALL_TOC = 60;
 
 /**
- * The book's table of contents as a side panel, with a slider that jumps to
- * any section. Choosing an entry goes there and closes the panel; the slider
- * leaves it open. An entry's children are rendered only while it is expanded;
- * opening the panel expands the branch that holds the current section.
+ * The book's contents as a book page (story D2, mockup C1): each entry with its length in pages and as a short bar,
+ * the entries read ticked and dimmed, and the one the reader is in shaded with how far in they are. Choosing an
+ * entry goes there and closes the panel, and the slip offers the way back to the place left (back-to-place.ts). An
+ * entry's children are rendered only while it is expanded; opening the panel expands the branch that holds the
+ * current section.
  */
 export function TocPanel() {
   const open = panel.value === 'toc';
@@ -62,6 +65,8 @@ export function TocPanel() {
     setTree({ toc, expanded: next });
   };
 
+  const facts = entryFacts(toc, reader.sectionLengths.value, currentKey, reader.progress.value);
+  const here = currentPath ? { label: entryAt(toc, currentPath)?.label.trim() ?? null, done: facts.get(currentKey!)?.done ?? 0 } : { label: null, done: 0 };
   const nested = toc.some((item) => item.children.length > 0);
   // A right-to-left book's contents run right to left, opening from the right; the panel's own English labels do not.
   const rtl = book !== null && reader.rtl.value;
@@ -76,7 +81,9 @@ export function TocPanel() {
       aria-labelledby="toc-panel-title"
     >
       <div class="toc-header" dir={rtl ? 'ltr' : undefined}>
-        <h2 id="toc-panel-title" class="panel-title">Contents</h2>
+        <h2 id="toc-panel-title" class="sheet-title">
+          Contents
+        </h2>
         {/* With a book open, the footline's Close (where ⋯ was) closes the panel: one Close, in thumb reach (story DD2). */}
         {book === null && (
           <button type="button" class="toolbar-btn" aria-label="Close contents" onClick={() => (panel.value = null)}>
@@ -84,15 +91,6 @@ export function TocPanel() {
           </button>
         )}
       </div>
-      {book && (
-        <div class="toc-book">
-          <div class="toc-book-title" lang={language.value} dir="auto" title={book.title}>
-            {book.title}
-          </div>
-          {book.author && <div class="toc-book-author" lang={language.value} dir="auto">{book.author}</div>}
-        </div>
-      )}
-      {book && <SectionSlider book={book} />}
       {/* The entries are the book's text: lang sets their typeface (see .book-lang in style.css). */}
       <ul ref={list} class={nested ? 'toc-list book-lang nested' : 'toc-list book-lang'} lang={book?.language ?? language.value}>
         <TocEntries
@@ -101,9 +99,14 @@ export function TocPanel() {
           depth={0}
           nested={nested}
           currentKey={currentKey}
+          facts={facts}
           expanded={expanded}
           toggle={toggle}
-          choose={(key) => (chosen.current = { toc, path: key.split('/').map(Number) })}
+          choose={(key, location, label) => {
+            chosen.current = { toc, path: key.split('/').map(Number) };
+            panel.value = null;
+            void jumpTo(location, label, here);
+          }}
         />
       </ul>
     </div>
@@ -128,58 +131,6 @@ function useCoverBehind(book: Book | null, toc: TocItem[], path: number[] | null
     return () => void (stale = true);
   }, [book, earlier]);
   return earlier !== null && empty?.book === book && empty.at === earlier && empty.empty;
-}
-
-/** Jumps on release (change), not while dragging (input), and shows the target meanwhile. */
-function SectionSlider({ book }: { book: Book }) {
-  const [target, setTarget] = useState<number | null>(null);
-  // Parts are the sections with text, so a cover before the first chapter does not count as part 1.
-  const parts = textSections(reader.sectionLengths.value, book.sectionCount);
-  const shown = target ?? partIndexOf(parts, reader.sectionIndex.value) + 1;
-  const section = parts[shown - 1] ?? 0;
-  // Split files and front matter still keep the part numbers from matching the book's chapter numbers.
-  const entryPath = pathTo(book.toc, section, null);
-  const entryLabel = entryPath && entryAt(book.toc, entryPath)?.label.trim();
-
-  // What the slider says as its value: the entry it points at (when the book's contents name one), then the part.
-  const valueText = `${entryLabel ? `${entryLabel}, ` : ''}part ${shown} of ${parts.length}`;
-
-  return (
-    // Not a <label>: the <output> inside would be the element it labels, and the slider would have no name.
-    <div class="toc-slider">
-      {/* The label is the interface's, left to right; the slider itself follows the panel's direction. */}
-      <span class="toc-slider-label" dir="ltr">
-        <span id="toc-slider-name">Jump to part</span>
-        <output aria-hidden="true">
-          Part {shown} of {parts.length}
-        </output>
-      </span>
-      <input
-        type="range"
-        aria-labelledby="toc-slider-name"
-        aria-valuetext={valueText}
-        min={1}
-        max={parts.length}
-        step={1}
-        value={shown}
-        onInput={(event) => setTarget(Number(event.currentTarget.value))}
-        onChange={(event) => {
-          const number = Number(event.currentTarget.value);
-          setTarget(number);
-          // Held until the section is shown, so the thumb does not jump back meanwhile.
-          void reader
-            .goTo({ sectionIndex: parts[number - 1] ?? 0, fragment: null })
-            .then(() => setTarget((t) => (t === number ? null : t)));
-        }}
-      />
-      {entryLabel && (
-        // The entry is the book's text, read in its language; the slider's value text says it too.
-        <span class="toc-slider-entry" lang={language.value} dir="auto" aria-hidden="true">
-          {entryLabel}
-        </span>
-      )}
-    </div>
-  );
 }
 
 function entryAt(items: TocItem[], path: number[]): TocItem | undefined {
@@ -246,13 +197,26 @@ interface EntriesProps {
   /** Whether any entry has children: then every row keeps room for a disclosure button. */
   nested: boolean;
   currentKey: string | null;
+  /** Read, here or ahead, length and how much is behind the reader, by entry key (contents.ts). */
+  facts: ReadonlyMap<string, EntryFacts>;
   expanded: ReadonlySet<string>;
   toggle: (key: string) => void;
-  /** Called with an entry's key when the reader goes there from the panel. */
-  choose: (key: string) => void;
+  /** Called when the reader goes to an entry from the panel. */
+  choose: (key: string, location: BookLocation, label: string) => void;
 }
 
-function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle, choose }: EntriesProps) {
+/** "Read", "You are here · 62%" or "11 pages" under an entry's name. */
+function entryNote(facts: EntryFacts | undefined): string | null {
+  if (!facts) return null;
+  if (facts.state === 'read') return 'Read';
+  if (facts.state === 'here') return facts.pages === null ? 'You are here' : `You are here · ${Math.round(facts.done * 100)}%`;
+  if (!facts.pages) return null;
+  return facts.pages === 1 ? '1 page' : `${formatCount(facts.pages)} pages`;
+}
+
+const MARKS: Record<EntryFacts['state'], string> = { read: '✓', here: '●', ahead: '' };
+
+function TocEntries({ items, path, depth, nested, currentKey, facts, expanded, toggle, choose }: EntriesProps) {
   return (
     <>
       {items.map((item, i) => {
@@ -260,11 +224,18 @@ function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle, 
         const { location } = item;
         const label = item.label.trim();
         const isCurrent = key === currentKey;
+        const about = facts.get(key);
+        const state = isCurrent ? 'here' : (about?.state ?? 'ahead');
+        const note = entryNote(about);
+        const id = `toc-${key.replaceAll('/', '-')}`;
         const hasChildren = item.children.length > 0;
         const isOpen = hasChildren && expanded.has(key);
         return (
-          <li key={i}>
-            <div class="toc-row" style={nested ? { paddingInlineStart: `${4 + depth * 16}px` } : undefined}>
+          <li key={i} class={`toc-entry ${state}`}>
+            <div class="toc-row" style={nested ? { paddingInlineStart: `${depth * 16}px` } : undefined}>
+              <span class="toc-mark" aria-hidden="true">
+                {MARKS[state]}
+              </span>
               {hasChildren ? (
                 <button
                   type="button"
@@ -282,16 +253,28 @@ function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle, 
                 type="button"
                 class={isCurrent ? 'toc-link current' : 'toc-link'}
                 aria-current={isCurrent ? 'true' : undefined}
+                aria-labelledby={`${id}-name`}
+                aria-describedby={note ? `${id}-note` : undefined}
                 disabled={!location}
-                onClick={() => {
-                  if (!location) return;
-                  choose(key);
-                  panel.value = null;
-                  void reader.goTo(location);
-                }}
+                onClick={() => location && choose(key, location, label)}
               >
                 {/* The text runs in its own direction (bdi: dir auto); the entry lines up with the list, and so does its marker. */}
-                <bdi>{label}</bdi>
+                <span class="toc-text">
+                  <bdi id={`${id}-name`} class="toc-name">
+                    {label}
+                  </bdi>
+                  {/* The app's words, not the book's: the entry's description, while its name is the chapter's alone. */}
+                  {note && (
+                    <small id={`${id}-note`} class="toc-note" lang="en">
+                      {note}
+                    </small>
+                  )}
+                </span>
+                {about && about.length !== null && (
+                  <span class="toc-length" aria-hidden="true" style={{ width: `${Math.round(16 + 44 * about.length)}px` }}>
+                    <b style={{ width: `${Math.round(about.done * 100)}%` }} />
+                  </span>
+                )}
               </button>
             </div>
             {isOpen && (
@@ -302,6 +285,7 @@ function TocEntries({ items, path, depth, nested, currentKey, expanded, toggle, 
                   depth={depth + 1}
                   nested={nested}
                   currentKey={currentKey}
+                  facts={facts}
                   expanded={expanded}
                   toggle={toggle}
                   choose={choose}

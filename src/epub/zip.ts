@@ -142,12 +142,32 @@ function decodeName(bytes: Uint8Array, utf8: boolean): string {
   }
 }
 
+/**
+ * How much text (in characters) a zip keeps, the text used longest ago going
+ * first. A whole ordinary book fits, so opening one (which reads every
+ * section to find where the story starts) unpacks each part once; a very long
+ * one is not held in memory twice.
+ */
+export const TEXT_KEPT_CHARS = 4_000_000;
+
 function lazyZip(entries: Map<string, Entry>, read: (start: number, end: number) => Promise<Uint8Array>): Zip {
   const lowerCase = new Map<string, string>();
   for (const name of entries.keys()) {
     if (!lowerCase.has(name.toLowerCase())) lowerCase.set(name.toLowerCase(), name);
   }
+  /** The texts read lately, the one used longest ago first, with their lengths once known (safety epic, S13). */
   const texts = new Map<string, Promise<string | undefined>>();
+  const lengths = new Map<string, number>();
+  let keptChars = 0;
+  /** Drop the texts used longest ago until the rest fit, keeping the one just used. */
+  const trim = () => {
+    for (const name of texts.keys()) {
+      if (keptChars <= TEXT_KEPT_CHARS || texts.size <= 1) return;
+      texts.delete(name);
+      keptChars -= lengths.get(name) ?? 0;
+      lengths.delete(name);
+    }
+  };
 
   const key = (name: string) => (entries.has(name) ? name : lowerCase.get(name.toLowerCase()));
 
@@ -178,9 +198,21 @@ function lazyZip(entries: Map<string, Entry>, read: (start: number, end: number)
       if (found === undefined) return Promise.resolve(undefined);
       let text = texts.get(found);
       if (text === undefined) {
-        text = load(found).then((bytes) => bytes && new TextDecoder().decode(bytes));
-        texts.set(found, text);
+        const reading = load(found).then((bytes) => bytes && new TextDecoder().decode(bytes));
+        text = reading;
+        void reading.then(
+          (read) => {
+            if (texts.get(found) !== reading) return;
+            lengths.set(found, read?.length ?? 0);
+            keptChars += read?.length ?? 0;
+            trim();
+          },
+          () => texts.get(found) === reading && texts.delete(found),
+        );
       }
+      // Last in the map: used most lately.
+      texts.delete(found);
+      texts.set(found, text);
       return text;
     },
     async head(name, compressedBytes) {

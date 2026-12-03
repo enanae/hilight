@@ -21,7 +21,7 @@
  */
 import { DEFAULT_LEVELS, levelRank } from '../levels/config';
 import { isStoredLevel, type Level, type LevelMerge, type VocabChange, type VocabRow, type WordLevel } from '../types';
-import { readStored, reportStorageProblem, writeStored } from '../storage';
+import { onRetrySaving, readStored, reportStorageProblem, storedOnce, writeStored } from '../storage';
 import { DatabaseBlockedError, deleteWords, getWords, putWords, writeWords } from './db';
 import { levelForms } from './level-forms';
 
@@ -200,6 +200,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     }
     // A word changed again during the write is left for the next one.
     for (const [word, level] of batch) if (changes.get(word) === level) changes.delete(word);
+    storedOnce();
   }
 
   function apply(words: Map<string, Level>, entries: WordLevel[]): void {
@@ -303,6 +304,12 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       forms: [...new Set([...(tidied?.forms ?? []), ...shown])],
       ...(tidied && { moved: tidied.moved, merged: tidied.merged }),
     });
+  });
+
+  // Changes that waited for room are tried again (src/storage.ts), not only with the next change to their language.
+  onRetrySaving(async () => {
+    for (const language of unsaved.keys()) await flush(language);
+    return [...unsaved].every(([language, waiting]) => waiting.size === 0 || unread.has(language));
   });
 
   return {

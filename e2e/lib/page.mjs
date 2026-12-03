@@ -62,7 +62,8 @@ const PAGE_HELPERS = `(() => {
     /** A visible button or menu row whose accessible name (aria-label, else text) is name, or contains it with partial = true. */
     button: (name, within = document, partial = false) => {
       const scope = typeof within === 'string' ? document.querySelector(within) : within;
-      const label = (b) => (b.getAttribute('aria-label') ?? h.text(b)).replace(/\\s+/g, ' ').trim();
+      const labelledBy = (b) => b.getAttribute('aria-labelledby')?.split(' ').map((id) => document.getElementById(id)?.textContent ?? '').join(' ');
+      const label = (b) => (b.getAttribute('aria-label') ?? labelledBy(b) ?? h.text(b)).replace(/\\s+/g, ' ').trim();
       const buttons = [...(scope?.querySelectorAll('button, [role="button"], [role="switch"], [role^="menuitem"]') ?? [])].filter(h.visible);
       return buttons.find((b) => label(b) === name) ?? (partial ? buttons.find((b) => label(b).includes(name)) : null) ?? null;
     },
