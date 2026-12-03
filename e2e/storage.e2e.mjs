@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { closeSettings, openSettingsAt } from './lib/settings.mjs';
 
 async function openSpanish(ctx) {
   const page = await ctx.newPage();
@@ -61,11 +62,11 @@ export async function backupAndImport(ctx) {
 
   const downloads = ctx.tempDir('downloads');
   await page.allowDownloads(downloads);
-  await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  // Back up and Import are in the panel's More menu.
-  await page.clickButton('More', { within: '#vocab-panel' });
-  await page.clickButton('Back up', { within: '#vocab-panel', partial: true });
+  // Back up and Open a backup are on Settings' Data page (story DD4).
+  await openSettingsAt(page, 'data');
+  await page.evaluate(() => document.querySelector('.backup-open-input').closest('.data-row').scrollIntoView({ block: 'center' }));
+  await sleep(300);
+  await page.clickButton('Back up', { within: '.modal' });
   let file = null;
   for (const deadline = Date.now() + 10_000; !file && Date.now() < deadline; await sleep(100)) {
     file = readdirSync(downloads).find((f) => f.endsWith('.json'));
@@ -75,6 +76,7 @@ export async function backupAndImport(ctx) {
   const backup = JSON.parse(readFileSync(join(downloads, file), 'utf8'));
   const text = JSON.stringify(backup);
   assert.ok(text.includes('"casa"'), 'the backup holds "casa"');
+  await closeSettings(page);
 
   // Everything the app stored is cleared; the book is opened again and the backup imported.
   await page.clearStorage();
@@ -85,10 +87,8 @@ export async function backupAndImport(ctx) {
   // The place in the book was stored again as the page unloaded, so this device counts as one that read before
   // (what-changed.ts) and shows "Where things moved" once, over the footline.
   if (await page.evaluate(() => window.__e2e.button('Back to the book') !== null)) await page.clickButton('Back to the book');
-  await page.openPlace('Vocabulary');
-  await page.clickButton('More', { within: '#vocab-panel' });
-  await page.waitFor(() => window.__e2e.button('Import', '#vocab-panel', true), { message: 'the Import button' });
-  await page.setInputFiles('#vocab-panel input[type="file"]', [join(downloads, file)]);
+  await openSettingsAt(page, 'data');
+  await page.setInputFiles('.backup-open-input', [join(downloads, file)]);
   const notice = await page.waitFor(() => document.querySelector('.notice-toast, .error-toast')?.textContent ?? null, { message: 'a notice after importing' });
   assert.doesNotMatch(notice, /could not|not a backup/i, `the import succeeded: "${notice}"`);
   await page.waitFor(() => window.__e2e.levelsOf('casa').every((l) => l === '1'), { message: `"casa" learning again after the import (notice: ${notice})` });
