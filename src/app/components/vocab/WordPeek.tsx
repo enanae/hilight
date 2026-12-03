@@ -1,12 +1,13 @@
 /**
  * The peek under a row of the word list (story V2): what the reader uses it
- * for, in that order. The sentence the word was last met in, in a box of
- * fixed height so that the arrows below it never move (design rule 2); the
+ * for, in that order. The sentence the word was last met in, in a box as
+ * high as the word's longest sentence (up to five lines), so that the arrows
+ * below it never move while stepping through them (design rule 2); the
  * arrows and the track of dots to step through its other sentences; its
  * forms met, most frequent first; and the way into the full entry.
  */
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Book } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
 import { placeInBook, type Occurrence } from '../../../vocab/occurrences';
@@ -42,6 +43,7 @@ export function WordPeek({ group, language, book, splitting, position, onOpenEnt
   useEffect(() => setIndex(null), [group.key]);
   const shown = index ?? lastMet(occurrences, readTo);
   const occurrence = occurrences[shown];
+  const longest = useMemo(() => occurrences.reduce<Occurrence | null>((a, o) => (a && a.sentence.length >= o.sentence.length ? a : o), null), [occurrences]);
   const members = new Set(group.words.map((w) => w.word));
   const matches = (key: string) => members.has(key) || standsFor(key, group.key, language);
   const forms = allForms ? group.words : group.words.slice(0, SHOWN_FORMS);
@@ -56,17 +58,25 @@ export function WordPeek({ group, language, book, splitting, position, onOpenEnt
 
   return (
     <div class="vb-peek">
-      <p class="vb-peek-sentence book-lang" lang={language}>
-        {!book ? (
-          <span class="vb-quiet">Open a book to see the sentences this word is in.</span>
-        ) : found === null ? (
-          <span class="vb-quiet">Finding the sentences in this book…</span>
-        ) : occurrence ? (
-          <SentenceText text={occurrence.sentence} language={language} matches={matches} />
-        ) : (
-          <span class="vb-quiet">This word is not in the book open now.</span>
+      <div class="vb-peek-sentences">
+        <p class="vb-peek-sentence book-lang" lang={language}>
+          {!book ? (
+            <span class="vb-quiet">Open a book to see the sentences this word is in.</span>
+          ) : found === null ? (
+            <span class="vb-quiet">Finding the sentences in this book…</span>
+          ) : occurrence ? (
+            <SentenceText text={occurrence.sentence} language={language} matches={matches} />
+          ) : (
+            <span class="vb-quiet">This word is not in the book open now.</span>
+          )}
+        </p>
+        {/* Unseen, the longest sentence holds the box's height, so the box keeps one height for the word. */}
+        {longest && longest !== occurrence && (
+          <p class="vb-peek-sentence vb-peek-sizer book-lang" lang={language} aria-hidden="true">
+            {longest.sentence}
+          </p>
         )}
-      </p>
+      </div>
       {occurrences.length > 0 && occurrence && (
         <>
           <div class="vb-peek-where">
