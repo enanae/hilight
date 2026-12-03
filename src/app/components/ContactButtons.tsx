@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { Icon } from './Icon';
 import { REPORT_PROBLEM_URL, SAY_HELLO_URL } from '../feedback';
 
 /**
@@ -11,9 +12,11 @@ export function ContactButtons(): JSX.Element {
     <span class="contact-buttons">
       <a class="btn btn-secondary" href={SAY_HELLO_URL} target="_blank" rel="noopener noreferrer">
         Say hello
+        <Icon name="out" class="btn-arrow" />
       </a>
       <a class="btn btn-secondary" href={REPORT_PROBLEM_URL} target="_blank" rel="noopener noreferrer">
         Report a problem
+        <Icon name="out" class="btn-arrow" />
       </a>
     </span>
   );

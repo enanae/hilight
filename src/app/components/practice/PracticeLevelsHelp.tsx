@@ -21,7 +21,7 @@ export function PracticeLevelsHelp(): JSX.Element {
   return (
     <div class="help-touch help-practice-levels">
       <h3>How practice uses your levels</h3>
-      <p>Practice has three steps: Recognise (pick the meaning from three), Remember (recall the meaning), and Say it (recall the word from its meaning). Your levels set the step a word starts on.</p>
+      <p>Practice has three steps: Recognise (pick the definition from three), Remember (recall the definition), and Produce (recall the word from its definition). Your levels set the step a word starts on.</p>
       <div class="help-levels-drawing" style={{ '--columns': config.length }} role="table" aria-label="The step each level starts on">
         <div role="row" class="help-levels-row">
           {config.map((level) => (
@@ -42,7 +42,7 @@ export function PracticeLevelsHelp(): JSX.Element {
         <dt>Marking in the book moves the step</dt>
         <dd>Mark a word up while reading, and practice starts it at that level’s step the next time. Marking it down moves it back.</dd>
         <dt>Practice only suggests</dt>
-        <dd>When a word climbs into the step of the next level up, the end of the session offers that level. After Say it, it asks whether you know the word now. Nothing changes until you choose.</dd>
+        <dd>When a word climbs into the step of the next level up, the end of the session offers that level. After Produce, it asks whether you know the word now. Nothing changes until you choose.</dd>
         <dt>Levels you don’t practise stay out</dt>
         <dd>In Settings, on the Study page, each of your levels has where its words start in practice. Choose Not practised for a level you keep for something else, such as names: it moves off the path, under Known, and its words are left out of how much of a book you know.</dd>
       </dl>

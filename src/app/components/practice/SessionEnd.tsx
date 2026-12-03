@@ -101,9 +101,9 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
           </ReadinessBar>
         )}
         {known && (
-          <div class="practice-ready">
-            <p class="practice-ready-line">
-              <span>Known in {known.language}</span> <b>{formatCount(known.count + madeKnown)}</b>
+          <div class="practice-known">
+            <p class="practice-known-line">
+              {formatCount(known.count + madeKnown)} {known.count + madeKnown === 1 ? 'word' : 'words'} known in {known.language}
             </p>
             <div class="practice-ready-bar" aria-hidden="true">
               <i data-level={KNOWN} style={{ width: `${known.saved === 0 ? 0 : ((known.count + madeKnown) / known.saved) * 100}%` }} />
@@ -112,7 +112,7 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
         )}
         {explain && (
           <p class="practice-note practice-explain">
-            Each word climbs three steps: Recognise is picking its meaning, Remember is recalling its meaning, and Say it is recalling the word itself.
+            Each word climbs three steps: Recognise is picking its definition, Remember is recalling its definition, and Produce is recalling the word itself.
           </p>
         )}
         {offers && <p class="practice-calm">{offers}</p>}

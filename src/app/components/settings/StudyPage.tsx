@@ -19,7 +19,7 @@ import { coverLearning, fontSample, language, levels, showError, vocabularyVersi
 import { moveAfterMark, stopAtKnown } from '../../word-mode';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
-import { InkPill } from './InkPill';
+import { InkPill } from '../InkPill';
 import { PracticeStart } from './PracticeStart';
 import { BookSection, BookSwitch } from './parts';
 

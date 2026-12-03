@@ -178,7 +178,7 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
         <>
           <p class="hint">{state.message}</p>
           <div class="phrase-translation-actions">
-            <button type="button" class="btn-secondary" onClick={() => void go(true)}>
+            <button type="button" class="btn-secondary btn-small" onClick={() => void go(true)}>
               Try again
             </button>
             {link}

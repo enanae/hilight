@@ -14,7 +14,7 @@ import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSear
 import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, language, verticalText } from '../../state';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
-import { InkPill } from './InkPill';
+import { InkPill } from '../InkPill';
 import { BookSection } from './parts';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
@@ -160,7 +160,7 @@ function Corrections({ lang, shownAsNames }: { lang: string; shownAsNames: Reado
                     </span>
                   )}
                 </span>
-                <button type="button" class="btn btn-secondary settings-action" aria-label={`Undo: ${word} ${how} ${target}`.trim()} onClick={() => removeCorrections(lang, group)}>
+                <button type="button" class="btn btn-secondary btn-small settings-action" aria-label={`Undo: ${word} ${how} ${target}`.trim()} onClick={() => removeCorrections(lang, group)}>
                   Undo
                 </button>
               </li>

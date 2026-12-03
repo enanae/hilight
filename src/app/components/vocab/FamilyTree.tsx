@@ -452,6 +452,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
         </button>
         <button type="button" class="btn-secondary vb-tp-open" onClick={() => onOpenEntry(word)}>
           Open entry
+          <Icon name="chevron-right" class="btn-arrow" />
         </button>
       </div>
     </>

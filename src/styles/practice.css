@@ -59,7 +59,7 @@
 
 .practice-word {
   font-family: var(--book-lang-family, var(--font-book));
-  font-size: calc(var(--text-headword) * var(--book-lang-scale, 1));
+  font-size: calc(var(--text-2xl) * var(--book-lang-scale, 1));
   font-weight: 600;
   line-height: 1.25;
   color: var(--text);
@@ -129,20 +129,26 @@
   font-weight: 400;
 }
 
-/* Back: a square button at the start of every row of answers, in the same place on every card. */
+/* ‹ Undo: an ink button at the start of every row of answers, in the same place on every card. */
 .practice-actions > .practice-back {
   flex: none;
-  width: var(--target-min);
-  min-width: var(--target-min);
-  padding: 0;
-  margin-inline-end: auto;
+  padding: 0 var(--space-5);
+}
+.btn-arrow.btn-arrow-back {
+  margin-inline: calc(-1 * var(--space-2)) 0;
 }
 
 /* The answer buttons share the width. */
 .practice-actions > .practice-reveal,
-.practice-actions > .practice-missed,
-.practice-actions > .practice-knew {
+.practice-actions > .practice-knew,
+.practice-actions > .practice-skip {
   flex: 1 1 0;
+}
+.practice-actions > .practice-missed {
+  flex: 1.5 1 0;
+}
+.practice-actions > .practice-retry {
+  align-self: center;
 }
 
 /* Key chips only where a keyboard is likely. */
@@ -269,25 +275,37 @@
   cursor: pointer;
 }
 
-/* The room the card keeps for its answer, under a line (design rule 7): a quiet hint until the answer is there. */
+/* The room the card keeps for its answer (design rule 7): a full-width white button that shows it (CS18). */
 .practice-answer-room {
   min-height: 7.5rem;
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
   font-size: var(--text-xl);
 }
-.practice-show {
-  display: block;
+.practice-answer-room > .practice-show {
+  display: flex;
   width: 100%;
+}
+
+/* The answer, set like the word popup: the first definition at 18 px, the others smaller and muted under it. */
+.modal-body .practice-def-main {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xl);
+  line-height: 1.4;
+  color: var(--text);
+}
+.practice-def-more {
+  margin: 0;
   padding: 0;
-  border: none;
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: var(--text-lg);
+  list-style: none;
+  font-size: var(--text-base);
   line-height: 1.45;
-  text-align: start;
-  cursor: pointer;
+  color: var(--text-muted);
+}
+.practice-word-class {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--text-muted);
 }
 
 /* Say it: the meaning is the question, as large as a word. */
@@ -393,7 +411,8 @@
   align-self: flex-start;
 }
 
-/* What the reader knows: in a box, the line with its number on the right, the bar and its key. */
+/* What the reader knows: the line with its number on the right, the bar and its key. In a box at the start of a
+   warm-up; on the end page no box round a number (rule B2). */
 .practice-ready {
   display: flex;
   flex-direction: column;
@@ -419,7 +438,7 @@
 }
 .practice-ready-bar {
   display: flex;
-  height: 8px;
+  height: 6px;
   border-radius: var(--radius-pill);
   overflow: hidden;
   background: var(--selected);
@@ -469,6 +488,26 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
+}
+
+/* The end page's bar has no box (B2), and the count is words, number first (B3): "312 words known in Spanish". */
+.practice-end .practice-ready {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.practice-known {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+.modal-body .practice-known-line {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The end: the title, what the session did to each word, and the choices it offers. */
@@ -552,7 +591,6 @@
 }
 .practice-content .practice-actions > button {
   font-size: var(--text-lg);
-  font-weight: 400;
 }
 .practice-answer-room .practice-defs {
   font-size: var(--text-lg);

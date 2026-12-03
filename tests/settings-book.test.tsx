@@ -104,16 +104,16 @@ describe('the gesture map', () => {
     clickChangesLevel.value = false;
     render(<TapsTab lit={null} />);
     const square = (name: RegExp) => screen.getByRole('button', { name });
-    expect(square(/^Finger, Tap: Meaning/)).toBeTruthy();
+    expect(square(/^Finger, Tap: Definition/)).toBeTruthy();
     expect(square(/^Finger, Hold: Level/)).toBeTruthy();
-    expect(square(/^Mouse, Click: Meaning/)).toBeTruthy();
+    expect(square(/^Mouse, Click: Definition/)).toBeTruthy();
     fireEvent.click(square(/^Finger, Hold/));
     expect(gestureScheme.value).toBe('ring');
     expect(square(/^Finger, Tap: Level/)).toBeTruthy();
-    expect(square(/^Mouse, Click: Meaning/)).toBeTruthy();
+    expect(square(/^Mouse, Click: Definition/)).toBeTruthy();
     fireEvent.click(square(/^Mouse, Right-click/));
     expect(clickChangesLevel.value).toBe(true);
-    expect(square(/^Mouse, Right-click: Meaning/)).toBeTruthy();
+    expect(square(/^Mouse, Right-click: Definition/)).toBeTruthy();
   });
 
   it('lights the square of the gesture just used on the book card', () => {

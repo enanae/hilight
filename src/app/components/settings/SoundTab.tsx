@@ -15,7 +15,7 @@ const SOUNDS: readonly { name: string; clip: Clip; options?: PlayOptions }[] = [
   { name: 'A level set', clip: 'stroke', options: { share: 0.6 } },
   { name: 'A word marked known', clip: 'tick' },
   { name: 'A phrase saved', clip: 'stroke', options: { rate: 0.9 } },
-  { name: 'A meaning opened', clip: 'page' },
+  { name: 'A definition opened', clip: 'page' },
   { name: 'Practice: missed it', clip: 'touch' },
 ];
 

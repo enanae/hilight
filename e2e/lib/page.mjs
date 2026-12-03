@@ -447,14 +447,24 @@ export class Page {
   }
 
   /**
-   * Choose an option of the select with this accessible name (aria-label), as
-   * a person picking from its list does: the value changes and "change" fires.
-   * Fails when there is no such select or option.
+   * Choose an option of the select or ink pill with this accessible name
+   * (aria-label; a pill's starts "Name: "), as a person picking from its list
+   * does: for a select the value changes and "change" fires; a pill's menu
+   * opens and the option is pressed. Fails when there is no such choice or option.
    */
   async choose(label, value, { within = null } = {}) {
     await this.waitFor(
       (l, v, w) => {
-        const select = (w ? document.querySelector(w) : document)?.querySelector(`select[aria-label="${l}"]`);
+        const root = w ? document.querySelector(w) : document;
+        const pill = [...(root?.querySelectorAll('.ink-pill') ?? [])].find((p) => p.getAttribute('aria-label')?.startsWith(`${l}: `));
+        if (pill) {
+          if (pill.getAttribute('aria-expanded') !== 'true') pill.click();
+          const option = pill.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`);
+          if (!option) return false;
+          option.click();
+          return true;
+        }
+        const select = root?.querySelector(`select[aria-label="${l}"]`);
         if (!select || ![...select.options].some((option) => option.value === v)) return false;
         select.value = v;
         select.dispatchEvent(new Event('change', { bubbles: true }));

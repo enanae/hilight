@@ -1,0 +1,109 @@
+/* === Ink pills and the menu card (consistency rules A4 and B6) ===
+   A long or rare choice is a soft grey pill with round ends and the app's down chevron (InkPill.tsx). Its menu,
+   and every other menu of the app (the word list's ⋯, the phrase sheet's ⋯), is the menu card: a question line,
+   rows of 44 px, the chosen row tinted and ticked, red text only on rows that delete. The card is placed in the
+   pill's nearest positioned box. */
+.ink-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2rem;
+  padding: 0 var(--space-4) 0 var(--space-5);
+  border: none;
+  border-radius: 999px;
+  background: var(--selected);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  line-height: 1.3;
+  white-space: nowrap;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+/* 44 px for a finger, beyond the pill's own height. */
+.ink-pill::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.ink-pill-caret {
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+}
+.ink-pill[aria-expanded='true'] {
+  outline: 2px solid var(--text);
+}
+.ink-pill:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .ink-pill:hover {
+    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+  }
+}
+
+.ink-menu {
+  position: absolute;
+  z-index: 4;
+  min-width: 12rem;
+  max-width: 100%;
+  /* A long list (the start page's languages) scrolls inside the card. */
+  max-height: min(60vh, 26rem);
+  overflow-y: auto;
+  padding: var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  line-height: 1.3;
+  background: var(--control);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-menu);
+}
+.ink-menu-question {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-muted) !important;
+}
+.ink-menu-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ink-menu-option[aria-checked='true'] {
+  background: var(--selected);
+  font-weight: 600;
+}
+/* Only a row that deletes is red. */
+.ink-menu-option.ink-menu-delete {
+  color: var(--danger);
+}
+.ink-menu-option:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .ink-menu-option:hover {
+    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+  }
+}
+.ink-menu-tick {
+  flex-shrink: 0;
+  width: 1.05em;
+  height: 1.05em;
+}

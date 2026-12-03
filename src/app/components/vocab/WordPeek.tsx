@@ -85,6 +85,7 @@ export function WordPeek({ group, language, book, splitting, position, onOpenEnt
             </span>
             <button type="button" class="btn-secondary vb-read-there" onClick={() => onReadThere(occurrence)}>
               Read there
+              <Icon name="chevron-right" class="btn-arrow" />
             </button>
           </div>
           <div class="vb-step">
@@ -115,6 +116,7 @@ export function WordPeek({ group, language, book, splitting, position, onOpenEnt
       </div>
       <button type="button" class="btn-secondary vb-open-entry" onClick={onOpenEntry}>
         Open entry
+        <Icon name="chevron-right" class="btn-arrow" />
       </button>
       <p class="vb-hint">{changeHint()}</p>
     </div>

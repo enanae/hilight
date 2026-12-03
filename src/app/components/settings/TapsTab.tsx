@@ -51,7 +51,7 @@ export function TapsTab({ lit }: { lit: GestureUsed | null }): JSX.Element {
         ))}
       </div>
       <p class="try-hint">Tap a square to swap its row. Then tap, hold or click a word above: the square you used lights up.</p>
-      <BookSwitch label="Show where I last looked it up" hint="Under the meaning, from any book" checked={showLastSeen.value} onChange={(on) => (showLastSeen.value = on)} />
+      <BookSwitch label="Show where I last looked it up" hint="Under the definition, from any book" checked={showLastSeen.value} onChange={(on) => (showLastSeen.value = on)} />
     </div>
   );
 }
@@ -70,11 +70,11 @@ function Row({ row, lit }: { row: GestureUsed['row']; lit: GestureUsed['column']
             key={column}
             type="button"
             class={'gesture-square' + (lit === column ? ' gesture-square-lit' : '')}
-            aria-label={`${ROW_NAMES[row]}, ${GESTURE_NAMES[row][column]}: ${gives === 'meaning' ? 'Meaning' : 'Level'}. Swap the ${ROW_NAMES[row].toLowerCase()} row`}
+            aria-label={`${ROW_NAMES[row]}, ${GESTURE_NAMES[row][column]}: ${gives === 'meaning' ? 'Definition' : 'Level'}. Swap the ${ROW_NAMES[row].toLowerCase()} row`}
             onClick={() => swapRow(row)}
           >
             {gives === 'meaning' ? <MeaningPicture /> : <LevelPicture />}
-            <span class="gesture-gives">{gives === 'meaning' ? 'Meaning' : 'Level'}</span>
+            <span class="gesture-gives">{gives === 'meaning' ? 'Definition' : 'Level'}</span>
           </button>
         );
       })}

@@ -7,7 +7,7 @@ import type { LevelDef } from '../../../levels/config';
 import { chosenStartSteps } from '../../../practice/settings';
 import { STEP_NAMES, startSteps, type Step } from '../../../practice/steps';
 import { levels } from '../../state';
-import { InkPill } from './InkPill';
+import { InkPill } from '../InkPill';
 
 const START_OPTIONS: { value: string; label: string }[] = [
   ...STEP_NAMES.map((name, step) => ({ value: String(step), label: name })),

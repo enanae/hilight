@@ -7,6 +7,7 @@
  * phrases alone, is reached from "Any of my words" and says how many there
  * are, or why it has nothing (fix story FS4).
  */
+import { Icon } from '../Icon';
 import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
@@ -88,6 +89,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
       )}
       <button type="button" class="btn-secondary practice-settings-link" onClick={openPracticeSettings}>
         Practice settings
+        <Icon name="chevron-right" class="btn-arrow" />
       </button>
       <div class="practice-actions">
         <button type="button" class="btn-primary practice-start" disabled={available === 0} onClick={onStart}>

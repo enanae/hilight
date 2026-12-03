@@ -170,19 +170,7 @@
 }
 
 .start-language {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.start-language-label {
-  font-size: var(--text-base);
-  color: var(--text-muted);
-}
-
-.start-language .settings-select {
-  width: 100%;
+  align-self: stretch;
 }
 
 .start-starter {

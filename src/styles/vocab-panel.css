@@ -162,9 +162,6 @@
   .vocab-search {
     min-height: var(--control-h);
   }
-  .vocab-filters .quiet-select {
-    min-height: var(--control-h);
-  }
 }
 
 @media (pointer: coarse), (max-width: 600px) {
@@ -183,53 +180,6 @@
   gap: var(--gap-buttons);
   padding: 0 var(--space-6) var(--space-4);
   border-bottom: 1px solid var(--border);
-}
-
-/* Scope and order: quiet text with a caret right after it (QuietSelect.tsx); the select lies invisibly over the text and
-   opens the device's own list of choices. */
-.quiet-select {
-  position: relative;
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  min-height: var(--target-min);
-  padding: 0 calc(0.625em + var(--space-4)) 0 var(--space-2);
-  margin: 0 calc(-1 * var(--space-2));
-  border-radius: var(--radius);
-  background: none;
-  color: var(--text);
-  font-size: var(--text-base);
-  white-space: nowrap;
-}
-/* The caret: a small filled triangle in the text's colour (▾), as in the locked mockup. */
-.quiet-select::after {
-  content: '';
-  position: absolute;
-  right: var(--space-2);
-  top: 50%;
-  margin-top: -2px;
-  border: 4px solid transparent;
-  border-top: 5px solid currentColor;
-  border-bottom: 0;
-}
-.quiet-select > select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  min-height: 0;
-  margin: 0;
-  opacity: 0;
-  font: inherit;
-  cursor: pointer;
-}
-.quiet-select:has(> select:focus-visible) {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 0;
-}
-@media (hover: hover) {
-  .quiet-select:hover {
-    background-color: var(--surface-hover);
-  }
 }
 
 /* Information, not a link: muted, and wrapping under the checkbox when the row is too narrow, never cut short. */
@@ -514,17 +464,12 @@
   font-weight: 600;
 }
 
-/* Scope and order under the search (QuietSelect.tsx, above): their text lines up with the search field's edges, and a
-   line across the whole panel under them starts the list (as in the locked mockup). The scope, with its count, is
-   muted; the order is in the text colour. */
+/* Scope and order under the search: two ink pills (InkPill.tsx, rule A4), 8 px apart, and a line across the whole
+   panel under them starts the list. */
 .vocab-filters .vocab-book-row {
   margin: 0 calc(-1 * var(--space-6));
-  padding: 0 var(--space-6);
+  padding: var(--space-2) var(--space-6) var(--space-4);
   border-bottom: 1px solid var(--border);
-  justify-content: space-between;
-}
-.quiet-select:has(> .vocab-scope) {
-  color: var(--text-muted);
 }
 
 /* --- Rows --- */
@@ -884,10 +829,9 @@
   font-size: var(--text-base);
   color: var(--text-muted);
 }
-/* After the meaning, a space between them; on a line of its own when the meaning fills one, at the line's start. */
+/* Under the line that says why there is no definition. */
 .vb-refetch {
-  min-height: 0;
-  color: var(--text-muted);
+  margin: calc(-1 * var(--space-3)) 0 var(--space-6);
 }
 /* The level choice names the levels in the book's face, each wearing its words' mark, as the band's key does; white
    options, the chosen one shaded (as in the locked mockup). */

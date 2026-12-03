@@ -112,11 +112,11 @@ function MiniFootline(): JSX.Element {
 /** The word's short meaning and, when the reader asked for it, where they last looked it up. */
 function MeaningBubble({ word, lang, onClose }: { word: string; lang: string; onClose(): void }): JSX.Element {
   const result = useLookup(lang, word, 0);
-  const gloss = result === null ? '…' : result.ok ? shortGloss(result.entry) || 'No short meaning' : 'No meaning found';
+  const gloss = result === null ? '…' : result.ok ? shortGloss(result.entry) || 'No short definition' : 'No definition found';
   const seen = showLastSeen.value ? lastEncounter(lang, word) : null;
   return (
     <div class="book-card-bubble" role="status">
-      <button type="button" class="book-card-bubble-close" aria-label="Close the meaning" onClick={onClose}>
+      <button type="button" class="book-card-bubble-close" aria-label="Close the definition" onClick={onClose}>
         ×
       </button>
       <span class="book-card-bubble-word" lang={lang}>
