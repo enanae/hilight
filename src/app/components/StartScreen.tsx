@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
-import type { ShelfBook } from '../../vocab/db';
+import { shelfProgress, type ShelfBook } from '../../vocab/db';
 import { vocabulary } from '../../vocab/vocabulary';
 import { changeLanguage, openShelfBook, removeFromShelf } from '../actions';
 import { FEEDBACK_URL } from '../feedback';
@@ -229,26 +229,28 @@ function CurrentBook({ book }: { book: ShelfBook }) {
   );
 }
 
-/** "Part 4 of 11" and a bar, for a book whose number of parts is known. */
+/** "15% read" and a bar, for a book whose place in it is known; the same share the footline gives. */
 function Progress({ book }: { book: ShelfBook }) {
-  const count = book.sectionCount;
-  if (!count) return null;
-  const done = Math.min(1, (book.sectionIndex + book.scrollFraction) / count);
+  if (!placeKnown(book)) return null;
   return (
     <div class="start-progress">
       <span class="start-progress-bar" aria-hidden="true">
-        <span style={{ width: `${Math.round(done * 100)}%` }} />
+        <span style={{ width: `${Math.round(shelfProgress(book) * 100)}%` }} />
       </span>
-      <span class="start-progress-text">{partOf(book)}</span>
+      <span class="start-progress-text">{howFar(book)}</span>
     </div>
   );
 }
 
-/** "Part 4 of 11", or the book's language when its number of parts is not known. */
-function partOf(book: ShelfBook): string {
-  const count = book.sectionCount;
-  if (!count) return languageName(book.language);
-  return `Part ${formatCount(Math.min(book.sectionIndex + 1, count))} of ${formatCount(count)}`;
+function placeKnown(book: ShelfBook): boolean {
+  return book.progress !== undefined || Boolean(book.sectionCount);
+}
+
+/** "15% read", "Finished", or the book's language when how far is not known. */
+function howFar(book: ShelfBook): string {
+  if (!placeKnown(book)) return languageName(book.language);
+  const percent = Math.round(shelfProgress(book) * 100);
+  return percent >= 100 ? 'Finished' : `${formatCount(percent)}% read`;
 }
 
 /** One of the other recent books, as a row: the whole row opens it where it was left. */
@@ -262,8 +264,8 @@ function RecentBook({ book }: { book: ShelfBook }) {
             {book.title}
           </span>
           <span class="start-book-meta">
-            {partOf(book)}
-            {book.sectionCount && shelfOfLanguages.value ? ` · ${languageName(book.language)}` : null}
+            {howFar(book)}
+            {placeKnown(book) && shelfOfLanguages.value ? ` · ${languageName(book.language)}` : null}
           </span>
         </span>
       </button>

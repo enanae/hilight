@@ -54,8 +54,19 @@ export interface ShelfBook {
   scrollFraction: number;
   /** How many parts the book has; absent for books kept before it was saved. */
   sectionCount?: number;
+  /** How far through the book's text the reader was, 0..1, as the footline said it; absent until measured. */
+  progress?: number;
   /** When the book was last opened, in milliseconds since 1970. */
   openedAt: number;
+}
+
+/**
+ * How far through a shelf book the reader is, 0..1: the share of its text, as the footline says it, or for a book
+ * whose text was never measured the share of its parts; 0 when neither is known.
+ */
+export function shelfProgress(book: ShelfBook): number {
+  if (book.progress !== undefined) return Math.min(1, Math.max(0, book.progress));
+  return book.sectionCount ? Math.min(1, (book.sectionIndex + book.scrollFraction) / book.sectionCount) : 0;
 }
 
 /** A book with its bytes, as opened again. */
@@ -440,13 +451,13 @@ function isLegacyBook(value: unknown): value is LegacyBook {
   return typeof value === 'object' && value !== null && !Array.isArray(value) && 'name' in value;
 }
 
-/** Remember where the reader is in the open book; does nothing when no book is open. */
-export async function saveBookPosition(sectionIndex: number, scrollFraction: number): Promise<void> {
+/** Remember where the reader is in the open book, and how far through its text (when known); does nothing when no book is open. */
+export async function saveBookPosition(sectionIndex: number, scrollFraction: number, progress: number | null): Promise<void> {
   const tx = (await library()).transaction('books', 'readwrite');
   const [id, shelf] = await Promise.all([tx.store.get(OPEN_BOOK), tx.store.get(SHELF)]);
   if (typeof id === 'string' && Array.isArray(shelf)) {
     void tx.store.put(
-      shelf.map((b) => (b.id === id ? { ...b, sectionIndex, scrollFraction } : b)),
+      shelf.map((b) => (b.id === id ? { ...b, sectionIndex, scrollFraction, ...(progress === null ? {} : { progress }) } : b)),
       SHELF,
     );
   }

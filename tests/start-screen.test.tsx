@@ -120,10 +120,17 @@ describe('a returning reader', () => {
     expect(screen.getByRole('link', { name: 'Project Gutenberg' }).getAttribute('href')).toBe(freeBooksUrl('es'));
   });
 
-  it('shows how far into the book read last they are, when its number of parts is known', () => {
+  it('shows how far into the book read last they are, by its parts when its text was never measured', () => {
     shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 11 }];
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.getByText('Part 3 of 11')).toBeTruthy();
+    expect(screen.getByText('23% read')).toBeTruthy();
+  });
+
+  it('gives the same share of the text as the footline did, not the share of the parts', () => {
+    // Part 3 of 7 by files, but the first two files are a cover and a title page: no text read yet.
+    shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 7, progress: 0 }];
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getByText('0% read')).toBeTruthy();
   });
 
   it('is offered the starter book only while it is not one of their books', () => {

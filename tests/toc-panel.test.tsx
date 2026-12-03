@@ -11,6 +11,7 @@ vi.mock('../src/app/actions', async () => {
     reader: {
       book: signal(null),
       sectionIndex: signal(0),
+      sectionLengths: signal(null),
       rtl: signal(false),
       goTo: vi.fn(async () => {}),
     },
@@ -21,6 +22,7 @@ vi.mock('../src/app/actions', async () => {
 const reader = actions.reader as unknown as {
   book: { value: Book | null };
   sectionIndex: { value: number };
+  sectionLengths: { value: readonly number[] | null };
   rtl: { value: boolean };
   goTo: ReturnType<typeof vi.fn>;
 };
@@ -55,6 +57,7 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = scrollIntoView;
   reader.book.value = null;
   reader.sectionIndex.value = 0;
+  reader.sectionLengths.value = null;
   panel.value = null;
 });
 
@@ -189,6 +192,18 @@ describe('entries that share a section', () => {
     render(<TocPanel />);
     expect(document.querySelector('.toc-slider output')?.textContent).toBe('Part 8 of 10');
     expect(document.querySelector('.toc-slider-entry')?.textContent).toBe('Four');
+  });
+
+  it('counts only the parts with text, so a cover is not part 1', () => {
+    reader.book.value = book([entry('Cover', 0), entry('One', 1), entry('Two', 2)], 3);
+    reader.sectionLengths.value = [0, 500, 800];
+    reader.sectionIndex.value = 1;
+    panel.value = 'toc';
+    render(<TocPanel />);
+    expect(document.querySelector('.toc-slider output')?.textContent).toBe('Part 1 of 2');
+    const slider = document.querySelector<HTMLInputElement>('.toc-slider input')!;
+    fireEvent.change(slider, { target: { value: '2' } });
+    expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 2, fragment: null });
   });
 });
 

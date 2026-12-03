@@ -1,5 +1,8 @@
 /** The start screen (plan D1, D6): recent books, each reopened where it was left, and a starter book that opens at once. */
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+
+const STARTER_ES = fileURLToPath(new URL('../public/starters/es.epub', import.meta.url));
 
 export const knownDefects = {};
 
@@ -117,4 +120,32 @@ export async function koreanStarterBookOpensWithItsWordsMarked(ctx) {
   await page.clickButton('No thanks');
   await closeBook(page);
   await page.waitFor(() => document.querySelector('.start-book-meta')?.textContent.includes('Korean'), { message: 'the book listed as Korean' });
+}
+
+/** Continue from the start page, again and again, comes back to the same first word: the place does not creep up a line each time. */
+export async function continueKeepsTheSameFirstWord(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  // The Spanish starter book: its pictures float beside the text, as in the walk-through where the place crept up.
+  await page.openBook(STARTER_ES);
+  const firstWord = () =>
+    page.evaluate(() => {
+      const word = window.__e2e.firstVisible();
+      return { index: window.__e2e.words().indexOf(word), text: word?.textContent };
+    });
+  // Partly above the top of the page, as a place usually is.
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = 0.3 * (s.scrollHeight - s.clientHeight) + 7;
+  });
+  await new Promise((done) => setTimeout(done, 600));
+  const before = await firstWord(page);
+  for (const time of ['first', 'second', 'third']) {
+    await closeBook(page);
+    await page.clickButton('Continue', { within: '.start-current' });
+    await page.waitForBook();
+    await new Promise((done) => setTimeout(done, 800));
+    const after = await firstWord(page);
+    assert.equal(after.index, before.index, `after Continue a ${time} time, the first word on screen is "${before.text}" (#${before.index}), not "${after.text}" (#${after.index})`);
+  }
 }

@@ -714,9 +714,10 @@ export async function contentsMarksTheEntryAfterACover(ctx) {
     };
     const first = await current();
     // The reader opens on the first file with words (the blurb) or on the cover; either way the cover's entry is only current on the cover.
-    if (first.file === 'Part 1 of 5') assert.deepEqual(first.current, ['Cubierta']);
+    // Parts count the files with text, so the cover is not part 1 of its own and the blurb after it is part 1.
+    assert.match(first.file, /^Part 1 of \d$/, 'the first part with text is part 1');
+    if (first.current.includes('Cubierta')) assert.deepEqual(first.current, ['Cubierta']);
     else {
-      assert.equal(first.file, 'Part 2 of 5');
       assert.deepEqual(first.current, blurbEntry ? ['Sinopsis'] : [], `the blurb (${blurbEntry ? 'its own entry' : 'no entry'}): ${JSON.stringify(first)}`);
     }
     await shot(page, `phone-12-contents-after-cover-${blurbEntry ? 'blurb-entry' : 'no-blurb-entry'}`);
