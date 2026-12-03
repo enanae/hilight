@@ -244,6 +244,8 @@ async function main() {
         await page.setInputFiles('input[type="file"][accept*=".epub"]', [notAnEpub]);
         await page.waitFor(() => document.querySelector('.error-toast'), { message: 'an error toast' });
         await snap('error-toast');
+        // An error stays until it is closed (CS22).
+        await page.evaluate(() => document.querySelectorAll('.error-toast [aria-label="Dismiss"]').forEach((b) => b.click()));
         await page.waitFor(() => !document.querySelector('.error-toast'), { timeout: 15_000, message: 'the error gone' });
       });
 

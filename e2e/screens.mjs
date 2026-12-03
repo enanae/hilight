@@ -820,6 +820,8 @@ const SCENES = [
       await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.notAnEpub]);
       await page.waitFor(() => document.querySelector('.error-toast'), { message: 'the error toast' });
       await ctx.capture('toast-error');
+      // An error stays until it is closed (CS22).
+      await page.evaluate(() => document.querySelectorAll('.error-toast [aria-label="Dismiss"]').forEach((b) => b.click()));
       await page.waitFor(() => !document.querySelector('.error-toast'), { timeout: 8000, message: 'the error toast gone' });
 
       // The word-by-word mode past the end of the chapter: the step into the next one is said by a notice.

@@ -2167,7 +2167,8 @@ kbd,
 }
 
 /* With buttons at the end, the close button sits near the edge. */
-.undo-toast {
+.undo-toast,
+.toast-area > .error-toast {
   padding-inline-end: var(--space-2);
 }
 

@@ -540,16 +540,18 @@ export interface Toast {
 export const toasts = signal<Toast[]>([]);
 
 /**
- * How long each kind stays. An undo toast stays long enough to be read and
- * reached, and its timer stops while the pointer or focus is on it (see
- * holdToast), so it does not vanish under a finger.
+ * How long each kind stays. An error stays until it is closed (CS22). An
+ * undo toast stays long enough to be read and reached, and its timer stops
+ * while the pointer or focus is on it (see holdToast), so it does not vanish
+ * under a finger.
  */
-const TOAST_MS: Record<Toast['kind'], number> = { error: 5000, undo: 20_000, notice: 8000 };
+const TOAST_MS: Record<Toast['kind'], number> = { error: Infinity, undo: 20_000, notice: 8000 };
 const toastTimers = new Map<Toast, ReturnType<typeof setTimeout>>();
 
 function startTimer(toast: Toast): void {
   clearTimeout(toastTimers.get(toast));
-  toastTimers.set(toast, setTimeout(() => dismissToast(toast), toast.ms ?? TOAST_MS[toast.kind]));
+  const ms = toast.ms ?? TOAST_MS[toast.kind];
+  if (Number.isFinite(ms)) toastTimers.set(toast, setTimeout(() => dismissToast(toast), ms));
 }
 
 function showToast(toast: Toast): void {
