@@ -110,8 +110,14 @@ export async function phoneLevelSetIsSaidThroughThePageLiveRegion(ctx) {
   assert.deepEqual(before, { live: 'polite', text: '' });
   // A popup button.
   await define(page, 'casa');
+  const headingLevel = () => page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-word .level-mark')?.dataset.level);
+  const headingBefore = await headingLevel();
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor(() => window.__region.textContent.trim() === 'casa: Learning', { message: 'said casa: Learning' });
+  // The heading wears the new level at once, as the page does.
+  const bandLevel = await page.evaluate(() => document.querySelector('.hl-popup .level-band [aria-pressed="true"] .level-mark')?.dataset.level);
+  assert.notEqual(await headingLevel(), headingBefore, 'the heading changed level');
+  assert.equal(await headingLevel(), bandLevel, 'the heading wears the level just set');
   // A key, a moment later (two things said within 100 ms are said together).
   await sleep(200);
   await page.key('3');

@@ -23,6 +23,7 @@ vi.mock('../src/app/actions', async (importOriginal) => {
     ...actual,
     pressedWordSpan: () => pressed,
     pressedWordRect: () => null,
+    pressedSentenceRect: () => null,
     pressedWordScroller: () => null,
     scrollerOf: () => null,
     wordPieces: (span: HTMLElement) => [span],

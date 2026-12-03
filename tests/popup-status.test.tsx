@@ -18,6 +18,7 @@ vi.mock('../src/app/actions', async (importOriginal) => {
     ...actual,
     pressedWordSpan: () => pressed,
     pressedWordRect: () => null,
+    pressedSentenceRect: () => null,
     pressedWordScroller: () => null,
     // The reader's own setLevel, which a tap uses, stores the level in the vocabulary.
     reader: { ...actual.reader, setLevel: vi.fn(async (span: HTMLElement, level: 0 | 1 | 2) => void (await vocab.set(lang.value, [{ word: span.dataset.word!, level }]))) },

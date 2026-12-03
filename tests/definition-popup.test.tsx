@@ -112,6 +112,18 @@ describe('placeCard', () => {
     expect(placeCard(word(100, 1000), DESKTOP_ROOM, DESKTOP, 40).left).toBe(1280 - 8 - 360);
   });
 
+  it("keeps clear of the word's sentence: below its last line, else above its first, else above the word", () => {
+    // The word on the first of three lines (100 to 180).
+    const sentence = box(20, 100, 700, 180);
+    expect(placeCard(word(100), DESKTOP_ROOM, DESKTOP, 300, false, 100, sentence)).toMatchObject({ top: 180 + 4 + 8 });
+    // Low on the screen: above the sentence's first line.
+    const low = box(20, 560, 700, 640);
+    expect(placeCard(word(600), DESKTOP_ROOM, DESKTOP, 300, false, 100, low)).toMatchObject({ bottom: 560 - 4 - 8 });
+    // A long sentence with room for neither: above the word, over what was read, not the words after it.
+    const long = box(20, 120, 700, 700);
+    expect(placeCard(word(400), DESKTOP_ROOM, DESKTOP, 300, false, 100, long)).toMatchObject({ bottom: 400 - 4 - 8 });
+  });
+
   it('goes beside a column of vertical text, right of it where there is room, never over it', () => {
     const column = box(600, 200, 630, 240);
     expect(placeCard(column, DESKTOP_ROOM, DESKTOP, 100, true)).toEqual({ left: 642, width: 360, top: 200, maxHeight: 480 });

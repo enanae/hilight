@@ -221,6 +221,66 @@ export async function oneUndoOffer(ctx) {
   assert.equal(await toasts(), 0, 'still no toast');
 }
 
+/** The card keeps clear of the word's whole sentence where the screen has room (Ane, 3 Dec: it covered the words after the word). */
+export async function cardKeepsClearOfTheSentence(ctx) {
+  const page = await openBook(ctx, DESKTOP);
+  for (const [word, nth] of [['casa', 0], ['jardín', 0], ['hermano', 0]]) {
+    const rect = await page.wordRect(word, nth, { scroll: true });
+    assert.ok(rect, word);
+    await define(page, word);
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('.here-view .here-sense, .here-failed'), { message: `the meaning of ${word}` });
+    await new Promise((r) => setTimeout(r, 300));
+    const covered = await page.evaluate(() => {
+      const card = window.__e2e.popup().getBoundingClientRect();
+      const pressed = window.__e2e.words().find((s) => s.classList.contains('hl-pressed'));
+      const block = pressed.closest('p, h1, h2, h3, div');
+      const text = block.textContent;
+      const at = text.indexOf(pressed.textContent);
+      const start = Math.max(text.lastIndexOf('. ', at) + 1, 0);
+      const endAt = text.indexOf('.', at);
+      const end = endAt < 0 ? text.length : endAt;
+      const inSentence = [...block.querySelectorAll('.hl-word')].filter((s) => {
+        const range = document.createRange();
+        range.setStart(block, 0);
+        range.setEndBefore(s);
+        const offset = range.toString().length;
+        return offset >= start && offset < end;
+      });
+      return inSentence
+        .filter((s) => {
+          const r = s.getBoundingClientRect();
+          return r.right > card.left && r.left < card.right && r.bottom > card.top && r.top < card.bottom;
+        })
+        .map((s) => s.textContent);
+    });
+    assert.deepEqual(covered, [], `the card over ${word}'s sentence: ${covered.join(' ')}`);
+    await page.key('Escape');
+    await new Promise((r) => setTimeout(r, 200));
+  }
+  await page.close();
+}
+
+/** A long message in the header (an undo offer) wraps beside the word or under it; the word keeps its width (Ane, 3 Dec: it went one letter a line). */
+export async function phoneHeaderMessageLeavesTheWordWhole(ctx) {
+  const page = await openBook(ctx, PHONE);
+  await define(page, 'casa');
+  await page.clickButton('Forms', { within: '.hl-popup' });
+  await page.clickButton('Fix this word', { within: '.hl-popup' });
+  await page.clickButton('Join with next word', { within: '.hl-popup', partial: true });
+  await page.waitFor(() => /is now treated as one word/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'the undo in the header' });
+  const shape = await page.evaluate(() => {
+    const head = document.querySelector('.hl-popup .word-panel-head');
+    const word = head.querySelector('.hl-popup-word');
+    const lineHeight = parseFloat(getComputedStyle(word).lineHeight);
+    const state = head.querySelector('.word-panel-state').getBoundingClientRect();
+    return { wordHeight: word.getBoundingClientRect().height, lineHeight, stateRight: state.right, headRight: head.getBoundingClientRect().right, scrolls: head.scrollWidth > head.clientWidth + 1 };
+  });
+  assert.ok(shape.wordHeight < shape.lineHeight * 1.6, `the word on one line (${shape.wordHeight} px, line ${shape.lineHeight} px)`);
+  assert.ok(shape.stateRight <= shape.headRight + 1, 'the message inside the header');
+  assert.equal(shape.scrolls, false, 'nothing reaches past the header');
+  await page.close();
+}
+
 /** On a phone, stepping from one word to another leaves ‹ › and the levels where they were. */
 export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
   const page = await openBook(ctx, PHONE, { 'hilight-fetch-ahead': 'off' });

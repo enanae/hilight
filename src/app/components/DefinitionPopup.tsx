@@ -9,9 +9,9 @@ import type { LookupResult } from '../../types';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
-import { pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
+import { pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
 import { lastInput } from '../input-modality';
-import { definition, dismissToast, language, showNotice, toasts, type DefinitionPopup as DefinitionPopupState } from '../state';
+import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { onPhraseSheet, stepWord, wordModeNote, type WordModeNote } from '../word-mode';
 import { offerUndo, popupUndo } from '../popup-undo';
 import { sectionNoun } from '../../reader/reader';
@@ -32,10 +32,12 @@ import { HereView, type Waiting } from './word-panel/HereView';
 import { MeaningsView } from './word-panel/MeaningsView';
 import { FormsView } from './word-panel/FormsView';
 import { NoteTab } from './word-panel/NoteTab';
-import { entryOf, hereIndex, partSenses, wordClass, wordSenses } from './word-panel/senses';
+import { entryOf, hereIndex, partSenses, wordClass, wordSenses, type Sense } from './word-panel/senses';
 import { sentenceWindow } from './word-panel/sentence-window';
 import { wordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
+import { senseFittingTranslation } from '../sense-fit';
+import { knownTranslation, targetLanguage, translate, translationSupport } from '../../translate/translator';
 import { NoteEditor } from './NoteField';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
@@ -154,6 +156,34 @@ export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity:
   return shown > (rest + large) / 2 ? 'large' : 'default';
 }
 
+/** Where a card keeps clear of its word's sentence: below its lines, above them, or above the word (over what was read). */
+export type CardSide = 'below-sentence' | 'above-sentence' | 'above-word';
+
+const outlineOf = (pressed: Box): Box => ({ left: pressed.left - OUTLINE_REACH, top: pressed.top - OUTLINE_REACH, right: pressed.right + OUTLINE_REACH, bottom: pressed.bottom + OUTLINE_REACH });
+const linesOf = (word: Box, sentence: Box) => ({ top: Math.min(word.top, sentence.top - OUTLINE_REACH), bottom: Math.max(word.bottom, sentence.bottom + OUTLINE_REACH) });
+
+/**
+ * The side a card for a word in running text takes, chosen once per word (the card then stays put while its content
+ * arrives): the first of below the sentence, above it, above the word that has room for `height`; else the roomiest
+ * of them that has `least`; null when none has, and the card goes by the word alone.
+ */
+export function cardSide(pressed: Box, room: Box, area: Box, height: number, sentence: Box, least = height): CardSide | null {
+  const word = outlineOf(pressed);
+  const wanted = Math.min(height, CARD_SHARE * (area.bottom - area.top));
+  const lines = linesOf(word, sentence);
+  const rooms: [CardSide, number][] = [
+    ['below-sentence', room.bottom - GAP - (lines.bottom + GAP)],
+    ['above-sentence', lines.top - GAP - (room.top + GAP)],
+    ['above-word', word.top - GAP - (room.top + GAP)],
+  ];
+  const whole = rooms.find(([, r]) => r >= wanted);
+  if (whole) return whole[0];
+  // No side takes the card whole (a low window): the side with most room, where its controls and a little of the
+  // body fit; its body scrolls rather than the card covering the words after the word.
+  const [side, most] = rooms.reduce((a, b) => (b[1] > a[1] ? b : a));
+  return most >= Math.min(least, wanted) ? side : null;
+}
+
 /**
  * The card on a wider screen, inside `room` (the visible area less the bars)
  * and never over the word, 8 px from the word's outline. The side follows
@@ -170,13 +200,26 @@ export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity:
  * much room (a phone on its side), the card goes beside the word, as for
  * vertical text, and may take the room's whole height, so that the levels
  * show without scrolling the card.
+ *
+ * `sentence`, the box around the lines of the word's sentence: the card keeps
+ * clear of the whole sentence where it fits below or above it, else of the
+ * words after the word (above the word, over what was already read), and only
+ * then goes below the word.
  */
-export function placeCard(pressed: Box, room: Box, area: Box, height: number, vertical = false, least = 0): Placement {
-  const word = { left: pressed.left - OUTLINE_REACH, top: pressed.top - OUTLINE_REACH, right: pressed.right + OUTLINE_REACH, bottom: pressed.bottom + OUTLINE_REACH };
+export function placeCard(pressed: Box, room: Box, area: Box, height: number, vertical = false, least = 0, sentence: Box | null = null, side?: CardSide | null): Placement {
+  const word = outlineOf(pressed);
   const cap = CARD_SHARE * (area.bottom - area.top);
   const width = Math.max(0, Math.min(CARD_WIDTH, room.right - room.left - 2 * GAP));
   const roomBelow = room.bottom - GAP - (word.bottom + GAP);
   const roomAbove = word.top - GAP - (room.top + GAP);
+  const chosen = vertical || !sentence ? null : side === undefined ? cardSide(pressed, room, area, height, sentence) : side;
+  if (chosen && sentence) {
+    const left = Math.max(room.left + GAP, Math.min(pressed.left, room.right - GAP - width));
+    const lines = linesOf(word, sentence);
+    if (chosen === 'below-sentence') return { left, width, maxHeight: Math.max(0, Math.min(cap, room.bottom - GAP - (lines.bottom + GAP))), top: lines.bottom + GAP };
+    if (chosen === 'above-sentence') return { left, width, maxHeight: Math.max(0, Math.min(cap, lines.top - GAP - (room.top + GAP))), bottom: lines.top - GAP };
+    return { left, width, maxHeight: Math.max(0, Math.min(cap, roomAbove)), bottom: word.top - GAP };
+  }
   const short = Math.max(roomBelow, roomAbove) < Math.min(least, cap);
   if (vertical || short) {
     const roomRight = room.right - GAP - (word.right + GAP);
@@ -400,6 +443,8 @@ export function DefinitionPopup() {
    */
   const pressedControl = useRef<{ box: DOMRect; cramped: boolean; from: DOMRect; word: DOMRect; at: number } | null>(null);
   const keptCard = useRef<{ anchor: DOMRect; box: DOMRect; cramped: boolean } | null>(null);
+  /** The side of the word's sentence the card took, kept while the same word is open. */
+  const sideOf = useRef<{ anchor: DOMRect; side: CardSide | null } | null>(null);
 
   /** The reader's scroller while it scrolls the word clear of the sheet; its scroll events do not close the popup. */
   const ownScroll = useRef<HTMLElement | null>(null);
@@ -469,9 +514,16 @@ export function DefinitionPopup() {
       if (rest !== undefined) restFloor.current = rest;
       setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large: largeSheetHeight(room, area, maxHeight), ...(rest !== undefined && { rest }) });
     } else {
-      // A word's card shows Here whole: where neither above nor below the word has room for it, the card stands beside the word.
+      // A word's card asks for room for Here whole, and keeps clear of the word's sentence where it can (Ane, 3 Dec:
+      // a card beside the word covered the rest of its sentence). Beside the word only where the controls do not fit.
       const cardLeast = popup ? Math.max(least, wholeHeight(inner, fixed)) : least;
-      const placed = placeCard(word, room, area, Math.max(needed, cardLeast), surface.vertical, cardLeast);
+      const sentence = popup && !surface.vertical ? pressedSentenceRect() : null;
+      const height = Math.max(needed, cardLeast);
+      // The side is kept while the word stays open and the card still fits there whole; chosen again when it no longer does.
+      const kept = sideOf.current?.anchor === surface.anchor ? sideOf.current.side : undefined;
+      const fits = kept !== undefined && kept !== null && sentence !== null && placeCard(word, room, area, height, false, cardLeast, sentence, kept).maxHeight >= Math.min(height, CARD_SHARE * (area.bottom - area.top));
+      if (sentence && !fits) sideOf.current = { anchor: surface.anchor, side: cardSide(word, room, area, height, sentence, least) };
+      const placed = placeCard(word, room, area, height, surface.vertical, cardLeast, sentence, sentence ? sideOf.current!.side : undefined);
       // A word's card keeps its controls in view while they fit, however little of the body is left (a phone on its
       // side); only where they do not fit does the whole card scroll.
       setPlacement({ ...placed, sheet, cramped: placed.maxHeight < (popup ? fixed : least) });
@@ -1019,7 +1071,7 @@ export function DefinitionPopup() {
                 }
                 say={popup.printed ?? popup.context?.printed.trim() ?? popup.word}
                 lang={language.value}
-                wordClass={popup.printed === undefined ? wordClass(entryOf(result), popup.lookup ?? popup.word) : wordClass(entryOf(result), popup.lookup ?? popup.word).split(' · ')[0]!}
+                wordClass={headClass(popup, result)}
                 edge={wordModeNote.value ? edgeText(wordModeNote.value) : null}
               />
             )
@@ -1042,6 +1094,14 @@ export function DefinitionPopup() {
   );
 }
 
+/** The header's word class and dictionary form, for the meaning Here shows. */
+function headClass(popup: DefinitionPopupState, result: LookupResult | null): string {
+  const span = pressedWordSpan();
+  const { senses, here } = panelSenses(popup, result, span ? (sentenceWindow(span, language.value)?.sentence ?? null) : null);
+  const shown = wordClass(entryOf(result), popup.lookup ?? popup.word, senses[here] ?? null);
+  return popup.printed === undefined ? shown : shown.split(' · ')[0]!;
+}
+
 /** "Another form of your phrase …?" for a word in a near match of a saved phrase, else nothing. */
 function likeAround(span: HTMLElement | null) {
   const match = span ? partialAround(span) : null;
@@ -1052,6 +1112,43 @@ function likeAround(span: HTMLElement | null) {
 function wordMarks(word: string): boolean {
   const span = pressedWordSpan();
   return span !== null && span.dataset.word === word && isVocabularySpan(span);
+}
+
+/**
+ * The word's meanings and the one Here shows (F1): the reader's own pick; else the one the sentence's translation
+ * fits, once the sentence is translated on this device; else the dictionary's first.
+ */
+function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, sentence: string | null): { senses: Sense[]; here: number } {
+  const lang = language.value;
+  const entry = entryOf(result);
+  const senses = [...wordSenses(entry, popup.gloss), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
+  const picked = pickedSense(lang, popup.word);
+  if (picked === null && sentence && senses.length > 1) {
+    const to = targetLanguage(lang);
+    const translation = knownTranslation(sentence, lang, to);
+    const fitted = translation === null ? -1 : senseFittingTranslation(senses.map((sense) => sense.text), translation, to);
+    if (fitted >= 0) return { senses, here: fitted };
+  }
+  return { senses, here: hereIndex(senses, picked) };
+}
+
+/**
+ * Translate the word's sentence in the background where this device can without a download or a question, so that
+ * Here can show the meaning that fits it (F1).
+ */
+function useTranslationAhead(sentence: string | null, from: string): void {
+  useEffect(() => {
+    if (!sentence) return;
+    const to = targetLanguage(from);
+    if (knownTranslation(sentence, from, to) !== null) return;
+    let live = true;
+    void translationSupport(from, to)
+      .then((support) => (live && support === 'ready' ? translate(sentence, from, to) : null))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [sentence, from]);
 }
 
 /** The panel's body: the view of the tab picked (stories R6 and R8). */
@@ -1065,8 +1162,10 @@ function WordPanelBody(props: {
   const { popup, result, waiting, onResize, onFix } = props;
   const lang = language.value;
   const entry = entryOf(result);
-  const senses = [...wordSenses(entry, popup.gloss), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
-  const here = hereIndex(senses, pickedSense(lang, popup.word));
+  const span = pressedWordSpan();
+  const shownWindow = span ? sentenceWindow(span, lang) : null;
+  useTranslationAhead(shownWindow?.sentence ?? null, lang);
+  const { senses, here } = panelSenses(popup, result, shownWindow?.sentence ?? null);
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   switch (wordTab.value) {
     case 'meanings':
@@ -1094,7 +1193,6 @@ function WordPanelBody(props: {
     case 'note':
       return <NoteTab key={popup.word} word={popup.word} printed={printed} />;
     default: {
-      const span = pressedWordSpan();
       return (
         <HereView
           key={`${popup.anchor.left},${popup.anchor.top}`}
@@ -1102,7 +1200,7 @@ function WordPanelBody(props: {
           result={result}
           sense={senses[here] ?? null}
           index={here}
-          window={span ? sentenceWindow(span, lang) : null}
+          window={shownWindow}
           waiting={waiting}
           nameLink={offersNameOnMiss(popup) ? <NameLink look="here-action" /> : null}
           like={likeAround(span)}
@@ -1348,6 +1446,8 @@ function lookupOutcome(result: LookupResult): string {
 function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: string }) {
   // As printed: "Tomás", not the saved "tomás".
   const shown = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
+  // Read so a level just set shows on the heading at once.
+  void vocabularyVersion.value;
   return (
     // The word is in the book's language, so a screen reader reads it with that voice.
     // Aligned and run by the word's language (right to left for Arabic); in the book's face, wearing its level's mark,

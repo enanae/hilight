@@ -18,6 +18,7 @@ const route = vi.hoisted(() => ({
   translate: vi.fn(async (text: string) => `[${text}]`),
   translationLink: () => 'https://translate.example/',
   targetLanguage: () => 'en',
+  knownTranslation: () => null,
 }));
 vi.mock('../src/translate/translator', () => route);
 
