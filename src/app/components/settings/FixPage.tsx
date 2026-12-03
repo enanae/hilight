@@ -160,7 +160,7 @@ function Corrections({ lang, shownAsNames }: { lang: string; shownAsNames: Reado
                     </span>
                   )}
                 </span>
-                <button type="button" class="btn btn-secondary settings-action" aria-label={`Undo: ${word} ${how} ${target}`.trim()} onClick={() => removeCorrections(lang, group)}>
+                <button type="button" class="btn btn-secondary btn-small settings-action" aria-label={`Undo: ${word} ${how} ${target}`.trim()} onClick={() => removeCorrections(lang, group)}>
                   Undo
                 </button>
               </li>

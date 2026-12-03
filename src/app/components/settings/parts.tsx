@@ -51,7 +51,7 @@ export function BookSwitch(props: { label: string; hint?: ComponentChildren; che
  */
 export function SmallAction(props: { onClick(): void; children: ComponentChildren; label?: string; disabled?: boolean; danger?: boolean }): JSX.Element {
   return (
-    <button type="button" class={'btn settings-action ' + (props.danger ? 'btn-danger' : 'btn-secondary')} aria-label={props.label} disabled={props.disabled} onClick={props.onClick}>
+    <button type="button" class={'btn btn-small settings-action ' + (props.danger ? 'btn-danger' : 'btn-secondary')} aria-label={props.label} disabled={props.disabled} onClick={props.onClick}>
       {props.children}
     </button>
   );

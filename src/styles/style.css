@@ -1385,6 +1385,33 @@ label.setting-label {
   cursor: default;
 }
 
+/* The six kinds of button (CS21): 1 act and move on, ink with ›; 2 only go, white with › or ‹; 3 leave the app,
+   white with the out-arrow; 4 act here, white; 5 small side action, white and 32 px (.btn-small); 6 delete, white
+   with red text after a question. The arrow is the icon set's own, at the text's size, after the words. */
+.btn-arrow {
+  width: 1.05em;
+  height: 1.05em;
+  margin-inline-end: calc(-1 * var(--space-2));
+}
+
+/* Kind 5, a small side action beside a line or in a row: 32 px tall, 14 px text, and still a finger's 44 px to tap. */
+:is(.btn, .btn-secondary, .btn-danger).btn-small {
+  position: relative;
+  min-height: 32px;
+  padding: 0 var(--space-5);
+  font-size: var(--text-base);
+}
+.btn-small::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  :is(.btn, .btn-secondary, .btn-danger).btn-small {
+    min-height: 32px;
+  }
+}
+
 /* Buttons that hold only an icon are square. */
 .icon-btn,
 .toast-close,

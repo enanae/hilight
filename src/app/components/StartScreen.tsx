@@ -89,6 +89,7 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
         {starter && (
           <button type="button" class="btn-primary start-wide" onClick={() => void openStarterBook(starter)}>
             Start with this book
+            <Icon name="chevron-right" class="btn-arrow" />
           </button>
         )}
         <FreeBooks language={language.value} />
@@ -102,8 +103,9 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
             Open an epub file<span class="upload-drop">, or drop it anywhere on this page</span>.
           </p>
         </div>
-        <button type="button" class={starter ? 'btn-secondary upload-browse' : 'btn-primary upload-browse'} onClick={onBrowse}>
+        <button type="button" class="btn-primary upload-browse" onClick={onBrowse}>
           Open an epub
+          <Icon name="chevron-right" class="btn-arrow" />
         </button>
       </section>
     </>
@@ -357,12 +359,14 @@ function AnotherBook({ books, onBrowse }: { books: readonly ShelfBook[]; onBrows
       )}
       <div class="start-another-actions">
         {showStarter && (
-          <button type="button" class="btn-secondary" onClick={() => void openStarterBook(starter)}>
+          <button type="button" class="btn-primary" onClick={() => void openStarterBook(starter)}>
             Start with this book
+            <Icon name="chevron-right" class="btn-arrow" />
           </button>
         )}
-        <button type="button" class="btn-secondary upload-browse" onClick={onBrowse}>
+        <button type="button" class="btn-primary upload-browse" onClick={onBrowse}>
           Open an epub
+          <Icon name="chevron-right" class="btn-arrow" />
         </button>
       </div>
       <FreeBooks language={lang} />

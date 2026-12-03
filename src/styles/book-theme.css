@@ -503,6 +503,10 @@
   font-weight: 600;
   color: var(--text);
 }
+.hl-warmup-go .btn-arrow {
+  width: 1.05em;
+  height: 1.05em;
+}
 .hl-warmup-sizes > button {
   font-size: var(--text-lg);
 }
@@ -521,6 +525,10 @@
   cursor: pointer;
 }
 .hl-warmup-actions .hl-warmup-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
   border-color: var(--primary-fill);
   background: var(--primary-fill);
   color: var(--on-primary);

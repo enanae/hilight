@@ -10,6 +10,7 @@
  * It lives inside the book's shadow root (reader.ts places its row), so its
  * look is in book-theme.css.
  */
+import { Icon } from './components/Icon';
 import type { JSX } from 'preact';
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -81,6 +82,7 @@ function ChapterOffer({ sectionIndex }: { sectionIndex: number }): JSX.Element |
           }}
         >
           Warm up with {size} words
+          <Icon name="chevron-right" class="btn-arrow" />
         </button>
         <button type="button" class="hl-warmup-skip" onClick={() => void reader.nextSection()}>
           Not now
