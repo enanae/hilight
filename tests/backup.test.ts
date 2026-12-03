@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BackupError, describeRestore, makeBackup, restoreBackup, restoreBackupFile } from '../src/app/backup';
+import { BackupError, DAMAGED_BACKUP, describeRestore, makeBackup, restoreBackup, restoreBackupFile } from '../src/app/backup';
+import { sealBackup } from '../src/app/backup-check';
 import { correctionList, corrections } from '../src/app/corrections';
 import { DEFAULT_LEVELS } from '../src/levels/config';
 import { FONT_SIZE, fontSize, justify, language, levels, lineSpacing, markUnknown, theme, toasts, verticalText } from '../src/app/state';
@@ -550,5 +551,49 @@ describe('restoring a file can be undone', () => {
   it('offers no undo when no word changed', async () => {
     await restoreBackupFile(file([{ language: 'es', word: 'casa', level: 1 }]));
     expect(toasts.value.at(-1)?.kind).toBe('notice');
+  });
+});
+
+describe('a sealed backup (counts and a hash)', () => {
+  const sealedText = async () => JSON.stringify(await sealBackup(await makeBackup()));
+  const asFile = (text: string) => new File([text], 'hilight-backup.json', { type: 'application/json' });
+
+  beforeEach(async () => {
+    toasts.value = [];
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }, { word: 'gato', level: 3 }]);
+  });
+
+  it('makes the round trip: saved, wiped, restored, the same words', async () => {
+    const text = await sealedText();
+    expect(JSON.parse(text).check).toMatchObject({ words: 3, sha256: expect.stringMatching(/^[0-9a-f]{64}$/) });
+    await freshProfile();
+    await restoreBackupFile(asFile(text));
+    expect(await saved('es')).toEqual({ casa: 1, perro: 2, gato: 3 });
+  });
+
+  it('is refused with one word cut out, and nothing is restored', async () => {
+    const data = JSON.parse(await sealedText());
+    data.words = data.words.filter((row: { word: string }) => row.word !== 'perro');
+    await freshProfile();
+    await restoreBackupFile(asFile(JSON.stringify(data)));
+    expect(await saved('es')).toEqual({});
+    expect(toasts.value.at(-1)).toMatchObject({ kind: 'error', message: DAMAGED_BACKUP });
+  });
+
+  it('is refused with a level changed, where the counts still agree', async () => {
+    const data = JSON.parse(await sealedText());
+    data.words[0].level = 4;
+    await freshProfile();
+    await restoreBackupFile(asFile(JSON.stringify(data)));
+    expect(await saved('es')).toEqual({});
+    expect(toasts.value.at(-1)).toMatchObject({ kind: 'error', message: DAMAGED_BACKUP });
+  });
+
+  it('still restores a file made before the seal', async () => {
+    const data = JSON.parse(await sealedText());
+    delete data.check;
+    await freshProfile();
+    await restoreBackupFile(asFile(JSON.stringify(data)));
+    expect(await saved('es')).toEqual({ casa: 1, perro: 2, gato: 3 });
   });
 });
