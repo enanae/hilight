@@ -759,3 +759,21 @@ describe('the status filters with the reader\'s levels', () => {
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(3));
   });
 });
+
+describe('a word\'s entry in a language without family data (story Q7)', () => {
+  afterEach(async () => {
+    await vocabulary.set('fr', vocabulary.saved('fr').map((w) => ({ word: w.word, level: 0 })));
+  });
+
+  it('has no family section at all', async () => {
+    language.value = 'fr';
+    await vocabulary.set('fr', [{ word: 'chat', level: 1 }]);
+    await openPanel();
+    await waitFor(() => row('chat'));
+    fireEvent.click(row('chat'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open entry' }));
+    await waitFor(() => expect(document.querySelector('.vb-entry')).not.toBeNull());
+    expect(document.querySelector('.vb-family')).toBeNull();
+    expect(screen.queryByText('Family', { selector: 'h4' })).toBeNull();
+  });
+});

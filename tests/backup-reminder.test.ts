@@ -27,7 +27,7 @@ describe('the backup reminder', () => {
     expect(toast()).toBeNull();
     countChanges(1, isBusy, backUp);
     expect(toast()?.label).toBe('Back up');
-    expect(toast()?.message).toBe('200 words changed since your last backup.');
+    expect(toast()?.message).toBe('200 words changed since your last backup. Back up, or move to another device.');
     toast()!.run();
     expect(backUp).toHaveBeenCalledTimes(1);
   });
@@ -39,7 +39,7 @@ describe('the backup reminder', () => {
     countChanges(100, isBusy, backUp);
     expect(toast()).toBeNull();
     countChanges(100, isBusy, backUp);
-    expect(toast()?.message).toBe('450 words changed since your last backup.');
+    expect(toast()?.message).toBe('450 words changed since your last backup. Back up, or move to another device.');
   });
 
   it('waits while a dialog is open or the word-by-word mode is on, and comes when that is over', () => {

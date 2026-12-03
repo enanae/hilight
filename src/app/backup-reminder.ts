@@ -62,7 +62,8 @@ export function remindIfDue(busy: () => boolean, backUp: () => void): void {
   write({ ...tally, reminded: tally.changed });
   // Placeholder text, for the writer's review.
   shown = {
-    message: `${tally.changed} words changed since your last backup.`,
+    // Also how words move to another device (story Q8).
+    message: `${tally.changed} words changed since your last backup. Back up, or move to another device.`,
     label: 'Back up',
     run: backUp,
   };
