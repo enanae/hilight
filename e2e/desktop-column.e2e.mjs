@@ -201,3 +201,89 @@ export async function pointingAtASavedPhraseShowsItInTheList(ctx) {
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-item.shown'), { message: 'the saved phrase is shown in the list' });
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no card or sheet opens');
 }
+
+const contentsState = (page) =>
+  page.evaluate(() => {
+    const panel = document.querySelector('#toc-panel');
+    const back = panel.querySelector('.toc-back-btn');
+    const entries = [...panel.querySelectorAll('.toc-entry')].map((li) => ({
+      name: li.querySelector('.toc-name')?.textContent.trim(),
+      note: li.querySelector('.toc-note')?.textContent.trim() ?? null,
+      cls: li.className,
+    }));
+    return {
+      open: panel.classList.contains('open'),
+      back: back ? { text: back.textContent.trim(), ...window.__e2e.rect(back) } : null,
+      entries,
+    };
+  });
+
+const entryCenter = (page, name) =>
+  page.waitFor(
+    (n) => {
+      const link = [...document.querySelectorAll('#toc-panel .toc-link')].find((b) => b.querySelector('.toc-name')?.textContent.trim() === n);
+      return link ? window.__e2e.rect(link) : null;
+    },
+    { message: `the entry ${name}` },
+    name,
+  );
+
+/**
+ * W4 (3B): on a computer Contents stays open after a jump. The entry looked at gets a blue edge and "Looking here",
+ * the entry left keeps its mark as "Your place", and Back to my place sits at the top of the column, in the same spot
+ * after every jump. ↑ and ↓ move through the entries and Enter goes there. Back to my place returns and goes away.
+ */
+export async function contentsStaysOpenBesideThePage(ctx) {
+  const page = await openBook(ctx, WIDE);
+  await openColumn(page, 'Contents', '#toc-panel');
+  const before = await contentsState(page);
+  assert.equal(before.back, null, 'no Back to my place before a jump');
+  const [first, , last] = before.entries;
+  assert.match(first.cls, /\bhere\b/, 'the reader is in the first entry');
+
+  const target = await entryCenter(page, last.name);
+  await page.click(target.x, target.y);
+  await page.waitFor(() => !window.__e2e.busy() && document.querySelector('#toc-panel .toc-back-btn'), { message: 'Back to my place' });
+  await settle();
+  const after = await contentsState(page);
+  assert.ok(after.open, 'Contents stays open');
+  assert.match(after.back.text, /^Back to my place · /, `the button (${after.back.text})`);
+  assert.match(after.entries[0].cls, /\bhere\b/, 'the entry left keeps its mark');
+  assert.match(after.entries[0].note, /^Your place/, `the entry left (${after.entries[0].note})`);
+  assert.match(after.entries[2].cls, /\bnow\b/, 'the entry looked at has the blue edge');
+  assert.match(after.entries[2].note, /^Looking here/, `the entry looked at (${after.entries[2].note})`);
+  assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'no slip beside the column');
+
+  // By the keys: up to the middle entry and Enter; the button keeps its spot, and the first place stays kept.
+  await page.evaluate(() => document.querySelectorAll('#toc-panel .toc-link')[2].focus());
+  await page.key('ArrowUp');
+  assert.equal(await page.evaluate(() => document.activeElement?.querySelector('.toc-name')?.textContent.trim()), before.entries[1].name, '↑ moves to the entry above');
+  await page.key('Enter');
+  await page.waitFor((n) => document.querySelector('#toc-panel .toc-entry.now .toc-name')?.textContent.trim() === n, { message: 'the middle entry looked at' }, before.entries[1].name);
+  await settle();
+  const second = await contentsState(page);
+  assert.ok(second.open, 'Contents stays open after a jump by the keys');
+  assert.deepEqual([second.back.x, second.back.y], [after.back.x, after.back.y], 'Back to my place stays in its spot');
+  assert.equal(second.back.text, after.back.text, 'the place kept is still the first one');
+
+  const back = await page.buttonCenter('Back to my place', { within: '#toc-panel', partial: true });
+  await page.click(back.x, back.y);
+  await page.waitFor(() => !window.__e2e.busy() && !document.querySelector('#toc-panel .toc-back-btn'), { message: 'back, and the button goes' });
+  const home = await contentsState(page);
+  assert.ok(home.open, 'Contents is still open');
+  assert.match(home.entries[0].note ?? '', /^You are here/, `back in the first entry (${home.entries[0].note})`);
+  assert.equal(home.entries.filter((e) => /\bnow\b/.test(e.cls)).length, 0, 'no entry looked at');
+}
+
+/** W4: on a phone Contents still closes after a jump, and the slip offers the way back. */
+export async function contentsClosesAfterAJumpOnAPhone(ctx) {
+  const page = await openBook(ctx, { width: 390, height: 844, mobile: true });
+  await page.openPlace('Contents');
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents opens' });
+  await settle(400);
+  const { entries } = await contentsState(page);
+  const target = await entryCenter(page, entries[2].name);
+  await page.click(target.x, target.y);
+  await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'Contents closes' });
+  await page.waitFor(() => window.__e2e.button('Back to my place', document, true), { message: 'the slip offers the way back' });
+}

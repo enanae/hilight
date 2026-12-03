@@ -337,7 +337,10 @@ export async function menusAndPanelsFromTheKeyboard(ctx) {
   for (let i = 0; i < 6 && (await entry()) !== 'El puente'; i++) await page.key('Tab');
   assert.equal(await entry(), 'El puente', 'Tab reaches an entry');
   await page.key('Enter');
-  await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'El puente shown' });
+  // On a computer Contents stays open beside the page after a jump (W4); Escape closes it.
+  await page.waitFor(() => document.querySelector('#toc-panel .toc-entry.now') && !window.__e2e.busy(), { message: 'El puente shown' });
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'Contents closed' });
   const afterContents = await active(page);
   assert.match(afterContents.cls, /epub-scroller/, `focus on the text after Contents (${JSON.stringify(afterContents)})`);
   await page.key('Tab');

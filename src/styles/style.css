@@ -744,6 +744,28 @@ input[type='range'] {
   box-shadow: inset -3px 0 0 var(--text);
 }
 
+/* Wider than a phone, after a jump Contents stays open (W4, frame 3B): the entry looked at gets a blue edge at its
+   start, without the shading of the reader's place. */
+.toc-entry.now > .toc-row {
+  margin-inline: calc(-1 * var(--space-6));
+  padding-inline: var(--space-6);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.toc-panel[dir='rtl'] .toc-entry.now > .toc-row {
+  box-shadow: inset -3px 0 0 var(--accent);
+}
+
+/* Back to my place, full width at the top of the column, in the same spot after every jump. */
+.toc-back {
+  flex: none;
+  padding: var(--space-5) var(--space-6) 0;
+}
+.toc-back-btn {
+  width: 100%;
+  min-height: 2.5rem;
+  margin-bottom: 12px;
+}
+
 /* The disclosure button in front of an entry with children; an empty one keeps a leaf's name aligned. */
 .toc-toggle {
   flex: none;
