@@ -155,6 +155,8 @@ describe('practice: the start', () => {
   it('says when there are no saved words, and when nothing is due, without a count', async () => {
     await open();
     expect(screen.getByText('No saved words yet in Spanish.')).toBeTruthy();
+    // A next step where Start will be: without a book open, the language's starter book.
+    expect(screen.getByRole('button', { name: 'Start with a book' })).toBeTruthy();
     cleanup();
     await save(['casa']);
     saveRecord('es', 'casa', { box: 1, due: NOW + DAY_MS });

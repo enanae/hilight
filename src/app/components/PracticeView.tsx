@@ -41,6 +41,7 @@ import { SessionEnd, type EndRow } from './practice/SessionEnd';
 import { StartChoice, type Source } from './practice/StartChoice';
 import { PracticeBack } from './practice/BackButton';
 import { PhraseCard, WordCard } from './practice/StepCard';
+import { NothingSaved } from './practice/NothingSaved';
 
 interface Props {
   /** The time, injectable for tests. */
@@ -347,7 +348,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   if (!run || !session) {
     body =
       saved.length + allPhrases.length === 0 ? (
-        <p class="practice-note">No saved words yet in {languageName(lang)}.</p>
+        <NothingSaved lang={lang} onClose={close} />
       ) : (
         <StartChoice
           lang={lang}
