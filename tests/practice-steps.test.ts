@@ -113,4 +113,22 @@ describe('choices at Recognise', () => {
     expect(threeChoices('house', ['dog', 'House', 'cat', 'sun'], 'casa')).toEqual(three);
     expect(threeChoices('house', ['dog', 'house'], 'casa')).toBeNull();
   });
+
+  it('takes the round\'s own meanings only when nothing else is left, so no card is answered by elimination (FS11)', () => {
+    const round = new Set(['dog', 'cat']);
+    for (const seed of ['casa', 'mesa', 'silla', 'perro']) {
+      const three = threeChoices('house', ['dog', 'cat', 'sun', 'tree'], seed, round)!;
+      expect(three.filter((m) => round.has(m))).toEqual([]);
+    }
+    const short = threeChoices('house', ['dog', 'cat', 'sun'], 'casa', round)!;
+    expect(short).toContain('sun');
+    expect(short.filter((m) => round.has(m))).toHaveLength(1);
+  });
+
+  it('puts the right meaning in a new place each time a card comes back (FS11)', () => {
+    for (const seed of ['casa', 'mesa', 'silla', 'perro', 'gato']) {
+      const places = [0, 1, 2, 3].map((n) => threeChoices('house', ['dog', 'cat', 'sun', 'tree'], seed, new Set(), n)!.indexOf('house'));
+      for (let n = 1; n < places.length; n++) expect(places[n]).not.toBe(places[n - 1]);
+    }
+  });
 });

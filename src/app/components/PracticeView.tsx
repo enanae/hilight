@@ -67,8 +67,8 @@ interface Run {
   before: Readiness | null;
 }
 
-/** How many other saved words' cached meanings are read as wrong choices for Recognise. */
-const POOL_WORDS = 40;
+/** How many other saved words' cached meanings are read as wrong choices for Recognise: a fresh sample of the whole saved list each session (FS11). */
+const POOL_WORDS = 80;
 
 export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Props) {
   const lang = language.value;
@@ -182,7 +182,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   function lookAll(items: readonly string[]): void {
     const words = items.filter((item) => phraseIdOf(item) === null);
     words.forEach((word, i) => look(word, false, i > 0));
-    const others = saved.map((s) => s.word).filter((word) => !words.includes(word)).slice(0, POOL_WORDS);
+    const others = shuffled(saved.map((s) => s.word).filter((word) => !words.includes(word))).slice(0, POOL_WORDS);
     pool.current = [];
     const { source: dictionary } = sourceOf(lang);
     for (const word of others) {
@@ -213,12 +213,25 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   const session = run?.session;
   const item = session?.queue[0];
 
-  /** Wrong meanings for an item: the other session words' meanings, then other saved words', then the phrases' translations. */
-  function meaningsBesides(own: string): string[] {
-    const fromSession = [...lookups.current.entries()].flatMap(([word, result]) => (word !== own && result?.ok ? [shortMeaning(result.entry) ?? []].flat() : []));
-    const fromPhrases = allPhrases.flatMap((p) => (p.translation && phraseItem(p.id) !== own ? [p.translation] : []));
-    return [...fromSession, ...pool.current, ...fromPhrases];
+  /** The meanings of the round's cards other than `own`: wrong choices only when nothing else is left (FS11). */
+  function roundMeaningsBesides(own: string): Set<string> {
+    const fromWords = [...lookups.current.entries()].flatMap(([word, result]) => (word !== own && result?.ok ? [shortMeaning(result.entry) ?? []].flat() : []));
+    const fromPhrases = [...(run?.levels.keys() ?? [])].flatMap((target) => {
+      const id = phraseIdOf(target);
+      const translation = id !== null && target !== own ? phraseStore.get(lang, id)?.translation : null;
+      return translation ? [translation] : [];
+    });
+    return new Set([...fromWords, ...fromPhrases]);
   }
+
+  /** Wrong meanings for an item: other saved words' meanings and the phrases' translations; the round's own come last. */
+  function meaningsBesides(own: string): string[] {
+    const fromPhrases = allPhrases.flatMap((p) => (p.translation && phraseItem(p.id) !== own ? [p.translation] : []));
+    return [...pool.current, ...fromPhrases, ...roundMeaningsBesides(own)];
+  }
+
+  /** How often the card was shown earlier in the session: a card that comes back shuffles its choices (FS11). */
+  const shownBefore = (target: string) => session?.log.filter((entry) => entry.item === target).length ?? 0;
 
   /** The step an item is practised at now (steps.ts), before what the card can show is taken into account. */
   function stepOf(target: string): Step {
@@ -241,7 +254,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     const result = id === null ? lookups.current.get(target) : undefined;
     if (id === null && result === null) return { step, choices: null, right: null }; // still looking up
     if (step === RECOGNISE) {
-      const choices = meaning ? threeChoices(meaning, meaningsBesides(target), target) : null;
+      const choices = meaning ? threeChoices(meaning, meaningsBesides(target), target, roundMeaningsBesides(target), shownBefore(target)) : null;
       return choices ? { step, choices, right: meaning } : { step: REMEMBER, choices: null, right: null };
     }
     if (step === SAY_IT && !meaning && !(result?.ok ?? false)) return { step: REMEMBER, choices: null, right: null };
@@ -486,6 +499,16 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
       </div>
     </Modal>
   );
+}
+
+/** A copy of `items` in a new random order. */
+function shuffled<T>(items: readonly T[]): T[] {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j]!, copy[i]!];
+  }
+  return copy;
 }
 
 /** A level the reader chose on the end screen keeps the step the session reached (a mark in the book starts it again). */

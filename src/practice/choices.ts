@@ -1,7 +1,8 @@
 /**
  * The three meanings a Recognise card offers (story P1): the right one and
- * two meanings of the reader's other saved words, in an order that stays the
- * same for a word and differs between words.
+ * two meanings of the reader's other saved words, in an order that differs
+ * between words, and between one showing of a word and the next in a session
+ * (fix story FS11).
  *
  * Pure.
  */
@@ -29,12 +30,17 @@ function hash(text: string): number {
 
 /**
  * The three choices for an item: `right` and two others from `pool` that differ from it and from each other
- * (case aside), placed by `seed`. Null when the pool has fewer than two such meanings.
+ * (case aside). Meanings in `avoid` (those of the round's other cards) are taken only when the pool has too few
+ * others, so a card can't be answered by elimination (FS11). `seed` places them; `shownBefore` (how often the
+ * card was shown earlier in the session) moves the right one to a new place each time, and draws new wrong ones
+ * when it can. Null when the pool has fewer than two such meanings.
  */
-export function threeChoices(right: string, pool: readonly string[], seed: string): string[] | null {
+export function threeChoices(right: string, pool: readonly string[], seed: string, avoid: ReadonlySet<string> = new Set(), shownBefore = 0): string[] | null {
   const seen = new Set([right.toLowerCase()]);
   const others: string[] = [];
-  for (const meaning of [...pool].sort((a, b) => hash(seed + a) - hash(seed + b))) {
+  const draw = `${seed}#${shownBefore}`;
+  const order = (meaning: string) => (avoid.has(meaning) ? 1 : 0);
+  for (const meaning of [...pool].sort((a, b) => order(a) - order(b) || hash(draw + a) - hash(draw + b))) {
     const key = meaning.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
@@ -42,7 +48,8 @@ export function threeChoices(right: string, pool: readonly string[], seed: strin
     if (others.length === 2) break;
   }
   if (others.length < 2) return null;
-  const at = hash(seed) % 3;
+  // A step of one or two places: never zero, so the right answer moves each time the card comes back.
+  const at = (hash(seed) + shownBefore * (1 + (hash(`${seed}/step`) % 2))) % 3;
   const choices = [...others];
   choices.splice(at, 0, right);
   return choices;
