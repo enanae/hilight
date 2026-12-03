@@ -1,0 +1,73 @@
+/**
+ * The panel's Note tab (story R8): an empty field, one tap and you type. It
+ * saves as you type, under the word's dictionary form so every form of the
+ * word shows it. Enter (Done on a phone's keyboard) closes the keyboard;
+ * Shift+Enter starts a new line.
+ */
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { notes } from '../../../notes/notes';
+import { notesVersion } from '../../../notes/store';
+import { offerUndo } from '../../popup-undo';
+import { language } from '../../state';
+
+/** How long after the last key the note is saved. */
+const SAVE_AFTER_MS = 400;
+
+export function NoteTab({ word, printed }: { word: string; printed: string }) {
+  const lang = language.value;
+  notesVersion.value;
+  useEffect(() => {
+    void notes.load(lang).then(() => notesVersion.value++);
+  }, [lang]);
+  const stored = notes.get(lang, word) ?? '';
+  const [draft, setDraft] = useState(stored);
+  const saved = useRef(stored);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // The stored note arrives after the first draw: shown, unless the reader has started typing.
+  useEffect(() => {
+    if (draft === saved.current) setDraft(stored);
+    saved.current = stored;
+  }, [stored]);
+
+  const save = (text: string) => {
+    clearTimeout(timer.current);
+    if (text === saved.current) return;
+    const before = saved.current;
+    saved.current = text;
+    void notes.set(lang, word, text).then(() => {
+      notesVersion.value++;
+      if (before.trim() && !text.trim()) offerUndo('Note removed', () => notes.set(lang, word, before).then(() => notesVersion.value++));
+    });
+  };
+  const latest = useRef(draft);
+  latest.current = draft;
+  // Whatever was typed is kept when the tab or the panel closes.
+  useEffect(() => () => save(latest.current), [word]);
+
+  return (
+    <div class="note-tab">
+      <textarea
+        class="note-tab-field"
+        rows={4}
+        enterkeyhint="done"
+        dir="auto"
+        aria-label={`Note about ${printed}`}
+        placeholder={`Write a note about ${printed}`}
+        value={draft}
+        onInput={(event) => {
+          const text = event.currentTarget.value;
+          setDraft(text);
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => save(text), SAVE_AFTER_MS);
+        }}
+        onBlur={() => save(latest.current)}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+          event.preventDefault();
+          event.currentTarget.blur();
+        }}
+      />
+      <p class="panel-small-line">Saved with the word as you type.</p>
+    </div>
+  );
+}

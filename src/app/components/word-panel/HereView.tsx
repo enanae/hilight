@@ -1,0 +1,122 @@
+/**
+ * The panel's Here view (stories R6 and R14): the meaning picked for this
+ * sentence in large type, a line saying which of the dictionary's meanings it
+ * is when it is not the first, the few words of the sentence around the word
+ * with the word marked, and "Translate the sentence" pinned just above the
+ * tabs. Translating swaps the sentence for its translation in the same space,
+ * and the button becomes "Show the Spanish" without moving.
+ *
+ * While the word is looked up, grey bars stand where the meaning will be; a
+ * word not found offers to look it up online or to write one's own meaning;
+ * offline, it says marking still works and offers Try again.
+ */
+import type { ComponentChildren } from 'preact';
+import { useState } from 'preact/hooks';
+import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
+import type { LookupResult } from '../../../types';
+import { retryDefinition } from '../../actions';
+import { wordTab } from '../../panel-state';
+import { language, languageName } from '../../state';
+import { PhraseTranslation } from '../PhraseTranslation';
+import type { Sense } from './senses';
+import type { SentenceWindow } from './sentence-window';
+
+export interface Waiting {
+  /** The lookup has run long: the reader may keep waiting or stop. */
+  slow: boolean;
+  keep(): void;
+  stop(): void;
+}
+
+export function HereView(props: {
+  word: string;
+  result: LookupResult | null;
+  sense: Sense | null;
+  /** Which of the dictionary's meanings `sense` is, from 0. */
+  index: number;
+  window: SentenceWindow | null;
+  waiting: Waiting;
+  /** "This is a name", offered when a word is not found. */
+  nameLink: ComponentChildren;
+  onResize(): void;
+}) {
+  const { word, result, sense, index, window: shown, waiting, nameLink, onResize } = props;
+  const [translating, setTranslating] = useState(false);
+  const lang = language.value;
+  return (
+    <div class="here-view">
+      <Meaning word={word} result={result} sense={sense} waiting={waiting} nameLink={nameLink} />
+      {sense && index > 0 && <p class="here-where">Meaning {index + 1} in the dictionary, picked for this sentence</p>}
+      {shown && (
+        <>
+          <div class="here-sentence">
+            {translating ? (
+              <PhraseTranslation text={shown.sentence} noun="sentence" onResize={onResize} />
+            ) : (
+              <p class="here-context book-lang" lang={lang} dir="auto">
+                {shown.before}
+                <mark class="here-word">{shown.word}</mark>
+                {shown.after}
+              </p>
+            )}
+          </div>
+          <button type="button" class="here-translate" aria-pressed={translating} onClick={() => setTranslating(!translating)}>
+            {translating ? `Show the ${languageName(lang)}` : 'Translate the sentence'}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The meaning, or what stands in its place while there is none. Placeholder text, for the writer. */
+function Meaning({ word, result, sense, waiting, nameLink }: { word: string; result: LookupResult | null; sense: Sense | null; waiting: Waiting; nameLink: ComponentChildren }) {
+  if (sense) return <div class="here-meaning">{sense.text}</div>;
+  if (!result) {
+    return (
+      <div class="here-meaning here-waiting">
+        <span class="visually-hidden">Looking up…</span>
+        <span class="hl-ph-line" aria-hidden="true" style={{ width: '80%' }} />
+        {waiting.slow && (
+          <div class="here-actions">
+            <span class="here-note">The dictionary is taking a while to answer.</span>
+            <button type="button" class="here-action" onClick={waiting.keep}>
+              Keep waiting
+            </button>
+            <button type="button" class="here-action" onClick={waiting.stop}>
+              Stop
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+  if (!result.ok && result.reason !== 'not-found') {
+    return (
+      <div class="here-meaning here-failed">
+        <p class="here-note">
+          {result.reason === 'offline' ? 'You are offline. Marking words still works.' : 'The dictionary took too long to answer.'}
+        </p>
+        <div class="here-actions">
+          <button type="button" class="here-action" onClick={retryDefinition}>
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div class="here-meaning here-failed">
+      <p class="here-note">No meaning found for “{word}”.</p>
+      <div class="here-actions">
+        <a class="here-action" href={wiktionaryPageUrl(word, language.value)} target="_blank" rel="noopener noreferrer">
+          Look it up online
+        </a>
+        <button type="button" class="here-action" onClick={() => (wordTab.value = 'note')}>
+          Add my own
+        </button>
+        {nameLink}
+      </div>
+    </div>
+  );
+}

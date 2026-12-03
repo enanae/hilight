@@ -165,6 +165,11 @@ const CATALOG = [
   ['start-vocab', 'start-vocab', BOTH, 'The vocabulary panel opened from the start screen, no book open.'],
   ['start-practice', 'start-practice', BOTH, 'Practice opened from the start screen, no book open.'],
   ['popup-keys', 'popup-keys', BOTH, 'The word-by-word mode at the last word of chapter 1 after N: the line saying the chapter ends, and on desktop the key hint.'],
+  ['panel-here', 'panel-here', BOTH, 'The word panel on Here: the meaning, the few words of the sentence, Translate the sentence, the tabs, the levels and ‹ Close ›.'],
+  ['panel-meanings', 'panel-meanings', BOTH, 'The word panel on Meanings: the meaning Here shows marked "here".'],
+  ['panel-forms', 'panel-forms', BOTH, 'The word panel on Forms: what form this is, and the forms wearing their marks.'],
+  ['panel-note', 'panel-note', BOTH, 'The word panel on Note: the empty field.'],
+  ['panel-marked', 'panel-marked', BOTH, 'The word panel just after a level change: the new level and Undo at the end of the header.'],
   ['popup-loading', 'popup-loading', BOTH, 'The definition popup while its lookup runs: grey bars in the room of a typical entry.'],
   ['popup-loading-large', 'popup-loading-large', ['phone'], "The same on a phone at the sheet's large height."],
   ['phrase-sheet', 'phrase-sheet', BOTH, 'Three words selected by sliding a finger along the line (desktop: a mouse drag): tinted on the page, and their sheet with the translation and one line per word.'],
@@ -532,6 +537,33 @@ const SCENES = [
         });
         await ctx.capture('popup-fix', { note: `"${name}"${inside ? '' : '; the popup reaches past the edge of the screen'}` });
       } else ctx.skip('popup-fix', 'no popup for a name was reached');
+      await closePopup(page);
+    },
+  },
+  {
+    // The word panel (stories R5 to R8, Q11): each tab, and the header's message after a level change.
+    name: 'word-panel',
+    keys: ['panel-here', 'panel-meanings', 'panel-forms', 'panel-note', 'panel-marked'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      const word = await firstPresent(page, ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche']);
+      if (!word) {
+        for (const key of this.keys) ctx.skip(key, 'none of the words tried is in this chapter');
+        return;
+      }
+      await openPopup(page, word);
+      await settle(page);
+      await ctx.capture('panel-here', { note: `"${word}"` });
+      for (const [tab, key] of [['Meanings', 'panel-meanings'], ['Forms', 'panel-forms'], ['Note', 'panel-note']]) {
+        await page.clickButton(tab, { within: '.hl-popup' });
+        await settle(page);
+        await ctx.capture(key, { note: `"${word}"` });
+      }
+      await page.clickButton('Here', { within: '.hl-popup' });
+      await page.evaluate(() => [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => b.textContent.includes('Learning'))?.click());
+      await page.waitFor(() => document.querySelector('.hl-popup .word-panel-state'), { message: 'the level message in the header' });
+      await settle(page);
+      await ctx.capture('panel-marked', { note: `"${word}" marked Learning` });
       await closePopup(page);
     },
   },

@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DefinitionPopup, glossSenses, largeSheetHeight, placeCard, placeSheet, repeatsGloss, sheetRelease } from '../src/app/components/DefinitionPopup';
+import { DefinitionPopup, largeSheetHeight, placeCard, placeSheet, sheetRelease } from '../src/app/components/DefinitionPopup';
+import { glossSet as glossSenses, repeatsGloss } from '../src/app/components/word-panel/senses';
 import { handleKeydown } from '../src/app/shortcuts';
 import { definition } from '../src/app/state';
 import { entryFrom, sectionsFor } from '../src/dictionary/wiktionary';

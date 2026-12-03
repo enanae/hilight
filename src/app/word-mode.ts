@@ -27,7 +27,10 @@ import { movedBy, setLevelBy, type LevelSource } from './level-source';
 import { defineWord, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
 import { addName, removeName, storedName } from './corrections';
 import { sentenceAround } from './sentence';
-import { definition, language, showNotice } from './state';
+import { definition, language, levels, showNotice } from './state';
+import { clearHeaderNote, showHeaderNote } from './panel-state';
+import { levelOf } from '../levels/config';
+import { vocabulary } from '../vocab/vocabulary';
 import { undoInPopup } from './popup-undo';
 import { readStored, writeStored } from '../storage';
 import { tipDone } from './tips';
@@ -313,10 +316,32 @@ export function markWith(level: Level, move: boolean, source: LevelSource): void
   if (!word || !isVocabularySpan(word)) return;
   lastLevel = level;
   const stored = setLevelBy(source, word, () => reader.setLevel(word, level));
+  sayLevelInHeader(word, level, stored);
   if (!move) return;
   // The step waits for the level, so that a later copy of the same word, now known, is passed over.
   const timer = setTimeout(() => void stored.then(() => movingOn?.word === word && moveOnNow()), MARK_SHOWN_MS);
   movingOn = { word, timer };
+}
+
+/**
+ * The panel's header says the level just set, with Undo, for a few seconds (story Q11): the word the level was set
+ * on goes back to the level it had, wherever the panel is by then.
+ */
+function sayLevelInHeader(span: HTMLElement, level: Level, stored: Promise<void>): void {
+  const word = span.dataset.word;
+  if (!word) return;
+  const lang = language.value;
+  const before = vocabulary.level(lang, word);
+  if (before === level) return;
+  void stored.then(() =>
+    showHeaderNote({
+      text: levelOf(levels.value, level).name,
+      undo: () => {
+        clearHeaderNote();
+        void vocabulary.set(lang, [{ word, level: before }]);
+      },
+    }),
+  );
 }
 
 /** Where a word is in its block of text, to find it again after the block's words are split anew. */

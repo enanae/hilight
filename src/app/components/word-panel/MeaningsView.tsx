@@ -1,0 +1,41 @@
+/**
+ * The panel's Meanings tab (stories R8 and F1): the dictionary's meanings in
+ * its order, the one Here shows marked "here". Choosing another meaning makes
+ * it the one Here shows for this word from then on.
+ */
+import { getDictionarySetting } from '../../../dictionary/settings';
+import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
+import type { DictionaryEntry } from '../../../types';
+import { pickSense } from '../../sense-picks';
+import { language } from '../../state';
+import type { Sense } from './senses';
+
+export function MeaningsView({ word, entry, senses, here, glossSource }: { word: string; entry: DictionaryEntry | null; senses: readonly Sense[]; here: number; glossSource?: string }) {
+  const lang = language.value;
+  if (senses.length === 0) return <p class="panel-empty-line">No meanings to show for this word.</p>;
+  return (
+    <div class="meanings-view">
+      {glossSource && <p class="panel-small-line">{glossSource}</p>}
+      {entry?.via === 'search' && <p class="panel-small-line">Found under a related form of the word. Check that this is the right meaning.</p>}
+      <ol class="meanings-list">
+        {senses.map((sense, i) => (
+          <li key={sense.text} class={i === here ? 'here' : undefined}>
+            <button type="button" class="meanings-pick" aria-pressed={i === here} onClick={() => pickSense(lang, word, sense.text)}>
+              {sense.partOfSpeech && <em>{sense.partOfSpeech} </em>}
+              {sense.text}
+              {i === here && <span class="meanings-here">here</span>}
+            </button>
+          </li>
+        ))}
+      </ol>
+      {entry && getDictionarySetting(lang) === null && (
+        <p class="panel-small-line">
+          From{' '}
+          <a href={wiktionaryPageUrl(entry.word, lang)} target="_blank" rel="noopener noreferrer">
+            Wiktionary
+          </a>
+        </p>
+      )}
+    </div>
+  );
+}
