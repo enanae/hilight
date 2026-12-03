@@ -9,6 +9,12 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { answerRequest } from './network.mjs';
 
 /** Helpers installed in every document of the tab, as window.__e2e. Kept small: tests do their own reading. */
+/** The binding through which the page reports what the Content Security Policy refused. */
+const CSP_BINDING = '__e2eCspViolation';
+const CSP_LISTENER = `document.addEventListener('securitypolicyviolation', (e) => {
+  window.${CSP_BINDING}(e.effectiveDirective + ' ' + (e.blockedURI || '(inline)') + ' at ' + (e.sourceFile || '') + ':' + e.lineNumber + ':' + e.columnNumber);
+});`;
+
 const PAGE_HELPERS = `(() => {
   const h = {
     host: () => document.querySelector('.epub-scroller > div'),
@@ -131,6 +137,8 @@ export class Page {
     this.errors = [];
     /** External requests that no canned answer covered; they were failed. */
     this.unexpectedRequests = [];
+    /** What the Content Security Policy refused, as 'directive blocked-address' (see csp-plugin.ts); any of it fails the test. */
+    this.cspViolations = [];
     /** Every intercepted request URL, for debugging. */
     this.requests = [];
     /** Requests held back until a test lets them go (see holdRequests). */
@@ -164,6 +172,9 @@ export class Page {
     session.on('Log.entryAdded', ({ entry }) => {
       if (entry.level === 'error') this.errors.push(`log: ${entry.text} ${entry.url ?? ''}`.trim());
     });
+    session.on('Runtime.bindingCalled', ({ name, payload }) => {
+      if (name === CSP_BINDING) this.cspViolations.push(payload);
+    });
     session.on('Fetch.requestPaused', async (event) => {
       this.requests.push(event.request.url);
       const hold = this.holds.find((h) => event.request.url.includes(h.part));
@@ -187,6 +198,8 @@ export class Page {
       session.send('Network.enable'),
       session.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] }),
       session.send('Page.addScriptToEvaluateOnNewDocument', { source: PAGE_HELPERS }),
+      session.send('Runtime.addBinding', { name: CSP_BINDING }),
+      session.send('Page.addScriptToEvaluateOnNewDocument', { source: CSP_LISTENER }),
       session.send('Emulation.setDeviceMetricsOverride', {
         width: this.width,
         height: this.height,

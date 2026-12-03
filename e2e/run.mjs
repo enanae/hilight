@@ -287,6 +287,8 @@ async function main() {
       await withTimeout(test.fn(ctx), TEST_TIMEOUT_MS, test.id);
       const unexpected = pages.flatMap((p) => p.unexpectedRequests);
       if (unexpected.length > 0) throw new Error(`requests to the network that no fixture answers (failed):\n  ${unexpected.join('\n  ')}`);
+      const refused = pages.flatMap((p) => p.cspViolations);
+      if (refused.length > 0) throw new Error(`refused by the Content Security Policy:\n  ${refused.join('\n  ')}`);
     } catch (caught) {
       error = caught;
     }
@@ -305,6 +307,8 @@ async function main() {
         ...pages.flatMap((p) => p.errors),
         '\nExternal requests failed:',
         ...pages.flatMap((p) => p.unexpectedRequests),
+        '\nRefused by the Content Security Policy:',
+        ...pages.flatMap((p) => p.cspViolations),
       ].join('\n');
       writeFileSync(`${stem}.log`, log);
     }

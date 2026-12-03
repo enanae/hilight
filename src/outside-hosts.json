@@ -1,0 +1,29 @@
+{
+  "about": "Every web address outside HiLight's own site that its code names (safety epic, stories S9 and S15). 'fetched' are the only ones the app itself sends requests to, each with the name the 'What HiLight sends' part of Settings (DataPage.tsx) gives it; the reader's own dictionary, if they set one, is the only other. 'named' are only shown as links the reader may open, or credited in comments: the app never sends a request to them. The translation models come from VITE_TRANSLATION_MODELS, on GitHub Pages like the app. tests/outside-hosts.test.ts fails when the code names an address that is on neither list.",
+  "fetched": {
+    "https://en.wiktionary.org": {
+      "namedAs": "Wiktionary",
+      "what": "The word looked up, from the reader's browser"
+    },
+    "https://hilight.goatcounter.com": {
+      "namedAs": "GoatCounter",
+      "what": "That HiLight was opened: one request a day, only while Count my visit is on"
+    }
+  },
+  "named": [
+    "https://chromewebstore.google.com",
+    "https://claude.ai",
+    "https://creativecommons.org",
+    "https://foundation.wikimedia.org",
+    "https://freesound.org",
+    "https://github.com",
+    "https://kaikki.org",
+    "https://openfontlicense.org",
+    "https://ord.uib.no",
+    "https://translate.google.com",
+    "https://www.goatcounter.com",
+    "https://www.gutenberg.org",
+    "https://www.lingq.com",
+    "https://www.mdbg.net"
+  ]
+}
