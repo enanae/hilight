@@ -157,7 +157,7 @@
 .book-tab-line {
   width: 1rem;
   height: 3px;
-  border-radius: 2px;
+  border-radius: var(--radius-pill);
   background: var(--part);
 }
 .book-tab:focus-visible {
@@ -172,7 +172,7 @@
 .contents-title {
   margin: 0;
   font-family: var(--font-book);
-  font-size: 1.5rem;
+  font-size: var(--text-2xl);
   font-weight: 600;
 }
 .contents-group {
@@ -193,14 +193,14 @@
   content: '';
   width: 1rem;
   height: 3px;
-  border-radius: 2px;
+  border-radius: var(--radius-pill);
   background: var(--part);
 }
 .contents-line {
   display: flex;
   align-items: baseline;
   gap: var(--space-3);
-  min-height: 3rem;
+  min-height: var(--row-h);
   padding: var(--space-4) 0;
   border: none;
   border-bottom: 1px solid var(--border);
@@ -298,7 +298,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--gap-buttons);
   margin: 0;
   font-size: var(--text-base);
   color: var(--text-muted);
@@ -356,7 +356,7 @@
 .book-card-bar {
   flex: 1;
   height: 4px;
-  border-radius: 2px;
+  border-radius: var(--radius-pill);
   background: var(--selected);
 }
 .book-card-title {
@@ -441,7 +441,7 @@
   font-size: var(--text-base);
 }
 .size-larger {
-  font-size: 1.375rem;
+  font-size: var(--text-2xl);
 }
 .size-step:disabled {
   opacity: 0.45;
@@ -555,7 +555,7 @@
 }
 .level-card-word {
   font-family: var(--font-book);
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
 }
 .level-card-name {
   font-size: var(--text-base);
@@ -701,7 +701,7 @@
   min-height: 6rem;
   padding: var(--space-4);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--control);
   color: var(--text);
   font: inherit;
@@ -853,7 +853,7 @@
   display: inline;
   min-height: 0;
   padding: 0 7px 1px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   line-height: 1.35;
   /* A long choice in large text breaks onto the next line, each piece a pill. */
   -webkit-box-decoration-break: clone;
@@ -861,7 +861,7 @@
 }
 .ink-sentence-text .ink-pill-caret {
   margin-inline-start: 0.25em;
-  font-size: 11px;
+  font-size: var(--text-sm);
   color: var(--text);
   vertical-align: 2px;
 }
@@ -980,7 +980,7 @@
 .names-found {
   margin: 0;
   font-family: var(--font-book);
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
   font-weight: 600;
 }
 .names-find {
@@ -1044,7 +1044,7 @@
 .data-drawing-text {
   fill: var(--text-muted);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: var(--text-sm);
 }
 .data-drawing-name {
   fill: var(--text);
@@ -1077,7 +1077,7 @@
 .data-row-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--gap-buttons);
   flex-shrink: 0;
 }
 .data-row-text > .try-hint {

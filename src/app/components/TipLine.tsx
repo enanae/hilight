@@ -59,7 +59,7 @@ export function PhraseTip({ tip }: { tip: Tip }) {
  * motion is in style.css (.tip-demo-*); it stands still for readers who asked
  * for less motion. Hidden from screen readers: the text says it all.
  */
-function TipDemoDrawing({ demo }: { demo: TipDemo }) {
+export function TipDemoDrawing({ demo }: { demo: TipDemo }) {
   if (demo === 'key') return <kbd class="tip-demo tip-demo-key" aria-hidden="true">→</kbd>;
   if (demo === 'arrows') return <span class="tip-demo tip-demo-key tip-demo-arrow" aria-hidden="true">›</span>;
   const mouse = demo === 'click' || demo === 'right-click' || demo === 'drag';

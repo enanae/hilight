@@ -59,7 +59,7 @@
 
 .practice-word {
   font-family: var(--book-lang-family, var(--font-book));
-  font-size: calc(1.75rem * var(--book-lang-scale, 1));
+  font-size: calc(var(--text-headword) * var(--book-lang-scale, 1));
   font-weight: 600;
   line-height: 1.25;
   color: var(--text);
@@ -80,7 +80,7 @@
 .modal-body .practice-sentence {
   margin: 0;
   font-family: var(--font-book);
-  font-size: 1.0625rem;
+  font-size: var(--text-xl);
   line-height: 1.6;
   color: var(--text);
 }
@@ -219,7 +219,7 @@
 .practice-dot.phrase {
   width: 22px;
   height: 10px;
-  border-radius: 5px;
+  border-radius: var(--radius-pill);
   background: linear-gradient(to right, var(--dot-fill) 0 var(--dot-part), transparent 0);
 }
 .practice-dot.done {
@@ -244,7 +244,7 @@
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
   margin-top: 6px;
-  font-size: 0.75rem;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 .practice-dots-key > span {
@@ -274,7 +274,7 @@
   min-height: 7.5rem;
   padding-top: var(--space-5);
   border-top: 1px solid var(--border);
-  font-size: 1.125rem;
+  font-size: var(--text-xl);
 }
 .practice-show {
   display: block;
@@ -284,7 +284,7 @@
   background: none;
   color: var(--text-muted);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--text-lg);
   line-height: 1.45;
   text-align: start;
   cursor: pointer;
@@ -293,7 +293,7 @@
 /* Say it: the meaning is the question, as large as a word. */
 .modal-body .practice-meaning {
   margin: 0;
-  font-size: 1.375rem;
+  font-size: var(--text-2xl);
   font-weight: 600;
   line-height: 1.3;
   color: var(--text);
@@ -303,20 +303,20 @@
 .practice-choices {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--gap-buttons);
 }
 .practice-choice {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 48px;
+  min-height: var(--row-h);
   padding: var(--space-2) var(--space-5);
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
   background: var(--control);
   color: var(--text);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--text-lg);
   line-height: 1.35;
   text-align: start;
   cursor: pointer;
@@ -366,7 +366,7 @@
 }
 .practice-source-name {
   font-family: var(--font-book);
-  font-size: 1.0625rem;
+  font-size: var(--text-lg);
   font-weight: 600;
   line-height: 1.3;
 }
@@ -383,7 +383,7 @@
 }
 .modal-body .practice-size-label {
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 .practice-size .joined-row {
@@ -400,7 +400,7 @@
   gap: 10px;
   padding: var(--space-5);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-lg);
   background: var(--surface);
 }
 .modal-body .practice-ready-line {
@@ -420,7 +420,7 @@
 .practice-ready-bar {
   display: flex;
   height: 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-pill);
   overflow: hidden;
   background: var(--selected);
 }
@@ -456,7 +456,7 @@
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
   margin: 0;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 .practice-ready-key span {
@@ -468,7 +468,7 @@
   display: inline-block;
   width: 10px;
   height: 10px;
-  border-radius: 2px;
+  border-radius: 50%;
 }
 
 /* The end: the title, what the session did to each word, and the choices it offers. */
@@ -483,14 +483,14 @@
 .modal-body .practice-end-title {
   margin: 0;
   font-family: var(--font-book);
-  font-size: 1.375rem;
+  font-size: var(--text-2xl);
   font-weight: 600;
   line-height: 1.25;
 }
 .modal-body .practice-calm {
   margin: 0;
   font-family: var(--font-book);
-  font-size: 1.0625rem;
+  font-size: var(--text-lg);
   line-height: 1.55;
   color: var(--text);
 }
@@ -511,11 +511,11 @@
   align-items: baseline;
   gap: var(--space-4);
   padding: 10px 0;
-  font-size: 0.9375rem;
+  font-size: var(--text-lg);
 }
 .practice-end-item {
   font-family: var(--book-lang-family, var(--font-book));
-  font-size: 1rem;
+  font-size: var(--text-lg);
 }
 .practice-end-change {
   color: var(--text-muted);
@@ -551,11 +551,11 @@
   border-top: 1px solid var(--border);
 }
 .practice-content .practice-actions > button {
-  font-size: 1rem;
+  font-size: var(--text-lg);
   font-weight: 400;
 }
 .practice-answer-room .practice-defs {
-  font-size: 1.0625rem;
+  font-size: var(--text-lg);
 }
 
 /* Help's drawing of the levels and the step each starts on (PracticeLevelsHelp.tsx, story P8, as in practice-r4). */
@@ -584,7 +584,7 @@
 }
 .help-levels-row:first-child .help-levels-cell {
   font-family: var(--font-book);
-  font-size: 1rem;
+  font-size: var(--text-lg);
 }
 .help-levels-cell.step {
   font-weight: 600;
@@ -592,7 +592,7 @@
 .help-levels-cell.quiet {
   border-style: dashed;
   color: var(--text-muted);
-  font-size: var(--text-xs, 0.75rem);
+  font-size: var(--text-sm);
 }
 
 /* Practice with nothing saved (NothingSaved.tsx): what fills it, then one next step where Start sits later. */
@@ -605,7 +605,7 @@
 .practice-nothing-title {
   margin: 0;
   font-family: var(--font-book);
-  font-size: 1.0625rem;
+  font-size: var(--text-xl);
   font-weight: 600;
   line-height: 1.3;
   color: var(--text);

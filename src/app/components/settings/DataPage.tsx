@@ -27,7 +27,7 @@ export function DataPage(): JSX.Element {
   return (
     <div class="book-page-body">
       <BookSection title="Where your data goes">
-        <DataDrawing ownDictionary={usesOwnDictionary(language.value)} counted={visitCounted()} />
+        <WhereDataGoes />
       </BookSection>
       <BookSection title="Goes out">
         <div class="ink-sentence data-rows">
@@ -60,6 +60,11 @@ export function DataPage(): JSX.Element {
       </BookSection>
     </div>
   );
+}
+
+/** The drawing of where data goes, as it is now: for Help's colophon too. */
+export function WhereDataGoes(): JSX.Element {
+  return <DataDrawing ownDictionary={usesOwnDictionary(language.value)} counted={visitCounted()} />;
 }
 
 /** Whether this device's visits are counted: the reader's switch, unless the browser asks sites not to track it. */

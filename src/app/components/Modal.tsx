@@ -20,6 +20,8 @@ interface ModalProps {
   footer?: ComponentChildren;
   /** The scrolling body, for a dialog that turns its content like pages. */
   bodyRef?: Ref<HTMLDivElement>;
+  /** Close is a paper button at the bottom, within a thumb's reach, not the × in the title bar (pattern A6, a page). */
+  closeBelow?: boolean;
 }
 
 /**
@@ -36,7 +38,7 @@ interface ModalProps {
  * correction, say); the page's copy is hidden meanwhile (style.css). A
  * finger's swipe down from the top of its content closes it (swipe-close.ts).
  */
-export function Modal({ title, class: extraClass, openedByApp = false, onClose, children, titleHidden = false, footer, bodyRef }: ModalProps) {
+export function Modal({ title, class: extraClass, openedByApp = false, onClose, children, titleHidden = false, footer, bodyRef, closeBelow = false }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -87,14 +89,23 @@ export function Modal({ title, class: extraClass, openedByApp = false, onClose, 
         <h2 id={titleId} class={titleHidden ? 'visually-hidden' : undefined}>
           {title}
         </h2>
-        <button ref={closeButton} type="button" class="toolbar-btn" aria-label="Close" onClick={onClose} onBlur={showFocus}>
-          <Icon name="close" />
-        </button>
+        {!closeBelow && (
+          <button ref={closeButton} type="button" class="toolbar-btn" aria-label="Close" onClick={onClose} onBlur={showFocus}>
+            <Icon name="close" />
+          </button>
+        )}
       </div>
       <div class="modal-body" ref={bodyRef}>
         {children}
       </div>
       {footer}
+      {closeBelow && (
+        <div class="modal-closebar">
+          <button ref={closeButton} type="button" class="btn btn-secondary" aria-label="Close" onClick={onClose} onBlur={showFocus}>
+            Close
+          </button>
+        </div>
+      )}
       <Toasts place="dialog" />
     </dialog>
   );

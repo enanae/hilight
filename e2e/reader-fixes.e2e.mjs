@@ -159,8 +159,13 @@ export async function practiceFromTheDeskThePanelAndAKey(ctx) {
   await page.key('Escape');
   await page.key('?');
   await page.waitFor(() => document.querySelector('dialog.modal[open].help-content'), { message: 'help' });
+  await page.clickButton('4. The desk', { within: 'dialog.modal[open]' });
+  const desk = await page.evaluate(() => document.querySelector('dialog.modal[open] .help-map-note').textContent);
+  assert.match(desk, /opens the desk: Vocabulary, Practice/, 'Help says where Practice is: a place on the desk');
+  // Below the fold of a phone's screen: pressed as the keyboard would.
+  await page.evaluate(() => [...document.querySelectorAll('dialog.modal[open] .help-fold')].find((b) => b.textContent.includes('Keys on a laptop')).click());
+  await page.waitFor(() => document.querySelector('dialog.modal[open] .help-keyboard'), { message: 'the keys' });
   const help = await page.evaluate(() => document.querySelector('dialog.modal[open]').textContent);
-  assert.match(help, /The footline and the desk.*Practice\s*Practise your words/s, 'Help says where Practice is: a place on the desk');
   assert.match(help, /Practise your saved words/, 'Help lists the key');
 }
 
