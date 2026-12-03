@@ -79,7 +79,7 @@ function boxes(page) {
       viewport: { width: innerWidth, height: document.documentElement.clientHeight },
       sheet: popup.classList.contains('hl-popup-sheet'),
       body: { ...h.rect(popup.querySelector('.hl-popup-body')), scrolls: popup.querySelector('.hl-popup-body').scrollHeight > popup.querySelector('.hl-popup-body').clientHeight + 1 },
-      controls: controls.map((b) => ({ name: h.text(b).trim(), ...h.rect(b), clipped: b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1 })),
+      controls: controls.map((b) => ({ name: b.getAttribute('aria-label') ?? h.text(b).trim(), ...h.rect(b), clipped: b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1 })),
     };
   });
 }
@@ -101,49 +101,36 @@ function assertWhole(b, label) {
   }
 }
 
-/** The "⋯" menu: opened with the mouse, the keyboard and a finger; Escape closes the menu before the popup. */
-export async function menuByMouseKeyboardAndTouch(ctx) {
+/** The tabs: by mouse and keyboard on the desktop, and on a phone Forms leads to "Fix this word" in place of the body. */
+export async function tabsByMouseKeyboardAndTouch(ctx) {
   const desk = await openBook(ctx, DESKTOP);
   await define(desk, 'casa');
-  await desk.clickButton('More', { within: '.hl-popup' });
-  const rows = await desk.evaluate(() => [...document.querySelectorAll('.hl-popup [role="menu"] [role^="menuitem"]')].map((r) => window.__e2e.text(r).trim()));
-  assert.deepEqual(rows, ['Translate sentence', 'This is a name', 'Fix this word', 'Stop at known words tooOff'], 'the menu rows (mouse)');
-  const menuBox = await desk.evaluate(() => window.__e2e.rect(document.querySelector('.hl-popup [role="menu"]')));
-  assert.ok(menuBox.bottom <= 700 && menuBox.right <= 1000 && menuBox.left >= 0, 'the menu is on screen');
-  // Escape closes the menu, not the popup.
-  await desk.key('Escape');
-  await desk.waitFor(() => !document.querySelector('.hl-popup [role="menu"]'), { message: 'the menu closed' });
-  assert.ok(await desk.evaluate(() => window.__e2e.popup() !== null), 'the popup stays open after the first Escape');
-
-  // From the keyboard: Enter on the button opens the menu on its first row; the arrows move; Escape goes back to the button.
-  await desk.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-menu-btn').focus());
+  const tabs = await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].map((b) => b.textContent));
+  assert.deepEqual(tabs, ['Here', 'Meanings', 'Forms', 'Note'], 'the four tabs');
+  await desk.clickButton('Forms', { within: '.hl-popup' });
+  await desk.waitFor(() => document.querySelector('.hl-popup .forms-view'), { message: 'the Forms tab' });
+  for (const name of ['This is a name', 'Fix this word']) assert.ok(await desk.evaluate((n) => window.__e2e.button(n, '.hl-popup') !== null, name), `Forms offers "${name}"`);
+  // From the keyboard: Enter on a tab shows it; Escape closes the panel.
+  await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].find((b) => b.textContent === 'Meanings').focus());
   await desk.key('Enter');
-  await desk.waitFor(() => document.activeElement?.getAttribute('role') === 'menuitem', { message: 'the first row has focus' });
-  assert.equal(await desk.evaluate(() => window.__e2e.text(document.activeElement).trim()), 'Translate sentence');
-  const before = await desk.evaluate(() => window.__e2e.words().findIndex((s) => s.classList.contains('hl-pressed')));
-  await desk.key('ArrowDown');
-  assert.equal(await desk.evaluate(() => window.__e2e.text(document.activeElement).trim()), 'This is a name', 'the down arrow moves to the next row');
-  assert.equal(await desk.evaluate(() => window.__e2e.words().findIndex((s) => s.classList.contains('hl-pressed'))), before, 'the arrow did not step to another word');
+  await desk.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'Meanings from the keyboard' });
   await desk.key('Escape');
-  await desk.waitFor(() => !document.querySelector('.hl-popup [role="menu"]'), { message: 'the menu closed from the keyboard' });
-  assert.ok(await desk.evaluate(() => document.activeElement?.classList.contains('hl-popup-menu-btn')), 'focus is back on the menu button');
-  await desk.key('Escape');
-  await desk.waitFor(() => window.__e2e.popup() === null, { message: 'the second Escape closes the popup' });
+  await desk.waitFor(() => window.__e2e.popup() === null, { message: 'Escape closes the panel' });
 
-  // On a touch screen on a phone: the menu, "Fix this word" in place of the body, and back.
+  // On a touch screen on a phone: Forms, "Fix this word" in place of the body, and back.
   const phone = await openBook(ctx, PHONE);
   await define(phone, 'casa');
-  await phone.clickButton('More', { within: '.hl-popup' });
+  await phone.clickButton('Forms', { within: '.hl-popup' });
   await phone.clickButton('Fix this word', { within: '.hl-popup' });
   await phone.waitFor(() => document.querySelector('.hl-popup .word-fix'), { message: 'Fix this word open' });
   const fix = await phone.evaluate(() => ({
-    definition: document.querySelector('.hl-popup .hl-popup-defs') !== null,
-    levels: document.querySelector('.hl-popup .hl-popup-status') !== null,
+    forms: document.querySelector('.hl-popup .forms-view') !== null,
+    levels: document.querySelector('.hl-popup .level-band') !== null,
     title: document.querySelector('.hl-popup .hl-popup-title')?.textContent,
   }));
-  assert.deepEqual(fix, { definition: false, levels: false, title: 'Fix this word' }, 'the fix view replaces the body and the levels');
+  assert.deepEqual(fix, { forms: false, levels: false, title: 'Fix this word' }, 'the fix view replaces the body and the levels');
   await phone.clickButton('Back', { within: '.hl-popup' });
-  await phone.waitFor(() => document.querySelector('.hl-popup .hl-popup-defs') && !document.querySelector('.hl-popup .word-fix'), { message: 'back to the definition' });
+  await phone.waitFor(() => document.querySelector('.hl-popup .forms-view') && !document.querySelector('.hl-popup .word-fix'), { message: 'back to the panel' });
 }
 
 /** "Whole sentence" takes a sentence of 15 words whole, with its punctuation; a sentence of one word too. */
@@ -173,13 +160,12 @@ export async function wholeSentenceLongAndOneWord(ctx) {
     marta.after('!');
   });
   await define(page, 'Marta');
-  await page.clickButton('More', { within: '.hl-popup' });
-  await page.clickButton('Translate sentence', { within: '.hl-popup' });
+  await page.key('s');
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: ¡Marta!', { message: 'the one-word sentence in the sheet' });
   assert.ok(await page.evaluate(() => window.__e2e.button('Only “Marta” →', '.hl-popup') !== null), 'the word is offered on its own');
 }
 
-/** Six levels: two rows of three at 375 px and on the desktop card, every level whole. */
+/** Six levels: two rows of three at 375 px and on the desktop card (Q15, study 3B), every level whole. */
 export async function sixLevelsFitAtPhoneAndDesktop(ctx) {
   for (const [label, size] of [['phone', PHONE], ['desktop', DESKTOP]]) {
     const page = await openBook(ctx, size, { 'hilight-levels': JSON.stringify(SIX_LEVELS) });
@@ -190,19 +176,12 @@ export async function sixLevelsFitAtPhoneAndDesktop(ctx) {
     const rows = [...new Set(levels.map((c) => Math.round(c.top)))];
     assert.equal(rows.length, 2, `${label}: in two rows`);
     assertWhole(b, `${label}, six levels`);
-    const grid = await page.evaluate(() => {
-      const g = window.__e2e.popup().querySelector('.hl-popup-status');
-      const r = g.getBoundingClientRect();
-      const cells = [...g.children].map((c) => c.getBoundingClientRect());
-      // Any part of the grid's area not covered by a button (other than the 1 px lines) would be an empty cell.
-      const covered = cells.reduce((sum, c) => sum + c.width * c.height, 0);
-      return { area: r.width * r.height, covered };
-    });
-    assert.ok(grid.covered / grid.area > 0.95, `${label}: no empty cell in the level grid`);
+    const perRow = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.level-band-row')].map((row) => row.querySelectorAll('button').length));
+    assert.deepEqual(perRow, [3, 3], `${label}: two rows of three (study 3B)`);
   }
 }
 
-/** A long definition on a phone: the levels and Previous / Next stay on screen at the default height; the definition scrolls. */
+/** A long definition: Here never scrolls; on Meanings the list scrolls, and the levels and ‹ › stay on screen at the default height. */
 export async function longDefinitionKeepsControlsInView(ctx) {
   const saved = ctx.fixtures.definitions.tiempo;
   ctx.fixtures.definitions.tiempo = LONG_ENTRY;
@@ -210,10 +189,13 @@ export async function longDefinitionKeepsControlsInView(ctx) {
     for (const [label, size] of [['phone', PHONE], ['desktop', DESKTOP]]) {
       const page = await openBook(ctx, size);
       await define(page, 'tiempo');
+      assert.ok(!(await boxes(page)).body.scrolls, `${label}: Here does not scroll`);
+      await page.clickButton('Meanings', { within: '.hl-popup' });
+      await page.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'Meanings' });
       const b = await boxes(page);
       assert.equal(b.sheet, label === 'phone', `${label}: sheet or card`);
-      assert.ok(b.body.scrolls, `${label}: the long definition scrolls in the body`);
-      assert.ok(b.controls.some((c) => c.name === 'Previous') && b.controls.some((c) => c.name === 'Next'), `${label}: Previous and Next present`);
+      assert.ok(b.body.scrolls, `${label}: the long list of meanings scrolls in the body`);
+      assert.ok(b.controls.some((c) => c.name === 'Previous word') && b.controls.some((c) => c.name === 'Next word'), `${label}: ‹ and › present`);
       assertWhole(b, `${label}, long definition at the default height`);
       for (const c of b.controls) assert.ok(c.top >= b.body.bottom - 0.5, `${label}: "${c.name}" is under the body, not under the fold`);
     }
@@ -223,23 +205,23 @@ export async function longDefinitionKeepsControlsInView(ctx) {
   }
 }
 
-/** A correction and a saved phrase offer their undo once: in the popup's state line, with no toast beside it. */
+/** A correction offers its undo once: at the end of the panel's header, with no toast beside it. */
 export async function oneUndoOffer(ctx) {
   const page = await openBook(ctx, DESKTOP);
   const toasts = () => page.evaluate(() => document.querySelectorAll('.undo-toast').length);
   await define(page, 'casa');
-  await page.clickButton('More', { within: '.hl-popup' });
+  await page.clickButton('Forms', { within: '.hl-popup' });
   await page.clickButton('Fix this word', { within: '.hl-popup' });
   await page.clickButton('Join with next word', { within: '.hl-popup', partial: true });
-  await page.waitFor(() => /is now treated as one word/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: 'the undo in the state line' });
+  await page.waitFor(() => /is now treated as one word/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'the undo in the header' });
   assert.equal(await toasts(), 0, 'no undo toast beside it');
-  await page.clickButton('Undo', { within: '.hl-popup .hl-popup-state' });
-  await page.waitFor(() => !/treated as one word/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: 'the undo used' });
+  await page.clickButton('Undo', { within: '.hl-popup .word-panel-state' });
+  await page.waitFor(() => !/treated as one word/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'the undo used' });
   assert.ok(await page.evaluate(() => window.__e2e.words('casa').length > 0), 'the word is on its own again');
   assert.equal(await toasts(), 0, 'still no toast');
 }
 
-/** The state line sits above the levels: on a phone, stepping from a word with it to a word without it leaves Previous / Next where they were. */
+/** On a phone, stepping from one word to another leaves ‹ › and the levels where they were. */
 export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
   const page = await openBook(ctx, PHONE, { 'hilight-fetch-ahead': 'off' });
   await page.openPlace('Contents');
@@ -249,12 +231,11 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
   const layout = () =>
     page.evaluate(() => {
       const popup = window.__e2e.popup();
-      const state = popup.querySelector('.hl-popup-controls .hl-popup-state');
-      const levels = popup.querySelector('.hl-popup-status');
+      const state = popup.querySelector('.word-panel-state');
+      const levels = popup.querySelector('.level-band');
       return {
         word: window.__e2e.labelOf(popup),
         state: state?.textContent ?? null,
-        stateAbove: state && levels ? state.getBoundingClientRect().bottom <= levels.getBoundingClientRect().top + 0.5 : null,
         moves: popup.querySelector('.hl-popup-moves').getBoundingClientRect().top,
         levels: levels?.getBoundingClientRect().top ?? null,
       };
@@ -266,7 +247,7 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
   assert.doesNotMatch(await page.evaluate(() => window.__e2e.popup().textContent), /Status of|shared by its forms/, 'no "Level of …" line');
   const withLine = first;
   // Previous moves the popup to the word before (in "el suelo no mostraba"), which has no entry and no state line.
-  await page.clickButton('Previous', { within: '.hl-popup' });
+  await page.clickButton('Previous word', { within: '.hl-popup' });
   await page.waitFor(() => !/mostraba/.test(window.__e2e.popupLabel() ?? 'mostraba') && !window.__e2e.popup().querySelector('.hl-popup-loading'), {
     message: 'the popup on the word before',
     timeout: 8000,

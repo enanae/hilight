@@ -99,10 +99,10 @@ export async function landscapeShowsLevelsAndRows(ctx) {
     if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/s5-card-${size.width}.png`);
     const shown = await page.evaluate((fn) => {
       const whole = new Function(`return (${fn})`)();
-      return { levels: whole('.hl-popup .hl-popup-controls'), close: whole('.hl-popup .hl-popup-close'), word: whole('.hl-popup .hl-popup-head') };
+      return { levels: whole('.hl-popup .hl-popup-controls'), close: whole('.hl-popup .panel-nav-close'), word: whole('.hl-popup .hl-popup-head') };
     }, wholeShown.toString());
     assert.deepEqual(shown, { levels: true, close: true, word: true }, `${size.name}: the word, its levels and the close button show without scrolling`);
-    await page.clickButton('Close definition');
+    await page.clickButton('Close');
 
     await page.openPlace('Contents');
     await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'contents' });

@@ -408,7 +408,7 @@ export async function lettersTypedInTheSearchFieldDoNotRunShortcuts(ctx) {
 export async function lettersTypedInTheDictionaryFormFieldDoNotRunShortcuts(ctx) {
   const page = await openApp(ctx);
   await define(page, 'casa');
-  await page.clickButton('More', { within: '.hl-popup' });
+  await page.clickButton('Forms', { within: '.hl-popup' });
   await page.clickButton('Fix this word', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-fix-input'), { message: 'the field' });
   await page.evaluate(() => {

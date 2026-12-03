@@ -317,8 +317,8 @@ async function waitForLookup(page) {
 
 async function closePopup(page) {
   if (!(await page.evaluate(() => window.__e2e.popup() !== null))) return;
-  await page.waitFor(() => window.__e2e.button('Close definition', '.hl-popup') ?? window.__e2e.button('Close phrase', '.hl-popup'), { message: 'a close button' });
-  await page.evaluate(() => (window.__e2e.button('Close definition', '.hl-popup') ?? window.__e2e.button('Close phrase', '.hl-popup')).click());
+  await page.waitFor(() => window.__e2e.button('Close', '.hl-popup') ?? window.__e2e.button('Close phrase', '.hl-popup'), { message: 'a close button' });
+  await page.evaluate(() => (window.__e2e.button('Close', '.hl-popup') ?? window.__e2e.button('Close phrase', '.hl-popup')).click());
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
 }
 

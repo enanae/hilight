@@ -58,15 +58,15 @@ describe("the popup's status control", () => {
     const group = within(popup).getByRole('group', { name: 'Word level' });
     const text = popup.textContent ?? '';
     expect(text.indexOf('house')).toBeLessThan(text.indexOf('Unknown'));
-    expect(within(group).getByRole('button', { name: 'Unknown' }).getAttribute('aria-current')).toBe('true');
+    expect(within(group).getByRole('button', { name: 'Unknown' }).getAttribute('aria-pressed')).toBe('true');
 
     await act(async () => void fireEvent.click(within(group).getByRole('button', { name: 'Learning' })));
     expect(reader.setLevel).toHaveBeenCalledWith(pressed, 1);
     expect(vocabulary.level('es', 'casa')).toBe(1);
     expect(definition.value).not.toBeNull();
     // The control is drawn again once the vocabulary has stored the change and told its listeners.
-    await vi.waitFor(() => expect(within(group).getByRole('button', { name: 'Learning' }).classList.contains('current')).toBe(true));
-    expect(within(group).getByRole('button', { name: 'Unknown' }).hasAttribute('aria-current')).toBe(false);
+    await vi.waitFor(() => expect(within(group).getByRole('button', { name: 'Learning' }).getAttribute('aria-pressed')).toBe('true'));
+    expect(within(group).getByRole('button', { name: 'Unknown' }).getAttribute('aria-pressed')).toBe('false');
   });
 
   it('works from the keyboard: Enter on a status sets it and the popup stays open', async () => {
@@ -79,14 +79,16 @@ describe("the popup's status control", () => {
     expect(definition.value).not.toBeNull();
   });
 
-  it('is absent for a name and for a grammar word', () => {
+  it('keeps its room but cannot be used for a name and for a grammar word', () => {
+    const unusable = (popup: HTMLElement) => popup.querySelector('.word-panel-levels')?.hasAttribute('inert');
+    expect(unusable(open())).toBe(false);
+    cleanup();
     pressed!.dataset.name = '';
-    const popup = open();
-    expect(within(popup).queryByRole('group', { name: 'Word level' })).toBeNull();
+    expect(unusable(open())).toBe(true);
     cleanup();
     delete pressed!.dataset.name;
     pressed!.dataset.grammar = '';
-    expect(within(open()).queryByRole('group', { name: 'Word level' })).toBeNull();
+    expect(unusable(open())).toBe(true);
   });
 });
 
@@ -104,9 +106,9 @@ describe("the sheet's handle", () => {
     const popup = open();
     const handle = within(popup).getByRole('button', { name: 'Expand definition' });
     expect(handle.getAttribute('aria-expanded')).toBe('false');
-    // At the default height a word's sheet has a height of its own, not its content's (jsdom measures nothing: the body's room alone, 96 px).
+    // At the default height a word's sheet has a height of its own, not its content's (jsdom measures nothing: the body's room alone, 184 px).
     const rest = popup.style.height;
-    expect(rest).toBe('96px');
+    expect(rest).toBe('184px');
 
     act(() => void fireEvent.click(handle));
     expect(handle.getAttribute('aria-expanded')).toBe('true');

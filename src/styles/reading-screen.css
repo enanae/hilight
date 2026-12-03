@@ -512,3 +512,458 @@
     border-radius: 16px;
   }
 }
+
+/* === The word panel (stories R5 to R8, Q11, Q15; DefinitionPopup.tsx and components/word-panel/) ===
+   From the top: the grab handle, the header (the word, ▶, the word class or a message), the view of the tab picked,
+   then the bottom band that never moves: the four tabs, the level buttons, and ‹ Close ›. Sizes follow the locked
+   mockups ("The reading screen, as it stands", round 4 and round 6). */
+.hl-popup.word-panel {
+  --panel-gutter: 16px;
+  padding: 12px 0 0;
+  background: var(--surface);
+}
+.hl-popup-sheet.word-panel {
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
+  padding: 28px 0 env(safe-area-inset-bottom, 0px);
+}
+/* The handle: the whole 28 px strip at the top, with the 36 × 4 bar in its middle. Only it drags (design rule 5). */
+.word-panel .hl-popup-handle {
+  left: 0;
+  width: 100%;
+  height: 28px;
+  margin-left: 0;
+}
+.word-panel .hl-popup-handle::before {
+  top: 12px;
+  width: 36px;
+  margin-left: -18px;
+  border-radius: 2px;
+}
+.word-panel .hl-popup-head {
+  touch-action: auto;
+}
+
+.word-panel-head {
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 var(--panel-gutter) 8px;
+}
+.word-panel-word {
+  flex: 0 1 auto;
+}
+.word-panel-head .hl-popup-word {
+  font-size: calc(22px * var(--book-lang-scale, 1));
+  line-height: 1.2;
+}
+.word-panel-say {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: 18px;
+  background: var(--control);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.word-panel-class {
+  min-width: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A message takes the right end of the word's line for a few seconds, and no height (Q11, study 1D). */
+.word-panel-state {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.word-panel-undo {
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-control);
+  border-radius: 6px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.word-panel > .hl-popup-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 12px var(--panel-gutter) 8px;
+}
+.word-panel > .hl-popup-body > * {
+  flex-shrink: 0;
+}
+
+/* Here: the meaning, the sentence's few words, and Translate pinned at the bottom (R6). */
+.here-view {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.here-meaning {
+  font-size: 20px;
+  line-height: 1.35;
+}
+.here-sense {
+  /* Here never scrolls: a long meaning is cut, and Meanings has all of it. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+/* The explanation in brackets after a gloss, smaller, on lines of its own. */
+.here-explanation {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.here-waiting .hl-ph-line {
+  height: 0.8em;
+}
+.here-where {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.here-sentence {
+  min-height: 63px;
+}
+.here-context,
+.here-sentence .sentence-translation-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: 14px;
+  line-height: 1.5;
+}
+.here-sentence .sentence-translation-text {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  color: var(--text-muted);
+}
+.here-word {
+  background: var(--learning-bg);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+.here-translate {
+  margin-top: auto;
+  align-self: flex-start;
+  height: 40px;
+}
+.here-translate,
+.here-action,
+.panel-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.here-action,
+.panel-button {
+  height: 36px;
+}
+.panel-button[aria-pressed='true'] {
+  background: var(--selected);
+  font-weight: 600;
+}
+.here-note {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+.here-actions,
+.forms-fixes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.here-failed .here-meaning,
+.here-failed {
+  font-size: 15px;
+}
+
+/* Meanings (R8, F1): the dictionary's list, the one Here shows in bold with "here". */
+.meanings-list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 16px;
+}
+.meanings-list li {
+  margin-bottom: 4px;
+}
+.meanings-list li.here {
+  font-weight: 600;
+}
+.meanings-pick {
+  display: inline;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.meanings-pick em {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.meanings-here {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--known);
+  border-radius: var(--radius-pill);
+  color: var(--known);
+  font-size: 12px;
+  font-weight: 400;
+  vertical-align: 2px;
+}
+
+/* Forms (R8): what form this is, then the forms wearing their marks. */
+.forms-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.forms-what {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-muted);
+}
+.forms-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.forms-chip {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--control);
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: 16px;
+}
+
+/* Note (R8): the field, ready to type in. */
+.note-tab-field {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+  background: var(--control);
+  color: var(--text);
+  font: 15px/1.5 var(--font-ui);
+  resize: none;
+}
+.note-tab-field:focus-visible,
+.note-tab-field:focus {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+.note-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.panel-small-line {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.panel-small-line a {
+  color: inherit;
+}
+.panel-empty-line {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* The bottom band (R5): the tabs, then the levels and ‹ Close ›. */
+.word-panel-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.word-panel-tabs > button {
+  min-height: 44px;
+  padding: 4px 2px;
+  border: none;
+  border-top: 2px solid transparent;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.word-panel-tabs > button[aria-pressed='true'] {
+  border-top-color: var(--text);
+  color: var(--text);
+  font-weight: 600;
+}
+.word-panel-band {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px var(--panel-gutter) 12px;
+  border-top: 1px solid var(--border);
+}
+/* A name or a grammar word has no level: its row keeps its room, empty. */
+.word-panel-levels-none {
+  visibility: hidden;
+}
+
+/* The level buttons (Q15, study 3B): one row up to four levels, else two rows of three; off the path last, after a gap. */
+.level-band {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.level-band-row {
+  display: flex;
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.level-band-row > button {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0 4px;
+  border: none;
+  border-left: 1px solid var(--border-control);
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.level-band-row > :first-child {
+  border-left: none;
+}
+.level-band-row > button[aria-pressed='true'] {
+  background: var(--selected);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .level-band-row > button:hover {
+    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+  }
+}
+.level-band-row > button:focus-visible {
+  outline-offset: -4px;
+}
+.level-band-gap {
+  flex: none;
+  width: 8px;
+  border-left: 1px solid var(--border-control);
+  background: var(--surface);
+}
+.level-band-off {
+  font-style: italic;
+}
+.level-band-off:not([aria-pressed='true']) {
+  color: var(--text-muted);
+}
+/* The digit that sets the level, in its corner (where a keyboard is used: see Key chips). */
+.level-band-key {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-style: normal;
+  line-height: 1;
+}
+
+/* ‹ Close ›: the arrows 44 px square, Close between them as plain text. */
+.hl-popup-moves.panel-nav {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+}
+.panel-nav .panel-nav-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+  background: var(--control);
+  color: var(--text);
+  cursor: pointer;
+}
+.panel-nav-close {
+  height: 44px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Writing a note with a phone's keyboard up: the sheet stands on the keyboard, with the field and the tabs only. */
+.word-panel-over-keyboard .word-panel-band,
+.word-panel-over-keyboard .panel-nav {
+  display: none;
+}
+
+/* "This is a name" among Here's actions: a button in the row, not the old popup's link. */
+.here-actions .hl-popup-name {
+  margin: 0;
+}

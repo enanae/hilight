@@ -128,12 +128,12 @@ export async function levelsSetInSettingsCycleAndShow(ctx) {
   // The popup's status control names the levels.
   const rect = await page.evaluate((w) => window.__e2e.rect(window.__e2e.words().find((s) => s.dataset.word === w && window.__e2e.inView(s))), word);
   await page.longPress(rect.x, rect.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-status'), { message: "the popup's status control" });
-  const popupNames = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.hl-popup-status button')].map((b) => window.__e2e.text(b)));
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: "the popup's status control" });
+  const popupNames = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.level-band button')].map((b) => window.__e2e.text(b)));
   assert.deepEqual(popupNames, ['Unknown', 'Learning', 'Useful nouns', 'Known'], 'the popup offers every level by name');
   await page.clickButton('Useful nouns', { within: '.hl-popup' });
   await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '3', { message: 'the word at Useful nouns' }, word);
-  await page.clickButton('Close definition', { within: '.hl-popup' });
+  await page.clickButton('Close', { within: '.hl-popup' });
 
   // From Review (the word-by-word mode), the digit 3 marks with the third level.
   await page.startStepping();
@@ -196,10 +196,10 @@ export async function levelOffThePath(ctx) {
 
   const rect = await page.evaluate((w) => window.__e2e.rect(window.__e2e.words().find((s) => s.dataset.word === w && window.__e2e.inView(s))), word);
   await page.longPress(rect.x, rect.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-status'), { message: "the popup's status control" });
-  const popupNames = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.hl-popup-status button')].map((b) => window.__e2e.text(b)));
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: "the popup's status control" });
+  const popupNames = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.level-band button')].map((b) => window.__e2e.text(b)));
   assert.deepEqual(popupNames, ['Unknown', 'Learning', 'Known', 'Useful nouns'], 'the level off the path comes after Known');
-  await page.clickButton('Close definition', { within: '.hl-popup' });
+  await page.clickButton('Close', { within: '.hl-popup' });
 
   await page.startStepping();
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-pressed') && window.__e2e.popup(), { message: 'a word in focus' });

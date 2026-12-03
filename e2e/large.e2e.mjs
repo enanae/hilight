@@ -98,7 +98,7 @@ export async function largeSectionTimings(ctx) {
   ctx.measure('open the first word with Tab', start);
 
   // The same with the CPU slowed down four times, a rough stand-in for a mid-range phone (not asserted).
-  await page.clickButton('Close definition', { within: '.hl-popup' });
+  await page.clickButton('Close', { within: '.hl-popup' });
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.openPlace('Contents');
   await page.clickButton('Introducción', { within: '#toc-panel' });

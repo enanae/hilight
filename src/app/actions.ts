@@ -19,6 +19,7 @@ import type { Book } from '../types';
 import { clearBook, loadBook, removeShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
 import { reportStorageProblem } from '../storage';
 import { refreshShelf } from './shelf';
+import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from '../practice/store';
 import { offerAnalyser } from './analysers';
@@ -224,9 +225,25 @@ effect(() => {
 effect(() => {
   const changed = wordSplitting.value.language;
   untracked(() => {
-    if (changed !== null && changed === language.value) reader.setLanguage(changed);
+    if (changed !== null && changed === language.value) keepOpenWordThrough(() => reader.setLanguage(changed));
   });
 });
+
+/**
+ * Split the words anew without losing the word whose definition is open: its
+ * span is replaced, so the popup is pointed at the new one (Next and Previous
+ * step from it), and looks the word up again when the split changed it.
+ */
+function keepOpenWordThrough(split: () => void): void {
+  const open = definition.value && pressed ? placeOf(pressed.span) : null;
+  split();
+  if (!open) return;
+  reader.finishMarking();
+  const span = spanAt(open);
+  if (!span) return;
+  if (span.dataset.word === definition.value?.word) markPressed({ span, pieces: wordPieces(span) });
+  else defineWord(span);
+}
 
 /** Load the current language's vocabulary; call once before anything reads levels. */
 export async function loadVocabulary(): Promise<void> {

@@ -21,10 +21,10 @@ function page(html: string): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>('.hl-word')];
 }
 
-/** Open the popup's "⋯" menu; returns its rows. */
+/** Turn the panel to its Forms tab, where the corrections are; returns it. */
 function menu(popup: HTMLElement) {
-  fireEvent.click(within(popup).getByRole('button', { name: 'More' }));
-  return within(within(popup).getByRole('menu'));
+  fireEvent.click(within(popup).getByRole('button', { name: 'Forms' }));
+  return within(popup);
 }
 
 /** Define the word; returns the popup. */
@@ -37,12 +37,12 @@ async function open(span: HTMLElement) {
 /** Define the word and open "Fix this word" from the menu, in place of the body. */
 async function fix(span: HTMLElement) {
   const popup = await open(span);
-  fireEvent.click(menu(popup).getByRole('menuitem', { name: 'Fix this word' }));
+  fireEvent.click(menu(popup).getByRole('button', { name: 'Fix this word' }));
   return within(popup);
 }
 
 /** The popup's state line. */
-const stateLine = () => document.querySelector('.hl-popup-state');
+const stateLine = () => document.querySelector('.word-panel-state');
 
 beforeEach(() => {
   localStorage.clear();
@@ -181,8 +181,8 @@ describe('Fix this word', () => {
     const [again] = page('<p><span class="hl-word" data-word="albus" data-name="">Albus</span> said</p>');
     const next = await open(again!);
     const rows = menu(next);
-    expect(rows.queryByRole('menuitem', { name: 'This is a name' })).toBeNull();
-    fireEvent.click(rows.getByRole('menuitem', { name: 'Undo: Albus is a name' }));
+    expect(rows.queryByRole('button', { name: 'This is a name' })).toBeNull();
+    fireEvent.click(rows.getByRole('button', { name: 'Undo: Albus is a name' }));
     expect(corrections.value.en).toBeUndefined();
     expect(popupUndo.value?.message).toBe('Albus is no longer marked as a name');
   });
@@ -195,7 +195,7 @@ describe('Fix this word', () => {
     const popup = within(await screen.findByRole('dialog'));
     await popup.findByText(/No definition found for/);
     expect(popup.getAllByRole('button', { name: 'This is a name' })).toHaveLength(1);
-    expect(popup.getByRole('button', { name: 'This is a name' }).previousElementSibling?.textContent).toContain('No definition found');
+    expect(popup.getByRole('button', { name: 'This is a name' }).closest('.here-failed')?.textContent).toContain('No definition found');
     fireEvent.click(popup.getByRole('button', { name: 'This is a name' }));
     expect(corrections.value.en?.names).toEqual(['albus']);
   });
@@ -211,9 +211,9 @@ describe('Fix this word', () => {
     await popup.findByText('a wish');
     expect(popup.queryByRole('button', { name: 'This is a name' })).toBeNull();
     const rows = menu(dialog);
-    const name = rows.getByRole('menuitem', { name: 'This is a name' });
+    const name = rows.getByRole('button', { name: 'This is a name' });
     expect(name.getAttribute('aria-keyshortcuts')).toBe('I');
-    expect(rows.getByRole('menuitem', { name: 'Fix this word' })).toBeTruthy();
+    expect(rows.getByRole('button', { name: 'Fix this word' })).toBeTruthy();
     expect(popup.queryByRole('group', { name: 'Fix this word' })).toBeNull();
     fireEvent.click(name);
     expect(corrections.value.en?.names).toEqual(['hope']);

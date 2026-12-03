@@ -38,7 +38,7 @@ function focus(page) {
       rect: span ? h.rect(span) : null,
       open: popup !== null,
       label: window.__e2e.labelOf(popup) ?? null,
-      step: popup?.querySelector('.hl-popup-state')?.textContent ?? null,
+      step: popup?.querySelector('.word-panel-state')?.textContent ?? null,
     };
   });
 }
@@ -75,6 +75,8 @@ export async function nameKeepsTheModeOnAndMovesOn(ctx) {
   // Tomás may lie under the card: the mode is ended first, then started again on him.
   await page.key('Escape');
   const tomas = await define(page, 'Tomás');
+  // The name button is under "No definition found", else on the Forms tab.
+  if (!(await page.buttonCenter('This is a name', { within: '.hl-popup' }))) await page.clickButton('Forms', { within: '.hl-popup' });
   await page.clickButton('This is a name', { within: '.hl-popup' });
   const next = await movedFrom(page, tomas.index, 'the button moved on from Tomás');
   assert.ok(next.index > tomas.index && next.open, `the mode moved to ${next.text} and stays on`);
@@ -191,7 +193,7 @@ export async function crossingAChapterNeedsOneMorePress(ctx) {
   });
   const from = await define(page, last.text, last.nth);
   await page.key('n');
-  await page.waitFor(() => /End of this chapter/.test(window.__e2e.popup()?.querySelector('.hl-popup-state')?.textContent ?? ''), { message: 'the popup says the chapter ends' });
+  await page.waitFor(() => /^End of /.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'the popup says the chapter ends' });
   const still = await focus(page);
   assert.equal(still.index, from.index, 'the first press stays on the word');
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('#cap2')), null, 'still in chapter 1');
@@ -231,7 +233,7 @@ export async function phoneSheetMovesAndKeepsTheWordAboveIt(ctx) {
   const startTop = await page.evaluate(() => window.__e2e.scroller().scrollTop);
   // Enough steps to pass the sheet's top edge: the text starts higher since the running head replaced the toolbar.
   for (let i = 0; i < 70; i++) {
-    if (i % 4 === 1) await page.clickButton('Learning', { within: '.hl-popup-status', partial: true });
+    if (i % 4 === 1) await page.clickButton('Learning', { within: '.level-band', partial: true });
     await page.clickButton('Next', { within: '.hl-popup-moves', partial: true, timeout: 3000 });
     const next = await movedFrom(page, current.index, `Next ${i + 1}`);
     // The sheet scrolls the word up above it; a smooth scroll takes a moment.
@@ -297,4 +299,32 @@ export async function nextWordOffScreenKeepsTheDefinitionOpenAndScrollsTheLeast(
     return window.__closedFrames;
   });
   assert.equal(closed, 0, 'the definition never closed between words');
+}
+
+/**
+ * Ane's case (3 Dec): Korean words are split anew when the word splitter finishes downloading, often while a
+ * definition is open. The open word keeps its place: it stays marked, and Next steps on from it.
+ */
+export async function wordSplitAnewKeepsTheOpenWord(ctx) {
+  const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
+  await page.reload();
+  const release = page.holdRequests('lindera_wasm_bg');
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(new URL('../public/starters/ko.epub', import.meta.url).pathname, { timeout: 30_000 });
+  const start = await page.evaluate(() => {
+    const h = window.__e2e;
+    return h.words().filter((s) => h.inView(s) && s.closest('p'))[0].textContent;
+  });
+  const before = await define(page, start);
+  await page.evaluate(() => (window.__oldSpan = window.__e2e.words()[0]));
+  release();
+  await page.waitFor(() => !window.__oldSpan.isConnected, { timeout: 60_000, message: 'the words split anew' });
+  const after = await focus(page);
+  assert.ok(after.open && after.index >= 0, `the open word is still marked after the split (was ${before.text})`);
+  const next = await page.buttonCenter('Next word');
+  await page.click(next.x, next.y);
+  const moved = await movedFrom(page, after.index, 'Next after the split');
+  assert.ok(moved.index > after.index, 'Next steps forward');
 }

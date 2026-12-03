@@ -1,0 +1,128 @@
+/**
+ * What the word panel shows of a looked-up word, worked out from the lookup
+ * and the analyser's gloss (stories R5, R6 and R8), apart from how it is drawn:
+ *
+ * - the meanings, in the dictionary's order: the analyser's gloss first (a
+ *   Japanese, Chinese or Korean word), then the entry's own senses, then, for an
+ *   inflected form, its dictionary form's senses;
+ * - the meaning Here shows: the reader's pick when it is still one of them,
+ *   else the first;
+ * - the word class and dictionary form for the header ("verb · rozar");
+ * - what form of which word it is ("first-person singular imperfect of rozar").
+ */
+import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
+import type { Definition, DictionaryEntry, LookupResult } from '../../../types';
+
+export interface Sense {
+  text: string;
+  /** The word class, as the dictionary names it ("verb"), or ''. */
+  partOfSpeech: string;
+}
+
+/** Text as compared with the gloss: lower case, without punctuation or spaces at its ends. */
+const plain = (text: string) => text.toLowerCase().replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu, '').replace(/\s+/g, ' ');
+const SENSE_SEPARATOR = /[;；]/;
+
+/** The senses of the analyser's gloss as compared: each line without its reading, split at semicolons. */
+export function glossSet(gloss: string): Set<string> {
+  const senses = gloss.split('\n').flatMap((line) => line.slice(line.indexOf('\t') + 1).split(SENSE_SEPARATOR));
+  return new Set(senses.map(plain).filter(Boolean));
+}
+
+/** Whether a definition says nothing the gloss does not: every sense of it is one of the gloss's. */
+export function repeatsGloss(text: string, gloss: Set<string>): boolean {
+  const senses = text.split(SENSE_SEPARATOR).map(plain).filter(Boolean);
+  return senses.length > 0 && senses.every((sense) => gloss.has(sense));
+}
+
+/** The senses of the analyser's gloss: one per line, without the reading before its tab. */
+export function glossSenses(gloss: string | undefined): Sense[] {
+  if (!gloss) return [];
+  return gloss
+    .split('\n')
+    .map((line) => line.slice(line.indexOf('\t') + 1).trim())
+    .filter(Boolean)
+    .map((text) => ({ text, partOfSpeech: '' }));
+}
+
+const asSense = (d: Definition): Sense => ({ text: d.text, partOfSpeech: partOfSpeechLabel(d.partOfSpeech) });
+
+/** Every meaning the panel can show for the word, with none twice. */
+export function wordSenses(entry: DictionaryEntry | null, gloss?: string): Sense[] {
+  const senses = [...glossSenses(gloss)];
+  // What the gloss already says is not said twice.
+  const said = gloss ? glossSet(gloss) : null;
+  const fresh = (d: Definition) => !said || !repeatsGloss(d.text, said);
+  if (entry) {
+    senses.push(...entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense));
+    if (entry.lemma && entry.lemma !== entry.word) senses.push(...(entry.lemmaDefinitions ?? []).filter(fresh).map(asSense));
+  }
+  const seen = new Set<string>();
+  return senses.filter((sense) => {
+    const key = sense.text.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/** How many meanings of each part of a compound are listed. */
+const PART_SENSES = 3;
+
+/**
+ * The meanings of a compound the dictionary has no entry for, from its parts' entries (krigsakademiet: krig,
+ * akademi): first the parts side by side, each with its first meaning, then each part's meanings.
+ */
+export function partSenses(parts: readonly DictionaryEntry[]): Sense[] {
+  const first = (part: DictionaryEntry) => part.definitions.find((d) => !d.formOf)?.text ?? '';
+  if (parts.length === 0) return [];
+  return [
+    { text: parts.map((part) => `${part.word} ${first(part)}`.trim()).join(' + '), partOfSpeech: '' },
+    ...parts.flatMap((part) =>
+      part.definitions
+        .filter((d) => !d.formOf)
+        .slice(0, PART_SENSES)
+        .map((d) => ({ text: `${part.word}: ${d.text}`, partOfSpeech: partOfSpeechLabel(d.partOfSpeech) })),
+    ),
+  ];
+}
+
+/**
+ * A meaning split for Here's large type: the gloss itself, and the explanation in brackets after it, which Here
+ * shows smaller ("time (the indefinite continued progress of existence…)": "time", "the indefinite…").
+ */
+export function meaningParts(text: string): { gloss: string; explanation: string } {
+  const open = text.indexOf(' (');
+  if (open <= 0 || !text.endsWith(')')) return { gloss: text, explanation: '' };
+  return { gloss: text.slice(0, open), explanation: text.slice(open + 2, -1) };
+}
+
+/** Which of the senses Here shows: the picked one when it is among them, else the first; -1 when there are none. */
+export function hereIndex(senses: readonly Sense[], picked: string | null): number {
+  if (senses.length === 0) return -1;
+  const at = picked === null ? -1 : senses.findIndex((sense) => sense.text === picked);
+  return at >= 0 ? at : 0;
+}
+
+/** The lines that say what form of another word this is ("plural of casa"). */
+export function formLines(entry: DictionaryEntry | null): string[] {
+  return entry ? entry.definitions.filter((d) => d.formOf).map((d) => d.text) : [];
+}
+
+/** The dictionary form the word is a form of, when the entry names one other than the word. */
+export function lemmaOf(entry: DictionaryEntry | null, word: string): string | null {
+  if (!entry) return null;
+  const lemma = entry.lemma ?? entry.definitions.find((d) => d.formOf && d.lemma)?.lemma ?? (entry.word !== word ? entry.word : null);
+  return lemma && lemma !== word ? lemma : null;
+}
+
+/** The header's word class, with the dictionary form after it: "verb · rozar"; '' when neither is known. */
+export function wordClass(entry: DictionaryEntry | null, word: string): string {
+  const senses = wordSenses(entry);
+  const kind = senses.find((sense) => sense.partOfSpeech)?.partOfSpeech ?? '';
+  const lemma = lemmaOf(entry, word);
+  return [kind.toLowerCase(), lemma].filter(Boolean).join(' · ');
+}
+
+/** The entry of a lookup that found one. */
+export const entryOf = (result: LookupResult | null): DictionaryEntry | null => (result?.ok ? result.entry : null);

@@ -93,7 +93,7 @@ export async function phoneFocusRingOnAChosenOptionStandsOutInEveryScheme(ctx) {
     await sleep(300);
     // The popup's level in use.
     await define(page, 'casa');
-    const level = await ringOnChosen(page, '.hl-popup .status-choice > .current');
+    const level = await ringOnChosen(page, '.hl-popup .level-band [aria-pressed="true"]');
     assert.ok(level?.focused && level.ratio >= 3, `${theme}: the chosen level's ring ${JSON.stringify(level)}`);
     ctx.measure(`focus ring on the chosen level, ${theme}`, level.ratio, ':1');
     await page.close();
@@ -110,7 +110,7 @@ export async function phoneLevelSetIsSaidThroughThePageLiveRegion(ctx) {
   assert.deepEqual(before, { live: 'polite', text: '' });
   // A popup button.
   await define(page, 'casa');
-  await page.clickButton('Learning', { within: '.hl-popup .status-choice', partial: true });
+  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor(() => window.__region.textContent.trim() === 'casa: Learning', { message: 'said casa: Learning' });
   // A key, a moment later (two things said within 100 ms are said together).
   await sleep(200);
@@ -130,7 +130,7 @@ export async function phoneLevelSetIsSaidThroughThePageLiveRegion(ctx) {
   void word;
   // The popup's own region (its state line, the lookup's end) is inside the sheet and does not say the level again.
   await define(page, 'agua');
-  await page.clickButton('Learning', { within: '.hl-popup .status-choice', partial: true });
+  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor(() => window.__region.textContent.trim() === 'agua: Learning', { message: 'said agua: Learning' });
   const sheet = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('[aria-live]')].map((r) => r.textContent));
   assert.equal(sheet.length, 1, 'one region in the sheet');
@@ -144,13 +144,14 @@ export async function phonePopupIsNamedByItsWordWhichIsReadBeforeTheClose(ctx) {
   const order = await page.evaluate(() => {
     const popup = window.__e2e.popup();
     const name = document.getElementById(popup.getAttribute('aria-labelledby').split(' ').at(-1));
-    const close = popup.querySelector('.hl-popup-close');
-    return { label: window.__e2e.popupLabel(), lang: name.closest('[lang]')?.getAttribute('lang'), nameFirst: Boolean(name.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING), closeTop: close.getBoundingClientRect().top - popup.getBoundingClientRect().top };
+    const close = popup.querySelector('.panel-nav-close');
+    return { label: window.__e2e.popupLabel(), lang: name.closest('[lang]')?.getAttribute('lang'), nameFirst: Boolean(name.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING), closeBelow: popup.getBoundingClientRect().bottom - close.getBoundingClientRect().bottom };
   });
   assert.equal(order.label, 'Definition of casa');
   assert.equal(order.lang, 'es', 'the word is marked with the book language');
   assert.ok(order.nameFirst, 'the word comes before the close button');
-  assert.ok(order.closeTop < 40, `the close button still sits in the top corner (${order.closeTop})`);
+  // The locked panel puts Close in the bottom row, in reach of the thumb.
+  assert.ok(order.closeBelow < 40, `the close button sits in the bottom row (${order.closeBelow})`);
   await page.close();
 }
 
@@ -196,28 +197,28 @@ export async function phoneUnsavedPhraseShowsUnknownPressed(ctx) {
 export async function phoneSavedNoteShowsAtTheDefaultHeight(ctx) {
   const page = await withBook(ctx);
   await define(page, 'casa');
-  await page.clickButton('Add a note', { within: '.hl-popup' });
-  await page.waitFor(() => document.querySelector('.hl-popup textarea'), { message: 'the note field' });
+  await page.clickButton('Note', { within: '.hl-popup' });
+  await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field'), { message: 'the note field' });
   await page.evaluate(() => {
-    const field = document.querySelector('.hl-popup textarea');
+    const field = document.querySelector('.hl-popup .note-tab-field');
     field.value = 'Feminine. Also "home", where one lives; compare hogar for the warmer word, and casero.';
     field.dispatchEvent(new Event('input', { bubbles: true }));
   });
-  await page.clickButton('Save', { within: '.hl-popup' });
-  await page.waitFor(() => document.querySelector('.hl-popup .hl-note-text'), { message: 'the note shown' });
+  await sleep(600);
   await page.key('Escape');
   await sleep(400);
   await define(page, 'casa');
+  await page.clickButton('Note', { within: '.hl-popup' });
+  await page.waitFor(() => document.querySelector('.hl-popup .note-tab-field')?.value.startsWith('Feminine'), { message: 'the note kept' });
   await sleep(300);
   const seen = await page.evaluate(() => {
     const body = window.__e2e.popup().querySelector('.hl-popup-body');
-    const text = body.querySelector('.hl-note-text');
-    const b = body.getBoundingClientRect(); const t = text.getBoundingClientRect();
-    const line = parseFloat(getComputedStyle(text).lineHeight);
-    return { scrollTop: body.scrollTop, visibleBelow: Math.min(t.bottom, b.bottom) - t.top, need: Math.min(t.height, 3 * line), share: window.__e2e.popup().getBoundingClientRect().height / innerHeight };
+    const field = body.querySelector('.note-tab-field');
+    const b = body.getBoundingClientRect(); const f = field.getBoundingClientRect();
+    return { scrollTop: body.scrollTop, fieldInView: f.top >= b.top - 0.5 && f.bottom <= b.bottom + 0.5, fieldScrolls: field.scrollHeight > field.clientHeight + 1, share: window.__e2e.popup().getBoundingClientRect().height / innerHeight };
   });
   assert.equal(seen.scrollTop, 0);
-  assert.ok(seen.visibleBelow >= seen.need - 1, `the note's text is in view without scrolling (${JSON.stringify(seen)})`);
+  assert.ok(seen.fieldInView && !seen.fieldScrolls, `the note's text is in view without scrolling (${JSON.stringify(seen)})`);
   assert.ok(seen.share <= 0.7 + 0.01, `within 70 % of the screen (${seen.share})`);
   await page.close();
 }

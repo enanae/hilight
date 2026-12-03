@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DefinitionPopup, glossSenses, largeSheetHeight, placeCard, placeSheet, repeatsGloss, sheetRelease } from '../src/app/components/DefinitionPopup';
+import { DefinitionPopup, largeSheetHeight, placeCard, placeSheet, sheetRelease } from '../src/app/components/DefinitionPopup';
+import { glossSet as glossSenses, repeatsGloss } from '../src/app/components/word-panel/senses';
+import { clearHeaderNote, showHeaderNote } from '../src/app/panel-state';
 import { handleKeydown } from '../src/app/shortcuts';
 import { definition } from '../src/app/state';
 import { entryFrom, sectionsFor } from '../src/dictionary/wiktionary';
@@ -148,31 +150,26 @@ describe('DefinitionPopup', () => {
     return screen.getByRole('dialog');
   }
 
-  it("shows an Arabic verb form's dictionary meaning first, then one line for each verb it belongs to", () => {
+  it("shows an Arabic verb form's dictionary meaning on Here, and on Forms one line for each verb it belongs to", () => {
     const sections = sectionsFor(JSON.parse(readFileSync('tests/fixtures/wiktionary-ar-yafkhar.json', 'utf8')), 'ar');
     const entry = entryFrom(sections, 'يفخر');
     if (!entry) throw new Error('no entry');
     entry.lemmaDefinitions = [{ partOfSpeech: 'Verb', text: 'to boast, to brag' }];
     const popup = show(entry);
 
-    const text = popup.textContent ?? '';
-    expect(text.indexOf('to boast')).toBeGreaterThan(-1);
-    expect(text.indexOf('to boast')).toBeLessThan(text.indexOf('inflection of'));
-    expect([...popup.querySelectorAll('.hl-popup-forms li')].map((li) => li.textContent)).toEqual([
-      'Verb inflection of فَخَرَ (faḵara)',
-      'Verb inflection of فَخِرَ (faḵira)',
-    ]);
-    expect(text).not.toContain('third-person');
-    expect(within(popup).queryByRole('button', { name: /more form/ })).toBeNull();
+    expect(popup.querySelector('.here-meaning')?.textContent).toBe('to boast, to brag');
+    fireEvent.click(within(popup).getByRole('button', { name: 'Forms' }));
+    const what = popup.querySelector('.forms-what')?.textContent ?? '';
+    expect(what).toContain('inflection of فَخَرَ (faḵara)');
+    expect(what).toContain('inflection of فَخِرَ (faḵira)');
+    expect(what).not.toContain('third-person');
   });
 
-  it('shows two form lines and the rest on request', () => {
+  it('shows every form line on Forms', () => {
     const form = (lemma: string) => ({ partOfSpeech: 'Verb', text: `inflection of ${lemma}`, formOf: true as const });
     const popup = show({ word: 'يعمل', phonetic: '', definitions: [form('عَمِلَ'), form('عَمَّلَ'), form('أَعْمَلَ')], lemma: 'عمل' });
-    expect(popup.querySelectorAll('.hl-popup-forms li')).toHaveLength(2);
-    fireEvent.click(within(popup).getByRole('button', { name: '1 more form' }));
-    expect(popup.querySelectorAll('.hl-popup-forms li')).toHaveLength(3);
-    expect(within(popup).queryByRole('button', { name: /more form/ })).toBeNull();
+    fireEvent.click(within(popup).getByRole('button', { name: 'Forms' }));
+    expect(popup.querySelector('.forms-what')?.textContent).toBe('يعمل: inflection of عَمِلَ; inflection of عَمَّلَ; inflection of أَعْمَلَ');
   });
 
   it('does not show "Definitions" as a part of speech, also in an entry cached with it', () => {
@@ -193,8 +190,9 @@ describe('DefinitionPopup', () => {
       };
     });
     const popup = screen.getByRole('dialog');
-    expect([...popup.querySelectorAll('.hl-popup-defs li')].map((li) => li.textContent)).toEqual(['this city; our city']);
-    expect(popup.querySelector('.hl-popup-source')?.textContent).toBe('CC-CEDICT');
+    fireEvent.click(within(popup).getByRole('button', { name: 'Meanings' }));
+    expect([...popup.querySelectorAll('.meanings-list li')].map((li) => li.textContent)).toEqual(['this city; our cityhere']);
+    expect(popup.querySelector('.meanings-view .panel-small-line')?.textContent).toBe('CC-CEDICT');
   });
 
   it('names the word as the book prints it when nothing is found', () => {
@@ -221,8 +219,8 @@ describe('DefinitionPopup', () => {
       };
     });
     const popup = screen.getByRole('dialog');
-    fireEvent.click(within(popup).getByRole('button', { name: 'More' }));
-    fireEvent.click(within(popup).getByRole('menuitem', { name: 'Fix this word' }));
+    fireEvent.click(within(popup).getByRole('button', { name: 'Forms' }));
+    fireEvent.click(within(popup).getByRole('button', { name: 'Fix this word' }));
     const split = within(popup).getByRole('button', { name: 'Split here' });
     expect(split).toHaveProperty('disabled', true);
     expect(split.getAttribute('aria-describedby') && document.getElementById(split.getAttribute('aria-describedby')!)?.textContent).toBe('Tap a gap first');
@@ -286,7 +284,7 @@ describe('DefinitionPopup focus and placement', () => {
     expect(document.activeElement).toBe(opener);
   });
 
-  it('leaves focus where it is when opened by a pointer; Tab moves it in, the close button gives it back', () => {
+  it('leaves focus where it is when opened by a pointer; Tab moves it in, Close gives it back', () => {
     render(<DefinitionPopup />);
     fireEvent.pointerDown(document.body);
     const popup = open();
@@ -294,7 +292,7 @@ describe('DefinitionPopup focus and placement', () => {
     act(() => void fireEvent.keyDown(opener, { key: 'Tab' }));
     expect(definition.value).not.toBeNull();
     expect(document.activeElement).toBe(popup);
-    const close = within(popup).getByRole('button', { name: 'Close definition' });
+    const close = within(popup).getByRole('button', { name: 'Close' });
     close.focus();
     act(() => void fireEvent.click(close));
     expect(document.activeElement).toBe(opener);
@@ -304,9 +302,11 @@ describe('DefinitionPopup focus and placement', () => {
     render(<DefinitionPopup />);
     fireEvent.keyDown(opener, { key: 'd' });
     const popup = open();
-    const more = within(popup).getByRole('button', { name: '1 more form' });
-    more.focus();
-    act(() => void fireEvent.click(more));
+    act(() => showHeaderNote({ text: 'Learning', undo: clearHeaderNote }));
+    const undo = within(popup).getByRole('button', { name: 'Undo' });
+    undo.focus();
+    act(() => void fireEvent.click(undo));
+    expect(within(popup).queryByRole('button', { name: 'Undo' })).toBeNull();
     expect(document.activeElement).toBe(popup);
   });
 

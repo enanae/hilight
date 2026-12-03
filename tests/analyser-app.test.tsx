@@ -337,8 +337,7 @@ describe('the definition popup with an analyser', () => {
     act(() => defineWord(host.querySelector<HTMLElement>('.hl-word')!));
     const popup = await screen.findByRole('dialog');
     expect(popup.querySelector('.hl-popup-word')?.textContent).toBe('猫 · ねこ');
-    expect(popup.querySelector('.hl-popup-defs')?.textContent).toBe('cat');
-    expect(popup.textContent).toContain('Looking up…');
+    expect(popup.querySelector('.here-meaning')?.textContent).toBe('cat');
     host.remove();
   });
 
@@ -355,13 +354,13 @@ describe('the definition popup with an analyser', () => {
     expect(lookupWord).toHaveBeenCalledWith('zh', '電話', { fresh: false, signal: expect.any(AbortSignal) });
     const popup = await screen.findByRole('dialog');
     expect(popup.querySelector('.hl-popup-word')?.textContent).toBe('电话 (電話) · diànhuà');
-    expect(popup.querySelector('.hl-popup-defs')?.textContent).toBe('telephone; phone call');
-    expect(popup.querySelector('.hl-popup-source')?.textContent).toBe('CC-CEDICT');
-    expect(popup.textContent).toContain('Looking up…');
+    expect(popup.querySelector('.here-meaning')?.textContent).toBe('telephone; phone call');
 
     await act(async () => answer({ ok: true, entry: { word: '電話', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'telephone call' }] } }));
-    // The entry adds to the gloss, so both are shown (one that only repeats it is not: see definition-popup.test.tsx).
-    expect(popup.querySelectorAll('.hl-popup-defs')).toHaveLength(2);
+    // The entry adds to the gloss, so both are listed under the gloss's source (one that only repeats it is not: see definition-popup.test.tsx).
+    fireEvent.click(within(popup).getByRole('button', { name: 'Meanings' }));
+    expect(popup.querySelector('.meanings-view .panel-small-line')?.textContent).toBe('CC-CEDICT');
+    expect(popup.querySelectorAll('.meanings-list li')).toHaveLength(2);
     expect(popup.textContent).toContain('telephone; phone call');
 
     vi.mocked(lookupWord).mockResolvedValue({ ok: false, reason: 'not-found' });
@@ -377,8 +376,8 @@ describe('the definition popup with an analyser', () => {
     render(<DefinitionPopup />);
     act(() => defineWord(host.querySelector<HTMLElement>('.hl-word')!));
     const popup = await screen.findByRole('dialog');
-    await waitFor(() => expect(popup.textContent).not.toContain('Looking up…'));
-    expect(popup.querySelector('.hl-popup-defs')?.textContent).toBe('to learn; to study');
+    await waitFor(() => expect(definition.value?.result).toBeTruthy());
+    expect(popup.querySelector('.here-meaning')?.textContent).toBe('to learn; to study');
     expect(popup.textContent).not.toContain('No definition found for');
     host.remove();
   });
