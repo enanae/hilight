@@ -2081,7 +2081,7 @@ kbd,
 .hl-opening-title {
   max-width: 34em;
   margin: 0;
-  font-family: var(--font-book);
+  /* The interface's font, not the book's: the book's font asked for before the book is shown moves a restored place. */
   font-size: var(--text-2xl);
   font-weight: 600;
   line-height: 1.25;
