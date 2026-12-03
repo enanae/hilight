@@ -210,6 +210,9 @@ export const verticalText = signal<'book' | 'off'>(readStored('hilight-vertical'
  * unless the reader chose.
  */
 export const chineseVariant = signal<'tw' | 'cn'>(readStored('hilight-chinese-variant') === 'cn' ? 'cn' : 'tw');
+const storedReading = readStored('hilight-chinese-reading');
+/** How Chinese readings are written: pinyin, Zhuyin, or both (see text/chinese-script.ts). Pinyin unless the reader chose. */
+export const chineseReadingStyle = signal<'pinyin' | 'zhuyin' | 'both'>(storedReading === 'zhuyin' || storedReading === 'both' ? storedReading : 'pinyin');
 
 /** 'system' follows the device between light and dark (see theme.ts). */
 export const THEMES = ['system', 'light', 'sepia', 'dark'] as const;
@@ -223,6 +226,7 @@ effect(() => void writeStored('hilight-lang', language.value));
 effect(() => void (defaultBookLanguage.value !== null && writeStored('hilight-default-lang', defaultBookLanguage.value)));
 effect(() => void writeStored('hilight-vertical', verticalText.value));
 effect(() => void writeStored('hilight-chinese-variant', chineseVariant.value));
+effect(() => void writeStored('hilight-chinese-reading', chineseReadingStyle.value));
 effect(() => void writeStored(THEME_KEY, theme.value));
 effect(() => {
   const size = fontSize.value;

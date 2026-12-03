@@ -2434,6 +2434,16 @@ kbd,
   color: var(--text-muted);
   font-size: var(--text-base);
 }
+/*
+ * Zhuyin in a reading (Reading.tsx): the interface font has none, and the
+ * fallback draws it small and thin beside pinyin. A Chinese face, a little
+ * larger and heavier, so it matches the pinyin and its tone marks stay legible.
+ */
+.hl-zhuyin {
+  font-family: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', var(--font-ui);
+  font-size: 1.12em;
+  font-weight: 500;
+}
 /* A source's name above its block ("CC-CEDICT"); the block keeps space under it. */
 .hl-popup-source {
   margin: 0 0 var(--space-2);
