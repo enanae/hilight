@@ -142,11 +142,15 @@ function decodeName(bytes: Uint8Array, utf8: boolean): string {
   }
 }
 
+/** How many entries' text a zip keeps: a few sections and the stylesheets they share. */
+export const TEXTS_KEPT = 8;
+
 function lazyZip(entries: Map<string, Entry>, read: (start: number, end: number) => Promise<Uint8Array>): Zip {
   const lowerCase = new Map<string, string>();
   for (const name of entries.keys()) {
     if (!lowerCase.has(name.toLowerCase())) lowerCase.set(name.toLowerCase(), name);
   }
+  /** The texts read lately, the one used longest ago first: a long book is not held in memory twice (safety epic, S13). */
   const texts = new Map<string, Promise<string | undefined>>();
 
   const key = (name: string) => (entries.has(name) ? name : lowerCase.get(name.toLowerCase()));
@@ -177,10 +181,11 @@ function lazyZip(entries: Map<string, Entry>, read: (start: number, end: number)
       const found = key(name);
       if (found === undefined) return Promise.resolve(undefined);
       let text = texts.get(found);
-      if (text === undefined) {
-        text = load(found).then((bytes) => bytes && new TextDecoder().decode(bytes));
-        texts.set(found, text);
-      }
+      if (text === undefined) text = load(found).then((bytes) => bytes && new TextDecoder().decode(bytes));
+      // Last in the map: used most lately.
+      texts.delete(found);
+      texts.set(found, text);
+      if (texts.size > TEXTS_KEPT) texts.delete(texts.keys().next().value!);
       return text;
     },
     async head(name, compressedBytes) {
