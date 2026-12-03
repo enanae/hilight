@@ -1160,11 +1160,10 @@ label.setting-label {
   }
 }
 
-/* A finger gets 44 px for the vocabulary panel's search field and sort control and for Contents' links. The sheet's segments
-   are 61 px, Settings' own 44 (above). */
+/* A finger gets 44 px for the vocabulary panel's search field and for Contents' links (its pills reach 44 px with their
+   press area, ink-pill.css). The sheet's segments are 61 px, Settings' own 44 (above). */
 @media (pointer: coarse), (max-width: 600px) {
-  .vocab-panel .vocab-search,
-  .vocab-panel .vocab-order {
+  .vocab-panel .vocab-search {
     min-height: var(--target-min);
   }
 

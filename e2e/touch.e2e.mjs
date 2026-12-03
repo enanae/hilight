@@ -85,7 +85,7 @@ export async function touchTargetsAreAtLeast44At375(ctx) {
   const fields = await heights(page, '.level-editor input.level-name');
   assert.equal(fields.length, 1, 'the open level has a name field');
   for (const h of fields) assert.ok(h >= MIN_TARGET, `level name field ${h}`);
-  for (const h of await heights(page, '.level-card-open, .level-handle:not(.level-handle-fixed), .level-bin, .level-style, .level-swatch, .level-add, .settings-action')) assert.ok(h >= MIN_TARGET, `Marks control ${h}`);
+  for (const h of await pressHeights(page, '.level-card-open, .level-handle:not(.level-handle-fixed), .level-bin, .level-style, .level-swatch, .level-add, .settings-action')) assert.ok(h >= MIN_TARGET, `Marks control ${h}`);
 }
 
 export async function toastTextIsNeverCutAndItsActionIsAButton(ctx) {
