@@ -21,13 +21,13 @@ import { LiveRegion } from './LiveRegion';
 import { sheetSaid } from '../announce';
 import { POPUP_KIND_ID, POPUP_NAME_ID } from './popup-ids';
 import { LevelMark } from './LevelMark';
-import { limitText, PhraseBack, PhraseClose, PhraseSheet, phraseNote } from './PhraseSheet';
+import { limitText, PhraseBack, PhraseSheet, phraseNote } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
 import { endHandleAt } from '../../phrases/end-handles';
 import { PanelHead } from './word-panel/PanelHead';
 import { LikePhrase } from './LikePhrase';
 import { partialAround } from '../../phrases/chunks';
-import { PanelControls, PanelNav } from './word-panel/PanelControls';
+import { PanelControls } from './word-panel/PanelControls';
 import { HereView, type Waiting } from './word-panel/HereView';
 import { MeaningsView } from './word-panel/MeaningsView';
 import { RecallView } from './word-panel/RecallView';
@@ -391,6 +391,8 @@ export function DefinitionPopup() {
   const popup = definition.value;
   // A phrase's sheet (src/phrases/) uses the same surface, placed next to its words.
   const phrase = popup ? null : shownPhrase();
+  /** A word's panel or a phrase's (story R12): both keep their height from tab to tab and grow to show Here whole. */
+  const asPanel = popup !== null || phrase !== null;
   const surface = popup ? { anchor: popup.anchor, vertical: popup.vertical === true } : phrase ? { anchor: phrase.anchorRect, vertical: phrase.vertical } : null;
   /** Where the word or the phrase is on screen now, and the scroller that holds it. */
   const liveRect = () => (popup ? pressedWordRect() : phrase ? phraseRect(phrase.words) : null);
@@ -479,7 +481,7 @@ export function DefinitionPopup() {
     }
     // Writing in the Note tab with a phone's keyboard up (the visible area is shorter than the page): the sheet stands
     // on the keyboard, as the note view does, and leaves the levels and the moves out (CSS) so that the field shows.
-    if (sheet && popup && wordTab.value === 'note' && area.bottom < layoutHeight() - 1) {
+    if (sheet && asPanel && wordTab.value === 'note' && area.bottom < layoutHeight() - 1) {
       return setPlacement({ left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight: Math.max(0, room.bottom - room.top - GAP), sheet, cramped: false, overKeyboard: true });
     }
     if (sheet && noting) {
@@ -496,17 +498,17 @@ export function DefinitionPopup() {
       // buttons): the sheet grows down to its lower edge, up to the room there is.
       if (!('top' in placed)) maxHeight = Math.max(maxHeight, Math.min(wholeHeight(inner, fixed), room.bottom - room.top - GAP));
       // While a word's sheet stays open it keeps its height from tab to tab: Here grew it, and Meanings or Note keep it.
-      if (popup && !('top' in placed)) maxHeight = Math.max(maxHeight, Math.min(restFloor.current, room.bottom - room.top - GAP));
+      if (asPanel && !('top' in placed)) maxHeight = Math.max(maxHeight, Math.min(restFloor.current, room.bottom - room.top - GAP));
       // At the top of the room (a word low in a column of vertical text) the sheet has one height, its content's, and no handle.
       if ('top' in placed) return setPlacement({ ...placed, sheet, cramped: maxHeight < least });
-      // A word's sheet has one height at the default height, not its content's: see SHEET_BODY. A phrase's follows its words.
+      // A word's or a phrase's sheet has one height at the default height, not its content's: see SHEET_BODY.
       // Nor the header's, which can take a second line once the entry names the word's pronunciation. While the sheet stays open it does not
       // shrink either (a name has no level row): what is under the finger stays there from word to word.
       const head = el.querySelector<HTMLElement>(':scope > .hl-popup-head');
       const headExtra = head ? Math.max(0, head.getBoundingClientRect().height - (parseFloat(getComputedStyle(head).minHeight) || 0)) : 0;
       let usual = fixed - stateHeight(el) - headExtra + sheetBody();
       // Here is shown whole (a word not found, with its actions and the sentence): the sheet grows to it, up to SHEET_GROW_SHARE.
-      if (popup) usual = Math.max(usual, Math.min(wholeHeight(inner, fixed), growShare() * (area.bottom - area.top), room.bottom - room.top - GAP));
+      if (asPanel) usual = Math.max(usual, Math.min(wholeHeight(inner, fixed), growShare() * (area.bottom - area.top), room.bottom - room.top - GAP));
       // A saved note: the sheet grows by what the note's first NOTE_LINES lines need, so that its text shows without
       // scrolling under a usual entry (within SHEET_GROW_SHARE; a longer note shows those lines, then the fade).
       const note = popup ? noteRoom(inner) : null;
@@ -515,17 +517,17 @@ export function DefinitionPopup() {
         usual = Math.max(usual, grown);
         maxHeight = Math.max(maxHeight, grown);
       }
-      const rest = popup ? Math.min(maxHeight, Math.max(restFloor.current, usual, least)) : undefined;
+      const rest = asPanel ? Math.min(maxHeight, Math.max(restFloor.current, usual, least)) : undefined;
       if (rest !== undefined) restFloor.current = rest;
       setPlacement({ ...placed, maxHeight, sheet, cramped: maxHeight < least, large: largeSheetHeight(room, area, maxHeight), ...(rest !== undefined && { rest }) });
     } else {
       // A word's card asks for room for Here whole, and keeps clear of the word's sentence where it can (Ane, 3 Dec:
       // a card beside the word covered the rest of its sentence). Beside the word only where the controls do not fit.
-      const cardLeast = popup ? Math.max(least, wholeHeight(inner, fixed)) : least;
+      const cardLeast = asPanel ? Math.max(least, wholeHeight(inner, fixed)) : least;
       const sentence = popup && !surface.vertical ? pressedSentenceRect() : null;
       // Once a word's entry has shown, its card keeps that height whichever tab is open (press in place, Ane 3 Dec):
       // the tabs, the levels and ‹ Close › stay under the pointer, and a taller tab scrolls in the body.
-      const locked = popup && heldHeight.current?.anchor === surface.anchor ? heldHeight.current.height : null;
+      const locked = asPanel && heldHeight.current?.anchor === surface.anchor ? heldHeight.current.height : null;
       const height = locked ?? Math.max(needed, cardLeast);
       // The side is kept while the word stays open and the card still fits there whole; chosen again when it no longer does.
       const kept = sideOf.current?.anchor === surface.anchor ? sideOf.current.side : undefined;
@@ -538,7 +540,7 @@ export function DefinitionPopup() {
       if (locked !== null && placed.maxHeight >= locked) {
         return setPlacement({ left: placed.left, width: placed.width, top: word.top + heldHeight.current!.fromWord, maxHeight: locked, minHeight: locked, sheet, cramped: false });
       }
-      setPlacement({ ...placed, sheet, cramped: placed.maxHeight < (popup ? fixed : least) });
+      setPlacement({ ...placed, sheet, cramped: placed.maxHeight < (asPanel ? fixed : least) });
     }
   };
 
@@ -552,7 +554,7 @@ export function DefinitionPopup() {
     // The sheet's height as last drawn, when it is taller than its usual share (it grows for its controls).
     // A word's sheet may still grow to show Here whole once the entry arrives (up to its grow share): the word is shown
     // above that height now, so that the text does not move again when it grows.
-    const grown = popup ? growShare() * (area.bottom - area.top) : 0;
+    const grown = asPanel ? growShare() * (area.bottom - area.top) : 0;
     const sheetTop = room.bottom - Math.max(placeSheet(room, area).maxHeight, Math.min(Math.max(shownHeight.current, grown), growShare() * (area.bottom - area.top)));
     if (word.top >= room.top && word.bottom + GAP <= sheetTop) return;
     // The least that shows the word (design rule 1): its lower edge to just above the sheet, or its upper edge
@@ -618,7 +620,7 @@ export function DefinitionPopup() {
   const view = `${wordTab.value} ${recall.value?.shown ?? ''}`;
   useLayoutEffect(() => {
     const el = element.current;
-    if (!el || !surface || !placement || placement.sheet || !popup) return;
+    if (!el || !surface || !placement || placement.sheet || !asPanel) return;
     const last = lastCard.current;
     const switched = last !== null && last.anchor === surface.anchor && last.view !== view;
     const box = el.getBoundingClientRect();
@@ -1047,7 +1049,7 @@ export function DefinitionPopup() {
   return (
     <div
       ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', popup && !fixing && !noting && 'word-panel'].filter(Boolean).join(' ')}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', !(popup && fixing) && !noting && 'word-panel'].filter(Boolean).join(' ')}
       role="dialog"
       tabIndex={-1}
       aria-labelledby={named ? `${POPUP_KIND_ID} ${POPUP_NAME_ID}` : undefined}
@@ -1074,17 +1076,7 @@ export function DefinitionPopup() {
           onDone={() => openNote(false)}
         />
       ) : !popup ? (
-        <PhraseSheet
-          // Built like a word's panel (CS19): no × in the corner, Close in the bottom row.
-          corner={handle}
-          phrase={phrase!}
-          onResize={settle}
-          bodyRef={body}
-          // A phrase of the page: Previous and Next, as under a word, from its ends.
-          moves={phrase && !phrase.saved && phrase.words.length > 0 ? <PanelNav /> : <PhraseClose />}
-          note={phrase && !phrase.saved && wordModeNote.value ? stepText(wordModeNote.value) : null}
-          onNote={() => openNote(true)}
-        />
+        <PhraseSheet corner={handle} phrase={phrase!} onResize={settle} bodyRef={body} edge={wordModeNote.value ? edgeText(wordModeNote.value) : null} />
       ) : (
         <PopupLayout
           head={

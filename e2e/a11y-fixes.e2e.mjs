@@ -175,7 +175,7 @@ export async function phoneContentsEntriesSayWhereTheReaderIs(ctx) {
   await page.close();
 }
 
-export async function phoneUnsavedPhraseShowsUnknownPressed(ctx) {
+export async function phoneUnsavedPhraseShowsNoLevelPressed(ctx) {
   const page = await withBook(ctx);
   const run = await page.evaluate(() => {
     const h = window.__e2e; const words = h.words();
@@ -193,11 +193,10 @@ export async function phoneUnsavedPhraseShowsUnknownPressed(ctx) {
     await page.touch('touchMove', [{ x: a.x + ((c.x - a.x) * i) / 12, y: a.y }]);
   }
   await page.touch('touchEnd', []);
-  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: ') && window.__e2e.popup().querySelector('.status-choice'), { message: 'the phrase sheet' });
-  // Launch plan B4 and B11: Unknown is pressed while the phrase is not saved, with no "Save as" caption.
-  const pressed = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.status-choice > button')].filter((b) => b.classList.contains('current')).map((b) => b.textContent.trim()));
-  assert.equal(pressed.length, 1);
-  assert.match(pressed[0], /Unknown/);
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: ') && window.__e2e.popup().querySelector('.level-band'), { message: 'the phrase sheet' });
+  // Story R12: a phrase not saved yet has no level pressed; picking one saves it.
+  const pressed = await page.evaluate(() => window.__e2e.popup().querySelectorAll('.level-band button[aria-pressed="true"]').length);
+  assert.equal(pressed, 0);
   await page.close();
 }
 

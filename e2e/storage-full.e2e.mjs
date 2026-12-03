@@ -93,11 +93,11 @@ async function savePhrase(page) {
   await page.touch('touchEnd', []);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
   const learning = await page.waitFor(() => {
-    const b = [...(window.__e2e.popup()?.querySelectorAll('.status-choice button') ?? [])].find((x) => window.__e2e.text(x).trim() === 'Learning');
+    const b = [...(window.__e2e.popup()?.querySelectorAll('.level-band button') ?? [])].find((x) => window.__e2e.text(x).trim() === 'Learning');
     return b ? window.__e2e.rect(b) : null;
   }, { message: 'the Learning button of the phrase sheet' });
   await page.click(learning.x, learning.y);
-  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.status-choice .current')?.textContent ?? ''), { message: 'the phrase saved as Learning' });
+  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.level-band [aria-pressed="true"]')?.textContent ?? ''), { message: 'the phrase saved as Learning' });
   await closePopup(page);
 }
 

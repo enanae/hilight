@@ -33,7 +33,7 @@ export function cleanPhrase(value: unknown): SavedPhrase | null {
   if (typeof value !== 'object' || value === null) return null;
   const row = value as Record<string, unknown>;
   const { language, text, words, level } = row;
-  if (typeof language !== 'string' || typeof text !== 'string' || !isStoredLevel(level)) return null;
+  if (typeof language !== 'string' || typeof text !== 'string' || !(isStoredLevel(level) || level === 0)) return null;
   if (!Array.isArray(words) || words.length < 2 || !words.every((w) => typeof w === 'string' && w !== '')) return null;
   const translation = row.translation ?? null;
   const sentence = row.sentence ?? null;

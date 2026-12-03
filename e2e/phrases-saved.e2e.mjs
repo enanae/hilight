@@ -40,14 +40,14 @@ async function selectThree(page) {
 // The name without its key chip.
 const current = (page) =>
   page.evaluate(() => {
-    const c = window.__e2e.popup()?.querySelector('.status-choice .current');
+    const c = window.__e2e.popup()?.querySelector('.level-band [aria-pressed="true"]');
     return c ? window.__e2e.text(c).trim() : null;
   });
 
 async function choose(page, name) {
   const rect = await page.waitFor(
     (n) => {
-      const b = [...window.__e2e.popup().querySelectorAll('.status-choice button')].find((x) => window.__e2e.text(x).trim() === n);
+      const b = [...window.__e2e.popup().querySelectorAll('.level-band button')].find((x) => window.__e2e.text(x).trim() === n);
       return b ? window.__e2e.rect(b) : null;
     },
     { message: `the ${name} button of the sheet` },
@@ -68,10 +68,10 @@ export async function phoneSavedPhraseSurvivesReloadAndOpensFromThePanel(ctx) {
   const page = await openBook(ctx, ctx.books.spanish);
   const before = await page.counts();
   await selectThree(page);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.status-choice'), { message: 'the status control' });
-  assert.match(await current(page), /Unknown/, 'a new phrase shows Unknown');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the status control' });
+  assert.equal(await current(page), null, 'a new phrase has no level picked (story R12)');
   await choose(page, 'Learning');
-  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.status-choice .current')?.textContent ?? ''), { message: 'Learning marked as current' });
+  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.level-band [aria-pressed="true"]')?.textContent ?? ''), { message: 'Learning marked as current' });
   if (SHOTS) await page.screenshot(`${SHOTS}/sheet-status.png`);
   assert.deepEqual(await page.counts(), before, 'saving a phrase changed no word count');
 
@@ -101,7 +101,7 @@ export async function phoneUndoTakesTheSavedPhraseBack(ctx) {
   await choose(page, 'Learning');
   const undo = await page.waitFor(() => { const b = [...window.__e2e.popup().querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo'); return b ? window.__e2e.rect(b) : null; }, { message: 'the Undo button in the sheet' });
   await page.click(undo.x, undo.y);
-  await page.waitFor(() => /Unknown/.test(window.__e2e.popup()?.querySelector('.status-choice .current')?.textContent ?? ''), { message: 'the status taken back' });
+  await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('.level-band [aria-pressed="true"]'), { message: 'the level taken back: none picked' });
   await openPhrases(page);
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-empty')?.textContent.includes('No phrases saved'), { message: 'no phrases listed' });
   assert.deepEqual(await rows(page), []);

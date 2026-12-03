@@ -169,7 +169,7 @@ async function select(page, words) {
 /** Choose a level in the open sheet's level row. */
 async function choose(page, name) {
   const rect = await page.evaluate((n) => {
-    const b = [...window.__e2e.popup().querySelectorAll('.status-choice button, .level-band button')].find((x) => window.__e2e.text(x).trim() === n);
+    const b = [...window.__e2e.popup().querySelectorAll('.level-band button')].find((x) => window.__e2e.text(x).trim() === n);
     return b ? window.__e2e.rect(b) : null;
   }, name);
   assert.ok(rect, `the level ${name}`);
@@ -293,7 +293,8 @@ export async function oneOutlineAfterSteppingAwayFromAPhrase(ctx) {
 
   // One of the phrase's own words, opened from its sheet: the outline stays, quiet; stepping out of the phrase removes it.
   await select(page, await wordsFrom(page, 'vivía', 3));
-  const line = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.phrase-word')));
+  await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
+  const line = await page.waitFor(() => { const w = window.__e2e.popup()?.querySelector('.phrase-word'); return w ? window.__e2e.rect(w) : null; }, { message: 'the word lines' });
   await page.click(line.x, line.y);
   await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Definition of'), { message: 'a word of the phrase' });
   assert.deepEqual(await outlines(page), ['quiet'], 'the phrase is outlined quietly while its word is open');
@@ -361,7 +362,7 @@ export async function threeLinesOfRoomOnASmallPhone(ctx) {
         await select(page, await wordsFrom(page, 'Sin', 3));
         assertRoom(await sheetRoom(page), `${label}, new phrase`);
         await choose(page, 'Learning');
-        await page.waitFor(() => /Phrase saved as/.test(window.__e2e.popup()?.querySelector('.hl-popup-state')?.textContent ?? ''), { message: 'saved' });
+        await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'saved' });
         await sleep(200);
         assertRoom(await sheetRoom(page), `${label}, saved phrase`);
         await page.tapOutsidePopup();
@@ -401,17 +402,8 @@ export async function screenshotsForTheOwner(ctx) {
           await page.key('Escape');
           await select(page, await wordsFrom(page, 'Sin', 3));
           await shot(page, `${tag}-03-phrase-new`);
-          if (count === 5) {
-            await page.clickButton('More', { within: '.hl-popup' });
-            await page.waitFor(() => document.querySelector('.hl-popup [role="menu"]'), { message: 'the menu' });
-            await shot(page, `${tag}-04-phrase-menu`);
-            await page.clickButton('Adjust the ends', { within: '.hl-popup' });
-            await shot(page, `${tag}-05-phrase-ends`);
-            await page.clickButton('Done', { within: '.hl-popup' });
-            await page.waitFor(() => !document.querySelector('.hl-popup .phrase-ends'), { message: 'the ends closed' });
-          }
           await choose(page, 'Learning');
-          await page.waitFor(() => /Phrase saved as/.test(window.__e2e.popup()?.querySelector('.hl-popup-state')?.textContent ?? ''), { message: 'saved' });
+          await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'saved' });
           await shot(page, `${tag}-06-phrase-saved`);
           await page.tapOutsidePopup();
           await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 1, { message: 'partial matches' });

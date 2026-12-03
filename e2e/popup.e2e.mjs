@@ -148,8 +148,8 @@ export async function wholeSentenceLongAndOneWord(ctx) {
   assert.equal(sheet.words, 15, 'all 15 words are in the phrase');
   assert.equal(sheet.limit, false, 'nothing says it was cut');
   // It can be saved like any phrase.
-  await page.clickButton('Learning', { within: '.hl-popup .hl-popup-status' });
-  await page.waitFor(() => /Phrase saved as Learning/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: 'saved, said in the state line' });
+  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
+  await page.waitFor(() => /Learning/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'saved, said in the header' });
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the sheet closed' });
 
@@ -162,7 +162,8 @@ export async function wholeSentenceLongAndOneWord(ctx) {
   await define(page, 'Marta');
   await page.key('s');
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: ¡Marta!', { message: 'the one-word sentence in the sheet' });
-  assert.ok(await page.evaluate(() => window.__e2e.button('Only “Marta”', '.hl-popup') !== null), 'the word is offered on its own');
+  // No level for a one-word sentence; its word is in Words (story R12).
+  assert.ok(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-levels-none') !== null), 'no level to pick');
 }
 
 /** Six levels: two rows of three at 375 px and on the desktop card (Q15, study 3B), every level whole. */

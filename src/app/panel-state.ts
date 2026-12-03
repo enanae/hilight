@@ -11,8 +11,12 @@ import { vocabulary } from '../vocab/vocabulary';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import { offPath } from './level-order';
 import { coverLearning, definition, language } from './state';
+import { phrase } from '../phrases/selection';
 
-/** The four tab slots of a word's panel. The first is Here (or Recall, for a Learning word). */
+/**
+ * The four tab slots of a word's panel. The first is Here (or Recall, for a Learning word). A phrase's panel names
+ * them Here (or Recall), Words, Also seen and Note.
+ */
 export type WordTab = 'here' | 'meanings' | 'forms' | 'note';
 
 export const wordTab = signal<WordTab>('here');
@@ -41,9 +45,10 @@ export function clearHeaderNote(): void {
   headerNote.value = null;
 }
 
-// Closing the panel forgets both: the next word opens on the first slot, with its word class.
+// Closing the panel forgets both: the next word opens on the first slot, with its word class. Going from a word to
+// a phrase (or back) keeps the tab picked: a phrase's panel has the same four slots (story R12).
 effect(() => {
-  if (definition.value !== null) return;
+  if (definition.value !== null || phrase.value !== null) return;
   wordTab.value = 'here';
   clearHeaderNote();
 });

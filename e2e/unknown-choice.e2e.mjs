@@ -24,7 +24,7 @@ async function openBook(ctx) {
 /** The level row's buttons, by name without the key chip, and the one pressed. */
 const row = (page) =>
   page.evaluate(() => {
-    const control = window.__e2e.popup()?.querySelector('.level-band, .status-choice');
+    const control = window.__e2e.popup()?.querySelector('.level-band');
     if (!control) return null;
     const buttons = [...control.querySelectorAll('button')];
     const name = (b) => window.__e2e.text(b).trim();
@@ -34,7 +34,7 @@ const row = (page) =>
 async function tapInRow(page, name) {
   const rect = await page.waitFor(
     (n) => {
-      const b = [...(window.__e2e.popup()?.querySelectorAll('.level-band button, .status-choice button') ?? [])].find((x) => window.__e2e.text(x).trim() === n);
+      const b = [...(window.__e2e.popup()?.querySelectorAll('.level-band button') ?? [])].find((x) => window.__e2e.text(x).trim() === n);
       return b ? window.__e2e.rect(b) : null;
     },
     { message: `the ${name} button` },
@@ -86,7 +86,7 @@ export async function phoneUnknownPutsAMistakenWordBackAndStays(ctx) {
   const page = await openBook(ctx);
   const rect = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(rect.x, rect.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band, .status-choice'), { message: 'the word popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the word popup' });
   assert.deepEqual(await row(page), { names: ROW, pressed: ['Unknown'] }, 'the row before any level');
   await tapInRow(page, 'Learning');
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa at Learning' });
@@ -103,15 +103,21 @@ export async function phoneUnknownPutsAMistakenWordBackAndStays(ctx) {
   await page.close();
 }
 
-export async function phoneUnknownForgetsASavedPhrase(ctx) {
+export async function phoneUnknownSavesAPhraseToo(ctx) {
+  // Story R12 (Ane, 3 Dec): picking any level saves a phrase, Unknown included; it is forgotten from its Words tab.
   const page = await openBook(ctx);
   await selectThree(page, 'Marta');
-  assert.deepEqual(await row(page), { names: ROW, pressed: ['Unknown'] }, 'the sheet before saving');
+  assert.deepEqual(await row(page), { names: ROW, pressed: [] }, 'the panel before saving: no level picked');
   assert.equal(await page.evaluate(() => /Save as/.test(window.__e2e.popup().textContent)), false, 'no "Save as" caption');
   await tapInRow(page, 'Learning');
-  await page.waitFor(() => /Phrase saved as Learning/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the phrase saved' });
+  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'the phrase saved' });
   assert.deepEqual(await savedPhrases(page), ['Marta vivía en']);
   await tapInRow(page, 'Unknown');
+  await page.waitFor(() => /Unknown/.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'the phrase now Unknown' });
+  assert.deepEqual(await savedPhrases(page), ['Marta vivía en'], 'still saved, as Unknown');
+  await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
+  await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-forget').scrollIntoView({ block: 'nearest' }));
+  await page.clickButton('Forget this phrase', { within: '.hl-popup' });
   await page.waitFor(() => /Phrase forgotten/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the phrase forgotten' });
   assert.deepEqual(await savedPhrases(page), []);
   await page.close();
