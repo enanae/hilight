@@ -87,8 +87,27 @@ describe('a long nested table of contents', () => {
     expect(toggleFor('3.2').getAttribute('aria-expanded')).toBe('true');
     expect(toggleFor('Chapter 2').getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByText('2.1')).toBeNull();
-    expect(scrollIntoView).toHaveBeenCalledTimes(1);
-    expect(scrollIntoView.mock.contexts[0]).toBe(current()[0]);
+    // Only the list scrolls: scrollIntoView would scroll the document too, which in Safari pushed the screen up.
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+
+  it('scrolls the current entry into view by scrolling the list alone', () => {
+    const box = (top: number, bottom: number) => ({ top, bottom, left: 0, right: 0, width: 0, height: bottom - top, x: 0, y: top, toJSON: () => ({}) });
+    const rect = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      if (this.classList.contains('toc-list')) return box(100, 400);
+      if (this.getAttribute('aria-current') === 'true') return box(900, 950);
+      return box(0, 0);
+    });
+    try {
+      reader.book.value = book(textbook());
+      reader.sectionIndex.value = 217;
+      panel.value = 'toc';
+      render(<TocPanel />);
+      expect(document.querySelector<HTMLElement>('.toc-list')!.scrollTop).toBe(550);
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    } finally {
+      rect.mockRestore();
+    }
   });
 
   it('expands and collapses a branch', () => {

@@ -4,8 +4,9 @@
  * buttons, and the four tabs. A name or a grammar word has no level: its
  * level row keeps its room, empty, so that nothing under the thumb moves.
  */
+import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { UNKNOWN } from '../../../types';
+import { UNKNOWN, type Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { closePopup } from '../../../phrases/selection';
 import { wordTab, type WordTab } from '../../panel-state';
@@ -14,28 +15,46 @@ import { markWith, moveAfterMark, stepWord } from '../../word-mode';
 import { Icon } from '../Icon';
 import { LevelBand } from './LevelBand';
 
-const TABS: { id: WordTab; name: string }[] = [
-  { id: 'here', name: 'Here' },
-  { id: 'meanings', name: 'Definitions' },
-  { id: 'forms', name: 'Forms' },
-  { id: 'note', name: 'Note' },
-];
+/** The names of a word's four tab slots after the first (Here or Recall). */
+const WORD_TABS = ['Definitions', 'Forms', 'Note'] as const;
+const SLOTS: WordTab[] = ['here', 'meanings', 'forms', 'note'];
 
 export function PanelControls({ word, marks, firstTab }: { word: string; marks: boolean; firstTab: string }) {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   const level = vocabulary.level(language.value, word);
   return (
+    <PanelBand
+      tabs={[firstTab, ...WORD_TABS]}
+      level={level}
+      marks={marks}
+      label="Word level"
+      // Unknown puts a word back as it was, a correction: the panel stays on it.
+      onChoose={(chosen) => markWith(chosen, moveAfterMark.value && chosen !== UNKNOWN, 'button')}
+    />
+  );
+}
+
+/**
+ * The bottom band of a word's or a phrase's panel (stories R5 and R12): the four tabs, the level buttons (none
+ * pressed for a phrase not saved yet), and ‹ Close ›. `before` stands above the tabs (a phrase's tip).
+ */
+export function PanelBand(props: {
+  tabs: readonly string[];
+  level: Level | null;
+  marks: boolean;
+  label: string;
+  onChoose(level: Level): void;
+  before?: ComponentChildren;
+}) {
+  const { tabs, level, marks, label, onChoose, before } = props;
+  return (
     <div class="hl-popup-controls word-panel-controls">
-      <PanelTabs firstTab={firstTab} />
+      {before}
+      <PanelTabs names={tabs} />
       <div class="word-panel-band">
         <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'} inert={!marks}>
-          <LevelBand
-            current={level}
-            label="Word level"
-            // Unknown puts a word back as it was, a correction: the panel stays on it.
-            onChoose={(chosen) => markWith(chosen, moveAfterMark.value && chosen !== UNKNOWN, 'button')}
-          />
+          <LevelBand current={level} label={label} onChoose={onChoose} />
         </div>
         <PanelNav />
       </div>
@@ -43,14 +62,14 @@ export function PanelControls({ word, marks, firstTab }: { word: string; marks: 
   );
 }
 
-/** The four tabs; the first slot keeps its place whatever its name (Here, or Recall). */
-function PanelTabs({ firstTab }: { firstTab: string }) {
+/** The four tabs; each slot keeps its place whatever its name (Here or Recall; a word's Forms is a phrase's Also seen). */
+function PanelTabs({ names }: { names: readonly string[] }) {
   const current = wordTab.value;
   return (
     <div class="word-panel-tabs" role="group" aria-label="Show">
-      {TABS.map((tab) => (
-        <button key={tab.id} type="button" aria-pressed={tab.id === current} onClick={() => (wordTab.value = tab.id)}>
-          {tab.id === 'here' ? firstTab : tab.name}
+      {SLOTS.map((slot, i) => (
+        <button key={slot} type="button" aria-pressed={slot === current} onClick={() => (wordTab.value = slot)}>
+          {names[i]}
         </button>
       ))}
     </div>

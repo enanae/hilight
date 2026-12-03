@@ -74,10 +74,13 @@ describe('saved phrases', () => {
     const stored = await store.importRows([
       row(['casa', 'blanca'], 2),
       { language: 'es', words: ['solo'], text: 'solo', level: 1 },
-      { language: 'es', words: ['a', 'b'], text: 'a b', level: 0 },
+      { language: 'es', words: ['a', 'b'], text: 'a b', level: 9 },
+      // A phrase can be saved as Unknown (story R12).
+      { language: 'es', words: ['c', 'd'], text: 'c d', level: 0 },
       'nonsense',
     ]);
-    expect(stored).toBe(1);
+    expect(stored).toBe(2);
+    expect(store.get('es', 'c d')?.level).toBe(0);
     expect(store.get('es', 'casa blanca')?.level).toBe(2);
     await expect(store.importRows({})).rejects.toThrow();
   });

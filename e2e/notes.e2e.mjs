@@ -215,23 +215,23 @@ async function selectThree(page) {
 export async function noteOnASavedPhrase(ctx) {
   const page = await openBook(ctx);
   await selectThree(page);
-  // A phrase not saved has no note.
-  assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.hl-note-add')), null, 'no note before the phrase is saved');
   const learning = await page.waitFor(() => {
-    const b = [...window.__e2e.popup().querySelectorAll('.status-choice button')].find((x) => window.__e2e.text(x).trim() === 'Learning');
+    const b = [...window.__e2e.popup().querySelectorAll('.level-band button')].find((x) => window.__e2e.text(x).trim() === 'Learning');
     return b ? window.__e2e.rect(b) : null;
   }, { message: 'the Learning button' });
   await page.click(learning.x, learning.y);
-  // "Add a note" is in the sheet's menu.
-  await page.clickButton('More', { within: '.hl-popup' });
-  await page.clickButton('Add a note', { within: '.hl-popup' });
-  await page.waitFor(() => document.activeElement?.classList.contains('hl-note-input'), { message: 'the note field focused' });
+  // The note is the panel's Note tab (story R12), as for a word.
+  await page.clickButton('Note', { within: '.hl-popup .word-panel-tabs' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field'), { message: 'the note field' });
   const text = 'where she lived 2';
-  await type(page, text);
-  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: Marta vivía en', 'the sheet stayed on its phrase');
-  await page.clickButton('Save', { within: '.hl-popup' });
-  await page.waitFor((t) => window.__e2e.popup()?.querySelector('.hl-note-text')?.textContent === t, { message: 'the phrase note shown' }, text);
-  assert.match(await page.evaluate(() => window.__e2e.popup().querySelector('.status-choice .current')?.textContent ?? ''), /Learning/, 'the note left the status as it was');
+  await page.evaluate((t) => {
+    const field = window.__e2e.popup().querySelector('.note-tab-field');
+    field.value = t;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  }, text);
+  await sleep(600);
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: Marta vivía en', 'the panel stayed on its phrase');
+  assert.match(await page.evaluate(() => window.__e2e.popup().querySelector('.level-band [aria-pressed="true"]')?.textContent ?? ''), /Learning/, 'the note left the level as it was');
   await shot(page, 'phrase-sheet-with-note');
   await closePopup(page);
 
@@ -290,7 +290,7 @@ export async function myPhrasesFromPracticeEndsInAPhraseSession(ctx) {
 
   // Kim's path in the simulated round (task 7), now that Practice lives on the desk (DD5): Practice, then My phrases.
   await page.openPlace('Practice');
-  await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'the practice dialog' });
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
   await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
   await page.clickButton('My phrases', { within: '.practice' });
   await page.waitFor(() => [...document.querySelectorAll('.practice-type button')].some((b) => b.getAttribute('aria-pressed') === 'true' && b.textContent === 'My phrases'), { message: 'My phrases chosen' });

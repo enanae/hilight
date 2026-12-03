@@ -68,7 +68,7 @@ async function choose(page, name) {
   await sleep(150);
   const rect = await page.waitFor(
     (n) => {
-      const b = [...(window.__e2e.popup()?.querySelectorAll('.status-choice button') ?? [])].find((x) => window.__e2e.text(x).trim() === n);
+      const b = [...(window.__e2e.popup()?.querySelectorAll('.level-band button') ?? [])].find((x) => window.__e2e.text(x).trim() === n);
       return b ? window.__e2e.rect(b) : null;
     },
     { message: `the ${name} button of the sheet` },
@@ -124,15 +124,22 @@ export async function phoneSavedPhraseIsDrawnWhereItOccursAgain(ctx) {
   await page.waitForBook();
   await page.waitFor(() => window.__e2e.root()?.querySelectorAll('.hl-chunk').length === 2, { message: 'both chunks after a reload' });
 
-  // A long press inside a chunk offers the phrase, with the word on its own.
+  // A long press inside a chunk offers the phrase; its Words tab has the word on its own (story R12).
   const inside = await page.wordRect('mostraban', 0, { scroll: true });
   await page.longPress(inside.x, inside.y);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: no mostraban señales', { message: 'the phrase offered first' });
-  assert.ok(await page.evaluate(() => window.__e2e.button('Only “mostraban”', '.hl-popup')), 'the word on its own');
-  // Forgetting the phrase (Unknown) takes both chunks away.
-  await choose(page, 'Unknown');
+  await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
+  await page.waitFor(() => [...(window.__e2e.popup()?.querySelectorAll('.phrase-word-head') ?? [])].some((w) => w.textContent === 'mostraban'), { message: 'the word in Words' });
+  // Forgetting the phrase (at the foot of Words) takes both chunks away.
+  await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-forget').scrollIntoView({ block: 'nearest' }));
+  await page.clickButton('Forget this phrase', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-chunk').length === 0, { message: 'no chunks once the phrase is forgotten' });
-  await page.clickButton('Only “mostraban”', { within: '.hl-popup' });
+  const line = await page.evaluate(() => {
+    const head = [...window.__e2e.popup().querySelectorAll('.phrase-word-head')].find((w) => w.textContent === 'mostraban');
+    head.scrollIntoView({ block: 'nearest' });
+    return window.__e2e.rect(head);
+  });
+  await page.click(line.x, line.y);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of mostraban', { message: 'the word’s own definition' });
 }
 

@@ -40,9 +40,9 @@ export function pageShift({ roomLeft, roomRight, textLeft, textRight, column }: 
   return Math.round(Math.min(0, left - textLeft));
 }
 
-/** The open column: Contents or Vocabulary, whichever is open. */
+/** The open column: Contents, Vocabulary or Practice, whichever is open. */
 function openColumn(doc: Document): HTMLElement | null {
-  return doc.querySelector<HTMLElement>('.toc-panel.open, .vocab-panel.open');
+  return doc.querySelector<HTMLElement>('.toc-panel.open, .vocab-panel.open, .practice-column');
 }
 
 /**

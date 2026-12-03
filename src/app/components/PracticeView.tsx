@@ -34,7 +34,7 @@ import { cardSentence } from '../card-sentence';
 import { formatCount } from '../format';
 import { language, languageName, levels, modal, practiceSource, vocabularyVersion } from '../state';
 import { inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
-import { Modal } from './Modal';
+import { PracticeFrame } from './practice/PracticeFrame';
 import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
 import { SessionEnd, type EndRow } from './practice/SessionEnd';
@@ -504,11 +504,11 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   }
 
   return (
-    <Modal title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} class="practice-content" onClose={close}>
+    <PracticeFrame title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} onClose={close}>
       <div ref={practiceBox} class="practice" tabIndex={-1}>
         <PracticeBack.Provider value={canGoBack ? back : null}>{body}</PracticeBack.Provider>
       </div>
-    </Modal>
+    </PracticeFrame>
   );
 }
 

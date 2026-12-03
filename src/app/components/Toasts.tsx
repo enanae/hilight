@@ -37,7 +37,7 @@ function holdWhileUsed(toast: Toast) {
 }
 
 /** What a dialog or panel pins at its bottom edge: the toasts keep above these (Practice's Start and answers, the vocabulary panel's summary and button). */
-const PINNED_FOOTERS = '.modal[open] .practice-actions, .vocab-panel.open .vocab-actions';
+const PINNED_FOOTERS = '.modal[open] .practice-actions, .practice-column .practice-actions, .vocab-panel.open .vocab-actions';
 /** The space kept between a toast and the footer it sits above. */
 const FOOTER_GAP = 12;
 
