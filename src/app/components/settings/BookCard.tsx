@@ -145,6 +145,8 @@ function fillCard(host: HTMLElement, lang: string): void {
   shadow.append(cardStyle);
   content.lang = lang;
   content.replaceChildren(...(first ? bookBlocks(first) : sampleBlock(lang)));
+  // The reader's alignment wins over the book's own, as on the page (book-theme.css): the copies are plain paragraphs, none centred.
+  content.dataset.hlProbed = '';
   paintLevels(content, lang);
 }
 
