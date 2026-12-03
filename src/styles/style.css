@@ -2424,6 +2424,13 @@ kbd,
   font-size: 1.12em;
   font-weight: 500;
 }
+/* The neutral-tone dot (˙ㄌㄜ): every font draws it tiny and high, easy to miss. */
+.hl-zhuyin-neutral {
+  font-size: 1.6em;
+  font-weight: 700;
+  line-height: 0;
+  vertical-align: -0.45em;
+}
 /* A source's name above its block ("CC-CEDICT"); the block keeps space under it. */
 .hl-popup-source {
   margin: 0 0 var(--space-2);

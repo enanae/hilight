@@ -25,7 +25,8 @@ import { escape, page, writeEpub } from './epub.mjs';
 import { STORIES, readStory } from './norwegian-book.mjs';
 
 const TITLE = '非洲故事集';
-const AUTHOR = 'African Storybook';
+// The title page shows the author: in Chinese, so that no English words are read as unknown Chinese ones.
+const AUTHOR = '非洲故事書';
 const OUTPUT = 'public/starters/zh.epub';
 const SITE = 'https://global-asp.github.io/storybooks-minnesota/stories/zh/';
 
