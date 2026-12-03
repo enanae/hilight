@@ -21,7 +21,7 @@ import { effect, signal } from '@preact/signals';
 import { isVocabularySpan } from '../reader/highlighter';
 import { firstPiece, openSentence, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
-import { UNKNOWN, type Level } from '../types';
+import { KNOWN, UNKNOWN, type Level } from '../types';
 import { movedBy, setLevelBy, type LevelSource } from './level-source';
 import { defineWord, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
 import { addName, removeName, storedName } from './corrections';
@@ -279,48 +279,31 @@ export function repeatLastLevel(): void {
   markWith(lastLevel, true, 'key');
 }
 
-/** How long a marked word shows its new level before the mode moves on (fix story S12). */
-export const MARK_SHOWN_MS = 350;
-
-/** The move on after a mark, while the marked word shows its new level: the word, and the step to take. */
-let movingOn: { word: HTMLElement; timer: ReturnType<typeof setTimeout> } | null = null;
-
-/** Take the step waiting after a mark now; false when none waits. */
-function moveOnNow(): boolean {
-  if (!movingOn) return false;
-  const { word, timer } = movingOn;
-  clearTimeout(timer);
-  movingOn = null;
-  // Only while the mode is still on the marked word: a tap elsewhere or a close meanwhile has moved it already.
-  if (focusedWord() === word) stepWord(1);
-  return true;
-}
-
 /**
- * Set the focused word's level (also the popup's level buttons); `move`: then the next word; `source`: a popup button
- * or a key (level-source.ts). With `move`, the marked word shows its new level for MARK_SHOWN_MS first. A button
- * pressed again in that moment does nothing (it would mark the next word unseen); a key takes the step at once and
- * then marks the word it reaches, so that typing quickly still goes word by word.
+ * Set the focused word's level (also the popup's level buttons); `move`: then the next word, at once (Ane, 3 Dec: a
+ * pause to show the mark reads as lag); `source`: a popup button or a key (level-source.ts).
  */
 export function markWith(level: Level, move: boolean, source: LevelSource): void {
-  // A step waiting for a word no longer in focus (a tap elsewhere, a closed popup) is dropped.
-  if (movingOn && focusedWord() !== movingOn.word) {
-    clearTimeout(movingOn.timer);
-    movingOn = null;
-  }
-  if (movingOn) {
-    if (source !== 'key') return;
-    moveOnNow();
-  }
   const word = focusedWord();
   if (!word || !isVocabularySpan(word)) return;
   lastLevel = level;
   const stored = setLevelBy(source, word, () => reader.setLevel(word, level));
   sayLevelInHeader(word, level, stored);
-  if (!move) return;
-  // The step waits for the level, so that a later copy of the same word, now known, is passed over.
-  const timer = setTimeout(() => void stored.then(() => movingOn?.word === word && moveOnNow()), MARK_SHOWN_MS);
-  movingOn = { word, timer };
+  if (move) stepAfterMark(word, level);
+}
+
+/**
+ * The step after a mark, taken before the level is stored: a later copy of a word just marked Known still wears its
+ * old level then, so it is passed over here, as Next will pass it over once the level shows.
+ */
+function stepAfterMark(marked: HTMLElement, level: Level): void {
+  const includeKnown = stopAtKnown.value;
+  const passOver = (span: HTMLElement) => level === KNOWN && !includeKnown && span.dataset.word === marked.dataset.word;
+  step(1, (from) => {
+    let found = reader.wordBeside(from, 1, includeKnown);
+    while (found && passOver(found.span)) found = reader.wordBeside(found.span, 1, includeKnown);
+    return found;
+  });
 }
 
 /**
