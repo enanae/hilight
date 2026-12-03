@@ -42,7 +42,7 @@
  *   /zoom?x=&y=&w=&h=       a screenshot of that part at twice the size
  *   /task?n=&note=          the reader starts task n (logged; no action)
  *   /say?text=              the reader thinks aloud (logged)
- * For the experimenter, not the reader: /state (saved words and phrases), /log.
+ * For the experimenter, not the reader: /state (saved words and phrases), /probe (scroll positions), /log.
  */
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -193,10 +193,12 @@ function afterAction(page, before) {
       const r = w.getBoundingClientRect();
       shifts.push([r.left - x, r.top - y]);
     }
-    const dys = shifts.map(([, dy]) => Math.round(dy));
-    const scroll = dys.length ? dys.sort((a, c) => a - c)[Math.floor(dys.length / 2)] : 0;
-    // A reflow: words moved against each other (more than a pixel apart from the common scroll), or sideways.
-    const reflowed = shifts.filter(([dx, dy]) => Math.abs(dy - scroll) > 1 || Math.abs(dx) > 1).length;
+    const median = (values) => (values.length ? values.map(Math.round).sort((a, c) => a - c)[Math.floor(values.length / 2)] : 0);
+    // The common scroll: down the page, or sideways (vertical text scrolls from column to column).
+    const scroll = median(shifts.map(([, dy]) => dy));
+    const scrollX = median(shifts.map(([dx]) => dx));
+    // A reflow: words moved against each other (more than a pixel apart from the common scroll).
+    const reflowed = shifts.filter(([dx, dy]) => Math.abs(dy - scroll) > 1 || Math.abs(dx - scrollX) > 1).length;
     // The word or phrase in focus, and the clear space between it and what lies over the page: the panel under it on a
     // phone, or the card above or below it on a laptop. Below zero, the cover hides the word.
     // The word whose panel is open (.hl-pressed), else the outline around an open phrase.
@@ -206,7 +208,10 @@ function afterAction(page, before) {
     if (focus && cover) {
       const f = focus.getBoundingClientRect();
       const c = cover.getBoundingClientRect();
-      focusGap = Math.round(c.top >= f.top ? c.top - f.bottom : f.top - c.bottom);
+      // Beside the word (a panel beside the columns of vertical text, a card beside its column): the space across.
+      const beside = c.bottom > f.top && c.top < f.bottom && (c.left >= f.right || c.right <= f.left);
+      if (beside) focusGap = Math.round(c.left >= f.right ? c.left - f.right : f.left - c.right);
+      else focusGap = Math.round(c.top >= f.top ? c.top - f.bottom : f.top - c.bottom);
     }
     let pressed = null;
     if (b.pressed) {
@@ -218,7 +223,7 @@ function afterAction(page, before) {
         pressed = { label: b.pressed.label, moved: Math.round(Math.hypot(r.left - b.pressed.x, r.top - b.pressed.y)) };
       } else pressed = { label: b.pressed.label, moved: null };
     }
-    return { text: { scroll, reflowed, words: shifts.length, focusGap }, pressed };
+    return { text: { scroll, scrollX, reflowed, words: shifts.length, focusGap }, pressed };
   }, before);
 }
 
@@ -375,6 +380,15 @@ async function main() {
         return answer(200, 'noted');
       }
       if (name === 'state') return answer(200, await readState(page));
+      // For the experimenter: where the page and the reader's scroller stand.
+      if (name === 'probe') {
+        const where = await page.evaluate(() => {
+          const scroller = window.__e2e.scroller();
+          const root = document.scrollingElement;
+          return { window: [scrollX, scrollY], root: [root.scrollLeft, root.scrollTop], scroller: scroller && [scroller.scrollLeft, scroller.scrollTop, scroller.scrollWidth, scroller.clientWidth], view: visualViewport && [visualViewport.offsetLeft, visualViewport.offsetTop, visualViewport.scale] };
+        });
+        return answer(200, JSON.stringify(where));
+      }
       if (name === 'done') {
         log({ action: 'done', state: await readState(page) });
         return answer(200, 'thank you');
