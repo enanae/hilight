@@ -606,8 +606,12 @@ export function dismissUndo(): void {
 /** A message with a button, shown beside the toasts until the reader uses the button or dismisses it; no timer. */
 export interface ActionToast {
   message: string;
+  /** A second, smaller line under the message. */
+  detail?: string;
   label: string;
   run: () => void;
+  /** Goes by itself when it no longer applies (Back to my place), so it has no Dismiss button. */
+  lasting?: boolean;
 }
 export const actionToast = signal<ActionToast | null>(null);
 

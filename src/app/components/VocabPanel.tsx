@@ -125,7 +125,9 @@ export function VocabPanel(): JSX.Element {
   const panelElement = useRef<HTMLDivElement>(null);
   useSwipeDownToClose(panelElement, () => (panel.value = null));
   // Opening moves focus to the panel's first control (the close button on the start page); closing returns it to the button that opened the panel.
-  useFocusReturn(open, panelElement);
+  // Opened, the panel's title takes focus, so that the list's keys work at once (↓ goes to the first row) and Tab
+  // goes on to ⋯ and the search.
+  useFocusReturn(open, panelElement, (el) => el.querySelector<HTMLElement>('.vb-back, #vocab-panel-title'));
 
   // A scan of another book or language, or made before an analyser was loaded or unloaded, is stale.
   const scan =
@@ -600,7 +602,7 @@ export function VocabPanel(): JSX.Element {
             <span id="vocab-panel-title">{entries.length > 1 ? <span lang={lang}>{entries.at(-2)}</span> : 'Vocabulary'}</span>
           </button>
         ) : (
-          <h2 id="vocab-panel-title" class="panel-title">
+          <h2 id="vocab-panel-title" class="panel-title" tabIndex={-1}>
             Vocabulary
           </h2>
         )}

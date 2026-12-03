@@ -21,6 +21,8 @@ vi.mock('../src/app/actions', async () => {
       counts: signal({ 0: 0, 1: 0, 2: 0 }),
       partLabel: signal<string | null>(null),
       goTo: vi.fn(async () => {}),
+      returnTo: vi.fn(async () => {}),
+      position: vi.fn(() => ({ sectionIndex: 0, scrollFraction: 0 })),
       firstStop: vi.fn(() => null),
     },
     closeBook: vi.fn(),
@@ -91,20 +93,6 @@ describe('position in the book', () => {
 });
 
 describe('contents panel', () => {
-  it('the slider shows the target while dragging and goes there on release', () => {
-    reader.book.value = book(99, []);
-    reader.sectionIndex.value = 4;
-    render(<TocPanel />);
-    const slider = screen.getByRole<HTMLInputElement>('slider');
-    expect(slider.value).toBe('5');
-    expect(slider.max).toBe('99');
-    fireEvent.input(slider, { target: { value: '50' } });
-    expect(screen.getByText('Part 50 of 99')).toBeTruthy();
-    expect(reader.goTo).not.toHaveBeenCalled();
-    fireEvent.change(slider, { target: { value: '50' } });
-    expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 49, fragment: null });
-  });
-
   it('marks the last entry at or before the shown section as current', () => {
     reader.book.value = book(10, [
       entry('One', 0, [entry('One A', 2), entry('One B', 4)]),
@@ -114,9 +102,10 @@ describe('contents panel', () => {
     reader.sectionIndex.value = 5;
     render(<TocPanel />);
     const current = () => screen.getAllByRole('button').filter((b) => b.getAttribute('aria-current') === 'true');
-    expect(current().map((b) => b.textContent)).toEqual(['One B']);
+    const names = () => current().map((b) => b.querySelector('.toc-name')?.textContent);
+    expect(names()).toEqual(['One B']);
     act(() => void (reader.sectionIndex.value = 9));
-    expect(current().map((b) => b.textContent)).toEqual(['Two']);
+    expect(names()).toEqual(['Two']);
   });
 });
 

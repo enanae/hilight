@@ -110,7 +110,7 @@ export function SpacingChoice(): JSX.Element {
       <div class="joined-row spacing-choice">
         {(Object.keys(LINE_SPACINGS) as LineSpacing[]).map((choice) => (
           <label key={choice} class="spacing-option">
-            <input type="radio" name={id} aria-label={SPACING_NAMES[choice]} checked={lineSpacing.value === choice} onChange={() => (lineSpacing.value = choice)} />
+            <input type="radio" name={id} value={choice} aria-label={SPACING_NAMES[choice]} checked={lineSpacing.value === choice} onChange={() => (lineSpacing.value = choice)} />
             <svg viewBox="0 0 32 20" width="32" height="20" aria-hidden="true">
               {[0, 1, 2].map((i) => {
                 const gap = { tight: 5, normal: 7, loose: 9 }[choice];

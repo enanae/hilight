@@ -2,7 +2,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as actions from '../src/app/actions';
 import { TocPanel } from '../src/app/components/TocPanel';
-import { panel } from '../src/app/state';
+import { actionToast, panel } from '../src/app/state';
+import { keptPlace } from '../src/app/back-to-place';
 import type { Book, TocItem } from '../src/types';
 
 vi.mock('../src/app/actions', async () => {
@@ -12,8 +13,11 @@ vi.mock('../src/app/actions', async () => {
       book: signal(null),
       sectionIndex: signal(0),
       sectionLengths: signal(null),
+      progress: signal(null),
       rtl: signal(false),
       goTo: vi.fn(async () => {}),
+      returnTo: vi.fn(async () => {}),
+      position: vi.fn(() => ({ sectionIndex: 1, scrollFraction: 0.5 })),
     },
   };
 });
@@ -23,8 +27,10 @@ const reader = actions.reader as unknown as {
   book: { value: Book | null };
   sectionIndex: { value: number };
   sectionLengths: { value: readonly number[] | null };
+  progress: { value: number | null };
   rtl: { value: boolean };
   goTo: ReturnType<typeof vi.fn>;
+  returnTo: ReturnType<typeof vi.fn>;
 };
 
 const entry = (label: string, sectionIndex: number | null, children: TocItem[] = []): TocItem => ({
@@ -49,6 +55,8 @@ function textbook(): TocItem[] {
 
 const linkButtons = () => [...document.querySelectorAll<HTMLButtonElement>('.toc-link')];
 const current = () => linkButtons().filter((b) => b.getAttribute('aria-current') === 'true');
+/** An entry's name, without the note under it ("You are here", "11 pages"). */
+const nameOf = (b: Element) => b.querySelector('.toc-name')?.textContent;
 const toggleFor = (label: string) => screen.getByRole('button', { name: `Subsections under ${label}` });
 
 const scrollIntoView = vi.fn();
@@ -58,7 +66,10 @@ beforeEach(() => {
   reader.book.value = null;
   reader.sectionIndex.value = 0;
   reader.sectionLengths.value = null;
+  reader.progress.value = null;
   panel.value = null;
+  actionToast.value = null;
+  keptPlace.value = null;
 });
 
 afterEach(cleanup);
@@ -71,7 +82,7 @@ describe('a long nested table of contents', () => {
     panel.value = 'toc';
     render(<TocPanel />);
     expect(screen.getAllByRole('button').length).toBeLessThan(100);
-    expect(current().map((b) => b.textContent)).toEqual(['3.2.4']);
+    expect(current().map(nameOf)).toEqual(['3.2.4']);
     expect(toggleFor('Chapter 3').getAttribute('aria-expanded')).toBe('true');
     expect(toggleFor('3.2').getAttribute('aria-expanded')).toBe('true');
     expect(toggleFor('Chapter 2').getAttribute('aria-expanded')).toBe('false');
@@ -96,11 +107,11 @@ describe('a long nested table of contents', () => {
   it('expands the branch of the section shown when the panel opens again', () => {
     reader.book.value = book(textbook());
     render(<TocPanel />);
-    expect(screen.queryByRole('button', { name: 'Chapter 1' })).toBeTruthy();
+    expect(screen.queryByText('Chapter 1')).toBeTruthy();
     expect(screen.queryByText('1.1')).toBeNull();
     reader.sectionIndex.value = 1514;
     act(() => void (panel.value = 'toc'));
-    expect(current().map((b) => b.textContent)).toEqual(['15.10.9']);
+    expect(current().map(nameOf)).toEqual(['15.10.9']);
   });
 
   it('starts over when another book is opened', () => {
@@ -131,7 +142,7 @@ describe('right-to-left titles', () => {
     panel.value = 'toc';
     render(<TocPanel />);
     expect(linkButtons().map((b) => b.getAttribute('dir'))).toEqual([null, null]);
-    expect(linkButtons().map((b) => b.firstElementChild?.tagName)).toEqual(['BDI', 'BDI']);
+    expect(linkButtons().map((b) => b.querySelector('.toc-name')?.tagName)).toEqual(['BDI', 'BDI']);
   });
 
   it('runs the panel right to left for a right-to-left book, its own labels left to right', () => {
@@ -142,9 +153,7 @@ describe('right-to-left titles', () => {
     const tocPanel = document.getElementById('toc-panel')!;
     expect(tocPanel.getAttribute('dir')).toBe('rtl');
     expect(tocPanel.querySelector('.toc-header')?.getAttribute('dir')).toBe('ltr');
-    expect(tocPanel.querySelector('.toc-slider-label')?.getAttribute('dir')).toBe('ltr');
-    // The slider inherits the panel's direction: it runs right to left.
-    expect(tocPanel.querySelector('input[type="range"]')?.closest('[dir]')).toBe(tocPanel);
+    expect(tocPanel.querySelector('.toc-list')?.closest('[dir]')).toBe(tocPanel);
   });
 
   it('leaves a left-to-right book’s panel without a direction of its own', () => {
@@ -169,7 +178,7 @@ describe('entries that share a section', () => {
     reader.sectionIndex.value = 5;
     panel.value = 'toc';
     render(<TocPanel />);
-    expect(current().map((b) => b.textContent)).toEqual(['One']);
+    expect(current().map(nameOf)).toEqual(['One']);
   });
 
   it('marks the entry chosen while its section is shown, and goes to its fragment', () => {
@@ -180,31 +189,11 @@ describe('entries that share a section', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Three' }));
     expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 5, fragment: 'c3' });
     act(() => void (panel.value = 'toc'));
-    expect(current().map((b) => b.textContent)).toEqual(['Three']);
+    expect(current().map(nameOf)).toEqual(['Three']);
     act(() => void (reader.sectionIndex.value = 6));
-    expect(current().map((b) => b.textContent)).toEqual(['Four']);
+    expect(current().map(nameOf)).toEqual(['Four']);
   });
 
-  it('names the entry of the slider position under the slider', () => {
-    reader.book.value = book(shared(), 10);
-    reader.sectionIndex.value = 7;
-    panel.value = 'toc';
-    render(<TocPanel />);
-    expect(document.querySelector('.toc-slider output')?.textContent).toBe('Part 8 of 10');
-    expect(document.querySelector('.toc-slider-entry')?.textContent).toBe('Four');
-  });
-
-  it('counts only the parts with text, so a cover is not part 1', () => {
-    reader.book.value = book([entry('Cover', 0), entry('One', 1), entry('Two', 2)], 3);
-    reader.sectionLengths.value = [0, 500, 800];
-    reader.sectionIndex.value = 1;
-    panel.value = 'toc';
-    render(<TocPanel />);
-    expect(document.querySelector('.toc-slider output')?.textContent).toBe('Part 1 of 2');
-    const slider = document.querySelector<HTMLInputElement>('.toc-slider input')!;
-    fireEvent.change(slider, { target: { value: '2' } });
-    expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 2, fragment: null });
-  });
 });
 
 describe('a short or flat table of contents', () => {
@@ -226,29 +215,7 @@ describe('a short or flat table of contents', () => {
     render(<TocPanel />);
     expect(linkButtons()).toHaveLength(2000);
     expect(document.querySelector('.toc-toggle')).toBeNull();
-    expect(current().map((b) => b.textContent)).toEqual(['Chapter 2000']);
-  });
-});
-
-describe('the book heading', () => {
-  it('shows the title and the author above the slider', () => {
-    reader.book.value = { ...book([entry('One', 0)], 3), title: 'Fourth Wing', author: 'Rebecca Yarros' };
-    render(<TocPanel />);
-    const title = document.querySelector('.toc-book-title');
-    expect(title?.textContent).toBe('Fourth Wing');
-    expect(title?.getAttribute('title')).toBe('Fourth Wing');
-    expect(document.querySelector('.toc-book-author')?.textContent).toBe('Rebecca Yarros');
-    expect(document.querySelector('.toc-book')?.nextElementSibling?.className).toBe('toc-slider');
-  });
-
-  it('leaves out an empty author and shows nothing without a book', () => {
-    reader.book.value = { ...book([], 1), title: 'Anonymous' };
-    render(<TocPanel />);
-    expect(document.querySelector('.toc-book-author')).toBeNull();
-    cleanup();
-    reader.book.value = null;
-    render(<TocPanel />);
-    expect(document.querySelector('.toc-book')).toBeNull();
+    expect(current().map(nameOf)).toEqual(['Chapter 2000']);
   });
 });
 
@@ -268,11 +235,11 @@ describe('a book that opens on a cover', () => {
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
-    expect(current().map((b) => b.textContent)).toEqual([]);
+    expect(current().map(nameOf)).toEqual([]);
     await act(() => {
       reader.sectionIndex.value = 0;
     });
-    expect(current().map((b) => b.textContent)).toEqual(['Cubierta']);
+    expect(current().map(nameOf)).toEqual(['Cubierta']);
   });
 
   it('still marks the entry before a section with none when that entry has text', async () => {
@@ -284,21 +251,94 @@ describe('a book that opens on a cover', () => {
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
-    expect(current().map((b) => b.textContent)).toEqual(['1 El niño que vivió']);
+    expect(current().map(nameOf)).toEqual(['1 El niño que vivió']);
   });
 });
 
-describe('the slider (audit finding 1)', () => {
-  it('is named "Jump to part" and says the chapter it points at as its value', () => {
-    reader.book.value = book([entry('Prologue', 0), entry('The river', 1), entry('The letter', 2)], 3);
-    reader.sectionIndex.value = 1;
+describe('a contents page (D2)', () => {
+  // Four chapters, one section each, of 3,000, 1,500, 6,000 and 1,500 characters: 2, 1, 4 and 1 pages.
+  const chapters = () => book([entry('Uno', 0), entry('Dos', 1), entry('Tres', 2), entry('Cuatro', 3)], 4);
+  const row = (name: string) => linkButtons().find((b) => nameOf(b) === name)!;
+  const noteOf = (name: string) => row(name).querySelector('.toc-note')?.textContent ?? null;
+
+  beforeEach(() => {
+    reader.book.value = chapters();
+    reader.sectionLengths.value = [3000, 1500, 6000, 1500];
+    // Halfway into Tres: 4,500 + 3,000 of 12,000 characters.
+    reader.sectionIndex.value = 2;
+    reader.progress.value = 7500 / 12000;
+    // A jump lands at the start of its section.
+    reader.goTo.mockImplementation(async ({ sectionIndex }: { sectionIndex: number }) => {
+      reader.progress.value = ([0, 3000, 4500, 10500][sectionIndex] ?? 0) / 12000;
+    });
     panel.value = 'toc';
+  });
+
+  it('is titled Contents and has no slider', () => {
     render(<TocPanel />);
-    const slider = screen.getByRole('slider', { name: 'Jump to part' });
-    expect(slider.getAttribute('aria-valuetext')).toBe('The river, part 2 of 3');
-    fireEvent.input(slider, { target: { value: '3' } });
-    expect(slider.getAttribute('aria-valuetext')).toBe('The letter, part 3 of 3');
-    // The book's title and the entry are its text, in its language.
-    expect(document.querySelector('.toc-book-title')?.getAttribute('lang')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Contents' })).toBeTruthy();
+    expect(screen.queryByRole('slider')).toBeNull();
+  });
+
+  it('ticks the chapters read, shades the one the reader is in with how far in, and gives the rest in pages', () => {
+    render(<TocPanel />);
+    expect([noteOf('Uno'), noteOf('Dos'), noteOf('Tres'), noteOf('Cuatro')]).toEqual(['Read', 'Read', 'You are here · 50%', '1 page']);
+    const entries = [...document.querySelectorAll('.toc-entry')];
+    expect(entries.map((li) => li.className)).toEqual(['toc-entry read', 'toc-entry read', 'toc-entry here', 'toc-entry ahead']);
+    expect(entries.map((li) => li.querySelector('.toc-mark')?.textContent)).toEqual(['✓', '✓', '●', '']);
+  });
+
+  it('draws each chapter as long as it is against the longest, filled as far as it is read', () => {
+    render(<TocPanel />);
+    const bars = linkButtons().map((b) => b.querySelector<HTMLElement>('.toc-length')!);
+    expect(bars.map((bar) => bar.style.width)).toEqual(['38px', '27px', '60px', '27px']);
+    expect(bars.map((bar) => (bar.firstElementChild as HTMLElement).style.width)).toEqual(['100%', '100%', '50%', '0%']);
+  });
+
+  it('after a jump, offers the way back to the place left in the slip, and goes back there', async () => {
+    render(<TocPanel />);
+    fireEvent.click(row('Cuatro'));
+    expect(panel.value).toBeNull();
+    expect(reader.goTo).toHaveBeenCalledWith({ sectionIndex: 3, fragment: null });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(actionToast.value).toMatchObject({ message: 'Now in Cuatro.', detail: 'You were 50% into Tres.', label: 'Back to my place', lasting: true });
+    actionToast.value!.run();
+    expect(reader.returnTo).toHaveBeenCalledWith({ sectionIndex: 1, scrollFraction: 0.5 });
+    expect(keptPlace.value).toBeNull();
+  });
+
+  it('keeps the first place over a second jump, and lets it go once the reader reads on for a page', async () => {
+    render(<TocPanel />);
+    fireEvent.click(row('Cuatro'));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    act(() => void (panel.value = 'toc'));
+    fireEvent.click(row('Uno'));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(actionToast.value).toMatchObject({ message: 'Now in Uno.', detail: 'You were 50% into Tres.' });
+    // One page is 1,500 of the book's 12,000 characters.
+    act(() => void (reader.progress.value = 0.1));
+    expect(keptPlace.value).not.toBeNull();
+    act(() => void (reader.progress.value = (7500 / 12000) + 0.13));
+    expect(keptPlace.value).toBeNull();
+    expect(actionToast.value).toBeNull();
+  });
+
+  it('offers nothing when the jump lands within a page of where the reader was', async () => {
+    reader.sectionIndex.value = 1;
+    reader.progress.value = 3100 / 12000;
+    render(<TocPanel />);
+    fireEvent.click(row('Dos'));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(reader.goTo).toHaveBeenCalled();
+    expect(actionToast.value).toBeNull();
+    expect(keptPlace.value).toBeNull();
   });
 });
