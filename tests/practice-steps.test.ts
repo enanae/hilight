@@ -41,7 +41,7 @@ describe('steps', () => {
     expect(stepAfter(SAY_IT, true)).toEqual({ step: SAY_IT, passed: true });
     expect(stepChangeText(RECOGNISE, true)).toBe('Recognise → Remember');
     expect(stepChangeText(REMEMBER, false)).toBe('back to Recognise');
-    expect(stepChangeText(SAY_IT, true)).toBe('passed Say it');
+    expect(stepChangeText(SAY_IT, true)).toBe('passed Produce');
   });
 
   it('suggests one level up once a word climbs into its step, and Known once it passes Say it', () => {

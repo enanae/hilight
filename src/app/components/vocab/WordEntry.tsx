@@ -67,11 +67,11 @@ export function WordEntry({ group, language, book, splitting, position, note, on
       </h3>
       <p class="vb-entry-meaning">
         {result === null ? (
-          <span class="vb-quiet">Looking up the meaning…</span>
+          <span class="vb-quiet">Looking up the definition…</span>
         ) : result.ok ? (
           meaning
         ) : (
-          <span class="vb-quiet">{result.reason === 'offline' ? 'You are offline, so the meaning cannot be looked up now.' : 'No meaning found in the dictionary.'}</span>
+          <span class="vb-quiet">{result.reason === 'offline' ? 'You are offline, so the definition cannot be looked up now.' : 'No definition found in the dictionary.'}</span>
         )}
         {/* Only when the meaning could not be had: a found meaning reads alone, as in the locked mockup. */}
         {result !== null && !result.ok && (

@@ -283,7 +283,7 @@ describe('practice: three steps', () => {
     expect(dots()[0]).toBe('missed:0');
     const key = document.querySelector('.practice-dots-key')!.textContent;
     expect(key).toContain('Recognise');
-    expect(key).toContain('Say it');
+    expect(key).toContain('Produce');
     expect(key).toContain('missed');
   });
 
@@ -340,7 +340,7 @@ describe('practice: three steps', () => {
     await open();
     await start();
     expect(document.querySelector('.practice-choice')).toBeNull();
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Think of the meaning/ })));
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Think of the definition/ })));
     expect(screen.getByText('No definition found.')).toBeTruthy();
     await answer(true);
     expect(records('es').casa?.step).toBe(2);
@@ -420,7 +420,7 @@ describe('practice: the end screen', () => {
     await open();
     await start();
     await answer(true);
-    expect(endRows()).toEqual(['casapassed Say it']);
+    expect(endRows()).toEqual(['casapassed Produce']);
     expect(screen.queryByRole('button', { name: 'Known' })).toBeNull();
     expect(records('es').casa).toEqual({ box: 3, due: NOW + 7 * DAY_MS, step: 2, level: 1, passes: 1 });
   });
@@ -441,7 +441,7 @@ describe('practice: the end screen', () => {
     await start();
     await answer(true);
     expect(screen.getByText('Done for now')).toBeTruthy();
-    expect(endRows()).toEqual(['casapassed Say it']);
+    expect(endRows()).toEqual(['casapassed Produce']);
     const keep = screen.getByRole('button', { name: 'Keep practising' });
     expect(keep.getAttribute('aria-pressed')).toBe('true');
     await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Known' })));
@@ -613,8 +613,8 @@ describe('phrases in practice (P9)', () => {
     await start();
     await answer(true);
     expect(cardText()).toContain('de vez');
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Think of the meaning/ })));
-    expect(cardText()).toContain('No meaning was saved with this phrase.');
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Think of the definition/ })));
+    expect(cardText()).toContain('No definition was saved with this phrase.');
     expect(cardText()).toContain('de vez en cuando');
   });
 

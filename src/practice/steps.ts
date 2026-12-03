@@ -22,7 +22,7 @@ export type Step = typeof RECOGNISE | typeof REMEMBER | typeof SAY_IT;
 /** Where a level's words start in practice, or 'off': the level is not practised (names, say). */
 export type StartStep = Step | 'off';
 
-export const STEP_NAMES = ['Recognise', 'Remember', 'Say it'] as const;
+export const STEP_NAMES = ['Recognise', 'Remember', 'Produce'] as const;
 
 export function isStep(value: unknown): value is Step {
   return value === RECOGNISE || value === REMEMBER || value === SAY_IT;
@@ -71,9 +71,9 @@ export function stepAfter(step: Step, correct: boolean): { step: Step; passed: b
   return { step: (step + 1) as Step, passed: false };
 }
 
-/** How the end screen says what an answer did: "Recognise → Remember", "back to Recognise", "passed Say it". */
+/** How the end screen says what an answer did: "Recognise → Remember", "back to Recognise", "passed Produce". */
 export function stepChangeText(before: Step, correct: boolean): string {
-  if (correct) return before === SAY_IT ? 'passed Say it' : `${STEP_NAMES[before]} → ${STEP_NAMES[before + 1]}`;
+  if (correct) return before === SAY_IT ? 'passed Produce' : `${STEP_NAMES[before]} → ${STEP_NAMES[before + 1]}`;
   return before === RECOGNISE ? 'stays at Recognise' : `back to ${STEP_NAMES[before - 1]}`;
 }
 

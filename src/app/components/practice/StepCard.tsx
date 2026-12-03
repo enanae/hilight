@@ -111,7 +111,7 @@ function Recognise({ choices, right, onAnswer, onShown, children }: Answers & { 
     <>
       <div class="practice-card">
         {children}
-        <div class="practice-choices" role="group" aria-label="Which meaning?">
+        <div class="practice-choices" role="group" aria-label="Which definition?">
           {choices.map((choice, i) => (
             <button
               key={choice}
@@ -278,7 +278,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
   }
   return (
     <Recall
-      hint="Think of the meaning, or tap the card to see it"
+      hint="Think of the definition, or tap the card to see it"
       onAnswer={props.onAnswer}
       onShown={props.onShown}
       front={(shown) => (
@@ -361,7 +361,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   }
   return (
     <Recall
-      hint="Think of the meaning, or tap the card to see it"
+      hint="Think of the definition, or tap the card to see it"
       onAnswer={props.onAnswer}
       onShown={props.onShown}
       front={(shown) => (
@@ -376,7 +376,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
           <p class="practice-translation">{translation}</p>
         ) : (
           <>
-            <p class="practice-note">No meaning was saved with this phrase.</p>
+            <p class="practice-note">No definition was saved with this phrase.</p>
             {props.note && <p class="practice-translation">{props.note}</p>}
           </>
         )

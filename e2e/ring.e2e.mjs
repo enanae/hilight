@@ -369,5 +369,5 @@ export async function phoneMouseRowLeavesTheFingerTapAlone(ctx) {
   // The gesture map in Settings shows both rows as stored.
   await openSettingsAt(page, 'try', 'taps');
   const squares = await page.evaluate(() => [...document.querySelectorAll('.gesture-square')].map((b) => b.getAttribute('aria-label').split('.')[0]));
-  assert.deepEqual(squares, ['Finger, Tap: Level', 'Finger, Hold: Meaning', 'Mouse, Click: Meaning', 'Mouse, Right-click: Level']);
+  assert.deepEqual(squares, ['Finger, Tap: Level', 'Finger, Hold: Definition', 'Mouse, Click: Definition', 'Mouse, Right-click: Level']);
 }

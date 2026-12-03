@@ -62,12 +62,12 @@ describe('placeholders while a definition loads', () => {
   it('are a quiet line in a word\'s entry, which is skipped for a remembered entry', async () => {
     const props = { language: 'es', book: null, splitting: 0, position: null, note: null, onReadThere: () => {} };
     const { container, unmount } = render(<WordEntry {...props} group={{ key: 'nube', words: [{ word: 'nube', level: 0 }] }} />);
-    expect(container.querySelector('.vb-entry-meaning')?.textContent).toContain('Looking up the meaning…');
+    expect(container.querySelector('.vb-entry-meaning')?.textContent).toContain('Looking up the definition…');
     unmount();
     await putDefinition('es', 'casa', 'wiktionary:2', ENTRY);
     await isDefinitionCached('es', 'casa');
     const shown = render(<WordEntry {...props} group={{ key: 'casa', words: [{ word: 'casa', level: 0 }] }} />);
-    expect(shown.container.textContent).not.toContain('Looking up the meaning…');
+    expect(shown.container.textContent).not.toContain('Looking up the definition…');
     expect(shown.container.querySelector('.vb-entry-meaning')?.textContent).toContain('house');
   });
 
