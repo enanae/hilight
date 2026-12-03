@@ -73,7 +73,7 @@ export function WordPeek({ group, language, book, splitting, position, onOpenEnt
             <span aria-live="polite">
               {formatCount(shown + 1)} of {formatCount(occurrences.length)} {occurrences.length === 1 ? 'sentence' : 'sentences'} · {percentIn(occurrence.at)} in
             </span>
-            <button type="button" class="vb-link" onClick={() => onReadThere(occurrence)}>
+            <button type="button" class="btn-secondary vb-read-there" onClick={() => onReadThere(occurrence)}>
               Read there
             </button>
           </div>

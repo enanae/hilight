@@ -633,7 +633,7 @@ const SCENES = [
       await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'), { message: 'the vocabulary panel' });
       await pause(page, 300);
       await ctx.capture('vocab-list');
-      await page.clickButton('learning', { within: '.vb-band-keys', partial: true });
+      await page.clickButton('Learning', { within: '.vb-band-keys', partial: true });
       await pause(page, 300);
       await ctx.capture('vocab-filter');
       // A learning word's peek, then its entry (the filter still on).
@@ -659,7 +659,7 @@ const SCENES = [
         ctx.skip('vocab-peek', 'the list has no words');
         ctx.skip('vocab-detail', 'the list has no words');
       }
-      await page.clickButton('learning', { within: '.vb-band-keys', partial: true });
+      await page.clickButton('Learning', { within: '.vb-band-keys', partial: true });
       await page.evaluate(() => {
         const scroller = document.querySelector('#vocab-panel .vocab-scroll');
         scroller.scrollTop = Math.min(scroller.scrollHeight, 1200);

@@ -187,7 +187,7 @@ describe('VocabPanel with saved words', () => {
     await waitFor(() => expect(rowWord('casa').dataset.level).toBe('2'));
     expect(listedWords()).toEqual(['casa']);
     // The pressed filter's number is the rows it lists, the word kept there included.
-    expect(filterButton('Learning').textContent).toBe('1 learning');
+    expect(filterButton('Learning').textContent).toBe('1 Learning');
     // It can be changed again from there.
     clickWithMouse(rowWord('casa'));
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(0));
@@ -559,12 +559,12 @@ describe('the status filters and Forget all', () => {
     await openPanel();
     await waitFor(() => expect(listedWords()).toHaveLength(3));
     // The number first, as in "109 known" (design rule 4).
-    expect(filterButton('Unknown').textContent).toBe('0 unknown');
-    expect(filterButton('Learning').textContent).toBe('1 learning');
-    expect(filterButton('Known').textContent).toBe('2 known');
+    expect(filterButton('Unknown').textContent).toBe('0 Unknown');
+    expect(filterButton('Learning').textContent).toBe('1 Learning');
+    expect(filterButton('Known').textContent).toBe('2 Known');
     // The counts follow the search.
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'per' } });
-    await waitFor(() => expect(filterButton('Known').textContent).toBe('1 known'));
+    await waitFor(() => expect(filterButton('Known').textContent).toBe('1 Known'));
   });
 
   it('asks before forgetting all words, and Cancel forgets nothing', async () => {
@@ -742,7 +742,7 @@ describe('the status filters with the reader\'s levels', () => {
     await openPanel();
     await waitFor(() => expect(listedWords()).toHaveLength(4));
     const group = screen.getByRole('group', { name: 'Show words at level' });
-    expect([...group.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['1 known', '2 Useful nouns', '1 learning', '0 unknown']);
+    expect([...group.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['1 Known', '2 Useful nouns', '1 Learning', '0 Unknown']);
     fireEvent.click(filterButton('Useful nouns'));
     await waitFor(() => expect(listedWords().sort()).toEqual(['gato', 'mesa']));
     // Shown as the level it falls under.

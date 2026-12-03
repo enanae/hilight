@@ -15,8 +15,7 @@ import { standsFor } from '../../../vocab/stands-for';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { formatCount } from '../../format';
 import { levelSetBy } from '../../level-source';
-import { levels, showError } from '../../state';
-import { levelWord } from '../LevelMark';
+import { showError } from '../../state';
 import { StatusChoice } from '../StatusChoice';
 import { BookTrack } from './BookTrack';
 import { partOfSpeech, shortGloss, useLookup } from './meaning';
@@ -89,7 +88,6 @@ export function WordEntry({ group, language, book, splitting, position, note, on
         onChoose={(chosen) => void choose(chosen)}
         class="vb-entry-level"
         label={`Level of ${group.key}`}
-        nameOf={(option) => levelWord(levels.value, option.id)}
       />
       {note && (
         <blockquote class="vb-entry-note" dir="auto">
@@ -118,7 +116,7 @@ export function WordEntry({ group, language, book, splitting, position, note, on
                     </p>
                     <p class="vb-sentence-meta">
                       <span lang={language}>{occurrence.form}</span> · {percentIn(occurrence.at)} into the book
-                      <button type="button" class="vb-link" onClick={() => onReadThere(occurrence)}>
+                      <button type="button" class="btn-secondary vb-read-there" onClick={() => onReadThere(occurrence)}>
                         Read there
                       </button>
                     </p>

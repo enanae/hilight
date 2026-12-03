@@ -89,7 +89,7 @@ export async function aCountOpensTheVocabularyPanelFiltered(ctx) {
     const words = [...document.querySelectorAll('#vocab-panel .vb-row-word')].map((w) => w.textContent);
     return pressed && words.length > 0 ? { pressed: pressed.textContent, words } : null;
   }, { message: 'the Learning filter on, with words listed' });
-  assert.match(filter.pressed, /learning$/);
+  assert.match(filter.pressed, /Learning$/);
   assert.deepEqual(filter.words, ['casa']);
 }
 

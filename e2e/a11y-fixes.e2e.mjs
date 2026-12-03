@@ -272,7 +272,9 @@ function layoutProblems(page) {
       if (r.width < 1 || r.height < 1) continue;
       const s = getComputedStyle(el);
       if ((s.overflowX === 'hidden' || s.overflowX === 'clip') && el.scrollWidth > el.clientWidth + 1 && s.textOverflow !== 'ellipsis') cut.push(name(el));
-      if (r.right > innerWidth + 1 && r.left < innerWidth && !el.closest('.toc-panel:not(.open), .vocab-panel:not(.open)')) offscreen.push(name(el));
+      // Text in a row a finger slides sideways (the word list's level chips on a touch screen) is reached by sliding it.
+      const slides = (e) => { for (let p = e.parentElement; p; p = p.parentElement) if (['auto', 'scroll'].includes(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth) return true; return false; };
+      if (r.right > innerWidth + 1 && r.left < innerWidth && !el.closest('.toc-panel:not(.open), .vocab-panel:not(.open)') && !slides(el)) offscreen.push(name(el));
     }
     return { overlaps, cut, offscreen, sideways: document.documentElement.scrollWidth > innerWidth + 1 };
   });
