@@ -236,6 +236,8 @@ async function main() {
     const ctx = {
       appUrl: server.url,
       origin: server.origin,
+      /** The folder the server serves, for a test that changes a file in it (and puts it back). */
+      buildDir: outDir,
       books,
       fixtures,
       server,

@@ -1,6 +1,6 @@
 /** What survives a reload, a backup round trip, and a reload with no network (phone size). */
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { closeSettings, openSettingsAt } from './lib/settings.mjs';
@@ -113,6 +113,63 @@ export async function offlineReload(ctx) {
   assert.ok(shown.toolbar, 'the app is shown');
   assert.ok(shown.text, 'the book is shown');
   await page.setOffline(false);
+}
+
+/**
+ * Safe updates (safety epic, S14): a reader on version A with saved words, a
+ * place and a setting; version B is published (a new sw.js, as every release
+ * makes); "Reload to update" brings it in, and the words, the place and the
+ * setting are all still there, with B's worker in charge.
+ */
+export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
+  const page = await openSpanish(ctx);
+  await page.waitFor(() => navigator.serviceWorker?.controller != null, { timeout: 15_000, message: 'version A\'s worker controls the page' });
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-theme', 'sepia');
+    document.documentElement.dataset.theme = 'sepia';
+  });
+  for (let i = 0; i < 2; i++) {
+    const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+    await marginTap(page, 'right');
+    await page.waitFor((b) => window.__e2e.scroller().scrollTop > b, { message: 'paged forward' }, before);
+  }
+  const word = await page.evaluate(() => {
+    const h = window.__e2e;
+    const span = h.words().find((s) => h.inView(s) && s.textContent.length > 4 && s.dataset.level === '0');
+    return { ...h.rect(span), word: span.dataset.word };
+  });
+  await page.click(word.x, word.y);
+  await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: `"${word.word}" learning` }, word.word);
+  const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+  await sleep(300);
+
+  const worker = join(ctx.buildDir, 'sw.js');
+  const versionA = readFileSync(worker, 'utf8');
+  const cacheA = versionA.match(/hilight-app-[0-9a-f]+/)[0];
+  const cacheB = `${cacheA.slice(0, -4)}b0b0`;
+  try {
+    writeFileSync(worker, versionA.replaceAll(cacheA, cacheB));
+    await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
+    await page.clickButton('Reload to update', { timeout: 20_000 });
+    await page.waitFor((c) => caches.keys().then((keys) => keys.includes(c)), { timeout: 15_000, message: 'version B\'s files are stored' }, cacheB);
+    await page.waitForBook();
+    const after = await page.evaluate(
+      (w, a) => Promise.all([caches.keys(), window.__e2e.levelsOf(w), window.__e2e.scroller().scrollTop, document.documentElement.dataset.theme]).then(([keys, levels, scrollTop, theme]) => ({
+        oldCacheGone: !keys.includes(a),
+        levels,
+        scrollTop,
+        theme,
+      })),
+      word.word,
+      cacheA,
+    );
+    assert.ok(after.oldCacheGone, 'version A\'s files are deleted once B is in charge');
+    assert.ok(after.levels.length > 0 && after.levels.every((l) => l === '1'), `"${word.word}" is still learning (${after.levels})`);
+    assert.ok(Math.abs(after.scrollTop - before) < 30, `the place is kept (${Math.round(before)} before, ${Math.round(after.scrollTop)} after)`);
+    assert.equal(after.theme, 'sepia', 'the setting is kept');
+  } finally {
+    writeFileSync(worker, versionA);
+  }
 }
 
 /** Sprint 23: a reload with a book stored shows the reading screen with the title from the start; the start screen never shows. */
