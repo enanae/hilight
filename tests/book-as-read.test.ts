@@ -1,0 +1,53 @@
+/** What the slip says after a book's first opening (story O2), and the titles readers give their books. */
+import { describe, expect, it } from 'vitest';
+import { assumedSlip, type AsRead } from '../src/app/book-as-read';
+import { looksLikeFileName, nameBook, titleInside, titleOf } from '../src/app/book-titles';
+import type { Book } from '../src/types';
+
+const START = { sectionIndex: 3, textOffset: 0, label: 'Capítulo I', skippedPages: 9 };
+const read = (more: Partial<AsRead>): AsRead => ({ language: 'es', source: 'tag', tag: 'es', start: null, ...more });
+
+describe('the slip after a first opening', () => {
+  it('says the language and the place, when HiLight chose both', () => {
+    expect(assumedSlip(read({ source: 'words', tag: 'en', start: START }))).toEqual({
+      message: 'Opened in Spanish at Capítulo I.',
+      detail: 'Skipped 9 pages before it. The book said English.',
+    });
+  });
+
+  it('says only what differs from the file', () => {
+    expect(assumedSlip(read({ start: START }))).toEqual({ message: 'Opened at Capítulo I.', detail: 'Skipped 9 pages before it.' });
+    expect(assumedSlip(read({ source: 'script', tag: 'en' }))).toEqual({ message: 'Opened in Spanish.', detail: 'The book said English.' });
+    expect(assumedSlip(read({ source: 'current', tag: null }))).toEqual({ message: 'Opened in Spanish.', detail: 'The book did not say its language.' });
+    expect(assumedSlip(read({ start: { ...START, label: null, skippedPages: 1 } }))).toEqual({ message: 'Opened where the story starts.', detail: 'Skipped 1 page before it.' });
+  });
+
+  it('is not shown when nothing differs', () => {
+    expect(assumedSlip(read({}))).toBeNull();
+    expect(assumedSlip(read({ source: 'remembered' }))).toBeNull();
+  });
+});
+
+describe('a book’s title', () => {
+  const book = { title: 'raton_perez_coloma', author: 'Luis Coloma' };
+
+  it('is only its file’s name when it is joined by underscores, or the name itself', () => {
+    expect(looksLikeFileName('raton_perez_coloma', 'x.epub')).toBe(true);
+    expect(looksLikeFileName('Ratón Pérez', 'Ratón Pérez.epub')).toBe(true);
+    expect(looksLikeFileName('Ratón Pérez', 'raton.epub')).toBe(false);
+  });
+
+  it('is then the first heading on its title page', async () => {
+    const pages = ['<h1>Ratón Pérez</h1><p>Cuento infantil</p>'];
+    const epub = { ...book, sectionCount: 1, section: async (i: number) => ({ html: pages[i] }) } as unknown as Book;
+    expect(await titleInside(epub, 'raton_perez_coloma.epub')).toBe('Ratón Pérez');
+    expect(await titleInside({ ...epub, title: 'Ratón Pérez' } as Book, 'x.epub')).toBeNull();
+  });
+
+  it('is the one the reader gave it, shown in place of its own; an empty one gives the book its own back', () => {
+    nameBook(book, '  Ratón   Pérez ');
+    expect(titleOf(book)).toBe('Ratón Pérez');
+    nameBook(book, '');
+    expect(titleOf(book)).toBe('raton_perez_coloma');
+  });
+});
