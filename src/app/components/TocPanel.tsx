@@ -35,8 +35,10 @@ export function TocPanel() {
   const list = useRef<HTMLUListElement>(null);
   const scrollPending = useRef(false);
   const panelElement = useRef<HTMLDivElement>(null);
-  // Opening moves focus to the close button; closing returns it to the button that opened the panel.
-  useFocusReturn(open, panelElement);
+  // Opening moves focus to the entry of the chapter on screen, else the first entry (with a book open the panel has no
+  // close button of its own, story DD2; the slider is not first, as letter keys typed on it would not reach the
+  // shortcuts); closing returns it to the button that opened the panel.
+  useFocusReturn(open, panelElement, (root) => root.querySelector<HTMLElement>('.toc-link[aria-current="true"]') ?? root.querySelector<HTMLElement>('.toc-link'));
 
   useLayoutEffect(() => {
     if (!open || !currentPath) return;
@@ -75,9 +77,12 @@ export function TocPanel() {
     >
       <div class="toc-header" dir={rtl ? 'ltr' : undefined}>
         <h2 id="toc-panel-title" class="panel-title">Contents</h2>
-        <button type="button" class="toolbar-btn" aria-label="Close contents" onClick={() => (panel.value = null)}>
-          <Icon name="close" />
-        </button>
+        {/* With a book open, the footline's Close (where ⋯ was) closes the panel: one Close, in thumb reach (story DD2). */}
+        {book === null && (
+          <button type="button" class="toolbar-btn" aria-label="Close contents" onClick={() => (panel.value = null)}>
+            <Icon name="close" />
+          </button>
+        )}
       </div>
       {book && (
         <div class="toc-book">

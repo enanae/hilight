@@ -113,7 +113,7 @@ export async function landscapeShowsLevelsAndRows(ctx) {
       return Math.floor(Math.min(list.bottom, innerHeight) - list.top) / row.height;
     });
     assert.ok(tocRows >= 5, `${size.name}: Contents has room for ${tocRows.toFixed(1)} rows`);
-    await page.clickButton('Close contents');
+    await page.clickButton('Close', { within: '#footline' });
 
     await page.openPlace('Vocabulary');
     await page.waitFor(() => document.querySelectorAll('.vocab-panel.open .vb-row').length >= 5, { message: 'the word list' });
@@ -183,18 +183,20 @@ async function swipe(page, from, to, steps = 10) {
   await sleep(100);
 }
 
-/** S14: on a phone, Vocabulary has a Close within a thumb's reach, and a swipe down closes it and Practice. */
+/** S14: on a phone, Vocabulary has a Close within a thumb's reach (the footline's, DD2), and a swipe down closes it and Practice. */
 export async function closeWithOneThumb(ctx) {
   const page = await openBook(ctx, { width: 390, height: 844, mobile: true });
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await sleep(400);
+  // With a book open the one Close is the footline's, where ⋯ was (story DD2): the panel has no Close of its own.
   const bottomClose = await page.evaluate(() => {
-    const b = document.querySelector('#vocab-panel .vocab-close-bottom');
+    const b = document.querySelector('#btn-desk');
     const r = b?.getBoundingClientRect();
-    return r && r.height > 0 ? { x: r.left + r.width / 2, y: r.top + r.height / 2, top: r.top } : null;
+    return r && r.height > 0 ? { x: r.right - 30, y: r.top + r.height / 2, top: r.top, label: b.getAttribute('aria-label') } : null;
   });
-  assert.ok(bottomClose && bottomClose.top > 844 * 0.75, `the bottom Close is in the lower quarter of the screen (${JSON.stringify(bottomClose)})`);
+  assert.equal(await page.evaluate(() => document.querySelectorAll('#vocab-panel .vocab-close-bottom, #vocab-panel .vocab-close-btn').length), 0, 'no second Close in the panel');
+  assert.ok(bottomClose && bottomClose.label === 'Close' && bottomClose.top > 844 * 0.75, `the footline's Close is in the lower quarter of the screen (${JSON.stringify(bottomClose)})`);
   await page.click(bottomClose.x, bottomClose.y);
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the panel closed by the bottom Close' });
 

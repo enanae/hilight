@@ -153,7 +153,7 @@ export async function crossingIntoAChapterOfKnownWordsGoesOn(ctx) {
   await page.waitFor(() => window.__e2e.root().textContent.includes('relojes') && !window.__e2e.busy(), { message: 'chapter two' });
   await page.key('k');
   await page.waitFor(() => window.__e2e.counts().unknown === 0 && window.__e2e.counts().known > 0, { message: 'chapter two known' });
-  await page.evaluate(() => document.querySelector('#toc-panel.open') && document.querySelector('#toc-panel [aria-label="Close contents"]').click());
+  await page.evaluate(() => document.querySelector('#toc-panel.open') && document.querySelector('#btn-desk').click());
   await page.openPlace('Contents');
   await sleep(500);
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')][0].click());

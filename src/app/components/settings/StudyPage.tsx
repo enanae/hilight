@@ -171,8 +171,8 @@ const PHRASE_OPTIONS: { value: PhraseOrder; label: string }[] = [
 ];
 
 /**
- * Practice's choices here: whether saved phrases come up, and where each level's words start, the same choice as
- * on its card in Marks (fix story FS3), so a level can be kept out of practice from here. How many words a session
+ * Practice's choices here: whether saved phrases come up, and where each level's words start (only here, story
+ * DD10), so a level can be kept out of practice from here. How many words a session
  * takes is chosen at its start. The levels keep their own order, so a row doesn't move from under the finger.
  */
 function PracticeSentence(): JSX.Element {

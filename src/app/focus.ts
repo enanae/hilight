@@ -49,15 +49,16 @@ export function focusReturn(root: Element): () => void {
 
 /**
  * While `open`: on opening, remember what had focus and focus the first
- * control under `root`; on closing, if focus was inside `root` or was lost
- * with it, return it to the opener.
+ * control under `root` (or the one `first` picks, when it picks one); on
+ * closing, if focus was inside `root` or was lost with it, return it to the
+ * opener.
  */
-export function useFocusReturn(open: boolean, root: ElementRef): void {
+export function useFocusReturn(open: boolean, root: ElementRef, first?: (root: HTMLElement) => HTMLElement | null): void {
   useLayoutEffect(() => {
     const el = root.current;
     if (!open || !el) return;
     const giveBack = focusReturn(el);
-    focusables(el)[0]?.focus({ preventScroll: true });
+    (first?.(el) ?? focusables(el)[0])?.focus({ preventScroll: true });
     return giveBack;
   }, [open]);
 }

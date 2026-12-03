@@ -399,7 +399,7 @@ export const textLengthStore: TextLengthStore = {
 /** The side panels exclude each other. */
 export const panel = signal<'toc' | 'vocab' | null>(null);
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
-export const modal = signal<'settings' | 'help' | 'privacy' | 'analyser' | 'practice' | null>(null);
+export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | null>(null);
 export const referenceOpen = signal(false);
 
 export function togglePanel(which: 'toc' | 'vocab'): void {
@@ -421,6 +421,12 @@ export const settingsFromPractice = signal(false);
 export function openPracticeSettings(): void {
   settingsFromPractice.value = true;
   requestSettingsPlace({ page: 'study' });
+  modal.value = 'settings';
+}
+
+/** What HiLight sends and keeps, in one place: Settings at the Data page (story DD8). */
+export function openDataPage(): void {
+  requestSettingsPlace({ page: 'data' });
   modal.value = 'settings';
 }
 

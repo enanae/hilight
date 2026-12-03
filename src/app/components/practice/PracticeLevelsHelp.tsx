@@ -44,7 +44,7 @@ export function PracticeLevelsHelp(): JSX.Element {
         <dt>Practice only suggests</dt>
         <dd>When a word climbs into the step of the next level up, the end of the session offers that level. After Say it, it asks whether you know the word now. Nothing changes until you choose.</dd>
         <dt>Levels you don’t practise stay out</dt>
-        <dd>In Settings, each of your levels has “In practice, starts at”. Choose Not practised for a level you keep for something else, such as names: it moves off the path, under Known, and its words are left out of how much of a book you know.</dd>
+        <dd>In Settings, on the Study page, each of your levels has where its words start in practice. Choose Not practised for a level you keep for something else, such as names: it moves off the path, under Known, and its words are left out of how much of a book you know.</dd>
       </dl>
     </div>
   );

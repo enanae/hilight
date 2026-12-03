@@ -125,14 +125,17 @@ describe('the gesture map', () => {
 });
 
 describe('what the pages say after the simulated readers (S10)', () => {
-  it('says on Data what fetching ahead sends, what "on Wi-Fi" means here, and that sentences are translated on the device', async () => {
+  it('says on Data what fetching ahead sends, what "on Wi-Fi" means here, and how translations go', async () => {
     requestSettingsPlace({ page: 'data' });
     render(<SettingsBook />);
     const page = dialog().textContent ?? '';
     expect(page).toContain('Sends the dictionary the new words on the page you are reading, a few at a time');
     // jsdom has no Network Information API: it can't tell Wi-Fi apart.
     expect(page).toContain('so “on Wi-Fi” works like “always”');
-    expect(page).toContain('Sentences you translate are translated on this computer too.');
+    expect(page).toContain('Sentences and phrases you translate are translated on this computer where it can.');
+    // What the separate Privacy window said lives here now (story DD8).
+    expect(page).toContain("Wikimedia's privacy policy");
+    expect(page).toContain('GitHub sees that your device downloaded them, not what you read.');
   });
 
   it('keeps a level out of practice from Practice settings in two taps (FS3)', async () => {

@@ -266,62 +266,17 @@ describe('VocabPanel with saved words', () => {
     fireEvent.click(screen.getByText(/Show more/));
     await waitFor(() => expect(listedWords()).toHaveLength(600));
   });
-
-  it('says how many words an import stored', async () => {
-    await openPanel();
-    const input = document.querySelector('.vocab-import-input') as HTMLInputElement;
-    const rows = [{ language: 'es', word: 'gato', level: 2 }, { language: 'es', word: 'luna', level: 1 }, { nope: true }];
-    fireEvent.change(input, { target: { files: [new File([JSON.stringify(rows)], 'v.json')] } });
-    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('Imported 2 words.'));
-    fireEvent.change(input, { target: { files: [new File(['[]'], 'v.json')] } });
-    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('No new words were found in that file.'));
-  });
-
-  it('reports a failed import', async () => {
-    await openPanel();
-    const input = document.querySelector('.vocab-import-input') as HTMLInputElement;
-    const file = new File(['not json'], 'vocab.json', { type: 'application/json' });
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    fireEvent.change(input, { target: { files: [file] } });
-    await waitFor(() =>
-      expect(toasts.value.find((t) => t.kind === 'error')?.message).toBe('That file is not a HiLight backup or word list.'),
-    );
-  });
 });
 
-describe('VocabPanel backup', () => {
-  it('writes one file with the words of every language, named by date', async () => {
-    await saveWords([{ word: 'casa', level: 1 }]);
-    await vocabulary.set('fr', [{ word: 'chat', level: 2 }]);
-    let blob: Blob | null = null;
-    let name = '';
-    URL.createObjectURL = vi.fn((b: Blob | MediaSource) => {
-      blob = b as Blob;
-      return 'blob:backup';
-    });
-    URL.revokeObjectURL = vi.fn();
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
-      name = this.download;
-    });
+describe('closing the vocabulary panel (DD2)', () => {
+  it('has its own × only without a book: with one, the footline\'s Close closes it', async () => {
     await openPanel();
-    const button = screen.getByRole('menuitem', { name: /Back up/, hidden: true });
-    expect(button.getAttribute('title')).toBe('Save all your words, corrections, and settings to a backup file');
-    fireEvent.click(button);
-    await waitFor(() => expect(click).toHaveBeenCalled());
-    click.mockRestore();
-    expect(name).toMatch(/^hilight-backup-\d{4}-\d{2}-\d{2}\.json$/);
-    const file = JSON.parse(await (blob as unknown as Blob).text()) as { app: string; words: { language: string; word: string }[] };
-    expect(file.app).toBe('hilight');
-    expect(file.words.map((w) => `${w.language}:${w.word}`).sort()).toEqual(['es:casa', 'fr:chat']);
-  });
-
-  it('restores a backup from the Import button', async () => {
-    await openPanel();
-    const input = document.querySelector('.vocab-import-input') as HTMLInputElement;
-    const backup = { app: 'hilight', backup: 1, created: '', words: [{ language: 'es', word: 'gato', level: 2 }], settings: {} };
-    fireEvent.change(input, { target: { files: [new File([JSON.stringify(backup)], 'b.json')] } });
-    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('Restored 1 word in 1 language.'));
-    expect(vocabulary.level('es', 'gato')).toBe(2);
+    expect(screen.getByRole('button', { name: 'Close vocabulary' })).toBeTruthy();
+    await act(() => {
+      bookSignal.value = fakeBook;
+    });
+    expect(screen.queryByRole('button', { name: 'Close vocabulary' })).toBeNull();
+    expect(document.querySelector('#vocab-panel .vocab-close-bottom')).toBeNull();
   });
 });
 
@@ -629,14 +584,15 @@ describe('the word list of a right-to-left book', () => {
 describe('the More menu of the vocabulary panel', () => {
   beforeEach(() => saveWords([{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }]));
 
-  it('holds Back up, Import and the two Forget buttons, and closes with Escape without closing the panel', async () => {
+  it('holds the two Forget buttons only, and closes with Escape without closing the panel', async () => {
     await openPanel();
     const more = screen.getByRole('button', { name: 'More' });
     const menu = document.getElementById('vocab-menu')!;
     expect(more.getAttribute('aria-controls')).toBe('vocab-menu');
     expect(menu.classList.contains('open')).toBe(false);
-    for (const name of ['Back up', 'Import', 'Forget in book', 'Forget all']) expect(menu.textContent).toContain(name);
-    for (const name of [/Back up/, /Import/, /Forget/]) expect(screen.getAllByText(name).every((element) => menu.contains(element))).toBe(true);
+    for (const name of ['Forget in book', 'Forget all']) expect(menu.textContent).toContain(name);
+    // Back up and Open a backup are on Settings' Data page; marking a chapter known is at its end (stories DD4, DD6).
+    for (const name of ['Back up', 'Import', 'as known']) expect(menu.textContent).not.toContain(name);
     openMenu();
     expect(menu.classList.contains('open')).toBe(true);
     (screen.getByText('Forget all') as HTMLButtonElement).focus();
@@ -653,10 +609,7 @@ describe('the More menu of the vocabulary panel', () => {
     fireEvent.click(document.body);
     await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
     openMenu();
-    const input = document.querySelector('.vocab-import-input') as HTMLInputElement;
-    const chooser = vi.spyOn(input, 'click').mockImplementation(() => {});
-    fireEvent.click(screen.getByRole('menuitem', { name: /Import/ }));
-    expect(chooser).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('menuitem', { name: /Forget in book/ }));
     await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
   });
 });
@@ -665,7 +618,10 @@ describe('the More menu of the vocabulary panel, from the keyboard', () => {
   beforeEach(() => saveWords([{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }]));
 
   it('opens on its first item; the arrows, Home and End move; Escape and Tab close it and give focus back to its button', async () => {
+    // With a book, both Forget buttons can be pressed.
+    bookSignal.value = fakeBook;
     await openPanel();
+    await scanned();
     const more = screen.getByRole('button', { name: 'More' });
     const menu = document.getElementById('vocab-menu')!;
     more.focus();
@@ -673,42 +629,24 @@ describe('the More menu of the vocabulary panel, from the keyboard', () => {
     fireEvent.click(more, { detail: 0 });
     await waitFor(() => expect(menu.classList.contains('open')).toBe(true));
     const name = () => document.activeElement?.textContent?.trim();
-    await waitFor(() => expect(name()).toBe('Back up'));
+    await waitFor(() => expect(name()).toBe('Forget in book'));
     fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
-    expect(name()).toBe('Import');
+    expect(name()).toBe('Forget all');
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(name()).toBe('Forget in book');
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
     expect(name()).toBe('Forget all');
-    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
-    expect(name()).toBe('Back up');
-    fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' });
-    expect(name()).toBe('Forget all');
     fireEvent.keyDown(document.activeElement!, { key: 'Home' });
-    expect(name()).toBe('Back up');
+    expect(name()).toBe('Forget in book');
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
     expect(document.activeElement).toBe(more);
     // The down arrow on the button opens it too; Tab closes it.
     fireEvent.keyDown(more, { key: 'ArrowDown' });
-    await waitFor(() => expect(name()).toBe('Back up'));
+    await waitFor(() => expect(name()).toBe('Forget in book'));
     fireEvent.keyDown(document.activeElement!, { key: 'Tab' });
     await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
     expect(document.activeElement).toBe(more);
-  });
-});
-
-describe('a backup made from the panel', () => {
-  it('says which file it saved and how many words, phrases and notes it holds', async () => {
-    await saveWords([{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }]);
-    URL.createObjectURL = vi.fn(() => 'blob:backup');
-    URL.revokeObjectURL = vi.fn();
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    await openPanel();
-    fireEvent.click(screen.getByRole('menuitem', { name: /Back up/, hidden: true }));
-    await waitFor(() => expect(toasts.value.some((t) => t.kind === 'notice')).toBe(true));
-    click.mockRestore();
-    const notice = toasts.value.find((t) => t.kind === 'notice')!.message;
-    expect(notice).toMatch(/^hilight-backup-\d{4}-\d{2}-\d{2}\.json holds \d+ words, \d+ phrases? and \d+ notes?\.$/);
-    expect(notice).toContain(' words,');
   });
 });
 

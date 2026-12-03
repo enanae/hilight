@@ -25,8 +25,6 @@ import {
 } from '../../../levels/config';
 import { colourValues } from '../../../levels/marks';
 import { offPath } from '../../level-order';
-import { PracticeStart } from './PracticeStart';
-import { KNOWN, UNKNOWN } from '../../../types';
 import { formatCount } from '../../format';
 import { strongerMarks } from '../../mark-strength';
 import { fontSample, language, levels } from '../../state';
@@ -279,7 +277,6 @@ function LevelEditor({ level }: { level: LevelDef }): JSX.Element {
           </label>
         ))}
       </div>
-      {level.id !== UNKNOWN && level.id !== KNOWN && <PracticeStart level={level} lead="In practice, starts at" />}
     </div>
   );
 }
