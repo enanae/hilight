@@ -10,7 +10,7 @@
 import type { WorkerReply, WorkerRequest } from './bergamot.worker';
 import { fetchFiles, pruneStored, removeStored, storedOf, type DownloadProgress, type ExpectedFile } from './files';
 import { allModelKeys, modelFiles, modelMemoryMb, modelSteps } from './models';
-import { toSimplified } from './simplified';
+import { toSimplified } from '../text/simplified';
 
 const ENGINE_DIR = `${import.meta.env.BASE_URL}translation-engine/`;
 /** The engine's loader and its WASM, as shipped in public/translation-engine (see NOTICE there). */

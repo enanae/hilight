@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toSimplified } from '../src/translate/simplified';
+import { toSimplified } from '../src/text/simplified';
 
 describe('Traditional Chinese for the translation model', () => {
   it('writes Traditional characters in Simplified', () => {

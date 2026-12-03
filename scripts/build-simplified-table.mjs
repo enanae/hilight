@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build src/translate/simplified-table.ts, the table that turns Traditional
+ * Build src/text/simplified-table.ts, the table that turns Traditional
  * characters into Simplified ones before Chinese text goes to the on-device
  * translation model (whose Chinese side knows Simplified only):
  *
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { TokenizerBuilder } from 'lindera-wasm-cc-cedict-nodejs';
 
 const HANZI = fileURLToPath(new URL('../src/text/analysers/hanzi-table.ts', import.meta.url));
-const OUT = fileURLToPath(new URL('../src/translate/simplified-table.ts', import.meta.url));
+const OUT = fileURLToPath(new URL('../src/text/simplified-table.ts', import.meta.url));
 
 const builder = new TokenizerBuilder();
 builder.setDictionary('embedded://cc-cedict');

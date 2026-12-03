@@ -6,7 +6,8 @@ import { AnalyserQuestion } from '../src/app/components/AnalyserQuestion';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
 import { DataPage } from '../src/app/components/settings/DataPage';
 import { Toasts } from '../src/app/components/Toasts';
-import { analyserDownloaded, analyserHeld, analyserStates, analyserTimes, definition, language, modal, toasts } from '../src/app/state';
+import { analyserDownloaded, analyserHeld, analyserStates, analyserTimes, chineseVariant, definition, language, modal, toasts } from '../src/app/state';
+import { chineseScript } from '../src/text/chinese-script';
 import { lookupWord } from '../src/dictionary/lookup';
 import { openEpub } from '../src/epub/epub';
 import { analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../src/text/analysers/index';
@@ -50,6 +51,14 @@ vi.mock('../src/text/analysers/index', () => ({
 /** A stand-in for the Japanese analyser: 開け is a form of 開ける, anything else is one word without a dictionary form. */
 const fakeAnalyser = {
   tokenize: (text: string): Token[] => [text === '開け' ? { text, isWord: true, lemma: '開ける' } : { text, isWord: true }],
+};
+
+/** A stand-in for the Chinese analyser: 电话 and 電話 are one word, saved in the reader's script. */
+const fakeChinese = {
+  tokenize: (text: string): Token[] => {
+    const known = text === '电话' || text === '電話';
+    return [known ? { text, isWord: true, lemma: chineseScript() === 'traditional' ? '電話' : '电话' } : { text, isWord: true, lemma: text }];
+  },
 };
 
 const loaded = new Set<string>();
@@ -96,6 +105,7 @@ beforeEach(async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
   // Cancels a load left running by the previous test.
   setAnalyserEnabled('ja', false);
+  setAnalyserEnabled('zh', false);
   localStorage.clear();
   toasts.value = [];
   modal.value = null;
@@ -108,6 +118,8 @@ beforeEach(async () => {
   language.value = 'en';
   loaded.clear();
   setAnalyser('ja', null);
+  chineseVariant.value = 'tw';
+  await vocabulary.set('zh', vocabulary.saved('zh').map((w) => ({ word: w.word, level: 0 })));
   await vocabulary.set('ja', vocabulary.saved('ja').map((w) => ({ word: w.word, level: 0 })));
   vi.mocked(reader.setLanguage).mockClear();
   vi.mocked(unloadAnalyser).mockReset().mockImplementation((code) => {
@@ -121,7 +133,7 @@ beforeEach(async () => {
       onProgress?.(0.5);
       loaded.add(code);
       started.add(code);
-      setAnalyser(code, fakeAnalyser);
+      setAnalyser(code, code === 'zh' ? fakeChinese : fakeAnalyser);
     });
   vi.mocked(analyserTimings).mockReset().mockReturnValue(null);
   vi.mocked(analyserWasStarted).mockReset().mockImplementation((code) => started.has(code));
@@ -425,5 +437,26 @@ describe('converting words saved before the analyser', () => {
     act(() => setAnalyserEnabled('ja', true));
     await waitFor(() => expect(reader.setLanguage).toHaveBeenCalledWith('ja'));
     expect(toasts.value).toEqual([]);
+  });
+});
+
+describe('Chinese words in the script the reader chose', () => {
+  it('moves words saved in Simplified to Traditional, and back when the reader picks the mainland', async () => {
+    language.value = 'zh';
+    await vocabulary.set('zh', [{ word: '电话', level: 1 }]);
+    render(<Screen />);
+    act(() => setAnalyserEnabled('zh', true));
+    expect(await screen.findByText('Wrote 1 Chinese word in Traditional characters')).toBeTruthy();
+    expect(vocabulary.level('zh', '電話')).toBe(1);
+    expect(vocabulary.level('zh', '电话')).toBe(0);
+
+    act(() => void (chineseVariant.value = 'cn'));
+    expect(await screen.findByText('Wrote 1 Chinese word in Simplified characters')).toBeTruthy();
+    expect(vocabulary.level('zh', '电话')).toBe(1);
+    expect(vocabulary.level('zh', '電話')).toBe(0);
+
+    act(() => void (chineseVariant.value = 'tw'));
+    await waitFor(() => expect(vocabulary.level('zh', '電話')).toBe(1));
+    expect(vocabulary.level('zh', '电话')).toBe(0);
   });
 });

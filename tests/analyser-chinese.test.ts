@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { TokenizerBuilder } from 'lindera-wasm-cc-cedict-nodejs';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setChineseScript } from '../src/text/chinese-script';
 import { chineseAnalyser, glossOf, parseHanziTable, pinyinWithToneMarks } from '../src/text/analysers/chinese';
 import hanziTableText from '../src/text/analysers/hanzi-table';
 import type { LinderaTokenizer } from '../src/text/analysers/lindera';
@@ -21,7 +22,7 @@ const lines = (character: string) => word(character).gloss?.split('\n').map((lin
 const pinyins = (character: string) => lines(character)?.map(([pinyin]) => pinyin);
 
 describe('chinese analyser', () => {
-  it('gives pinyin, a gloss and the traditional form to known words of two or more characters', () => {
+  it('gives pinyin, a gloss and the traditional form to known words of two or more characters, saved in Traditional', () => {
     const text = '他给我打了一个电话。';
     const tokens = analyser.tokenize(text);
     expect(tokens.map((t) => t.text).join('')).toBe(text);
@@ -39,7 +40,7 @@ describe('chinese analyser', () => {
     expect(words(text).at(-1)).toEqual({
       text: '电话',
       isWord: true,
-      lemma: '电话',
+      lemma: '電話',
       reading: 'diànhuà',
       gloss: 'telephone; phone call; phone number',
       lookup: '電話',
@@ -131,6 +132,34 @@ describe('single characters from the table', () => {
   it('keeps the generated table under 1 MB', () => {
     expect(statSync('src/text/analysers/hanzi-table.ts').size).toBeLessThan(1_000_000);
     expect(table.size).toBeGreaterThan(10_000);
+  });
+});
+
+describe('the script words are saved in', () => {
+  afterEach(() => setChineseScript('traditional'));
+  const lemmas = (text: string) => withTable.tokenize(text).filter((t) => t.isWord).map((t) => t.lemma);
+
+  it('saves a word printed in either script under one form, Traditional as written in Taiwan', () => {
+    expect(lemmas('我们打电话给他')).toEqual(['我們', '打電話', '給', '他']);
+    expect(lemmas('我們打電話給他')).toEqual(['我們', '打電話', '給', '他']);
+  });
+
+  it('saves it in Simplified as written on the mainland', () => {
+    setChineseScript('simplified');
+    expect(lemmas('我們打電話給他')).toEqual(['我们', '打电话', '给', '他']);
+    expect(lemmas('我们打电话给他')).toEqual(['我们', '打电话', '给', '他']);
+  });
+
+  it('keeps a simplified character with two traditional forms as printed', () => {
+    expect(lemmas('发')).toEqual(['发']);
+    setChineseScript('simplified');
+    expect(lemmas('髮')).toEqual(['发']);
+  });
+
+  it('keeps the traditional form to look up, whichever script words are saved in', () => {
+    setChineseScript('simplified');
+    expect(withTable.tokenize('電話').find((t) => t.isWord)).toMatchObject({ lemma: '电话', reading: 'diànhuà' });
+    expect(withTable.tokenize('电话').find((t) => t.isWord)!.lookup).toBe('電話');
   });
 });
 

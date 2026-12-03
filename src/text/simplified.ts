@@ -1,8 +1,10 @@
 /**
- * Traditional Chinese text in Simplified characters, character by character,
+ * Traditional Chinese text in Simplified characters, character by character:
  * for the on-device translation model, whose Chinese side was trained on
- * Simplified text only: a Traditional character it has rarely seen would
- * otherwise come out garbled or untranslated. Going this way (Traditional to
+ * Simplified text only (a Traditional character it has rarely seen would
+ * otherwise come out garbled or untranslated), and for saving a single
+ * character in Simplified when the reader reads Chinese as written on the
+ * mainland (see chinese-script.ts). Going this way (Traditional to
  * Simplified) one character nearly always has one answer, so no word list is
  * needed; the few characters that are ambiguous are not in the table and stay
  * as they are (see scripts/build-simplified-table.mjs).
