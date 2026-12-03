@@ -32,6 +32,7 @@ const FAILURES = join(ARTIFACTS, 'failures');
 // HILIGHT_BUILD_DIR lets several runs build side by side without overwriting each other's files.
 const BUILD = process.env.HILIGHT_BUILD_DIR || join(ARTIFACTS, 'build');
 const BASE = '/hilight/';
+/** A test's time, unless its file's `timeouts` export gives it longer (a long-session test). */
 const TEST_TIMEOUT_MS = 90_000;
 const EXIT = { ok: 0, failed: 1, setup: 2, noChrome: 77 };
 
@@ -163,7 +164,7 @@ async function loadTests() {
     for (const name of names) {
       const id = `${basename(file, '.e2e.mjs')}:${name}`;
       if (filters.length > 0 && !filters.some((f) => id.includes(f))) continue;
-      tests.push({ id, file, name, fn: mod[name], knownDefect: mod.knownDefects?.[name] ?? null });
+      tests.push({ id, file, name, fn: mod[name], knownDefect: mod.knownDefects?.[name] ?? null, timeout: mod.timeouts?.[name] ?? TEST_TIMEOUT_MS });
     }
   }
   return tests;
@@ -286,7 +287,7 @@ async function main() {
     const started = Date.now();
     let error = null;
     try {
-      await withTimeout(test.fn(ctx), TEST_TIMEOUT_MS, test.id);
+      await withTimeout(test.fn(ctx), test.timeout, test.id);
       const unexpected = pages.flatMap((p) => p.unexpectedRequests);
       if (unexpected.length > 0) throw new Error(`requests to the network that no fixture answers (failed):\n  ${unexpected.join('\n  ')}`);
       const refused = pages.flatMap((p) => p.cspViolations);
