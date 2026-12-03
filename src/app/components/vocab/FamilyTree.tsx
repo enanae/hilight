@@ -445,7 +445,7 @@ function RelativeLook({ family, data, word, language, book, splitting, position,
           <Icon name="chevron-left" size={20} />
         </button>
         <span class="vb-tp-where" aria-live="polite">
-          {occurrence ? `${formatCount(index + 1)} of ${formatCount(occurrences.length)} · ${percentIn(occurrence.at)} in` : 'No sentences'}
+          {occurrence ? `Sentence ${formatCount(index + 1)} of ${formatCount(occurrences.length)} · ${percentIn(occurrence.at)} in` : 'No sentences'}
         </span>
         <button type="button" class="vb-step-btn" aria-label="Next sentence" disabled={index >= occurrences.length - 1} onClick={() => setIndex(index + 1)}>
           <Icon name="chevron-right" size={20} />

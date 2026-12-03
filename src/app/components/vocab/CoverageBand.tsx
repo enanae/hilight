@@ -39,7 +39,7 @@ export function CoverageBand({ config, coverage, rows, filter, onFilter }: Props
       {coverage && coverage.total > 0 && (
         <>
           <p class="vb-band-line">
-            <b>{Math.round(knownShare(coverage) * 100)}%</b> <span>of this book's words you know</span>
+            You know <b>{Math.round(knownShare(coverage) * 100)}%</b> of this book’s words
           </p>
           <div class="vb-band-bar" aria-hidden="true">
             {order.map((level) => {
@@ -84,7 +84,8 @@ export function LevelKey({ config, level, count, pressed, title, onPress }: Leve
   return (
     <button type="button" class="vb-band-key" aria-pressed={pressed} title={title} onClick={onPress}>
       <i class="vb-band-dot" data-level={level} aria-hidden="true" />
-      <span class="vb-band-count">{formatCount(count)}</span> <span class="vb-band-name">{levelName(config, levelOf(config, level).id)}</span>
+      <span class="vb-band-count">{formatCount(count)}</span>{' '}
+      <span class="vb-band-name">{levelName(config, levelOf(config, level).id)}</span>
     </button>
   );
 }
