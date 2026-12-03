@@ -103,7 +103,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   );
 }
 
-/** A book on the shelf: its cover, how far through it the reader is and its author; a tap opens it where it was left. */
+/** A book on the shelf: its cover, how far through it the reader is (as the mockup: a percentage, no bar) and its author; a tap opens it where it was left. */
 function ShelfTile({ book }: { book: ShelfBook }) {
   const current = reader.book.value;
   const isCurrent = current !== null && (bookKey(current) ?? '') === book.id;
@@ -134,9 +134,6 @@ function ShelfTile({ book }: { book: ShelfBook }) {
           {how}
           {book.author && ` · ${book.author}`}
         </small>
-        <span class="shelf-tile-bar" aria-hidden="true">
-          <b style={{ width: `${Math.min(100, percent)}%` }} />
-        </span>
       </button>
     </li>
   );

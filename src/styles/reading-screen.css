@@ -111,20 +111,6 @@
   line-height: 1.3;
 }
 
-.shelf-tile-bar {
-  display: block;
-  height: 6px;
-  border-radius: var(--radius-pill);
-  background: var(--selected);
-}
-
-.shelf-tile-bar b {
-  display: block;
-  height: 100%;
-  border-radius: var(--radius-pill);
-  background: var(--text);
-}
-
 .shelf-open-epub {
   display: flex;
   align-items: center;
