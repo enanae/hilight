@@ -9,6 +9,7 @@
  *    download;
  * 3. none: the caller offers a link to a translation site instead.
  */
+import { signal } from '@preact/signals';
 import { removeStored, storedData, type DownloadProgress, type StoredData } from './files';
 export { TranslationDownloadError } from './files';
 import { modelBase } from './model-base';
@@ -94,10 +95,21 @@ const translated = new Map<string, string>();
 /** The most sentences kept; the one used longest ago goes first. */
 const TRANSLATED_MAX = 200;
 
+/** Changes whenever a sentence is translated: read it to re-render with knownTranslation. */
+export const translationsVersion = signal(0);
+
 function keep(key: string, result: string): void {
+  const fresh = translated.get(key) !== result;
   translated.delete(key);
   translated.set(key, result);
   if (translated.size > TRANSLATED_MAX) translated.delete(translated.keys().next().value!);
+  if (fresh) translationsVersion.value++;
+}
+
+/** The translation of a text already made on this page, or null; reads translationsVersion. */
+export function knownTranslation(text: string, from: string, to: string): string | null {
+  void translationsVersion.value;
+  return translated.get(`${code(from)}>${code(to)}\n${text}`) ?? null;
 }
 
 /** How many translated sentences are kept, for tests. */

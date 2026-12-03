@@ -77,6 +77,8 @@ export async function nameKeepsTheModeOnAndMovesOn(ctx) {
   const tomas = await define(page, 'Tomás');
   // The name button is under "No definition found", else on the Forms tab.
   if (!(await page.buttonCenter('This is a name', { within: '.hl-popup' }))) await page.clickButton('Forms', { within: '.hl-popup' });
+  // In a low window the card keeps clear of Tomás's sentence and its body scrolls: the button is scrolled to first.
+  await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('button')].find((b) => b.textContent.includes('This is a name'))?.scrollIntoView({ block: 'nearest' }));
   await page.clickButton('This is a name', { within: '.hl-popup' });
   const next = await movedFrom(page, tomas.index, 'the button moved on from Tomás');
   assert.ok(next.index > tomas.index && next.open, `the mode moved to ${next.text} and stays on`);

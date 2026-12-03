@@ -116,11 +116,18 @@ export function lemmaOf(entry: DictionaryEntry | null, word: string): string | n
   return lemma && lemma !== word ? lemma : null;
 }
 
-/** The header's word class, with the dictionary form after it: "verb · rozar"; '' when neither is known. */
-export function wordClass(entry: DictionaryEntry | null, word: string): string {
+/**
+ * The header's word class, with the dictionary form after it: "verb · rozar"; '' when neither is known. With `shown`,
+ * the meaning Here shows: its class, and the dictionary form only when the meaning is that form's ("era, age" is the
+ * noun era, not a form of ser).
+ */
+export function wordClass(entry: DictionaryEntry | null, word: string, shown: Sense | null = null): string {
   const senses = wordSenses(entry);
-  const kind = senses.find((sense) => sense.partOfSpeech)?.partOfSpeech ?? '';
-  const lemma = lemmaOf(entry, word);
+  const kind = shown?.partOfSpeech || (senses.find((sense) => sense.partOfSpeech)?.partOfSpeech ?? '');
+  const found = lemmaOf(entry, word);
+  // A meaning of the word itself, not a line saying what it is a form of ("plural of casa", where the dictionary does not flag it).
+  const own = shown !== null && entry !== null && entry.definitions.some((d) => !d.formOf && d.text === shown.text) && !(found && ` ${shown.text.toLowerCase()} `.includes(` of ${found.toLowerCase()} `));
+  const lemma = own ? null : found;
   return [kind.toLowerCase(), lemma].filter(Boolean).join(' · ');
 }
 

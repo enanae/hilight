@@ -14,6 +14,8 @@ export function MeaningsView(props: { word: string; entry: DictionaryEntry | nul
   const { word, entry, senses, here, glossSource, note } = props;
   const lang = language.value;
   if (senses.length === 0) return <p class="panel-empty-line">No meanings to show for this word.</p>;
+  // The heading already names the word class; each meaning names its own only when they differ.
+  const mixed = new Set(senses.map((sense) => sense.partOfSpeech)).size > 1;
   return (
     <div class="meanings-view">
       {glossSource && <p class="panel-small-line">{glossSource}</p>}
@@ -23,7 +25,7 @@ export function MeaningsView(props: { word: string; entry: DictionaryEntry | nul
         {senses.map((sense, i) => (
           <li key={sense.text} class={i === here ? 'here' : undefined}>
             <button type="button" class="meanings-pick" aria-pressed={i === here} onClick={() => pickSense(lang, word, sense.text)}>
-              {sense.partOfSpeech && <em>{sense.partOfSpeech} </em>}
+              {mixed && sense.partOfSpeech && <em>{sense.partOfSpeech} </em>}
               {sense.text}
               {i === here && <span class="meanings-here">here</span>}
             </button>

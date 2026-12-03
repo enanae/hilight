@@ -37,6 +37,7 @@ vi.mock('../src/app/actions', async () => {
     retryDefinition: vi.fn(),
     wordPieces: (span: HTMLElement) => [span],
     pressedWordRect: () => null,
+    pressedSentenceRect: () => null,
     pressedWordSpan: () => null,
     pressedWordScroller: () => null,
   };

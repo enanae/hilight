@@ -27,7 +27,7 @@ import { offerAnalyser } from './analysers';
 import { offerFormTable } from './form-tables';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
-import { exampleAround } from './sentence';
+import { exampleAround, sentenceAround } from './sentence';
 import { say } from './announce';
 import { formatCount } from './format';
 import { forgetLastTitle, lastTitle, opening, rememberLastTitle } from './opening';
@@ -629,6 +629,24 @@ export function pressedWordSpan(): HTMLElement | null {
 /** Where the word of the open popup is on screen now, or null when it is not on the page any more. */
 export function pressedWordRect(): DOMRect | null {
   return pressed?.span.isConnected ? pressed.span.getBoundingClientRect() : null;
+}
+
+/** The sentence of the open popup's word, its spans found once per word: the card keeps clear of it. */
+let sentenceOf: { span: HTMLElement; spans: HTMLElement[] } | null = null;
+
+/** The box around the lines of the open popup's sentence on screen, or null without one. */
+export function pressedSentenceRect(): { left: number; top: number; right: number; bottom: number } | null {
+  if (!pressed?.span.isConnected) return null;
+  const span = pressed.span;
+  if (sentenceOf?.span !== span) sentenceOf = { span, spans: sentenceAround(span, language.value)?.spans ?? [span] };
+  let box: { left: number; top: number; right: number; bottom: number } | null = null;
+  for (const piece of sentenceOf.spans) {
+    if (!piece.isConnected) continue;
+    const r = piece.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) continue;
+    box = box ? { left: Math.min(box.left, r.left), top: Math.min(box.top, r.top), right: Math.max(box.right, r.right), bottom: Math.max(box.bottom, r.bottom) } : { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+  }
+  return box;
 }
 
 /** The element that scrolls the word of the open popup: the reader's scroller, outside the book's shadow root. */

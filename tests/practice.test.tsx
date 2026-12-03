@@ -45,6 +45,7 @@ vi.mock('../src/app/actions', async () => {
     markChapterKnown: vi.fn(async () => {}),
     retryDefinition: vi.fn(),
     pressedWordRect: () => null,
+    pressedSentenceRect: () => null,
     pressedWordSpan: () => null,
     pressedWordScroller: () => null,
   };

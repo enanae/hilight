@@ -120,6 +120,7 @@ vi.mock('../src/app/actions', async () => {
     changeLanguage: vi.fn(async () => {}),
     retryDefinition: vi.fn(),
     pressedWordRect: () => null,
+    pressedSentenceRect: () => null,
     pressedWordSpan: () => null,
     pressedWordScroller: () => null,
   };

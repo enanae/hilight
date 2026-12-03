@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { englishBase, senseFittingTranslation } from '../src/app/sense-fit';
+import { wordClass } from '../src/app/components/word-panel/senses';
+import type { DictionaryEntry } from '../src/types';
+
+describe('the meaning the translation fits (F1)', () => {
+  const era = ['era, age', 'to be (essentially or identified as)', 'to be (in the passive voice)'];
+
+  it('picks "to be" for era when the translation says "was", not the noun era', () => {
+    expect(senseFittingTranslation(era, 'Mrs Potter was the sister of Mrs Dursley, but they had not seen each other…', 'en')).toBe(1);
+  });
+
+  it('picks by the words outside brackets, the most shared winning', () => {
+    const suave = ['gentle, mild', 'soft, smooth (to the touch)', 'quiet, low (of a sound)'];
+    expect(senseFittingTranslation(suave, 'Suddenly he felt something soft brushing his forehead.', 'en')).toBe(1);
+  });
+
+  it('finds no fit when the translation shares no word', () => {
+    expect(senseFittingTranslation(['house, home', 'household, family'], 'Marta lived by the river.', 'en')).toBe(-1);
+  });
+
+  it('takes the usual English endings off', () => {
+    expect(['brushing', 'stopped', 'lived', 'flies', 'boxes', 'was', 'children'].map(englishBase)).toEqual(['brush', 'stop', 'liv', 'fly', 'box', 'be', 'child']);
+  });
+
+  it('compares other languages word for word', () => {
+    expect(senseFittingTranslation(['Haus', 'Familie'], 'Die Familie wohnte am Fluss.', 'de')).toBe(1);
+  });
+});
+
+describe("the header's class follows the meaning shown", () => {
+  const entry = {
+    word: 'era',
+    lemma: 'ser',
+    definitions: [
+      { text: 'era, age', partOfSpeech: 'noun' },
+      { text: 'first/third-person singular imperfect indicative of ser', partOfSpeech: 'verb', formOf: true, lemma: 'ser' },
+    ],
+    lemmaDefinitions: [{ text: 'to be (essentially or identified as)', partOfSpeech: 'verb' }],
+  } as unknown as DictionaryEntry;
+
+  it('says "verb · ser" for a meaning of ser, and only "noun" for the noun era', () => {
+    expect(wordClass(entry, 'era', { text: 'to be (essentially or identified as)', partOfSpeech: 'Verb' })).toBe('verb · ser');
+    expect(wordClass(entry, 'era', { text: 'era, age', partOfSpeech: 'Noun' })).toBe('noun');
+  });
+});
