@@ -58,7 +58,23 @@ export interface ShelfBook {
   progress?: number;
   /** When the book was last opened, in milliseconds since 1970. */
   openedAt: number;
+  /**
+   * When the book was first put on the shelf, in milliseconds since 1970; absent for books kept before this was
+   * saved, whose start is not known (the end of the book then shows only how much is known now, story Q14).
+   */
+  firstOpenedAt?: number;
+  /** The book at its first opening, once its words were read: the share of its running words known (0..1) and how many of its different words had a level. */
+  start?: BookStart;
 }
+
+/** How much of a book the reader knew when they first opened it (see ShelfBook.start). */
+export interface BookStart {
+  known: number;
+  marked: number;
+}
+
+/** What a shelf entry keeps when the book is opened again (saveBook rewrites the rest). */
+const KEPT_ON_REOPENING = ['firstOpenedAt', 'start'] as const;
 
 /**
  * How far through a shelf book the reader is, 0..1: the share of its text, as the footline says it, or for a book
@@ -368,8 +384,10 @@ export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob 
 async function putBook(entry: ShelfBook, bytes: ArrayBuffer): Promise<void> {
   const tx = (await library()).transaction('books', 'readwrite');
   const shelf = await tx.store.get(SHELF);
-  const rest = (Array.isArray(shelf) ? shelf : []).filter((b) => b.id !== entry.id);
-  const kept = [entry, ...rest].slice(0, SHELF_MAX);
+  const all: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
+  const before = all.find((b) => b.id === entry.id);
+  const rest = all.filter((b) => b.id !== entry.id);
+  const kept = [withHistory(entry, before), ...rest].slice(0, SHELF_MAX);
   if (!(await tx.store.getKey(bookData(entry.id)))) void tx.store.put(bytes, bookData(entry.id));
   for (const dropped of rest.slice(SHELF_MAX - 1)) void tx.store.delete(bookData(dropped.id));
   void tx.store.put(kept, SHELF);
@@ -378,6 +396,29 @@ async function putBook(entry: ShelfBook, bytes: ArrayBuffer): Promise<void> {
   void tx.store.delete(LEGACY_BOOK);
   void tx.store.delete(LEGACY_DATA);
   await tx.done;
+}
+
+/** The entry, with what the shelf knew of the book before: its first opening, or now when it is new. */
+function withHistory(entry: ShelfBook, before: ShelfBook | undefined): ShelfBook {
+  if (!before) return { ...entry, firstOpenedAt: entry.openedAt };
+  const history: Partial<ShelfBook> = {};
+  for (const key of KEPT_ON_REOPENING) if (before[key] !== undefined) Object.assign(history, { [key]: before[key] });
+  return { ...entry, ...history };
+}
+
+/**
+ * Remember how much of a shelf book the reader knew at its first opening. Only for a book whose first opening the
+ * shelf saw (firstOpenedAt), and only once. Returns whether it was kept.
+ */
+export async function saveBookStart(id: string, start: BookStart): Promise<boolean> {
+  const tx = (await library()).transaction('books', 'readwrite');
+  const shelf = await tx.store.get(SHELF);
+  const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
+  const book = books.find((b) => b.id === id);
+  const kept = book !== undefined && book.firstOpenedAt !== undefined && book.start === undefined;
+  if (kept) void tx.store.put(books.map((b) => (b.id === id ? { ...b, start } : b)), SHELF);
+  await tx.done;
+  return kept;
 }
 
 function isQuotaError(error: unknown): boolean {

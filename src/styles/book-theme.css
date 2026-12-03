@@ -261,9 +261,10 @@
   text-align: center !important;
 }
 
-/* "Previous chapter" and "Next chapter", both above the text and both below
-   it, in a row as wide as the column (34em of the book's size, with its side
-   padding): small and muted, so the chapter's own heading leads. */
+/* "Previous chapter" and "Next chapter" above the text, in a row as wide as
+   the column (34em of the book's size, with its side padding): small and
+   muted, so the chapter's own heading leads. Below the text, "Go on to …"
+   alone, a full-width button under the chapter's end (story Q13). */
 .hl-banner-row {
   display: flex;
   justify-content: space-between;
@@ -282,9 +283,22 @@
   cursor: pointer;
 }
 /* "Next" keeps its side when there is no "Previous". */
-.hl-start-next,
-.hl-end-banner {
+.hl-start-next {
   margin-inline-start: auto;
+}
+.hl-banner-row-end {
+  padding-block: 0 var(--space-8);
+}
+.hl-banner.hl-end-banner {
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: 400 var(--text-lg) / 1.2 var(--font-ui);
+  -webkit-tap-highlight-color: transparent;
 }
 /* A button that does not apply, or is not known yet, keeps its room: the text stays where it is when the other appears. */
 .hl-banner[hidden] {
@@ -297,6 +311,9 @@
 @media (hover: hover) {
   .hl-banner:hover {
     color: var(--text);
+  }
+  .hl-banner.hl-end-banner:hover {
+    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
   }
 }
 /* Pressed, and while the section it leads to loads (reader.ts sets aria-busy). */
@@ -355,181 +372,219 @@
 :host([data-writing='vertical-rl']) .hl-banner {
   margin-inline-start: 0;
 }
+:host([data-writing='vertical-rl']) .hl-banner.hl-end-banner {
+  width: auto;
+}
 
-/* "Mark unknown words in this chapter as known" (mark-rest.ts), centred
-   between the chapter's last line and Previous / Next. A press asks in its
-   place, with Mark known and Cancel. */
-.hl-mark-rest {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3) var(--space-4);
+/* === The end of a chapter (src/app/chapter-end.tsx, story Q13; round 6, 2A) ===
+   Part of the page, under the chapter's last line: an ornament and "End of chapter II", then a card to mark the
+   rest and one to warm up for the next chapter, as wide as the column; "Go on to …" follows in the bottom row. */
+.hl-chapter-end-row:empty {
+  display: none;
+}
+.hl-chapter-end {
   box-sizing: border-box;
   width: 100%;
   max-width: calc(34 * var(--book-size) + 2 * var(--book-pad));
-  min-height: 44px;
-  margin: var(--space-6) auto 0;
+  /* The text's own 2rem below its last line is the space above the ornament. */
+  margin: 0 auto;
   padding: 0 var(--book-pad);
-  font: 400 var(--text-sm) / 1.4 var(--font-ui);
+  font: 400 var(--text-lg) / 1.45 var(--font-ui);
+  color: var(--text);
+}
+:host([data-writing='vertical-rl']) .hl-chapter-end {
+  writing-mode: horizontal-tb;
+  width: min(34 * var(--book-size), 80vw);
+  margin: auto var(--space-6) auto 0;
+}
+.hl-chapter-end p {
+  margin: 0;
+}
+.hl-end-ornament {
+  margin: var(--space-4) 0 var(--space-2) !important;
+  font: 400 var(--text-2xl) / 1.2 var(--font-book);
   color: var(--text-muted);
   text-align: center;
 }
-.hl-mark-rest[hidden] {
-  display: none;
+.hl-end-title {
+  margin: 0 0 var(--space-6) !important;
+  font: 600 var(--text-base) / 1.3 var(--font-ui);
+  color: var(--text-muted);
+  text-align: center;
 }
-/* The question on a line of its own, its two answers side by side under it. */
-.hl-mark-rest-question {
-  flex-basis: 100%;
-}
-.hl-mark-rest button {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-5);
+.hl-end-card {
+  margin-bottom: var(--space-5);
+  padding: var(--space-5);
   border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--text);
-  font: 600 var(--text-sm) / 1.4 var(--font-ui);
-  cursor: pointer;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
 }
-.hl-mark-rest .hl-mark-rest-yes {
+.hl-end-card > p:first-child {
+  margin-bottom: var(--space-4);
+}
+.hl-mark-rest-question {
+  font-weight: 600;
+}
+/* Full-width buttons, 48 px, as the panel's. */
+.hl-end-button {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: 400 var(--text-lg) / 1.2 var(--font-ui);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hl-end-button.hl-end-primary {
   border-color: var(--primary-fill);
   background: var(--primary-fill);
   color: var(--on-primary);
+  font-weight: 600;
 }
-.hl-mark-rest button:disabled {
+.hl-end-button:disabled {
   opacity: 0.6;
   cursor: default;
 }
-:host([data-writing='vertical-rl']) .hl-mark-rest {
-  writing-mode: horizontal-tb;
-  flex-direction: column;
-  width: auto;
-  max-width: none;
-  margin: auto var(--space-6) auto 0;
+@media (hover: hover) {
+  .hl-end-button:not(.hl-end-primary):not(:disabled):hover {
+    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+  }
+  .hl-end-button.hl-end-primary:not(:disabled):hover {
+    border-color: var(--primary-fill-hover);
+    background: var(--primary-fill-hover);
+  }
 }
-
-/* === The warm-up for the next chapter (src/app/chapter-offer.tsx, story P5) ===
-   Part of the page, under the chapter's last line, as practice-r3 draws it: where the reader is, a title, what
-   they know of the next chapter, how many words, and two full-width buttons of the same height. */
-.hl-warmup-row:empty {
-  display: none;
+/* "Mark Known" and "Keep them" side by side, where "Mark them Known" was. */
+.hl-end-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-buttons);
 }
-.hl-warmup {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-  max-width: calc(34 * var(--book-size) + 2 * var(--book-pad));
-  margin: var(--space-7, 24px) auto 0;
-  padding: var(--space-5) var(--book-pad);
-  border-top: 1px solid var(--border);
-  font: 400 var(--text-sm, 14px) / 1.5 var(--font-ui);
+.hl-end-legend {
+  font-size: var(--text-base);
   color: var(--text-muted);
 }
-:host([data-writing='vertical-rl']) .hl-warmup {
-  writing-mode: horizontal-tb;
-}
-.hl-warmup p {
-  margin: 0;
-}
-.hl-warmup-title {
-  font: 600 var(--text-xl) / 1.3 var(--font-book);
-  color: var(--text);
-}
-.hl-warmup .practice-ready {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.hl-warmup .practice-ready-line {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  font-variant-numeric: tabular-nums;
-}
-.hl-warmup .practice-ready-line b {
-  color: var(--text);
-  font-weight: 600;
-}
-.hl-warmup .practice-ready-bar {
+/* What the next chapter holds: known, learning and unknown, in the colours of the footline's bar. */
+.hl-end-bar {
   display: flex;
   height: 8px;
-  border-radius: var(--radius-pill);
+  margin: var(--space-3) 0 var(--space-2);
   overflow: hidden;
+  border-radius: var(--radius-pill);
   background: var(--selected);
 }
-.hl-warmup .practice-ready-bar i,
-.hl-warmup .practice-ready-key i {
+.hl-end-bar i {
   display: block;
-  background-color: var(--level-text);
-  background-image: var(--mark-tint-image, none);
-}
-.hl-warmup .practice-ready-bar i {
+  flex: 0 0 0;
   height: 100%;
+  background: var(--level-band, var(--level-text));
 }
-.hl-warmup .practice-ready-bar i[data-level='2'],
-.hl-warmup .practice-ready-key i[data-level='2'] {
-  background-color: var(--known);
-  background-image: none;
-}
-.hl-warmup .practice-ready-bar i[data-level='0'] {
-  background: none;
-}
-.hl-warmup .practice-ready-key i[data-level='0'] {
-  background: var(--selected);
-}
-.hl-warmup .practice-ready-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  font-size: var(--text-sm);
-}
-.hl-warmup .practice-ready-key span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.hl-warmup .practice-ready-key i {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-.hl-warmup-label {
-  margin-top: var(--space-2) !important;
-  font-size: var(--text-lg);
-  font-weight: 600;
-  color: var(--text);
-}
-.hl-warmup-go .btn-arrow {
-  width: 1.05em;
-  height: 1.05em;
+.hl-warmup-sizes {
+  margin: var(--space-4) 0;
 }
 .hl-warmup-sizes > button {
   font-size: var(--text-lg);
 }
-.hl-warmup-actions {
+
+/* === The end of the book (story Q14; round 6, 2D) === */
+/* How much of the book was known at its first opening and now: two points joined by a line, in the Known colour. */
+.hl-dumbbell {
+  position: relative;
+  height: 44px;
+  margin: var(--space-6) 0 var(--space-3);
+}
+.hl-dumbbell-line {
+  position: absolute;
+  top: 14px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--known);
+}
+.hl-dumbbell-point {
+  position: absolute;
+  top: 8px;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: 2px solid var(--known);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.hl-dumbbell-now {
+  background: var(--known);
+}
+.hl-dumbbell-label {
+  position: absolute;
+  top: -14px;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.hl-dumbbell-label-start {
+  top: 22px;
+}
+.hl-end-heading {
+  margin: var(--space-6) 0 var(--space-4) !important;
+  font-weight: 600;
+}
+/* What next: up to two unfinished books and More books, as covers in a row of three. */
+.hl-end-covers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--gap-buttons);
+  padding-bottom: var(--space-8);
+}
+.hl-end-cover {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-.hl-warmup-actions button {
-  min-height: 44px;
-  border: 1px solid var(--border-control, var(--border));
-  border-radius: var(--radius, 8px);
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   background: var(--control);
   color: var(--text);
-  font: 400 var(--text-lg) / 1.3 var(--font-ui);
+  font: 400 var(--text-base) / 1.3 var(--font-ui);
+  text-align: start;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.hl-warmup-actions .hl-warmup-go {
+/* The cover's colour comes from its title, as on the shelf (BookCover.tsx). */
+.hl-end-cover-face {
+  --cover-ink: hsl(var(--cover-hue, 30) 35% 48%);
+  display: block;
+  box-sizing: border-box;
+  height: 64px;
+  padding: var(--space-3);
+  overflow: hidden;
+  background: color-mix(in oklab, var(--cover-ink) 22%, var(--surface));
+  color: color-mix(in oklab, var(--cover-ink) 45%, var(--text));
+  font: 600 var(--text-base) / 1.2 var(--font-book);
+  overflow-wrap: anywhere;
+}
+.hl-end-cover-face.hl-end-cover-more {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  border-color: var(--primary-fill);
-  background: var(--primary-fill);
-  color: var(--on-primary);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.hl-end-cover small {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+@media (hover: hover) {
+  .hl-end-cover:hover {
+    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+  }
 }

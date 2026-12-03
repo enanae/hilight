@@ -20,10 +20,7 @@ async function openChapterThree(ctx, size = {}) {
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
-  await page.openPlace('Contents');
-  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
-  await page.clickButton('La montaña', { within: '#toc-panel' });
-  await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'chapter three shown' });
+  await page.goToChapter('La montaña', { message: 'chapter three' });
   return page;
 }
 

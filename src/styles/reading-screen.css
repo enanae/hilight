@@ -85,9 +85,9 @@
   height: 120px;
   aspect-ratio: auto;
   justify-content: flex-end;
-  padding: 8px;
-  border-radius: 6px;
-  font-size: 13px;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
 }
 
 .book-cover-shelf .book-cover-title {
@@ -107,21 +107,21 @@
 
 .shelf-tile-text {
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--text-sm);
   line-height: 1.3;
 }
 
 .shelf-tile-bar {
   display: block;
-  height: 3px;
-  border-radius: 2px;
+  height: 6px;
+  border-radius: var(--radius-pill);
   background: var(--selected);
 }
 
 .shelf-tile-bar b {
   display: block;
   height: 100%;
-  border-radius: 2px;
+  border-radius: var(--radius-pill);
   background: var(--text);
 }
 
@@ -133,9 +133,9 @@
   /* The words keep clear of the dashed edge, as the covers' titles do of theirs. */
   padding: 0 var(--space-3);
   border: 1px dashed var(--border-control);
-  border-radius: 6px;
+  border-radius: var(--radius);
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
   text-align: center;
 }
 
@@ -204,7 +204,7 @@
 }
 
 .footline:not(.desk-open) .footline-row[aria-expanded='false'] .footline-end {
-  font-size: 18px;
+  font-size: var(--text-xl);
 }
 
 /* The desk: seven places in rows of four, over the page just above the footline. */
@@ -215,11 +215,11 @@
   display: grid;
   /* Six places, two rows of three (DD7). */
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: var(--gap-buttons);
   /* In a short window (a phone on its side, a large zoom) it scrolls inside the room above the footline. */
   max-height: calc(100dvh - var(--hl-foot-h));
   overflow-y: auto;
-  padding: 16px 16px 8px;
+  padding: var(--space-6) var(--space-6) var(--space-4);
   background: var(--surface);
   border-top: 1px solid var(--border);
 }
@@ -231,13 +231,13 @@
   justify-content: center;
   gap: 6px;
   height: 76px;
-  padding: 0 2px;
+  padding: 0 var(--space-1);
   border: 1px solid var(--border-control);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--control);
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: var(--text-sm);
   line-height: 1.2;
   overflow-wrap: anywhere;
   cursor: pointer;
@@ -334,7 +334,7 @@
 /* A sheet's or panel's title, a book page's heading (the book look): Text, Contents. */
 .sheet-title {
   margin: 0;
-  font: 600 1.1875rem/1.25 var(--font-book);
+  font: 600 var(--text-xl)/1.25 var(--font-book);
   color: var(--text);
 }
 
@@ -357,7 +357,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--gap-buttons);
   margin: 0;
   padding-top: var(--space-5);
   border-top: 1px solid var(--border);

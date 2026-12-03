@@ -399,6 +399,28 @@ export class Page {
     await this.clickButton(name, { within: '#desk' });
   }
 
+  /**
+   * Go to a Contents entry by its name, from the desk, and leave the page clear: on a computer Contents stays open
+   * beside the page after a jump (story W4), so it is closed here; on a phone it closes by itself.
+   */
+  async goToChapter(name, { message = name } = {}) {
+    if (!(await this.evaluate(() => document.querySelector('#toc-panel.open') !== null))) await this.openPlace('Contents');
+    await this.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
+    await this.clickButton(name, { within: '#toc-panel' });
+    await this.waitFor(
+      (n) =>
+        !window.__e2e.busy() &&
+        (!document.querySelector('#toc-panel.open') ||
+          [...document.querySelectorAll('#toc-panel .toc-link[aria-current="true"] .toc-name, #toc-panel .toc-entry.now .toc-name')].some((e) => e.textContent.trim() === n)),
+      { message: `${message} shown` },
+      name,
+    );
+    if (await this.evaluate(() => document.querySelector('#toc-panel.open') !== null)) {
+      await this.clickButton('Close', { within: '#footline' });
+      await this.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'Contents closed' });
+    }
+  }
+
   /** Open the shelf from the book's name and go to the start page with its "More books" tile, keeping the book (DD7). */
   async moreBooks() {
     if (!(await this.evaluate(() => document.querySelector('#shelf:not([hidden])') !== null))) {

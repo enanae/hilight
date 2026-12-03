@@ -16,6 +16,7 @@ import {
   putLemmas,
   saveBook,
   saveBookPosition,
+  saveBookStart,
 } from '../src/vocab/db';
 import { createVocabulary } from '../src/vocab/vocabulary';
 import type { DictionaryEntry } from '../src/types';
@@ -261,6 +262,30 @@ describe('the shelf of books', () => {
     await clearBook();
     expect(await loadBook()).toBeNull();
     expect(await shelfBooks()).toMatchObject([{ id: 'a', sectionIndex: 3, scrollFraction: 0.5 }]);
+  });
+
+  it('keeps what was known of a book at its first opening, once, through later openings (story Q14)', async () => {
+    await saveBook({ ...entry('a'), file: new Blob(['a']) });
+    const [first] = await shelfBooks();
+    expect(first!.firstOpenedAt).toBe(first!.openedAt);
+    expect(await saveBookStart('a', { known: 0.62, marked: 40 })).toBe(true);
+    // Only once: the start is the first opening's.
+    expect(await saveBookStart('a', { known: 0.9, marked: 99 })).toBe(false);
+    await saveBook({ ...entry('a'), file: new Blob(['a']) });
+    expect((await shelfBooks())[0]).toMatchObject({ firstOpenedAt: first!.firstOpenedAt, start: { known: 0.62, marked: 40 } });
+  });
+
+  it('keeps no start for a book whose first opening the shelf did not see', async () => {
+    await saveBook({ ...entry('a'), file: new Blob(['a']) });
+    // As a book kept before the first opening was saved.
+    const db = await openDB('hilight-library');
+    const shelf = (await db.get('books', 'shelf')) as { firstOpenedAt?: number }[];
+    delete shelf[0]!.firstOpenedAt;
+    await db.put('books', shelf, 'shelf');
+    db.close();
+    expect(await saveBookStart('a', { known: 0.5, marked: 1 })).toBe(false);
+    await saveBook({ ...entry('a'), file: new Blob(['a']) });
+    expect((await shelfBooks())[0]!.firstOpenedAt).toBeUndefined();
   });
 
   it('lists the books most recently opened first, each with its own place', async () => {

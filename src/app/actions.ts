@@ -1,6 +1,6 @@
 /** The operations behind the buttons and shortcuts. */
 import { nextLevelOnPath, shownLevels } from './level-order';
-import { createChapterOffer } from './chapter-offer';
+import { createChapterEnd } from './chapter-end';
 import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
@@ -79,10 +79,8 @@ export const chunkSource = createChunkSource(phraseStore, forms);
 
 export const reader = createReader({
   vocabulary,
-  // The button at a chapter's end asks first, then marks as K and the vocabulary's menu do.
-  onMarkRest: () => markChapterKnown(),
-  // The warm-up for the next chapter, offered under the last line of a chapter (story P5).
-  chapterEnd: (doc) => createChapterOffer(doc),
+  // Under a chapter's last line: its title, mark the rest, the warm-up for the next one; or the end of the book.
+  chapterEnd: (doc) => createChapterEnd(doc),
   // A long press on a word of a saved phrase on the page offers the phrase first (its sheet has the word on its own).
   // A right-click changes the level instead when the reader swapped the mouse's gestures (Settings → Taps).
   onDefine: (span, byRightClick) => {
@@ -871,10 +869,13 @@ export const MARKING_KNOWN_NOTICE = 'Marking words as known…';
 /** The Mark known in progress; a second press meanwhile does nothing. */
 let markingKnown: Promise<void> | null = null;
 
-/** Only unknown words become known; words at the reader's own levels stay, so "tap what I do not know, then mark the rest" works. */
-export function markChapterKnown(): Promise<void> {
+/**
+ * Only unknown words become known; words at the reader's own levels stay, so "tap what I do not know, then mark the rest"
+ * works. The part on screen; with atEnd, the last part of the section (from the chapter's end, under its last line).
+ */
+export function markChapterKnown(atEnd = false): Promise<void> {
   if (markingKnown) return markingKnown;
-  const run = markKnownNow();
+  const run = markKnownNow(atEnd);
   markingKnown = run;
   const done = () => {
     if (markingKnown === run) markingKnown = null;
@@ -883,13 +884,13 @@ export function markChapterKnown(): Promise<void> {
   return run;
 }
 
-async function markKnownNow(): Promise<void> {
+async function markKnownNow(atEnd: boolean): Promise<void> {
   const lang = language.value;
   // A long chapter takes a while (its words may still be being marked): a message says so, unless the work is over first.
   const working = setTimeout(() => showNotice(MARKING_KNOWN_NOTICE), WORKING_NOTICE_MS);
   let result: Awaited<ReturnType<typeof reader.markSectionKnown>>;
   try {
-    result = await reader.markSectionKnown();
+    result = await reader.markSectionKnown(atEnd);
   } finally {
     clearTimeout(working);
     for (const toast of toasts.value) if (toast.message === MARKING_KNOWN_NOTICE) dismissToast(toast);

@@ -564,9 +564,20 @@
 .vb-peek {
   padding: 0 var(--space-6) var(--space-6);
 }
-/* Five lines high whatever the sentence, so that the arrows below never move (design rule 2). */
+/* As high as the word's longest sentence, up to five lines, so that the arrows below never move while stepping through
+   its sentences (design rule 2): the longest lies unseen in the same cell (WordPeek). */
+.vb-peek-sentences {
+  display: grid;
+}
+.vb-peek-sentences > .vb-peek-sentence {
+  grid-area: 1 / 1;
+}
+.vb-peek-sizer {
+  visibility: hidden;
+}
 .vb-peek-sentence {
-  height: calc(5 * 1.5em);
+  min-height: 1.5em;
+  max-height: calc(5 * 1.5em);
   margin: 0;
   overflow: hidden;
   display: -webkit-box;
@@ -577,10 +588,10 @@
   font-size: calc(var(--text-lg) * var(--book-lang-scale, 1));
   line-height: 1.5;
 }
-/* In a panel dragged wide a sentence takes fewer lines: three lines high there, still one height whatever the sentence. */
+/* In a panel dragged wide a sentence takes fewer lines: at most three there. */
 @container (min-width: 30rem) {
   .vb-peek-sentence {
-    height: calc(3 * 1.5em);
+    max-height: calc(3 * 1.5em);
     -webkit-line-clamp: 3;
     line-clamp: 3;
   }
@@ -794,6 +805,13 @@
   font: inherit;
   font-size: var(--text-lg);
   cursor: pointer;
+}
+/* Focused by the keys when an entry opens (W2): a rounded ring with room around the words, not a box at the column's edge. */
+.vb-back:focus-visible {
+  outline-offset: 0;
+  border-radius: var(--radius-sm);
+  padding-inline: var(--space-2);
+  margin-inline-start: calc(-2 * var(--space-2));
 }
 .vb-entry {
   padding: var(--space-6) var(--space-6) var(--space-8);

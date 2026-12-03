@@ -159,10 +159,7 @@ export async function desktopAFormWithTwoDictionaryFormsFollowsTheReadersChoice(
   });
 
   // The popup on desktop names the word the status belongs to, too.
-  await page.openPlace('Contents');
-  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
-  await page.clickButton('La montaña', { within: '#toc-panel' });
-  await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'La montaña shown' });
+  await page.goToChapter('La montaña', { message: 'La montaña' });
   await lookUp(page, 'mostraban');
   await lookUp(page, 'mostraba', { close: false });
   await page.key('2');
