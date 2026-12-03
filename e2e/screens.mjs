@@ -166,6 +166,8 @@ const CATALOG = [
   ['start-practice', 'start-practice', BOTH, 'Practice opened from the start screen, no book open.'],
   ['popup-keys', 'popup-keys', BOTH, 'The word-by-word mode at the last word of chapter 1 after N: the line saying the chapter ends, and on desktop the key hint.'],
   ['panel-here', 'panel-here', BOTH, 'The word panel on Here: the meaning, the few words of the sentence, Translate the sentence, the tabs, the levels and ‹ Close ›.'],
+  ['panel-recall', 'panel-recall', BOTH, 'Story R7: a Learning word met again opens on Recall: a few words from where it was met before, and Show definition.'],
+  ['panel-recall-shown', 'panel-recall-shown', BOTH, 'The same after Show definition: the first tab shows Here.'],
   ['panel-meanings', 'panel-meanings', BOTH, 'The word panel on Meanings: the meaning Here shows marked "here".'],
   ['panel-forms', 'panel-forms', BOTH, 'The word panel on Forms: what form this is, and the forms wearing their marks.'],
   ['panel-note', 'panel-note', BOTH, 'The word panel on Note: the empty field.'],
@@ -543,7 +545,7 @@ const SCENES = [
   {
     // The word panel (stories R5 to R8, Q11): each tab, and the header's message after a level change.
     name: 'word-panel',
-    keys: ['panel-here', 'panel-meanings', 'panel-forms', 'panel-note', 'panel-marked'],
+    keys: ['panel-here', 'panel-meanings', 'panel-forms', 'panel-note', 'panel-marked', 'panel-recall', 'panel-recall-shown'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       const word = await firstPresent(page, ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche']);
@@ -567,6 +569,19 @@ const SCENES = [
       await settle(page);
       await ctx.capture('panel-marked', { note: `"${word}" marked Learning` });
       await closePopup(page);
+      // Story R7: the word, now Learning, met again in another sentence opens on Recall; Show uncovers it.
+      if (await page.evaluate((w) => window.__e2e.words(w).length > 1, word)) {
+        await openPopup(page, word, { nth: 1 });
+        await settle(page);
+        await ctx.capture('panel-recall', { note: `"${word}", Learning, met again` });
+        await page.clickButton('Show definition', { within: '.hl-popup' });
+        await settle(page);
+        await ctx.capture('panel-recall-shown', { note: `"${word}" after Show definition` });
+        await closePopup(page);
+      } else {
+        ctx.skip('panel-recall', `"${word}" is in the chapter once`);
+        ctx.skip('panel-recall-shown', `"${word}" is in the chapter once`);
+      }
     },
   },
   {

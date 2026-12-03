@@ -181,6 +181,47 @@ export async function sixLevelsFitAtPhoneAndDesktop(ctx) {
   }
 }
 
+/**
+ * Press in place (Ane, 3 Dec: "pressing definition tab extends the card and moves the tab bar from under my
+ * pointer"): switching tabs leaves the tabs, the levels and ‹ Close › exactly where they were, on a phone and on a
+ * computer, for a long entry and a short one.
+ */
+export async function tabsLevelsAndMovesStayPutFromTabToTab(ctx) {
+  const saved = ctx.fixtures.definitions.tiempo;
+  ctx.fixtures.definitions.tiempo = LONG_ENTRY;
+  const where = (page) =>
+    page.evaluate(() => {
+      const popup = window.__e2e.popup();
+      const box = (sel) => {
+        const r = popup.querySelector(sel)?.getBoundingClientRect();
+        return r ? [Math.round(r.left * 2) / 2, Math.round(r.top * 2) / 2, Math.round(r.width * 2) / 2, Math.round(r.height * 2) / 2] : null;
+      };
+      return { tabs: box('.word-panel-tabs'), levels: box('.level-band'), moves: box('.panel-nav') };
+    });
+  try {
+    for (const [label, size] of [['phone', PHONE], ['desktop', DESKTOP]]) {
+      const page = await openBook(ctx, size);
+      for (const word of ['tiempo', 'casa']) {
+        await define(page, word);
+        const start = await where(page);
+        assert.ok(start.tabs && start.levels && start.moves, `${label}, ${word}: the band is there`);
+        for (const tab of ['Definitions', 'Forms', 'Note', 'Here', 'Forms', 'Definitions']) {
+          await page.clickButton(tab, { within: '.hl-popup .word-panel-tabs' });
+          await new Promise((resolve) => setTimeout(resolve, 350));
+          assert.deepEqual(await where(page), start, `${label}, ${word}: after ${tab}, the tabs, levels and moves are where they were`);
+        }
+        await page.clickButton('Here', { within: '.hl-popup .word-panel-tabs' });
+        await page.clickButton('Close', { within: '.hl-popup' });
+        await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+      }
+      await page.close();
+    }
+  } finally {
+    if (saved === undefined) delete ctx.fixtures.definitions.tiempo;
+    else ctx.fixtures.definitions.tiempo = saved;
+  }
+}
+
 /** A long definition: Here never scrolls; on Meanings the list scrolls, and the levels and ‹ › stay on screen at the default height. */
 export async function longDefinitionKeepsControlsInView(ctx) {
   const saved = ctx.fixtures.definitions.tiempo;

@@ -756,7 +756,8 @@ function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPo
   const previous = lastEncounter(lang, word);
   // Opening the same word in the same sentence again says nothing new.
   if (previous && previous.sentence !== sentence) popup.lastSeen = previous;
-  if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now() });
+  const chapter = reader.partLabel.value;
+  if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), ...(chapter && { chapter }) });
 }
 
 /** How much of the block's text around a word WordContext keeps. */

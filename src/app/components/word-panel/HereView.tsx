@@ -40,15 +40,17 @@ export function HereView(props: {
   nameLink: ComponentChildren;
   /** "Another form of your phrase …?", when the word is in a near match of a saved phrase. */
   like: ComponentChildren;
+  /** For a word with no entry: its part of the sentence's machine translation (F1), when this device made one. */
+  machine?: string | null;
   onResize(): void;
 }) {
-  const { word, result, sense, index, window: shown, waiting, nameLink, like, onResize } = props;
+  const { word, result, sense, index, window: shown, waiting, nameLink, like, machine, onResize } = props;
   const [translating, setTranslating] = useState(false);
   const lang = language.value;
   return (
     // Shown whole at the sheet's default height: the sheet grows to it rather than scroll (DefinitionPopup's SHEET_WHOLE_ATTRIBUTE).
     <div class="here-view" data-sheet-whole="">
-      <Meaning word={word} result={result} sense={sense} waiting={waiting} nameLink={nameLink} />
+      <Meaning word={word} result={result} sense={sense} waiting={waiting} nameLink={nameLink} machine={machine ?? null} />
       {sense && index > 0 && <p class="here-where">Definition {index + 1} in the dictionary, picked for this sentence</p>}
       {like}
       {shown && (
@@ -74,7 +76,7 @@ export function HereView(props: {
 }
 
 /** The meaning, or what stands in its place while there is none. Placeholder text, for the writer. */
-function Meaning({ word, result, sense, waiting, nameLink }: { word: string; result: LookupResult | null; sense: Sense | null; waiting: Waiting; nameLink: ComponentChildren }) {
+function Meaning({ word, result, sense, waiting, nameLink, machine }: { word: string; result: LookupResult | null; sense: Sense | null; waiting: Waiting; nameLink: ComponentChildren; machine: string | null }) {
   if (sense) {
     const { gloss, explanation } = meaningParts(sense.text);
     return (
@@ -121,7 +123,14 @@ function Meaning({ word, result, sense, waiting, nameLink }: { word: string; res
   }
   return (
     <div class="here-meaning here-failed">
-      <p class="here-note">No definition found for “{word}”</p>
+      {machine ? (
+        <div class="here-sense here-machine">
+          {machine}
+          <span class="here-explanation">Machine translation, from the sentence. No dictionary entry for “{word}”.</span>
+        </div>
+      ) : (
+        <p class="here-note">No definition found for “{word}”</p>
+      )}
       <div class="here-actions">
         <a class="here-action" href={wiktionaryPageUrl(word, language.value)} target="_blank" rel="noopener noreferrer">
           Look it up online

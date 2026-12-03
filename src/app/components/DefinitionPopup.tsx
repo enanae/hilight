@@ -30,11 +30,14 @@ import { partialAround } from '../../phrases/chunks';
 import { PanelControls } from './word-panel/PanelControls';
 import { HereView, type Waiting } from './word-panel/HereView';
 import { MeaningsView } from './word-panel/MeaningsView';
+import { RecallView } from './word-panel/RecallView';
 import { FormsView } from './word-panel/FormsView';
 import { NoteTab } from './word-panel/NoteTab';
 import { entryOf, hereIndex, partSenses, wordClass, wordSenses, type Sense } from './word-panel/senses';
-import { sentenceWindow } from './word-panel/sentence-window';
-import { wordTab } from '../panel-state';
+import { sentenceParts, sentenceWindow, type SentenceWindow } from './word-panel/sentence-window';
+import { sentenceWithout, wordFromTranslations } from '../word-by-translation';
+import { sentenceAround } from '../sentence';
+import { recall, wordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
 import { senseFittingTranslation } from '../sense-fit';
 import { knownTranslation, targetLanguage, translate, translationSupport } from '../../translate/translator';
@@ -443,6 +446,8 @@ export function DefinitionPopup() {
    */
   const pressedControl = useRef<{ box: DOMRect; cramped: boolean; from: DOMRect; word: DOMRect; at: number } | null>(null);
   const keptCard = useRef<{ anchor: DOMRect; box: DOMRect; cramped: boolean } | null>(null);
+  /** A word's card height once its entry has shown, kept from tab to tab while the same word is open. */
+  const heldHeight = useRef<{ anchor: DOMRect; height: number; fromWord: number } | null>(null);
   /** The side of the word's sentence the card took, kept while the same word is open. */
   const sideOf = useRef<{ anchor: DOMRect; side: CardSide | null } | null>(null);
 
@@ -518,7 +523,10 @@ export function DefinitionPopup() {
       // a card beside the word covered the rest of its sentence). Beside the word only where the controls do not fit.
       const cardLeast = popup ? Math.max(least, wholeHeight(inner, fixed)) : least;
       const sentence = popup && !surface.vertical ? pressedSentenceRect() : null;
-      const height = Math.max(needed, cardLeast);
+      // Once a word's entry has shown, its card keeps that height whichever tab is open (press in place, Ane 3 Dec):
+      // the tabs, the levels and ‹ Close › stay under the pointer, and a taller tab scrolls in the body.
+      const locked = popup && heldHeight.current?.anchor === surface.anchor ? heldHeight.current.height : null;
+      const height = locked ?? Math.max(needed, cardLeast);
       // The side is kept while the word stays open and the card still fits there whole; chosen again when it no longer does.
       const kept = sideOf.current?.anchor === surface.anchor ? sideOf.current.side : undefined;
       const fits = kept !== undefined && kept !== null && sentence !== null && placeCard(word, room, area, height, false, cardLeast, sentence, kept).maxHeight >= Math.min(height, CARD_SHARE * (area.bottom - area.top));
@@ -526,6 +534,10 @@ export function DefinitionPopup() {
       const placed = placeCard(word, room, area, height, surface.vertical, cardLeast, sentence, sentence ? sideOf.current!.side : undefined);
       // A word's card keeps its controls in view while they fit, however little of the body is left (a phone on its
       // side); only where they do not fit does the whole card scroll.
+      // Held where it was, too: its top as far from the word as it was when the height was held.
+      if (locked !== null && placed.maxHeight >= locked) {
+        return setPlacement({ left: placed.left, width: placed.width, top: word.top + heldHeight.current!.fromWord, maxHeight: locked, minHeight: locked, sheet, cramped: false });
+      }
       setPlacement({ ...placed, sheet, cramped: placed.maxHeight < (popup ? fixed : least) });
     }
   };
@@ -599,6 +611,24 @@ export function DefinitionPopup() {
   };
   useLayoutEffect(keepCard, [surface?.anchor]);
   useLayoutEffect(reveal, [surface?.anchor]);
+  // A card's height just before the reader switches tabs (or shows a covered definition) is held from then on, so
+  // that what was pressed stays under the pointer.
+  const lastCard = useRef<{ anchor: DOMRect; view: string; height: number; fromWord: number } | null>(null);
+  // Read while rendering, so that a switch of tab renders this component and runs the effect below.
+  const view = `${wordTab.value} ${recall.value?.shown ?? ''}`;
+  useLayoutEffect(() => {
+    const el = element.current;
+    if (!el || !surface || !placement || placement.sheet || !popup) return;
+    const last = lastCard.current;
+    const switched = last !== null && last.anchor === surface.anchor && last.view !== view;
+    const box = el.getBoundingClientRect();
+    const word = liveRect() ?? surface.anchor;
+    lastCard.current = switched ? { ...last, view } : { anchor: surface.anchor, view, height: box.height, fromWord: box.top - word.top };
+    if (switched && heldHeight.current?.anchor !== surface.anchor) {
+      heldHeight.current = { anchor: surface.anchor, height: last.height, fromWord: last.fromWord };
+      place();
+    }
+  });
   useLayoutEffect(settle, [popup ?? phrase]);
   // Measured again once drawn as a sheet: its padding is the sheet's, which the first measure, before placing, did not have.
   useLayoutEffect(() => {
@@ -1081,7 +1111,7 @@ export function DefinitionPopup() {
           }
           corner={fixing ? corner : handle}
           bodyRef={body}
-          controls={!fixing && <PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab="Here" />}
+          controls={!fixing && <PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab={recall.value?.word === popup.word && recall.value.anchor === popup.anchor ? 'Recall' : 'Here'} />}
         >
           {fixing ? (
             <FixView popup={popup} />
@@ -1103,6 +1133,19 @@ function headClass(popup: DefinitionPopupState, result: LookupResult | null): st
   const { senses, here } = panelSenses(popup, result, span ? (sentenceWindow(span, language.value)?.sentence ?? null) : null);
   const shown = wordClass(entryOf(result), popup.lookup ?? popup.word, senses[here] ?? null);
   return popup.printed === undefined ? shown : shown.split(' · ')[0]!;
+}
+
+/**
+ * Another sentence on the page with the same word, for Recall when the word was not met before elsewhere: the
+ * nearest one before it, else the nearest after; null when the word is only in its own sentence.
+ */
+function otherSentenceOnPage(span: HTMLElement, lang: string): SentenceWindow | null {
+  const root = span.getRootNode() as ParentNode;
+  const own = new Set(sentenceAround(span, lang)?.spans ?? [span]);
+  const same = [...root.querySelectorAll<HTMLElement>('.hl-word')].filter((s) => s.dataset.word === span.dataset.word && !own.has(s));
+  const before = same.filter((s) => s.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING);
+  const other = before.at(-1) ?? same[0];
+  return other ? sentenceWindow(other, lang) : null;
 }
 
 /** "Another form of your phrase …?" for a word in a near match of a saved phrase, else nothing. */
@@ -1154,6 +1197,30 @@ function useTranslationAhead(sentence: string | null, from: string): void {
   }, [sentence, from]);
 }
 
+/**
+ * A word with no dictionary entry, read off the on-device translation of its sentence with the word and without it
+ * (F1); only where this device translates without a download or a question. Null until then, or when it cannot.
+ */
+function useWordByTranslation(span: HTMLElement | null, from: string): string | null {
+  const parts = span ? sentenceParts(span, from) : null;
+  const key = parts ? `${from}\n${parts.sentence}\n${parts.word}` : null;
+  const [found, setFound] = useState<{ key: string; text: string | null } | null>(null);
+  useEffect(() => {
+    if (!parts || !key) return;
+    let live = true;
+    const to = targetLanguage(from);
+    void (async () => {
+      if ((await translationSupport(from, to)) !== 'ready') return;
+      const [whole, without] = await Promise.all([translate(parts.sentence, from, to), translate(sentenceWithout(parts.before, parts.after), from, to)]);
+      if (live) setFound({ key, text: wordFromTranslations(whole, without) });
+    })().catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [key]);
+  return found && found.key === key ? found.text : null;
+}
+
 /** The panel's body: the view of the tab picked (stories R6 and R8). */
 function WordPanelBody(props: {
   popup: DefinitionPopupState;
@@ -1169,6 +1236,7 @@ function WordPanelBody(props: {
   const shownWindow = span ? sentenceWindow(span, lang) : null;
   useTranslationAhead(shownWindow?.sentence ?? null, lang);
   const { senses, here } = panelSenses(popup, result, shownWindow?.sentence ?? null);
+  const machine = useWordByTranslation(result !== null && !result.ok && result.reason === 'not-found' && senses.length === 0 ? span : null, lang);
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   switch (wordTab.value) {
     case 'meanings':
@@ -1196,6 +1264,10 @@ function WordPanelBody(props: {
     case 'note':
       return <NoteTab key={popup.word} word={popup.word} printed={printed} />;
     default: {
+      const covered = recall.value;
+      if (covered && covered.word === popup.word && covered.anchor === popup.anchor && !covered.shown) {
+        return <RecallView word={popup.word} printed={printed} lastSeen={popup.lastSeen ?? null} onPage={span ? otherSentenceOnPage(span, lang) : null} book={reader.book.value?.title ?? ''} />;
+      }
       return (
         <HereView
           key={`${popup.anchor.left},${popup.anchor.top}`}
@@ -1207,6 +1279,7 @@ function WordPanelBody(props: {
           waiting={waiting}
           nameLink={offersNameOnMiss(popup) ? <NameLink look="here-action" /> : null}
           like={likeAround(span)}
+          machine={machine}
           onResize={onResize}
         />
       );
