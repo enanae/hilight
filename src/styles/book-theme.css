@@ -4,6 +4,10 @@
    tokens and --hl-font-size inherit from the app's page. */
 :host {
   display: block;
+  /* A book's fixed or absolute boxes are placed inside the book, and its z-index stays there:
+     no book can lay a box over the app's controls (hostile-books.e2e.mjs). The book's own
+     :host rules are dropped (cleanCss), so it cannot undo this. */
+  contain: layout !important;
   /* The reader's size, three pixels larger on wide screens, which are read from further away. */
   --book-size: var(--hl-font-size, 18px);
   /* Space beside the column; wider screens add the centring margins. */

@@ -381,6 +381,15 @@ describe('sections', () => {
     expect(css).toContain('color: red;');
   });
 
+  it('keeps no rule for the element that holds the book (:host), so a book cannot undo its containment', async () => {
+    const style = `<style>:host { contain: none !important; } p { color: red; } @media (min-width: 1px) { :host-context(body) { position: fixed; } }</style>`;
+    const book = await openEpub(oneSection(xhtml('<p>A</p>', style)));
+    const { css } = await book.section(0);
+    expect(css).not.toContain(':host');
+    expect(css).not.toContain('contain');
+    expect(css).toContain('p { color: red; }');
+  });
+
   it('collects linked and inline stylesheets without @import, @font-face or url()', async () => {
     const head = `<link rel="stylesheet" href="../Styles/main.css"/><style>h1 { color: blue; }</style>`;
     const css = `@import url("other.css");
