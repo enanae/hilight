@@ -136,11 +136,11 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
                 {row.offer !== null && (
                   <>
                     <p class="practice-end-ask">{row.offer === KNOWN ? 'Do you know it now?' : `Its step now belongs to ${name(row.offer)}.`}</p>
-                    <div class="practice-end-choice" role="group" aria-label={`Level of ${row.text}`}>
-                      <button type="button" class="btn-secondary" aria-pressed={pick === row.level} onClick={() => choose(row, row.level)}>
+                    <div class="joined-row practice-end-choice" role="group" aria-label={`Level of ${row.text}`}>
+                      <button type="button" aria-pressed={pick === row.level} onClick={() => choose(row, row.level)}>
                         {row.offer === KNOWN ? 'Keep practising' : `Keep ${name(row.level)}`}
                       </button>
-                      <button type="button" class="btn-secondary" aria-pressed={pick === row.offer} onClick={() => choose(row, row.offer!)}>
+                      <button type="button" aria-pressed={pick === row.offer} onClick={() => choose(row, row.offer!)}>
                         {row.offer === KNOWN ? name(KNOWN) : `Move to ${name(row.offer)}`}
                       </button>
                     </div>

@@ -173,13 +173,9 @@
   }
 }
 
-/* The session type on the start screen (Saved words or My phrases): the segmented control of Settings, the dialog's width. */
+/* The session type on the start screen (Saved words or My phrases): a joined row, the dialog's width. */
 .practice-type {
   align-self: stretch;
-}
-.practice-type > button {
-  flex: 1 1 0;
-  min-height: var(--target-min);
 }
 
 /* === The warm-up (stories P1 to P7), as the locked studies draw it (practice-r3, r4, r5) === */
@@ -365,27 +361,8 @@
 }
 
 /* The start: two large choices, then how many words. */
-.practice-sources {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-.practice-source {
-  display: flex;
-  flex-direction: column;
+.practice-sources > .practice-source {
   gap: 6px;
-  padding: var(--space-4) 14px;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-lg, 12px);
-  background: var(--control);
-  color: var(--text);
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.practice-source[aria-pressed='true'] {
-  outline: 2px solid var(--text);
-  outline-offset: -1px;
 }
 .practice-source-name {
   font-family: var(--font-book);
@@ -395,6 +372,8 @@
 }
 .practice-source-detail {
   font-size: var(--text-sm);
+  /* Plain also in the chosen cell, whose name turns bold. */
+  font-weight: 400;
   color: var(--text-muted);
 }
 .practice-size {
@@ -407,7 +386,7 @@
   font-size: 0.9375rem;
   font-weight: 600;
 }
-.practice-size .segmented {
+.practice-size .joined-row {
   align-self: stretch;
 }
 .practice > .practice-settings-link {
@@ -551,18 +530,7 @@
   color: var(--text-muted);
 }
 .practice-end-choice {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  padding-bottom: var(--space-4);
-}
-.practice-end-choice > button {
-  min-height: var(--target-min, 44px);
-}
-.practice-end-choice > button[aria-pressed='true'] {
-  border-color: var(--text);
-  background: var(--selected);
-  font-weight: 600;
+  margin-bottom: var(--space-4);
 }
 .practice-end-actions > .btn-primary {
   flex: 1 1 0;
@@ -588,9 +556,6 @@
 }
 .practice-answer-room .practice-defs {
   font-size: 1.0625rem;
-}
-.practice-end-choice > button {
-  font-size: 0.9375rem;
 }
 
 /* Help's drawing of the levels and the step each starts on (PracticeLevelsHelp.tsx, story P8, as in practice-r4). */

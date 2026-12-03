@@ -1,4 +1,5 @@
 @import './theme-tokens.css';
+@import './joined-row.css';
 
 /* === Reset & Base === */
 *, *::before, *::after {
@@ -940,7 +941,7 @@ input[type='range'] {
   min-height: var(--target-min);
 }
 
-.setting-row > :not(.setting-label, .setting-label-line, .switch, .settings-segmented, .settings-stepper, .settings-select) {
+.setting-row > :not(.setting-label, .setting-label-line, .switch, .settings-stepper, .settings-select) {
   grid-column: 1 / -1;
 }
 
@@ -1074,101 +1075,6 @@ label.setting-label {
   outline-offset: 2px;
 }
 
-/* Joined options with radio semantics: line spacing, justification, colour scheme.
-   The shared .segmented (below, under Buttons) drawn for radio buttons inside
-   labels: the same box, heights, hover and selected option. */
-.settings-segmented {
-  display: flex;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: transparent;
-  overflow: hidden;
-}
-
-.settings-segment {
-  position: relative;
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  /* Inside the control's 1 px border. */
-  min-height: calc(var(--control-h) - 2px);
-  padding: 0 var(--space-5);
-  color: var(--text);
-  font-size: var(--text-base);
-  line-height: 1.2;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.settings-segment + .settings-segment {
-  border-left: 1px solid var(--border-control);
-}
-
-/* The radio button covers its option: a click anywhere on it chooses it. */
-.settings-segment > input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .settings-segment:hover {
-    background: var(--surface-hover);
-  }
-}
-
-.settings-segment:has(input:checked) {
-  background: var(--selected);
-  color: var(--text);
-  font-weight: 600;
-}
-
-.settings-segment:has(input:focus-visible) {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -4px;
-  border-radius: var(--radius-sm);
-}
-/* Focus on the chosen option: the ring takes the option's own text colour, which stands out from its fill (an
-   accent ring would vanish into the accent fill). The same for every chosen option below. */
-.settings-segment:has(input:checked):has(input:focus-visible) {
-  outline-color: currentColor;
-}
-
-.setting-stacked > .settings-segmented {
-  width: 100%;
-}
-
-/* Every set of choices goes under its name at the row's full width (SegmentedChoice is always .setting-stacked): one
-   layout, the name on one line, room for each option. A switch or the size stepper stays beside its name, being one
-   small control. */
-.settings-segment {
-  padding: var(--space-2) var(--space-2);
-  white-space: normal;
-  text-align: center;
-}
-
-/* The colour scheme's options hold a sample over the name. */
-.setting-stacked .settings-segment:has(.theme-swatch) {
-  padding: var(--space-4) var(--space-2);
-}
-
-.theme-swatch {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 1.5rem;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-book);
-  font-size: var(--text-base);
-  font-weight: 400;
-}
 
 .settings-select {
   min-width: 8.75rem;
@@ -1243,7 +1149,6 @@ label.setting-label {
 
 /* A finger gets 44 px for every control in Settings. */
 @media (max-width: 600px) {
-  .settings-segment,
   .settings-select,
   .settings-stepper > button,
   .setting-actions > button {
@@ -1295,16 +1200,14 @@ label.setting-label {
 }
 
 /* === Buttons ===
-   Four kinds and a segmented control, each defined once. An existing class
+   Four kinds, each defined once. An existing class
    takes a kind by being named in its selector list below; new code uses the
    generic names:
      .btn.btn-primary    ink fill (--primary-fill), page-coloured text: the one main action
      .btn.btn-secondary  control fill, thin border
      .btn.btn-quiet      no fill or border: toolbars, menus, close, text actions
      .btn.btn-danger     secondary with danger-coloured text
-     .segmented          a row of joined options; the selected one has
-                         aria-pressed="true" (or .active), a darker neutral fill
-                         (--selected) and 600 weight: never the accent
+   A row of joined options for picking one is .joined-row (joined-row.css).
    40 px high, 44 px on a touch screen and at phone width; 8 px corners;
    14 px text, 600 for primary and secondary, 400 for quiet. Hover and press
    lay a tint over the button's own fill. Disabled: 40 % opacity, no hover.
@@ -1368,11 +1271,6 @@ label.setting-label {
   .vocab-forget-btn {
     min-height: var(--target-min);
   }
-
-  /* Inside the control's 1 px border. */
-  .segmented > button {
-    min-height: calc(var(--target-min) - 2px);
-  }
 }
 
 /* Primary. */
@@ -1428,7 +1326,7 @@ label.setting-label {
 /* Hover and press: a tint over the fill, whatever the fill is. */
 @media (hover: hover) {
   :is(.btn, .btn-secondary, .btn-quiet, .vocab-export-btn, .vocab-import-btn, .vb-show-more, .vb-refetch-btn, .hl-popup-retry, .undo-btn,
-      .toolbar-btn, .icon-btn, .overflow-item, .toast-close, .hl-popup-close, .segmented > button):hover:not(:disabled, .btn-primary) {
+      .toolbar-btn, .icon-btn, .overflow-item, .toast-close, .hl-popup-close):hover:not(:disabled, .btn-primary) {
     background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
   }
 
@@ -1446,7 +1344,7 @@ label.setting-label {
 }
 
 :is(.btn, .btn-secondary, .btn-quiet, .vocab-export-btn, .vocab-import-btn, .vb-show-more, .vb-refetch-btn, .hl-popup-retry, .undo-btn,
-    .toolbar-btn, .icon-btn, .overflow-item, .toast-close, .hl-popup-close, .segmented > button):active:not(:disabled, .btn-primary) {
+    .toolbar-btn, .icon-btn, .overflow-item, .toast-close, .hl-popup-close):active:not(:disabled, .btn-primary) {
   background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 
@@ -1483,7 +1381,7 @@ label.setting-label {
 
 :is(.btn, .btn-primary, .btn-secondary, .btn-quiet, .btn-danger, .vocab-export-btn, .vocab-import-btn, .vb-show-more, .vb-refetch-btn,
     .hl-popup-retry, .undo-btn, .toolbar-btn, .icon-btn, .overflow-item, .toast-close, .hl-popup-close, .vocab-forget-btn,
-    .segmented > button, .popup-link):disabled {
+    .popup-link):disabled {
   opacity: 0.4;
   cursor: default;
 }
@@ -1516,53 +1414,6 @@ label.setting-label {
 .icon {
   flex: none;
   vertical-align: -0.2em;
-}
-
-/* Segmented. */
-.segmented {
-  display: inline-flex;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background-color: transparent;
-  overflow: hidden;
-}
-
-.segmented > button {
-  flex: 1 1 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-3);
-  /* Inside the control's 1 px border. */
-  min-height: calc(var(--control-h) - 2px);
-  padding: 0 var(--space-5);
-  border: none;
-  background-color: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-base);
-  font-weight: 400;
-  line-height: 1.2;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color var(--dur-fast), color var(--dur-fast);
-}
-
-.segmented > button + button {
-  border-inline-start: 1px solid var(--border-control);
-}
-
-.segmented > button:is([aria-pressed='true'], .active) {
-  background-color: var(--selected);
-  color: var(--text);
-  font-weight: 600;
-}
-
-.segmented > button:focus-visible {
-  outline-offset: -4px;
-}
-.segmented > button:is([aria-pressed='true'], .active):focus-visible {
-  outline-color: currentColor;
 }
 
 .hint {
@@ -3502,7 +3353,7 @@ kbd,
 /* === Large text: rows that stack and controls that wrap ===
    The containers below measure their own width in rem, so these rules apply only when the text is large for the
    width: from about 150 % of the browser's text size on a 375 px phone (under 17rem), never at the default size on a
-   phone of 320 px or more. Names go above their controls, segmented options two to a row, the vocabulary panel's
+   phone of 320 px or more. Names go above their controls, the vocabulary panel's
    header and filters onto more lines: nothing runs off the screen. */
 .modal-body,
 .text-sheet,
@@ -3516,14 +3367,6 @@ kbd,
   .setting-row > .switch,
   .setting-row > .settings-stepper {
     justify-self: start;
-  }
-  .settings-segmented {
-    flex-wrap: wrap;
-  }
-  .settings-segment {
-    flex: 1 1 40%;
-    white-space: normal;
-    text-align: center;
   }
   .vocab-header {
     flex-wrap: wrap;

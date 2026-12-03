@@ -53,7 +53,7 @@ export function CoverageBand({ config, coverage, rows, filter, onFilter }: Props
           </div>
         </>
       )}
-      <div class="vb-band-keys" role="group" aria-label="Show words at level">
+      <div class="joined-row vb-band-keys" role="group" aria-label="Show words at level">
         {order.map((level) => (
           <LevelKey
             key={level}

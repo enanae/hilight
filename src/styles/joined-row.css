@@ -1,0 +1,112 @@
+/* === The joined row: pick one of these (CS1, rule A1) ===
+   A row (or, with .joined-column, a column) of cells with no gaps always means "pick one". Picking changes a
+   setting in place and never takes the reader anywhere; anything that opens, starts or leaves is a separate button.
+   Used for every pick-one choice: practice sources and sizes, Keep practising / Known, the chapter end's 6/12/20,
+   the word list's level keys, Settings' colours and line spacing (pictures inside the cells).
+
+   A cell is a <button> with aria-pressed (or .active), or a <label> around a radio input. The chosen cell has a
+   light tint, bold text and a faint shade along its top edge (look D, theme-tokens.css --chosen and --chosen-edge).
+
+   Loaded by the app (style.css) and by the book's shadow root (book-theme.css), so the chapter end's row is the
+   same row. */
+.joined-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background-color: var(--control);
+  overflow: hidden;
+}
+
+.joined-row.joined-column {
+  grid-auto-flow: row;
+}
+
+.joined-row > :is(button, label) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  /* Inside the row's 1 px border. */
+  min-height: calc(var(--control-h) - 2px);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: 0;
+  background-color: transparent;
+  color: var(--text);
+  font: inherit;
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color var(--dur-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.joined-row > :is(button, label) + :is(button, label) {
+  border-inline-start: 1px solid var(--border-control);
+}
+
+.joined-row.joined-column > :is(button, label) {
+  align-items: flex-start;
+  padding: var(--space-5) var(--space-5);
+  text-align: start;
+}
+
+.joined-row.joined-column > :is(button, label) + :is(button, label) {
+  border-inline-start: none;
+  border-block-start: 1px solid var(--border-control);
+}
+
+/* The radio button covers its cell: a click anywhere on it chooses it. */
+.joined-row > label > input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .joined-row > :is(button, label):hover:not(:disabled) {
+    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+  }
+}
+
+.joined-row > :is(button, label):active:not(:disabled) {
+  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
+}
+
+.joined-row > :is(button[aria-pressed='true'], button.active, label:has(> input:checked)) {
+  background-color: var(--chosen);
+  box-shadow: var(--chosen-edge);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.joined-row > button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Focus is drawn inside the cell, so the row's edge stays whole; on the chosen cell it takes the text colour. */
+.joined-row > button:focus-visible,
+.joined-row > label:has(> input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -4px;
+}
+.joined-row > :is(button[aria-pressed='true'], label:has(> input:checked)):is(:focus-visible, :has(> input:focus-visible)) {
+  outline-color: currentColor;
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .joined-row > :is(button, label) {
+    min-height: calc(var(--target-min) - 2px);
+  }
+}

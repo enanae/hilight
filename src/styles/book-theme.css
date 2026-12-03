@@ -1,3 +1,6 @@
+/* The shared joined row (pick one): the chapter end's 6 / 12 / 20 is the same row as everywhere in the app. */
+@import './joined-row.css';
+
 /* The app's theme for a book section inside a shadow root, in the reader and
    the reference pane. Books ship their own colours: the ID selector and
    !important outrank the book's rules, even its !important ones. The colour
@@ -500,27 +503,8 @@
   font-weight: 600;
   color: var(--text);
 }
-.hl-warmup-sizes {
-  display: flex;
-  border: 1px solid var(--border-control, var(--border));
-  border-radius: var(--radius, 8px);
-  overflow: hidden;
-}
-.hl-warmup-sizes button {
-  flex: 1 1 0;
-  min-height: 44px;
-  border: none;
-  background: var(--control);
-  color: var(--text);
-  font: 400 1rem / 1 var(--font-ui);
-  cursor: pointer;
-}
-.hl-warmup-sizes button + button {
-  border-inline-start: 1px solid var(--border-control, var(--border));
-}
-.hl-warmup-sizes button[aria-pressed='true'] {
-  background: var(--selected);
-  font-weight: 600;
+.hl-warmup-sizes > button {
+  font-size: var(--text-lg);
 }
 .hl-warmup-actions {
   display: flex;
