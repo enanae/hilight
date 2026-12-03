@@ -1623,6 +1623,24 @@ kbd,
 .help-content {
   max-width: 37.5rem;
 }
+/* On a computer Help opens as a page, the window's size, not a box over a darkened page (rule B7, CS12); its text keeps
+   the 37.5rem column, in the middle. */
+@media (min-width: 601px) {
+  .modal.help-content {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+  }
+  .modal.help-content::backdrop {
+    background: transparent;
+  }
+  .help-content :is(.modal-header, .modal-body, .modal-closebar) {
+    padding-inline: max(var(--space-8), calc((100% - 37.5rem) / 2));
+  }
+}
 
 /* Close at the bottom of a page, within a thumb's reach (pattern A6): one paper button across the page. */
 .modal-closebar {

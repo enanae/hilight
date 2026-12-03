@@ -290,7 +290,7 @@ export async function myPhrasesFromPracticeEndsInAPhraseSession(ctx) {
 
   // Kim's path in the simulated round (task 7), now that Practice lives on the desk (DD5): Practice, then My phrases.
   await page.openPlace('Practice');
-  await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'the practice dialog' });
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
   await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
   await page.clickButton('My phrases', { within: '.practice' });
   await page.waitFor(() => [...document.querySelectorAll('.practice-type button')].some((b) => b.getAttribute('aria-pressed') === 'true' && b.textContent === 'My phrases'), { message: 'My phrases chosen' });

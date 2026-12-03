@@ -78,6 +78,8 @@ export function App() {
         <ReaderArea open={hasBook} onOpenBook={chooseBook} />
         <TocPanel when={panel.value === 'toc'} onFail={() => closePanel('toc')} />
         <VocabPanel when={panel.value === 'vocab'} onFail={() => closePanel('vocab')} />
+        {/* In the column beside the book on a computer, a dialog on a phone (PracticeFrame.tsx). */}
+        {modal.value === 'practice' && <PracticeView onFail={() => closeModal('practice')} />}
       </main>
       <input
         ref={fileInput}
@@ -91,7 +93,6 @@ export function App() {
       {modal.value === 'settings' && <SettingsBook onFail={() => closeModal('settings')} />}
       {modal.value === 'help' && <HelpModal onFail={() => closeModal('help')} />}
       {modal.value === 'analyser' && <AnalyserQuestion onFail={() => closeModal('analyser')} />}
-      {modal.value === 'practice' && <PracticeView onFail={() => closeModal('practice')} />}
       <DefinitionPopup />
       <Toasts />
       {/* The settings book is a modal dialog, above the page: it draws its own strip of levels (SettingsBook.tsx). */}

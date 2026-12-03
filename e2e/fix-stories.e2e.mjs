@@ -139,11 +139,11 @@ export async function enterStartsPractice(ctx) {
   await page.click(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa at Learning' });
   await page.openPlace('Practice');
-  await page.waitFor(() => document.querySelector('.modal.practice-content[open] .practice-start'), { message: 'the practice dialog' });
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-start'), { message: 'the practice dialog' });
   await sleep(200);
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('.practice-card'), { message: 'the first card after Enter' });
-  assert.ok(await page.evaluate(() => document.querySelector('.modal.practice-content[open]') !== null), 'the dialog is still open');
+  assert.ok(await page.evaluate(() => document.querySelector('.practice-content:is([open], .practice-column)') !== null), 'the dialog is still open');
 }
 
 export async function aMarkShowsBeforeThePopupMovesOn(ctx) {
@@ -216,7 +216,7 @@ export async function closeWithOneThumb(ctx) {
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the panel closed by a swipe down' });
 
   await page.openPlace('Practice');
-  await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'the practice dialog' });
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
   await sleep(400);
   const title = await page.evaluate(() => window.__e2e.rect(document.querySelector('.modal[open] .modal-header')));
   await swipe(page, { x: title.x, y: title.y }, { x: title.x, y: title.y + 200 });

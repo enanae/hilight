@@ -30,7 +30,7 @@ async function tapToLearning(page, words) {
 /** The card shown: its kind, the word (null while hidden) and the answer buttons with their places. */
 function cardState(page) {
   return page.evaluate(() => {
-    const dialog = document.querySelector('.modal.practice-content');
+    const dialog = document.querySelector('.practice-content');
     if (!dialog) return null;
     const label = (b) => b.textContent.replace(/\s+/g, ' ').trim();
     return {
@@ -67,7 +67,7 @@ export async function warmUpFromAChaptersEnd(ctx) {
   await shot(page, 'phone-01-chapter-end-offer');
 
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-warmup-go').click());
-  await page.waitFor(() => document.querySelector('.modal.practice-content[open] .practice-dots'), { message: 'the warm-up started' });
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-dots'), { message: 'the warm-up started' });
   let state = await cardState(page);
   assert.equal(state.dots.length, 4, `four dots: ${state.dots}`);
   await shot(page, 'phone-02-first-card');
@@ -99,7 +99,7 @@ export async function warmUpFromAChaptersEnd(ctx) {
   assert.ok(state.end, 'the session ended');
   assert.ok(places.every((p) => p.height >= 44), 'answer buttons are at least 44 px tall');
   assert.equal(new Set(places.map((p) => Math.round(p.bottom))).size, 1, `the answer buttons stay in one place: ${places.map((p) => p.bottom)}`);
-  const end = await page.evaluate(() => document.querySelector('.modal.practice-content').textContent);
+  const end = await page.evaluate(() => document.querySelector('.practice-content').textContent);
   assert.match(end, /Ready for El puente/);
   assert.match(end, /Words you know in El puente/);
   await shot(page, 'phone-04-end');
@@ -114,18 +114,18 @@ export async function practiceFromTheMenu(ctx) {
   await tapToLearning(page, ['casa', 'hablaba', 'río']);
   await page.key('l').catch(() => {});
   await page.evaluate(() => {
-    if (!document.querySelector('.modal.practice-content')) document.querySelector('#btn-practice')?.click();
+    if (!document.querySelector('.practice-content')) document.querySelector('#btn-practice')?.click();
   });
-  await page.waitFor(() => document.querySelector('.modal.practice-content[open] .practice-sources'), { message: 'the start screen' });
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   const text = await page.evaluate(() => document.querySelector('.practice-sources').textContent);
   assert.match(text, /Any of my Spanish words/);
-  assert.doesNotMatch(await page.evaluate(() => document.querySelector('.modal.practice-content').textContent), /\bready\b|\bdue\b/);
+  assert.doesNotMatch(await page.evaluate(() => document.querySelector('.practice-content').textContent), /\bready\b|\bdue\b/);
   await shot(page, 'phone-05-start-from-menu');
   await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
   await page.clickButton('Start with 6 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   const box = await page.evaluate(() => {
-    const r = document.querySelector('.modal.practice-content').getBoundingClientRect();
+    const r = document.querySelector('.practice-content').getBoundingClientRect();
     return { width: r.width, height: r.height };
   });
   assert.deepEqual(box, { width: 375, height: 812 }, 'the dialog fills the screen');
@@ -137,7 +137,7 @@ export async function warmUpOnADesktop(ctx) {
   await page.openBook(ctx.books.spanish);
   await tapToLearning(page, ['casa', 'hablaba', 'río']);
   await page.key('l');
-  await page.waitFor(() => document.querySelector('.modal.practice-content[open] .practice-sources'), { message: 'the start screen' });
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await shot(page, 'desktop-01-start');
   await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
   await page.clickButton('Start with 6 words', { within: '.practice' });
@@ -149,4 +149,8 @@ export async function warmUpOnADesktop(ctx) {
   await page.waitFor(() => document.querySelector('.practice-end-title') || document.querySelectorAll('.practice-dots .done').length === 1, { message: 'the next card' });
   const second = (await cardState(page)).buttons.at(-1);
   if (second) assert.equal(Math.round(second.bottom), Math.round(first.bottom), 'the buttons stay in place on a desktop');
+  // On a computer practice sits in the column beside the book, with no darkened dialog, and the footline's Close closes it (CS12).
+  assert.ok(await page.evaluate(() => document.querySelector('#practice-column') !== null && document.querySelector('dialog[open]') === null), 'practice in the column, no dialog');
+  await page.clickButton('Close', { within: '#footline' });
+  await page.waitFor(() => !document.querySelector('#practice-column'), { message: 'the footline closed practice' });
 }
