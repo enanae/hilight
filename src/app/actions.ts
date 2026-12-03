@@ -40,6 +40,7 @@ import {
   bookKey,
   chooseBookLanguage,
   definition,
+  lastLooked,
   dismissUndo,
   fontSize,
   justify,
@@ -504,6 +505,7 @@ async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   await vocabulary.load(language.value);
   panel.value = null;
   definition.value = null;
+  lastLooked.value = null;
   dismissUndo();
   try {
     await reader.open(book, language.value, at);

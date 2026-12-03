@@ -49,8 +49,8 @@ function WordRow({ group, language, levelOf, open, onToggle, peek, hasNote }: Om
   const shown = forms.slice(0, ROW_FORMS);
   const others = group.words.map((w) => w.word).filter((w) => w !== group.key);
   return (
-    // data-word: the panel looks up the dictionary form of the rows on screen (VocabPanel.tsx).
-    <li ref={rowElement} class={'vb-row' + (isOpen ? ' open' : '')} data-word={group.words[0]?.word ?? group.key}>
+    // data-word: the panel looks up the dictionary form of the rows on screen; data-key: it scrolls to a row (VocabPanel.tsx).
+    <li ref={rowElement} class={'vb-row' + (isOpen ? ' open' : '')} data-word={group.words[0]?.word ?? group.key} data-key={group.key}>
       <button type="button" class="vb-row-btn" aria-expanded={isOpen} onClick={() => onToggle(group.key)}>
         <span class="vb-row-line">
           <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onToggle(group.key)}>
