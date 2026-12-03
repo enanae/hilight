@@ -3,6 +3,7 @@ import { DOWNLOAD_FAILURE_MESSAGES, type DownloadBytes } from '../../translate/f
 import { stopTranslationDownload, targetLanguage, translate, TranslationDownloadError, translationLink, translationSupport } from '../../translate/translator';
 import { language, languageName } from '../state';
 import { sheetSaid } from '../announce';
+import { Icon } from './Icon';
 
 export type State =
   | { kind: 'idle' }
@@ -135,8 +136,9 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
   }
 
   const link = (
-    <a class="popup-link" href={translationLink(text, from, to)} target="_blank" rel="noopener noreferrer">
+    <a class="btn btn-secondary btn-small" href={translationLink(text, from, to)} target="_blank" rel="noopener noreferrer">
       Open the {noun} in Google Translate
+      <Icon name="out" class="btn-arrow" />
     </a>
   );
   return (
@@ -163,7 +165,7 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
             <button type="button" class="btn-secondary" onClick={() => void go(true)}>
               Download and translate
             </button>
-            <button type="button" class="popup-link" onClick={() => setState({ kind: 'link' })}>
+            <button type="button" class="btn btn-secondary btn-small" onClick={() => setState({ kind: 'link' })}>
               No thanks
             </button>
           </div>
@@ -178,7 +180,7 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
         <>
           <p class="hint">{state.message}</p>
           <div class="phrase-translation-actions">
-            <button type="button" class="btn-secondary btn-small" onClick={() => void go(true)}>
+            <button type="button" class="btn btn-secondary btn-small" onClick={() => void go(true)}>
               Try again
             </button>
             {link}
@@ -191,7 +193,7 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
           <div class="phrase-translation-actions">
             {link}
             {offersShare() && (
-              <button type="button" class="popup-link" onClick={() => void navigator.share({ text }).catch(() => {})}>
+              <button type="button" class="btn btn-secondary btn-small" onClick={() => void navigator.share({ text }).catch(() => {})}>
                 Open in a translation app on this phone
               </button>
             )}

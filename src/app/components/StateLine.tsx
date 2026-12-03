@@ -18,7 +18,7 @@ export function StateLine({ first, text }: { first?: ComponentChildren; text?: C
         <span>{offer.message}</span>
         <button
           type="button"
-          class="popup-link hl-popup-undo"
+          class="btn btn-secondary btn-small hl-popup-undo"
           onClick={() => {
             clearPopupUndo();
             void offer.undo();
