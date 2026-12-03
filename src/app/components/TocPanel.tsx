@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { useFocusReturn } from '../focus';
-import { jumpTo } from '../back-to-place';
+import { contentsStaysOpen, goBack, jumpTo, keptPlace, placeName } from '../back-to-place';
 import { entryFacts, type EntryFacts } from '../contents';
 import { language, panel } from '../state';
 import type { Book, BookLocation, TocItem } from '../../types';
@@ -22,10 +22,11 @@ export function TocPanel() {
   const open = panel.value === 'toc';
   const book = reader.book.value;
   const toc = book?.toc ?? [];
-  // The entry last chosen here: several entries can share a section, and this tells them apart.
-  const chosen = useRef<{ toc: TocItem[]; path: number[] } | null>(null);
+  // The entry last chosen here: several entries can share a section, and this tells them apart. State, not a ref: beside
+  // the page Contents stays open after a jump (W4), and a jump within the section must show the new entry.
+  const [chosen, setChosen] = useState<{ toc: TocItem[]; path: number[] } | null>(null);
   const section = reader.sectionIndex.value;
-  const foundPath = pathTo(toc, section, chosen.current?.toc === toc ? chosen.current.path : null);
+  const foundPath = pathTo(toc, section, chosen?.toc === toc ? chosen.path : null);
   // A section no entry points into belongs to the entry before it, unless that entry's section has no text (a cover):
   // a cover's entry is not where the reader is when the next file (a blurb, say) is shown.
   const behind = useCoverBehind(book, toc, foundPath, section);
@@ -65,7 +66,13 @@ export function TocPanel() {
     setTree({ toc, expanded: next });
   };
 
-  const facts = entryFacts(toc, reader.sectionLengths.value, currentKey, reader.progress.value);
+  // Wider than a phone, after a jump Contents stays open (W4, frame 3B): the entry left keeps its mark as the reader's
+  // place, the one looked at gets a blue edge, and Back to my place sits at the top of the column.
+  const kept = keptPlace.value;
+  const beside = kept !== null && contentsStaysOpen();
+  const placeKey = beside ? (pathTo(toc, kept.place.sectionIndex, null)?.join('/') ?? null) : currentKey;
+  const lookingKey = beside && currentKey !== placeKey ? currentKey : null;
+  const facts = entryFacts(toc, reader.sectionLengths.value, placeKey, beside ? (kept.progress ?? null) : reader.progress.value);
   const here = currentPath ? { label: entryAt(toc, currentPath)?.label.trim() ?? null, done: facts.get(currentKey!)?.done ?? 0 } : { label: null, done: 0 };
   const nested = toc.some((item) => item.children.length > 0);
   // A right-to-left book's contents run right to left, opening from the right; the panel's own English labels do not.
@@ -91,20 +98,38 @@ export function TocPanel() {
           </button>
         )}
       </div>
+      {beside && (
+        <div class="toc-back">
+          {/* Placeholder text, for the writer. In the same spot after every jump, so it can be clicked again without moving. */}
+          <button type="button" class="btn-secondary toc-back-btn" onClick={() => void goBack()}>
+            {/* One piece of text: the button lays out its children with a gap. */}
+            <span>
+              Back to my place · <bdi lang={language.value}>{placeName(kept)}</bdi>
+            </span>
+          </button>
+        </div>
+      )}
       {/* The entries are the book's text: lang sets their typeface (see .book-lang in style.css). */}
-      <ul ref={list} class={nested ? 'toc-list book-lang nested' : 'toc-list book-lang'} lang={book?.language ?? language.value}>
+      <ul
+        ref={list}
+        class={nested ? 'toc-list book-lang nested' : 'toc-list book-lang'}
+        lang={book?.language ?? language.value}
+        onKeyDown={(event) => moveThroughEntries(event, list.current)}
+      >
         <TocEntries
           items={toc}
           path=""
           depth={0}
           nested={nested}
           currentKey={currentKey}
+          placeKey={placeKey}
+          lookingKey={lookingKey}
           facts={facts}
           expanded={expanded}
           toggle={toggle}
           choose={(key, location, label) => {
-            chosen.current = { toc, path: key.split('/').map(Number) };
-            panel.value = null;
+            setChosen({ toc, path: key.split('/').map(Number) });
+            if (!contentsStaysOpen()) panel.value = null;
             void jumpTo(location, label, here);
           }}
         />
@@ -197,6 +222,10 @@ interface EntriesProps {
   /** Whether any entry has children: then every row keeps room for a disclosure button. */
   nested: boolean;
   currentKey: string | null;
+  /** The entry the reader's place is in: the current one, or wider than a phone the one left by a jump (W4). */
+  placeKey: string | null;
+  /** Wider than a phone after a jump, the entry looked at, when it is not the place (W4): a blue edge, "Looking here". */
+  lookingKey: string | null;
   /** Read, here or ahead, length and how much is behind the reader, by entry key (contents.ts). */
   facts: ReadonlyMap<string, EntryFacts>;
   expanded: ReadonlySet<string>;
@@ -205,18 +234,39 @@ interface EntriesProps {
   choose: (key: string, location: BookLocation, label: string) => void;
 }
 
-/** "Read", "You are here · 62%" or "11 pages" under an entry's name. */
-function entryNote(facts: EntryFacts | undefined): string | null {
+/**
+ * "Read", "You are here · 62%" or "11 pages" under an entry's name; after a jump wider than a phone (W4), "Your
+ * place · 62%" for the entry left and "Looking here · 9 pages" for the one looked at.
+ */
+function entryNote(facts: EntryFacts | undefined, role: 'place' | 'looking' | null = null): string | null {
   if (!facts) return null;
+  if (role === 'looking') return facts.pages ? `Looking here · ${pagesText(facts.pages)}` : 'Looking here';
   if (facts.state === 'read') return 'Read';
-  if (facts.state === 'here') return facts.pages === null ? 'You are here' : `You are here · ${Math.round(facts.done * 100)}%`;
+  const where = role === 'place' ? 'Your place' : 'You are here';
+  if (facts.state === 'here') return facts.pages === null ? where : `${where} · ${Math.round(facts.done * 100)}%`;
   if (!facts.pages) return null;
-  return facts.pages === 1 ? '1 page' : `${formatCount(facts.pages)} pages`;
+  return pagesText(facts.pages);
+}
+
+function pagesText(pages: number): string {
+  return pages === 1 ? '1 page' : `${formatCount(pages)} pages`;
+}
+
+/** ↑ and ↓ move through the entries (W4); Enter goes there, as on any button, and Escape closes Contents. */
+function moveThroughEntries(event: KeyboardEvent, list: HTMLElement | null): void {
+  if ((event.key !== 'ArrowDown' && event.key !== 'ArrowUp') || !list) return;
+  const entries = [...list.querySelectorAll<HTMLButtonElement>('.toc-link:not(:disabled)')];
+  const at = entries.indexOf(document.activeElement as HTMLButtonElement);
+  const next = entries[Math.min(entries.length - 1, Math.max(0, at + (event.key === 'ArrowDown' ? 1 : -1)))];
+  if (!next) return;
+  event.preventDefault();
+  event.stopPropagation();
+  next.focus();
 }
 
 const MARKS: Record<EntryFacts['state'], string> = { read: '✓', here: '●', ahead: '' };
 
-function TocEntries({ items, path, depth, nested, currentKey, facts, expanded, toggle, choose }: EntriesProps) {
+function TocEntries({ items, path, depth, nested, currentKey, placeKey, lookingKey, facts, expanded, toggle, choose }: EntriesProps) {
   return (
     <>
       {items.map((item, i) => {
@@ -225,13 +275,14 @@ function TocEntries({ items, path, depth, nested, currentKey, facts, expanded, t
         const label = item.label.trim();
         const isCurrent = key === currentKey;
         const about = facts.get(key);
-        const state = isCurrent ? 'here' : (about?.state ?? 'ahead');
-        const note = entryNote(about);
+        const state = key === placeKey ? 'here' : (about?.state ?? 'ahead');
+        const role = key === lookingKey ? 'looking' : key === placeKey && placeKey !== currentKey ? 'place' : null;
+        const note = entryNote(about, role);
         const id = `toc-${key.replaceAll('/', '-')}`;
         const hasChildren = item.children.length > 0;
         const isOpen = hasChildren && expanded.has(key);
         return (
-          <li key={i} class={`toc-entry ${state}`}>
+          <li key={i} class={`toc-entry ${state}${role === 'looking' ? ' now' : ''}`}>
             <div class="toc-row" style={nested ? { paddingInlineStart: `${depth * 16}px` } : undefined}>
               <span class="toc-mark" aria-hidden="true">
                 {MARKS[state]}
@@ -285,6 +336,8 @@ function TocEntries({ items, path, depth, nested, currentKey, facts, expanded, t
                   depth={depth + 1}
                   nested={nested}
                   currentKey={currentKey}
+                  placeKey={placeKey}
+                  lookingKey={lookingKey}
                   facts={facts}
                   expanded={expanded}
                   toggle={toggle}

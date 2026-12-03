@@ -16,6 +16,8 @@ export interface KeptPlace {
   label: string | null;
   /** How far into that entry, from 0 to 1. */
   done: number;
+  /** How far through the book's text, from 0 to 1 (Reader.progress), for the desktop Contents column (W4). */
+  progress?: number | null;
 }
 
 /** The place kept by the last jump from Contents, until it is let go. */
@@ -28,18 +30,34 @@ let landedAt: number | null = null;
 /** The slip offered for the kept place, so that only that one is taken away. */
 let offered: ActionToast | null = null;
 
-/** Go to an entry of the contents, keeping the place left (unless one is kept already), and offer the way back. */
-export async function jumpTo(location: BookLocation, to: string | null, from: Omit<KeptPlace, 'place'>): Promise<void> {
+/** From this width Contents is a column beside the page and stays open after a jump (story W4, Ane's pick 3B). */
+const BESIDE_PAGE = '(min-width: 600px)';
+
+/** Whether Contents stays open after a jump, with Back to my place at its top instead of the slip: wider than a phone. */
+export function contentsStaysOpen(): boolean {
+  return window.matchMedia?.(BESIDE_PAGE).matches === true;
+}
+
+/**
+ * Go to an entry of the contents, keeping the place left (unless one is kept already), and offer the way back: by
+ * the slip on a phone; wider, Contents stays open with Back to my place at its top (W4), so no slip.
+ */
+export async function jumpTo(location: BookLocation, to: string | null, from: Omit<KeptPlace, 'place' | 'progress'>): Promise<void> {
   if (!keptPlace.value) {
-    keptPlace.value = { place: reader.position(), ...from };
     keptAt = reader.progress.value;
+    keptPlace.value = { place: reader.position(), progress: keptAt, ...from };
   }
   landedAt = null;
   await reader.goTo(location);
   landedAt = reader.progress.value;
   // Landed within a page of the kept place (the start of the chapter the reader is at the start of): nothing to go back to.
   if (landedAt !== null && keptAt !== null && Math.abs(landedAt - keptAt) < onePage(reader.sectionLengths.value)) return letGo();
-  offer(to, keptPlace.value);
+  if (!contentsStaysOpen()) offer(to, keptPlace.value);
+}
+
+/** "II, 62%": the kept place as the column's Back to my place names it (W4). */
+export function placeName(kept: KeptPlace): string {
+  return [kept.label, `${Math.round(kept.done * 100)}%`].filter(Boolean).join(', ');
 }
 
 /** Back to the kept place, and let it go. */
