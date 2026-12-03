@@ -7,6 +7,7 @@
  * size and Remove; a download not on the device is a dashed row with Get.
  * Stays here: what never leaves the device, and the use record's switch.
  */
+import { Icon } from '../Icon';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { analyserFor } from '../../../text/analysers/index';
@@ -377,7 +378,10 @@ function Sources(): JSX.Element | null {
   const files = Object.values(manifest.languages).flatMap(({ files }) => files);
   return (
     <details class="data-sources">
-      <summary>Sources and licences</summary>
+      <summary>
+        Sources and licences
+        <Icon name="chevron-down" class="fold-chevron" />
+      </summary>
       {[...new Map(files.map((file) => [`${file.credit}\n${file.changes}`, file])).values()].map((file) => (
         <p key={file.path} class="try-hint">
           {file.credit} Licence:{' '}
@@ -405,7 +409,10 @@ function Sources(): JSX.Element | null {
 function GoesOutDetails(): JSX.Element {
   return (
     <details class="data-sources">
-      <summary>More about what goes out</summary>
+      <summary>
+        More about what goes out
+        <Icon name="chevron-down" class="fold-chevron" />
+      </summary>
       <p class="try-hint">
         Wiktionary is run by the Wikimedia Foundation. It sees the word and your internet address, as any website you visit would (
         <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" target="_blank" rel="noopener noreferrer">

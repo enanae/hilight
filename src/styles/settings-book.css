@@ -1139,32 +1139,48 @@
   display: flex;
   gap: var(--space-2);
 }
-/* A fold-out drawn as a row with a chevron, so that it reads as something to press. */
+/* A fold-out is a white button whose down chevron turns when it opens (CS13, rule B8). */
 .data-sources > summary {
-  min-height: var(--target-min);
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  min-height: var(--control-h);
+  padding: 0 var(--space-5) 0 var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--control);
   list-style: none;
   font-size: var(--text-base);
   font-weight: 600;
   color: var(--text);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .data-sources > summary::-webkit-details-marker {
   display: none;
 }
-.data-sources > summary::before {
-  content: '';
-  width: 0.45em;
-  height: 0.45em;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(-45deg);
-  transition: transform 0.15s;
+@media (hover: hover) {
+  .data-sources > summary:hover {
+    border-color: var(--border-control);
+    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+  }
 }
-.data-sources[open] > summary::before {
-  transform: rotate(45deg);
+.data-sources > summary:active {
+  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
+}
+.data-sources > summary .fold-chevron {
+  transition: transform var(--dur-fast);
+}
+.data-sources[open] > summary .fold-chevron {
+  transform: rotate(180deg);
+}
+.data-sources[open] > summary {
+  margin-bottom: var(--space-4);
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .data-sources > summary {
+    min-height: var(--target-min);
+  }
 }
 
 /* The paragraphs of a fold-out (More about what goes out) are apart, as paragraphs. */
