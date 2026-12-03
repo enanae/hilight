@@ -51,6 +51,7 @@ export function DataPage(): JSX.Element {
       </BookSection>
       <BookSection title="Stays here">
         <p class="try-hint">{`Your books, words, levels and corrections never leave this ${deviceNoun()}. Sentences you translate are translated on this ${deviceNoun()} too.`}</p>
+        <BackupRow />
         <UseRecord />
       </BookSection>
     </div>
@@ -302,6 +303,25 @@ function Sources(): JSX.Element | null {
 }
 
 /** The use record's switch; once it holds counts, a copy of it as a file, and deleting it after one question. No counts are shown here. */
+/**
+ * The backup: one file with the reader's words, levels and books, which is
+ * also how they move to another device or to the Home Screen app (story Q8:
+ * a reader with two devices should not think their words are lost).
+ */
+function BackupRow(): JSX.Element {
+  return (
+    <div class="ink-sentence data-rows">
+      <div class="data-row">
+        <span class="data-row-text">
+          Backup file
+          <span class="try-hint">Your words and levels in one file. It is also how you move them to another device or to the Home Screen app: open it there with Import, in the word list's More menu</span>
+        </span>
+        <SmallAction onClick={() => void import('../../backup').then((m) => m.downloadBackup())}>Back up</SmallAction>
+      </div>
+    </div>
+  );
+}
+
 function UseRecord(): JSX.Element {
   const [confirming, setConfirming] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);

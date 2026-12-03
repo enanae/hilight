@@ -29,7 +29,7 @@ import { nameSearchOf, startNameSearch } from '../name-search';
 import { language, languageName, levels, openPractice, panel, showError, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { CoverageBand, LevelKey } from './vocab/CoverageBand';
 import { hasFamilies } from '../../families/families';
-import { FamilyTree, NoFamily, useFamilies } from './vocab/FamilyTree';
+import { FamilyTree, useFamilies } from './vocab/FamilyTree';
 import { WordEntry } from './vocab/WordEntry';
 import { WordList } from './vocab/WordList';
 import { WordPeek } from './vocab/WordPeek';
@@ -531,22 +531,20 @@ export function VocabPanel(): JSX.Element {
             note={notes.get(lang, entryGroup.key)}
             onReadThere={readThere}
             family={
-              !hasFamilies(lang) ? (
-                <NoFamily text={`Word families aren't available for ${languageName(lang)} yet.`} />
-              ) : (
-                families && (
-                  <FamilyTree
-                    data={families}
-                    word={entryGroup.key}
-                    language={lang}
-                    book={book}
-                    splitting={splitting}
-                    position={position}
-                    isMet={isMet}
-                    groupOf={groupOf}
-                    onOpenEntry={(word) => setEntries([...entries, word])}
-                  />
-                )
+              // A language without family data has no family section at all, not an empty one (story Q7).
+              hasFamilies(lang) &&
+              families && (
+                <FamilyTree
+                  data={families}
+                  word={entryGroup.key}
+                  language={lang}
+                  book={book}
+                  splitting={splitting}
+                  position={position}
+                  isMet={isMet}
+                  groupOf={groupOf}
+                  onOpenEntry={(word) => setEntries([...entries, word])}
+                />
               )
             }
           />
