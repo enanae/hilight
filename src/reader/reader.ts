@@ -852,8 +852,27 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     else {
       const target = view.content.querySelector(`#${CSS.escape(arrival.fragment)}`);
       // 'start' is the start of the block direction: the top, or the right edge in vertical text.
-      if (target) target.scrollIntoView?.({ block: 'start' });
+      if (target) scrollToStartOf(target);
       else a.setOffset(scroller, 0);
+    }
+  }
+
+  /**
+   * Bring an element of the section to the start of the screen ('start' of the block direction: the top, or the
+   * right edge in vertical text) by scrolling the page alone. scrollIntoView also scrolls every box around the
+   * page that can scroll, the document among them: on a phone that pushed the book's name off the top of the
+   * screen after a jump from Contents. Those are put back.
+   */
+  function scrollToStartOf(element: Element): void {
+    if (!element.scrollIntoView || !mounted) return;
+    const around: { box: Element; top: number; left: number }[] = [];
+    for (let box = mounted.scroller.parentElement; box; box = box.parentElement) around.push({ box, top: box.scrollTop, left: box.scrollLeft });
+    const page = mounted.scroller.ownerDocument.scrollingElement;
+    if (page && !around.some((a) => a.box === page)) around.push({ box: page, top: page.scrollTop, left: page.scrollLeft });
+    element.scrollIntoView({ block: 'start' });
+    for (const { box, top, left } of around) {
+      if (box.scrollTop !== top) box.scrollTop = top;
+      if (box.scrollLeft !== left) box.scrollLeft = left;
     }
   }
 
@@ -1258,7 +1277,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       verticalText = on;
       applyLayout();
       if (!mounted || !shown) return;
-      if (anchor?.scrollIntoView) anchor.scrollIntoView({ block: 'start' });
+      if (anchor?.scrollIntoView) scrollToStartOf(anchor);
       else scrollTo({ fraction });
       void showBanners();
       updateProgress();
