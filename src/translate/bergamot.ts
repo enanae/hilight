@@ -10,6 +10,7 @@
 import type { WorkerReply, WorkerRequest } from './bergamot.worker';
 import { fetchFiles, pruneStored, removeStored, storedOf, type DownloadProgress, type ExpectedFile } from './files';
 import { allModelKeys, modelFiles, modelMemoryMb, modelSteps } from './models';
+import { toSimplified } from './simplified';
 
 const ENGINE_DIR = `${import.meta.env.BASE_URL}translation-engine/`;
 /** The engine's loader and its WASM, as shipped in public/translation-engine (see NOTICE there). */
@@ -22,6 +23,9 @@ const engineFiles = () => ENGINE_FILES.map((file) => ({ ...file, url: new URL(fi
 /** The app's language codes that the models know under another one. */
 const ENGINE_CODES: Record<string, string> = { zh: 'zh-Hans' };
 const engineCode = (language: string) => ENGINE_CODES[language] ?? language;
+
+/** The text as the model for `from` reads it: Chinese in Simplified characters, since the model knows no other. */
+const asModelReadsIt = (text: string, from: string) => (from === 'zh' ? toSimplified(text) : text);
 
 /** A module that uses WASM SIMD; the engine needs it (Chrome 91, Firefox 89, Safari 16.4 and later). */
 const SIMD_TEST = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]);
@@ -146,7 +150,7 @@ export async function translateOnDevice(text: string, from: string, to: string, 
   }
   const id = nextId++;
   const result = new Promise<string>((resolve, reject) => current.waiting.set(id, { resolve, reject }));
-  const request: WorkerRequest = { type: 'translate', id, text };
+  const request: WorkerRequest = { type: 'translate', id, text: asModelReadsIt(text, from) };
   current.worker.postMessage(request);
   return result;
 }
