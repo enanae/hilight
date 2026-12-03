@@ -158,7 +158,7 @@ describe('the Colour scheme choice in Settings', () => {
     render(<ThemeChoice />);
     const group = screen.getByRole('radiogroup', { name: 'Colour scheme' });
     const radios = screen.getAllByRole<HTMLInputElement>('radio');
-    expect(radios.map((r) => r.closest('label')?.textContent?.replace('Aa', ''))).toEqual(['System', 'Light', 'Sepia', 'Dark']);
+    expect(radios.map((r) => r.closest('label')?.textContent?.replace('Aa', ''))).toEqual(['Device', 'Light', 'Sepia', 'Dark']);
     expect(radios.every((r) => group.contains(r) && r.name === radios[0]!.name)).toBe(true);
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Light' }).checked).toBe(true);
     expect(radios.filter((r) => r.checked)).toHaveLength(1);
@@ -170,6 +170,6 @@ describe('the Colour scheme choice in Settings', () => {
     expect(theme.value).toBe('sepia');
     expect(localStorage.getItem('hilight-theme')).toBe('sepia');
     expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Sepia' }).checked).toBe(true);
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'System' }).checked).toBe(false);
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Device' }).checked).toBe(false);
   });
 });

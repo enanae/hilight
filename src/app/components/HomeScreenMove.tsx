@@ -136,11 +136,11 @@ export function HomeScreenHelp() {
       <MoveSteps />
       <p class="help-note">
         {place === 'ios-browser' ? (
-          <button type="button" class="upload-link" onClick={saveWordsAndBooks}>
+          <button type="button" class="btn btn-secondary" onClick={saveWordsAndBooks}>
             Save words and books
           </button>
         ) : (
-          <ChooseFileButton class="upload-link" onStartScreen={false} />
+          <ChooseFileButton class="btn btn-secondary" onStartScreen={false} />
         )}
       </p>
     </div>

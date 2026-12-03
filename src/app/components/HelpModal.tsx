@@ -49,11 +49,11 @@ export function HelpModal() {
   return (
     <Modal title="Help" class="help-content" onClose={() => (modal.value = null)}>
       <div class="help-touch">
-        <p class="help-note">
-          <button type="button" class="upload-link" onClick={showTipsAgain}>
+        <p class="help-tips-again">
+          <button type="button" class="btn btn-secondary" onClick={showTipsAgain}>
             Show the tips again
-          </button>{' '}
-          (one at a time, while you read)
+          </button>
+          <span>One at a time, while you read</span>
         </p>
         <h3>On a touch screen</h3>
         <dl class="help-keys">
@@ -106,7 +106,7 @@ export function HelpModal() {
       <div class="help-touch help-word-mode">
         <h3>Stepping with the arrows</h3>
         <p>
-          {`Any open definition has the arrows: they step to the next or previous word, and the definition stays open. Tab starts at the first ${listOf(notKnown, 'or')} word on screen. Words marked ${known} are skipped unless “Include known words” is on. Close the definition, press Esc, or tap outside a word to stop.`}
+          {`Any open definition has the arrows: they step to the next or previous word, and the definition stays open. Tab starts at the first ${listOf(notKnown, 'or')} word on screen. Words marked ${known} are skipped unless “Stop at known words too” is on. Close the definition, press Esc, or tap outside a word to stop.`}
         </p>
         <dl class="help-keys">
           <dt>In the definition</dt>
@@ -121,16 +121,15 @@ export function HelpModal() {
         <h3>Privacy and feedback</h3>
         <p>
           Your books and words stay on this device. Words you look up go to Wiktionary.{' '}
-          <button type="button" class="upload-link" onClick={() => (modal.value = 'privacy')}>
+          <button type="button" class="btn btn-secondary help-inline-btn" onClick={() => (modal.value = 'privacy')}>
             Privacy & data
           </button>
         </p>
         <p>
           Something not working, or an idea?{' '}
-          <a class="upload-link" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">
-            Send feedback
-          </a>{' '}
-          (opens GitHub)
+          <a class="btn btn-secondary help-inline-btn" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">
+            Send feedback on GitHub
+          </a>
         </p>
       </div>
       <div class="help-keyboard">

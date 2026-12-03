@@ -2,7 +2,7 @@
  * Other forms of a word to look up when the dictionary has no entry for the
  * form found in the text: per language, most likely first.
  */
-import { withoutParticle } from './korean-particles';
+import { koreanForms } from './korean-particles';
 
 const MIN_ARABIC_LETTERS = 2;
 
@@ -200,7 +200,7 @@ const FORMS: Record<string, (word: string) => string[]> = {
   ar: arabicForms,
   da: (word) => nordicForms('da', word),
   de: capitalised,
-  ko: withoutParticle,
+  ko: koreanForms,
   nb: (word) => nordicForms('nb', word),
   sv: (word) => nordicForms('sv', word),
 };

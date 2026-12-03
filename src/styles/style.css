@@ -1741,6 +1741,26 @@ kbd,
   margin-top: var(--space-8);
 }
 
+/* "Show the tips again": a button, with what it does beside it, and the first section's heading a full gap below. */
+.help-touch .help-tips-again {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin: 0 0 var(--space-8);
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+/* "Privacy & data" and "Send feedback on GitHub": buttons under their sentence, never underlined text. */
+.help-inline-btn {
+  display: flex;
+  width: fit-content;
+  margin-top: var(--space-3);
+  text-decoration: none;
+}
+
 .help-columns {
   display: grid;
   gap: var(--space-8);
@@ -1777,8 +1797,8 @@ kbd,
   color: var(--text-muted);
 }
 
-.help-word-mode p,
-.help-privacy p,
+/* Every paragraph in Help as the sections' own text: the footline's, Home Screen's and practice's too. */
+.help-touch p,
 .modal-body .help-note {
   margin: 0 0 var(--space-5);
   font-size: var(--text-base);
