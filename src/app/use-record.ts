@@ -23,7 +23,7 @@ import { phraseStore, type SavedPhrase } from '../phrases/store';
 import { notes } from '../notes/notes';
 import { onRecordSaved } from '../practice/store';
 import { onStorageProblem } from '../storage';
-import { menuOpen, textSheetOpen } from './light-surfaces';
+import { deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
 import { onLevelSet, takeMoveSource } from './level-source';
 import { popupUndo } from './popup-undo';
 import { definition, LANGUAGES, modal, panel, toasts, type Toast } from './state';
@@ -56,7 +56,8 @@ export const USE_COUNTS = [
   { id: 'open-settings', label: 'Settings opened' },
   { id: 'open-help', label: 'Help opened' },
   { id: 'open-practice', label: 'Practice opened' },
-  { id: 'open-more', label: 'More menu opened' },
+  { id: 'open-desk', label: 'Desk opened' },
+  { id: 'open-shelf', label: 'Shelf opened' },
   { id: 'undo', label: 'Undo used' },
   { id: 'error', label: 'Errors shown' },
   { id: 'storage-problem', label: 'Storage problems shown' },
@@ -391,7 +392,8 @@ export function startUseRecord({ book }: UseRecordDeps): () => void {
     }
   });
   watch(textSheetOpen, (open) => open && count('open-text'));
-  watch(menuOpen, (open) => open && count('open-more'));
+  watch(deskOpen, (open) => open && count('open-desk'));
+  watch(shelfOpen, (open) => open && count('open-shelf'));
 
   // Undo: wrap the function of each undo offered, in a toast or in the popup's state line.
   watch(toasts, (list) => {

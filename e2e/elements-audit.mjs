@@ -229,7 +229,7 @@ async function main() {
       };
       const closeAll = async () => {
         for (let i = 0; i < 4; i++) {
-          const open = await page.evaluate(() => document.querySelector('.modal[open], #toc-panel.open, #vocab-panel.open, #overflow-menu.open, #text-sheet.open') !== null || window.__e2e.popup() !== null);
+          const open = await page.evaluate(() => document.querySelector('.modal[open], #toc-panel.open, #vocab-panel.open, #desk, #text-sheet.open') !== null || window.__e2e.popup() !== null);
           if (!open) break;
           await page.key('Escape');
           await pause(page, 200);
@@ -251,20 +251,19 @@ async function main() {
       await page.waitFor(() => document.querySelector('#upload-area')?.classList.contains('hidden') && !window.__e2e.busy() && document.querySelector('#book-title')?.textContent, { timeout: 30_000, message: 'the book' });
       await pause(page, 400);
       await step('reading', () => snap('reading'));
-      await step('more-menu', async () => {
-        await page.clickButton('More', { within: '.reader-toolbar' });
-        await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'More menu' });
-        await snap('more-menu');
+      await step('desk', async () => {
+        await page.openDesk();
+        await snap('desk');
         await closeAll();
       });
       await step('text-sheet', async () => {
-        await page.clickButton('Text', { within: '.reader-toolbar' });
+        await page.openPlace('Text');
         await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'Text sheet' });
         await snap('text-sheet');
         await closeAll();
       });
       await step('contents', async () => {
-        await page.clickButton('Contents', { within: '.reader-toolbar' });
+        await page.openPlace('Contents');
         await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'contents' });
         await pause(page, 300);
         await snap('contents');
@@ -323,7 +322,7 @@ async function main() {
         }
       });
       await step('vocab-words', async () => {
-        await page.clickButton('Vocab', { within: '.reader-toolbar' });
+        await page.openPlace('Vocabulary');
         await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'), { message: 'vocabulary' });
         await pause(page, 300);
         await snap('vocab-words');
@@ -381,7 +380,7 @@ async function main() {
           const later = Date.now() + 30 * 86_400_000;
           localStorage.setItem('hilight-practice', JSON.stringify({ es: Object.fromEntries(others.map((w) => [w, { box: 3, due: later }])) }));
         });
-        await page.clickButton('Vocab', { within: '.reader-toolbar' });
+        await page.openPlace('Vocabulary');
         await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'vocab' });
         // A toast may cover the footer on a phone: the button is pressed in the page.
         await page.evaluate(() => document.querySelector('#vocab-panel .vocab-practice-btn').click());
@@ -411,8 +410,8 @@ async function main() {
 
       // Settings: the whole dialog audited, then each section brought to the top of the dialog and photographed.
       await step('settings', async () => {
-        await page.clickButton('More', { within: '.reader-toolbar' });
-        await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
+        await page.openDesk();
+        await page.clickButton('Settings', { within: '#desk' });
         await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings' });
         // Six levels: the most.
         await turnSettingsTo(page, 'try', 'marks');
@@ -436,8 +435,8 @@ async function main() {
         await closeAll();
       });
       await step('help', async () => {
-        await page.clickButton('More', { within: '.reader-toolbar' });
-        await page.clickButton('Help', { within: '#overflow-menu', partial: true });
+        await page.openDesk();
+        await page.clickButton('Help', { within: '#desk' });
         await page.waitFor(() => document.querySelector('.modal .help-content, .help-content'), { message: 'Help' });
         await snap('help');
         await page.evaluate(() => document.querySelector('.modal-body')?.scrollTo(0, 99999));
@@ -451,17 +450,10 @@ async function main() {
         await snap('undo-toast');
         await page.waitFor(() => document.querySelector('.toast-area > *') === null, { timeout: 15_000, interval: 200, message: 'toast gone' }).catch(() => {});
       });
-      await step('focus', async () => {
-        await page.clickButton('More', { within: '.reader-toolbar' });
-        await page.clickButton('Focus', { within: '#overflow-menu', partial: true });
-        await page.waitFor(() => document.querySelector('.app.focus-mode'), { message: 'focus mode' });
-        await snap('focus-bar');
-        await page.clickButton('Exit focus mode', { within: '#focus-bar' });
-      });
       if (!size.mobile) {
         await step('reference', async () => {
-          await page.clickButton('More', { within: '.reader-toolbar' });
-          await page.clickButton('Reference', { within: '#overflow-menu', partial: true });
+          // The reference pane has no place on the desk: R opens it.
+          await page.key('r');
           await page.waitFor(() => document.querySelector('#ref-pane'), { message: 'reference pane' });
           await pause(page, 300);
           await snap('reference-empty');

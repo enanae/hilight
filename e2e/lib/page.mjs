@@ -34,12 +34,11 @@ const PAGE_HELPERS = `(() => {
         : r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && r.left >= b.left - 1 && r.right <= b.right + 1;
     },
     firstVisible: () => h.words().find((s) => h.inView(s, true)) ?? null,
-    /** The numbers of the count bar: unknown, learning, known. */
+    /** The words of the part on screen at each level, as the footline's bar carries them: unknown, learning, known. */
     counts: () => {
-      const n = (sel) => Number((document.querySelector(sel)?.textContent ?? '').replace(/[^0-9]/g, ''));
+      const counts = JSON.parse(document.querySelector('#footline .footline-bar')?.dataset.hlCounts ?? '{}');
       // The counts of the default levels: unknown (id 0), learning (1), known (2).
-      const level = (id) => n('#bottom-bar .stat-level[data-level="' + id + '"]');
-      return { unknown: level(0), learning: level(1), known: level(2) };
+      return { unknown: counts[0] ?? 0, learning: counts[1] ?? 0, known: counts[2] ?? 0 };
     },
     levelsOf: (word) => h.words().filter((s) => s.dataset.word === word).map((s) => s.dataset.level),
     visible: (el) => {
@@ -322,6 +321,39 @@ export class Page {
   async startStepping() {
     await this.evaluate(() => document.querySelector('.epub-scroller')?.focus({ preventScroll: true }));
     await this.key('Tab');
+  }
+
+  /** Open the desk from the footline's ⋯, unless it is open (story R3). A word's panel, which lies over the footline, is closed first. */
+  async openDesk() {
+    if (await this.evaluate(() => window.__e2e.popup() !== null)) {
+      await this.key('Escape');
+      await this.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+    }
+    if (!(await this.evaluate(() => document.querySelector('#desk') !== null))) await this.clickButton('Desk', { within: '#footline' });
+    await this.waitFor(() => document.querySelector('#desk'), { message: 'the desk open' });
+  }
+
+  /**
+   * Press one of the desk's places, as the toolbar's buttons were pressed: Vocabulary, Practice, Other books,
+   * Contents, Text, Settings or Help. A panel or the Text sheet the place opens closes again with the footline's
+   * Close, as its button did; with something else open over the page, that is closed first.
+   */
+  async openPlace(name) {
+    const shown = { Contents: '#toc-panel.open', Vocabulary: '#vocab-panel.open', Text: '#text-sheet.open' }[name];
+    const state = await this.evaluate(
+      (sel) => ({
+        closes: document.querySelector('#footline .footline-row')?.getAttribute('aria-label') === 'Close',
+        desk: document.querySelector('#desk') !== null,
+        same: sel ? document.querySelector(sel) !== null : false,
+      }),
+      shown ?? null,
+    );
+    if (state.closes && !state.desk) {
+      await this.clickButton('Close', { within: '#footline' });
+      if (state.same) return;
+    }
+    await this.openDesk();
+    await this.clickButton(name, { within: '#desk' });
   }
 
   /** Click the button with this accessible name; fails when there is none on screen. */

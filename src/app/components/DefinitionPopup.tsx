@@ -210,13 +210,16 @@ function visibleArea(): Box {
   return { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
 }
 
-/** The visible area less the toolbar above the reader and the bottom bar below it. */
+/**
+ * The visible area less the book's name above the page and the footline below it. A phone's sheet lies over the
+ * footline (the locked mockups), so only the name counts for it; a card keeps clear of both.
+ */
 function roomBetweenBars(area: Box): Box {
   let { top, bottom } = area;
   const middle = (area.top + area.bottom) / 2;
-  for (const bar of document.querySelectorAll('.reader-toolbar, #bottom-bar')) {
+  for (const bar of document.querySelectorAll(asSheet() ? '.running-head-title' : '.running-head-title, #footline .footline-row')) {
     const r = bar.getBoundingClientRect();
-    // A bar collapsed in focus mode, or not shown, takes no room.
+    // A bar not shown takes no room.
     if (r.height <= 0 || r.width <= 0) continue;
     if (r.bottom <= middle) top = Math.max(top, r.bottom);
     else if (r.top >= middle) bottom = Math.min(bottom, r.top);

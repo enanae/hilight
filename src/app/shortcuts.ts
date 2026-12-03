@@ -5,14 +5,14 @@
  * keeps a shortcut from running while a side panel is open.
  */
 import { sectionNoun } from '../reader/reader';
-import { closeBook, markChapterKnown, reader, toggleFocusMode } from './actions';
-import { closeLightSurfaces, menuOpen, textSheetOpen } from './light-surfaces';
+import { closeBook, markChapterKnown, reader } from './actions';
+import { closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
 import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
 import { startWordMode } from './word-mode';
 import { closePopup, shownPhrase } from '../phrases/selection';
 import { lowerName } from '../levels/config';
-import { definition, focusMode, levels, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
+import { definition, levels, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
 
 /** Placeholder text, for the writer. */
 export type ShortcutSection = 'Reading' | 'In a definition' | 'General';
@@ -52,8 +52,12 @@ function forwardArrow(): string {
 export const SHORTCUTS: Shortcut[] = [
   {
     mode: 'reading', section: 'Reading', keys: ['ArrowLeft', 'ArrowRight'], label: '← →',
-    help: 'Previous / next page', needsClosedPanels: true, needsBook: true, repeats: true,
-    run: (e) => (e.key === forwardArrow() ? reader.pageForward() : reader.pageBack()),
+    help: 'Previous page / open the first word on screen (next page when there is none)', needsClosedPanels: true, needsBook: true, repeats: true,
+    // The forward arrow is a way into the words (seam fix Q5); with no word to stop at, or behind the Text sheet, it turns the page.
+    run: (e) => {
+      if (e.key !== forwardArrow()) return reader.pageBack();
+      return (!textSheetOpen.value && startWordMode()) || reader.pageForward();
+    },
   },
   {
     mode: 'reading', section: 'Reading', keys: [' '], label: 'Space',
@@ -65,7 +69,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'Reading', keys: ['Tab', 'Enter'], label: 'Tab / Enter',
-    help: 'Open the first word on screen; the arrows step on from there (Shift+Tab: move to toolbar)', needsClosedPanels: true, needsBook: true,
+    help: 'Open the first word on screen; the arrows step on from there (Shift+Tab: to the book’s name and the footline)', needsClosedPanels: true, needsBook: true,
     run: (e) => {
       // Shift+Tab is left to the browser, so the buttons can be reached from the text.
       if (e.key === 'Tab' && e.shiftKey) return;
@@ -158,11 +162,6 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => openPractice(),
   },
   {
-    mode: 'reading', section: 'General', keys: ['f', 'F'], label: 'F',
-    help: 'Toggle focus mode', letter: true, needsBook: true,
-    run: () => toggleFocusMode(),
-  },
-  {
     mode: 'reading', section: 'General', keys: ['r', 'R'], label: 'R',
     help: 'Toggle reference pane', letter: true, needsBook: true,
     run: () => {
@@ -183,10 +182,8 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'General', keys: ['Escape'], label: 'Esc',
-    help: 'Close open panels and dialogs; leave focus mode',
+    help: 'Close open panels and dialogs',
     run: () => {
-      // With no panel or dialog to close, Escape leaves focus mode.
-      if (panel.value === null && modal.value === null && focusMode.value) focusMode.value = false;
       panel.value = null;
       modal.value = null;
     },
@@ -239,9 +236,14 @@ function isKeyboardControl(target: EventTarget | null): boolean {
   return target.closest('button, a[href], summary, [tabindex]:not([tabindex="-1"])') !== null;
 }
 
-/** A toolbar button: focus returned there after a dialog closed counts as the page's (see input-modality.ts), and Escape still lets go of it. */
+/** A control on the desk, the shelf or the Text sheet: its first place takes focus when the desk opens from the keyboard. */
+function isLightSurfaceControl(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest('#desk, #shelf, #text-sheet') !== null && target.closest('button, input, select, a[href]') !== null;
+}
+
+/** The footline's or the book name's button: focus returned there after a dialog closed counts as the page's (see input-modality.ts), and Escape still lets go of it. */
 function isToolbarButton(target: EventTarget | null): boolean {
-  return target instanceof Element && target.closest('.reader-toolbar button') !== null;
+  return target instanceof Element && target.closest('.footline-row, .running-head-title') !== null;
 }
 
 function matches(shortcut: Shortcut, event: KeyboardEvent): boolean {
@@ -330,7 +332,7 @@ export function handleKeydown(event: KeyboardEvent): void {
   }
   // Escape with nothing open, on a control the reader tabbed to: back to the page, so that Tab and Enter mean the text again.
   if (event.key === 'Escape' && panel.value === null && (isKeyboardControl(event.target) || isToolbarButton(event.target))) (event.target as HTMLElement).blur();
-  if (CONTROL_KEYS.has(event.key) && isKeyboardControl(event.target)) return;
+  if (CONTROL_KEYS.has(event.key) && (isKeyboardControl(event.target) || isLightSurfaceControl(event.target))) return;
   const mode = 'reading';
   const panelOpen = panel.value !== null;
   const hasBook = reader.book.value !== null;
@@ -340,10 +342,12 @@ export function handleKeydown(event: KeyboardEvent): void {
   if (!shortcut) return;
   // Held down, a key that is not a moving key runs once: a toggle would flicker, K would mark the chapter again.
   if (event.repeat && !shortcut.repeats) return;
-  // The More menu and the Text sheet close before what a key opens, and Tab or Enter with one open only closes it.
-  if ((menuOpen.value || textSheetOpen.value) && !(event.key === 'Tab' && event.shiftKey)) {
-    const wordsKey = (event.key === 'Tab' && !event.shiftKey) || event.key === 'Enter';
-    if (wordsKey || menuOpen.value) closeLightSurfaces();
+  // The desk, the shelf and the Text sheet close before what a key opens, and a key into the words (Tab, Enter, and
+  // the forward arrow but behind the Text sheet, where the arrows turn the page) with one open only closes it.
+  if ((deskOpen.value || shelfOpen.value || textSheetOpen.value) && !(event.key === 'Tab' && event.shiftKey)) {
+    const forward = event.key === forwardArrow() && !textSheetOpen.value;
+    const wordsKey = (event.key === 'Tab' && !event.shiftKey) || event.key === 'Enter' || forward;
+    if (wordsKey || deskOpen.value || shelfOpen.value) closeLightSurfaces();
     if (wordsKey) {
       event.preventDefault();
       return;

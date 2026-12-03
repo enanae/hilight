@@ -50,7 +50,7 @@ const PROBE = String.raw`(() => {
     const h = window.__e2e;
     const out = [];
     if (vis(document.querySelector('.app-header'))) out.push('hdr');
-    if (vis(document.querySelector('.reader-toolbar'))) out.push('bar');
+    if (vis(document.querySelector('#footline .footline-row'))) out.push('bar');
     if (vis(document.querySelector('#upload-area'))) out.push('start');
     const root = h.root();
     if (root?.querySelector('.hl-word')) out.push('text[' + (root.querySelector('h2')?.textContent ?? '').trim().slice(0, 14) + ']');
@@ -320,8 +320,8 @@ function sane(what, got, limitMs = 60_000) {
 const BARS = [
   { name: 'header', get: fn(() => document.querySelector('.app-header')) },
   { name: 'mainArea', get: fn(() => document.querySelector('.main-area')) },
-  { name: 'toolbar', get: fn(() => document.querySelector('.reader-toolbar')) },
-  { name: 'bottomBar', get: fn(() => document.querySelector('#bottom-bar')) },
+  { name: 'runningHead', get: fn(() => document.querySelector('.running-head-title')) },
+  { name: 'footline', get: fn(() => document.querySelector('#footline .footline-row')) },
   { name: 'scroller', get: fn(() => document.querySelector('.epub-scroller')) },
 ];
 const TEXT_SHOWN = fn(() => window.__e2e.words().length > 0 && !window.__e2e.busy());
@@ -341,7 +341,7 @@ async function openFrom(page, path) {
 }
 
 async function showLargeSection(page) {
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
   await page.clickButton('La parte larga', { within: '#toc-panel' });
   await page.waitFor(() => window.__e2e.root()?.querySelector('#larga') && !window.__e2e.busy() && window.__e2e.words().length > 25_000, { timeout: 60_000, message: 'the large section' });
@@ -483,7 +483,7 @@ async function chapterWaits(ctx, size, throttled, { large }) {
 
   if (!large) {
     // Via Contents to the second file.
-    await page.clickButton('Contents', { within: '.reader-toolbar' });
+    await page.openPlace('Contents');
     await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
     const viaContents = await pressButton(
       page,
@@ -494,7 +494,7 @@ async function chapterWaits(ctx, size, throttled, { large }) {
     sane('contents', record(ctx, size, '4a chapter change via Contents (small chapter)', viaContents));
 
     // Back to the start, then the Next chapter button above the text.
-    await page.clickButton('Contents', { within: '.reader-toolbar' });
+    await page.openPlace('Contents');
     await page.clickButton('La casa del río', { within: '#toc-panel' });
     await page.waitFor(() => !!window.__e2e.root()?.querySelector('#cap1') && !window.__e2e.busy(), { timeout: 30_000, message: 'back in chapter 1' });
     await sleep(500);
@@ -514,7 +514,7 @@ async function chapterWaits(ctx, size, throttled, { large }) {
     );
     sane('next', record(ctx, size, '4b chapter change via the Next chapter button (small chapter)', viaNext));
   } else {
-    await page.clickButton('Contents', { within: '.reader-toolbar' });
+    await page.openPlace('Contents');
     await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
     const viaContents = await pressButton(page, { done: LARGE_SHOWN, frame: LARGE_FIRST_SCREEN, tracked: [...BARS, SCROLL_TOP], limit: 80_000 }, 'La parte larga', { within: '#toc-panel' });
     sane('large via contents', record(ctx, size, '4c chapter change via Contents into the 30,000-word section', viaContents), 80_000);
@@ -590,9 +590,9 @@ const OPEN_FIRST = {
   settings: {
     title: '6a first open of Settings',
     start: async (page) => {
-      await page.clickButton('More', { within: '.reader-toolbar' });
-      await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu' });
-      return { name: 'Settings', within: '#overflow-menu', partial: true };
+      await page.openDesk();
+      await page.waitFor(() => document.querySelector('#desk'), { message: 'the desk' });
+      return { name: 'Settings', within: '#desk' };
     },
     frame: fn(() => document.querySelector('dialog[open]') !== null),
     done: fn(() => {
@@ -605,9 +605,9 @@ const OPEN_FIRST = {
   help: {
     title: '6b first open of Help',
     start: async (page) => {
-      await page.clickButton('More', { within: '.reader-toolbar' });
-      await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu' });
-      return { name: 'Help', within: '#overflow-menu', partial: true };
+      await page.openDesk();
+      await page.waitFor(() => document.querySelector('#desk'), { message: 'the desk' });
+      return { name: 'Help', within: '#desk' };
     },
     frame: fn(() => document.querySelector('dialog[open]') !== null),
     done: fn(() => {
@@ -619,7 +619,10 @@ const OPEN_FIRST = {
   },
   vocab: {
     title: '6c first open of the vocabulary panel',
-    start: async () => ({ name: 'Vocab', within: '.reader-toolbar' }),
+    start: async (page) => {
+      await page.openDesk();
+      return { name: 'Vocabulary', within: '#desk' };
+    },
     frame: fn(() => document.querySelector('#vocab-panel.open') !== null),
     done: fn(() => {
       const p = document.querySelector('#vocab-panel.open');
@@ -630,7 +633,10 @@ const OPEN_FIRST = {
   },
   text: {
     title: '6d first open of the Aa (Text) sheet',
-    start: async () => ({ name: 'Text', within: '.reader-toolbar' }),
+    start: async (page) => {
+      await page.openDesk();
+      return { name: 'Text', within: '#desk' };
+    },
     frame: fn(() => document.querySelector('#text-sheet.open') !== null),
     done: fn(() => {
       const s = document.querySelector('#text-sheet.open');
@@ -709,6 +715,7 @@ export async function phone7VocabInBook(ctx) {
   await showLargeSection(page);
   await throttle(page, true);
   await sleep(500);
+  await page.openDesk();
   const r = await pressButton(
     page,
     {
@@ -725,8 +732,8 @@ export async function phone7VocabInBook(ctx) {
       ],
       limit: 80_000,
     },
-    'Vocab',
-    { within: '.reader-toolbar' },
+    'Vocabulary',
+    { within: '#desk' },
   );
   const status = await page.evaluate(() => document.querySelector('#vocab-panel .vb-band-line')?.textContent ?? null);
   const got = record(ctx, PHONE, '7 open the vocabulary panel (the book\'s words listed by themselves), 30,000-word section', r, { extra: { status } });
@@ -780,7 +787,7 @@ export async function phone9Restore(ctx) {
   const page = await open(ctx, PHONE);
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await page.clickButton('More', { within: '#vocab-panel' });
   await page.waitFor(() => window.__e2e.button('Import', '#vocab-panel', true), { message: 'the Import button' });

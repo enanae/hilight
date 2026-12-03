@@ -17,13 +17,14 @@ function focusables(root: Element): HTMLElement[] {
 }
 
 /**
- * Where focus goes back to: the opener, or the overflow menu's button when
- * the opener was an item of that menu (the menu is closed by then).
+ * Where focus goes back to: the opener, or the footline's button when the
+ * opener was a place on the desk (the desk is closed by then, its places gone).
  */
 function returnTarget(opener: Element | null): HTMLElement | null {
-  // Opened by a key while reading (nothing had focus): back to the text, so that Tab goes on word by word and Shift+Tab reaches the toolbar.
+  // A detached element still knows its detached parents: a place of the desk that closed is found by them.
+  if (opener instanceof HTMLElement && opener.closest('#desk')) return document.querySelector<HTMLElement>('#footline .footline-row');
+  // Opened by a key while reading (nothing had focus): back to the text, so that Tab opens the first word and Shift+Tab reaches the footline.
   if (!(opener instanceof HTMLElement) || !opener.isConnected || opener === document.body) return openText();
-  if (opener.closest('.overflow-menu:not(.hl-popup-menu)')) return document.getElementById('btn-overflow');
   return opener;
 }
 

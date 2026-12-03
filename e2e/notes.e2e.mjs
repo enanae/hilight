@@ -43,7 +43,7 @@ async function openBook(ctx, settings = {}) {
 /** Show the chapter "La montaña", where "mostraba" and "mostraban" are, unless it is shown already. */
 async function toMountain(page) {
   if (await page.evaluate(() => window.__e2e.words('mostraba').length > 0)) return;
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
   await page.clickButton('La montaña', { within: '#toc-panel' });
   await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'La montaña shown' });
@@ -166,7 +166,7 @@ export async function noteOnAWordTypedWithShortcutKeysFollowsItsFormsAndSurvives
   await closePopup(page);
 
   // The vocabulary panel lists the word with its note's mark, and its search finds the note.
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   const search = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-search')));
   await page.click(search.x, search.y);
@@ -241,7 +241,7 @@ export async function noteOnASavedPhrase(ctx) {
 
   await page.reload();
   await page.waitForBook();
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await page.choose('Show', 'phrases', { within: '#vocab-panel' });
   const search = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-search')));
@@ -293,7 +293,7 @@ export async function myPhrasesFromVocabEndsInAPhraseSession(ctx) {
   const countsBefore = await page.counts();
 
   // Kim's path in the simulated round (task 7): Vocab, My phrases, Practice.
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await page.evaluate(() => {
     const select = document.querySelector('#vocab-panel select.vocab-scope');

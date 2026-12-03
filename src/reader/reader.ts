@@ -313,14 +313,21 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * chapter buttons under the text: keeping the first word there let a
    * reflow push the text and that row down off the screen.
    */
-  function holdPlace(): void {
+  function holdPlace(textOffset?: number): void {
     releasePlace?.();
     if (!mounted || !laidOut()) return;
     const { scroller, view } = mounted;
     const atEnd = atSectionEnd();
     const word = atEnd ? null : firstVisibleWord();
     if (!atEnd && !word) return;
-    const lineOf = () => (word ? linePosition(word.getBoundingClientRect(), vertical.value).line : 0);
+    // A restored place is its word: held by its text (which outlives the marking of words), so that a late font that
+    // rewraps the lines keeps that word's line at the top, not the line before it.
+    const placeBox = () => (textOffset === undefined ? null : textBoxAt(view.content, textOffset));
+    const held = () => placeBox() ?? word?.getBoundingClientRect() ?? null;
+    const lineOf = () => {
+      const box = held();
+      return box ? linePosition(box, vertical.value).line : 0;
+    };
     const at = lineOf();
     const keep = () => {
       const a = axis();
@@ -328,7 +335,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         if (a.range(scroller) - a.offset(scroller) >= 1) a.setOffset(scroller, a.range(scroller));
         return;
       }
-      if (!word?.isConnected) return release();
+      if (placeBox() === null && !word?.isConnected) return release();
       const moved = lineOf() - at;
       if (Math.abs(moved) >= 1) a.setOffset(scroller, a.offset(scroller) + moved);
     };
@@ -475,7 +482,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       scrollTo(shown.arrival);
       if (!atOnce) markWords();
       // Once the words on screen are marked (a long section marks them first), the first of them is kept in place.
-      if (shown.arrival === 'bottom' || (typeof shown.arrival === 'object' && 'fraction' in shown.arrival) || keptBelowTheTop(shown.arrival)) holdPlace();
+      const arrival = shown.arrival;
+      if (arrival === 'bottom' || (typeof arrival === 'object' && 'fraction' in arrival) || keptBelowTheTop(arrival)) {
+        holdPlace(typeof arrival === 'object' && 'fraction' in arrival ? arrival.textOffset : undefined);
+      }
     }
     updateProgress();
   }

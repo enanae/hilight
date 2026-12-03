@@ -329,31 +329,37 @@
   min-height: 0;
   overflow: hidden;
 }
-.book-card-toolbar {
+.book-card-head,
+.book-card-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-4);
   flex-shrink: 0;
   height: 1.75rem;
   padding: 0 var(--space-6);
   font-size: var(--text-sm);
   color: var(--text-muted);
+}
+/* The reading screen's name at the top and its footline at the bottom (RunningHead.tsx, Footline.tsx), small. */
+.book-card-head {
+  justify-content: center;
+  border-bottom: 1px solid var(--border);
+}
+.book-card-foot {
+  margin-top: auto;
   background: var(--surface);
   border-top: 1px solid var(--border);
 }
-.book-card[data-toolbar='bottom'] .book-card-toolbar {
-  margin-top: auto;
-}
-.book-card[data-toolbar='top'] .book-card-toolbar {
-  border-top: none;
-  border-bottom: 1px solid var(--border);
+.book-card-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--selected);
 }
 .book-card-title {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-book);
   font-weight: 600;
 }
 .book-card-bubble {

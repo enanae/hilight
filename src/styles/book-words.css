@@ -166,25 +166,20 @@
   }
 }
 
-/* The word a tip on the page suggests trying (TipLine in ReaderArea.tsx, tips.ts): an outline in the
-   accent that breathes twice every four seconds. Readers who asked for less motion get it still. Dashed,
-   so that it is not taken for the solid box of a word chosen (fix story S14: testers saw "a box on a word
-   nobody chose"). */
+/* The word a tip on the page suggests trying (TipLine.tsx, tips.ts): a ring in the accent that swells and
+   settles (round 6 mockup 1A), a glow rather than the solid box of a word chosen (fix story S14). Readers who
+   asked for less motion get it still. */
 .hl-word.hl-tip-word {
   border-radius: var(--radius-sm);
-  outline: 2px dashed transparent;
-  outline-offset: 2px;
-  animation: hl-tip-word 4s ease-in-out infinite;
+  box-shadow: 0 0 0 2px var(--accent);
+  animation: hl-tip-word 1.6s ease-in-out infinite;
 }
 @keyframes hl-tip-word {
-  0%, 50%, 100% { outline-color: transparent; }
-  12%, 37% { outline-color: var(--accent); }
-  25% { outline-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hl-word.hl-tip-word {
     animation: none;
-    outline-color: var(--accent);
   }
 }
 

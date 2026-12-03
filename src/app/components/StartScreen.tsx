@@ -5,7 +5,7 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { changeLanguage, openShelfBook, removeFromShelf } from '../actions';
 import { FEEDBACK_URL } from '../feedback';
 import { formatCount } from '../format';
-import { shelf } from '../shelf';
+import { shelf, shelfOfLanguages } from '../shelf';
 import { freeBooksUrl, openStarterBook, starterBook } from '../starter-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
@@ -261,7 +261,10 @@ function RecentBook({ book }: { book: ShelfBook }) {
           <span class="start-book-name start-book-title" lang={book.language}>
             {book.title}
           </span>
-          <span class="start-book-meta">{partOf(book)}</span>
+          <span class="start-book-meta">
+            {partOf(book)}
+            {book.sectionCount && shelfOfLanguages.value ? ` · ${languageName(book.language)}` : null}
+          </span>
         </span>
       </button>
       <RemoveButton book={book} />

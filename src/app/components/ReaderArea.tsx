@@ -1,12 +1,12 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { reader, toggleFocusMode } from '../actions';
+import { reader } from '../actions';
 import { opening, type OpeningStep } from '../opening';
-import { LINE_SPACINGS, focusMode, fontSize, justify, language, lineSpacing, referenceOpen, referenceSplit } from '../state';
-import { AnalyserProgress, BottomBar } from './BottomBar';
-import { Icon } from './Icon';
+import { LINE_SPACINGS, fontSize, justify, language, lineSpacing, referenceOpen, referenceSplit } from '../state';
+import { Footline } from './Footline';
+import { RunningHead } from './RunningHead';
 import { TipLine } from './TipLine';
 import { ReferencePane } from './ReferencePane';
-import { Toolbar } from './Toolbar';
+import { WhatChanged } from './WhatChanged';
 import { TextSheet } from './TextSheet';
 
 /** Placeholder text, for the writer's review: what the reader waits for while a book opens. */
@@ -18,24 +18,6 @@ export const OPENING_STEPS: Record<OpeningStep, string> = {
 export const MARKING_WORDS = 'Marking words…';
 
 /**
- * Keep the toolbar's height in --hl-toolbar-height on the main area, where the side panels read it to open
- * below the toolbar (style.css); 0 while it is hidden (focus mode). Returns the cleanup.
- */
-function keepToolbarHeight(area: HTMLElement): () => void {
-  const toolbar = area.querySelector<HTMLElement>('.reader-toolbar');
-  const main = area.parentElement;
-  if (!toolbar || !main || typeof ResizeObserver === 'undefined') return () => {};
-  const update = () => main.style.setProperty('--hl-toolbar-height', `${toolbar.getBoundingClientRect().height}px`);
-  const observer = new ResizeObserver(update);
-  observer.observe(toolbar);
-  update();
-  return () => {
-    observer.disconnect();
-    main.style.removeProperty('--hl-toolbar-height');
-  };
-}
-
-/**
  * The reading screen. It stays mounted while no book is open (hidden), so
  * the reader has its elements before a book is restored.
  */
@@ -45,28 +27,22 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
 
   // A layout effect runs during render(), before main.tsx restores the last book.
   useLayoutEffect(() => reader.mount({ scroller: scroller.current!, host: host.current! }), []);
-  const area = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => keepToolbarHeight(area.current!), []);
 
-  const split = referenceOpen.value && !focusMode.value ? referenceSplit.value : null;
+  const split = referenceOpen.value ? referenceSplit.value : null;
   // The page's heading for a screen reader: the book's title (the start screen's "HiLight" is hidden while reading).
   const title = reader.book.value?.title ?? opening.value?.title ?? null;
 
   return (
-    <div ref={area} id="reader-area" class={open ? 'reader-area open' : 'reader-area'}>
+    <div id="reader-area" class={open ? 'reader-area open' : 'reader-area'}>
       {open && title && (
         <h1 class="visually-hidden" lang={language.value} dir="auto">
           {title}
         </h1>
       )}
-      <div id="focus-bar" class="focus-bar">
-        <button type="button" id="btn-exit-focus" class="toolbar-btn" title="Show the full toolbar and bottom bar again (F)" aria-label="Exit focus mode" onClick={toggleFocusMode}>
-          <Icon name="exit-focus" />
-        </button>
-        <AnalyserProgress />
-      </div>
-      <Toolbar onOpenBook={onOpenBook} />
-      <TextSheet besideToolbar />
+      <RunningHead onOpenBook={onOpenBook} />
+      {/* Before the text in the document, so that Shift+Tab goes from the text to the footline and a screen reader hears
+          the place before the page; shown at the foot (reading-screen.css, order). */}
+      <Footline />
       <div
         id="reader-content-area"
         class={referenceOpen.value ? 'reader-content-area ref-open' : 'reader-content-area'}
@@ -74,18 +50,19 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
       >
         <div class="main-reader-pane" style={split === null ? undefined : { flex: `0 0 ${split * 100}%` }}>
           <div class="epub-viewer">
-            {/* Focused by a click in the text, so that Shift+Tab goes from there to the toolbar; not a Tab stop of its own. */}
+            {/* Focused by a click in the text, so that Shift+Tab goes from there to the footline; not a Tab stop of its own. */}
             <div ref={scroller} class="epub-scroller" tabIndex={-1}>
               {/* The book's stylesheet reads the reader's settings from these (book-theme.css, book-words.css). */}
               <div ref={host} data-justify={justify.value === 'auto' ? undefined : justify.value} />
             </div>
             <Waiting />
           </div>
-          <TipLine host={host} scroller={scroller} />
-          <BottomBar />
         </div>
         {referenceOpen.value && <ReferencePane />}
       </div>
+      <TipLine host={host} scroller={scroller} />
+      <TextSheet />
+      <WhatChanged />
     </div>
   );
 }

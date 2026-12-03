@@ -26,11 +26,12 @@ const pageVisibleAbove = (page) =>
   page.evaluate(() => {
     const scroller = window.__e2e.scroller().getBoundingClientRect();
     const sheet = document.querySelector('#text-sheet').getBoundingClientRect();
+    const footline = document.querySelector('#footline').getBoundingClientRect();
     // Left of the desktop card, and above the phone sheet.
     const x = scroller.left + 60;
     const y = scroller.top + 40;
     const at = document.elementFromPoint(x, y);
-    return { inReader: at !== null && document.querySelector('#reader-content-area').contains(at), sheetTop: sheet.top, sheetBottom: sheet.bottom, scrollerTop: scroller.top, height: innerHeight };
+    return { inReader: at !== null && document.querySelector('#reader-content-area').contains(at), sheetTop: sheet.top, sheetBottom: sheet.bottom, scrollerTop: scroller.top, footlineTop: footline.top, height: innerHeight };
   });
 
 export async function textSheetChangesTheTextSizeWithThePageVisible(ctx) {
@@ -38,13 +39,13 @@ export async function textSheetChangesTheTextSizeWithThePageVisible(ctx) {
     const page = await spanishBook(ctx, size);
     const phone = page.mobile;
     const before = await textSize(page);
-    await page.clickButton('Text', { within: '.reader-toolbar' });
+    await page.openPlace('Text');
     await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet open' });
-    assert.equal(await page.evaluate(() => document.querySelector('#btn-text').getAttribute('aria-expanded')), 'true');
+    assert.equal(await page.evaluate(() => document.querySelector('#btn-desk').getAttribute('aria-label')), 'Close', 'the footline closes the sheet');
     const shown = await pageVisibleAbove(page);
     assert.ok(shown.inReader, `${phone ? 'phone' : 'desktop'}: the page shows above the sheet, with no backdrop over it`);
-    if (phone) assert.ok(Math.abs(shown.sheetBottom - shown.height) < 1 && shown.sheetTop > shown.height / 2, `phone: a sheet at the bottom, in the lower half (${JSON.stringify(shown)})`);
-    else assert.ok(shown.sheetTop < 120 && shown.sheetBottom < shown.height * 0.7, `desktop: a small card under the button (${JSON.stringify(shown)})`);
+    if (phone) assert.ok(Math.abs(shown.sheetBottom - shown.footlineTop) <= 1 && shown.sheetTop > shown.height / 2, `phone: a sheet on the footline, in the lower half (${JSON.stringify(shown)})`);
+    else assert.ok(shown.sheetTop > shown.height / 3 && shown.height - shown.sheetBottom < 80, `desktop: a small card just above the footline (${JSON.stringify(shown)})`);
 
     await page.clickButton('Larger text', { within: '#text-sheet' });
     await page.clickButton('Larger text', { within: '#text-sheet' });
@@ -62,44 +63,6 @@ export async function textSheetChangesTheTextSizeWithThePageVisible(ctx) {
     // The size is the one Settings shows.
     assert.equal(await page.evaluate(() => localStorage.getItem('hilight-text-size')), '20');
   }
-}
-
-export async function aCountOpensTheVocabularyPanelFiltered(ctx) {
-  const page = await spanishBook(ctx);
-  // A word set to learning, so that the Learning filter lists something.
-  const word = await page.wordRect('casa', 0, { scroll: true });
-  await page.click(word.x, word.y);
-  await page.waitFor(() => window.__e2e.levelsOf('casa').every((l) => l === '1'), { message: '"casa" learning' });
-
-  const count = await page.evaluate(() => {
-    const b = document.querySelector('#bottom-bar .stat-btn[data-level="1"]');
-    const r = b.getBoundingClientRect();
-    const bar = document.querySelector('#bottom-bar').getBoundingClientRect();
-    // The touch area: from 1 px above the bar's lower edge up 44 px, at the count's middle.
-    const top = document.elementFromPoint(r.left + r.width / 2, bar.bottom - 43);
-    const bottom = document.elementFromPoint(r.left + r.width / 2, bar.bottom - 1);
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, barHeight: bar.height, topHit: top === b, bottomHit: bottom === b };
-  });
-  assert.ok(count.topHit && count.bottomHit, `the count answers a finger over 44 px (${JSON.stringify(count)})`);
-  assert.ok(count.barHeight < 44, `the bar stays lower than that (${count.barHeight})`);
-  await page.click(count.x, count.y);
-  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel open' });
-  const filter = await page.waitFor(() => {
-    const pressed = document.querySelector('#vocab-panel .vb-band-key[aria-pressed="true"]');
-    const words = [...document.querySelectorAll('#vocab-panel .vb-row-word')].map((w) => w.textContent);
-    return pressed && words.length > 0 ? { pressed: pressed.textContent, words } : null;
-  }, { message: 'the Learning filter on, with words listed' });
-  assert.match(filter.pressed, /Learning$/);
-  assert.deepEqual(filter.words, ['casa']);
-}
-
-export async function thePositionOpensContents(ctx) {
-  const page = await spanishBook(ctx);
-  await page.evaluate(() => document.querySelector('#bottom-bar .bottom-bar-position').scrollIntoView());
-  const position = await page.evaluate(() => window.__e2e.rect(document.querySelector('#bottom-bar .bottom-bar-position')));
-  await page.click(position.x, position.y);
-  await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'Contents open' });
-  assert.equal(await page.evaluate(() => document.querySelector('#bottom-bar .bottom-bar-position').getAttribute('aria-expanded')), 'true');
 }
 
 export async function theStartScreenOpensVocabularyAndPracticeWithoutABook(ctx) {

@@ -1,0 +1,117 @@
+/**
+ * The reading screen's footline, desk and shelf (stories R1 to R4): the book's name at the top, one thin line at
+ * the bottom, and everything else over the page, which never moves.
+ */
+import assert from 'node:assert/strict';
+
+/** The running head's, the footline's and the text's boxes, the text's first word, and the viewport's height. */
+const layout = (page) =>
+  page.evaluate(() => {
+    const box = (el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    };
+    const first = window.__e2e.firstVisible();
+    return {
+      head: box(document.querySelector('.running-head-title')),
+      foot: box(document.querySelector('#footline .footline-row')),
+      scroller: box(window.__e2e.scroller()),
+      first: first && box(first),
+      height: innerHeight,
+    };
+  });
+
+export async function footlineAndDeskOnAPhone(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const before = await layout(page);
+  assert.ok(before.head.top < 1 && before.head.bottom <= 40, `the book's name is a thin line at the top (${JSON.stringify(before.head)})`);
+  assert.ok(Math.abs(before.foot.bottom - before.height) < 1, `the footline ends at the screen's bottom (${before.foot.bottom})`);
+  assert.ok(before.foot.bottom - before.foot.top <= 60, `the footline is one thin line (${before.foot.bottom - before.foot.top} px)`);
+  assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'El reloj de la montaña');
+
+  // ⋯ opens the desk over the page, above the footline; the text does not move (design rule 1).
+  const dots = await page.buttonCenter('Desk', { within: '#footline' });
+  await page.openDesk();
+  const desk = await page.evaluate(() => {
+    const r = document.querySelector('#desk').getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, places: [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent) };
+  });
+  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Other books', 'Contents', 'Text', 'Settings', 'Help']);
+  const open = await layout(page);
+  assert.ok(desk.bottom <= open.foot.top + 0.5 && desk.top >= 0, `the desk lies just above the footline (${JSON.stringify(desk)})`);
+  assert.deepEqual(open.first, before.first, 'the text stays where it was');
+  // Close ▾ is the same button, under the same place (design rule 2).
+  const close = await page.buttonCenter('Close', { within: '#footline' });
+  assert.ok(Math.abs(close.y - dots.y) < 1, `Close is on the line where ⋯ was (${close.y} and ${dots.y})`);
+  await page.click(close.x, close.y);
+  await page.waitFor(() => document.querySelector('#desk') === null, { message: 'the desk closed' });
+
+  // A place opens what it names over the page, and the footline's Close closes it again.
+  await page.openPlace('Contents');
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents open' });
+  assert.deepEqual((await layout(page)).first, before.first, 'the text stays where it was under Contents');
+  await page.clickButton('Close', { within: '#footline' });
+  await page.waitFor(() => document.querySelector('#toc-panel.open') === null, { message: 'Contents closed' });
+
+  // The book's name opens the shelf, over the page.
+  await page.click(before.head.left + (before.head.right - before.head.left) / 2, (before.head.top + before.head.bottom) / 2);
+  await page.waitFor(() => document.querySelector('#shelf:not([hidden]) .shelf-tile.current'), { message: 'the shelf with this book' });
+  assert.deepEqual((await layout(page)).first, before.first, 'the text stays where it was under the shelf');
+  await page.key('Escape');
+  await page.waitFor(() => document.querySelector('#shelf[hidden]'), { message: 'the shelf folded' });
+
+  // A long press opens the definition sheet at the foot of the screen, over the footline.
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup()?.classList.contains('hl-popup-sheet'), { message: 'the definition sheet' });
+  const sheet = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup()));
+  assert.ok(sheet.top >= before.head.bottom - 0.5, `the sheet stays below the book's name (${sheet.top})`);
+}
+
+export async function otherBooksGoesToTheStartPage(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.openPlace('Other books');
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
+  assert.ok(await page.evaluate(() => document.querySelector('.start-current') !== null), 'the book is kept, to continue');
+}
+
+/**
+ * Story Q12: a reader who read with the old screen sees one card, once, over the bottom of the page; the text does
+ * not move under it, and it goes for good with Back to the book.
+ */
+export async function whatChangedShowsOnceToAReaderFromBefore(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  // A new reader: no card.
+  assert.equal(await page.evaluate(() => document.querySelector('.what-changed')), null, 'no card for a new reader');
+  // As a reader from before this version: a place stored, and never told.
+  await page.evaluate(() => localStorage.removeItem('hilight-told-quieter-screen'));
+  await page.reload();
+  await page.waitForBook();
+  const card = await page.waitFor(
+    () => {
+      const el = document.querySelector('.what-changed');
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { bottom: r.bottom, rows: el.querySelectorAll('.what-changed-row').length, title: el.querySelector('h2').textContent, slip: document.querySelector('.slip-tip') !== null };
+    },
+    { message: 'the card' },
+  );
+  assert.equal(card.title, 'The reading screen is quieter now');
+  assert.equal(card.rows, 3);
+  assert.ok(Math.abs(card.bottom - (await page.evaluate(() => innerHeight))) < 1, 'over the bottom of the page');
+  assert.equal(card.slip, false, 'no tip beside it');
+  const first = await page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible()));
+  await page.clickButton('Back to the book', { within: '.what-changed' });
+  await page.waitFor(() => document.querySelector('.what-changed') === null, { message: 'the card gone' });
+  assert.equal(await page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible())), first, 'the text did not move');
+  await page.reload();
+  await page.waitForBook();
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  assert.equal(await page.evaluate(() => document.querySelector('.what-changed')), null, 'never again');
+}

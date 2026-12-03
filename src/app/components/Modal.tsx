@@ -95,7 +95,7 @@ export function Modal({ title, class: extraClass, openedByApp = false, onClose, 
         {children}
       </div>
       {footer}
-      <Toasts />
+      <Toasts place="dialog" />
     </dialog>
   );
 }

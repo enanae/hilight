@@ -110,20 +110,6 @@ describe('the switch "Underline unknown words", now the Unknown level having no 
   });
 });
 
-describe('the toolbar position', () => {
-  it('is at the bottom for a new reader (launch plan A5), and a stored choice is kept', async () => {
-    let state = await freshState();
-    expect(state.toolbarBottom.value).toBe(true);
-    state.toolbarBottom.value = false;
-    expect(localStorage.getItem('hilight-toolbar-bottom')).toBe('off');
-    state = await freshState();
-    expect(state.toolbarBottom.value).toBe(false);
-    localStorage.setItem('hilight-toolbar-bottom', 'on');
-    state = await freshState();
-    expect(state.toolbarBottom.value).toBe(true);
-  });
-});
-
 describe('going to the next word after marking', () => {
   async function freshWordMode() {
     vi.resetModules();

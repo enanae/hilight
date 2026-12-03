@@ -1,28 +1,4 @@
-/* === Sizes between the phone and the desktop (story 23.7) ===
-   The phone's rules (style.css) stop at 600 px and the desktop's start in effect near 1100 px, so a tablet, a phone on
-   its side and a narrow window were left with the desktop's rows at widths too small for them. Loaded after style.css,
-   vocab-panel.css and practice.css; each rule says the widest or shortest screen it is for.
 
-   Breakpoints in use across the app:
-     600 px   phone layout: sheets, full-screen Settings and Help, the reference pane hidden
-     719 px   the bottom bar's key hints (Tab, R, ?) no longer fit beside the counts and the position
-     1023 px  with the reference pane open, the book's column is under 520 px: ragged text, as on a phone
-     height 500 px (a phone on its side)  start screen and panels give back height */
-
-/* --- The bottom bar's key hints --- */
-/* One line, never cut in the middle of a hint: they leave when the counts and the position need the room (the
-   hint line is 330 px wide at most; the six-level counts leave less). */
-@media (max-width: 719px), (pointer: coarse) {
-  /* Also on a touch screen of any size (fix story S14): Tab, R and ? need a keyboard. */
-  .bottom-bar-hints {
-    display: none;
-  }
-}
-@media (max-width: 999px) {
-  .bottom-bar:has(.stats-many) .bottom-bar-hints {
-    display: none;
-  }
-}
 
 /* --- The book's column beside the reference pane --- */
 /* Justified text needs a column of about 520 px; narrower, a heading or a line spreads into gaps (book-theme.css reads this). */

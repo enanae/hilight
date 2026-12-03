@@ -1,0 +1,212 @@
+/**
+ * The footline and the desk (stories R2 and R3): one thin line at the bottom of the reading screen in place of the
+ * toolbar and the bottom bar. It shows where the reader is (the chapter and how far through the book), one bar of
+ * the book's words in their levels, and ⋯, which opens the desk: the seven places that are not the page, each a
+ * drawn desk object, Vocabulary first. The desk lies over the page (design rule 1). Its "Close ▾" is the same
+ * button as ⋯, in the same place (design rule 2); it also closes a panel or the text sheet the desk opened.
+ */
+import type { JSX } from 'preact';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { displayLevel } from '../../levels/config';
+import { bookCoverage } from '../../vocab/coverage';
+import { vocabulary } from '../../vocab/vocabulary';
+import { openBookWords } from '../book-words';
+import { closeBook, reader } from '../actions';
+import { deskOpen, textSheetOpen } from '../light-surfaces';
+import { offPath } from '../level-order';
+import { analyserStates, language, languageName, levels, modal, openPractice, openVocabulary, panel, vocabularyVersion } from '../state';
+import { DeskIcon, type DeskIconName } from './DeskIcon';
+
+interface Place {
+  icon: DeskIconName;
+  /** Placeholder text, for the writer's review. */
+  name: string;
+  title: string;
+  run(): void;
+  main?: boolean;
+}
+
+/** The desk's places, in the locked order (R3): Vocabulary first, as the way to practice and to the known words.
+ * "Other books" goes to the start page, keeping the book and its place (seam fix Q3); the shelf under the book's name
+ * stays the quick switch. The cup is called Practice and opens the practice start choice (Q4). */
+const PLACES: Place[] = [
+  { icon: 'vocabulary', name: 'Vocabulary', title: 'Your words and phrases, and practice (V)', run: () => openVocabulary('all'), main: true },
+  { icon: 'warm-up', name: 'Practice', title: 'Practise your words, or the words of the pages ahead (L)', run: () => openPractice() },
+  { icon: 'books', name: 'Other books', title: 'All your books, and opening another one', run: () => closeBook() },
+  { icon: 'contents', name: 'Contents', title: 'Go to another chapter (T)', run: () => (panel.value = 'toc') },
+  { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true) },
+  { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings') },
+  { icon: 'help', name: 'Help', title: 'Help with reading, gestures and shortcuts (?)', run: () => (modal.value = 'help') },
+];
+
+/** Whether something the desk opened lies over the page now, so that the footline's button closes it. */
+function openedFromDesk(): boolean {
+  return panel.value !== null || textSheetOpen.value;
+}
+
+/** Close what the footline's button closes: the desk, or a panel or the text sheet it opened. */
+function closeOver(): void {
+  deskOpen.value = false;
+  panel.value = null;
+  textSheetOpen.value = false;
+}
+
+export function Footline() {
+  const book = reader.book.value;
+  const open = deskOpen.value;
+  const closes = open || openedFromDesk();
+  const root = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  /** Set when the desk opens from the keyboard, so that its first place takes focus. */
+  const focusFirst = useRef(false);
+
+  // The desk goes with the book; a click outside it or Escape closes it.
+  useEffect(() => () => void (deskOpen.value = false), []);
+  useEffect(() => {
+    if (!open) return;
+    if (focusFirst.current) root.current?.querySelector<HTMLButtonElement>('.desk-place')?.focus();
+    focusFirst.current = false;
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Node && root.current?.contains(event.target))) deskOpen.value = false;
+    };
+    // Captured before the shortcut handler, so that this Escape only closes the desk.
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      if (root.current?.contains(document.activeElement)) button.current?.focus();
+      deskOpen.value = false;
+    };
+    document.addEventListener('click', onClick);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      document.removeEventListener('click', onClick);
+      window.removeEventListener('keydown', onKeyDown, true);
+    };
+  }, [open]);
+
+  // Stays mounted without a book (empty and hidden with the reading screen): the toasts measure it (Toasts.tsx).
+  if (!book) return <div ref={root} id="footline" class="footline" />;
+  const toggle = (event: MouseEvent) => {
+    if (closes) return closeOver();
+    // From the keyboard (Enter or Space: a click without a pointer) the first place takes focus.
+    focusFirst.current = event.detail === 0;
+    deskOpen.value = true;
+  };
+  const go = (place: Place) => () => {
+    // The place goes with the desk: focus moves to the footline first, so that what the place opens gives it back there.
+    if (root.current?.contains(document.activeElement)) button.current?.focus({ preventScroll: true });
+    deskOpen.value = false;
+    place.run();
+  };
+
+  return (
+    <div ref={root} id="footline" class={open ? 'footline desk-open' : 'footline'}>
+      {open && (
+        <nav id="desk" class="desk" aria-label="Desk">
+          {PLACES.map((place) => (
+            <button key={place.icon} type="button" class={place.main ? 'desk-place main' : 'desk-place'} title={place.title} onClick={go(place)}>
+              <DeskIcon name={place.icon} />
+              <span>{place.name}</span>
+            </button>
+          ))}
+        </nav>
+      )}
+      {/* One button, the whole line: where you are, the book's words, and ⋯ (or Close ▾ in its place). */}
+      <button
+        ref={button}
+        type="button"
+        id="btn-desk"
+        class="footline-row"
+        aria-expanded={closes}
+        aria-controls={open ? 'desk' : undefined}
+        aria-label={closes ? 'Close' : 'Desk'}
+        title={closes ? 'Close' : 'Vocabulary, Practice, Other books, Contents, Text, Settings and Help'}
+        dir={reader.rtl.value ? 'rtl' : undefined}
+        onClick={toggle}
+      >
+        <Position />
+        <WordsBar />
+        <span class="footline-end" aria-hidden="true">
+          {closes ? 'Close ▾' : '⋯'}
+        </span>
+      </button>
+      <AnalyserAnnouncer />
+    </div>
+  );
+}
+
+/**
+ * "II · 62%": the chapter on screen, cut short to fit, and how far through the book's text. While the language's
+ * word analyser downloads, how far that has got stands in its place.
+ */
+function Position() {
+  const download = analyserStates.value[language.value];
+  if (download?.kind === 'loading') {
+    return (
+      <span class="footline-place footline-analyser">
+        {languageName(language.value)} word data {Math.round(download.progress * 100)}%
+      </span>
+    );
+  }
+  const label = reader.partLabel.value;
+  const progress = reader.progress.value;
+  const percent = progress === null ? null : `${Math.round(progress * 100)}%`;
+  return (
+    <span class="footline-place">
+      {/* The chapter's name is the book's text, read in its language. */}
+      {label && (
+        <bdi class="footline-chapter" lang={language.value}>
+          {label}
+        </bdi>
+      )}
+      {label && percent && <span aria-hidden="true">{"\u00a0·\u00a0"}</span>}
+      {percent && <bdi dir="ltr">{percent}</bdi>}
+    </span>
+  );
+}
+
+/** "Downloading the Japanese word data", then "Japanese word data is ready"; not every percent. A failure is said by a notice. */
+function AnalyserAnnouncer() {
+  const lang = language.value;
+  const kind = analyserStates.value[lang]?.kind ?? 'off';
+  const [message, setMessage] = useState('');
+  const previous = useRef(kind);
+  useEffect(() => {
+    const was = previous.current;
+    previous.current = kind;
+    if (kind === 'loading' && was !== 'loading') setMessage(`Downloading ${languageName(lang)} word data`);
+    else if (kind === 'on' && was === 'loading') setMessage(`${languageName(lang)} word data is ready`);
+  }, [kind, lang]);
+  return (
+    <span class="visually-hidden" aria-live="polite">
+      {message}
+    </span>
+  );
+}
+
+/**
+ * The book's running words in their levels, known first (as the vocabulary panel's band): one thin bar. Until the
+ * book's words are read (book-words.ts), the chapter's different words stand in.
+ */
+function WordsBar(): JSX.Element {
+  const config = levels.value;
+  const lang = language.value;
+  const version = vocabularyVersion.value;
+  const words = openBookWords();
+  const chapter = reader.counts.value;
+  const off = offPath.value;
+  const parts = useMemo(() => {
+    if (words) return bookCoverage(words, (word) => vocabulary.level(lang, word), config, off).shares.map((share) => ({ level: share.level, n: share.words }));
+    return config.map((level) => ({ level: level.id, n: off.has(level.id) ? 0 : (chapter[level.id] ?? 0) }));
+  }, [words, chapter, config, lang, version, off]);
+  const order = [...config].reverse().map((level) => displayLevel(config, level.id));
+  return (
+    // For the browser tests: the words of the part on screen at each level (e2e/lib/page.mjs, counts).
+    <span class="footline-bar" aria-hidden="true" data-hl-counts={JSON.stringify(chapter)}>
+      {order.map((level) => {
+        const n = parts.find((part) => part.level === level)?.n ?? 0;
+        return n > 0 ? <i key={level} data-level={level} style={{ flexGrow: n }} /> : null;
+      })}
+    </span>
+  );
+}

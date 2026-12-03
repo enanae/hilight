@@ -11,7 +11,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { colourValues } from '../../../levels/marks';
 import { gestureScheme, tapGivesMeaning } from '../../gesture-scheme';
 import { clickChangesLevel } from '../../level-ring';
-import { levels, showLastSeen, toolbarBottom } from '../../state';
+import { levels, showLastSeen } from '../../state';
 import type { GestureUsed } from './BookCard';
 import { BookSwitch } from './parts';
 
@@ -52,7 +52,6 @@ export function TapsTab({ lit }: { lit: GestureUsed | null }): JSX.Element {
       </div>
       <p class="try-hint">Tap a square to swap its row. Then tap, hold or click a word above: the square you used lights up.</p>
       <BookSwitch label="Show where I last looked it up" hint="Under the meaning, from any book" checked={showLastSeen.value} onChange={(on) => (showLastSeen.value = on)} />
-      <BookSwitch label="Toolbar at the bottom" hint="Within reach of your thumb" checked={toolbarBottom.value} onChange={(on) => (toolbarBottom.value = on)} />
     </div>
   );
 }

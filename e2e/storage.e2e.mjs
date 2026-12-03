@@ -22,7 +22,7 @@ export const knownDefects = {};
 export async function reloadRestoresBookPlaceAndWords(ctx) {
   const page = await openSpanish(ctx);
   // Into the second file, then two screens down.
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.clickButton('El puente', { within: '#toc-panel' });
   await page.waitFor(() => window.__e2e.root().querySelector('#cap2') && !window.__e2e.busy(), { message: 'chapter 2 shown' });
   for (let i = 0; i < 2; i++) {
@@ -61,7 +61,7 @@ export async function backupAndImport(ctx) {
 
   const downloads = ctx.tempDir('downloads');
   await page.allowDownloads(downloads);
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   // Back up and Import are in the panel's More menu.
   await page.clickButton('More', { within: '#vocab-panel' });
@@ -82,7 +82,7 @@ export async function backupAndImport(ctx) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start screen after clearing storage' });
   await page.openBook(ctx.books.spanish);
   assert.deepEqual([...new Set(await page.evaluate(() => window.__e2e.levelsOf('casa')))], ['0'], 'after clearing, "casa" is unknown');
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.clickButton('More', { within: '#vocab-panel' });
   await page.waitFor(() => window.__e2e.button('Import', '#vocab-panel', true), { message: 'the Import button' });
   await page.setInputFiles('#vocab-panel input[type="file"]', [join(downloads, file)]);
@@ -103,7 +103,7 @@ export async function offlineReload(ctx) {
   await page.reload();
   await page.waitForBook();
   const shown = await page.evaluate(() => ({
-    toolbar: window.__e2e.button('Contents', '.reader-toolbar') !== null,
+    toolbar: window.__e2e.button('Desk', '#footline') !== null,
     text: window.__e2e.content().textContent.includes('Marta vivía'),
   }));
   assert.ok(shown.toolbar, 'the app is shown');

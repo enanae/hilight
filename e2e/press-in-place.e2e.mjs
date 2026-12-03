@@ -167,24 +167,24 @@ export async function wordByWordCardKeepsItsButtonsUnderThePointer(ctx) {
 }
 
 /**
- * Wider than a phone, Contents and Vocab open their panel below the toolbar,
- * which keeps its place: a second press, without moving, closes the panel.
- * Beside the text (from 1100 px) and over it (600 to 1100 px).
+ * Wider than a phone, Contents and Vocabulary open from the desk as a column over the right margin, between the
+ * book's name and the footline (F5). The footline's ⋯ becomes Close in the same place: a second press there,
+ * without moving, closes the panel (design rule 2).
  */
 async function panelTogglesStay(ctx, size) {
   const page = await openBook(ctx, ctx.books.spanish, size);
-  for (const [name, panel] of [['Contents', '#toc-panel'], ['Vocab', '#vocab-panel']]) {
-    const before = await page.buttonCenter(name, { within: '.reader-toolbar' });
-    assert.ok(before, `${name} in the toolbar`);
-    await page.click(before.x, before.y);
+  for (const [name, panel] of [['Contents', '#toc-panel'], ['Vocabulary', '#vocab-panel']]) {
+    const before = await page.buttonCenter('Desk', { within: '#footline' });
+    assert.ok(before, 'the footline\'s ⋯');
+    await page.openPlace(name);
     await page.waitFor((sel) => document.querySelector(`${sel}.open`), { message: `${name} opens its panel` }, panel);
     await settle(500);
-    const after = await page.buttonCenter(name, { within: '.reader-toolbar' });
-    assert.deepEqual(after && { x: Math.round(after.x), y: Math.round(after.y) }, { x: Math.round(before.x), y: Math.round(before.y) }, `${name} stays under the pointer with its panel open`);
-    const hit = await page.evaluate((x, y, n) => document.elementFromPoint(x, y)?.closest('button') === window.__e2e.button(n, document.querySelector('.reader-toolbar')), before.x, before.y, name);
-    assert.ok(hit, `the panel leaves ${name} uncovered`);
-    await page.click(before.x, before.y);
-    await page.waitFor((sel) => !document.querySelector(`${sel}.open`), { message: `a second press of ${name} closes its panel` }, panel);
+    const after = await page.buttonCenter('Close', { within: '#footline' });
+    assert.ok(after && Math.abs(after.y - before.y) < 1, `Close is on the line where ⋯ was, with ${name} open`);
+    const hit = await page.evaluate((x, y) => document.elementFromPoint(x, y)?.closest('button')?.id, after.x, after.y);
+    assert.equal(hit, 'btn-desk', `the panel leaves the footline's Close uncovered`);
+    await page.click(after.x, after.y);
+    await page.waitFor((sel) => !document.querySelector(`${sel}.open`), { message: `Close closes ${name}` }, panel);
     await settle(500);
   }
 }

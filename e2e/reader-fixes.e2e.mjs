@@ -125,16 +125,16 @@ async function slide(page, from, count) {
 
 // ─── 1. Practice with a book open ─────────────────────────────────────
 
-export async function practiceFromMoreThePanelAndAKey(ctx) {
+export async function practiceFromTheDeskThePanelAndAKey(ctx) {
   const page = await open(ctx);
   // A saved word, so that the start screen has counts.
   const marta = await page.wordRect('Marta', 0);
   await page.click(marta.x, marta.y);
-  await page.clickButton('More', { within: '.reader-toolbar' });
-  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu' });
-  await shot(page, 'phone-01-more-menu-practice');
-  await page.clickButton('Practice', { within: '#overflow-menu' });
-  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-sources'), { message: 'the practice dialog from More' });
+  await page.openDesk();
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'the desk' });
+  await shot(page, 'phone-01-desk-practice');
+  await page.clickButton('Practice', { within: '#desk' });
+  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-sources'), { message: 'the practice dialog from the desk' });
   const start = await page.evaluate(() => document.querySelector('dialog.modal[open]').textContent);
   assert.match(start, /Any of my Spanish words/, `the start screen offers any words (${start})`);
   assert.doesNotMatch(start, /\bready\b|\bdue\b/, 'no count of words ready (design rule 2)');
@@ -142,7 +142,7 @@ export async function practiceFromMoreThePanelAndAKey(ctx) {
   await page.clickButton('Close', { within: 'dialog.modal[open]' });
   await page.waitFor(() => !document.querySelector('dialog.modal[open]'), { message: 'practice closed' });
 
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await sleep(400);
   const top = await page.evaluate(() => document.querySelector('#vocab-panel .vocab-practice-btn').getBoundingClientRect().top);
@@ -160,7 +160,7 @@ export async function practiceFromMoreThePanelAndAKey(ctx) {
   await page.key('?');
   await page.waitFor(() => document.querySelector('dialog.modal[open].help-content'), { message: 'help' });
   const help = await page.evaluate(() => document.querySelector('dialog.modal[open]').textContent);
-  assert.match(help, /At the top of Vocab|at the top of Vocab/, 'Help says where Practice is');
+  assert.match(help, /The footline and the desk.*Practice\s*Practise your words/s, 'Help says where Practice is: a place on the desk');
   assert.match(help, /Practise your saved words/, 'Help lists the key');
 }
 
@@ -242,7 +242,7 @@ export async function backupSaysWhatItSaved(ctx) {
     const r = await page.wordRect(word, 0);
     await page.click(r.x, r.y);
   }
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await page.clickButton('More', { within: '#vocab-panel' });
   await page.clickButton('Back up', { within: '#vocab-menu' });
@@ -301,33 +301,27 @@ export async function menusAndPanelsFromTheKeyboard(ctx) {
   const afterPanel = await active(page);
   assert.match(afterPanel.cls, /epub-scroller/, `the panel opened by a key gives focus to the text (${JSON.stringify(afterPanel)})`);
 
-  // The toolbar's More menu, reached from the text with Shift+Tab.
+  // The desk, reached from the text with Shift+Tab: Enter opens it on its first place, Tab walks the places.
   await page.key('Tab', { shift: true });
-  assert.equal((await active(page)).id, 'btn-overflow', 'Shift+Tab from the text reaches the toolbar');
+  assert.equal((await active(page)).id, 'btn-desk', 'Shift+Tab from the text reaches the footline');
   await page.key('Enter');
-  await page.waitFor(() => document.activeElement?.id === 'btn-practice', { message: 'focus on Practice, the first item' });
-  await shot(page, 'desktop-04-more-menu-keyboard');
-  await page.key('ArrowDown');
-  assert.equal((await active(page)).id, 'btn-help');
-  await page.key('End');
-  assert.equal((await active(page)).id, 'btn-close-book');
-  await page.key('Home');
-  assert.equal((await active(page)).id, 'btn-practice');
+  await page.waitFor(() => document.activeElement?.textContent === 'Vocabulary', { message: 'focus on Vocabulary, the first place' });
+  await shot(page, 'desktop-04-desk-keyboard');
   await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('#overflow-menu.open'), { message: 'Escape closes More' });
-  assert.equal((await active(page)).id, 'btn-overflow');
-  await page.key('ArrowDown');
-  await page.waitFor(() => document.activeElement?.id === 'btn-practice', { message: 'the down arrow opens More' });
+  await page.waitFor(() => !document.querySelector('#desk'), { message: 'Escape closes the desk' });
+  assert.equal((await active(page)).id, 'btn-desk');
+  await page.key('Tab', { shift: true });
   await page.key('Tab');
-  await page.waitFor(() => !document.querySelector('#overflow-menu.open'), { message: 'Tab closes More' });
-  assert.equal((await active(page)).id, 'btn-overflow');
+  assert.equal((await active(page)).id, 'btn-desk', 'back on the footline by Tab');
   await page.key('Enter');
-  await page.waitFor(() => document.activeElement?.id === 'btn-practice', { message: 'More open again' });
+  await page.waitFor(() => document.activeElement?.textContent === 'Vocabulary', { message: 'the desk open again' });
+  await page.key('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Practice');
   await page.key('Enter');
-  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-note, dialog.modal[open] .practice-sources'), { message: 'Practice from More by keys' });
+  await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-note, dialog.modal[open] .practice-sources'), { message: 'Practice from the desk by keys' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('dialog.modal[open]'), { message: 'practice closed' });
-  assert.equal((await active(page)).id, 'btn-overflow', 'focus back on More after Practice');
+  assert.equal((await active(page)).id, 'btn-desk', 'focus back on the footline after Practice');
 
   // Contents opened by a key: choosing an entry gives focus to the text, where Tab goes on word by word.
   await page.key('Escape');
@@ -392,20 +386,12 @@ export async function savePhraseByTouchWithItsEnds(ctx) {
     await page.tapOutsidePopup();
     await sleep(300);
     assert.equal(await page.evaluate(() => document.querySelectorAll('.undo-toast').length), 0, 'no undo toast after the sheet closed');
-    await page.clickButton('Vocab', { within: '.reader-toolbar' });
+    await page.openPlace('Vocabulary');
     await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the panel' });
     await sleep(500);
     assert.equal(await page.evaluate(() => document.querySelectorAll('.undo-toast, .notice-toast').length), 0, 'no toast over the panel');
     await shot(page, 'phone-13-vocab-panel-no-toast');
-    // 9: the saved count names the phrase apart from the words.
     await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
-    const saved = await page.evaluate(() => {
-      const b = document.querySelector('#bottom-bar .stat-saved');
-      return { text: b.textContent, label: b.getAttribute('aria-label') };
-    });
-    assert.match(saved.text, /· 1 phrase$/);
-    assert.match(saved.label, /^\d+ words? and 1 phrase saved in Spanish$/);
-    await shot(page, 'phone-09-bottom-bar-phrase-count');
     await page.close();
   }
 }
@@ -453,9 +439,9 @@ export async function savePhraseWithNumberKeys(ctx) {
 /** The tip on the page: its text and where it stands against the text, or null. */
 const tipOnPage = (page) =>
   page.evaluate(() => {
-    const el = document.querySelector('.tip-line:not(.tip-in-sheet)');
+    const el = document.querySelector('.slip-tip');
     if (!el) return null;
-    return { top: el.getBoundingClientRect().top, text: el.textContent, viewer: document.querySelector('.epub-viewer').getBoundingClientRect().bottom };
+    return { bottom: el.getBoundingClientRect().bottom, text: el.textContent, footline: document.querySelector('#footline').getBoundingClientRect().top };
   });
 
 /** Close the open definition or phrase with its × (a tap beside a word opens that word where a tap gives the meaning). */
@@ -490,7 +476,8 @@ export async function tipsTeachOneGestureAtATimeThenGoForGood(ctx) {
   const page = await open(ctx, { hint: true, settings: { 'hilight-touch-gestures': 'hold-menu' } });
   const first = await tipOnPage(page);
   assert.match(first?.text ?? '', /Tap a word to see what it means/, 'the first tip on the first visit');
-  assert.ok(first.top >= first.viewer - 0.5, `below the text, not over it (${first.top} ≥ ${first.viewer})`);
+  // Round 6 (Q10): a slip over the page, just above the footline.
+  assert.ok(first.bottom <= first.footline && first.bottom >= first.footline - 20, `just above the footline (${first.bottom}, ${first.footline})`);
   assert.ok(await page.evaluate(() => window.__e2e.words().some((s) => s.classList.contains('hl-tip-word'))), 'a word to try it on');
   await shot(page, 'phone-06-tip-tap');
 
@@ -499,11 +486,15 @@ export async function tipsTeachOneGestureAtATimeThenGoForGood(ctx) {
   await page.waitFor(() => window.__e2e.popup(), { message: 'the definition from a tap' });
   assert.equal(await tipOnPage(page), null, 'no tip while the definition is open');
   await closePopup(page);
-  await page.waitFor(() => /slide up to Learning or Known/.test(document.querySelector('.tip-line')?.textContent ?? ''), { message: 'the second tip' });
-  await shot(page, 'phone-06-tip-levels');
+  await page.waitFor(() => /› goes on to the next new word/.test(document.querySelector('.slip-tip')?.textContent ?? ''), { message: 'the second tip: the arrows' });
+  await shot(page, 'phone-06-tip-arrows');
 
-  await chooseFromLevels(page, 'vivía', 'Known');
-  await page.waitFor(() => /slide along the line/.test(document.querySelector('.tip-line')?.textContent ?? ''), { message: 'the third tip' });
+  // An open word, then its ›.
+  await page.click(marta.x, marta.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the definition again' });
+  await page.clickButton('Next', { within: '.hl-popup' });
+  await closePopup(page);
+  await page.waitFor(() => /slide along the line/.test(document.querySelector('.slip-tip')?.textContent ?? ''), { message: 'the third tip: a phrase' });
 
   await slide(page, 'vivía', 3);
   await page.waitFor(() => /Drag a dot/.test(window.__e2e.popup()?.querySelector('.tip-in-sheet')?.textContent ?? ''), { message: 'the ends tip in the sheet' });
@@ -517,8 +508,8 @@ export async function tipsTeachOneGestureAtATimeThenGoForGood(ctx) {
   assert.equal(await tipOnPage(page), null, 'the tips done stay done');
 
   const other = await open(ctx, { hint: true, settings: { 'hilight-touch-gestures': 'hold-menu' } });
-  await other.clickButton('Hide tips');
-  await other.waitFor(() => document.querySelector('.tip-line') === null, { message: 'tips off' });
+  await other.clickButton('No more tips');
+  await other.waitFor(() => document.querySelector('.slip-tip') === null, { message: 'tips off' });
   assert.equal(JSON.parse(await other.evaluate(() => localStorage.getItem('hilight-tips'))).off, true);
 }
 
@@ -543,17 +534,6 @@ export async function tapRaisesNoNotice(ctx) {
   await page.click(rio.x, rio.y);
   await page.waitFor(() => /río/.test(window.__e2e.popupLabel() ?? ''), { message: 'the sheet on río' });
   assert.deepEqual(await page.counts(), before, 'nothing marked');
-}
-
-// ─── 9. Counts say what they count ────────────────────────────────────
-
-export async function countsAreNamed(ctx) {
-  const page = await open(ctx);
-  const labels = await page.evaluate(() => [...document.querySelectorAll('#bottom-bar .stat-btn')].map((b) => ({ label: b.getAttribute('aria-label'), title: b.title })));
-  assert.match(labels[0].label, /^\d[\d,]* different unknown words in this chapter$/);
-  assert.match(labels[1].label, /^\d+ different learning words? in this chapter/);
-  assert.match(labels[3].label, /^0 words and 0 phrases saved in Spanish$/);
-  assert.deepEqual(labels.map((l) => l.title), labels.map((l) => l.label), 'the tooltip says the same');
 }
 
 // ─── 10. Right to left and vertical text ──────────────────────────────
@@ -643,7 +623,7 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   const file = join(ctx.tempDir('words'), 'words.json');
   const words = Array.from({ length: 300 }, (_, i) => ({ language: 'es', word: `palabra${String(i).padStart(3, '0')}`, level: 1 + (i % 2) }));
   writeFileSync(file, JSON.stringify({ app: 'hilight', backup: 1, created: '2026-11-30T00:00:00Z', words, settings: {} }));
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the panel' });
   await page.setInputFiles('.vocab-import-input', [file]);
   await page.waitFor(() => /Restored 300 words/.test(document.querySelector('.notice-toast')?.textContent ?? ''), { message: 'the words imported' });
@@ -653,7 +633,7 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   const start = await page.evaluate(() => window.__dict.count);
   const startEntries = await page.evaluate(() => window.__dict.entries.length);
   // A visit: the saved words listed (not only this book's), then scrolled to the end.
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the panel again' });
   await page.choose('Show', 'saved', { within: '#vocab-panel' });
   await sleep(3000);
@@ -720,10 +700,10 @@ export async function contentsMarksTheEntryAfterACover(ctx) {
     const book = coverBook(ctx.tempDir('books'), blurbEntry);
     const page = await open(ctx, { book: null });
     await page.setInputFiles('input[type="file"][accept*=".epub"]', [book]);
-    await page.waitFor(() => document.querySelector('.reader-area.open') && !window.__e2e.busy() && document.querySelector('.bottom-bar-position'), { message: 'the book open', timeout: 15000 });
+    await page.waitFor(() => document.querySelector('.reader-area.open') && !window.__e2e.busy() && document.querySelector('#footline .footline-place'), { message: 'the book open', timeout: 15000 });
     await sleep(500);
     const current = async () => {
-      await page.clickButton('Contents', { within: '.reader-toolbar' });
+      await page.openPlace('Contents');
       await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents' });
       await sleep(400);
       const result = await page.evaluate(() => ({

@@ -7,12 +7,12 @@
  * Intended behaviour, from the code, the Help dialog and the shortcut table
  * (src/app/shortcuts.ts, focus.ts, input-modality.ts):
  * - Escape closes the open surface; a dialog also closes by its close button
- *   and by a click on the backdrop; the Text sheet and the More menu by a
+ *   and by a click on the backdrop; the Text sheet and the desk by a
  *   click elsewhere on the page.
  * - After a surface that was opened and closed with the pointer or a letter
  *   key, Tab means "go through the words": it starts the word-by-word mode.
  * - After a surface that was opened from a control the reader had tabbed to,
- *   focus goes back to that control and Tab goes on along the toolbar; Escape
+ *   focus goes back to that control (a place on the desk: the footline) and Tab goes on from there; Escape
  *   once more returns focus to the text.
  * - While a dialog or a text field has focus, letter keys type or do nothing;
  *   they never run a shortcut.
@@ -27,52 +27,50 @@ export const knownDefects = {};
 const SURFACES = {
   help: {
     open: async (page) => {
-      await page.clickButton('More', { within: '.reader-toolbar' });
-      await page.clickButton('Help');
+      await page.openPlace('Help');
     },
     isOpen: (s) => s.dialog === 'Help',
-    opener: '#btn-overflow',
+    opener: '#btn-desk',
     closeButton: 'dialog[open] [aria-label="Close"]',
   },
   settings: {
     open: async (page) => {
-      await page.clickButton('More', { within: '.reader-toolbar' });
-      await page.clickButton('Settings');
+      await page.openPlace('Settings');
     },
     isOpen: (s) => s.dialog === 'Settings',
-    opener: '#btn-overflow',
+    opener: '#btn-desk',
     closeButton: 'dialog[open] [aria-label="Close"]',
   },
   text: {
-    open: (page) => page.clickButton('Text', { within: '.reader-toolbar' }),
+    open: (page) => page.openPlace('Text'),
     isOpen: (s) => s.text,
-    opener: '#btn-text',
-    toggle: (page) => page.clickButton('Text', { within: '.reader-toolbar' }),
+    opener: '#btn-desk',
+    toggle: (page) => page.openPlace('Text'),
   },
   contents: {
-    open: (page) => page.clickButton('Contents', { within: '.reader-toolbar' }),
+    open: (page) => page.openPlace('Contents'),
     isOpen: (s) => s.toc,
-    opener: '#btn-toc',
+    opener: '#btn-desk',
     closeButton: '#toc-panel [aria-label="Close contents"]',
-    toggle: (page) => page.clickButton('Contents', { within: '.reader-toolbar' }),
+    toggle: (page) => page.openPlace('Contents'),
   },
   vocabulary: {
-    open: (page) => page.clickButton('Vocab', { within: '.reader-toolbar' }),
+    open: (page) => page.openPlace('Vocabulary'),
     isOpen: (s) => s.vocab,
-    opener: '#btn-vocab',
+    opener: '#btn-desk',
     closeButton: '#vocab-panel [aria-label="Close vocabulary"]',
-    toggle: (page) => page.clickButton('Vocab', { within: '.reader-toolbar' }),
+    toggle: (page) => page.openPlace('Vocabulary'),
   },
   more: {
-    open: (page) => page.clickButton('More', { within: '.reader-toolbar' }),
+    open: (page) => page.openDesk(),
     isOpen: (s) => s.menu,
-    opener: '#btn-overflow',
-    toggle: (page) => page.clickButton('More', { within: '.reader-toolbar' }),
+    opener: '#btn-desk',
+    toggle: (page) => page.clickButton('Close', { within: '#footline' }),
   },
 };
 
-/** A click on the page's left margin, outside every surface but a side panel (the contents panel opens there: not used for it). */
-const clickPageMargin = (page) => page.click(990, 350);
+/** A click on the page's left margin, outside every surface: the desk, the Text sheet and the side panels lie on the right. */
+const clickPageMargin = (page) => page.click(10, 350);
 
 const settle = () => sleep(350);
 
@@ -113,7 +111,7 @@ export async function everySurfaceClosesByEachRouteAndTabStartsTheWords(ctx) {
       const label = `${name} closed by ${route}`;
       await clearAll(page);
       await surface.open(page);
-      await page.waitFor((sel) => document.querySelector(sel) !== null, {}, name === 'more' ? '#overflow-menu.open' : name === 'text' ? '#text-sheet.open' : name === 'contents' ? '#toc-panel.open' : name === 'vocabulary' ? '#vocab-panel.open' : 'dialog[open]');
+      await page.waitFor((sel) => document.querySelector(sel) !== null, {}, name === 'more' ? '#desk' : name === 'text' ? '#text-sheet.open' : name === 'contents' ? '#toc-panel.open' : name === 'vocabulary' ? '#vocab-panel.open' : 'dialog[open]');
       await settle();
       if (!surface.isOpen(await snap(page))) problems.push(`${label}: did not open`);
       await closeBy(page, name, route);
@@ -167,7 +165,7 @@ export async function keysWhileHelpIsOpenDoNothingBehindIt(ctx) {
   await settle();
   const after = await snap(page);
   assert.equal(after.dialog, 'Help', 'Help is still the only surface');
-  assert.ok(!after.toc && !after.vocab && !after.popup && !after.focusMode && !after.refOpen, `nothing else opened: ${JSON.stringify(after)}`);
+  assert.ok(!after.toc && !after.vocab && !after.popup && !after.refOpen, `nothing else opened: ${JSON.stringify(after)}`);
   assert.equal(await scroll(), before, 'the page behind did not move');
   assert.deepEqual(await page.counts(), counts, 'no word changed');
   await page.key('?');
@@ -195,7 +193,7 @@ export async function escapePressedManyTimes(ctx) {
   const page = await openApp(ctx);
   await define(page, 'casa');
   await page.key('v');
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.key('?');
   const before = (await snap(page)).bookOpen;
   for (let i = 0; i < 30; i++) await page.key('Escape');
@@ -203,38 +201,32 @@ export async function escapePressedManyTimes(ctx) {
   assert.ok(!anyOpen(s), `everything is closed: ${JSON.stringify(s)}`);
   assert.ok(before && s.bookOpen, 'the book is still open');
   assert.deepEqual(page.errors.filter((e) => !e.includes('Failed to load resource')), [], 'no console error (the canned 404s of unknown words are not errors)');
-  // Escape with the focus mode on and nothing else open leaves it.
-  await page.key('f');
-  assert.ok((await snap(page)).focusMode, 'F entered the focus mode');
-  await page.key('Escape');
-  await settle();
-  assert.ok(!(await snap(page)).focusMode, 'Escape left the focus mode');
 }
 
-/** More menu: a click on a word only closes it. */
-export async function moreMenuClosesOnAClickInTheText(ctx) {
+/** The desk: a click on a word only closes it. */
+export async function deskClosesOnAClickInTheText(ctx) {
   const page = await openApp(ctx);
-  await page.clickButton('More', { within: '.reader-toolbar' });
-  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'menu open' });
+  await page.openDesk();
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'menu open' });
   const levelsBefore = await page.evaluate(() => window.__e2e.levelsOf('casa'));
   const word = await page.wordRect('casa', 1, { scroll: true });
   await page.click(word.x, word.y);
   await settle();
-  assert.ok(!(await snap(page)).menu, 'a click on a word closed the menu');
+  assert.ok(!(await snap(page)).menu, 'a click on a word closed the desk');
   assert.deepEqual(await page.evaluate(() => window.__e2e.levelsOf('casa')), levelsBefore, 'and did not change the word');
 }
 
-/** Letter shortcuts typed while the More menu is open: the menu should go when something else opens. */
-export async function letterShortcutsCloseTheMoreMenu(ctx) {
+/** Letter shortcuts typed while the desk is open: the desk goes when something else opens. */
+export async function letterShortcutsCloseTheDesk(ctx) {
   const page = await openApp(ctx);
-  await page.clickButton('More', { within: '.reader-toolbar' });
-  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'menu open' });
+  await page.openDesk();
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'menu open' });
   await page.key('t');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'T opened the contents' });
   await settle();
   const s = await snap(page);
   assert.ok(s.toc);
-  assert.ok(!s.menu, 'the More menu closed when the contents panel opened');
+  assert.ok(!s.menu, 'the desk closed when the contents panel opened');
   await page.key('?');
   await settle();
   assert.ok(!(await snap(page)).menu, 'and it is not open behind the Help dialog either');
@@ -243,7 +235,7 @@ export async function letterShortcutsCloseTheMoreMenu(ctx) {
 /** Tab with the Text sheet open (opened by a click): the sheet and the word mode are not both open. */
 export async function tabWithTheTextSheetOpenClosesItFirst(ctx) {
   const page = await openApp(ctx);
-  await page.clickButton('Text', { within: '.reader-toolbar' });
+  await page.openPlace('Text');
   await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'sheet open' });
   await page.key('Tab');
   await settle();
@@ -255,14 +247,15 @@ export async function tabWithTheTextSheetOpenClosesItFirst(ctx) {
   assert.ok(second.popup && !second.text, 'a second Tab starts the words');
 }
 
-/** A click on a word with the Text sheet or the More menu open: only the surface closes; the word keeps its level. */
+/** A click on a word with the Text sheet or the desk open: only the surface closes; the word keeps its level. */
 export async function aClickOnAWordWithASheetOpenOnlyClosesIt(ctx) {
   const page = await openApp(ctx);
   const before = await page.evaluate(() => window.__e2e.levelsOf('cenaron'));
-  for (const button of ['Text', 'More']) {
-    await page.clickButton(button, { within: '.reader-toolbar' });
+  for (const button of ['Text', 'Desk']) {
+    if (button === 'Text') await page.openPlace('Text');
+    else await page.openDesk();
     await settle();
-    assert.ok(await page.evaluate(() => document.querySelector('#text-sheet.open, #overflow-menu.open') !== null), `${button} open`);
+    assert.ok(await page.evaluate(() => document.querySelector('#text-sheet.open, #desk') !== null), `${button} open`);
     // A word below the sheet's card.
     const word = await page.wordRect('cenaron', 0, { scroll: true });
     await page.click(word.x, word.y);
@@ -281,15 +274,18 @@ export async function aClickOnAWordWithASheetOpenOnlyClosesIt(ctx) {
 /** The Text sheet's own controls are reached with Tab when the sheet was opened from the keyboard. */
 export async function textSheetOpenedByKeyboardIsWalkedWithTab(ctx) {
   const page = await openApp(ctx);
-  assert.ok(await tabTo(page, 'btn-text', { shift: true }), 'Shift+Tab reaches the Text button');
+  assert.ok(await tabTo(page, 'btn-desk', { shift: true }), 'Shift+Tab reaches the footline');
   await page.key('Enter');
-  await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'Enter opened the sheet' });
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'Enter opened the desk' });
+  for (let i = 0; i < 4; i++) await page.key('Tab');
+  await page.key('Enter');
+  await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'Enter on Text opened the sheet' });
   await page.key('Tab');
   const where = await page.evaluate(() => ({ inSheet: document.activeElement?.closest('#text-sheet') !== null }));
   assert.ok(where.inSheet, `Tab goes into the sheet (focus ${await active(page)})`);
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#text-sheet.open'), { message: 'Escape closed the sheet' });
-  assert.equal(await active(page), '#btn-text', 'focus is back on the Text button');
+  assert.equal(await active(page), '#btn-desk', 'focus is back on the footline');
   assert.equal((await snap(page)).popup, false, 'no word mode started');
 }
 
@@ -309,7 +305,7 @@ export async function sidePanelsDoNotCloseOnAClickOutside(ctx) {
 /** The practice dialog opened from the vocabulary panel with the mouse and closed with Escape twice: Tab starts the words. */
 export async function practiceClosedAfterMouseUseThenTabStartsTheWords(ctx) {
   const page = await openApp(ctx);
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'vocabulary' });
   await sleep(400);
   await page.clickButton('Practice', { within: '#vocab-panel' });
@@ -344,12 +340,14 @@ export async function practiceClosedAfterShortcutKeyThenTabStartsTheWords(ctx) {
   assert.ok(s.popup, `Tab starts the words (focus ${s.focus})`);
 }
 
-/** The owner's case as seen: Tab to Vocab, Space, Tab to Practice, Space, Escape, Escape, Tab. */
-export async function practiceClosedAfterTabbingToVocabThenTabStartsTheWords(ctx) {
+/** The owner's case as seen: Tab to the footline, Space, Space on Vocabulary, Tab to Practice, Space, Escape, Escape, Tab. */
+export async function practiceClosedAfterTabbingToTheDeskThenTabStartsTheWords(ctx) {
   const page = await openApp(ctx);
-  assert.ok(await tabTo(page, 'btn-vocab', { shift: true }), 'Shift+Tab reaches Vocab');
+  assert.ok(await tabTo(page, 'btn-desk', { shift: true }), 'Shift+Tab reaches the footline');
   await page.key(' ');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Space opened the panel' });
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'Space opened the desk' });
+  await page.key(' ');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Space on Vocabulary opened the panel' });
   await sleep(400);
   await page.evaluate(() => document.querySelector('.vocab-practice-btn').focus());
   await page.key(' ');
@@ -359,25 +357,27 @@ export async function practiceClosedAfterTabbingToVocabThenTabStartsTheWords(ctx
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'panel closed' });
   await settle();
-  assert.equal(await active(page), '#btn-vocab', 'focus is back on the Vocab button');
+  assert.equal(await active(page), '#btn-desk', 'focus is back on the footline');
   const { s } = await tabAfter(page);
   assert.ok(s.popup, `Tab starts the words (focus is on ${s.focus})`);
 }
 
 /** After that case a further Escape gives focus back to the text, and Tab then starts the words. */
-export async function secondEscapeOnTheToolbarReturnsToTheText(ctx) {
+export async function secondEscapeOnTheFootlineReturnsToTheText(ctx) {
   const page = await openApp(ctx);
-  assert.ok(await tabTo(page, 'btn-vocab', { shift: true }), 'Shift+Tab reaches Vocab');
+  assert.ok(await tabTo(page, 'btn-desk', { shift: true }), 'Shift+Tab reaches the footline');
+  await page.key(' ');
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'desk open' });
   await page.key(' ');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'panel open' });
   await sleep(400);
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'panel closed' });
   await settle();
-  assert.equal(await active(page), '#btn-vocab');
+  assert.equal(await active(page), '#btn-desk');
   await page.key('Escape');
   await settle();
-  assert.notEqual(await active(page), '#btn-vocab', 'a second Escape took focus off the button');
+  assert.notEqual(await active(page), '#btn-desk', 'a second Escape took focus off the button');
   await page.key('Tab');
   await settle();
   assert.ok((await snap(page)).popup, 'Tab starts the words');
@@ -430,7 +430,7 @@ export async function lettersTypedInTheDictionaryFormFieldDoNotRunShortcuts(ctx)
 export async function popupThenPanelButton(ctx) {
   const page = await openApp(ctx);
   await define(page, 'casa');
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'panel open' });
   await settle();
   const s = await snap(page);
@@ -479,7 +479,7 @@ export async function panelKeysWithAPopupOpenDoNothing(ctx) {
 /** On a phone: the same Escape order with the sheet and a panel. */
 export async function phoneSheetAndPanel(ctx) {
   const page = await openApp(ctx, PHONE);
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'panel' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'panel closed' });

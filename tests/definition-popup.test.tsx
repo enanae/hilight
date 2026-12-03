@@ -330,21 +330,22 @@ describe('DefinitionPopup focus and placement', () => {
     }
   });
 
-  it('is a sheet on the bottom bar on a phone', () => {
+  it('is a sheet at the foot of the screen on a phone, over the footline', () => {
     const width = window.innerWidth;
-    const bar = Object.assign(document.createElement('div'), { id: 'bottom-bar' });
-    bar.getBoundingClientRect = () => new DOMRect(0, 712, 375, 56);
-    document.body.append(bar);
+    const foot = Object.assign(document.createElement('div'), { id: 'footline' });
+    foot.innerHTML = '<button class="footline-row"></button>';
+    (foot.firstElementChild as HTMLElement).getBoundingClientRect = () => new DOMRect(0, 716, 375, 52);
+    document.body.append(foot);
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 375 });
     try {
       render(<DefinitionPopup />);
       const popup = open(100);
       expect(popup.classList.contains('hl-popup-sheet')).toBe(true);
-      const { left, width, bottom, maxHeight } = popup.style;
-      expect({ left, width, bottom, maxHeight }).toEqual({ left: '0px', width: '375px', bottom: `${768 - 712}px`, maxHeight: '384px' });
+      const { left, width, bottom } = popup.style;
+      expect({ left, width, bottom }).toEqual({ left: '0px', width: '375px', bottom: '0px' });
     } finally {
       Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
-      bar.remove();
+      foot.remove();
     }
   });
 });

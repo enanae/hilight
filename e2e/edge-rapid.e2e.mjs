@@ -158,7 +158,7 @@ export async function nextChapterClickedTwiceDoesNotTapAWord(ctx) {
 /** Keys pressed while the next, 30,000-word section loads and its words are marked in slices: nothing throws, and the popup that results is on a real word. */
 export async function keysWhileASectionLoadsAndIsMarked(ctx) {
   const page = await openApp(ctx, DESKTOP, { book: 'large' });
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'contents' });
   await sleep(400);
   const entries = await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].map((b) => b.textContent));
@@ -182,7 +182,7 @@ export async function keysWhileASectionLoadsAndIsMarked(ctx) {
 export async function tabWhileMarkingStarts(ctx) {
   const page = await openApp(ctx, DESKTOP, { book: 'large' });
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].length);
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'contents' });
   await sleep(400);
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].at(-1).click());

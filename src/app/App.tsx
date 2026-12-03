@@ -9,7 +9,7 @@ import { LevelRing } from './components/LevelRing';
 import { StartScreen } from './components/StartScreen';
 import { lazyComponent } from './lazy';
 import { handleKeydown } from './shortcuts';
-import { focusMode, modal, panel, toolbarBottom } from './state';
+import { modal, panel } from './state';
 
 // What a reader needs to open a book and read stays in the main chunk. The rest
 // is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
@@ -61,7 +61,7 @@ export function App() {
     };
   }, []);
 
-  /** One file chooser for the start screen and the toolbar's "Open book". */
+  /** One file chooser for the start screen and the shelf's "Open an epub". */
   const chooseBook = () => fileInput.current?.click();
 
   function onFileChosen(event: Event): void {
@@ -72,7 +72,7 @@ export function App() {
   }
 
   return (
-    <div class={'app' + (focusMode.value ? ' focus-mode' : '') + (toolbarBottom.value ? ' toolbar-bottom' : '')}>
+    <div class="app">
       <Header />
       <main class="main-area">
         <StartScreen hidden={hasBook} onBrowse={chooseBook} />

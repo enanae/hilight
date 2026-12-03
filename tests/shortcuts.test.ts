@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as actions from '../src/app/actions';
 import { handleKeydown } from '../src/app/shortcuts';
 import { startWordMode } from '../src/app/word-mode';
-import { closeLightSurfaces, menuOpen, textSheetOpen } from '../src/app/light-surfaces';
-import { definition, focusMode, modal, panel } from '../src/app/state';
+import { closeLightSurfaces, deskOpen, textSheetOpen } from '../src/app/light-surfaces';
+import { definition, modal, panel } from '../src/app/state';
 import type { Book } from '../src/types';
 
 vi.mock('../src/app/actions', async () => {
@@ -18,7 +18,6 @@ vi.mock('../src/app/actions', async () => {
     },
     closeBook: vi.fn(),
     markChapterKnown: vi.fn(async () => {}),
-    toggleFocusMode: vi.fn(),
     // The definition popup's keys (popup-keys.ts); no word is pressed here.
     defineWord: vi.fn(),
     pressedWordSpan: () => null,
@@ -58,6 +57,7 @@ beforeEach(() => {
 
 describe('handleKeydown', () => {
   it('runs the reading shortcut for a key', () => {
+    vi.mocked(startWordMode).mockReturnValueOnce(false);
     press('ArrowRight');
     expect(reader.pageForward).toHaveBeenCalledOnce();
     press('k');
@@ -182,10 +182,21 @@ describe('handleKeydown', () => {
     expect(modal.value).toBe('help');
   });
 
+  it('opens the first word on screen with the forward arrow, and turns the page only when there is none (Q5)', () => {
+    vi.mocked(startWordMode).mockReturnValueOnce(true);
+    press('ArrowRight');
+    expect(startWordMode).toHaveBeenCalledOnce();
+    expect(reader.pageForward).not.toHaveBeenCalled();
+    vi.mocked(startWordMode).mockReturnValueOnce(false);
+    press('ArrowRight');
+    expect(reader.pageForward).toHaveBeenCalledOnce();
+  });
+
   it('mirrors the left and right arrows in a right-to-left section', () => {
     press('ArrowLeft');
     expect(reader.pageBack).toHaveBeenCalledOnce();
     reader.rtl.value = true;
+    vi.mocked(startWordMode).mockReturnValueOnce(false);
     press('ArrowLeft');
     expect(reader.pageForward).toHaveBeenCalledOnce();
     press('ArrowRight');
@@ -197,6 +208,7 @@ describe('handleKeydown', () => {
 
 describe('a key held down', () => {
   it('runs a moving key for every repeat', () => {
+    vi.mocked(startWordMode).mockReturnValueOnce(false);
     press('ArrowRight', { repeat: true });
     press(' ', { repeat: true });
     press('ArrowLeft', { repeat: true });
@@ -204,10 +216,9 @@ describe('a key held down', () => {
     expect(reader.pageBack).toHaveBeenCalledTimes(1);
   });
 
-  it('runs every other shortcut once: K, T, V, F, R, W, ? and the word mode start ignore repeats', () => {
-    for (const key of ['k', 't', 'v', 'f', 'r', 'w', '?', 'Tab', 'Enter']) press(key, { repeat: true });
+  it('runs every other shortcut once: K, T, V, R, W, ? and the word mode start ignore repeats', () => {
+    for (const key of ['k', 't', 'v', 'r', 'w', '?', 'Tab', 'Enter']) press(key, { repeat: true });
     expect(actions.markChapterKnown).not.toHaveBeenCalled();
-    expect(actions.toggleFocusMode).not.toHaveBeenCalled();
     expect(actions.closeBook).not.toHaveBeenCalled();
     expect(startWordMode).not.toHaveBeenCalled();
     expect(panel.value).toBeNull();
@@ -225,53 +236,32 @@ describe('a key held down', () => {
   });
 });
 
-describe('Escape and focus mode', () => {
-  beforeEach(() => {
-    focusMode.value = false;
-  });
-
-  it('leaves focus mode when nothing else is open', () => {
-    focusMode.value = true;
-    press('Escape');
-    expect(focusMode.value).toBe(false);
-  });
-
-  it('closes a panel first and keeps focus mode', () => {
-    focusMode.value = true;
-    panel.value = 'vocab';
-    press('Escape');
-    expect(panel.value).toBeNull();
-    expect(focusMode.value).toBe(true);
-    press('Escape');
-    expect(focusMode.value).toBe(false);
-  });
-});
-
-describe('Escape on a toolbar button with nothing open', () => {
+describe('Escape on the footline with nothing open', () => {
   it('lets go of the button', () => {
-    const toolbar = document.createElement('div');
-    toolbar.className = 'reader-toolbar';
+    const footline = document.createElement('div');
+    footline.id = 'footline';
     const button = document.createElement('button');
-    toolbar.append(button);
-    document.body.replaceChildren(toolbar);
+    button.className = 'footline-row';
+    footline.append(button);
+    document.body.replaceChildren(footline);
     button.focus();
     press('Escape', {}, button);
     expect(document.activeElement).not.toBe(button);
   });
 });
 
-describe('the More menu and the Text sheet', () => {
+describe('the desk and the Text sheet', () => {
   beforeEach(closeLightSurfaces);
   afterEach(closeLightSurfaces);
 
-  it('closes the menu before what a shortcut key opens', () => {
-    menuOpen.value = true;
+  it('closes the desk before what a shortcut key opens', () => {
+    deskOpen.value = true;
     press('t');
-    expect(menuOpen.value).toBe(false);
+    expect(deskOpen.value).toBe(false);
     expect(panel.value).toBe('toc');
-    menuOpen.value = true;
+    deskOpen.value = true;
     press('?');
-    expect(menuOpen.value).toBe(false);
+    expect(deskOpen.value).toBe(false);
     expect(modal.value).toBe('help');
   });
 
@@ -284,21 +274,30 @@ describe('the More menu and the Text sheet', () => {
     expect(startWordMode).toHaveBeenCalledOnce();
   });
 
-  it('does the same on Enter and with the menu', () => {
+  it('does the same on Enter and with the desk', () => {
     textSheetOpen.value = true;
     press('Enter');
-    menuOpen.value = true;
+    deskOpen.value = true;
     press('Enter');
-    expect(textSheetOpen.value || menuOpen.value).toBe(false);
+    expect(textSheetOpen.value || deskOpen.value).toBe(false);
     expect(startWordMode).not.toHaveBeenCalled();
   });
 
-  it('leaves them open on Shift+Tab, which moves along the toolbar, and on arrows, which turn the page behind the sheet', () => {
+  it('leaves the Text sheet open on Shift+Tab, which moves to the footline, and on arrows, which turn the page behind the sheet', () => {
     textSheetOpen.value = true;
     press('Tab', { shiftKey: true });
     press('ArrowRight');
     expect(textSheetOpen.value).toBe(true);
     expect(reader.pageForward).toHaveBeenCalledOnce();
+    expect(startWordMode).not.toHaveBeenCalled();
+  });
+
+  it('only closes the desk on the forward arrow, as on Tab', () => {
+    deskOpen.value = true;
+    press('ArrowRight');
+    expect(deskOpen.value).toBe(false);
+    expect(startWordMode).not.toHaveBeenCalled();
+    expect(reader.pageForward).not.toHaveBeenCalled();
   });
 });
 

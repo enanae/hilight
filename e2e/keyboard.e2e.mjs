@@ -1,4 +1,4 @@
-/** The keyboard at desktop size: reaching the toolbar, the contents panel, and the word-by-word mode by keys. */
+/** The keyboard at desktop size: reaching the footline and the desk, the contents panel, and the word-by-word mode by keys. */
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,35 +10,45 @@ export async function keyboardToolbarContentsAndReview(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
 
-  // From the text, Shift+Tab goes back to the toolbar (a plain Tab starts the word-by-word mode, see Help); Tab then moves along it.
+  // From the text, Shift+Tab goes back to the footline (a plain Tab opens the first word, see Help); Shift+Tab again
+  // reaches the book's name at the top.
   let reached = false;
   for (let i = 0; i < 25 && !reached; i++) {
     await page.key('Tab', { shift: true });
-    reached = (await activeId(page)) === 'btn-toc';
+    reached = (await activeId(page)) === 'btn-desk';
   }
-  assert.ok(reached, `Shift+Tab reaches the Contents button (focus is on ${await activeId(page)})`);
-  await page.key('Tab');
-  assert.equal(await activeId(page), 'btn-text', 'Tab moves along the toolbar');
-  await page.key('Tab', { shift: true });
-  assert.equal(await activeId(page), 'btn-toc');
+  assert.ok(reached, `Shift+Tab reaches the footline (focus is on ${await activeId(page)})`);
 
+  // Enter opens the desk on its first place; Tab moves along the places; Escape closes it, back on the footline.
+  await page.key('Enter');
+  await page.waitFor(() => document.querySelector('#desk') && document.activeElement?.textContent === 'Vocabulary', { message: 'Enter opened the desk on Vocabulary' });
+  for (let i = 0; i < 3; i++) await page.key('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), 'Contents', 'Tab moves along the places');
+  await page.key('Escape');
+  await page.waitFor(() => document.querySelector('#desk') === null, { message: 'Escape closed the desk' });
+  assert.equal(await activeId(page), 'btn-desk', 'focus is back on the footline');
+
+  // A place opens Contents; Escape closes it, with focus back on the footline (from where Enter means the page again).
+  await page.key('Tab', { shift: true });
+  await page.key('Tab');
+  await page.key('Enter');
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'the desk open again' });
+  for (let i = 0; i < 3; i++) await page.key('Tab');
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Enter opened the contents' });
-  assert.equal(await page.evaluate(() => document.querySelector('#btn-toc').getAttribute('aria-expanded')), 'true');
+  assert.equal(await page.evaluate(() => document.querySelector('#btn-desk').getAttribute('aria-label')), 'Close');
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'Escape closed the contents' });
-  assert.equal(await activeId(page), 'btn-toc', 'focus is back on the Contents button');
+  assert.equal(await activeId(page), 'btn-desk', 'focus is back on the footline');
 
   await page.key('t');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: '"t" opened the contents' });
   await page.key('t');
   await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: '"t" closed the contents' });
 
-  // Focus away from the buttons (a click on the count bar's key hints; the counts are buttons), then Tab starts the
-  // word-by-word mode and 3 marks the word in focus, which stays in focus.
-  const bar = await page.evaluate(() => window.__e2e.rect(document.querySelector('#bottom-bar .bottom-bar-hints')));
-  await page.click(bar.x, bar.y);
-  await page.key('Tab');
+  // Focus back on the text, then Tab opens the first word and 3 marks the word in focus, which stays in focus.
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.startStepping();
   const pressedIndex = () => window.__e2e.words().findIndex((s) => s.classList.contains('hl-pressed'));
   const focused = await page.waitFor(() => {
     const f = window.__e2e.root().querySelector('.hl-pressed');
@@ -139,29 +149,28 @@ export async function keyboardDialogFocus(ctx) {
   await page.waitFor(() => document.querySelector('dialog') === null, { message: 'Escape closed Settings' });
   assert.equal(await activeId(page), 'btn-settings', 'focus is back on the Settings button');
 
-  // Opened from an item of the More menu, which closes: focus goes back to More.
+  // Opened from a place on the desk, which closes: focus goes back to the footline.
   await page.openBook(ctx.books.spanish);
   reached = false;
   for (let i = 0; i < 25 && !reached; i++) {
     await page.key('Tab', { shift: true });
-    reached = (await activeId(page)) === 'btn-overflow';
+    reached = (await activeId(page)) === 'btn-desk';
   }
-  assert.ok(reached, `Shift+Tab reaches More (focus is on ${await activeId(page)})`);
+  assert.ok(reached, `Shift+Tab reaches the footline (focus is on ${await activeId(page)})`);
   await page.key('Enter');
-  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'Enter opened the menu' });
-  // The menu opens on its first item; the arrows move between items (menu-keys.ts).
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'Enter opened the desk' });
   reached = false;
   for (let i = 0; i < 10 && !reached; i++) {
-    await page.key('ArrowDown');
-    reached = (await activeId(page)) === 'btn-overflow-settings';
+    await page.key('Tab');
+    reached = (await page.evaluate(() => document.activeElement?.textContent)) === 'Settings';
   }
-  assert.ok(reached, `the down arrow reaches the menu's Settings item (focus is on ${await activeId(page)})`);
+  assert.ok(reached, `Tab reaches the desk's Settings (focus is on ${await activeId(page)})`);
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('dialog[open]'), { message: 'the menu item opened Settings' });
   assert.ok(await inDialog(), 'focus is inside the dialog');
   await page.key('Escape');
   await page.waitFor(() => document.querySelector('dialog') === null, { message: 'Escape closed Settings' });
-  assert.equal(await activeId(page), 'btn-overflow', 'focus is back on More');
+  assert.equal(await activeId(page), 'btn-desk', `focus is back on the footline (${await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120))})`);
 }
 
 /** The page behind a modal dialog is inert, so a toast that appears while Settings is open is shown inside the dialog, where it can be reached. */

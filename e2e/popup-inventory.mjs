@@ -292,7 +292,7 @@ async function openBook(page, path, { analyser = false } = {}) {
     await page.waitFor(() => document.querySelector('.modal h2')?.textContent.includes('word data'), { timeout: 20_000, message: 'the word data question' });
     await page.clickButton('Download and use', { within: '.modal' }).catch(() => page.clickButton('Turn on', { within: '.modal' }));
     await waitForOpenBook(page);
-    await page.waitFor(() => document.querySelector('.stat-analyser') === null && !window.__e2e.busy(), { timeout: 150_000, interval: 250, message: 'the word data ready' });
+    await page.waitFor(() => document.querySelector('#footline .footline-analyser') === null && !window.__e2e.busy(), { timeout: 150_000, interval: 250, message: 'the word data ready' });
   }
   await waitForOpenBook(page);
 }
@@ -326,7 +326,7 @@ const popupText = (page) => page.evaluate(() => window.__e2e.popup()?.textConten
 
 /** Chapter picked from the contents panel by position. */
 async function chooseEntry(page, index) {
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'the contents panel with entries' });
   const rect = await page.evaluate((i) => {
     const link = document.querySelectorAll('#toc-panel .toc-link')[i];
@@ -808,15 +808,6 @@ const SCENES = [
       await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the Japanese popup' });
       await waitForLookup(page);
       await t.cap('', 'The Japanese book with "Vertical text" off', `Japanese "${word.text}", the setting switched the other way (the book is then read across).`);
-    },
-  },
-  // ── Settings
-  {
-    id: 'toolbar-bottom', group: 'Settings', sizes: ['phone'], settings: { 'hilight-toolbar-bottom': 'on' },
-    async run(page, t) {
-      await define(page, 'casa', 1);
-      await waitForLookup(page);
-      await t.cap('', '"Toolbar at the bottom" on', 'Phone: the sheet stands above the toolbar and the counts.');
     },
   },
 ];

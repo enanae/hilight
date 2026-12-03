@@ -60,7 +60,7 @@ export async function largeSectionTimings(ctx) {
   await page.tapOutsidePopup();
 
   // Choosing the big section in the contents, to its words being shown.
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
   const entry = await page.buttonCenter('La parte larga', { within: '#toc-panel' });
   const showResult = await watch(page, 'click', () => window.__e2e.root().querySelector('#larga') !== null && !window.__e2e.busy() && window.__e2e.words().length > 25_000);
@@ -100,10 +100,10 @@ export async function largeSectionTimings(ctx) {
   // The same with the CPU slowed down four times, a rough stand-in for a mid-range phone (not asserted).
   await page.clickButton('Close definition', { within: '.hl-popup' });
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.clickButton('Introducción', { within: '#toc-panel' });
   await page.waitFor(() => window.__e2e.root().querySelector('#larga') === null && !window.__e2e.busy(), { timeout: 15_000, message: 'back in the first section' });
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   const slowEntry = await page.waitFor(() => window.__e2e.button('La parte larga', '#toc-panel') && window.__e2e.rect(window.__e2e.button('La parte larga', '#toc-panel')), { message: 'the contents entry' });
   const slowShowResult = await watch(page, 'click', () => window.__e2e.root().querySelector('#larga') !== null && !window.__e2e.busy() && window.__e2e.words().length > 25_000, 30_000);
   await page.click(slowEntry.x, slowEntry.y);
@@ -132,7 +132,7 @@ export async function largeSectionShowsInSlices(ctx) {
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.large);
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   const entry = await page.waitFor(() => window.__e2e.button('La parte larga', '#toc-panel') && window.__e2e.rect(window.__e2e.button('La parte larga', '#toc-panel')), { message: 'the contents entry' });
   await page.evaluate(() => {
     const seen = { frames: 0, blank: 0, dimmedBeforeShown: false, firstShown: null, markedOnScreen: null, wordsWhenShown: null, partialSeen: false, maxGap: 0, done: false };
@@ -226,7 +226,7 @@ export async function largeSectionWithSavedPhrases(ctx) {
   // The phrases are read with the first section: its "Marta vivía en" is a chunk.
   await page.waitFor(() => window.__e2e.root()?.querySelector('.hl-chunk'), { message: 'a chunk in the first section' });
 
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
   const entry = await page.buttonCenter('La parte larga', { within: '#toc-panel' });
   const showResult = await watch(page, 'click', () => window.__e2e.root().querySelector('#larga') !== null && !window.__e2e.busy() && window.__e2e.words().length > 25_000);
@@ -240,10 +240,10 @@ export async function largeSectionWithSavedPhrases(ctx) {
 
   // The same with the CPU slowed down four times: the first screen with its chunks, and all of it.
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.clickButton('Introducción', { within: '#toc-panel' });
   await page.waitFor(() => window.__e2e.root().querySelector('#larga') === null && !window.__e2e.busy(), { timeout: 15_000, message: 'back in the first section' });
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   const slowEntry = await page.waitFor(() => window.__e2e.button('La parte larga', '#toc-panel') && window.__e2e.rect(window.__e2e.button('La parte larga', '#toc-panel')), { message: 'the contents entry' });
   await page.evaluate(() => {
     window.__first = null;

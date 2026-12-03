@@ -1,0 +1,23 @@
+/**
+ * The slip (round 6, story Q10): the one place on the reading page for news, a card over the page just above the
+ * footline. A tip shows there, or else a toast; a toast waits while a tip is showing. A tip, which is about the page,
+ * steps aside while a panel, the desk, the shelf or the Text sheet lies over it. A toast says what an action just did,
+ * often an action in a panel (a backup), so it stays over a panel, and waits only while the desk, the shelf or the
+ * Text sheet takes the slip's place; an error never waits.
+ */
+import { computed, signal } from '@preact/signals';
+import { deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
+import { panel } from './state';
+import { whatChangedDue } from './what-changed';
+
+/** A tip is in the slip now (set by TipLine.tsx). */
+export const tipInSlip = signal(false);
+
+/** Something takes the slip's place above the footline (the What changed card waits for a book, then lies there). */
+const slipCovered = computed(() => deskOpen.value || shelfOpen.value || textSheetOpen.value || whatChangedDue.value);
+
+/** Something lies over the page: a tip steps aside. */
+export const slipAside = computed(() => panel.value !== null || slipCovered.value);
+
+/** A toast that is not an error waits. */
+export const toastsAside = slipCovered;

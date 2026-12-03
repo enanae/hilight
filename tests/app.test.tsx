@@ -1,10 +1,10 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeLanguage, openBookFiles, retryDefinition, toggleFocusMode } from '../src/app/actions';
+import { changeLanguage, openBookFiles, retryDefinition } from '../src/app/actions';
 import { App } from '../src/app/App';
 import { SHORTCUTS } from '../src/app/shortcuts';
-import { FONT_SIZE, definition, fontSample, fontSize, justify, language, lineSpacing, modal, panel, showError, showNotice, showUndo, toasts, verticalText } from '../src/app/state';
+import { FONT_SIZE, definition, fontSample, fontSize, justify, language, lineSpacing, modal, showError, showNotice, showUndo, toasts, verticalText } from '../src/app/state';
 import { getDictionarySetting } from '../src/dictionary/settings';
 
 vi.mock('../src/app/actions', async () => {
@@ -24,7 +24,6 @@ vi.mock('../src/app/actions', async () => {
     openBookFiles: vi.fn(),
     closeBook: vi.fn(),
     markChapterKnown: vi.fn(async () => {}),
-    toggleFocusMode: vi.fn(),
     retryDefinition: vi.fn(),
     pressedWordRect: () => null,
     pressedWordSpan: () => null,
@@ -238,29 +237,18 @@ describe('App', () => {
     for (const shortcut of SHORTCUTS) expect(dialog.textContent).toContain(shortcut.help);
   });
 
-  it('leaves only the way out in the focus bar', () => {
-    const { container } = render(<App />);
-    const bar = container.querySelector<HTMLElement>('#focus-bar')!;
-    const exit = within(bar).getByRole('button', { name: 'Exit focus mode' });
-    expect(exit.title).toBe('Show the full toolbar and bottom bar again (F)');
-    expect(within(bar).getAllByRole('button')).toHaveLength(1);
-    fireEvent.click(exit);
-    expect(toggleFocusMode).toHaveBeenCalledOnce();
-    panel.value = null;
-  });
-
-  it('explains the toolbar, the word-by-word mode and the fix-this-word link in the help dialog, shortcuts last before the credits', async () => {
+  it('explains the footline and desk, stepping with the arrows and the fix-this-word link in the help dialog, shortcuts last before the credits', async () => {
     render(<App />);
     fireEvent.keyDown(document.body, { key: '?' });
     const dialog = await findDialog('Help');
     const headings = [...dialog.querySelectorAll('h3')].map((h) => h.textContent);
-    expect(headings.slice(0, 5)).toEqual(['On a touch screen', 'With a mouse', 'In a definition', 'Toolbar', 'Stepping with the arrows']);
+    expect(headings.slice(0, 5)).toEqual(['On a touch screen', 'With a mouse', 'In a definition', 'The footline and the desk', 'Stepping with the arrows']);
     expect(headings.indexOf('Keyboard shortcuts')).toBe(headings.indexOf('Credits') - 1);
     // The shortcut sections are headings under "Keyboard shortcuts", one level down.
     expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'In a definition', 'General']);
-    // The toolbar's terms are its buttons' visible names.
+    // The desk's terms are its places' visible names.
     const terms = [...dialog.querySelectorAll('.help-touch dt')].map((t) => t.textContent);
-    for (const label of ['Contents', 'Text', 'Vocab', 'More', 'Fix this word']) expect(terms).toContain(label);
+    for (const label of ['Vocabulary', 'Practice', 'Other books', 'Contents', 'Text', 'Settings', 'Fix this word']) expect(terms).toContain(label);
     // The keys are chips; the shortcuts section is hidden by a media query on touch screens (style.css).
     expect(dialog.querySelectorAll('.help-keyboard dt kbd').length).toBe(SHORTCUTS.length);
   });
@@ -300,7 +288,7 @@ describe('App', () => {
     expect(screen.queryByText('Marked 3 words as known', { selector: '.toast-area *' })).toBeNull();
   });
 
-  it('keeps an undo toast for 20 s, until it is dismissed, used or replaced by another', async () => {
+  it('keeps an undo toast for 20 s, until it is used or replaced by another', async () => {
     vi.useFakeTimers();
     try {
       render(<App />);
@@ -312,7 +300,7 @@ describe('App', () => {
       expect(screen.queryByText('Marked 3 words as known', { selector: '.toast-area *' })).toBeNull();
       act(() => void vi.advanceTimersByTime(15 * 1000));
       expect(screen.getByText('Marked 5 words', { selector: '.toast-area *' })).toBeTruthy();
-      fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+      act(() => void vi.advanceTimersByTime(5 * 1000));
       expect(screen.queryByText('Marked 5 words', { selector: '.toast-area *' })).toBeNull();
     } finally {
       vi.useRealTimers();

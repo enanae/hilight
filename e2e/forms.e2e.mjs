@@ -28,7 +28,7 @@ async function openChapter(ctx, title, size = {}) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   if (title) {
-    await page.clickButton('Contents', { within: '.reader-toolbar' });
+    await page.openPlace('Contents');
     await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
     await page.clickButton(title, { within: '#toc-panel' });
     await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: `${title} shown` });
@@ -49,7 +49,18 @@ async function lookUp(page, text, { close = true, nth = 0 } = {}) {
   }
 }
 
-const savedCount = (page) => page.evaluate(() => Number(document.querySelector('#bottom-bar .stat-saved')?.textContent.replace(/[^0-9]/g, '')));
+/** The words saved in the vocabulary store (the bottom bar's saved count, before the footline). */
+const savedCount = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const open = indexedDB.open('hilight-vocab');
+        open.onsuccess = () => {
+          const count = open.result.transaction('words').objectStore('words').count();
+          count.onsuccess = () => resolve(count.result);
+        };
+      }),
+  );
 
 export async function phoneMarkingAFormMarksEveryFormInTheSameFrame(ctx) {
   const page = await openChapter(ctx, 'La montaña');
@@ -86,9 +97,10 @@ export async function phoneMarkingAFormMarksEveryFormInTheSameFrame(ctx) {
     'no frame shows one form changed without the other',
   );
 
-  // Counted as one word saved; the bar's level counts are occurrences, both of them.
-  await page.waitFor(() => Number(document.querySelector('#bottom-bar .stat-saved')?.textContent.replace(/[^0-9]/g, '')) === 1, { message: 'one word saved' });
-  assert.equal((await page.counts()).learning, 2);
+  // Saved as one word, and counted as one: the forms of a dictionary word count as that word (reader.ts, countWords).
+  for (let i = 0; i < 20 && (await savedCount(page)) !== 1; i++) await sleep(50);
+  assert.equal(await savedCount(page), 1, 'one word saved');
+  await page.waitFor(() => window.__e2e.counts().learning === 1, { message: 'one learning word in the bar' });
 
   // The popup on either form does not add "Level of mostrar, shared by its forms" (the owner's finding: the entry names mostrar).
   await lookUp(page, 'mostraba', { close: false });
@@ -145,7 +157,7 @@ export async function desktopAFormWithTwoDictionaryFormsFollowsTheReadersChoice(
   });
 
   // The popup on desktop names the word the status belongs to, too.
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
   await page.clickButton('La montaña', { within: '#toc-panel' });
   await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'La montaña shown' });

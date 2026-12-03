@@ -101,12 +101,14 @@ const CATALOG = [
   ['upload', 'upload', BOTH, 'The start screen with no book open.'],
   ['reading-top', 'reading-top', BOTH, 'A chapter of running prose at its top, with the chapter banner; about a third of the words on screen known, a few learning.'],
   ['reading-mid', 'reading-mid', BOTH, 'The same chapter further down, mid-chapter, with the same mix of statuses.'],
-  ['focus-mode', 'focus-mode', BOTH, 'Focus mode: toolbar and bottom bar hidden, the focus bar instead.'],
   ['popup-senses', 'popup-senses', BOTH, 'The definition popup for a word with several senses.'],
   ['popup-inflected', 'popup-inflected', BOTH, 'The popup for an inflected form, showing its dictionary form.'],
   ['popup-name', 'popup-name', BOTH, 'The popup for a word with no entry: "No definition found" and "This is a name".'],
   ['popup-fix', 'popup-fix', BOTH, 'The same popup with "Fix this word" opened.'],
-  ['more-menu', 'more-menu', BOTH, "The toolbar's More menu open."],
+  ['desk', 'desk', BOTH, "The desk open over the page, from the footline's ⋯."],
+  ['shelf', 'shelf', BOTH, "The shelf open under the book's name."],
+  ['tip-slip', 'tip-slip', BOTH, 'The first tip in the slip above the footline, its word pulsing in the page (round 6, 1A).'],
+  ['what-changed', 'what-changed', BOTH, 'The one card a reader from the old screen sees, once (round 6, 1G).'],
   ['contents', 'contents', BOTH, 'The contents panel.'],
   ['contents-scrolled', 'contents-scrolled', BOTH, 'The contents panel scrolled down its list.'],
   ['vocab-list', 'vocab-list', BOTH, 'The vocabulary panel: the word list.'],
@@ -126,23 +128,19 @@ const CATALOG = [
   ['ja-horizontal', 'ja-horizontal', BOTH, 'Japanese, read horizontally.'],
   ['ja-vertical', 'ja-vertical', BOTH, 'Japanese with vertical text on.'],
   ['ja-vertical-popup', 'ja-vertical-popup', BOTH, 'A definition popup in vertical text.'],
-  ['zh-downloading', 'zh-downloading', BOTH, 'Chinese: the bottom bar while the word data downloads.'],
+  ['zh-downloading', 'zh-downloading', BOTH, 'Chinese: the footline while the word data downloads.'],
   ['zh-reading', 'zh-reading', BOTH, 'Chinese reading, with the word data in use.'],
   ['zh-popup', 'zh-popup', BOTH, "A Chinese popup with pinyin and the local dictionary's lines."],
   ['ar-reading', 'ar-reading', BOTH, 'Arabic reading, right to left.'],
   ['ar-contents', 'ar-contents', BOTH, 'The contents panel of the Arabic book.'],
   ['reference-empty', 'reference-empty', ['desktop'], 'The reference pane open beside the book, no file in it.'],
   ['reference-book', 'reference-book', ['desktop'], 'The reference pane with an epub open in it.'],
-  ['bottom-bar-320', 'bottom-bar-320', ['phone'], 'Reading at 320 × 640, to see the bottom bar at its narrowest.'],
-  ['focus-toolbar', 'focus-toolbar', ['desktop'], 'The toolbar with a button focused from the keyboard (focus ring).'],
+  ['footline-320', 'footline-320', ['phone'], 'Reading at 320 × 640, to see the footline at its narrowest.'],
+  ['focus-footline', 'focus-footline', ['desktop'], 'The footline focused from the keyboard (focus ring).'],
   ['focus-dialog', 'focus-dialog', ['desktop'], 'A dialog (Help) opened from the keyboard, focus on its close button.'],
   ['ar-vocab', 'ar-vocab', BOTH, 'The vocabulary panel of the Arabic book: the words run right to left.'],
   ['ar-vocab-forget', 'ar-vocab-forget', BOTH, 'The same panel with "Forget all" asking for confirmation in its More menu.'],
   ['vocab-menu', 'vocab-menu', BOTH, "The vocabulary panel's More menu: Back up, Import, Forget in book, Forget all."],
-  ['toolbar-bottom', 'toolbar-bottom', ['phone'], 'Reading with "Toolbar at the bottom" on: the toolbar under the counts.'],
-  ['toolbar-bottom-menu', 'toolbar-bottom-menu', ['phone'], 'The same, with the More menu opened upward.'],
-  ['toolbar-bottom-popup', 'toolbar-bottom-popup', ['phone'], 'The same, with the definition sheet above the bars.'],
-  ['toolbar-bottom-aa', 'toolbar-bottom-aa', ['phone'], 'The same, with the Text (Aa) sheet open above the toolbar.'],
   ['levels-settings', 'levels-settings', BOTH, 'Settings → Try on your book → Marks with the default levels.'],
   ['levels-settings-four', 'levels-settings-four', BOTH, 'Marks with four levels: unknown underlined, Learning tinted, "Useful nouns" in a custom colour as coloured text, known plain.'],
   ['levels-reading', 'levels-reading', BOTH, 'Reading with those four levels, words at each of them.'],
@@ -161,7 +159,7 @@ const CATALOG = [
   ['practice-remember-shown', 'practice-remember-shown', BOTH, 'Practice: the same card with its meaning shown.'],
   ['practice-reverse', 'practice-reverse', BOTH, 'Practice: a card at Say it, the meaning above the sentence with the word blanked.'],
   ['practice-end', 'practice-end', BOTH, "Practice: the session's end."],
-  ['aa-sheet', 'aa-sheet', BOTH, "The toolbar's Text (Aa) sheet open: text size, colour scheme, line spacing, the page behind it."],
+  ['aa-sheet', 'aa-sheet', BOTH, "The Text sheet open from the desk: text size, colour scheme, line spacing, the page behind it."],
   ['aa-sheet-changed', 'aa-sheet-changed', BOTH, 'The same after two steps larger and Sepia: the page behind changed while the sheet is open.'],
   ['start-links', 'start-links', BOTH, "The start screen's Vocabulary and Practice links."],
   ['start-vocab', 'start-vocab', BOTH, 'The vocabulary panel opened from the start screen, no book open.'],
@@ -274,25 +272,24 @@ async function calm(page) {
       popup: window.__e2e.popup() !== null,
       modal: document.querySelector('.modal') !== null,
       panel: document.querySelector('#toc-panel.open, #vocab-panel.open') !== null,
-      menu: document.querySelector('#overflow-menu.open') !== null,
+      menu: document.querySelector('#desk') !== null,
     }));
     if (!Object.values(open).some(Boolean)) break;
     await page.key('Escape');
     await pause(page, 150);
   }
-  if (await page.evaluate(() => document.querySelector('.app.focus-mode') !== null)) await page.clickButton('Exit focus mode', { within: '#focus-bar' });
   if (await page.evaluate(() => document.querySelector('#ref-pane') !== null)) await page.clickButton('Close reference', { within: '#ref-pane' });
 }
 
 async function openMenuItem(page, name) {
-  await page.clickButton('More', { within: '.reader-toolbar' });
-  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu open' });
-  await page.clickButton(name, { within: '#overflow-menu', partial: true });
+  await page.openDesk();
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'the desk open' });
+  await page.clickButton(name, { within: '#desk' });
 }
 
 /** The labels of the contents entries. */
 async function contentsLabels(page) {
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'the contents panel with entries' });
   const labels = await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].map((b) => (b.getAttribute('aria-label') ?? b.textContent).replace(/\s+/g, ' ').trim()));
   await page.key('Escape');
@@ -301,7 +298,7 @@ async function contentsLabels(page) {
 }
 
 async function chooseEntry(page, index) {
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'the contents panel with entries' });
   await page.evaluate((i) => {
     const link = document.querySelectorAll('#toc-panel .toc-link')[i];
@@ -416,10 +413,10 @@ async function closePopup(page) {
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
 }
 
-/** Turn a switch in Settings on or off, through the toolbar's More menu, and close Settings. */
+/** Turn a switch in Settings on or off, through the desk, and close Settings. */
 async function setSwitch(page, label, on) {
-  await page.clickButton('More', { within: '.reader-toolbar' });
-  await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
+  await page.openDesk();
+  await page.clickButton('Settings', { within: '#desk' });
   const row = await page.waitFor((l) => {
     const input = [...document.querySelectorAll('.modal [role="switch"]')].find((s) => s.labels?.[0]?.textContent.trim() === l);
     input?.scrollIntoView({ block: 'center' });
@@ -493,17 +490,6 @@ const SCENES = [
       });
       await pause(page, 300);
       await ctx.capture('reading-mid', { note: ctx.chapterNote() });
-    },
-  },
-  {
-    name: 'focus',
-    keys: ['focus-mode'],
-    async run(page, ctx) {
-      await ctx.ensureBook('es');
-      await openMenuItem(page, 'Focus');
-      await page.waitFor(() => document.querySelector('.app.focus-mode'), { message: 'focus mode' });
-      await ctx.capture('focus-mode');
-      await page.clickButton('Exit focus mode', { within: '#focus-bar' });
     },
   },
   {
@@ -593,14 +579,44 @@ const SCENES = [
     },
   },
   {
-    name: 'menu',
-    keys: ['more-menu'],
+    name: 'desk',
+    keys: ['desk', 'shelf'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
-      await page.clickButton('More', { within: '.reader-toolbar' });
-      await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu open' });
-      await ctx.capture('more-menu');
+      await page.openDesk();
+      await ctx.capture('desk');
       await page.key('Escape');
+      const head = await page.evaluate(() => window.__e2e.rect(document.querySelector('.running-head-title')));
+      await page.click(head.x, head.y);
+      await page.waitFor(() => document.querySelector('#shelf:not([hidden]) .shelf-tile'), { message: 'the shelf open' });
+      await ctx.capture('shelf');
+      await page.key('Escape');
+    },
+  },
+  {
+    name: 'slip',
+    keys: ['tip-slip', 'what-changed'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      // Tips as for a new reader, then the card as for a reader from before (both stored before a reload).
+      await page.evaluate(() => {
+        localStorage.removeItem('hilight-tips');
+        localStorage.removeItem('hilight-first-hint');
+      });
+      await page.reload();
+      await page.waitForBook();
+      const tip = await page.waitFor(() => document.querySelector('.slip-tip'), { message: 'the tip' }).catch(() => null);
+      if (tip) await ctx.capture('tip-slip', { note: await page.evaluate(() => document.querySelector('.slip-tip').textContent) });
+      else ctx.skip('tip-slip', 'no tip came');
+      await page.evaluate(() => {
+        localStorage.setItem('hilight-tips', JSON.stringify({ off: true, done: [], endsShown: 0 }));
+        localStorage.removeItem('hilight-told-quieter-screen');
+      });
+      await page.reload();
+      await page.waitForBook();
+      await page.waitFor(() => document.querySelector('.what-changed'), { message: 'the card' });
+      await ctx.capture('what-changed');
+      await page.clickButton('Back to the book', { within: '.what-changed' });
     },
   },
   {
@@ -608,7 +624,7 @@ const SCENES = [
     keys: ['contents', 'contents-scrolled'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
-      await page.clickButton('Contents', { within: '.reader-toolbar' });
+      await page.openPlace('Contents');
       await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'the contents panel' });
       const count = await page.evaluate(() => document.querySelectorAll('#toc-panel .toc-link').length);
       await ctx.capture('contents', { note: `${count} entries` });
@@ -629,7 +645,7 @@ const SCENES = [
     keys: ['vocab-list', 'vocab-peek', 'vocab-detail', 'vocab-filter', 'vocab-bottom', 'vocab-menu'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
-      await page.clickButton('Vocab', { within: '.reader-toolbar' });
+      await page.openPlace('Vocabulary');
       await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'), { message: 'the vocabulary panel' });
       await pause(page, 300);
       await ctx.capture('vocab-list');
@@ -736,7 +752,7 @@ const SCENES = [
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await ctx.chapterTop();
-      // Mark known is the K key and the vocabulary panel's foot; no longer in the toolbar.
+      // Mark known is the K key and the vocabulary panel's foot; there is no toolbar.
       await page.key('k');
       await page.waitFor(() => document.querySelector('.undo-toast .toast-message'), { message: 'the undo toast' });
       await ctx.capture('toast-undo');
@@ -774,7 +790,8 @@ const SCENES = [
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await ctx.chapterTop();
-      await openMenuItem(page, 'Reference');
+      // The reference pane has no place on the desk: R opens it.
+      await page.key('r');
       await page.waitFor(() => document.querySelector('#ref-pane'), { message: 'the reference pane' });
       await ctx.capture('reference-empty');
       const reference = ctx.books.ar ?? ctx.books.es;
@@ -787,20 +804,18 @@ const SCENES = [
   },
   {
     name: 'keyboard',
-    keys: ['focus-toolbar', 'focus-dialog'],
+    keys: ['focus-footline', 'focus-dialog'],
     sizes: ['desktop'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
-      const bar = await page.evaluate(() => window.__e2e.rect(document.querySelector('#bottom-bar .stat-level[data-level="0"]')));
-      await page.click(bar.x, bar.y);
+      await page.evaluate(() => document.activeElement?.blur());
       let reached = false;
       for (let i = 0; i < 25 && !reached; i++) {
         await page.key('Tab', { shift: true });
-        reached = await page.evaluate(() => document.activeElement?.id === 'btn-toc');
+        reached = await page.evaluate(() => document.activeElement?.id === 'btn-desk');
       }
-      if (!reached) throw new Error('Shift+Tab did not reach the toolbar');
-      await page.key('Tab');
-      await ctx.capture('focus-toolbar', { note: await page.evaluate(() => `focus on ${document.activeElement?.getAttribute('aria-label')}`) });
+      if (!reached) throw new Error('Shift+Tab did not reach the footline');
+      await ctx.capture('focus-footline', { note: await page.evaluate(() => `focus on ${document.activeElement?.getAttribute('aria-label')}`) });
       await page.key('?');
       await page.waitFor(() => document.querySelector('.modal') && document.activeElement?.getAttribute('aria-label') === 'Close', { message: 'Help open with focus on Close' });
       await ctx.capture('focus-dialog');
@@ -860,8 +875,8 @@ const SCENES = [
       await page.clickButton('Download and use', { within: '.modal' }).catch(() => page.clickButton('Turn on', { within: '.modal' }));
       ctx.current = 'zh';
       // From the app's own server the download is quick: look for the bar's percentage at once.
-      const loading = await page.waitFor(() => document.querySelector('#bottom-bar .stat-analyser')?.textContent ?? null, { timeout: 3000, interval: 20 }).catch(() => null);
-      const shown = loading && (await ctx.capture('zh-downloading', { note: loading, quick: true, still: () => document.querySelector('#bottom-bar .stat-analyser') !== null }));
+      const loading = await page.waitFor(() => document.querySelector('#footline .footline-analyser')?.textContent ?? null, { timeout: 3000, interval: 20 }).catch(() => null);
+      const shown = loading && (await ctx.capture('zh-downloading', { note: loading, quick: true, still: () => document.querySelector('#footline .footline-analyser') !== null }));
       if (!shown) ctx.skip('zh-downloading', 'the word data was ready before the bar could be captured');
       const ready = await waitForAnalyser(page);
       if (!ready) throw new Error('the Chinese word data did not finish loading');
@@ -893,12 +908,12 @@ const SCENES = [
       await ctx.ensureBook('ar');
       await ctx.chapterTop();
       await ctx.capture('ar-reading', { note: ctx.chapterNote() });
-      await page.clickButton('Contents', { within: '.reader-toolbar' });
+      await page.openPlace('Contents');
       await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'the contents panel' });
       await ctx.capture('ar-contents');
       await page.key('Escape');
       await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'the contents panel closed' });
-      await page.clickButton('Vocab', { within: '.reader-toolbar' });
+      await page.openPlace('Vocabulary');
       await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list'), { timeout: 30_000, message: 'the Arabic word list' });
       await pause(page, 300);
       await ctx.capture('ar-vocab');
@@ -910,37 +925,6 @@ const SCENES = [
       await page.clickButton('Cancel', { within: '#vocab-panel' });
       await page.key('Escape');
       await page.key('Escape');
-    },
-  },
-  {
-    name: 'toolbar-bottom',
-    keys: ['toolbar-bottom', 'toolbar-bottom-menu', 'toolbar-bottom-popup', 'toolbar-bottom-aa'],
-    sizes: ['phone'],
-    async run(page, ctx) {
-      await ctx.ensureBook('es');
-      await setSwitch(page, 'Toolbar at the bottom', true);
-      try {
-        await ctx.chapterTop();
-        await pause(page, 200);
-        await ctx.capture('toolbar-bottom', { note: ctx.chapterNote() });
-        await page.clickButton('More', { within: '.reader-toolbar' });
-        await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu open' });
-        await ctx.capture('toolbar-bottom-menu');
-        await page.key('Escape');
-        const word = await firstPresent(page, ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche', 'señor', 'señora']);
-        if (word) {
-          await openPopup(page, word);
-          await settle(page);
-          await ctx.capture('toolbar-bottom-popup', { note: `"${word}"` });
-          await closePopup(page);
-        } else ctx.skip('toolbar-bottom-popup', 'none of the words tried is in this chapter');
-        await page.clickButton('Text', { within: '.reader-toolbar' });
-        await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet open' });
-        await ctx.capture('toolbar-bottom-aa');
-        await page.key('Escape');
-      } finally {
-        await setSwitch(page, 'Toolbar at the bottom', false);
-      }
     },
   },
   {
@@ -968,7 +952,7 @@ const SCENES = [
         await closePopup(page);
       } else ctx.skip('levels-popup', 'no word at the third level on screen');
       await reviewCapture(page, ctx, 'levels-review');
-      await page.clickButton('Vocab', { within: '.reader-toolbar' });
+      await page.openPlace('Vocabulary');
       await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'), { message: 'the vocabulary panel' });
       await pause(page, 300);
       await ctx.capture('levels-vocab');
@@ -1034,7 +1018,7 @@ const SCENES = [
         stored.es = { ...stored.es, casa: { box: 1, due, step: 1, level: 1 }, era: { box: 2, due, step: 2, level: 1 }, ser: { box: 2, due, step: 2, level: 1 } };
         localStorage.setItem('hilight-practice', JSON.stringify(stored));
       });
-      await page.clickButton('Vocab', { within: '.reader-toolbar' });
+      await page.openPlace('Vocabulary');
       await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
       await page.clickButton('Practice', { within: '#vocab-panel' }).catch(() => {});
       // On a phone the panel's Practice may sit out of reach: the menu's Practice opens the same dialog.
@@ -1148,7 +1132,7 @@ const SCENES = [
   },
   {
     name: 'narrow',
-    keys: ['bottom-bar-320'],
+    keys: ['footline-320'],
     sizes: ['phone'],
     /** On its own tab, 320 × 640. */
     narrow: { width: 320, height: 640, mobile: true },
@@ -1159,7 +1143,7 @@ const SCENES = [
         const s = window.__e2e.scroller();
         s.scrollTop = (s.scrollHeight - s.clientHeight) * 0.3;
       });
-      await ctx.capture('bottom-bar-320');
+      await ctx.capture('footline-320');
     },
   },
   {
@@ -1168,7 +1152,7 @@ const SCENES = [
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await ctx.chapterTop();
-      await page.clickButton('Text', { within: '.reader-toolbar' });
+      await page.openPlace('Text');
       await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet open' });
       await ctx.capture('aa-sheet', { note: ctx.chapterNote() });
       const theme = await page.evaluate(() => localStorage.getItem('hilight-theme') ?? 'system');
@@ -1245,7 +1229,7 @@ async function captureScrolled(page, ctx, key, firstPart = 1) {
 /** Wait until the language's word data is in use; false when it failed or took too long. */
 async function waitForAnalyser(page) {
   try {
-    await page.waitFor(() => document.querySelector('.stat-analyser') === null && !window.__e2e.busy(), { timeout: ANALYSER_TIMEOUT_MS, interval: 250, message: 'the word data ready' });
+    await page.waitFor(() => document.querySelector('#footline .footline-analyser') === null && !window.__e2e.busy(), { timeout: ANALYSER_TIMEOUT_MS, interval: 250, message: 'the word data ready' });
     await waitForOpenBook(page);
     return !(await page.evaluate(() => [...document.querySelectorAll('.notice-toast')].some((n) => /Could not (load|download) .* word data/.test(n.textContent))));
   } catch {
@@ -1510,7 +1494,7 @@ async function main() {
       for (const scene of SCENES) {
         const sizes = scene.sizes ?? BOTH;
         if (!sizes.includes(family(size))) continue;
-        if (SIZES[size].extra && (scene.narrow || scene.name === 'toolbar-bottom')) continue;
+        if (SIZES[size].extra && scene.narrow) continue;
         if (!sceneWanted(scene, options.only)) continue;
         const dims = scene.narrow ?? SIZES[size];
         let page;

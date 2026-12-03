@@ -11,19 +11,24 @@ export function BookCover({
   language,
   size,
   titleClass,
+  languageName,
 }: {
   title: string;
   author: string;
   language: string;
-  size: 'large' | 'medium' | 'small';
+  /** 'shelf': the reading screen's shelf (RunningHead.tsx), title at the foot, no author. */
+  size: 'large' | 'medium' | 'small' | 'shelf';
   /** A class for the title, for finding it in the page. */
   titleClass?: string;
+  /** The language's name under the title, on a shelf of more than one language. */
+  languageName?: string;
 }) {
   return (
     <span class={`book-cover book-cover-${size}`} style={{ '--cover-hue': coverHue(title) }}>
       <span class={titleClass ? `book-cover-title ${titleClass}` : 'book-cover-title'} lang={language}>
         {title}
       </span>
+      {languageName && <span class="book-cover-language">{languageName}</span>}
       {author && (
         <span class="book-cover-author" lang={language}>
           {author}

@@ -354,7 +354,7 @@ const LIB = String.raw`(() => {
   // Which of the page's panels and menus are closed yet reachable (focusable and not hidden from the accessibility tree).
   A.closedPanels = () => {
     const out = [];
-    for (const sel of ['#toc-panel', '#vocab-panel', '#overflow-menu', '#text-sheet', '#vocab-menu', '#ref-pane', '#focus-bar']) {
+    for (const sel of ['#toc-panel', '#vocab-panel', '#desk', '#shelf', '#text-sheet', '#vocab-menu', '#ref-pane']) {
       const el = document.querySelector(sel); if (!el) continue;
       const open = el.classList.contains('open') || el.matches('[open]');
       const focusables = [...el.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')].filter((f) => !f.disabled && f.getAttribute('tabindex') !== '-1');
@@ -439,8 +439,8 @@ const LIB = String.raw`(() => {
       const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left); const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
       if (w > 3 && h > 3) res.overlaps.push({ a: A.selector(a.e), b: A.selector(b.e), at: [Math.round(w), Math.round(h)], aText: A.text(a.e), bText: A.text(b.e) });
     }
-    for (const sel of ['dialog[open]', '#toc-panel.open', '#vocab-panel.open', '.hl-popup[role=dialog]', '#text-sheet.open', '#overflow-menu.open']) { const e = document.querySelector(sel); if (!e) continue; const r = e.getBoundingClientRect(); if (r.height > innerHeight + 1 || r.width > innerWidth + 1 || r.bottom > innerHeight + 1) res.tooTall.push({ sel, h: Math.round(r.height), w: Math.round(r.width), bottom: Math.round(r.bottom), innerH: innerHeight }); }
-    res.fontProbe = Object.fromEntries(['.toolbar-btn', '.modal h2', '.modal p', '#bottom-bar', '.hl-popup', '.vb-list li', '.book-section-title'].map((q) => { const e = document.querySelector(q); return [q, e ? getComputedStyle(e).fontSize : null]; }));
+    for (const sel of ['dialog[open]', '#toc-panel.open', '#vocab-panel.open', '.hl-popup[role=dialog]', '#text-sheet.open', '#desk', '#shelf:not([hidden])']) { const e = document.querySelector(sel); if (!e) continue; const r = e.getBoundingClientRect(); if (r.height > innerHeight + 1 || r.width > innerWidth + 1 || r.bottom > innerHeight + 1) res.tooTall.push({ sel, h: Math.round(r.height), w: Math.round(r.width), bottom: Math.round(r.bottom), innerH: innerHeight }); }
+    res.fontProbe = Object.fromEntries(['.running-head-title', '.modal h2', '.modal p', '#footline .footline-row', '.hl-popup', '.vb-list li', '.book-section-title'].map((q) => { const e = document.querySelector(q); return [q, e ? getComputedStyle(e).fontSize : null]; }));
     return res;
   };
 
@@ -629,7 +629,7 @@ async function activeInfo(page, scopeSel) {
     const r = el.getBoundingClientRect();
     const scopes = A.scopes(sel, null);
     const inScope = scopes.some((s) => s === document.body || s.contains(el) || (el.getRootNode() instanceof ShadowRoot && s.contains(el.getRootNode().host)));
-    const closedPanel = el.closest('#toc-panel:not(.open), #vocab-panel:not(.open), #overflow-menu:not(.open), #text-sheet:not(.open), #vocab-menu:not(.open)');
+    const closedPanel = el.closest('#toc-panel:not(.open), #vocab-panel:not(.open), #shelf[hidden], #text-sheet:not(.open), #vocab-menu:not(.open)');
     const snap = A.focusSnap(el);
     window.__a11y.prevFocus = el;
     return { ...A.describe(el), rect: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], inView: r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth, inScope, closedPanel: closedPanel ? A.selector(closedPanel) : null, ring: A.ring(el), snap, name: el.getAttribute('aria-label') || A.text(el), shadow: el.getRootNode() instanceof ShadowRoot };
@@ -769,7 +769,6 @@ async function main() {
       rec.page = await A(() => window.__a11y.page());
       rec.ax = await axReport(page, scope, index);
       rec.announcements = await A(() => window.__a11y.drainLog());
-      if (rec.name === 'focus-mode') rec.marks = await A(() => window.__a11y.marks());
       if (rec.name === 'reading') { rec.marks = await A(() => window.__a11y.marks()); rec.closedPanels = await A(() => window.__a11y.closedPanels()); }
       // screenshot with failures outlined
       const boxes = [];
@@ -826,7 +825,7 @@ async function main() {
     /** Close what is open with Escape, and record where focus went. */
     async function closeAll(rec) {
       for (let i = 0; i < 4; i++) {
-        const open = await page.evaluate(() => document.querySelector('.modal[open], #toc-panel.open, #vocab-panel.open, #overflow-menu.open, #text-sheet.open') !== null || window.__e2e.popup() !== null);
+        const open = await page.evaluate(() => document.querySelector('.modal[open], #toc-panel.open, #vocab-panel.open, #desk, #shelf:not([hidden]), #text-sheet.open') !== null || window.__e2e.popup() !== null);
         if (!open) break;
         await page.key('Escape');
         await pause(page, 220);
@@ -935,25 +934,28 @@ async function main() {
       });
 
       await step('more-menu', async () => {
-        await openVia('More', '.reader-toolbar', () => document.querySelector('#overflow-menu.open'));
-        await survey('more-menu', { scope: '#overflow-menu', opener: 'More' });
+        await page.openDesk();
+        await survey('desk', { scope: '#desk', opener: 'Desk' });
         await closeAll(result.surfaces['more-menu']);
       });
       await step('text-sheet', async () => {
-        await openVia('Text', '.reader-toolbar', () => document.querySelector('#text-sheet.open'));
-        await survey('text-sheet', { scope: '#text-sheet', opener: 'Text' });
+        await page.openPlace('Text');
+        await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'Text open' });
+        await survey('text-sheet', { scope: '#text-sheet', opener: 'Desk > Text' });
         await closeAll(result.surfaces['text-sheet']);
       });
       await step('contents', async () => {
-        await openVia('Contents', '.reader-toolbar', () => document.querySelector('#toc-panel.open .toc-link'));
+        await page.openPlace('Contents');
+        await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'Contents open' });
         await pause(page, 300);
-        await survey('contents', { scope: '#toc-panel', opener: 'Contents' });
+        await survey('contents', { scope: '#toc-panel', opener: 'Desk > Contents' });
         await closeAll(result.surfaces.contents);
       });
       await step('vocab', async () => {
-        await openVia('Vocab', '.reader-toolbar', () => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'));
+        await page.openPlace('Vocabulary');
+        await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list, #vocab-panel.open .vb-empty'), { message: 'Vocabulary open' });
         await pause(page, 300);
-        await survey('vocab-words', { scope: '#vocab-panel', opener: 'Vocab' });
+        await survey('vocab-words', { scope: '#vocab-panel', opener: 'Desk > Vocabulary' });
         await page.choose('Show', 'phrases', { within: '#vocab-panel' });
         await pause(page, 300);
         await survey('vocab-phrases', { scope: '#vocab-panel', keys: false });
@@ -996,7 +998,8 @@ async function main() {
           localStorage.setItem('hilight-practice', JSON.stringify({ es: Object.fromEntries(others.map((w) => [w, { box: 3, due: later }])) }));
         });
         await page.evaluate(() => document.querySelectorAll('.toast-area .toast-close').forEach((b) => b.click()));
-        await openVia('Vocab', '.reader-toolbar', () => document.querySelector('#vocab-panel.open'));
+        await page.openPlace('Vocabulary');
+        await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Vocabulary open' });
         await page.evaluate(() => document.querySelector('#vocab-panel .vocab-practice-btn').click());
         await page.waitFor(() => document.querySelector('.practice-start'), { message: 'practice start' });
         await survey('practice-start', { scope: '.practice', opener: 'Practice (in the vocabulary panel)' });
@@ -1021,8 +1024,8 @@ async function main() {
 
       await step('settings', async () => {
         await page.evaluate(() => document.querySelectorAll('.toast-area .toast-close').forEach((b) => b.click()));
-        await openVia('More', '.reader-toolbar', () => document.querySelector('#overflow-menu.open'));
-        await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
+        await page.openDesk();
+        await page.clickButton('Settings', { within: '#desk' });
         await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings' });
         // Six levels: the most.
         await turnSettingsTo(page, 'try', 'marks');
@@ -1041,14 +1044,14 @@ async function main() {
         await turnSettingsTo(page, 'contents');
         // keyboard walk of the whole dialog once
         await page.evaluate(() => document.querySelector('.modal-body')?.scrollTo(0, 0));
-        await survey('settings-dialog', { scope: 'dialog.modal[open]', opener: 'More > Settings', expectModal: true, keys: true });
+        await survey('settings-dialog', { scope: 'dialog.modal[open]', opener: 'Desk > Settings', expectModal: true, keys: true });
         await closeAll(result.surfaces['settings-dialog']);
       });
       await step('help', async () => {
-        await openVia('More', '.reader-toolbar', () => document.querySelector('#overflow-menu.open'));
-        await page.clickButton('Help', { within: '#overflow-menu', partial: true });
+        await page.openDesk();
+        await page.clickButton('Help', { within: '#desk' });
         await page.waitFor(() => document.querySelector('.help-content'), { message: 'Help' });
-        await survey('help', { scope: 'dialog.modal[open]', opener: 'More > Help', expectModal: true });
+        await survey('help', { scope: 'dialog.modal[open]', opener: 'Desk > Help', expectModal: true });
         await closeAll(result.surfaces.help);
       });
       await step('undo-toast', async () => {
@@ -1057,20 +1060,13 @@ async function main() {
         await survey('toast-undo', { scope: '.toast-area', keys: true, fresh: false });
         await page.waitFor(() => document.querySelector('.toast-area > *') === null, { timeout: 15_000, interval: 200, message: 'toast gone' }).catch(() => {});
       });
-      await step('focus', async () => {
-        await openVia('More', '.reader-toolbar', () => document.querySelector('#overflow-menu.open'));
-        await page.clickButton('Focus', { within: '#overflow-menu', partial: true });
-        await page.waitFor(() => document.querySelector('.app.focus-mode'), { message: 'focus mode' });
-        await survey('focus-mode', { scope: null, fresh: true });
-        await page.clickButton('Exit focus mode', { within: '#focus-bar' });
-      });
       if (!size.mobile) {
         await step('reference', async () => {
-          await openVia('More', '.reader-toolbar', () => document.querySelector('#overflow-menu.open'));
-          await page.clickButton('Reference', { within: '#overflow-menu', partial: true });
+          // The reference pane has no place on the desk: R opens it.
+          await page.key('r');
           await page.waitFor(() => document.querySelector('#ref-pane'), { message: 'reference pane' });
           await pause(page, 300);
-          await survey('reference', { scope: '#ref-pane', opener: 'More > Reference' });
+          await survey('reference', { scope: '#ref-pane', opener: 'R' });
           await page.clickButton('Close reference', { within: '#ref-pane' });
         });
       }
@@ -1094,7 +1090,7 @@ async function main() {
 async function probeMode(page, books, result, shots) {
   const probe = (result.probe = {});
   const active = () => page.evaluate(() => window.__a11y.describe(window.__a11y.deepActive()));
-  const open = () => page.evaluate(() => ({ popup: window.__e2e.popup() !== null, menu: document.querySelector('#overflow-menu.open, #vocab-menu.open') !== null, text: document.querySelector('#text-sheet.open') !== null, toc: document.querySelector('#toc-panel.open') !== null, vocab: document.querySelector('#vocab-panel.open') !== null, dialog: document.querySelector('dialog[open]') !== null }));
+  const open = () => page.evaluate(() => ({ popup: window.__e2e.popup() !== null, menu: document.querySelector('#desk, #vocab-menu.open') !== null, text: document.querySelector('#text-sheet.open') !== null, toc: document.querySelector('#toc-panel.open') !== null, vocab: document.querySelector('#vocab-panel.open') !== null, dialog: document.querySelector('dialog[open]') !== null }));
   const seq = async (keys) => {
     const out = [];
     for (const k of keys) {
@@ -1128,15 +1124,16 @@ async function probeMode(page, books, result, shots) {
   probe.shiftTabBack = await seq(Array(6).fill('Shift+Tab'));
   await esc();
   // 2. Menus, sheets and panels by keyboard.
-  for (const [name, id] of [['more', 'btn-overflow'], ['text', 'btn-text'], ['contents', 'btn-toc'], ['vocab', 'btn-vocab']]) {
+  for (const [name, id] of [['desk', 'btn-desk'], ['shelf', 'btn-shelf']]) {
     await esc();
     const start = await focusButton(`#${id}`);
-    const keys = name === 'more' ? ['Enter', 'ArrowDown', 'ArrowDown', 'End', 'Home', 'Tab', 'Tab', 'Escape'] : ['Enter', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Escape'];
-    probe[name] = { start, steps: await seq(keys) };
+    probe[name] = { start, steps: await seq(['Enter', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Escape']) };
     await esc();
   }
-  // 3. The vocabulary panel's More menu.
-  probe.vocabOpenerReach = await focusButton('#btn-vocab');
+  // 3. The vocabulary panel's More menu, from the desk's first place.
+  probe.vocabOpenerReach = await focusButton('#btn-desk');
+  await page.key('Enter');
+  await pause(page, 200);
   await page.key('Enter');
   await pause(page, 500);
   probe.vocabPanelStart = await active();
@@ -1239,7 +1236,7 @@ async function langMode(page, books, server, result, shots, size) {
       rec.book = await page.evaluate(() => {
         const A = window.__a11y; const host = document.querySelector('.epub-scroller > div'); const root = host?.shadowRoot;
         const w = root?.querySelector('.hl-word:not([data-cont])'); const bc = root?.querySelector('.book-content');
-        return { host: host ? { lang: host.getAttribute('lang'), dir: host.getAttribute('dir'), writing: host.getAttribute('data-writing') } : null, content: bc ? A.langOf(bc) : null, word: w ? { text: w.textContent, ...A.langOf(w) } : null, title: document.querySelector('#book-title') ? { text: document.querySelector('#book-title').textContent, ...A.langOf(document.querySelector('#book-title')) } : null, bottomBar: document.querySelector('#bottom-bar') ? A.langOf(document.querySelector('#bottom-bar')) : null };
+        return { host: host ? { lang: host.getAttribute('lang'), dir: host.getAttribute('dir'), writing: host.getAttribute('data-writing') } : null, content: bc ? A.langOf(bc) : null, word: w ? { text: w.textContent, ...A.langOf(w) } : null, title: document.querySelector('#book-title') ? { text: document.querySelector('#book-title').textContent, ...A.langOf(document.querySelector('#book-title')) } : null, footline: document.querySelector('#footline') ? A.langOf(document.querySelector('#footline')) : null };
       });
       const target = await page.evaluate(() => { const w = window.__e2e.words().find((s) => window.__e2e.inView(s)); return w ? w.textContent : null; });
       if (target) {
@@ -1260,7 +1257,7 @@ async function langMode(page, books, server, result, shots, size) {
       }
       for (const [label, btn, ready] of [['contents', 'Contents', () => document.querySelector('#toc-panel.open .toc-link')]]) {
         try {
-          await page.clickButton(btn, { within: '.reader-toolbar' });
+          await page.openPlace(btn);
           await page.waitFor(ready, { message: label });
           rec[label] = await page.evaluate(() => { const A = window.__a11y; const l = document.querySelector('#toc-panel .toc-link'); return l ? { text: l.textContent.trim().slice(0, 30), ...A.langOf(l), panel: A.langOf(document.querySelector('#toc-panel')) } : null; });
           await page.key('Escape'); await pause(page, 250);
@@ -1271,7 +1268,7 @@ async function langMode(page, books, server, result, shots, size) {
         const w = await page.evaluate(() => { const s = window.__e2e.words().find((x) => window.__e2e.inView(x)); return s ? s.textContent : null; });
         const rr = await page.wordRect(w, 0, { scroll: true }); await pause(page, 200);
         const ff = await page.wordRect(w, 0); await page.click(ff.x, ff.y); await pause(page, 500);
-        await page.clickButton('Vocab', { within: '.reader-toolbar' });
+        await page.openPlace('Vocabulary');
         await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-list'), { message: 'vocab list' });
         await pause(page, 600);
         rec.vocab = await page.evaluate(() => { const A = window.__a11y; const rows = [...document.querySelectorAll('#vocab-panel .vb-list li, #vocab-panel .vb-row')].slice(0, 2); return rows.map((r) => ({ sel: A.selector(r), text: A.text(r).slice(0, 30), words: [...r.querySelectorAll('[lang]')].map((e) => ({ text: A.text(e).slice(0, 20), lang: e.getAttribute('lang') })), resolved: A.langOf(r) })); });
