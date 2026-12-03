@@ -471,7 +471,7 @@ export function VocabPanel(): JSX.Element {
               title="Practise your saved words with cards (L)"
               aria-keyshortcuts="L"
               aria-describedby={due > 0 ? 'vocab-due' : undefined}
-              onClick={openPractice}
+              onClick={() => openPractice(showingPhrases ? 'phrases' : null)}
             >
               Practice
               {/* The warm-up's size, as in the locked mockup: the button keeps its name, and a screen reader adds "4 to warm up". */}

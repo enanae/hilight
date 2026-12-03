@@ -12,7 +12,8 @@
  * card, so that they stay under the finger (design rule 5). The word wears
  * its level's mark and answers tap and hold as in the book (design rule 8).
  * Keys: 1, 2, 3 pick a meaning and Enter or Space goes on; Space or Enter
- * shows the answer, 1 did not know, 2 knew it.
+ * shows the answer, 1 did not know, 2 knew it. Did not know before the answer
+ * shows turns the card over first, and Next goes on (fix story FS6).
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -130,21 +131,44 @@ function Recognise({ choices, right, onAnswer, onShown, children }: Answers & { 
   );
 }
 
-/** A card whose answer is recalled: the answer shows on a tap of the card or of its room, and the reader says how it went. */
+/**
+ * A card whose answer is recalled: the answer shows on a tap of the card or of its room, and the reader says how it
+ * went. Did not know on a card not yet turned over turns it over first, with Next in place of the answer row, so a
+ * missed card always shows its meaning before the next one (fix story FS6).
+ */
 function Recall({ hint, front, answer, onAnswer, onShown }: Answers & { hint: string; front(shown: boolean): ComponentChildren; answer: ComponentChildren }): JSX.Element {
   const [shown, setShown] = useState(false);
+  const [missed, setMissed] = useState(false);
+  const next = useRef<HTMLButtonElement>(null);
   const show = () => {
     if (shown) return;
     setShown(true);
     onShown();
   };
+  const didNotKnow = () => {
+    if (shown) return onAnswer(false);
+    setMissed(true);
+    show();
+  };
+  useLayoutEffect(() => {
+    if (missed) next.current?.focus({ preventScroll: true });
+  }, [missed]);
   useCardKeys((key) => {
+    if (missed && (key === ' ' || key === 'Enter' || key === '1')) {
+      onAnswer(false);
+      return true;
+    }
+    if (missed) return false;
     if (!shown && (key === ' ' || key === 'Enter')) {
       show();
       return true;
     }
-    if (key === '1' || key === '2') {
-      onAnswer(key === '2');
+    if (key === '1') {
+      didNotKnow();
+      return true;
+    }
+    if (key === '2') {
+      onAnswer(true);
       return true;
     }
     return false;
@@ -158,7 +182,15 @@ function Recall({ hint, front, answer, onAnswer, onShown }: Answers & { hint: st
           {answer}
         </AnswerRoom>
       </div>
-      <AnswerButtons onAnswer={onAnswer} />
+      {missed ? (
+        <div class="practice-actions">
+          <button ref={next} type="button" class="btn-primary practice-next" onClick={() => onAnswer(false)}>
+            Next <kbd>Enter</kbd>
+          </button>
+        </div>
+      ) : (
+        <AnswerButtons onAnswer={(correct) => (correct ? onAnswer(true) : didNotKnow())} />
+      )}
     </>
   );
 }
@@ -231,7 +263,8 @@ export function WordCard(props: WordCardProps): JSX.Element {
             {inSentence(!shown)}
           </>
         )}
-        answer={!sentence && <Headword word={word} level={level} lang={lang} reading={reading} />}
+        // Back in its sentence the word needs no headword, unless it has a reading to show (FS9).
+        answer={(!sentence || reading) && <Headword word={word} level={level} lang={lang} reading={reading} />}
       />
     );
   }
@@ -281,9 +314,12 @@ export interface PhraseCardProps extends Answers {
 /** A saved phrase's card, labelled "Phrase", with one mark across its words; Say it blanks the whole phrase. */
 export function PhraseCard(props: PhraseCardProps): JSX.Element {
   const { lang, text, level, step, translation, sentence } = props;
-  const phrase = (
+  const reading = readingOf(text, lang);
+  // Its reading shows wherever the word's would: always at Recognise, once turned over at the other steps (FS9).
+  const phrase = (withReading: boolean) => (
     <div class="practice-word book-lang practice-phrase" lang={lang} dir="auto">
       <LevelMark level={level}>{text}</LevelMark>
+      {withReading && reading && <span class="practice-reading"> · {reading}</span>}
     </div>
   );
   const label = <p class="practice-kind">Phrase</p>;
@@ -293,7 +329,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
     return (
       <Recognise choices={props.choices} right={translation} onAnswer={props.onAnswer} onShown={props.onShown}>
         {label}
-        {phrase}
+        {phrase(true)}
         {inSentence(false)}
       </Recognise>
     );
@@ -311,7 +347,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
             {inSentence(!shown)}
           </>
         )}
-        answer={!inSentence(false) && phrase}
+        answer={(!inSentence(false) || reading) && phrase(true)}
       />
     );
   }
@@ -320,10 +356,10 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
       hint="Think of the meaning, or tap the card to see it"
       onAnswer={props.onAnswer}
       onShown={props.onShown}
-      front={() => (
+      front={(shown) => (
         <>
           {label}
-          {phrase}
+          {phrase(shown)}
           {inSentence(false)}
         </>
       )}

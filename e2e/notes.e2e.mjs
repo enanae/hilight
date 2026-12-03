@@ -1,6 +1,6 @@
 /**
- * Notes on words and phrases (src/notes/, NoteField.tsx), and a "Words in
- * phrases" practice session (src/practice/phrase-words.ts). Phone size with
+ * Notes on words and phrases (src/notes/, NoteField.tsx), and a "My
+ * phrases" practice session reached from Vocab (fix story FS4). Phone size with
  * touch, unless NOTES_SHOTS_SIZE says desktop.
  *
  * NOTES_SHOTS=<dir> also writes screenshots of each state into <dir>;
@@ -280,13 +280,11 @@ async function seedPhrases(page) {
   );
 }
 
-export async function wordsInPhrasesSessionWithAGapCardAndASideBySideCard(ctx) {
+export async function myPhrasesFromVocabEndsInAPhraseSession(ctx) {
   const page = await ctx.newPage(DESKTOP ? { width: 1280, height: 800 } : {});
   await page.goto(ctx.appUrl);
   await seedPhrases(page);
   await page.evaluate((theme) => {
-    localStorage.setItem('hilight-practice-phrase-word-cards', 'gap,meaning,side');
-    localStorage.setItem('hilight-practice-sentence', 'off');
     if (theme) localStorage.setItem('hilight-theme', theme);
   }, THEME);
   await page.reload();
@@ -294,50 +292,39 @@ export async function wordsInPhrasesSessionWithAGapCardAndASideBySideCard(ctx) {
   await page.openBook(ctx.books.spanish);
   const countsBefore = await page.counts();
 
+  // Kim's path in the simulated round (task 7): Vocab, My phrases, Practice.
   await page.clickButton('Vocab', { within: '.reader-toolbar' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
+  await page.evaluate(() => {
+    const select = document.querySelector('#vocab-panel select.vocab-scope');
+    select.value = 'phrases';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await page.waitFor(() => /saved phrases?/.test(document.querySelector('#vocab-panel .vocab-book-row')?.textContent ?? ''), { message: 'the list showing My phrases' });
   await page.clickButton('Practice', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'the practice dialog' });
-  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
-  await page.clickButton('Words in phrases', { within: '.practice' });
-  await page.clickButton('20', { within: '.practice-size' });
-  await page.waitFor(() => document.querySelector('.practice-start:not(:disabled)'), { message: 'cards to practise' });
+  const chosen = await page.evaluate(() => [...document.querySelectorAll('.practice-type button')].find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent);
+  assert.equal(chosen, 'My phrases', 'My phrases is chosen');
+  assert.match(await page.evaluate(() => document.querySelector('.practice').textContent), /You have 2 saved phrases\./, 'says how many phrases');
   await shot(page, 'practice-start');
   await page.evaluate(() => document.querySelector('.practice-start').click());
 
-  const kinds = new Map();
-  for (let i = 0; i < 20; i++) {
-    const state = await page.waitFor(
-      () => {
-        const summary = document.querySelector('.practice-summary');
-        if (summary) return { summary: summary.textContent };
-        const card = document.querySelector('.practice-phrase-word');
-        return card ? { kind: card.dataset.kind, blank: card.querySelector('.practice-blank') !== null, lines: card.querySelectorAll('.practice-side-list li').length, text: card.textContent } : null;
-      },
-      { message: 'a card or the end' },
-    );
-    if (state.summary) {
-      assert.match(state.summary, /^\d+ cards: \d+ known, \d+ missed\.$/, `the end says cards: ${state.summary}`);
-      break;
+  for (let i = 0; i < 2; i++) {
+    await page.waitFor(() => document.querySelector('.practice-card .practice-phrase'), { message: 'a phrase card' });
+    assert.ok(await page.evaluate(() => document.querySelectorAll('.practice-dots .practice-dot.phrase').length === 2), 'a bar per phrase');
+    if (i === 0) await shot(page, 'card-phrase');
+    if (await page.evaluate(() => document.querySelector('.practice-choice') !== null)) {
+      await page.key('1');
+      await page.key('Enter');
+    } else {
+      await page.key(' ');
+      await page.key('2');
     }
-    const first = !kinds.has(state.kind);
-    kinds.set(state.kind, state);
-    if (state.kind === 'gap') assert.ok(state.blank, 'a gap card has a blank');
-    if (state.kind === 'side') assert.equal(state.lines, 2, 'the side-by-side card lists both phrases');
-    if (first) await shot(page, `card-${state.kind}-front`);
-    await page.key(' ');
-    await page.waitFor(() => document.querySelector('.practice-knew'), { message: 'the card turned' });
-    if (state.kind === 'side') assert.equal(await page.evaluate(() => document.querySelectorAll('.practice-side-list .practice-translation-text').length), 2, 'translations shown once turned');
-    if (state.kind === 'meaning') await page.waitFor(() => document.querySelector('.practice-side-by-side .hl-popup-defs, .practice-side-by-side .practice-note + .practice-note'), { message: 'the dictionary meaning' });
-    if (first) await shot(page, `card-${state.kind}-back`);
-    const position = await page.evaluate(() => document.querySelector('.practice-position')?.textContent ?? '');
-    await page.key('2');
-    await page.waitFor((p) => document.querySelector('.practice-summary') || (document.querySelector('.practice-position')?.textContent ?? '') !== p, { message: 'the next card' }, position);
   }
-  assert.ok(kinds.has('gap'), 'the session had a gap card');
-  assert.ok(kinds.has('side'), 'the session had a side-by-side card');
-  assert.ok(kinds.has('meaning'), 'the session had a meaning card');
-  // No level changed: the book's counts are as they were.
+  await page.waitFor(() => document.querySelector('.practice-end'), { message: 'the end screen' });
+  await shot(page, 'practice-end');
+  assert.match(await page.evaluate(() => document.querySelector('#practice-summary').textContent), /^2 phrases: /, 'the end names the phrases');
+  // No level changed by itself: the book's counts are as they were.
   await page.key('Escape');
   assert.deepEqual(await page.counts(), countsBefore, 'no word changed level');
 }

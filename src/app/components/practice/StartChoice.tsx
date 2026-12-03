@@ -3,34 +3,37 @@
  * choices, a warm-up for the next pages of the open book (with how much of
  * them the reader knows, in words) and any of the reader's words; how many words, 6, 12
  * or 20; and a start button that names the session. No count of words due or
- * waiting is shown anywhere (design rule 2). "Words in phrases", today's
- * separate session, is reached from "Any of my words".
+ * waiting is shown anywhere (design rule 2). "My phrases", the saved
+ * phrases alone, is reached from "Any of my words" and says how many there
+ * are, or why it has nothing (fix story FS4).
  */
 import type { JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
 import { SESSION_SIZES, sessionSize } from '../../../practice/settings';
+import { formatCount } from '../../format';
 import { languageName, openPracticeSettings } from '../../state';
 import { percentText } from '../../warm-up';
 
-export type Source = 'ahead' | 'any' | 'in-phrases';
+export type Source = 'ahead' | 'any' | 'phrases';
 
 interface Props {
   lang: string;
   source: Source;
   onSource(source: Source): void;
   /** The pages ahead in the open book, and how much of them the reader knows; null without a book (or at its end). */
-  ahead: { title: string; place: string; readiness: Readiness } | null;
-  /** The language has saved phrases to make "Words in phrases" cards from. */
-  inPhrases: boolean;
+  ahead: { title: string; scope: string; readiness: Readiness } | null;
+  /** How many phrases the language has saved, and why My phrases has nothing to practise, when chosen and empty. */
+  phrases: { saved: number; reason: string | null };
   /** How many items the chosen source has now (only whether there are any is said). */
   available: number;
   onStart(): void;
 }
 
-export function StartChoice({ lang, source, onSource, ahead, inPhrases, available, onStart }: Props): JSX.Element {
+export function StartChoice({ lang, source, onSource, ahead, phrases, available, onStart }: Props): JSX.Element {
   const size = sessionSize.value;
-  const any = source === 'any' || source === 'in-phrases';
+  const any = source === 'any' || source === 'phrases';
+  const unit = source === 'phrases' ? 'phrases' : 'words';
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
   useEnterStarts(available > 0, onStart);
   return (
@@ -40,7 +43,7 @@ export function StartChoice({ lang, source, onSource, ahead, inPhrases, availabl
           <button type="button" class="practice-source" aria-pressed={source === 'ahead'} onClick={() => onSource('ahead')}>
             <span class="practice-source-name">Warm up for the next pages</span>
             <span class="practice-source-detail">
-              {ahead.title}, {ahead.place}. You know {percentText(ahead.readiness)} of the words there.
+              {ahead.title}. You know {percentText(ahead.readiness)} of the words {ahead.scope}.
             </span>
           </button>
         )}
@@ -49,12 +52,12 @@ export function StartChoice({ lang, source, onSource, ahead, inPhrases, availabl
           <span class="practice-source-detail">The ones that have waited longest, from every book.</span>
         </button>
       </div>
-      {any && inPhrases && (
+      {any && (
         <div class="segmented practice-type" role="group" aria-label="Session">
           {(
             [
               ['any', 'Saved words'],
-              ['in-phrases', 'Words in phrases'],
+              ['phrases', 'My phrases'],
             ] as const
           ).map(([value, label]) => (
             <button type="button" key={value} class={source === value ? 'active' : undefined} aria-pressed={source === value} onClick={() => onSource(value)}>
@@ -63,9 +66,12 @@ export function StartChoice({ lang, source, onSource, ahead, inPhrases, availabl
           ))}
         </div>
       )}
+      {source === 'phrases' && phrases.saved > 0 && available > 0 && (
+        <p class="practice-note">{phrases.saved === 1 ? 'You have 1 saved phrase.' : `You have ${formatCount(phrases.saved)} saved phrases.`}</p>
+      )}
       <div class="practice-size">
         <p class="practice-size-label" id="practice-size-label">
-          How many words?
+          How many {unit}?
         </p>
         <div class="segmented" role="group" aria-labelledby="practice-size-label">
           {SESSION_SIZES.map((n) => (
@@ -77,7 +83,7 @@ export function StartChoice({ lang, source, onSource, ahead, inPhrases, availabl
       </div>
       {available === 0 && (
         <p class="practice-note" role="status">
-          {source === 'ahead' ? 'You know every saved word on those pages for now.' : 'Nothing to practise right now.'}
+          {source === 'ahead' ? 'You know every saved word on those pages for now.' : source === 'phrases' ? phrases.reason : 'Nothing to practise right now.'}
         </p>
       )}
       <button type="button" class="btn-secondary practice-settings-link" onClick={openPracticeSettings}>
@@ -85,7 +91,7 @@ export function StartChoice({ lang, source, onSource, ahead, inPhrases, availabl
       </button>
       <div class="practice-actions">
         <button type="button" class="btn-primary practice-start" disabled={available === 0} onClick={onStart}>
-          {verb} with {size} words
+          {verb} with {source === 'phrases' ? Math.min(size, Math.max(available, 1)) : size} {unit}
         </button>
       </div>
     </>

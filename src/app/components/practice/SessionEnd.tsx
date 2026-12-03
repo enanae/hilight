@@ -6,11 +6,13 @@
  * that climbed into the next level's starting step gets "Keep <level>" and
  * "Move to <next level>" (story P8), each under a line that says why. The two sit side by side and stay in
  * place, so a choice can be changed until the screen is closed. Practice
- * changes no level by itself (design rule 4).
+ * changes no level by itself (design rule 4). The first end screen in a
+ * language says once what the three steps are (fix story FS10).
  */
 import type { JSX } from 'preact';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
+import { stepsExplained } from '../../../practice/settings';
 import { stepChangeText, type Step } from '../../../practice/steps';
 import { KNOWN, type Level } from '../../../types';
 import { formatCount } from '../../format';
@@ -65,6 +67,12 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
   const name = (level: Level) => config.find((l) => l.id === level)?.name ?? '';
   const phrases = rows.filter((row) => row.phrase);
   const offers = offersText(rows.filter((row) => row.offer !== null).length);
+  // The first end screen in a language says what the steps are, once (fix story FS10).
+  const lang = rows[0]?.lang;
+  const [explain] = useState(() => lang !== undefined && !stepsExplained.peek().includes(lang));
+  useEffect(() => {
+    if (explain && lang !== undefined) stepsExplained.value = [...stepsExplained.peek(), lang];
+  }, []);
   const madeKnown = rows.filter((row) => row.level !== KNOWN && chosen.get(row.item) === KNOWN && !row.phrase).length;
 
   function choose(row: EndRow, level: Level): void {
@@ -83,7 +91,7 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
           <ReadinessBar readiness={warmUp.after} before={warmUp.before} label={readyLabel}>
             {phrases.length > 0 && (
               <p class="practice-ready-line">
-                <span>Saved phrases in it you knew today</span>{' '}
+                <span>Saved phrases there you knew today</span>{' '}
                 <b>
                   {formatCount(phrases.filter((row) => row.correct).length)} of {formatCount(phrases.length)}
                 </b>
@@ -100,6 +108,11 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
               <i data-level={KNOWN} style={{ width: `${known.saved === 0 ? 0 : ((known.count + madeKnown) / known.saved) * 100}%` }} />
             </div>
           </div>
+        )}
+        {explain && (
+          <p class="practice-note practice-explain">
+            Each word climbs three steps: Recognise is picking its meaning, Remember is recalling its meaning, and Say it is recalling the word itself.
+          </p>
         )}
         {offers && <p class="practice-calm">{offers}</p>}
         <ul class="practice-end-rows">

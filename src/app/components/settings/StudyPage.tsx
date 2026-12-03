@@ -4,13 +4,12 @@
  * mode stops at, the first stop outlined, and a bar of levels that marks the
  * outlined word as the mode does (on to the next stop, or staying, as the
  * second switch says). Practice: one sentence with an ink pill for saved
- * phrases, and the rarer card types behind a button.
+ * phrases, and one for where each level's words start (FS3).
  */
 import type { JSX } from 'preact';
-import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { blockOf } from '../../../text/blocks';
 import { isVocabularySpan, wordSpans } from '../../../reader/highlighter';
-import { phraseWordCards, type PhraseWordKind } from '../../../practice/phrase-words';
 import { practicePhrases, type PhraseOrder } from '../../../practice/settings';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -20,7 +19,8 @@ import { fontSample, language, levels, showError, vocabularyVersion } from '../.
 import { moveAfterMark, stopAtKnown } from '../../word-mode';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
-import { InkPill, openPill, placeMenu, useClosesOutside } from './InkPill';
+import { InkPill } from './InkPill';
+import { PracticeStart } from './PracticeStart';
 import { BookSection, BookSwitch } from './parts';
 
 /** The traced sentence ends at the first sentence end after this many words, or here. */
@@ -171,10 +171,12 @@ const PHRASE_OPTIONS: { value: PhraseOrder; label: string }[] = [
 ];
 
 /**
- * Practice's one choice here: whether saved phrases come up. How many words a session takes is chosen at its
- * start, and where each level starts is on its card in Marks (story P8).
+ * Practice's choices here: whether saved phrases come up, and where each level's words start, the same choice as
+ * on its card in Marks (fix story FS3), so a level can be kept out of practice from here. How many words a session
+ * takes is chosen at its start. The levels keep their own order, so a row doesn't move from under the finger.
  */
 function PracticeSentence(): JSX.Element {
+  const practisable = levels.value.filter((level) => level.id !== UNKNOWN && level.id !== KNOWN);
   return (
     <div class="ink-sentence">
       <p class="ink-sentence-text">
@@ -182,63 +184,9 @@ function PracticeSentence(): JSX.Element {
         <InkPill name="Saved phrases" question="When do saved phrases come up?" options={PHRASE_OPTIONS} value={practicePhrases.value} onChange={(v) => (practicePhrases.value = v)} />
         .
       </p>
-      <CardTypes />
-    </div>
-  );
-}
-
-const CARD_TYPES: readonly { kind: PhraseWordKind; label: string }[] = [
-  { kind: 'gap', label: 'A word missing from a saved phrase' },
-  { kind: 'meaning', label: 'A word’s meaning in a saved phrase' },
-  { kind: 'side', label: 'A word’s saved phrases side by side' },
-];
-
-/** "More card types": a small action whose menu ticks the card types of a "Words in phrases" session. */
-function CardTypes(): JSX.Element {
-  const id = useId();
-  const link = useRef<HTMLButtonElement>(null);
-  const menu = useRef<HTMLDivElement>(null);
-  const open = openPill.value === id;
-  useClosesOutside(open, link, menu, id);
-  useLayoutEffect(() => {
-    if (open) placeMenu(link.current!, menu.current!);
-  }, [open]);
-  const toggle = (kind: PhraseWordKind) => {
-    const on = phraseWordCards.value.includes(kind);
-    phraseWordCards.value = on ? phraseWordCards.value.filter((k) => k !== kind) : [...phraseWordCards.value, kind];
-  };
-  return (
-    <div class="try-actions">
-      <button ref={link} type="button" class="btn btn-secondary settings-action" aria-haspopup="menu" aria-expanded={open} onClick={() => (openPill.value = open ? null : id)}>
-        More card types
-      </button>
-      {open && (
-        <div
-          ref={menu}
-          class="ink-menu"
-          role="menu"
-          aria-label="Words in phrases"
-          onKeyDown={(event) => {
-            if (event.key !== 'Escape') return;
-            event.preventDefault();
-            event.stopPropagation();
-            openPill.value = null;
-            link.current?.focus();
-          }}
-        >
-          <p class="ink-menu-question" aria-hidden="true">
-            Cards in a “Words in phrases” session
-          </p>
-          {CARD_TYPES.map(({ kind, label }) => (
-            <button key={kind} type="button" role="menuitemcheckbox" aria-checked={phraseWordCards.value.includes(kind)} class="ink-menu-option" onClick={() => toggle(kind)}>
-              <span class="ink-menu-tick" aria-hidden="true">
-                {phraseWordCards.value.includes(kind) ? '✓' : ''}
-              </span>
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
+      {practisable.map((level) => (
+        <PracticeStart key={level.id} level={level} lead={<><LevelMark level={level.id}>{level.name}</LevelMark> words start at</>} />
+      ))}
     </div>
   );
 }

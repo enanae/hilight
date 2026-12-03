@@ -65,7 +65,7 @@ export async function warmUpFromAChaptersEnd(ctx) {
   );
   assert.match(offer, /End of .*Warm up for El puente\?/);
   assert.match(offer, /How many words\?/);
-  assert.match(offer, /Words you know in it \d+%/);
+  assert.match(offer, /Words you know in El puente \d+%/);
   await shot(page, 'phone-01-chapter-end-offer');
   const heights = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-warmup-actions button')].map((b) => Math.round(b.getBoundingClientRect().height)));
   assert.equal(heights[0], heights[1], 'Warm up and Not now are the same height');
@@ -105,7 +105,7 @@ export async function warmUpFromAChaptersEnd(ctx) {
   assert.equal(new Set(places.map((p) => Math.round(p.bottom))).size, 1, `the answer buttons stay in one place: ${places.map((p) => p.bottom)}`);
   const end = await page.evaluate(() => document.querySelector('.modal.practice-content').textContent);
   assert.match(end, /Ready for El puente/);
-  assert.match(end, /Words you know in it/);
+  assert.match(end, /Words you know in El puente/);
   await shot(page, 'phone-04-end');
   await page.clickButton('Start El puente', { within: '.practice' });
   await page.waitFor(() => !document.querySelector('.modal') && window.__e2e.words('sombrero').length > 0, { message: 'chapter two opened' });

@@ -1,24 +1,15 @@
-// Practising a word inside its phrases: the index from a dictionary form to its phrases, which cards are made, and a session that schedules them apart from the word and never changes a level.
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { findDialog } from './find-dialog';
-import { answeredText, PracticeView } from '../src/app/components/PracticeView';
-import { language, levels, modal } from '../src/app/state';
-import { lookupWord } from '../src/dictionary/lookup';
+// Practising a word inside its phrases: the index from a dictionary form to its phrases, and which cards are made.
+import { describe, expect, it, vi } from 'vitest';
+import { answeredText } from '../src/app/components/PracticeView';
 import { DEFAULT_LEVELS, levelRank } from '../src/levels/config';
-import { blankedWords, cardKey, phraseWordCards, phraseWordCardsOf, PHRASE_WORD_PRACTICE_KEY, type CardOptions } from '../src/practice/phrase-words';
-import { sessionSize } from '../src/practice/settings';
-import { PRACTICE_KEY, records, PHRASE_PRACTICE_KEY } from '../src/practice/store';
+import { blankedWords, cardKey, phraseWordCardsOf, type CardOptions } from '../src/practice/phrase-words';
 import { grammarWords } from '../src/phrases/grammar-words';
 import { phraseStore, type SavedPhrase } from '../src/phrases/store';
 import { buildWordIndex, phrasesOfForm } from '../src/phrases/word-index';
 import { wordIndex } from '../src/phrases/word-index-live';
-import type { Level, LookupResult } from '../src/types';
-import { vocabulary } from '../src/vocab/vocabulary';
+import type { Level } from '../src/types';
 
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn(async () => new Map()) }));
-
-const NOW = Date.UTC(2026, 10, 30, 9);
 
 function phrase(text: string, extra: Partial<SavedPhrase> = {}): SavedPhrase {
   const words = text.toLowerCase().split(' ');
@@ -119,7 +110,6 @@ describe('the session-end text', () => {
     expect(answeredText(['casa', 'perro'])).toBe('2 words');
     expect(answeredText(['phrase\nno mostraba'])).toBe('1 phrase');
     expect(answeredText(['casa', 'phrase\nno mostraba', 'phrase\nla casa'])).toBe('1 word and 2 phrases');
-    expect(answeredText([cardKey('gap', 'mostrar', 'no mostraba'), cardKey('side', 'mostrar')])).toBe('2 cards');
   });
 });
 
@@ -133,74 +123,4 @@ vi.mock('../src/app/actions', async () => {
     pressedWordSpan: () => null,
     pressedWordScroller: () => null,
   };
-});
-
-describe('a "Words in phrases" session', () => {
-  beforeEach(async () => {
-    language.value = 'es';
-    levels.value = DEFAULT_LEVELS;
-    sessionSize.value = 6;
-    phraseWordCards.value = ['gap', 'side'];
-    vi.mocked(lookupWord).mockImplementation(async (_lang, word): Promise<LookupResult> => ({ ok: true, entry: { word, phonetic: '', definitions: [{ partOfSpeech: 'noun', text: `meaning of ${word}` }] } }));
-    await phraseStore.load('es');
-    for (const row of phraseStore.list('es')) await phraseStore.remove('es', row.id);
-    await phraseStore.put(phrase('piedra blanca', { saved: '2026-11-30T10:00:00.000Z' }));
-    await phraseStore.put(phrase('piedra gris', { saved: '2026-11-30T11:00:00.000Z', translation: null, sentence: 'Una piedra gris en el camino.' }));
-    await vocabulary.set('es', [{ word: 'piedra', level: 1 }]);
-  });
-
-  afterEach(async () => {
-    cleanup();
-    modal.value = null;
-    await vocabulary.set('es', vocabulary.saved('es').map(({ word }) => ({ word, level: 0 })));
-    localStorage.clear();
-  });
-
-  it('gives gap cards and a side-by-side card; answers go to their own records, not the word\'s, and no level changes', async () => {
-    render(<PracticeView now={() => NOW} sentenceFor={() => null} />);
-    await findDialog('Practice');
-    fireEvent.click(await screen.findByRole('button', { name: 'Words in phrases' }));
-    // blanca, piedra (piedra blanca); gris, piedra (piedra gris); piedra side by side.
-    fireEvent.click(screen.getByRole('button', { name: 'Start with 6 words' }));
-
-    const seen: string[] = [];
-    for (let i = 0; i < 5; i++) {
-      const card = await waitFor(() => document.querySelector<HTMLElement>('.practice-phrase-word')!);
-      seen.push(card.dataset.kind!);
-      if (card.dataset.kind === 'gap') {
-        expect(card.querySelector('.practice-blank')).not.toBeNull();
-        // The hint: the translation; the phrase saved without one shows its sentence.
-        expect(card.textContent).toMatch(/\(piedra blanca\)|Una .*gris en el camino|Una piedra ___ en el camino/);
-      } else {
-        expect(card.querySelectorAll('.practice-side-list li')).toHaveLength(2);
-        expect(card.querySelector('.practice-translation-text')).toBeNull();
-      }
-      fireEvent.click(screen.getByRole('button', { name: /Show answer/ }));
-      if (card.dataset.kind === 'side') expect(card.querySelectorAll('.practice-translation-text')).toHaveLength(2);
-      fireEvent.click(screen.getByRole('button', { name: /Knew it/ }));
-    }
-    await screen.findByText('5 cards: 5 known, 0 missed.');
-    expect(seen.filter((k) => k === 'gap')).toHaveLength(4);
-    expect(seen.filter((k) => k === 'side')).toHaveLength(1);
-
-    const stored = records('es', PHRASE_WORD_PRACTICE_KEY);
-    expect(Object.keys(stored).sort()).toEqual(
-      [cardKey('gap', 'blanca', 'piedra blanca'), cardKey('gap', 'piedra', 'piedra blanca'), cardKey('gap', 'gris', 'piedra gris'), cardKey('gap', 'piedra', 'piedra gris'), cardKey('side', 'piedra')].sort(),
-    );
-    expect(Object.values(stored).every((r) => r.box === 1)).toBe(true);
-    // The word's own record and the phrases' own records are untouched; so are the levels.
-    expect(records('es', PRACTICE_KEY)).toEqual({});
-    expect(records('es', PHRASE_PRACTICE_KEY)).toEqual({});
-    expect(vocabulary.level('es', 'piedra')).toBe(1);
-    expect(vocabulary.level('es', 'blanca')).toBe(0);
-    expect(phraseStore.list('es').map((p) => p.level)).toEqual([1, 1]);
-
-    // Scheduled apart: nothing of these is due the next session, while the word itself still is.
-    cleanup();
-    render(<PracticeView now={() => NOW} sentenceFor={() => null} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Words in phrases' }));
-    expect(screen.getByRole('status').textContent).toBe('Nothing to practise right now.');
-    fireEvent.click(screen.getByRole('button', { name: 'Saved words' }));
-    expect(screen.queryByRole('status')).toBeNull();
-  });
 });

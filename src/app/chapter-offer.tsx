@@ -18,7 +18,7 @@ import type { ChapterEnd } from '../reader/reader';
 import { ReadinessBar } from './components/practice/ReadinessBar';
 import { reader } from './actions';
 import { language, levels, modal, vocabularyVersion } from './state';
-import { labelOf, nextChapter, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
+import { labelOf, nextChapter, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 
 /** Fewer items than this to practise in the next chapter: no offer. */
 export const MIN_ITEMS = 3;
@@ -38,6 +38,8 @@ function ChapterOffer({ sectionIndex }: { sectionIndex: number }): JSX.Element |
   const lang = language.value;
   const config = levels.value;
   vocabularyVersion.value;
+  // Read again when a dialog closes: a warm-up's answers change what the reader knows there (FS7).
+  modal.value;
   const [ahead, setAhead] = useState<PagesAhead | null>(null);
   useEffect(() => {
     const book = reader.book.peek();
@@ -58,7 +60,7 @@ function ChapterOffer({ sectionIndex }: { sectionIndex: number }): JSX.Element |
     <section class="hl-warmup" aria-label={`Warm up for ${name}`}>
       {here && <p class="hl-warmup-place">End of {here}</p>}
       <p class="hl-warmup-title">Warm up for {name}?</p>
-      <ReadinessBar readiness={readinessOf(ahead, config, Date.now())} label="Words you know in it" />
+      <ReadinessBar readiness={readinessOf(ahead, config, Date.now())} label={`Words you know ${scopeOf(ahead)}`} />
       <p class="hl-warmup-label" id={`hl-warmup-sizes-${sectionIndex}`}>
         How many words?
       </p>
