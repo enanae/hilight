@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
 import { opening, type OpeningStep } from '../opening';
-import { LINE_SPACINGS, fontSize, justify, language, lineSpacing, referenceOpen, referenceSplit } from '../state';
+import { makeRoomForColumn } from '../page-room';
+import { LINE_SPACINGS, fontSize, justify, language, lineSpacing, panel, referenceOpen, referenceSplit } from '../state';
 import { Footline } from './Footline';
 import { RunningHead } from './RunningHead';
 import { TipLine } from './TipLine';
@@ -28,6 +29,10 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
   // A layout effect runs during render(), before main.tsx restores the last book.
   useLayoutEffect(() => reader.mount({ scroller: scroller.current!, host: host.current! }), []);
 
+  // Contents or Vocabulary open wider than a phone: the page steps left if the column would cover line ends (W1).
+  const columnOpen = open && panel.value !== null;
+  useEffect(() => (columnOpen ? makeRoomForColumn(scroller.current!, host.current!) : undefined), [columnOpen]);
+
   const split = referenceOpen.value ? referenceSplit.value : null;
   // The page's heading for a screen reader: the book's title (the start screen's "HiLight" is hidden while reading).
   const title = reader.book.value?.title ?? opening.value?.title ?? null;
@@ -53,7 +58,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
             {/* Focused by a click in the text, so that Shift+Tab goes from there to the footline; not a Tab stop of its own. */}
             <div ref={scroller} class="epub-scroller" tabIndex={-1}>
               {/* The book's stylesheet reads the reader's settings from these (book-theme.css, book-words.css). */}
-              <div ref={host} data-justify={justify.value === 'auto' ? undefined : justify.value} />
+              <div ref={host} class="book-host" data-justify={justify.value === 'auto' ? undefined : justify.value} />
             </div>
             <Waiting />
           </div>

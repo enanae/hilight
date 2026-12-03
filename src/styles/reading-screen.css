@@ -338,6 +338,21 @@
   }
 }
 
+/* --- Room for the column (story W1, Ane's pick 1B): when Contents or Vocabulary would cover the ends of the lines,
+   the whole page slides left once, as one piece, so nothing rewraps (page-room.ts sets --hl-page-shift). --- */
+.book-host {
+  /* No shift, no translate: the host then makes no stacking context for what lies over the text. */
+  translate: var(--hl-page-shift, none);
+  transition: translate 0.3s ease;
+}
+
+/* The column is as wide on every screen, Contents as Vocabulary (whose edge can still be dragged wider). */
+@media (min-width: 600px) {
+  .reader-area.open ~ .toc-panel {
+    width: 21.25rem;
+  }
+}
+
 /* --- The slip (round 6, story Q10, mockup 1A): the one place for news on the page, a card over the page just above
    the footline, inset 12 px, never moving the text. A tip (TipLine.tsx) or a toast (Toasts.tsx), one at a time. --- */
 .slip {
