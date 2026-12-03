@@ -228,7 +228,7 @@ describe('App', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('lists every shortcut in the help dialog', async () => {
+  it('lists every shortcut in the help dialog, under Keys on a laptop', async () => {
     render(<App />);
     fireEvent.keyDown(document.body, { key: '?' });
     // The frame shows first while the dialog's code arrives (lazy.tsx).
@@ -237,23 +237,43 @@ describe('App', () => {
       expect(found.classList.contains('modal-frame')).toBe(false);
       return found;
     });
+    const keys = within(dialog).getByRole('button', { name: 'Keys on a laptop' });
+    expect(keys.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(keys);
+    expect(keys.getAttribute('aria-expanded')).toBe('true');
     for (const shortcut of SHORTCUTS) expect(dialog.textContent).toContain(shortcut.help);
+    expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'In a definition', 'General']);
+    expect(dialog.querySelectorAll('.help-keyboard dt kbd').length).toBe(SHORTCUTS.length);
   });
 
-  it('explains the footline and desk, stepping with the arrows and the fix-this-word link in the help dialog, shortcuts last before the credits', async () => {
+  it('draws Help as a map of the screen with four pins, then a colophon with its buttons and Close at the bottom (D3)', async () => {
     render(<App />);
     fireEvent.keyDown(document.body, { key: '?' });
     const dialog = await findDialog('Help');
-    const headings = [...dialog.querySelectorAll('h3')].map((h) => h.textContent);
-    expect(headings.slice(0, 5)).toEqual(['On a touch screen', 'With a mouse', 'In a definition', 'The footline and the desk', 'Stepping with the arrows']);
-    expect(headings.indexOf('Keyboard shortcuts')).toBe(headings.indexOf('Credits') - 1);
-    // The shortcut sections are headings under "Keyboard shortcuts", one level down.
-    expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'In a definition', 'General']);
-    // The desk's terms are its places' visible names.
-    const terms = [...dialog.querySelectorAll('.help-touch dt')].map((t) => t.textContent);
-    for (const label of ['Vocabulary', 'Practice', 'Contents', 'Text', 'Settings', 'Fix this word']) expect(terms).toContain(label);
-    // The keys are chips; the shortcuts section is hidden by a media query on touch screens (style.css).
-    expect(dialog.querySelectorAll('.help-keyboard dt kbd').length).toBe(SHORTCUTS.length);
+    const pins = [...dialog.querySelectorAll<HTMLElement>('button')].filter((b) => b.classList.contains('help-pin'));
+    expect(pins.map((p) => p.getAttribute('aria-label'))).toEqual(['1. Your books', '2. A marked word', '3. The footline', '4. The desk']);
+    expect(pins[1]!.getAttribute('aria-pressed')).toBe('true');
+    expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^2\. A marked word\./);
+    fireEvent.click(pins[2]!);
+    expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^3\. The footline\..*open the desk/);
+    expect(dialog.querySelector('.help-colophon h3')!.textContent).toBe('About this copy of HiLight');
+    expect(dialog.querySelector('.help-colophon')!.textContent).toContain('once a day');
+    for (const name of ['What HiLight sends', 'See the tips again', 'Keys on a laptop', 'Sources and licences']) within(dialog).getByRole('button', { name });
+    for (const name of ['Say hello', 'Report a problem']) within(dialog).getByRole('link', { name });
+    // Close is a paper button at the bottom; no × in the title bar.
+    const close = within(dialog).getByRole('button', { name: 'Close' });
+    expect(close.closest('.modal-closebar')).not.toBeNull();
+    expect(dialog.querySelector('.modal-header button')).toBeNull();
+    // Nothing about Focus mode, More, the toolbar or Word by word.
+    expect(dialog.textContent).not.toMatch(/Focus mode|toolbar|Word by word/i);
+  });
+
+  it('opens the Data page from Help\'s What HiLight sends', async () => {
+    render(<App />);
+    fireEvent.keyDown(document.body, { key: '?' });
+    const dialog = await findDialog('Help');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'What HiLight sends' }));
+    expect(modal.value).toBe('settings');
   });
 
   it('says what the app sends, from the start screen, on the Data page, with a hello to GitHub discussions and a problem to GitHub issues', async () => {
