@@ -849,6 +849,13 @@
   font-size: var(--text-lg);
   cursor: pointer;
 }
+/* Focused by the keys when an entry opens (W2): a rounded ring with room around the words, not a box at the column's edge. */
+.vb-back:focus-visible {
+  outline-offset: 0;
+  border-radius: var(--radius-sm);
+  padding-inline: var(--space-2);
+  margin-inline-start: calc(-2 * var(--space-2));
+}
 .vb-entry {
   padding: var(--space-6) var(--space-6) var(--space-8);
 }
