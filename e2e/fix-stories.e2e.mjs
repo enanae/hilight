@@ -5,8 +5,8 @@
  *   asks once with the number of words, marks them, and offers Undo.
  * - S5: on a phone on its side, a word's card shows its levels and close
  *   button without scrolling, and Contents and Vocabulary show five rows.
- * - S12: after a mark, the word shows its new level for a moment before the
- *   popup moves on, and a second tap in that moment marks nothing.
+ * - After a mark the popup moves on at once (Ane, 3 Dec: the pause S12 had
+ *   added read as lag), and a second tap marks the word it moved to.
  * - S13: on a laptop, Enter in the Practice dialog presses Start.
  * - S14: on a phone, Vocabulary has a Close at the bottom, and a swipe down closes it and Practice.
  */
@@ -146,7 +146,7 @@ export async function enterStartsPractice(ctx) {
   assert.ok(await page.evaluate(() => document.querySelector('.modal.practice-content[open]') !== null), 'the dialog is still open');
 }
 
-export async function aMarkShowsBeforeThePopupMovesOn(ctx) {
+export async function aMarkMovesOnAtOnce(ctx) {
   const page = await ctx.newPage({ newReaderDefaults: true });
   await page.goto(ctx.appUrl);
   await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'off'));
@@ -157,17 +157,65 @@ export async function aMarkShowsBeforeThePopupMovesOn(ctx) {
   const rect = await page.wordRect('vivía', 0, { scroll: true });
   await page.click(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.labelOf(window.__e2e.popup()) === 'Definition of vivía', { message: 'the popup on vivía' });
-  // Two quick taps on Learning: the first marks vivía, the second lands while vivía shows its new level and does nothing.
+  // Time from the click on Learning to the first frame drawn with the popup on another word.
+  await page.evaluate(() => {
+    const timing = (window.__markTiming = { clicked: 0, moved: 0 });
+    window.addEventListener('click', () => {
+      timing.clicked = performance.now();
+      const look = () => {
+        if (window.__e2e.labelOf(window.__e2e.popup()) !== 'Definition of vivía') timing.moved = performance.now();
+        else requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    }, { capture: true, once: true });
+  });
   const learning = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('Learning', '.hl-popup')));
   await page.click(learning.x, learning.y);
-  await sleep(60);
-  const shown = await page.evaluate(() => ({ label: window.__e2e.labelOf(window.__e2e.popup()), level: window.__e2e.levelsOf('vivía')[0] }));
-  assert.deepEqual(shown, { label: 'Definition of vivía', level: '1' }, 'the popup stays on the marked word, which shows its new level');
-  await page.click(learning.x, learning.y);
-  await page.waitFor(() => window.__e2e.labelOf(window.__e2e.popup()) !== 'Definition of vivía', { message: 'moved on' });
+  await page.waitFor(() => window.__markTiming.moved > 0, { message: 'moved on' });
+  const lag = await page.evaluate(() => window.__markTiming.moved - window.__markTiming.clicked);
+  assert.ok(lag < 100, `the popup moves on in the next frame or so, not after a pause: ${Math.round(lag)} ms`);
+  await page.waitFor(() => window.__e2e.levelsOf('vivía')[0] === '1', { message: 'vivía at Learning' });
+  // A second tap marks the word now shown.
   const next = await page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup()).replace('Definition of ', ''));
-  await sleep(500);
-  assert.equal((await page.evaluate((w) => window.__e2e.levelsOf(w)[0], next)), '0', `the next word, ${next}, was not marked by the second tap`);
+  await page.click(learning.x, learning.y);
+  await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `${next} at Learning` }, next);
+}
+
+/**
+ * The word card itself never wears the focus ring (Ane, 3 Dec): marking a word with a level button or a number key
+ * moves on and focus may land on the card, but only its controls show a ring, and only from the keyboard.
+ */
+export async function theWordCardWearsNoFocusRing(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-fetch-ahead', 'off');
+    localStorage.setItem('hilight-word-mode-move-on', 'on');
+  });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  await page.startStepping();
+  await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().classList.contains('hl-popup-sheet'), { message: 'the card' });
+  const first = await page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup()));
+  const ring = () =>
+    page.evaluate(() => {
+      const card = window.__e2e.popup();
+      const style = getComputedStyle(card);
+      return { label: window.__e2e.labelOf(card), outline: style.outlineStyle === 'none' || style.outlineWidth === '0px' ? 'none' : `${style.outlineWidth} ${style.outlineStyle}` };
+    });
+  const learning = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('Learning', '.hl-popup')));
+  await page.click(learning.x, learning.y);
+  await page.waitFor((l) => window.__e2e.labelOf(window.__e2e.popup()) !== l, { message: 'moved on after Learning' }, first);
+  await sleep(300);
+  const afterClick = await ring();
+  assert.equal(afterClick.outline, 'none', `no ring around the card after a click on Learning (on ${afterClick.label})`);
+  await page.key('2');
+  await page.waitFor((l) => window.__e2e.labelOf(window.__e2e.popup()) !== l, { message: 'moved on after the key 2' }, afterClick.label);
+  await sleep(300);
+  const afterKey = await ring();
+  assert.equal(afterKey.outline, 'none', `no ring around the card after the key 2 (on ${afterKey.label})`);
 }
 
 /** A finger's swipe from one point to another, a frame at a time. */
