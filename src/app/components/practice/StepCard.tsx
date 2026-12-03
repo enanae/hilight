@@ -12,7 +12,8 @@
  * card, so that they stay under the finger (design rule 5). The word wears
  * its level's mark and answers tap and hold as in the book (design rule 8).
  * Keys: 1, 2, 3 pick a meaning and Enter or Space goes on; Space or Enter
- * shows the answer, 1 did not know, 2 knew it.
+ * shows the answer, 1 did not know, 2 knew it. Did not know before the answer
+ * shows turns the card over first, and Next goes on (fix story FS6).
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -130,21 +131,44 @@ function Recognise({ choices, right, onAnswer, onShown, children }: Answers & { 
   );
 }
 
-/** A card whose answer is recalled: the answer shows on a tap of the card or of its room, and the reader says how it went. */
+/**
+ * A card whose answer is recalled: the answer shows on a tap of the card or of its room, and the reader says how it
+ * went. Did not know on a card not yet turned over turns it over first, with Next in place of the answer row, so a
+ * missed card always shows its meaning before the next one (fix story FS6).
+ */
 function Recall({ hint, front, answer, onAnswer, onShown }: Answers & { hint: string; front(shown: boolean): ComponentChildren; answer: ComponentChildren }): JSX.Element {
   const [shown, setShown] = useState(false);
+  const [missed, setMissed] = useState(false);
+  const next = useRef<HTMLButtonElement>(null);
   const show = () => {
     if (shown) return;
     setShown(true);
     onShown();
   };
+  const didNotKnow = () => {
+    if (shown) return onAnswer(false);
+    setMissed(true);
+    show();
+  };
+  useLayoutEffect(() => {
+    if (missed) next.current?.focus({ preventScroll: true });
+  }, [missed]);
   useCardKeys((key) => {
+    if (missed && (key === ' ' || key === 'Enter' || key === '1')) {
+      onAnswer(false);
+      return true;
+    }
+    if (missed) return false;
     if (!shown && (key === ' ' || key === 'Enter')) {
       show();
       return true;
     }
-    if (key === '1' || key === '2') {
-      onAnswer(key === '2');
+    if (key === '1') {
+      didNotKnow();
+      return true;
+    }
+    if (key === '2') {
+      onAnswer(true);
       return true;
     }
     return false;
@@ -158,7 +182,15 @@ function Recall({ hint, front, answer, onAnswer, onShown }: Answers & { hint: st
           {answer}
         </AnswerRoom>
       </div>
-      <AnswerButtons onAnswer={onAnswer} />
+      {missed ? (
+        <div class="practice-actions">
+          <button ref={next} type="button" class="btn-primary practice-next" onClick={() => onAnswer(false)}>
+            Next <kbd>Enter</kbd>
+          </button>
+        </div>
+      ) : (
+        <AnswerButtons onAnswer={(correct) => (correct ? onAnswer(true) : didNotKnow())} />
+      )}
     </>
   );
 }

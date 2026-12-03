@@ -17,6 +17,10 @@
   flex-direction: column;
   gap: var(--space-6);
 }
+/* It takes the focus when a session starts (FS8), only so that keys reach the cards: no ring. */
+.practice:focus {
+  outline: none;
+}
 
 .practice-position,
 .practice-note,
@@ -236,7 +240,7 @@
 }
 
 /* The dots: one per card, wrapping onto a second line rather than shrinking (story P3). Ahead: filled in thirds
-   for the step; answered: green; the card shown now: ringed; a missed word coming back: dashed. */
+   for the step; answered right: green; missed: hollow, in the Unknown line (FS5); the card shown now: ringed; a missed word coming back: dashed. */
 .practice-dots {
   display: flex;
   flex-wrap: wrap;
@@ -269,6 +273,10 @@
   --dot-part: 100%;
   --dot-fill: var(--known);
   border-color: var(--known);
+}
+.practice-dot.missed {
+  --dot-fill: transparent;
+  border-color: var(--unknown-line, var(--unknown));
 }
 .practice-dot.now {
   outline: 2px solid var(--text);

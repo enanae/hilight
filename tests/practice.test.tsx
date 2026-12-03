@@ -120,6 +120,9 @@ async function answer(knew: boolean): Promise<void> {
     await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Next/ })));
   } else {
     await act(() => void fireEvent.click(screen.getByRole('button', { name: knew ? /^Knew it/ : /^Did not know/ })));
+    // Did not know on a card not yet turned over shows its answer first, with Next (FS6).
+    const next = screen.queryByRole('button', { name: /^Next/ });
+    if (!knew && next) await act(() => void fireEvent.click(next));
   }
 }
 
@@ -231,6 +234,56 @@ describe('practice: three steps', () => {
     expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 1, level: 1 });
   });
 
+  it('Did not know on a card not yet turned over shows its meaning first, then Next goes on (FS6)', async () => {
+    await save(['casa', 'perro']);
+    saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
+    await open();
+    await start();
+    expect(currentWord()).toBe('casa');
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Did not know/ })));
+    expect(screen.getByText('casa-meaning')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Knew it/ })).toBeNull();
+    const next = screen.getByRole('button', { name: /^Next/ });
+    expect(document.activeElement).toBe(next);
+    expect(records('es').casa?.step).toBe(1);
+    await act(() => void fireEvent.keyDown(document.body, { key: 'Enter' }));
+    expect(records('es').casa).toEqual({ box: 0, due: NOW, missed: true, step: 0, level: 1 });
+    expect(currentWord()).not.toBe('casa');
+  });
+
+  it('Did not know on a card already turned over goes on at once', async () => {
+    await save(['casa', 'perro']);
+    saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
+    await open();
+    await start();
+    await act(() => void fireEvent.keyDown(document.body, { key: ' ' }));
+    await act(() => void fireEvent.keyDown(document.body, { key: '1' }));
+    expect(records('es').casa?.missed).toBe(true);
+    expect(screen.queryByRole('button', { name: /^Next/ })).toBeNull();
+  });
+
+  it('a session takes the focus from the close button, so Space turns the first card over and never closes it (FS8)', async () => {
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
+    await open();
+    await start();
+    expect(document.activeElement).toBe(document.querySelector('.practice'));
+    await act(() => void fireEvent.keyDown(document.activeElement!, { key: ' ' }));
+    expect(screen.getByText('casa-meaning')).toBeTruthy();
+  });
+
+  it('a missed card\'s dot is hollow, not green, and the key names a miss (FS5, FS10)', async () => {
+    await save(['casa', 'perro', 'gato']);
+    await open();
+    await start();
+    await answer(false);
+    expect(dots()[0]).toBe('missed:0');
+    const key = document.querySelector('.practice-dots-key')!.textContent;
+    expect(key).toContain('Recognise');
+    expect(key).toContain('Say it');
+    expect(key).toContain('missed');
+  });
+
   it('skips Recognise for a word with no definition found', async () => {
     vi.mocked(lookupWord).mockImplementation(async (_lang, word) => (word === 'casa' ? { ok: false, reason: 'not-found' } : found(word)));
     await save(['casa', 'perro', 'gato']);
@@ -265,7 +318,7 @@ describe('practice: three steps', () => {
       const word = currentWord()!;
       order.push(word);
       await answer(word !== 'a1');
-      if (i === 0) expect(dots()).toEqual(['done:0', 'now:0', 'ahead:0', 'ahead:0', 'ahead again:0', 'ahead:0', 'ahead:0']);
+      if (i === 0) expect(dots()).toEqual(['missed:0', 'now:0', 'ahead:0', 'ahead:0', 'ahead again:0', 'ahead:0', 'ahead:0']);
     }
     // a1 missed three times: it came back twice, then not again.
     expect(order).toEqual(['a1', 'a2', 'a3', 'a4', 'a1', 'a5', 'a6', 'a1']);

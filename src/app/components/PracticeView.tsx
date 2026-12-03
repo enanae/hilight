@@ -14,7 +14,7 @@
  * "Words in phrases" is today's separate session, unchanged (PhraseWordCard).
  */
 import type { JSX } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { cachedEntry, peekDefinition, sourceOf } from '../../dictionary/definition-memory';
 import { lookupWord } from '../../dictionary/lookup';
 import { displayLevel, levelRank, type LevelConfig } from '../../levels/config';
@@ -308,6 +308,15 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     return () => document.removeEventListener('keydown', onKey, true);
   });
 
+  // A session opens with the focus on its cards, not on the close button where the dialog put it, so that Space or
+  // Enter turns the first card over and never closes the session (fix story FS8).
+  const practiceBox = useRef<HTMLDivElement>(null);
+  const running = run !== null;
+  useLayoutEffect(() => {
+    const box = practiceBox.current;
+    if (running && box && !box.contains(document.activeElement)) box.focus({ preventScroll: true });
+  }, [running]);
+
   const close = () => (modal.value = null);
   let body: JSX.Element;
   if (!run || !session) {
@@ -404,7 +413,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     const done: Dot[] = s.log.map((entry, i) => {
       const again = seen.has(entry.item);
       seen.add(entry.item);
-      return { step: current.shownSteps[i] ?? RECOGNISE, phrase: phraseIdOf(entry.item) !== null, state: 'done', again };
+      return { step: current.shownSteps[i] ?? RECOGNISE, phrase: phraseIdOf(entry.item) !== null, state: entry.correct ? 'done' : 'missed', again };
     });
     const ahead: Dot[] = s.queue.map((target, i) => ({
       step: i === 0 && card ? card.step : cardOf(target).step,
@@ -470,7 +479,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
 
   return (
     <Modal title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} class="practice-content" onClose={close}>
-      <div class="practice">{body}</div>
+      <div ref={practiceBox} class="practice" tabIndex={-1}>
+        {body}
+      </div>
     </Modal>
   );
 }
