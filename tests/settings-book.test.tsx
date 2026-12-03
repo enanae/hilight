@@ -135,6 +135,17 @@ describe('what the pages say after the simulated readers (S10)', () => {
     expect(page).toContain('Sentences you translate are translated on this computer too.');
   });
 
+  it('keeps a level out of practice from Practice settings in two taps (FS3)', async () => {
+    const { chosenStartSteps } = await import('../src/practice/settings');
+    requestSettingsPlace({ page: 'study' });
+    render(<SettingsBook />);
+    const pill = within(dialog()).getByRole('button', { name: /^Learning in practice: Recognise/ });
+    await act(() => void fireEvent.click(pill));
+    await act(() => void fireEvent.click(within(dialog()).getByRole('menuitemradio', { name: 'Not practised' })));
+    expect(chosenStartSteps.value).toEqual({ '1': 'off' });
+    chosenStartSteps.value = {};
+  });
+
   it("says on Study that trying a mark marks the word in the reader's book", () => {
     requestSettingsPlace({ page: 'study' });
     render(<SettingsBook />);

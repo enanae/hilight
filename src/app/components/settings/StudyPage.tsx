@@ -21,6 +21,7 @@ import { moveAfterMark, stopAtKnown } from '../../word-mode';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
 import { InkPill, openPill, placeMenu, useClosesOutside } from './InkPill';
+import { PracticeStart } from './PracticeStart';
 import { BookSection, BookSwitch } from './parts';
 
 /** The traced sentence ends at the first sentence end after this many words, or here. */
@@ -171,10 +172,12 @@ const PHRASE_OPTIONS: { value: PhraseOrder; label: string }[] = [
 ];
 
 /**
- * Practice's one choice here: whether saved phrases come up. How many words a session takes is chosen at its
- * start, and where each level starts is on its card in Marks (story P8).
+ * Practice's choices here: whether saved phrases come up, and where each level's words start, the same choice as
+ * on its card in Marks (fix story FS3), so a level can be kept out of practice from here. How many words a session
+ * takes is chosen at its start. The levels keep their own order, so a row doesn't move from under the finger.
  */
 function PracticeSentence(): JSX.Element {
+  const practisable = levels.value.filter((level) => level.id !== UNKNOWN && level.id !== KNOWN);
   return (
     <div class="ink-sentence">
       <p class="ink-sentence-text">
@@ -182,6 +185,9 @@ function PracticeSentence(): JSX.Element {
         <InkPill name="Saved phrases" question="When do saved phrases come up?" options={PHRASE_OPTIONS} value={practicePhrases.value} onChange={(v) => (practicePhrases.value = v)} />
         .
       </p>
+      {practisable.map((level) => (
+        <PracticeStart key={level.id} level={level} lead={<><LevelMark level={level.id}>{level.name}</LevelMark> words start at</>} />
+      ))}
       <CardTypes />
     </div>
   );
