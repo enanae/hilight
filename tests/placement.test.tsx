@@ -161,7 +161,7 @@ describe('the bottom bar', () => {
       if (!found) throw new Error('no filter pressed yet');
       return found;
     });
-    expect(pressed.textContent).toMatch(/known$/);
+    expect(pressed.textContent).toMatch(/Known$/);
   });
 });
 

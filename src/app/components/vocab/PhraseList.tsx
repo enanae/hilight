@@ -4,7 +4,7 @@ import { displayLevel } from '../../../levels/config';
 import type { SavedPhrase } from '../../../phrases/store';
 import { levels } from '../../state';
 import { Icon } from '../Icon';
-import { LevelMark, levelWord } from '../LevelMark';
+import { LevelMark, levelName } from '../LevelMark';
 
 export function PhraseList({ phrases, language, onOpen }: { phrases: SavedPhrase[]; language: string; onOpen(row: SavedPhrase): void }): JSX.Element {
   const config = levels.value;
@@ -23,7 +23,7 @@ export function PhraseList({ phrases, language, onOpen }: { phrases: SavedPhrase
                   <span class="visually-hidden">Has a note</span>
                 </span>
               )}
-              <span class="vb-badge vb-badge-quiet">{levelWord(config, displayLevel(config, row.level))}</span>
+              <span class="vb-badge vb-badge-quiet">{levelName(config, displayLevel(config, row.level))}</span>
             </span>
             {row.translation && <span class="vb-phrase-translation">{row.translation}</span>}
             {row.note && (

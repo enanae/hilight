@@ -27,8 +27,7 @@ import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '.
 import { canSuggestNames, suggestsNames } from '../names';
 import { nameSearchOf, startNameSearch } from '../name-search';
 import { language, languageName, levels, openPractice, panel, showError, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
-import { LevelMark, levelWord } from './LevelMark';
-import { CoverageBand } from './vocab/CoverageBand';
+import { CoverageBand, LevelKey } from './vocab/CoverageBand';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, NoFamily, useFamilies } from './vocab/FamilyTree';
 import { WordEntry } from './vocab/WordEntry';
@@ -114,7 +113,7 @@ export function VocabPanel(): JSX.Element {
   const [confirming, setConfirming] = useState(false);
   // The header's More menu: Back up, Import and the two Forget buttons.
   const [menuOpen, setMenuOpen] = useState(false);
-  // The list has scrolled under the search and filters, which then show a line below them.
+  // The list has scrolled under the search and scope (the overview above them gone), which then show a line below them.
   const [scrolled, setScrolled] = useState(false);
   const importInput = useRef<HTMLInputElement>(null);
   const panelElement = useRef<HTMLDivElement>(null);
@@ -554,14 +553,17 @@ export function VocabPanel(): JSX.Element {
         </div>
       )}
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was, with its peek open. */}
-      <div class={'vocab-scroll' + (scrolled ? ' scrolled' : '')} hidden={entryGroup !== null} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}>
-        <div class="vocab-filters">
+      <div class={'vocab-scroll' + (scrolled ? ' scrolled' : '')} hidden={entryGroup !== null} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > (e.currentTarget.querySelector<HTMLElement>('.vocab-overview')?.offsetHeight ?? 0))}>
+        {/* The overview and level filters scroll away with the list, so that a peek or a long list gets the room (Ane, 2026-12-03); the search and scope stay. */}
+        <div class="vocab-overview">
           {!showingPhrases && (
             <CoverageBand config={config} coverage={coverage} rows={keyCounts} filter={filter} onFilter={(value) => refilter(() => setFilter(value))} />
           )}
           {showingPhrases && (
             <PhraseFilters config={config} counts={phraseLevelCounts} filter={filter} onFilter={(value) => refilter(() => setFilter(value))} />
           )}
+        </div>
+        <div class="vocab-filters">
           <div class="vocab-search-field">
             <Icon name="search" size={18} />
             <input
@@ -678,16 +680,14 @@ function PhraseFilters({ config, counts, filter, onFilter }: { config: LevelConf
   return (
     <div class="vb-band-keys" role="group" aria-label="Show phrases at level">
       {[...config].reverse().sort((a, b) => Number(offPath.value.has(a.id)) - Number(offPath.value.has(b.id))).map((level) => (
-        <button
+        <LevelKey
           key={level.id}
-          type="button"
-          class="vb-band-key"
-          aria-pressed={filter === level.id}
-          data-dim={filter === 'all' || filter === level.id ? undefined : ''}
-          onClick={() => onFilter(filter === level.id ? 'all' : level.id)}
-        >
-          <span class="vb-band-count">{formatCount(counts.get(level.id) ?? 0)}</span> <LevelMark level={level.id}>{levelWord(config, level.id)}</LevelMark>
-        </button>
+          config={config}
+          level={level.id}
+          count={counts.get(level.id) ?? 0}
+          pressed={filter === level.id}
+          onPress={() => onFilter(filter === level.id ? 'all' : level.id)}
+        />
       ))}
     </div>
   );

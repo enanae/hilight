@@ -2,10 +2,12 @@
  * The top of the word list (story V1): how much of the open book's text the
  * reader knows, as a number and a band with a part per level (known first),
  * with 95% and 98% marked where reading gets comfortable; and under it the
- * band's key, which is the filter. Each key names its level with the number
- * of words it lists ("109 known", design rule 4); a tap lists only that
- * level's words, a second tap all of them again. Without a book only the key
- * is shown, over the saved words.
+ * band's key, which is the filter. Each key is a chip naming its level with
+ * the number of words it lists ("109 Known", design rule 4) and a dot in the
+ * level's colour; a tap lists only that level's words, a
+ * second tap all of them again. Every key looks alike whatever its level's
+ * mark (Ane, 2026-12-03): the dot, not the mark, tells them apart. Without a
+ * book only the key is shown, over the saved words.
  */
 import type { JSX } from 'preact';
 import { displayLevel, levelOf, type LevelConfig } from '../../../levels/config';
@@ -13,7 +15,7 @@ import type { Level } from '../../../types';
 import { COMFORT_MARKS, knownShare, type Coverage } from '../../../vocab/coverage';
 import { formatCount } from '../../format';
 import { offPath } from '../../level-order';
-import { LevelMark, levelWord } from '../LevelMark';
+import { levelName, levelWord } from '../LevelMark';
 
 interface Props {
   config: LevelConfig;
@@ -51,22 +53,38 @@ export function CoverageBand({ config, coverage, rows, filter, onFilter }: Props
           </div>
         </>
       )}
-      <div class={config.length > 3 ? 'vb-band-keys many' : 'vb-band-keys'} role="group" aria-label="Show words at level">
+      <div class="vb-band-keys" role="group" aria-label="Show words at level">
         {order.map((level) => (
-          <button
+          <LevelKey
             key={level}
-            type="button"
-            class="vb-band-key"
-            aria-pressed={filter === level}
-            data-dim={listed(level) ? undefined : ''}
+            config={config}
+            level={level}
+            count={rows.get(displayLevel(config, level)) ?? 0}
+            pressed={filter === level}
             title={filter === level ? 'Show the words at every level' : `Show only the ${levelWord(config, level)} words`}
-            onClick={() => onFilter(filter === level ? 'all' : level)}
-          >
-            <span class="vb-band-count">{formatCount(rows.get(displayLevel(config, level)) ?? 0)}</span>{' '}
-            <LevelMark level={level}>{levelWord(config, levelOf(config, level).id)}</LevelMark>
-          </button>
+            onPress={() => onFilter(filter === level ? 'all' : level)}
+          />
         ))}
       </div>
     </div>
+  );
+}
+
+interface LevelKeyProps {
+  config: LevelConfig;
+  level: Level;
+  count: number;
+  pressed: boolean;
+  title?: string;
+  onPress: () => void;
+}
+
+/** One level's filter chip: a dot in its colour, the number it lists, and its name as the reader set it. */
+export function LevelKey({ config, level, count, pressed, title, onPress }: LevelKeyProps): JSX.Element {
+  return (
+    <button type="button" class="vb-band-key" aria-pressed={pressed} title={title} onClick={onPress}>
+      <i class="vb-band-dot" data-level={level} aria-hidden="true" />
+      <span class="vb-band-count">{formatCount(count)}</span> {levelName(config, levelOf(config, level).id)}
+    </button>
   );
 }
