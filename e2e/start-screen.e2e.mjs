@@ -7,9 +7,7 @@ const STARTER_ES = fileURLToPath(new URL('../public/starters/es.epub', import.me
 export const knownDefects = {};
 
 async function closeBook(page) {
-  await page.openDesk();
-  await page.waitFor(() => document.querySelector('#desk'), { message: 'the More menu open' });
-  await page.clickButton('Other books', { within: '#desk' });
+  await page.moreBooks();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-book'), { message: 'the start screen with its recent books' });
 }
 

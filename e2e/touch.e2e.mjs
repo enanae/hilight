@@ -42,10 +42,10 @@ export async function touchTargetsAreAtLeast44At375(ctx) {
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#desk'), { message: 'the desk closed' });
 
-  // The Text sheet's segments and stepper.
+  // The Text sheet's colours, size buttons, spacing and Settings button.
   await page.openPlace('Text');
   await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet' });
-  for (const h of await heights(page, '#text-sheet .settings-segment, #text-sheet .settings-stepper > button')) assert.ok(h >= MIN_TARGET, `Text sheet control ${h}`);
+  for (const h of await heights(page, '#text-sheet .theme-thumb, #text-sheet .size-step, #text-sheet .spacing-option, #text-sheet button.btn')) assert.ok(h >= MIN_TARGET, `Text sheet control ${h}`);
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#text-sheet.open'), { message: 'the sheet closed' });
 
@@ -112,9 +112,7 @@ export async function aToastStaysAbovePracticeStartOnAPhone(ctx) {
   });
   await page.click(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.counts().learning === 1, { message: 'a word marked' });
-  await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  await page.clickButton('Practice', { within: '#vocab-panel' });
+  await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content .practice-start'), { message: "Practice's start screen" });
   // An error toast, from a file that is not a book.
   const file = `${ctx.tempDir()}/notes.txt`;

@@ -272,7 +272,7 @@ async function seedPhrases(page) {
   );
 }
 
-export async function myPhrasesFromVocabEndsInAPhraseSession(ctx) {
+export async function myPhrasesFromPracticeEndsInAPhraseSession(ctx) {
   const page = await ctx.newPage(DESKTOP ? { width: 1280, height: 800 } : {});
   await page.goto(ctx.appUrl);
   await seedPhrases(page);
@@ -284,17 +284,12 @@ export async function myPhrasesFromVocabEndsInAPhraseSession(ctx) {
   await page.openBook(ctx.books.spanish);
   const countsBefore = await page.counts();
 
-  // Kim's path in the simulated round (task 7): Vocab, My phrases, Practice.
-  await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  await page.evaluate(() => {
-    const select = document.querySelector('#vocab-panel select.vocab-scope');
-    select.value = 'phrases';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-  });
-  await page.waitFor(() => /saved phrases?/.test(document.querySelector('#vocab-panel .vocab-book-row')?.textContent ?? ''), { message: 'the list showing My phrases' });
-  await page.clickButton('Practice', { within: '#vocab-panel' });
+  // Kim's path in the simulated round (task 7), now that Practice lives on the desk (DD5): Practice, then My phrases.
+  await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'the practice dialog' });
+  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('My phrases', { within: '.practice' });
+  await page.waitFor(() => [...document.querySelectorAll('.practice-type button')].some((b) => b.getAttribute('aria-pressed') === 'true' && b.textContent === 'My phrases'), { message: 'My phrases chosen' });
   const chosen = await page.evaluate(() => [...document.querySelectorAll('.practice-type button')].find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent);
   assert.equal(chosen, 'My phrases', 'My phrases is chosen');
   assert.match(await page.evaluate(() => document.querySelector('.practice').textContent), /You have 2 saved phrases\./, 'says how many phrases');

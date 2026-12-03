@@ -1,9 +1,12 @@
-/** Try on your book → Page (story S2): colours, text size, line spacing and an even right edge, each seen on the book card at once. */
+/**
+ * Try on your book → Page (story S2): colours, text size, line spacing and an even right edge, each seen on the book card at once.
+ * The first three are also the desk's Text sheet (story DD3), so the two never show the same setting differently.
+ */
 import type { JSX } from 'preact';
 import { useId } from 'preact/hooks';
 import { LINE_SPACINGS, THEMES, fontSize, justify, lineSpacing, theme, type LineSpacing, type Theme } from '../../state';
 import { SCHEME_COLOURS } from '../../theme';
-import { SaidOnChange } from '../AppearanceControls';
+import { SaidOnChange } from '../SaidOnChange';
 import { BookSwitch } from './parts';
 
 const THEME_NAMES: Record<Theme, string> = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Device' };
@@ -23,7 +26,7 @@ export function PageTab(): JSX.Element {
 }
 
 /** Light, Sepia, Dark and Device as small pages: "Aa" over two lines of text, in the scheme's own colours. */
-function ColourChoice(): JSX.Element {
+export function ColourChoice(): JSX.Element {
   const id = useId();
   return (
     <div class="try-field" role="radiogroup" aria-labelledby={id}>
@@ -33,7 +36,7 @@ function ColourChoice(): JSX.Element {
       <div class="theme-thumbs">
         {[...THEMES.filter((t) => t !== 'system'), 'system' as const].map((choice) => (
           <label key={choice} class={choice === 'system' ? 'theme-thumb theme-thumb-device' : 'theme-thumb'} style={thumbStyle(choice)}>
-            <input type="radio" name={id} checked={theme.value === choice} onChange={() => (theme.value = choice)} />
+            <input type="radio" name={id} value={choice} checked={theme.value === choice} onChange={() => (theme.value = choice)} />
             <span class="theme-thumb-aa" aria-hidden="true">
               Aa
             </span>
@@ -65,7 +68,7 @@ function nearestStop(size: number): number {
 }
 
 /** A small A, a row of dots with the chosen size's dot filled, a large A; the size in px on the label's line. Both buttons stay put. */
-function TextSizeChoice(): JSX.Element {
+export function TextSizeChoice(): JSX.Element {
   const id = useId();
   const size = fontSize.value;
   const larger = SIZE_STOPS.find((stop) => stop > size);
@@ -98,7 +101,7 @@ function TextSizeChoice(): JSX.Element {
 }
 
 /** Tight, Normal, Loose, each drawn as three lines at its spacing. */
-function SpacingChoice(): JSX.Element {
+export function SpacingChoice(): JSX.Element {
   const id = useId();
   return (
     <div class="try-field" role="radiogroup" aria-labelledby={id}>

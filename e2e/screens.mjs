@@ -1052,15 +1052,8 @@ const SCENES = [
         stored.es = { ...stored.es, casa: { box: 1, due, step: 1, level: 1 }, era: { box: 2, due, step: 2, level: 1 }, ser: { box: 2, due, step: 2, level: 1 } };
         localStorage.setItem('hilight-practice', JSON.stringify(stored));
       });
-      await page.openPlace('Vocabulary');
-      await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-      await page.clickButton('Practice', { within: '#vocab-panel' }).catch(() => {});
-      // On a phone the panel's Practice may sit out of reach: the menu's Practice opens the same dialog.
-      await page.waitFor(() => document.querySelector('.practice-start'), { timeout: 2000, message: 'the practice start screen' }).catch(async () => {
-        await page.key('Escape');
-        await openMenuItem(page, 'Practice');
-        await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });
-      });
+      await page.openPlace('Practice');
+      await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });
       await pause(page, 200);
       await ctx.capture('practice-start');
       await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
@@ -1192,7 +1185,7 @@ const SCENES = [
       const theme = await page.evaluate(() => localStorage.getItem('hilight-theme') ?? 'system');
       await page.clickButton('Larger text', { within: '#text-sheet' });
       await page.clickButton('Larger text', { within: '#text-sheet' });
-      const sepia = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('#text-sheet .settings-segment')].find((l) => l.textContent.includes('Sepia'))));
+      const sepia = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('#text-sheet .theme-thumb')].find((l) => l.textContent.includes('Sepia'))));
       await page.click(sepia.x, sepia.y);
       await pause(page, 300);
       await ctx.capture('aa-sheet-changed', { note: 'two steps larger, Sepia' });
@@ -1200,7 +1193,7 @@ const SCENES = [
       await page.clickButton('Smaller text', { within: '#text-sheet' });
       await page.clickButton('Smaller text', { within: '#text-sheet' });
       const name = { system: 'Device', light: 'Light', sepia: 'Sepia', dark: 'Dark' }[theme] ?? 'Device';
-      const back = await page.evaluate((n) => window.__e2e.rect([...document.querySelectorAll('#text-sheet .settings-segment')].find((l) => l.textContent.includes(n))), name);
+      const back = await page.evaluate((n) => window.__e2e.rect([...document.querySelectorAll('#text-sheet .theme-thumb')].find((l) => l.textContent.includes(n))), name);
       await page.click(back.x, back.y);
       await page.key('Escape');
       await page.waitFor(() => !document.querySelector('#text-sheet.open'), { message: 'the Text sheet closed' });

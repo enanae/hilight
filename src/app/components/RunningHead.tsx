@@ -1,12 +1,13 @@
 /**
  * The top of the reading screen (stories R2 and R4): the book's name in small type, and the shelf it opens. A tap
  * on the name slides down a row of the reader's books over the page (design rule 1), each with how far they are,
- * and an "Open an epub" tile; the book open now has an outline. A tap on the name again folds it away, and so do
+ * then an "Open an epub" tile and a "More books" tile, which opens the start page and keeps this book's place (DD7):
+ * the shelf is the one door to other books. The book open now has an outline. A tap on the name again folds it away, and so do
  * a click outside, Escape and a tap on a word.
  */
 import { useEffect, useRef } from 'preact/hooks';
 import { formatCount } from '../format';
-import { openShelfBook, reader } from '../actions';
+import { closeBook, openShelfBook, reader } from '../actions';
 import { shelfOpen } from '../light-surfaces';
 import { opening } from '../opening';
 import { shelf, shelfOfLanguages } from '../shelf';
@@ -75,6 +76,18 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
                 }}
               >
                 <span class="shelf-open-epub">Open an epub</span>
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                class="shelf-tile"
+                onClick={() => {
+                  shelfOpen.value = false;
+                  closeBook();
+                }}
+              >
+                <span class="shelf-open-epub">More books</span>
               </button>
             </li>
           </ul>

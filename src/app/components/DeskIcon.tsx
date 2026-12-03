@@ -5,7 +5,7 @@
  */
 import type { JSX } from 'preact';
 
-export type DeskIconName = 'vocabulary' | 'warm-up' | 'books' | 'contents' | 'text' | 'settings' | 'help';
+export type DeskIconName = 'vocabulary' | 'warm-up' | 'contents' | 'text' | 'settings' | 'help';
 
 const PATHS: Record<DeskIconName, JSX.Element> = {
   vocabulary: (
@@ -18,14 +18,6 @@ const PATHS: Record<DeskIconName, JSX.Element> = {
     <>
       <path class="f" d="M5 10h11v4.5A4.5 4.5 0 0 1 11.5 19h-2A4.5 4.5 0 0 1 5 14.5z" />
       <path d="M16 11.5h1.2a2.3 2.3 0 0 1 0 4.6H16M9 3.5c-.9 1.2.9 2.3 0 3.5M12.5 3.5c-.9 1.2.9 2.3 0 3.5" />
-    </>
-  ),
-  books: (
-    <>
-      <rect class="f" x="3.5" y="5" width="4" height="15" rx="1" />
-      <rect class="f2" x="8.5" y="3.5" width="4" height="16.5" rx="1" />
-      <path class="f3" d="M14.2 7.2l3.6-1 3.7 13.2-3.6 1z" />
-      <path d="M2.5 20.5h19" />
     </>
   ),
   contents: (

@@ -86,14 +86,12 @@ export function HelpModal() {
           <dd>Marks a word as a name of a person or place, so it is never underlined, counted as unknown or saved.</dd>
         </dl>
         <h3>The footline and the desk</h3>
-        <p>The line at the bottom shows the {noun} you are in, how far through the book you are, and a bar of the book’s words in their levels. Tap it, or ⋯ at its end, to open the desk. The book’s name at the top opens your other books.</p>
+        <p>The line at the bottom shows the {noun} you are in, how far through the book you are, and a bar of the book’s words in their levels. Tap it, or ⋯ at its end, to open the desk. The book’s name at the top opens your other books; More books at the end of that row goes to the start page.</p>
         <dl class="help-keys">
           <dt>Vocabulary</dt>
-          <dd>Your saved words and phrases, and practice. Back up to a file, or import a backup.</dd>
+          <dd>Your saved words and phrases. Back up to a file, or import a backup.</dd>
           <dt>Practice</dt>
           <dd>Practise your words, or the words of the pages ahead, a few minutes at a time. At the end of a {noun}, the page offers a warm-up for the next one.</dd>
-          <dt>Other books</dt>
-          <dd>All your books on the start page, where you can open an epub. This book keeps its place.</dd>
           <dt>Contents</dt>
           <dd>Jump to another {noun} in the book</dd>
           <dt>Text</dt>

@@ -10,7 +10,7 @@ import { phraseStore } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
 import { chapterAhead, knewLately, knownThere, mostFirst, readiness, restAhead, scanAhead, wordCount, type AheadScan, type Readiness } from '../practice/ahead';
 import { isStep, startSteps, type StartStep } from '../practice/steps';
-import { chosenStartSteps, practicePhrases } from '../practice/settings';
+import { chosenStartSteps } from '../practice/settings';
 import { PHRASE_PRACTICE_KEY, records } from '../practice/store';
 import { tokenize } from '../text/tokenizer';
 import type { Book, Level } from '../types';
@@ -67,12 +67,6 @@ export async function pagesAheadNow(language: string): Promise<PagesAhead | null
   const rest = restAhead(blocks, language, from);
   if (rest === null) return nextChapter(book, language, index);
   return { book, language, sectionIndex: index, label: labelOf(book, index), kind: 'rest', scan: scanAhead(rest, language, chunkSource.patterns(language)) };
-}
-
-/** How many words and phrases a warm-up for the pages ahead would hold now: the count on Vocab's Practice button. */
-export async function warmUpCount(language: string, config: LevelConfig, now: number = Date.now()): Promise<number> {
-  const ahead = await pagesAheadNow(language);
-  return ahead ? warmUpItems(ahead, config, practicePhrases.peek() !== 'off', now).length : 0;
 }
 
 /** Whether a level's words and phrases are practised, and where they start. */

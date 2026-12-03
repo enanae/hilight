@@ -14,6 +14,7 @@ import { Footline } from '../src/app/components/Footline';
 import { TextSheet } from '../src/app/components/TextSheet';
 import { fontSize, lineSpacing, modal, panel, settingsFromPractice, theme, vocabFilter } from '../src/app/state';
 import type { Book } from '../src/types';
+import { takeSettingsPlace } from '../src/app/settings-book';
 
 vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
@@ -86,14 +87,24 @@ describe('the Text sheet, from the desk', () => {
     const close = openText();
     expect(close.getAttribute('aria-expanded')).toBe('true');
     expect(sheet().classList.contains('open')).toBe(true);
+    // The same nine stops as Settings › Try on › Page (DD3): from 18 px, the next is 20.
     fireEvent.click(within(sheet()).getByRole('button', { name: 'Larger text' }));
-    expect(fontSize.value).toBe(19);
+    expect(fontSize.value).toBe(20);
     fireEvent.click(within(sheet()).getByRole('radio', { name: /Sepia/ }));
     expect(theme.value).toBe('sepia');
     fireEvent.click(within(sheet()).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');
     // Still open after the changes: the reader sees the page change behind it.
     expect(sheet().classList.contains('open')).toBe(true);
+  });
+
+  it('is titled Text and opens Settings at Try on › Page for fonts, margins and more (D1)', () => {
+    openText();
+    expect(within(sheet()).getByRole('heading', { name: 'Text' })).toBeTruthy();
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Settings ›' }));
+    expect(sheet().classList.contains('open')).toBe(false);
+    expect(modal.value).toBe('settings');
+    expect(takeSettingsPlace()).toEqual({ page: 'try', tab: 'page' });
   });
 
   it('closes with Escape, returning focus from inside it to the footline', () => {

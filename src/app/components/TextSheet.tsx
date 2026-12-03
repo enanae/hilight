@@ -2,14 +2,16 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { keepInView } from '../fit-in-view';
 import { textSheetOpen } from '../light-surfaces';
 import { lastInput } from '../input-modality';
-import { LineSpacingChoice, TextSize } from './AppearanceControls';
-import { ThemeChoice } from './ThemeChoice';
+import { requestSettingsPlace } from '../settings-book';
+import { modal } from '../state';
+import { ColourChoice, SpacingChoice, TextSizeChoice } from './settings/PageTab';
 
 /**
- * The desk's Text (story R3): text size, colour scheme and line spacing, the same controls and settings as in
- * Settings. It lies over the page just above the footline, with no backdrop, so a change is seen as it is made: the
- * screen's width on a phone, a small card at the footline's end elsewhere (style.css). Escape, a click outside it or
- * the footline's Close closes it; focus inside it goes back to the footline.
+ * The desk's Text (stories D1 and DD3): text size, colours and line spacing, the very controls of Settings › Try on ›
+ * Page, so the two never disagree. It lies over the page just above the footline, with no backdrop, so a change is
+ * seen as it is made: the screen's width on a phone, a small card at the footline's end elsewhere
+ * (reading-screen.css). Its last row opens Settings at Try on › Page for the rest. Escape, a click outside it or the
+ * footline's Close closes it; focus inside it goes back to the footline.
  */
 export function TextSheet() {
   const open = textSheetOpen.value;
@@ -44,15 +46,31 @@ export function TextSheet() {
     };
   }, [open]);
   return (
-    <div ref={sheet} id="text-sheet" class={open ? 'text-sheet open' : 'text-sheet'} role="group" aria-label="Text">
+    <div ref={sheet} id="text-sheet" class={open ? 'text-sheet open' : 'text-sheet'} role="group" aria-labelledby="text-sheet-title">
       {/* Rendered while open only: its live size readout is a status that would be found on the page otherwise. */}
       {open && (
         <>
-          <TextSize preview={false} />
-          <ThemeChoice />
-          <LineSpacingChoice />
+          <h2 id="text-sheet-title" class="sheet-title">
+            Text
+          </h2>
+          <TextSizeChoice />
+          <ColourChoice />
+          <SpacingChoice />
+          <p class="text-sheet-more">
+            <span>Fonts, margins and more</span>
+            <button type="button" class="btn btn-secondary" onClick={openPageSettings}>
+              Settings ›
+            </button>
+          </p>
         </>
       )}
     </div>
   );
+}
+
+/** Settings at Try on › Page, where the sheet's controls sit beside the rest of the page's settings. */
+function openPageSettings(): void {
+  textSheetOpen.value = false;
+  requestSettingsPlace({ page: 'try', tab: 'page' });
+  modal.value = 'settings';
 }

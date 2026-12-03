@@ -38,7 +38,7 @@ export async function footlineAndDeskOnAPhone(ctx) {
     const r = document.querySelector('#desk').getBoundingClientRect();
     return { top: r.top, bottom: r.bottom, places: [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent) };
   });
-  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Other books', 'Contents', 'Text', 'Settings', 'Help']);
+  assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Contents', 'Text', 'Settings', 'Help']);
   const open = await layout(page);
   assert.ok(desk.bottom <= open.foot.top + 0.5 && desk.top >= 0, `the desk lies just above the footline (${JSON.stringify(desk)})`);
   assert.deepEqual(open.first, before.first, 'the text stays where it was');
@@ -70,11 +70,11 @@ export async function footlineAndDeskOnAPhone(ctx) {
   assert.ok(sheet.top >= before.head.bottom - 0.5, `the sheet stays below the book's name (${sheet.top})`);
 }
 
-export async function otherBooksGoesToTheStartPage(ctx) {
+export async function moreBooksOnTheShelfGoesToTheStartPage(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await page.openPlace('Other books');
+  await page.moreBooks();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
   assert.ok(await page.evaluate(() => document.querySelector('.start-current') !== null), 'the book is kept, to continue');
 }

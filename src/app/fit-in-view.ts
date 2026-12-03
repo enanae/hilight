@@ -14,7 +14,9 @@ export function fitInView(el: HTMLElement | null): void {
   const box = el.getBoundingClientRect();
   if (box.width === 0 && box.height === 0) return;
   const fixed = getComputedStyle(el).position === 'fixed';
-  if (!fixed && box.left < MARGIN) el.style.translate = `${MARGIN - box.left}px 0`;
+  // A sheet the window's width (the Text sheet on a phone) lies edge to edge, as drawn.
+  const edgeToEdge = box.width >= window.innerWidth - 1;
+  if (!fixed && !edgeToEdge && box.left < MARGIN) el.style.translate = `${MARGIN - box.left}px 0`;
   const room = window.innerHeight - Math.max(box.top, 0) - (fixed ? 0 : MARGIN);
   if (box.height > room) el.style.maxHeight = `${Math.max(0, Math.floor(room))}px`;
 }

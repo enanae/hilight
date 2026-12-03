@@ -411,12 +411,6 @@ input[type='range'] {
   overscroll-behavior: contain;
 }
 
-/* Its two joined controls, the colour scheme and the line spacing, have one width (the sheet's) and one height. */
-.text-sheet .settings-segment {
-  height: 3.8125rem;
-  padding-block: 0;
-}
-
 /* A menu row: the width of the menu, icon and name at the start, at 8 px
    inside the menu's 12 px, concentric with its 4 px padding. A long name
    wraps. Two classes, to win over the shared button rule below. */
