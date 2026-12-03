@@ -90,12 +90,12 @@ export async function largeSectionTimings(ctx) {
   const tap = await tapResult();
   ctx.measure(`tap to repaint (${occurrences} occurrences)`, tap);
 
-  // Starting the word-by-word mode from Review.
-  const review = await page.buttonCenter('Word by word', { within: '.reader-toolbar' });
-  const startResult = await watch(page, 'click', () => window.__e2e.root().querySelector('.hl-pressed') !== null && window.__e2e.popup() !== null);
-  await page.click(review.x, review.y);
+  // Opening the first word on screen with Tab.
+  await page.evaluate(() => document.querySelector('.epub-scroller')?.focus({ preventScroll: true }));
+  const startResult = await watch(page, 'keydown', () => window.__e2e.root().querySelector('.hl-pressed') !== null && window.__e2e.popup() !== null);
+  await page.key('Tab');
   const start = await startResult();
-  ctx.measure('start word by word', start);
+  ctx.measure('open the first word with Tab', start);
 
   // The same with the CPU slowed down four times, a rough stand-in for a mid-range phone (not asserted).
   await page.clickButton('Close definition', { within: '.hl-popup' });

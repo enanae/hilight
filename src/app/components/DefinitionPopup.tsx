@@ -459,8 +459,9 @@ export function DefinitionPopup() {
     // The sheet's height as last drawn, when it is taller than its usual share (it grows for its controls).
     const sheetTop = room.bottom - Math.max(placeSheet(room, area).maxHeight, Math.min(shownHeight.current, growShare() * (area.bottom - area.top)));
     if (word.top >= room.top && word.bottom + GAP <= sheetTop) return;
-    // The word's middle to the middle of the part above the sheet, as far as the scroller goes.
-    const wanted = (word.top + word.bottom) / 2 - (room.top + sheetTop) / 2;
+    // The least that shows the word (design rule 1): its lower edge to just above the sheet, or its upper edge
+    // to just below the top of the room; as far as the scroller goes.
+    const wanted = word.top < room.top ? word.top - room.top - GAP : word.bottom + GAP - sheetTop;
     const delta = Math.max(-scroller.scrollTop, Math.min(wanted, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
     if (Math.abs(delta) < 1) return;
     ownScroll.current = scroller;
@@ -1331,7 +1332,7 @@ function statusOwner(word: string, entry: DictionaryEntry | null): ComponentChil
  */
 function WordMoves() {
   return (
-    <div class="hl-popup-moves" role="group" aria-label="Word by word">
+    <div class="hl-popup-moves" role="group" aria-label="Step through words">
       <button type="button" class="btn btn-secondary hl-popup-move" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
         <Icon name="chevron-left" size={16} />
         Previous

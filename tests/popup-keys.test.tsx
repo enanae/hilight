@@ -403,13 +403,14 @@ describe('moving in the word-by-word mode', () => {
     await vi.waitFor(() => expect(popup.textContent).toContain('This is the last word in this book.'));
   });
 
-  it('scrolls a next word that is not on screen into view at once, then opens it', async () => {
+  it('scrolls a next word that is not on screen into view by the least amount, and opens it at once without closing the definition (R9)', () => {
     mocked.wordBeside.mockReturnValue({ span: next, onScreen: false });
     next.scrollIntoView = vi.fn();
     open();
     press({ key: 'n', code: 'KeyN' });
-    expect(next.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'center' }));
-    await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
+    expect(next.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
+    expect(defineWord).toHaveBeenCalledWith(next);
+    expect(definition.value).not.toBeNull();
   });
 });
 
@@ -487,7 +488,7 @@ describe('a name and a sentence in the word-by-word mode', () => {
 
 describe('the keys in help and in the popup', () => {
   it('are listed in the shortcut table under the mode, with digits for the configured levels', () => {
-    const rows = SHORTCUTS.filter((s) => s.section === 'Word by word').map((s) => [s.label, s.help]);
+    const rows = SHORTCUTS.filter((s) => s.section === 'In a definition').map((s) => [s.label, s.help]);
     expect(rows).toEqual([
       ['1 / 2 / 3', 'Mark word as unknown / learning / known'],
       ['Shift+1 / 2 / 3', 'Mark word, then go to the next word'],
@@ -498,7 +499,7 @@ describe('the keys in help and in the popup', () => {
       ['S', 'Select the whole sentence'],
       ['I', 'This is a name (then the next word)'],
       ['A', 'Include or skip known words'],
-      ['Esc', 'Stop going word by word'],
+      ['Esc', 'Close the definition'],
     ]);
   });
 

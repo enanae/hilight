@@ -1,8 +1,9 @@
 /**
- * The word-by-word mode: one word is in focus and its definition is open (the
- * definition popup, or a phone's sheet). It starts from a long press,
- * right-click or Enter on a word, and from the Review button and Tab, which
- * start at the first word on screen the mode stops at. It ends only when the
+ * Stepping with the arrows: one word is in focus and its definition is open (the
+ * definition popup, or a phone's sheet), with the arrows to the next and
+ * previous word. There is one way of reading (story R10): any open word has
+ * the arrows. It starts from a tap, long press, right-click or Enter on a
+ * word, and from Tab, which starts at the first word on screen the arrows stop at. It ends only when the
  * reader ends it: Escape, the popup's close button, or a click on the page
  * outside a word. Marking, "This is a name" and "Fix this word" keep it on;
  * "Whole sentence" opens the sentence's sheet in its place.
@@ -17,9 +18,8 @@
  */
 import { shownLevels } from './level-order';
 import { effect, signal } from '@preact/signals';
-import { smoothScroll } from '../reader/axis';
 import { isVocabularySpan } from '../reader/highlighter';
-import { closePopup, firstPiece, openSentence, shownPhrase } from '../phrases/selection';
+import { firstPiece, openSentence, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { blockOf, textRuns } from '../text/blocks';
 import { UNKNOWN, type Level } from '../types';
@@ -419,30 +419,13 @@ export function takeSentence(): void {
   if (sentence) openSentence(sentence.spans, sentence.text);
 }
 
-/** How long a smooth scroll may take before the word's popup opens anyway. */
-const SCROLL_WAIT_MS = 1000;
-
 /**
- * Scroll a word into the middle of the screen, then open its popup. The open
- * popup closes first: it would stand at the old place while the page moves.
+ * A word off screen: the page scrolls it into view by the least amount, at once, and its definition opens
+ * in place of the one shown, which stays open (story R9: the panel never closes and reopens, and the text
+ * moves only as far as it must).
  */
 function goTo(span: HTMLElement): void {
   if (!span.isConnected) return;
-  closePopup();
-  const behavior = smoothScroll();
-  const scroller = scrollerOf(span);
-  span.scrollIntoView?.({ block: 'center', behavior });
-  let done = false;
-  const show = () => {
-    if (done) return;
-    done = true;
-    clearTimeout(timer);
-    scroller?.removeEventListener('scrollend', show);
-    // After the last scroll event of the frame.
-    requestAnimationFrame(() => {
-      if (span.isConnected && !definition.value) openStop(span);
-    });
-  };
-  const timer = setTimeout(show, behavior === 'smooth' && scroller ? SCROLL_WAIT_MS : 0);
-  if (behavior === 'smooth') scroller?.addEventListener('scrollend', show);
+  span.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
+  openStop(span);
 }

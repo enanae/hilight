@@ -2,13 +2,11 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { closeBook, reader, toggleFocusMode } from '../actions';
 import { menuOpen as menuOpenSignal } from '../light-surfaces';
 import { opening } from '../opening';
-import { focusMode, language, levels, modal, openPractice, panel, referenceOpen, togglePanel } from '../state';
+import { focusMode, language, modal, openPractice, panel, referenceOpen, togglePanel } from '../state';
 import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '../menu-keys';
-import { levelWord, listOf } from './LevelMark';
 import { Icon } from './Icon';
 import { TextButton } from './TextSheet';
 import { keepInView } from '../fit-in-view';
-import { startWordMode } from '../word-mode';
 
 /**
  * The reader's toolbar: contents, title, section actions and the overflow
@@ -82,15 +80,6 @@ export function Toolbar({ onOpenBook }: { onOpenBook(): void }) {
       <div class="toolbar-group toolbar-actions">
         {/* Mark known is in the vocabulary panel and on the K key; its place here is the text sheet's. */}
         <TextButton />
-        <button type="button" id="btn-review" class="toolbar-btn" title={`Go through the ${listOf(levels.value.slice(0, -1).map((level) => levelWord(levels.value, level.id)))} words one by one, with their definitions (Tab)`} aria-label="Word by word"
-          onClick={(event) => {
-            // The word-by-word mode's keys work from the page. Pressed from the keyboard, the button would keep Tab and Space for itself.
-            event.currentTarget.blur();
-            startWordMode();
-          }}
-        >
-          <Icon name="review" /><span class="btn-label">Word by word</span>
-        </button>
         <button
           type="button"
           id="btn-vocab"

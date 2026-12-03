@@ -1,6 +1,6 @@
 /**
  * The keyboard shortcuts. One table drives both the keyboard and the help
- * dialog: a shortcut runs while reading; the word-by-word mode's keys
+ * dialog: a shortcut runs while reading; the keys of an open definition
  * (popup-keys.ts) are listed here for the help dialog only. needsClosedPanels
  * keeps a shortcut from running while a side panel is open.
  */
@@ -14,8 +14,8 @@ import { closePopup, shownPhrase } from '../phrases/selection';
 import { lowerName } from '../levels/config';
 import { definition, focusMode, levels, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
 
-/** 'Word by word': the mode's name is placeholder text, for the writer. */
-export type ShortcutSection = 'Reading' | 'Word by word' | 'General';
+/** Placeholder text, for the writer. */
+export type ShortcutSection = 'Reading' | 'In a definition' | 'General';
 
 export interface Shortcut {
   /** 'popup': listed in help only; popup-keys.ts handles these keys while a word's definition is open. */
@@ -36,7 +36,7 @@ export interface Shortcut {
   run(event: KeyboardEvent): unknown;
 }
 
-export const SHORTCUT_SECTIONS: ShortcutSection[] = ['Reading', 'Word by word', 'General'];
+export const SHORTCUT_SECTIONS: ShortcutSection[] = ['Reading', 'In a definition', 'General'];
 
 /** "1 / 2 / 3": one digit per configured level. */
 const levelDigits = () => levels.value.map((_, i) => i + 1).join(' / ');
@@ -65,7 +65,7 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     mode: 'reading', section: 'Reading', keys: ['Tab', 'Enter'], label: 'Tab / Enter',
-    help: 'Go through the words one by one, with their definitions (Shift+Tab: move to toolbar)', needsClosedPanels: true, needsBook: true,
+    help: 'Open the first word on screen; the arrows step on from there (Shift+Tab: move to toolbar)', needsClosedPanels: true, needsBook: true,
     run: (e) => {
       // Shift+Tab is left to the browser, so the buttons can be reached from the text.
       if (e.key === 'Tab' && e.shiftKey) return;
@@ -74,7 +74,7 @@ export const SHORTCUTS: Shortcut[] = [
     },
   },
   {
-    mode: 'popup', section: 'Word by word', keys: [],
+    mode: 'popup', section: 'In a definition', keys: [],
     get label() {
       return levelDigits();
     },
@@ -84,7 +84,7 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => {},
   },
   {
-    mode: 'popup', section: 'Word by word', keys: [],
+    mode: 'popup', section: 'In a definition', keys: [],
     get label() {
       return `Shift+${levelDigits()}`;
     },
@@ -92,45 +92,45 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => {},
   },
   {
-    mode: 'popup', section: 'Word by word', keys: [], label: 'Space',
+    mode: 'popup', section: 'In a definition', keys: [], label: 'Space',
     help: 'Mark with the same level as last time, then go to the next word',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'Word by word', keys: [], label: '← → / N / P',
+    mode: 'popup', section: 'In a definition', keys: [], label: '← → / N / P',
     help: 'Next / previous word',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'Word by word', keys: [], label: '↑ ↓',
+    mode: 'popup', section: 'In a definition', keys: [], label: '↑ ↓',
     help: 'Word on the line below / above',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'Word by word', keys: [], label: 'Shift+← →',
+    mode: 'popup', section: 'In a definition', keys: [], label: 'Shift+← →',
     help: 'Add the next / previous word, to translate a phrase',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'Word by word', keys: [], label: 'S',
+    mode: 'popup', section: 'In a definition', keys: [], label: 'S',
     help: 'Select the whole sentence',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'Word by word', keys: [], label: 'I',
+    mode: 'popup', section: 'In a definition', keys: [], label: 'I',
     help: 'This is a name (then the next word)',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'Word by word', keys: [], label: 'A',
+    mode: 'popup', section: 'In a definition', keys: [], label: 'A',
     get help() {
       return `Include or skip ${lowerName(levels.value.at(-1)!)} words`;
     },
     run: () => {},
   },
   {
-    mode: 'popup', section: 'Word by word', keys: [], label: 'Esc',
-    help: 'Stop going word by word',
+    mode: 'popup', section: 'In a definition', keys: [], label: 'Esc',
+    help: 'Close the definition',
     run: () => {},
   },
   {

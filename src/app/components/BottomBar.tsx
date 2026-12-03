@@ -56,9 +56,9 @@ export function BottomBar() {
         </button>
         <AnalyserProgress inBottomBar />
       </div>
-      {/* Placeholder text, for the writer: "word by word" names the mode until the writer does. */}
+      {/* Placeholder text, for the writer. */}
       <div class="bottom-bar-hints" dir="ltr">
-        <kbd>Tab</kbd> word by word · <kbd>R</kbd> reference · <kbd>?</kbd> help
+        <kbd>Tab</kbd> first word · <kbd>R</kbd> reference · <kbd>?</kbd> help
       </div>
       {book && <Position sectionCount={book.sectionCount} />}
     </div>

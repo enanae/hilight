@@ -318,6 +318,12 @@ export class Page {
     );
   }
 
+  /** Open the first word on screen the arrows stop at, as Tab from the text does (there is no Word by word button since story R10). */
+  async startStepping() {
+    await this.evaluate(() => document.querySelector('.epub-scroller')?.focus({ preventScroll: true }));
+    await this.key('Tab');
+  }
+
   /** Click the button with this accessible name; fails when there is none on screen. */
   async clickButton(name, options = {}) {
     const rect = await this.waitFor(
