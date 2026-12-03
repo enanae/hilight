@@ -683,6 +683,21 @@ export function VocabPanel(): JSX.Element {
               value={search}
               onInput={(e) => refilter(() => setSearch(e.currentTarget.value))}
             />
+            {/* The same clear × on every device, while the field holds text (CS22). */}
+            {search && (
+              <button
+                type="button"
+                class="vocab-search-clear"
+                aria-label="Clear the search"
+                title="Clear the search"
+                onClick={(e) => {
+                  refilter(() => setSearch(''));
+                  (e.currentTarget.parentElement?.querySelector('input') as HTMLInputElement | null)?.focus();
+                }}
+              >
+                <Icon name="close" size={18} />
+              </button>
+            )}
           </div>
           <div class="vocab-book-row">
             {/* Placeholder text, for the writer. */}

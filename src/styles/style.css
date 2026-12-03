@@ -3642,3 +3642,15 @@ kbd,
 .running-head-caret.open {
   transform: rotate(180deg);
 }
+
+/* A row that takes you somewhere ends in a muted › (rule 20): Contents' chapters, the Settings contents page. */
+.row-go {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  color: var(--text-muted);
+}
+.toc-link > .row-go,
+.contents-line > .row-go {
+  align-self: center;
+}
