@@ -1212,3 +1212,54 @@
   min-width: 10.5rem;
   justify-content: center;
 }
+
+/* The word list question (O3): in the page's place before a Japanese, Chinese or Korean book's first page, with its
+   cover; the answers at the foot, in the thumb's reach. */
+.word-list-question {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-6) var(--space-6);
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+.word-list-question > .book-cover {
+  align-self: center;
+  margin-bottom: var(--space-5);
+}
+.word-list-lead {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.word-list-why,
+.word-list-note {
+  margin: 0;
+}
+.word-list-note {
+  color: var(--text-muted);
+  font-size: var(--text-base);
+}
+.word-list-actions {
+  display: grid;
+  gap: var(--gap-buttons);
+  margin-top: auto;
+  padding-top: var(--space-6);
+}
+.word-list-actions > .btn {
+  width: 100%;
+  min-height: 48px;
+}
+@media (min-width: 600px) {
+  .word-list-question {
+    align-items: stretch;
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+}

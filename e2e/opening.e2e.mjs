@@ -121,3 +121,39 @@ export async function phoneBookAsItSaysShowsNoSlip(ctx) {
   await sleep(500);
   assert.equal(await page.evaluate(assumedSlip), null, 'nothing differs from the file: no slip');
 }
+
+export async function phoneFirstJapaneseBookAsksAboutTheWordListBeforeItsFirstPage(ctx) {
+  const page = await ctx.newPage({});
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.japanese]);
+  const asked = await page.waitFor(
+    () => {
+      const q = document.querySelector('.word-list-question');
+      if (!q) return null;
+      return {
+        cover: q.querySelector('.book-cover-title')?.textContent,
+        lead: q.querySelector('h2').textContent,
+        why: q.querySelector('.word-list-why').textContent,
+        note: q.querySelector('.word-list-note').textContent,
+        buttons: [...q.querySelectorAll('button')].map((b) => b.textContent),
+        words: window.__e2e.words().length,
+      };
+    },
+    { timeout: 10_000, message: 'the word list question' },
+  );
+  assert.equal(asked.cover, '駅の地図');
+  assert.equal(asked.lead, 'This book is in Japanese.');
+  assert.match(asked.why, /^Japanese has no spaces between words\. HiLight needs a word list \(about \d+ MB, once\) to find where each word begins and ends\.$/);
+  assert.equal(asked.note, 'On an older phone, opening a long book with it can be slow.');
+  assert.deepEqual(asked.buttons, ['Download and start reading', 'Start without it']);
+  assert.equal(asked.words, 0, 'asked before the first page');
+  await page.clickButton('Start without it', { within: '.word-list-question' });
+  await page.waitForBook();
+  assert.equal(await page.evaluate(() => localStorage.getItem('hilight-analysers')), JSON.stringify({ ja: 'no' }), 'the answer kept');
+  assert.equal(await page.evaluate(() => document.querySelector('.modal[open]')), null, 'not asked again over the page');
+  // Asked once per language.
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.japanese]);
+  await sleep(1500);
+  assert.equal(await page.evaluate(() => document.querySelector('.word-list-question')), null, 'not asked a second time');
+}

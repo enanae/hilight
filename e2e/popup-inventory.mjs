@@ -289,8 +289,8 @@ async function waitForOpenBook(page, timeout = 30_000) {
 async function openBook(page, path, { analyser = false } = {}) {
   await page.setInputFiles('input[type="file"][accept*=".epub"]', [path]);
   if (analyser) {
-    await page.waitFor(() => document.querySelector('.modal h2')?.textContent.includes('word data'), { timeout: 20_000, message: 'the word data question' });
-    await page.clickButton('Download and use', { within: '.modal' }).catch(() => page.clickButton('Turn on', { within: '.modal' }));
+    await page.waitFor(() => document.querySelector('.word-list-question'), { timeout: 20_000, message: 'the word list question' });
+    await page.clickButton('Download and start reading', { within: '.word-list-question' }).catch(() => page.clickButton('Start reading with it', { within: '.word-list-question' }));
     await waitForOpenBook(page);
     await page.waitFor(() => document.querySelector('#footline .footline-analyser') === null && !window.__e2e.busy(), { timeout: 150_000, interval: 250, message: 'the word data ready' });
   }

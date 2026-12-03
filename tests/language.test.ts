@@ -158,6 +158,8 @@ describe('remembered book languages', () => {
 
 describe('opening a book', () => {
   it('reads a book tagged English but written in Hangul as Korean, and says so', async () => {
+    // Answered before, so that the word list question does not wait before the first page (story O3).
+    localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'no' }));
     const sections = [[], ['Introduction'], [HANGUL], [HANGUL, HANGUL], [HANGUL], [HANGUL]];
     vi.mocked(openEpub).mockResolvedValue(fakeBook({ language: 'en', sections }));
     await openBookFile(epubFile());
@@ -167,6 +169,7 @@ describe('opening a book', () => {
   });
 
   it('remembers a language chosen while the book is open, and uses it when the book is opened again', async () => {
+    localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'no' }));
     vi.mocked(openEpub).mockResolvedValue(fakeBook({ language: 'en', sections: [[ENGLISH]] }));
     await openBookFile(epubFile());
     expect(language.value).toBe('en');

@@ -883,11 +883,11 @@ const SCENES = [
     async run(page, ctx) {
       await calm(page);
       await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.ja]);
-      await page.waitFor(() => document.querySelector('.modal h2')?.textContent.includes('word data'), { timeout: 20_000, message: 'the word data question' });
+      await page.waitFor(() => document.querySelector('.word-list-question'), { timeout: 20_000, message: 'the word list question' });
       await settle(page);
       await ctx.capture('word-data-question');
       // The word data comes from the app's own server.
-      await page.clickButton('Download and use', { within: '.modal' }).catch(() => page.clickButton('Turn on', { within: '.modal' }));
+      await page.clickButton('Download and start reading', { within: '.word-list-question' }).catch(() => page.clickButton('Start reading with it', { within: '.word-list-question' }));
       ctx.current = 'ja';
       await waitForOpenBook(page);
       const ready = await waitForAnalyser(page);
@@ -926,8 +926,8 @@ const SCENES = [
       }
       await calm(page);
       await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.zh]);
-      await page.waitFor(() => document.querySelector('.modal h2')?.textContent.includes('word data'), { timeout: 20_000, message: 'the word data question' });
-      await page.clickButton('Download and use', { within: '.modal' }).catch(() => page.clickButton('Turn on', { within: '.modal' }));
+      await page.waitFor(() => document.querySelector('.word-list-question'), { timeout: 20_000, message: 'the word list question' });
+      await page.clickButton('Download and start reading', { within: '.word-list-question' }).catch(() => page.clickButton('Start reading with it', { within: '.word-list-question' }));
       ctx.current = 'zh';
       // From the app's own server the download is quick: look for the bar's percentage at once.
       const loading = await page.waitFor(() => document.querySelector('#footline .footline-analyser')?.textContent ?? null, { timeout: 3000, interval: 20 }).catch(() => null);

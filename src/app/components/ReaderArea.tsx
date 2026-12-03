@@ -10,6 +10,7 @@ import { ReferencePane } from './ReferencePane';
 import { WhatChanged } from './WhatChanged';
 import { TextSheet } from './TextSheet';
 import { BookAsRead } from './BookAsRead';
+import { WordListQuestion } from './WordListQuestion';
 import { titleOf } from '../book-titles';
 
 /** The steps of opening a book, as the page names them (story O1). */
@@ -81,6 +82,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
               <div ref={host} class="book-host" data-justify={justify.value === 'auto' ? undefined : justify.value} />
             </div>
             <Waiting />
+            <WordListQuestion />
           </div>
         </div>
         {referenceOpen.value && <ReferencePane />}

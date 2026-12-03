@@ -4,7 +4,7 @@
  * forms the first time one is in use. The page follows through wordSplitting
  * (see actions.ts).
  */
-import { effect } from '@preact/signals';
+import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { setChineseReading, setChineseScript } from '../text/chinese-script';
 import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, otherAnalyserHeld, removeAnalyserData, unloadAnalyser } from '../text/analysers/index';
@@ -102,9 +102,54 @@ export function offerAnalyser(language: string): void {
   }
 }
 
+/** A book opening that waits for the reader's answer about its language's word list (story O3); null while none does. */
+export interface WordListQuestion {
+  language: string;
+  title: string;
+  author: string;
+  answer(enabled: boolean): void;
+}
+export const wordListQuestion = signal<WordListQuestion | null>(null);
+
+/** Whether opening a book in this language asks first about its word list: it has one, not in use, never answered. */
+export function asksForWordList(language: string): boolean {
+  return analyserFor(language) !== null && !isAnalyserLoaded(language) && analyserAnswer(language) === null;
+}
+
+/** Ends the question asked now, with the reader's answer, or null when it went unanswered. */
+let endQuestion: ((enabled: boolean | null) => void) | null = null;
+
+/**
+ * Ask, in the page's place before the book's first page, whether to download its language's word list (story O3);
+ * resolves with the answer, which is kept, or null when another book opened meanwhile. The word list itself starts
+ * once the book is shown (see offerAnalyser).
+ */
+export function askForWordList(language: string, book: { title: string; author: string }): Promise<boolean | null> {
+  dropWordListQuestion();
+  void refreshAnalyserDownloaded(language);
+  return new Promise((resolve) => {
+    endQuestion = (enabled) => {
+      endQuestion = null;
+      wordListQuestion.value = null;
+      if (enabled !== null) keepAnswer(language, enabled);
+      resolve(enabled);
+    };
+    wordListQuestion.value = { language, ...book, answer: (enabled) => endQuestion?.(enabled) };
+  });
+}
+
+/** Another book opened while the question was asked: it goes, unanswered. */
+export function dropWordListQuestion(): void {
+  endQuestion?.(null);
+}
+
+function keepAnswer(language: string, enabled: boolean): void {
+  writeStored(ANSWERS_KEY, JSON.stringify({ ...storedAnswers(), [language]: enabled ? 'yes' : 'no' }));
+}
+
 /** Keep the reader's answer, then load or unload the analyser to match it. */
 export function setAnalyserEnabled(language: string, enabled: boolean): void {
-  writeStored(ANSWERS_KEY, JSON.stringify({ ...storedAnswers(), [language]: enabled ? 'yes' : 'no' }));
+  keepAnswer(language, enabled);
   if (enabled) {
     setHeld(language, false);
     void startAnalyser(language);

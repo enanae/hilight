@@ -27,7 +27,7 @@ import { refreshShelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from '../practice/store';
-import { offerAnalyser, reloadForAnalyser } from './analysers';
+import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
 import { offerFormTable } from './form-tables';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
@@ -333,6 +333,8 @@ export function openBookFiles(files: ArrayLike<File>): void {
  */
 export async function openBookFile(file: File, language?: string, from: OpeningFrom = 'files'): Promise<void> {
   const mine = ++fileOpens;
+  // A question asked for a book still opening is about that book: this one replaces it.
+  dropWordListQuestion();
   // A file chosen while this one was still being read wins: this one is left, and the opening shown is the other's.
   const overtaken = () => fileOpens !== mine;
   if (!file.name.toLowerCase().endsWith('.epub')) {
@@ -374,6 +376,11 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     const lang = choice.language;
     if (overtaken()) return;
     await switchLanguage(lang);
+    // The first Japanese, Chinese or Korean book asks about the word list before its first page (story O3).
+    if (asksForWordList(lang)) {
+      await askForWordList(lang, { title: titleOf(book), author: book.author });
+      if (overtaken()) return;
+    }
     // A book read before opens where it was left; a book from Project Gutenberg opens past its notice and title pages.
     const key = bookKey(book);
     const remembered = key === null ? null : rememberedPosition(key);
