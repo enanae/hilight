@@ -187,7 +187,7 @@ export async function pointingAtASavedPhraseShowsItInTheList(ctx) {
   // Picking a level saves the phrase.
   const learning = await page.waitFor(
     () => {
-      const b = [...window.__e2e.popup().querySelectorAll('.status-choice button')].find((x) => window.__e2e.text(x).trim() === 'Learning');
+      const b = [...window.__e2e.popup().querySelectorAll('.level-band button')].find((x) => window.__e2e.text(x).trim() === 'Learning');
       return b ? window.__e2e.rect(b) : null;
     },
     { message: 'the Learning button' },

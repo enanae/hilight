@@ -68,13 +68,18 @@ async function mouseDrag(page, points, { shift = false } = {}) {
   await sleep(80);
 }
 
-/** The sheet's name and its word lines, once it shows a phrase. */
+/** The panel's name and its word lines (its Words tab), once it shows a phrase. */
 async function phraseSheet(page, message = 'the phrase sheet') {
   return page.waitFor(
     () => {
       const popup = window.__e2e.popup();
       const label = window.__e2e.labelOf(popup) ?? '';
       if (!label.startsWith('Phrase: ')) return null;
+      // The word lines are in the Words tab (story R12).
+      if (!popup.querySelector('.phrase-word')) {
+        popup.querySelectorAll('.word-panel-tabs button')[1]?.click();
+        return null;
+      }
       const r = popup.getBoundingClientRect();
       return {
         label,
@@ -130,10 +135,12 @@ export async function phoneSelectionGoesOnToTheNextLine(ctx) {
   });
   assert.ok(run, 'a line break inside a paragraph on screen');
   await page.evaluate(() => {
-    window.__moves = { all: 0, cancelled: 0 };
+    const top = window.__e2e.scroller().scrollTop;
+    window.__moves = { all: 0, cancelled: 0, scrolled: 0 };
     addEventListener('touchmove', (e) => {
       window.__moves.all++;
       if (e.defaultPrevented) window.__moves.cancelled++;
+      window.__moves.scrolled = Math.max(window.__moves.scrolled, Math.abs(window.__e2e.scroller().scrollTop - top));
     });
   });
   const top = await scrollTop(page);
@@ -145,16 +152,21 @@ export async function phoneSelectionGoesOnToTheNextLine(ctx) {
   const expected = run.map((w) => w.text);
   assert.deepEqual(sheet.tinted, expected, 'the selection followed the finger onto the next line');
   assert.ok(sheet.label.startsWith(`Phrase: ${expected[0]}`) && sheet.label.endsWith(expected.at(-1)), sheet.label);
-  assert.ok(Math.abs((await scrollTop(page)) - top) < 2, 'the page did not scroll');
   const moves = await page.evaluate(() => window.__moves);
+  // The drag never scrolls the page. (Once the panel opens it may move the text once, by the least, to keep the
+  // phrase clear of it: design rule 1.)
+  assert.ok(moves.scrolled < 2, `the page did not scroll during the drag (${moves.scrolled} px)`);
+  void top;
   // The first moves, under 10 px, come before the drag is known to be one.
   assert.ok(moves.cancelled >= moves.all - 3 && moves.cancelled > 10, `the drag's touchmoves were cancelled: ${JSON.stringify(moves)}`);
   const outline = await page.evaluate(() => {
     const svg = window.__e2e.root().querySelector('.hl-phrase-outline svg');
-    return svg ? { paths: svg.querySelectorAll('path').length, ...window.__e2e.rect(svg) } : null;
+    // The words where they are now: the panel may have moved the text once.
+    const words = [...window.__e2e.root().querySelectorAll('.hl-word.hl-phrase')].map(window.__e2e.rect);
+    return svg ? { paths: svg.querySelectorAll('path').length, ...window.__e2e.rect(svg), first: words[0], last: words.at(-1) } : null;
   });
   assert.ok(outline && outline.paths >= 1, 'an outline is drawn');
-  assert.ok(outline.top <= a.top && outline.bottom >= e.bottom, `the outline covers both lines: ${JSON.stringify(outline)}`);
+  assert.ok(outline.top <= outline.first.top && outline.bottom >= outline.last.bottom, `the outline covers both lines: ${JSON.stringify(outline)}`);
   if (SHOTS) await page.screenshot(`${SHOTS}/selection-two-lines-phone.png`);
   await page.tapOutsidePopup();
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('.hl-phrase-outline')), null, 'the outline goes with the sheet');

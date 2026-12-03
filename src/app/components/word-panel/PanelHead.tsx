@@ -52,7 +52,9 @@ function HeadEnd({ note, edge, wordClass }: { note: HeaderNote | null; edge: str
   if (note) {
     return (
       <span class="word-panel-state">
-        {note.text}
+        <span class="word-panel-state-text" title={note.text}>
+          {note.text}
+        </span>
         {note.undo && (
           <button
             type="button"

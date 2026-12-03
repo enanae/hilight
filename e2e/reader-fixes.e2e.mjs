@@ -361,41 +361,25 @@ export async function menusAndPanelsFromTheKeyboard(ctx) {
 
 // ─── 5 and 13. Saving a phrase ────────────────────────────────────────
 
-export async function savePhraseByTouchWithItsEnds(ctx) {
+export async function savePhraseByTouch(ctx) {
   for (const theme of ['light', 'dark']) {
     const page = await open(ctx, { settings: { 'hilight-theme': theme } });
     await slide(page, 'vivía', 3);
     const label = () => page.evaluate(() => window.__e2e.popupLabel());
     assert.equal(await label(), 'Phrase: vivía en una');
-    // No "Save phrase" button: a level saves it; the ends' controls are behind the menu.
+    // No "Save phrase" button: a level saves it (story R12: none pressed until then); the ends move by their handles on the page.
     assert.equal(await page.buttonCenter('Save phrase', { within: '.hl-popup' }), null, 'no "Save phrase" button');
-    assert.ok(await page.evaluate(() => /Unknown/.test(document.querySelector('.hl-popup [aria-label="Phrase level"] [aria-current]')?.textContent ?? '')), 'Unknown is pressed until a level saves it');
-    assert.equal(await page.buttonCenter('Add the word before', { within: '.hl-popup' }), null, 'the ends are not adjusted until asked');
-    assert.ok(await page.buttonCenter('Previous', { within: '.hl-popup', partial: true }), 'Previous in the phrase sheet');
-    assert.ok(await page.buttonCenter('Next', { within: '.hl-popup', partial: true }), 'Next in the phrase sheet');
+    assert.equal(await page.evaluate(() => document.querySelectorAll('.hl-popup [aria-label="Phrase level"] [aria-pressed="true"]').length), 0, 'no level pressed until one saves it');
+    assert.ok(await page.buttonCenter('Previous', { within: '.hl-popup', partial: true }), 'Previous in the phrase panel');
+    assert.ok(await page.buttonCenter('Next', { within: '.hl-popup', partial: true }), 'Next in the phrase panel');
     await shot(page, `phone-05-phrase-sheet-${theme}`);
-    // The menu by touch.
-    await page.clickButton('More', { within: '.hl-popup' });
-    await page.waitFor(() => document.querySelector('.hl-popup [role="menu"]'), { message: 'the phrase menu' });
-    const rows = await page.evaluate(() => [...document.querySelectorAll('.hl-popup [role="menu"] [role^="menuitem"]')].map((r) => r.querySelector('.hl-popup-menu-label').textContent));
-    assert.deepEqual(rows, ['Adjust the ends'], 'the phrase menu\'s rows');
-    await shot(page, `phone-05-phrase-menu-${theme}`);
-    await page.clickButton('Adjust the ends', { within: '.hl-popup' });
-    await page.clickButton('Add the word before', { within: '.hl-popup' });
-    await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en una', { message: 'a word added at the start' });
-    await page.clickButton('Remove the last word', { within: '.hl-popup' });
-    await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'a word dropped at the end' });
-    assert.ok(await page.evaluate(() => document.querySelector('.hl-popup [aria-label="Add the word before"]').disabled), 'nothing before the paragraph\'s first word');
-    await shot(page, `phone-05-phrase-ends-${theme}`);
-    await page.clickButton('Done', { within: '.hl-popup' });
-    await page.waitFor(() => document.querySelector('.hl-popup .phrase-words') && !document.querySelector('.hl-popup .phrase-ends'), { message: 'the word lines again' });
     if (theme === 'dark') {
       await page.close();
       continue;
     }
     const learning = await page.evaluate(() => window.__e2e.rect([...document.querySelectorAll('.hl-popup [aria-label="Phrase level"] button')].find((b) => /Learning/.test(b.textContent))));
     await page.click(learning.x, learning.y);
-    await page.waitFor(() => /Phrase saved as Learning/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: 'the state line says so' });
+    await page.waitFor(() => /Learning/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'the header says so' });
     await shot(page, 'phone-05-phrase-saved-state-line');
     // 13: closing the sheet raises no toast, and none sits on the vocabulary panel's footer.
     await page.tapOutsidePopup();
@@ -422,31 +406,13 @@ export async function savePhraseWithNumberKeys(ctx) {
   assert.deepEqual(chips, ['1', '2', '3'], 'number chips on the phrase\'s levels');
   await shot(page, 'desktop-05-phrase-sheet-keys');
   await page.key('3');
-  await page.waitFor(() => /Phrase saved as Known/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: '3 saves it as Known' });
+  await page.waitFor(() => /Known/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: '3 saves it as Known' });
   await page.key('2');
-  await page.waitFor(() => /Phrase saved as Learning/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: '2 makes it Learning' });
+  await page.waitFor(() => /Learning/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: '2 makes it Learning' });
   await shot(page, 'desktop-05-phrase-saved-by-key');
-  // The phrase's menu from the keyboard: Tab into the sheet, Enter on "More" opens it on its first row, the arrows move, Escape closes only the menu.
-  await page.evaluate(() => document.querySelector('.hl-popup .hl-popup-menu-btn').focus());
-  await page.key('Enter');
-  await page.waitFor(() => document.activeElement?.closest('.hl-popup [role="menu"]'), { message: 'the menu open on its first row' });
-  const first = await page.evaluate(() => document.activeElement.textContent);
-  await page.key('ArrowDown');
-  const second = await page.evaluate(() => document.activeElement.textContent);
-  assert.notEqual(first, second, 'the arrow moved to the next row');
-  await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('.hl-popup [role="menu"]') && document.activeElement?.classList.contains('hl-popup-menu-btn'), { message: 'the menu closed, focus on its button' });
-  assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the sheet stays open');
-  // "Add a note" from the menu, by the keyboard: the note view.
-  await page.key('Enter');
-  await page.waitFor(() => document.activeElement?.closest('.hl-popup [role="menu"]'), { message: 'the menu again' });
-  await page.key('End');
-  assert.match(await page.evaluate(() => document.activeElement.textContent), /Add a note/);
-  await page.key('Enter');
-  await page.waitFor(() => document.activeElement?.classList.contains('hl-note-input'), { message: 'the note view' });
-  await shot(page, 'desktop-05-phrase-note-view');
-  await page.key('Escape');
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('[aria-label="Phrase level"]'), { message: 'back to the sheet' });
+  // The Note tab from the keyboard, as for a word.
+  await page.clickButton('Note', { within: '.hl-popup .word-panel-tabs' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field'), { message: 'the note field' });
 }
 
 // ─── 6. First-time tips (src/app/tips.ts) ─────────────────────────────
@@ -572,8 +538,10 @@ export async function arabicIsAlignedAndDirected(ctx) {
   // (A tap between two words looks for left-to-right neighbours: the close button instead.)
   await page.clickButton('Close', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
-  // The phrase sheet's word lines.
+  // The phrase panel's word lines, in its Words tab.
   await slide(page, 'كان', 3);
+  await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.phrase-word-head'), { message: 'the word lines' });
   const lines = await page.evaluate(() =>
     [...window.__e2e.popup().querySelectorAll('.phrase-word-head')].map((h) => {
       const range = document.createRange();
@@ -584,7 +552,7 @@ export async function arabicIsAlignedAndDirected(ctx) {
   );
   assert.ok(lines.length > 0 && lines.every((l) => l.dir === 'rtl' && l.right < 4), `word lines run and align right to left (${JSON.stringify(lines)})`);
   await shot(page, 'phone-10-arabic-phrase-sheet');
-  await page.clickButton('Close', { within: '.hl-popup' });
+  await page.clickButton('Close', { within: '.hl-popup .panel-nav' });
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
   // A practice card.
   const word = await page.wordRect('الولد', 0, { scroll: true });

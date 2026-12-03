@@ -5,7 +5,7 @@
  */
 import { type DBSchema, type IDBPDatabase } from 'idb';
 import { DatabaseBlockedError, DatabaseTimeoutError, open } from '../vocab/db';
-import type { StoredLevel } from '../types';
+import type { Level } from '../types';
 
 /** A saved phrase. Its words are the reader's word keys (what words are saved under), in order. */
 export interface SavedPhrase {
@@ -22,8 +22,8 @@ export interface SavedPhrase {
   sentence: string | null;
   /** The title of the book it came from, or null. */
   book: string | null;
-  /** Reader-defined level ids, as for words (never 0: an unknown phrase is not saved). */
-  level: StoredLevel;
+  /** Level ids, as for words; unlike a word, a phrase can be saved as Unknown (0): picking any level saves it (story R12). */
+  level: Level;
   /** When it was first saved, as an ISO date and time. */
   saved: string;
   /** Other shapes the reader said are the same expression ("Same expression"); absent when none. */

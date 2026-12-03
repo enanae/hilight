@@ -56,6 +56,36 @@ export function sentenceWindow(span: HTMLElement, language: string): SentenceWin
   return windowOver(found.text, words, first, last);
 }
 
+/** The window around a phrase of the page (story R12): its words marked as one, the window as wide as for a word. */
+export function phraseWindow(spans: readonly HTMLElement[], language: string): SentenceWindow | null {
+  const first = spans[0];
+  const last = spans[spans.length - 1];
+  if (!first || !last) return null;
+  const found = sentenceAround(first, language);
+  if (!found) return null;
+  const from = found.spans.indexOf(wordPieces(first)[0] ?? first);
+  const lastPieces = wordPieces(last);
+  const to = found.spans.indexOf(lastPieces[lastPieces.length - 1] ?? last);
+  if (from < 0 || to < from) return null;
+  const words = found.spans.map((piece) => (piece.textContent ?? '').replace(/\s+/g, ' '));
+  return windowOver(found.text, words, from, to, Math.max(WINDOW_WORDS, to - from + 1 + 6));
+}
+
+/**
+ * The window over a saved sentence around `text` found in it (a saved phrase opened away from its page), cut to about
+ * WINDOW_WORDS words; null when the sentence does not hold the text.
+ */
+export function windowInText(sentence: string, text: string): SentenceWindow | null {
+  const at = sentence.toLocaleLowerCase().indexOf(text.toLocaleLowerCase());
+  if (at < 0) return null;
+  const side = Math.max(2, Math.floor((WINDOW_WORDS - text.split(/\s+/).length) / 2));
+  const beforeWords = sentence.slice(0, at).split(/(?<=\s)/);
+  const afterWords = sentence.slice(at + text.length).split(/(?=\s)/);
+  const before = (beforeWords.length > side ? '…' : '') + beforeWords.slice(-side).join('');
+  const after = afterWords.slice(0, side).join('') + (afterWords.length > side ? '…' : '');
+  return { before, word: sentence.slice(at, at + text.length), after, sentence };
+}
+
 /** How many words Recall's hint shows on each side of the word. */
 export const HINT_SIDE_WORDS = 4;
 

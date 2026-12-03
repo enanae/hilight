@@ -6,6 +6,7 @@ import { defineWord } from '../src/app/actions';
 import { handleKeydown } from '../src/app/shortcuts';
 import { definition, language, toasts } from '../src/app/state';
 import { clearPopupUndo, popupUndo } from '../src/app/popup-undo';
+import { headerNote } from '../src/app/panel-state';
 import { sentenceAround } from '../src/app/sentence';
 import { closePopup, MAX_PHRASE_WORDS, openPhrase, openSentence, phrase, phraseRange, phraseText } from '../src/phrases/selection';
 import { phraseStore } from '../src/phrases/store';
@@ -99,6 +100,11 @@ describe('phraseRange', () => {
   });
 });
 
+/** Pick one of the panel's tabs. */
+function tab(name: string): void {
+  fireEvent.click(within(screen.getByRole('group', { name: 'Show' })).getByRole('button', { name }));
+}
+
 describe('the phrase sheet', () => {
   function open(from: number, to: number, ...paragraphs: string[]): HTMLElement[] {
     const words = book(...paragraphs);
@@ -107,11 +113,13 @@ describe('the phrase sheet', () => {
     return words;
   }
 
-  it('shows the phrase, its translation, and one line per word with its first meaning', async () => {
+  it('shows the phrase, its translation in Here, and in Words one line per word with its first definition', async () => {
     const words = open(0, 2, 'El gato duerme mucho.');
     expect(screen.getByRole('dialog', { name: 'Phrase: El gato duerme' })).toBeTruthy();
     await screen.findByText('[El gato duerme]');
     expect(route.translate).toHaveBeenCalledWith('El gato duerme', 'es', 'en', expect.any(Function));
+    expect(document.querySelector('.here-context mark')?.textContent).toBe('El gato duerme');
+    tab('Words');
     await screen.findByText('sleeps');
     expect(screen.getByText('the')).toBeTruthy();
     expect(screen.getByText('cat')).toBeTruthy();
@@ -123,38 +131,36 @@ describe('the phrase sheet', () => {
     expect(words.some((w) => w.classList.contains('hl-phrase'))).toBe(false);
   });
 
-  it('gives a line only to the words not known yet, and counts the known ones', async () => {
+  it('lists every word in Words with its own mark, known ones too', async () => {
     await vocabulary.set('es', [{ word: 'el', level: 2 }]);
     try {
       open(0, 2, 'El gato duerme mucho.');
+      tab('Words');
       await screen.findByText('sleeps');
-      expect([...document.querySelectorAll('.phrase-word .phrase-word-head')].map((head) => head.textContent)).toEqual(['gato', 'duerme']);
-      expect(screen.getByText('1 known word not listed')).toBeTruthy();
-      expect(dictionary.calls).not.toContain('el');
+      expect([...document.querySelectorAll('.phrase-word .phrase-word-head')].map((head) => head.textContent)).toEqual(['El', 'gato', 'duerme']);
+      expect(document.querySelector('.phrase-word .level-mark')?.getAttribute('data-level')).toBe('2');
     } finally {
       await vocabulary.set('es', []);
     }
   });
 
-  it('shows the translation under the phrase, outside the part that scrolls', async () => {
+  it('has the word panel\'s band: four tabs, the levels with none picked, and ‹ Close ›', async () => {
     open(0, 2, 'El gato duerme mucho.');
-    const translation = await screen.findByText('[El gato duerme]');
-    const lead = translation.closest('.hl-popup-lead');
-    expect(lead).toBeTruthy();
-    expect(lead!.closest('.hl-popup-body')).toBeNull();
-    expect(lead!.previousElementSibling?.classList.contains('hl-popup-head') || lead!.previousElementSibling?.classList.contains('hl-popup-icon')).toBe(true);
-    // The lines' lookups end before the next test counts its own.
-    await waitFor(() => expect(dictionary.running === 0 && document.querySelector('.phrase-word .hl-placeholder') === null).toBe(true));
+    await screen.findByText('[El gato duerme]');
+    expect([...document.querySelectorAll('.word-panel-tabs button')].map((b) => b.textContent)).toEqual(['Here', 'Words', 'Also seen', 'Note']);
+    const levels = await screen.findByRole('group', { name: 'Phrase level' });
+    expect(levels.querySelector('[aria-pressed="true"]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Close' })).toBeTruthy();
+    expect(document.querySelector('.word-panel-class')?.textContent).toBe('phrase');
   });
 
   it('looks the words up at most two at a time', async () => {
     dictionary.meanings = {};
     open(0, 9, 'uno dos tres cuatro cinco seis siete ocho nueve diez');
+    tab('Words');
     await waitFor(() => expect(dictionary.calls).toHaveLength(10));
-    await waitFor(() => expect(screen.getAllByText('No definition found')).toHaveLength(8));
+    await waitFor(() => expect(screen.getAllByText('No definition found')).toHaveLength(10));
     expect(dictionary.most).toBe(2);
-    // Eight lines at first, the rest on request.
-    fireEvent.click(screen.getByText('2 more words'));
     expect(document.querySelectorAll('.phrase-word')).toHaveLength(10);
   });
 
@@ -175,6 +181,7 @@ describe('the phrase sheet', () => {
 
   it("opens a word's definition from its line, and goes back to the phrase", async () => {
     const words = open(0, 2, 'El gato duerme.');
+    tab('Words');
     fireEvent.click(await screen.findByText('cat'));
     expect(definition.value?.word).toBe('gato');
     await screen.findByRole('dialog', { name: 'Definition of gato' });
@@ -185,6 +192,7 @@ describe('the phrase sheet', () => {
 
   it('closes the phrase when the word opened from it is closed', async () => {
     open(0, 2, 'El gato duerme.');
+    tab('Words');
     fireEvent.click(await screen.findByText('cat'));
     act(() => void (definition.value = null));
     expect(phrase.value).toBeNull();
@@ -222,27 +230,27 @@ describe('a whole sentence in the phrase sheet', () => {
     expect(route.translate).toHaveBeenCalledWith(text, 'es', 'en', expect.any(Function));
     // Not cut, so nothing says it was.
     expect(screen.queryByText('A phrase can be up to 12 words long.')).toBeNull();
-    expect(screen.getByText('7 more words')).toBeTruthy();
     const status = await screen.findByRole('group', { name: 'Phrase level' });
-    fireEvent.click(within(status).getByRole('button', { name: 'Learning' }));
-    await waitFor(() => expect(popupUndo.value?.message).toBe('Phrase saved as Learning'));
+    fireEvent.click(within(status).getByRole('button', { name: /Learning/ }));
+    await waitFor(() => expect(headerNote.value?.text).toBe('Learning'));
     const saved = phraseStore.list('es');
     expect(saved).toHaveLength(1);
     expect(saved[0]!.words).toHaveLength(15);
     expect(saved[0]!.text).toBe(text);
     expect(saved[0]!.translation).toBe(`[${text}]`);
-    expect(document.querySelector('.hl-popup-state')?.textContent).toBe('Phrase saved as LearningUndo');
+    expect(document.querySelector('.word-panel-state')?.textContent).toBe('LearningUndo');
     expect(toasts.value).toEqual([]);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(0));
     expect(toasts.value).toEqual([]);
   });
 
-  it('shows a sentence of one word with its translation and the word on its own, and no phrase status', async () => {
+  it('shows a sentence of one word with its translation, no level to pick, and its word in Words', async () => {
     const words = sentence(1, 'Antes. ¡Sí! Después.');
     await screen.findByText('[¡Sí!]');
-    expect(screen.queryByRole('group', { name: 'Phrase level' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Only “Sí”' }));
+    expect(document.querySelector('.word-panel-levels-none')).not.toBeNull();
+    tab('Words');
+    fireEvent.click(document.querySelector<HTMLElement>('.phrase-word')!);
     expect(definition.value?.word).toBe(words[1]!.dataset.word);
   });
 });
@@ -287,19 +295,44 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     for (const row of phraseStore.list('es')) await phraseStore.remove('es', row.id);
   });
 
-  it('saves with a level, says so in the state line, and raises no toast when the sheet closes', async () => {
+  it('saves with a level, says so in the header, and raises no toast when the panel closes', async () => {
     open(0, 2, 'El gato duerme mucho.');
     expect(screen.queryByRole('button', { name: 'Save phrase' })).toBeNull();
     const status = await screen.findByRole('group', { name: 'Phrase level' });
-    expect(within(status).getByRole('button', { name: /Unknown/ }).getAttribute('aria-current')).toBe('true');
+    expect(status.querySelector('[aria-pressed="true"]')).toBeNull();
     fireEvent.click(within(status).getByRole('button', { name: /Learning/ }));
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
     expect(phraseStore.list('es')[0]!.level).toBe(1);
-    await waitFor(() => expect(document.querySelector('.hl-popup-state')?.textContent).toBe('Phrase saved as LearningUndo'));
+    await waitFor(() => expect(document.querySelector('.word-panel-state')?.textContent).toBe('LearningUndo'));
     // Saved: the levels stay for choosing another.
     expect(screen.getByRole('group', { name: 'Phrase level' })).toBeTruthy();
     act(() => closePopup());
     expect(toasts.value).toEqual([]);
+  });
+
+  it('saves as Unknown too, and forgets from the foot of Words with an undo', async () => {
+    open(0, 2, 'El gato duerme mucho.');
+    fireEvent.click(within(await screen.findByRole('group', { name: 'Phrase level' })).getByRole('button', { name: /Unknown/ }));
+    await waitFor(() => expect(phraseStore.list('es')[0]?.level).toBe(0));
+    tab('Words');
+    fireEvent.click(await screen.findByRole('button', { name: 'Forget this phrase' }));
+    await waitFor(() => expect(popupUndo.value?.message).toBe('Phrase forgotten'));
+    expect(phraseStore.list('es')).toHaveLength(0);
+  });
+
+  it('saves a phrase not saved yet with its first note, as Unknown', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      open(0, 2, 'El gato duerme mucho.');
+      tab('Note');
+      const field = screen.getByRole('textbox', { name: 'Note about El gato duerme' });
+      fireEvent.input(field, { target: { value: 'a cat that sleeps' } });
+      await act(async () => void vi.advanceTimersByTime(600));
+      await waitFor(() => expect(phraseStore.list('es')[0]?.note).toBe('a cat that sleeps'));
+      expect(phraseStore.list('es')[0]!.level).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('takes the number keys for the levels, with their chips on the buttons', async () => {
@@ -310,31 +343,6 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     await waitFor(() => expect(phraseStore.list('es')[0]?.level).toBe(2));
     act(() => handleKeydown(new KeyboardEvent('keydown', { key: '2', code: 'Digit2' })));
     await waitFor(() => expect(phraseStore.list('es')[0]?.level).toBe(1));
-  });
-
-  it('moves either end of the selection by a word, within the paragraph and never below two words', async () => {
-    const words = open(1, 2, 'El gato duerme mucho.');
-    const end = () => phrase.value!.words;
-    // The controls of the ends are behind the menu's "Adjust the ends", in place of the word lines.
-    expect(screen.queryByRole('button', { name: 'Add the word before' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Adjust the ends' }));
-    expect(document.querySelector('.phrase-words')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Add the word before' }));
-    expect(end()).toEqual(words.slice(0, 3));
-    expect((screen.getByRole('button', { name: 'Add the word before' }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Add the word after' }));
-    expect(end()).toEqual(words.slice(0, 4));
-    expect((screen.getByRole('button', { name: 'Add the word after' }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Remove the first word' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Remove the last word' }));
-    expect(end()).toEqual(words.slice(1, 3));
-    expect((screen.getByRole('button', { name: 'Remove the first word' }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByRole('dialog', { name: 'Phrase: gato duerme' })).toBeTruthy();
-    // Done: the word lines again.
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.queryByRole('button', { name: 'Add the word before' })).toBeNull();
-    expect(document.querySelector('.phrase-words')).not.toBeNull();
   });
 
   it('has Previous and Next under the levels, as a word\'s popup has', async () => {
@@ -354,6 +362,8 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     cleanup();
     route.translationSupport.mockImplementation(async () => 'ready');
     open(0, 1, 'El gato duerme mucho.');
+    // A Learning phrase opens on Recall, its translation covered.
+    fireEvent.click(await screen.findByRole('button', { name: 'Show translation' }));
     await screen.findByText('[El gato]');
     await waitFor(() => expect(phraseStore.list('es')[0]!.translation).toBe('[El gato]'));
   });

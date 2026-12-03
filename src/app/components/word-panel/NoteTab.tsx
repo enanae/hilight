@@ -19,10 +19,33 @@ export function NoteTab({ word, printed }: { word: string; printed: string }) {
   useEffect(() => {
     void notes.load(lang).then(() => notesVersion.value++);
   }, [lang]);
-  const stored = notes.get(lang, word) ?? '';
+  return (
+    <NoteBox
+      key={word}
+      stored={notes.get(lang, word) ?? ''}
+      printed={printed}
+      line="Saved with the word as you type."
+      save={(text, before) =>
+        void notes.set(lang, word, text).then(() => {
+          notesVersion.value++;
+          if (before.trim() && !text.trim()) offerUndo('Note removed', () => notes.set(lang, word, before).then(() => notesVersion.value++));
+        })
+      }
+    />
+  );
+}
+
+/**
+ * The note's field, for a word or a phrase: `stored` is the note as kept, `save` keeps a new text (with the text it
+ * replaces, for an undo). Key it by what the note is about: what was typed is kept when that changes.
+ */
+export function NoteBox({ stored, printed, line, save: keep }: { stored: string; printed: string; line: string; save(text: string, before: string): void }) {
   const [draft, setDraft] = useState(stored);
   const saved = useRef(stored);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // The latest way to keep it: a phrase not saved yet is saved by its first note.
+  const keeper = useRef(keep);
+  keeper.current = keep;
   // The stored note arrives after the first draw: shown, unless the reader has started typing.
   useEffect(() => {
     if (draft === saved.current) setDraft(stored);
@@ -34,15 +57,12 @@ export function NoteTab({ word, printed }: { word: string; printed: string }) {
     if (text === saved.current) return;
     const before = saved.current;
     saved.current = text;
-    void notes.set(lang, word, text).then(() => {
-      notesVersion.value++;
-      if (before.trim() && !text.trim()) offerUndo('Note removed', () => notes.set(lang, word, before).then(() => notesVersion.value++));
-    });
+    keeper.current(text, before);
   };
   const latest = useRef(draft);
   latest.current = draft;
   // Whatever was typed is kept when the tab or the panel closes.
-  useEffect(() => () => save(latest.current), [word]);
+  useEffect(() => () => save(latest.current), []);
 
   return (
     <div class="note-tab">
@@ -67,7 +87,7 @@ export function NoteTab({ word, printed }: { word: string; printed: string }) {
           event.currentTarget.blur();
         }}
       />
-      <p class="panel-small-line">Saved with the word as you type.</p>
+      <p class="panel-small-line">{line}</p>
     </div>
   );
 }
