@@ -3,7 +3,7 @@ import { phrasesVersion, phraseStore } from '../../phrases/store';
 import { shelfProgress, type ShelfBook } from '../../vocab/db';
 import { vocabulary } from '../../vocab/vocabulary';
 import { changeLanguage, openShelfBook, removeFromShelf } from '../actions';
-import { FEEDBACK_URL } from '../feedback';
+import { ContactButtons } from './ContactButtons';
 import { formatCount } from '../format';
 import { shelf, shelfOfLanguages } from '../shelf';
 import { freeBooksUrl, openStarterBook, starterBook } from '../starter-books';
@@ -388,11 +388,15 @@ function Inspiration() {
         </a>
         . It adds a few features I find helpful and looks a little different. It only reads epub books; Vocab Tracker works on almost any website.
       </p>
+      <p class="start-about">
+        Reading with HiLight? I would like to hear from you, on GitHub.
+        <ContactButtons />
+      </p>
     </section>
   );
 }
 
-/** Saved words and practice need no book; what the app sends, and where to write. */
+/** Saved words and practice need no book; what the app sends. */
 function Links() {
   return (
     <div class="start-links">
@@ -409,10 +413,6 @@ function Links() {
         <button type="button" class="upload-link" onClick={() => (modal.value = 'privacy')}>
           Privacy & data
         </button>
-        <span aria-hidden="true"> · </span>
-        <a class="upload-link" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">
-          Send feedback
-        </a>
       </p>
     </div>
   );

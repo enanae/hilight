@@ -78,13 +78,14 @@ describe('a new reader', () => {
     expect(freeBooksUrl('nb')).toBe('https://www.gutenberg.org/browse/languages/no');
   });
 
-  it('can still open their own epub, and reach what HiLight sends and the feedback page', () => {
+  it('can still open their own epub, and reach what HiLight sends and the two ways to write', () => {
     const browse = vi.fn();
     render(<StartScreen hidden={false} onBrowse={browse} />);
     fireEvent.click(screen.getByRole('button', { name: 'Open an epub' }));
     expect(browse).toHaveBeenCalledOnce();
     expect(screen.getByRole('button', { name: 'Privacy & data' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Send feedback' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Say hello' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Report a problem' })).toBeTruthy();
   });
 
   it('is told where the idea comes from', () => {

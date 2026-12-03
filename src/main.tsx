@@ -25,6 +25,7 @@ import { showError } from './app/state';
 import { startTheme } from './app/theme';
 import { startMarkStrength } from './app/mark-strength';
 import { startUseRecord } from './app/use-record';
+import { countVisit } from './app/visit-count';
 import { startLevelMarks } from './app/word-levels';
 import { startEndHandles } from './app/end-handles';
 import { startSoundFeedback } from './sound/feedback';
@@ -38,6 +39,7 @@ startSoundFeedback();
 startTipEvents();
 startUseRecord({ book: reader.book });
 registerServiceWorker();
+void countVisit();
 
 // The one place that reports failed async work; handlers do not catch their own errors.
 window.addEventListener('unhandledrejection', (event) => {
