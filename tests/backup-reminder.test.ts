@@ -70,9 +70,60 @@ describe('the backup reminder', () => {
 
   it('keeps the count in localStorage, so a reload does not lose it', () => {
     countChanges(120, isBusy, backUp);
-    expect(JSON.parse(localStorage.getItem(BACKUP_REMINDER_KEY)!)).toEqual({ changed: 120, reminded: 0 });
+    expect(JSON.parse(localStorage.getItem(BACKUP_REMINDER_KEY)!)).toMatchObject({ changed: 120, reminded: 0 });
     localStorage.setItem(BACKUP_REMINDER_KEY, 'not json');
     expect(changesSinceBackup()).toBe(0);
+  });
+});
+
+describe('the reminder after time has passed', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  beforeEach(() => vi.useFakeTimers({ now: new Date('2026-12-01T10:00:00Z'), toFake: ['Date'] }));
+  afterEach(() => vi.useRealTimers());
+
+  it('comes when 10 or more changed words have waited three days, on the next start', () => {
+    countChanges(12, isBusy, backUp);
+    vi.setSystemTime(Date.now() + 3 * DAY - 1000);
+    remindIfDue(isBusy, backUp);
+    expect(toast()).toBeNull();
+    vi.setSystemTime(Date.now() + 1000);
+    remindIfDue(isBusy, backUp);
+    expect(toast()?.message).toBe('12 words changed since your last backup. Back up, or move to another device.');
+  });
+
+  it('counts the days from the first change after a backup, not the last one', () => {
+    countChanges(5, isBusy, backUp);
+    vi.setSystemTime(Date.now() + 2 * DAY);
+    countChanges(5, isBusy, backUp);
+    vi.setSystemTime(Date.now() + DAY);
+    remindIfDue(isBusy, backUp);
+    expect(toast()).not.toBeNull();
+  });
+
+  it('does not come for fewer than 10 words, or with no change since the backup', () => {
+    countChanges(9, isBusy, backUp);
+    vi.setSystemTime(Date.now() + 10 * DAY);
+    remindIfDue(isBusy, backUp);
+    expect(toast()).toBeNull();
+    countChanges(30, isBusy, backUp);
+    backupMade();
+    vi.setSystemTime(Date.now() + 10 * DAY);
+    remindIfDue(isBusy, backUp);
+    expect(toast()).toBeNull();
+  });
+
+  it('comes again after three more days, not on every start', () => {
+    countChanges(20, isBusy, backUp);
+    vi.setSystemTime(Date.now() + 3 * DAY);
+    remindIfDue(isBusy, backUp);
+    expect(toast()).not.toBeNull();
+    actionToast.value = null;
+    vi.setSystemTime(Date.now() + DAY);
+    remindIfDue(isBusy, backUp);
+    expect(toast()).toBeNull();
+    vi.setSystemTime(Date.now() + 2 * DAY);
+    remindIfDue(isBusy, backUp);
+    expect(toast()).not.toBeNull();
   });
 });
 

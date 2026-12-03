@@ -4,6 +4,7 @@ import { createChapterOffer } from './chapter-offer';
 import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
 import { openEpub } from '../epub/epub';
+import { UnsafeArchiveError } from '../epub/zip';
 import { createReader } from '../reader/reader';
 import { isVocabularySpan } from '../reader/highlighter';
 import { storyStart } from '../reader/story-start';
@@ -40,6 +41,8 @@ import {
   bookKey,
   chooseBookLanguage,
   definition,
+  lastLooked,
+  vocabularySeek,
   dismissUndo,
   fontSize,
   justify,
@@ -88,6 +91,7 @@ export const reader = createReader({
       void reader.cycle(span);
       return;
     }
+    if (byRightClick && findInVocabulary(span)) return;
     showMeaning(span);
   },
   chunks: chunkSource,
@@ -168,6 +172,32 @@ export const reader = createReader({
   levels,
   nextLevel: nextLevelOnPath,
 });
+
+/** Wider than this, Vocabulary is a column beside the page, and pointing at the book searches it (story W5). */
+const VOCABULARY_BESIDE_PAGE = '(min-width: 600px)';
+
+/**
+ * With Vocabulary open beside the page, a right-click on a word opens no card: the list finds the word (its
+ * dictionary form's row) and opens its sentence, and the word keeps its outline in the book meanwhile (story W5,
+ * Ane's pick 4B). Returns whether it did.
+ */
+function findInVocabulary(span: HTMLElement): boolean {
+  const word = span.dataset.word;
+  if (panel.value !== 'vocab' || !word || !window.matchMedia(VOCABULARY_BESIDE_PAGE).matches) return false;
+  closePhrase();
+  definition.value = null;
+  // A word of a saved phrase: the list shows the phrase, and the whole phrase keeps the outline.
+  const chunk = chunkWordsAround(span);
+  if (chunk) {
+    markPressed({ span, pieces: chunk.words.flatMap(wordPieces) });
+    vocabularySeek.value = { language: language.value, word, phraseId: chunk.id };
+    return true;
+  }
+  markPressed({ span, pieces: wordPieces(span) });
+  lastLooked.value = { language: language.value, word };
+  vocabularySeek.value = { language: language.value, word };
+  return true;
+}
 
 /** A word's meaning: the sheet of a saved phrase it is part of, else the word's own definition. */
 function showMeaning(span: HTMLElement): void {
@@ -490,12 +520,15 @@ async function showSavedBook(book: Book, saved: ReadingPosition): Promise<void> 
   await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset } : undefined);
 }
 
+/** Placeholder text, for the writer: a book file that would unpack to more than a device can hold (a "zip bomb"). */
+export const UNSAFE_BOOK = 'This book file looks damaged or unsafe, so HiLight did not open it.';
+
 async function readEpub(file: Blob, failed = 'Could not open this book. Check that the .epub file is not damaged.'): Promise<Book | null> {
   try {
     return await openEpub(file);
   } catch (error) {
     console.error('[hilight] could not open epub:', error);
-    showError(failed);
+    showError(error instanceof UnsafeArchiveError ? UNSAFE_BOOK : failed);
     return null;
   }
 }
@@ -504,6 +537,7 @@ async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   await vocabulary.load(language.value);
   panel.value = null;
   definition.value = null;
+  lastLooked.value = null;
   dismissUndo();
   try {
     await reader.open(book, language.value, at);
@@ -579,6 +613,12 @@ effect(() => {
   untracked(() => markPressed(null));
   lookupController?.abort();
   lookupController = null;
+});
+
+// The outline of a word found in Vocabulary goes when Vocabulary closes.
+effect(() => {
+  if (panel.value === 'vocab' || definition.value) return;
+  untracked(() => markPressed(null));
 });
 
 /** The span of the open popup's word, or null when it is not on the page any more. */

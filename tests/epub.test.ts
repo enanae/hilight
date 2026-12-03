@@ -1,13 +1,23 @@
-import { inflateSync, strToU8, Zip as StreamingZip, ZipDeflate, zipSync } from 'fflate';
+import { strToU8, Zip as StreamingZip, ZipDeflate, zipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openEpub } from '../src/epub/epub';
-import { openZip } from '../src/epub/zip';
+import { MAX_ENTRY_BYTES, openZip, UnsafeArchiveError } from '../src/epub/zip';
 import type { Book } from '../src/types';
 
-// inflateSync is wrapped so that tests can see which files were unpacked.
+/** How many bytes each inflater made, in the order they were made; tests read it to see which files were unpacked. */
+const { unpacked } = vi.hoisted(() => ({ unpacked: [] as number[] }));
 vi.mock('fflate', async (importOriginal) => {
   const actual = await importOriginal<typeof import('fflate')>();
-  return { ...actual, inflateSync: vi.fn(actual.inflateSync) };
+  class RecordingInflate extends actual.Inflate {
+    constructor(ondata: (chunk: Uint8Array, final: boolean) => void) {
+      const index = unpacked.push(0) - 1;
+      super((chunk, final) => {
+        unpacked[index] = (unpacked[index] ?? 0) + chunk.length;
+        ondata(chunk, final);
+      });
+    }
+  }
+  return { ...actual, Inflate: RecordingInflate };
 });
 
 // Typed by hand: the project has no @types/node.
@@ -349,6 +359,28 @@ describe('sections', () => {
     }
   });
 
+  it('loads nothing from outside the book: no sound, video, posters, backgrounds or outside SVG', async () => {
+    const body = `<video src="https://tracker.example/v.mp4" poster="https://tracker.example/p.png"><source src="https://tracker.example/s.mp4"/></video>
+      <audio src="https://tracker.example/a.mp3"></audio>
+      <table background="https://tracker.example/bg.png"><tr><td>cell</td></tr></table>
+      <svg xmlns="http://www.w3.org/2000/svg"><use href="https://tracker.example/u.svg#x"/><a href="#here"><text>in the picture</text></a></svg>
+      <p><a href="https://example.com/page">a link</a> <a href="c.xhtml#note">a note</a></p>`;
+    const { html } = await (await openEpub(oneSection(xhtml(body)))).section(0);
+    expect(html).not.toContain('tracker.example');
+    expect(html).not.toMatch(/<(video|audio|source)\b/);
+    expect(html).toContain('<td>cell</td>');
+    expect(html).toContain('<a href="#here"><text>in the picture</text></a>');
+    expect(html).toContain('<a href="https://example.com/page">a link</a>');
+    expect(html).toContain('<a href="c.xhtml#note">a note</a>');
+  });
+
+  it('keeps no declaration that names an address with image-set()', async () => {
+    const book = await openEpub(oneSection(xhtml('<p>A</p>', `<style>p { color: red; background-image: image-set("https://tracker.example/x.png" 1x); }</style>`)));
+    const { css } = await book.section(0);
+    expect(css).not.toContain('tracker.example');
+    expect(css).toContain('color: red;');
+  });
+
   it('collects linked and inline stylesheets without @import, @font-face or url()', async () => {
     const head = `<link rel="stylesheet" href="../Styles/main.css"/><style>h1 { color: blue; }</style>`;
     const css = `@import url("other.css");
@@ -570,13 +602,11 @@ describe('the zip reader', () => {
   it('does not unpack images when the book is opened', async () => {
     const picture = strToU8(noise(500));
     const book = oneSection(xhtml('<img src="pic.png" alt=""/>'), { 'OEBPS/pic.png': picture });
-    const inflate = vi.mocked(inflateSync);
-    inflate.mockClear();
+    unpacked.length = 0;
     const opened = await openEpub(book);
-    const isPicture = (result: { value: unknown }) => (result.value as Uint8Array).length === picture.length;
-    expect(inflate.mock.results.some(isPicture)).toBe(false);
+    expect(unpacked).not.toContain(picture.length);
     await opened.section(0);
-    expect(inflate.mock.results.some(isPicture)).toBe(true);
+    expect(unpacked).toContain(picture.length);
   });
 
   it('opens a book whose section uses an unsupported method and fails only that section', async () => {
@@ -592,6 +622,38 @@ describe('the zip reader', () => {
     const book = await openEpub(bytes);
     expect(await book.textBlocks(0)).toEqual(['A']);
     await expect(book.textBlocks(1)).rejects.toThrow(/compression method 14/);
+  });
+});
+
+/** Set the unpacked size that the entry `name` states in its central directory record. */
+function setStatedSize(bytes: Uint8Array, name: string, size: number): Uint8Array {
+  const copy = bytes.slice();
+  new DataView(copy.buffer).setUint32(headersOf(copy, name).central + 24, size, true);
+  return copy;
+}
+
+describe('an archive that would unpack to too much (a zip bomb)', () => {
+  it('is refused when an entry grows more than a hundredfold to over a megabyte', async () => {
+    const bomb = zipSync({ 'a.txt': new Uint8Array(8 * 2 ** 20) });
+    expect(bomb.length).toBeLessThan(2 ** 16);
+    await expect(openZip(bomb)).rejects.toThrow(UnsafeArchiveError);
+    await expect(openEpub(oneSection(xhtml('<p>A</p>'), { 'OEBPS/bomb.png': new Uint8Array(8 * 2 ** 20) })))
+      .rejects.toThrow(UnsafeArchiveError);
+  });
+
+  it('is refused when an entry says it unpacks to more than the limit', async () => {
+    const bytes = setStatedSize(zipSync({ 'a.txt': strToU8(noise(200)) }), 'a.txt', MAX_ENTRY_BYTES + 1);
+    await expect(openZip(bytes)).rejects.toThrow(UnsafeArchiveError);
+  });
+
+  it('unpacks no more than an entry says it holds, however much it really holds', async () => {
+    const bytes = setStatedSize(zipSync({ 'a.txt': strToU8('lie '.repeat(200_000)) }), 'a.txt', 1000);
+    expect(await (await openZip(bytes)).text('a.txt')).toBe('lie '.repeat(250));
+  });
+
+  it('still opens text that packs very well, up to a megabyte', async () => {
+    const text = 'the same line again\n'.repeat(40_000);
+    expect(await (await openZip(zipSync({ 'a.txt': strToU8(text) }))).text('a.txt')).toBe(text);
   });
 });
 
@@ -666,10 +728,7 @@ describe('fragments on a section root', () => {
       { sectionIndex: 0, fragment: null },
       { sectionIndex: 0, fragment: 'p' },
     ]);
-    const unpackedWhole = vi.mocked(inflateSync).mock.results.some(
-      (result) => (result.value as Uint8Array).length === strToU8(section).length,
-    );
-    expect(unpackedWhole).toBe(false);
+    expect(unpacked).not.toContain(strToU8(section).length);
   });
 });
 
@@ -709,11 +768,11 @@ describe('vertical text', () => {
 
   it('reads no stylesheet for a left-to-right spine', async () => {
     const css = `.v { writing-mode: vertical-rl } ${'x'.repeat(5000)}`;
-    const unpacked = () => vi.mocked(inflateSync).mock.results.some((result) => (result.value as Uint8Array).length === strToU8(css).length);
-    vi.mocked(inflateSync).mockClear();
+    const cssUnpacked = () => unpacked.includes(strToU8(css).length);
+    unpacked.length = 0;
     await book({ css });
-    expect(unpacked()).toBe(false);
+    expect(cssUnpacked()).toBe(false);
     await book({ spineAttrs: RTL, css });
-    expect(unpacked()).toBe(true);
+    expect(cssUnpacked()).toBe(true);
   });
 });

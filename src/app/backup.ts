@@ -13,7 +13,7 @@ import { notes } from '../notes/notes';
 import { storedNotes, type NoteRow } from '../notes/store';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, migrateUnderlineSwitch, validLevels, withUnknownMark, type LevelConfig } from '../levels/config';
 import type { Corrections } from '../text/corrections';
-import { isStoredLevel, type VocabRow } from '../types';
+import { isStoredLevel, type Level, type VocabRow } from '../types';
 import { countCorrections, mergeCorrections, parseAllCorrections } from './corrections';
 import { formatCount } from './format';
 import {
@@ -60,6 +60,7 @@ import {
   showError,
   showLastSeen,
   showNotice,
+  showUndo,
   theme,
   THEME_KEY,
   verticalText,
@@ -675,12 +676,22 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
     } catch {
       throw new BackupError(NOT_A_BACKUP);
     }
-    const summary = await restoreBackup(data);
+    const before = await levelsBefore(data);
+    let summary: RestoreSummary;
+    try {
+      summary = await restoreBackup(data);
+    } catch (error) {
+      // A restore stopped halfway leaves no word changed.
+      await putLevelsBack(before);
+      throw error;
+    }
     if (summary.language !== undefined && switchLanguage) {
       await switchLanguage(summary.language);
       delete summary.language;
     }
-    showNotice(describeRestore(summary));
+    // The undo puts word levels back; with none changed there is nothing for it to do.
+    if (levelsChangedSince(before).length > 0) showUndo(describeRestore(summary), () => putLevelsBack(before), RESTORE_UNDO_MS);
+    else showNotice(describeRestore(summary));
   } catch (error) {
     if (error instanceof BackupError) showError(error.message);
     else {
@@ -688,4 +699,41 @@ export async function restoreBackupFile(file: File, switchLanguage?: (code: stri
       showError('Could not restore that file. Nothing in your vocabulary was changed.');
     }
   }
+}
+
+/** How long the undo of a restore is offered: long enough to read what was restored and decide. */
+const RESTORE_UNDO_MS = 15_000;
+
+/** Each language's saved words (word to level), for the languages whose words a parsed file holds. */
+type SavedLevels = Map<string, Map<string, Level>>;
+
+async function levelsBefore(data: unknown): Promise<SavedLevels> {
+  const rows = Array.isArray(data) ? data : isObject(data) && Array.isArray(data.words) ? data.words : [];
+  const languages = new Set(inKnownLanguage(rows).map((row) => (row as VocabRow).language));
+  const before: SavedLevels = new Map();
+  for (const language of languages) {
+    await vocabulary.load(language);
+    before.set(language, new Map(vocabulary.saved(language).map(({ word, level }) => [word, level])));
+  }
+  return before;
+}
+
+/**
+ * Put every word of those languages back to its level in `before`: a word
+ * the restore added is forgotten again, a level it replaced comes back.
+ * Phrases, notes, practice records and books it added stay; they are merged,
+ * so nothing of the reader's was lost to them.
+ */
+async function putLevelsBack(before: SavedLevels): Promise<void> {
+  for (const { language, previous } of levelsChangedSince(before)) await vocabulary.set(language, previous, { exact: true });
+}
+
+/** Per language, the words whose level differs from `before`, each with its level there (0: not saved). */
+function levelsChangedSince(before: SavedLevels): { language: string; previous: { word: string; level: Level }[] }[] {
+  return [...before].flatMap(([language, levels]) => {
+    const previous = vocabulary.saved(language)
+      .filter(({ word, level }) => levels.get(word) !== level)
+      .map(({ word }) => ({ word, level: levels.get(word) ?? 0 }));
+    return previous.length > 0 ? [{ language, previous }] : [];
+  });
 }

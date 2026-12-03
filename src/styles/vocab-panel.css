@@ -585,6 +585,17 @@
 .vb-row {
   border-bottom: 1px solid var(--border);
 }
+/* The saved phrase pointed at in the book while Vocabulary is open (story W5): the chosen row. */
+.vb-item.shown {
+  background: var(--selected);
+}
+/* The row the list's keys are on (story W2, frame 2A): a blue edge, which stands for the focus ring. */
+.vb-row.kb > .vb-row-btn {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.vb-row.kb > .vb-row-btn:focus-visible {
+  outline: none;
+}
 .vb-row-btn {
   display: block;
   width: 100%;

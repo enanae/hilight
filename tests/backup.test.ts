@@ -1,8 +1,8 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { BackupError, describeRestore, makeBackup, restoreBackup } from '../src/app/backup';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { BackupError, describeRestore, makeBackup, restoreBackup, restoreBackupFile } from '../src/app/backup';
 import { correctionList, corrections } from '../src/app/corrections';
 import { DEFAULT_LEVELS } from '../src/levels/config';
-import { FONT_SIZE, fontSize, justify, language, levels, lineSpacing, markUnknown, theme, verticalText } from '../src/app/state';
+import { FONT_SIZE, fontSize, justify, language, levels, lineSpacing, markUnknown, theme, toasts, verticalText } from '../src/app/state';
 import { fetchAheadSetting } from '../src/dictionary/settings';
 import { putLemmas } from '../src/vocab/db';
 import { vocabulary } from '../src/vocab/vocabulary';
@@ -517,5 +517,38 @@ describe('a backup and levels that follow dictionary forms (F1.4, F1.5)', () => 
     expect(summary.words).toBe(2);
     expect(describeRestore(summary)).toContain('2 words');
     expect(await saved('es')).toEqual({ casa: 2, perro: 1 });
+  });
+});
+
+describe('restoring a file can be undone', () => {
+  const file = (words: { language: string; word: string; level: number }[]) =>
+    new File([JSON.stringify({ app: 'hilight', backup: 1, created: '', words, settings: {} })], 'backup.json');
+
+  beforeEach(async () => {
+    toasts.value = [];
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }]);
+  });
+
+  it('puts every level back as it was, and forgets the words it added', async () => {
+    await restoreBackupFile(file([{ language: 'es', word: 'casa', level: 3 }, { language: 'es', word: 'gato', level: 2 }]));
+    expect(await saved('es')).toEqual({ casa: 3, perro: 2, gato: 2 });
+    const toast = toasts.value.at(-1);
+    expect(toast).toMatchObject({ kind: 'undo', message: 'Restored 2 words in 1 language.' });
+    await toast?.undo?.();
+    expect(await saved('es')).toEqual({ casa: 1, perro: 2 });
+  });
+
+  it('changes no word when the restore stops halfway', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(phraseStore, 'importRows').mockRejectedValueOnce(new Error('the disk is full'));
+    await restoreBackupFile(file([{ language: 'es', word: 'casa', level: 3 }, { language: 'es', word: 'gato', level: 2 }]));
+    expect(await saved('es')).toEqual({ casa: 1, perro: 2 });
+    expect(toasts.value.at(-1)).toMatchObject({ kind: 'error', message: 'Could not restore that file. Nothing in your vocabulary was changed.' });
+    vi.restoreAllMocks();
+  });
+
+  it('offers no undo when no word changed', async () => {
+    await restoreBackupFile(file([{ language: 'es', word: 'casa', level: 1 }]));
+    expect(toasts.value.at(-1)?.kind).toBe('notice');
   });
 });

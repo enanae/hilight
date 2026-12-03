@@ -89,7 +89,8 @@ export async function backupAndImport(ctx) {
   if (await page.evaluate(() => window.__e2e.button('Back to the book') !== null)) await page.clickButton('Back to the book');
   await openSettingsAt(page, 'data');
   await page.setInputFiles('.backup-open-input', [join(downloads, file)]);
-  const notice = await page.waitFor(() => document.querySelector('.notice-toast, .error-toast')?.textContent ?? null, { message: 'a notice after importing' });
+  // A restore that changed words says so with Undo beside it.
+  const notice = await page.waitFor(() => document.querySelector('.undo-toast, .notice-toast, .error-toast')?.textContent ?? null, { message: 'a notice after importing' });
   assert.doesNotMatch(notice, /could not|not a backup/i, `the import succeeded: "${notice}"`);
   await page.waitFor(() => window.__e2e.levelsOf('casa').every((l) => l === '1'), { message: `"casa" learning again after the import (notice: ${notice})` });
 }
