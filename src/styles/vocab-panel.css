@@ -818,26 +818,10 @@
   overscroll-behavior: contain;
   background: var(--bg);
 }
+/* ‹ Vocabulary (or the word before): a white button that only goes back (rule A6, kind 2). */
 .vb-back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: var(--target-min);
-  padding: 0;
-  margin-inline-start: calc(-1 * var(--space-2));
-  border: 0;
-  background: none;
-  color: var(--link);
-  font: inherit;
-  font-size: var(--text-lg);
-  cursor: pointer;
-}
-/* Focused by the keys when an entry opens (W2): a rounded ring with room around the words, not a box at the column's edge. */
-.vb-back:focus-visible {
-  outline-offset: 0;
-  border-radius: var(--radius-sm);
-  padding-inline: var(--space-2);
-  margin-inline-start: calc(-2 * var(--space-2));
+  max-width: 100%;
+  margin-inline-start: 0;
 }
 .vb-entry {
   padding: var(--space-6) var(--space-6) var(--space-8);
@@ -1185,18 +1169,15 @@
   display: none;
 }
 
-/* A second Close at the bottom, for a thumb on a touch screen (fix story S14); the header's is out of its reach. */
+/* Without a book (the start page has no footline), the panel's one Close sits at the bottom, in reach (rule A6). */
 .vocab-actions {
-  display: none;
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-3) var(--space-5) var(--space-4);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
 }
 @media (pointer: coarse) {
-  .vocab-actions {
-    display: flex;
-    justify-content: flex-end;
-    padding: var(--space-3) var(--space-5) var(--space-4);
-    border-top: 1px solid var(--border);
-    flex-shrink: 0;
-  }
   .vocab-close-bottom {
     min-height: var(--target-min);
   }
