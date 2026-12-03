@@ -136,6 +136,8 @@ export async function phoneFormArrivingLaterTakesTheWordsLevel(ctx) {
 export async function desktopAFormWithTwoDictionaryFormsFollowsTheReadersChoice(ctx) {
   const page = await openChapter(ctx, null, DESKTOP);
   await lookUp(page, 'era', { close: false });
+  // The choice is on the panel's Forms tab.
+  await page.clickButton('Forms', { within: '.hl-popup' });
   // The noun comes first: the status follows "era" until the reader chooses "ser".
   const offered = await page.evaluate(() =>
     [...window.__e2e.popup().querySelectorAll('.hl-popup-owner button')].map((b) => `${b.textContent}:${b.getAttribute('aria-pressed')}`),
@@ -145,7 +147,7 @@ export async function desktopAFormWithTwoDictionaryFormsFollowsTheReadersChoice(
   await page.clickButton('ser', { within: '.hl-popup-owner' });
   // Kept as a correction: the word is saved (and looked up) as ser from now on.
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser'), { message: 'era saved as ser' });
-  await page.evaluate(() => document.querySelector('.hl-popup-close')?.click());
+  await page.clickButton('Close', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
   const rect = await page.wordRect('era', 0, { scroll: true });
   await page.click(rect.x, rect.y);
@@ -179,6 +181,7 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   await page.evaluate(() => (window.__e2e.scroller().style.overflowAnchor = 'none'));
   await lookUp(page, 'era', { close: false });
   const eraTop = () => page.evaluate(() => Math.round(window.__e2e.rect(window.__e2e.words('era')[0]).y));
+  await page.clickButton('Forms', { within: '.hl-popup' });
   const top = await eraTop();
   const stays = async (why) => {
     await sleep(400);

@@ -538,7 +538,10 @@ export function DefinitionPopup() {
     const area = visibleArea();
     const room = roomBetweenBars(area);
     // The sheet's height as last drawn, when it is taller than its usual share (it grows for its controls).
-    const sheetTop = room.bottom - Math.max(placeSheet(room, area).maxHeight, Math.min(shownHeight.current, growShare() * (area.bottom - area.top)));
+    // A word's sheet may still grow to show Here whole once the entry arrives (up to its grow share): the word is shown
+    // above that height now, so that the text does not move again when it grows.
+    const grown = popup ? growShare() * (area.bottom - area.top) : 0;
+    const sheetTop = room.bottom - Math.max(placeSheet(room, area).maxHeight, Math.min(Math.max(shownHeight.current, grown), growShare() * (area.bottom - area.top)));
     if (word.top >= room.top && word.bottom + GAP <= sheetTop) return;
     // The least that shows the word (design rule 1): its lower edge to just above the sheet, or its upper edge
     // to just below the top of the room; as far as the scroller goes.
