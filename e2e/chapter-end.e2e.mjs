@@ -1,0 +1,207 @@
+/**
+ * Stories Q13 and Q14 (round 6, 2A and 2D): the end of a chapter and the end of the book, in the page under the
+ * last line.
+ *
+ * - A chapter ends with an ornament and "End of <chapter>", then "N words in this chapter are still unmarked."
+ *   with Mark them Known, the warm-up for the next chapter when it has words to practise, and a full-width
+ *   "Go on to <next chapter>". Mark them Known asks in the same card, its answers where the button was.
+ * - The book ends with "The end of <title>", how much of it the reader knew at its first opening and now, the
+ *   words marked while reading it, its Learning words to practise, and what next: More books opens the start page.
+ *   The footline says Finished.
+ */
+import assert from 'node:assert/strict';
+
+export const knownDefects = {};
+
+const PHONE = {};
+const DESKTOP = { width: 1280, height: 800, mobile: false };
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function openSpanish(ctx, size) {
+  const page = await ctx.newPage(size);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  return page;
+}
+
+async function scrollToEnd(page) {
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight;
+  });
+  await sleep(300);
+}
+
+/** Where a button in the book is on screen, by selector, or null. */
+const rectOf = (page, selector) =>
+  page.evaluate((sel) => {
+    const el = window.__e2e.root().querySelector(sel);
+    return el ? window.__e2e.rect(el) : null;
+  }, selector);
+
+/** The chapter's end as a reader sees it: its parts in order, top to bottom. */
+const endParts = (page) =>
+  page.evaluate(() => {
+    const root = window.__e2e.root();
+    const end = root.querySelector('.hl-chapter-end');
+    if (!end) return null;
+    const go = root.querySelector('.hl-banner-row-end:not([hidden]) .hl-end-banner:not([hidden])');
+    return {
+      ornament: end.querySelector('.hl-end-ornament')?.textContent.trim() ?? null,
+      title: end.querySelector('.hl-end-title')?.textContent ?? null,
+      cards: [...end.querySelectorAll('.hl-end-card')].map((c) => c.querySelector('p').textContent),
+      buttons: [...end.querySelectorAll('button')].map((b) => b.textContent),
+      go: go?.textContent ?? null,
+      goWidth: go ? Math.round(go.getBoundingClientRect().width) : null,
+      cardWidth: Math.round(end.querySelector('.hl-end-card')?.getBoundingClientRect().width ?? 0),
+      goBelow: go ? go.getBoundingClientRect().top >= end.getBoundingClientRect().bottom : null,
+    };
+  });
+
+async function chapterEndInOrder(ctx, size) {
+  const page = await openSpanish(ctx, size);
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-mark-rest') !== null, { message: 'the chapter end' });
+  const parts = await endParts(page);
+  assert.equal(parts.ornament, '❦');
+  assert.equal(parts.title, 'End of La casa del río');
+  assert.equal(parts.cards.length, 1, `only Mark the rest: nothing in El puente to warm up for (${parts.cards})`);
+  assert.match(parts.cards[0], /^\d+ words in this chapter are still unmarked\.$/);
+  assert.deepEqual(parts.buttons, ['Mark them Known']);
+  assert.equal(parts.go, 'Go on to El puente');
+  assert.ok(parts.goBelow, 'Go on comes after the chapter end');
+  assert.ok(Math.abs(parts.goWidth - parts.cardWidth) <= 1, `Go on is as wide as the cards (${parts.goWidth}, ${parts.cardWidth})`);
+  await page.close();
+}
+
+export async function phoneChapterEndsWithItsTitleMarkTheRestAndGoOn(ctx) {
+  await chapterEndInOrder(ctx, PHONE);
+}
+
+export async function desktopChapterEndsWithItsTitleMarkTheRestAndGoOn(ctx) {
+  await chapterEndInOrder(ctx, DESKTOP);
+}
+
+/** Mark them Known asks in the same card; Keep them is where the finger was, and Mark them Known comes back there. */
+export async function phoneMarkTheRestAsksInPlace(ctx) {
+  const page = await openSpanish(ctx, PHONE);
+  await scrollToEnd(page);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known' });
+  await scrollToEnd(page);
+  const button = await rectOf(page, '.hl-mark-rest-btn');
+  const count = Number((await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest p').textContent)).match(/^\d+/)[0]);
+  await page.click(button.x + button.width / 4, button.y);
+  const question = await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-question')?.textContent, { message: 'the question' });
+  assert.equal(question, `Mark ${count} words as Known?`);
+  const keep = await rectOf(page, '.hl-mark-rest-keep');
+  const yes = await rectOf(page, '.hl-mark-rest-yes');
+  assert.ok(Math.abs(keep.top - button.top) <= 1 && Math.abs(yes.top - button.top) <= 1, `the answers are where the button was (${keep.top}, ${yes.top}, ${button.top})`);
+  // Keep them: the card as it was, the button under the finger again.
+  await page.click(keep.x, keep.y);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known again' });
+  const again = await rectOf(page, '.hl-mark-rest-btn');
+  assert.ok(Math.abs(again.top - button.top) <= 1, `Mark them Known is back where it was (${again.top}, ${button.top})`);
+  assert.ok(again.left <= keep.x && keep.x <= again.right, 'Keep them was over Mark them Known');
+  // Mark Known: the words are known, the card goes, and the undo comes.
+  const before = await page.evaluate(() => window.__e2e.counts());
+  await page.click(again.x, again.y);
+  const mark = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes')) : null), { message: 'Mark Known' });
+  await page.click(mark.x, mark.y);
+  await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'every unknown word known' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest') === null, { message: 'the card gone, nothing left to mark' });
+  await page.clickButton('Undo');
+  await page.waitFor((n) => window.__e2e.counts().unknown === n, { message: 'the words back at unknown' }, before.unknown);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn') !== null, { message: 'the card back' });
+  await page.close();
+}
+
+/** The warm-up card: the next chapter's share known, its bar, how many words, the sizes and Warm up. */
+export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
+  const page = await openSpanish(ctx, PHONE);
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-banner').click());
+  await page.waitFor(() => window.__e2e.words('sombrero').length > 0 && !window.__e2e.busy(), { message: 'chapter two' });
+  for (const word of ['abrigo', 'sombrero', 'puente', 'bronce']) {
+    const r = await page.wordRect(word, 0, { scroll: true });
+    await page.click(r.x, r.y);
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `${word} learning` }, word);
+  }
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-start-banner').click());
+  await page.waitFor(() => window.__e2e.words('casa').length > 0 && !window.__e2e.busy(), { message: 'chapter one' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-warmup'), { message: 'the warm-up card', timeout: 10_000 });
+  await scrollToEnd(page);
+  const card = await page.evaluate(() => {
+    const c = window.__e2e.root().querySelector('.hl-warmup');
+    return {
+      text: c.querySelector('p').textContent,
+      legend: c.querySelector('.hl-end-legend').textContent,
+      sizes: [...c.querySelectorAll('.hl-warmup-sizes button')].map((b) => `${b.textContent}:${b.getAttribute('aria-pressed')}`),
+      go: c.querySelector('.hl-warmup-go').textContent,
+      bar: c.querySelectorAll('.hl-end-bar i').length,
+      order: [...window.__e2e.root().querySelectorAll('.hl-end-card')].map((x) => x.className),
+    };
+  });
+  assert.match(card.text, /^El puente: you know \d+% of its words\.$/);
+  assert.equal(card.legend, '4 words to warm up');
+  assert.deepEqual(card.sizes, ['6:true', '12:false', '20:false']);
+  assert.equal(card.go, 'Warm up with 6 words');
+  assert.equal(card.bar, 3);
+  assert.ok(card.order[0].includes('hl-mark-rest') && card.order[1].includes('hl-warmup'), `mark the rest first, then the warm-up (${card.order})`);
+  await page.close();
+}
+
+/** The last chapter's end: the end of the book, Finished in the footline, and More books opens the start page. */
+export async function phoneBookEndSaysWhatTheBookDid(ctx) {
+  const page = await openSpanish(ctx, PHONE);
+  // A new book: its start is kept once its words are read.
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end'), { message: 'the chapter end' });
+  await sleep(2500);
+  for (const word of ['casa', 'puerta']) {
+    const r = await page.wordRect(word, 0, { scroll: true });
+    await page.click(r.x, r.y);
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `${word} learning` }, word);
+  }
+  // The rest of chapter one known: the share known grows.
+  await scrollToEnd(page);
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark Known' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').click());
+  await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'chapter one known' });
+  for (let i = 0; i < 4; i++) {
+    const more = await page.evaluate(() => {
+      const b = window.__e2e.root().querySelector('.hl-banner-row-end:not([hidden]) .hl-end-banner:not([hidden])');
+      b?.click();
+      return Boolean(b);
+    });
+    if (!more) break;
+    await sleep(300);
+    await page.waitFor(() => !window.__e2e.busy(), { message: 'the next chapter' });
+    await sleep(500);
+  }
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-dumbbell'), { message: 'the end of the book', timeout: 10_000 });
+  await scrollToEnd(page);
+  const end = await page.evaluate(() => {
+    const root = window.__e2e.root();
+    const e = root.querySelector('.hl-book-end');
+    return {
+      title: e.querySelector('.hl-end-title').textContent,
+      known: e.querySelector('.hl-book-known').textContent,
+      practise: e.querySelector('.hl-book-practise')?.textContent ?? null,
+      next: [...e.querySelectorAll('.hl-end-cover')].map((b) => b.textContent),
+      goOn: root.querySelector('.hl-banner-row-end:not([hidden])') !== null,
+      footline: document.querySelector('#footline .footline-place')?.textContent ?? null,
+    };
+  });
+  assert.equal(end.title, 'The end of El reloj de la montaña');
+  assert.match(end.known, /^Words you knew in this book.*\d+% now/);
+  assert.match(end.known, /\d+% at the start/);
+  assert.match(end.known, /\d+ words marked while you read it\./);
+  assert.match(end.practise, /^2 words from this book are Learning\.Practise them$/);
+  assert.deepEqual(end.next, ['More booksStart page']);
+  assert.equal(end.goOn, false, 'no Go on at the end of the book');
+  assert.equal(end.footline, 'Finished');
+  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-end-cover')].at(-1).click());
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
+  await page.close();
+}

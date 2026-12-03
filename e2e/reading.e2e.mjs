@@ -551,6 +551,8 @@ async function endOfChapterKeptAfterAReload(ctx, anchoring) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   await page.waitFor(() => document.querySelector('.epub-scroller > div')?.shadowRoot?.querySelector('.hl-end-banner:not([hidden])'), { message: 'the Next chapter button' });
+  // The chapter's end (its title and Mark the rest) is drawn once the chapter's words are counted.
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-mark-rest'), { message: 'the chapter end' });
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
     s.scrollTop = s.scrollHeight;
@@ -573,16 +575,13 @@ async function endOfChapterKeptAfterAReload(ctx, anchoring) {
   assert.ok(reflowed.rowShown, 'the bottom row is still on screen after a late reflow');
   await page.evaluate(() => window.__e2e.scroller().style.removeProperty('--hl-line-factor'));
   await new Promise((resolve) => setTimeout(resolve, 3200));
-  // Back into this chapter from the end of the next one, with Previous under the text, lands at its end too,
-  // with the row on screen. (Previous above the text lands at the top, under the finger: press-in-place.e2e.mjs.)
+  // Back into this chapter by paging back from the top of the next one lands at its end too, with the row on
+  // screen. (Previous above the text lands at the top, under the finger: press-in-place.e2e.mjs.)
   await page.evaluate(() => window.__e2e.scroller().scrollTop = 0);
   await tapBanner(page, '.hl-start-next');
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words('sombrero').length > 0, { message: 'the next chapter' });
-  await page.evaluate(() => {
-    const s = window.__e2e.scroller();
-    s.scrollTop = s.scrollHeight;
-  });
-  await tapBanner(page, '.hl-end-previous');
+  await page.evaluate(() => (window.__e2e.scroller().scrollTop = 0));
+  await page.key('ArrowLeft');
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words('sombrero').length === 0, { message: 'back in the first chapter' });
   await new Promise((resolve) => setTimeout(resolve, 600));
   const back = await endState(page);

@@ -16,7 +16,6 @@ import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } f
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { createSectionView, type SectionView } from './section-view';
-import { createMarkRest, type MarkRest } from './mark-rest';
 import { afterFrame, frameStep, runSliced, type SliceOptions, type SlicedJob } from './slices';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopsAt, wordOnAdjacentLine } from './word-stops';
@@ -63,14 +62,10 @@ export interface ReaderOptions {
   /** The saved phrases, drawn as chunks where they occur (src/phrases/chunks.ts); none when absent. */
   chunks?: ChunkSource;
   /**
-   * The button at the end of a chapter, "Mark unknown words in this chapter as known", once its
-   * question is answered (mark-rest.ts): marks them and offers undo. No button when absent.
-   */
-  onMarkRest?(): Promise<void>;
-  /**
-   * Something shown at the end of a chapter, above "Mark unknown words" (the
-   * warm-up for the next chapter, src/app/chapter-offer.tsx): made once with its
-   * row, then told the section shown (null while one loads or none is shown).
+   * What is shown at the end of a chapter, above "Go on to …" (its title, mark
+   * the rest, the warm-up for the next chapter, or the end of the book:
+   * src/app/chapter-end.tsx): made once with its row, then told the section
+   * shown (null while one loads or none is shown).
    */
   chapterEnd?(doc: Document): ChapterEnd;
   /**
@@ -169,10 +164,14 @@ export interface Reader {
    * Set every unknown word (level 0) of the part on screen to known; words at the reader's own levels and names stay.
    * Waits for the marking to end, and reads the words a slice at a time. Returns the previous levels (for undo) and
    * how many words at the reader's levels were left alone; nothing when another section was shown meanwhile.
+   * With atEnd, the section's last part (the one its end follows) wherever the page is.
    */
-  markSectionKnown(): Promise<{ previous: WordLevel[]; kept: number }>;
-  /** How many different words markSectionKnown would change now; 0 when another section was shown meanwhile. */
-  countSectionUnknown(): Promise<number>;
+  markSectionKnown(atEnd?: boolean): Promise<{ previous: WordLevel[]; kept: number }>;
+  /**
+   * How many different words markSectionKnown would change now; 0 when another section was shown meanwhile.
+   * With atEnd, in the section's last part (the one its end follows) wherever the page is.
+   */
+  countSectionUnknown(atEnd?: boolean): Promise<number>;
   /** Resolves when the shown section's words are all marked and painted (at once when they are). */
   whenMarked(): Promise<void>;
   /** Move a word span's level on to the next in the configured order: unknown, the reader's levels, known, unknown. */
@@ -254,7 +253,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalText: verticalSetting, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, onMarkRest, chapterEnd }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalText: verticalSetting, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -278,8 +277,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     start: HTMLElement;
     end: HTMLElement;
     startNext: HTMLElement;
-    endPrevious: HTMLElement;
-    markRest: MarkRest | null;
     endOffer: ChapterEnd | null;
   } | null = null;
   /** Bumped by every navigation, so a section that finishes loading late is dropped. */
@@ -345,6 +342,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     };
     const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(keep);
     resized?.observe(view.content);
+    // The chapter's end is drawn once its words are counted: a place at the end stays at the end below it.
+    if (mounted.endOffer) resized?.observe(mounted.endOffer.row);
     void document.fonts?.ready.then(() => {
       if (releasePlace === release) keep();
     });
@@ -498,14 +497,14 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * The different words of the part on screen still at unknown, and those at the reader's own levels,
    * once the marking has ended; read a slice at a time. Null when another section was shown meanwhile.
    */
-  async function partWordsByLevel(): Promise<{ unknown: Set<string>; kept: Set<string> } | null> {
+  async function partWordsByLevel(atEnd = false): Promise<{ unknown: Set<string>; kept: Set<string> } | null> {
     if (!mounted) return null;
     const token = navigation;
     const stale = () => !mounted || token !== navigation;
     await whenMarked();
     if (stale()) return null;
     updatePart();
-    const spans = partSpans(partIndex);
+    const spans = partSpans(atEnd ? Math.max(0, words.parts.length - 1) : partIndex);
     const unknown = new Set<string>();
     const kept = new Set<string>();
     const collect = (i: number) => {
@@ -882,42 +881,53 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     return typeof arrival === 'object' && 'keep' in arrival && !!mounted && axis().offset(mounted.scroller) > 0;
   }
 
-  /** Show the previous / next buttons when a section with words lies in their direction. */
+  /**
+   * Show Previous / Next above the text when a section with words lies in their direction, and
+   * "Go on to …" below it when one lies ahead (at the book's end the row goes: the end of the
+   * book is said in its place).
+   */
   async function showBanners(): Promise<void> {
     if (!mounted) return;
-    const { start, end, startNext, endPrevious } = mounted;
+    const { start, end, startNext } = mounted;
     hideBanners();
-    // At once, unlike Previous and Next: it does not wait for the sections around, and the place is set after it.
-    mounted.markRest?.reset('shown');
+    // At once, unlike the buttons: it does not wait for the sections around, and the place is set after it.
     const index = sectionIndex.value;
     mounted.endOffer?.show(index);
     const b = book.value;
     const noun = sectionNoun(b);
     // In vertical text and in right-to-left text the start banner is at the right end and the end banner at the left.
     const backward = vertical.value || rtl.value;
-    start.textContent = endPrevious.textContent = backward ? `Previous ${noun} →` : `← Previous ${noun}`;
-    end.textContent = startNext.textContent = backward ? `← Next ${noun}` : `Next ${noun} →`;
+    start.textContent = backward ? `Previous ${noun} →` : `← Previous ${noun}`;
+    startNext.textContent = backward ? `← Next ${noun}` : `Next ${noun} →`;
+    end.textContent = goOnLabel(b, null, noun);
     const [previous, next] = await Promise.all([sectionWithWords(index - 1, -1), sectionWithWords(index + 1, 1)]);
     if (mounted?.start !== start || book.value !== b || sectionIndex.value !== index) return;
-    start.hidden = endPrevious.hidden = previous === null;
+    end.textContent = goOnLabel(b, next, noun);
+    start.hidden = previous === null;
     end.hidden = startNext.hidden = next === null;
-    for (const row of [start.parentElement, end.parentElement]) if (row) row.hidden = previous === null && next === null;
+    if (start.parentElement) start.parentElement.hidden = previous === null && next === null;
+    if (end.parentElement) end.parentElement.hidden = next === null;
+  }
+
+  /** The button under a chapter's text: "Go on to" the next chapter's title, or to "the next chapter" when it has none. */
+  function goOnLabel(b: Book | null, next: number | null, noun: string): string {
+    const title = b && next !== null ? entriesIn(b.toc, next)[0]?.label : undefined;
+    return `Go on to ${title ?? `the next ${noun}`}`;
   }
 
   /**
-   * Hide the four buttons. While a section loads their rows keep their room (a hidden button is
+   * Hide the three buttons. While a section loads their rows keep their room (a hidden button is
    * only invisible, see book-theme.css), so the text does not shift under a restored position
    * when the buttons appear; with no book open the rows go too.
    */
   function hideBanners(rows = false): void {
     if (!mounted) return;
-    const { start, end, startNext, endPrevious, markRest } = mounted;
-    for (const button of [start, end, startNext, endPrevious]) {
+    const { start, end, startNext } = mounted;
+    for (const button of [start, end, startNext]) {
       button.hidden = true;
       button.removeAttribute('aria-busy');
       if (button.parentElement) button.parentElement.hidden = rows;
     }
-    markRest?.reset(rows ? 'gone' : 'waiting');
     mounted.endOffer?.show(null);
   }
 
@@ -1071,12 +1081,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const view = createSectionView(host);
       const doc = host.ownerDocument;
       // A pressed button stays under the finger, so that it can be pressed again (see keepOnScreen); except
-      // "Next chapter" under the text, which opens the next chapter at its start, to be read from there.
+      // "Go on to …" under the text, which opens the next chapter at its start, to be read from there.
       const start = banner(doc, 'hl-start-banner', (pressed) => void step(-1, pressed));
       const end = banner(doc, 'hl-end-banner', () => void reader.nextSection());
-      // Both buttons above the text and both below it, each pair in a row.
+      // Previous and Next above the text, in a row; "Go on to …" alone below it, the chapter's end above it.
       const startNext = banner(doc, 'hl-start-next', (pressed) => void step(1, pressed));
-      const endPrevious = banner(doc, 'hl-end-previous', (pressed) => void step(-1, pressed));
       const row = (className: string, ...buttons: HTMLElement[]): HTMLElement => {
         const div = doc.createElement('div');
         div.className = `hl-banner-row ${className}`;
@@ -1087,15 +1096,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // The rows' places are kept (book-theme.css): the bottom one at the screen's bottom edge under a short section.
       host.dataset.chapterRows = '';
       view.content.before(row('hl-banner-row-start', start, startNext));
-      const endRow = row('hl-banner-row-end', endPrevious, end);
+      const endRow = row('hl-banner-row-end', end);
       view.content.after(endRow);
-      const markRest = onMarkRest
-        ? createMarkRest(doc, { noun: () => sectionNoun(book.value), count: () => reader.countSectionUnknown(), mark: onMarkRest })
-        : null;
-      if (markRest) endRow.before(markRest.row);
       const endOffer = chapterEnd?.(doc) ?? null;
-      if (endOffer) (markRest?.row ?? endRow).before(endOffer.row);
-      mounted = { scroller, host, view, start, end, startNext, endPrevious, markRest, endOffer };
+      if (endOffer) endRow.before(endOffer.row);
+      mounted = { scroller, host, view, start, end, startNext, endOffer };
 
       const stopGestures = listenForWordGestures(view.content, {
         onTap: (span, finger) => {
@@ -1321,17 +1326,17 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       return place;
     },
 
-    async markSectionKnown() {
+    async markSectionKnown(atEnd = false) {
       const lang = language;
-      const found = await partWordsByLevel();
+      const found = await partWordsByLevel(atEnd);
       if (!found) return { previous: [], kept: 0 };
       const { unknown, kept } = found;
       const previous = unknown.size === 0 ? [] : await vocabulary.set(lang, [...unknown].map((word) => ({ word, level: KNOWN })));
       return { previous, kept: kept.size };
     },
 
-    async countSectionUnknown() {
-      return (await partWordsByLevel())?.unknown.size ?? 0;
+    async countSectionUnknown(atEnd = false) {
+      return (await partWordsByLevel(atEnd))?.unknown.size ?? 0;
     },
 
     whenMarked,
