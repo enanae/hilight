@@ -267,7 +267,7 @@ describe('VocabPanel with saved words', () => {
     expect((screen.getByText('Forget this book’s words') as HTMLButtonElement).disabled).toBe(true);
     forgetAll();
     await waitFor(() => expect(vocabulary.saved('es')).toEqual([]));
-    await waitFor(() => expect(screen.getByText(/No vocabulary saved yet/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/No words yet/)).toBeTruthy());
     const toast = toasts.value.find((t) => t.kind === 'undo');
     expect(toast?.message).toBe('Set 2 words back to unknown');
     await toast?.undo?.();
