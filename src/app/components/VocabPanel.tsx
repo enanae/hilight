@@ -1,4 +1,5 @@
 /** The slide-in vocabulary panel: a notebook of the reader's words, those of the open book or all saved, by dictionary form. */
+import { ROW_DWELL_MS } from './vocab/meaning';
 import { LiveRegion } from './LiveRegion';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -244,10 +245,23 @@ export function VocabPanel(): JSX.Element {
       void pump();
       return () => controller.abort();
     }
+    // A row is asked for once it has stayed on screen a moment (ROW_DWELL_MS), so that rows flicked past are not.
+    const dwelling = new Map<Element, ReturnType<typeof setTimeout>>();
     const seen = new IntersectionObserver(
       (entries) => {
-        for (const item of entries) if (item.isIntersecting) want(item.target);
-        void pump();
+        for (const item of entries) {
+          clearTimeout(dwelling.get(item.target));
+          dwelling.delete(item.target);
+          if (!item.isIntersecting) continue;
+          dwelling.set(
+            item.target,
+            setTimeout(() => {
+              dwelling.delete(item.target);
+              want(item.target);
+              void pump();
+            }, ROW_DWELL_MS),
+          );
+        }
       },
       { root },
     );
@@ -265,6 +279,7 @@ export function VocabPanel(): JSX.Element {
     added.observe(root, { childList: true, subtree: true });
     return () => {
       controller.abort();
+      for (const timer of dwelling.values()) clearTimeout(timer);
       seen.disconnect();
       added.disconnect();
     };

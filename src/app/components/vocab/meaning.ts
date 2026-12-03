@@ -45,6 +45,8 @@ export function partOfSpeech(entry: DictionaryEntry): string {
 
 /** Background lookups for rows on screen at once: few, so that the dictionary is asked politely and taps go first. */
 const ROW_LOOKUPS_AT_ONCE = 2;
+/** How long a row stays on screen before its meaning is looked up: rows flicked past are not looked up. */
+export const ROW_DWELL_MS = 400;
 /** At most this many rows looked up in one visit of the page: a long scroll does not ask the dictionary for thousands. */
 const ROW_LOOKUP_BUDGET = 300;
 
@@ -77,13 +79,21 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
     let stale = false;
     let seen: IntersectionObserver | null = null;
     const controller = new AbortController();
+    /** Whether the row is on screen now: a row scrolled past before its turn in the queue is not looked up. */
+    let visible = false;
+    let queued = false;
+    let dwell: ReturnType<typeof setTimeout> | undefined;
     const lookUp = () => {
-      if (stale || rowLookupsSpent >= ROW_LOOKUP_BUDGET || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
-      rowLookupsSpent++;
+      if (queued || stale || rowLookupsSpent >= ROW_LOOKUP_BUDGET || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
+      queued = true;
       rowLookupQueue.push(async () => {
-        if (stale) return;
+        queued = false;
+        if (stale || !visible || rowLookupsSpent >= ROW_LOOKUP_BUDGET) return;
+        rowLookupsSpent++;
         const found = await lookupWord(language, word, { background: true, signal: controller.signal }).catch(() => null);
-        if (!stale && found?.ok) setGloss(shortGloss(found.entry));
+        if (stale || !found) return;
+        seen?.disconnect();
+        if (found.ok) setGloss(shortGloss(found.entry));
       });
       pumpRowLookups();
     };
@@ -99,14 +109,15 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
       const element = row.current;
       if (!element || typeof IntersectionObserver === 'undefined') return;
       seen = new IntersectionObserver((items) => {
-        if (!items.some((item) => item.isIntersecting)) return;
-        seen?.disconnect();
-        lookUp();
+        visible = items.at(-1)?.isIntersecting ?? false;
+        clearTimeout(dwell);
+        if (visible) dwell = setTimeout(() => visible && lookUp(), ROW_DWELL_MS);
       });
       seen.observe(element);
     });
     return () => {
       stale = true;
+      clearTimeout(dwell);
       seen?.disconnect();
       controller.abort();
     };
