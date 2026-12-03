@@ -1,7 +1,7 @@
 /**
- * The word-by-word mode (src/app/word-mode.ts, popup-keys.ts): one word in
- * focus with its definition open, started from a long press or the Review
- * button, ended only by Escape, the close button or a tap outside a word.
+ * Stepping through words (src/app/word-mode.ts, popup-keys.ts): one word in
+ * focus with its definition open, started from a long press, a tap or Tab,
+ * ended only by Escape, the close button or a tap outside a word.
  * Desktop size unless a test says phone.
  */
 import assert from 'node:assert/strict';
@@ -83,7 +83,7 @@ export async function nameKeepsTheModeOnAndMovesOn(ctx) {
 /** A digit marks and stays; Shift with a digit marks and moves; Space gives the last level again and moves. Started from the Review button. */
 export async function digitsMarkAndStayShiftAndSpaceMove(ctx) {
   const page = await openBook(ctx, ctx.books.spanish);
-  await page.clickButton('Word by word', { within: '.reader-toolbar' });
+  await page.startStepping();
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'Review opened a definition' });
   const first = await focus(page);
   const firstVisible = await page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible()));
@@ -223,7 +223,7 @@ export async function shiftArrowAndSentenceKeyOpenThePhrase(ctx) {
 /** On a phone the sheet is the mode: Previous and Next in it, and the word in focus stays visible above it, 45 words in a row (past the sheet's top, so the page must scroll). */
 export async function phoneSheetMovesAndKeepsTheWordAboveIt(ctx) {
   const page = await openBook(ctx, ctx.books.spanish, {});
-  await page.clickButton('Word by word', { within: '.reader-toolbar' });
+  await page.startStepping();
   await page.waitFor(() => window.__e2e.popup()?.classList.contains('hl-popup-sheet'), { message: 'Review opened the sheet' });
   assert.ok(await page.buttonCenter('Previous', { within: '.hl-popup', partial: true }), 'a Previous button in the sheet');
   const hidden = [];
@@ -255,4 +255,45 @@ export async function phoneSheetMovesAndKeepsTheWordAboveIt(ctx) {
   await page.clickButton('Previous', { within: '.hl-popup-moves', partial: true });
   const back = await movedFrom(page, current.index, 'Previous');
   assert.ok(back.index < current.index, 'Previous goes back');
+}
+
+/**
+ * Story R9: stepping to a word below the screen keeps the definition open the whole time (it never closes and
+ * reopens), answers at once, and moves the page only as far as needed to show the word (design rule 1).
+ */
+export async function nextWordOffScreenKeepsTheDefinitionOpenAndScrollsTheLeast(ctx) {
+  const page = await openBook(ctx, ctx.books.spanish);
+  await page.startStepping();
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the first word open' });
+  // Watch every frame: the definition must never be gone.
+  await page.evaluate(() => {
+    window.__closedFrames = 0;
+    const watch = () => {
+      if (window.__e2e.popup() === null) window.__closedFrames++;
+      window.__watching = requestAnimationFrame(watch);
+    };
+    watch();
+  });
+  const scroller = () => document.querySelector('.epub-scroller');
+  let scrolled = null;
+  for (let i = 0; i < 400 && scrolled === null; i++) {
+    const before = await focus(page);
+    const top = await page.evaluate((s) => new Function(`return (${s})()`)().scrollTop, scroller.toString());
+    const pressedAt = Date.now();
+    await page.key('ArrowRight');
+    const after = await movedFrom(page, before.index, `step ${i + 1}`);
+    const waited = Date.now() - pressedAt;
+    assert.ok(waited < 400, `step ${i + 1} answered in ${waited} ms`);
+    const now = await page.evaluate((s) => new Function(`return (${s})()`)().scrollTop, scroller.toString());
+    if (Math.abs(now - top) >= 1) scrolled = { after, by: now - top };
+  }
+  assert.ok(scrolled, 'a step reached a word below the screen');
+  const view = await page.evaluate(() => window.__e2e.rect(document.querySelector('.epub-scroller')));
+  // The word ends up just inside the bottom of the page, not in its middle.
+  assert.ok(scrolled.after.rect.y > view.top + view.height * 0.6, `the word is near the bottom edge (${JSON.stringify(scrolled.after.rect)} in ${JSON.stringify(view)})`);
+  const closed = await page.evaluate(() => {
+    cancelAnimationFrame(window.__watching);
+    return window.__closedFrames;
+  });
+  assert.equal(closed, 0, 'the definition never closed between words');
 }

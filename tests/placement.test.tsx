@@ -128,7 +128,7 @@ describe('the bottom bar', () => {
   it('has no K in its key hints', () => {
     book.value = fakeBook;
     render(<BottomBar />);
-    expect(document.querySelector('.bottom-bar-hints')?.textContent).toBe('Tab word by word · R reference · ? help');
+    expect(document.querySelector('.bottom-bar-hints')?.textContent).toBe('Tab first word · R reference · ? help');
   });
 
   it('opens the vocabulary panel filtered to a count’s level, and unfiltered from the saved count', () => {

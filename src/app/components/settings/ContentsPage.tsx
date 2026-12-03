@@ -41,7 +41,7 @@ export function ContentsPage({ onGo }: { onGo(place: SettingsPlace): void }): JS
       ['Sound', `${soundsOn.value ? 'On' : 'Off'}${canVibrate() ? ` · vibration ${vibrationOn.value ? 'on' : 'off'}` : ''}`, { page: 'try', tab: 'sound' }],
     ],
     study: [
-      ['Word by word', `${stopAtKnown.value ? 'Stops at known' : 'Skips known'} · ${moveAfterMark.value ? 'goes on' : 'stays'}`, { page: 'study' }],
+      ['Stepping with the arrows', `${stopAtKnown.value ? 'Stops at known' : 'Skips known'} · ${moveAfterMark.value ? 'goes on' : 'stays'}`, { page: 'study' }],
       ['Practice', practicePhrases.value === 'off' ? 'Words only' : 'Words and phrases', { page: 'study' }],
     ],
     fix: [['Language', `${languageName(language.value)} · ${getDictionarySetting(language.value) ? 'your dictionary' : 'Wiktionary'}`, { page: 'fix' }], ...namesLine()],

@@ -713,7 +713,7 @@ const SCENES = [
         const s = window.__e2e.scroller();
         s.scrollTop = (s.scrollHeight - s.clientHeight) * 0.2;
       });
-      await page.clickButton('Word by word', { within: '.reader-toolbar' });
+      await page.startStepping();
       await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-moves'), { message: 'the word-by-word mode on' });
       // A few words on, so that the word in focus is inside the text rather than its first word.
       for (let i = 0; i < 4; i++) {
@@ -1337,7 +1337,7 @@ async function wordLevelsSection(page) {
 /** The word-by-word mode a few words in, captured. */
 async function reviewCapture(page, ctx, key) {
   await ctx.chapterTop();
-  await page.clickButton('Word by word', { within: '.reader-toolbar' });
+  await page.startStepping();
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-moves'), { message: 'the word-by-word mode on' });
   for (let i = 0; i < 3; i++) {
     await page.clickButton('Next', { within: '.hl-popup-moves', partial: true });

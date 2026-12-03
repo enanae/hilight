@@ -149,7 +149,7 @@ describe('chapter or section', () => {
   it('the toolbar has Text where Mark known was: Contents, Text, Review, Vocab, More', () => {
     render(<Toolbar onOpenBook={() => {}} />);
     const names = [...document.querySelectorAll('.reader-toolbar .toolbar-btn')].map((b) => b.getAttribute('aria-label'));
-    expect(names).toEqual(['Contents', 'Text', 'Word by word', 'Vocab', 'More']);
+    expect(names).toEqual(['Contents', 'Text', 'Vocab', 'More']);
   });
 });
 

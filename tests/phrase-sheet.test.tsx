@@ -338,7 +338,7 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
 
   it('has Previous and Next under the levels, as a word\'s popup has', async () => {
     open(1, 2, 'El gato duerme mucho.');
-    const moves = screen.getByRole('group', { name: 'Word by word' });
+    const moves = screen.getByRole('group', { name: 'Step through words' });
     expect(within(moves).getByRole('button', { name: /Previous/ })).toBeTruthy();
     expect(within(moves).getByRole('button', { name: /Next/ })).toBeTruthy();
   });

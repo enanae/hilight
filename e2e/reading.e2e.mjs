@@ -70,7 +70,7 @@ export async function uploadScreenThenBook(ctx) {
     upload: window.__e2e.visible(document.querySelector('#upload-area')),
     words: window.__e2e.words().length,
     text: window.__e2e.content().textContent.includes('Marta vivía en una casa pequeña'),
-    toolbar: ['Contents', 'Text', 'Word by word', 'Vocab'].every((name) => window.__e2e.button(name, '.reader-toolbar') !== null)
+    toolbar: ['Contents', 'Text', 'Vocab'].every((name) => window.__e2e.button(name, '.reader-toolbar') !== null)
       && window.__e2e.button('Mark known', '.reader-toolbar') === null,
     bar: window.__e2e.visible(document.querySelector('#bottom-bar')),
     counts: window.__e2e.counts(),

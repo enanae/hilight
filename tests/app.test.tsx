@@ -254,13 +254,13 @@ describe('App', () => {
     fireEvent.keyDown(document.body, { key: '?' });
     const dialog = await findDialog('Help');
     const headings = [...dialog.querySelectorAll('h3')].map((h) => h.textContent);
-    expect(headings.slice(0, 5)).toEqual(['On a touch screen', 'With a mouse', 'In a definition', 'Toolbar', 'Word by word']);
+    expect(headings.slice(0, 5)).toEqual(['On a touch screen', 'With a mouse', 'In a definition', 'Toolbar', 'Stepping with the arrows']);
     expect(headings.indexOf('Keyboard shortcuts')).toBe(headings.indexOf('Credits') - 1);
     // The shortcut sections are headings under "Keyboard shortcuts", one level down.
-    expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'Word by word', 'General']);
+    expect([...dialog.querySelectorAll('.help-keyboard h4')].map((h) => h.textContent)).toEqual(['Reading', 'In a definition', 'General']);
     // The toolbar's terms are its buttons' visible names.
     const terms = [...dialog.querySelectorAll('.help-touch dt')].map((t) => t.textContent);
-    for (const label of ['Contents', 'Text', 'Word by word', 'Vocab', 'More', 'Fix this word']) expect(terms).toContain(label);
+    for (const label of ['Contents', 'Text', 'Vocab', 'More', 'Fix this word']) expect(terms).toContain(label);
     // The keys are chips; the shortcuts section is hidden by a media query on touch screens (style.css).
     expect(dialog.querySelectorAll('.help-keyboard dt kbd').length).toBe(SHORTCUTS.length);
   });

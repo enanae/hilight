@@ -1,5 +1,5 @@
 /**
- * How you study (story S6). Word by word: its two switches, then one short
+ * How you study (story S6). Stepping with the arrows: its two switches, then one short
  * sentence from the reader's book with a numbered dot under every word the
  * mode stops at, the first stop outlined, and a bar of levels that marks the
  * outlined word as the mode does (on to the next stop, or staying, as the
@@ -31,7 +31,7 @@ const HEADING = /^H[1-6]$/;
 export function StudyPage(): JSX.Element {
   return (
     <div class="book-page-body">
-      <BookSection title="Word by word">
+      <BookSection title="Stepping with the arrows">
         <BookSwitch label="Stop at known words too" checked={stopAtKnown.value} onChange={(on) => (stopAtKnown.value = on)} />
         <BookSwitch label="Go to the next word after marking" checked={moveAfterMark.value} onChange={(on) => (moveAfterMark.value = on)} />
         <TracedSentence />
@@ -92,7 +92,7 @@ function sampleTokens(lang: string): Token[] {
     });
 }
 
-/** Whether Word by word stops at a word now. */
+/** Whether the arrows stop at a word now. */
 function stopsAt(token: Token, lang: string): boolean {
   return token.vocab && token.word !== '' && (stopAtKnown.value || vocabulary.level(lang, token.word) !== KNOWN);
 }
@@ -159,7 +159,7 @@ function TracedSentence(): JSX.Element {
         ))}
       </div>
       <p class="try-hint" role="status">
-        {word === null ? 'Word by word has no stop in this sentence.' : stayed ? `The outline stays on ${word}, as Go to the next word is off.` : <>Try it: mark <strong>{word}</strong>. This marks it in your book too.</>}
+        {word === null ? 'The arrows have no stop in this sentence.' : stayed ? `The outline stays on ${word}, as Go to the next word is off.` : <>Try it: mark <strong>{word}</strong>. This marks it in your book too.</>}
       </p>
     </div>
   );

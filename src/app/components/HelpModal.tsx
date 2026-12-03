@@ -16,13 +16,13 @@ import { startTipsAgain } from '../tips';
 /** What a finger does on the page, by the touch gestures chosen in Settings ("Tap for definition", "Tap to change level"). */
 const FINGER_GESTURES: Record<'hold-menu' | 'ring', (levelWords: string[]) => [string, string][]> = {
   'hold-menu': () => [
-    ['Tap a word', 'Open its definition, then go word by word from there'],
+    ['Tap a word', 'Open its definition, then step on through the page with the arrows'],
     ['Hold a word and slide up', 'Your levels appear above the word. Slide up to one and let go to mark it, or let go without sliding to see the definition.'],
     ['Hold a word and slide along the line', 'Select a phrase (up to 12 words, within one paragraph) to translate or save it'],
   ],
   ring: (levelWords) => [
     ['Tap a word', `Change its level: ${levelWords.join(' → ')}`],
-    ['Hold a word', 'See its definition, and go on word by word from there'],
+    ['Hold a word', 'See its definition, then step on through the page with the arrows'],
     ['Hold a word and slide', 'Your levels appear above the word. Slide to one and let go to mark it.'],
     ['Slide along the line from a word', 'Select a phrase (up to 12 words, within one paragraph) to translate or save it'],
   ],
@@ -91,8 +91,6 @@ export function HelpModal() {
           <dd>Jump to another {noun} in the book</dd>
           <dt>Text</dt>
           <dd>Change the text size, colour scheme and line spacing</dd>
-          <dt>Word by word</dt>
-          <dd>{`Go word by word from the first ${listOf(notKnown, 'or')} word on screen`}</dd>
           <dt>Vocab</dt>
           <dd>Your saved words and phrases. Back up to a file, or import a backup.</dd>
           <dt>More</dt>
@@ -107,9 +105,9 @@ export function HelpModal() {
         <p class="help-note">Once loaded, HiLight works offline. You only need an internet connection to look up a word for the first time.</p>
       </div>
       <div class="help-touch help-word-mode">
-        <h3>Word by word</h3>
+        <h3>Stepping with the arrows</h3>
         <p>
-          {`Go through the page one word at a time, with its definition open. Opening any definition starts it, and so do the Word by word button and Tab, which start at the first ${listOf(notKnown, 'or')} word on screen. Words marked ${known} are skipped unless “Include known words” is on. Close the definition, press Esc, or tap outside a word to stop.`}
+          {`Any open definition has the arrows: they step to the next or previous word, and the definition stays open. Tab starts at the first ${listOf(notKnown, 'or')} word on screen. Words marked ${known} are skipped unless “Include known words” is on. Close the definition, press Esc, or tap outside a word to stop.`}
         </p>
         <dl class="help-keys">
           <dt>In the definition</dt>

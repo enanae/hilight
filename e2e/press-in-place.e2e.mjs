@@ -135,7 +135,7 @@ const cardAndWord = (page) =>
  */
 export async function wordByWordCardKeepsItsButtonsUnderThePointer(ctx) {
   const page = await openBook(ctx, ctx.books.spanish, { width: 1000, height: 640, mobile: false });
-  await page.clickButton('Word by word', { within: '.reader-toolbar' });
+  await page.startStepping();
   await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().classList.contains('hl-popup-sheet'), { message: 'the card' });
   await settle(500);
   const press = async (name, within) => {
