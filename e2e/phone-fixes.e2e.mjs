@@ -169,7 +169,7 @@ async function select(page, words) {
 /** Choose a level in the open sheet's level row. */
 async function choose(page, name) {
   const rect = await page.evaluate((n) => {
-    const b = [...window.__e2e.popup().querySelectorAll('.status-choice button')].find((x) => window.__e2e.text(x).trim() === n);
+    const b = [...window.__e2e.popup().querySelectorAll('.status-choice button, .level-band button')].find((x) => window.__e2e.text(x).trim() === n);
     return b ? window.__e2e.rect(b) : null;
   }, name);
   assert.ok(rect, `the level ${name}`);
@@ -225,6 +225,8 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
   await withLongEntries(ctx, ['tiempo', 'casa'], async () => {
     const page = await openBook(ctx);
     await define(page, 'tiempo');
+    // Here does not scroll (story R6): the long list is on Meanings, which stays open from word to word.
+    await page.clickButton('Meanings', { within: '.hl-popup' });
     const scrollToEnd = () =>
       page.evaluate(() => {
         const body = window.__e2e.popup().querySelector('.hl-popup-body');
@@ -352,7 +354,8 @@ export async function threeLinesOfRoomOnASmallPhone(ctx) {
         await define(page, 'cabaña');
         assertRoom(await sheetRoom(page), `${label}, word`);
         const word = await sheetRoom(page);
-        assert.ok(word.sheet <= 0.7 * word.visible + 1, `${label}: the word's sheet is at most 70 % of the screen (${word.sheet})`);
+        // Two rows of levels (5 or 6, study 3B) take a row more than the 70 % the sheet otherwise keeps to on the smallest phone.
+        assert.ok(word.sheet <= 0.75 * word.visible + 1, `${label}: the word's sheet is at most 75 % of the screen (${word.sheet})`);
         await page.key('Escape');
         // A new phrase, then saved, then a partial match of it ("Like your phrase").
         await select(page, await wordsFrom(page, 'Sin', 3));

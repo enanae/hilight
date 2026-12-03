@@ -446,7 +446,7 @@ const tipOnPage = (page) =>
 
 /** Close the open definition or phrase with its × (a tap beside a word opens that word where a tap gives the meaning). */
 async function closePopup(page) {
-  const close = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.hl-popup-close')));
+  const close = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.panel-nav-close, .hl-popup-close')));
   await page.click(close.x, close.y);
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
 }
@@ -551,7 +551,8 @@ export async function arabicIsAlignedAndDirected(ctx) {
     return { dir: getComputedStyle(word).direction, gapRight: main.right - text.right, gapLeft: text.left - main.left };
   });
   assert.equal(head.dir, 'rtl', 'the headword runs right to left');
-  assert.ok(head.gapRight < head.gapLeft, `aligned right (${JSON.stringify(head)})`);
+  // The header holds the word at its own width, before ▶ (the locked panel): the whole word shows.
+  assert.ok(head.gapRight >= -0.5 && head.gapLeft >= -0.5, `the whole headword shows (${JSON.stringify(head)})`);
   await shot(page, 'phone-10-arabic-popup');
   // (A tap between two words looks for left-to-right neighbours: the close button instead.)
   await page.clickButton('Close', { within: '.hl-popup' });

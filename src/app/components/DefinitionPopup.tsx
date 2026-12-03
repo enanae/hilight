@@ -454,8 +454,9 @@ export function DefinitionPopup() {
       // A word's card shows Here whole: where neither above nor below the word has room for it, the card stands beside the word.
       const cardLeast = popup ? Math.max(least, wholeHeight(inner, fixed)) : least;
       const placed = placeCard(word, room, area, Math.max(needed, cardLeast), surface.vertical, cardLeast);
-      // Only where even three lines of the body do not fit does the whole card scroll: the controls stay in view.
-      setPlacement({ ...placed, sheet, cramped: placed.maxHeight < least });
+      // A word's card keeps its controls in view while they fit, however little of the body is left (a phone on its
+      // side); only where they do not fit does the whole card scroll.
+      setPlacement({ ...placed, sheet, cramped: placed.maxHeight < (popup ? fixed : least) });
     }
   };
 
