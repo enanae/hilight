@@ -18,6 +18,7 @@ import { levelSetBy } from '../../level-source';
 import { coverLearning, fontSample, language, levels, showError, vocabularyVersion } from '../../state';
 import { moveAfterMark, stopAtKnown } from '../../word-mode';
 import { LevelMark } from '../LevelMark';
+import { LevelBand } from '../word-panel/LevelBand';
 import { PanelWord } from '../vocab/PanelWord';
 import { InkPill } from '../InkPill';
 import { PracticeStart } from './PracticeStart';
@@ -159,12 +160,15 @@ function TracedSentence(): JSX.Element {
           );
         })}
       </p>
-      <div class="mark-bar" role="group" aria-label={word ? `Mark ${word}` : 'Mark the outlined word'}>
-        {levels.value.map((level) => (
-          <button key={level.id} type="button" class="mark-bar-button" disabled={at === null} onClick={() => void mark(level.id)}>
-            <LevelMark level={level.id}>{level.name}</LevelMark>
-          </button>
-        ))}
+      {/* The word panel's own level row (CS2): the same order, marks and joined cells as in the book. */}
+      <div class="mark-bar">
+        <LevelBand
+          current={at === null ? null : vocabulary.level(lang, tokens[at]!.word)}
+          label={word ? `Mark ${word}` : 'Mark the outlined word'}
+          keys={false}
+          disabled={at === null}
+          onChoose={(level) => void mark(level)}
+        />
       </div>
       <p class="try-hint" role="status">
         {word === null ? 'The arrows have no stop in this sentence.' : stayed ? `The outline stays on ${word}, as Go to the next word is off.` : <>Try it: mark <strong>{word}</strong>. This marks it in your book too.</>}

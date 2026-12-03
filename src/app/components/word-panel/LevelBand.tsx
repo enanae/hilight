@@ -1,5 +1,6 @@
 /**
- * The level buttons in the panel's bottom band (stories R5 and Q15, study 3B):
+ * The level buttons in the panel's bottom band (stories R5 and Q15, study 3B), and the same row wherever a word is
+ * marked (Settings' Try, consistency story CS2):
  *
  * - up to four levels in one row;
  * - five or six in two rows of three, the path to Known read left to right and
@@ -26,7 +27,20 @@ export function bandRows<T>(shown: readonly T[]): T[][] {
   return [shown.slice(0, PER_ROW), shown.slice(PER_ROW)];
 }
 
-export function LevelBand({ current, label, onChoose }: { current: number | null; label: string; onChoose(level: Level): void }) {
+export function LevelBand({
+  current,
+  label,
+  onChoose,
+  keys = true,
+  disabled = false,
+}: {
+  current: number | null;
+  label: string;
+  onChoose(level: Level): void;
+  /** Whether the digit keys set the level here (the word panel); elsewhere (Settings' Try) no key chip is shown. */
+  keys?: boolean;
+  disabled?: boolean;
+}) {
   const shown = shownLevels.value;
   const off = offPath.value;
   const chosen = current === null ? null : displayLevel(levels.value, current);
@@ -46,12 +60,15 @@ export function LevelBand({ current, label, onChoose }: { current: number | null
                 type="button"
                 class={isOff(level) ? 'level-band-off' : undefined}
                 aria-pressed={level.id === chosen}
-                aria-keyshortcuts={String(key)}
+                aria-keyshortcuts={keys ? String(key) : undefined}
+                disabled={disabled}
                 onClick={() => onChoose(level.id)}
               >
-                <kbd class="key-chip level-band-key" aria-hidden="true">
-                  {key}
-                </kbd>
+                {keys && (
+                  <kbd class="key-chip level-band-key" aria-hidden="true">
+                    {key}
+                  </kbd>
+                )}
                 <LevelMark level={level.id}>{level.name}</LevelMark>
               </button>,
             ];

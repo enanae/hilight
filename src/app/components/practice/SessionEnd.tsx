@@ -137,11 +137,24 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
                   <>
                     <p class="practice-end-ask">{row.offer === KNOWN ? 'Do you know it now?' : `Its step now belongs to ${name(row.offer)}.`}</p>
                     <div class="joined-row practice-end-choice" role="group" aria-label={`Level of ${row.text}`}>
+                      {/* Each level named here wears its mark, as in the word panel's level row (CS2). */}
                       <button type="button" aria-pressed={pick === row.level} onClick={() => choose(row, row.level)}>
-                        {row.offer === KNOWN ? 'Keep practising' : `Keep ${name(row.level)}`}
+                        {row.offer === KNOWN ? (
+                          'Keep practising'
+                        ) : (
+                          <span>
+                            Keep <LevelMark level={row.level}>{name(row.level)}</LevelMark>
+                          </span>
+                        )}
                       </button>
                       <button type="button" aria-pressed={pick === row.offer} onClick={() => choose(row, row.offer!)}>
-                        {row.offer === KNOWN ? name(KNOWN) : `Move to ${name(row.offer)}`}
+                        {row.offer === KNOWN ? (
+                          <LevelMark level={KNOWN}>{name(KNOWN)}</LevelMark>
+                        ) : (
+                          <span>
+                            Move to <LevelMark level={row.offer}>{name(row.offer)}</LevelMark>
+                          </span>
+                        )}
                       </button>
                     </div>
                   </>
