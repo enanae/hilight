@@ -55,6 +55,7 @@ export function createSectionView(host: HTMLElement): SectionView {
       content.innerHTML = section.html;
       markEmptyBlocks(content);
       probeBookStyles(content);
+      markLineArt(content);
     },
     clear() {
       bookStyle.textContent = '';
@@ -110,6 +111,9 @@ const ALIGNED = 'p, div, li, dd, blockquote';
 /** How much space the book may leave between paragraphs, and above a section's first heading, in em. */
 const MAX_PARAGRAPH_GAP_EM = 0.6;
 const MAX_TOP_EM = 2;
+/** Side margins the book may set on a block, in em, when they would leave its text a column narrower than NARROW_EM. */
+const MAX_SIDE_EM = 1.5;
+const NARROW_EM = 20;
 /** How deep into a section's leading elements the space above is capped. */
 const TOP_DEPTH = 4;
 
@@ -117,8 +121,9 @@ const TOP_DEPTH = 4;
  * Read the book's own styles where the reader's would replace them blindly,
  * and mark the exceptions for book-theme.css: elements the book centres or
  * aligns to the far side (data-hl-keep-align), paragraphs with more than
- * 0.6em between them (data-hl-gap), and leading elements with more than 2em
- * above them (data-hl-top). data-hl-probed on the content turns the reader's
+ * 0.6em between them (data-hl-gap), leading elements with more than 2em
+ * above them (data-hl-top), and blocks whose side margins leave a column
+ * under 20em wide (data-hl-narrow). data-hl-probed on the content turns the reader's
  * alignment on once the book's has been read.
  */
 function probeBookStyles(content: HTMLElement): void {
@@ -128,18 +133,23 @@ function probeBookStyles(content: HTMLElement): void {
   // would lay the whole section out again (a margin's computed value needs the layout).
   const keepAlign: HTMLElement[] = [];
   const gap: HTMLElement[] = [];
+  const narrow: HTMLElement[] = [];
   for (const el of content.querySelectorAll<HTMLElement>(ALIGNED)) {
     const style = view.getComputedStyle(el);
+    if (squeezed(el, style)) narrow.push(el);
     const align = style.textAlign;
     const farSide = style.direction === 'rtl' ? 'left' : 'right';
     if (align === 'center' || align === '-webkit-center' || align === 'end' || align === farSide) keepAlign.push(el);
     if (el.localName === 'p' && exceeds(style, [style.marginBlockStart, style.marginBlockEnd], MAX_PARAGRAPH_GAP_EM)) gap.push(el);
   }
+  const unfloat = picturesBesideText(content, view);
   const top: HTMLElement[] = [];
   capTop(content, view, Number.parseFloat(view.getComputedStyle(content).fontSize) || 16, 0, top);
   for (const el of keepAlign) el.dataset.hlKeepAlign = '';
   for (const el of gap) el.dataset.hlGap = '';
   for (const el of top) el.dataset.hlTop = '';
+  for (const el of narrow) el.dataset.hlNarrow = '';
+  for (const el of unfloat) el.dataset.hlUnfloat = '';
   content.dataset.hlProbed = '';
 }
 
@@ -157,6 +167,89 @@ export function markEmptyBlocks(content: HTMLElement): void {
     // A picture alone in its block (a cover, a plate) is centred, whatever the paragraphs' alignment.
     else if (el.querySelector('img, svg')) el.dataset.hlFigure = '';
   }
+}
+
+/** A text column narrower than this, in em of its text, has no room for a picture beside the text. */
+const ROOM_BESIDE_EM = 30;
+
+/**
+ * The floated pictures (and blocks holding only pictures) of a column too
+ * narrow to set text beside them: on a phone two of them leave the text one
+ * word a line between them. book-theme.css puts each on a line of its own.
+ */
+function picturesBesideText(content: HTMLElement, view: Window): HTMLElement[] {
+  const size = Number.parseFloat(view.getComputedStyle(content).fontSize) || 16;
+  if (content.getBoundingClientRect().width >= ROOM_BESIDE_EM * size) return [];
+  const floated = new Set<HTMLElement>();
+  for (const picture of content.querySelectorAll<HTMLElement>('img, svg')) {
+    // The picture, or the nearest block around it that holds no text, may be what floats.
+    for (let el: HTMLElement | null = picture; el && el !== content && !el.textContent?.trim(); el = el.parentElement) {
+      if (view.getComputedStyle(el).float !== 'none') floated.add(el);
+    }
+  }
+  return [...floated];
+}
+
+/**
+ * Whether the book's side margins squeeze a block into a narrow column: a
+ * dedication set 30% from the left reads one or two words a line on a phone.
+ */
+function squeezed(el: HTMLElement, style: CSSStyleDeclaration): boolean {
+  const size = Number.parseFloat(style.fontSize) || 16;
+  const sides = [style.marginInlineStart, style.marginInlineEnd, style.paddingInlineStart, style.paddingInlineEnd];
+  return exceeds(style, sides, 2 * MAX_SIDE_EM, true, size) && el.getBoundingClientRect().width < NARROW_EM * size;
+}
+
+/** The size pictures are read at to tell drawings from photographs: small, so that reading costs nothing. */
+const SAMPLE_SIZE = 24;
+/** The most colour a drawing's pixels may have, as the spread of red, green and blue out of 255. */
+const MAX_GREY_SPREAD = 24;
+/** The share of a drawing's pixels that are paper: near white. */
+const MIN_PAPER_SHARE = 0.5;
+const PAPER = 200;
+
+/**
+ * Mark the pictures that are drawings in black on white paper
+ * (data-hl-line-art), which book-theme.css lays onto the page in the theme's
+ * colours: in dark, a scanned engraving would otherwise be a glaring white
+ * box. Photographs and coloured pictures stay as they are. Each picture is
+ * read once it has loaded; one that cannot be read is left alone.
+ */
+export function markLineArt(content: HTMLElement): void {
+  for (const img of content.querySelectorAll('img')) {
+    if (img.complete && img.naturalWidth > 0) markIfLineArt(img);
+    else img.addEventListener('load', () => markIfLineArt(img), { once: true });
+  }
+}
+
+function markIfLineArt(img: HTMLImageElement): void {
+  const canvas = img.ownerDocument.createElement('canvas');
+  canvas.width = SAMPLE_SIZE;
+  canvas.height = SAMPLE_SIZE;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return;
+  try {
+    context.drawImage(img, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
+    if (isLineArt(context.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE).data)) img.dataset.hlLineArt = '';
+  } catch {
+    // A picture from another origin cannot be read: it keeps its own colours.
+  }
+}
+
+/** Whether RGBA pixels are grey throughout and mostly paper; transparent pixels count as paper. */
+export function isLineArt(pixels: Uint8ClampedArray): boolean {
+  let paper = 0;
+  const count = pixels.length / 4;
+  for (let i = 0; i < pixels.length; i += 4) {
+    const [r, g, b, a] = [pixels[i]!, pixels[i + 1]!, pixels[i + 2]!, pixels[i + 3]!];
+    if (a < 128) {
+      paper++;
+      continue;
+    }
+    if (Math.max(r, g, b) - Math.min(r, g, b) > MAX_GREY_SPREAD) return false;
+    if (Math.min(r, g, b) >= PAPER) paper++;
+  }
+  return count > 0 && paper / count >= MIN_PAPER_SHARE;
 }
 
 /** Whether any of the lengths (or their sum) is more than `em` times the element's font size. */

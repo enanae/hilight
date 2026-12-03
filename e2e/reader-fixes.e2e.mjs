@@ -728,3 +728,46 @@ export async function contentsMarksTheEntryAfterACover(ctx) {
     await page.close();
   }
 }
+
+const STARTER_ES = new URL('../public/starters/es.epub', import.meta.url).pathname;
+
+/**
+ * On a phone, the Spanish starter book's dedication (set 30% from the left) and its pictures (floated left and
+ * right) leave the text its whole column, and in dark and sepia its black-on-white drawings take the page's colour
+ * instead of standing as white boxes (live walk-through, 3 Dec).
+ */
+export async function picturesAndDedicationLeaveTheTextItsColumn(ctx) {
+  for (const theme of ['dark', 'sepia']) {
+    const page = await open(ctx, { book: STARTER_ES, settings: { 'hilight-theme': theme } });
+    const found = await page.waitFor(
+      () => {
+        const root = window.__e2e.root();
+        const book = root.querySelector('#hilight-book');
+        const dedication = [...root.querySelectorAll('div, p')].find((el) => el.textContent.trim().startsWith('Hace cerca de'));
+        const pictures = [...root.querySelectorAll('#hilight-book img')];
+        if (!book || !dedication || pictures.length < 2 || pictures.some((img) => !img.complete)) return null;
+        const column = book.getBoundingClientRect().width;
+        const beside = pictures.filter((img) => {
+          for (let el = img; el && el !== book; el = el.parentElement) if (getComputedStyle(el).float !== 'none') return true;
+          return false;
+        });
+        return {
+          dedicationShare: dedication.getBoundingClientRect().width / column,
+          beside: beside.length,
+          lineArt: pictures.filter((img) => img.hasAttribute('data-hl-line-art')).length,
+          pictures: pictures.length,
+        };
+      },
+      { message: 'the first story with its dedication and pictures', timeout: 15000 },
+    );
+    assert.ok(found.dedicationShare > 0.7, `the dedication takes most of the column, not ${Math.round(found.dedicationShare * 100)}%`);
+    assert.equal(found.beside, 0, 'no picture floats beside the text on a phone');
+    assert.ok(found.lineArt >= 2, `the drawings are taken for line art (${found.lineArt} of ${found.pictures})`);
+    await page.evaluate(() => {
+      const root = window.__e2e.root();
+      [...root.querySelectorAll('.hl-word')].find((w) => w.textContent === 'advenimiento')?.scrollIntoView({ block: 'center' });
+    });
+    await shot(page, `phone-pictures-${theme}`);
+    await page.close();
+  }
+}
