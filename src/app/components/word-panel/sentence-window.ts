@@ -55,3 +55,31 @@ export function sentenceWindow(span: HTMLElement, language: string): SentenceWin
   const words = found.spans.map((piece) => (piece.textContent ?? '').replace(/\s+/g, ' '));
   return windowOver(found.text, words, first, last);
 }
+
+/** How many words Recall's hint shows on each side of the word. */
+export const HINT_SIDE_WORDS = 4;
+
+/**
+ * Recall's hint (story R7): the few words around the word in a sentence met before, the word as printed there. The
+ * word is found by any of `forms` (as printed now, as saved), whole, else at the start of a word ("casas" for
+ * "casa"); null when none is found.
+ */
+export function hintOver(text: string, forms: readonly string[], side = HINT_SIDE_WORDS): { before: string; word: string; after: string } | null {
+  const words = text.trim().split(/\s+/);
+  const bare = (w: string) => w.toLocaleLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  const wanted = forms.map((f) => f.toLocaleLowerCase()).filter(Boolean);
+  let at = words.findIndex((w) => wanted.includes(bare(w)));
+  if (at < 0) at = words.findIndex((w) => wanted.some((f) => bare(w).startsWith(f)));
+  if (at < 0) return null;
+  const from = Math.max(0, at - side);
+  const to = Math.min(words.length, at + side + 1);
+  const token = words[at]!;
+  const lead = token.match(/^[^\p{L}\p{N}]*/u)![0];
+  const tail = token.match(/[^\p{L}\p{N}]*$/u)![0];
+  const core = token.slice(lead.length, token.length - tail.length);
+  return {
+    before: `${from > 0 ? '…' : ''}${words.slice(from, at).join(' ')}${at > from ? ' ' : ''}${lead}`,
+    word: core,
+    after: `${tail}${to > at + 1 ? ' ' : ''}${words.slice(at + 1, to).join(' ')}${to < words.length ? '…' : ''}`,
+  };
+}

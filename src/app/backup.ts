@@ -59,6 +59,8 @@ import {
   markUnknown,
   showError,
   showLastSeen,
+  coverLearning,
+  COVER_LEARNING_KEY,
   showNotice,
   showUndo,
   theme,
@@ -408,6 +410,15 @@ const SETTINGS: Setting[] = [
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
     apply: (v) => {
       showLastSeen.value = v === 'on';
+    },
+  },
+  {
+    name: 'coverLearning',
+    key: COVER_LEARNING_KEY,
+    format: 'text',
+    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
+    apply: (v) => {
+      coverLearning.value = v === 'on';
     },
   },
   {

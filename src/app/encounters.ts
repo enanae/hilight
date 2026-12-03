@@ -16,6 +16,8 @@ export interface Encounter {
   book: string;
   /** When, in milliseconds since 1970. */
   at: number;
+  /** The chapter it was in, as the footline names it ("Capítulo uno"), when known. */
+  chapter?: string;
 }
 
 type Stored = Record<string, Record<string, Encounter>>;

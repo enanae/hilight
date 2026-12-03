@@ -7,7 +7,10 @@
  *   a few seconds after a level change ("Learning", with Undo).
  */
 import { effect, signal } from '@preact/signals';
-import { definition } from './state';
+import { vocabulary } from '../vocab/vocabulary';
+import { KNOWN, UNKNOWN, type Level } from '../types';
+import { offPath } from './level-order';
+import { coverLearning, definition, language } from './state';
 
 /** The four tab slots of a word's panel. The first is Here (or Recall, for a Learning word). */
 export type WordTab = 'here' | 'meanings' | 'forms' | 'note';
@@ -44,3 +47,33 @@ effect(() => {
   wordTab.value = 'here';
   clearHeaderNote();
 });
+
+/**
+ * Story R7: the word whose panel opened on Recall, its definition covered, and whether Show has uncovered it. Decided
+ * once as the word opens, so that marking a word while its panel is open never covers its definition.
+ */
+export const recall = signal<{ word: string; anchor: DOMRect; shown: boolean } | null>(null);
+
+/** Whether a word at this level opens covered: a level between unknown and known, on the path. */
+export function coversLevel(level: Level): boolean {
+  return level !== UNKNOWN && level !== KNOWN && !offPath.peek().has(level);
+}
+
+effect(() => {
+  const popup = definition.value;
+  const open = recall.peek();
+  if (!popup) {
+    recall.value = null;
+    return;
+  }
+  // The same word, still open (its entry arrived, a level was set): as it was.
+  if (open && open.word === popup.word && open.anchor === popup.anchor) return;
+  const covered = coverLearning.peek() && coversLevel(vocabulary.level(language.peek(), popup.word));
+  recall.value = covered ? { word: popup.word, anchor: popup.anchor, shown: false } : null;
+});
+
+/** Show uncovers the definition: the first tab shows Here. */
+export function showRecalled(): void {
+  const open = recall.peek();
+  if (open) recall.value = { ...open, shown: true };
+}

@@ -199,6 +199,9 @@ export const markUnknown = computed(() => unknownIsMarked(levels.value));
 setLevelOrder((level) => levelRank(levels.peek(), level));
 /** Whether the definition shows the sentence in which the word was last looked up. */
 export const showLastSeen = signal(readStored('hilight-last-seen') !== 'off');
+/** Story R7: a Learning word's panel opens on Recall, its definition covered until Show. On unless switched off. */
+export const COVER_LEARNING_KEY = 'hilight-cover-learning';
+export const coverLearning = signal(readStored(COVER_LEARNING_KEY) !== 'off');
 /** Share of the width the book gets while the reference pane is open. */
 export const referenceSplit = signal(storedNumber('hilight-ref-split', 0.5, 0.25, 0.75));
 /** 'book': show a book set top to bottom that way (see Book.vertical); 'off': always in horizontal lines. */
@@ -236,6 +239,7 @@ effect(() => void writeStored('hilight-line-spacing', lineSpacing.value));
 effect(() => void writeStored('hilight-justify', justify.value));
 effect(() => void writeStored(MARK_UNKNOWN_KEY, markUnknown.value ? 'on' : 'off'));
 effect(() => void writeStored('hilight-last-seen', showLastSeen.value ? 'on' : 'off'));
+effect(() => void writeStored(COVER_LEARNING_KEY, coverLearning.value ? 'on' : 'off'));
 effect(() => void writeStored('hilight-ref-split', referenceSplit.value.toFixed(3)));
 effect(() => {
   // Not written while it is the default and nothing was stored: a reader who never changed it follows a new default.
