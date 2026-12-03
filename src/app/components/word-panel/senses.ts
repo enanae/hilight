@@ -55,7 +55,8 @@ export function wordSenses(entry: DictionaryEntry | null, gloss?: string): Sense
   const fresh = (d: Definition) => !said || !repeatsGloss(d.text, said);
   if (entry) {
     senses.push(...entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense));
-    if (entry.lemma && entry.lemma !== entry.word) senses.push(...(entry.lemmaDefinitions ?? []).filter(fresh).map(asSense));
+    // The dictionary form's definitions: of an inflected form, or of the word another line names it a form of.
+    if (entry.lemma !== entry.word) senses.push(...(entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)).map(asSense));
   }
   const seen = new Set<string>();
   return senses.filter((sense) => {

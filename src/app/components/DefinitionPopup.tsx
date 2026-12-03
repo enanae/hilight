@@ -34,7 +34,8 @@ import { RecallView } from './word-panel/RecallView';
 import { FormsView } from './word-panel/FormsView';
 import { NoteTab } from './word-panel/NoteTab';
 import { entryOf, hereIndex, partSenses, wordClass, wordSenses, type Sense } from './word-panel/senses';
-import { sentenceWindow, type SentenceWindow } from './word-panel/sentence-window';
+import { sentenceParts, sentenceWindow, type SentenceWindow } from './word-panel/sentence-window';
+import { sentenceWithout, wordFromTranslations } from '../word-by-translation';
 import { sentenceAround } from '../sentence';
 import { recall, wordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
@@ -1196,6 +1197,30 @@ function useTranslationAhead(sentence: string | null, from: string): void {
   }, [sentence, from]);
 }
 
+/**
+ * A word with no dictionary entry, read off the on-device translation of its sentence with the word and without it
+ * (F1); only where this device translates without a download or a question. Null until then, or when it cannot.
+ */
+function useWordByTranslation(span: HTMLElement | null, from: string): string | null {
+  const parts = span ? sentenceParts(span, from) : null;
+  const key = parts ? `${from}\n${parts.sentence}\n${parts.word}` : null;
+  const [found, setFound] = useState<{ key: string; text: string | null } | null>(null);
+  useEffect(() => {
+    if (!parts || !key) return;
+    let live = true;
+    const to = targetLanguage(from);
+    void (async () => {
+      if ((await translationSupport(from, to)) !== 'ready') return;
+      const [whole, without] = await Promise.all([translate(parts.sentence, from, to), translate(sentenceWithout(parts.before, parts.after), from, to)]);
+      if (live) setFound({ key, text: wordFromTranslations(whole, without) });
+    })().catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [key]);
+  return found && found.key === key ? found.text : null;
+}
+
 /** The panel's body: the view of the tab picked (stories R6 and R8). */
 function WordPanelBody(props: {
   popup: DefinitionPopupState;
@@ -1211,6 +1236,7 @@ function WordPanelBody(props: {
   const shownWindow = span ? sentenceWindow(span, lang) : null;
   useTranslationAhead(shownWindow?.sentence ?? null, lang);
   const { senses, here } = panelSenses(popup, result, shownWindow?.sentence ?? null);
+  const machine = useWordByTranslation(result !== null && !result.ok && result.reason === 'not-found' && senses.length === 0 ? span : null, lang);
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   switch (wordTab.value) {
     case 'meanings':
@@ -1253,6 +1279,7 @@ function WordPanelBody(props: {
           waiting={waiting}
           nameLink={offersNameOnMiss(popup) ? <NameLink look="here-action" /> : null}
           like={likeAround(span)}
+          machine={machine}
           onResize={onResize}
         />
       );

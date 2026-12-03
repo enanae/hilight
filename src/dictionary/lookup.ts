@@ -48,10 +48,13 @@ const cached = cachedEntry;
 
 /** Definitions of an inflected form's lemma; best effort, so a failure leaves the entry as it is. */
 async function addLemmaDefinitions(language: string, entry: DictionaryEntry, limit: Limit, signal: AbortSignal | undefined): Promise<void> {
-  if (!entry.lemma || entry.lemma === entry.word) return;
-  const answer = await fetchWiktionary(language, entry.lemma, { signal, limit });
+  // The entry's dictionary form; else the word another line names it a form of ("era": a noun, and a form of ser), so
+  // that the panel can offer that word's definitions too (F1: "era" in "el tono era serio" is "was").
+  const lemma = entry.lemma ?? entry.definitions.find((d) => d.formOf && d.lemma)?.lemma;
+  if (!lemma || lemma === entry.word) return;
+  const answer = await fetchWiktionary(language, lemma, { signal, limit });
   if (answer.kind !== 'found') return;
-  const lemmaEntry = entryFrom(answer.sections, entry.lemma);
+  const lemmaEntry = entryFrom(answer.sections, lemma);
   if (lemmaEntry) entry.lemmaDefinitions = lemmaEntry.definitions;
 }
 

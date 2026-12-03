@@ -83,3 +83,15 @@ export function hintOver(text: string, forms: readonly string[], side = HINT_SID
     after: `${tail}${to > at + 1 ? ' ' : ''}${words.slice(at + 1, to).join(' ')}${to < words.length ? '…' : ''}`,
   };
 }
+
+/** The whole sentence around the span's word, as the text before it, the word and the text after it; null when not found. */
+export function sentenceParts(span: HTMLElement, language: string): SentenceWindow | null {
+  const found = sentenceAround(span, language);
+  if (!found) return null;
+  const pieces = wordPieces(span);
+  const first = found.spans.indexOf(pieces[0] ?? span);
+  const last = found.spans.indexOf(pieces[pieces.length - 1] ?? span);
+  if (first < 0 || last < first) return null;
+  const words = found.spans.map((piece) => (piece.textContent ?? '').replace(/\s+/g, ' '));
+  return windowOver(found.text, words, first, last, Number.MAX_SAFE_INTEGER);
+}
