@@ -25,7 +25,7 @@ import { useFocusReturn } from '../focus';
 import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '../menu-keys';
 import { canSuggestNames, suggestsNames } from '../names';
 import { nameSearchOf, startNameSearch } from '../name-search';
-import { language, languageName, levels, openPractice, panel, showError, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
+import { language, languageName, lastLooked, levels, openPractice, panel, showError, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { CoverageBand, LevelKey } from './vocab/CoverageBand';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
@@ -45,6 +45,8 @@ const PAGE = 300;
 /** The most dictionary forms looked up in one visit of the panel, and how many at a time (the dictionary refuses bursts). */
 const LEMMA_BUDGET = 30;
 const LEMMA_BATCH = 2;
+/** How many rows show above the word Vocabulary opens on, so that it reads as a place in the list (frame 2A). */
+const ROWS_ABOVE = 3;
 /** Below this window width the panel covers the book: "Read there" closes it to show the place. */
 const COVERS_BOOK_PX = 700;
 
@@ -95,11 +97,13 @@ export function VocabPanel(): JSX.Element {
   const filter = vocabFilter.value;
   const setFilter = (value: Filter) => (vocabFilter.value = value);
   const [inBook, setInBook] = useState(false);
-  // Kept across closing and reopening: the panel stays mounted.
-  const [order, setOrder] = useState<CountOrder>('frequency');
+  // A to Z by default (story W3); a choice is kept across closing and reopening: the panel stays mounted.
+  const [order, setOrder] = useState<CountOrder>('alphabetical');
   const [limit, setLimit] = useState(PAGE);
   // The row whose peek is open, by its key; and the entries opened, the one shown last: a relative's entry opened from a family goes back to the word it was opened from.
   const [peeked, setPeeked] = useState<string | null>(null);
+  // The word the list is opening on (story W3), until the list has settled or the reader takes over.
+  const [goingTo, setGoingTo] = useState<string | null>(null);
   const [entries, setEntries] = useState<readonly string[]>([]);
   const entry = entries.at(-1) ?? null;
   const setEntry = (word: string | null) => setEntries(word === null ? [] : [word]);
@@ -141,6 +145,9 @@ export function VocabPanel(): JSX.Element {
     setLimit(PAGE);
     setPeeked(null);
     setInBook(book !== null);
+    // Opens on the word looked at last, with its sentence open (story W3); at the top when there is none.
+    const last = lastLooked.peek();
+    setGoingTo(last?.language === lang ? last.word : null);
   }, [open, book, lang]);
   // Another book or language has other words: its entry is not this one.
   useEffect(() => setEntry(null), [book, lang]);
@@ -428,10 +435,37 @@ export function VocabPanel(): JSX.Element {
 
   /** Change what is listed and go back to the first page. */
   function refilter(change: () => void): void {
+    setGoingTo(null);
     change();
     setLimit(PAGE);
     setPinned(new Set());
   }
+
+  // Opening on the word looked at last (story W3): its row, its sentence open, a few rows below the search. The rows
+  // change while the book's words are counted and their dictionary forms load, so it goes there again until then.
+  const listScroll = useRef<HTMLDivElement>(null);
+  const settled = !bookMode || (bookWords !== null && lemmasLoaded);
+  useLayoutEffect(() => {
+    if (!open || goingTo === null || showingPhrases) return;
+    const index = groups.findIndex((group) => group.key === goingTo || group.words.some((w) => w.word === goingTo));
+    if (index < 0) {
+      if (settled) setGoingTo(null);
+      return;
+    }
+    const key = groups[index]!.key;
+    if (index >= limit) return setLimit(Math.ceil((index + 1) / PAGE) * PAGE);
+    if (peeked !== key) return setPeeked(key);
+    const scroller = listScroll.current;
+    const row = [...(scroller?.querySelectorAll<HTMLElement>('.vb-row') ?? [])].find((r) => r.dataset.key === key);
+    if (scroller && row) {
+      let first: HTMLElement = row;
+      for (let i = 0; i < ROWS_ABOVE && first.previousElementSibling instanceof HTMLElement; i++) first = first.previousElementSibling;
+      const sticky = scroller.querySelector<HTMLElement>('.vocab-filters')?.offsetHeight ?? 0;
+      const firstTop = first.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+      scroller.scrollTop = Math.max(0, firstTop - sticky);
+    }
+    if (settled) setGoingTo(null);
+  }, [open, goingTo, groups, limit, peeked, settled, showingPhrases]);
 
   /** "Read there": the book at that sentence, the panel closed where it covers the book. */
   function readThere(occurrence: Occurrence): void {
@@ -543,7 +577,7 @@ export function VocabPanel(): JSX.Element {
         </div>
       )}
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was, with its peek open. */}
-      <div class={'vocab-scroll' + (scrolled ? ' scrolled' : '')} hidden={entryGroup !== null} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > (e.currentTarget.querySelector<HTMLElement>('.vocab-overview')?.offsetHeight ?? 0))}>
+      <div ref={listScroll} class={'vocab-scroll' + (scrolled ? ' scrolled' : '')} hidden={entryGroup !== null} onScroll={(e) => setScrolled(e.currentTarget.scrollTop > (e.currentTarget.querySelector<HTMLElement>('.vocab-overview')?.offsetHeight ?? 0))}>
         {/* The overview and level filters scroll away with the list, so that a peek or a long list gets the room (Ane, 2026-12-03); the search and scope stay. */}
         <div class="vocab-overview">
           {!showingPhrases && (
@@ -610,7 +644,11 @@ export function VocabPanel(): JSX.Element {
                 language={lang}
                 levelOf={levelOfGroup}
                 open={peeked}
-                onToggle={(key) => setPeeked(peeked === key ? null : key)}
+                onToggle={(key) => {
+                  setGoingTo(null);
+                  setPeeked(peeked === key ? null : key);
+                  if (peeked !== key) lastLooked.value = { language: lang, word: key };
+                }}
                 hasNote={(word) => notes.get(lang, word) !== null}
                 peek={(group) => (
                   <WordPeek

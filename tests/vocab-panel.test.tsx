@@ -3,7 +3,7 @@ import type { ReadonlySignal, Signal } from '@preact/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reader } from '../src/app/actions';
 import { VocabPanel } from '../src/app/components/VocabPanel';
-import { language, levels, modal, panel, toasts, vocabFilter, wordSplitting } from '../src/app/state';
+import { language, lastLooked, levels, modal, panel, toasts, vocabFilter, wordSplitting } from '../src/app/state';
 import { DEFAULT_LEVELS, parseLevels } from '../src/levels/config';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { forms } from '../src/phrases/forms';
@@ -112,8 +112,9 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
-  // The level filter is a signal (state.ts) that outlives the panel.
+  // The level filter and the word looked at last are signals (state.ts) that outlive the panel.
   vocabFilter.value = 'all';
+  lastLooked.value = null;
 });
 
 describe('VocabPanel with saved words', () => {
@@ -344,28 +345,50 @@ describe('VocabPanel with a book open', () => {
     }
   });
 
-  it('lists the most frequent word first, and switches to A to Z', async () => {
+  it('opens on the word looked at last, with its sentence open (story W3)', async () => {
+    lastLooked.value = { language: 'es', word: 'perro' };
+    await openPanel();
+    await scanned();
+    await waitFor(() => expect(document.querySelector('.vb-row.open')?.getAttribute('data-key')).toBe('perro'));
+  });
+
+  it('opens at the top with nothing open when no word was looked at, or it is not in the list', async () => {
+    lastLooked.value = { language: 'es', word: 'nunca' };
+    await openPanel();
+    await scanned();
+    await waitFor(() => expect(listedWords()).toHaveLength(10));
+    expect(document.querySelector('.vb-row.open')).toBeNull();
+  });
+
+  it('remembers a word whose sentence was opened in the list as the word looked at last', async () => {
+    await openPanel();
+    await waitFor(() => row('grande'));
+    fireEvent.click(row('grande'));
+    expect(lastLooked.value).toEqual({ language: 'es', word: 'grande' });
+  });
+
+  it('lists the words A to Z first, and switches to the most frequent (story W3)', async () => {
     await openPanel();
     await waitFor(() => expect(listedWords()).toHaveLength(10));
-    expect(listedWords().slice(0, 2)).toEqual(['la', 'casa']);
+    expect(listedWords().slice(0, 3)).toEqual(['casa', 'come', 'el']);
     const order = screen.getByRole('combobox', { name: 'Order' }) as HTMLSelectElement;
-    expect(order.value).toBe('frequency');
-    fireEvent.change(order, { target: { value: 'alphabetical' } });
-    await waitFor(() => expect(listedWords().slice(0, 3)).toEqual(['casa', 'come', 'el']));
+    expect(order.value).toBe('alphabetical');
+    fireEvent.change(order, { target: { value: 'frequency' } });
+    await waitFor(() => expect(listedWords().slice(0, 2)).toEqual(['la', 'casa']));
   });
 
   it('keeps the chosen order after closing and reopening', async () => {
     await openPanel();
     await scanned();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Order' }), { target: { value: 'alphabetical' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Order' }), { target: { value: 'frequency' } });
     await act(() => {
       panel.value = null;
     });
     await act(() => {
       panel.value = 'vocab';
     });
-    expect((screen.getByRole('combobox', { name: 'Order' }) as HTMLSelectElement).value).toBe('alphabetical');
-    expect(listedWords()[0]).toBe('casa');
+    expect((screen.getByRole('combobox', { name: 'Order' }) as HTMLSelectElement).value).toBe('frequency');
+    expect(listedWords()[0]).toBe('la');
   });
 
   it('shows the saved words again when "All my words" is chosen', async () => {
