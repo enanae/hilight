@@ -1,13 +1,14 @@
 /**
  * Your data (story S8): a small line drawing of where data goes, then three
  * flat sections. Goes out: the dictionary and fetching ahead, as pill values
- * on their rows (the same settings as on the Language sentence). Comes in: a
+ * on their rows (the same settings as on the Language sentence), and the
+ * visit count's switch. Comes in: a
  * bar of what is stored on this device and one row per download with its
  * size and Remove; a download not on the device is a dashed row with Get.
  * Stays here: what never leaves the device, and the use record's switch.
  */
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { analyserFor } from '../../../text/analysers/index';
 import { modelBase } from '../../../translate/model-base';
 import { removeTranslationData, translationDataOnDevice } from '../../../translate/translator';
@@ -16,6 +17,7 @@ import { formTableBytes, formTableLoads, formTablesEnabled, formTablesManifest, 
 import { reader } from '../../actions';
 import { LANGUAGES, analyserDownloaded, language, languageName } from '../../state';
 import { deleteUseRecord, downloadUseRecord, hasUseRecord, setUseRecord, useRecordOn, useRecordVersion } from '../../use-record';
+import { browserAsksNotToTrack, setVisitCount, visitCountOn } from '../../visit-count';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryPill, FetchAheadPill, usesOwnDictionary } from './DictionaryChoices';
 import { BookSection, BookSwitch, SmallAction } from './parts';
@@ -25,7 +27,7 @@ export function DataPage(): JSX.Element {
   return (
     <div class="book-page-body">
       <BookSection title="Where your data goes">
-        <DataDrawing ownDictionary={usesOwnDictionary(language.value)} />
+        <DataDrawing ownDictionary={usesOwnDictionary(language.value)} counted={visitCounted()} />
       </BookSection>
       <BookSection title="Goes out">
         <div class="ink-sentence data-rows">
@@ -44,18 +46,33 @@ export function DataPage(): JSX.Element {
             <FetchAheadPill />
           </div>
         </div>
-        <p class="try-hint">HiLight and anyone else get nothing: no account, no analytics, no ads, no trackers.</p>
+        <VisitCountSwitch />
+        <p class="try-hint">Nothing else goes out, and nobody else gets anything: no account, no cookies, no ads, no trackers.</p>
+        <GoesOutDetails />
       </BookSection>
       <BookSection title="Comes in">
         <Downloads />
       </BookSection>
       <BookSection title="Stays here">
-        <p class="try-hint">{`Your books, words, levels and corrections never leave this ${deviceNoun()}. Sentences you translate are translated on this ${deviceNoun()} too.`}</p>
+        <p class="try-hint">{`Your books, words, levels and corrections never leave this ${deviceNoun()}.`}</p>
         <BackupRow />
         <UseRecord />
       </BookSection>
     </div>
   );
+}
+
+/** Whether this device's visits are counted: the reader's switch, unless the browser asks sites not to track it. */
+function visitCounted(): boolean {
+  return visitCountOn.value && !browserAsksNotToTrack();
+}
+
+/** The visit count's switch, with what it sends; when the browser asks not to be tracked, the switch says it has no effect. */
+function VisitCountSwitch(): JSX.Element {
+  const hint = browserAsksNotToTrack()
+    ? 'Your browser asks sites not to track it, so nothing is sent'
+    : 'Once a day, tells HiLight that someone opened it. Nothing about you, your books or your words';
+  return <BookSwitch label="Count my visit" hint={hint} checked={visitCountOn.value} onChange={setVisitCount} />;
 }
 
 /** Where the reader's device sits in the drawing, and the rows the arrows run along. */
@@ -134,10 +151,11 @@ function Label({ x, y, name, note }: { x: number; y: number; name: string; note:
 
 /**
  * In from the left: downloads and books, into this device. Out on the right:
- * a solid arrow to the dictionary, dashed lines ending in a cross to HiLight
- * and to others. Drawn as the mockup draws it (settings round 8).
+ * a solid arrow to the dictionary; to HiLight, a solid arrow for the visit
+ * count when it is sent, else a dashed line ending in a cross; a dashed line
+ * ending in a cross to others. Drawn as the mockup draws it (settings round 8).
  */
-function DataDrawing({ ownDictionary }: { ownDictionary: boolean }): JSX.Element {
+function DataDrawing({ ownDictionary, counted }: { ownDictionary: boolean; counted: boolean }): JSX.Element {
   const noun = deviceNoun();
   const { left, right, inRows, outRows, nameRow } = DEVICE_SHAPES[noun];
   const inTip = left - 3;
@@ -155,19 +173,28 @@ function DataDrawing({ ownDictionary }: { ownDictionary: boolean }): JSX.Element
         ))}
         <path class="data-drawing-line" d={`M${outStart} ${dictionary}H244`} />
         <ArrowHead x={251} y={dictionary} />
-        <Blocked from={outStart} y={hilight} />
+        {counted ? (
+          <>
+            <path class="data-drawing-line" d={`M${outStart} ${hilight}H244`} />
+            <ArrowHead x={251} y={hilight} />
+          </>
+        ) : (
+          <Blocked from={outStart} y={hilight} />
+        )}
         <Blocked from={outStart} y={others} />
         <g class="data-drawing-text">
           <Label x={0} y={inRows[0] - 4} name="Downloads" note="once, by you" />
           <Label x={0} y={inRows[1] - 4} name="Books" note="that you open" />
           <text x={(left + right) / 2} y={nameRow} text-anchor="middle">{`This ${noun}`}</text>
           <Label x={258} y={dictionary - 2} name={ownDictionary ? 'Your dictionary' : 'Dictionary'} note="words only" />
-          <Label x={262} y={hilight - 2} name="HiLight" note="nothing" />
+          <Label x={counted ? 258 : 262} y={hilight - 2} name="HiLight" note={counted ? 'visit count' : 'nothing'} />
           <Label x={262} y={others - 2} name="Others" note="nothing" />
         </g>
       </svg>
       <figcaption id="data-drawing-caption" class="visually-hidden">
-        Downloads, once by you, and the books you open come into this {noun}. Only the words you look up go out, to the dictionary. HiLight and others get nothing.
+        {`Downloads, once by you, and the books you open come into this ${noun}. The words you look up go out, to the dictionary. ${
+          counted ? 'HiLight gets a count of visits, once a day. Others get nothing.' : 'HiLight and others get nothing.'
+        }`}
       </figcaption>
     </figure>
   );
@@ -364,6 +391,40 @@ function Sources(): JSX.Element | null {
   );
 }
 
+/**
+ * The rest of what goes out, in plain words: what the dictionary's owner sees, translations, and where the app
+ * itself comes from. It was the separate Privacy window, which this page replaces (story DD8). Keep it true: every
+ * request the app makes is said here or in the rows above (src/dictionary/wiktionary-client.ts, the custom
+ * dictionary, the app's own files, the Google Translate link of translator.ts).
+ */
+function GoesOutDetails(): JSX.Element {
+  return (
+    <details class="data-sources">
+      <summary>More about what goes out</summary>
+      <p class="try-hint">
+        Wiktionary is run by the Wikimedia Foundation. It sees the word and your internet address, as any website you visit would (
+        <a href="https://foundation.wikimedia.org/wiki/Policy:Privacy_policy" target="_blank" rel="noopener noreferrer">
+          Wikimedia's privacy policy
+        </a>
+        ). With your own dictionary, the word goes to that address instead.
+      </p>
+      <p class="try-hint">
+        {`Sentences and phrases you translate are translated on this ${deviceNoun()} where it can. Where it can't, HiLight shows a link to Google Translate, and nothing goes to Google unless you follow it.`}
+      </p>
+      <p class="try-hint">
+        Count my visit tells{' '}
+        <a href="https://www.goatcounter.com/" target="_blank" rel="noopener noreferrer">
+          GoatCounter
+        </a>{' '}
+        once a day that HiLight was opened, so I can see whether anyone uses it. That is all it sends: not who you are, what you read,
+        your words, settings, screen or the page that linked here. GoatCounter does not keep your internet address. Nothing is sent when
+        your browser asks sites not to track it.
+      </p>
+      <p class="try-hint">HiLight itself, its font and its word data come from GitHub Pages, where the app is published. GitHub sees that your device downloaded them, not what you read.</p>
+    </details>
+  );
+}
+
 /** The use record's switch; once it holds counts, a copy of it as a file, and deleting it after one question. No counts are shown here. */
 /**
  * The backup: one file with the reader's words, levels and books, which is
@@ -371,14 +432,26 @@ function Sources(): JSX.Element | null {
  * a reader with two devices should not think their words are lost).
  */
 function BackupRow(): JSX.Element {
+  const input = useRef<HTMLInputElement>(null);
+  const open = async (field: HTMLInputElement) => {
+    const file = field.files?.[0];
+    if (!file) return;
+    await import('../../backup').then((m) => m.restoreBackupFile(file));
+    field.value = '';
+  };
   return (
     <div class="ink-sentence data-rows">
       <div class="data-row">
         <span class="data-row-text">
           Backup file
-          <span class="try-hint">Your words and levels in one file. It is also how you move them to another device or to the Home Screen app: open it there with Import, in the word list's More menu</span>
+          <span class="try-hint">Your words and levels in one file, saved by you and never uploaded. It is also how you move them to another device or to the Home Screen app: open it there with Open a backup.</span>
         </span>
-        <SmallAction onClick={() => void import('../../backup').then((m) => m.downloadBackup())}>Back up</SmallAction>
+        {/* Making a backup and opening one, side by side (story DD4). */}
+        <span class="data-row-actions">
+          <SmallAction onClick={() => void import('../../backup').then((m) => m.downloadBackup())}>Back up</SmallAction>
+          <SmallAction onClick={() => input.current?.click()}>Open a backup</SmallAction>
+        </span>
+        <input ref={input} type="file" class="backup-open-input" aria-label="Choose a backup or word list file to open" accept=".json" hidden onChange={(e) => void open(e.currentTarget)} />
       </div>
     </div>
   );

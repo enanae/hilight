@@ -17,6 +17,7 @@ vi.mock('../src/app/actions', async () => {
       sectionIndex: signal(0),
       partLabel: signal(null),
       progress: signal(0),
+      sectionLengths: signal(null),
       counts: signal({}),
       rtl: signal(false),
       goTo: vi.fn(async () => {}),
@@ -93,6 +94,9 @@ describe('the modal dialog', () => {
 
 describe('the contents panel', () => {
   it('is a labelled region that is inert while closed, takes focus on opening and returns it on closing', async () => {
+    // jsdom has no scrollIntoView; the panel scrolls the current entry into view.
+    Element.prototype.scrollIntoView ??= () => {};
+    reader.book.value = { ...book, toc: [{ label: 'Chapter one', location: { sectionIndex: 0, fragment: null }, children: [] }] };
     render(
       <>
         <button type="button">Contents</button>
@@ -108,7 +112,9 @@ describe('the contents panel', () => {
     await act(() => {
       panel.value = 'toc';
     });
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close contents' }));
+    // With a book open the footline's Close closes the panel (story DD2), so focus goes to the panel's first entry.
+    expect(screen.queryByRole('button', { name: 'Close contents' })).toBeNull();
+    expect(region.contains(document.activeElement)).toBe(true);
     await act(() => {
       panel.value = null;
     });

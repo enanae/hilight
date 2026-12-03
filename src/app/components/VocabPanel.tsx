@@ -1,4 +1,5 @@
 /** The slide-in vocabulary panel: a notebook of the reader's words, those of the open book or all saved, by dictionary form. */
+import { ROW_DWELL_MS } from './vocab/meaning';
 import { LiveRegion } from './LiveRegion';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -11,7 +12,6 @@ import { getLemmas, putLemmas } from '../../vocab/db';
 import { groupWords, type CountOrder, type WordGroup } from '../../vocab/groups';
 import { bookCoverage } from '../../vocab/coverage';
 import type { Occurrence } from '../../vocab/occurrences';
-import { sectionNoun } from '../../reader/reader';
 import { formatCount } from '../format';
 import { warmUpCount } from '../warm-up';
 import { offPath } from '../level-order';
@@ -19,9 +19,8 @@ import { Icon } from './Icon';
 import { PanelResizer } from './PanelResizer';
 import { QuietSelect, type QuietOption } from './QuietSelect';
 import { undoSet, vocabulary } from '../../vocab/vocabulary';
-import { markChapterKnown, reader } from '../actions';
+import { reader } from '../actions';
 import { correctionsOf, openCorrectionSettings } from '../corrections';
-import { downloadBackup, restoreBackupFile } from '../backup';
 import { useFocusReturn } from '../focus';
 import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '../menu-keys';
 import { canSuggestNames, suggestsNames } from '../names';
@@ -85,7 +84,6 @@ export function VocabPanel(): JSX.Element {
   const open = panel.value === 'vocab';
   const lang = language.value;
   const book = reader.book.value;
-  const noun = sectionNoun(book);
   const version = vocabularyVersion.value;
   const splitting = wordSplitting.value.count;
   const config = levels.value;
@@ -111,14 +109,13 @@ export function VocabPanel(): JSX.Element {
   const [pinned, setPinned] = useState<ReadonlySet<string>>(new Set());
   // "Forget all" asks first: true while its question is shown, for CONFIRM_MS.
   const [confirming, setConfirming] = useState(false);
-  // The header's More menu: Back up, Import and the two Forget buttons.
+  // The header's More menu: the two Forget buttons.
   const [menuOpen, setMenuOpen] = useState(false);
   // The list has scrolled under the search and scope (the overview above them gone), which then show a line below them.
   const [scrolled, setScrolled] = useState(false);
-  const importInput = useRef<HTMLInputElement>(null);
   const panelElement = useRef<HTMLDivElement>(null);
   useSwipeDownToClose(panelElement, () => (panel.value = null));
-  // Opening moves focus to the close button; closing returns it to the button that opened the panel.
+  // Opening moves focus to the panel's first control (the close button on the start page); closing returns it to the button that opened the panel.
   useFocusReturn(open, panelElement);
 
   // A scan of another book or language, or made before an analyser was loaded or unloaded, is stale.
@@ -244,10 +241,23 @@ export function VocabPanel(): JSX.Element {
       void pump();
       return () => controller.abort();
     }
+    // A row is asked for once it has stayed on screen a moment (ROW_DWELL_MS), so that rows flicked past are not.
+    const dwelling = new Map<Element, ReturnType<typeof setTimeout>>();
     const seen = new IntersectionObserver(
       (entries) => {
-        for (const item of entries) if (item.isIntersecting) want(item.target);
-        void pump();
+        for (const item of entries) {
+          clearTimeout(dwelling.get(item.target));
+          dwelling.delete(item.target);
+          if (!item.isIntersecting) continue;
+          dwelling.set(
+            item.target,
+            setTimeout(() => {
+              dwelling.delete(item.target);
+              want(item.target);
+              void pump();
+            }, ROW_DWELL_MS),
+          );
+        }
       },
       { root },
     );
@@ -265,6 +275,7 @@ export function VocabPanel(): JSX.Element {
     added.observe(root, { childList: true, subtree: true });
     return () => {
       controller.abort();
+      for (const timer of dwelling.values()) clearTimeout(timer);
       seen.disconnect();
       added.disconnect();
     };
@@ -415,15 +426,6 @@ export function VocabPanel(): JSX.Element {
     void setLevels(entries, (n) => `Set ${formatCount(n)} ${n === 1 ? 'word' : 'words'}${inBookOnly ? ' in this book' : ''} back to unknown`).then(() => setPinned(new Set()));
   }
 
-  const exportWords = downloadBackup;
-
-  async function importWords(input: HTMLInputElement): Promise<void> {
-    const file = input.files?.[0];
-    if (!file) return;
-    await restoreBackupFile(file);
-    input.value = '';
-  }
-
   /** Change what is listed and go back to the first page. */
   function refilter(change: () => void): void {
     change();
@@ -493,10 +495,6 @@ export function VocabPanel(): JSX.Element {
               confirming={confirming}
               saved={vocabulary.saved(lang).length}
               inBookDisabled={!bookWords || bookWords.size === 0}
-              onBackUp={() => void exportWords()}
-              onImport={() => importInput.current?.click()}
-              markKnownNoun={book ? noun : null}
-              onMarkKnown={() => markChapterKnown()}
               onForgetInBook={() => forget(true)}
               onAsk={() => setConfirming(true)}
               onForgetAll={() => {
@@ -506,19 +504,13 @@ export function VocabPanel(): JSX.Element {
               onCancel={() => setConfirming(false)}
             />
           )}
-          <button type="button" class="toolbar-btn vocab-close-btn" aria-label="Close vocabulary" onClick={() => (panel.value = null)}>
-            <Icon name="close" />
-          </button>
+          {/* With a book open, the footline's Close (where ⋯ was) closes the panel; the × is for the start page, which has no footline (story DD2). */}
+          {book === null && (
+            <button type="button" class="toolbar-btn vocab-close-btn" aria-label="Close vocabulary" onClick={() => (panel.value = null)}>
+              <Icon name="close" />
+            </button>
+          )}
         </div>
-        <input
-          ref={importInput}
-          type="file"
-          aria-label="Choose a backup or word list file to import"
-          class="vocab-import-input"
-          accept=".json"
-          hidden
-          onChange={(e) => importWords(e.currentTarget)}
-        />
       </div>
       {entryGroup && (
         <div key={entryGroup.key} class="vocab-entry-scroll">
@@ -651,12 +643,15 @@ export function VocabPanel(): JSX.Element {
           </div>
         )}
       </div>
-      {/* Within a thumb's reach on a touch screen (vocab-panel.css shows it there only; fix story S14). */}
-      <div class="vocab-actions">
-        <button type="button" class="btn-secondary vocab-close-bottom" onClick={() => (panel.value = null)}>
-          Close
-        </button>
-      </div>
+      {/* Within a thumb's reach on a touch screen (vocab-panel.css shows it there only; fix story S14). With a book open,
+          the footline's Close sits just below, so this one would be a second Close (story DD2). */}
+      {book === null && (
+        <div class="vocab-actions">
+          <button type="button" class="btn-secondary vocab-close-bottom" onClick={() => (panel.value = null)}>
+            Close
+          </button>
+        </div>
+      )}
       {/* Last in the panel, so that opening it puts focus on its first control, not on the edge. */}
       <PanelResizer panel={panelElement} />
     </div>
@@ -698,11 +693,6 @@ interface VocabMenuProps {
   /** The number of saved words in this language, which "Forget all" would forget. */
   saved: number;
   inBookDisabled: boolean;
-  /** "chapter" or "section" when a book is open, for "Mark unknown words in this chapter as known"; null hides it. */
-  markKnownNoun: string | null;
-  onMarkKnown(): void;
-  onBackUp(): void;
-  onImport(): void;
   onForgetInBook(): void;
   onAsk(): void;
   onForgetAll(): void;
@@ -710,9 +700,10 @@ interface VocabMenuProps {
 }
 
 /**
- * The header's More button and its menu (the toolbar's menu classes): Back up
- * and Import, then under a line the actions that change many words at once:
- * Mark known (with a book open) and the two Forget buttons. A click outside or
+ * The header's More button and its menu (the toolbar's menu classes): the
+ * actions that change many words at once, the two Forget buttons. Back up and
+ * Open a backup live on Settings' Data page, and marking a chapter's other
+ * words known at the chapter's end (stories DD4, DD6). A click outside or
  * Escape closes it. "Forget all" asks first, in the menu, in place of the two
  * Forget buttons: "Set all 1,534 words back to unknown?" with Yes and Cancel,
  * until an answer or for a few seconds. The focus goes to Cancel while it
@@ -805,19 +796,6 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
         <Icon name="more" />
       </button>
       <div ref={list} id="vocab-menu" class={open ? 'overflow-menu vocab-menu open' : 'overflow-menu vocab-menu'} role="menu" aria-label="More" onKeyDown={(event) => menuKeyDown(event, list.current, close)}>
-        <button
-          type="button"
-          class="overflow-item vocab-export-item"
-          role="menuitem"
-          tabIndex={-1}
-          title="Save all your words, corrections, and settings to a backup file"
-          onClick={item(props.onBackUp)}
-        >
-          <Icon name="back-up" /> Back up
-        </button>
-        <button type="button" class="overflow-item vocab-import-item" role="menuitem" tabIndex={-1} title="Restore a backup file or import a plain list of words" onClick={item(props.onImport)}>
-          <Icon name="import" /> Import
-        </button>
         <div ref={forgetRow} class="vocab-forget">
           {/* The question is said from a region that is there before it. */}
           <LiveRegion text={props.confirming ? `Set all ${words} back to unknown?` : null} />
@@ -837,18 +815,6 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
             </>
           ) : (
             <>
-              {props.markKnownNoun && (
-                <button
-                  type="button"
-                  class="overflow-item vocab-mark-page-btn"
-                  role="menuitem"
-                  tabIndex={-1}
-                  title={`Mark every unknown word in this ${props.markKnownNoun} as known. Words you are learning stay as they are. (K)`}
-                  onClick={item(props.onMarkKnown)}
-                >
-                  <Icon name="mark-known" /> Mark unknown words in this {props.markKnownNoun} as known
-                </button>
-              )}
               <button
                 type="button"
                 class="overflow-item overflow-danger"

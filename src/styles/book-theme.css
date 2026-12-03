@@ -143,6 +143,11 @@
 #hilight-book [data-hl-empty] {
   display: none !important;
 }
+/* Side margins that squeeze a block into a narrow column (section-view.ts): at most 1.5em each. */
+#hilight-book [data-hl-narrow] {
+  margin-inline: 1.5em !important;
+  padding-inline: 0 !important;
+}
 #hilight-book [data-hl-top] {
   margin-block-start: calc(2 * var(--book-size)) !important;
   padding-block-start: 0 !important;
@@ -225,6 +230,24 @@
   box-sizing: border-box;
   padding: 0;
   background: var(--picture-backing) !important;
+}
+/* A picture floated beside the text in a column too narrow for both (section-view.ts): on a line of its own,
+   centred. */
+#hilight-book [data-hl-unfloat] {
+  float: none !important;
+  clear: both;
+  display: block;
+  margin-inline: auto !important;
+  /* Some books pull a floated picture up into the text above (Gutenberg's figleftup: margin-top -2em). */
+  margin-block: 0.5em !important;
+  text-align: center !important;
+}
+
+/* A drawing in black on white, shown as its ink alone (section-view.ts): no backing, so the page shows where its
+   paper was; in dark the ink is turned light. */
+#hilight-book.book-content img[data-hl-line-art] {
+  background: transparent !important;
+  filter: var(--line-art-filter, none);
 }
 /* A block holding only a picture (section-view.ts): centred. */
 #hilight-book[data-hl-probed] [data-hl-figure][data-hl-figure] {

@@ -548,7 +548,7 @@ export function saveReadingPosition(): void {
     return;
   }
   const position = reader.position();
-  saveBookPosition(position.sectionIndex, position.scrollFraction).catch(() => {});
+  saveBookPosition(position.sectionIndex, position.scrollFraction, reader.progress.value).catch(() => {});
   const key = bookKey(book);
   if (key) rememberPosition(key, position);
 }

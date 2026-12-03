@@ -6,7 +6,7 @@
  */
 import { effect } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
-import { setChineseScript } from '../text/chinese-script';
+import { setChineseReading, setChineseScript } from '../text/chinese-script';
 import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../text/analysers/index';
 import { levelRank } from '../levels/config';
 import { conversionEntries, planConversion } from '../vocab/convert';
@@ -19,6 +19,7 @@ import {
   analyserQuestion,
   storedTimings,
   analyserStates,
+  chineseReadingStyle,
   chineseVariant,
   languageName,
   levels,
@@ -215,4 +216,10 @@ async function convertSavedWords(language: string): Promise<void> {
 effect(() => {
   setChineseScript(chineseVariant.value === 'tw' ? 'traditional' : 'simplified');
   if (isAnalyserLoaded('zh')) void convertSavedWords('zh').then(() => splittingChanged('zh'));
+});
+
+/** Chinese readings follow the reader's choice of pinyin, Zhuyin or both: when it changes, the text is split again to show it. */
+effect(() => {
+  setChineseReading(chineseReadingStyle.value);
+  if (isAnalyserLoaded('zh')) splittingChanged('zh');
 });

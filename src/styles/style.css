@@ -1753,11 +1753,23 @@ kbd,
   color: var(--text-muted);
 }
 
-/* "Privacy & data" and "Send feedback on GitHub": buttons under their sentence, never underlined text. */
+/* "Privacy & data" in Help: a button under its sentence, never underlined text. */
 .help-inline-btn {
   display: flex;
   width: fit-content;
   margin-top: var(--space-3);
+  text-decoration: none;
+}
+
+/* "Say hello" and "Report a problem" (ContactButtons.tsx): two buttons side by side under their sentence. */
+.contact-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.contact-buttons .btn {
   text-decoration: none;
 }
 
@@ -1834,38 +1846,6 @@ kbd,
 
 .help-credits a {
   color: inherit;
-}
-
-/* What the app sends (PrivacyModal): Help's measure and headings, the text in the text colour (it is the content,
-   not a hint), links in the accent; one term per line, its explanation under it. */
-.privacy-content {
-  max-width: 37.5rem;
-}
-.privacy-content .modal-body p,
-.privacy-list dd {
-  color: var(--text);
-}
-.privacy-content .modal-body p {
-  margin: 0;
-}
-.privacy-content h3 {
-  margin: var(--space-8) 0 0;
-  font-size: var(--text-lg);
-  font-weight: 600;
-  line-height: 1.4;
-}
-.privacy-list {
-  margin: 0 0 var(--space-8);
-}
-.privacy-content a {
-  color: var(--accent);
-}
-.privacy-list dt {
-  margin-top: var(--space-4);
-  font-weight: 600;
-}
-.privacy-list dd {
-  margin: var(--space-1) 0 0;
 }
 
 /* The word-data question: one short sentence, the figures on a muted line under it. */
@@ -2433,6 +2413,23 @@ kbd,
   font-weight: 400;
   color: var(--text-muted);
   font-size: var(--text-base);
+}
+/*
+ * Zhuyin in a reading (Reading.tsx): the interface font has none, and the
+ * fallback draws it small and thin beside pinyin. A Chinese face, a little
+ * larger and heavier, so it matches the pinyin and its tone marks stay legible.
+ */
+.hl-zhuyin {
+  font-family: 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', 'Noto Sans CJK TC', var(--font-ui);
+  font-size: 1.12em;
+  font-weight: 500;
+}
+/* The neutral-tone dot (˙ㄌㄜ): every font draws it tiny and high, easy to miss. */
+.hl-zhuyin-neutral {
+  font-size: 1.6em;
+  font-weight: 700;
+  line-height: 0;
+  vertical-align: -0.45em;
 }
 /* A source's name above its block ("CC-CEDICT"); the block keeps space under it. */
 .hl-popup-source {

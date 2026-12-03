@@ -1,4 +1,5 @@
 import { effect, untracked } from '@preact/signals';
+import { Reading } from './Reading';
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { peekDefinition } from '../../dictionary/definition-memory';
@@ -1357,12 +1358,12 @@ function Heading({ popup, phonetic }: { popup: DefinitionPopupState; phonetic: s
       </LevelMark>
       {phonetic && popup.printed === undefined && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
       {popup.lookup && popup.lookup !== shown && <> ({popup.lookup})</>}
-      {popup.reading && <> <span class="hl-popup-phonetic">· {popup.reading}</span></>}
+      {popup.reading && <> <span class="hl-popup-phonetic">· <Reading text={popup.reading} /></span></>}
       {popup.printed !== undefined && (
         <>
           {' '}
           <span class="hl-popup-lemma">{formArrow(language.value)} {popup.word}</span>
-          {popup.wordReading && <> <span class="hl-popup-phonetic">· {popup.wordReading}</span></>}
+          {popup.wordReading && <> <span class="hl-popup-phonetic">· <Reading text={popup.wordReading} /></span></>}
           {phonetic && <> <span class="hl-popup-phonetic">{phonetic}</span></>}
         </>
       )}

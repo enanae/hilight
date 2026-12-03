@@ -78,13 +78,17 @@ describe('a new reader', () => {
     expect(freeBooksUrl('nb')).toBe('https://www.gutenberg.org/browse/languages/no');
   });
 
-  it('can still open their own epub, and reach what HiLight sends and the feedback page', () => {
+  it('can still open their own epub, and reach what HiLight sends and the two ways to write', () => {
     const browse = vi.fn();
     render(<StartScreen hidden={false} onBrowse={browse} />);
     fireEvent.click(screen.getByRole('button', { name: 'Open an epub' }));
     expect(browse).toHaveBeenCalledOnce();
     expect(screen.getByRole('button', { name: 'Privacy & data' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Send feedback' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Say hello' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Report a problem' })).toBeTruthy();
+    // Without books there are no tiles, so the links are the way to saved words and practice.
+    expect(screen.getByRole('button', { name: 'Vocabulary' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Practice' })).toBeTruthy();
   });
 
   it('is told where the idea comes from', () => {
@@ -115,15 +119,30 @@ describe('a returning reader', () => {
     expect(openShelfBook).toHaveBeenCalledWith(shelf.value[1]);
   });
 
+  it('has one door each to Vocabulary and Practice: the tiles, with no second link line (DD1)', () => {
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getAllByRole('button', { name: /^Practice/ })).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Vocabulary' })).toBeNull();
+    expect(screen.getByRole('button', { name: /^Words in/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Privacy & data' })).toBeTruthy();
+  });
+
   it('is still pointed to free books in their language', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.getByRole('link', { name: 'Project Gutenberg' }).getAttribute('href')).toBe(freeBooksUrl('es'));
   });
 
-  it('shows how far into the book read last they are, when its number of parts is known', () => {
+  it('shows how far into the book read last they are, by its parts when its text was never measured', () => {
     shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 11 }];
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.getByText('Part 3 of 11')).toBeTruthy();
+    expect(screen.getByText('23% read')).toBeTruthy();
+  });
+
+  it('gives the same share of the text as the footline did, not the share of the parts', () => {
+    // Part 3 of 7 by files, but the first two files are a cover and a title page: no text read yet.
+    shelf.value = [{ ...book('a', 'Niebla'), sectionCount: 7, progress: 0 }];
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(screen.getByText('0% read')).toBeTruthy();
   });
 
   it('is offered the starter book only while it is not one of their books', () => {

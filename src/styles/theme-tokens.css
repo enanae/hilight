@@ -147,6 +147,8 @@
   --veil: rgba(20, 20, 22, 0.55);
   /* Under the book's pictures, so dark lines on a transparent background read as on paper. */
   --picture-backing: #f5f3ee;
+  /* Black-on-white drawings, shown as their ink alone (section-view.ts): the ink turned the text's light grey. */
+  --line-art-filter: invert(0.88);
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   --shadow-panel-left: 8px 0 24px rgba(0, 0, 0, 0.45);
   --shadow-panel-right: -8px 0 24px rgba(0, 0, 0, 0.45);
@@ -213,6 +215,8 @@
   --overlay: rgba(31, 29, 26, 0.35);
   --veil: rgba(251, 250, 247, 0.6);
   --picture-backing: #ffffff;
+  /* Black-on-white drawings, shown as their ink alone: black ink on the page. */
+  --line-art-filter: none;
   --shadow: 0 6px 20px rgba(40, 30, 10, 0.12);
   --shadow-panel-left: 6px 0 20px rgba(40, 30, 10, 0.12);
   --shadow-panel-right: -6px 0 20px rgba(40, 30, 10, 0.12);
@@ -280,6 +284,8 @@
   --veil: rgba(244, 236, 216, 0.6);
   /* The page's own colour: a picture shows no box. */
   --picture-backing: #f4ecd8;
+  /* Black-on-white drawings, shown as their ink alone: black ink on the page. */
+  --line-art-filter: none;
   --shadow: 0 6px 20px rgba(40, 30, 10, 0.12);
   --shadow-panel-left: 6px 0 20px rgba(40, 30, 10, 0.12);
   --shadow-panel-right: -6px 0 20px rgba(40, 30, 10, 0.12);

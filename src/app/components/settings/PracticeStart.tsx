@@ -1,6 +1,6 @@
 /**
- * Where a level's words start in practice, or not practised at all (story P8): one ink pill, the same on the
- * level's card in Marks and in Practice settings (fix story FS3).
+ * Where a level's words start in practice, or not practised at all (story P8): one ink pill, on the Study page
+ * only (story DD10: it was also on the level's card in Marks).
  */
 import type { ComponentChildren, JSX } from 'preact';
 import type { LevelDef } from '../../../levels/config';
@@ -14,7 +14,7 @@ const START_OPTIONS: { value: string; label: string }[] = [
   { value: 'off', label: 'Not practised' },
 ];
 
-/** `lead`: the words before the pill ("In practice, starts at" on a level's card). */
+/** `lead`: the words before the pill ("Learning words start at"). */
 export function PracticeStart({ level, lead }: { level: LevelDef; lead: ComponentChildren }): JSX.Element {
   const start = startSteps(levels.value, chosenStartSteps.value).get(level.id) ?? 'off';
   return (

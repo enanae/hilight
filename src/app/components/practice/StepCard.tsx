@@ -15,6 +15,7 @@
  * shows the answer, 1 did not know, 2 knew it. Did not know before the answer
  * shows turns the card over first, and Next goes on (fix story FS6).
  */
+import { Reading } from '../Reading';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { shortMeaning } from '../../../practice/choices';
@@ -300,7 +301,7 @@ function Headword({ word, level, lang, reading }: { word: string; level: Level; 
       <PanelWord word={word} level={level} lang={lang}>
         {word}
       </PanelWord>
-      {reading && <span class="practice-reading"> · {reading}</span>}
+      {reading && <span class="practice-reading"> · <Reading text={reading} /></span>}
     </div>
   );
 }
@@ -326,7 +327,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   const phrase = (withReading: boolean) => (
     <div class="practice-word book-lang practice-phrase" lang={lang} dir="auto">
       <LevelMark level={level}>{text}</LevelMark>
-      {withReading && reading && <span class="practice-reading"> · {reading}</span>}
+      {withReading && reading && <span class="practice-reading"> · <Reading text={reading} /></span>}
     </div>
   );
   const label = <p class="practice-kind">Phrase</p>;

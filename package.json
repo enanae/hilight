@@ -34,6 +34,7 @@
     "lindera-wasm-cc-cedict-nodejs": "^2.3.4",
     "lindera-wasm-ipadic-nodejs": "^2.3.4",
     "lindera-wasm-ko-dic-nodejs": "^2.3.4",
+    "opencc-js": "^1.4.2",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.1"

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { TokenizerBuilder } from 'lindera-wasm-cc-cedict-nodejs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { setChineseScript } from '../src/text/chinese-script';
+import { setChineseReading, setChineseScript } from '../src/text/chinese-script';
 import { chineseAnalyser, glossOf, parseHanziTable, pinyinWithToneMarks } from '../src/text/analysers/chinese';
 import hanziTableText from '../src/text/analysers/hanzi-table';
 import type { LinderaTokenizer } from '../src/text/analysers/lindera';
@@ -160,6 +160,33 @@ describe('the script words are saved in', () => {
     setChineseScript('simplified');
     expect(withTable.tokenize('電話').find((t) => t.isWord)).toMatchObject({ lemma: '电话', reading: 'diànhuà' });
     expect(withTable.tokenize('电话').find((t) => t.isWord)!.lookup).toBe('電話');
+  });
+});
+
+describe('readings', () => {
+  afterEach(() => {
+    setChineseScript('traditional');
+    setChineseReading('pinyin');
+  });
+  const first = (text: string) => withTable.tokenize(text).find((t) => t.isWord)!;
+
+  it('writes a word\'s reading in Zhuyin, or Zhuyin and pinyin, when the reader chose so', () => {
+    setChineseReading('zhuyin');
+    expect(first('電話').reading).toBe('ㄉㄧㄢˋ ㄏㄨㄚˋ');
+    setChineseReading('both');
+    expect(first('電話').reading).toBe('ㄉㄧㄢˋ ㄏㄨㄚˋ diànhuà');
+  });
+
+  it('writes each reading of a single character the same way', () => {
+    setChineseReading('zhuyin');
+    expect(first('我')).toMatchObject({ reading: 'ㄨㄛˇ', gloss: 'ㄨㄛˇ\tI; me; my' });
+    expect(first('了').gloss!.split('\n')[0]).toBe('˙ㄌㄜ\t(completed action marker)');
+  });
+
+  it('reads a word as in Taiwan when the dictionary notes Taiwan\'s pronunciation', () => {
+    expect(first('垃圾').reading).toBe('lèsè');
+    setChineseScript('simplified');
+    expect(first('垃圾').reading).toBe('lājī');
   });
 });
 

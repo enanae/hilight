@@ -16,6 +16,19 @@ describe('a row\'s short meaning', () => {
     expect(partOfSpeech(de)).toBe('preposition');
   });
 
+  it('passes over the name of a letter filed as a noun, as Wiktionary files Spanish "de"', () => {
+    const de = entry([
+      { partOfSpeech: 'Noun', text: 'The name of the Latin-script letter D/d.' },
+      { partOfSpeech: 'Preposition', text: 'of, from' },
+    ]);
+    expect(shortGloss(de)).toBe('of, from');
+    const a = entry([
+      { partOfSpeech: 'Noun', text: 'Name of the letter A.' },
+      { partOfSpeech: 'Preposition', text: 'to, at' },
+    ]);
+    expect(shortGloss(a)).toBe('to, at');
+  });
+
   it('keeps the letter where it is all the entry has', () => {
     expect(shortGloss(entry([{ partOfSpeech: 'Letter', text: 'The name of the Latin-script letter D.' }]))).toBe('The name of the Latin-script…');
   });

@@ -210,6 +210,9 @@ export const verticalText = signal<'book' | 'off'>(readStored('hilight-vertical'
  * unless the reader chose.
  */
 export const chineseVariant = signal<'tw' | 'cn'>(readStored('hilight-chinese-variant') === 'cn' ? 'cn' : 'tw');
+const storedReading = readStored('hilight-chinese-reading');
+/** How Chinese readings are written: pinyin, Zhuyin, or both (see text/chinese-script.ts). Pinyin unless the reader chose. */
+export const chineseReadingStyle = signal<'pinyin' | 'zhuyin' | 'both'>(storedReading === 'zhuyin' || storedReading === 'both' ? storedReading : 'pinyin');
 
 /** 'system' follows the device between light and dark (see theme.ts). */
 export const THEMES = ['system', 'light', 'sepia', 'dark'] as const;
@@ -223,6 +226,7 @@ effect(() => void writeStored('hilight-lang', language.value));
 effect(() => void (defaultBookLanguage.value !== null && writeStored('hilight-default-lang', defaultBookLanguage.value)));
 effect(() => void writeStored('hilight-vertical', verticalText.value));
 effect(() => void writeStored('hilight-chinese-variant', chineseVariant.value));
+effect(() => void writeStored('hilight-chinese-reading', chineseReadingStyle.value));
 effect(() => void writeStored(THEME_KEY, theme.value));
 effect(() => {
   const size = fontSize.value;
@@ -395,7 +399,7 @@ export const textLengthStore: TextLengthStore = {
 /** The side panels exclude each other. */
 export const panel = signal<'toc' | 'vocab' | null>(null);
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
-export const modal = signal<'settings' | 'help' | 'privacy' | 'analyser' | 'practice' | null>(null);
+export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | null>(null);
 export const referenceOpen = signal(false);
 
 export function togglePanel(which: 'toc' | 'vocab'): void {
@@ -417,6 +421,12 @@ export const settingsFromPractice = signal(false);
 export function openPracticeSettings(): void {
   settingsFromPractice.value = true;
   requestSettingsPlace({ page: 'study' });
+  modal.value = 'settings';
+}
+
+/** What HiLight sends and keeps, in one place: Settings at the Data page (story DD8). */
+export function openDataPage(): void {
+  requestSettingsPlace({ page: 'data' });
   modal.value = 'settings';
 }
 

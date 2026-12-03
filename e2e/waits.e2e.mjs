@@ -34,6 +34,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { LARGE_WORDS, SPANISH_CHAPTER_ONE } from './fixtures/books.mjs';
 import { zipStored } from './fixtures/zip.mjs';
+import { openSettingsAt } from './lib/settings.mjs';
 
 export const knownDefects = {};
 
@@ -787,10 +788,8 @@ export async function phone9Restore(ctx) {
   const page = await open(ctx, PHONE);
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  await page.clickButton('More', { within: '#vocab-panel' });
-  await page.waitFor(() => window.__e2e.button('Import', '#vocab-panel', true), { message: 'the Import button' });
+  // Opened from Settings' Data page, beside Back up (story DD4).
+  await openSettingsAt(page, 'data');
   await throttle(page, true);
   const r = await measureAction(
     page,
@@ -799,16 +798,15 @@ export async function phone9Restore(ctx) {
       done: fn(() => /restored|added|words|Restored/i.test(document.querySelector('.notice-toast, .error-toast')?.textContent ?? '')),
       frame: fn(() => document.querySelector('.notice-toast, .error-toast') !== null),
       tracked: [
-        { name: 'panel', get: fn(() => document.querySelector('#vocab-panel')) },
-        { name: 'band', get: fn(() => document.querySelector('#vocab-panel .vb-band')) },
-        { name: 'list', get: fn(() => document.querySelector('#vocab-panel .vocab-list')) },
+        { name: 'dialog', get: fn(() => document.querySelector('dialog[open]')) },
+        { name: 'page', get: fn(() => document.querySelector('dialog[open] .book-page')) },
       ],
       limit: 60_000,
     },
-    () => page.setInputFiles('#vocab-panel input[type="file"]', [file]),
+    () => page.setInputFiles('.backup-open-input', [file]),
   );
   const notice = await page.evaluate(() => document.querySelector('.notice-toast, .error-toast')?.textContent ?? null);
-  const got = record(ctx, PHONE, '9 restore a ~2,000-word word list (JSON array of rows) in the vocabulary panel', r, { extra: { notice } });
+  const got = record(ctx, PHONE, '9 restore a ~2,000-word word list (JSON array of rows) from the Data page', r, { extra: { notice } });
   ctx.measure('phone 9 restore | notice shown', notice ?? 'none', '');
   sane('restore', got);
 }

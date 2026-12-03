@@ -22,7 +22,6 @@ const OPENS_ON: Record<string, string> = {
   'it.epub': 'Ella cortesemente mi chiede quattro righe di prefazione',
   'pt.epub': 'Estava uma mãe muito afflicta',
   'ja.epub': '或日の暮方の事である。',
-  'zh.epub': '我在年青時候也曾經做過許多夢',
   'nl.epub': "'t Was in 't laatst van November.",
   'sv.epub': 'Det var en gång en yngling som hette Walter.',
   'da.epub': 'Da Forlæggeren af de tre forudgaaende Samlinger',
@@ -118,6 +117,12 @@ describe('a book that is not from Gutenberg', () => {
     const book = await openEpub(new Uint8Array(readFileSync('public/starters/nb.epub')).buffer);
     expect(await storyStart(book, 'nb')).toBeNull();
     expect(book.toc.map((item) => item.label).slice(0, 3)).toEqual(['Fortellinger fra Global Storybooks', 'Jeg liker å lese', 'Å telle dyr']);
+  });
+
+  it('such as the Chinese starter book, the same stories in Traditional characters as written in Taiwan', async () => {
+    const book = await openEpub(new Uint8Array(readFileSync('public/starters/zh.epub')).buffer);
+    expect(await storyStart(book, 'zh')).toBeNull();
+    expect(book.toc.map((item) => item.label).slice(0, 3)).toEqual(['非洲故事集', '我喜歡看書', '數數動物']);
   });
 });
 

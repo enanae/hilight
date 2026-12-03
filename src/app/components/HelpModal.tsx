@@ -4,8 +4,8 @@ import { reader } from '../actions';
 import { LANGUAGES } from '../state';
 import { analyserFor } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
-import { levels, modal } from '../state';
-import { FEEDBACK_URL } from '../feedback';
+import { levels, modal, openDataPage } from '../state';
+import { ContactButtons } from './ContactButtons';
 import { levelWord, listOf } from './LevelMark';
 import { Modal } from './Modal';
 import { HomeScreenHelp } from './HomeScreenMove';
@@ -118,18 +118,17 @@ export function HelpModal() {
       <PracticeLevelsHelp />
       <HomeScreenHelp />
       <div class="help-touch help-privacy">
-        <h3>Privacy and feedback</h3>
+        <h3>Privacy and writing to me</h3>
         <p>
-          Your books and words stay on this device. Words you look up go to Wiktionary.{' '}
-          <button type="button" class="btn btn-secondary help-inline-btn" onClick={() => (modal.value = 'privacy')}>
+          Your books and words stay on this device. Words you look up go to Wiktionary, and HiLight counts that someone opened it today,
+          nothing more.{' '}
+          <button type="button" class="btn btn-secondary help-inline-btn" onClick={openDataPage}>
             Privacy & data
           </button>
         </p>
         <p>
-          Something not working, or an idea?{' '}
-          <a class="btn btn-secondary help-inline-btn" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">
-            Send feedback on GitHub
-          </a>
+          Want to say you like it, ask something, or tell me what does not work? Both open GitHub.
+          <ContactButtons />
         </p>
       </div>
       <div class="help-keyboard">

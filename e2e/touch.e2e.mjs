@@ -77,11 +77,8 @@ export async function touchTargetsAreAtLeast44At375(ctx) {
 export async function toastTextIsNeverCutAndItsActionIsAButton(ctx) {
   const page = await pageWith(ctx, {});
   await page.openBook(ctx.books.spanish);
-  // "Mark unknown words in this chapter as known" gives an Undo toast.
-  await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('.vocab-panel.open'), { message: 'the panel' });
-  await page.clickButton('More', { within: '.vocab-panel .vocab-header' });
-  await page.clickButton('Mark unknown', { within: '.vocab-panel', partial: true });
+  // Marking the chapter's unknown words known (K, as the chapter's end does) gives an Undo toast.
+  await page.key('k');
   const toast = await page.waitFor(
     () => {
       const t = document.querySelector('.undo-toast');

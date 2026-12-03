@@ -13,6 +13,7 @@ import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { zipStored } from './fixtures/zip.mjs';
+import { closeSettings, openSettingsAt } from './lib/settings.mjs';
 
 export const knownDefects = {};
 
@@ -151,7 +152,7 @@ export async function practiceFromTheDeskThePanelAndAKey(ctx) {
   await page.clickButton('Practice', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('dialog.modal[open] .practice-sources'), { message: 'the practice dialog from the panel' });
   await page.clickButton('Close', { within: 'dialog.modal[open]' });
-  await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
+  await page.clickButton('Close', { within: '#footline' });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'panel closed' });
 
   await page.key('l');
@@ -242,10 +243,11 @@ export async function backupSaysWhatItSaved(ctx) {
     const r = await page.wordRect(word, 0);
     await page.click(r.x, r.y);
   }
-  await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  await page.clickButton('More', { within: '#vocab-panel' });
-  await page.clickButton('Back up', { within: '#vocab-menu' });
+  // Back up is on Settings' Data page, beside Open a backup (story DD4).
+  await openSettingsAt(page, 'data');
+  await page.evaluate(() => [...document.querySelectorAll('.modal button')].find((b) => b.textContent.trim() === 'Back up').scrollIntoView({ block: 'center' }));
+  await sleep(300);
+  await page.clickButton('Back up', { within: '.modal' });
   const notice = await page.waitFor(() => document.querySelector('.notice-toast')?.textContent, { message: 'the backup notice' });
   assert.match(notice, /^hilight-backup-\d{4}-\d{2}-\d{2}\.json holds 2 words, 0 phrases and 0 notes\.$/);
   await shot(page, 'phone-03-backup-notice');
@@ -262,40 +264,43 @@ export async function menusAndPanelsFromTheKeyboard(ctx) {
   await page.allowDownloads(dir);
   const focused = async () => (await active(page)).text;
 
-  // The vocabulary panel's ⋯ menu.
+  // The vocabulary panel's ⋯ menu: the two Forget buttons, usable once the book has saved words (a click marks one).
+  for (const word of ['Marta', 'casa']) {
+    const r = await page.wordRect(word, 0);
+    await page.click(r.x, r.y);
+  }
   await page.key('v');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await page.waitFor(() => document.activeElement?.classList.contains('vocab-practice-btn'), { message: 'focus on Practice, the panel\'s first control' });
   await page.key('Tab');
   assert.equal((await active(page)).label, 'More', 'Tab reaches the ⋯ button');
+  await page.waitFor(() => [...document.querySelectorAll('#vocab-menu [role="menuitem"]')].every((b) => !b.disabled), { message: 'both Forget buttons usable' });
   await page.key('Enter');
-  await page.waitFor(() => document.activeElement?.textContent?.trim() === 'Back up', { message: 'focus on the first item' });
+  await page.waitFor(() => document.activeElement?.textContent?.trim() === 'Forget in book', { message: 'focus on the first item' });
   await shot(page, 'desktop-04-vocab-menu-keyboard');
   await page.key('ArrowDown');
-  assert.equal(await focused(), 'Import');
-  // The last item that can be used ("Forget all" needs saved words; there are none here).
-  const last = await page.evaluate(() => [...document.querySelectorAll('#vocab-menu [role="menuitem"]')].filter((b) => !b.disabled).at(-1).textContent.trim());
-  await page.key('End');
-  assert.equal(await focused(), last);
+  assert.equal(await focused(), 'Forget all');
   await page.key('ArrowDown');
-  assert.equal(await focused(), 'Back up', 'the down arrow goes round');
+  assert.equal(await focused(), 'Forget in book', 'the down arrow goes round');
   await page.key('ArrowUp');
-  assert.equal(await focused(), last, 'the up arrow goes round');
+  assert.equal(await focused(), 'Forget all', 'the up arrow goes round');
   await page.key('Home');
-  assert.equal(await focused(), 'Back up');
+  assert.equal(await focused(), 'Forget in book');
+  await page.key('End');
+  assert.equal(await focused(), 'Forget all');
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#vocab-menu.open'), { message: 'Escape closes the menu' });
   assert.equal((await active(page)).label, 'More', 'focus back on the ⋯ button');
   assert.ok(await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null), 'the panel stays open');
   await page.key('ArrowDown');
-  await page.waitFor(() => document.activeElement?.textContent?.trim() === 'Back up', { message: 'the down arrow opens it on its first item' });
+  await page.waitFor(() => document.activeElement?.textContent?.trim() === 'Forget in book', { message: 'the down arrow opens it on its first item' });
   await page.key('Tab');
   await page.waitFor(() => !document.querySelector('#vocab-menu.open'), { message: 'Tab closes the menu' });
   assert.equal((await active(page)).label, 'More', 'focus back on the ⋯ button after Tab');
   await page.key(' ');
-  await page.waitFor(() => document.activeElement?.textContent?.trim() === 'Back up', { message: 'Space opens it' });
-  await page.key('Enter');
-  await page.waitFor(() => document.querySelector('.notice-toast')?.textContent?.startsWith('hilight-backup'), { message: 'Enter made a backup' });
+  await page.waitFor(() => document.activeElement?.textContent?.trim() === 'Forget in book', { message: 'Space opens it' });
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#vocab-menu.open'), { message: 'Escape closes the menu again' });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Escape closes the panel' });
   const afterPanel = await active(page);
@@ -391,7 +396,7 @@ export async function savePhraseByTouchWithItsEnds(ctx) {
     await sleep(500);
     assert.equal(await page.evaluate(() => document.querySelectorAll('.undo-toast, .notice-toast').length), 0, 'no toast over the panel');
     await shot(page, 'phone-13-vocab-panel-no-toast');
-    await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
+    await page.clickButton('Close', { within: '#footline' });
     await page.close();
   }
 }
@@ -624,12 +629,11 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   const file = join(ctx.tempDir('words'), 'words.json');
   const words = Array.from({ length: 300 }, (_, i) => ({ language: 'es', word: `palabra${String(i).padStart(3, '0')}`, level: 1 + (i % 2) }));
   writeFileSync(file, JSON.stringify({ app: 'hilight', backup: 1, created: '2026-11-30T00:00:00Z', words, settings: {} }));
-  await page.openPlace('Vocabulary');
-  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the panel' });
-  await page.setInputFiles('.vocab-import-input', [file]);
+  // Opened from Settings' Data page, where Back up and Open a backup sit (story DD4).
+  await openSettingsAt(page, 'data');
+  await page.setInputFiles('.backup-open-input', [file]);
   await page.waitFor(() => /Restored 300 words/.test(document.querySelector('.notice-toast')?.textContent ?? ''), { message: 'the words imported' });
-  await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
-  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'closed' });
+  await closeSettings(page);
   await sleep(500);
   const start = await page.evaluate(() => window.__dict.count);
   const startEntries = await page.evaluate(() => window.__dict.entries.length);
@@ -646,7 +650,7 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   await sleep(3000);
   const visit = (await page.evaluate(() => window.__dict.count)) - start;
   const looked = await page.evaluate((from) => new Set(window.__dict.entries.slice(from)).size, startEntries);
-  await page.clickButton('Close vocabulary', { within: '#vocab-panel' });
+  await page.clickButton('Close', { within: '#footline' });
   await sleep(1500);
   const after = (await page.evaluate(() => window.__dict.count)) - start;
   ctx.measure('vocabulary panel | Wiktionary requests for 300 saved words: on opening (3 s)', onOpen, '');
@@ -715,9 +719,10 @@ export async function contentsMarksTheEntryAfterACover(ctx) {
     };
     const first = await current();
     // The reader opens on the first file with words (the blurb) or on the cover; either way the cover's entry is only current on the cover.
-    if (first.file === 'Part 1 of 5') assert.deepEqual(first.current, ['Cubierta']);
+    // Parts count the files with text, so the cover is not part 1 of its own and the blurb after it is part 1.
+    assert.match(first.file, /^Part 1 of \d$/, 'the first part with text is part 1');
+    if (first.current.includes('Cubierta')) assert.deepEqual(first.current, ['Cubierta']);
     else {
-      assert.equal(first.file, 'Part 2 of 5');
       assert.deepEqual(first.current, blurbEntry ? ['Sinopsis'] : [], `the blurb (${blurbEntry ? 'its own entry' : 'no entry'}): ${JSON.stringify(first)}`);
     }
     await shot(page, `phone-12-contents-after-cover-${blurbEntry ? 'blurb-entry' : 'no-blurb-entry'}`);
@@ -725,6 +730,49 @@ export async function contentsMarksTheEntryAfterACover(ctx) {
     await page.clickButton('1 El niño', { within: '#toc-panel' });
     await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'chapter 1' });
     assert.deepEqual((await current()).current, ['1 El niño']);
+    await page.close();
+  }
+}
+
+const STARTER_ES = new URL('../public/starters/es.epub', import.meta.url).pathname;
+
+/**
+ * On a phone, the Spanish starter book's dedication (set 30% from the left) and its pictures (floated left and
+ * right) leave the text its whole column, and in dark and sepia its black-on-white drawings take the page's colour
+ * instead of standing as white boxes (live walk-through, 3 Dec).
+ */
+export async function picturesAndDedicationLeaveTheTextItsColumn(ctx) {
+  for (const theme of ['dark', 'sepia']) {
+    const page = await open(ctx, { book: STARTER_ES, settings: { 'hilight-theme': theme } });
+    const found = await page.waitFor(
+      () => {
+        const root = window.__e2e.root();
+        const book = root.querySelector('#hilight-book');
+        const dedication = [...root.querySelectorAll('div, p')].find((el) => el.textContent.trim().startsWith('Hace cerca de'));
+        const pictures = [...root.querySelectorAll('#hilight-book img')];
+        if (!book || !dedication || pictures.length < 2 || pictures.some((img) => !img.complete)) return null;
+        const column = book.getBoundingClientRect().width;
+        const beside = pictures.filter((img) => {
+          for (let el = img; el && el !== book; el = el.parentElement) if (getComputedStyle(el).float !== 'none') return true;
+          return false;
+        });
+        return {
+          dedicationShare: dedication.getBoundingClientRect().width / column,
+          beside: beside.length,
+          lineArt: pictures.filter((img) => img.hasAttribute('data-hl-line-art')).length,
+          pictures: pictures.length,
+        };
+      },
+      { message: 'the first story with its dedication and pictures', timeout: 15000 },
+    );
+    assert.ok(found.dedicationShare > 0.7, `the dedication takes most of the column, not ${Math.round(found.dedicationShare * 100)}%`);
+    assert.equal(found.beside, 0, 'no picture floats beside the text on a phone');
+    assert.ok(found.lineArt >= 2, `the drawings are taken for line art (${found.lineArt} of ${found.pictures})`);
+    await page.evaluate(() => {
+      const root = window.__e2e.root();
+      [...root.querySelectorAll('.hl-word')].find((w) => w.textContent === 'advenimiento')?.scrollIntoView({ block: 'center' });
+    });
+    await shot(page, `phone-pictures-${theme}`);
     await page.close();
   }
 }

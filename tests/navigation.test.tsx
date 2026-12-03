@@ -15,6 +15,7 @@ vi.mock('../src/app/actions', async () => {
       book: signal(null),
       sectionIndex: signal(0),
       progress: signal(0),
+      sectionLengths: signal(null),
       rtl: signal(false),
       counts: signal({ 0: 0, 1: 0, 2: 0 }),
       partLabel: signal<string | null>(null),

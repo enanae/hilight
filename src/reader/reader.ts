@@ -132,6 +132,8 @@ export interface Reader {
    * A book with no text at all counts sections instead.
    */
   readonly progress: ReadonlySignal<number | null>;
+  /** How much text each section of the open book holds (see text-lengths.ts); null until measured. */
+  readonly sectionLengths: ReadonlySignal<readonly number[] | null>;
   /** The shown section runs right to left (the computed direction of its content's first element). */
   readonly rtl: ReadonlySignal<boolean>;
   /** The book is shown top to bottom, lines running right to left, and the page scrolls to the left. */
@@ -283,7 +285,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   /** Per section of the open book: whether it has anything to read or look at. */
   let hasContentCache = new Map<number, Promise<boolean>>();
   /** Characters of text per section of the open book, once measured; the measuring in progress. */
-  let sectionLengths: number[] | null = null;
+  const sectionLengths = signal<readonly number[] | null>(null);
   let measuring: AbortController | null = null;
   /** The word last tapped, where the word-by-word mode starts. */
   let lastTapped: HTMLElement | null = null;
@@ -732,19 +734,19 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   function updateProgress(): void {
     const count = book.value?.sectionCount ?? 0;
-    if (count === 0 || !sectionLengths) {
+    if (count === 0 || !sectionLengths.value) {
       progress.value = null;
       return;
     }
     const fraction = scrollFraction();
-    progress.value = textProgress(sectionLengths, sectionIndex.value, fraction) ?? Math.min(1, (sectionIndex.value + fraction) / count);
+    progress.value = textProgress(sectionLengths.value, sectionIndex.value, fraction) ?? Math.min(1, (sectionIndex.value + fraction) / count);
   }
 
   /** Take the open book's section lengths from the store, or measure them in the background and keep them. */
   function measureText(b: Book): void {
     const saved = textLengths?.load(b);
     if (saved) {
-      sectionLengths = saved;
+      sectionLengths.value = saved;
       updateProgress();
       return;
     }
@@ -753,7 +755,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     void measureSections(b, controller.signal).then((lengths) => {
       if (measuring === controller) measuring = null;
       if (!lengths || book.value !== b) return;
-      sectionLengths = lengths;
+      sectionLengths.value = lengths;
       textLengths?.save(b, lengths);
       updateProgress();
     });
@@ -943,9 +945,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const box = mounted.scroller.getBoundingClientRect();
     // Nothing is laid out (a hidden page): every word counts as on screen, as in onScreen.
     if (box.width === 0 && box.height === 0) return spans[0] ?? null;
+    // A word more than half hidden at the top counts as before the screen. A word's box reaches below its letters
+    // (the room for its mark), so the line above a place put at the top can show a sliver of its box: counted as on
+    // screen, each save and restore of the place moved it up a line (Safari, walk-through of 3 Dec).
     const before = (span: HTMLElement) => {
       const rect = span.getBoundingClientRect();
-      return vertical.value ? rect.left >= box.right : rect.bottom <= box.top;
+      return vertical.value ? rect.left + rect.width / 2 >= box.right : rect.top + rect.height / 2 <= box.top;
     };
     let low = 0;
     let high = spans.length;
@@ -1056,6 +1061,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     counts,
     partLabel,
     progress,
+    sectionLengths,
     rtl,
     vertical,
 
@@ -1186,11 +1192,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       lastTapped = null;
       measuring?.abort();
       measuring = null;
-      sectionLengths = null;
+      sectionLengths.value = null;
       if (at) await show(at.sectionIndex, { fraction: at.scrollFraction, textOffset: at.textOffset });
       else await show(sectionWithWords(0, 1).then((index) => index ?? 0), 'top');
       // Measured after the book is shown, so that the first section is not kept waiting.
-      if (book.value === newBook && !sectionLengths && !measuring) measureText(newBook);
+      if (book.value === newBook && !sectionLengths.value && !measuring) measureText(newBook);
     },
 
     close() {
@@ -1198,7 +1204,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       navigation++;
       measuring?.abort();
       measuring = null;
-      sectionLengths = null;
+      sectionLengths.value = null;
       book.value?.close();
       shown = null;
       lastTapped = null;

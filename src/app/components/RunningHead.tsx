@@ -11,7 +11,7 @@ import { shelfOpen } from '../light-surfaces';
 import { opening } from '../opening';
 import { shelf, shelfOfLanguages } from '../shelf';
 import { bookKey, language, languageName } from '../state';
-import type { ShelfBook } from '../../vocab/db';
+import { shelfProgress, type ShelfBook } from '../../vocab/db';
 import { BookCover } from './BookCover';
 
 export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
@@ -88,7 +88,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
 function ShelfTile({ book }: { book: ShelfBook }) {
   const current = reader.book.value;
   const isCurrent = current !== null && (bookKey(current) ?? '') === book.id;
-  const done = isCurrent ? (reader.progress.value ?? share(book)) : share(book);
+  const done = isCurrent ? (reader.progress.value ?? shelfProgress(book)) : shelfProgress(book);
   const percent = Math.round(done * 100);
   // Placeholder text, for the writer.
   const how = percent >= 100 ? 'Finished' : `${formatCount(percent)}%`;
@@ -121,9 +121,4 @@ function ShelfTile({ book }: { book: ShelfBook }) {
       </button>
     </li>
   );
-}
-
-/** How far through a book on the shelf, by its parts; 0 when its number of parts is not known. */
-function share(book: ShelfBook): number {
-  return book.sectionCount ? Math.min(1, (book.sectionIndex + book.scrollFraction) / book.sectionCount) : 0;
 }
