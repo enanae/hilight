@@ -29,7 +29,7 @@
   background: var(--bg);
   color: var(--text-muted);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 
@@ -161,7 +161,7 @@
   background: none;
   color: var(--text-muted);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
   text-align: start;
   cursor: pointer;
@@ -185,7 +185,7 @@
   flex: 1;
   height: 6px;
   overflow: hidden;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   background: var(--selected);
 }
 
@@ -415,11 +415,11 @@
   gap: 10px;
   padding: 10px 10px 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--control);
   color: var(--text);
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: var(--text-base);
   line-height: 1.35;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
   pointer-events: auto;
@@ -445,9 +445,9 @@
   max-width: 32.5rem;
   min-height: 0;
   padding: 10px 10px 10px 12px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--control);
-  font-size: 15px;
+  font-size: var(--text-base);
   line-height: 1.35;
 }
 
@@ -488,7 +488,7 @@
 }
 
 .slip-demo .tip-demo-key {
-  font-size: 16px;
+  font-size: var(--text-lg);
   line-height: 1;
 }
 
@@ -513,7 +513,7 @@
   height: 44px;
   padding: 0 12px;
   border: 1px solid var(--border-control);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--control);
   color: var(--text);
   font: inherit;
@@ -532,7 +532,7 @@
   overflow-y: auto;
   padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
-  border-radius: 16px 16px 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   background: var(--surface);
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.1);
   font: 15px/1.4 var(--font-ui);
@@ -559,9 +559,9 @@
   justify-content: center;
   height: 40px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--bg);
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -572,7 +572,7 @@
   height: 48px;
   margin-top: 8px;
   border: 1px solid var(--text);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--text);
   color: var(--bg);
   font: 600 15px var(--font-ui);
@@ -586,7 +586,7 @@
     width: min(26rem, calc(100% - 16px));
     margin-inline: auto;
     border: 1px solid var(--border);
-    border-radius: 16px;
+    border-radius: var(--radius-lg);
   }
 }
 
@@ -600,7 +600,7 @@
   background: var(--surface);
 }
 .hl-popup-sheet.word-panel {
-  border-radius: 16px 16px 0 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
   padding: 28px 0 env(safe-area-inset-bottom, 0px);
 }
@@ -615,7 +615,7 @@
   top: 12px;
   width: 36px;
   margin-left: -18px;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
 }
 .word-panel .hl-popup-head {
   touch-action: auto;
@@ -645,15 +645,15 @@
   height: 36px;
   padding: 0;
   border: 1px solid var(--border-control);
-  border-radius: 18px;
+  border-radius: var(--radius-pill);
   background: var(--control);
   color: var(--text);
-  font-size: 14px;
+  font-size: var(--text-base);
   cursor: pointer;
 }
 .word-panel-class {
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -666,7 +666,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 1.3;
   color: var(--text-muted);
   text-align: end;
@@ -679,11 +679,11 @@
   height: 32px;
   padding: 0 10px;
   border: 1px solid var(--border-control);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--control);
   color: var(--text);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--text-sm);
   cursor: pointer;
 }
 
@@ -706,7 +706,7 @@
   gap: 12px;
 }
 .here-meaning {
-  font-size: 20px;
+  font-size: var(--text-xl);
   line-height: 1.35;
 }
 .here-sense {
@@ -721,7 +721,7 @@
 /* The explanation in brackets after a gloss, smaller, on lines of its own. */
 .here-explanation {
   display: block;
-  font-size: 14px;
+  font-size: var(--text-base);
   line-height: 1.4;
   color: var(--text-muted);
 }
@@ -730,7 +730,7 @@
 }
 .here-where {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 .here-sentence {
@@ -744,25 +744,25 @@
   overflow: hidden;
   margin: 0;
   font-family: var(--book-lang-family, var(--font-book));
-  font-size: 14px;
+  font-size: var(--text-base);
   line-height: 1.5;
 }
 .here-sentence .sentence-translation-text {
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: var(--text-base);
   color: var(--text-muted);
 }
 .here-word {
   background: var(--learning-bg);
   color: inherit;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   padding: 0 2px;
 }
 /* Recall (story R7): the hint from a sentence met before, where that was, and Show definition where Translate is. */
 .recall-hint {
   margin: 4px 0 0;
   font-family: var(--book-lang-family, var(--font-book));
-  font-size: 14px;
+  font-size: var(--text-base);
   line-height: 1.5;
 }
 .recall-show {
@@ -770,7 +770,7 @@
   justify-content: center;
   width: 100%;
   height: 44px;
-  font-size: 15px;
+  font-size: var(--text-base);
 }
 .here-translate {
   margin-top: auto;
@@ -778,21 +778,19 @@
   height: 40px;
 }
 .here-translate,
-.here-action,
 .panel-button {
   display: inline-flex;
   align-items: center;
   padding: 0 12px;
   border: 1px solid var(--border-control);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--control);
   color: var(--text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-base);
   text-decoration: none;
   cursor: pointer;
 }
-.here-action,
 .panel-button {
   height: 36px;
 }
@@ -802,7 +800,7 @@
 }
 .here-note {
   margin: 0 0 8px;
-  font-size: 15px;
+  font-size: var(--text-base);
   color: var(--text-muted);
 }
 .here-actions,
@@ -814,14 +812,14 @@
 }
 .here-failed .here-meaning,
 .here-failed {
-  font-size: 15px;
+  font-size: var(--text-base);
 }
 
 /* Meanings (R8, F1): the dictionary's list, the one Here shows in bold with "here". */
 .meanings-list {
   margin: 0;
   padding-left: 20px;
-  font-size: 16px;
+  font-size: var(--text-lg);
 }
 .meanings-list li {
   margin-bottom: 4px;
@@ -852,7 +850,7 @@
   border: 1px solid var(--known);
   border-radius: var(--radius-pill);
   color: var(--known);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 400;
   vertical-align: 2px;
 }
@@ -865,7 +863,7 @@
 }
 .forms-what {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-base);
   color: var(--text-muted);
 }
 .forms-chips {
@@ -876,10 +874,10 @@
 .forms-chip {
   padding: 4px 8px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--control);
   font-family: var(--book-lang-family, var(--font-book));
-  font-size: 16px;
+  font-size: var(--text-lg);
 }
 
 /* Note (R8): the field, ready to type in. */
@@ -889,7 +887,7 @@
   box-sizing: border-box;
   padding: 10px 12px;
   border: 1px solid var(--border-control);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--control);
   color: var(--text);
   font: 15px/1.5 var(--font-ui);
@@ -907,7 +905,7 @@
 }
 .panel-small-line {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 .panel-small-line a {
@@ -915,7 +913,7 @@
 }
 .panel-empty-line {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-base);
   color: var(--text-muted);
 }
 
@@ -934,7 +932,7 @@
   background: none;
   color: var(--text-muted);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-base);
   line-height: 1.2;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -965,7 +963,7 @@
 .level-band-row {
   display: flex;
   border: 1px solid var(--border-control);
-  border-radius: 8px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 .level-band-row > button {
@@ -979,7 +977,7 @@
   background: var(--control);
   color: var(--text);
   font: inherit;
-  font-size: 15px;
+  font-size: var(--text-base);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -995,7 +993,7 @@
   background:
     var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
     var(--mark-tint-image, none) 0 0 / 100% 100% no-repeat;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   padding: 0 3px;
 }
 .level-band-row > button[aria-pressed='true'] {
@@ -1032,7 +1030,7 @@
   border: none;
   background: none;
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: var(--text-sm);
   font-style: normal;
   line-height: 1;
 }
@@ -1052,7 +1050,7 @@
   height: 44px;
   padding: 0;
   border: 1px solid var(--border-control);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--control);
   color: var(--text);
   cursor: pointer;
@@ -1063,7 +1061,7 @@
   background: none;
   color: var(--text-muted);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--text-base);
   cursor: pointer;
 }
 

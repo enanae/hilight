@@ -44,16 +44,16 @@ export function LikePhrase({ match }: { match: PartialOnPage }) {
     <div class="hl-popup-like" role="group" aria-label="Similar to a saved phrase">
       <span class="hl-popup-like-text">
         Another form of your phrase{' '}
-        <button type="button" class="popup-link hl-popup-like-open" lang={lang} dir="auto" onClick={() => openSavedPhrase(row)}>
+        <button type="button" class="btn btn-secondary btn-small hl-popup-like-open" lang={lang} dir="auto" onClick={() => openSavedPhrase(row)}>
           {row.text}
         </button>
         <span class="hl-popup-like-mark">?</span>
       </span>
       <span class="hl-popup-like-actions">
-        <button type="button" class="popup-link" title="These words will be marked as your phrase, here and wherever they appear in this form" onClick={() => void same()}>
+        <button type="button" class="btn btn-secondary btn-small" title="These words will be marked as your phrase, here and wherever they appear in this form" onClick={() => void same()}>
           Yes, mark it as that phrase
         </button>
-        <button type="button" class="popup-link" title="These words will no longer be shown as like your phrase" onClick={() => void notSame()}>
+        <button type="button" class="btn btn-secondary btn-small" title="These words will no longer be shown as like your phrase" onClick={() => void notSame()}>
           No, don’t suggest it here
         </button>
       </span>

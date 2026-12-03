@@ -17,6 +17,7 @@ import type { LookupResult } from '../../../types';
 import { retryDefinition } from '../../actions';
 import { wordTab } from '../../panel-state';
 import { language, languageName } from '../../state';
+import { Icon } from '../Icon';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { meaningParts, type Sense } from './senses';
 import type { SentenceWindow } from './sentence-window';
@@ -94,10 +95,10 @@ function Meaning({ word, result, sense, waiting, nameLink, machine }: { word: st
         {waiting.slow && (
           <div class="here-actions">
             <span class="here-note">The dictionary is taking a while to answer.</span>
-            <button type="button" class="here-action" onClick={waiting.keep}>
+            <button type="button" class="btn btn-secondary btn-small" onClick={waiting.keep}>
               Keep waiting
             </button>
-            <button type="button" class="here-action" onClick={waiting.stop}>
+            <button type="button" class="btn btn-secondary btn-small" onClick={waiting.stop}>
               Stop
             </button>
           </div>
@@ -114,7 +115,7 @@ function Meaning({ word, result, sense, waiting, nameLink, machine }: { word: st
             : 'The dictionary took too long to answer. Try again in a moment.'}
         </p>
         <div class="here-actions">
-          <button type="button" class="here-action" onClick={retryDefinition}>
+          <button type="button" class="btn btn-secondary btn-small" onClick={retryDefinition}>
             Try again
           </button>
         </div>
@@ -132,10 +133,11 @@ function Meaning({ word, result, sense, waiting, nameLink, machine }: { word: st
         <p class="here-note">No definition found for “{word}”</p>
       )}
       <div class="here-actions">
-        <a class="here-action" href={wiktionaryPageUrl(word, language.value)} target="_blank" rel="noopener noreferrer">
+        <a class="btn btn-secondary btn-small" href={wiktionaryPageUrl(word, language.value)} target="_blank" rel="noopener noreferrer">
           Look it up online
+          <Icon name="out" class="btn-arrow" />
         </a>
-        <button type="button" class="here-action" onClick={() => (wordTab.value = 'note')}>
+        <button type="button" class="btn btn-secondary btn-small" onClick={() => (wordTab.value = 'note')}>
           Add my own
         </button>
         {nameLink}

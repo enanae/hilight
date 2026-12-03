@@ -375,7 +375,8 @@ export async function threeLinesOfRoomOnASmallPhone(ctx) {
           const el = window.__e2e.popup().querySelector('.hl-popup-like');
           return el.getBoundingClientRect().height;
         });
-        assert.ok(likeLines <= 2 * 44 + 1, `${label}: "Like your phrase" takes two lines at most (${likeLines} px)`);
+        // The question on one line, its two answers small buttons (kind 5) that take a row each on a small phone.
+        assert.ok(likeLines <= 3 * 40 + 1, `${label}: "Like your phrase" takes three rows at most (${likeLines} px)`);
         await page.close();
       }
     }

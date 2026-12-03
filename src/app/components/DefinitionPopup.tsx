@@ -1277,7 +1277,7 @@ function WordPanelBody(props: {
           index={here}
           window={shownWindow}
           waiting={waiting}
-          nameLink={offersNameOnMiss(popup) ? <NameLink look="here-action" /> : null}
+          nameLink={offersNameOnMiss(popup) ? <NameLink /> : null}
           like={likeAround(span)}
           machine={machine}
           onResize={onResize}
