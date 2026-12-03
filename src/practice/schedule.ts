@@ -74,6 +74,13 @@ export function readyForKnown(record: PracticeRecord | undefined): boolean {
   return (record?.passes ?? 0) >= PASSES_FOR_KNOWN;
 }
 
+/** Whether the word's last answer, given on the same day as `now`, was right: its box's wait ends after then (FS4). */
+export function knownToday(record: PracticeRecord | undefined, now: number): boolean {
+  if (record === undefined || record.missed || record.box === 0) return false;
+  const answered = record.due - INTERVAL_DAYS[record.box - 1]! * DAY_MS;
+  return new Date(answered).toDateString() === new Date(now).toDateString();
+}
+
 /** Whether the word is due: never practised, or its time has come. */
 export function isDue(record: PracticeRecord | undefined, now: number): boolean {
   return record === undefined || record.due <= now;

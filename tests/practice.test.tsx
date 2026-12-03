@@ -587,6 +587,38 @@ describe('phrases in practice (P9)', () => {
     expect(document.querySelector('.practice-sentence .practice-blank')?.getAttribute('aria-label')).toBe('hidden phrase');
   });
 
+  it('My phrases: every saved phrase, not only the due ones, with the same dots and end screen (FS4)', async () => {
+    await save(['casa', 'perro']);
+    // Answered four days ago and due in three: still taken, after the due one.
+    saveRecord('es', 'de vez', { box: 3, due: NOW + 3 * DAY_MS, step: 1, level: 1 }, PHRASE_PRACTICE_KEY);
+    await open();
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'My phrases' })));
+    expect(screen.getByText('You have 2 saved phrases.')).toBeTruthy();
+    await start();
+    expect(dots().every((dot) => dot.includes('phrase'))).toBe(true);
+    expect(dots()).toHaveLength(2);
+    expect(cardText()).toContain('no mostraba señales');
+    await answer(true);
+    await answer(true);
+    expect(screen.getByText('Done for now')).toBeTruthy();
+    expect(endRows()).toHaveLength(2);
+  });
+
+  it('My phrases says why it has nothing: all known today', async () => {
+    saveRecord('es', 'no mostraba señales', { box: 1, due: NOW + DAY_MS, step: 1, level: 1 }, PHRASE_PRACTICE_KEY);
+    saveRecord('es', 'de vez', { box: 3, due: NOW + 7 * DAY_MS, step: 2, level: 1 }, PHRASE_PRACTICE_KEY);
+    await open();
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'My phrases' })));
+    expect(screen.getByRole('status').textContent).toBe('You knew all 2 today.');
+  });
+
+  it('Vocab\'s Practice button opens My phrases chosen while the list shows them (FS4)', async () => {
+    const { openPractice } = await import('../src/app/state');
+    openPractice('phrases');
+    await open();
+    expect(screen.getByRole('button', { name: 'My phrases' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('off: words alone', async () => {
     await save(['casa']);
     practicePhrases.value = 'off';

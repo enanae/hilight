@@ -11,38 +11,35 @@
  * (SessionEnd) says what the session did and offers level changes, which only
  * the reader makes.
  *
- * "Words in phrases" is today's separate session, unchanged (PhraseWordCard).
+ * "My phrases" practises the saved phrases alone, all of them that weren't
+ * known today, with the same cards and end screen (fix story FS4).
  */
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { cachedEntry, peekDefinition, sourceOf } from '../../dictionary/definition-memory';
 import { lookupWord } from '../../dictionary/lookup';
-import { displayLevel, levelRank, type LevelConfig } from '../../levels/config';
+import { displayLevel, type LevelConfig } from '../../levels/config';
 import type { Readiness } from '../../practice/ahead';
 import { shortMeaning, threeChoices } from '../../practice/choices';
-import { isPhraseWordKey, PHRASE_WORD_PRACTICE_KEY, phraseWordCards, phraseWordCardsOf } from '../../practice/phrase-words';
-import { answer, answerAtStep, answerCard, counts, dueWords, isReturn, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
+import { answerAtStep, answerCard, counts, dueWords, isReturn, knownToday, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
 import { practicePhrases, sessionSize } from '../../practice/settings';
 import { RECOGNISE, REMEMBER, SAY_IT, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
 import { PHRASE_PRACTICE_KEY, prune, records, saveRecord } from '../../practice/store';
-import { grammarWords } from '../../phrases/grammar-words';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
-import { wordIndex } from '../../phrases/word-index-live';
 import { answerShown, practiceAnswered, practiceRoundDone } from '../../sound/feedback';
 import { KNOWN, type Level, type LookupResult } from '../../types';
 import { vocabulary } from '../../vocab/vocabulary';
 import { reader } from '../actions';
 import { cardSentence } from '../card-sentence';
 import { formatCount } from '../format';
-import { language, languageName, levels, modal, vocabularyVersion } from '../state';
+import { language, languageName, levels, modal, practiceSource, vocabularyVersion } from '../state';
 import { inTurn, isPractised, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { Modal } from './Modal';
-import { parseCardKey, PhraseWordCard } from './PhraseWordCard';
 import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
 import { SessionEnd, type EndRow } from './practice/SessionEnd';
 import { StartChoice, type Source } from './practice/StartChoice';
-import { PhraseCard, useCardKeys, WordCard } from './practice/StepCard';
+import { PhraseCard, WordCard } from './practice/StepCard';
 
 interface Props {
   /** The time, injectable for tests. */
@@ -79,7 +76,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   // A warm-up asked for from a chapter's end starts at once.
   const [request] = useState(() => warmUpRequest.peek());
   const [ahead, setAhead] = useState<PagesAhead | null>(request?.ahead ?? null);
-  const [source, setSource] = useState<Source>(request ? 'ahead' : 'any');
+  // Opened from Vocab while it lists My phrases: that session is chosen (FS4).
+  const [asked] = useState(() => practiceSource.peek());
+  const [source, setSource] = useState<Source>(request ? 'ahead' : (asked ?? 'any'));
   const [run, setRun] = useState<Run | null>(null);
   // Changes after each stored answer, so that what depends on the records is read again.
   const [answers, setAnswers] = useState(0);
@@ -90,6 +89,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   useEffect(() => void vocabulary.load(lang), [lang]);
   useEffect(() => void phraseStore.load(lang).then(() => phrasesVersion.value++), [lang]);
   useEffect(() => {
+    practiceSource.value = null;
     if (request) return;
     let live = true;
     void pagesAheadNow(lang).then((found) => {
@@ -117,29 +117,17 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     return inTurn(dueWords(words, wordRecords, now()), dueWords(phrases, phraseRecords, now()).map(phraseItem));
   };
 
-  // Words in phrases: cards made from every saved phrase of the language.
-  const formOf = (word: string) => vocabulary.levelWord(lang, word);
-  const kinds = phraseWordCards.value;
-  const inPhraseCards = useMemo(
-    () =>
-      phraseWordCardsOf([...allPhrases].reverse(), wordIndex(lang), {
-        formOf,
-        levelOf: (form) => vocabulary.level(lang, form),
-        rank: (level) => levelRank(config, level),
-        isGrammar: grammarWords(lang),
-        kinds,
-      }),
-    [lang, phrasesVersion.value, vocabularyVersion.value, config, kinds],
-  );
-  const inPhraseItems = (): string[] =>
-    dueWords(
-      inPhraseCards.map((card) => card.key),
-      records(lang, PHRASE_WORD_PRACTICE_KEY),
-      now(),
-    );
+  // My phrases: every practised saved phrase not known today, the due ones first, then the soonest due (FS4).
+  const practisedPhrases = allPhrases.filter((p) => isPractised(starts, displayLevel(config, p.level)));
+  const myPhraseItems = (): string[] => {
+    const ids = [...practisedPhrases].reverse().map((p) => p.id).filter((id) => !knownToday(phraseRecords[id], now()));
+    const due = dueWords(ids, phraseRecords, now());
+    const later = ids.filter((id) => !due.includes(id)).sort((a, b) => phraseRecords[a]!.due - phraseRecords[b]!.due);
+    return [...due, ...later].map(phraseItem);
+  };
 
   function itemsOf(chosen: Source): string[] {
-    if (chosen === 'in-phrases') return inPhraseItems();
+    if (chosen === 'phrases') return myPhraseItems();
     if (chosen === 'ahead') return ahead ? warmUpItems(ahead, config, withPhrases, now()) : [];
     return anyItems();
   }
@@ -149,19 +137,11 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     if (words.size > 0) prune(lang, words);
     const phrases = new Set(allPhrases.map((p) => p.id));
     if (phrases.size > 0) prune(lang, phrases, PHRASE_PRACTICE_KEY);
-    if (chosen === 'in-phrases') {
-      // Records of cards whose phrase is gone are dropped; the others stay, also while a card is not offered (its word known now).
-      const kept = Object.keys(records(lang, PHRASE_WORD_PRACTICE_KEY)).filter((key) => {
-        const id = parseCardKey(key)?.phraseId;
-        return id === undefined || phrases.has(id);
-      });
-      prune(lang, new Set(kept), PHRASE_WORD_PRACTICE_KEY);
-    }
     lookups.current.clear();
     const session = startSession(itemsOf(chosen), size);
     const itemLevels = new Map(session.queue.map((item) => [item, levelOfItem(item)]));
     setRun({ session, source: chosen, from, levels: itemLevels, shownSteps: [], firstSteps: new Map(), before: chosen === 'ahead' && ahead ? readinessOf(ahead, config, now()) : null });
-    if (chosen !== 'in-phrases') lookAll(session.queue);
+    lookAll(session.queue);
   }
 
   // From a chapter's end: start at once, with the size chosen there.
@@ -261,7 +241,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     return { step, choices: null, right: null };
   }
 
-  const card = item !== undefined && !isPhraseWordKey(item) ? cardOf(item) : null;
+  const card = item !== undefined ? cardOf(item) : null;
 
   function grade(correct: boolean): void {
     if (!run || !session || item === undefined) return;
@@ -269,22 +249,17 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     const firstSteps = new Map(run.firstSteps);
     if (counts(session)) {
       const id = phraseIdOf(item);
-      if (isPhraseWordKey(item)) {
-        // A word in its phrases: the card's own record; no level changes.
-        saveRecord(lang, item, answer(records(lang, PHRASE_WORD_PRACTICE_KEY)[item], correct, now()), PHRASE_WORD_PRACTICE_KEY);
+      const level = levelOfItem(item);
+      const { step: next, passed } = stepAfter(shownStep, correct);
+      if (id !== null) {
+        saveRecord(lang, id, answerAtStep(records(lang, PHRASE_PRACTICE_KEY)[id], correct, now(), next, level, passed), PHRASE_PRACTICE_KEY);
       } else {
-        const level = levelOfItem(item);
-        const { step: next, passed } = stepAfter(shownStep, correct);
-        if (id !== null) {
-          saveRecord(lang, id, answerAtStep(records(lang, PHRASE_PRACTICE_KEY)[id], correct, now(), next, level, passed), PHRASE_PRACTICE_KEY);
-        } else {
-          // The word's level may have moved to its dictionary form since the session started (a lookup found it to
-          // be a form of another, and moveRecords moved its record): the answer goes where the level is now.
-          const word = vocabulary.levelWord(lang, item);
-          saveRecord(lang, word, answerAtStep(records(lang)[word], correct, now(), next, level, passed));
-        }
-        firstSteps.set(item, shownStep);
+        // The word's level may have moved to its dictionary form since the session started (a lookup found it to
+        // be a form of another, and moveRecords moved its record): the answer goes where the level is now.
+        const word = vocabulary.levelWord(lang, item);
+        saveRecord(lang, word, answerAtStep(records(lang)[word], correct, now(), next, level, passed));
       }
+      firstSteps.set(item, shownStep);
       setAnswers((n) => n + 1);
     }
     practiceAnswered(correct);
@@ -342,7 +317,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
           source={source}
           onSource={setSource}
           ahead={ahead && aheadSummary(ahead, config, now())}
-          inPhrases={allPhrases.length > 0}
+          phrases={{ saved: allPhrases.length, reason: source === 'phrases' ? phrasesEmptyReason() : null }}
           available={available}
           onStart={() => start()}
         />
@@ -352,27 +327,22 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   } else {
     body = (
       <>
-        {run.source !== 'in-phrases' && <SessionDots dots={dotsOf(run)} phrases={withPhraseCards(run)} />}
+        <SessionDots dots={dotsOf(run)} phrases={withPhraseCards(run)} />
         {cardFor(item, run)}
       </>
     );
   }
 
+  /** Why My phrases has nothing to practise (FS4): none saved, all known today, or none at a practised level. */
+  function phrasesEmptyReason(): string {
+    if (allPhrases.length === 0) return `You have no saved phrases in ${languageName(lang)} yet.`;
+    const today = practisedPhrases.filter((p) => knownToday(phraseRecords[p.id], now())).length;
+    if (today > 0 && today === practisedPhrases.length) return today === 1 ? 'You knew your saved phrase today.' : `You knew all ${formatCount(today)} today.`;
+    return 'Your saved phrases are at levels that are not practised.';
+  }
+
   function cardFor(target: string, current: Run): JSX.Element {
     const key = `${target}:${current.session.shown}`;
-    if (isPhraseWordKey(target)) {
-      return (
-        <PhraseWordCardSession
-          key={key}
-          lang={lang}
-          item={target}
-          position={`${current.session.shown + 1} of ${current.session.shown + current.session.queue.length}`}
-          formOf={formOf}
-          onGrade={grade}
-          onSkip={skip}
-        />
-      );
-    }
     const id = phraseIdOf(target);
     const shown = card!;
     if (id !== null) {
@@ -523,51 +493,13 @@ function aheadSummary(ahead: PagesAhead, config: LevelConfig, now: number): { ti
   return { title: ahead.book.title, place, readiness: readinessOf(ahead, config, now) };
 }
 
-/** A card of a "Words in phrases" session, with Show answer as before (story F4 may fold it into the steps). */
-function PhraseWordCardSession(props: { lang: string; item: string; position: string; formOf(word: string): string; onGrade(correct: boolean): void; onSkip(): void }) {
-  const [revealed, setRevealed] = useState(false);
-  const reveal = () => {
-    if (revealed) return;
-    setRevealed(true);
-    answerShown();
-  };
-  // Space or Enter shows the answer, 1 did not know, 2 knew it, as on the other cards.
-  useCardKeys((key) => {
-    if (!revealed && (key === ' ' || key === 'Enter')) {
-      reveal();
-      return true;
-    }
-    if (revealed && (key === '1' || key === '2')) {
-      props.onGrade(key === '2');
-      return true;
-    }
-    return false;
-  });
-  return (
-    <PhraseWordCard
-      lang={props.lang}
-      item={props.item}
-      position={props.position}
-      index={wordIndex(props.lang)}
-      formOf={props.formOf}
-      showSentence
-      revealed={revealed}
-      onReveal={reveal}
-      onGrade={props.onGrade}
-      onSkip={props.onSkip}
-    />
-  );
-}
-
-/** What was practised, by kind: "3 words", "2 phrases", "3 words and 2 phrases", or "4 cards" for words in phrases. */
+/** What was practised, by kind: "3 words", "2 phrases" or "3 words and 2 phrases". */
 export function answeredText(items: readonly string[]): string {
   const count = (n: number, one: string, many: string) => `${formatCount(n)} ${n === 1 ? one : many}`;
-  const inPhrases = items.filter(isPhraseWordKey).length;
   const phrases = items.filter((item) => phraseIdOf(item) !== null).length;
-  const words = items.length - inPhrases - phrases;
+  const words = items.length - phrases;
   const parts: string[] = [];
   if (words > 0 || items.length === 0) parts.push(count(words, 'word', 'words'));
   if (phrases > 0) parts.push(count(phrases, 'phrase', 'phrases'));
-  if (inPhrases > 0) parts.push(count(inPhrases, 'card', 'cards'));
   return parts.join(' and ');
 }

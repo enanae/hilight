@@ -403,7 +403,11 @@ export function togglePanel(which: 'toc' | 'vocab'): void {
 }
 
 /** Open the practice dialog (the toolbar's More menu, the vocabulary panel, the L key and the start screen). */
-export function openPractice(): void {
+/** The session the practice dialog opens with chosen, when one was asked for: My phrases, from Vocab listing them (FS4). */
+export const practiceSource = signal<'phrases' | null>(null);
+
+export function openPractice(source: 'phrases' | null = null): void {
+  practiceSource.value = source;
   modal.value = 'practice';
 }
 
