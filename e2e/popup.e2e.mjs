@@ -242,7 +242,7 @@ export async function oneUndoOffer(ctx) {
 /** The state line sits above the levels: on a phone, stepping from a word with it to a word without it leaves Previous / Next where they were. */
 export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
   const page = await openBook(ctx, PHONE, { 'hilight-fetch-ahead': 'off' });
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
   await page.clickButton('La montaña', { within: '#toc-panel' });
   await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'La montaña shown' });

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { closeLightSurfaces, menuOpen, textSheetOpen } from '../src/app/light-surfaces';
+import { closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from '../src/app/light-surfaces';
 import { gestureScheme } from '../src/app/gesture-scheme';
 import { definition } from '../src/app/state';
 
@@ -19,11 +19,17 @@ beforeEach(() => {
   definition.value = null;
 });
 
-describe('a tap on a word while the More menu or the Text sheet is open', () => {
-  it('only closes the menu, and does not change the word', () => {
-    menuOpen.value = true;
+describe('a tap on a word while the desk, the shelf or the Text sheet is open', () => {
+  it('only closes the desk, and does not change the word', () => {
+    deskOpen.value = true;
     expect(captured.onTapWord!(word())).toBe(true);
-    expect(menuOpen.value).toBe(false);
+    expect(deskOpen.value).toBe(false);
+  });
+
+  it('only closes the shelf', () => {
+    shelfOpen.value = true;
+    expect(captured.onTapWord!(word())).toBe(true);
+    expect(shelfOpen.value).toBe(false);
   });
 
   it('only closes the Text sheet', () => {

@@ -259,7 +259,7 @@ async function main() {
         }
         if (!newReaderDefaults) {
           await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
-            source: `try { for (const key of ['hilight-toolbar-bottom', 'hilight-word-mode-move-on']) if (localStorage.getItem(key) === null) localStorage.setItem(key, 'off'); } catch {}`,
+            source: `try { for (const key of ['hilight-word-mode-move-on']) if (localStorage.getItem(key) === null) localStorage.setItem(key, 'off'); } catch {}`,
           });
         }
         if (gestures) {

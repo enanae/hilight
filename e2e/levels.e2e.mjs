@@ -111,17 +111,19 @@ export async function levelsSetInSettingsCycleAndShow(ctx) {
   const signatures = new Set(Object.values(marks).map((m) => JSON.stringify(m)));
   assert.equal(signatures.size, 4, 'the four levels look different');
 
-  // The counts fit one line at 375 px.
+  // The footline's bar has a part in each level's colour, known first, on one thin line at 375 px.
   const bar = await page.evaluate(() => {
-    const stats = [...document.querySelectorAll('#bottom-bar .stat-level')];
-    const tops = new Set(stats.map((s) => Math.round(s.getBoundingClientRect().top)));
-    const bar = document.querySelector('#bottom-bar').getBoundingClientRect();
-    return { count: stats.length, rows: tops.size, right: Math.max(...stats.map((s) => s.getBoundingClientRect().right)), width: bar.width, names: stats.map((s) => s.querySelector('.stat-name').textContent.trim()) };
+    const parts = [...document.querySelectorAll('#footline .footline-bar i')];
+    const row = document.querySelector('#footline .footline-row').getBoundingClientRect();
+    const tops = new Set(parts.map((p) => Math.round(p.getBoundingClientRect().top)));
+    return { levels: parts.map((p) => p.dataset.level), rows: tops.size, right: Math.max(...parts.map((p) => p.getBoundingClientRect().right)), width: row.width };
   });
-  assert.equal(bar.count, 4, 'one count per level');
-  assert.equal(bar.rows, 1, 'the counts on one line');
-  assert.ok(bar.right <= bar.width, 'the counts inside the bar');
-  assert.deepEqual(bar.names, ['unknown', 'learning', 'Useful nouns', 'known'], 'each count named for screen readers');
+  // Known first, then back along the path (the word tapped round to unknown leaves Known with no part).
+  const order = ['2', '3', '1', '0'];
+  assert.deepEqual(bar.levels, order.filter((level) => bar.levels.includes(level)), 'known first, unknown last');
+  assert.ok(bar.levels.includes('0'), `unknown words have a part (${bar.levels})`);
+  assert.equal(bar.rows, 1, 'the bar on one line');
+  assert.ok(bar.right <= bar.width, 'the bar inside the footline');
 
   // The popup's status control names the levels.
   const rect = await page.evaluate((w) => window.__e2e.rect(window.__e2e.words().find((s) => s.dataset.word === w && window.__e2e.inView(s))), word);

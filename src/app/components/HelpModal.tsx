@@ -85,22 +85,21 @@ export function HelpModal() {
           <dt>This is a name</dt>
           <dd>Marks a word as a name of a person or place, so it is never underlined, counted as unknown or saved.</dd>
         </dl>
-        <h3>Toolbar</h3>
+        <h3>The footline and the desk</h3>
+        <p>The line at the bottom shows the {noun} you are in, how far through the book you are, and a bar of the book’s words in their levels. Tap it, or ⋯ at its end, to open the desk. The book’s name at the top opens your other books.</p>
         <dl class="help-keys">
+          <dt>Vocabulary</dt>
+          <dd>Your saved words and phrases, and practice. Back up to a file, or import a backup.</dd>
+          <dt>Practice</dt>
+          <dd>Practise your words, or the words of the pages ahead, a few minutes at a time. At the end of a {noun}, the page offers a warm-up for the next one.</dd>
+          <dt>Other books</dt>
+          <dd>All your books on the start page, where you can open an epub. This book keeps its place.</dd>
           <dt>Contents</dt>
           <dd>Jump to another {noun} in the book</dd>
           <dt>Text</dt>
           <dd>Change the text size, colour scheme and line spacing</dd>
-          <dt>Vocab</dt>
-          <dd>Your saved words and phrases. Back up to a file, or import a backup.</dd>
-          <dt>More</dt>
-          <dd>Practice, Help, Focus mode, Settings and Close book. On wider screens also Reference and Open book.</dd>
-          <dt>Practice</dt>
-          <dd>Warm up for the pages ahead, or practise any of your saved words, a few minutes at a time. In More, at the top of Vocab, or with the L key; at the end of a chapter, the page offers a warm-up for the next one.</dd>
           <dt>Settings</dt>
-          <dd>In More, or top right on the start screen: appearance, gestures, levels, book language, word data, word corrections and dictionary.</dd>
-          <dt>Exit focus</dt>
-          <dd>In focus mode, bring back the top and bottom bars</dd>
+          <dd>Appearance, gestures, levels, book language, word data, word corrections and dictionary. On the start screen, top right.</dd>
         </dl>
         <p class="help-note">Once loaded, HiLight works offline. You only need an internet connection to look up a word for the first time.</p>
       </div>

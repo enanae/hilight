@@ -40,7 +40,6 @@ import {
   chooseBookLanguage,
   definition,
   dismissUndo,
-  focusMode,
   fontSize,
   justify,
   language,
@@ -100,7 +99,7 @@ export const reader = createReader({
   onExtend: (span) => extendSelection(span),
   verticalText: computed(() => verticalText.value === 'book'),
   // What lays the text out again: the first word on screen stays where it is meanwhile.
-  layout: computed(() => [fontSize.value, lineSpacing.value, justify.value, focusMode.value, referenceOpen.value, referenceSplit.value]),
+  layout: computed(() => [fontSize.value, lineSpacing.value, justify.value, referenceOpen.value, referenceSplit.value]),
   // In the word-by-word mode (a definition or a phrase's sheet open), a tap on a word moves the mode there.
   // A finger tap just beside a word opens it where a tap only shows the meaning; elsewhere it would change a word not touched.
   onTapNear: (span) => {
@@ -511,22 +510,11 @@ export function closeBook(): void {
   panel.value = null;
   modal.value = null;
   definition.value = null;
-  focusMode.value = false;
   referenceOpen.value = false;
   dismissUndo();
   opening.value = null;
   forgetLastTitle();
   clearBook().then(refreshShelf, () => {});
-}
-
-/** Enter or leave focus mode; entering closes the panels, dialogs and the reference pane first. */
-export function toggleFocusMode(): void {
-  if (!focusMode.value) {
-    panel.value = null;
-    modal.value = null;
-    referenceOpen.value = false;
-  }
-  focusMode.value = !focusMode.value;
 }
 
 /** Remember where the reader is, for restoreLastBook() and the shelf, and per book for opening it again (see openBookFile). */

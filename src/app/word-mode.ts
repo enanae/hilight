@@ -227,6 +227,7 @@ function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onS
   while (found && around?.words.includes(firstPiece(found.span))) found = find(found.span);
   if (found) {
     if (dir === 1) rememberStep(from, found.span);
+    tipDone('word-by-word');
     movedBy('step');
     open(found.span, found.onScreen);
     return;

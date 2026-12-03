@@ -5,8 +5,8 @@ import { resetSaid } from '../src/app/announce';
 import { Modal } from '../src/app/components/Modal';
 import { TocPanel } from '../src/app/components/TocPanel';
 import { Toasts } from '../src/app/components/Toasts';
-import { Toolbar } from '../src/app/components/Toolbar';
-import { focusMode, panel, referenceOpen, showError, showNotice, showUndo, toasts } from '../src/app/state';
+import { Footline } from '../src/app/components/Footline';
+import { panel, referenceOpen, showError, showNotice, showUndo, toasts } from '../src/app/state';
 import type { Book } from '../src/types';
 
 vi.mock('../src/app/actions', async () => {
@@ -16,6 +16,8 @@ vi.mock('../src/app/actions', async () => {
       book: signal(null),
       sectionIndex: signal(0),
       partLabel: signal(null),
+      progress: signal(0),
+      counts: signal({}),
       rtl: signal(false),
       goTo: vi.fn(async () => {}),
       firstStop: vi.fn(() => null),
@@ -23,7 +25,6 @@ vi.mock('../src/app/actions', async () => {
     changeLanguage: vi.fn(),
     closeBook: vi.fn(),
     markChapterKnown: vi.fn(async () => {}),
-    toggleFocusMode: vi.fn(),
   };
 });
 
@@ -35,7 +36,6 @@ beforeEach(() => {
   reader.book.value = book;
   panel.value = null;
   referenceOpen.value = false;
-  focusMode.value = false;
   toasts.value = [];
 });
 afterEach(cleanup);
@@ -116,58 +116,30 @@ describe('the contents panel', () => {
   });
 });
 
-describe('the toolbar', () => {
-  it('says which panel is open and whether focus mode and the reference pane are on', async () => {
-    render(<Toolbar onOpenBook={() => {}} />);
-    const contents = screen.getByRole('button', { name: 'Contents' });
-    const vocab = screen.getByRole('button', { name: 'Vocab' });
-    expect(contents.getAttribute('aria-expanded')).toBe('false');
-    await act(() => {
-      panel.value = 'toc';
-    });
-    expect(contents.getAttribute('aria-expanded')).toBe('true');
-    expect(vocab.getAttribute('aria-expanded')).toBe('false');
-
-    // Menu rows that are on or off (menu-keys.ts): checkbox items of the menu.
-    const focus = screen.getByRole('menuitemcheckbox', { name: 'Focus', hidden: true });
-    const reference = screen.getByRole('menuitemcheckbox', { name: 'Reference', hidden: true });
-    expect(focus.getAttribute('aria-checked')).toBe('false');
-    await act(() => {
-      focusMode.value = true;
-      referenceOpen.value = true;
-    });
-    expect(focus.getAttribute('aria-checked')).toBe('true');
-    expect(reference.getAttribute('aria-checked')).toBe('true');
+describe('the footline and the desk', () => {
+  it('says whether the desk is open, and names its places without reading out their icons', () => {
+    render(<Footline />);
+    const row = screen.getByRole('button', { name: 'Desk' });
+    expect(row.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(row);
+    expect(row.getAttribute('aria-expanded')).toBe('true');
+    expect(row.getAttribute('aria-controls')).toBe('desk');
+    expect(screen.getByRole('navigation', { name: 'Desk' })).toBeTruthy();
+    for (const name of ['Vocabulary', 'Practice', 'Other books', 'Contents', 'Text', 'Settings', 'Help']) expect(screen.getByRole('button', { name })).toBeTruthy();
+    expect(document.querySelectorAll('#desk svg[aria-hidden="true"]').length).toBe(7);
   });
 
-  it('names the menu items without reading out their icons', () => {
-    render(<Toolbar onOpenBook={() => {}} />);
-    for (const name of ['Practice', 'Help', 'Reference', 'Focus', 'Settings', 'Open book', 'Close book']) {
-      expect(screen.getByRole(name === 'Reference' || name === 'Focus' ? 'menuitemcheckbox' : 'menuitem', { name, hidden: true })).toBeTruthy();
-    }
-    const more = screen.getByRole('button', { name: 'More' });
-    expect(more.getAttribute('aria-controls')).toBe('overflow-menu');
-  });
-
-  // The setting is in Settings only: a check item among the menu's commands was removed at the owner's request.
-  it('has no check item for the line under unknown words in the menu', () => {
-    render(<Toolbar onOpenBook={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    const checks = screen.queryAllByRole('menuitemcheckbox').map((item) => item.textContent?.trim());
-    expect(checks).toEqual(['Reference', 'Focus']);
-  });
-
-  it('closes the menu on Escape and puts focus back on its button', async () => {
-    render(<Toolbar onOpenBook={() => {}} />);
-    const more = screen.getByRole('button', { name: 'More' });
-    fireEvent.click(more);
-    expect(more.getAttribute('aria-expanded')).toBe('true');
-    screen.getByRole('menuitem', { name: 'Settings' }).focus();
+  it('opened from the keyboard, puts focus on its first place; Escape closes it and puts focus back on the footline', async () => {
+    render(<Footline />);
+    const row = screen.getByRole('button', { name: 'Desk' });
+    // A click without a pointer, as Enter or Space on a button gives.
+    await act(() => void fireEvent.click(row, { detail: 0 }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Vocabulary' }));
     await act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     });
-    expect(more.getAttribute('aria-expanded')).toBe('false');
-    expect(document.activeElement).toBe(more);
+    expect(document.querySelector('#desk')).toBeNull();
+    expect(document.activeElement).toBe(row);
   });
 });
 
@@ -188,6 +160,8 @@ describe('the toasts', () => {
     await waitFor(() => expect(region.textContent).toBe('Fine Marked 3 words'));
     expect(document.getElementById('live-region')).toBe(region);
     expect(document.querySelectorAll('[aria-live], [role="status"]')).toHaveLength(1);
+    // One slip at a time (story Q10): the undo comes once the error has gone.
+    act(() => void (toasts.value = toasts.value.filter((toast) => toast.kind !== 'error')));
     const undo = screen.getByRole('button', { name: 'Undo' });
     expect(undo.closest('[aria-live]')).toBeNull();
   });

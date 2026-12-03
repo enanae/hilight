@@ -26,7 +26,7 @@ body {
    never Safari's double-tap zoom, which pushed the sheet's buttons off screen (launch plan F9). Pinch zoom stays.
    The sheet's handle and header take their drags themselves (touch-action: none, below). */
 button, a[href], summary, label, input, select, textarea, [role='button'],
-.hl-popup, .reader-toolbar {
+.hl-popup {
   touch-action: manipulation;
 }
 
@@ -67,21 +67,14 @@ input[type='range'] {
    toolbar and the bottom bar: the page's own colour, a 1 px line on the side
    that faces the text, no shadow. */
 .app-header,
-.reader-toolbar,
-.ref-toolbar,
-.bottom-bar {
+.ref-toolbar {
   background: var(--bg);
   box-shadow: none;
 }
 
 .app-header,
-.reader-toolbar,
 .ref-toolbar {
   border-bottom: 1px solid var(--border);
-}
-
-.bottom-bar {
-  border-top: 1px solid var(--border);
 }
 
 /* === Header === */
@@ -205,20 +198,6 @@ input[type='range'] {
     text-decoration-thickness: var(--mark-forced-width, 1px);
   }
 }
-
-/* === Stats === */
-.stat {
-  display: flex;
-  align-items: center;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The counts carry the words' marks (.level-mark) and their level's colour. */
-.stat-level { color: var(--level-text); }
-.stat-saved { color: var(--text-muted); font-weight: 400; }
-.stat-analyser { color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.focus-bar .stat-analyser { margin-left: auto; }
 
 /* === Main Area === */
 .main-area {
@@ -361,7 +340,6 @@ input[type='range'] {
 /* === Reader === */
 .reader-area {
   display: none;
-  /* The focus-mode exit button is placed on it. */
   position: relative;
   flex-direction: column;
   height: 100%;
@@ -369,50 +347,6 @@ input[type='range'] {
 
 .reader-area.open {
   display: flex;
-}
-
-/* Three columns, the outer two of equal width while there is room, so the
-   book's title in the middle sits over the centre of the text. */
-.reader-toolbar {
-  container-type: inline-size;
-  /* The container makes the toolbar a layer of its own in iOS 18 Safari, so its More menu and Text sheet
-     counted their z-index only inside it and the reading area, later in the page, covered them.
-     Lifting the whole toolbar keeps them on top; panels, dialogs and popups stay above it. */
-  position: relative;
-  z-index: 1;
-  display: grid;
-  /* The outer columns at least as wide as their buttons on one line; the title gives way, cut short. */
-  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
-  align-items: center;
-  padding: var(--space-2) var(--space-5);
-  gap: var(--space-4);
-  flex-shrink: 0;
-}
-
-.toolbar-group {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.toolbar-nav {
-  min-width: 0;
-}
-
-.toolbar-end {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-4);
-}
-
-.toolbar-actions {
-  flex-shrink: 0;
-}
-
-.toolbar-overflow-wrap {
-  position: relative;
-  flex-shrink: 0;
 }
 
 .overflow-menu {
@@ -449,11 +383,6 @@ input[type='range'] {
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.02em;
-}
-
-.text-sheet-wrap {
-  position: relative;
-  flex-shrink: 0;
 }
 
 /* Its sheet: a small card under the button, as the More menu is, with no backdrop, so the page shows every change.
@@ -672,15 +601,6 @@ input[type='range'] {
   pointer-events: none;
 }
 
-/* Focus mode: hide reference */
-.app.focus-mode .ref-drag-handle,
-.app.focus-mode .ref-pane {
-  display: none !important;
-}
-.app.focus-mode .main-reader-pane {
-  flex: 1 !important;
-}
-
 /* === Book-language strings in panels ===
    The contents entries and the vocabulary words are the book's text: the
    book's face for their language (lang on the list or the word) and, for
@@ -752,38 +672,6 @@ input[type='range'] {
 
 .toc-panel[dir='rtl'].open {
   transform: translateX(0);
-}
-
-/* Wider than a phone, the side panels open below the toolbar (its height is set by ReaderArea.tsx), which
-   stays whole and in place: Contents and Vocab close their panel from the spot that opened it, and a
-   button just pressed stays under the pointer. The toolbar's menus open over a panel. */
-@media (min-width: 600px) {
-  .reader-area.open ~ .toc-panel,
-  .reader-area.open ~ .vocab-panel {
-    top: var(--hl-toolbar-height, 0px);
-    height: calc(100% - var(--hl-toolbar-height, 0px));
-  }
-  .reader-area.open .reader-toolbar {
-    z-index: var(--z-menu);
-  }
-}
-
-/* From 1100 px an open side panel sits beside the text instead of over it; the toolbar keeps its width. */
-@media (min-width: 1100px) {
-  .main-area:has(.toc-panel.open) .reader-content-area {
-    margin-left: 18.75rem;
-  }
-  .main-area:has(.toc-panel.open[dir='rtl']) .reader-content-area {
-    margin-left: 0;
-    margin-right: 18.75rem;
-  }
-  .main-area:has(.vocab-panel.open) .reader-content-area {
-    margin-right: var(--hl-vocab-w);
-  }
-  .toc-panel.open,
-  .vocab-panel.open {
-    box-shadow: none;
-  }
 }
 
 /* === Frames ===
@@ -1723,148 +1611,6 @@ kbd,
   }
 }
 
-/* === Combined Bottom Bar (stats + hints) === */
-.bottom-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  padding: 0 var(--space-7);
-  max-height: 0;
-  overflow: hidden;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  flex-shrink: 0;
-  transition: max-height 0.2s ease, padding 0.2s ease;
-}
-
-.bottom-bar.visible {
-  /* In em, so that enlarged text is not cut off (40 px at the 12 px font). */
-  max-height: 3.4em;
-  padding: var(--space-3) var(--space-7);
-}
-
-.bottom-bar-stats {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-  flex-shrink: 0;
-}
-
-.bottom-bar-stats .stat {
-  font-size: var(--text-sm);
-  /* A count never breaks onto a second line; the chapter's name beside it gives way. */
-  white-space: nowrap;
-  /* "3,371 unknown" in that order in a right-to-left bar too. */
-  direction: ltr;
-}
-
-/* " unknown" after its count, where there is room; below 480 px the numbers
-   stand alone in their marks and the names are for screen readers only. */
-.stat-name {
-  font-weight: 400;
-  white-space: pre;
-}
-
-@media (max-width: 479px) {
-  /* Not drawn: each count's button is named in full (aria-label), so nothing is lost or cut. */
-  .stat-name {
-    display: none;
-  }
-}
-
-@media (max-width: 1439px) {
-}
-
-/* Below 360 px the saved count gives its room to the chapter's name. */
-@media (max-width: 359px) {
-  .bottom-bar-stats .stat-saved {
-    display: none;
-  }
-}
-
-/* The counts open the vocabulary panel and the position opens Contents. They are buttons drawn as the
-   text they were: no fill, no border, the bar's type and colours; the usual focus ring. */
-.stat-btn,
-.bottom-bar-position {
-  position: relative;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  font-family: inherit;
-  line-height: inherit;
-  text-align: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.bottom-bar-position {
-  font-size: inherit;
-  color: inherit;
-}
-
-@media (hover: hover) {
-  .bottom-bar-position:hover,
-  .stat-saved.stat-btn:hover {
-    color: var(--text);
-  }
-}
-
-/* On a touch screen each is 44 px tall without making the bar taller: an invisible area from the bar's
-   lower edge up into the page above it, and to the middle of the gap at each side. */
-@media (pointer: coarse), (max-width: 600px) {
-  .stat-btn::after,
-  .bottom-bar-position::after {
-    content: '';
-    position: absolute;
-    /* To the middle of the gap at each side, no wider: counts stand close together, and a wider area
-       would lie over its neighbour and take its taps. */
-    inset-inline: calc(-1 * var(--space-2));
-    bottom: calc(-1 * var(--space-3));
-    height: var(--target-min);
-  }
-
-  /* The bar lets the areas reach over its upper edge; it still clips sideways. */
-  .bottom-bar.visible {
-    overflow: clip visible;
-  }
-}
-
-.bottom-bar-hints {
-  flex: 1;
-  min-width: 0;
-  text-align: center;
-  /* One line: the hints are cut short before they push the position off or wrap. */
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* At the inline end. The chapter's name gives way first: it is cut short, the percentage stays. */
-.bottom-bar-position {
-  display: flex;
-  flex: 0 1 auto;
-  justify-content: flex-end;
-  min-width: 0;
-  margin-inline-start: auto;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.position-label {
-  min-width: 0;
-  max-width: 20em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.position-separator,
-.position-percent {
-  flex-shrink: 0;
-  white-space: pre;
-}
-
 /* The word's status (StatusChoice: the status in the popup and the phrase's sheet): one grid of options with
    one-pixel hairlines between them (the grid's own colour shows through its gaps). Three in a row; four as two by
    two; five as three and two; six as two rows of three, so no cell is empty and no option is cut. The current
@@ -2115,7 +1861,6 @@ kbd,
   line-height: 1.4;
   color: var(--text-muted);
 }
-
 
 /* === Frame before the script ===
    index.html's #boot-frame shows until the app has rendered into #app: the start screen's header,
@@ -2952,57 +2697,6 @@ kbd,
   background: var(--text-muted);
 }
 
-/* === Focus Mode === */
-.app.focus-mode .app-header,
-.app.focus-mode .reader-toolbar,
-.app.focus-mode .bottom-bar {
-  max-height: 0 !important;
-  padding: 0 !important;
-  border: none !important;
-  /* The toolbar lets its menu overflow, so without this its buttons stay painted. */
-  overflow: hidden !important;
-  /* Takes the collapsed bars' buttons out of the Tab order and away from screen readers. */
-  visibility: hidden;
-}
-
-/* In focus mode only the way out is left: one faint button over the text's top corner, taking no room. */
-.focus-bar {
-  display: none;
-  position: absolute;
-  z-index: 2;
-  top: var(--space-2);
-  inset-inline-end: var(--space-3);
-  align-items: center;
-  gap: var(--space-4);
-  border: none;
-  background: none;
-}
-
-.focus-bar .toolbar-btn {
-  min-width: var(--target-min);
-  padding: 0;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--bg);
-  /* Faint, but its icon keeps at least 3:1 against the page (checked in e2e/menus.e2e.mjs). */
-  opacity: 0.7;
-  transition: opacity 0.15s;
-}
-
-.focus-bar .toolbar-btn:focus-visible {
-  opacity: 1;
-}
-
-@media (hover: hover) {
-  .focus-bar .toolbar-btn:hover {
-    opacity: 1;
-  }
-}
-
-.app.focus-mode .focus-bar {
-  display: flex;
-}
-
 /* === Responsive === */
 @media (max-width: 600px) {
   .app-header {
@@ -3036,59 +2730,6 @@ kbd,
     padding: var(--space-6);
   }
 
-  /* Reader toolbar: one row of buttons, each an icon over its name, sharing
-     the width equally, as a phone's own tab bar does. The title is left out;
-     five named buttons need about 280 px, so they fit at 320 px. */
-  .reader-toolbar {
-    display: flex;
-    padding: var(--space-2) var(--space-4);
-    gap: 0;
-  }
-
-  /* Its groups take a share of the width by the number of buttons they hold
-     (1, 3, 1); every button, and the Text button's wrapper, fills its share. */
-  .reader-toolbar .toolbar-end {
-    display: contents;
-  }
-
-  .reader-toolbar .toolbar-group {
-    flex: 1 1 0;
-    gap: 0;
-  }
-
-  .reader-toolbar .toolbar-actions {
-    flex-grow: 3;
-  }
-
-  /* Not the More menu, which hangs from its button and keeps its own width. */
-  .reader-toolbar .toolbar-group > :not(.overflow-menu),
-  .reader-toolbar .text-sheet-wrap > .toolbar-btn {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .reader-toolbar .text-sheet-wrap {
-    display: flex;
-  }
-
-  /* Quiet like everywhere, with the name under the icon. */
-  .reader-toolbar .toolbar-btn {
-    flex-direction: column;
-    gap: var(--space-1);
-    min-width: 3rem;
-    padding: var(--space-1) var(--space-2);
-    line-height: 1;
-  }
-
-  .reader-toolbar .btn-label {
-    font-size: var(--text-xs);
-    white-space: nowrap;
-  }
-
-  .reader-toolbar .book-title {
-    display: none;
-  }
-
   /* The text sheet: the screen's width at its bottom, over the bottom bar, the page above it in view. */
   .text-sheet {
     position: fixed;
@@ -3101,22 +2742,6 @@ kbd,
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding: var(--space-6) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
   }
-
-  /* Keyboard hints are useless on touch devices. */
-  .bottom-bar-hints {
-    display: none !important;
-  }
-  .bottom-bar-stats {
-    gap: var(--space-4);
-  }
-  .bottom-bar {
-    gap: var(--space-4);
-  }
-  /* 16 px at both ends, the same as the text's margins. */
-  .bottom-bar.visible {
-    padding: var(--space-3) var(--space-6);
-  }
-
 
   /* Hide low-frequency actions on mobile toolbar */
   #btn-open-book,
@@ -3145,41 +2770,6 @@ kbd,
     margin-top: var(--space-5);
   }
 
-  .focus-bar .toolbar-btn {
-    gap: var(--space-2);
-  }
-}
-
-/* The toolbar at the bottom (Settings, "Toolbar at the bottom"), on screens under 600 px only.
-   It moves below the counts row, with no line between them, so the two read as one bar and the
-   text keeps its height; the device's home-indicator area goes under it. Its menu opens upward.
-   The definition sheet measures the bars and sits above both (DefinitionPopup.tsx, roomBetweenBars).
-   In focus mode it collapses as at the top. */
-@media (max-width: 599.98px) {
-  .app.toolbar-bottom .reader-toolbar {
-    order: 1;
-    border-bottom: none;
-    padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
-  }
-
-  /* Only the toolbar's own menu: Vocab's, at the top of its panel, still opens downward (P11 problem 12). */
-  .app.toolbar-bottom .reader-toolbar .overflow-menu {
-    top: auto;
-    bottom: 100%;
-    margin-top: 0;
-    margin-bottom: var(--space-2);
-  }
-
-  /* The text sheet sits on the toolbar (44 px buttons and 4 px above and below), so its button stays in reach. */
-  .app.toolbar-bottom .text-sheet {
-    bottom: calc(3.25rem + env(safe-area-inset-bottom, 0px));
-    padding-bottom: var(--space-6);
-  }
-
-  /* Toasts lift above the toolbar too: Toasts.tsx measures the count bar; the toolbar's row is 44 px buttons and 4 px above and below. */
-  .app.toolbar-bottom:not(.focus-mode):has(.reader-area.open) .toast-area {
-    bottom: max(calc(var(--bar-height, 0px) + 3.25rem + 1rem + env(safe-area-inset-bottom, 0px)), var(--footer-lift, 0px));
-  }
 }
 
 /* === Word corrections === */
@@ -3568,7 +3158,6 @@ kbd,
   overflow-wrap: anywhere;
 }
 
-
 /* A long phrase (a whole sentence) is the first thing in the scrolling part; the menu then sits in the corner beside the close button. */
 .phrase-menu-corner {
   position: absolute;
@@ -3645,9 +3234,6 @@ kbd,
 .tip-text {
   flex: 1;
   margin: var(--space-2) 0;
-}
-.app.focus-mode .tip-line:not(.tip-in-sheet) {
-  display: none;
 }
 
 /* The drawing: three words on a line, the middle one acted on. Each gesture
@@ -3899,26 +3485,6 @@ kbd,
     color: HighlightText;
     background: none;
     text-decoration-color: HighlightText;
-  }
-}
-
-/* === The toolbar with large text ===
-   Where the browser's text is large (from about 150 % on a phone) the buttons' names do not fit beside each other:
-   the icons stay, a little larger, and each button keeps its name for screen readers (aria-label) and as a tooltip. */
-.reader-toolbar .toolbar-btn .icon {
-  width: 1.25rem;
-  height: 1.25rem;
-}
-@container (max-width: 19.5rem) {
-  .reader-toolbar .btn-label {
-    display: none;
-  }
-  .reader-toolbar .toolbar-btn {
-    /* 44 px, not the target token (which grows with the text): five of them fit beside each other on a phone. */
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0;
-    justify-content: center;
   }
 }
 

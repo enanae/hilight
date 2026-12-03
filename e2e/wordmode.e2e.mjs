@@ -220,7 +220,7 @@ export async function shiftArrowAndSentenceKeyOpenThePhrase(ctx) {
   assert.equal(label, 'Phrase: Marta vivía en una casa pequeña junto al río.');
 }
 
-/** On a phone the sheet is the mode: Previous and Next in it, and the word in focus stays visible above it, 45 words in a row (past the sheet's top, so the page must scroll). */
+/** On a phone the sheet is the mode: Previous and Next in it, and the word in focus stays visible above it, 70 words in a row (past the sheet's top, so the page must scroll). */
 export async function phoneSheetMovesAndKeepsTheWordAboveIt(ctx) {
   const page = await openBook(ctx, ctx.books.spanish, {});
   await page.startStepping();
@@ -229,7 +229,8 @@ export async function phoneSheetMovesAndKeepsTheWordAboveIt(ctx) {
   const hidden = [];
   let current = await focus(page);
   const startTop = await page.evaluate(() => window.__e2e.scroller().scrollTop);
-  for (let i = 0; i < 45; i++) {
+  // Enough steps to pass the sheet's top edge: the text starts higher since the running head replaced the toolbar.
+  for (let i = 0; i < 70; i++) {
     if (i % 4 === 1) await page.clickButton('Learning', { within: '.hl-popup-status', partial: true });
     await page.clickButton('Next', { within: '.hl-popup-moves', partial: true, timeout: 3000 });
     const next = await movedFrom(page, current.index, `Next ${i + 1}`);

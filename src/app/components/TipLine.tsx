@@ -2,7 +2,8 @@ import { useEffect, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import { reader } from '../actions';
 import { phrase } from '../../phrases/selection';
-import { definition, modal, panel } from '../state';
+import { definition, modal, toasts } from '../state';
+import { slipAside, tipInSlip } from '../slip';
 import { currentTip, turnTipsOff, type Tip, type TipDemo } from '../tips';
 import { Icon } from './Icon';
 
@@ -11,26 +12,32 @@ const TIP_WORD_CLASS = 'hl-tip-word';
 const SCROLL_SETTLE_MS = 300;
 
 /**
- * The tip on the reading page (tips.ts): one line between the text and the
- * bottom bar, so it covers no text, with a small drawing of the gesture. It
- * waits while a definition, a phrase, a panel or a dialog is open, so the next
- * tip comes when the reader is back on the page. While it shows, one unknown
- * word near the middle of the screen is outlined, as a place to try it.
+ * The tip on the reading page (tips.ts), in the slip just above the footline (slip.ts, story Q10): a small looping
+ * drawing of the gesture, the text and ×, which turns tips off. It waits while a definition, a phrase, a dialog or
+ * anything over the page is open, so the next tip comes when the reader is back on the page. While it shows, one
+ * unknown word near the middle of the screen pulses, as a place to try it.
  */
 export function TipLine({ host, scroller }: { host: RefObject<HTMLElement | null>; scroller: RefObject<HTMLElement | null> }) {
   const tip = currentTip.value;
-  const shown = tip?.place === 'page' && reader.book.value !== null && definition.value === null && phrase.value === null && modal.value === null && panel.value === null;
+  const shown = tip?.place === 'page' && reader.book.value !== null && definition.value === null && phrase.value === null && modal.value === null && !slipAside.value && !toasts.value.some((toast) => toast.kind === 'error');
   const suggestsWord = shown && tip.demo !== 'key';
   // A gesture tip waits while no word is in view (a cover picture, say), since there is nothing to try it on.
   const [wordInView, setWordInView] = useState(true);
   useEffect(() => (suggestsWord ? suggestWordWhileShown(host.current, scroller.current, setWordInView) : undefined), [suggestsWord, tip?.event]);
-  if (!shown || (suggestsWord && !wordInView)) return null;
+  const visible = shown && !(suggestsWord && !wordInView);
+  useEffect(() => {
+    tipInSlip.value = visible;
+    return () => void (tipInSlip.value = false);
+  }, [visible]);
+  if (!visible) return null;
   return (
-    <div class="tip-line" role="note">
-      <TipDemoDrawing demo={tip.demo} />
-      <p class="tip-text">{tip.text}</p>
-      <button type="button" class="hl-popup-icon tip-close" aria-label="Hide tips" title="Hide tips. You can turn them back on in Help." onClick={turnTipsOff}>
-        <Icon name="close" size={18} />
+    <div class="slip slip-tip" role="note">
+      <span class="slip-demo">
+        <TipDemoDrawing demo={tip.demo} />
+      </span>
+      <p class="slip-text">{tip.text}</p>
+      <button type="button" class="slip-close" aria-label="No more tips" title="No more tips. You can turn them back on in Help." onClick={turnTipsOff}>
+        <Icon name="close" size={20} />
       </button>
     </div>
   );
@@ -53,7 +60,8 @@ export function PhraseTip({ tip }: { tip: Tip }) {
  * for less motion. Hidden from screen readers: the text says it all.
  */
 function TipDemoDrawing({ demo }: { demo: TipDemo }) {
-  if (demo === 'key') return <kbd class="tip-demo tip-demo-key" aria-hidden="true">Tab</kbd>;
+  if (demo === 'key') return <kbd class="tip-demo tip-demo-key" aria-hidden="true">→</kbd>;
+  if (demo === 'arrows') return <span class="tip-demo tip-demo-key tip-demo-arrow" aria-hidden="true">›</span>;
   const mouse = demo === 'click' || demo === 'right-click' || demo === 'drag';
   return (
     <svg class={`tip-demo tip-demo-${demo}`} viewBox="0 0 48 32" width="48" height="32" aria-hidden="true">

@@ -27,7 +27,7 @@ import { lastEncounter } from '../../encounters';
 import { gestureScheme, tapGivesMeaning } from '../../gesture-scheme';
 import { clickChangesLevel, closeRing, hoverRing, levelRing, pinRing, showRing } from '../../level-ring';
 import { levelSetBy } from '../../level-source';
-import { LINE_SPACINGS, fontSample, fontSize, justify, language, levels, lineSpacing, showError, showLastSeen, toolbarBottom, vocabularyVersion } from '../../state';
+import { LINE_SPACINGS, fontSample, fontSize, justify, language, levels, lineSpacing, showError, showLastSeen, vocabularyVersion } from '../../state';
 import { shortGloss, useLookup } from '../vocab/meaning';
 
 /** A row and a column of the gesture map. */
@@ -59,7 +59,7 @@ export function BookCard({ onGesture }: { onGesture(used: GestureUsed): void }):
     const content = host.current?.shadowRoot?.getElementById('hilight-book');
     if (content) paintLevels(content, lang);
   }, [vocabularyVersion.value, lang]);
-  useLayoutEffect(() => keepWholeLines(frame.current!, host.current!), [fontSize.value, lineSpacing.value, justify.value, toolbarBottom.value, lang]);
+  useLayoutEffect(() => keepWholeLines(frame.current!, host.current!), [fontSize.value, lineSpacing.value, justify.value, lang]);
   // A window made wider or narrower can change the book's size (book-theme.css) and so the lines that fit.
   useEffect(() => {
     const fit = () => keepWholeLines(frame.current!, host.current!);
@@ -68,10 +68,9 @@ export function BookCard({ onGesture }: { onGesture(used: GestureUsed): void }):
   }, []);
   useCardGestures(host, lang, onGesture, setMeaningOf);
 
-  const toolbar = <MiniToolbar />;
   return (
-    <div class="book-card" data-toolbar={toolbarBottom.value ? 'bottom' : 'top'}>
-      {!toolbarBottom.value && toolbar}
+    <div class="book-card">
+      <MiniRunningHead />
       <div ref={frame} class="book-card-text">
         <div
           ref={host}
@@ -79,20 +78,28 @@ export function BookCard({ onGesture }: { onGesture(used: GestureUsed): void }):
           style={{ '--hl-font-size': `${fontSize.value}px`, '--hl-line-factor': String(LINE_SPACINGS[lineSpacing.value]) }}
         />
       </div>
-      {toolbarBottom.value && toolbar}
+      <MiniFootline />
       {meaningOf !== null && <MeaningBubble key={meaningOf} word={meaningOf} lang={lang} onClose={() => setMeaningOf(null)} />}
     </div>
   );
 }
 
-/** The toolbar's look, small: back, the book's title, Aa and more. Only a picture of where the toolbar is. */
-function MiniToolbar(): JSX.Element {
+/** The reading screen's top line, small: the book's title. Only a picture of the page around the text. */
+function MiniRunningHead(): JSX.Element {
   const title = reader.book.value?.title ?? 'Your book';
   return (
-    <div class="book-card-toolbar" aria-hidden="true">
-      <span>‹</span>
-      <span class="book-card-title">{title}</span>
-      <span>Aa ⋯</span>
+    <div class="book-card-head" aria-hidden="true">
+      <span class="book-card-title">{title} ▾</span>
+    </div>
+  );
+}
+
+/** The footline's look, small: a bar and ⋯ (Footline.tsx). Only a picture of where the footline is. */
+function MiniFootline(): JSX.Element {
+  return (
+    <div class="book-card-foot" aria-hidden="true">
+      <span class="book-card-bar" />
+      <span>⋯</span>
     </div>
   );
 }

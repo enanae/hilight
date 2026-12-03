@@ -104,7 +104,7 @@ export async function landscapeShowsLevelsAndRows(ctx) {
     assert.deepEqual(shown, { levels: true, close: true, word: true }, `${size.name}: the word, its levels and the close button show without scrolling`);
     await page.clickButton('Close definition');
 
-    await page.clickButton('Contents', { within: '.reader-toolbar' });
+    await page.openPlace('Contents');
     await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'contents' });
     await sleep(500);
     const tocRows = await page.evaluate(() => {
@@ -115,7 +115,7 @@ export async function landscapeShowsLevelsAndRows(ctx) {
     assert.ok(tocRows >= 5, `${size.name}: Contents has room for ${tocRows.toFixed(1)} rows`);
     await page.clickButton('Close contents');
 
-    await page.clickButton('Vocab', { within: '.reader-toolbar' });
+    await page.openPlace('Vocabulary');
     await page.waitFor(() => document.querySelectorAll('.vocab-panel.open .vb-row').length >= 5, { message: 'the word list' });
     await sleep(500);
     const vocabRows = await page.evaluate(() => {
@@ -138,7 +138,7 @@ export async function enterStartsPractice(ctx) {
   const rect = await page.wordRect('casa', 0, { scroll: true });
   await page.click(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa at Learning' });
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await page.clickButton('Practice', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('.modal.practice-content[open] .practice-start'), { message: 'the practice dialog' });
@@ -186,7 +186,7 @@ async function swipe(page, from, to, steps = 10) {
 /** S14: on a phone, Vocabulary has a Close within a thumb's reach, and a swipe down closes it and Practice. */
 export async function closeWithOneThumb(ctx) {
   const page = await openBook(ctx, { width: 390, height: 844, mobile: true });
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await sleep(400);
   const bottomClose = await page.evaluate(() => {
@@ -198,7 +198,7 @@ export async function closeWithOneThumb(ctx) {
   await page.click(bottomClose.x, bottomClose.y);
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the panel closed by the bottom Close' });
 
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel again' });
   await sleep(400);
   // The panel's "..." menu opens whole on the screen of an iPhone 15 (393 × 852; this page is 390 × 844).
@@ -215,7 +215,7 @@ export async function closeWithOneThumb(ctx) {
   await swipe(page, { x: header.x, y: header.y }, { x: header.x + 5, y: header.y + 200 });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'the panel closed by a swipe down' });
 
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel a third time' });
   await page.clickButton('Practice', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('.modal.practice-content[open]'), { message: 'the practice dialog' });

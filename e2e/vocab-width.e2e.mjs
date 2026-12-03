@@ -5,7 +5,7 @@
  * the book room; the width is kept across a reload; a double click or Home
  * goes back to the panel's own width; the arrow keys move the edge from the
  * keyboard. Beside the text (from 1100 px) the book makes room for it. The
- * Vocab button stays under the pointer however wide the panel is (Ane's rule).
+ * footline's Close stays uncovered and in place however wide the panel is (Ane's rule).
  * A phone has no edge to drag.
  */
 import assert from 'node:assert/strict';
@@ -26,7 +26,7 @@ async function openPanel(ctx, size = DESKTOP) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   await page.waitForBook();
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await settle(500);
   return page;
@@ -46,14 +46,15 @@ async function dragEdge(page, dx) {
   await settle();
 }
 
-export async function desktopDraggingTheEdgeWidensThePanelAndTheBookMakesRoom(ctx) {
+export async function desktopDraggingTheEdgeWidensThePanelOverTheBook(ctx) {
   const page = await openPanel(ctx);
   assert.equal(await panelWidth(page), OWN_WIDTH, 'the panel opens at its own width');
   const start = await edge(page);
   await dragEdge(page, -200);
   assert.equal(await panelWidth(page), OWN_WIDTH + 200, 'the panel follows the edge');
   const margin = await page.evaluate(() => Math.round(parseFloat(getComputedStyle(document.querySelector('.reader-content-area')).marginRight)));
-  assert.equal(margin, OWN_WIDTH + 200, 'the book makes room beside the wider panel');
+  // Story R1: the panel lies over the page, which keeps its place (the text never jumps).
+  assert.equal(margin, 0, 'the book stays where it was under the wider panel');
   // The edge moved with the pointer: it is under the pointer where the drag let go.
   const after = await edge(page);
   assert.ok(Math.abs(after.x - (start.x - 200)) <= 1, `the edge is where the pointer let go: ${after.x} for ${start.x - 200}`);
@@ -65,7 +66,7 @@ export async function desktopTheWidthIsKeptAcrossAReload(ctx) {
   assert.equal(await panelWidth(page), OWN_WIDTH + 160);
   await page.reload();
   await page.waitForBook();
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the panel again' });
   await settle(500);
   assert.equal(await panelWidth(page), OWN_WIDTH + 160, 'the panel opens at the width it was given');
@@ -103,19 +104,19 @@ export async function desktopTheArrowKeysMoveTheEdge(ctx) {
   assert.equal(await panelWidth(page), OWN_WIDTH, 'Home: its own width');
 }
 
-export async function desktopVocabStaysUnderThePointerWithAWidePanel(ctx) {
+export async function desktopCloseStaysUnderThePointerWithAWidePanel(ctx) {
   const page = await openPanel(ctx);
   await dragEdge(page, -1000);
-  const before = await page.buttonCenter('Vocab', { within: '.reader-toolbar' });
-  const hit = await page.evaluate((x, y) => document.elementFromPoint(x, y)?.closest('button')?.textContent.trim(), before.x, before.y);
-  assert.equal(hit, 'Vocab', 'the wide panel leaves Vocab uncovered');
+  const before = await page.buttonCenter('Close', { within: '#footline' });
+  const hit = await page.evaluate((x, y) => document.elementFromPoint(x, y)?.closest('button')?.id, before.x, before.y);
+  assert.equal(hit, 'btn-desk', 'the wide panel leaves the footline uncovered');
   await page.click(before.x, before.y);
-  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Vocab closes the panel' });
+  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Close closes the panel' });
   await settle(500);
-  await page.click(before.x, before.y);
-  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'and opens it again from the same spot' });
-  const after = await page.buttonCenter('Vocab', { within: '.reader-toolbar' });
-  assert.deepEqual({ x: Math.round(after.x), y: Math.round(after.y) }, { x: Math.round(before.x), y: Math.round(before.y) }, 'Vocab did not move');
+  const after = await page.buttonCenter('Desk', { within: '#footline' });
+  assert.ok(Math.abs(after.y - before.y) < 1, `⋯ is on the line where Close was (${after.y} and ${before.y})`);
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'and the desk opens it again' });
 }
 
 export async function phoneHasNoEdgeToDrag(ctx) {

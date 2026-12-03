@@ -25,7 +25,7 @@ async function newPage(ctx, anchoring) {
 }
 
 async function chooseChapter(page, label) {
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel open' });
   await page.clickButton(label, { within: '#toc-panel' });
   await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'the contents panel closed' });
@@ -74,7 +74,7 @@ function chooseSpacing(page, value) {
 async function textSizeKeepsTheFirstWord(ctx, anchoring) {
   const page = await deepInTheLargeBook(ctx, anchoring);
   const before = await firstWord(page);
-  await page.clickButton('Text', { within: '.reader-toolbar' });
+  await page.openPlace('Text');
   await page.waitFor(() => window.__e2e.button('Larger text'), { message: 'the text sheet' });
   const changes = [
     ['Larger text', () => page.clickButton('Larger text')],
@@ -112,7 +112,7 @@ async function reopenShowsTheSameFirstWord(ctx, anchoring) {
     assert.equal(after.index, before.index, `reopened a ${time} time, the first word on screen is "${before.text}" (#${before.index}), not "${after.text}" (#${after.index})`);
   }
   // With another text size the same word comes back too: the place is the word, not the share of the chapter scrolled.
-  await page.clickButton('Text', { within: '.reader-toolbar' });
+  await page.openPlace('Text');
   await page.waitFor(() => window.__e2e.button('Larger text'), { message: 'the text sheet' });
   await page.clickButton('Larger text');
   await page.clickButton('Larger text');
@@ -136,15 +136,15 @@ async function chapterNameFollowsTheText(ctx, anchoring) {
   const page = await newPage(ctx, anchoring);
   await page.openBook(ctx.books.spanish);
   await chooseChapter(page, 'La montaña');
-  const label = () => page.evaluate(() => document.querySelector('#bottom-bar .position-label')?.textContent ?? null);
+  const label = () => page.evaluate(() => document.querySelector('#footline .footline-chapter')?.textContent ?? null);
   const firstIsInChapterThree = () =>
     page.evaluate(() => {
       const cap3 = window.__e2e.root().querySelector('#cap3');
       const word = window.__e2e.firstVisible();
       return Boolean(cap3.compareDocumentPosition(word) & (Node.DOCUMENT_POSITION_FOLLOWING | Node.DOCUMENT_POSITION_CONTAINED_BY));
     });
-  await page.waitFor(() => document.querySelector('#bottom-bar .position-label')?.textContent === 'La montaña', { message: 'the bottom bar names La montaña' });
-  await page.clickButton('Text', { within: '.reader-toolbar' });
+  await page.waitFor(() => document.querySelector('#footline .footline-chapter')?.textContent === 'La montaña', { message: 'the footline names La montaña' });
+  await page.openPlace('Text');
   await page.waitFor(() => window.__e2e.button('Larger text'), { message: 'the text sheet' });
   for (let i = 0; i < 3; i++) {
     await page.clickButton('Larger text');

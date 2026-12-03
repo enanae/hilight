@@ -24,7 +24,7 @@ async function openChapterThree(ctx, size = {}) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
   await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 15_000, message: 'the Spanish table in use' });
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
   await page.clickButton('La montaña', { within: '#toc-panel' });
   await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'chapter three shown' });
@@ -179,7 +179,7 @@ export async function phoneSameExpressionMakesFullChunksThatSurviveAReload(ctx) 
   assert.deepEqual(await drawn(page), { chunks: ['Sin darse cuenta', 'dieron cuenta', 'dio cuenta'], partials: [] });
 
   // The variant shows under the phrase in the vocabulary panel.
-  await page.clickButton('Vocab');
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await page.choose('Show', 'phrases', { within: '#vocab-panel' });
   const row = await page.waitFor(() => document.querySelector('#vocab-panel .vb-phrase-variant')?.textContent ?? null, { message: 'the variant under the phrase' });

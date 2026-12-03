@@ -80,7 +80,7 @@ export async function phoneFocusRingOnAChosenOptionStandsOutInEveryScheme(ctx) {
     await page.key('Escape');
     await sleep(300);
     // The vocabulary panel's level filter in use: a key of the band, pressed.
-    await page.clickButton('Vocab', { within: '.reader-toolbar' });
+    await page.openPlace('Vocabulary');
     await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-band-key'), { message: 'the vocabulary panel' });
     await page.evaluate(() => document.querySelector('#vocab-panel .vb-band-key').click());
     await page.waitFor(() => document.querySelector('#vocab-panel .vb-band-key[aria-pressed="true"]'), { message: 'a level filter on' });
@@ -156,7 +156,7 @@ export async function phonePopupIsNamedByItsWordWhichIsReadBeforeTheClose(ctx) {
 
 export async function phoneContentsSliderHasANameAndSaysItsChapter(ctx) {
   const page = await withBook(ctx);
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open input[type=range]'), { message: 'Contents' });
   const slider = await page.evaluate(() => {
     const input = document.querySelector('#toc-panel input[type=range]');
@@ -292,7 +292,7 @@ export async function phoneLargeTextNothingOverlapsOrIsCut(ctx) {
     await check('the popup');
     await page.key('Escape');
     await sleep(300);
-    await page.clickButton('Vocab', { within: '.reader-toolbar' });
+    await page.openPlace('Vocabulary');
     await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
     await sleep(400);
     await check('the vocabulary panel');
@@ -324,13 +324,12 @@ export async function phoneLargeTextNothingOverlapsOrIsCut(ctx) {
 export async function shortWindowMenusAndSheetsScrollInsideTheScreen(ctx) {
   // 320 × 200: a phone's width at 400 % zoom.
   const page = await withBook(ctx, { width: 320, height: 200, mobile: false });
-  await page.clickButton('More', { within: '.reader-toolbar' });
-  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu' });
-  const menu = await page.evaluate(() => { const m = document.querySelector('#overflow-menu'); const r = m.getBoundingClientRect(); return { bottom: r.bottom, scrolls: m.scrollHeight > m.clientHeight && getComputedStyle(m).overflowY === 'auto' }; });
-  assert.ok(menu.bottom <= 200 + 1 && menu.scrolls, `the More menu stays on screen and scrolls (${JSON.stringify(menu)})`);
+  await page.openDesk();
+  const menu = await page.evaluate(() => { const m = document.querySelector('#desk'); const r = m.getBoundingClientRect(); return { bottom: r.bottom, scrolls: m.scrollHeight > m.clientHeight && getComputedStyle(m).overflowY === 'auto' }; });
+  assert.ok(menu.bottom <= 200 + 1 && menu.scrolls, `the desk stays on screen and scrolls (${JSON.stringify(menu)})`);
   await page.key('Escape');
   await sleep(200);
-  await page.clickButton('Text', { within: '.reader-toolbar' });
+  await page.openPlace('Text');
   await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet' });
   await sleep(200);
   const sheet = await page.evaluate(() => { const m = document.querySelector('#text-sheet'); const r = m.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, scrolls: m.scrollHeight > m.clientHeight }; });
@@ -341,7 +340,7 @@ export async function shortWindowMenusAndSheetsScrollInsideTheScreen(ctx) {
 export async function zoomedWindowTextSheetLabelsStayOnScreen(ctx) {
   // 640 × 400: a 1280 × 800 window at 200 % zoom.
   const page = await withBook(ctx, { width: 640, height: 400, mobile: false });
-  await page.clickButton('Text', { within: '.reader-toolbar' });
+  await page.openPlace('Text');
   await page.waitFor(() => document.querySelector('#text-sheet.open .setting-label'), { message: 'the Text sheet' });
   await sleep(200);
   const lefts = await page.evaluate(() => [...document.querySelectorAll('#text-sheet .setting-label, #text-sheet .settings-segment')].map((e) => Math.round(e.getBoundingClientRect().left)));

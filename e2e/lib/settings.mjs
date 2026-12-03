@@ -9,9 +9,9 @@ const TRY_TABS = { page: 'Page', marks: 'Marks', taps: 'Taps', sound: 'Sound' };
 
 /** Open Settings from the reader's More menu, at `page` (and `tab` inside Try on). */
 export async function openSettingsAt(page, at = 'contents', tab = null) {
-  await page.clickButton('More', { within: '.reader-toolbar' });
-  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu open' });
-  await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
+  await page.openDesk();
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'the More menu open' });
+  await page.clickButton('Settings', { within: '#desk' });
   await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'the settings book open' });
   await turnSettingsTo(page, at, tab);
 }

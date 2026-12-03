@@ -204,13 +204,13 @@ export async function bookWithoutTitleLanguageOrContents(ctx) {
 const OPEN = {
   help: async (page) => page.key('?'),
   settings: async (page) => {
-    await page.clickButton('More', { within: '.reader-toolbar' });
+    await page.openDesk();
     await page.clickButton('Settings');
   },
   contents: async (page) => page.key('t'),
   vocabulary: async (page) => page.key('v'),
-  text: async (page) => page.clickButton('Text', { within: '.reader-toolbar' }),
-  more: async (page) => page.clickButton('More', { within: '.reader-toolbar' }),
+  text: async (page) => page.openPlace('Text'),
+  more: async (page) => page.openDesk(),
   definition: async (page) => define(page, 'casa', 1),
   phrase: async (page) => {
     await define(page, 'casa', 1);

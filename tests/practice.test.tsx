@@ -43,7 +43,6 @@ vi.mock('../src/app/actions', async () => {
     openBookFile: vi.fn(async () => {}),
     closeBook: vi.fn(),
     markChapterKnown: vi.fn(async () => {}),
-    toggleFocusMode: vi.fn(),
     retryDefinition: vi.fn(),
     pressedWordRect: () => null,
     pressedWordSpan: () => null,

@@ -90,11 +90,11 @@ async function openBook(ctx, { size = TALL, count = 3, theme = '', mountain = fa
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
-  const shown = await page.evaluate(() => window.__e2e.popup() === null && document.querySelectorAll('#bottom-bar .stat-btn').length);
-  assert.ok(shown >= count, `the ${count} levels are in use (${shown} counts in the bottom bar)`);
+  const shown = await page.evaluate(() => window.__e2e.popup() === null && Object.keys(JSON.parse(document.querySelector('#footline .footline-bar').dataset.hlCounts)).length);
+  assert.ok(shown >= count, `the ${count} levels are in use (${shown} levels counted under the footline)`);
   if (mountain) {
     await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 15_000, message: 'the Spanish table in use' });
-    await page.clickButton('Contents', { within: '.reader-toolbar' });
+    await page.openPlace('Contents');
     await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
     await page.clickButton('La montaña', { within: '#toc-panel' });
     await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'La montaña shown' });

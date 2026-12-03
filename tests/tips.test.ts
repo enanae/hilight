@@ -21,8 +21,8 @@ describe('first-time tips', () => {
     touchThePage();
     expect(tips.currentTip.value?.text).toBe('Tap a word to see what it means.');
     tips.tipDone('meaning');
-    expect(tips.currentTip.value?.event).toBe('level-menu');
-    tips.tipDone('level-menu');
+    expect(tips.currentTip.value).toMatchObject({ event: 'word-by-word', demo: 'arrows' });
+    tips.tipDone('word-by-word');
     expect(tips.currentTip.value?.event).toBe('phrase');
     tips.tipDone('phrase');
     expect(tips.currentTip.value).toMatchObject({ event: 'ends', place: 'phrase' });
@@ -35,15 +35,17 @@ describe('first-time tips', () => {
     touchThePage();
     tips.tipDone('phrase');
     tips.tipDone('meaning');
-    expect(tips.currentTip.value?.event).toBe('level-menu');
-    tips.tipDone('level-menu');
+    expect(tips.currentTip.value?.event).toBe('word-by-word');
+    tips.tipDone('word-by-word');
     expect(tips.currentTip.value?.event).toBe('ends');
   });
 
-  it('teach a mouse its own gestures', async () => {
+  it('teach a mouse its own gestures, ending with the keyboard way in', async () => {
     const tips = await loaded();
     window.dispatchEvent(Object.assign(new Event('pointerdown'), { pointerType: 'mouse' }));
     expect(tips.currentTip.value?.text).toBe('Click a word to mark it Learning. Click again for Known.');
+    for (const event of ['level-tap', 'meaning', 'phrase'] as const) tips.tipDone(event);
+    expect(tips.currentTip.value?.text).toBe('Press → or Tab to open the first new word on screen.');
   });
 
   it("follow the gesture map's mouse row once it is swapped, at once", async () => {
@@ -84,7 +86,7 @@ describe('first-time tips', () => {
   it('let the ends tip go after two phrases, dragged or not', async () => {
     const tips = await loaded();
     touchThePage();
-    for (const event of ['meaning', 'level-menu', 'phrase'] as const) tips.tipDone(event);
+    for (const event of ['meaning', 'word-by-word', 'phrase'] as const) tips.tipDone(event);
     tips.endsTipShown();
     expect(tips.currentTip.value?.event).toBe('ends');
     tips.endsTipShown();
@@ -97,6 +99,6 @@ describe('first-time tips', () => {
     first.tipDone('meaning');
     const second = await loaded({ 'hilight-tips': localStorage.getItem('hilight-tips')! });
     touchThePage();
-    expect(second.currentTip.value?.event).toBe('level-menu');
+    expect(second.currentTip.value?.event).toBe('word-by-word');
   });
 });

@@ -1,7 +1,7 @@
 /**
- * Touch targets, toasts and the focus-mode exit after the design review (docs/real-book-test-report.md, "Menus, panels
- * and dialogs"), at 375 px: controls are at least 44 px, a toast's text is never cut and its action is quiet, a toast
- * stays above Practice's Start button, the focus-mode exit has at least 3:1 at rest.
+ * Touch targets and toasts after the design review (docs/real-book-test-report.md, "Menus, panels and dialogs"), at
+ * 375 px: controls are at least 44 px, a toast's text is never cut and its action is quiet, a toast stays above
+ * Practice's Start button.
  */
 import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
@@ -10,7 +10,6 @@ import { writeFileSync } from 'node:fs';
 export const knownDefects = {};
 
 const MIN_TARGET = 44;
-const THEMES = ['light', 'sepia', 'dark'];
 
 async function pageWith(ctx, storage) {
   const page = await ctx.newPage();
@@ -36,29 +35,22 @@ export async function touchTargetsAreAtLeast44At375(ctx) {
   const page = await pageWith(ctx, {});
   await page.openBook(ctx.books.spanish);
 
-  // The bottom bar's counts and position: the hit area is an invisible ::after, the visible size stays small.
-  const areas = await page.evaluate(() =>
-    [...document.querySelectorAll('#bottom-bar .stat-btn, #bottom-bar .bottom-bar-position')].map((e) => {
-      const after = getComputedStyle(e, '::after');
-      return { name: (e.textContent || '').trim().slice(0, 20), w: parseFloat(after.width), h: parseFloat(after.height), visible: Math.round(e.getBoundingClientRect().height) };
-    }),
-  );
-  assert.ok(areas.length >= 4, 'the counts and the position are there');
-  for (const area of areas) {
-    // 44 px tall. Not 44 px wide: the counts stand close together, and wider areas would lie over each other.
-    assert.ok(area.h >= MIN_TARGET, `"${area.name}" hit area ${area.w} x ${area.h}`);
-    assert.ok(area.visible < MIN_TARGET, `"${area.name}" keeps its visual size (${area.visible})`);
-  }
+  // The footline is one button the screen's width; the desk's places are large tiles.
+  for (const h of await heights(page, '#footline .footline-row')) assert.ok(h >= MIN_TARGET, `the footline ${h}`);
+  await page.openDesk();
+  for (const h of await heights(page, '#desk .desk-place')) assert.ok(h >= MIN_TARGET, `a place on the desk ${h}`);
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#desk'), { message: 'the desk closed' });
 
   // The Text sheet's segments and stepper.
-  await page.clickButton('Text', { within: '.reader-toolbar' });
+  await page.openPlace('Text');
   await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet' });
   for (const h of await heights(page, '#text-sheet .settings-segment, #text-sheet .settings-stepper > button')) assert.ok(h >= MIN_TARGET, `Text sheet control ${h}`);
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#text-sheet.open'), { message: 'the sheet closed' });
 
   // Contents' links.
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('.toc-panel.open .toc-link'), { message: 'Contents open' });
   const links = await heights(page, '.toc-panel.open .toc-link');
   assert.ok(links.length > 0, 'Contents has links');
@@ -67,7 +59,7 @@ export async function touchTargetsAreAtLeast44At375(ctx) {
   await page.waitFor(() => !document.querySelector('.toc-panel.open'), { message: 'Contents closed' });
 
   // The vocabulary panel's search field and sort control (shown while the book's words are listed, as they are with a book open).
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('.vocab-panel.open .vocab-search'), { message: 'the vocabulary panel' });
   await page.waitFor(() => document.querySelector('.vocab-panel .vocab-order'), { message: 'the sort control' });
   for (const h of await heights(page, '.vocab-panel .vocab-search, .vocab-panel .vocab-order')) assert.ok(h >= MIN_TARGET, `vocabulary panel field ${h}`);
@@ -82,11 +74,11 @@ export async function touchTargetsAreAtLeast44At375(ctx) {
   for (const h of await heights(page, '.level-card-open, .level-handle:not(.level-handle-fixed), .level-bin, .level-style, .level-swatch, .level-add, .settings-action')) assert.ok(h >= MIN_TARGET, `Marks control ${h}`);
 }
 
-export async function toastTextIsNeverCutAndItsActionIsQuiet(ctx) {
+export async function toastTextIsNeverCutAndItsActionIsAButton(ctx) {
   const page = await pageWith(ctx, {});
   await page.openBook(ctx.books.spanish);
   // "Mark unknown words in this chapter as known" gives an Undo toast.
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('.vocab-panel.open'), { message: 'the panel' });
   await page.clickButton('More', { within: '.vocab-panel .vocab-header' });
   await page.clickButton('Mark unknown', { within: '.vocab-panel', partial: true });
@@ -100,15 +92,16 @@ export async function toastTextIsNeverCutAndItsActionIsQuiet(ctx) {
         clamp: getComputedStyle(message).webkitLineClamp,
         cut: message.scrollHeight > message.clientHeight + 1,
         border: a.borderTopColor,
-        fill: a.backgroundColor,
+        height: t.querySelector('.undo-btn').getBoundingClientRect().height,
       };
     },
     { message: 'an undo toast' },
   );
   assert.equal(toast.clamp, 'none', 'no line clamp');
   assert.equal(toast.cut, false, 'the message is not cut');
-  assert.equal(toast.border, 'rgba(0, 0, 0, 0)', 'the action has no border at rest');
-  assert.equal(toast.fill, 'rgba(0, 0, 0, 0)', 'the action has no fill at rest');
+  // Round 6 (Q10): the action looks like a button, with an edge, and is a whole finger tall.
+  assert.notEqual(toast.border, 'rgba(0, 0, 0, 0)', 'the action has an edge');
+  assert.ok(toast.height >= 44, `the action is at least 44 px tall (${toast.height})`);
 }
 
 export async function aToastStaysAbovePracticeStartOnAPhone(ctx) {
@@ -121,8 +114,8 @@ export async function aToastStaysAbovePracticeStartOnAPhone(ctx) {
     return h.rect(word);
   });
   await page.click(rect.x, rect.y);
-  await page.waitFor(() => document.querySelector('.bottom-bar-stats')?.textContent.includes('1'), { message: 'a word marked' });
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.waitFor(() => window.__e2e.counts().learning === 1, { message: 'a word marked' });
+  await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
   await page.clickButton('Practice', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('.practice-content .practice-start'), { message: "Practice's start screen" });
@@ -141,41 +134,4 @@ export async function aToastStaysAbovePracticeStartOnAPhone(ctx) {
   });
   assert.ok(rects.toast.bottom <= rects.start.top, `the toast (bottom ${rects.toast.bottom}) is above Start (top ${rects.start.top})`);
   assert.ok(rects.toast.top >= 0, 'the toast is on screen');
-}
-
-export async function focusModeExitHasThreeToOneContrastAtRest(ctx) {
-  for (const theme of THEMES) {
-    const page = await pageWith(ctx, { 'hilight-theme': theme });
-    await page.openBook(ctx.books.spanish);
-    await page.clickButton('More', { within: '.reader-toolbar' });
-    await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'More' });
-    await page.clickButton('Focus', { within: '#overflow-menu', partial: true });
-    await page.waitFor(() => document.querySelector('.app.focus-mode .focus-bar .toolbar-btn'), { message: 'focus mode' });
-    await page.evaluate(() => new Promise((r) => setTimeout(r, 400)));
-    const ratio = await page.evaluate(() => {
-      const button = document.querySelector('.focus-bar .toolbar-btn');
-      const s = getComputedStyle(button);
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 1;
-      const c = canvas.getContext('2d', { willReadFrequently: true });
-      const rgb = (css) => {
-        c.clearRect(0, 0, 1, 1);
-        c.fillStyle = css;
-        c.fillRect(0, 0, 1, 1);
-        return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3);
-      };
-      const bg = rgb(s.backgroundColor);
-      const fg = rgb(s.color);
-      const o = Number(s.opacity);
-      const ink = fg.map((v, i) => o * v + (1 - o) * bg[i]);
-      const lum = (a) => {
-        const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-        return 0.2126 * f(a[0]) + 0.7152 * f(a[1]) + 0.0722 * f(a[2]);
-      };
-      const [x, y] = [lum(ink), lum(bg)].sort((p, q) => q - p);
-      return (x + 0.05) / (y + 0.05);
-    });
-    assert.ok(ratio >= 3, `${theme}: the focus-mode exit icon has ${ratio.toFixed(2)}:1 at rest`);
-    await page.close();
-  }
 }

@@ -36,7 +36,7 @@ export async function recordIsOffThenCountsThenDeletes(ctx) {
   await page.openBook(ctx.books.spanish);
 
   // Off: an action leaves nothing behind.
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
   await page.clickButton('Close', { within: '#toc-panel', partial: true }).catch(() => page.key('Escape'));
   await sleep(300);
@@ -68,7 +68,7 @@ export async function recordIsOffThenCountsThenDeletes(ctx) {
   await page.longPress(word.x, word.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the definition' });
   await page.tapOutsidePopup();
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
   await page.key('Escape');
   await sleep(300);

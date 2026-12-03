@@ -203,11 +203,6 @@ export const showLastSeen = signal(readStored('hilight-last-seen') !== 'off');
 export const referenceSplit = signal(storedNumber('hilight-ref-split', 0.5, 0.25, 0.75));
 /** 'book': show a book set top to bottom that way (see Book.vertical); 'off': always in horizontal lines. */
 export const verticalText = signal<'book' | 'off'>(readStored('hilight-vertical') === 'book' ? 'book' : 'off');
-/**
- * On a screen under 600 px wide: the reader's toolbar at the bottom, within reach of the thumb (style.css, .toolbar-bottom).
- * On for a new reader (launch plan A5); a reader who has used the app has 'off' or 'on' stored and keeps it.
- */
-export const toolbarBottom = signal(readStored('hilight-toolbar-bottom') !== 'off');
 
 /** 'system' follows the device between light and dark (see theme.ts). */
 export const THEMES = ['system', 'light', 'sepia', 'dark'] as const;
@@ -220,7 +215,6 @@ export const theme = signal<Theme>(isTheme(storedTheme) ? storedTheme : 'system'
 effect(() => void writeStored('hilight-lang', language.value));
 effect(() => void (defaultBookLanguage.value !== null && writeStored('hilight-default-lang', defaultBookLanguage.value)));
 effect(() => void writeStored('hilight-vertical', verticalText.value));
-effect(() => void writeStored('hilight-toolbar-bottom', toolbarBottom.value ? 'on' : 'off'));
 effect(() => void writeStored(THEME_KEY, theme.value));
 effect(() => {
   const size = fontSize.value;
@@ -394,8 +388,6 @@ export const textLengthStore: TextLengthStore = {
 export const panel = signal<'toc' | 'vocab' | null>(null);
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
 export const modal = signal<'settings' | 'help' | 'privacy' | 'analyser' | 'practice' | null>(null);
-/** Focus mode hides the header and toolbar. */
-export const focusMode = signal(false);
 export const referenceOpen = signal(false);
 
 export function togglePanel(which: 'toc' | 'vocab'): void {

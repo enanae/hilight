@@ -92,7 +92,6 @@ describe('data stored by the version published on 2026-11-26', () => {
     expect(state.markUnknown.value).toBe(true);
     expect(state.showLastSeen.value).toBe(true);
     expect(state.verticalText.value).toBe('book');
-    expect(state.toolbarBottom.value).toBe(true);
   });
 
   it("keeps the reader's levels, with their names, colours and styles", async () => {

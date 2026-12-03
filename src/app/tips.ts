@@ -23,11 +23,14 @@ export const TIPS_KEY = 'hilight-tips';
 /** Written by the first-visit hint that the tips replace: its reader has read with HiLight before. */
 const OLD_HINT_KEY = 'hilight-first-hint';
 
-/** Something a reader did that a tip teaches. */
+/**
+ * Something a reader did that a tip teaches. 'word-by-word' is stepping with the arrows, or opening the first word
+ * from the keyboard (the name stays as stored by earlier versions).
+ */
 export type TipEvent = 'meaning' | 'level-menu' | 'level-tap' | 'phrase' | 'ends' | 'word-by-word';
 
-/** How the small drawing beside a tip moves (style.css, .tip-demo). */
-export type TipDemo = 'tap' | 'hold' | 'hold-up' | 'hold-along' | 'slide-along' | 'drag-dot' | 'click' | 'right-click' | 'drag' | 'key';
+/** How the small drawing beside a tip moves (style.css, .tip-demo); 'arrows' and 'key' show the key or button to press. */
+export type TipDemo = 'tap' | 'hold' | 'hold-up' | 'hold-along' | 'slide-along' | 'drag-dot' | 'click' | 'right-click' | 'drag' | 'key' | 'arrows';
 
 /** Where a tip shows: the line under the text, or inside the phrase's sheet. */
 export type TipPlace = 'page' | 'phrase';
@@ -45,16 +48,23 @@ export type TipWay = 'tap-for-meaning' | 'tap-for-level' | 'mouse' | 'click-for-
 
 const DRAG_ENDS: Tip = { event: 'ends', text: 'Drag a dot at either end to make the phrase longer or shorter.', demo: 'drag-dot', place: 'phrase' };
 
+/** The arrows in an open word's panel (story R9), taught after the first meaning (seam fix C1). */
+const ARROWS: Tip = { event: 'word-by-word', text: 'In an open word, › goes on to the next new word.', demo: 'arrows', place: 'page' };
+/** The keyboard way in (seam fix Q5), in place of the earlier Tab tip. */
+const KEYBOARD: Tip = { event: 'word-by-word', text: 'Press → or Tab to open the first new word on screen.', demo: 'key', place: 'page' };
+
+/** The tips for the reading screen of 3 Dec 2026 (seam fix C1, round 6 Q10): a word first, then the arrows, then a phrase. */
 export const TIPS: Record<TipWay, readonly Tip[]> = {
   'tap-for-meaning': [
     { event: 'meaning', text: 'Tap a word to see what it means.', demo: 'tap', place: 'page' },
-    { event: 'level-menu', text: 'Hold a word, slide up to Learning or Known, and let go.', demo: 'hold-up', place: 'page' },
+    ARROWS,
     { event: 'phrase', text: 'Hold a word and slide along the line to select a phrase.', demo: 'hold-along', place: 'page' },
     DRAG_ENDS,
   ],
   'tap-for-level': [
     { event: 'level-tap', text: 'Tap a word to mark it Learning. Tap again for Known.', demo: 'tap', place: 'page' },
     { event: 'meaning', text: 'Hold a word and let go to see what it means.', demo: 'hold', place: 'page' },
+    ARROWS,
     { event: 'phrase', text: 'Slide along the line from a word to select a phrase.', demo: 'slide-along', place: 'page' },
     DRAG_ENDS,
   ],
@@ -62,13 +72,13 @@ export const TIPS: Record<TipWay, readonly Tip[]> = {
     { event: 'level-tap', text: 'Click a word to mark it Learning. Click again for Known.', demo: 'click', place: 'page' },
     { event: 'meaning', text: 'Right-click a word to see what it means.', demo: 'right-click', place: 'page' },
     { event: 'phrase', text: 'Drag across words to select a phrase.', demo: 'drag', place: 'page' },
-    { event: 'word-by-word', text: 'Press Tab to go through unfamiliar words one by one.', demo: 'key', place: 'page' },
+    KEYBOARD,
   ],
   'click-for-meaning': [
     { event: 'meaning', text: 'Click a word to see what it means.', demo: 'click', place: 'page' },
     { event: 'level-tap', text: 'Right-click a word to mark it Learning. Right-click again for Known.', demo: 'right-click', place: 'page' },
     { event: 'phrase', text: 'Drag across words to select a phrase.', demo: 'drag', place: 'page' },
-    { event: 'word-by-word', text: 'Press Tab to go through unfamiliar words one by one.', demo: 'key', place: 'page' },
+    KEYBOARD,
   ],
 };
 

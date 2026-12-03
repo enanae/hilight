@@ -1,8 +1,7 @@
 /**
  * Where functions sit (docs/real-book-test-report.md, "Planned: where each
- * function sits"): the toolbar's Text sheet in place of Mark known, the
- * bottom bar's counts and position as buttons, the book language only in
- * Settings, the start screen's links, and the
+ * function sits"), as the reading screen has them since stories R2 and R3:
+ * the desk's Text sheet, the book language only in Settings, the start screen's links, and the
  * practice dialog's link to its settings.
  */
 import type { Signal } from '@preact/signals';
@@ -11,8 +10,8 @@ import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
 import { reader } from '../src/app/actions';
-import { BottomBar } from '../src/app/components/BottomBar';
-import { Toolbar } from '../src/app/components/Toolbar';
+import { Footline } from '../src/app/components/Footline';
+import { TextSheet } from '../src/app/components/TextSheet';
 import { fontSize, lineSpacing, modal, panel, settingsFromPractice, theme, vocabFilter } from '../src/app/state';
 import type { Book } from '../src/types';
 
@@ -35,7 +34,6 @@ vi.mock('../src/app/actions', async () => {
     openBookFile: vi.fn(async () => {}),
     closeBook: vi.fn(),
     markChapterKnown: vi.fn(async () => {}),
-    toggleFocusMode: vi.fn(),
     retryDefinition: vi.fn(),
     wordPieces: (span: HTMLElement) => [span],
     pressedWordRect: () => null,
@@ -67,25 +65,25 @@ afterEach(async () => {
   theme.value = 'system';
 });
 
-describe('the toolbar', () => {
-  it('has no Mark known and no language in its More menu', () => {
-    render(<Toolbar onOpenBook={() => {}} />);
-    expect(screen.queryByRole('button', { name: 'Mark known' })).toBeNull();
-    expect(document.querySelector('#overflow-menu select')).toBeNull();
-    const items = [...document.querySelectorAll('#overflow-menu .overflow-item')].map((el) => el.textContent?.trim());
-    expect(items).toEqual(['Practice', 'Help', 'Reference', 'Focus', 'Settings', 'Open book', 'Close book']);
-  });
-});
-
-describe('the Text sheet', () => {
-  const button = () => screen.getByRole('button', { name: 'Text' });
+describe('the Text sheet, from the desk', () => {
   const sheet = () => document.getElementById('text-sheet')!;
+  function openText(): HTMLElement {
+    book.value = fakeBook;
+    render(
+      <>
+        <TextSheet />
+        <Footline />
+        <p>outside</p>
+      </>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Desk' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Text' }));
+    return screen.getByRole('button', { name: 'Close' });
+  }
 
-  it('opens from its button and changes the text size, colour scheme and line spacing that Settings changes', () => {
-    render(<Toolbar onOpenBook={() => {}} />);
-    expect(button().getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(button());
-    expect(button().getAttribute('aria-expanded')).toBe('true');
+  it('opens from the desk and changes the text size, colour scheme and line spacing that Settings changes', () => {
+    const close = openText();
+    expect(close.getAttribute('aria-expanded')).toBe('true');
     expect(sheet().classList.contains('open')).toBe(true);
     fireEvent.click(within(sheet()).getByRole('button', { name: 'Larger text' }));
     expect(fontSize.value).toBe(19);
@@ -97,71 +95,23 @@ describe('the Text sheet', () => {
     expect(sheet().classList.contains('open')).toBe(true);
   });
 
-  it('closes with Escape, returning focus from inside it to the button', () => {
-    render(<Toolbar onOpenBook={() => {}} />);
-    fireEvent.click(button());
+  it('closes with Escape, returning focus from inside it to the footline', () => {
+    const close = openText();
     within(sheet()).getByRole('button', { name: 'Smaller text' }).focus();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(sheet().classList.contains('open')).toBe(false);
-    expect(button().getAttribute('aria-expanded')).toBe('false');
-    expect(document.activeElement).toBe(button());
+    expect(document.activeElement).toBe(close);
   });
 
-  it('closes with a click outside it and with its button again', () => {
-    render(
-      <>
-        <Toolbar onOpenBook={() => {}} />
-        <p>outside</p>
-      </>,
-    );
-    fireEvent.click(button());
+  it('closes with a click outside it, and with the footline’s Close where ⋯ was', () => {
+    openText();
     fireEvent.click(screen.getByText('outside'));
     expect(sheet().classList.contains('open')).toBe(false);
-    fireEvent.click(button());
+    fireEvent.click(screen.getByRole('button', { name: 'Desk' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Text' }));
     expect(sheet().classList.contains('open')).toBe(true);
-    fireEvent.click(button());
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(sheet().classList.contains('open')).toBe(false);
-  });
-});
-
-describe('the bottom bar', () => {
-  it('has no K in its key hints', () => {
-    book.value = fakeBook;
-    render(<BottomBar />);
-    expect(document.querySelector('.bottom-bar-hints')?.textContent).toBe('Tab first word · R reference · ? help');
-  });
-
-  it('opens the vocabulary panel filtered to a count’s level, and unfiltered from the saved count', () => {
-    book.value = fakeBook;
-    render(<BottomBar />);
-    fireEvent.click(screen.getByRole('button', { name: /^3 different learning words in this/ }));
-    expect(panel.value).toBe('vocab');
-    expect(vocabFilter.value).toBe(1);
-    panel.value = null;
-    fireEvent.click(screen.getByRole('button', { name: / saved in / }));
-    expect(panel.value).toBe('vocab');
-    expect(vocabFilter.value).toBe('all');
-  });
-
-  it('opens Contents from the position', () => {
-    book.value = fakeBook;
-    render(<BottomBar />);
-    const position = screen.getByRole('button', { name: /^Capítulo uno\s*·\s*25%$/ });
-    expect(position.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(position);
-    expect(panel.value).toBe('toc');
-  });
-
-  it('the panel opened by a count shows that level’s filter pressed, also when the panel is first fetched then', async () => {
-    book.value = fakeBook;
-    render(<App />);
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: /^40 different known words in this/ })));
-    const pressed = await vi.waitFor(() => {
-      const found = document.querySelector('#vocab-panel .vb-band-key[aria-pressed="true"]');
-      if (!found) throw new Error('no filter pressed yet');
-      return found;
-    });
-    expect(pressed.textContent).toMatch(/Known$/);
   });
 });
 

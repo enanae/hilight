@@ -97,8 +97,8 @@ export async function aQuickSecondTapOnTheSheetIsNotADoubleTapZoom(ctx) {
       next: of(next),
       level: of(popup.querySelector('.hl-popup-status button')),
       popup: of(popup),
-      toolbar: of(document.querySelector('.reader-toolbar')),
-      toolbarButton: of(document.querySelector('.reader-toolbar button')),
+      footline: of(document.querySelector('#footline .footline-row')),
+      runningHead: of(document.querySelector('.running-head-title')),
     };
   });
   for (const [part, action] of Object.entries(actions)) assert.equal(action, 'manipulation', `${part}: no double-tap zoom`);
@@ -121,15 +121,9 @@ export async function previousGoesBackToAWordJustMarkedKnown(ctx) {
   assert.equal(await shownWord(page), word, 'Previous went back to the word just marked Known');
 }
 
-export async function aNewReaderHasTheToolbarAtTheBottomAndMovesOnAfterMarking(ctx) {
+export async function aNewReaderMovesOnAfterMarking(ctx) {
   const fresh = await openBook(ctx, { newReaderDefaults: true });
-  assert.ok(await fresh.evaluate(() => document.querySelector('.app.toolbar-bottom') !== null), 'the toolbar is at the bottom for a new reader');
-  assert.deepEqual(
-    await fresh.evaluate(() => [localStorage.getItem('hilight-toolbar-bottom'), localStorage.getItem('hilight-word-mode-move-on')]),
-    ['on', 'on'],
-    'both settings are on for a new reader',
-  );
-  const chosen = await openBook(ctx, { newReaderDefaults: true, stored: { 'hilight-toolbar-bottom': 'off', 'hilight-word-mode-move-on': 'off' } });
-  assert.ok(await chosen.evaluate(() => document.querySelector('.app.toolbar-bottom') === null), 'a reader who chose the top keeps it');
+  assert.equal(await fresh.evaluate(() => localStorage.getItem('hilight-word-mode-move-on')), 'on', 'on for a new reader');
+  const chosen = await openBook(ctx, { newReaderDefaults: true, stored: { 'hilight-word-mode-move-on': 'off' } });
   assert.equal(await chosen.evaluate(() => localStorage.getItem('hilight-word-mode-move-on')), 'off', 'and keeps staying on the word after marking');
 }

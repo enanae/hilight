@@ -9,8 +9,8 @@ async function setVerticalSetting(page, on) {
   // The header's button on the start screen; with a book open, the one under More.
   if (await page.buttonCenter('Settings', { within: '.app-header' })) await page.clickButton('Settings', { within: '.app-header' });
   else {
-    await page.clickButton('More', { within: '.reader-toolbar' });
-    await page.clickButton('Settings', { within: '#overflow-menu', partial: true });
+    await page.openDesk();
+    await page.clickButton('Settings', { within: '#desk' });
   }
   await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'the settings book open' });
   await turnSettingsTo(page, 'fix');
@@ -184,17 +184,17 @@ function barProblems(selector, controls) {
   }
   return problems;
 }
-const TOOLBAR_CONTROLS = '.toolbar-btn, .book-title';
-const BOTTOM_CONTROLS = '.stat-btn, .bottom-bar-position, .bottom-bar-hints';
+const HEAD_PARTS = '.running-head-name';
+const FOOT_PARTS = '.footline-place, .footline-bar, .footline-end';
 
 async function assertBars(page, where) {
-  const toolbar = await page.evaluate(barProblems, '.reader-toolbar', TOOLBAR_CONTROLS);
-  assert.deepEqual(toolbar, [], `${where}: the toolbar fits its row`);
-  const bottom = await page.evaluate(barProblems, '#bottom-bar', BOTTOM_CONTROLS);
-  assert.deepEqual(bottom, [], `${where}: the bottom bar fits its row`);
+  const head = await page.evaluate(barProblems, '.running-head', HEAD_PARTS);
+  assert.deepEqual(head, [], `${where}: the book's name fits its line`);
+  const foot = await page.evaluate(barProblems, '#footline .footline-row', FOOT_PARTS);
+  assert.deepEqual(foot, [], `${where}: the footline fits its line`);
 }
 
-/** The toolbar and bottom bar fit, a dialog's close button is on screen, and the definition leaves a third of the page. */
+/** The book's name and the footline fit, a dialog's close button is on screen, and the definition leaves a third of the page. */
 export async function sizesBetweenPhoneAndDesktop(ctx) {
   for (const size of [{ width: 667, height: 375, mobile: true }, { width: 768, height: 1024, mobile: true }]) {
     for (const levels of [3, 6]) {
@@ -230,8 +230,8 @@ export async function sizesBetweenPhoneAndDesktop(ctx) {
 
       // A dialog's close button, and the dialog itself, are inside the window.
       for (const name of ['Settings', 'Help']) {
-        await page.clickButton('More', { within: '.reader-toolbar' });
-        await page.clickButton(name, { within: '#overflow-menu', partial: true });
+        await page.openDesk();
+        await page.clickButton(name, { within: '#desk' });
         const dialog = await page.waitFor(() => {
           const modal = document.querySelector('.modal[open]');
           const close = modal?.querySelector('[aria-label="Close"]');

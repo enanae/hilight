@@ -62,7 +62,6 @@ import {
   showNotice,
   theme,
   THEME_KEY,
-  toolbarBottom,
   verticalText,
   type BookPosition,
   type Justify,
@@ -321,15 +320,6 @@ const SETTINGS: Setting[] = [
     key: MARK_UNKNOWN_KEY,
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-  },
-  {
-    name: 'toolbarBottom',
-    key: 'hilight-toolbar-bottom',
-    format: 'text',
-    clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      toolbarBottom.value = v === 'on';
-    },
   },
   {
     // A preference: a restored configuration replaces this device's. Words keep their ids either way (see levels/config.ts).

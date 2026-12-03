@@ -3,7 +3,7 @@
  * opened, most recent first (see saveBook in vocab/db.ts). Read again after
  * every change to the shelf.
  */
-import { signal } from '@preact/signals';
+import { computed, signal } from '@preact/signals';
 import { shelfBooks, type ShelfBook } from '../vocab/db';
 
 export const shelf = signal<readonly ShelfBook[]>([]);
@@ -15,3 +15,9 @@ export function refreshShelf(): void {
     () => (shelf.value = []),
   );
 }
+
+/**
+ * The shelf holds books in more than one language: each cover then says its language, so that the reader knows
+ * HiLight will switch language on opening it (seam fix Q9). With one language, nothing is added.
+ */
+export const shelfOfLanguages = computed(() => new Set(shelf.value.map((book) => book.language)).size > 1);

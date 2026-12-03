@@ -146,7 +146,7 @@ export async function crossingIntoAChapterOfKnownWordsGoesOn(ctx) {
   }));
   const page = await openApp(ctx, DESKTOP, { book: file });
   // Chapter two: everything known (K).
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'contents' });
   await sleep(400);
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')][1].click());
@@ -154,7 +154,7 @@ export async function crossingIntoAChapterOfKnownWordsGoesOn(ctx) {
   await page.key('k');
   await page.waitFor(() => window.__e2e.counts().unknown === 0 && window.__e2e.counts().known > 0, { message: 'chapter two known' });
   await page.evaluate(() => document.querySelector('#toc-panel.open') && document.querySelector('#toc-panel [aria-label="Close contents"]').click());
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await sleep(500);
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')][0].click());
   await page.waitFor(() => window.__e2e.root().textContent.includes('Cada') && !window.__e2e.busy(), { message: 'chapter one' });
@@ -314,7 +314,9 @@ export async function resizingWithAPhraseSheetOpen(ctx) {
 export async function changingTextSizeAndThemeWithAPopupOpen(ctx) {
   const page = await openApp(ctx);
   await define(page, 'casa', 1);
-  await page.evaluate(() => document.querySelector('#btn-text').click());
+  await page.evaluate(() => document.querySelector('#btn-desk').click());
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'the desk' });
+  await page.evaluate(() => window.__e2e.button('Text', '#desk').click());
   await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'sheet' });
   const problems = [];
   const check = async (what) => {

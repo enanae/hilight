@@ -1,7 +1,7 @@
 import { signal } from '@preact/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import useRecordSource from '../src/app/use-record.ts?raw';
-import { menuOpen, textSheetOpen } from '../src/app/light-surfaces';
+import { deskOpen, shelfOpen, textSheetOpen } from '../src/app/light-surfaces';
 import { offerUndo } from '../src/app/popup-undo';
 import { pageSaid, resetSaid } from '../src/app/announce';
 import { levelSetBy, movedBy, setLevelBy } from '../src/app/level-source';
@@ -62,7 +62,8 @@ beforeEach(async () => {
   modal.value = null;
   phrase.value = null;
   toasts.value = [];
-  menuOpen.value = false;
+  deskOpen.value = false;
+  shelfOpen.value = false;
   textSheetOpen.value = false;
   book.value = null;
   useRecordOn.value = false;
@@ -229,14 +230,16 @@ describe('the use record', () => {
       modal.value = 'help';
       modal.value = null;
       textSheetOpen.value = true;
-      menuOpen.value = true;
+      deskOpen.value = true;
+      shelfOpen.value = true;
       expect(todayCounts()).toEqual({
         'open-contents': 1,
         'open-vocabulary': 1,
         'open-settings': 1,
         'open-help': 1,
         'open-text': 1,
-        'open-more': 1,
+        'open-desk': 1,
+        'open-shelf': 1,
       });
     });
 

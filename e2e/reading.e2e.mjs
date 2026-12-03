@@ -17,7 +17,7 @@ async function spanishBook(ctx, size = {}) {
 
 /** Choose a contents entry by its label, through the Contents button. */
 async function chooseChapter(page, label) {
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel open' });
   await page.clickButton(label, { within: '#toc-panel' });
   await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'the contents panel closed' });
@@ -42,7 +42,9 @@ async function expectPopupClear(page, what = 'the popup') {
       const p = box(popup.getBoundingClientRect());
       const w = box(word.getBoundingClientRect());
       if (overlap(p, w)) return null;
-      const bars = [...document.querySelectorAll('.reader-toolbar, #bottom-bar')].map((b) => box(b.getBoundingClientRect())).filter((r) => r.bottom > r.top);
+      // The phone sheet lies over the footline (the locked mockup); nothing covers the book's name.
+      const sheet = popup.classList.contains('hl-popup-sheet');
+      const bars = [...document.querySelectorAll(sheet ? '.running-head-title' : '.running-head-title, #footline .footline-row')].map((b) => box(b.getBoundingClientRect())).filter((r) => r.bottom > r.top);
       return {
         open: true,
         popup: p,
@@ -70,16 +72,15 @@ export async function uploadScreenThenBook(ctx) {
     upload: window.__e2e.visible(document.querySelector('#upload-area')),
     words: window.__e2e.words().length,
     text: window.__e2e.content().textContent.includes('Marta vivía en una casa pequeña'),
-    toolbar: ['Contents', 'Text', 'Vocab'].every((name) => window.__e2e.button(name, '.reader-toolbar') !== null)
-      && window.__e2e.button('Mark known', '.reader-toolbar') === null,
-    bar: window.__e2e.visible(document.querySelector('#bottom-bar')),
+    toolbar: window.__e2e.button('Desk', '#footline') !== null && window.__e2e.visible(document.querySelector('.running-head-title')),
+    bar: window.__e2e.visible(document.querySelector('#footline .footline-bar')),
     counts: window.__e2e.counts(),
   }));
   assert.equal(shown.upload, false, 'the upload screen is hidden once a book is open');
   assert.ok(shown.words > 100, `chapter 1 has word spans (${shown.words})`);
   assert.ok(shown.text, 'chapter 1 text is shown');
-  assert.ok(shown.toolbar, 'the toolbar buttons are visible');
-  assert.ok(shown.bar, 'the count bar is visible');
+  assert.ok(shown.toolbar, 'the book\'s name and the footline are visible');
+  assert.ok(shown.bar, 'the bar of the book\'s words is visible');
   assert.ok(shown.counts.unknown > 100, `the unknown count is set (${shown.counts.unknown})`);
 }
 
@@ -273,12 +274,12 @@ export async function contentsGoesToTheSecondChapterOfAFile(ctx) {
     const heading = h.root().querySelector('#cap3');
     const box = h.scroller().getBoundingClientRect();
     const top = heading.getBoundingClientRect().top - box.top;
-    const bar = document.querySelector('#bottom-bar').textContent;
+    const bar = document.querySelector('#footline').textContent;
     return Math.abs(top) < 40 && bar.includes('La montaña') ? { top, bar } : null;
-  }, { message: 'chapter 3 heading at the top and named in the bottom bar' }).catch(async (error) => {
+  }, { message: 'chapter 3 heading at the top and named in the footline' }).catch(async (error) => {
     const seen = await page.evaluate(() => ({
       top: window.__e2e.root().querySelector('#cap3').getBoundingClientRect().top - window.__e2e.scroller().getBoundingClientRect().top,
-      bar: document.querySelector('#bottom-bar').textContent,
+      bar: document.querySelector('#footline').textContent,
     }));
     throw new Error(`${error.message}\nseen: ${JSON.stringify(seen)}`);
   });
@@ -363,7 +364,7 @@ export async function nameIsSetAside(ctx) {
   // Each word is counted once (fix story S10): the name leaves the unknown count as one word.
   assert.equal(after.unknown, before.unknown - 1, 'the unknown count drops by one word');
 
-  await page.clickButton('Vocab', { within: '.reader-toolbar' });
+  await page.openPlace('Vocabulary');
   const text = await page.waitFor(() => document.querySelector('#vocab-panel.open .vocab-names-row')?.textContent ?? null, { message: 'the names row in the vocabulary panel' });
   assert.match(text, /1 name set aside/);
 }
@@ -386,8 +387,8 @@ const sheetState = (page) =>
     const popup = window.__e2e.popup();
     if (!popup) return null;
     const handle = popup.querySelector('.hl-popup-handle');
-    const toolbar = document.querySelector('.reader-toolbar').getBoundingClientRect();
-    return { ...window.__e2e.rect(popup), handle: handle && window.__e2e.rect(handle), expanded: handle?.getAttribute('aria-expanded'), toolbarBottom: toolbar.bottom };
+    const head = document.querySelector('.running-head-title').getBoundingClientRect();
+    return { ...window.__e2e.rect(popup), handle: handle && window.__e2e.rect(handle), expanded: handle?.getAttribute('aria-expanded'), headBottom: head.bottom };
   });
 
 export async function sheetHandleDragsBetweenHeights(ctx) {
@@ -402,14 +403,14 @@ export async function sheetHandleDragsBetweenHeights(ctx) {
   const before = await open();
   assert.equal(before.expanded, 'false', 'the sheet opens at its default height');
 
-  // Up by 400 px, slowly: the large height, below the toolbar.
+  // Up by 400 px, slowly: the large height, below the book's name.
   await fingerDrag(page, before.handle.x, before.handle.y, -400);
   const large = await page.waitFor(async () => {
     const p = window.__e2e.popup();
     return p?.querySelector('.hl-popup-handle')?.getAttribute('aria-expanded') === 'true';
   }, { message: 'the sheet at its large height after a drag up' }).then(() => sheetState(page));
   assert.ok(large.height > before.height + 200, `the large sheet is taller: ${before.height} → ${large.height}`);
-  assert.ok(large.top >= large.toolbarBottom, `the large sheet stays below the toolbar (${large.top} ≥ ${large.toolbarBottom})`);
+  assert.ok(large.top >= large.headBottom, `the large sheet stays below the book's name (${large.top} ≥ ${large.headBottom})`);
   assert.ok(large.height >= 0.8 * 812 - 120, `the large sheet takes most of the screen (${large.height})`);
 
   // Down by 300 px: back to the default height.

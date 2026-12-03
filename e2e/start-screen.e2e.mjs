@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 export const knownDefects = {};
 
 async function closeBook(page) {
-  await page.clickButton('More', { within: '.reader-toolbar' });
-  await page.waitFor(() => document.querySelector('#overflow-menu.open'), { message: 'the More menu open' });
-  await page.clickButton('Close book', { within: '#overflow-menu', partial: true });
+  await page.openDesk();
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'the More menu open' });
+  await page.clickButton('Other books', { within: '#desk' });
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-book'), { message: 'the start screen with its recent books' });
 }
 
@@ -30,7 +30,7 @@ export async function recentBookReopensWhereItWasLeft(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await page.clickButton('Contents', { within: '.reader-toolbar' });
+  await page.openPlace('Contents');
   await page.clickButton('El puente', { within: '#toc-panel' });
   await page.waitFor(() => window.__e2e.root().querySelector('#cap2') && !window.__e2e.busy(), { message: 'chapter 2 shown' });
   await closeBook(page);
@@ -110,7 +110,7 @@ export async function koreanStarterBookOpensWithItsWordsMarked(ctx) {
   // It opens on its title page; the first tale is next.
   await page.waitFor(() => window.__e2e.words().some((word) => word.textContent === '방정환'), { timeout: 30_000, message: 'the title page with its words marked' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-start-next').click());
-  await page.waitFor(() => !window.__e2e.busy() && document.querySelector('#bottom-bar .position-label')?.textContent === '금도끼', { timeout: 30_000, message: 'the first tale' });
+  await page.waitFor(() => !window.__e2e.busy() && document.querySelector('#footline .footline-chapter')?.textContent === '금도끼', { timeout: 30_000, message: 'the first tale' });
   await page.waitFor(() => window.__e2e.words().length > 50, { timeout: 30_000, message: 'the first tale with its words marked' });
   // Korean asks once whether to download better word data; the words are marked either way.
   await page.waitFor(() => window.__e2e.button('No thanks'), { timeout: 10_000, message: 'the question about Korean word data' });

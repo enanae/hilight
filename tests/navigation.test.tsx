@@ -1,11 +1,10 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as actions from '../src/app/actions';
-import { BottomBar } from '../src/app/components/BottomBar';
+import { Footline } from '../src/app/components/Footline';
 import { TocPanel } from '../src/app/components/TocPanel';
-import { Toolbar } from '../src/app/components/Toolbar';
 import { SHORTCUTS } from '../src/app/shortcuts';
-import { appLanguage, panel } from '../src/app/state';
+import { appLanguage, modal, panel } from '../src/app/state';
 import { sectionNoun } from '../src/reader/reader';
 import type { Book, TocItem } from '../src/types';
 
@@ -24,7 +23,6 @@ vi.mock('../src/app/actions', async () => {
     },
     closeBook: vi.fn(),
     markChapterKnown: vi.fn(async () => {}),
-    toggleFocusMode: vi.fn(),
   };
 });
 
@@ -59,37 +57,33 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('position in the book', () => {
-  it('the bottom bar shows the contents entry on screen and the percentage, and the section number in its tooltip', () => {
+  const place = (container: Element) => container.querySelector<HTMLElement>('.footline-place')!.textContent?.replace(/\u00a0/g, ' ');
+
+  it('the footline shows the contents entry on screen and the percentage', () => {
     reader.book.value = book(25, []);
     reader.sectionIndex.value = 21;
     reader.progress.value = 0.508;
     reader.partLabel.value = '第二章 消えたガラス';
-    const { container } = render(<BottomBar />);
-    const position = container.querySelector<HTMLElement>('.bottom-bar-position')!;
-    expect(position.textContent).toBe('第二章 消えたガラス · 51%');
-    expect(position.title).toBe('第二章 消えたガラス, part 22 of 25, 51% through the book');
+    const { container } = render(<Footline />);
+    expect(place(container)).toBe('第二章 消えたガラス · 51%');
     act(() => {
       reader.progress.value = 0.52;
       reader.partLabel.value = null;
     });
-    expect(position.textContent).toBe('52%');
-    expect(position.title).toBe('Part 22 of 25, 52% through the book');
+    expect(place(container)).toBe('52%');
   });
 
-  it('the bottom bar shows no percentage while the book is being measured', () => {
+  it('the footline shows no percentage while the book is being measured', () => {
     reader.book.value = book(25, []);
-    reader.sectionIndex.value = 21;
     (reader.progress as { value: number | null }).value = null;
     reader.partLabel.value = '第二章 消えたガラス';
-    const { container } = render(<BottomBar />);
-    const position = container.querySelector<HTMLElement>('.bottom-bar-position')!;
-    expect(position.textContent).toBe('第二章 消えたガラス');
-    expect(position.title).toBe('第二章 消えたガラス, part 22 of 25');
+    const { container } = render(<Footline />);
+    expect(place(container)).toBe('第二章 消えたガラス');
   });
 
-  it('the bottom bar shows no position while no book is open', () => {
-    const { container } = render(<BottomBar />);
-    expect(container.querySelector('.bottom-bar-position')).toBeNull();
+  it('the footline is empty while no book is open', () => {
+    const { container } = render(<Footline />);
+    expect(container.querySelector('.footline-row')).toBeNull();
   });
 });
 
@@ -133,23 +127,52 @@ describe('chapter or section', () => {
     expect(sectionNoun(null)).toBe('chapter');
   });
 
-  it('the toolbar, the bottom bar and the K help use it', () => {
+  it('the K help uses it', () => {
     reader.book.value = pages;
-    render(<Toolbar onOpenBook={() => {}} />);
-    render(<BottomBar />);
-    // Mark known is no longer in the toolbar: the vocabulary panel and the K key have it.
-    expect(screen.queryByRole('button', { name: 'Mark known' })).toBeNull();
-    expect(screen.getByTitle(/^\d+ different unknown words in this section/)).toBeTruthy();
     const markKnown = SHORTCUTS.find((s) => s.keys.includes('k'))!;
     expect(markKnown.help).toBe('Mark current section as known');
     reader.book.value = chapters;
     expect(markKnown.help).toBe('Mark current chapter as known');
   });
+});
 
-  it('the toolbar has Text where Mark known was: Contents, Text, Review, Vocab, More', () => {
-    render(<Toolbar onOpenBook={() => {}} />);
-    const names = [...document.querySelectorAll('.reader-toolbar .toolbar-btn')].map((b) => b.getAttribute('aria-label'));
-    expect(names).toEqual(['Contents', 'Text', 'Vocab', 'More']);
+describe('the desk (R3)', () => {
+  it('⋯ opens the seven places in the locked order, Vocabulary first and marked as main; Close ▾ is the same button', () => {
+    reader.book.value = book(10, []);
+    render(<Footline />);
+    const row = screen.getByRole('button', { name: 'Desk' });
+    expect(row.textContent).toContain('⋯');
+    fireEvent.click(row);
+    const places = [...document.querySelectorAll('#desk .desk-place')];
+    expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Other books', 'Contents', 'Text', 'Settings', 'Help']);
+    expect(places[0]!.classList.contains('main')).toBe(true);
+    expect(row.textContent).toContain('Close ▾');
+    expect(row.getAttribute('aria-label')).toBe('Close');
+    fireEvent.click(row);
+    expect(document.querySelector('#desk')).toBeNull();
+  });
+
+  it('a place opens what it names and closes the desk; the footline then closes that panel', () => {
+    reader.book.value = book(10, []);
+    render(<Footline />);
+    fireEvent.click(screen.getByRole('button', { name: 'Desk' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Contents' }));
+    expect(panel.value).toBe('toc');
+    expect(document.querySelector('#desk')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(panel.value).toBeNull();
+  });
+
+  it('Practice opens the practice start choice, and Other books goes to the start page (Q3, Q4)', () => {
+    reader.book.value = book(10, []);
+    render(<Footline />);
+    fireEvent.click(screen.getByRole('button', { name: 'Desk' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Practice' }));
+    expect(modal.value).toBe('practice');
+    act(() => void (modal.value = null));
+    fireEvent.click(screen.getByRole('button', { name: 'Desk' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Other books' }));
+    expect(actions.closeBook).toHaveBeenCalled();
   });
 });
 

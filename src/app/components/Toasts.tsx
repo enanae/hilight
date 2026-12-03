@@ -1,4 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { reader } from '../actions';
+import { tipInSlip, toastsAside } from '../slip';
 import { actionToast, dismissToast, holdToast, releaseToast, showError, toasts } from '../state';
 import type { ActionToast, Toast } from '../state';
 import { Icon } from './Icon';
@@ -66,15 +68,54 @@ function act(toast: ActionToast): void {
   toast.run();
 }
 
-/** The error toast, the notice, the undo toast and a message with a button (see actionToast), in one stack above the bottom bar. */
-export function Toasts() {
+/** Toasts kept waiting for the slip (their timers held), so that each is seen for its whole time. */
+const waiting = new WeakSet<Toast>();
+
+/** Hold the timers of the toasts not in the slip now, and start again those that just came into it. */
+function holdTheWaiting(all: readonly Toast[], shown: Toast | null): void {
+  for (const toast of all) {
+    if (toast !== shown && !waiting.has(toast)) {
+      waiting.add(toast);
+      holdToast(toast);
+    } else if (toast === shown && waiting.has(toast)) {
+      waiting.delete(toast);
+      releaseToast(toast);
+    }
+  }
+}
+
+/** The desk, the shelf or the Text sheet takes the slip's place over an open book. */
+const slipTaken = (): boolean => reader.book.value !== null && toastsAside.value;
+
+/**
+ * The toast the page's slip shows (story Q10): the newest error, always, which a tip makes way for (TipLine.tsx);
+ * else none while the slip's place is taken or a tip is in it; else the newest. The others wait their turn.
+ */
+function toastForTheSlip(all: readonly Toast[]): Toast | null {
+  const error = [...all].reverse().find((toast) => toast.kind === 'error');
+  if (error) return error;
+  if (slipTaken() || tipInSlip.value) return null;
+  return all.at(-1) ?? null;
+}
+
+/**
+ * The toasts. On the page: one at a time, in the slip just above the footline (slip.ts), with its action (Undo, Back
+ * up) as a real button. In a dialog, whose page behind is inert: its own stack at the dialog's foot.
+ */
+export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   const area = useRef<HTMLDivElement>(null);
   const action = actionToast.value;
+  const all = toasts.value;
+  const inSlip = place === 'page' ? toastForTheSlip(all) : null;
+  const actionInSlip = place === 'page' && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() ? action : null;
 
-  // The bottom bar appears with a book; the stack keeps above it.
-  // The bar is rendered before the stack (see App) and stays mounted.
   useEffect(() => {
-    const bar = document.getElementById('bottom-bar');
+    if (place === 'page') holdTheWaiting(all, inSlip);
+  }, [place, all, inSlip]);
+
+  // The footline appears with a book; the toasts keep above it. It is rendered before them (see App) and stays mounted.
+  useEffect(() => {
+    const bar = document.getElementById('footline');
     if (!bar || typeof ResizeObserver === 'undefined') return;
     const lift = () => area.current?.style.setProperty('--bar-height', `${bar.offsetHeight}px`);
     const observer = new ResizeObserver(lift);
@@ -83,7 +124,7 @@ export function Toasts() {
     return () => observer.disconnect();
   }, []);
 
-  // A dialog's or panel's pinned footer (Practice's Start, say) is never under the stack: the stack goes above it.
+  // A dialog's or panel's pinned footer (Practice's Start, say) is never under the toasts: they go above it.
   useLayoutEffect(() => {
     const place = () => {
       const el = area.current;
@@ -101,12 +142,12 @@ export function Toasts() {
   // Notices, undo offers and messages with a button are said through the page's live region, which is there
   // from the start (a region inserted together with its text is often not heard). Errors are alerts of their own.
   useEffect(() => {
-    for (const toast of toasts.value) {
+    for (const toast of all) {
       if (toast.kind === 'error' || said.has(toast)) continue;
       said.add(toast);
       say(toast.message);
     }
-  }, [toasts.value]);
+  }, [all]);
   useEffect(() => {
     if (action && !said.has(action)) {
       said.add(action);
@@ -114,51 +155,85 @@ export function Toasts() {
     }
   }, [action]);
 
+  if (place === 'page') {
+    return (
+      <>
+        <LiveRegion id="live-region" text={pageSaid.value} />
+        <div ref={area} class="toast-area slip-area">
+          {inSlip && <ToastSlip key={inSlip} toast={inSlip} />}
+          {actionInSlip && (
+            <div class="slip slip-toast undo-toast action-toast">
+              <p class="slip-text toast-message">{actionInSlip.message}</p>
+              <button type="button" class="slip-act" onClick={() => act(actionInSlip)}>
+                {actionInSlip.label}
+              </button>
+              {/* It has no time of its own, so it can be put away. */}
+              <button type="button" class="slip-close" aria-label="Dismiss" onClick={() => (actionToast.value = null)}>
+                <Icon name="close" size={20} />
+              </button>
+            </div>
+          )}
+        </div>
+      </>
+    );
+  }
+
   return (
-    <>
-      <LiveRegion id="live-region" text={pageSaid.value} />
-      <div ref={area} class="toast-area">
-        {toasts.value.map((toast) =>
-          toast.kind === 'error' ? (
-            <div key={toast} class="error-toast" role="alert">
-              <Icon name="alert" class="toast-icon" />
-              <span class="toast-message">{toast.message}</span>
-            </div>
-          ) : toast.kind === 'notice' ? (
-            <div key={toast} class="notice-toast">
-              <span class="toast-message">{toast.message}</span>
-            </div>
-          ) : (
-            // The message alone is said (by the page's live region), without the names of the buttons beside it.
-            <div key={toast} class="undo-toast" {...holdWhileUsed(toast)}>
-              <span class="toast-message" title={toast.message}>
-                {toast.message}
-              </span>
-              <button type="button" class="undo-btn" onClick={() => undo(toast)}>
-                Undo
-              </button>
-              <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => dismissToast(toast)}>
-                <Icon name="close" />
-              </button>
-            </div>
-          ),
-        )}
-        {action && (
-          // Styled as the undo toast: a message, a button and a close button.
-          <div class="undo-toast action-toast">
-            <span class="toast-message" title={action.message}>
-              {action.message}
+    <div ref={area} class="toast-area">
+      {all.map((toast) =>
+        toast.kind === 'error' ? (
+          <div key={toast} class="error-toast" role="alert">
+            <Icon name="alert" class="toast-icon" />
+            <span class="toast-message">{toast.message}</span>
+          </div>
+        ) : toast.kind === 'notice' ? (
+          <div key={toast} class="notice-toast">
+            <span class="toast-message">{toast.message}</span>
+          </div>
+        ) : (
+          // The message alone is said (by the page's live region), without the names of the buttons beside it.
+          <div key={toast} class="undo-toast" {...holdWhileUsed(toast)}>
+            <span class="toast-message" title={toast.message}>
+              {toast.message}
             </span>
-            <button type="button" class="undo-btn" onClick={() => act(action)}>
-              {action.label}
+            <button type="button" class="undo-btn" onClick={() => undo(toast)}>
+              Undo
             </button>
-            <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => (actionToast.value = null)}>
+            <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => dismissToast(toast)}>
               <Icon name="close" />
             </button>
           </div>
-        )}
+        ),
+      )}
+    </div>
+  );
+}
+
+/** One toast in the page's slip: its text, and Undo as a real button for an undo. */
+function ToastSlip({ toast }: { toast: Toast }) {
+  if (toast.kind === 'error') {
+    return (
+      <div class="slip slip-toast error-toast" role="alert">
+        <Icon name="alert" class="toast-icon" />
+        <p class="slip-text toast-message">{toast.message}</p>
       </div>
-    </>
+    );
+  }
+  if (toast.kind === 'notice') {
+    return (
+      <div class="slip slip-toast notice-toast">
+        <p class="slip-text toast-message">{toast.message}</p>
+      </div>
+    );
+  }
+  return (
+    // The message alone is said (by the page's live region), without the name of the button beside it.
+    <div class="slip slip-toast undo-toast" {...holdWhileUsed(toast)}>
+      <p class="slip-text toast-message">{toast.message}</p>
+      <button type="button" class="slip-act undo-btn" onClick={() => undo(toast)}>
+        Undo
+      </button>
+    </div>
   );
 }
 
