@@ -71,14 +71,14 @@ describe('the backup row on the Data page', () => {
   it('restores a backup', async () => {
     render(<DataPage />);
     choose(JSON.stringify({ app: 'hilight', backup: 1, created: '', words: [{ language: 'es', word: 'gato', level: 2 }], settings: {} }));
-    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('Restored 1 word in 1 language.'));
+    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'undo')?.message).toBe('Restored 1 word in 1 language.'));
     expect(vocabulary.level('es', 'gato')).toBe(2);
   });
 
   it('says how many words a word list stored', async () => {
     render(<DataPage />);
     choose(JSON.stringify([{ language: 'es', word: 'gato', level: 2 }, { language: 'es', word: 'luna', level: 1 }, { nope: true }]));
-    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('Imported 2 words.'));
+    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'undo')?.message).toBe('Imported 2 words.'));
     toasts.value = [];
     choose('[]');
     await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('No new words were found in that file.'));
