@@ -17,7 +17,9 @@
  * further columns, so they are joined again with ',').
  *
  * For a known word of two or more characters the token carries its reading
- * (pinyin with tone marks, syllables joined: diànhuà), a gloss (the first few
+ * (pinyin with tone marks, syllables joined: diànhuà; or in Zhuyin, or both,
+ * as the reader chose, see readingText; Taiwan's pronunciation when the
+ * dictionary notes one and the reader reads Chinese as in Taiwan), a gloss (the first few
  * senses, without the "CL:" classifier items), and, when the traditional form
  * differs from the printed one, that form as `lookup`: Wiktionary keeps its
  * Chinese entries on the traditional page, so asking for 電話 directly saves
@@ -43,12 +45,13 @@
  */
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
-import { chineseScript } from '../chinese-script';
+import { chineseReading, chineseScript } from '../chinese-script';
 import { toSimplified } from '../simplified';
 import type { LoadedAnalyser } from './index';
 import { download } from './download';
 import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer } from './lindera';
 import { glossOfSenses, pinyinWithToneMarks } from './pinyin';
+import { numberedOf, zhuyinOf } from './zhuyin';
 import wasmUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
 
 export { pinyinWithToneMarks };
@@ -96,21 +99,59 @@ export function parseHanziTable(text: string): HanziTable {
   return table;
 }
 
+/** CC-CEDICT pinyin with tone numbers ("dian4 hua4") written as the reader chose: pinyin, Zhuyin, or both. */
+export function readingText(numbered: string): string {
+  const style = chineseReading();
+  if (style === 'pinyin') return pinyinWithToneMarks(numbered);
+  const zhuyin = zhuyinOf(numbered);
+  return style === 'zhuyin' ? zhuyin : `${zhuyin} ${pinyinWithToneMarks(numbered)}`;
+}
+
+/** A table reading, one tone-marked syllable per character ("diàn"), written as the reader chose. */
+const characterReading = (marked: string) => (chineseReading() === 'pinyin' ? marked : readingText(numberedOf(marked)));
+
+/** The table's entry for a character, its readings written as the reader chose. */
+function writtenEntry(entry: HanziEntry): HanziEntry {
+  if (chineseReading() === 'pinyin') return entry;
+  const gloss = entry.gloss
+    .split('\n')
+    .map((line) => {
+      const [marked, meaning] = line.split('\t');
+      return `${characterReading(marked!)}\t${meaning ?? ''}`;
+    })
+    .join('\n');
+  return { ...entry, gloss, ...(entry.reading && { reading: characterReading(entry.reading) }) };
+}
+
 /** A single character's saved form in the reader's script: its traditional form when the table gives one, else its simplified form. */
 function characterForm(text: string, entry: HanziEntry | undefined): string {
   return chineseScript() === 'traditional' ? (entry?.lookup ?? text) : toSimplified(text);
+}
+
+const TAIWAN_READING = /^Taiwan pr\. \[([^\]]+)\]$/;
+
+/** The pinyin a word is read with: Taiwan's, when the dictionary notes one and the reader reads Chinese as in Taiwan. */
+function numberedReading(piece: LinderaPiece): string | undefined {
+  const standard = field(piece, 4);
+  if (chineseScript() !== 'traditional') return standard;
+  const senses = piece.details.slice(7).join(',').split('/');
+  for (const sense of senses) {
+    const taiwan = TAIWAN_READING.exec(sense.trim());
+    if (taiwan) return taiwan[1];
+  }
+  return standard;
 }
 
 function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefined): Token {
   const lemma = (form: string) => normalizeWord(form, 'zh');
   if ([...text].length === 1) {
     const entry = table?.get(text);
-    return { text, isWord: true, ...entry, lemma: lemma(characterForm(text, entry)) };
+    return { text, isWord: true, ...(entry && writtenEntry(entry)), lemma: lemma(characterForm(text, entry)) };
   }
   const token: Token = { text, isWord: true, lemma: lemma(text) };
   if (piece.is_unknown) return token;
-  const pinyin = field(piece, 4);
-  if (pinyin) token.reading = pinyinWithToneMarks(pinyin);
+  const pinyin = numberedReading(piece);
+  if (pinyin) token.reading = readingText(pinyin);
   const gloss = glossOf(piece.details.slice(7));
   if (gloss) token.gloss = gloss;
   const traditional = field(piece, 5);

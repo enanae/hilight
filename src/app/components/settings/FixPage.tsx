@@ -11,7 +11,7 @@ import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName
 import { formatCount } from '../../format';
 import { canSuggestNames, suggestsNames } from '../../names';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
-import { LANGUAGES, chineseVariant, defaultBookLanguage, language, verticalText } from '../../state';
+import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, language, verticalText } from '../../state';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
 import { InkPill } from './InkPill';
@@ -25,6 +25,11 @@ const LAYOUT_OPTIONS = [
 const CHINESE_OPTIONS = [
   { value: 'tw', label: 'as in Taiwan' },
   { value: 'cn', label: 'as on the mainland' },
+] as const;
+const READING_OPTIONS = [
+  { value: 'pinyin', label: 'pinyin' },
+  { value: 'zhuyin', label: 'Zhuyin' },
+  { value: 'both', label: 'Zhuyin and pinyin' },
 ] as const;
 
 export function FixPage(): JSX.Element {
@@ -93,6 +98,14 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
               options={CHINESE_OPTIONS}
               value={chineseVariant.value}
               onChange={(v) => (chineseVariant.value = v)}
+            />
+            , and show how they sound in{' '}
+            <InkPill
+              name="Chinese readings in"
+              question="How should Chinese readings be written?"
+              options={READING_OPTIONS}
+              value={chineseReadingStyle.value}
+              onChange={(v) => (chineseReadingStyle.value = v)}
             />
             .
           </>
