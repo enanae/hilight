@@ -14,8 +14,8 @@ export interface KeptPlace {
   place: ReadingPlace;
   /** The Contents entry the reader was in ("La casa del río"), or null when the book's contents name none there. */
   label: string | null;
-  /** How far into that entry, from 0 to 1. */
-  done: number;
+  /** How far into that entry, from 0 to 1, or null when its length is not known (an entry sharing a file). */
+  done: number | null;
   /** How far through the book's text, from 0 to 1 (Reader.progress), for the desktop Contents column (W4). */
   progress?: number | null;
 }
@@ -57,7 +57,7 @@ export async function jumpTo(location: BookLocation, to: string | null, from: Om
 
 /** "II, 62%": the kept place as the column's Back to my place names it (W4). */
 export function placeName(kept: KeptPlace): string {
-  return [kept.label, `${Math.round(kept.done * 100)}%`].filter(Boolean).join(', ');
+  return [kept.label, kept.done === null ? null : `${Math.round(kept.done * 100)}%`].filter(Boolean).join(', ');
 }
 
 /** Back to the kept place, and let it go. */
@@ -70,11 +70,10 @@ export async function goBack(): Promise<void> {
 
 /** "Now in El puente." / "You were 62% into La casa del río." with "Back to my place". */
 export function slipText(to: string | null, kept: KeptPlace): { message: string; detail: string } {
+  const message = to ? `Now in ${to}.` : 'Now at another chapter.';
+  if (kept.done === null) return { message, detail: kept.label ? `You were in ${kept.label}.` : 'You were in the chapter you left.' };
   const percent = `${Math.round(kept.done * 100)}%`;
-  return {
-    message: to ? `Now in ${to}.` : 'Now at another chapter.',
-    detail: kept.label ? `You were ${percent} into ${kept.label}.` : `You were ${percent} into the chapter you left.`,
-  };
+  return { message, detail: kept.label ? `You were ${percent} into ${kept.label}.` : `You were ${percent} into the chapter you left.` };
 }
 
 function offer(to: string | null, kept: KeptPlace): void {

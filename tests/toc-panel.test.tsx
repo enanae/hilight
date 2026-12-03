@@ -341,4 +341,22 @@ describe('a contents page (D2)', () => {
     expect(actionToast.value).toBeNull();
     expect(keptPlace.value).toBeNull();
   });
+
+  it('gives no length to entries that share one file, and still offers the way back from one to another', async () => {
+    // Three tales in the first file (told apart by anchors), a fourth in its own file.
+    const tale = (label: string, sectionIndex: number, fragment: string): TocItem => ({ label, location: { sectionIndex, fragment }, children: [] });
+    reader.book.value = book([tale('Peter', 0, 'p'), tale('Benjamin', 0, 'b'), tale('Tod', 0, 't'), entry('Notes', 1)], 2);
+    reader.sectionLengths.value = [100_000, 3000];
+    reader.sectionIndex.value = 0;
+    reader.progress.value = 0.02;
+    reader.goTo.mockImplementation(async () => void (reader.progress.value = 0.5));
+    render(<TocPanel />);
+    expect([noteOf('Peter'), noteOf('Benjamin'), noteOf('Tod'), noteOf('Notes')]).toEqual(['You are here', null, null, '2 pages']);
+    expect(row('Benjamin').querySelector('.toc-length')).toBeNull();
+    fireEvent.click(row('Tod'));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(actionToast.value).toMatchObject({ message: 'Now in Tod.', detail: 'You were in Peter.', label: 'Back to my place' });
+  });
 });

@@ -1287,6 +1287,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     async goTo({ sectionIndex: index, fragment }) {
       if (shown && mounted && index === sectionIndex.value && !busy.value) {
         scrollTo(fragment ? { fragment } : 'top');
+        // Now, not on the next scroll frame: whoever jumped (Back to my place) reads where the reader landed.
+        updateProgress();
+        updatePart();
         return;
       }
       await show(index, fragment ? { fragment } : 'top');

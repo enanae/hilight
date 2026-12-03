@@ -58,7 +58,7 @@ export function nameLabel(popup: DefinitionPopup): string | null {
 }
 
 /** "This is a name" under "No definition found": a plain link with its key, one tap from the miss. */
-export function NameLink({ look = 'popup-link' }: { look?: string }) {
+export function NameLink({ look = 'btn btn-secondary btn-small' }: { look?: string }) {
   return (
     <button type="button" class={`${look} hl-popup-name`} aria-keyshortcuts="I" title="Mark as a person or place name, so it is not counted or saved (I), then go to the next word" onClick={toggleName}>
       This is a name

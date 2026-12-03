@@ -25,6 +25,8 @@ interface Span {
   depth: number;
   start: number;
   end: number;
+  /** The entry shares its section (one file of the epub) with other entries, so its own length is not known. */
+  shared: boolean;
 }
 
 /** The characters of text before each section, and the book's total. */
@@ -44,17 +46,21 @@ function offsets(lengths: readonly number[]): { before: number[]; total: number 
  */
 function spans(toc: readonly TocItem[], lengths: readonly number[]): Span[] {
   const { before, total } = offsets(lengths);
-  const placed: Omit<Span, 'end'>[] = [];
+  const placed: (Omit<Span, 'end' | 'shared'> & { section: number })[] = [];
   const visit = (items: readonly TocItem[], path: string, depth: number) =>
     items.forEach((item, i) => {
       const key = path + i;
-      if (item.location) placed.push({ key, depth, start: before[item.location.sectionIndex] ?? total });
+      if (item.location) placed.push({ key, depth, section: item.location.sectionIndex, start: before[item.location.sectionIndex] ?? total });
       visit(item.children, `${key}/`, depth + 1);
     });
   visit(toc, '', 0);
-  return placed.map((span, i) => {
+  // Entries that point into the same section (all of a book's tales in one file, a chapter and its notes) are told
+  // apart only by an anchor, whose place in the text is not measured: their own lengths are unknown.
+  const perSection = new Map<number, number>();
+  for (const span of placed) perSection.set(span.section, (perSection.get(span.section) ?? 0) + 1);
+  return placed.map(({ section, ...span }, i) => {
     const next = placed.slice(i + 1).find((later) => later.depth <= span.depth && later.start > span.start);
-    return { ...span, end: next?.start ?? total };
+    return { ...span, end: next?.start ?? total, shared: (perSection.get(section) ?? 0) > 1 };
   });
 }
 
@@ -77,10 +83,14 @@ export function entryFacts(
   const { total } = offsets(lengths);
   const at = (progress ?? 0) * total;
   const longest = new Map<number, number>();
-  for (const span of all) longest.set(span.depth, Math.max(longest.get(span.depth) ?? 0, span.end - span.start));
+  for (const span of all) if (!span.shared) longest.set(span.depth, Math.max(longest.get(span.depth) ?? 0, span.end - span.start));
   for (const span of all) {
     const size = span.end - span.start;
     const state: EntryState = span.key === currentKey ? 'here' : size > 0 && span.end <= at ? 'read' : 'ahead';
+    if (span.shared) {
+      facts.set(span.key, { state, pages: null, length: null, done: state === 'read' ? 1 : 0 });
+      continue;
+    }
     const done = state === 'read' ? 1 : state === 'here' && size > 0 ? Math.min(1, Math.max(0, (at - span.start) / size)) : 0;
     facts.set(span.key, {
       state,

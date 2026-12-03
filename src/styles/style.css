@@ -1660,7 +1660,7 @@ kbd,
 }
 .help-map-head {
   flex: none;
-  padding: var(--space-3) 2.25rem var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-2);
   font-size: var(--text-sm);
   font-weight: 600;
   text-align: center;
@@ -1728,10 +1728,11 @@ kbd,
   background: var(--accent);
   color: var(--bg);
 }
-.help-pin-1 { left: calc(50% + 3.6rem); top: 1rem; }
-.help-pin-2 { left: 50%; top: 5.6rem; }
-.help-pin-3 { left: 1.1rem; top: 17.8rem; }
-.help-pin-4 { left: calc(100% - 1.1rem); top: 17.8rem; }
+/* Each pin sits just outside the drawn screen, level with what it names, so that it covers none of it. */
+.help-pin-1 { left: calc(100% + 1.25rem); top: 1rem; }
+.help-pin-2 { left: -1.25rem; top: 5.3rem; }
+.help-pin-3 { left: -1.25rem; top: 17.8rem; }
+.help-pin-4 { left: calc(100% + 1.25rem); top: 17.8rem; }
 
 /* What the chosen pin's part is: the tips' looping drawing, then a sentence. */
 .help-map-note {
@@ -2626,12 +2627,11 @@ kbd,
   background-color: var(--surface-hover);
 }
 /* A link on its own line lines its text up with the text above it. */
-.hl-popup-body > .popup-link,
-.hl-popup-name {
+.hl-popup-body > .popup-link {
   margin-left: calc(-1 * var(--space-4));
 }
 /* The reader's note on a word or a phrase (NoteField.tsx), under the definition or the translation: "Add a note",
-   the note with "Edit note", or the field with Save and Cancel. The links line up with the text, as above. */
+   the note with "Edit note", or the field with Save and Cancel, all small buttons. */
 .hl-note {
   margin-top: var(--space-4);
 }
@@ -2647,9 +2647,6 @@ kbd,
 }
 .hl-note-add,
 .hl-note-edit {
-  margin-left: calc(-1 * var(--space-4));
-}
-.hl-note-add {
   margin-top: var(--space-2);
 }
 /* The note view (NoteField.tsx): the word or phrase as a small title, the field, Save and Cancel. */
@@ -2717,9 +2714,8 @@ kbd,
   flex: 1 1 12em;
   min-width: 0;
 }
-.hl-popup-state .popup-link {
-  margin-right: calc(-1 * var(--space-4));
-  font-size: var(--text-sm);
+.hl-popup-state .btn-small {
+  flex: none;
 }
 .hl-popup-owner {
   color: var(--text-muted);
@@ -2884,7 +2880,7 @@ kbd,
   opacity: 0.4;
   cursor: default;
 }
-/* "This is a name" under "No definition found": a plain link (.popup-link), right under the message. */
+/* "This is a name" under "No definition found": a small button (.btn-small), right under the message. */
 .hl-popup-name {
   margin-top: var(--space-2);
 }
@@ -3137,7 +3133,7 @@ kbd,
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 var(--space-4);
+  gap: var(--gap-buttons) var(--space-4);
   width: 100%;
 }
 .hl-popup-like-text {
@@ -3150,30 +3146,24 @@ kbd,
   align-items: center;
   white-space: nowrap;
 }
-.hl-popup-like-text .popup-link {
+.hl-popup-like-text .btn-small {
   display: block;
   min-width: 0;
-  margin-right: 0;
-  padding: 0 var(--space-2);
-  line-height: var(--target-min);
+  margin-inline: var(--space-2) var(--space-1);
+  line-height: 30px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 600;
 }
-/* The question mark right after the phrase, inside the link's padding. */
+/* The question mark right after the phrase's button. */
 .hl-popup-like-mark {
-  margin-inline-start: calc(-1 * var(--space-2));
+  flex: none;
 }
 .hl-popup-like-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--gap-buttons);
-  /* The links' text lines up with the text above them. */
-  margin-left: calc(-1 * var(--space-4));
-}
-.hl-popup-like-actions .popup-link {
-  margin-right: 0;
 }
 /* "Back to the phrase", above the word in the header of a word opened from the phrase's sheet. */
 .phrase-back {

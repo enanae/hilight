@@ -24,7 +24,7 @@ export function NoteShown({ text, onEdit }: { text: string | null; onEdit?: () =
           {text}
         </p>
         {onEdit && (
-          <button type="button" class="popup-link hl-note-edit" onClick={onEdit}>
+          <button type="button" class="btn btn-secondary btn-small hl-note-edit" onClick={onEdit}>
             Edit note
           </button>
         )}
@@ -33,7 +33,7 @@ export function NoteShown({ text, onEdit }: { text: string | null; onEdit?: () =
   }
   if (!onEdit) return null;
   return (
-    <button type="button" class="popup-link hl-note-add" onClick={onEdit}>
+    <button type="button" class="btn btn-secondary btn-small hl-note-add" onClick={onEdit}>
       Add a note
     </button>
   );
@@ -159,7 +159,7 @@ export function NoteEditor({
         <button type="submit" class="btn-secondary hl-note-save">
           Save
         </button>
-        <button type="button" class="popup-link hl-note-cancel" onClick={cancel}>
+        <button type="button" class="btn btn-secondary btn-small hl-note-cancel" onClick={cancel}>
           Cancel
         </button>
       </div>

@@ -73,7 +73,12 @@ export function TocPanel() {
   const placeKey = beside ? (pathTo(toc, kept.place.sectionIndex, null)?.join('/') ?? null) : currentKey;
   const lookingKey = beside && currentKey !== placeKey ? currentKey : null;
   const facts = entryFacts(toc, reader.sectionLengths.value, placeKey, beside ? (kept.progress ?? null) : reader.progress.value);
-  const here = currentPath ? { label: entryAt(toc, currentPath)?.label.trim() ?? null, done: facts.get(currentKey!)?.done ?? 0 } : { label: null, done: 0 };
+  // How far into its entry the reader is, when the entry's length is known (not for entries that share a file).
+  const currentFacts = currentKey ? facts.get(currentKey) : undefined;
+  const here = {
+    label: currentPath ? (entryAt(toc, currentPath)?.label.trim() ?? null) : null,
+    done: currentFacts && currentFacts.pages !== null ? currentFacts.done : null,
+  };
   const nested = toc.some((item) => item.children.length > 0);
   // A right-to-left book's contents run right to left, opening from the right; the panel's own English labels do not.
   const rtl = book !== null && reader.rtl.value;
