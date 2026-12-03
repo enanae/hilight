@@ -1,6 +1,6 @@
 /**
  * One public-domain book per language, shipped with the app in
- * public/starters/ so that a new reader can start at once (plan D1). The
+ * public/starters/ so that a new reader can start at once (plan D1). Most
  * files come from Project Gutenberg, unchanged, with its licence inside.
  * Each opens like a chosen file and then lives on the shelf like any book.
  */
@@ -31,7 +31,7 @@ export const STARTER_BOOKS: readonly StarterBook[] = [
   { language: 'zh', title: '吶喊', author: '魯迅', file: 'zh.epub' },
   { language: 'nl', title: 'Dubbele Twee', author: 'Jacob van der Klei', file: 'nl.epub' },
   { language: 'sv', title: 'Helena Nybloms sagor', author: 'Helena Nyblom', file: 'sv.epub' },
-  { language: 'nb', title: 'Sult', author: 'Knut Hamsun', file: 'nb.epub' },
+  { language: 'nb', title: 'Fortellinger fra Global Storybooks', author: 'African Storybook', file: 'nb.epub' },
   { language: 'da', title: 'Fra Mindebo: Jyske Folkeæventyr', author: 'Evald Tang Kristensen', file: 'da.epub' },
   { language: 'fi', title: 'Satukirja lapsille', author: 'Asbjørnsen og Moe', file: 'fi.epub' },
   { language: 'pl', title: 'Sklepy cynamonowe', author: 'Bruno Schulz', file: 'pl.epub' },

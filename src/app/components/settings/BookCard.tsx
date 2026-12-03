@@ -1,9 +1,10 @@
 /**
  * The book card at the top of "Try on your book" (story S2): a few lines of
  * the reader's own book, from the first word on screen, set as the book is
- * (its size, line spacing, edge and colours) and cut at the end of a whole
- * line, with a small copy of the toolbar at its top or bottom, where the
- * reader put it. Without a book open, the language's sample sentence.
+ * (its size, line spacing, edge and colours), with a small copy of the
+ * toolbar at its top or bottom, where the reader put it. A chapter's number
+ * and title are left out, so that it shows running text. The text scrolls up
+ * and down, in a frame that ends at a whole line. Without a book open, the language's sample sentence.
  *
  * Its words answer as words in the book do, following the gesture map
  * (design rule 1, story S4): a tap or click gives the meaning (a bubble at the
@@ -39,8 +40,12 @@ export interface GestureUsed {
 /** What a gesture on a word of the card does. */
 type CardAction = 'meaning' | 'step' | 'strip';
 
-/** The most paragraphs taken from the book: more than the card shows at the smallest text size. */
-const BLOCKS_TAKEN = 4;
+/** The most paragraphs taken from the book: enough to scroll through at the smallest text size. */
+const BLOCKS_TAKEN = 8;
+/** The most headings and short lines left out before the running text starts. */
+const HEADINGS_SKIPPED = 4;
+/** A block with fewer words than this, at the start, is a chapter number or title. */
+const RUNNING_TEXT_WORDS = 6;
 /** A finger that moves further than this before the hold time is up is not holding. */
 const MOVE_TOLERANCE_PX = 10;
 /** Paragraphs run on without a gap in the card, so that the lines it shows stay whole. */
@@ -130,6 +135,8 @@ function fillCard(host: HTMLElement, lang: string): void {
   const view = createSectionView(host);
   const { content } = view;
   const shadow = host.shadowRoot!;
+  // The paragraphs after the screen may not have their words marked yet: the card needs them to wear their levels.
+  if (reader.book.value) reader.finishMarking();
   const first = reader.book.value ? reader.firstWordOnScreen() : null;
   const bookStyle = first ? (first.getRootNode() as ShadowRoot).querySelector('style')?.textContent ?? '' : '';
   shadow.querySelector('style')!.textContent = bookStyle;
@@ -138,24 +145,39 @@ function fillCard(host: HTMLElement, lang: string): void {
   shadow.append(cardStyle);
   content.lang = lang;
   content.replaceChildren(...(first ? bookBlocks(first) : sampleBlock(lang)));
+  // The reader's alignment wins over the book's own, as on the page (book-theme.css): the copies are plain paragraphs, none centred.
+  content.dataset.hlProbed = '';
   paintLevels(content, lang);
 }
 
-/** Copies of the paragraph holding `first` and the next ones, as many as BLOCKS_TAKEN. */
+/**
+ * Copies of the paragraph holding `first` and the next ones, up to BLOCKS_TAKEN.
+ * Chapter numbers and titles at the start are left out, so that the card
+ * shows running text even at the top of a chapter; a chapter that is all
+ * headings keeps them.
+ */
 function bookBlocks(first: HTMLElement): Node[] {
   const blocks: Element[] = [];
   const root = first.getRootNode() as ShadowRoot;
   const words = wordSpans(root.getElementById('hilight-book') ?? root);
-  for (let i = words.indexOf(first); i >= 0 && i < words.length && blocks.length < BLOCKS_TAKEN; i++) {
+  for (let i = words.indexOf(first); i >= 0 && i < words.length && blocks.length < BLOCKS_TAKEN + HEADINGS_SKIPPED; i++) {
     const block = blockOf(words[i]!);
     if (!blocks.includes(block)) blocks.push(block);
   }
-  return blocks.map((block) => {
+  const textStart = blocks.findIndex((block) => !isHeading(block));
+  const shown = (textStart > 0 && textStart <= HEADINGS_SKIPPED ? blocks.slice(textStart) : blocks).slice(0, BLOCKS_TAKEN);
+  return shown.map((block) => {
     const copy = block.ownerDocument.createElement('p');
     copy.innerHTML = block.innerHTML;
     for (const marked of copy.querySelectorAll('.hl-pressed, .hl-held, .hl-found')) marked.classList.remove('hl-pressed', 'hl-held', 'hl-found');
     return copy;
   });
+}
+
+/** A heading, or a line as short as a chapter number or title ("1", "El niño que vivió"). */
+function isHeading(block: Element): boolean {
+  if (block.closest('h1, h2, h3, h4, h5, h6, header, hgroup, [role="heading"]')) return true;
+  return wordSpans(block).length < RUNNING_TEXT_WORDS;
 }
 
 /** The language's sample sentence, each word a span as the book's words are. */

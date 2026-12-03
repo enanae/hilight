@@ -546,7 +546,7 @@ describe('a section that holds two chapters', () => {
     expect(reader.wordBeside(span('One'), 1)).toEqual({ span: span('alpha'), onScreen: true });
     expect(reader.wordBeside(span('Two'), 1)).toEqual({ span: span('gamma'), onScreen: false });
     expect(reader.wordBeside(span('Two'), -1)).toBeNull();
-    // With known words included, as "Include known words" switches.
+    // With known words included, as "Stop at known words too" switches.
     expect(reader.wordBeside(span('alpha'), 1, true)?.span).toBe(span('beta'));
     // A span that is not a word of the shown section.
     expect(reader.wordBeside(document.createElement('span'), 1)).toBeNull();

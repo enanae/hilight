@@ -38,8 +38,9 @@ export function SettingsBook(): JSX.Element {
     setPlace({ page: to.page, tab: to.tab ?? place.tab, turn });
   }
 
-  // A page opens at its top.
-  useLayoutEffect(() => body.current?.scrollTo?.({ top: 0 }), [page]);
+  // A page, and each tab of Try on, opens at its top. The pinned book card and tabs sit at the top either way, so the
+  // tab just pressed stays under the finger.
+  useLayoutEffect(() => body.current?.scrollTo?.({ top: 0 }), [page, place.tab]);
   useSwipeToTurn(body, (by) => {
     const to = turnedPage(page, by);
     if (to) go({ page: to });

@@ -15,7 +15,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { strToU8, zipSync } from 'fflate';
+import { escape, page, writeEpub } from './epub.mjs';
 
 const TITLE = '방정환 동화';
 const AUTHOR = '방정환';
@@ -36,8 +36,6 @@ export const TALES = [
   '무서운_두꺼비',
   '제일_짧은_동화',
 ];
-
-const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** The value of a field of the page's header template ({{머리말 |설명 = …}}), or ''. */
 function headerField(wikitext, field) {
@@ -78,17 +76,7 @@ export function taleBody(wikitext) {
   return blocks.join('\n');
 }
 
-function page(title, body) {
-  return `<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="ko" xml:lang="ko">
-<head><meta charset="utf-8"/><title>${escape(title)}</title><link rel="stylesheet" href="style.css"/></head>
-<body>
-${body}
-</body>
-</html>
-`;
-}
+const koreanPage = (title, body) => page(title, body, 'ko');
 
 function credits(tales) {
   const rows = tales.map((tale) => `<li>${escape(tale.title)}: ${escape(tale.source)}</li>`);
@@ -107,45 +95,18 @@ export function buildBook(folder) {
     const title = headerField(wikitext, '제목').replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim() || name.replace(/_/g, ' ');
     return { title, source: headerField(wikitext, '설명'), body: taleBody(wikitext) };
   });
-  const chapters = tales.map((tale, i) => ({ id: `tale${i + 1}`, file: `tale${i + 1}.xhtml`, title: tale.title, html: page(tale.title, `<h1>${escape(tale.title)}</h1>\n${tale.body}`) }));
-  const parts = [
-    { id: 'title', file: 'title.xhtml', title: TITLE, html: page(TITLE, `<h1 class="book-title">${TITLE}</h1>\n<p class="center">${AUTHOR}</p>`) },
-    ...chapters,
-    { id: 'credits', file: 'credits.xhtml', title: '이 책에 대하여', html: page('이 책에 대하여', credits(tales)) },
-  ];
-  const nav = page('목차', `<nav epub:type="toc" id="toc"><h1>목차</h1><ol>\n${parts.map((p) => `<li><a href="${p.file}">${escape(p.title)}</a></li>`).join('\n')}\n</ol></nav>`);
-  const opf = `<?xml version="1.0" encoding="utf-8"?>
-<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id" xml:lang="ko">
-<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
-<dc:identifier id="id">hilight-starter-ko-bang-jeonghwan</dc:identifier>
-<dc:title>${TITLE}</dc:title>
-<dc:creator>${AUTHOR}</dc:creator>
-<dc:language>ko</dc:language>
-<dc:source>https://ko.wikisource.org/wiki/저자:방정환</dc:source>
-<dc:rights>Public domain text; Wikisource transcription under CC BY-SA 4.0</dc:rights>
-<meta property="dcterms:modified">2026-12-02T00:00:00Z</meta>
-</metadata>
-<manifest>
-<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
-<item id="css" href="style.css" media-type="text/css"/>
-${parts.map((p) => `<item id="${p.id}" href="${p.file}" media-type="application/xhtml+xml"/>`).join('\n')}
-</manifest>
-<spine>
-${parts.map((p) => `<itemref idref="${p.id}"/>`).join('\n')}
-</spine>
-</package>
-`;
-  const css = 'h1 { text-align: center; margin: 2em 0 1em; }\n.book-title { margin-top: 30%; }\n.center { text-align: center; }\np { text-indent: 1em; margin: 0 0 0.6em; }\n';
-  const files = {
-    mimetype: [strToU8('application/epub+zip'), { level: 0 }],
-    'META-INF/container.xml': strToU8('<?xml version="1.0"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>\n'),
-    'OEBPS/content.opf': strToU8(opf),
-    'OEBPS/nav.xhtml': strToU8(nav),
-    'OEBPS/style.css': strToU8(css),
+  const chapters = tales.map((tale, i) => ({ id: `tale${i + 1}`, file: `tale${i + 1}.xhtml`, title: tale.title, html: koreanPage(tale.title, `<h1>${escape(tale.title)}</h1>\n${tale.body}`) }));
+  const book = {
+    identifier: 'hilight-starter-ko-bang-jeonghwan',
+    title: TITLE,
+    author: AUTHOR,
+    language: 'ko',
+    source: 'https://ko.wikisource.org/wiki/저자:방정환',
+    rights: 'Public domain text; Wikisource transcription under CC BY-SA 4.0',
+    contentsTitle: '목차',
+    modified: '2026-12-02T00:00:00Z',
   };
-  for (const p of parts) files[`OEBPS/${p.file}`] = strToU8(p.html);
-  // A fixed date keeps the file the same from one build to the next.
-  return zipSync(files, { mtime: new Date('2026-12-02T00:00:00Z') });
+  return writeEpub(book, [...chapters, { id: 'credits', file: 'credits.xhtml', title: '이 책에 대하여', html: koreanPage('이 책에 대하여', credits(tales)) }]);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

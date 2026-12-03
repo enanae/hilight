@@ -25,7 +25,6 @@ const OPENS_ON: Record<string, string> = {
   'zh.epub': '我在年青時候也曾經做過許多夢',
   'nl.epub': "'t Was in 't laatst van November.",
   'sv.epub': 'Det var en gång en yngling som hette Walter.',
-  'nb.epub': 'Det var i den Tid, jeg gik omkring og sulted i Kristiania',
   'da.epub': 'Da Forlæggeren af de tre forudgaaende Samlinger',
   'fi.epub': 'Pässi ja porsas, jotka menivät metsään asumaan.',
   'pl.epub': 'W lipcu ojciec mój wyjeżdżał do wód',
@@ -113,6 +112,12 @@ describe('a book that is not from Gutenberg', () => {
     const book = await openEpub(new Uint8Array(readFileSync('public/starters/ko.epub')).buffer);
     expect(await storyStart(book, 'ko')).toBeNull();
     expect(book.toc.map((item) => item.label).slice(0, 3)).toEqual(['방정환 동화', '금도끼', '호랑이 형님']);
+  });
+
+  it('such as the Norwegian starter book, which opens on its title page and starts with the easiest story', async () => {
+    const book = await openEpub(new Uint8Array(readFileSync('public/starters/nb.epub')).buffer);
+    expect(await storyStart(book, 'nb')).toBeNull();
+    expect(book.toc.map((item) => item.label).slice(0, 3)).toEqual(['Fortellinger fra Global Storybooks', 'Jeg liker å lese', 'Å telle dyr']);
   });
 });
 

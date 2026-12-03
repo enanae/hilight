@@ -4,7 +4,9 @@
  * forms the first time one is in use. The page follows through wordSplitting
  * (see actions.ts).
  */
+import { effect } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
+import { setChineseScript } from '../text/chinese-script';
 import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, removeAnalyserData, unloadAnalyser } from '../text/analysers/index';
 import { levelRank } from '../levels/config';
 import { conversionEntries, planConversion } from '../vocab/convert';
@@ -17,6 +19,7 @@ import {
   analyserQuestion,
   storedTimings,
   analyserStates,
+  chineseVariant,
   languageName,
   levels,
   modal,
@@ -174,26 +177,42 @@ function convertedLanguages(): string[] {
   }
 }
 
-/** Once per language: move words saved under the browser's splitting to the keys the analyser gives, with undo. */
+/**
+ * The entry that says a language's saved words were converted. Chinese words
+ * are saved in the script the reader chose, so its entry names the script
+ * (zh-tw, zh-cn): a new choice converts them again.
+ */
+function conversionKey(language: string): string {
+  return language === 'zh' ? `zh-${chineseVariant.peek()}` : language;
+}
+
+function conversionMessage(language: string, count: number): string {
+  const words = count === 1 ? 'word' : 'words';
+  if (language === 'zh') return `Wrote ${count} Chinese ${words} in ${chineseVariant.peek() === 'tw' ? 'Traditional' : 'Simplified'} characters`;
+  return count === 1 ? `Updated ${count} ${languageName(language)} word to dictionary form` : `Updated ${count} ${languageName(language)} words to dictionary forms`;
+}
+
+/** Once per language (and per script for Chinese): move words saved under another splitting to the keys the analyser gives, with undo. */
 async function convertSavedWords(language: string): Promise<void> {
-  if (convertedLanguages().includes(language)) return;
+  const key = conversionKey(language);
+  if (convertedLanguages().includes(key)) return;
   try {
     await vocabulary.load(language);
     const saved = vocabulary.saved(language);
     const plan = planConversion(saved, language);
     const previous = plan.length > 0 ? await vocabulary.set(language, conversionEntries(plan, saved, (level) => levelRank(levels.value, level))) : [];
     // Read again: another tab may have converted a language meanwhile.
-    writeStored(CONVERTED_KEY, JSON.stringify([...convertedLanguages().filter((l) => l !== language), language]));
-    if (previous.length > 0) {
-      showUndo(
-        plan.length === 1
-          ? `Updated ${plan.length} ${languageName(language)} word to dictionary form`
-          : `Updated ${plan.length} ${languageName(language)} words to dictionary forms`,
-        undoSet(vocabulary, language, previous),
-      );
-    }
+    const others = convertedLanguages().filter((l) => l !== language && !l.startsWith(`${language}-`));
+    writeStored(CONVERTED_KEY, JSON.stringify([...others, key]));
+    if (previous.length > 0) showUndo(conversionMessage(language, plan.length), undoSet(vocabulary, language, previous));
   } catch (error) {
     console.error('[hilight] converting saved words failed:', error);
     showError('Could not update your saved words to their dictionary forms. Your existing list was left unchanged.');
   }
 }
+
+/** Chinese words follow the reader's choice of script: when it changes, saved words move to the new script and the text is split again. */
+effect(() => {
+  setChineseScript(chineseVariant.value === 'tw' ? 'traditional' : 'simplified');
+  if (isAnalyserLoaded('zh')) void convertSavedWords('zh').then(() => splittingChanged('zh'));
+});

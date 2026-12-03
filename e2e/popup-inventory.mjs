@@ -663,7 +663,7 @@ const SCENES = [
       await waitForLookup(page);
       await page.clickButton('More', { within: '.hl-popup' });
       await pause(page, 200);
-      await t.cap('', '"Include known words" on', 'The setting "Include known words" is on: the menu row says On. (Off is the default, shown under "The ⋯ menu open".)');
+      await t.cap('', '"Stop at known words too" on', 'The setting "Stop at known words too" is on: the menu row says On. (Off is the default, shown under "The ⋯ menu open".)');
     },
   },
   // ── Whole sentence

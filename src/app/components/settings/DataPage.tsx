@@ -58,54 +58,116 @@ export function DataPage(): JSX.Element {
   );
 }
 
-/** The reader's device in the drawing: a phone upright, a tablet wider, a computer as a screen on a stand. */
+/** Where the reader's device sits in the drawing, and the rows the arrows run along. */
+interface DeviceShape {
+  /** The device's left and right edges: arrows end just before the one and start just after the other. */
+  left: number;
+  right: number;
+  /** The rows of the two arrows coming in from the left: downloads, then books. */
+  inRows: [number, number];
+  /** The rows of the three lines going out on the right: dictionary, HiLight, others. */
+  outRows: [number, number, number];
+  /** The baseline of "This phone" (or tablet, or computer) under the device. */
+  nameRow: number;
+}
+
+/**
+ * The phone is the mockup's (settings round 8): every arrow starts or ends at
+ * its edge. The tablet and the computer keep that, with their own sizes.
+ */
+const DEVICE_SHAPES: Record<ReturnType<typeof deviceNoun>, DeviceShape> = {
+  phone: { left: 142, right: 186, inRows: [48, 94], outRows: [36, 76, 110], nameRow: 132 },
+  tablet: { left: 134, right: 194, inRows: [48, 94], outRows: [36, 72, 104], nameRow: 132 },
+  computer: { left: 122, right: 206, inRows: [40, 82], outRows: [26, 62, 96], nameRow: 132 },
+};
+
+/** Where the arrows coming in start: clear of "that you open" beside them. */
+const IN_FROM = 86;
+
+/** The reader's device: a phone upright, a tablet wider, a computer as a screen on a stand. */
 function DevicePicture({ noun }: { noun: ReturnType<typeof deviceNoun> }): JSX.Element {
   if (noun === 'phone') {
     return (
       <>
-        <rect x="136" y="14" width="44" height="76" rx="7" />
-        <path d="M152 22h12" />
+        <rect class="data-drawing-device" x="142" y="18" width="44" height="96" rx="9" />
+        <path class="data-drawing-line" d="M158 25h12" />
       </>
     );
   }
-  if (noun === 'tablet') return <rect x="130" y="18" width="56" height="72" rx="6" />;
+  if (noun === 'tablet') return <rect class="data-drawing-device" x="134" y="22" width="60" height="88" rx="7" />;
   return (
     <>
-      <rect x="128" y="24" width="60" height="44" rx="3" />
-      <path d="M158 68v14M144 86h28" />
+      <rect class="data-drawing-device" x="122" y="12" width="84" height="88" rx="4" />
+      <path class="data-drawing-line" d="M164 100v10M148 110h32" />
     </>
   );
 }
 
-/** In from the left: downloads and books, into this device. Out on the right: a solid arrow to the dictionary, dashed ones ending in a cross to HiLight and to others. */
+/** A filled arrowhead with its tip at (x, y), pointing right. */
+function ArrowHead({ x, y }: { x: number; y: number }): JSX.Element {
+  return <path class="data-drawing-head" d={`M${x} ${y}l-7 -4v8z`} />;
+}
+
+/** A line that ends in a cross at x 246 to 254: nothing goes there. */
+function Blocked({ from, y }: { from: number; y: number }): JSX.Element {
+  return (
+    <>
+      <path class="data-drawing-dash" d={`M${from} ${y}H246`} />
+      <path class="data-drawing-cross" d={`M246 ${y - 5}l8 10M254 ${y - 5}l-8 10`} />
+    </>
+  );
+}
+
+/** A thing's name and, under it, what it gets. */
+function Label({ x, y, name, note }: { x: number; y: number; name: string; note: string }): JSX.Element {
+  return (
+    <>
+      <text x={x} y={y} class="data-drawing-name">
+        {name}
+      </text>
+      <text x={x} y={y + 14}>
+        {note}
+      </text>
+    </>
+  );
+}
+
+/**
+ * In from the left: downloads and books, into this device. Out on the right:
+ * a solid arrow to the dictionary, dashed lines ending in a cross to HiLight
+ * and to others. Drawn as the mockup draws it (settings round 8).
+ */
 function DataDrawing({ ownDictionary }: { ownDictionary: boolean }): JSX.Element {
+  const noun = deviceNoun();
+  const { left, right, inRows, outRows, nameRow } = DEVICE_SHAPES[noun];
+  const inTip = left - 3;
+  const outStart = right + 6;
+  const [dictionary, hilight, others] = outRows;
   return (
     <figure class="data-drawing">
-      <svg viewBox="0 0 320 120" role="img" aria-labelledby="data-drawing-caption">
-        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-          <DevicePicture noun={deviceNoun()} />
-          <path d="M70 44h60M124 40l6 4-6 4" />
-          <path d="M70 84h60M124 80l6 4-6 4" />
-          <path d="M186 30h54M234 26l6 4-6 4" />
-          <path d="M186 62h46M186 94h46" stroke-dasharray="4 4" />
-          <path d="M234 58l8 8M242 58l-8 8M234 90l8 8M242 90l-8 8" />
-        </g>
+      <svg viewBox="0 0 328 136" role="img" aria-labelledby="data-drawing-caption">
+        <DevicePicture noun={noun} />
+        {inRows.map((y) => (
+          <g key={y}>
+            <path class="data-drawing-line" d={`M${IN_FROM} ${y}H${inTip - 7}`} />
+            <ArrowHead x={inTip} y={y} />
+          </g>
+        ))}
+        <path class="data-drawing-line" d={`M${outStart} ${dictionary}H244`} />
+        <ArrowHead x={251} y={dictionary} />
+        <Blocked from={outStart} y={hilight} />
+        <Blocked from={outStart} y={others} />
         <g class="data-drawing-text">
-          <text x="0" y="40" class="data-drawing-name">Downloads</text>
-          <text x="0" y="54">once, by you</text>
-          <text x="0" y="80" class="data-drawing-name">Books</text>
-          <text x="0" y="94">that you open</text>
-          <text x="158" y="108" text-anchor="middle">{`This ${deviceNoun()}`}</text>
-          <text x="246" y="26" class="data-drawing-name">{ownDictionary ? 'Your dictionary' : 'Dictionary'}</text>
-          <text x="246" y="40">words only</text>
-          <text x="248" y="62" class="data-drawing-name">HiLight</text>
-          <text x="248" y="76">nothing</text>
-          <text x="248" y="94" class="data-drawing-name">Others</text>
-          <text x="248" y="108">nothing</text>
+          <Label x={0} y={inRows[0] - 4} name="Downloads" note="once, by you" />
+          <Label x={0} y={inRows[1] - 4} name="Books" note="that you open" />
+          <text x={(left + right) / 2} y={nameRow} text-anchor="middle">{`This ${noun}`}</text>
+          <Label x={258} y={dictionary - 2} name={ownDictionary ? 'Your dictionary' : 'Dictionary'} note="words only" />
+          <Label x={262} y={hilight - 2} name="HiLight" note="nothing" />
+          <Label x={262} y={others - 2} name="Others" note="nothing" />
         </g>
       </svg>
       <figcaption id="data-drawing-caption" class="visually-hidden">
-        Downloads, once by you, and the books you open come into this {deviceNoun()}. Only the words you look up go out, to the dictionary. HiLight and others get nothing.
+        Downloads, once by you, and the books you open come into this {noun}. Only the words you look up go out, to the dictionary. HiLight and others get nothing.
       </figcaption>
     </figure>
   );

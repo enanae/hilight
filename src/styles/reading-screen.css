@@ -130,6 +130,8 @@
   align-items: center;
   justify-content: center;
   height: 120px;
+  /* The words keep clear of the dashed edge, as the covers' titles do of theirs. */
+  padding: 0 var(--space-3);
   border: 1px dashed var(--border-control);
   border-radius: 6px;
   color: var(--text-muted);

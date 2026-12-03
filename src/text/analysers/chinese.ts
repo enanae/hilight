@@ -4,9 +4,12 @@
  * Each piece lindera cuts is one token. A piece is a word when it has a
  * letter (\p{L}): Han characters, and Latin words, which lindera does not know
  * and gives one piece each (the spaces between them fall in the gaps and
- * become non-word tokens). Punctuation, digits and spaces are not words. A
- * word is saved as printed, simplified or traditional (lemma = the
- * normalised printed form), since Chinese does not inflect.
+ * become non-word tokens). Punctuation, digits and spaces are not words.
+ * Chinese does not inflect, so a word's saved form (lemma) is the word itself,
+ * written in the script the reader chose (chinese-script.ts): 电话 printed in
+ * a mainland book is saved as 電話 when the reader reads Chinese as written in
+ * Taiwan, so it shares a level with 電話 printed in a Taiwanese book. A word
+ * the dictionary does not know is saved as printed.
  *
  * The dictionary's columns per piece are: [4] pinyin with tone numbers
  * ("dian4 hua4"), [5] traditional form, [6] simplified form, [7...] the
@@ -30,7 +33,9 @@
  * action marker)" then "liǎo\tto finish"). The reading is set only when there
  * is just one (我 wǒ), and the lookup form only when the character stands for
  * one traditional character (着 → 著, but not 发, which is 發 or 髮). The
- * table is its own chunk, loaded with the analyser; if it fails to load,
+ * same rule picks a single character's traditional saved form, so 发 stays 发;
+ * its simplified saved form comes from the character table in simplified.ts.
+ * The table is its own chunk, loaded with the analyser; if it fails to load,
  * single characters get nothing, and a character not in it gets nothing.
  *
  * Names are not in the dictionary, so 骆闻舟 comes out as 骆, 闻, 舟, each a
@@ -38,6 +43,8 @@
  */
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
+import { chineseScript } from '../chinese-script';
+import { toSimplified } from '../simplified';
 import type { LoadedAnalyser } from './index';
 import { download } from './download';
 import { field, place, readPieces, type LinderaPiece, type LinderaTokenizer } from './lindera';
@@ -89,12 +96,18 @@ export function parseHanziTable(text: string): HanziTable {
   return table;
 }
 
+/** A single character's saved form in the reader's script: its traditional form when the table gives one, else its simplified form. */
+function characterForm(text: string, entry: HanziEntry | undefined): string {
+  return chineseScript() === 'traditional' ? (entry?.lookup ?? text) : toSimplified(text);
+}
+
 function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefined): Token {
-  const token: Token = { text, isWord: true, lemma: normalizeWord(text, 'zh') };
+  const lemma = (form: string) => normalizeWord(form, 'zh');
   if ([...text].length === 1) {
     const entry = table?.get(text);
-    return entry ? { ...token, ...entry } : token;
+    return { text, isWord: true, ...entry, lemma: lemma(characterForm(text, entry)) };
   }
+  const token: Token = { text, isWord: true, lemma: lemma(text) };
   if (piece.is_unknown) return token;
   const pinyin = field(piece, 4);
   if (pinyin) token.reading = pinyinWithToneMarks(pinyin);
@@ -102,6 +115,8 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
   if (gloss) token.gloss = gloss;
   const traditional = field(piece, 5);
   if (traditional && traditional !== text) token.lookup = traditional;
+  const saved = chineseScript() === 'traditional' ? traditional : field(piece, 6);
+  if (saved) token.lemma = lemma(saved);
   return token;
 }
 
