@@ -5,15 +5,18 @@
  * or 20; and a start button that names the session. No count of words due or
  * waiting is shown anywhere (design rule 2). "My phrases", the saved
  * phrases alone, is reached from "Any of my words" and says how many there
- * are, or why it has nothing (fix story FS4).
+ * are, or why it has nothing (fix story FS4). "Practice settings" folds out
+ * the practice choices of Settings' Study page here (pattern B8), so the
+ * reader never leaves the session being set up.
  */
 import { Icon } from '../Icon';
 import type { JSX } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
 import { SESSION_SIZES, sessionSize } from '../../../practice/settings';
 import { formatCount } from '../../format';
-import { languageName, openPracticeSettings } from '../../state';
+import { languageName } from '../../state';
+import { PracticeSentence } from '../settings/StudyPage';
 import { percentText } from '../../warm-up';
 
 export type Source = 'ahead' | 'any' | 'phrases';
@@ -36,6 +39,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
   const any = source === 'any' || source === 'phrases';
   const unit = source === 'phrases' ? 'phrases' : 'words';
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
+  const [settingsOpen, setSettingsOpen] = useState(false);
   useEnterStarts(available > 0, onStart);
   return (
     <>
@@ -87,10 +91,15 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
           {source === 'ahead' ? 'You know every saved word on those pages for now.' : source === 'phrases' ? phrases.reason : 'Nothing to practise right now.'}
         </p>
       )}
-      <button type="button" class="btn-secondary practice-settings-link" onClick={openPracticeSettings}>
+      <button type="button" class="btn-secondary practice-settings-link" aria-expanded={settingsOpen} aria-controls="practice-settings" onClick={() => setSettingsOpen(!settingsOpen)}>
         Practice settings
-        <Icon name="chevron-right" class="btn-arrow" />
+        <Icon name="chevron-down" size={16} />
       </button>
+      {settingsOpen && (
+        <div id="practice-settings" class="practice-settings">
+          <PracticeSentence />
+        </div>
+      )}
       <div class="practice-actions">
         <button type="button" class="btn-primary practice-start" disabled={available === 0} onClick={onStart}>
           {verb} with {source === 'phrases' ? Math.min(size, Math.max(available, 1)) : size} {unit}

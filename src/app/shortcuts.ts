@@ -12,7 +12,7 @@ import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
 import { startWordMode } from './word-mode';
 import { closePopup, shownPhrase } from '../phrases/selection';
 import { lowerName } from '../levels/config';
-import { definition, levels, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
+import { closeDialog, definition, levels, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
 
 /** Placeholder text, for the writer. */
 export type ShortcutSection = 'Reading' | 'In a definition' | 'General';
@@ -327,7 +327,11 @@ export function handleKeydown(event: KeyboardEvent): void {
     return;
   }
   if (modal.value) {
-    if (event.key === 'Escape' || (event.key === '?' && modal.value === 'help')) modal.value = null;
+    if (event.key === 'Escape' || (event.key === '?' && modal.value === 'help')) {
+      // Handled here only: the dialog's own cancel would land on whatever dialog this one gave way to (Help, back from Settings).
+      event.preventDefault();
+      closeDialog();
+    }
     return;
   }
   // Escape with nothing open, on a control the reader tabbed to: back to the page, so that Tab and Enter mean the text again.

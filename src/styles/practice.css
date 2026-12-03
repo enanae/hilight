@@ -648,3 +648,13 @@
 .practice-actions > .practice-onward {
   flex: 1 1 0;
 }
+
+/* "Practice settings" folds out the Study page's practice choices under it (pattern B8): the chevron turns, the
+   button stays where it was pressed. */
+.practice-settings-link .icon {
+  margin-inline-start: var(--space-2);
+  transition: transform 0.15s ease;
+}
+.practice-settings-link[aria-expanded='true'] .icon {
+  transform: rotate(180deg);
+}
