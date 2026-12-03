@@ -261,7 +261,7 @@
   display: block;
   height: 4px;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: var(--radius-pill);
   background: var(--border);
 }
 
@@ -304,7 +304,7 @@
 
 .start-stat-number {
   margin-top: var(--space-2);
-  font-size: 2.25rem;
+  font-size: var(--text-headword);
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;

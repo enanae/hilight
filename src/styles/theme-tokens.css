@@ -41,15 +41,14 @@
   /* Arabic is set larger than other scripts at the same size. */
   --book-scale-ar: 1.15;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
-  /* The interface's sizes are 12, 14, 16 and 18 px (and the start screen's 24 px headline). Two exceptions, each
-     for one place: 11 px for the toolbar's labels under their icons and the version number (a phone's own tab-bar
-     size), 13 px for the level menu's cells when it holds five or six levels. */
-  --text-xs: 0.6875rem;
+  /* The interface's five text sizes (CS15, rule C1): 12, 14, 16, 18 and 24 px. Beside them only the book's own size
+     (the reader's choice) and the 32 px headword (a word's entry, the practice card). No other size is written. */
   --text-sm: 0.75rem;
-  --text-md: 0.8125rem;
   --text-base: 0.875rem;
   --text-lg: 1rem;
   --text-xl: 1.125rem;
+  --text-2xl: 1.5rem;
+  --text-headword: 2rem;
 
   /* === Space (padding, margin, gap) === */
   --space-1: 2px;
@@ -62,6 +61,8 @@
   --space-8: 1.5rem;
 
   /* === Shape, layers, motion, targets === */
+  /* Corners (CS15, rule C3): 8 for controls, 12 for surfaces and tiles, round for pills, bars, dots and play.
+     --radius-sm is for marks and key chips only, which stay as they are. */
   --radius-sm: 4px;
   --radius: 8px;
   --radius-lg: 12px;
@@ -78,6 +79,10 @@
   /* The one height of every button, field, select and choice row: 40 px with a mouse, 44 px on a touch screen or a
      phone-sized window (set below). Only text drawn as a button (the bottom bar's counts) is lower. */
   --control-h: 40px;
+  /* A row in a list (words, chapters, Settings' contents): 50 px, whatever the pointer. */
+  --row-h: 50px;
+  /* The least space between two buttons, side by side or stacked (rule C3). */
+  --gap-buttons: 8px;
   /* The line under an unknown word; 1 px on low-density screens, where 1.5 px renders as a soft 2 px. */
   --unknown-line-width: 1.5px;
   /* The line along the bottom of a tint: none unless the marks are strong (below). */
