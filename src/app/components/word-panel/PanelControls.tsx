@@ -64,18 +64,41 @@ export function PanelBand(props: {
   );
 }
 
-/** The four tabs; each slot keeps its place whatever its name (Here or Recall; a word's Forms is a phrase's Also seen). */
+/**
+ * The four tabs; each slot keeps its place whatever its name (Here or Recall; a word's Forms is a phrase's Also seen).
+ * Real tabs (story CS22): one Tab stop, the arrow keys move between them, Home and End go to the ends.
+ */
 function PanelTabs({ names }: { names: readonly string[] }) {
   const current = wordTab.value;
+  const onKeyDown = (event: KeyboardEvent) => {
+    const at = SLOTS.indexOf(current);
+    const next = tabKeyTarget(event.key, at, SLOTS.length);
+    if (next === null) return;
+    // The panel's own keys (arrows step through words) do not see it.
+    event.preventDefault();
+    event.stopPropagation();
+    wordTab.value = SLOTS[next] ?? current;
+    const list = event.currentTarget as HTMLElement;
+    list.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
+  };
   return (
-    <div class="word-panel-tabs" role="group" aria-label="Show">
+    <div class="word-panel-tabs" role="tablist" aria-label="Show" onKeyDown={onKeyDown}>
       {SLOTS.map((slot, i) => (
-        <button key={slot} type="button" aria-pressed={slot === current} onClick={() => (wordTab.value = slot)}>
+        <button key={slot} type="button" role="tab" aria-selected={slot === current} tabIndex={slot === current ? 0 : -1} onClick={() => (wordTab.value = slot)}>
           {names[i]}
         </button>
       ))}
     </div>
   );
+}
+
+/** Where a key moves the focus in a row of `count` tabs from `at`, or null for a key tabs leave alone. */
+export function tabKeyTarget(key: string, at: number, count: number): number | null {
+  if (key === 'ArrowRight') return (at + 1) % count;
+  if (key === 'ArrowLeft') return (at - 1 + count) % count;
+  if (key === 'Home') return 0;
+  if (key === 'End') return count - 1;
+  return null;
 }
 
 /**

@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { tabKeyTarget } from '../src/app/components/word-panel/PanelControls';
 import { DefinitionPopup, largeSheetHeight, placeCard, placeSheet, placeSide, sheetRelease, sideScroll } from '../src/app/components/DefinitionPopup';
 import { glossSet as glossSenses, repeatsGloss } from '../src/app/components/word-panel/senses';
 import { clearHeaderNote, showHeaderNote } from '../src/app/panel-state';
@@ -52,6 +53,15 @@ describe('sideScroll (story V1)', () => {
 
   it('brings a column cut by the left edge forward just enough', () => {
     expect(sideScroll(column(-10), PHONE, 500)).toBe(-18);
+  });
+});
+
+describe('tabKeyTarget (story CS22)', () => {
+  it('moves along the row of tabs and wraps round', () => {
+    expect(tabKeyTarget('ArrowRight', 3, 4)).toBe(0);
+    expect(tabKeyTarget('ArrowLeft', 0, 4)).toBe(3);
+    expect(tabKeyTarget('End', 1, 4)).toBe(3);
+    expect(tabKeyTarget('Enter', 1, 4)).toBeNull();
   });
 });
 
@@ -201,17 +211,29 @@ describe('DefinitionPopup', () => {
     const popup = show(entry);
 
     expect(popup.querySelector('.here-meaning')?.textContent).toBe('to boast, to brag');
-    fireEvent.click(within(popup).getByRole('button', { name: 'Forms' }));
+    fireEvent.click(within(popup).getByRole('tab', { name: 'Forms' }));
     const what = popup.querySelector('.forms-what')?.textContent ?? '';
     expect(what).toContain('inflection of فَخَرَ (faḵara)');
     expect(what).toContain('inflection of فَخِرَ (faḵira)');
     expect(what).not.toContain('third-person');
   });
 
+  it('has real tabs: one Tab stop, and the arrow keys move between them (story CS22)', () => {
+    const popup = show({ word: 'casa', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'house' }] });
+    const tabs = within(popup).getAllByRole('tab');
+    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false']);
+    expect(tabs.map((t) => t.tabIndex)).toEqual([0, -1, -1, -1]);
+    fireEvent.keyDown(tabs[0]!, { key: 'ArrowLeft' });
+    expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('Note');
+    expect(document.activeElement?.textContent).toBe('Note');
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
+    expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('Here');
+  });
+
   it('shows every form line on Forms', () => {
     const form = (lemma: string) => ({ partOfSpeech: 'Verb', text: `inflection of ${lemma}`, formOf: true as const });
     const popup = show({ word: 'يعمل', phonetic: '', definitions: [form('عَمِلَ'), form('عَمَّلَ'), form('أَعْمَلَ')], lemma: 'عمل' });
-    fireEvent.click(within(popup).getByRole('button', { name: 'Forms' }));
+    fireEvent.click(within(popup).getByRole('tab', { name: 'Forms' }));
     expect(popup.querySelector('.forms-what')?.textContent).toBe('يعمل: inflection of عَمِلَ; inflection of عَمَّلَ; inflection of أَعْمَلَ');
   });
 
@@ -233,7 +255,7 @@ describe('DefinitionPopup', () => {
       };
     });
     const popup = screen.getByRole('dialog');
-    fireEvent.click(within(popup).getByRole('button', { name: 'Definitions' }));
+    fireEvent.click(within(popup).getByRole('tab', { name: 'Definitions' }));
     expect([...popup.querySelectorAll('.meanings-list li')].map((li) => li.textContent)).toEqual(['this city; our cityhere']);
     expect(popup.querySelector('.meanings-view .panel-small-line')?.textContent).toBe('CC-CEDICT');
   });
@@ -262,7 +284,7 @@ describe('DefinitionPopup', () => {
       };
     });
     const popup = screen.getByRole('dialog');
-    fireEvent.click(within(popup).getByRole('button', { name: 'Forms' }));
+    fireEvent.click(within(popup).getByRole('tab', { name: 'Forms' }));
     fireEvent.click(within(popup).getByRole('button', { name: 'Fix this word' }));
     const split = within(popup).getByRole('button', { name: 'Split here' });
     expect(split).toHaveProperty('disabled', true);

@@ -368,7 +368,7 @@ describe('the definition popup with an analyser', () => {
 
     await act(async () => answer({ ok: true, entry: { word: '電話', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'telephone call' }] } }));
     // The entry adds to the gloss, so both are listed under the gloss's source (one that only repeats it is not: see definition-popup.test.tsx).
-    fireEvent.click(within(popup).getByRole('button', { name: 'Definitions' }));
+    fireEvent.click(within(popup).getByRole('tab', { name: 'Definitions' }));
     expect(popup.querySelector('.meanings-view .panel-small-line')?.textContent).toBe('CC-CEDICT');
     expect(popup.querySelectorAll('.meanings-list li')).toHaveLength(2);
     expect(popup.textContent).toContain('telephone; phone call');

@@ -1061,7 +1061,7 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.word-panel-tabs > button[aria-pressed='true'] {
+.word-panel-tabs > button[aria-selected='true'] {
   border-top-color: var(--text);
   color: var(--text);
   font-weight: 600;

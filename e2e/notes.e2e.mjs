@@ -79,7 +79,7 @@ const popupState = (page) =>
       value: field?.value ?? null,
       focused: field !== null && field !== undefined && document.activeElement === field,
       levels: popup?.querySelector('.level-band')?.getBoundingClientRect().top ?? null,
-      tab: popup?.querySelector('.word-panel-tabs [aria-pressed="true"]')?.textContent ?? null,
+      tab: popup?.querySelector('.word-panel-tabs [aria-selected="true"]')?.textContent ?? null,
     };
   });
 

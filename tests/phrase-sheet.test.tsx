@@ -102,7 +102,7 @@ describe('phraseRange', () => {
 
 /** Pick one of the panel's tabs. */
 function tab(name: string): void {
-  fireEvent.click(within(screen.getByRole('group', { name: 'Show' })).getByRole('button', { name }));
+  fireEvent.click(within(screen.getByRole('tablist', { name: 'Show' })).getByRole('tab', { name }));
 }
 
 describe('the phrase sheet', () => {
