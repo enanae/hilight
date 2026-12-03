@@ -14,7 +14,9 @@ import { bookCoverage } from '../../vocab/coverage';
 import type { Occurrence } from '../../vocab/occurrences';
 import { formatCount } from '../format';
 import { warmUpCount } from '../warm-up';
-import { offPath } from '../level-order';
+import { offPath, shownLevels } from '../level-order';
+import { digitOf } from '../popup-keys';
+import { listKeyAction } from './vocab/list-keys';
 import { Icon } from './Icon';
 import { PanelResizer } from './PanelResizer';
 import { QuietSelect, type QuietOption } from './QuietSelect';
@@ -25,7 +27,7 @@ import { useFocusReturn } from '../focus';
 import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '../menu-keys';
 import { canSuggestNames, suggestsNames } from '../names';
 import { nameSearchOf, startNameSearch } from '../name-search';
-import { language, languageName, lastLooked, levels, openPractice, panel, showError, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
+import { definition, language, languageName, lastLooked, levels, modal, openPractice, panel, showError, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { CoverageBand, LevelKey } from './vocab/CoverageBand';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamilies } from './vocab/FamilyTree';
@@ -104,6 +106,10 @@ export function VocabPanel(): JSX.Element {
   const [peeked, setPeeked] = useState<string | null>(null);
   // The word the list is opening on (story W3), until the list has settled or the reader takes over.
   const [goingTo, setGoingTo] = useState<string | null>(null);
+  // The row the keys are on (story W2), by its key: shown with a blue edge.
+  const [focused, setFocused] = useState<string | null>(null);
+  // Whether the sentence open was opened by the reader, not by the list opening on it (W3): Escape goes back over it.
+  const [peekedByReader, setPeekedByReader] = useState(false);
   const [entries, setEntries] = useState<readonly string[]>([]);
   const entry = entries.at(-1) ?? null;
   const setEntry = (word: string | null) => setEntries(word === null ? [] : [word]);
@@ -144,6 +150,8 @@ export function VocabPanel(): JSX.Element {
     setSearch('');
     setLimit(PAGE);
     setPeeked(null);
+    setFocused(null);
+    setPeekedByReader(false);
     setInBook(book !== null);
     // Opens on the word looked at last, with its sentence open (story W3); at the top when there is none.
     const last = lastLooked.peek();
@@ -467,6 +475,78 @@ export function VocabPanel(): JSX.Element {
     if (settled) setGoingTo(null);
   }, [open, goingTo, groups, limit, peeked, settled, showingPhrases]);
 
+  // The list's keys (story W2). Taken before the page's shortcuts, while nothing lies over the list (the word card, a
+  // dialog, a menu) and focus is not in a field; from the search, ↓ goes into the list.
+  const keyState = useRef({ rows: [] as string[], focused, peeked, entry: entryGroup !== null, peekedByReader });
+  keyState.current = { rows: showingPhrases ? [] : groups.slice(0, limit).map((group) => group.key), focused, peeked, entry: entryGroup !== null, peekedByReader };
+  const keyActions = useRef<(event: KeyboardEvent) => boolean>(() => false);
+  keyActions.current = (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (definition.value || modal.value || menuOpen || target?.closest('.hl-popup, [role="menu"], select, textarea')) return false;
+    if (target?.closest('[aria-haspopup]')) return false;
+    const inSearch = target?.matches('input') ?? false;
+    if (inSearch && event.key !== 'ArrowDown') return false;
+    // Enter on another button of the panel presses that button.
+    if (event.key === 'Enter' && target?.closest('button, a') && !target.closest('.vb-row-btn')) return false;
+    if (event.ctrlKey || event.metaKey || event.altKey) return false;
+    const action = listKeyAction(event.key, digitOf(event), keyState.current);
+    if (!action) return false;
+    switch (action.kind) {
+      case 'focus':
+        setGoingTo(null);
+        setFocused(action.key);
+        break;
+      case 'peek':
+        setPeeked(action.key);
+        setPeekedByReader(true);
+        lastLooked.value = { language: lang, word: action.key };
+        break;
+      case 'entry':
+        setEntry(action.key);
+        break;
+      case 'back':
+        setEntries(entries.slice(0, -1));
+        break;
+      case 'close-peek':
+        setPeeked(null);
+        break;
+      case 'close':
+        panel.value = null;
+        break;
+      case 'search':
+        panelElement.current?.querySelector<HTMLInputElement>('.vocab-search')?.focus();
+        break;
+      case 'level': {
+        const chosen = shownLevels.value[action.index]?.id;
+        const group = action.key === null ? entryGroup : groups.find((g) => g.key === action.key);
+        if (chosen === undefined || !group) return false;
+        void save([...new Set([group.key, ...group.words.map((w) => w.word)])].map((word) => ({ word, level: chosen })));
+        break;
+      }
+    }
+    return true;
+  };
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!keyActions.current(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [open]);
+  // The row in focus takes the keyboard's focus and comes on screen; an entry opened from it gives focus to its Back.
+  const showingEntry = entryGroup !== null;
+  useEffect(() => {
+    if (!open || focused === null) return;
+    if (showingEntry) return void panelElement.current?.querySelector<HTMLElement>('.vb-back')?.focus();
+    const row = [...(listScroll.current?.querySelectorAll<HTMLElement>('.vb-row') ?? [])].find((r) => r.dataset.key === focused);
+    const button = row?.querySelector<HTMLElement>('.vb-row-btn');
+    button?.focus({ preventScroll: true });
+    button?.scrollIntoView?.({ block: 'nearest' });
+  }, [open, focused, showingEntry]);
+
   /** "Read there": the book at that sentence, the panel closed where it covers the book. */
   function readThere(occurrence: Occurrence): void {
     if (window.innerWidth < COVERS_BOOK_PX) panel.value = null;
@@ -644,8 +724,11 @@ export function VocabPanel(): JSX.Element {
                 language={lang}
                 levelOf={levelOfGroup}
                 open={peeked}
+                focused={focused}
                 onToggle={(key) => {
                   setGoingTo(null);
+                  setFocused(null);
+                  setPeekedByReader(true);
                   setPeeked(peeked === key ? null : key);
                   if (peeked !== key) lastLooked.value = { language: lang, word: key };
                 }}

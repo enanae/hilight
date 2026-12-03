@@ -63,7 +63,7 @@ function arrowMove(key: string): ArrowMove | null {
  * number pad counts too, though not with Num Lock off (it then sends End, the
  * arrows and so on). Without a code (some virtual keyboards), the key itself.
  */
-function digitOf(event: KeyboardEvent): number | null {
+export function digitOf(event: KeyboardEvent): number | null {
   const code = /^(Digit|Numpad)([1-9])$/.exec(event.code ?? '');
   if (code) {
     if (code[1] === 'Numpad' && !/^\d$/.test(event.key) && !event.shiftKey) return null;
