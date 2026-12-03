@@ -221,6 +221,10 @@
   border-radius: 6px;
 }
 /* A table cell grows to fit its widest line, so a listing there wraps instead of scrolling. */
+/* An empty listing (a Gutenberg header or footer taken out, as in the Spanish starter's notes) is not drawn as an empty box. */
+#hilight-book.book-content pre:empty {
+  display: none !important;
+}
 #hilight-book.book-content :is(td, th) pre {
   white-space: pre-wrap !important;
   overflow-wrap: anywhere;
@@ -493,11 +497,22 @@
 }
 
 /* === The end of the book (story Q14; round 6, 2D) === */
-/* How much of the book was known at its first opening and now: two points joined by a line, in the Known colour. */
+/* How much of the book was known at its first opening and now: two points joined by a line, in the Known colour,
+   on a track from 0 to 100 % (the end bar's colour), so that one point alone still reads as a place on a scale. */
 .hl-dumbbell {
   position: relative;
   height: 44px;
-  margin: var(--space-6) 0 var(--space-3);
+  margin: var(--space-6) 7px var(--space-3);
+}
+.hl-dumbbell::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--selected);
 }
 .hl-dumbbell-line {
   position: absolute;
@@ -526,7 +541,6 @@
   font-size: var(--text-base);
   color: var(--text-muted);
   white-space: nowrap;
-  transform: translateX(-50%);
 }
 .hl-dumbbell-label-start {
   top: 22px;

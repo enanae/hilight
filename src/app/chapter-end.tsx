@@ -326,8 +326,8 @@ function Dumbbell({ from: start, to }: { from: number | null; to: number }): JSX
   const percent = (share: number) => Math.floor(share * 100);
   // No change: one point.
   const from = start !== null && percent(start) !== percent(to) ? start : null;
-  // A label stays inside the card, however near an end its point is.
-  const labelAt = (share: number) => `${Math.min(88, Math.max(12, share * 100))}%`;
+  // A label stands centred over its point; near an end of the track it lines up with that end, so it stays inside the card.
+  const labelAt = (share: number) => (share < 0.12 ? { left: 0 } : share > 0.88 ? { right: 0 } : { left: `${share * 100}%`, transform: 'translateX(-50%)' });
   const low = Math.min(from ?? to, to);
   return (
     <div class="hl-dumbbell" role="img" aria-label={from === null ? `${percent(to)}% now` : `${percent(from)}% at the start, ${percent(to)}% now`}>
@@ -335,11 +335,11 @@ function Dumbbell({ from: start, to }: { from: number | null; to: number }): JSX
       {from !== null && <span class="hl-dumbbell-point" style={{ left: `${from * 100}%` }} />}
       <span class="hl-dumbbell-point hl-dumbbell-now" style={{ left: `${to * 100}%` }} />
       {from !== null && (
-        <span class="hl-dumbbell-label hl-dumbbell-label-start" style={{ left: labelAt(from) }}>
+        <span class="hl-dumbbell-label hl-dumbbell-label-start" style={labelAt(from)}>
           {percent(from)}% at the start
         </span>
       )}
-      <span class="hl-dumbbell-label" style={{ left: labelAt(to) }}>
+      <span class="hl-dumbbell-label" style={labelAt(to)}>
         {percent(to)}% now
       </span>
     </div>
