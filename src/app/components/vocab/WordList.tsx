@@ -24,6 +24,8 @@ interface Props {
   levelOf: (group: WordGroup) => Level;
   /** The row whose peek is open, by its key. */
   open: string | null;
+  /** The row the list's keys are on (story W2), shown with a blue edge. */
+  focused?: string | null;
   onToggle: (key: string) => void;
   /** The peek shown under the open row. */
   peek: (group: WordGroup) => JSX.Element;
@@ -41,7 +43,7 @@ export function WordList({ groups, ...rowProps }: Props): JSX.Element {
   );
 }
 
-function WordRow({ group, language, levelOf, open, onToggle, peek, hasNote }: Omit<Props, 'groups'> & { group: WordGroup }): JSX.Element {
+function WordRow({ group, language, levelOf, open, focused, onToggle, peek, hasNote }: Omit<Props, 'groups'> & { group: WordGroup }): JSX.Element {
   const isOpen = open === group.key;
   const rowElement = useRef<HTMLLIElement>(null);
   const gloss = useRowGloss(language, group.key, rowElement);
@@ -50,7 +52,7 @@ function WordRow({ group, language, levelOf, open, onToggle, peek, hasNote }: Om
   const others = group.words.map((w) => w.word).filter((w) => w !== group.key);
   return (
     // data-word: the panel looks up the dictionary form of the rows on screen; data-key: it scrolls to a row (VocabPanel.tsx).
-    <li ref={rowElement} class={'vb-row' + (isOpen ? ' open' : '')} data-word={group.words[0]?.word ?? group.key} data-key={group.key}>
+    <li ref={rowElement} class={'vb-row' + (isOpen ? ' open' : '') + (focused === group.key ? ' kb' : '')} data-word={group.words[0]?.word ?? group.key} data-key={group.key}>
       <button type="button" class="vb-row-btn" aria-expanded={isOpen} onClick={() => onToggle(group.key)}>
         <span class="vb-row-line">
           <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onToggle(group.key)}>

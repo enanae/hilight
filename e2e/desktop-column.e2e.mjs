@@ -69,3 +69,54 @@ export async function columnOnAWideScreenLeavesThePage(ctx) {
   assert.deepEqual(after, before, 'the page stays where it was');
   assert.ok(Math.max(...after.map((w) => w.right)) <= columnLeft, 'and the column covers no line end');
 }
+
+const vocabState = (page) =>
+  page.evaluate(() => {
+    const panel = document.querySelector('#vocab-panel');
+    const keys = [...panel.querySelectorAll('.vb-row')].map((row) => row.dataset.key);
+    return {
+      open: panel.classList.contains('open'),
+      focused: panel.querySelector('.vb-row.kb')?.dataset.key ?? null,
+      peeked: panel.querySelector('.vb-row.open')?.dataset.key ?? null,
+      entry: panel.classList.contains('showing-entry'),
+      keys,
+      active: document.activeElement?.className ?? '',
+    };
+  });
+
+/** W2: the list's keys, from opening Vocabulary to closing it again. */
+export async function vocabularyListWorksFromTheKeyboard(ctx) {
+  const page = await openBook(ctx, WIDE);
+  await openColumn(page, 'Vocabulary', '#vocab-panel');
+  await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-row').length > 3, { message: 'the list' });
+  const step = async (key) => {
+    await page.key(key);
+    await settle(250);
+    return vocabState(page);
+  };
+  let state = await step('ArrowDown');
+  assert.equal(state.focused, state.keys[0], '↓ goes to the first row');
+  state = await step('ArrowDown');
+  assert.equal(state.focused, state.keys[1], '↓ again to the second');
+  state = await step('ArrowUp');
+  state = await step('ArrowDown');
+  const word = state.keys[1];
+  assert.equal(state.focused, word, '↑ and ↓ move one row');
+  state = await step('Enter');
+  assert.equal(state.peeked, word, 'Enter opens its sentence');
+  state = await step('Enter');
+  assert.ok(state.entry, 'Enter again opens its entry');
+  state = await step('Escape');
+  assert.ok(!state.entry && state.peeked === word, 'Escape goes back to the list, the sentence still open');
+  state = await step('Escape');
+  assert.equal(state.peeked, null, 'Escape closes the sentence');
+  const before = await page.evaluate((w) => document.querySelector(`#vocab-panel .vb-row[data-key="${w}"] .vb-row-word`)?.dataset.level, word);
+  await step('3');
+  const after = await page.evaluate((w) => document.querySelector(`#vocab-panel .vb-row[data-key="${w}"] .vb-row-word`)?.dataset.level, word);
+  assert.notEqual(after, before, `3 sets the level of the word in focus (${before} → ${after})`);
+  await step('/');
+  assert.ok(await page.evaluate(() => document.activeElement?.matches('#vocab-panel .vocab-search')), '/ goes to the search');
+  await page.evaluate(() => document.activeElement.blur());
+  state = await step('Escape');
+  assert.equal(state.open, false, 'Escape with nothing open closes Vocabulary');
+}
