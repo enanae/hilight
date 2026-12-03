@@ -21,7 +21,7 @@ import { displayLevel, levelRank, type LevelConfig } from '../../levels/config';
 import type { Readiness } from '../../practice/ahead';
 import { shortMeaning, threeChoices } from '../../practice/choices';
 import { isPhraseWordKey, PHRASE_WORD_PRACTICE_KEY, phraseWordCards, phraseWordCardsOf } from '../../practice/phrase-words';
-import { answer, answerAtStep, answerCard, counts, dueWords, isReturn, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
+import { answer, answerAtStep, answerCard, counts, dueWords, isReturn, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
 import { practicePhrases, sessionSize } from '../../practice/settings';
 import { RECOGNISE, REMEMBER, SAY_IT, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
 import { PHRASE_PRACTICE_KEY, prune, records, saveRecord } from '../../practice/store';
@@ -261,14 +261,14 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
         saveRecord(lang, item, answer(records(lang, PHRASE_WORD_PRACTICE_KEY)[item], correct, now()), PHRASE_WORD_PRACTICE_KEY);
       } else {
         const level = levelOfItem(item);
-        const next = stepAfter(shownStep, correct).step;
+        const { step: next, passed } = stepAfter(shownStep, correct);
         if (id !== null) {
-          saveRecord(lang, id, answerAtStep(records(lang, PHRASE_PRACTICE_KEY)[id], correct, now(), next, level), PHRASE_PRACTICE_KEY);
+          saveRecord(lang, id, answerAtStep(records(lang, PHRASE_PRACTICE_KEY)[id], correct, now(), next, level, passed), PHRASE_PRACTICE_KEY);
         } else {
           // The word's level may have moved to its dictionary form since the session started (a lookup found it to
           // be a form of another, and moveRecords moved its record): the answer goes where the level is now.
           const word = vocabulary.levelWord(lang, item);
-          saveRecord(lang, word, answerAtStep(records(lang)[word], correct, now(), next, level));
+          saveRecord(lang, word, answerAtStep(records(lang)[word], correct, now(), next, level, passed));
         }
         firstSteps.set(item, shownStep);
       }
@@ -432,7 +432,9 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
       const id = phraseIdOf(target);
       const level = current.levels.get(target) ?? levelOfItem(target);
       const { step, passed } = stepAfter(before, correct);
-      const offer = correct ? (suggestion(config, starts, level, step, passed)?.to ?? null) : null;
+      // Known is offered once the word has passed Say it in a few sessions, so spaced repetition runs its course.
+      const record = id !== null ? records(lang, PHRASE_PRACTICE_KEY)[id] : records(lang)[vocabulary.levelWord(lang, target)];
+      const offer = correct ? (suggestion(config, starts, level, step, passed && readyForKnown(record))?.to ?? null) : null;
       const text = id !== null ? (phraseStore.get(lang, id)?.text ?? id) : vocabulary.levelWord(lang, target);
       return [{ item: target, phrase: id !== null, text, lang, level, before, correct, offer }];
     });

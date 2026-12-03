@@ -30,7 +30,12 @@ export interface PracticeRecord {
   /** The word's step (steps.ts), and the level it was at when it got that step; absent in records kept before steps. */
   step?: Step;
   level?: number;
+  /** How many sessions in a row the word has passed Say it in; absent when none. */
+  passes?: number;
 }
+
+/** How many sessions in a row a word passes Say it in before the end screen offers Known: one right answer is not yet remembering (Ane, 3 Dec). */
+export const PASSES_FOR_KNOWN = 3;
 
 /** Whether a stored value is a record. */
 export function isRecord(value: unknown): value is PracticeRecord {
@@ -43,7 +48,8 @@ export function isRecord(value: unknown): value is PracticeRecord {
     Number.isFinite(r.due) &&
     (r.missed === undefined || r.missed === true) &&
     (r.step === undefined || isStep(r.step)) &&
-    (r.level === undefined || Number.isInteger(r.level))
+    (r.level === undefined || Number.isInteger(r.level)) &&
+    (r.passes === undefined || (Number.isInteger(r.passes) && (r.passes as number) > 0))
   );
 }
 
@@ -54,9 +60,18 @@ export function answer(record: PracticeRecord | undefined, correct: boolean, now
   return { box, due: now + INTERVAL_DAYS[box - 1]! * DAY_MS };
 }
 
-/** The record after an answer, with the step the answer moved the word to and the level the word is at now. */
-export function answerAtStep(record: PracticeRecord | undefined, correct: boolean, now: number, next: Step, level: number): PracticeRecord {
-  return { ...answer(record, correct, now), step: next, level };
+/**
+ * The record after an answer, with the step the answer moved the word to and the level the word is at now.
+ * `passed`: a right answer at Say it, counted among the passes in a row; any other answer ends the run.
+ */
+export function answerAtStep(record: PracticeRecord | undefined, correct: boolean, now: number, next: Step, level: number, passed = false): PracticeRecord {
+  const after: PracticeRecord = { ...answer(record, correct, now), step: next, level };
+  return passed ? { ...after, passes: (record?.passes ?? 0) + 1 } : after;
+}
+
+/** Whether the word has passed Say it in enough sessions in a row for the end screen to offer Known. */
+export function readyForKnown(record: PracticeRecord | undefined): boolean {
+  return (record?.passes ?? 0) >= PASSES_FOR_KNOWN;
 }
 
 /** Whether the word is due: never practised, or its time has come. */

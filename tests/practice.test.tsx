@@ -381,9 +381,29 @@ describe('practice: three steps', () => {
 });
 
 describe('practice: the end screen', () => {
-  it('a word that passed Say it gets Keep practising and Known; Known changes its level, and can be changed back', async () => {
+  it('a word that passed Say it once is not offered Known yet: it keeps coming back, spaced out', async () => {
     await save(['casa']);
-    saveRecord('es', 'casa', { box: 3, due: NOW, step: 2, level: 1 });
+    saveRecord('es', 'casa', { box: 2, due: NOW, step: 2, level: 1 });
+    await open();
+    await start();
+    await answer(true);
+    expect(endRows()).toEqual(['casapassed Say it']);
+    expect(screen.queryByRole('button', { name: 'Known' })).toBeNull();
+    expect(records('es').casa).toEqual({ box: 3, due: NOW + 7 * DAY_MS, step: 2, level: 1, passes: 1 });
+  });
+
+  it('a miss at Say it starts the passes again', async () => {
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 3, due: NOW, step: 2, level: 1, passes: 2 });
+    await open();
+    await start();
+    await answer(false);
+    expect(records('es').casa?.passes).toBeUndefined();
+  });
+
+  it('a word that passed Say it in three sessions gets Keep practising and Known; Known changes its level, and can be changed back', async () => {
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 3, due: NOW, step: 2, level: 1, passes: 2 });
     await open();
     await start();
     await answer(true);
