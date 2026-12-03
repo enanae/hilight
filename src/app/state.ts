@@ -6,7 +6,7 @@ import { computed, effect, signal } from '@preact/signals';
 import type { TextLengthStore } from '../reader/text-lengths';
 import { languageOfScript } from '../text/script';
 import type { Encounter } from './encounters';
-import { onStorageProblem, readStored, writeStored, type StorageProblem } from '../storage';
+import { onSavingRecovered, onStorageProblem, readStored, writeStored, type StorageProblem } from '../storage';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, levelRank, migrateUnderlineSwitch, parseLevels, unknownIsMarked, type LevelConfig } from '../levels/config';
 import type { Book, DictionaryEntry, Level, LookupResult } from '../types';
 import { setLevelOrder, vocabulary } from '../vocab/vocabulary';
@@ -625,6 +625,16 @@ onStorageProblem((problem) => {
   // Unsaved words stay at risk until backed up, so that message waits for the reader.
   if (problem === 'words-not-saved' || problem === 'phrases-not-saved' || problem === 'notes-not-saved') actionToast.value = { message, label: 'Open vocabulary', run: () => (panel.value = 'vocab') };
   else showNotice(message);
+});
+
+/** Said once changes that waited for room have all been stored (storage.ts retries them). */
+export const SAVED_AGAIN = 'There is room again: all your changes are saved.';
+
+onSavingRecovered(() => {
+  const waiting = [STORAGE_MESSAGES['words-not-saved'], STORAGE_MESSAGES['phrases-not-saved'], STORAGE_MESSAGES['notes-not-saved']];
+  // The message that asked for a backup no longer stands.
+  if (actionToast.value && waiting.includes(actionToast.value.message)) actionToast.value = null;
+  showNotice(SAVED_AGAIN);
 });
 
 // ─── Word analysers (see analysers.ts) ───────────────────────────────
