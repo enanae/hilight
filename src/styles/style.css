@@ -3162,7 +3162,8 @@ kbd,
     padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
   }
 
-  .app.toolbar-bottom .overflow-menu {
+  /* Only the toolbar's own menu: Vocab's, at the top of its panel, still opens downward (P11 problem 12). */
+  .app.toolbar-bottom .reader-toolbar .overflow-menu {
     top: auto;
     bottom: 100%;
     margin-top: 0;
