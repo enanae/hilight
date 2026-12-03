@@ -133,12 +133,12 @@ describe('the desk (R3)', () => {
     reader.book.value = book(10, []);
     render(<Footline />);
     const row = screen.getByRole('button', { name: 'Desk' });
-    expect(row.textContent).toContain('⋯');
+    expect(row.querySelector('.footline-end .icon')).toBeTruthy();
     fireEvent.click(row);
     const places = [...document.querySelectorAll('#desk .desk-place')];
     expect(places.map((b) => b.textContent)).toEqual(['Vocabulary', 'Practice', 'Contents', 'Text', 'Settings', 'Help']);
     expect(places[0]!.classList.contains('main')).toBe(true);
-    expect(row.textContent).toContain('Close ▾');
+    expect(row.textContent).toContain('Close');
     expect(row.getAttribute('aria-label')).toBe('Close');
     fireEvent.click(row);
     expect(document.querySelector('#desk')).toBeNull();

@@ -13,6 +13,7 @@
  * does the opposite of a click. A level set here is the word's real level.
  * Each gesture says which square of the map it was (`onGesture`).
  */
+import { Icon } from '../Icon';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { nextLevelOnPath, shownLevels } from '../../level-order';
@@ -94,7 +95,10 @@ function MiniRunningHead(): JSX.Element {
   const title = reader.book.value?.title ?? 'Your book';
   return (
     <div class="book-card-head" aria-hidden="true">
-      <span class="book-card-title">{title} ▾</span>
+      <span class="book-card-title">
+        {title}
+        <Icon name="chevron-down" class="book-card-caret" />
+      </span>
     </div>
   );
 }

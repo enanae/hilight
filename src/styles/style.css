@@ -3618,3 +3618,27 @@ kbd,
 .hl-popup-controls:not(.word-panel-controls) > .panel-nav {
   margin-top: var(--gap-buttons);
 }
+
+/* Signs on controls are the app's icons (CS22): one down chevron for things that open or move downward. */
+.footline-end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.2em;
+}
+.footline-end-icon,
+.running-head-caret,
+.book-card-caret {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+.running-head-caret,
+.book-card-caret {
+  margin-inline-start: 0.25em;
+  vertical-align: -0.15em;
+  transition: transform var(--dur-fast);
+}
+.running-head-caret.open {
+  transform: rotate(180deg);
+}
