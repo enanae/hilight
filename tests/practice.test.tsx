@@ -230,7 +230,7 @@ describe('practice: three steps', () => {
     // The word is hidden in its meaning too.
     expect(document.querySelector('.practice-meaning')?.textContent).toBe('___-meaning');
     expect(document.querySelector('.practice-sentence .practice-blank')).toBeTruthy();
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Say the Spanish word to yourself/ })));
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Show the word' })));
     expect(document.querySelector('.practice-sentence')?.textContent).toContain('La casa es grande.');
     expect(document.querySelector('.practice-sentence .practice-blank')).toBeNull();
     await answer(false);
@@ -308,7 +308,7 @@ describe('practice: three steps', () => {
     saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
     await open();
     await start();
-    const backButton = () => screen.getByRole('button', { name: 'Back to the last card' }) as HTMLButtonElement;
+    const backButton = () => screen.getByRole('button', { name: 'Undo' }) as HTMLButtonElement;
     // Nothing to take back on the first card: there, but disabled, so the buttons beside it never move.
     expect(backButton().disabled).toBe(true);
     await act(() => void fireEvent.click(document.querySelector('.practice-card')!));
@@ -340,7 +340,7 @@ describe('practice: three steps', () => {
     await open();
     await start();
     expect(document.querySelector('.practice-choice')).toBeNull();
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Think of the definition/ })));
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Show the definition' })));
     expect(screen.getByText('No definition found.')).toBeTruthy();
     await answer(true);
     expect(records('es').casa?.step).toBe(2);
@@ -458,7 +458,7 @@ describe('practice: the end screen', () => {
     await open();
     await start();
     await answer(true);
-    expect(document.querySelector('.practice-end .practice-ready-line')?.textContent).toBe('Known in Spanish 0');
+    expect(document.querySelector('.practice-end .practice-known-line')?.textContent).toBe('0 words known in Spanish');
     expect(screen.queryByRole('button', { name: 'Practise again' })).toBeNull();
     await act(() => void fireEvent.click(within(document.querySelector<HTMLElement>('.practice-end-actions')!).getByRole('button', { name: 'Close' })));
     expect(modal.value).toBeNull();
@@ -613,7 +613,7 @@ describe('phrases in practice (P9)', () => {
     await start();
     await answer(true);
     expect(cardText()).toContain('de vez');
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: /Think of the definition/ })));
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Show the definition' })));
     expect(cardText()).toContain('No definition was saved with this phrase.');
     expect(cardText()).toContain('de vez en cuando');
   });

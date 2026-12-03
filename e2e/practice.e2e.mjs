@@ -92,7 +92,7 @@ export async function warmUpFromAChaptersEnd(ctx) {
       if (missed === null) missed = word;
     } else {
       if (i === 0 || i === 1) await shot(page, `phone-03-card-${i}`);
-      await page.clickButton('tap the card to see it', { within: '.practice', partial: true }).catch(() => page.key(' '));
+      await page.clickButton('Show the', { within: '.practice', partial: true }).catch(() => page.key(' '));
       places.push((await cardState(page)).buttons.at(-1));
       await page.clickButton(answer ? 'Did not know' : 'Knew it', { within: '.practice', partial: true });
       if (missed === null) missed = state.word ?? 'first';

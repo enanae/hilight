@@ -92,6 +92,6 @@ describe('any of my words, with pages ahead (FS7)', () => {
     await vocabulary.set('es', ['rabo', 'regalo', 'bigote'].map((word) => ({ word, level: 1 as const })));
     ahead.current = await nextChapter(book('Otro sombrero.'), 'es', 0);
     await runAnyOfMyWords();
-    expect(document.querySelector('.practice-ready-line')!.textContent).toMatch(/^Known in Spanish/);
+    expect(document.querySelector('.practice-known-line')!.textContent).toMatch(/words? known in Spanish$/);
   });
 });

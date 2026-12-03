@@ -23,8 +23,9 @@ import { RECOGNISE, SAY_IT, type Step } from '../../../practice/steps';
 import type { Level, LookupResult } from '../../../types';
 import { PanelWord } from '../vocab/PanelWord';
 import { LevelMark } from '../LevelMark';
+import { Icon } from '../Icon';
 import { BackButton } from './BackButton';
-import { CardDefinitions, CardPlaceholder, withHidden, CardSentence, PhraseSentence, readingOf, useCardSentence, type FindSentence } from './card-parts';
+import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, PhraseSentence, readingOf, useCardSentence, type FindSentence } from './card-parts';
 
 interface Answers {
   onAnswer(correct: boolean): void;
@@ -55,19 +56,21 @@ function AnswerButtons({ onAnswer }: Pick<Answers, 'onAnswer'>): JSX.Element {
   return (
     <div class="practice-actions">
       <BackButton />
-      <button type="button" class="btn-secondary practice-missed" onClick={() => onAnswer(false)}>
+      <button type="button" class="btn-primary practice-missed" onClick={() => onAnswer(false)}>
         Did not know <kbd>1</kbd>
+        <Icon name="chevron-right" class="btn-arrow" />
       </button>
       <button type="button" class="btn-primary practice-knew" onClick={() => onAnswer(true)}>
         Knew it <kbd>2</kbd>
+        <Icon name="chevron-right" class="btn-arrow" />
       </button>
     </div>
   );
 }
 
 /**
- * The room the card keeps for the answer, under a line (design rule 7): a quiet hint until the answer shows
- * there. The hint is a button for keys and screen readers; a tap anywhere on the card does the same.
+ * The room the card keeps for the answer (design rule 7): a white button that says what it shows (Show the
+ * definition) until the answer shows there. A tap anywhere on the card does the same.
  */
 function AnswerRoom({ shown, hint, onShow, children }: { shown: boolean; hint: string; onShow(): void; children: ComponentChildren }): JSX.Element {
   return (
@@ -75,7 +78,7 @@ function AnswerRoom({ shown, hint, onShow, children }: { shown: boolean; hint: s
       {shown ? (
         <div class="practice-answer">{children}</div>
       ) : (
-        <button type="button" class="practice-show" onClick={onShow}>
+        <button type="button" class="btn-secondary practice-show" onClick={onShow}>
           {hint}
         </button>
       )}
@@ -131,6 +134,7 @@ function Recognise({ choices, right, onAnswer, onShown, children }: Answers & { 
         <BackButton />
         <button ref={next} type="button" class="btn-primary practice-next" disabled={picked === null} onClick={() => onAnswer(picked === right)}>
           Next <kbd>Enter</kbd>
+          <Icon name="chevron-right" class="btn-arrow" />
         </button>
       </div>
     </>
@@ -234,11 +238,12 @@ export function WordCard(props: WordCardProps): JSX.Element {
         </div>
         <div class="practice-actions">
           <BackButton />
-          <button type="button" class="btn-secondary" onClick={props.onSkip}>
-            Skip
-          </button>
-          <button type="button" class="btn-secondary" onClick={props.onRetry}>
+          <button type="button" class="btn-secondary btn-small practice-retry" onClick={props.onRetry}>
             Try again
+          </button>
+          <button type="button" class="btn-primary practice-skip" onClick={props.onSkip}>
+            Skip
+            <Icon name="chevron-right" class="btn-arrow" />
           </button>
         </div>
       </>
@@ -261,7 +266,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
     // The meaning is the question; the word comes back into its sentence (or, without one, under the line).
     return (
       <Recall
-        hint={`Say the ${props.languageName} word to yourself, or tap the card to see it`}
+        hint="Show the word"
         onAnswer={props.onAnswer}
         onShown={props.onShown}
         front={(shown) => (
@@ -278,14 +283,14 @@ export function WordCard(props: WordCardProps): JSX.Element {
   }
   return (
     <Recall
-      hint="Think of the definition, or tap the card to see it"
+      hint="Show the definition"
       onAnswer={props.onAnswer}
       onShown={props.onShown}
       front={(shown) => (
         <>
           {label}
           {/* The reading gives the answer away for a word in kanji: it shows with the meaning (fix story S8). */}
-          <Headword word={word} level={level} lang={lang} reading={shown ? reading : undefined} />
+          <Headword word={word} level={level} lang={lang} reading={shown ? reading : undefined} wordClass={shown && result?.ok ? firstWordClass(result.entry) : undefined} />
           {inSentence(false)}
         </>
       )}
@@ -295,13 +300,14 @@ export function WordCard(props: WordCardProps): JSX.Element {
 }
 
 /** The word in its level's mark, answering tap and hold as in the book, and its reading when given. */
-function Headword({ word, level, lang, reading }: { word: string; level: Level; lang: string; reading?: string | undefined }): JSX.Element {
+function Headword({ word, level, lang, reading, wordClass }: { word: string; level: Level; lang: string; reading?: string | undefined; wordClass?: string | undefined }): JSX.Element {
   return (
     <div class="practice-word book-lang" lang={lang} dir="auto">
       <PanelWord word={word} level={level} lang={lang}>
         {word}
       </PanelWord>
       {reading && <span class="practice-reading"> · <Reading text={reading} /></span>}
+      {wordClass && <span class="practice-word-class"> {wordClass}</span>}
     </div>
   );
 }
@@ -345,7 +351,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   if (step === SAY_IT && translation) {
     return (
       <Recall
-        hint={`Say the ${props.languageName} phrase to yourself, or tap the card to see it`}
+        hint="Show the phrase"
         onAnswer={props.onAnswer}
         onShown={props.onShown}
         front={(shown) => (
@@ -361,7 +367,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   }
   return (
     <Recall
-      hint="Think of the definition, or tap the card to see it"
+      hint="Show the definition"
       onAnswer={props.onAnswer}
       onShown={props.onShown}
       front={(shown) => (

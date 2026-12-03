@@ -125,6 +125,16 @@ export function CardPlaceholder() {
 }
 
 /** The entry's definitions as the popup lists them: its senses, its dictionary form's senses, then the forms it is. */
+/** The word class of the entry's first definition, shown small beside the headword once the answer shows. */
+export function firstWordClass(entry: DictionaryEntry): string {
+  const first = entry.definitions.find((d) => !d.formOf) ?? entry.definitions[0];
+  return first ? partOfSpeechLabel(first.partOfSpeech) : '';
+}
+
+/**
+ * The answer, set like the word popup: the first definition at 18 px, the others smaller under it, without their
+ * word class (the first one's sits beside the headword); then the dictionary form's and the forms' lines.
+ */
 export function CardDefinitions({ lang, entry, hide }: { lang: string; entry: DictionaryEntry; hide: readonly string[] }) {
   const senses = entry.definitions.filter((d) => !d.formOf);
   const forms = entry.definitions.filter((d) => d.formOf);
@@ -146,7 +156,14 @@ export function CardDefinitions({ lang, entry, hide }: { lang: string; entry: Di
   return (
     <div class="practice-defs">
       {hide.length === 0 && entry.phonetic && <p class="practice-reading">{entry.phonetic}</p>}
-      {list(senses)}
+      {senses.length > 0 && <p class="practice-def-main">{withHidden(senses[0]!.text, hide)}</p>}
+      {senses.length > 1 && (
+        <ul class="practice-def-more">
+          {senses.slice(1).map((d, i) => (
+            <li key={i}>{withHidden(d.text, hide)}</li>
+          ))}
+        </ul>
+      )}
       {lemma.length > 0 && (
         <div class={senses.length > 0 ? 'hl-popup-related' : undefined}>
           {hide.length === 0 && <div class="hl-popup-word book-lang" lang={lang}>{entry.lemma}</div>}
