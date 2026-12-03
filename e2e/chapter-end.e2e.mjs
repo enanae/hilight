@@ -16,6 +16,8 @@ export const knownDefects = {};
 const PHONE = {};
 const DESKTOP = { width: 1280, height: 800, mobile: false };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** A screenshot for the mockup check, when E2E_SHOTS names a folder. */
+const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
 
 async function openSpanish(ctx, size) {
   const page = await ctx.newPage(size);
@@ -65,6 +67,7 @@ async function chapterEndInOrder(ctx, size) {
   await scrollToEnd(page);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end .hl-mark-rest') !== null, { message: 'the chapter end' });
   const parts = await endParts(page);
+  await shot(page, `chapter-end-${size === PHONE ? 'phone' : 'desktop'}`);
   assert.equal(parts.ornament, '❦');
   assert.equal(parts.title, 'End of La casa del río');
   assert.equal(parts.cards.length, 1, `only Mark the rest: nothing in El puente to warm up for (${parts.cards})`);
@@ -94,6 +97,7 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
   const count = Number((await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest p').textContent)).match(/^\d+/)[0]);
   await page.click(button.x + button.width / 4, button.y);
   const question = await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-question')?.textContent, { message: 'the question' });
+  await shot(page, 'chapter-end-asking');
   assert.equal(question, `Mark ${count} words as Known?`);
   const keep = await rectOf(page, '.hl-mark-rest-keep');
   const yes = await rectOf(page, '.hl-mark-rest-yes');
@@ -147,6 +151,7 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
   assert.deepEqual(card.sizes, ['6:true', '12:false', '20:false']);
   assert.equal(card.go, 'Warm up with 6 words');
   assert.equal(card.bar, 3);
+  await shot(page, 'chapter-end-warm-up');
   assert.ok(card.order[0].includes('hl-mark-rest') && card.order[1].includes('hl-warmup'), `mark the rest first, then the warm-up (${card.order})`);
   await page.close();
 }
@@ -181,6 +186,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   }
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-dumbbell'), { message: 'the end of the book', timeout: 10_000 });
   await scrollToEnd(page);
+  await shot(page, 'book-end');
   const end = await page.evaluate(() => {
     const root = window.__e2e.root();
     const e = root.querySelector('.hl-book-end');
