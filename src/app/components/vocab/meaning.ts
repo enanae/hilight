@@ -20,11 +20,18 @@ const GLOSS_MAX = 32;
  */
 const RARELY_MEANT = new Set(['letter', 'symbol', 'abbreviation', 'initialism', 'acronym']);
 
+/** A letter's name filed as a noun: Spanish "de" is "The name of the Latin-script letter D/d." under Noun. */
+const LETTER_NAME = /^(?:the )?name of the\b.*\bletter\b/i;
+
+function rarelyMeant(definition: DictionaryEntry['definitions'][number]): boolean {
+  return RARELY_MEANT.has(definition.partOfSpeech.toLowerCase()) || LETTER_NAME.test(definition.text.trim());
+}
+
 /** The definition a row's gloss and part of speech come from: the entry's first (its dictionary form's, for an inflected form) that is not a rarely meant kind, else its first. */
 function mainDefinition(entry: DictionaryEntry): DictionaryEntry['definitions'][number] | undefined {
   const inflected = entry.lemma !== undefined && entry.lemma !== entry.word;
   const definitions = (inflected && entry.lemmaDefinitions) || entry.definitions;
-  return definitions.find((definition) => !RARELY_MEANT.has(definition.partOfSpeech.toLowerCase())) ?? definitions[0];
+  return definitions.find((definition) => !rarelyMeant(definition)) ?? definitions[0];
 }
 
 /** The main definition of the entry, cut short: "to do, to make". */
