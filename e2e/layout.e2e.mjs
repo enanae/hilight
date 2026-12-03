@@ -83,10 +83,15 @@ export async function verticalJapanese(ctx) {
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
 
-  // Switching the setting off keeps the first word on screen in view.
+  // Switching the setting off keeps the first word on screen in view: the first word at least half on screen, as the
+  // reader takes it (a sliver of the column before, left by paging's 40 px overlap, is not the place).
   const anchor = await page.evaluate(() => {
     const h = window.__e2e;
-    const first = h.firstVisible();
+    const right = h.rect(h.scroller()).right;
+    const first = h.words().find((s) => {
+      const r = h.rect(s);
+      return r.width > 0 && r.left + r.width / 2 < right && h.inView(s, true);
+    });
     return { index: h.words().indexOf(first), text: first.textContent };
   });
   await setVerticalSetting(page, false);
