@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   answer,
+  answerAtStep,
   answerCard,
+  readyForKnown,
   counts,
   DAY_MS,
   dueWords,
@@ -57,6 +59,35 @@ describe('answer', () => {
     }
     expect(session.queue).not.toContain('a');
     expect(session.log.filter((entry) => entry.item === 'a')).toHaveLength(MAX_RETURNS + 1);
+  });
+});
+
+describe('Known after on-time passes over growing gaps (Anki-style, Ane 3 Dec)', () => {
+  it('a right answer before the word is due moves its step, not its box, due time or passes', () => {
+    const record: PracticeRecord = { box: 3, due: NOW + 2 * DAY_MS, step: 2, level: 1, passes: 1 };
+    expect(answerAtStep(record, true, NOW, 2, 1, true)).toEqual(record);
+    expect(answerAtStep({ box: 1, due: NOW + DAY_MS, step: 0, level: 1 }, true, NOW, 1, 1)).toEqual({ box: 1, due: NOW + DAY_MS, step: 1, level: 1 });
+  });
+
+  it('a miss counts at any time, and ends the passes', () => {
+    expect(answerAtStep({ box: 3, due: NOW + 2 * DAY_MS, step: 2, level: 1, passes: 2 }, false, NOW, 1, 1)).toEqual({ box: 0, due: NOW, missed: true, step: 1, level: 1 });
+  });
+
+  it('Known is offered after three on-time passes, with gaps of 7, 16 and 35 days after them', () => {
+    let record: PracticeRecord | undefined = { box: 2, due: NOW, step: 2, level: 1 };
+    let now = NOW;
+    const gaps: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      expect(readyForKnown(record)).toBe(false);
+      record = answerAtStep(record, true, now, 2, 1, true);
+      gaps.push((record.due - now) / DAY_MS);
+      // Practised again the next day, early (a warm-up): it doesn't count.
+      expect(answerAtStep(record, true, now + DAY_MS, 2, 1, true)).toEqual(record);
+      now = record.due;
+    }
+    expect(readyForKnown(record)).toBe(true);
+    expect(record.passes).toBe(3);
+    expect(gaps).toEqual([7, 16, 35]);
   });
 });
 
