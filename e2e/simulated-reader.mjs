@@ -8,10 +8,20 @@
  * belongs to, so taps can be counted afterwards.
  *
  *   node e2e/simulated-reader.mjs --app <url> --port 9301 --out <dir> [--setting key=value ...]
+ *                                 [--device phone|laptop] [--theme light|sepia|dark] [--text-size 22] [--book spanish|none]
  *
  * The app must already be served (vite preview of a build, base /hilight/).
  * `--setting` stores a localStorage entry before the app first loads, such as
- * hilight-unknown-choice=again. The Spanish test book is opened at the start.
+ * hilight-unknown-choice=again. The Spanish test book is opened at the start,
+ * unless --book none (the start page, with its starter books). --device laptop
+ * is a 1280 × 800 window with a mouse and a keyboard instead of a phone.
+ *
+ * The rig (reading screen story R15) measures design rules 1 and 2 on every
+ * action and logs them with it: `text` is how the page's words moved (a scroll
+ * by the same amount for all, or a reflow when their places changed against
+ * each other), with how far the word in focus ends up from the edge of what
+ * covers the page; `pressed` is how far the button under the finger or pointer
+ * moved, when it is still on screen.
  *
  * Requests (GET, numbers in CSS pixels of the 375 × 812 screen); each answers
  * with the path of a screenshot taken after the action:
@@ -22,6 +32,12 @@
  *   /down?x=&y=&ms=700      a finger put down and kept down; the screenshot is taken after ms, the finger still down
  *   /move?x=&y=             the finger that is down moves there (in steps), still down
  *   /up                     the finger that is down lifts
+ * On a laptop (--device laptop):
+ *   /click?x=&y=            a left click
+ *   /rightclick?x=&y=       a right click
+ *   /drag?x1=&y1=&x2=&y2=   the left button held and moved (picks a phrase)
+ *   /key?name=&shift=1      a key: ArrowRight, ArrowLeft, Escape, Enter, Tab, 1, 2, 3, a letter
+ *   /type?text=             text typed into what has focus
  *   /shot                   only a screenshot
  *   /zoom?x=&y=&w=&h=       a screenshot of that part at twice the size
  *   /task?n=&note=          the reader starts task n (logged; no action)
@@ -106,16 +122,31 @@ function options() {
     const [key, ...rest] = args[i + 1].split('=');
     settings[key] = rest.join('=');
   });
-  return { app: value('--app'), port: Number(value('--port', '9301')), out: value('--out', join(tmpdir(), 'simulated-reader')), settings };
+  const theme = value('--theme');
+  if (theme) settings['hilight-theme'] = theme;
+  const textSize = value('--text-size');
+  if (textSize) settings['hilight-text-size'] = textSize;
+  return {
+    app: value('--app'),
+    port: Number(value('--port', '9301')),
+    out: value('--out', join(tmpdir(), 'simulated-reader')),
+    settings,
+    laptop: value('--device', 'phone') === 'laptop',
+    book: value('--book', 'spanish'),
+  };
 }
 
-async function openPhone({ app, settings }) {
+/** The screen of each device, in CSS pixels. */
+const SCREENS = { phone: { width: 375, height: 812 }, laptop: { width: 1280, height: 800 } };
+
+async function openDevice({ app, settings, laptop, book }) {
   const chrome = await launchChrome(process.env.CHROME_PATH ?? findChrome());
   const connection = await Connection.open(chrome.url);
   const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
   const origin = new URL(app).origin;
-  const page = new Page(connection, { targetId, sessionId, mobile: true, width: 375, height: 812, origin, fixtures: fixtures() });
+  const screen = laptop ? SCREENS.laptop : SCREENS.phone;
+  const page = new Page(connection, { targetId, sessionId, mobile: !laptop, ...screen, origin, fixtures: fixtures() });
   await page.init();
   const stored = { 'hilight-first-hint': 'seen', ...settings };
   await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
@@ -123,8 +154,72 @@ async function openPhone({ app, settings }) {
   });
   await page.goto(app);
   const books = writeBooks(join(tmpdir(), `simulated-reader-books-${process.pid}`));
-  await page.openBook(books.spanish);
-  return { page, chrome };
+  if (book !== 'none') await page.openBook(books[book]);
+  return { page, chrome, screen };
+}
+
+/**
+ * Before an action: the places of the words on screen, and the button at the point the action presses (rule 2).
+ * Read in the page; returned as plain data.
+ */
+function beforeAction(page, point) {
+  return page.evaluate((p) => {
+    const words = window.__e2e.words();
+    const placed = [];
+    for (const [i, w] of words.entries()) {
+      const r = w.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight && r.width > 0) placed.push([i, r.left, r.top]);
+    }
+    let pressed = null;
+    if (p) {
+      const button = document.elementFromPoint(p.x, p.y)?.closest('button, [role="button"], [role="tab"], a');
+      if (button) {
+        const r = button.getBoundingClientRect();
+        pressed = { label: (button.getAttribute('aria-label') ?? button.textContent ?? '').trim().slice(0, 40), x: r.left, y: r.top };
+      }
+    }
+    return { placed, pressed };
+  }, point);
+}
+
+/** After an action: how the words moved (rule 1) and how far the pressed button moved, if it is still on screen (rule 2). */
+function afterAction(page, before) {
+  return page.evaluate((b) => {
+    const words = window.__e2e.words();
+    const shifts = [];
+    for (const [i, x, y] of b.placed) {
+      const w = words[i];
+      if (!w) continue;
+      const r = w.getBoundingClientRect();
+      shifts.push([r.left - x, r.top - y]);
+    }
+    const dys = shifts.map(([, dy]) => Math.round(dy));
+    const scroll = dys.length ? dys.sort((a, c) => a - c)[Math.floor(dys.length / 2)] : 0;
+    // A reflow: words moved against each other (more than a pixel apart from the common scroll), or sideways.
+    const reflowed = shifts.filter(([dx, dy]) => Math.abs(dy - scroll) > 1 || Math.abs(dx) > 1).length;
+    // The word or phrase in focus, and the clear space between it and what lies over the page: the panel under it on a
+    // phone, or the card above or below it on a laptop. Below zero, the cover hides the word.
+    // The word whose panel is open (.hl-pressed), else the outline around an open phrase.
+    const focus = window.__e2e.root()?.querySelector('.hl-word.hl-pressed, .hl-phrase-outline') ?? null;
+    const cover = document.querySelector('.hl-popup[role="dialog"], #desk, .text-sheet.open');
+    let focusGap = null;
+    if (focus && cover) {
+      const f = focus.getBoundingClientRect();
+      const c = cover.getBoundingClientRect();
+      focusGap = Math.round(c.top >= f.top ? c.top - f.bottom : f.top - c.bottom);
+    }
+    let pressed = null;
+    if (b.pressed) {
+      const same = [...document.querySelectorAll('button, [role="button"], [role="tab"], a')].find(
+        (el) => (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 40) === b.pressed.label && el.getBoundingClientRect().width > 0,
+      );
+      if (same) {
+        const r = same.getBoundingClientRect();
+        pressed = { label: b.pressed.label, moved: Math.round(Math.hypot(r.left - b.pressed.x, r.top - b.pressed.y)) };
+      } else pressed = { label: b.pressed.label, moved: null };
+    }
+    return { text: { scroll, reflowed, words: shifts.length, focusGap }, pressed };
+  }, before);
 }
 
 /** Saved words and phrases, read from the app's databases. */
@@ -166,7 +261,7 @@ async function main() {
   const opts = options();
   mkdirSync(opts.out, { recursive: true });
   const logFile = join(opts.out, 'actions.jsonl');
-  const { page, chrome } = await openPhone(opts);
+  const { page, chrome, screen } = await openDevice(opts);
   let shots = 0;
   let task = 0;
   const log = (entry) => appendFileSync(logFile, `${JSON.stringify({ at: new Date().toISOString(), task, ...entry })}\n`);
@@ -178,8 +273,8 @@ async function main() {
       const { data } = await page.session.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 1 } });
       writeFileSync(path, Buffer.from(data, 'base64'));
     } else {
-      // The whole screen at CSS size (375 × 812): small enough to look at after every action.
-      const { data } = await page.session.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 375, height: 812, scale: 0.5 } });
+      // The whole screen at half its CSS size: small enough to look at after every action.
+      const { data } = await page.session.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, ...screen, scale: 0.5 } });
       writeFileSync(path, Buffer.from(data, 'base64'));
     }
     return path;
@@ -228,7 +323,25 @@ async function main() {
     hold: (q) => page.longPress(q.x, q.y, { ms: q.ms ?? 700 }),
     slide: (q) => slide(q.x1, q.y1, q.x2, q.y2, 0),
     holdslide: (q) => slide(q.x1, q.y1, q.x2, q.y2, 550),
+    click: (q) => page.click(q.x, q.y, { pointer: 'mouse' }),
+    rightclick: (q) => page.rightClick(q.x, q.y),
+    drag: (q) => drag(q.x1, q.y1, q.x2, q.y2),
+    key: (q) => page.key(String(q.name), { shift: q.shift === 1 }),
+    type: (q) => page.session.send('Input.insertText', { text: String(q.text ?? '') }),
   };
+
+  async function drag(x1, y1, x2, y2) {
+    await page.mouse('mouseMoved', x1, y1);
+    await page.mouse('mousePressed', x1, y1, { button: 'left', buttons: 1, clickCount: 1 });
+    for (let i = 1; i <= SLIDE_STEPS; i++) {
+      await page.mouse('mouseMoved', x1 + ((x2 - x1) * i) / SLIDE_STEPS, y1 + ((y2 - y1) * i) / SLIDE_STEPS, { button: 'left', buttons: 1 });
+      await sleep(16);
+    }
+    await page.mouse('mouseReleased', x2, y2, { button: 'left', buttons: 0, clickCount: 1 });
+  }
+
+  /** The point an action presses, for rule 2; none for keys, typing and moves. */
+  const pressPoint = (name, q) => (['tap', 'click', 'hold', 'down', 'rightclick'].includes(name) ? { x: q.x, y: q.y } : null);
 
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://localhost');
@@ -240,9 +353,11 @@ async function main() {
     };
     try {
       if (actions[name]) {
+        const before = await beforeAction(page, pressPoint(name, q));
         await actions[name](q);
         const path = await shot();
-        log({ action: name, ...q, shot: path });
+        const rules = await afterAction(page, before);
+        log({ action: name, ...q, shot: path, rules });
         return answer(200, path);
       }
       if (name === 'shot') return answer(200, await shot());
@@ -270,7 +385,7 @@ async function main() {
       return answer(500, String(error));
     }
   });
-  server.listen(opts.port, '127.0.0.1', () => console.log(`simulated reader's phone on http://127.0.0.1:${opts.port}/, log ${logFile}`));
+  server.listen(opts.port, '127.0.0.1', () => console.log(`simulated reader's ${opts.laptop ? 'laptop' : 'phone'} on http://127.0.0.1:${opts.port}/, log ${logFile}`));
   const stop = async () => {
     server.close();
     await chrome.stop();
