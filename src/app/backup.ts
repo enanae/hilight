@@ -239,6 +239,8 @@ function readJson(key: string): unknown {
  *   hilight-font-size                   the size as earlier versions kept it, read only when hilight-text-size is missing
  *   hilight-ref-split                   the width of the reference pane: the layout of this screen
  *   hilight-last-title                  the book this browser reopens at start: what this device holds
+ *   hilight-fetch-ahead-missed          words fetch-ahead found no entry for lately (missed-words.ts)
+ *   hilight-switches                    the switches last read from the site (remote-switches.ts)
  *   hilight-first-hint                  whether this device has shown the first-visit hint
  *   hilight-backup-reminder             changes counted since this device's last backup
  *   hilight-home-screen-note            whether this device's reader put away the note about the Home Screen (home-screen.ts)

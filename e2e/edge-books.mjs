@@ -10,7 +10,8 @@ const escape = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/
 
 /**
  * An epub 3 as bytes.
- * @param {{ title?: string, lang?: string | null, sections: { body: string, title?: string }[], extra?: [string, string | Uint8Array][], toc?: boolean }} book
+ * @param {{ title?: string, lang?: string | null, sections: { body: string, title?: string, head?: string }[], extra?: [string, string | Uint8Array, { deflate?: boolean }?][], toc?: boolean }} book
+ *   A section's `head` goes into its <head>, after the title (stylesheets).
  */
 export function epubBytes({ title = 'Libro de prueba', lang = 'es', sections, extra = [], toc = true, id = 'edge-' + Math.random().toString(36).slice(2) }) {
   const manifest = [
@@ -31,10 +32,10 @@ export function epubBytes({ title = 'Libro de prueba', lang = 'es', sections, ex
   </manifest>
   <spine>${spine}</spine>
 </package>`;
-  const page = (name, body) => `<?xml version="1.0" encoding="UTF-8"?>
+  const page = (name, body, head = '') => `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"${lang ? ` xml:lang="${lang}" lang="${lang}"` : ''}>
-<head><meta charset="UTF-8"/><title>${escape(name)}</title></head>
+<head><meta charset="UTF-8"/><title>${escape(name)}</title>${head}</head>
 <body>
 ${body}
 </body>
@@ -46,7 +47,7 @@ ${body}
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>`],
     ['OEBPS/content.opf', opf],
     ['OEBPS/nav.xhtml', nav],
-    ...sections.map((s, i) => [`OEBPS/s${i}.xhtml`, page(s.title ?? `Parte ${i + 1}`, s.body)]),
+    ...sections.map((s, i) => [`OEBPS/s${i}.xhtml`, page(s.title ?? `Parte ${i + 1}`, s.body, s.head)]),
     ...extra,
   ]);
 }

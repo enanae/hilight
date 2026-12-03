@@ -16,7 +16,9 @@ import { stopsAt } from '../reader/word-stops';
 import { foregroundLookups, isDefinitionCached, onForegroundLookups } from './definition-memory';
 import { createFetchAhead, fetchAheadAllowed, type ConnectionInfo, type FetchAhead, type FetchAheadClock, type LookupOutcome } from './fetch-ahead';
 import { lookupWord } from './lookup';
+import { missedLately, rememberMissed } from './missed-words';
 import { isOnline, lastConnectionFailure, onNetworkChange } from './network';
+import { remoteSwitches } from './remote-switches';
 import { fetchAheadSetting } from './settings';
 
 /** What the page tells fetch-ahead; supplied by the app, which owns the reader. */
@@ -114,6 +116,8 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
     clock,
     words: read,
     isCached: async (key) => {
+      // A word with no entry when asked lately counts as cached: nothing to fetch (missed-words.ts).
+      if (missedLately(key)) return true;
       const { language, word } = split(key);
       const cached = await isDefinitionCached(language, word);
       // A cached entry costs no request: reading it makes the word's dictionary form known (src/phrases/forms.ts).
@@ -124,13 +128,16 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
       const { language, word } = split(key);
       const result = await lookupWord(language, word, { signal, background: true, onRequest });
       if (result.ok) return 'found';
-      return result.reason === 'not-found' ? 'missing' : 'failed';
+      if (result.reason !== 'not-found') return 'failed';
+      rememberMissed(key);
+      return 'missing';
     },
     conditions: () => {
       const info = connection();
       const browserOnline = navigator.onLine !== false;
       return {
-        allowed: fetchAheadAllowed(fetchAheadSetting.value, info),
+        // The site can turn fetch-ahead off for everyone (remote-switches.ts).
+        allowed: remoteSwitches().fetchAhead && fetchAheadAllowed(fetchAheadSetting.value, info),
         saveData: info?.saveData === true,
         // A failed request says offline even where the browser says online; after a while one try is allowed again.
         online: isOnline() || (browserOnline && Date.now() - lastConnectionFailure() >= PROBE_AFTER_MS),

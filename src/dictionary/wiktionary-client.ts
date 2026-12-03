@@ -14,7 +14,8 @@ import { type Fetched, fetchJson } from './fetch-json';
 import { limiter } from './limit';
 
 const ACTION_API = 'https://en.wiktionary.org/w/api.php';
-const CONTACT = 'https://github.com/enanae/hilight';
+/** Where Wikimedia can reach the maker: the issue tracker, which anyone can write to. */
+const CONTACT = 'https://github.com/enanae/hilight/issues';
 
 export const WIKIMEDIA_HEADERS: Readonly<Record<string, string>> = {
   'Api-User-Agent': `HiLight/${__APP_VERSION__} (${CONTACT})`,

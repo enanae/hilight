@@ -26,6 +26,7 @@ import { startTheme } from './app/theme';
 import { startMarkStrength } from './app/mark-strength';
 import { startUseRecord } from './app/use-record';
 import { countVisit } from './app/visit-count';
+import { readRemoteSwitches } from './dictionary/remote-switches';
 import { startLevelMarks } from './app/word-levels';
 import { startEndHandles } from './app/end-handles';
 import { startSoundFeedback } from './sound/feedback';
@@ -71,6 +72,7 @@ effect(() => {
 async function start(): Promise<void> {
   const root = document.querySelector('#app');
   if (!root) throw new Error('index.html has no #app element');
+  void readRemoteSwitches();
   // With a book stored from the last visit, the reading screen comes first, not the start screen.
   expectLastBook();
   render(<App />, root);

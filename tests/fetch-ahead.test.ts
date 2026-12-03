@@ -287,3 +287,45 @@ describe('the "Look up words in advance" setting', () => {
     expect(fetchAheadAllowed('wifi', undefined)).toBe(true);
   });
 });
+
+/**
+ * The request budget Wikimedia sees from one reader (safety epic, S16): an
+ * hour of steady reading, a new page every minute, each page 40 words of
+ * which half are common words seen before, every lookup costing two
+ * requests (the worst case: a search, then the entry), one word in five
+ * without an entry.
+ */
+describe('an hour of reading', () => {
+  const HOUR_BUDGET = 300;
+  const pageWords = (page: number) => [
+    ...Array.from({ length: 20 }, (_, i) => `new${page}-${i}`),
+    ...Array.from({ length: 20 }, (_, i) => `common${(page * 7 + i) % 60}`),
+  ];
+
+  async function readForAnHour(allowed: boolean) {
+    const t = setup([], {}, { requestsPerLookup: 2 });
+    t.conditions.allowed = allowed;
+    for (let minute = 0; minute < 60; minute++) {
+      t.setWords(pageWords(minute));
+      t.fetchAhead.moved();
+      for (let second = 0; second < 60; second++) {
+        await t.clock.advance(1000);
+        for (const [word, p] of [...t.pending]) p.answer(word.endsWith('-4') ? 'missing' : 'found');
+        await settle();
+      }
+    }
+    return t;
+  }
+
+  it(`sends at most ${HOUR_BUDGET} requests and asks for no word twice`, async () => {
+    const t = await readForAnHour(true);
+    expect(t.fetchAhead.stats().requests).toBeLessThanOrEqual(HOUR_BUDGET);
+    expect(t.fetchAhead.stats().requests).toBeGreaterThan(0);
+    expect(new Set(t.started).size).toBe(t.started.length);
+  });
+
+  it('sends nothing when fetch-ahead is off', async () => {
+    const t = await readForAnHour(false);
+    expect(t.started).toEqual([]);
+  });
+});

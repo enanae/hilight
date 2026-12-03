@@ -42,11 +42,18 @@ export function sanitizeBody(body: Element): string {
   return purifier.sanitize(html.body.innerHTML, PURIFY_CONFIG);
 }
 
-/** Remove comments, @import rules, @font-face blocks and every declaration that names an address (url() or image-set()). */
+/** A rule that styles the element holding the book (:host, :host-context); that element is the app's. */
+const HOST_RULE = /[^{}]*:host[^{}]*\{[^{}]*\}/gi;
+
+/**
+ * Remove comments, @import rules, @font-face blocks, every declaration that
+ * names an address (url() or image-set()) and every rule for the book's host.
+ */
 export function cleanCss(css: string): string {
   return css
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/@import[^;]*;/gi, '')
     .replace(/@font-face\s*\{[^}]*\}/gi, '')
-    .replace(/[^;{}]*(?:url|image-set)\([^)]*\)[^;{}]*;?/gi, '');
+    .replace(/[^;{}]*(?:url|image-set)\([^)]*\)[^;{}]*;?/gi, '')
+    .replace(HOST_RULE, '');
 }

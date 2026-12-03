@@ -988,7 +988,7 @@ describe('request order and count', () => {
     await lookupWord('es', 'zzz');
     expect(fetchMock.mock.calls.length).toBeGreaterThan(1);
     for (const [, init] of fetchMock.mock.calls) {
-      expect(new Headers(init?.headers).get('Api-User-Agent')).toMatch(/^HiLight\/\S+ \(https:\/\/github\.com\/enanae\/hilight\)$/);
+      expect(new Headers(init?.headers).get('Api-User-Agent')).toMatch(/^HiLight\/\S+ \(https:\/\/github\.com\/enanae\/hilight\/issues\)$/);
     }
   });
 

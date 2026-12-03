@@ -14,7 +14,7 @@ const JSON_HEADERS = [
   { name: 'Access-Control-Allow-Origin', value: '*' },
 ];
 
-function fulfill(session, requestId, status, body, headers = JSON_HEADERS) {
+export function fulfill(session, requestId, status, body, headers = JSON_HEADERS) {
   return session.send('Fetch.fulfillRequest', {
     requestId,
     responseCode: status,

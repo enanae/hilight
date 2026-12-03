@@ -122,6 +122,21 @@ export async function fetchAheadFillsTheCache(ctx) {
   assert.match(await popupText(page), /house/);
 }
 
+/** The site's switch file turns fetch-ahead off for every reader (safety epic, S16); a word the reader asks for is still looked up. */
+export async function theSiteCanTurnFetchAheadOff(ctx) {
+  const page = await ctx.newPage({});
+  page.answerWith('/hilight/switches.json', { fetchAhead: false });
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: FETCH_SCRIPT });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await sleep(4000);
+  assert.equal(await page.evaluate(() => window.__dict.count), 0, 'nothing fetched ahead after the page was still for 4 s');
+  const casa = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(casa.x, casa.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the popup' });
+  await page.waitFor(() => /house/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the definition, looked up when asked for' });
+}
+
 export async function fetchAheadTargetOnASlowedPhone(ctx) {
   const page = await openPage(ctx);
   // Chrome reports the emulated slow 4G as effectiveType "3g", which "On Wi-Fi" treats as slow: the setting is Always here.

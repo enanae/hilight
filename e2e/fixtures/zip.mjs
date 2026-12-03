@@ -1,29 +1,31 @@
 /**
- * A minimal zip writer (entries stored, not compressed), enough for an epub:
- * the mimetype entry must come first and be stored, which this does for all.
- * Built-in modules only.
+ * A minimal zip writer, enough for an epub: entries are stored, not
+ * compressed (the mimetype entry must come first and be stored), unless an
+ * entry asks to be deflated. Built-in modules only.
  */
-import { crc32 } from 'node:zlib';
+import { crc32, deflateRawSync } from 'node:zlib';
 
-/** @param {[name: string, content: string | Uint8Array][]} entries in order */
+/** @param {[name: string, content: string | Uint8Array, options?: { deflate?: boolean }][]} entries in order */
 export function zipStored(entries) {
   const locals = [];
   const centrals = [];
   let offset = 0;
-  for (const [name, content] of entries) {
+  for (const [name, content, { deflate = false } = {}] of entries) {
     const nameBytes = Buffer.from(name, 'utf8');
-    const data = typeof content === 'string' ? Buffer.from(content, 'utf8') : Buffer.from(content);
-    const crc = crc32(data);
+    const raw = typeof content === 'string' ? Buffer.from(content, 'utf8') : Buffer.from(content);
+    const crc = crc32(raw);
+    const data = deflate ? deflateRawSync(raw, { level: 9 }) : raw;
+    const method = deflate ? 8 : 0;
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50, 0);
     local.writeUInt16LE(20, 4); // version needed
     local.writeUInt16LE(0x0800, 6); // UTF-8 names
-    local.writeUInt16LE(0, 8); // stored
+    local.writeUInt16LE(method, 8);
     local.writeUInt16LE(0, 10); // time
     local.writeUInt16LE(0x21, 12); // date: 1980-01-01
     local.writeUInt32LE(crc, 14);
     local.writeUInt32LE(data.length, 18);
-    local.writeUInt32LE(data.length, 22);
+    local.writeUInt32LE(raw.length, 22);
     local.writeUInt16LE(nameBytes.length, 26);
     local.writeUInt16LE(0, 28);
     locals.push(local, nameBytes, data);
@@ -33,12 +35,12 @@ export function zipStored(entries) {
     central.writeUInt16LE(20, 4); // version made by
     central.writeUInt16LE(20, 6);
     central.writeUInt16LE(0x0800, 8);
-    central.writeUInt16LE(0, 10);
+    central.writeUInt16LE(method, 10);
     central.writeUInt16LE(0, 12);
     central.writeUInt16LE(0x21, 14);
     central.writeUInt32LE(crc, 16);
     central.writeUInt32LE(data.length, 20);
-    central.writeUInt32LE(data.length, 24);
+    central.writeUInt32LE(raw.length, 24);
     central.writeUInt16LE(nameBytes.length, 28);
     central.writeUInt32LE(offset, 42);
     centrals.push(central, nameBytes);

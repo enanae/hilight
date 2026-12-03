@@ -1,0 +1,18 @@
+# Weekly pull requests for outdated or vulnerable packages and GitHub Actions (safety epic, story S11).
+# Updates of one kind come as one pull request, so a week brings at most two.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        patterns: ['*']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
