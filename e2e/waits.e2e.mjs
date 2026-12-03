@@ -795,8 +795,9 @@ export async function phone9Restore(ctx) {
     page,
     {
       event: 'change',
-      done: fn(() => /restored|added|words|Restored/i.test(document.querySelector('.notice-toast, .error-toast')?.textContent ?? '')),
-      frame: fn(() => document.querySelector('.notice-toast, .error-toast') !== null),
+      // A restore that changed words says so with Undo beside it (.undo-toast).
+      done: fn(() => /restored|added|words|Restored/i.test(document.querySelector('.undo-toast, .notice-toast, .error-toast')?.textContent ?? '')),
+      frame: fn(() => document.querySelector('.undo-toast, .notice-toast, .error-toast') !== null),
       tracked: [
         { name: 'dialog', get: fn(() => document.querySelector('dialog[open]')) },
         { name: 'page', get: fn(() => document.querySelector('dialog[open] .book-page')) },
@@ -805,7 +806,7 @@ export async function phone9Restore(ctx) {
     },
     () => page.setInputFiles('.backup-open-input', [file]),
   );
-  const notice = await page.evaluate(() => document.querySelector('.notice-toast, .error-toast')?.textContent ?? null);
+  const notice = await page.evaluate(() => document.querySelector('.undo-toast, .notice-toast, .error-toast')?.textContent ?? null);
   const got = record(ctx, PHONE, '9 restore a ~2,000-word word list (JSON array of rows) from the Data page', r, { extra: { notice } });
   ctx.measure('phone 9 restore | notice shown', notice ?? 'none', '');
   sane('restore', got);

@@ -632,7 +632,8 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   // Opened from Settings' Data page, where Back up and Open a backup sit (story DD4).
   await openSettingsAt(page, 'data');
   await page.setInputFiles('.backup-open-input', [file]);
-  await page.waitFor(() => /Restored 300 words/.test(document.querySelector('.notice-toast')?.textContent ?? ''), { message: 'the words imported' });
+  // A restore that changed words says so with Undo beside it.
+  await page.waitFor(() => /Restored 300 words/.test(document.querySelector('.undo-toast')?.textContent ?? ''), { message: 'the words imported' });
   await closeSettings(page);
   await sleep(500);
   const start = await page.evaluate(() => window.__dict.count);
