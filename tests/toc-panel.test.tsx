@@ -269,7 +269,7 @@ describe('a contents page (D2)', () => {
     reader.progress.value = 7500 / 12000;
     // A jump lands at the start of its section.
     reader.goTo.mockImplementation(async ({ sectionIndex }: { sectionIndex: number }) => {
-      reader.progress.value = [0, 3000, 4500, 10500][sectionIndex] / 12000;
+      reader.progress.value = ([0, 3000, 4500, 10500][sectionIndex] ?? 0) / 12000;
     });
     panel.value = 'toc';
   });
