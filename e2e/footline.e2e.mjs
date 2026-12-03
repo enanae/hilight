@@ -102,7 +102,7 @@ export async function whatChangedShowsOnceToAReaderFromBefore(ctx) {
     },
     { message: 'the card' },
   );
-  assert.equal(card.title, 'The reading screen is quieter now');
+  assert.equal(card.title, 'Where things moved');
   assert.equal(card.rows, 3);
   assert.ok(Math.abs(card.bottom - (await page.evaluate(() => innerHeight))) < 1, 'over the bottom of the page');
   assert.equal(card.slip, false, 'no tip beside it');
