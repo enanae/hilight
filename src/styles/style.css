@@ -1753,11 +1753,23 @@ kbd,
   color: var(--text-muted);
 }
 
-/* "Privacy & data" and "Send feedback on GitHub": buttons under their sentence, never underlined text. */
+/* "Privacy & data" in Help: a button under its sentence, never underlined text. */
 .help-inline-btn {
   display: flex;
   width: fit-content;
   margin-top: var(--space-3);
+  text-decoration: none;
+}
+
+/* "Say hello" and "Report a problem" (ContactButtons.tsx): two buttons side by side under their sentence. */
+.contact-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.contact-buttons .btn {
   text-decoration: none;
 }
 
