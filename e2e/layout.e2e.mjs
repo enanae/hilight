@@ -127,6 +127,14 @@ export async function phoneVerticalPanelBesideTheColumns(ctx) {
   await page.waitFor(() => window.__e2e.scroller().scrollWidth > window.__e2e.scroller().clientWidth * 2, { message: 'columns laid out' });
   // Story V2: the footline's bar fills from the right, the way the book goes.
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.footline-bar')).direction), 'rtl');
+  // Story V3: an unknown word's line is 2 px wide, on the left of the column.
+  const line = await page.evaluate(() => {
+    const span = window.__e2e.words().find((s) => s.dataset.level === '0' && s.dataset.name === undefined && s.dataset.grammar === undefined);
+    const style = getComputedStyle(span);
+    return { size: style.backgroundSize.split(',')[0].trim(), at: style.backgroundPosition.split(',')[0].trim() };
+  });
+  assert.ok(line.size.startsWith('2px'), `the line is 2 px wide (${line.size})`);
+  assert.ok(line.at.startsWith('0px') || line.at.startsWith('0%'), `on the column's left (${line.at})`);
   // Forward a little, so that the first columns can go back.
   await page.evaluate(() => (window.__e2e.scroller().scrollLeft = -150));
   // A word on the right, which the panel would cover.
