@@ -10,7 +10,7 @@ import { warmUpRequest, type PagesAhead } from '../src/app/warm-up';
 import { lookupWord } from '../src/dictionary/lookup';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { DAY_MS } from '../src/practice/schedule';
-import { chosenStartSteps, practicePhrases, sessionSize } from '../src/practice/settings';
+import { chosenStartSteps, practicePhrases, sessionSize, stepsExplained } from '../src/practice/settings';
 import { PHRASE_PRACTICE_KEY, moveRecords, records, saveRecord } from '../src/practice/store';
 import { phraseStore } from '../src/phrases/store';
 import { forms } from '../src/phrases/forms';
@@ -74,6 +74,7 @@ beforeEach(async () => {
   levels.value = DEFAULT_LEVELS;
   sessionSize.value = 6;
   chosenStartSteps.value = {};
+  stepsExplained.value = [];
   practicePhrases.value = 'mixed';
   vi.mocked(lookupWord).mockImplementation(async (_lang, word) => found(word));
 });
@@ -282,6 +283,22 @@ describe('practice: three steps', () => {
     expect(key).toContain('Recognise');
     expect(key).toContain('Say it');
     expect(key).toContain('missed');
+  });
+
+  it('the first end screen in a language says what the steps are, once (FS10)', async () => {
+    await save(['casa']);
+    await open();
+    await start();
+    await answer(true);
+    expect(document.querySelector('.practice-explain')?.textContent).toMatch(/^Each word climbs three steps: Recognise/);
+    expect(stepsExplained.value).toEqual(['es']);
+    cleanup();
+    saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
+    await open();
+    await start();
+    await answer(true);
+    expect(document.querySelector('.practice-end')).toBeTruthy();
+    expect(document.querySelector('.practice-explain')).toBeNull();
   });
 
   it('skips Recognise for a word with no definition found', async () => {
