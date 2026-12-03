@@ -571,12 +571,9 @@ export async function arabicIsAlignedAndDirected(ctx) {
 }
 
 export async function verticalBookOpensVerticalAndTheWordStaysClear(ctx) {
-  // The default setting is horizontal: the book opens horizontal, as the test reader found.
-  const plain = await open(ctx, { book: ctx.books.japanese, settings: { 'hilight-analysers': JSON.stringify({ ja: 'no' }) } });
-  assert.equal(await plain.evaluate(() => getComputedStyle(window.__e2e.words()[0]).writingMode), 'horizontal-tb', 'horizontal with the default setting');
-  await plain.close();
-  const page = await open(ctx, { book: ctx.books.japanese, settings: { 'hilight-vertical': 'book', 'hilight-analysers': JSON.stringify({ ja: 'no' }) } });
-  assert.equal(await page.evaluate(() => getComputedStyle(window.__e2e.words()[0]).writingMode), 'vertical-rl', 'vertical with "as the book says"');
+  // A book made in vertical text opens that way until the reader chooses Across for it (story V4).
+  const page = await open(ctx, { book: ctx.books.japanese, settings: { 'hilight-analysers': JSON.stringify({ ja: 'no' }) } });
+  assert.equal(await page.evaluate(() => getComputedStyle(window.__e2e.words()[0]).writingMode), 'vertical-rl', 'vertical as the book was made');
   await shot(page, 'phone-10-japanese-vertical');
   // A word low in a column on screen.
   const low = await page.evaluate(() => {

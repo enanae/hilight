@@ -1,4 +1,5 @@
 /** The operations behind the buttons and shortcuts. */
+import { directionOf } from './book-direction';
 import { nextLevelOnPath, shownLevels } from './level-order';
 import { createChapterEnd } from './chapter-end';
 import { computed, effect, untracked } from '@preact/signals';
@@ -71,7 +72,6 @@ import {
   showUndo,
   toasts,
   textLengthStore,
-  verticalText,
   vocabularyVersion,
   wordSplitting,
   type DefinitionPopup,
@@ -107,7 +107,8 @@ export const reader = createReader({
   },
   onSelectCancel: () => closePhrase(),
   onExtend: (span) => extendSelection(span),
-  verticalText: computed(() => verticalText.value === 'book'),
+  // A book made in vertical text is shown that way unless the reader chose Across for it (story V4).
+  verticalFor: (book) => directionOf({ title: book.title, author: book.author, vertical: true }) === 'down',
   // What lays the text out again: the first word on screen stays where it is meanwhile.
   layout: computed(() => [fontSize.value, lineSpacing.value, justify.value, referenceOpen.value, referenceSplit.value]),
   // In the word-by-word mode (a definition or a phrase's sheet open), a tap on a word moves the mode there.

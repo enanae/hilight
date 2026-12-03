@@ -1285,18 +1285,16 @@ async function waitForAnalyser(page) {
   }
 }
 
-/** The layout of Japanese and Chinese books, through Settings' Fix page (as layout.e2e.mjs does). */
+/** The open book read down its columns or across, in the Text sheet's Direction row (story V4; as layout.e2e.mjs does). */
 async function setVertical(page, on) {
-  await openMenuItem(page, 'Settings');
-  await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings open' });
-  await turnSettingsTo(page, 'fix');
-  const pill = 'Layout of Japanese and Chinese books';
-  await page.evaluate((n) => window.__e2e.button(n, '.modal', true).scrollIntoView({ block: 'center' }), pill);
-  await page.clickButton(pill, { within: '.modal', partial: true });
-  await page.clickButton(on ? 'top to bottom, when made for it' : 'across the page', { within: '.ink-menu', partial: true });
-  await page.waitFor((want) => localStorage.getItem('hilight-vertical') === want, { message: `vertical text ${on ? 'on' : 'off'}` }, on ? 'book' : 'off');
-  await page.clickButton('Close', { within: '.modal' });
-  await page.waitFor(() => document.querySelector('.modal') === null && !window.__e2e.busy(), { message: 'Settings closed' });
+  await page.openDesk();
+  await page.clickButton('Text', { within: '#desk' });
+  await page.waitFor(() => document.querySelector('.text-sheet.open .direction-choice'), { message: 'the Direction row' });
+  const value = on ? 'down' : 'across';
+  await page.evaluate((v) => document.querySelector(`.direction-choice input[value="${v}"]`).click(), value);
+  await page.waitFor((v) => Object.values(JSON.parse(localStorage.getItem('hilight-book-directions') ?? '{}')).includes(v), { message: `the book read ${value}` }, value);
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('.text-sheet.open') && !window.__e2e.busy(), { message: 'the Text sheet closed' });
   await pause(page, 300);
 }
 

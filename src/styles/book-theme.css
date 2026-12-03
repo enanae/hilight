@@ -396,10 +396,27 @@
   font: 400 var(--text-lg) / 1.45 var(--font-ui);
   color: var(--text);
 }
+/* In vertical text (story V4) the ornament is the book's: it stands in the column after the last line, near its top.
+   What the app says (the end's title and its cards) stays horizontal, lower down in the same strip. The section keeps
+   the book's vertical-rl, so its flex items run down the screen; each item but the ornament is horizontal. */
 :host([data-writing='vertical-rl']) .hl-chapter-end {
-  writing-mode: horizontal-tb;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
   width: min(34 * var(--book-size), 80vw);
-  margin: auto var(--space-6) auto 0;
+  /* The columns' own 32 px at the top and the bottom (.book-content). */
+  padding: 32px 0;
+  margin: 0 var(--space-6) 0 0;
+}
+:host([data-writing='vertical-rl']) .hl-chapter-end > :not(.hl-end-ornament) {
+  writing-mode: horizontal-tb;
+  align-self: stretch;
+}
+:host([data-writing='vertical-rl']) .hl-chapter-end > .hl-end-ornament {
+  /* At the strip's start, on the right: the column next to the last line. */
+  align-self: flex-start;
+  margin: 0 0 auto !important;
+  padding-block: var(--space-2);
 }
 .hl-chapter-end p {
   margin: 0;

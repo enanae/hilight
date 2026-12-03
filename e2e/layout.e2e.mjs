@@ -1,33 +1,25 @@
 /** Vertical Japanese (desktop size), right-to-left Arabic (phone size) and the sizes between the phone and the desktop. */
 import assert from 'node:assert/strict';
-import { closeSettings, turnSettingsTo } from './lib/settings.mjs';
 
 const DESKTOP = { width: 1000, height: 700, mobile: false };
 
-/** Set the layout of Japanese and Chinese books, on Settings' Fix page: top to bottom (on) or across the page (off). */
-async function setVerticalSetting(page, on) {
-  // The header's button on the start screen; with a book open, the one under More.
-  if (await page.buttonCenter('Settings', { within: '.app-header' })) await page.clickButton('Settings', { within: '.app-header' });
-  else {
-    await page.openDesk();
-    await page.clickButton('Settings', { within: '#desk' });
-  }
-  await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'the settings book open' });
-  await turnSettingsTo(page, 'fix');
-  const pill = 'Layout of Japanese and Chinese books';
-  await page.evaluate((n) => window.__e2e.button(n, '.modal', true).scrollIntoView({ block: 'center' }), pill);
-  await page.clickButton(pill, { within: '.modal', partial: true });
-  await page.clickButton(on ? 'top to bottom, when made for it' : 'across the page', { within: '.ink-menu', partial: true });
-  await page.waitFor((want) => localStorage.getItem('hilight-vertical') === want, { message: `the layout ${on ? 'top to bottom' : 'across'}` }, on ? 'book' : 'off');
-  await closeSettings(page);
+/** Story V4: the open book read down the columns (on) or across (off), chosen in the Text sheet's Direction row. */
+async function setDirection(page, on) {
+  await page.openDesk();
+  await page.clickButton('Text', { within: '#desk' });
+  await page.waitFor(() => document.querySelector('.text-sheet.open .direction-choice'), { message: 'the Direction row' });
+  const value = on ? 'down' : 'across';
+  await page.evaluate((v) => document.querySelector(`.direction-choice input[value="${v}"]`).click(), value);
+  await page.waitFor((v) => Object.values(JSON.parse(localStorage.getItem('hilight-book-directions') ?? '{}')).includes(v), { message: `the book read ${value}` }, value);
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('.text-sheet.open'), { message: 'the Text sheet closed' });
 }
 
-/** The Japanese book with the setting on. The analyser question is answered "no" beforehand, so the browser splits the words. */
+/** The Japanese book, read down its columns as it was made (story V4). The analyser question is answered "no" beforehand, so the browser splits the words. */
 async function verticalBook(ctx, size = DESKTOP) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
-  await setVerticalSetting(page, true);
   await page.openBook(ctx.books.japanese);
   await page.waitFor(() => getComputedStyle(window.__e2e.scroller()).writingMode === 'vertical-rl', { message: 'the scroller set vertical-rl' });
   return page;
@@ -83,7 +75,7 @@ export async function verticalJapanese(ctx) {
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
 
-  // Switching the setting off keeps the first word on screen in view: the first word at least half on screen, as the
+  // Choosing Across for the book keeps the first word on screen in view: the first word at least half on screen, as the
   // reader takes it (a sliver of the column before, left by paging's 40 px overlap, is not the place).
   const anchor = await page.evaluate(() => {
     const h = window.__e2e;
@@ -94,7 +86,7 @@ export async function verticalJapanese(ctx) {
     });
     return { index: h.words().indexOf(first), text: first.textContent };
   });
-  await setVerticalSetting(page, false);
+  await setDirection(page, false);
   const kept = await page.waitFor((i) => {
     const h = window.__e2e;
     if (getComputedStyle(h.scroller()).writingMode !== 'horizontal-tb') return null;

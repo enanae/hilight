@@ -11,17 +11,13 @@ import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName
 import { formatCount } from '../../format';
 import { canSuggestNames, suggestsNames } from '../../names';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
-import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, language, verticalText } from '../../state';
+import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, language } from '../../state';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
 import { InkPill } from '../InkPill';
 import { BookSection } from './parts';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
-const LAYOUT_OPTIONS = [
-  { value: 'off', label: 'across the page' },
-  { value: 'book', label: 'top to bottom, when made for it' },
-] as const;
 const CHINESE_OPTIONS = [
   { value: 'tw', label: 'as in Taiwan' },
   { value: 'cn', label: 'as on the mainland' },
@@ -80,15 +76,7 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
         )}
         Books that don't say are read as{' '}
         <InkPill name="Default book language" question="Books that don't say their language are read as" options={LANGUAGE_OPTIONS} value={fallback} onChange={chooseFallback} />.{' '}
-        Look words up in <DictionaryPill />, and fetch them <FetchAheadPill /> before you read. Lay out Japanese and Chinese books{' '}
-        <InkPill
-          name="Layout of Japanese and Chinese books"
-          question="How are Japanese and Chinese books laid out?"
-          options={LAYOUT_OPTIONS}
-          value={verticalText.value === 'book' ? 'book' : 'off'}
-          onChange={(v) => (verticalText.value = v)}
-        />
-        .
+        Look words up in <DictionaryPill />, and fetch them <FetchAheadPill /> before you read.
         {language.value === 'zh' && (
           <>
             {' '}Write Chinese words{' '}

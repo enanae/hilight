@@ -42,7 +42,7 @@
  *   /zoom?x=&y=&w=&h=       a screenshot of that part at twice the size
  *   /task?n=&note=          the reader starts task n (logged; no action)
  *   /say?text=              the reader thinks aloud (logged)
- * For the experimenter, not the reader: /state (saved words and phrases), /probe (scroll positions), /log.
+ * For the experimenter, not the reader: /state (saved words and phrases), /probe (scroll positions), /eval?js= (an expression in the page), /log.
  */
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -380,6 +380,8 @@ async function main() {
         return answer(200, 'noted');
       }
       if (name === 'state') return answer(200, await readState(page));
+      // For the experimenter: an expression evaluated in the page, its value as JSON.
+      if (name === 'eval') return answer(200, JSON.stringify(await page.evaluate((js) => (0, eval)(js), String(q.js ?? ''))));
       // For the experimenter: where the page and the reader's scroller stand.
       if (name === 'probe') {
         const where = await page.evaluate(() => {

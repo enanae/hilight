@@ -211,8 +211,6 @@ export const COVER_LEARNING_KEY = 'hilight-cover-learning';
 export const coverLearning = signal(readStored(COVER_LEARNING_KEY) !== 'off');
 /** Share of the width the book gets while the reference pane is open. */
 export const referenceSplit = signal(storedNumber('hilight-ref-split', 0.5, 0.25, 0.75));
-/** 'book': show a book set top to bottom that way (see Book.vertical); 'off': always in horizontal lines. */
-export const verticalText = signal<'book' | 'off'>(readStored('hilight-vertical') === 'book' ? 'book' : 'off');
 /**
  * Where the reader's Chinese is from: 'tw' saves and lists Chinese words in
  * Traditional characters, as written in Taiwan; 'cn' in Simplified, as on the
@@ -234,7 +232,6 @@ export const theme = signal<Theme>(isTheme(storedTheme) ? storedTheme : 'system'
 
 effect(() => void writeStored('hilight-lang', language.value));
 effect(() => void (defaultBookLanguage.value !== null && writeStored('hilight-default-lang', defaultBookLanguage.value)));
-effect(() => void writeStored('hilight-vertical', verticalText.value));
 effect(() => void writeStored('hilight-chinese-variant', chineseVariant.value));
 effect(() => void writeStored('hilight-chinese-reading', chineseReadingStyle.value));
 effect(() => void writeStored(THEME_KEY, theme.value));

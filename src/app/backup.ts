@@ -4,6 +4,7 @@
  * where this one is. Device state (caches, the stored book, timings) is left
  * out. An older export file, a JSON array of word rows, also restores.
  */
+import { BOOK_DIRECTIONS_KEY, cleanDirections, mergeDirections } from './book-direction';
 import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
@@ -66,7 +67,6 @@ import {
   showUndo,
   theme,
   THEME_KEY,
-  verticalText,
   type BookPosition,
   type Justify,
   type LineSpacing,
@@ -269,6 +269,8 @@ const SETTINGS: Setting[] = [
     merge: (v) => mergeCorrections(v as Record<string, Corrections>),
   },
   { name: 'bookLanguages', key: BOOK_LANGUAGES_KEY, format: 'json', clean: cleanBookLanguages, merge: mergeBookLanguages },
+  // Which way each vertical book is read (story V4): merged as the books' languages are.
+  { name: 'bookDirections', key: BOOK_DIRECTIONS_KEY, format: 'json', clean: cleanDirections, merge: mergeDirections },
   { name: 'bookPositions', key: BOOK_POSITIONS_KEY, format: 'json', clean: cleanBookPositions, merge: mergeBookPositions },
   { name: 'analysers', key: 'hilight-analysers', format: 'json', clean: (v) => cleanMap(v, (e) => (e === 'yes' || e === 'no' ? e : undefined)) },
   {
@@ -294,15 +296,6 @@ const SETTINGS: Setting[] = [
     },
     apply: (v) => {
       fontSize.value = v as number;
-    },
-  },
-  {
-    name: 'verticalText',
-    key: 'hilight-vertical',
-    format: 'text',
-    clean: (v) => (v === 'book' || v === 'off' ? v : undefined),
-    apply: (v) => {
-      verticalText.value = v as 'book' | 'off';
     },
   },
   {

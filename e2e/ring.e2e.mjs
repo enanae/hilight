@@ -325,7 +325,6 @@ export async function phoneRingOnRightToLeftAndVerticalPages(ctx) {
   await ja.goto(ctx.appUrl);
   await ja.evaluate((levels) => {
     localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' }));
-    localStorage.setItem('hilight-vertical', 'book');
     localStorage.setItem('hilight-levels', JSON.stringify(levels));
   }, LEVELS[6]);
   await ja.reload();

@@ -774,7 +774,7 @@ const SCENES = [
     },
   },
   {
-    id: 'vertical', group: 'Other books', book: 'ja', auto: 'ja', settings: { 'hilight-vertical': 'book' },
+    id: 'vertical', group: 'Other books', book: 'ja', auto: 'ja', settings: {},
     async run(page, t) {
       await page.waitFor(() => getComputedStyle(window.__e2e.scroller()).writingMode === 'vertical-rl', { timeout: 10_000, message: 'vertical text' });
       await pause(page, 300);

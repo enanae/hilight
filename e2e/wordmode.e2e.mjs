@@ -160,7 +160,6 @@ export async function arrowsInRightToLeftText(ctx) {
 export async function arrowsInVerticalText(ctx) {
   const page = await openBook(ctx, ctx.books.japanese, DESKTOP, () => {
     localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' }));
-    localStorage.setItem('hilight-vertical', 'book');
   });
   const vertical = await page.waitFor(() => getComputedStyle(window.__e2e.scroller()).writingMode, { message: 'the writing mode' });
   assert.equal(vertical, 'vertical-rl');

@@ -37,8 +37,11 @@ export interface ReaderOptions {
   onExtend?: WordGestureHandlers['onExtend'];
   /** A finger tap just beside a word (see WordGestureHandlers): returns whether it was taken. */
   onTapNear?: WordGestureHandlers['onTapNear'];
-  /** The reader's setting to show books that ask for vertical text that way; the reader follows it (see setVerticalText). */
-  verticalText?: ReadonlySignal<boolean>;
+  /**
+   * Whether a book that asks for vertical text is shown that way (story V4: the reader's choice for that book, else
+   * yes). Read in an effect, so the signals it reads are followed; the reader follows it (see setVerticalText).
+   */
+  verticalFor?: (book: Book) => boolean;
   /** A tap on a word, before the reader changes its level: returns true when it took the tap (the word-by-word mode moves there). */
   onTapWord?(span: HTMLElement, finger: boolean): boolean;
   /** The ring of levels (see WordGestureHandlers): offered only for a word with a level (not a name or a grammar word). */
@@ -253,7 +256,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalText: verticalSetting, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -918,20 +921,23 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const backward = vertical.value || rtl.value;
     start.textContent = backward ? `Previous ${noun} →` : `← Previous ${noun}`;
     startNext.textContent = backward ? `← Next ${noun}` : `Next ${noun} →`;
-    end.textContent = goOnLabel(b, null, noun);
+    end.textContent = goOnLabel(b, null, noun, backward);
     const [previous, next] = await Promise.all([sectionWithWords(index - 1, -1), sectionWithWords(index + 1, 1)]);
     if (mounted?.start !== start || book.value !== b || sectionIndex.value !== index) return;
-    end.textContent = goOnLabel(b, next, noun);
+    end.textContent = goOnLabel(b, next, noun, backward);
     start.hidden = previous === null;
     end.hidden = startNext.hidden = next === null;
     if (start.parentElement) start.parentElement.hidden = previous === null && next === null;
     if (end.parentElement) end.parentElement.hidden = next === null;
   }
 
-  /** The button under a chapter's text: "Go on to" the next chapter's title, or to "the next chapter" when it has none. */
-  function goOnLabel(b: Book | null, next: number | null, noun: string): string {
+  /**
+   * The button under a chapter's text: "Go on to" the next chapter's title, or to "the next chapter" when it has none.
+   * In vertical and right-to-left text an arrow points the way the book goes, to the left (story V4).
+   */
+  function goOnLabel(b: Book | null, next: number | null, noun: string, backward: boolean): string {
     const title = b && next !== null ? entriesIn(b.toc, next)[0]?.label : undefined;
-    return `Go on to ${title ?? `the next ${noun}`}`;
+    return `Go on to ${title ?? `the next ${noun}`}${backward ? ' ←' : ''}`;
   }
 
   /**
@@ -1432,9 +1438,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       untracked(countWords);
     });
   }
-  if (verticalSetting) {
+  if (verticalFor) {
     effect(() => {
-      const on = verticalSetting.value;
+      const open = book.value;
+      const on = open ? verticalFor(open) : false;
       untracked(() => reader.setVerticalText(on));
     });
   }

@@ -1,4 +1,7 @@
-import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import type { JSX } from 'preact';
+import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
+import { reader } from '../actions';
+import { chooseDirection, directionOf, type Direction } from '../book-direction';
 import { keepInView } from '../fit-in-view';
 import { textSheetOpen } from '../light-surfaces';
 import { lastInput } from '../input-modality';
@@ -52,6 +55,7 @@ export function TextSheet() {
           <h2 id="text-sheet-title" class="sheet-title">
             Text
           </h2>
+          <DirectionChoice />
           <TextSizeChoice />
           <ColourChoice />
           <SpacingChoice />
@@ -63,6 +67,41 @@ export function TextSheet() {
           </p>
         </>
       )}
+    </div>
+  );
+}
+
+const DIRECTIONS: { value: Direction; label: string; word: string }[] = [
+  { value: 'down', label: 'Down, right to left', word: '縦書き' },
+  { value: 'across', label: 'Across', word: '横書き' },
+];
+
+/**
+ * Story V4: for a book made in vertical text, which way it is read: down the columns, right to left, or across. Kept
+ * for this book; a new one follows how it was made. A pick-one choice, so a joined row.
+ */
+function DirectionChoice(): JSX.Element | null {
+  const id = useId();
+  const book = reader.book.value;
+  if (!book?.vertical) return null;
+  const current = directionOf(book);
+  return (
+    <div class="try-field direction-field" role="radiogroup" aria-labelledby={id}>
+      <p id={id} class="try-label">
+        Direction
+      </p>
+      <div class="joined-row direction-choice">
+        {DIRECTIONS.map((choice) => (
+          <label key={choice.value} class="direction-option">
+            <input type="radio" name={id} value={choice.value} checked={current === choice.value} onChange={() => chooseDirection(book, choice.value)} />
+            <span class={choice.value === 'down' ? 'direction-word direction-word-down' : 'direction-word'} lang="ja" aria-hidden="true">
+              {choice.word}
+            </span>
+            <span>{choice.label}</span>
+          </label>
+        ))}
+      </div>
+      <p class="direction-note">For this book. New Japanese and Chinese books follow how they were made.</p>
     </div>
   );
 }

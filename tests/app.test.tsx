@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { changeLanguage, openBookFiles, retryDefinition } from '../src/app/actions';
 import { App } from '../src/app/App';
 import { SHORTCUTS } from '../src/app/shortcuts';
-import { FONT_SIZE, definition, fontSample, fontSize, justify, language, lineSpacing, modal, showError, showNotice, showUndo, toasts, verticalText } from '../src/app/state';
+import { FONT_SIZE, definition, fontSample, fontSize, justify, language, lineSpacing, modal, showError, showNotice, showUndo, toasts } from '../src/app/state';
 import { getDictionarySetting } from '../src/dictionary/settings';
 
 vi.mock('../src/app/actions', async () => {
@@ -137,14 +137,9 @@ describe('App', () => {
     expect(lineSpacing.value).toBe('loose');
     fireEvent.click(within(dialog).getByRole('switch', { name: 'Even right edge' }));
     expect(justify.value).not.toBe('auto');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Fix' }));
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Layout of Japanese and Chinese books/ }));
-    fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'top to bottom, when made for it' }));
-    expect(verticalText.value).toBe('book');
     act(() => {
       lineSpacing.value = 'normal';
       justify.value = 'auto';
-      verticalText.value = 'off';
     });
   });
 
