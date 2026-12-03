@@ -346,26 +346,22 @@ describe('moving in the word-by-word mode', () => {
     expect(definition.value).not.toBeNull();
   });
 
-  it('stops on known words too with A, or the "Include known words" row of the menu, which says whether it is on', () => {
-    const popup = open();
+  it('stops on known words too with A', () => {
+    open();
     press({ key: 'a', code: 'KeyA' });
     expect(stopAtKnown.value).toBe(true);
     press({ key: 'n', code: 'KeyN' });
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, true);
-    act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'More' })));
-    const all = within(popup).getByRole('menuitemcheckbox', { name: /Include known words/ });
-    expect(all.getAttribute('aria-checked')).toBe('true');
-    expect(all.textContent).toBe('Include known wordsOnA');
-    act(() => void fireEvent.click(all));
+    press({ key: 'a', code: 'KeyA' });
     expect(stopAtKnown.value).toBe(false);
   });
 
-  it('has Previous and Next buttons in the popup', () => {
+  it('has ‹ and › in the panel for the previous and next word', () => {
     const popup = open();
-    const button = (text: string) => [...popup.querySelectorAll('button')].find((b) => b.textContent?.includes(text))!;
-    act(() => void fireEvent.click(button('Next')));
+    const button = (name: string) => within(popup).getByRole('button', { name });
+    act(() => void fireEvent.click(button('Next word')));
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
-    act(() => void fireEvent.click(button('Previous')));
+    act(() => void fireEvent.click(button('Previous word')));
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
   });
 
@@ -373,7 +369,7 @@ describe('moving in the word-by-word mode', () => {
     mocked.wordBeside.mockReturnValue(null);
     const popup = open();
     press({ key: 'n', code: 'KeyN' });
-    expect(popup.textContent).toContain('End of this chapter. Press Next again to go to the next chapter.');
+    expect(popup.querySelector('.word-panel-state')?.textContent).toBe('End of this chapter');
     expect(mocked.crossFrom).not.toHaveBeenCalled();
     expect(definition.value?.word).toBe('casa');
     mocked.crossFrom.mockResolvedValueOnce({ span: next, label: 'Capítulo dos' });
@@ -388,9 +384,9 @@ describe('moving in the word-by-word mode', () => {
     const popup = open();
     press({ key: 'n', code: 'KeyN' });
     press({ key: 'p', code: 'KeyP' });
-    expect(popup.textContent).toContain('Start of this chapter.');
+    expect(popup.textContent).toContain('Start of this chapter');
     act(() => void fireEvent.click(popup));
-    expect(popup.textContent).not.toContain('Press again');
+    expect(popup.textContent).not.toContain('Start of this chapter');
     press({ key: 'n', code: 'KeyN' });
     expect(mocked.crossFrom).not.toHaveBeenCalled();
   });
@@ -474,16 +470,6 @@ describe('a name and a sentence in the word-by-word mode', () => {
     expect(shownPhrase()?.words.map((w) => w.textContent)).toEqual(['Sí']);
   });
 
-  it('offers the whole sentence as the menu row "Whole sentence", for touch', () => {
-    paragraph('La casa roja. Otra.', 1);
-    const popup = open();
-    act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'More' })));
-    const row = within(popup).getByRole('menuitem', { name: 'Translate sentence' });
-    expect(row.getAttribute('aria-keyshortcuts')).toBe('S');
-    act(() => void fireEvent.click(row));
-    expect(shownPhrase()?.text).toBe('La casa roja.');
-    expect(definition.value).toBeNull();
-  });
 });
 
 describe('the keys in help and in the popup', () => {
@@ -503,97 +489,18 @@ describe('the keys in help and in the popup', () => {
     ]);
   });
 
-  it('puts each key on its control as a key chip, with no line of keys, and no digits for a name', () => {
+  it('puts each level key on its button as a key chip, with no line of keys, and no levels to use for a name', () => {
     const popup = open();
     expect(popup.querySelector('.hl-popup-keys')).toBeNull();
     const chips = (root: Element) => [...root.querySelectorAll('kbd.key-chip')].map((k) => k.textContent);
-    expect(chips(popup.querySelector('.hl-popup-status')!)).toEqual(['1', '2', '3']);
-    expect(chips(popup.querySelector('.hl-popup-moves')!)).toEqual(['P', 'N']);
-    act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'More' })));
-    expect(chips(within(popup).getByRole('menu'))).toEqual(['S', 'A']);
+    expect(chips(popup.querySelector('.level-band')!)).toEqual(['1', '2', '3']);
+    // ‹ and › name their keys in their tooltips, as the locked mockup draws them bare.
+    expect(within(popup).getByRole('button', { name: 'Next word' }).getAttribute('aria-keyshortcuts')).toBe('N');
     cleanup();
     rendered = false;
     pressed.dataset.name = '';
     const name = open();
-    expect(name.querySelector('.hl-popup-status')).toBeNull();
-    expect(chips(name.querySelector('.hl-popup-moves')!)).toEqual(['P', 'N']);
-  });
-});
-
-/** The rows of the popup's open menu, plain and setting rows alike. */
-const menuRows = (popup: HTMLElement) => [...popup.querySelectorAll<HTMLElement>('[role^="menuitem"]')];
-
-describe("the popup's menu", () => {
-  it('opens from the keyboard on its first row, moves with the arrows without stepping to another word, and Escape closes it before the popup', () => {
-    const popup = open();
-    const button = within(popup).getByRole('button', { name: 'More' });
-    expect(button.getAttribute('aria-haspopup')).toBe('menu');
-    expect(button.getAttribute('aria-expanded')).toBe('false');
-    button.focus();
-    // Enter on a button is a click without a pointer (detail 0).
-    act(() => void fireEvent.click(button, { detail: 0 }));
-    expect(button.getAttribute('aria-expanded')).toBe('true');
-    const rows = menuRows(popup);
-    expect(rows.map((r) => r.textContent)).toEqual(['Translate sentenceS', 'Include known wordsOffA']);
-    expect(document.activeElement).toBe(rows[0]);
-    press({ key: 'ArrowDown', code: 'ArrowDown' }, rows[0]);
-    expect(document.activeElement).toBe(rows[1]);
-    press({ key: 'ArrowDown', code: 'ArrowDown' }, rows[1]);
-    expect(document.activeElement).toBe(rows[0]);
-    press({ key: 'ArrowUp', code: 'ArrowUp' }, rows[0]);
-    expect(document.activeElement).toBe(rows[1]);
-    expect(mocked.wordBeside).not.toHaveBeenCalled();
-    expect(mocked.wordOnLine).not.toHaveBeenCalled();
-    press({ key: 'Escape', code: 'Escape' }, rows[1]);
-    expect(within(popup).queryByRole('menu')).toBeNull();
-    expect(definition.value).not.toBeNull();
-    expect(document.activeElement).toBe(button);
-    press({ key: 'Escape', code: 'Escape' }, button);
-    expect(definition.value).toBeNull();
-  });
-
-  it('opens with the down arrow on its button, and closes on Tab back to the button', () => {
-    const popup = open();
-    const button = within(popup).getByRole('button', { name: 'More' });
-    press({ key: 'ArrowDown', code: 'ArrowDown' }, button);
-    const rows = menuRows(popup);
-    expect(document.activeElement).toBe(rows[0]);
-    expect(mocked.wordOnLine).not.toHaveBeenCalled();
-    press({ key: 'Tab', code: 'Tab' }, rows[0]);
-    expect(within(popup).queryByRole('menu')).toBeNull();
-    expect(document.activeElement).toBe(button);
-  });
-
-  it('opened by a pointer, closes on Escape from the page or a press outside it, and the popup stays', () => {
-    const popup = open();
-    const button = within(popup).getByRole('button', { name: 'More' });
-    const tap = () =>
-      act(() => {
-        fireEvent.pointerDown(button);
-        fireEvent.click(button, { detail: 1 });
-      });
-    tap();
-    expect(within(popup).getByRole('menu')).toBeTruthy();
-    expect(document.activeElement).not.toBe(menuRows(popup)[0]);
-    press({ key: 'Escape', code: 'Escape' });
-    expect(within(popup).queryByRole('menu')).toBeNull();
-    expect(definition.value).not.toBeNull();
-    tap();
-    act(() => void fireEvent.pointerDown(popup.querySelector('.hl-popup-body')!));
-    expect(within(popup).queryByRole('menu')).toBeNull();
-    expect(definition.value).not.toBeNull();
-  });
-
-  it('keeps the letter keys working while it is open: S takes the sentence', () => {
-    const p = document.createElement('p');
-    p.innerHTML = 'La casa roja.';
-    document.body.append(p);
-    highlightWords(p, 'es', () => 0);
-    pressed = p.querySelectorAll<HTMLElement>('.hl-word')[1]!;
-    const popup = open();
-    act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'More' }), { detail: 0 }));
-    press({ key: 's', code: 'KeyS' }, menuRows(popup)[0]!);
-    expect(shownPhrase()?.text).toBe('La casa roja.');
+    expect(name.querySelector('.word-panel-levels')?.hasAttribute('inert')).toBe(true);
   });
 });
 

@@ -554,7 +554,7 @@ export async function arabicIsAlignedAndDirected(ctx) {
   assert.ok(head.gapRight < head.gapLeft, `aligned right (${JSON.stringify(head)})`);
   await shot(page, 'phone-10-arabic-popup');
   // (A tap between two words looks for left-to-right neighbours: the close button instead.)
-  await page.clickButton('Close definition', { within: '.hl-popup' });
+  await page.clickButton('Close', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
   // The phrase sheet's word lines.
   await slide(page, 'كان', 3);

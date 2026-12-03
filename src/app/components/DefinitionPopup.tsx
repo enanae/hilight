@@ -29,7 +29,7 @@ import { HereView, type Waiting } from './word-panel/HereView';
 import { MeaningsView } from './word-panel/MeaningsView';
 import { FormsView } from './word-panel/FormsView';
 import { NoteTab } from './word-panel/NoteTab';
-import { entryOf, hereIndex, wordClass, wordSenses } from './word-panel/senses';
+import { entryOf, hereIndex, partSenses, wordClass, wordSenses } from './word-panel/senses';
 import { sentenceWindow } from './word-panel/sentence-window';
 import { wordTab } from '../panel-state';
 import { pickedSense } from '../sense-picks';
@@ -469,11 +469,12 @@ export function DefinitionPopup() {
       ownScroll.current = null;
       latestPlace.current();
     };
-    // A smooth scroll ends with scrollend; a browser without it, or a scroll cut short, by the timer.
+    // The scroll ends with scrollend; a browser without it, by the timer.
     const timer = setTimeout(done, 1000);
     for (const name of ['scrollend', 'wheel', 'touchstart'] as const) scroller.addEventListener(name, done, { passive: true });
-    const smooth = !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    scroller.scrollBy({ top: delta, behavior: smooth ? 'smooth' : 'auto' });
+    // At once, not smoothly: stepping from word to word must answer in the same frame (story R9, Ane 3 Dec), and a
+    // glide of a few hundred milliseconds reads as lag.
+    scroller.scrollBy({ top: delta, behavior: 'auto' });
   };
   /** A control that had focus and was replaced (Try again, N more forms, Fix this word) hands focus to the popup. */
   const keepFocus = () => {
@@ -1019,12 +1020,21 @@ function WordPanelBody(props: {
   const { popup, result, waiting, onResize, onFix } = props;
   const lang = language.value;
   const entry = entryOf(result);
-  const senses = wordSenses(entry, popup.gloss);
+  const senses = [...wordSenses(entry, popup.gloss), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
   const here = hereIndex(senses, pickedSense(lang, popup.word));
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   switch (wordTab.value) {
     case 'meanings':
-      return <MeaningsView word={popup.word} entry={entry} senses={senses} here={here} glossSource={popup.glossSource} />;
+      return (
+        <MeaningsView
+          word={popup.word}
+          entry={entry}
+          senses={senses}
+          here={here}
+          glossSource={popup.glossSource}
+          note={!entry && popup.partEntries?.length ? `No dictionary entry for “${printed}” as a whole. Here are its parts:` : undefined}
+        />
+      );
     case 'forms':
       return (
         <FormsView

@@ -345,12 +345,14 @@ describe('App', () => {
     });
     const popup = await screen.findByRole('dialog', { name: 'Definition of casas' });
     expect(popup.textContent).toContain('/ˈka.sas/');
-    expect(popup.querySelector('em')?.textContent).toBe('Noun');
-    expect(popup.querySelector('.hl-popup-related')?.textContent).toContain('house');
-    // Named by the word as shown, in the book's language, which comes before the close button (audit findings 6 and 16).
+    // The header names the word class and the dictionary form; Meanings lists the form's meanings too.
+    expect(popup.querySelector('.word-panel-class')?.textContent).toBe('noun · casa');
+    fireEvent.click(within(popup).getByRole('button', { name: 'Meanings' }));
+    expect(popup.querySelector('.meanings-list')?.textContent).toContain('house');
+    // Named by the word as shown, in the book's language, which comes before Close (audit findings 6 and 16).
     const name = document.getElementById('hl-popup-name')!;
     expect(name.closest('[lang]')?.getAttribute('lang')).toBe(language.value);
-    const close = screen.getByRole('button', { name: 'Close definition' });
+    const close = screen.getByRole('button', { name: 'Close' });
     expect(name.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     fireEvent.keyDown(document.body, { key: 'Escape' });
@@ -368,7 +370,7 @@ describe('App', () => {
     act(() => {
       definition.value = { word: 'xyz', anchor, result: { ok: false, reason: 'offline' } };
     });
-    expect(await screen.findByText('Could not reach the dictionary. Check your internet connection and try again.')).toBeTruthy();
+    expect(await screen.findByText('Could not reach the dictionary. Marking words still works.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   });
 
@@ -384,11 +386,13 @@ describe('App', () => {
         result: { ok: false, reason: 'not-found' },
       };
     });
-    const text = (await screen.findByRole('dialog')).textContent;
+    const popup = await screen.findByRole('dialog');
+    expect(popup.querySelector('.here-meaning')?.textContent).toBe('이웃 neighbour + 사람 person');
+    fireEvent.click(within(popup).getByRole('button', { name: 'Meanings' }));
+    const text = popup.textContent;
     expect(text).toContain('No dictionary entry for “이웃사람” as a whole. Here are its parts:');
-    expect(text).toContain('이웃');
-    expect(text).toContain('neighbour');
-    expect(text).toContain('person');
+    expect(text).toContain('이웃: neighbour');
+    expect(text).toContain('사람: person');
   });
 
   it('says when the dictionary is slow, and Try again looks the word up again', async () => {
@@ -409,7 +413,7 @@ describe('App', () => {
     act(() => {
       definition.value = { word: 'casas', anchor, result: { ok: true, entry } };
     });
-    fireEvent.click(await screen.findByRole('button', { name: 'Close definition' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Close' }));
     expect(definition.value).toBeNull();
 
     act(() => {

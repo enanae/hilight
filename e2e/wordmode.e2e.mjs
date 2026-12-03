@@ -298,3 +298,31 @@ export async function nextWordOffScreenKeepsTheDefinitionOpenAndScrollsTheLeast(
   });
   assert.equal(closed, 0, 'the definition never closed between words');
 }
+
+/**
+ * Ane's case (3 Dec): Korean words are split anew when the word splitter finishes downloading, often while a
+ * definition is open. The open word keeps its place: it stays marked, and Next steps on from it.
+ */
+export async function wordSplitAnewKeepsTheOpenWord(ctx) {
+  const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
+  await page.reload();
+  const release = page.holdRequests('lindera_wasm_bg');
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(new URL('../public/starters/ko.epub', import.meta.url).pathname, { timeout: 30_000 });
+  const start = await page.evaluate(() => {
+    const h = window.__e2e;
+    return h.words().filter((s) => h.inView(s) && s.closest('p'))[0].textContent;
+  });
+  const before = await define(page, start);
+  await page.evaluate(() => (window.__oldSpan = window.__e2e.words()[0]));
+  release();
+  await page.waitFor(() => !window.__oldSpan.isConnected, { timeout: 60_000, message: 'the words split anew' });
+  const after = await focus(page);
+  assert.ok(after.open && after.index >= 0, `the open word is still marked after the split (was ${before.text})`);
+  const next = await page.buttonCenter('Next word');
+  await page.click(next.x, next.y);
+  const moved = await movedFrom(page, after.index, 'Next after the split');
+  assert.ok(moved.index > after.index, 'Next steps forward');
+}

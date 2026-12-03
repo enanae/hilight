@@ -10,12 +10,14 @@ import { pickSense } from '../../sense-picks';
 import { language } from '../../state';
 import type { Sense } from './senses';
 
-export function MeaningsView({ word, entry, senses, here, glossSource }: { word: string; entry: DictionaryEntry | null; senses: readonly Sense[]; here: number; glossSource?: string }) {
+export function MeaningsView(props: { word: string; entry: DictionaryEntry | null; senses: readonly Sense[]; here: number; glossSource?: string; note?: string }) {
+  const { word, entry, senses, here, glossSource, note } = props;
   const lang = language.value;
   if (senses.length === 0) return <p class="panel-empty-line">No meanings to show for this word.</p>;
   return (
     <div class="meanings-view">
       {glossSource && <p class="panel-small-line">{glossSource}</p>}
+      {note && <p class="panel-small-line">{note}</p>}
       {entry?.via === 'search' && <p class="panel-small-line">Found under a related form of the word. Check that this is the right meaning.</p>}
       <ol class="meanings-list">
         {senses.map((sense, i) => (

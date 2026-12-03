@@ -221,7 +221,7 @@ export async function sizesBetweenPhoneAndDesktop(ctx) {
         }).map((b) => b.textContent);
       });
       assert.deepEqual(moves, [], `${where}: the popup's moves are inside it`);
-      await page.clickButton('Close definition', { within: '.hl-popup' });
+      await page.clickButton('Close', { within: '.hl-popup' });
       if (levels === 6) {
         await page.evaluate(() => localStorage.removeItem('hilight-levels'));
         await page.close();

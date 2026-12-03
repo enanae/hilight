@@ -39,14 +39,15 @@ function open(word = 'casa') {
 }
 
 describe('placeholders while a definition loads', () => {
-  it('reserve the room of three definition lines in the entry\'s own classes under the heading, which names the word at once, and tell a screen reader', () => {
+  it('stand where the meaning will be, under the heading, which names the word at once, and tell a screen reader', () => {
     const popup = open();
     const placeholder = popup.querySelector('.hl-popup-loading.hl-placeholder')!;
     expect(placeholder).not.toBeNull();
     // The popup's heading is the word itself, shown before the entry arrives: no bar in its place.
     expect(popup.querySelector('.hl-popup-head .hl-popup-word')?.textContent).toBe('casa');
     expect(placeholder.querySelector('.hl-popup-word')).toBeNull();
-    expect(placeholder.querySelectorAll('ul.hl-popup-defs > li .hl-ph-line')).toHaveLength(3);
+    expect(placeholder.classList.contains('here-meaning')).toBe(true);
+    expect(placeholder.querySelectorAll('.hl-ph-line')).toHaveLength(1);
     expect(placeholder.querySelector('.visually-hidden')?.textContent).toBe('Looking up…');
   });
 

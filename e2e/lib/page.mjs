@@ -133,6 +133,21 @@ export class Page {
     this.unexpectedRequests = [];
     /** Every intercepted request URL, for debugging. */
     this.requests = [];
+    /** Requests held back until a test lets them go (see holdRequests). */
+    this.holds = [];
+  }
+
+  /**
+   * Hold back the requests whose URL contains `part` (an analyser's download, say) until
+   * the returned function is called, to test what happens while they are on their way.
+   */
+  holdRequests(part) {
+    const hold = { part, waiting: [] };
+    this.holds.push(hold);
+    return () => {
+      this.holds = this.holds.filter((other) => other !== hold);
+      for (const go of hold.waiting) go();
+    };
   }
 
   /** Set up emulation, interception and logging. Called by the runner. */
@@ -149,8 +164,10 @@ export class Page {
     session.on('Log.entryAdded', ({ entry }) => {
       if (entry.level === 'error') this.errors.push(`log: ${entry.text} ${entry.url ?? ''}`.trim());
     });
-    session.on('Fetch.requestPaused', (event) => {
+    session.on('Fetch.requestPaused', async (event) => {
       this.requests.push(event.request.url);
+      const hold = this.holds.find((h) => event.request.url.includes(h.part));
+      if (hold) await new Promise((go) => hold.waiting.push(go));
       answerRequest(session, event, {
         origin: this.origin,
         fixtures: this.fixtures,

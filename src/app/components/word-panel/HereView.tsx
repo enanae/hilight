@@ -74,7 +74,7 @@ function Meaning({ word, result, sense, waiting, nameLink }: { word: string; res
   if (sense) return <div class="here-meaning">{sense.text}</div>;
   if (!result) {
     return (
-      <div class="here-meaning here-waiting">
+      <div class="here-meaning here-waiting hl-popup-loading hl-placeholder">
         <span class="visually-hidden">Looking up…</span>
         <span class="hl-ph-line" aria-hidden="true" style={{ width: '80%' }} />
         {waiting.slow && (
@@ -95,7 +95,9 @@ function Meaning({ word, result, sense, waiting, nameLink }: { word: string; res
     return (
       <div class="here-meaning here-failed">
         <p class="here-note">
-          {result.reason === 'offline' ? 'You are offline. Marking words still works.' : 'The dictionary took too long to answer.'}
+          {result.reason === 'offline'
+            ? 'Could not reach the dictionary. Marking words still works.'
+            : 'The dictionary took too long to answer. Try again in a moment.'}
         </p>
         <div class="here-actions">
           <button type="button" class="here-action" onClick={retryDefinition}>
@@ -107,7 +109,7 @@ function Meaning({ word, result, sense, waiting, nameLink }: { word: string; res
   }
   return (
     <div class="here-meaning here-failed">
-      <p class="here-note">No meaning found for “{word}”.</p>
+      <p class="here-note">No definition found for “{word}”</p>
       <div class="here-actions">
         <a class="here-action" href={wiktionaryPageUrl(word, language.value)} target="_blank" rel="noopener noreferrer">
           Look it up online

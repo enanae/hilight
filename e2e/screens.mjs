@@ -414,7 +414,7 @@ async function waitForLookup(page) {
 
 async function closePopup(page) {
   if (!(await page.evaluate(() => window.__e2e.popup() !== null))) return;
-  await page.clickButton('Close definition', { within: '.hl-popup' });
+  await page.clickButton('Close', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
 }
 

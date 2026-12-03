@@ -66,6 +66,27 @@ export function wordSenses(entry: DictionaryEntry | null, gloss?: string): Sense
   });
 }
 
+/** How many meanings of each part of a compound are listed. */
+const PART_SENSES = 3;
+
+/**
+ * The meanings of a compound the dictionary has no entry for, from its parts' entries (krigsakademiet: krig,
+ * akademi): first the parts side by side, each with its first meaning, then each part's meanings.
+ */
+export function partSenses(parts: readonly DictionaryEntry[]): Sense[] {
+  const first = (part: DictionaryEntry) => part.definitions.find((d) => !d.formOf)?.text ?? '';
+  if (parts.length === 0) return [];
+  return [
+    { text: parts.map((part) => `${part.word} ${first(part)}`.trim()).join(' + '), partOfSpeech: '' },
+    ...parts.flatMap((part) =>
+      part.definitions
+        .filter((d) => !d.formOf)
+        .slice(0, PART_SENSES)
+        .map((d) => ({ text: `${part.word}: ${d.text}`, partOfSpeech: partOfSpeechLabel(d.partOfSpeech) })),
+    ),
+  ];
+}
+
 /** Which of the senses Here shows: the picked one when it is among them, else the first; -1 when there are none. */
 export function hereIndex(senses: readonly Sense[], picked: string | null): number {
   if (senses.length === 0) return -1;

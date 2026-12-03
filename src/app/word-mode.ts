@@ -21,7 +21,6 @@ import { effect, signal } from '@preact/signals';
 import { isVocabularySpan } from '../reader/highlighter';
 import { firstPiece, openSentence, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
-import { blockOf, textRuns } from '../text/blocks';
 import { UNKNOWN, type Level } from '../types';
 import { movedBy, setLevelBy, type LevelSource } from './level-source';
 import { defineWord, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
@@ -34,6 +33,7 @@ import { vocabulary } from '../vocab/vocabulary';
 import { undoInPopup } from './popup-undo';
 import { readStored, writeStored } from '../storage';
 import { tipDone } from './tips';
+import { placeOf, spanAt } from './word-place';
 
 /** Stored as 'on' when the mode also stops on known words. */
 export const STOP_AT_KNOWN_KEY = 'hilight-word-mode-all-words';
@@ -344,37 +344,6 @@ function sayLevelInHeader(span: HTMLElement, level: Level, stored: Promise<void>
   );
 }
 
-/** Where a word is in its block of text, to find it again after the block's words are split anew. */
-interface Place {
-  block: Element;
-  offset: number;
-}
-
-function placeOf(span: HTMLElement): Place | null {
-  const node = span.firstChild;
-  if (!(node instanceof Text)) return null;
-  const block = blockOf(span);
-  const run = textRuns(block).find((r) => r.nodes.includes(node));
-  if (!run) return null;
-  return { block, offset: run.offsets[run.nodes.indexOf(node)]! };
-}
-
-/** The word span at a place, after the words were split anew: the span whose text covers the offset. */
-function spanAt(place: Place): HTMLElement | null {
-  if (!place.block.isConnected) return null;
-  reader.finishMarking();
-  for (const run of textRuns(place.block)) {
-    for (let i = 0; i < run.nodes.length; i++) {
-      const node = run.nodes[i]!;
-      const start = run.offsets[i]!;
-      if (place.offset >= start && place.offset < start + node.data.length) {
-        const parent = node.parentElement;
-        return parent?.classList.contains('hl-word') ? firstPiece(parent) : null;
-      }
-    }
-  }
-  return null;
-}
 
 /**
  * Apply a correction to the word in focus ("Fix this word", "This is a
@@ -393,6 +362,7 @@ function reopenAfter(change: () => void, then: 'same' | 'next'): void {
   const word = focusedWord();
   const place = word ? placeOf(word) : null;
   change();
+  if (place) reader.finishMarking();
   const span = place ? spanAt(place) : null;
   if (!span) {
     definition.value = null;
