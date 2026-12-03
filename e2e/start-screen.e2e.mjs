@@ -128,15 +128,39 @@ export async function continueKeepsTheSameFirstWord(ctx) {
   await page.goto(ctx.appUrl);
   // The Spanish starter book: its pictures float beside the text, as in the walk-through where the place crept up.
   await page.openBook(STARTER_ES);
+  // Safari draws a word's box further below its letters than Chrome does: the line above a place put at the top
+  // showed a sliver of its boxes, and each Continue moved the place up a line (walk-through, 3 Dec). Taller word
+  // boxes give Chrome the same sliver.
+  const tallWordBoxes = () =>
+    page.evaluate(() => {
+      const root = window.__e2e.root();
+      if (root.querySelector('style[data-e2e-tall]')) return;
+      const style = document.createElement('style');
+      style.dataset.e2eTall = '';
+      style.textContent = '.hl-word { padding-block-end: 0.35em !important; }';
+      root.append(style);
+    });
+  await tallWordBoxes();
   const firstWord = () =>
     page.evaluate(() => {
-      const word = window.__e2e.firstVisible();
-      return { index: window.__e2e.words().indexOf(word), text: word?.textContent };
+      // The first word at least half on screen: a sliver of the line above is not where the reader is.
+      const top = window.__e2e.scroller().getBoundingClientRect().top;
+      const words = window.__e2e.words();
+      const index = words.findIndex((w) => {
+        const r = w.getBoundingClientRect();
+        return r.height > 0 && r.top + r.height / 2 > top;
+      });
+      return { index, text: words[index]?.textContent };
     });
   // Partly above the top of the page, as a place usually is.
+  // In the middle of a paragraph, so that the line above the place is text, not a picture.
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
-    s.scrollTop = 0.3 * (s.scrollHeight - s.clientHeight) + 7;
+    const words = window.__e2e.words();
+    const lineTop = (w) => w.getBoundingClientRect().top;
+    let i = Math.floor(words.length * 0.3);
+    while (i < words.length - 1 && !(lineTop(words[i]) > lineTop(words[i - 1]) && lineTop(words[i]) - lineTop(words[i - 1]) < 60 && words[i].closest('p') === words[i - 12]?.closest('p'))) i++;
+    s.scrollTop += lineTop(words[i]) - s.getBoundingClientRect().top + 7;
   });
   await new Promise((done) => setTimeout(done, 600));
   const before = await firstWord(page);
@@ -144,6 +168,7 @@ export async function continueKeepsTheSameFirstWord(ctx) {
     await closeBook(page);
     await page.clickButton('Continue', { within: '.start-current' });
     await page.waitForBook();
+    await tallWordBoxes();
     await new Promise((done) => setTimeout(done, 800));
     const after = await firstWord(page);
     assert.equal(after.index, before.index, `after Continue a ${time} time, the first word on screen is "${before.text}" (#${before.index}), not "${after.text}" (#${after.index})`);

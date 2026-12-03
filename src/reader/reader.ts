@@ -945,9 +945,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const box = mounted.scroller.getBoundingClientRect();
     // Nothing is laid out (a hidden page): every word counts as on screen, as in onScreen.
     if (box.width === 0 && box.height === 0) return spans[0] ?? null;
+    // A word more than half hidden at the top counts as before the screen. A word's box reaches below its letters
+    // (the room for its mark), so the line above a place put at the top can show a sliver of its box: counted as on
+    // screen, each save and restore of the place moved it up a line (Safari, walk-through of 3 Dec).
     const before = (span: HTMLElement) => {
       const rect = span.getBoundingClientRect();
-      return vertical.value ? rect.left >= box.right : rect.bottom <= box.top;
+      return vertical.value ? rect.left + rect.width / 2 >= box.right : rect.top + rect.height / 2 <= box.top;
     };
     let low = 0;
     let high = spans.length;
