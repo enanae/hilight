@@ -419,9 +419,8 @@ export async function sheetHandleDragsBetweenHeights(ctx) {
   assert.equal(back?.expanded, 'false', 'a drag down from the large height returns to the default');
   assert.ok(Math.abs(back.height - before.height) < 2, `the default height again: ${before.height} → ${back.height}`);
 
-  // Down by half its height, from the heading: it closes.
-  const heading = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.hl-popup-word')));
-  await fingerDrag(page, heading.x, heading.y, back.height / 2);
+  // Down by half its height, from the handle (only handles drag): it closes.
+  await fingerDrag(page, back.handle.x, back.handle.y, back.height / 2);
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the sheet closed by a drag down from its default height' });
 
   // A tap on the handle switches between the two heights; the word's level is untouched.

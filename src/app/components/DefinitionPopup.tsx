@@ -24,6 +24,8 @@ import { limitText, PhraseBack, PhraseSheet, phraseNote } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
 import { endHandleAt } from '../../phrases/end-handles';
 import { PanelHead } from './word-panel/PanelHead';
+import { LikePhrase } from './LikePhrase';
+import { partialAround } from '../../phrases/chunks';
 import { PanelControls } from './word-panel/PanelControls';
 import { HereView, type Waiting } from './word-panel/HereView';
 import { MeaningsView } from './word-panel/MeaningsView';
@@ -1017,6 +1019,12 @@ export function DefinitionPopup() {
   );
 }
 
+/** "Another form of your phrase …?" for a word in a near match of a saved phrase, else nothing. */
+function likeAround(span: HTMLElement | null) {
+  const match = span ? partialAround(span) : null;
+  return match ? <LikePhrase match={match} /> : null;
+}
+
 /** Whether the word in focus takes a level: not a name or a grammar word, and still on the page. */
 function wordMarks(word: string): boolean {
   const span = pressedWordSpan();
@@ -1074,6 +1082,7 @@ function WordPanelBody(props: {
           window={span ? sentenceWindow(span, lang) : null}
           waiting={waiting}
           nameLink={offersNameOnMiss(popup) ? <NameLink look="here-action" /> : null}
+          like={likeAround(span)}
           onResize={onResize}
         />
       );

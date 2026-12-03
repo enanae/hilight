@@ -124,7 +124,8 @@ async function define(page, word, nth = 0) {
   await page.waitFor((w) => window.__e2e.popupLabel() === `Definition of ${w}`, { message: `the definition of ${word}` }, word);
 }
 
-const stateLine = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-state')?.textContent ?? null);
+/** The phrase sheet's state line; in the word panel, the header's message, else the near-match question on Here. */
+const stateLine = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-state, .word-panel-state, .hl-popup-like')?.textContent ?? null);
 
 export async function phonePartialMatchIsADottedLineAndThePopupSaysSo(ctx) {
   const page = await openChapterThree(ctx);
@@ -149,7 +150,7 @@ export async function phonePartialMatchIsADottedLineAndThePopupSaysSo(ctx) {
   await page.key('Escape');
   await define(page, 'cuenta', 2);
   assert.match(await stateLine(page), /^Another form of your phrase Sin darse cuenta\?/);
-  await page.clickButton('Sin darse cuenta', { within: '.hl-popup-state' });
+  await page.clickButton('Sin darse cuenta', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Sin darse cuenta', { message: 'the saved phrase opened' });
   await page.key('Escape');
 
@@ -196,7 +197,7 @@ export async function phoneNotTheSameStopsTheSuggestionWithUndo(ctx) {
   // The pair dar + cuenta is not suggested again: both occurrences go.
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length === 0, { message: 'the suggestion gone' });
   assert.equal(await stateLine(page), 'Not suggested here againUndo');
-  await page.clickButton('Undo', { within: '.hl-popup-state' });
+  await page.clickButton('Undo', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-partial').length >= 2, { message: 'the suggestion back after Undo' });
   await page.key('Escape');
   await page.reload();
@@ -209,7 +210,7 @@ export async function desktopEscapeInFixThisWordGoesBackToTheWord(ctx) {
   const rect = await page.wordRect('cabaña', 0, { scroll: true });
   await page.rightClick(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of cabaña', { message: 'the definition of cabaña' });
-  await page.clickButton('More', { within: '.hl-popup' });
+  await page.clickButton('Forms', { within: '.hl-popup' });
   await page.clickButton('Fix this word', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('.hl-popup .word-fix'), { message: 'Fix this word open' });
   await page.key('Escape');

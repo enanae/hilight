@@ -38,9 +38,11 @@ export function HereView(props: {
   waiting: Waiting;
   /** "This is a name", offered when a word is not found. */
   nameLink: ComponentChildren;
+  /** "Another form of your phrase …?", when the word is in a near match of a saved phrase. */
+  like: ComponentChildren;
   onResize(): void;
 }) {
-  const { word, result, sense, index, window: shown, waiting, nameLink, onResize } = props;
+  const { word, result, sense, index, window: shown, waiting, nameLink, like, onResize } = props;
   const [translating, setTranslating] = useState(false);
   const lang = language.value;
   return (
@@ -48,6 +50,7 @@ export function HereView(props: {
     <div class="here-view" data-sheet-whole="">
       <Meaning word={word} result={result} sense={sense} waiting={waiting} nameLink={nameLink} />
       {sense && index > 0 && <p class="here-where">Meaning {index + 1} in the dictionary, picked for this sentence</p>}
+      {like}
       {shown && (
         <>
           <div class="here-sentence">

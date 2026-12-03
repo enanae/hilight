@@ -9,7 +9,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { entryForms, forms } from '../../../phrases/forms';
-import { partialAround } from '../../../phrases/chunks';
 import { chunksDrawn } from '../../../phrases/recognise';
 import { normalizeWord } from '../../../text/tokenizer';
 import type { DictionaryEntry } from '../../../types';
@@ -18,7 +17,6 @@ import { pressedWordSpan } from '../../actions';
 import { setDictionaryForm } from '../../corrections';
 import { language } from '../../state';
 import { keepWordAfter, toggleName } from '../../word-mode';
-import { LikePhrase } from '../LikePhrase';
 import { PanelWord } from '../vocab/PanelWord';
 import { formLines, lemmaOf } from './senses';
 
@@ -31,8 +29,6 @@ export function FormsView(props: { word: string; printed: string; entry: Diction
   const lines = formLines(entry);
   const lemma = lemmaOf(entry, word) ?? word;
   const known = [...new Set([lemma, ...forms.formsOf(lang, lemma), word])];
-  const span = pressedWordSpan();
-  const like = span ? partialAround(span) : null;
   return (
     <div class="forms-view">
       <p class="forms-what">
@@ -58,7 +54,6 @@ export function FormsView(props: { word: string; printed: string; entry: Diction
         ))}
       </div>
       {marks && statusOwner(word, entry)}
-      {like && <LikePhrase match={like} />}
       {(onFix || nameLabel) && (
         <div class="forms-fixes">
           {onFix && (
