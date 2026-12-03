@@ -107,7 +107,7 @@ export async function menuByMouseKeyboardAndTouch(ctx) {
   await define(desk, 'casa');
   await desk.clickButton('More', { within: '.hl-popup' });
   const rows = await desk.evaluate(() => [...document.querySelectorAll('.hl-popup [role="menu"] [role^="menuitem"]')].map((r) => window.__e2e.text(r).trim()));
-  assert.deepEqual(rows, ['Translate sentence', 'This is a name', 'Fix this word', 'Include known wordsOff'], 'the menu rows (mouse)');
+  assert.deepEqual(rows, ['Translate sentence', 'This is a name', 'Fix this word', 'Stop at known words tooOff'], 'the menu rows (mouse)');
   const menuBox = await desk.evaluate(() => window.__e2e.rect(document.querySelector('.hl-popup [role="menu"]')));
   assert.ok(menuBox.bottom <= 700 && menuBox.right <= 1000 && menuBox.left >= 0, 'the menu is on screen');
   // Escape closes the menu, not the popup.

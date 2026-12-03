@@ -4,6 +4,7 @@
  * lacks most compounds (krigsakademiet, Modalkategorie) but has their parts.
  */
 import { fallbackForms, longEndings } from './fallback-forms';
+import { withoutParticle } from './korean-particles';
 
 const MIN_PART = 3;
 /**
@@ -57,6 +58,7 @@ function asWritten(language: string, part: string): string {
  * other languages.
  */
 export function compoundSplits(language: string, word: string): CompoundSplit[] {
+  if (language === 'ko') return koreanSplits(word);
   const linkers = LINKERS[language];
   if (!linkers) return [];
   const lower = word.toLocaleLowerCase();
@@ -105,6 +107,41 @@ export function compoundSplits(language: string, word: string): CompoundSplit[] 
   }
   for (let at = MIN_PART; at <= lower.length - MIN_PART; at++) add(lower.slice(0, at), at);
   return splits;
+}
+
+/** Syllables in the usual Korean noun: most are two (연못, 나무, 학교), so splits into two-syllable parts come first. */
+const KOREAN_NOUN = 2;
+/** A two-syllable word is not split: its syllables alone are seldom its meaning (풍덩 is a splash, not 풍 + 덩). */
+const MIN_KOREAN_COMPOUND = 3;
+
+/**
+ * The ways to read a Korean noun as two nouns written together (연못물: 연못 + 물, 나무꾼: 나무 + 꾼), on the word
+ * without its particle when it has one. Splits with both parts at least two syllables come first, then a one-syllable
+ * second part (물, 가, 꾼), then a one-syllable first part; within each, the longer second part first, as for the
+ * other languages. A word with a particle is split without it. The second part is tried as written: Korean nouns do not inflect.
+ */
+function koreanSplits(word: string): CompoundSplit[] {
+  const withoutIt = withoutParticle(word);
+  const stems = withoutIt.length > 0 ? withoutIt : [word];
+  const ranked: { split: CompoundSplit; stem: number; rank: number; head: number }[] = [];
+  for (const [index, stem] of stems.entries()) {
+    const syllables = [...stem];
+    if (syllables.length < MIN_KOREAN_COMPOUND) continue;
+    for (let at = 1; at < syllables.length; at++) {
+      const first = syllables.slice(0, at).join('');
+      const head = syllables.slice(at).join('');
+      const short = (at < KOREAN_NOUN ? 2 : 0) + (syllables.length - at < KOREAN_NOUN ? 1 : 0);
+      ranked.push({ split: { first, heads: [head] }, stem: index, rank: short, head: syllables.length - at });
+    }
+  }
+  ranked.sort((a, b) => a.stem - b.stem || a.rank - b.rank || b.head - a.head);
+  const seen = new Set<string>();
+  return ranked
+    .map(({ split }) => split)
+    .filter(({ first, heads }) => {
+      const key = `${first}|${heads[0]}`;
+      return !seen.has(key) && seen.add(key) !== undefined;
+    });
 }
 
 /**

@@ -15,8 +15,11 @@ const STRETCHES = 28;
 const MAX_STACK = 3;
 /** Where each dot of a stack sits from the line, in px: on it, above it, below it (as in the locked mockup). */
 const LANES = [0, -8, 8];
-/** Within this share of the line's ends, "you are here" stands in for "start" or "end". */
+/** Within this share of the line's ends, "you are here" runs inward from its triangle instead of round it. */
 const LABEL_ROOM = 0.18;
+/** Within this share of the line's ends, "you are here" stands in for "start" or "end": centred on a phone's track,
+ * it reaches about this far, and the two would print over each other ("staryou are here"). */
+const END_WORD_ROOM = 0.32;
 
 interface Props {
   /** Each sentence's place in the book, 0..1, in reading order. */
@@ -46,13 +49,13 @@ export function BookTrack({ places, current, readTo, onPick }: Props): JSX.Eleme
         {places[current] !== undefined && <span class="vb-track-dot current" style={{ left: `${places[current]! * 100}%` }} />}
       </div>
       <div class="vb-track-axis">
-        <span>{readTo === null || readTo > LABEL_ROOM ? 'start' : ''}</span>
+        <span>{readTo === null || readTo > END_WORD_ROOM ? 'start' : ''}</span>
         {readTo !== null && (
           <span class="vb-track-here" data-edge={readTo < LABEL_ROOM ? 'start' : readTo > 1 - LABEL_ROOM ? 'end' : undefined} style={{ left: `${readTo * 100}%` }}>
             you are here
           </span>
         )}
-        <span>{readTo === null || readTo < 1 - LABEL_ROOM ? 'end' : ''}</span>
+        <span>{readTo === null || readTo < 1 - END_WORD_ROOM ? 'end' : ''}</span>
       </div>
     </div>
   );

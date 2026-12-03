@@ -10,6 +10,11 @@ type After = 'consonant' | 'vowel' | 'any';
 
 /** Particles with the final they follow; 로 also follows ㄹ, so it is listed as `vowel` and handled below. */
 const PARTICLES: [particle: string, after: After][] = [
+  // The copula 이다 written onto a noun: 사람이라, 형님이라니, 형님이란 (after a vowel it drops its 이, and is left).
+  ['이라니', 'consonant'],
+  ['이라고', 'consonant'],
+  ['이라', 'consonant'],
+  ['이란', 'consonant'],
   ['에서', 'any'],
   ['에게', 'any'],
   ['한테', 'any'],
@@ -74,4 +79,30 @@ export function withoutParticle(word: string): string[] {
     if (last && agrees(particle, after, last) && !forms.includes(stem)) forms.push(stem);
   }
   return forms;
+}
+
+/**
+ * Nouns that Korean writes onto another noun, which the dictionary seldom has as one word: 가 "edge" (연못가, by the
+ * pond), 들 for more than one (사람들), and the places 속, 안, 위, 밑, 옆, 앞, 뒤 (물속, 책상 위 written together).
+ * 가 here follows any syllable, unlike the particle 가.
+ */
+const ATTACHED_NOUNS = ['가', '들', '속', '안', '위', '밑', '옆', '앞', '뒤'];
+/** Syllables the noun before an attached noun keeps, so that 사과 is never read as 사 + 과. */
+const MIN_HEAD_SYLLABLES = 2;
+
+/** The word without one attached noun at its end (연못가 → 연못), when at least two syllables are left. */
+function withoutAttachedNoun(word: string): string[] {
+  const syllables = [...word];
+  const last = syllables.at(-1);
+  if (!last || !ATTACHED_NOUNS.includes(last) || syllables.length - 1 < MIN_HEAD_SYLLABLES) return [];
+  return [syllables.slice(0, -1).join('')];
+}
+
+/**
+ * Other forms of a Korean word, likeliest first: the word without its particle (연못가에서 → 연못가), then without
+ * an attached noun as well (→ 연못), for the dictionary entry when the longer form has none.
+ */
+export function koreanForms(word: string): string[] {
+  const stems = withoutParticle(word);
+  return [...stems, ...[word, ...stems].flatMap(withoutAttachedNoun)];
 }

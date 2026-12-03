@@ -3,9 +3,9 @@ import { useId } from 'preact/hooks';
 import { THEMES, theme, type Theme } from '../state';
 import { SCHEME_COLOURS } from '../theme';
 
-const THEME_NAMES: Record<Theme, string> = { system: 'System', light: 'Light', sepia: 'Sepia', dark: 'Dark' };
+const THEME_NAMES: Record<Theme, string> = { system: 'Device', light: 'Light', sepia: 'Sepia', dark: 'Dark' };
 
-/** A scheme's page and text colours; System shows light and dark side by side. */
+/** A scheme's page and text colours; Device shows light and dark side by side. */
 function swatchStyle(choice: Theme): Record<string, string> {
   if (choice === 'system') {
     const { light, dark } = SCHEME_COLOURS;

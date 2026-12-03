@@ -346,16 +346,16 @@ describe('moving in the word-by-word mode', () => {
     expect(definition.value).not.toBeNull();
   });
 
-  it('stops on known words too with A, or the "Include known words" row of the menu, which says whether it is on', () => {
+  it('stops on known words too with A, or the "Stop at known words too" row of the menu, which says whether it is on', () => {
     const popup = open();
     press({ key: 'a', code: 'KeyA' });
     expect(stopAtKnown.value).toBe(true);
     press({ key: 'n', code: 'KeyN' });
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, true);
     act(() => void fireEvent.click(within(popup).getByRole('button', { name: 'More' })));
-    const all = within(popup).getByRole('menuitemcheckbox', { name: /Include known words/ });
+    const all = within(popup).getByRole('menuitemcheckbox', { name: /Stop at known words too/ });
     expect(all.getAttribute('aria-checked')).toBe('true');
-    expect(all.textContent).toBe('Include known wordsOnA');
+    expect(all.textContent).toBe('Stop at known words tooOnA');
     act(() => void fireEvent.click(all));
     expect(stopAtKnown.value).toBe(false);
   });
@@ -534,7 +534,7 @@ describe("the popup's menu", () => {
     act(() => void fireEvent.click(button, { detail: 0 }));
     expect(button.getAttribute('aria-expanded')).toBe('true');
     const rows = menuRows(popup);
-    expect(rows.map((r) => r.textContent)).toEqual(['Translate sentenceS', 'Include known wordsOffA']);
+    expect(rows.map((r) => r.textContent)).toEqual(['Translate sentenceS', 'Stop at known words tooOffA']);
     expect(document.activeElement).toBe(rows[0]);
     press({ key: 'ArrowDown', code: 'ArrowDown' }, rows[0]);
     expect(document.activeElement).toBe(rows[1]);

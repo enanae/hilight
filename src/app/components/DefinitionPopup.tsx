@@ -1070,7 +1070,7 @@ function menuItems(popup: DefinitionPopupState, fix: () => void): PopupMenuItem[
   const name = nameLabel(popup);
   if (name !== null && !offersNameOnMiss(popup)) items.push({ id: 'hl-menu-name', label: name, key: 'I', run: toggleName });
   if (popup.context) items.push({ id: 'hl-menu-fix', label: 'Fix this word', run: fix });
-  items.push({ id: 'hl-menu-all', label: 'Include known words', key: 'A', checked: stopAtKnown.value, run: () => (stopAtKnown.value = !stopAtKnown.value) });
+  items.push({ id: 'hl-menu-all', label: 'Stop at known words too', key: 'A', checked: stopAtKnown.value, run: () => (stopAtKnown.value = !stopAtKnown.value) });
   return items;
 }
 

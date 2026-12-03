@@ -1165,7 +1165,7 @@ const SCENES = [
       // Back as it was.
       await page.clickButton('Smaller text', { within: '#text-sheet' });
       await page.clickButton('Smaller text', { within: '#text-sheet' });
-      const name = { system: 'System', light: 'Light', sepia: 'Sepia', dark: 'Dark' }[theme] ?? 'System';
+      const name = { system: 'Device', light: 'Light', sepia: 'Sepia', dark: 'Dark' }[theme] ?? 'Device';
       const back = await page.evaluate((n) => window.__e2e.rect([...document.querySelectorAll('#text-sheet .settings-segment')].find((l) => l.textContent.includes(n))), name);
       await page.click(back.x, back.y);
       await page.key('Escape');

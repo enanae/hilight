@@ -376,8 +376,8 @@ describe('fallback forms', () => {
     ['호그와트에', ['호그와트']],
     ['이모부가', ['이모부']],
     ['마법사의', ['마법사']],
-    ['사람들은', ['사람들']],
-    ['아이들이', ['아이들']],
+    ['사람들은', ['사람들', '사람']],
+    ['아이들이', ['아이들', '아이']],
     ['친구에게', ['친구']],
     ['학교에서', ['학교']],
     ['서울로', ['서울']],
@@ -389,6 +389,16 @@ describe('fallback forms', () => {
     ['가', []],
     ['TV를', ['TV']],
   ])('removes one Korean particle that fits the syllable before it: %s', (word, forms) => {
+    expect(fallbackForms('ko', word)).toEqual(forms);
+  });
+
+  it.each([
+    ['연못가에서', ['연못가', '연못']],
+    ['연못가', ['연못']],
+    ['물속에', ['물속']],
+    ['사과', []],
+    ['나무들', ['나무']],
+  ])('also tries a Korean noun without the noun written onto it, keeping two syllables: %s', (word, forms) => {
     expect(fallbackForms('ko', word)).toEqual(forms);
   });
 });
@@ -1071,5 +1081,19 @@ describe('fetchLemmas', () => {
     const lemmas = await fetchLemmas('es', words, { signal: controller.signal });
     expect(lemmas.size).toBeLessThanOrEqual(5);
     expect(fetchMock.mock.calls.length).toBeLessThanOrEqual(5);
+  });
+});
+
+describe('Korean compounds', () => {
+  const read = (word: string) => compoundSplits('ko', word).map(({ first, heads }) => `${first}+${heads[0]}`);
+
+  it('reads a noun as two nouns, two-syllable parts first, without its particle', () => {
+    expect(read('연못물')).toEqual(['연못+물', '연+못물']);
+    expect(read('나무꾼은')).toEqual(['나무+꾼', '나+무꾼']);
+  });
+
+  it('leaves a two-syllable word whole', () => {
+    expect(read('풍덩')).toEqual([]);
+    expect(read('도끼를')).toEqual([]);
   });
 });
