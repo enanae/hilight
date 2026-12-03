@@ -199,8 +199,8 @@ export class Page {
         liveLog: this.liveRequests,
         formTables: this.formTables,
       }).catch((error) => {
-        // The tab may have closed meanwhile.
-        if (!String(error).includes('closed')) this.errors.push(`interception: ${error.message}`);
+        // The tab may have closed meanwhile, or the page dropped the request (a reload, an aborted fetch) before it was answered.
+        if (!/closed|Invalid InterceptionId/.test(String(error))) this.errors.push(`interception: ${error.message}`);
       });
     });
     await Promise.all([
