@@ -7,6 +7,7 @@ import { language, panel } from '../state';
 import type { Book, BookLocation, TocItem } from '../../types';
 import { formatCount } from '../format';
 import { Icon } from './Icon';
+import { scrollWithin } from '../scroll-within';
 
 /** A table of contents with at most this many entries, nested ones included, opens fully expanded. */
 const SMALL_TOC = 60;
@@ -54,9 +55,9 @@ export function TocPanel() {
   useEffect(() => {
     if (!scrollPending.current) return;
     const entry = list.current?.querySelector('[aria-current="true"]');
-    if (!entry) return;
+    if (!list.current || !entry) return;
     scrollPending.current = false;
-    entry.scrollIntoView({ block: 'nearest' });
+    scrollWithin(list.current, entry);
   });
 
   const toggle = (key: string) => {
