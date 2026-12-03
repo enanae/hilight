@@ -695,8 +695,12 @@ const SCENES = [
       });
       if (row) {
         await pause(page, 100);
-        const fresh = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vb-row-btn')));
-        await page.click(fresh.x, fresh.y);
+        const fresh = await page.evaluate(() => {
+          const first = document.querySelector('#vocab-panel .vb-row');
+          return { ...window.__e2e.rect(first.querySelector('.vb-row-btn')), open: first.classList.contains('open') };
+        });
+        // Vocabulary may have opened on this word with its sentence open already (story W3): a tap would close it.
+        if (!fresh.open) await page.click(fresh.x, fresh.y);
         await page.waitFor(() => document.querySelector('#vocab-panel .vb-peek'), { timeout: 30_000, message: 'the peek open' });
         await ctx.capture('vocab-peek', { note: `"${row.word}", with the Learning filter on` });
         await page.clickButton('Open entry', { within: '#vocab-panel' });
