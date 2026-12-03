@@ -359,6 +359,28 @@ describe('sections', () => {
     }
   });
 
+  it('loads nothing from outside the book: no sound, video, posters, backgrounds or outside SVG', async () => {
+    const body = `<video src="https://tracker.example/v.mp4" poster="https://tracker.example/p.png"><source src="https://tracker.example/s.mp4"/></video>
+      <audio src="https://tracker.example/a.mp3"></audio>
+      <table background="https://tracker.example/bg.png"><tr><td>cell</td></tr></table>
+      <svg xmlns="http://www.w3.org/2000/svg"><use href="https://tracker.example/u.svg#x"/><a href="#here"><text>in the picture</text></a></svg>
+      <p><a href="https://example.com/page">a link</a> <a href="c.xhtml#note">a note</a></p>`;
+    const { html } = await (await openEpub(oneSection(xhtml(body)))).section(0);
+    expect(html).not.toContain('tracker.example');
+    expect(html).not.toMatch(/<(video|audio|source)\b/);
+    expect(html).toContain('<td>cell</td>');
+    expect(html).toContain('<a href="#here"><text>in the picture</text></a>');
+    expect(html).toContain('<a href="https://example.com/page">a link</a>');
+    expect(html).toContain('<a href="c.xhtml#note">a note</a>');
+  });
+
+  it('keeps no declaration that names an address with image-set()', async () => {
+    const book = await openEpub(oneSection(xhtml('<p>A</p>', `<style>p { color: red; background-image: image-set("https://tracker.example/x.png" 1x); }</style>`)));
+    const { css } = await book.section(0);
+    expect(css).not.toContain('tracker.example');
+    expect(css).toContain('color: red;');
+  });
+
   it('collects linked and inline stylesheets without @import, @font-face or url()', async () => {
     const head = `<link rel="stylesheet" href="../Styles/main.css"/><style>h1 { color: blue; }</style>`;
     const css = `@import url("other.css");
