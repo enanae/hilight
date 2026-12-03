@@ -24,7 +24,7 @@ import { shortMeaning, threeChoices } from '../../practice/choices';
 import { answerAtStep, answerCard, counts, dueWords, isReturn, knownToday, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
 import { practicePhrases, sessionSize } from '../../practice/settings';
 import { RECOGNISE, REMEMBER, SAY_IT, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
-import { PHRASE_PRACTICE_KEY, prune, records, saveRecord } from '../../practice/store';
+import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { answerShown, practiceAnswered, practiceRoundDone } from '../../sound/feedback';
 import { KNOWN, type Level, type LookupResult } from '../../types';
@@ -39,6 +39,7 @@ import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
 import { SessionEnd, type EndRow } from './practice/SessionEnd';
 import { StartChoice, type Source } from './practice/StartChoice';
+import { PracticeBack } from './practice/BackButton';
 import { PhraseCard, WordCard } from './practice/StepCard';
 
 interface Props {
@@ -64,6 +65,12 @@ interface Run {
   before: Readiness | null;
 }
 
+/** A step of the session that Back can take back: the run before it, and the record its answer replaced. */
+interface Undo {
+  run: Run;
+  record: { item: string; key: string | undefined; before: PracticeRecord | undefined } | null;
+}
+
 /** How many other saved words' cached meanings are read as wrong choices for Recognise: a fresh sample of the whole saved list each session (FS11). */
 const POOL_WORDS = 80;
 
@@ -80,6 +87,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   const [asked] = useState(() => practiceSource.peek());
   const [source, setSource] = useState<Source>(request ? 'ahead' : (asked ?? 'any'));
   const [run, setRun] = useState<Run | null>(null);
+  // What Back takes back, the last answer or skip first.
+  const [undos, setUndos] = useState<readonly Undo[]>([]);
   // Changes after each stored answer, so that what depends on the records is read again.
   const [answers, setAnswers] = useState(0);
   const lookups = useRef(new Map<string, LookupResult | null>());
@@ -138,6 +147,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     const phrases = new Set(allPhrases.map((p) => p.id));
     if (phrases.size > 0) prune(lang, phrases, PHRASE_PRACTICE_KEY);
     lookups.current.clear();
+    setUndos([]);
     const session = startSession(itemsOf(chosen), size);
     const itemLevels = new Map(session.queue.map((item) => [item, levelOfItem(item)]));
     setRun({ session, source: chosen, from, levels: itemLevels, shownSteps: [], firstSteps: new Map(), before: ahead ? readinessOf(ahead, config, now()) : null });
@@ -247,32 +257,45 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     if (!run || !session || item === undefined) return;
     const shownStep = card?.step ?? RECOGNISE;
     const firstSteps = new Map(run.firstSteps);
+    let record: Undo['record'] = null;
     if (counts(session)) {
       const id = phraseIdOf(item);
       const level = levelOfItem(item);
       const { step: next, passed } = stepAfter(shownStep, correct);
-      if (id !== null) {
-        saveRecord(lang, id, answerAtStep(records(lang, PHRASE_PRACTICE_KEY)[id], correct, now(), next, level, passed), PHRASE_PRACTICE_KEY);
-      } else {
-        // The word's level may have moved to its dictionary form since the session started (a lookup found it to
-        // be a form of another, and moveRecords moved its record): the answer goes where the level is now.
-        const word = vocabulary.levelWord(lang, item);
-        saveRecord(lang, word, answerAtStep(records(lang)[word], correct, now(), next, level, passed));
-      }
+      // The word's level may have moved to its dictionary form since the session started (a lookup found it to
+      // be a form of another, and moveRecords moved its record): the answer goes where the level is now.
+      const target = id ?? vocabulary.levelWord(lang, item);
+      const key = id !== null ? PHRASE_PRACTICE_KEY : undefined;
+      const before = records(lang, key)[target];
+      saveRecord(lang, target, answerAtStep(before, correct, now(), next, level, passed), key);
+      record = { item: target, key, before };
       firstSteps.set(item, shownStep);
       setAnswers((n) => n + 1);
     }
     practiceAnswered(correct);
-    moveOn({ ...run, session: answerCard(session, correct), shownSteps: [...run.shownSteps, shownStep], firstSteps });
+    moveOn({ ...run, session: answerCard(session, correct), shownSteps: [...run.shownSteps, shownStep], firstSteps }, { run, record });
   }
 
   function skip(): void {
     if (!run || !session) return;
-    moveOn({ ...run, session: skipCard(session) });
+    moveOn({ ...run, session: skipCard(session) }, { run, record: null });
+  }
+
+  /** Back: the session as it was before the last answer or skip, and the record that answer replaced. */
+  function back(): void {
+    const last = undos.at(-1);
+    if (!last) return;
+    if (last.record) {
+      restoreRecord(lang, last.record.item, last.record.before, last.record.key);
+      setAnswers((n) => n + 1);
+    }
+    setUndos(undos.slice(0, -1));
+    setRun(last.run);
   }
 
   /** The next card, or the round's end, marked here inside the reader's tap (an iPhone vibrates only inside one). */
-  function moveOn(after: Run): void {
+  function moveOn(after: Run, undo: Undo): void {
+    setUndos([...undos, undo]);
     setRun(after);
     if (after.session.queue.length === 0 && after.session.answered.length > 0) practiceRoundDone();
   }
@@ -304,6 +327,20 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     const box = practiceBox.current;
     if (running && box && !box.contains(document.activeElement)) box.focus({ preventScroll: true });
   }, [running]);
+
+  // Backspace takes the last answer back, as the Back button does.
+  const canGoBack = run !== null && undos.length > 0;
+  useEffect(() => {
+    if (!canGoBack) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Backspace' || event.ctrlKey || event.metaKey || event.altKey) return;
+      if ((event.target as Element | null)?.closest('input, select, textarea')) return;
+      event.preventDefault();
+      back();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
 
   const close = () => (modal.value = null);
   let body: JSX.Element;
@@ -468,7 +505,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
   return (
     <Modal title={run?.source === 'ahead' ? 'Warm-up' : 'Practice'} class="practice-content" onClose={close}>
       <div ref={practiceBox} class="practice" tabIndex={-1}>
-        {body}
+        <PracticeBack.Provider value={canGoBack ? back : null}>{body}</PracticeBack.Provider>
       </div>
     </Modal>
   );

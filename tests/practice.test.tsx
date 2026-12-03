@@ -301,6 +301,37 @@ describe('practice: three steps', () => {
     expect(document.querySelector('.practice-explain')).toBeNull();
   });
 
+  it('Back takes the last answer back: the card, its dot and its record are as they were', async () => {
+    await save(['casa', 'perro']);
+    saveRecord('es', 'casa', { box: 1, due: NOW, step: 1, level: 1 });
+    await open();
+    await start();
+    const backButton = () => screen.getByRole('button', { name: 'Back to the last card' }) as HTMLButtonElement;
+    // Nothing to take back on the first card: there, but disabled, so the buttons beside it never move.
+    expect(backButton().disabled).toBe(true);
+    await act(() => void fireEvent.click(document.querySelector('.practice-card')!));
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Knew it/ })));
+    expect(records('es').casa?.step).toBe(2);
+    expect(currentWord()).toBe('perro');
+    await act(() => void fireEvent.click(backButton()));
+    expect(currentWord()).toBe('casa');
+    expect(records('es').casa).toEqual({ box: 1, due: NOW, step: 1, level: 1 });
+    expect(dots()[0]).toBe('now:1');
+    expect(backButton().disabled).toBe(true);
+  });
+
+  it('Back from the end screen, and Backspace; a word never practised has no record again', async () => {
+    await save(['casa']);
+    await open();
+    await start();
+    await answer(true);
+    expect(screen.getByText('Done for now')).toBeTruthy();
+    expect(records('es').casa).toBeDefined();
+    await act(() => void fireEvent.keyDown(document.body, { key: 'Backspace' }));
+    expect(currentWord()).toBe('casa');
+    expect(records('es').casa).toBeUndefined();
+  });
+
   it('skips Recognise for a word with no definition found', async () => {
     vi.mocked(lookupWord).mockImplementation(async (_lang, word) => (word === 'casa' ? { ok: false, reason: 'not-found' } : found(word)));
     await save(['casa', 'perro', 'gato']);
