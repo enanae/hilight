@@ -6,7 +6,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { answerRequest } from './network.mjs';
+import { answerRequest, fulfill } from './network.mjs';
 
 /** Helpers installed in every document of the tab, as window.__e2e. Kept small: tests do their own reading. */
 /** The binding through which the page reports what the Content Security Policy refused. */
@@ -141,6 +141,8 @@ export class Page {
     this.cspViolations = [];
     /** Every intercepted request URL, for debugging. */
     this.requests = [];
+    /** Answers a test gave for paths of the app's own site, by path (see answerWith). */
+    this.answers = new Map();
     /** Requests held back until a test lets them go (see holdRequests). */
     this.holds = [];
   }
@@ -149,6 +151,11 @@ export class Page {
    * Hold back the requests whose URL contains `part` (an analyser's download, say) until
    * the returned function is called, to test what happens while they are on their way.
    */
+  /** Answer requests for `path` on the app's own site with `body` (JSON), in place of the built file. */
+  answerWith(path, body) {
+    this.answers.set(path, body);
+  }
+
   holdRequests(part) {
     const hold = { part, waiting: [] };
     this.holds.push(hold);
@@ -179,6 +186,11 @@ export class Page {
       this.requests.push(event.request.url);
       const hold = this.holds.find((h) => event.request.url.includes(h.part));
       if (hold) await new Promise((go) => hold.waiting.push(go));
+      const given = this.answers.get(new URL(event.request.url).pathname);
+      if (given !== undefined) {
+        fulfill(session, event.requestId, 200, given).catch(() => {});
+        return;
+      }
       answerRequest(session, event, {
         origin: this.origin,
         fixtures: this.fixtures,
