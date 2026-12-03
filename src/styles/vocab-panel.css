@@ -141,7 +141,7 @@
 
 /* The overview (CoverageBand.tsx, or the phrase filters) scrolls away with the list. */
 .vocab-overview {
-  padding: var(--space-5) var(--space-6) 0;
+  padding: var(--space-4) var(--space-6) 0;
 }
 
 /* The search and scope: on the panel's colour, so the words scroll under them; a line below them once they do. */
@@ -154,7 +154,7 @@
   border-bottom: 1px solid transparent;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-2);
 }
 
 .vocab-scroll.scrolled .vocab-filters {
@@ -181,7 +181,16 @@
   border-color: var(--border-control);
   border-radius: var(--radius);
   background: var(--control);
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
+}
+/* With a mouse the field is as tall as the chips' rows beside it, not a finger's 44 px (Ane, 2026-12-03: in proportion). */
+@media (min-width: 601px) and (not (pointer: coarse)) {
+  .vocab-search {
+    min-height: 2.25rem;
+  }
+  .vocab-filters .quiet-select {
+    min-height: 2.25rem;
+  }
 }
 
 @media (pointer: coarse), (max-width: 600px) {
@@ -444,21 +453,21 @@
   margin: 0;
 }
 .vb-band-line b {
-  font: 600 1.75rem/1 var(--font-book);
+  font: 600 1.375rem/1 var(--font-book);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .vb-band-line span {
-  font-size: var(--text-base);
+  font-size: var(--text-md);
   color: var(--text-muted);
 }
 .vb-band-bar {
   position: relative;
   display: flex;
   gap: 2px;
-  height: 8px;
-  margin-top: var(--space-5);
-  border-radius: 4px;
+  height: 6px;
+  margin-top: var(--space-4);
+  border-radius: 3px;
   overflow: hidden;
 }
 /* Each level's part in the colour its mark shows: the known words' green, the learning words' tint, the unknown words'
@@ -484,8 +493,8 @@
 .vb-band-keys {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4) var(--space-3);
-  margin-top: var(--space-5);
+  gap: var(--space-3) var(--space-2);
+  margin-top: var(--space-4);
 }
 /* On a touch screen the chips keep to one row that a finger slides sideways, running to the panel's edges, so that
    five or six levels take one row's height instead of three (Ane, 2026-12-03: the top took too much room). */
@@ -493,8 +502,8 @@
   .vb-band-keys {
     flex-wrap: nowrap;
     overflow-x: auto;
-    margin: var(--space-2) calc(-1 * var(--space-6)) 0;
-    padding: var(--space-2) var(--space-6);
+    margin: 0 calc(-1 * var(--space-6)) 0;
+    padding: var(--space-4) var(--space-6);
     scroll-padding-inline: var(--space-6);
     scrollbar-width: none;
   }
@@ -505,36 +514,38 @@
     flex: none;
   }
 }
-/* A chip per level, all alike: a dot in the level's colour, its count, its name. 36 px tall, with a hit area of
-   44 px (the row gap is 8 px, so neighbouring rows' areas meet without overlapping; the one sliding row has 4 px
-   above and below it for the same). */
+/* A chip per level, all alike: a dot in the level's colour, its count, its name. 28 px tall and in the small text, so
+   five levels take two short rows in a narrow column rather than a quarter of it (Ane, 2026-12-03). On a touch screen
+   the hit area is 44 px: the one sliding row has 8 px above and below the chips for it. */
 .vb-band-key {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
-  min-height: 36px;
-  padding: 0 var(--space-5) 0 0.625rem;
+  gap: var(--space-2);
+  min-height: 28px;
+  padding: 0 var(--space-4) 0 var(--space-4);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: 14px;
   background: var(--control);
   color: var(--text);
   font: inherit;
-  font-size: var(--text-base);
+  font-size: var(--text-md);
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.vb-band-key::before {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
+@media (pointer: coarse) {
+  .vb-band-key::before {
+    content: '';
+    position: absolute;
+    inset: -8px 0;
+  }
 }
 .vb-band-dot {
   flex: none;
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   /* The level's own colour at full strength: a tint as pale as the band's part would not show on the chip. */
   background: var(--level-text);
