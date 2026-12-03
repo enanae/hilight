@@ -135,6 +135,11 @@ export const reader = createReader({
     movedBy('tap');
     closePhrase();
     defineWord(span);
+    // A click with the card open (story R13) also does what a click does: the reader moves the word one level along.
+    if (!finger && !meaningFirst && isVocabularySpan(span)) {
+      levelSetBy('tap', span);
+      return false;
+    }
     return true;
   },
   // The menu of levels (level-ring.ts): a strip beside the held word, inside the reading area.

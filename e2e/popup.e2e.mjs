@@ -360,3 +360,47 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
   assert.ok(Math.abs(without.moves - withLine.moves) < 0.5, `Previous / Next at the same height (${withLine.moves} on mostraba, ${without.moves} on the word before)`);
   assert.ok(Math.abs(without.levels - withLine.levels) < 0.5, `the levels at the same height (${withLine.levels}, ${without.levels})`);
 }
+
+/** What the Here view shows of the sentence: the words (when drawn), the Translate button's place and text. */
+const hereSentence = (page) =>
+  page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    const context = popup.querySelector('.here-context');
+    const button = popup.querySelector('.here-translate');
+    const r = button?.getBoundingClientRect();
+    return {
+      words: context && context.getClientRects().length > 0 ? context.textContent : null,
+      button: button ? { text: button.textContent.trim(), x: Math.round(r.left), y: Math.round(r.top) } : null,
+      translated: popup.querySelector('.here-sentence')?.textContent.trim() ?? '',
+    };
+  });
+
+/**
+ * Story R13: the card at the word on a wider screen has no sentence (it is right there on the page), only Translate
+ * the sentence, which shows the translation in the card, in the room the sentence has on a phone. The phone's sheet
+ * keeps the sentence.
+ */
+export async function desktopCardHasNoSentenceOnlyTranslate(ctx) {
+  const page = await openBook(ctx, DESKTOP);
+  await define(page, 'casa');
+  const before = await hereSentence(page);
+  assert.equal(before.words, null, 'no sentence in the card');
+  assert.equal(before.button?.text, 'Translate the sentence');
+  await page.click(before.button.x + 10, before.button.y + 10);
+  await page.waitFor(() => /Show the/.test(window.__e2e.popup()?.querySelector('.here-translate')?.textContent ?? ''), { message: 'Show the Spanish' });
+  const after = await hereSentence(page);
+  assert.deepEqual({ x: after.button.x, y: after.button.y }, { x: before.button.x, y: before.button.y }, 'the button stays under the pointer');
+  assert.notEqual(after.translated, '', 'the translation (or its progress) shows in the card');
+  // A click on another word while the card is open sets that word's level and brings the card to it.
+  const level = (w) => page.evaluate((x) => window.__e2e.levelsOf(x)[0], w);
+  const from = await level('jardín');
+  const jardin = await page.wordRect('jardín', 0, { scroll: true });
+  await page.click(jardin.x, jardin.y);
+  await page.waitFor((w) => window.__e2e.popupLabel()?.endsWith(w), { message: 'the card on jardín' }, 'jardín');
+  await new Promise((r) => setTimeout(r, 500));
+  assert.notEqual(await level('jardín'), from, 'the click set its level');
+
+  const phone = await openBook(ctx, PHONE);
+  await define(phone, 'casa');
+  assert.match((await hereSentence(phone)).words ?? '', /casa/, 'the phone sheet keeps the sentence');
+}
