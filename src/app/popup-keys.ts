@@ -38,16 +38,15 @@ type ArrowMove = { along: 1 | -1 } | { line: 1 | -1 };
 
 /**
  * The arrow's move. Horizontal text: the arrow that points the way the text
- * runs (left in right-to-left text) goes forward, down and up change line. Vertical text: down and up go
- * along the column, left goes to the next column and right to the one before.
+ * runs (left in right-to-left text) goes forward, down and up change line. Vertical text (story V2): ← and ↓
+ * go forward through the words, down the column and on to the next column on the left; → and ↑ go back.
  */
 function arrowMove(key: string): ArrowMove | null {
   const vertical = reader.vertical?.value === true;
   if (vertical) {
-    if (key === 'ArrowDown') return { along: 1 };
-    if (key === 'ArrowUp') return { along: -1 };
-    if (key === 'ArrowLeft') return { line: 1 };
-    if (key === 'ArrowRight') return { line: -1 };
+    // Story V2: both ways the text goes, down the column and on to the next column on the left, step forward.
+    if (key === 'ArrowDown' || key === 'ArrowLeft') return { along: 1 };
+    if (key === 'ArrowUp' || key === 'ArrowRight') return { along: -1 };
     return null;
   }
   if (key === 'ArrowLeft' || key === 'ArrowRight') return { along: key === (reader.rtl.value ? 'ArrowLeft' : 'ArrowRight') ? 1 : -1 };

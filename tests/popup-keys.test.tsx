@@ -325,7 +325,7 @@ describe('moving in the word-by-word mode', () => {
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(elsewhere, -1, false);
   });
 
-  it('mirrors left and right in right-to-left text; in vertical text goes along the column with down and up, and between columns with left and right', () => {
+  it('mirrors left and right in right-to-left text; in vertical text goes forward with left and down, back with right and up (V2)', () => {
     mocked.rtl.value = true;
     open();
     press({ key: 'ArrowLeft', code: 'ArrowLeft' });
@@ -341,9 +341,9 @@ describe('moving in the word-by-word mode', () => {
     press({ key: 'ArrowUp', code: 'ArrowUp' });
     expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
     press({ key: 'ArrowLeft', code: 'ArrowLeft' });
-    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, 1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, 1, false);
     press({ key: 'ArrowRight', code: 'ArrowRight' });
-    expect(mocked.wordOnLine).toHaveBeenLastCalledWith(pressed, -1, false);
+    expect(mocked.wordBeside).toHaveBeenLastCalledWith(pressed, -1, false);
     expect(definition.value).not.toBeNull();
   });
 

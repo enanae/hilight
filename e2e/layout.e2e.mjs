@@ -125,6 +125,8 @@ const besideState = (page, index) =>
 export async function phoneVerticalPanelBesideTheColumns(ctx) {
   const page = await verticalBook(ctx, PHONE);
   await page.waitFor(() => window.__e2e.scroller().scrollWidth > window.__e2e.scroller().clientWidth * 2, { message: 'columns laid out' });
+  // Story V2: the footline's bar fills from the right, the way the book goes.
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.footline-bar')).direction), 'rtl');
   // Forward a little, so that the first columns can go back.
   await page.evaluate(() => (window.__e2e.scroller().scrollLeft = -150));
   // A word on the right, which the panel would cover.

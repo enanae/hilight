@@ -201,7 +201,8 @@ function AnalyserAnnouncer() {
 }
 
 /**
- * The book's running words in their levels, known first (as the vocabulary panel's band): one thin bar. Until the
+ * The book's running words in their levels, known first (as the vocabulary panel's band): one thin bar, from the
+ * side the book starts on. Until the
  * book's words are read (book-words.ts), the chapter's different words stand in.
  */
 function WordsBar(): JSX.Element {
@@ -218,7 +219,8 @@ function WordsBar(): JSX.Element {
   const order = [...config].reverse().map((level) => displayLevel(config, level.id));
   return (
     // For the browser tests: the words of the part on screen at each level (e2e/lib/page.mjs, counts).
-    <span class="footline-bar" aria-hidden="true" data-hl-counts={JSON.stringify(chapter)}>
+    // In vertical text it fills from the right, the way the book goes (story V2).
+    <span class="footline-bar" aria-hidden="true" dir={reader.vertical?.value === true ? 'rtl' : undefined} data-hl-counts={JSON.stringify(chapter)}>
       {order.map((level) => {
         const n = parts.find((part) => part.level === level)?.n ?? 0;
         return n > 0 ? <i key={level} data-level={level} style={{ flexGrow: n }} /> : null;
