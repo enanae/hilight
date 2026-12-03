@@ -128,11 +128,11 @@ export async function phoneSavedPhraseIsDrawnWhereItOccursAgain(ctx) {
   const inside = await page.wordRect('mostraban', 0, { scroll: true });
   await page.longPress(inside.x, inside.y);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: no mostraban señales', { message: 'the phrase offered first' });
-  assert.ok(await page.evaluate(() => window.__e2e.button('Only “mostraban” →', '.hl-popup')), 'the word on its own');
+  assert.ok(await page.evaluate(() => window.__e2e.button('Only “mostraban”', '.hl-popup')), 'the word on its own');
   // Forgetting the phrase (Unknown) takes both chunks away.
   await choose(page, 'Unknown');
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-chunk').length === 0, { message: 'no chunks once the phrase is forgotten' });
-  await page.clickButton('Only “mostraban” →', { within: '.hl-popup' });
+  await page.clickButton('Only “mostraban”', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of mostraban', { message: 'the word’s own definition' });
 }
 

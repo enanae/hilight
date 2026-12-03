@@ -584,7 +584,7 @@ export async function arabicIsAlignedAndDirected(ctx) {
   );
   assert.ok(lines.length > 0 && lines.every((l) => l.dir === 'rtl' && l.right < 4), `word lines run and align right to left (${JSON.stringify(lines)})`);
   await shot(page, 'phone-10-arabic-phrase-sheet');
-  await page.clickButton('Close phrase', { within: '.hl-popup' });
+  await page.clickButton('Close', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
   // A practice card.
   const word = await page.wordRect('الولد', 0, { scroll: true });

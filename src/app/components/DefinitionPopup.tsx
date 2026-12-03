@@ -21,13 +21,13 @@ import { LiveRegion } from './LiveRegion';
 import { sheetSaid } from '../announce';
 import { POPUP_KIND_ID, POPUP_NAME_ID } from './popup-ids';
 import { LevelMark } from './LevelMark';
-import { limitText, PhraseBack, PhraseSheet, phraseNote } from './PhraseSheet';
+import { limitText, PhraseBack, PhraseClose, PhraseSheet, phraseNote } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
 import { endHandleAt } from '../../phrases/end-handles';
 import { PanelHead } from './word-panel/PanelHead';
 import { LikePhrase } from './LikePhrase';
 import { partialAround } from '../../phrases/chunks';
-import { PanelControls } from './word-panel/PanelControls';
+import { PanelControls, PanelNav } from './word-panel/PanelControls';
 import { HereView, type Waiting } from './word-panel/HereView';
 import { MeaningsView } from './word-panel/MeaningsView';
 import { RecallView } from './word-panel/RecallView';
@@ -1075,12 +1075,13 @@ export function DefinitionPopup() {
         />
       ) : !popup ? (
         <PhraseSheet
-          corner={corner}
+          // Built like a word's panel (CS19): no × in the corner, Close in the bottom row.
+          corner={handle}
           phrase={phrase!}
           onResize={settle}
           bodyRef={body}
           // A phrase of the page: Previous and Next, as under a word, from its ends.
-          moves={phrase && !phrase.saved && phrase.words.length > 0 ? <WordMoves /> : null}
+          moves={phrase && !phrase.saved && phrase.words.length > 0 ? <PanelNav /> : <PhraseClose />}
           note={phrase && !phrase.saved && wordModeNote.value ? stepText(wordModeNote.value) : null}
           onNote={() => openNote(true)}
         />
@@ -1464,32 +1465,6 @@ function sheetStyle(
   if (pose) return { height: `${pose.height}px`, maxHeight: `${placement.large}px`, transform: pose.shift ? `translateY(${pose.shift}px)` : '' };
   if (height === 'large') return { height: `${placement.large}px`, maxHeight: `${placement.large}px` };
   return placement.rest === undefined ? {} : { height: `${placement.rest}px` };
-}
-
-/**
- * The word-by-word mode's moves, in the popup and the phone's sheet, under a
- * word and under a phrase alike: two buttons side by side, each reaching to
- * the middle, each with its key. Placeholder text, for the writer.
- */
-function WordMoves() {
-  return (
-    <div class="hl-popup-moves" role="group" aria-label="Step through words">
-      <button type="button" class="btn btn-secondary hl-popup-move" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
-        <Icon name="chevron-left" size={16} />
-        Previous
-        <kbd class="key-chip" aria-hidden="true">
-          P
-        </kbd>
-      </button>
-      <button type="button" class="btn btn-secondary hl-popup-move" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
-        Next
-        <kbd class="key-chip" aria-hidden="true">
-          N
-        </kbd>
-        <Icon name="chevron-right" size={16} />
-      </button>
-    </div>
-  );
 }
 
 /** What the popup says at the end of a chapter or of the book (word-mode.ts). Placeholder text, for the writer. */
