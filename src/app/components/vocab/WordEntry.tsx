@@ -73,16 +73,13 @@ export function WordEntry({ group, language, book, splitting, position, note, on
         ) : (
           <span class="vb-quiet">{result.reason === 'offline' ? 'You are offline, so the definition cannot be looked up now.' : 'No definition found in the dictionary.'}</span>
         )}
-        {/* Only when the meaning could not be had: a found meaning reads alone, as in the locked mockup. */}
-        {result !== null && !result.ok && (
-          <>
-            {' '}
-            <button type="button" class="vb-link vb-refetch" title="Look this word up online again" onClick={() => setAttempt((n) => n + 1)}>
-              Look up again
-            </button>
-          </>
-        )}
       </p>
+      {/* Only when the definition could not be had: a found definition reads alone. A small paper button (rule A5). */}
+      {result !== null && !result.ok && (
+        <button type="button" class="btn btn-small vb-refetch" title="Look this word up online again" onClick={() => setAttempt((n) => n + 1)}>
+          Look up again
+        </button>
+      )}
       <StatusChoice
         current={level}
         onChoose={(chosen) => void choose(chosen)}

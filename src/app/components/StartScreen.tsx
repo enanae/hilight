@@ -9,9 +9,10 @@ import { shelf, shelfOfLanguages } from '../shelf';
 import { freeBooksUrl, openStarterBook, starterBook } from '../starter-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
-import { LANGUAGES, language, languageName, learningAsked, levels, markLearningAsked, modal, openDataPage, openVocabulary, vocabularyVersion } from '../state';
+import { LANGUAGES, language, languageName, levels, markLearningAsked, modal, openDataPage, openVocabulary, vocabularyVersion } from '../state';
 import { BookCover } from './BookCover';
 import { BringFromSafari, HomeScreenNote } from './HomeScreenMove';
+import { InkPill } from './InkPill';
 import { Icon } from './Icon';
 import { LevelMark, levelWord } from './LevelMark';
 
@@ -137,24 +138,24 @@ function Steps() {
   );
 }
 
-/** The language being learned, asked once (a guess from the browser until then). */
+/** The language being learned, in a sentence with an ink pill (rule A4): a guess from the browser until it is chosen. */
 function LanguageQuestion() {
   const choose = (code: string) => {
     markLearningAsked();
     void changeLanguage(code);
   };
   return (
-    <div class="start-language">
-      <label for="start-language-select" class="start-language-label">
-        {learningAsked.value ? 'Language you are learning' : 'Which language are you learning?'}
-      </label>
-      <select id="start-language-select" class="settings-select" value={language.value} onChange={(e) => choose(e.currentTarget.value)}>
-        {LANGUAGES.map((l) => (
-          <option key={l.code} value={l.code}>
-            {l.name}
-          </option>
-        ))}
-      </select>
+    <div class="start-language ink-sentence">
+      <p class="ink-sentence-text start-language-sentence">
+        I am learning{' '}
+        <InkPill
+          name="Language you are learning"
+          question="Which language are you learning?"
+          value={language.value}
+          options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
+          onChange={choose}
+        />
+      </p>
     </div>
   );
 }

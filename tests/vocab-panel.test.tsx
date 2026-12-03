@@ -71,9 +71,24 @@ async function scanned(): Promise<void> {
   await waitFor(() => expect(document.querySelector('.vb-band-line')).toBeTruthy());
 }
 
-/** The list's "Show" choice: words in this book, all my words, or my phrases. */
-function scope(): HTMLSelectElement {
-  return screen.getByRole('combobox', { name: 'Show' }) as HTMLSelectElement;
+/** An ink pill of the list, by the start of its name ("Show", "Order"). */
+function pill(name: string): HTMLButtonElement | null {
+  return screen.queryByRole('button', { name: new RegExp(`^${name}:`) }) as HTMLButtonElement | null;
+}
+
+/** The options of a pill's menu (opened, then closed again), and which is chosen. */
+function pillOptions(name: string): { labels: string[]; chosen: string | undefined } {
+  fireEvent.click(pill(name)!);
+  const items = screen.getAllByRole('menuitemradio');
+  const result = { labels: items.map((item) => item.textContent ?? ''), chosen: items.find((item) => item.getAttribute('aria-checked') === 'true')?.textContent ?? undefined };
+  fireEvent.click(pill(name)!);
+  return result;
+}
+
+/** Choose an option on a pill's menu. */
+function choose(name: string, option: string): void {
+  fireEvent.click(pill(name)!);
+  fireEvent.click(screen.getByRole('menuitemradio', { name: option }));
 }
 
 /** The header's More menu, opened. */
@@ -81,10 +96,10 @@ function openMenu(): void {
   fireEvent.click(screen.getByRole('button', { name: 'More' }));
 }
 
-/** "Forget all" in the More menu, then "Yes, forget" in the question that replaces it. */
+/** "Forget all my words" in the More menu, then "Yes, forget" in the question that replaces it. */
 function forgetAll(): void {
   openMenu();
-  fireEvent.click(screen.getByText('Forget all'));
+  fireEvent.click(screen.getByText('Forget all my words'));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Yes, forget' }));
 }
 
@@ -127,9 +142,9 @@ describe('VocabPanel with saved words', () => {
     await waitFor(() => expect(listedWords()).toEqual(['casa', 'perro']));
     expect(document.getElementById('vocab-panel')?.classList.contains('open')).toBe(true);
     // Without a book there is no "Words in this book" to choose, no band of the book, and no order.
-    expect(Array.from(scope().options, (option) => option.value)).toEqual(['saved', 'phrases']);
+    expect(pillOptions('Show').labels).toEqual(['All my words', 'My phrases']);
     expect(document.querySelector('.vb-band-line')).toBeNull();
-    expect(screen.queryByRole('combobox', { name: 'Order' })).toBeNull();
+    expect(pill('Order')).toBeNull();
   });
 
   it('filters by level', async () => {
@@ -249,7 +264,7 @@ describe('VocabPanel with saved words', () => {
 
   it('forgets all words, with undo', async () => {
     await openPanel();
-    expect((screen.getByText('Forget in book') as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByText('Forget this book’s words') as HTMLButtonElement).disabled).toBe(true);
     forgetAll();
     await waitFor(() => expect(vocabulary.saved('es')).toEqual([]));
     await waitFor(() => expect(screen.getByText(/No vocabulary saved yet/)).toBeTruthy());
@@ -314,7 +329,7 @@ describe('VocabPanel with a book open', () => {
   it('lists every word of the book with its level', async () => {
     await openPanel();
     await scanned();
-    expect(scope().value).toBe('book');
+    expect(pillOptions('Show').chosen).toBe('Words in this book');
     // One row per dictionary word: "casas" is listed under "casa".
     await waitFor(() => expect(listedWords()).toHaveLength(10));
     expect(listedWords()).not.toContain('casas');
@@ -371,48 +386,47 @@ describe('VocabPanel with a book open', () => {
     await openPanel();
     await waitFor(() => expect(listedWords()).toHaveLength(10));
     expect(listedWords().slice(0, 3)).toEqual(['casa', 'come', 'el']);
-    const order = screen.getByRole('combobox', { name: 'Order' }) as HTMLSelectElement;
-    expect(order.value).toBe('alphabetical');
-    fireEvent.change(order, { target: { value: 'frequency' } });
+    expect(pillOptions('Order').chosen).toBe('A to Z');
+    choose('Order', 'Most frequent');
     await waitFor(() => expect(listedWords().slice(0, 2)).toEqual(['la', 'casa']));
   });
 
   it('keeps the chosen order after closing and reopening', async () => {
     await openPanel();
     await scanned();
-    fireEvent.change(screen.getByRole('combobox', { name: 'Order' }), { target: { value: 'frequency' } });
+    choose('Order', 'Most frequent');
     await act(() => {
       panel.value = null;
     });
     await act(() => {
       panel.value = 'vocab';
     });
-    expect((screen.getByRole('combobox', { name: 'Order' }) as HTMLSelectElement).value).toBe('frequency');
+    expect(pill('Order')?.textContent).toBe('Most frequent');
     expect(listedWords()[0]).toBe('la');
   });
 
   it('shows the saved words again when "All my words" is chosen', async () => {
     await openPanel();
     await scanned();
-    fireEvent.change(scope(), { target: { value: 'saved' } });
+    choose('Show', 'All my words');
     await waitFor(() => expect(listedWords()).toEqual(['casa', 'lejos']));
-    expect(screen.queryByRole('combobox', { name: 'Order' })).toBeNull();
+    expect(pill('Order')).toBeNull();
     expect(document.querySelector('.vb-band-line')).toBeNull();
   });
 
   it('forgets the saved words of the book', async () => {
     await openPanel();
     await scanned();
-    fireEvent.click(screen.getByText('Forget in book'));
+    fireEvent.click(screen.getByText('Forget this book’s words'));
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(0));
     expect(vocabulary.level('es', 'lejos')).toBe(2);
   });
 
-  it('undoes "Forget in book" except for a word changed since', async () => {
+  it('undoes "Forget this book’s words" except for a word changed since', async () => {
     await saveWords([{ word: 'perro', level: 2 }]);
     await openPanel();
     await scanned();
-    fireEvent.click(screen.getByText('Forget in book'));
+    fireEvent.click(screen.getByText('Forget this book’s words'));
     await waitFor(() => expect(vocabulary.level('es', 'perro')).toBe(0));
     await vocabulary.set('es', [{ word: 'casa', level: 2 }]);
     await toasts.value.find((t) => t.kind === 'undo')?.undo?.();
@@ -551,7 +565,7 @@ describe('the status filters and Forget all', () => {
     // The question is said from a live region that is in the menu before it is asked.
     const region = document.querySelector('#vocab-menu .vocab-forget [aria-live]')!;
     expect(region.textContent).toBe('');
-    fireEvent.click(screen.getByText('Forget all'));
+    fireEvent.click(screen.getByText('Forget all my words'));
     expect(document.querySelector('.vocab-forget-question')?.textContent?.trim()).toBe('Set all 3 words back to unknown?');
     await waitFor(() => expect(region.textContent).toBe('Set all 3 words back to unknown?'));
     expect(document.querySelector('#vocab-menu .vocab-forget [aria-live]')).toBe(region);
@@ -559,7 +573,7 @@ describe('the status filters and Forget all', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Cancel' }));
     expect(screen.queryByRole('menuitem', { name: 'Yes, forget' })).toBeNull();
     expect(vocabulary.saved('es')).toHaveLength(3);
-    await waitFor(() => expect(document.activeElement?.textContent?.trim()).toBe('Forget all'));
+    await waitFor(() => expect(document.activeElement?.textContent?.trim()).toBe('Forget all my words'));
     // The menu stayed open throughout.
     expect(screen.getByRole('button', { name: 'More' }).getAttribute('aria-expanded')).toBe('true');
   });
@@ -577,11 +591,11 @@ describe('the status filters and Forget all', () => {
     vi.useFakeTimers();
     try {
       await openPanel();
-      fireEvent.click(screen.getByText('Forget all'));
+      fireEvent.click(screen.getByText('Forget all my words'));
       expect(screen.getByRole('menuitem', { name: 'Yes, forget' })).toBeTruthy();
       await act(() => void vi.advanceTimersByTime(5000));
       expect(screen.queryByRole('menuitem', { name: 'Yes, forget' })).toBeNull();
-      expect(screen.getByText('Forget all')).toBeTruthy();
+      expect(screen.getByText('Forget all my words')).toBeTruthy();
       expect(vocabulary.saved('es')).toHaveLength(3);
     } finally {
       vi.useRealTimers();
@@ -613,12 +627,12 @@ describe('the More menu of the vocabulary panel', () => {
     const menu = document.getElementById('vocab-menu')!;
     expect(more.getAttribute('aria-controls')).toBe('vocab-menu');
     expect(menu.classList.contains('open')).toBe(false);
-    for (const name of ['Forget in book', 'Forget all']) expect(menu.textContent).toContain(name);
+    for (const name of ['Forget this book’s words', 'Forget all my words']) expect(menu.textContent).toContain(name);
     // Back up and Open a backup are on Settings' Data page; marking a chapter known is at its end (stories DD4, DD6).
     for (const name of ['Back up', 'Import', 'as known']) expect(menu.textContent).not.toContain(name);
     openMenu();
     expect(menu.classList.contains('open')).toBe(true);
-    (screen.getByText('Forget all') as HTMLButtonElement).focus();
+    (screen.getByText('Forget all my words') as HTMLButtonElement).focus();
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
     expect(document.activeElement).toBe(more);
@@ -632,7 +646,7 @@ describe('the More menu of the vocabulary panel', () => {
     fireEvent.click(document.body);
     await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
     openMenu();
-    fireEvent.click(screen.getByRole('menuitem', { name: /Forget in book/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Forget this book’s words/ }));
     await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
   });
 });
@@ -652,21 +666,21 @@ describe('the More menu of the vocabulary panel, from the keyboard', () => {
     fireEvent.click(more, { detail: 0 });
     await waitFor(() => expect(menu.classList.contains('open')).toBe(true));
     const name = () => document.activeElement?.textContent?.trim();
-    await waitFor(() => expect(name()).toBe('Forget in book'));
+    await waitFor(() => expect(name()).toBe('Forget this book’s words'));
     fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
-    expect(name()).toBe('Forget all');
+    expect(name()).toBe('Forget all my words');
     fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
-    expect(name()).toBe('Forget in book');
+    expect(name()).toBe('Forget this book’s words');
     fireEvent.keyDown(document.activeElement!, { key: 'End' });
-    expect(name()).toBe('Forget all');
+    expect(name()).toBe('Forget all my words');
     fireEvent.keyDown(document.activeElement!, { key: 'Home' });
-    expect(name()).toBe('Forget in book');
+    expect(name()).toBe('Forget this book’s words');
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
     expect(document.activeElement).toBe(more);
     // The down arrow on the button opens it too; Tab closes it.
     fireEvent.keyDown(more, { key: 'ArrowDown' });
-    await waitFor(() => expect(name()).toBe('Forget in book'));
+    await waitFor(() => expect(name()).toBe('Forget this book’s words'));
     fireEvent.keyDown(document.activeElement!, { key: 'Tab' });
     await waitFor(() => expect(menu.classList.contains('open')).toBe(false));
     expect(document.activeElement).toBe(more);

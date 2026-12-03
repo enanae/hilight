@@ -1,13 +1,16 @@
 /**
- * A choice inside a sentence (design rule 6): a soft grey pill, without an
- * edge, that shows the value chosen. Tapping it opens a small menu right under
- * it: the question in one line, then the options, the chosen one ticked. A
+ * A long or rare choice (design rule 6, consistency rule A4): a soft grey
+ * pill, without an edge, that shows the value chosen and ends in the app's down
+ * chevron. Tapping it opens the menu card (rule B6) right under it: the
+ * question in one line, then the options, the chosen one tinted and ticked. A
  * choice applies at once and closes the menu; a tap anywhere outside it or
  * Escape closes it without a change. Only one menu of a page is open at a time.
+ * The menu is placed in the pill's nearest positioned box.
  */
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
+import { Icon } from './Icon';
 
 export interface PillOption<T extends string> {
   value: T;
@@ -28,8 +31,12 @@ export function InkPill<T extends string>(props: {
   onChange(value: T): void;
   /** The pill's name for a screen reader when its label alone says little ("Fetch words before reading"). */
   name?: string;
+  /** What the pill says in place of the chosen option's label ("319 words in this book"); the menu keeps the labels. */
+  shown?: string;
+  /** The pill's class, by which the rest of the app finds it. */
+  class?: string;
 }): JSX.Element {
-  const { question, options, value, onChange, name } = props;
+  const { question, options, value, onChange, name, shown } = props;
   const id = useId();
   const pill = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -69,16 +76,14 @@ export function InkPill<T extends string>(props: {
       <button
         ref={pill}
         type="button"
-        class="ink-pill"
+        class={props.class ? `ink-pill ${props.class}` : 'ink-pill'}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={name ? `${name}: ${chosen.label}` : undefined}
+        aria-label={name ? `${name}: ${shown ?? chosen.label}` : undefined}
         onClick={() => (openPill.value = open ? null : id)}
       >
-        {chosen.label}
-        <span class="ink-pill-caret" aria-hidden="true">
-          ▾
-        </span>
+        {shown ?? chosen.label}
+        <Icon name="chevron-down" class="ink-pill-caret" />
       </button>
       {open && (
         <div ref={menu} class="ink-menu" role="menu" aria-label={question} onKeyDown={onMenuKey}>
@@ -92,12 +97,11 @@ export function InkPill<T extends string>(props: {
               role="menuitemradio"
               aria-checked={option.value === value}
               class="ink-menu-option"
+              data-value={option.value}
               onClick={() => choose(option.value)}
             >
-              <span class="ink-menu-tick" aria-hidden="true">
-                {option.value === value ? '✓' : ''}
-              </span>
-              {option.label}
+              <span class="ink-menu-label">{option.label}</span>
+              {option.value === value && <Icon name="check" class="ink-menu-tick" />}
             </button>
           ))}
         </div>

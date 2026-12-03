@@ -1,5 +1,6 @@
 @import './theme-tokens.css';
 @import './joined-row.css';
+@import './ink-pill.css';
 
 /* === Reset & Base === */
 *, *::before, *::after {
@@ -357,12 +358,14 @@ input[type='range'] {
   right: 0;
   margin-top: var(--space-2);
   min-width: 11.25rem;
-  background: var(--surface);
+  /* The menu card (rule B6, ink-pill.css): the same card as an ink pill's menu. */
+  background: var(--control);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-menu);
   z-index: var(--z-menu);
   padding: var(--space-2);
+  font-size: var(--text-lg);
 }
 
 .overflow-menu.open {
@@ -412,14 +415,16 @@ input[type='range'] {
   overscroll-behavior: contain;
 }
 
-/* A menu row: the width of the menu, icon and name at the start, at 8 px
-   inside the menu's 12 px, concentric with its 4 px padding. A long name
-   wraps. Two classes, to win over the shared button rule below. */
+/* A menu row, as on the menu card: the width of the menu, 44 px, its name at the start, at 8 px inside the menu's
+   12 px, concentric with its 4 px padding. A long name wraps. Two classes, to win over the shared button rule below. */
 .overflow-menu .overflow-item {
   display: flex;
   width: 100%;
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
   justify-content: flex-start;
   border-radius: var(--radius);
+  font-size: inherit;
   text-align: start;
 }
 

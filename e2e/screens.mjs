@@ -139,8 +139,8 @@ const CATALOG = [
   ['focus-footline', 'focus-footline', ['desktop'], 'The footline focused from the keyboard (focus ring).'],
   ['focus-dialog', 'focus-dialog', ['desktop'], 'A dialog (Help) opened from the keyboard, focus on its close button.'],
   ['ar-vocab', 'ar-vocab', BOTH, 'The vocabulary panel of the Arabic book: the words run right to left.'],
-  ['ar-vocab-forget', 'ar-vocab-forget', BOTH, 'The same panel with "Forget all" asking for confirmation in its More menu.'],
-  ['vocab-menu', 'vocab-menu', BOTH, "The vocabulary panel's More menu: Back up, Import, Forget in book, Forget all."],
+  ['ar-vocab-forget', 'ar-vocab-forget', BOTH, 'The same panel with "Forget all my words" asking for confirmation in its More menu.'],
+  ['vocab-menu', 'vocab-menu', BOTH, "The vocabulary panel's More menu: Back up, Import, Forget this book’s words, Forget all."],
   ['levels-settings', 'levels-settings', BOTH, 'Settings → Try on your book → Marks with the default levels.'],
   ['levels-settings-four', 'levels-settings-four', BOTH, 'Marks with four levels: unknown underlined, Learning tinted, "Useful nouns" in a custom colour as coloured text, known plain.'],
   ['levels-reading', 'levels-reading', BOTH, 'Reading with those four levels, words at each of them.'],
@@ -972,7 +972,7 @@ const SCENES = [
       await ctx.capture('ar-vocab');
       // Only the question is shown: Cancel follows, so nothing is forgotten.
       await page.clickButton('More', { within: '#vocab-panel' });
-      await page.clickButton('Forget all', { within: '#vocab-panel' });
+      await page.clickButton('Forget all my words', { within: '#vocab-panel' });
       await page.waitFor(() => window.__e2e.button('Yes, forget', '#vocab-panel'), { message: 'the Forget all question' });
       await ctx.capture('ar-vocab-forget');
       await page.clickButton('Cancel', { within: '#vocab-panel' });

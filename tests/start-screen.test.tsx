@@ -60,16 +60,17 @@ describe('a new reader', () => {
   it('is told what HiLight does and asked which language they are learning', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.getByRole('heading', { name: 'Read books in the language you are learning' })).toBeTruthy();
-    expect(screen.getByLabelText('Which language are you learning?')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Language you are learning: / }).closest('p')?.textContent).toMatch(/^I am learning /);
     expect(screen.queryByRole('heading', { name: 'Keep reading' })).toBeNull();
   });
 
   it('answers the question by choosing a language, which is asked no more', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    fireEvent.change(screen.getByLabelText('Which language are you learning?'), { target: { value: 'fr' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Language you are learning: / }));
+    expect(screen.getByRole('menu', { name: 'Which language are you learning?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'French' }));
     expect(changeLanguage).toHaveBeenCalledWith('fr');
     expect(learningAsked.value).toBe(true);
-    expect(screen.getByLabelText('Language you are learning')).toBeTruthy();
   });
 
   it('is pointed to free books in the chosen language', () => {

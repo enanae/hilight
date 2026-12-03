@@ -14,7 +14,7 @@ import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSear
 import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, language, verticalText } from '../../state';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
-import { InkPill } from './InkPill';
+import { InkPill } from '../InkPill';
 import { BookSection } from './parts';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));

@@ -18,7 +18,7 @@ import { digitOf } from '../popup-keys';
 import { listKeyAction } from './vocab/list-keys';
 import { Icon } from './Icon';
 import { PanelResizer } from './PanelResizer';
-import { QuietSelect, type QuietOption } from './QuietSelect';
+import { InkPill, type PillOption } from './InkPill';
 import { undoSet, vocabulary } from '../../vocab/vocabulary';
 import { reader } from '../actions';
 import { correctionsOf, openCorrectionSettings } from '../corrections';
@@ -57,12 +57,12 @@ type Filter = 'all' | Level;
 const CONFIRM_MS = 5000;
 
 /** What the list shows. Placeholder text, for the writer. */
-const IN_BOOK: QuietOption<'book' | 'saved' | 'phrases'> = { value: 'book', label: 'Words in this book' };
-const SCOPES: readonly QuietOption<'book' | 'saved' | 'phrases'>[] = [
+const IN_BOOK: PillOption<'book' | 'saved' | 'phrases'> = { value: 'book', label: 'Words in this book' };
+const SCOPES: readonly PillOption<'book' | 'saved' | 'phrases'>[] = [
   { value: 'saved', label: 'All my words' },
   { value: 'phrases', label: 'My phrases' },
 ];
-const ORDERS: readonly QuietOption<CountOrder>[] = [
+const ORDERS: readonly PillOption<CountOrder>[] = [
   { value: 'frequency', label: 'Most frequent' },
   { value: 'alphabetical', label: 'A to Z' },
 ];
@@ -686,9 +686,10 @@ export function VocabPanel(): JSX.Element {
           </div>
           <div class="vocab-book-row">
             {/* Placeholder text, for the writer. */}
-            <QuietSelect
+            <InkPill
               class="vocab-scope"
-              label="Show"
+              name="Show"
+              question="Which words?"
               value={showingPhrases ? 'phrases' : bookMode ? 'book' : 'saved'}
               options={book ? [IN_BOOK, ...SCOPES] : SCOPES}
               shown={scopeText(showingPhrases ? 'phrases' : bookMode ? 'book' : 'saved', showingPhrases ? visiblePhrases.length : groups.length)}
@@ -701,7 +702,9 @@ export function VocabPanel(): JSX.Element {
               }}
             />
             {status && <span class="vocab-scan-status">{status}</span>}
-            {bookMode && <QuietSelect class="vocab-order" label="Order" value={order} options={ORDERS} onChange={(value) => refilter(() => setOrder(value))} />}
+            {bookMode && (
+              <InkPill class="vocab-order" name="Order" question="In which order?" value={order} options={ORDERS} onChange={(value) => refilter(() => setOrder(value))} />
+            )}
           </div>
         </div>
         {/* A right-to-left book's words run and align right. */}
@@ -941,6 +944,9 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
             </>
           ) : (
             <>
+              <p class="ink-menu-question" aria-hidden="true">
+                Start your levels over?
+              </p>
               <button
                 type="button"
                 class="overflow-item overflow-danger"
@@ -950,7 +956,7 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
                 disabled={props.inBookDisabled}
                 onClick={item(props.onForgetInBook)}
               >
-                <Icon name="undo" /> Forget in book
+                Forget this book’s words
               </button>
               <button
                 type="button"
@@ -961,7 +967,7 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
                 disabled={props.saved === 0}
                 onClick={props.onAsk}
               >
-                <Icon name="undo" /> Forget all
+                Forget all my words
               </button>
             </>
           )}

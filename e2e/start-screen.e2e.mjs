@@ -58,12 +58,8 @@ export async function recentBookCanBeRemoved(ctx) {
 export async function starterBookOpensAtOnce(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
-  await page.waitFor(() => document.querySelector('#start-language-select'), { message: 'the language question' });
-  await page.evaluate(() => {
-    const select = document.querySelector('#start-language-select');
-    select.value = 'es';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
+  await page.choose('Language you are learning', 'es', { within: '.start-language' });
   await page.clickButton('Start with this book', { within: '#upload-area' });
   await page.waitFor(() => document.querySelector('.reader-area.open') && document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), {
     timeout: 30_000,
@@ -82,13 +78,9 @@ export async function starterBookOpensAtOnce(ctx) {
 export async function starterBookOpensInTheCatalogueLanguage(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
-  await page.waitFor(() => document.querySelector('#start-language-select'), { message: 'the language question' });
+  await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
   // The French reader's file is labelled English, the language of its preface.
-  await page.evaluate(() => {
-    const select = document.querySelector('#start-language-select');
-    select.value = 'fr';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  await page.choose('Language you are learning', 'fr', { within: '.start-language' });
   await page.clickButton('Start with this book', { within: '#upload-area' });
   await page.waitFor(() => document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), { timeout: 30_000, message: 'the starter book open' });
   // Past the English notes for the teacher, on the first sentence of the first story.
@@ -100,12 +92,8 @@ export async function starterBookOpensInTheCatalogueLanguage(ctx) {
 export async function koreanStarterBookOpensWithItsWordsMarked(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
-  await page.waitFor(() => document.querySelector('#start-language-select'), { message: 'the language question' });
-  await page.evaluate(() => {
-    const select = document.querySelector('#start-language-select');
-    select.value = 'ko';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
+  await page.choose('Language you are learning', 'ko', { within: '.start-language' });
   await page.clickButton('Start with this book', { within: '#upload-area' });
   await page.waitFor(() => document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), { timeout: 30_000, message: 'the Korean starter book open' });
   // It opens on its title page; the first tale is next.

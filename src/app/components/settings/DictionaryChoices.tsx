@@ -10,7 +10,7 @@ import { useEffect, useId, useState } from 'preact/hooks';
 import { connectionKnowledge, type ConnectionInfo } from '../../../dictionary/fetch-ahead';
 import { fetchAheadSetting, getDictionarySetting, setDictionarySetting, type FetchAheadValue } from '../../../dictionary/settings';
 import { language } from '../../state';
-import { InkPill } from './InkPill';
+import { InkPill } from '../InkPill';
 
 /** Bumped when the dictionary setting changes, so that every pill showing it is drawn again. */
 const dictionaryVersion = signal(0);

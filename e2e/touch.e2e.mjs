@@ -31,6 +31,20 @@ async function openWordLevels(page) {
 const heights = (page, selector) =>
   page.evaluate((sel) => [...document.querySelectorAll(sel)].filter((e) => e.getBoundingClientRect().height > 0).map((e) => Math.round(e.getBoundingClientRect().height * 10) / 10), selector);
 
+/** The height a finger can press: the box, plus a press area its ::after reaches beyond it (an ink pill's). */
+const pressHeights = (page, selector) =>
+  page.evaluate(
+    (sel) =>
+      [...document.querySelectorAll(sel)]
+        .filter((e) => e.getBoundingClientRect().height > 0)
+        .map((e) => {
+          const after = getComputedStyle(e, '::after');
+          const beyond = after.content === 'none' || after.position !== 'absolute' ? 0 : Math.max(0, -parseFloat(after.top) || 0) + Math.max(0, -parseFloat(after.bottom) || 0);
+          return Math.round((e.getBoundingClientRect().height + beyond) * 10) / 10;
+        }),
+    selector,
+  );
+
 export async function touchTargetsAreAtLeast44At375(ctx) {
   const page = await pageWith(ctx, {});
   await page.openBook(ctx.books.spanish);
@@ -62,7 +76,7 @@ export async function touchTargetsAreAtLeast44At375(ctx) {
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('.vocab-panel.open .vocab-search'), { message: 'the vocabulary panel' });
   await page.waitFor(() => document.querySelector('.vocab-panel .vocab-order'), { message: 'the sort control' });
-  for (const h of await heights(page, '.vocab-panel .vocab-search, .vocab-panel .vocab-order')) assert.ok(h >= MIN_TARGET, `vocabulary panel field ${h}`);
+  for (const h of await pressHeights(page, '.vocab-panel .vocab-search, .vocab-panel .vocab-order')) assert.ok(h >= MIN_TARGET, `vocabulary panel field ${h}`);
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.vocab-panel.open'), { message: 'the panel closed' });
 
