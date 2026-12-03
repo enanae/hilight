@@ -79,7 +79,14 @@ export function HereSentence({ window: shown, onResize }: { window: SentenceWind
         )}
       </div>
       <button type="button" class="here-translate" aria-pressed={translating} onClick={() => setTranslating(!translating)}>
-        {translating ? `Show the ${languageName(lang)}` : 'Translate the sentence'}
+        {/* Beside vertical columns the panel is narrow: "Translate" alone (story V1, frame 1A). */}
+        {translating ? (
+          `Show the ${languageName(lang)}`
+        ) : (
+          <>
+            Translate<span class="here-translate-rest"> the sentence</span>
+          </>
+        )}
       </button>
     </>
   );

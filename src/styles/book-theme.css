@@ -421,9 +421,10 @@
   align-self: stretch;
 }
 :host([data-writing='vertical-rl']) .hl-chapter-end > .hl-end-ornament {
-  /* At the strip's start, on the right: the column next to the last line. */
+  /* At the strip's start, on the right: the column next to the last line; low in it, just above the end's title, as
+     in the frame (V4, Chapter end). */
   align-self: flex-start;
-  margin: 0 0 auto !important;
+  margin: auto 0 var(--space-6) !important;
   padding-block: var(--space-2);
 }
 .hl-chapter-end p {
