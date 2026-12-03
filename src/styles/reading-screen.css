@@ -1263,3 +1263,95 @@
     margin-inline: auto;
   }
 }
+
+/* A file that did not open (O4): one screen in the page's place, the cause, the file, what is wrong, the next step,
+   and the buttons at the foot, the main one in the same place for every cause. */
+.open-failure {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  /* As the mockup (2A): 28 px above the heading, 10 px between its parts. */
+  gap: calc(var(--space-4) + var(--space-1));
+  padding: calc(var(--space-8) + var(--space-2)) var(--space-6) var(--space-6);
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+.open-failure > p {
+  margin: 0;
+}
+.open-failure-heading {
+  margin: 0;
+  font: 600 var(--text-xl)/1.25 var(--font-book);
+}
+.open-failure-file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+.open-failure-file > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 42px;
+  border: 1.5px solid var(--border-control);
+  border-radius: 3px 7px 3px 3px;
+  color: var(--text-muted);
+  font: 600 10px var(--font-ui);
+  font-style: normal;
+}
+.open-failure-file small {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+}
+.open-failure-next {
+  color: var(--text-muted);
+  font-size: var(--text-base);
+}
+.open-failure-store {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  font-size: var(--text-base);
+}
+.open-failure-store > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-buttons);
+  padding: var(--space-3) var(--space-4);
+}
+.open-failure-store > li + li {
+  border-top: 1px solid var(--border);
+}
+.open-failure-actions {
+  display: grid;
+  gap: calc(var(--space-6) + var(--space-1));
+  margin-top: auto;
+  padding-top: var(--space-6);
+}
+.open-failure-actions > .btn {
+  width: 100%;
+  min-height: 48px;
+}
+@media (min-width: 600px) {
+  /* The screen covers the whole page, its column 30rem wide in the middle. */
+  .open-failure {
+    padding-inline: max(var(--space-6), calc((100% - 30rem) / 2));
+  }
+}

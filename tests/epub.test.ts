@@ -1,6 +1,6 @@
 import { strToU8, Zip as StreamingZip, ZipDeflate, zipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { openEpub } from '../src/epub/epub';
+import { LOCKED_BOOK, openEpub } from '../src/epub/epub';
 import { MAX_ENTRY_BYTES, openZip, UnsafeArchiveError } from '../src/epub/zip';
 import type { Book } from '../src/types';
 
@@ -540,6 +540,29 @@ function noise(words: number): string {
     return seed.toString(36);
   }).join(' ');
 }
+
+describe('a locked book (story O4)', () => {
+  const content = opf({ manifest: '<item id="c" href="c.xhtml" media-type="application/xhtml+xml"/>', spine: '<itemref idref="c"/>' });
+  const encryption = (algorithm: string) => `<?xml version="1.0"?>
+<encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:enc="http://www.w3.org/2001/04/xmlenc#">
+  <enc:EncryptedData><enc:EncryptionMethod Algorithm="${algorithm}"/></enc:EncryptedData>
+</encryption>`;
+  const book = (extra: Record<string, string>) => zip({ 'OEBPS/content.opf': content, 'OEBPS/c.xhtml': '<html><body><p>Hola.</p></body></html>', ...extra });
+
+  it('is named as locked by its rights file', async () => {
+    await expect(openEpub(book({ 'META-INF/rights.xml': '<rights xmlns="http://ns.adobe.com/adept"/>' }))).rejects.toMatchObject({ name: LOCKED_BOOK });
+  });
+
+  it('is named as locked when its text is encrypted', async () => {
+    await expect(openEpub(book({ 'META-INF/encryption.xml': encryption('http://www.w3.org/2001/04/xmlenc#aes128-cbc') }))).rejects.toMatchObject({ name: LOCKED_BOOK });
+  });
+
+  it('opens when only its fonts are hidden', async () => {
+    const opened = await openEpub(book({ 'META-INF/encryption.xml': encryption('http://www.idpf.org/2008/embedding') }));
+    expect(opened.sectionCount).toBe(1);
+    opened.close();
+  });
+});
 
 describe('the zip reader', () => {
   it('reads a stored and a deflated entry', async () => {

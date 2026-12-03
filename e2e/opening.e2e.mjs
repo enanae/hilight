@@ -157,3 +157,70 @@ export async function phoneFirstJapaneseBookAsksAboutTheWordListBeforeItsFirstPa
   await sleep(1500);
   assert.equal(await page.evaluate(() => document.querySelector('.word-list-question')), null, 'not asked a second time');
 }
+
+/** The failure screen as the reader sees it (story O4). */
+const failureScreen = () => {
+  const root = document.querySelector('.open-failure');
+  if (!root) return null;
+  return {
+    heading: root.querySelector('h2').textContent,
+    badge: root.querySelector('.open-failure-file i')?.textContent ?? null,
+    name: root.querySelector('.open-failure-file span')?.firstChild.textContent ?? null,
+    note: root.querySelector('.open-failure-file small')?.textContent ?? null,
+    what: root.querySelector('p:not(.open-failure-next)').textContent,
+    next: root.querySelector('.open-failure-next').textContent,
+    buttons: [...root.querySelectorAll('.open-failure-actions button')].map((b) => b.textContent),
+  };
+};
+
+async function openFailing(ctx, viewport, file) {
+  const page = await ctx.newPage(viewport);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [file]);
+  return { page, screen: await page.waitFor(failureScreen, { timeout: 10_000, message: 'the failure screen' }) };
+}
+
+export async function phoneEachFailureNamesItsCause(ctx) {
+  const cases = [
+    {
+      file: ctx.books.pdf,
+      heading: 'This is a PDF',
+      badge: 'PDF',
+      name: 'la-casa-del-rio.pdf',
+      what: "HiLight reads epub books only. In a PDF the lines are fixed on the page, so HiLight can't lay the text out for your screen.",
+    },
+    { file: ctx.books.kindle, heading: 'This is a Kindle book', badge: 'AZW3', name: 'La casa del rio.azw3', what: 'HiLight reads epub books only. This file is an AZW3, the Kindle format.' },
+    { file: ctx.books.locked, heading: 'This book is locked', badge: 'EPUB', name: 'locked.epub', note: 'Locked by the shop' },
+    { file: ctx.books.pictures, heading: 'This book has no text to read', badge: 'EPUB', name: 'pictures.epub', note: '5 pictures, no text' },
+  ];
+  for (const expected of cases) {
+    const { page, screen } = await openFailing(ctx, {}, expected.file);
+    for (const key of ['heading', 'badge', 'name', 'note', 'what'].filter((k) => k in expected)) assert.equal(screen[key], expected[key], `${expected.name}: ${key}`);
+    assert.deepEqual(screen.buttons, ['Choose another file', 'Back to the start page'], `${expected.name}: buttons`);
+    assert.equal(await page.evaluate(() => window.__e2e.words().length), 0, `${expected.name}: no book shown`);
+    await page.close();
+  }
+}
+
+export async function phoneFailureGoesBackToTheStartPageOrTheOpenBook(ctx) {
+  const { page } = await openFailing(ctx, {}, ctx.books.pdf);
+  await page.clickButton('Back to the start page', { within: '.open-failure' });
+  await page.waitFor(() => !document.querySelector('.open-failure') && document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page again' });
+
+  // Over an open book: the failure takes the page's place, and Back returns to the book where it was.
+  await page.openBook(ctx.books.spanish);
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.kindle]);
+  const screen = await page.waitFor(failureScreen, { timeout: 10_000, message: 'the failure screen over the book' });
+  assert.deepEqual(screen.buttons, ['Choose another file', 'Back to El reloj de la montaña']);
+  await page.clickButton('Back to El reloj de la montaña', { within: '.open-failure' });
+  await page.waitFor(() => !document.querySelector('.open-failure') && window.__e2e.words().some((s) => window.__e2e.inView(s) && s.textContent === 'Marta'), { message: 'the book again' });
+}
+
+export async function desktopFailureScreen(ctx) {
+  const { page, screen } = await openFailing(ctx, { width: 1280, height: 800 }, ctx.books.locked);
+  assert.equal(screen.heading, 'This book is locked');
+  // The buttons sit at the foot of the screen, the main one first; separate buttons 8 px or more apart.
+  const [main, back] = await page.evaluate(() => [...document.querySelectorAll('.open-failure-actions button')].map((b) => window.__e2e.rect(b)));
+  assert.ok(back.top - (main.top + main.height) >= 8 || back.left - (main.left + main.width) >= 8, 'buttons 8 px apart');
+}

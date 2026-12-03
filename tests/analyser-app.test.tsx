@@ -21,7 +21,7 @@ const openBook = await vi.hoisted(async () => {
   return signal<Book | null>(null);
 });
 
-vi.mock('../src/epub/epub', () => ({ openEpub: vi.fn() }));
+vi.mock('../src/epub/epub', async (importOriginal) => ({ ...(await importOriginal<typeof import('../src/epub/epub')>()), openEpub: vi.fn() }));
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn() }));
 vi.mock('../src/reader/reader', async () => {
   const { signal } = await import('@preact/signals');

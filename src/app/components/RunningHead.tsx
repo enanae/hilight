@@ -47,8 +47,11 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
 
   return (
     <div ref={root} class={open ? 'running-head shelf-open' : 'running-head'}>
+      {/* With no book and none opening (a file that did not open, over the start), there is no name to show: the head
+          keeps its place, so that nothing below it moves, but shows no lone caret. */}
       <button
         ref={button}
+        style={title ? undefined : { visibility: 'hidden' }}
         type="button"
         id="btn-shelf"
         class="running-head-title"

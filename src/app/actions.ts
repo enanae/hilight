@@ -3,7 +3,7 @@ import { nextLevelOnPath, shownLevels } from './level-order';
 import { createChapterEnd } from './chapter-end';
 import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
-import { openEpub } from '../epub/epub';
+import { LOCKED_BOOK, openEpub } from '../epub/epub';
 import { UnsafeArchiveError } from '../epub/zip';
 import { createReader } from '../reader/reader';
 import { isVocabularySpan } from '../reader/highlighter';
@@ -20,6 +20,7 @@ import type { Book } from '../types';
 import { clearBook, loadBook, removeShelfBook, renameShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { onePage } from './contents';
+import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
 import { bookAsReadOpen } from './light-surfaces';
 import { reportStorageProblem } from '../storage';
@@ -337,15 +338,19 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   dropWordListQuestion();
   // A file chosen while this one was still being read wins: this one is left, and the opening shown is the other's.
   const overtaken = () => fileOpens !== mine;
-  if (!file.name.toLowerCase().endsWith('.epub')) {
-    showError('That file is not an epub book. Please choose a file ending in .epub.');
-    return;
-  }
+  openFailure.value = null;
+  dropOpenErrors();
   // A starter book's title is known before its file is read: it stays.
   const known = from === 'starter' ? (opening.peek()?.title ?? null) : null;
   opening.value = { title: known, step: 'unpack', first: reader.book.value === null || (opening.peek()?.first ?? false), file: { name: file.name.replace(/\.epub$/i, ''), from, size: file.size } };
-  const book = await readEpub(file);
+  // A Kindle file, a PDF or another file that is not an epub, by its first bytes or its name (story O4).
+  const cause = await fileCause(file);
   if (overtaken()) return;
+  if (cause !== 'epub') return failToOpen(file, cause);
+  let locked = false;
+  const book = await readEpub(file, undefined, () => (locked = true));
+  if (overtaken()) return;
+  if (locked) return failToOpen(file, 'locked');
   if (!book) {
     opening.value = null;
     return;
@@ -354,9 +359,10 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   if (overtaken()) return;
   if (!hasText) {
     // The book stays closed (or the one open stays open): there is nothing here to read.
-    opening.value = null;
-    showError(NO_TEXT);
-    return;
+    const pictures = await picturesIn(book);
+    if (overtaken()) return;
+    book.close();
+    return failToOpen(file, 'pictures', { pictures });
   }
   // A book whose label is only its file's name is named by the title inside it (story O2), unless the reader named it.
   if (titleOf(book) === book.title) {
@@ -402,7 +408,21 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     return;
   }
   sayWhatWasAssumed(firstOpen);
-  void keepOnShelf(book, file, file.name, at).then(keptOnShelf);
+  const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }));
+  void keep().then(keptOnShelf);
+}
+
+/** Say, in the page's place, why a file did not open and what to do next (story O4). */
+function failToOpen(file: File, cause: FailureCause, more: Partial<OpenFailure> = {}): void {
+  opening.value = null;
+  openFailure.value = { cause, file: { name: file.name, kind: failureKind(file.name, cause), size: file.size }, ...more };
+}
+
+/** How many pictures a book has, in all its sections. */
+async function picturesIn(book: Book): Promise<number> {
+  let count = 0;
+  for (let i = 0; i < book.sectionCount; i++) count += ((await book.section(i).catch(() => null))?.html.match(/<(img|image)\b/giu) ?? []).length;
+  return count;
 }
 
 /** Placeholder text, for the writer: the slip's button that opens "This book, as HiLight read it". */
@@ -463,7 +483,7 @@ function awaitKeeping(): (kept: boolean) => void {
  * start screen lists it. Failing to keep it is harmless, except that the
  * reader is told when there was no room for it.
  */
-function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: number; scrollFraction: number }): Promise<boolean> {
+function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: number; scrollFraction: number }, onFull?: () => void): Promise<boolean> {
   const place = at ?? { sectionIndex: 0, scrollFraction: 0 };
   return saveBook({
     id: bookKey(book) ?? name,
@@ -480,7 +500,10 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
       return true;
     },
     (error: unknown) => {
-      if (error instanceof DOMException && error.name === 'QuotaExceededError') reportStorageProblem('book-not-kept');
+      if (error instanceof DOMException && error.name === 'QuotaExceededError') {
+        if (onFull) onFull();
+        else reportStorageProblem('book-not-kept');
+      }
       return false;
     },
   );
@@ -613,10 +636,23 @@ async function showSavedBook(book: Book, saved: ReadingPosition): Promise<void> 
 /** Placeholder text, for the writer: a book file that would unpack to more than a device can hold (a "zip bomb"). */
 export const UNSAFE_BOOK = 'This book file looks damaged or unsafe, so HiLight did not open it.';
 
-async function readEpub(file: Blob, failed = 'Could not open this book. Check that the .epub file is not damaged.'): Promise<Book | null> {
+/** Placeholder text, for the writer: a file chosen as a book could not be read. */
+const COULD_NOT_OPEN = 'Could not open this book. Check that the .epub file is not damaged.';
+
+/** A file chosen after one that could not be read: what was said about that one no longer applies. */
+function dropOpenErrors(): void {
+  for (const toast of toasts.peek()) if (toast.kind === 'error' && (toast.message === COULD_NOT_OPEN || toast.message === UNSAFE_BOOK)) dismissToast(toast);
+}
+
+async function readEpub(file: Blob, failed = COULD_NOT_OPEN, onLocked?: () => void): Promise<Book | null> {
   try {
     return await openEpub(file);
   } catch (error) {
+    // By its name: the tests' stand-in for the epub reader has no LockedBookError.
+    if (error instanceof Error && error.name === LOCKED_BOOK && onLocked) {
+      onLocked();
+      return null;
+    }
     console.error('[hilight] could not open epub:', error);
     showError(error instanceof UnsafeArchiveError ? UNSAFE_BOOK : failed);
     return null;

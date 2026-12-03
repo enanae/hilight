@@ -11,6 +11,7 @@ import { WhatChanged } from './WhatChanged';
 import { TextSheet } from './TextSheet';
 import { BookAsRead } from './BookAsRead';
 import { WordListQuestion } from './WordListQuestion';
+import { OpenFailurePage } from './OpenFailure';
 import { titleOf } from '../book-titles';
 
 /** The steps of opening a book, as the page names them (story O1). */
@@ -83,6 +84,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
             </div>
             <Waiting />
             <WordListQuestion />
+            <OpenFailurePage onChooseFile={onOpenBook} />
           </div>
         </div>
         {referenceOpen.value && <ReferencePane />}
