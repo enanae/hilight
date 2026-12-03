@@ -118,7 +118,13 @@ function MarkRestCard({ count, where }: { count: number; where: string }): JSX.E
   const keep = useRef<HTMLButtonElement>(null);
   const mark = useRef<HTMLButtonElement>(null);
   const words = count === 1 ? '1 word' : `${formatCount(count)} words`;
-  useEffect(() => (asking ? keep : mark).current?.focus({ preventScroll: true }), [asking]);
+  // Focus follows the question and its answer, never the card's arrival: shown at the end of a chapter, the card must not
+  // take focus from the text or from Contents open beside the page.
+  const shown = useRef(false);
+  useEffect(() => {
+    if (shown.current) (asking ? keep : mark).current?.focus({ preventScroll: true });
+    shown.current = true;
+  }, [asking]);
   const ask = () => {
     setLineHeight(line.current?.getBoundingClientRect().height ?? null);
     setAsking(true);
