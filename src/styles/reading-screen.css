@@ -962,3 +962,8 @@
 .word-panel-over-keyboard .panel-nav {
   display: none;
 }
+
+/* "This is a name" among Here's actions: a button in the row, not the old popup's link. */
+.here-actions .hl-popup-name {
+  margin: 0;
+}

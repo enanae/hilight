@@ -298,8 +298,23 @@ function wholeHeight(inner: HTMLElement, fixed: number): number {
   if (!part) return 0;
   const style = getComputedStyle(inner);
   const top = inner.getBoundingClientRect().top + (parseFloat(style.borderTopWidth) || 0) + (parseFloat(style.paddingTop) || 0);
-  const below = part.getBoundingClientRect().bottom + parseFloat(getComputedStyle(part).marginBottom || '0') - top + inner.scrollTop;
+  const below = part.getBoundingClientRect().top + naturalHeight(part) + parseFloat(getComputedStyle(part).marginBottom || '0') - top + inner.scrollTop;
   return Math.ceil(fixed + below);
+}
+
+/**
+ * The height a part needs for its content, not the height it is stretched to: Here fills the body and pins
+ * "Translate the sentence" to its foot, so its own box grows with the sheet and cannot say how tall the sheet must be.
+ */
+function naturalHeight(part: HTMLElement): number {
+  const style = getComputedStyle(part);
+  const children = [...part.children] as HTMLElement[];
+  if (style.display !== 'flex' || children.length === 0) return part.getBoundingClientRect().height;
+  const gap = parseFloat(style.rowGap) || 0;
+  const px = (value: string) => parseFloat(value) || 0;
+  const shown = children.filter((child) => getComputedStyle(child).display !== 'none');
+  const content = shown.reduce((sum, child) => sum + child.getBoundingClientRect().height + px(getComputedStyle(child).marginBottom), 0);
+  return px(style.paddingTop) + content + gap * Math.max(0, shown.length - 1) + px(style.paddingBottom);
 }
 
 /** The height of the layout viewport, which a fixed element's `bottom` is measured from. */
@@ -690,6 +705,8 @@ export function DefinitionPopup() {
     pose: { height: number; shift: number } | null;
   } | null>(null);
   /** When the last drag ended, so that the click that follows a drag on the handle does not change the height again. */
+  /** Whether the pointer of the coming click on the handle went down on the handle itself. */
+  const handlePressed = useRef(false);
   const dragged = useRef(-Infinity);
 
   /**
@@ -910,8 +927,13 @@ export function DefinitionPopup() {
           class="hl-popup-handle"
           aria-label={popup ? 'Expand definition' : 'Expand phrase'}
           aria-expanded={sheetHeight === 'large'}
-          onClick={() => {
-            if (performance.now() - dragged.current > CLICK_AFTER_DRAG_MS) settleSheet(sheetHeight === 'large' ? 'default' : 'large');
+          onPointerDown={() => (handlePressed.current = true)}
+          onClick={(event) => {
+            // A finger lifted over the handle after a long press that opened the sheet under it is no tap on the handle:
+            // only a press that began on it (or Enter or Space, a click with no pointer) switches the height.
+            const pressedHere = handlePressed.current || event.detail === 0;
+            handlePressed.current = false;
+            if (pressedHere && performance.now() - dragged.current > CLICK_AFTER_DRAG_MS) settleSheet(sheetHeight === 'large' ? 'default' : 'large');
           }}
           onKeyDown={(event) => {
             if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;

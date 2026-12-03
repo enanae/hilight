@@ -551,6 +551,8 @@ const SCENES = [
         for (const key of this.keys) ctx.skip(key, 'none of the words tried is in this chapter');
         return;
       }
+      // A panel left open by the book's opening would take the press.
+      await closePopup(page);
       await openPopup(page, word);
       await settle(page);
       await ctx.capture('panel-here', { note: `"${word}"` });
