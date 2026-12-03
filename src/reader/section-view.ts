@@ -208,14 +208,26 @@ const MAX_GREY_SPREAD = 24;
 const MIN_PAPER_SHARE = 0.5;
 const PAPER = 200;
 
+/** The longest side a drawing is redrawn at as ink alone (see inkOnly): enough for any screen, cheap to redraw. */
+const MAX_INK_SIDE = 2048;
+/** Ink lighter than this share of white is paper: a scan's paper is never quite white. */
+const PAPER_LEVEL = 0.9;
+
+/** The ink-only copies of the shown section's drawings, released when the next section is shown. */
+let inkUrls: string[] = [];
+
 /**
  * Mark the pictures that are drawings in black on white paper
- * (data-hl-line-art), which book-theme.css lays onto the page in the theme's
- * colours: in dark, a scanned engraving would otherwise be a glaring white
- * box. Photographs and coloured pictures stay as they are. Each picture is
- * read once it has loaded; one that cannot be read is left alone.
+ * (data-hl-line-art) and show each as its ink alone, on no paper: the page
+ * shows through where the paper was, in every theme and browser, and
+ * book-theme.css turns the ink light in dark. A scanned engraving is
+ * otherwise a glaring white box on a dark page, or a lighter box on sepia.
+ * Photographs and coloured pictures stay as they are. Each picture is read
+ * once it has loaded; one that cannot be read is left alone.
  */
 export function markLineArt(content: HTMLElement): void {
+  for (const url of inkUrls) URL.revokeObjectURL(url);
+  inkUrls = [];
   for (const img of content.querySelectorAll('img')) {
     if (img.complete && img.naturalWidth > 0) markIfLineArt(img);
     else img.addEventListener('load', () => markIfLineArt(img), { once: true });
@@ -223,16 +235,58 @@ export function markLineArt(content: HTMLElement): void {
 }
 
 function markIfLineArt(img: HTMLImageElement): void {
+  if (img.dataset.hlLineArt !== undefined || !img.isConnected) return;
+  const sample = drawn(img, SAMPLE_SIZE, SAMPLE_SIZE);
+  if (!sample || !isLineArt(sample.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE).data)) return;
+  img.dataset.hlLineArt = '';
+  const scale = Math.min(1, MAX_INK_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+  const width = Math.max(1, Math.round(img.naturalWidth * scale));
+  const height = Math.max(1, Math.round(img.naturalHeight * scale));
+  const full = drawn(img, width, height);
+  if (!full) return;
+  const pixels = full.getImageData(0, 0, width, height);
+  inkOnly(pixels.data);
+  full.putImageData(pixels, 0, 0);
+  full.canvas.toBlob((blob) => {
+    if (!blob || !img.isConnected) return;
+    const url = URL.createObjectURL(blob);
+    inkUrls.push(url);
+    // A copy drawn smaller than the picture keeps the picture's size on the page.
+    if (scale < 1 && !img.getAttribute('width') && !img.style.width) img.style.width = `${img.getBoundingClientRect().width || img.naturalWidth}px`;
+    img.removeAttribute('srcset');
+    img.src = url;
+  });
+}
+
+/** A canvas of the given size with the picture drawn on it, or null when the picture cannot be read (another origin). */
+function drawn(img: HTMLImageElement, width: number, height: number): CanvasRenderingContext2D | null {
   const canvas = img.ownerDocument.createElement('canvas');
-  canvas.width = SAMPLE_SIZE;
-  canvas.height = SAMPLE_SIZE;
+  canvas.width = width;
+  canvas.height = height;
   const context = canvas.getContext('2d', { willReadFrequently: true });
-  if (!context) return;
+  if (!context) return null;
   try {
-    context.drawImage(img, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
-    if (isLineArt(context.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE).data)) img.dataset.hlLineArt = '';
+    context.drawImage(img, 0, 0, width, height);
+    context.getImageData(0, 0, 1, 1);
+    return context;
   } catch {
-    // A picture from another origin cannot be read: it keeps its own colours.
+    return null;
+  }
+}
+
+/**
+ * Turn RGBA pixels of a drawing into its ink alone: black, as opaque as the
+ * pixel was dark. Paper (lighter than PAPER_LEVEL) becomes transparent, and
+ * the greys between keep their share of ink.
+ */
+export function inkOnly(pixels: Uint8ClampedArray): void {
+  for (let i = 0; i < pixels.length; i += 4) {
+    const light = (pixels[i]! + pixels[i + 1]! + pixels[i + 2]!) / (3 * 255);
+    const ink = Math.max(0, Math.min(1, (PAPER_LEVEL - light) / PAPER_LEVEL));
+    pixels[i] = 0;
+    pixels[i + 1] = 0;
+    pixels[i + 2] = 0;
+    pixels[i + 3] = Math.round(ink * pixels[i + 3]!);
   }
 }
 
