@@ -24,17 +24,17 @@ async function openBook(ctx) {
 /** The level row's buttons, by name without the key chip, and the one pressed. */
 const row = (page) =>
   page.evaluate(() => {
-    const control = window.__e2e.popup()?.querySelector('.status-choice');
+    const control = window.__e2e.popup()?.querySelector('.level-band, .status-choice');
     if (!control) return null;
     const buttons = [...control.querySelectorAll('button')];
     const name = (b) => window.__e2e.text(b).trim();
-    return { names: buttons.map(name), pressed: buttons.filter((b) => b.getAttribute('aria-current') === 'true').map(name) };
+    return { names: buttons.map(name), pressed: buttons.filter((b) => (b.getAttribute('aria-pressed') ?? b.getAttribute('aria-current')) === 'true').map(name) };
   });
 
 async function tapInRow(page, name) {
   const rect = await page.waitFor(
     (n) => {
-      const b = [...(window.__e2e.popup()?.querySelectorAll('.status-choice button') ?? [])].find((x) => window.__e2e.text(x).trim() === n);
+      const b = [...(window.__e2e.popup()?.querySelectorAll('.level-band button, .status-choice button') ?? [])].find((x) => window.__e2e.text(x).trim() === n);
       return b ? window.__e2e.rect(b) : null;
     },
     { message: `the ${name} button` },
@@ -86,7 +86,7 @@ export async function phoneUnknownPutsAMistakenWordBackAndStays(ctx) {
   const page = await openBook(ctx);
   const rect = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(rect.x, rect.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.status-choice'), { message: 'the word popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band, .status-choice'), { message: 'the word popup' });
   assert.deepEqual(await row(page), { names: ROW, pressed: ['Unknown'] }, 'the row before any level');
   await tapInRow(page, 'Learning');
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa at Learning' });
@@ -94,7 +94,7 @@ export async function phoneUnknownPutsAMistakenWordBackAndStays(ctx) {
   await page.waitFor(() => window.__e2e.words().find((s) => s.classList.contains('hl-pressed'))?.textContent !== 'casa', { message: 'moved on after Learning' });
   const again = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(again.x, again.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.status-choice .current') && /Learning/.test(window.__e2e.popup().querySelector('.status-choice .current').textContent), { message: 'casa\'s popup at Learning' });
+  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.level-band [aria-pressed="true"]')?.textContent ?? ''), { message: 'casa\'s popup at Learning' });
   await tapInRow(page, 'Unknown');
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '0', { message: 'casa unknown again' });
   await sleep(400);

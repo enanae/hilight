@@ -202,7 +202,7 @@ describe('DefinitionPopup', () => {
       };
     });
     const popup = screen.getByRole('dialog');
-    fireEvent.click(within(popup).getByRole('button', { name: 'Meanings' }));
+    fireEvent.click(within(popup).getByRole('button', { name: 'Definitions' }));
     expect([...popup.querySelectorAll('.meanings-list li')].map((li) => li.textContent)).toEqual(['this city; our cityhere']);
     expect(popup.querySelector('.meanings-view .panel-small-line')?.textContent).toBe('CC-CEDICT');
   });

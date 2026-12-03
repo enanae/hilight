@@ -16,7 +16,7 @@ import { LevelBand } from './LevelBand';
 
 const TABS: { id: WordTab; name: string }[] = [
   { id: 'here', name: 'Here' },
-  { id: 'meanings', name: 'Meanings' },
+  { id: 'meanings', name: 'Definitions' },
   { id: 'forms', name: 'Forms' },
   { id: 'note', name: 'Note' },
 ];

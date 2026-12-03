@@ -594,7 +594,6 @@
 }
 
 .word-panel-head {
-  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   min-height: 36px;
