@@ -14,6 +14,7 @@ import type { Occurrence } from '../../vocab/occurrences';
 import { sectionNoun } from '../../reader/reader';
 import { formatCount } from '../format';
 import { warmUpCount } from '../warm-up';
+import { offPath } from '../level-order';
 import { Icon } from './Icon';
 import { PanelResizer } from './PanelResizer';
 import { QuietSelect, type QuietOption } from './QuietSelect';
@@ -369,7 +370,7 @@ export function VocabPanel(): JSX.Element {
   );
   // A word changed while listed stays listed under the filter in use, so that filter's number counts it too (design rule 3).
   const keyCounts = filter === 'all' ? rowCounts : new Map(rowCounts).set(filter, groups.length);
-  const coverage = useMemo(() => (bookMode && bookWords ? bookCoverage(bookWords, (word) => vocabulary.level(lang, word), config) : null), [bookMode, bookWords, lang, config, version]);
+  const coverage = useMemo(() => (bookMode && bookWords ? bookCoverage(bookWords, (word) => vocabulary.level(lang, word), config, offPath.value) : null), [bookMode, bookWords, lang, config, version]);
   // A filter for a level that was removed falls back to All.
   useEffect(() => {
     if (filter !== 'all' && !config.some((level) => level.id === filter)) setFilter('all');
@@ -676,7 +677,7 @@ function groupLevel(language: string, group: WordGroup): Level {
 function PhraseFilters({ config, counts, filter, onFilter }: { config: LevelConfig; counts: ReadonlyMap<Level, number>; filter: Filter; onFilter: (filter: Filter) => void }): JSX.Element {
   return (
     <div class="vb-band-keys" role="group" aria-label="Show phrases at level">
-      {[...config].reverse().map((level) => (
+      {[...config].reverse().sort((a, b) => Number(offPath.value.has(a.id)) - Number(offPath.value.has(b.id))).map((level) => (
         <button
           key={level.id}
           type="button"

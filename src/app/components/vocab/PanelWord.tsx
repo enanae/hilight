@@ -15,7 +15,7 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { nextLevel } from '../../../levels/config';
+import { nextLevelOnPath, shownLevels } from '../../level-order';
 import { LONG_PRESS_MS } from '../../../reader/gestures';
 import { holdTook } from '../../../sound/feedback';
 import type { Level } from '../../../types';
@@ -82,7 +82,7 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
   }
 
   function setLevel(index: number): void {
-    const chosen = levels.value[index]?.id;
+    const chosen = shownLevels.value[index]?.id;
     if (chosen === undefined) return;
     void store(chosen);
   }
@@ -147,7 +147,7 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
   };
 
   function stepLevel(): void {
-    void storeWithUndo(nextLevel(levels.value, vocabulary.level(language.value, word)));
+    void storeWithUndo(nextLevelOnPath(vocabulary.level(language.value, word)));
   }
 
   /** A click is easy to give by accident in a list (round finding): the change it makes can be undone. */

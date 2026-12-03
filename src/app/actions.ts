@@ -1,4 +1,5 @@
 /** The operations behind the buttons and shortcuts. */
+import { nextLevelOnPath, shownLevels } from './level-order';
 import { createChapterOffer } from './chapter-offer';
 import { computed, effect, untracked } from '@preact/signals';
 import { lookupWord } from '../dictionary/lookup';
@@ -155,7 +156,7 @@ export const reader = createReader({
     const span = ringWord;
     ringWord = null;
     const chosen = closeRing(at);
-    const level = chosen === null ? undefined : levels.value[chosen]?.id;
+    const level = chosen === null ? undefined : shownLevels.value[chosen]?.id;
     // Lifted away from the levels: the word shakes its head, so the reader sees nothing was set (fix story S14).
     if (span && at && level === undefined) showUnchanged(span);
     if (!span || level === undefined || !span.dataset.word) return;
@@ -165,6 +166,7 @@ export const reader = createReader({
   inFocus: () => pressedWordSpan(),
   textLengths: textLengthStore,
   levels,
+  nextLevel: nextLevelOnPath,
 });
 
 /** A word's meaning: the sheet of a saved phrase it is part of, else the word's own definition. */

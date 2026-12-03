@@ -1,4 +1,5 @@
 import { displayLevel, type LevelDef } from '../../levels/config';
+import { shownLevels } from '../level-order';
 import type { Level } from '../../types';
 import { levels } from '../state';
 import { LevelMark } from './LevelMark';
@@ -32,8 +33,8 @@ export function StatusChoice(props: {
   nameOf?(level: LevelDef): string;
 }) {
   const { onChoose, buttonClass, label, title, keys, nameOf } = props;
-  const config = levels.value;
-  const current = props.current === null ? null : displayLevel(config, props.current);
+  const config = shownLevels.value;
+  const current = props.current === null ? null : displayLevel(levels.value, props.current);
   return (
     <div class={`status-choice status-choice-${config.length} ${props.class}`} role={label ? 'group' : undefined} aria-label={label}>
       {config.map((level, i) => (

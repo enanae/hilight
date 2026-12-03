@@ -15,6 +15,7 @@
  * goes back to the word just left, whatever its level, so that a word marked
  * Known by mistake can be put right where it happened (launch plan E10).
  */
+import { shownLevels } from './level-order';
 import { effect, signal } from '@preact/signals';
 import { smoothScroll } from '../reader/axis';
 import { isVocabularySpan } from '../reader/highlighter';
@@ -26,7 +27,7 @@ import { movedBy, setLevelBy, type LevelSource } from './level-source';
 import { defineWord, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
 import { addName, removeName, storedName } from './corrections';
 import { sentenceAround } from './sentence';
-import { definition, language, levels, showNotice } from './state';
+import { definition, language, showNotice } from './state';
 import { undoInPopup } from './popup-undo';
 import { readStored, writeStored } from '../storage';
 import { tipDone } from './tips';
@@ -261,7 +262,7 @@ async function cross(from: HTMLElement, dir: 1 | -1): Promise<void> {
  * the key does nothing.
  */
 export function markFocused(place: number, move = false): void {
-  const level = levels.value[place - 1];
+  const level = shownLevels.value[place - 1];
   if (level) markWith(level.id, (move || moveAfterMark.value) && level.id !== UNKNOWN, 'key');
 }
 

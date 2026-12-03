@@ -14,7 +14,7 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { nextLevel } from '../../../levels/config';
+import { nextLevelOnPath, shownLevels } from '../../level-order';
 import { blockOf } from '../../../text/blocks';
 import { LONG_PRESS_MS } from '../../../reader/gestures';
 import { isVocabularySpan, wordSpans } from '../../../reader/highlighter';
@@ -224,7 +224,7 @@ function useCardGestures(host: { current: HTMLElement | null }, lang: string, on
       if (action === 'meaning') return showMeaning(word);
       showMeaning(null);
       if (!isVocabularySpan(span)) return;
-      if (action === 'step') return void store(span, nextLevel(levels.value, vocabulary.level(lang, word)));
+      if (action === 'step') return void store(span, nextLevelOnPath(vocabulary.level(lang, word)));
       openStrip(span);
     }
 
@@ -245,7 +245,7 @@ function useCardGestures(host: { current: HTMLElement | null }, lang: string, on
 
     function pick(span: HTMLElement): (index: number) => void {
       return (index) => {
-        const level = levels.value[index]?.id;
+        const level = shownLevels.value[index]?.id;
         if (level !== undefined) void store(span, level);
       };
     }

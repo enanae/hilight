@@ -156,3 +156,52 @@ export async function marksTakeNoRoomWithFourLevels(ctx) {
   ];
   assertNoMovement(await page.evaluate(layoutsByState, states, 20), 'Spanish, four levels', states);
 }
+
+/**
+ * A level practice leaves out ("Not practised") is off the path: on the Marks
+ * page it sits under Known, below "Off the path"; a tap moves a word along the
+ * path past it; the popup lists it after Known, and its digit follows that order.
+ */
+export async function levelOffThePath(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.evaluate((levels) => {
+    localStorage.setItem('hilight-levels', JSON.stringify(levels));
+    localStorage.setItem('hilight-practice-start-steps', JSON.stringify({ 3: 'off' }));
+  }, FOUR_LEVELS);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+
+  await openSettingsAt(page, 'try', 'marks');
+  const lists = await page.evaluate(() => [...document.querySelectorAll('.level-cards')].map((list) => [...list.querySelectorAll('.level-card')].map((card) => card.getAttribute('aria-label'))));
+  assert.deepEqual(lists, [['Unknown', 'Learning', 'Known'], ['Useful nouns']], 'the path, then the level off it');
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll('.level-off-label')].some((p) => p.textContent === 'Off the path')), 'the group is named');
+  await closeSettings(page);
+
+  const word = await page.evaluate(() => {
+    const h = window.__e2e;
+    return h.words().find((s) => h.inView(s) && s.dataset.level === '0' && s.dataset.name === undefined && s.textContent.length >= 4).dataset.word;
+  });
+  const seen = [];
+  for (let i = 0; i < 3; i++) {
+    const before = await page.evaluate((w) => window.__e2e.levelsOf(w)[0], word);
+    const rect = await page.evaluate((w) => window.__e2e.rect(window.__e2e.words().find((s) => s.dataset.word === w && window.__e2e.inView(s))), word);
+    await page.click(rect.x, rect.y);
+    await page.waitFor((w, b) => window.__e2e.levelsOf(w)[0] !== b, { message: `"${word}" changed` }, word, before);
+    seen.push(await page.evaluate((w) => window.__e2e.levelsOf(w)[0], word));
+  }
+  assert.deepEqual(seen, ['1', '2', '0'], 'taps go unknown → Learning → Known → unknown, past the level off the path');
+
+  const rect = await page.evaluate((w) => window.__e2e.rect(window.__e2e.words().find((s) => s.dataset.word === w && window.__e2e.inView(s))), word);
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-status'), { message: "the popup's status control" });
+  const popupNames = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.hl-popup-status button')].map((b) => window.__e2e.text(b)));
+  assert.deepEqual(popupNames, ['Unknown', 'Learning', 'Known', 'Useful nouns'], 'the level off the path comes after Known');
+  await page.clickButton('Close definition', { within: '.hl-popup' });
+
+  await page.clickButton('Word by word', { within: '.reader-toolbar' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-pressed') && window.__e2e.popup(), { message: 'a word in focus' });
+  const focused = await page.evaluate(() => window.__e2e.root().querySelector('.hl-pressed').dataset.word);
+  await page.key('4');
+  await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '3', { message: 'marked with 4' }, focused);
+}

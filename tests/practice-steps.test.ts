@@ -44,12 +44,13 @@ describe('steps', () => {
     expect(stepChangeText(SAY_IT, true)).toBe('passed Say it');
   });
 
-  it('suggests one level up once a word climbs into its step, and Known after Say it at the last practised level', () => {
+  it('suggests one level up once a word climbs into its step, and Known once it passes Say it', () => {
     const config = levels(3);
     const starts = startSteps(config, {});
     expect(suggestion(config, starts, 1, REMEMBER, false)).toEqual({ to: 3 });
     expect(suggestion(config, starts, 3, SAY_IT, false)).toEqual({ to: 4 });
-    expect(suggestion(config, starts, 3, SAY_IT, true)).toEqual({ to: 4 });
+    // Past Say it, Known is offered even with a practised level above (fix story FS1).
+    expect(suggestion(config, starts, 3, SAY_IT, true)).toEqual({ to: KNOWN });
     expect(suggestion(config, starts, 4, SAY_IT, true)).toEqual({ to: KNOWN });
     expect(suggestion(config, starts, 4, SAY_IT, false)).toBeNull();
     // Climbing back to its own level's step after a miss suggests nothing.

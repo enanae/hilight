@@ -12,6 +12,7 @@ import { displayLevel, levelOf, type LevelConfig } from '../../../levels/config'
 import type { Level } from '../../../types';
 import { COMFORT_MARKS, knownShare, type Coverage } from '../../../vocab/coverage';
 import { formatCount } from '../../format';
+import { offPath } from '../../level-order';
 import { LevelMark, levelWord } from '../LevelMark';
 
 interface Props {
@@ -27,7 +28,9 @@ interface Props {
 
 export function CoverageBand({ config, coverage, rows, filter, onFilter }: Props): JSX.Element {
   // Known first, then the reader's own levels from the furthest along, then unknown: the band fills from the left as the reader learns.
-  const order = [...config].reverse().map((level) => level.id);
+  // Levels off the path come last (levels/path.ts).
+  const off = offPath.value;
+  const order = [...config].reverse().map((level) => level.id).sort((a, b) => Number(off.has(a)) - Number(off.has(b)));
   const listed = (level: Level) => filter === 'all' || filter === level;
   return (
     <div class="vb-band">
