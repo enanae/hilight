@@ -179,11 +179,20 @@ describe('the gestures on a line of words', () => {
   }
 
   it('a tap moves the word along, and nothing selects', () => {
-    pointer('pointerdown', 10, 10);
-    pointer('pointerup', 10, 10);
-    click(10, 10);
+    // Away from the screen's very edge, where a finger turns the page.
+    pointer('pointerdown', 20, 10);
+    pointer('pointerup', 20, 10);
+    click(20, 10);
     expect(handlers.onTap).toHaveBeenCalledWith(words[0], true);
     expect(handlers.onSelect).not.toHaveBeenCalled();
+  });
+
+  it('a finger tap at the screen’s very edge turns the page, even on a word', () => {
+    pointer('pointerdown', 5, 10);
+    pointer('pointerup', 5, 10);
+    click(5, 10);
+    expect(handlers.onEdgeTap).toHaveBeenCalledWith('left');
+    expect(handlers.onTap).not.toHaveBeenCalled();
   });
 
   it('a finger tap in the gap just past a word offers the nearest word, which the app may take', () => {

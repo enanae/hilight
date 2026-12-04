@@ -668,6 +668,9 @@ input[type='range'] {
 .book-lang:lang(ko),
 .book-lang :lang(ko) {
   --book-lang-family: var(--font-book-ko);
+  /* Korean breaks lines between words, not inside one (Sort's cards and the word panel as on the page). */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .book-lang:lang(ar),
 .book-lang :lang(ar) {
@@ -2269,6 +2272,8 @@ kbd,
 .undo-toast,
 .notice-toast {
   pointer-events: auto;
+  /* Swiped sideways, a toast goes (swipe-away.ts); up and down still scroll. */
+  touch-action: pan-y;
   display: flex;
   align-items: center;
   gap: var(--space-4);

@@ -209,7 +209,8 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   assert.equal(end.title, 'The end of El reloj de la montaña');
   assert.match(end.known, /^Words you knew in this book.*\d+% now/);
   assert.match(end.known, /\d+% at the start/);
-  assert.match(end.known, /\d+ words marked while you read it\./);
+  // Words marked all at once are said apart, not as read (live round, 4 Dec).
+  assert.match(end.known, /\d+ words marked while you read it, and \d+ with Mark the rest known\./);
   assert.match(end.practise, /^2 words from this book are Learning\.Practise them$/);
   assert.deepEqual(end.next, ['More booksStart page']);
   assert.equal(end.goOn, false, 'no Go on at the end of the book');
