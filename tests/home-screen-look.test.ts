@@ -1,0 +1,74 @@
+/**
+ * The app icon and the Home Screen (stories I1 to I4, locked 4 Dec 2026): the files index.html and the
+ * manifest name are there, the iPhone's launch pictures come in light and dark for every screen, and the
+ * colours the phone shows while the app opens are the light scheme's page, not the old near black.
+ */
+import { describe, expect, it, vi } from 'vitest';
+import { SCHEME_COLOURS } from '../src/app/theme';
+
+const fs = await vi.importActual<{ readFileSync(path: string, encoding?: 'utf8'): string | Uint8Array; existsSync(path: string): boolean }>('node:fs');
+const read = (path: string) => fs.readFileSync(path, 'utf8') as string;
+
+const INDEX = read('index.html');
+const MANIFEST = JSON.parse(read('public/manifest.webmanifest')) as {
+  theme_color: string;
+  background_color: string;
+  icons: { src: string; purpose: string }[];
+};
+
+/** The attributes of every <link rel="…"> of `rel` in index.html. */
+function links(rel: string): { rel: string; href: string; media: string }[] {
+  return [...INDEX.matchAll(/<link\s([^>]*)\/>/g)]
+    .map(([, attributes]) => new Map([...(attributes ?? '').matchAll(/([a-z-]+)="([^"]*)"/g)].map(([, name, value]) => [name ?? '', value ?? ''])))
+    .filter((attributes) => attributes.get('rel') === rel)
+    .map((attributes) => ({ rel, href: attributes.get('href') ?? '', media: attributes.get('media') ?? '' }));
+}
+
+const inPublic = (href: string) => `public/${href.replace(/^\//, '')}`;
+
+describe('the tab icon (I2)', () => {
+  it('is the 16 px and 32 px drawings, with no SVG that a browser would take over them', () => {
+    const icons = links('icon');
+    expect(icons.map((link) => link.href)).toEqual(['/favicon.ico', '/favicon-32.png', '/favicon-16.png']);
+    for (const link of icons) expect(fs.existsSync(inPublic(link.href))).toBe(true);
+  });
+});
+
+describe('the app icon (I1)', () => {
+  it('names files that exist, and offers Android the one-colour version to tint', () => {
+    for (const icon of MANIFEST.icons) expect(fs.existsSync(`public/${icon.src}`)).toBe(true);
+    expect(MANIFEST.icons.some((icon) => icon.purpose === 'monochrome')).toBe(true);
+    expect(fs.existsSync('public/icon-dark.svg') && fs.existsSync('public/icon-tinted.svg')).toBe(true);
+  });
+});
+
+describe('the launch pictures (I3)', () => {
+  const pictures = links('apple-touch-startup-image');
+
+  it('exist, one per screen, orientation and light or dark', () => {
+    expect(pictures.length).toBeGreaterThan(0);
+    for (const link of pictures) expect(fs.existsSync(inPublic(link.href))).toBe(true);
+    expect(new Set(pictures.map((link) => link.media)).size).toBe(pictures.length);
+  });
+
+  it('come in pairs: every screen and orientation has a light and a dark picture', () => {
+    const screens = (scheme: string) =>
+      pictures
+        .filter((link) => link.media.includes(`(prefers-color-scheme: ${scheme})`))
+        .map((link) => link.media.replace(`(prefers-color-scheme: ${scheme})`, ''))
+        .sort();
+    expect(screens('dark')).toEqual(screens('light'));
+    expect(screens('light').length * 2).toBe(pictures.length);
+  });
+});
+
+describe('the colours while the app opens (I4)', () => {
+  it("are the light scheme's page in the manifest", () => {
+    expect(MANIFEST.background_color).toBe(SCHEME_COLOURS.light.bg);
+    expect(MANIFEST.theme_color).toBe(SCHEME_COLOURS.light.bg);
+  });
+
+  it("leave the iPhone's status bar to the theme colour, which follows the scheme", () => {
+    expect(INDEX).toContain('<meta name="apple-mobile-web-app-status-bar-style" content="default" />');
+  });
+});
