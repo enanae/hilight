@@ -267,6 +267,31 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
   });
 }
 
+/**
+ * Story RT1 (design rule 1): a word low on the page that the panel would cover is scrolled up only as far as the
+ * panel as drawn needs: it ends just above the panel, not at the height the panel could grow to.
+ */
+export async function aWordLowOnThePageEndsJustAboveThePanel(ctx) {
+  const page = await openBook(ctx);
+  const low = await page.evaluate(() => {
+    const h = window.__e2e;
+    const footline = document.querySelector('#footline').getBoundingClientRect().top;
+    const words = h.words().filter((s) => s.dataset.word && s.getBoundingClientRect().bottom < footline - 4);
+    const word = words.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
+    word.setAttribute('data-e2e-low', '');
+    const r = word.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  await page.longPress(low.x, low.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-controls') && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'the panel', timeout: 8000 });
+  await sleep(600);
+  const gap = await page.evaluate(() => {
+    const word = window.__e2e.root().querySelector('[data-e2e-low]').getBoundingClientRect();
+    return window.__e2e.popup().getBoundingClientRect().top - word.bottom;
+  });
+  assert.ok(gap >= 0 && gap <= 16, `the word ends ${gap.toFixed(0)} px above the panel (wanted 0 to 16)`);
+}
+
 // ─── 7. One outline at a time ─────────────────────────────────────────
 
 export async function oneOutlineAfterSteppingAwayFromAPhrase(ctx) {

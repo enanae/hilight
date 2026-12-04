@@ -84,7 +84,8 @@ export function HereSentence({ window: shown, onResize }: { window: SentenceWind
           `Show the ${languageName(lang)}`
         ) : (
           <>
-            Translate<span class="here-translate-rest"> the sentence</span>
+            <span class="here-translate-long">Translate the sentence</span>
+            <span class="here-translate-short">Translate</span>
           </>
         )}
       </button>

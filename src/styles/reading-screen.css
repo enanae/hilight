@@ -1230,8 +1230,13 @@
   align-self: stretch;
   justify-content: center;
 }
-.hl-popup-side .here-translate-rest {
+/* A flex item, the button's text cannot be cut by a span and keep its space: the two labels, one shown. */
+.here-translate-short,
+.hl-popup-side .here-translate-long {
   display: none;
+}
+.hl-popup-side .here-translate-short {
+  display: inline;
 }
 .hl-popup-side .word-panel-tabs {
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -89,7 +89,7 @@ const panel = (page) =>
       level: pressed ? window.__e2e.text(pressed.querySelector('.level-mark')).trim() : null,
       close: popup.querySelector('.panel-nav-close') !== null,
       marked: popup.querySelector('.here-context mark')?.textContent ?? null,
-      translate: popup.querySelector('.here-translate')?.textContent.trim() ?? null,
+      translate: popup.querySelector('.here-translate')?.innerText.trim() ?? null,
       recall: popup.querySelector('.recall-view') !== null,
       words: [...popup.querySelectorAll('.phrase-word-head')].map((w) => w.textContent.trim()),
       seen: [...popup.querySelectorAll('.also-seen-text')].map((w) => w.textContent.trim()),

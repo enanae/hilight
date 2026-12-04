@@ -461,6 +461,8 @@ export function DefinitionPopup() {
 
   /** The sheet's height as last drawn at its default height, for scrolling the next word clear of it. */
   const shownHeight = useRef(0);
+  /** The word the sheet's height in shownHeight was drawn for (story RT1). */
+  const drawnFor = useRef<DOMRect | null>(null);
   /** The height of the parts that do not scroll when last seen, to place the sheet again when it changes. */
   const fixedSeen = useRef(0);
   /** The note view (NoteField.tsx), open for the word or phrase whose box this is, in place of the body. */
@@ -591,11 +593,11 @@ export function DefinitionPopup() {
     const area = visibleArea();
     if (besideColumns) return revealBeside(scroller, word, area);
     const room = roomBetweenBars(area);
-    // The sheet's height as last drawn, when it is taller than its usual share (it grows for its controls).
-    // A word's sheet may still grow to show Here whole once the entry arrives (up to its grow share): the word is shown
-    // above that height now, so that the text does not move again when it grows.
-    const grown = asPanel ? growShare() * (area.bottom - area.top) : 0;
-    const sheetTop = room.bottom - Math.max(placeSheet(room, area).maxHeight, Math.min(Math.max(shownHeight.current, grown), growShare() * (area.bottom - area.top)));
+    // The sheet's real height (story RT1): as drawn for this word, else its usual share until it is drawn. Once drawn,
+    // and whenever it grows (the entry arrives), this runs again and scrolls by the extra height only if the word would
+    // then be hidden.
+    const drawn = drawnFor.current === surface.anchor ? element.current?.getBoundingClientRect() : undefined;
+    const sheetTop = drawn ? drawn.top : room.bottom - placeSheet(room, area).maxHeight;
     if (word.top >= room.top && word.bottom + GAP <= sheetTop) return;
     // The least that shows the word (design rule 1): its lower edge to just above the sheet, or its upper edge
     // to just below the top of the room; as far as the scroller goes.
@@ -803,7 +805,15 @@ export function DefinitionPopup() {
   useLayoutEffect(() => {
     const el = element.current;
     if (!el || !placement?.sheet) return;
-    if (sheetHeight === 'default' && !pose && !noting && !placement.overKeyboard) restHeight.current = shownHeight.current = el.getBoundingClientRect().height;
+    if (sheetHeight === 'default' && !pose && !noting && !placement.overKeyboard) {
+      const height = el.getBoundingClientRect().height;
+      const changed = drawnFor.current !== surface?.anchor || Math.abs(height - shownHeight.current) > 1;
+      restHeight.current = shownHeight.current = height;
+      drawnFor.current = surface?.anchor ?? null;
+      // Drawn for a new word, or grown for a longer definition: the word is kept clear of the sheet as drawn, by the
+      // least scroll (story RT1); reveal does nothing when it is clear.
+      if (changed) reveal();
+    }
     const from = settleFrom.current;
     settleFrom.current = null;
     if (!from || reducedMotion() || typeof el.animate !== 'function') return;
