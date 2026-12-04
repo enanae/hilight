@@ -79,6 +79,9 @@ function SortScreens(): JSX.Element | null {
     const items = await itemsFor(book, lang, words);
     sort.value = startSort(lang, bookIdOf(book), source, items);
     setSorting(true);
+    // "Sort 6 more" starts at the top, with the word and the first rows in view, not where the end page was scrolled.
+    for (let box = document.querySelector('.sort'), up = 0; box && up < 4; box = box.parentElement, up++) box.scrollTop = 0;
+    for (const list of document.querySelectorAll('.sort-list, .sort-lap-card')) list.scrollTop = 0;
   }
 
   if (!sorting || !current) {

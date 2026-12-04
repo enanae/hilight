@@ -6,7 +6,7 @@
 import type { JSX } from 'preact';
 import { SESSION_SIZES } from '../../../practice/settings';
 import { SOURCES, wordsLeft, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
-import { sortSize } from '../../sort';
+import { sortSitting, sortSize } from '../../sort';
 import { Icon } from '../Icon';
 import { Key } from './sort-parts';
 
@@ -22,13 +22,14 @@ interface Props {
 
 export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin, onBack }: Props): JSX.Element {
   const size = sortSize.value;
+  const sitting = sortSitting.value;
   const source = sources.find((s) => s.id === chosen) ?? sources[0];
   const take = source ? Math.min(size, source.words.length) : 0;
   return (
     <div class="sort-start">
       {draft && (
         <div class="sort-box">
-          <p>{carryLine(wordsLeft(draft))}</p>
+          <p>{carryLine(draft)}</p>
           <button type="button" class="btn-primary sort-wide" onClick={onCarryOn}>
             Carry on
             <Icon name="chevron-right" class="btn-arrow" />
@@ -36,6 +37,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
         </div>
       )}
       <h3 class="sort-heading">Sort words</h3>
+      {sitting && source && <p class="sort-note">Only the words of your sitting on {sitting}.</p>}
       {!source ? (
         <>
           <p class="sort-note">Nothing to sort here yet. Words you pass without marking come here once you have met them a few times.</p>
@@ -92,6 +94,8 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
   );
 }
 
-function carryLine(left: number): string {
+function carryLine(draft: Sort): string {
+  if (draft.step === 'check') return 'You stopped at the check, before anything was saved.';
+  const left = wordsLeft(draft);
   return left === 1 ? 'You stopped with 1 word left.' : `You stopped with ${left} words left.`;
 }

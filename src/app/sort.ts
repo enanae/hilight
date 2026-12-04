@@ -13,6 +13,7 @@ import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { standsFor } from '../vocab/stands-for';
 import { vocabulary } from '../vocab/vocabulary';
 import { cleanSort, sourcesWithWords, type Before, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
+import { grammarWords } from '../phrases/grammar-words';
 import { bookSections, countsAround, type PilePlace } from '../pile/scan';
 import { reader } from './actions';
 import { addName, isName, removeName } from './corrections';
@@ -33,6 +34,8 @@ effect(() => void writeStored(SORT_KEY, sort.value ? JSON.stringify(sort.value) 
 
 /** Only these words (one sitting's, from the diary, story SP10) while Sort is open; null for every word. */
 export const sortOnly = signal<ReadonlySet<string> | null>(null);
+/** The name of that sitting, as the diary heads it ("Friday 4 December, evening"), for the start screen. */
+export const sortSitting = signal<string | null>(null);
 
 function readSort(): Sort | null {
   try {
@@ -43,8 +46,9 @@ function readSort(): Sort | null {
 }
 
 /** Open Sort (the desk's tray), at its start screen, or at the sort closed half done; with `only`, one sitting's words. */
-export function openSort(only: ReadonlySet<string> | null = null): void {
+export function openSort(only: ReadonlySet<string> | null = null, sitting: string | null = null): void {
   sortOnly.value = only;
+  sortSitting.value = only ? sitting : null;
   modal.value = 'sort';
 }
 
@@ -77,13 +81,16 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
   const id = bookIdOf(book);
   const sections = await bookSections(book, lang, wordSplitting.peek().count);
   const records = metIn(sittings.peek(), lang, id);
+  const grammar = grammarWords(lang);
   const facts: PileFacts = {
     counts: countsAround(sections, readerPlace()),
     looked: (word) => records.get(word)?.looked ?? 0,
     level: (word) => vocabulary.level(lang, word),
-    outside: (word) => isName(lang, word, word) || isNotForMe(lang, word),
+    // Grammar words too: a bulk mark takes them along, and the reader knew them by the first page.
+    outside: (word) => isName(lang, word, word) || isNotForMe(lang, word) || grammar(word),
     marked: bulkMarksOf(sittings.peek(), lang, id).flatMap(({ mark }) => mark.words),
     ...(sortOnly.peek() && { only: sortOnly.peek()! }),
+    sorted: sortedIn(lang),
   };
   return sourcesWithWords(facts);
 }
@@ -91,14 +98,19 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
 /** The words of a sort, with each one's sentence and places in the book, read in one pass. */
 export async function itemsFor(book: Book, lang: string, words: readonly Candidate[]): Promise<SortItem[]> {
   const wanted = new Set(words.map((w) => w.word));
-  const { occurrences, sectionStarts } = await findOccurrences(book, lang, (key) => wanted.has(key) || [...wanted].some((w) => standsFor(key, w, lang)));
+  const wordOf = (key: string) => (wanted.has(key) ? key : ([...wanted].find((w) => standsFor(key, w, lang)) ?? ''));
+  // Two words of a sort can share a sentence: each keeps it (the second card had none).
+  const { occurrences, sectionStarts } = await findOccurrences(book, lang, (key) => wordOf(key) !== '', undefined, wordOf);
   const place = readerPlace();
   const start = sectionStarts[place.sectionIndex] ?? 0;
   const readTo = start + place.fraction * ((sectionStarts[place.sectionIndex + 1] ?? 1) - start);
   return words.map((candidate) => {
     const mine = occurrences.filter((o) => o.word === candidate.word || standsFor(o.word, candidate.word, lang));
-    const lastRead = mine.filter((o) => o.at <= readTo).at(-1) ?? mine[0];
-    return { ...candidate, sentence: lastRead?.sentence ?? null, places: mine.map((o) => o.at), readTo };
+    const read = mine.filter((o) => o.at <= readTo);
+    const lastRead = read.at(-1) ?? mine[0];
+    // The card's counts come from the same places as its strip, so the line and the dots agree.
+    const counted = mine.length > 0 ? { met: read.length, ahead: mine.length - read.length } : {};
+    return { ...candidate, ...counted, sentence: lastRead?.sentence ?? null, places: mine.map((o) => o.at), readTo };
   });
 }
 
@@ -107,6 +119,38 @@ export async function itemsFor(book: Book, lang: string, words: readonly Candida
 /** What a word is now: its level, and whether it is a name or Not for me. */
 export function beforeOf(lang: string, word: string): Before {
   return { level: vocabulary.level(lang, word), name: isName(lang, word, word), skip: isNotForMe(lang, word) };
+}
+
+// ─── Sorted by hand ──────────────────────────────────────────────────
+
+const SORTED_KEY = 'hilight-sorted';
+/** At most this many words per language are remembered as sorted by hand. */
+const MAX_SORTED = 5000;
+
+function sortedWords(): Record<string, string[]> {
+  try {
+    const value: unknown = JSON.parse(readStored(SORTED_KEY) ?? '{}');
+    return value && typeof value === 'object' ? (value as Record<string, string[]>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** The words a sort gave an outcome by hand, in this language. */
+export function sortedIn(lang: string): ReadonlySet<string> {
+  const words = sortedWords()[lang];
+  return new Set(Array.isArray(words) ? words.filter((w) => typeof w === 'string') : []);
+}
+
+function noteSorted(lang: string, words: readonly string[], sorted: boolean): void {
+  const all = sortedWords();
+  const now = new Set(Array.isArray(all[lang]) ? all[lang] : []);
+  for (const word of words) {
+    now.delete(word);
+    if (sorted) now.add(word);
+  }
+  all[lang] = [...now].slice(-MAX_SORTED);
+  writeStored(SORTED_KEY, JSON.stringify(all));
 }
 
 /** Save where each word ends up. Levels go in one change, without an undo toast: the sort has its own Undo. */
@@ -119,6 +163,7 @@ export async function saveOutcomes(lang: string, outcomes: Record<string, Outcom
   for (const word of named) addName(lang, word, word, { quiet: true });
   setNotForMe(lang, entries.map(([w]) => w).filter((w) => !skipped.includes(w)), false);
   setNotForMe(lang, skipped, true);
+  noteSorted(lang, entries.map(([w]) => w), true);
   // Under the word's own key, as level() reads it: a form the tables know goes to its dictionary form (niños, niño).
   await vocabulary.set(lang, levels);
 }
@@ -134,5 +179,6 @@ export async function restoreWords(lang: string, before: Record<string, Before>,
     setNotForMe(lang, [word], was.skip);
     levels.push({ word, level: was.level });
   }
+  noteSorted(lang, words, false);
   if (levels.length > 0) await vocabulary.set(lang, levels);
 }

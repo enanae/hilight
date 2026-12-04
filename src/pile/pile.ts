@@ -36,6 +36,8 @@ export interface PileFacts {
   marked: readonly string[];
   /** Only these words (one sitting's, story SP10), when given. */
   only?: ReadonlySet<string>;
+  /** Words a sort has already given a level by hand: "Marked all at once" no longer offers them. */
+  sorted?: ReadonlySet<string>;
 }
 
 /** A word waiting to be sorted, with what the cards say of it. */
@@ -59,9 +61,9 @@ export function wordsOf(source: SourceId, facts: PileFacts): Candidate[] {
   switch (source) {
     case 'came-back':
       return all
-        // One sitting's words (SP10) were all met in it: each counts, however few times.
+        // One sitting's words (SP10) were all met in it: each counts, however few times, and its lookups come first.
         .filter((w) => unknown(w) && facts.counts.get(w)!.met >= (facts.only ? 1 : CAME_BACK_MIN))
-        .sort((a, b) => facts.counts.get(b)!.met - facts.counts.get(a)!.met || byWord(a, b))
+        .sort((a, b) => (facts.only ? facts.looked(b) - facts.looked(a) : 0) || facts.counts.get(b)!.met - facts.counts.get(a)!.met || byWord(a, b))
         .map(candidate);
     case 'looked-up':
       return all
@@ -75,7 +77,11 @@ export function wordsOf(source: SourceId, facts: PileFacts): Candidate[] {
         .map(candidate);
     case 'marked': {
       const KNOWN_NOW: Level = 2;
-      return [...new Set(facts.marked)].filter((w) => open(w) && facts.level(w) === KNOWN_NOW).map(candidate);
+      // Most met first, as Came back most: the words that matter most to check.
+      return [...new Set(facts.marked)]
+        .filter((w) => open(w) && facts.level(w) === KNOWN_NOW && !facts.sorted?.has(w))
+        .sort((a, b) => (facts.counts.get(b)?.met ?? 0) - (facts.counts.get(a)?.met ?? 0))
+        .map(candidate);
     }
   }
 }

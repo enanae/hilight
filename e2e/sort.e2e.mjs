@@ -153,7 +153,7 @@ export async function phoneDiaryEntrySortsItsSitting(ctx) {
   await page.openPlace('Diary');
   await page.waitFor(() => document.querySelector('.diary-entry .diary-sort'), { message: 'Sort on the entry' });
   await page.clickButton('Sort', { within: '.diary-entry' });
-  await onScreen(page, ['Which words'], 'the start screen');
+  await onScreen(page, ['Which words', 'Only the words of your sitting on'], 'the start screen, naming the sitting');
   await page.clickButton(await page.evaluate(() => document.querySelector('.sort-begin').innerText.trim()));
   await onScreen(page, ['Know it'], 'the first card');
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);

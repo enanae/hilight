@@ -24,6 +24,17 @@ describe('a word\'s sentences in a book', () => {
     expect(sectionStarts.at(-1)).toBe(1);
   });
 
+  it('give each of several words its own sentences, when asked, so two words can share one', async () => {
+    const book = bookOf([['El ratón y el diente. Otro diente.']]);
+    const wanted = (key: string) => key === 'ratón' || key === 'diente';
+    const { occurrences } = await findOccurrences(book, 'es', wanted, undefined, (key) => key);
+    expect(occurrences.map((o) => [o.word, o.sentence])).toEqual([
+      ['ratón', 'El ratón y el diente.'],
+      ['diente', 'El ratón y el diente.'],
+      ['diente', 'Otro diente.'],
+    ]);
+  });
+
   it('count a section that cannot be read as empty', async () => {
     const book = { sectionCount: 2, textBlocks: async (index: number) => (index === 0 ? Promise.reject(new Error('broken')) : ['Una casa.']) } as unknown as Book;
     const { occurrences } = await findOccurrences(book, 'es', (key) => key === 'casa');
