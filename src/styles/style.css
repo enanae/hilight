@@ -922,6 +922,8 @@ input[type='range'] {
 
 .modal::backdrop {
   background: var(--overlay);
+  /* Lighter as a finger swipes the dialog down, and gone as it leaves (swipe-close.ts). */
+  opacity: calc(1 - var(--swipe-down, 0));
 }
 
 /* The page behind an open dialog is inert, so the dialog shows its own copy of the toasts. */
