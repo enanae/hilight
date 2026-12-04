@@ -11,6 +11,9 @@
 
 html, body {
   height: 100%;
+  /* The page itself never scrolls (#app holds it): no pull past its edges either, which on iOS dropped the book's
+     name and lifted the word's sheet off the bottom while a finger dragged on the sheet (Ane, 4 Dec). */
+  overscroll-behavior: none;
   font-family: var(--font-ui);
   background: var(--bg);
   color: var(--text);

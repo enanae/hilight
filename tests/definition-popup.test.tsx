@@ -383,13 +383,14 @@ describe('DefinitionPopup focus and placement', () => {
       const popup = open(600);
       // Low on the screen: above the word, its bottom edge 8 px over its outline (measured from the bottom of the 768 px window).
       expect(popup.style.bottom).toBe(`${768 - 588}px`);
-      // The keyboard takes the lower part, and the page is scrolled so that the word is near the top of what is left.
+      // The keyboard takes the lower part, and the page is scrolled so that the word is near the top of what is left
+      // (the visible part ends at the window's end: the visual viewport never reaches past the layout viewport).
       act(() => {
-        Object.assign(view, { offsetTop: 550, height: 300 });
+        Object.assign(view, { offsetTop: 560, height: 208 });
         view.dispatchEvent(new Event('resize'));
       });
       expect(popup.style.top).toBe('632px');
-      expect(popup.style.maxHeight).toBe('180px');
+      expect(popup.style.maxHeight).toBe('124.8px');
     } finally {
       Reflect.deleteProperty(window, 'visualViewport');
     }
