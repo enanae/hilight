@@ -14,9 +14,10 @@
   --focus-ring: var(--accent);
   /* The main button is ink: the text colour as a fill, the page colour as its text.
      The accent is kept for the focus ring, links and progress, so that a reader's
-     own accent (launch plan B9) changes those and nothing else. */
-  --primary-fill: var(--text);
-  --primary-fill-hover: color-mix(in srgb, var(--text) 84%, var(--bg));
+     own accent (launch plan B9) changes those and nothing else. Like a switch that is on, the ink is a step
+     softer than the text in dark, where full cream glared as the brightest thing on screen (bug check, 4 Dec). */
+  --primary-fill: var(--switch-on);
+  --primary-fill-hover: color-mix(in srgb, var(--primary-fill) 84%, var(--bg));
   --on-primary: var(--bg);
 
   /* === Shadows: one for whatever floats; a side panel's falls away from its edge === */
