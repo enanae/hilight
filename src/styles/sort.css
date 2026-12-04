@@ -524,3 +524,20 @@ button.sort-list-row:focus-visible {
 .practice-card.practice-swipe .sort-swipe-no {
   right: 0;
 }
+
+/* Not a word (SP11, Chinese and Japanese): a third answer in the side row, and its sheet above the answers. */
+.sort-answers-side:has(> :nth-child(3)) {
+  grid-template-columns: repeat(3, 1fr);
+}
+.sort-not-a-word {
+  margin: 0;
+}
+.modal-body .sort-not-a-word .sort-note {
+  margin: 0 0 var(--space-5);
+  color: var(--text);
+}
+.sort-not-a-word-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-buttons);
+}

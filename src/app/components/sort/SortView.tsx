@@ -13,17 +13,20 @@ import {
   chooseCard,
   saveCheck,
   startSort,
+  replaceItem,
   undo,
   type Answer,
   type Before,
   type Candidate,
   type Outcome,
+  type Sort,
   type SourceId,
 } from '../../../pile/pile';
+import { normalizeWord } from '../../../text/tokenizer';
 import { isNotForMe } from '../../../vocab/not-for-me';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
-import { isName } from '../../corrections';
+import { isName, joinWords } from '../../corrections';
 import { bookIdOf } from '../../diary';
 import { beforeOf, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize } from '../../sort';
 import { language } from '../../state';
@@ -113,7 +116,7 @@ function SortScreens(): JSX.Element | null {
   function sortScreen(current: NonNullable<typeof sort.value>): JSX.Element {
     switch (current.step) {
       case 'pass':
-        return <SortPass sort={current} onAnswer={(a: Answer) => set(answer(current, a))} onUndo={onUndo} />;
+        return <SortPass sort={current} onAnswer={(a: Answer) => set(answer(current, a))} onUndo={onUndo} onLonger={(longer) => void sortLonger(current, longer)} />;
       case 'check':
         return (
           <SortCheck
@@ -169,6 +172,24 @@ function SortScreens(): JSX.Element | null {
       }
     }
   }
+}
+
+/**
+ * Not a word (SP11): the longer word becomes one word (a correction, with its undo), and takes the piece's place in
+ * the pass, with its own sentence and places in the book.
+ */
+async function sortLonger(current: Sort, longer: string): Promise<void> {
+  const book = reader.book.peek();
+  if (!book) return;
+  const lang = current.language;
+  joinWords(lang, longer);
+  const word = normalizeWord(longer, lang);
+  const [item] = await itemsFor(book, lang, [{ word, met: 0, ahead: 0, looked: 0 }]);
+  const now = sort.peek();
+  if (!item || !now || now.step !== 'pass' || now.items[now.at]?.word !== current.items[current.at]?.word) return;
+  const readTo = item.readTo ?? 0;
+  const met = item.places.filter((p) => p <= readTo).length;
+  sort.value = replaceItem(now, now.at, { ...item, met, ahead: item.places.length - met });
 }
 
 /** Where a word is now: Not for me, a name, or its level. */

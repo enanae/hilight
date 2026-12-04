@@ -4,11 +4,12 @@
  * top line shows the last answer and Undo. The next word comes at once, and the pressed button stays where it was.
  */
 import type { JSX } from 'preact';
-import { useRef } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import type { Answer, Sort, SortItem } from '../../../pile/pile';
 import { Icon } from '../Icon';
 import { CardSentence, Key, TopLine, WordHead } from './sort-parts';
+import { longerWord, offersNotAWord } from './not-a-word';
 import { useSwipe } from './use-swipe';
 
 const ANSWER_NAMES: Record<Answer, string> = {
@@ -25,15 +26,27 @@ interface Props {
   sort: Sort;
   onAnswer(answer: Answer): void;
   onUndo(): void;
+  /** Not a word (Chinese, Japanese): sort the longer word it was cut from in its place. */
+  onLonger(longer: string): void;
 }
 
-export function SortPass({ sort, onAnswer, onUndo }: Props): JSX.Element {
+export function SortPass({ sort, onAnswer, onUndo, onLonger }: Props): JSX.Element {
   const item = sort.items[sort.at]!;
   const next = sort.items[sort.at + 1];
   const previous = sort.at > 0 ? sort.items[sort.at - 1]! : null;
   const last = previous ? `${previous.word}: ${ANSWER_NAMES[sort.answers[sort.at - 1]!]}` : null;
   const card = useRef<HTMLDivElement>(null);
   useSwipe(card, (side) => onAnswer(side === 'right' ? 'know' : 'unsure'), sort.at);
+  const notAWord = offersNotAWord(sort.language);
+  // Not a word's sheet, for the word shown: null when shut, undefined while the longer word is looked for.
+  const [asking, setAsking] = useState<{ at: number; longer: string | null | undefined } | null>(null);
+  const open = asking?.at === sort.at ? asking : null;
+  const ask = () => {
+    if (open) return setAsking(null);
+    const at = sort.at;
+    setAsking({ at, longer: undefined });
+    void longerWord(item.sentence, item.word, sort.language).then((longer) => setAsking((now) => (now?.at === at ? { at, longer } : now)));
+  };
   return (
     <>
       <div class="sort-body sort-pass">
@@ -50,6 +63,7 @@ export function SortPass({ sort, onAnswer, onUndo }: Props): JSX.Element {
         </div>
       </div>
       <div class="sort-band">
+        {open && <NotAWordSheet word={item.word} longer={open.longer} onLonger={onLonger} onTakeOut={() => onAnswer('skip')} />}
         <div class="sort-answers">
           <button type="button" class="btn-secondary sort-big" data-key="ArrowLeft" aria-keyshortcuts="ArrowLeft" onClick={() => onAnswer('unsure')}>
             <Icon name="chevron-left" class="btn-arrow btn-arrow-back" />
@@ -71,9 +85,40 @@ export function SortPass({ sort, onAnswer, onUndo }: Props): JSX.Element {
             Not for me
             <Key>X</Key>
           </button>
+          {notAWord && (
+            <button type="button" class="btn-secondary btn-small" aria-expanded={open !== null} onClick={ask}>
+              Not a word
+            </button>
+          )}
         </div>
       </div>
     </>
+  );
+}
+
+/** "好意 looks cut from a longer word": the longer word to sort instead, when the dictionary knows one, or take it out. */
+function NotAWordSheet({ word, longer, onLonger, onTakeOut }: { word: string; longer: string | null | undefined; onLonger(longer: string): void; onTakeOut(): void }): JSX.Element {
+  return (
+    <div class="sort-box sort-not-a-word" role="group" aria-label="Not a word">
+      <p class="sort-heading book-lang">{word} looks cut from a longer word</p>
+      {longer === undefined && <p class="sort-note">Looking for it…</p>}
+      {longer && (
+        <p class="sort-note">
+          Part of <b class="book-lang">{longer}</b>?
+        </p>
+      )}
+      <div class="sort-not-a-word-actions">
+        {longer && (
+          <button type="button" class="btn-primary sort-wide" onClick={() => onLonger(longer)}>
+            Sort {longer} instead
+            <Icon name="chevron-right" class="btn-arrow" />
+          </button>
+        )}
+        <button type="button" class="btn-secondary sort-wide" onClick={onTakeOut}>
+          Just take {word} out
+        </button>
+      </div>
+    </div>
   );
 }
 

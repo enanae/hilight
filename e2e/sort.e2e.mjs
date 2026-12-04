@@ -280,3 +280,23 @@ export async function phonePracticeCardSwipes(ctx) {
   assert.equal(swiped, 1, 'a card was answered by a swipe');
   await page.close();
 }
+
+/** In Japanese the pass offers Not a word; its sheet offers the longer word when the dictionary knows one, else to take the piece out (SP11). */
+export async function phoneNotAWordInJapanese(ctx) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  // The browser's own word splitting, as marks.e2e does: the analyser's data is not fetched here.
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
+  await page.openBook(ctx.books.japanese);
+  await openSort(page);
+  await page.clickButton(await page.evaluate(() => document.querySelector('.sort-begin').innerText.trim()));
+  await onScreen(page, ['Not a word'], 'Not a word in the side row');
+  const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+  await page.clickButton('Not a word');
+  await onScreen(page, [`${word} looks cut from a longer word`, `Just take ${word} out`], 'the sheet');
+  await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes('Looking for it'), { message: 'the longer word looked for', timeout: 10_000 });
+  await shot(page, 'sort-not-a-word');
+  await page.clickButton(`Just take ${word} out`);
+  await onScreen(page, [`${word}: Not for me`], 'the piece taken out');
+  await page.close();
+}
