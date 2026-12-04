@@ -443,6 +443,9 @@ export function DefinitionPopup() {
   const sheetHeight: SheetHeight = surface && sized?.anchor === surface.anchor ? sized.height : 'default';
   /** The sheet under the finger: its height, and how far it is pushed down below the default height. */
   const [pose, setPose] = useState<{ height: number; shift: number } | null>(null);
+  /** The pose as last rendered; the moves after it are written to the sheet's style directly (see onPointerMove). */
+  const drawnPose = useRef(pose);
+  drawnPose.current = pose;
   /** The pose a change of height starts from, animated to the new height once drawn. */
   const settleFrom = useRef<{ height: number; shift: number } | null>(null);
   /** The sheet's height at the default height, measured when last drawn there. */
@@ -918,7 +921,15 @@ export function DefinitionPopup() {
     // Up to the large height it grows; below the default height it moves down, keeping its size.
     const height = Math.min(placement.large, d.start - dy);
     d.pose = height >= d.rest ? { height, shift: 0 } : { height: d.rest, shift: d.rest - height };
-    setPose(d.pose);
+    // Drawn once by Preact, which marks the sheet as under the finger; after that each move is written straight
+    // to the sheet's style, so that a move costs a style change and not a render of the whole panel.
+    if (!drawnPose.current) setPose(d.pose);
+    else if (element.current) writeStyle(element.current, sheetStyle(placement, sheetHeight, d.pose));
+  };
+
+  /** Put back the pose Preact last drew, so that its next render starts from the style it believes is there. */
+  const restoreDrawnPose = () => {
+    if (element.current && placement && drawnPose.current) writeStyle(element.current, sheetStyle(placement, sheetHeight, drawnPose.current));
   };
 
   const onPointerEnd = (event: PointerEvent) => {
@@ -937,6 +948,7 @@ export function DefinitionPopup() {
       return;
     }
     dragged.current = performance.now();
+    restoreDrawnPose();
     const shownPose = d.pose ?? { height: d.start, shift: 0 };
     if (event.type === 'pointercancel' || placement?.large === undefined) return settleSheet(d.from, shownPose);
     const first = d.samples[0]!;
@@ -1034,9 +1046,11 @@ export function DefinitionPopup() {
     const inner = body.current;
     if (!inner) return;
     const mark = () => inner.classList.toggle('hl-popup-body-more', inner.scrollTop + inner.clientHeight < inner.scrollHeight - 2);
-    mark();
     inner.addEventListener('scroll', mark, { passive: true });
+    // The observer's first call, after the frame's layout, marks it: read here, the sizes would force a layout of the
+    // whole page at every render (a drag of the sheet renders at every move).
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(mark) : null;
+    if (!observer) mark();
     observer?.observe(inner);
     for (const child of inner.children) observer?.observe(child);
     return () => {
@@ -1529,6 +1543,11 @@ function sheetStyle(
   if (pose) return { height: `${pose.height}px`, maxHeight: `${placement.large}px`, transform: pose.shift ? `translateY(${pose.shift}px)` : '' };
   if (height === 'large') return { height: `${placement.large}px`, maxHeight: `${placement.large}px` };
   return placement.rest === undefined ? {} : { height: `${placement.rest}px` };
+}
+
+/** Write a style object as sheetStyle gives it (camel-case properties) onto an element. */
+function writeStyle(element: HTMLElement, style: Record<string, string>): void {
+  for (const [property, value] of Object.entries(style)) element.style[property as 'height' | 'maxHeight' | 'transform'] = value;
 }
 
 /** What the popup says at the end of a chapter or of the book (word-mode.ts). Placeholder text, for the writer. */
