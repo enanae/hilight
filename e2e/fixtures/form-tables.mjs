@@ -13,7 +13,8 @@ import { gzipSync } from 'node:zlib';
 
 /**
  * Words of the Spanish test book's first chapter: preguntaba/preguntó, bajaba/bajó, casa (casa, casar); and of the
- * third chapter's last paragraphs (phrases-partial.e2e.mjs): darse, dio and dieron of dar, cuenta. Sorted by code point.
+ * third chapter's last paragraphs (phrases-partial.e2e.mjs): darse, dio and dieron of dar, cuenta; and los and una, each a
+ * dictionary form of its own as well as a form of el and un (form-tables.e2e.mjs). Sorted by code point.
  */
 export const SMALL_SPANISH = [
   '#hilight-forms 1 lemma-edits',
@@ -22,7 +23,11 @@ export const SMALL_SPANISH = [
   'casar 4|1 4ba 4ban 4mos',
   'cuenta',
   'dar 3se 1io 1ieron',
+  'el 0los|1',
+  'los 3|0',
   'preguntar 8ba 7ó',
+  'un 2a|1',
+  'una 3|0',
 ].join('\n') + '\n';
 
 export function writeFormTables(dir) {

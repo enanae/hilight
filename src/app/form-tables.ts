@@ -12,7 +12,7 @@
  */
 import { signal } from '@preact/signals';
 import { defaultStorage, filesFor, loadTableTexts, readManifest, removeTableFiles, storedBytes, type FormsManifest, type FormsStorage, type TableFile } from '../forms/download';
-import { formTable, setFormTable } from '../forms/registry';
+import { formTable, setFormTable, settleFormTable } from '../forms/registry';
 import { joinTables, parseFormTableInSlices, primary } from '../forms/table';
 import { readStored, writeStored } from '../storage';
 
@@ -72,10 +72,15 @@ export function formTablesEnabled(language: string): boolean {
  */
 export function offerFormTable(language: string): Promise<void> {
   const lang = primary(language);
+  if (!formTablesEnabled(lang)) settleFormTable(lang);
   if (!formTablesEnabled(lang) || formTable(lang)) return Promise.resolve();
   let attempt = attempts.get(lang);
   if (!attempt) {
-    attempt = loadFormTable(lang).finally(() => attempts.delete(lang));
+    // However the load ends, the language's dictionary forms are final after it: levels may move to them (vocabulary.ts).
+    attempt = loadFormTable(lang).finally(() => {
+      attempts.delete(lang);
+      settleFormTable(lang);
+    });
     attempts.set(lang, attempt);
   }
   return attempt;
@@ -143,6 +148,7 @@ export function setFormTablesEnabled(language: string, enabled: boolean, showing
   writeStored(FORM_TABLES_KEY, JSON.stringify(stored));
   if (!enabled) {
     setFormTable(lang, null);
+    settleFormTable(lang);
     setLoad(lang, null);
   } else if (showing !== undefined && primary(showing) === lang) {
     void offerFormTable(lang);

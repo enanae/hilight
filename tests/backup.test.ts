@@ -7,6 +7,7 @@ import { bookDirections, chooseDirection, directionOf } from '../src/app/book-di
 import { FONT_SIZE, fontSize, justify, language, levels, lineSpacing, markUnknown, theme, toasts } from '../src/app/state';
 import { fetchAheadSetting } from '../src/dictionary/settings';
 import { putLemmas } from '../src/vocab/db';
+import { settleFormTable } from '../src/forms/registry';
 import { vocabulary } from '../src/vocab/vocabulary';
 import { phraseStore, type SavedPhrase } from '../src/phrases/store';
 
@@ -506,6 +507,8 @@ describe('a backup and levels that follow dictionary forms (F1.4, F1.5)', () => 
   it('restores a backup made before the change: forms join under their word, counted once', async () => {
     const { forms } = await import('../src/phrases/forms');
     forms.learn('es', 'casas', 'casa');
+    // No table of forms will come for Spanish here: the forms the lookups gave are final, and levels move to them.
+    settleFormTable('es');
     const summary = await restoreBackup({
       app: 'hilight',
       backup: 1,

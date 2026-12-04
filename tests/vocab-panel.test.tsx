@@ -7,6 +7,7 @@ import { language, lastLooked, levels, modal, panel, toasts, vocabFilter, wordSp
 import { DEFAULT_LEVELS, parseLevels } from '../src/levels/config';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { forms } from '../src/phrases/forms';
+import { settleFormTable } from '../src/forms/registry';
 import { setAnalyser } from '../src/text/tokenizer';
 import type { Book, WordLevel } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
@@ -314,6 +315,8 @@ describe('VocabPanel grouping', () => {
   });
 
   it('joins a saved form under the dictionary form fetched for it, counted once', async () => {
+    // No table of forms will come for Spanish here: the form fetched is final, and the level moves to it.
+    settleFormTable('es');
     await openPanel();
     // casas and casa were saved apart; once casas is known as a form of casa, its level is casa's (F1.4).
     await waitFor(() => expect(vocabulary.saved('es').map((w) => w.word).sort()).toEqual(['casa', 'perro']));

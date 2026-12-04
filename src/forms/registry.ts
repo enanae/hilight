@@ -7,7 +7,13 @@
 import { primary, tableKey, type FormTable } from './table';
 
 const tables = new Map<string, FormTable>();
+/** Languages whose table is in use, or will not come in this session (none, turned off, or its load ended without one). */
+const settled = new Set<string>();
 const listeners = new Set<(language: string) => void>();
+
+function tell(language: string): void {
+  for (const listener of [...listeners]) listener(language);
+}
 
 /** The table in use for a language, or null. */
 export function formTable(language: string): FormTable | null {
@@ -20,7 +26,30 @@ export function setFormTable(language: string, table: FormTable | null): void {
   if ((tables.get(key) ?? null) === table) return;
   if (table) tables.set(key, table);
   else tables.delete(key);
-  for (const listener of [...listeners]) listener(key);
+  settled.add(key);
+  tell(key);
+}
+
+/**
+ * Whether the language's table is settled for this session: in use, or known not to come. Until then a word's
+ * dictionary form is a guess from lookups alone, which the table may overrule ("los" is a dictionary form of its
+ * own in the Spanish table, though a lookup gave "el"), so levels are not moved on it (see vocabulary.ts).
+ */
+export function formTableSettled(language: string): boolean {
+  return settled.has(primary(language));
+}
+
+/** The language's table will not come in this session (there is none, it is off, or it could not be loaded); listeners hear of it. */
+export function settleFormTable(language: string): void {
+  const key = primary(language);
+  if (settled.has(key)) return;
+  settled.add(key);
+  tell(key);
+}
+
+/** For tests: forget which languages are settled. */
+export function unsettleFormTables(): void {
+  settled.clear();
 }
 
 /** Hear when a language's table is added or removed. */

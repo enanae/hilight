@@ -40,7 +40,7 @@
  * that show it.
  */
 import { onRemembered } from '../dictionary/definition-memory';
-import { formTable, lookUpForms, onFormTable, type TableAnswer } from '../forms/registry';
+import { formTable, formTableSettled, lookUpForms, onFormTable, type TableAnswer } from '../forms/registry';
 import { getLemmas, putLemmas } from '../vocab/db';
 import type { DictionaryEntry } from '../types';
 
@@ -69,6 +69,8 @@ export interface FormStore {
   relatedForms(language: string, form: string): string[];
   /** How far along each word's level is (undefined: no level), for rule (b). */
   useLevels(rankOf: (language: string, word: string) => number | undefined): void;
+  /** Whether the answers for the language are final: its table is in use, or none will come. Before that they come from lookups alone. */
+  settled(language: string): boolean;
 }
 
 /** The table answers kept per language before the memo is emptied: the words of the books read, not the table. */
@@ -80,8 +82,10 @@ export interface FormTables {
   /** The language's table's answer for a word, or null (no table, or not in it). */
   answer(language: string, word: string): TableAnswer | null;
   formsOf(language: string, lemma: string): string[];
-  /** Hear when a language's table changes. */
+  /** Hear when a language's table changes, or becomes settled. */
   subscribe(listener: (language: string) => void): () => void;
+  /** Whether the language's table is in use or known not to come (see formTableSettled); always, when absent. */
+  settled?(language: string): boolean;
 }
 
 /** The tables in use (src/forms/registry.ts). */
@@ -92,6 +96,7 @@ export const registryTables: FormTables = {
   },
   formsOf: (language, lemma) => formTable(language)?.formsOf(lemma) ?? [],
   subscribe: onFormTable,
+  settled: formTableSettled,
 };
 
 export function createFormStore({
@@ -246,6 +251,8 @@ export function createFormStore({
     useLevels(levels) {
       rankOf = levels;
     },
+
+    settled: (language) => tables?.settled?.(language) ?? true,
 
     keep(language, word) {
       const form = forms.get(language)?.get(word);

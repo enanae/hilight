@@ -33,6 +33,7 @@ import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from '../practice/store';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
 import { offerFormTable } from './form-tables';
+import { giveBackMovedLevels } from './give-back-levels';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
 import { noteBulkMark, noteDiaryLookup } from './diary';
@@ -306,7 +307,7 @@ export async function changeLanguage(code: string): Promise<void> {
   await switchLanguage(code);
   if (book) {
     offerAnalyser(code);
-    void offerFormTable(code);
+    void useFormTable(code);
   }
 }
 
@@ -687,7 +688,13 @@ async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   // The book is shown with the browser's splitting until the analyser, if any, has loaded.
   offerAnalyser(language.value);
   // Fetched in the background; the page takes the forms' levels when it is in use.
-  void offerFormTable(language.value);
+  void useFormTable(language.value);
+}
+
+/** Fetch and use the language's table of forms; once it is in use, give back levels an earlier version moved wrongly. */
+async function useFormTable(code: string): Promise<void> {
+  await offerFormTable(code);
+  await giveBackMovedLevels(code).catch((error: unknown) => console.error('[hilight] could not give levels back:', error));
 }
 
 export function closeBook(): void {
