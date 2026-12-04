@@ -106,6 +106,8 @@ async function writeNote(page) {
   const rect = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.labelOf(window.__e2e.popup()) === 'Definition of casa' && window.__e2e.popup().querySelector('.hl-popup-controls'), { message: 'the entry of casa', timeout: 8000 });
+  // The Note tab is in the whole panel: a phone's sheet opens low (story LP1).
+  await page.wholeSheet();
   await page.clickButton('Note', { within: '.hl-popup' });
   const field = await page.waitFor(() => {
     const f = window.__e2e.popup()?.querySelector('.note-tab-field');
