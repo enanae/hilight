@@ -8,8 +8,7 @@ import { signal } from '@preact/signals';
 import { isLocalStorage, readStored, writeStored } from '../storage';
 import { isEmpty, setCorrections, type Corrections } from '../text/corrections';
 import { normalizeWord } from '../text/tokenizer';
-import { modal, showUndo, wordSplitting, type WordContext } from './state';
-import { requestSettingsPlace } from './settings-book';
+import { openSettingsAt, showUndo, wordSplitting, type WordContext } from './state';
 
 const CORRECTIONS_KEY = 'hilight-corrections';
 
@@ -108,8 +107,7 @@ export function correctionsOf(language: string): Corrections {
 
 /** Open Settings at "When something looks wrong", where the word corrections are. */
 export function openCorrectionSettings(): void {
-  requestSettingsPlace({ page: 'fix' });
-  modal.value = 'settings';
+  openSettingsAt({ page: 'fix' });
 }
 
 function toList({ joins, splits, forms, names }: Corrections): Correction[] {

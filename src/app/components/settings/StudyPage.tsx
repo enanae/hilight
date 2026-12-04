@@ -187,7 +187,7 @@ const PHRASE_OPTIONS: { value: PhraseOrder; label: string }[] = [
  * DD10), so a level can be kept out of practice from here. How many words a session
  * takes is chosen at its start. The levels keep their own order, so a row doesn't move from under the finger.
  */
-function PracticeSentence(): JSX.Element {
+export function PracticeSentence(): JSX.Element {
   const practisable = levels.value.filter((level) => level.id !== UNKNOWN && level.id !== KNOWN);
   return (
     <div class="ink-sentence">

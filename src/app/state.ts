@@ -10,7 +10,8 @@ import { onSavingRecovered, onStorageProblem, readStored, writeStored, type Stor
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, levelRank, migrateUnderlineSwitch, parseLevels, unknownIsMarked, type LevelConfig } from '../levels/config';
 import type { Book, DictionaryEntry, Level, LookupResult } from '../types';
 import { setLevelOrder, vocabulary } from '../vocab/vocabulary';
-import { requestSettingsPlace } from './settings-book';
+import { requestSettingsPlace, type SettingsPlace } from './settings-book';
+import { textSheetOpen } from './light-surfaces';
 
 export const LANGUAGES = [
   { code: 'en', name: 'English' },
@@ -419,30 +420,42 @@ export function openPractice(source: 'phrases' | null = null): void {
   modal.value = 'practice';
 }
 
-/** Settings opened from the practice dialog: shown at How you study, and closing it goes back to practice. */
-export const settingsFromPractice = signal(false);
+/** What Settings goes back to when it closes, when it was opened from inside something else: one press of Close (or
+ * Escape) returns to that place and task, not to the bare page. */
+export type SettingsReturn = 'help' | 'text-sheet';
+const settingsReturn = signal<SettingsReturn | null>(null);
 
-export function openPracticeSettings(): void {
-  settingsFromPractice.value = true;
-  requestSettingsPlace({ page: 'study' });
+/** Open Settings at `place`; closing it goes back to `returnTo` when given. */
+export function openSettingsAt(place: SettingsPlace, returnTo: SettingsReturn | null = null): void {
+  settingsReturn.value = returnTo;
+  requestSettingsPlace(place);
   modal.value = 'settings';
 }
 
 /** What HiLight sends and keeps, in one place: Settings at the Data page (story DD8). */
-export function openDataPage(): void {
-  requestSettingsPlace({ page: 'data' });
-  modal.value = 'settings';
+export function openDataPage(returnTo: SettingsReturn | null = null): void {
+  openSettingsAt({ page: 'data' }, returnTo);
 }
 
-// Settings closed some other way (Escape, another dialog): the next opening is an ordinary one.
+// Settings closed some other way (another dialog opened over it): the next opening is an ordinary one.
 effect(() => {
-  if (modal.value !== 'settings') settingsFromPractice.value = false;
+  if (modal.value !== 'settings') settingsReturn.value = null;
 });
 
-/** Close Settings, back to the practice dialog when it was opened from there. */
+/** Close Settings, back to where it was opened from. */
 export function closeSettings(): void {
-  modal.value = settingsFromPractice.value ? 'practice' : null;
-  settingsFromPractice.value = false;
+  // Escape closes it twice over (the shortcut, then the dialog's own cancel): the second finds it gone.
+  if (modal.value !== 'settings') return;
+  const back = settingsReturn.value;
+  settingsReturn.value = null;
+  modal.value = back === 'help' ? 'help' : null;
+  if (back === 'text-sheet') textSheetOpen.value = true;
+}
+
+/** Close the open dialog the way its own Close button does. */
+export function closeDialog(): void {
+  if (modal.value === 'settings') closeSettings();
+  else modal.value = null;
 }
 
 /** The vocabulary panel's level filter: 'all' or a level's id. Kept here so that the bottom bar's counts can open the panel filtered. */

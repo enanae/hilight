@@ -2,8 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { keepInView } from '../fit-in-view';
 import { textSheetOpen } from '../light-surfaces';
 import { lastInput } from '../input-modality';
-import { requestSettingsPlace } from '../settings-book';
-import { modal } from '../state';
+import { openSettingsAt } from '../state';
 import { ColourChoice, SpacingChoice, TextSizeChoice } from './settings/PageTab';
 
 /**
@@ -68,9 +67,9 @@ export function TextSheet() {
   );
 }
 
-/** Settings at Try on › Page, where the sheet's controls sit beside the rest of the page's settings. */
+/** Settings at Try on › Page, where the sheet's controls sit beside the rest of the page's settings; closing it opens
+ * the sheet again. */
 function openPageSettings(): void {
   textSheetOpen.value = false;
-  requestSettingsPlace({ page: 'try', tab: 'page' });
-  modal.value = 'settings';
+  openSettingsAt({ page: 'try', tab: 'page' }, 'text-sheet');
 }

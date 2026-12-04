@@ -12,9 +12,10 @@ import { App } from '../src/app/App';
 import { reader } from '../src/app/actions';
 import { Footline } from '../src/app/components/Footline';
 import { TextSheet } from '../src/app/components/TextSheet';
-import { fontSize, lineSpacing, modal, panel, settingsFromPractice, theme, vocabFilter } from '../src/app/state';
+import { closeDialog, closeSettings, fontSize, lineSpacing, modal, openDataPage, panel, theme, vocabFilter } from '../src/app/state';
 import type { Book } from '../src/types';
 import { takeSettingsPlace } from '../src/app/settings-book';
+import { textSheetOpen } from '../src/app/light-surfaces';
 
 vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
@@ -107,6 +108,19 @@ describe('the Text sheet, from the desk', () => {
     expect(takeSettingsPlace()).toEqual({ page: 'try', tab: 'page' });
   });
 
+  it('comes back open when Settings closes, with one press of Close or Escape', async () => {
+    for (const close of ['button', 'escape'] as const) {
+      openText();
+      fireEvent.click(within(sheet()).getByRole('button', { name: 'Settings ›' }));
+      takeSettingsPlace(); // What the settings book does as it opens; it is not drawn here.
+      await act(() => (close === 'button' ? closeSettings() : closeDialog()));
+      expect(modal.value).toBe(null);
+      expect(sheet().classList.contains('open')).toBe(true);
+      cleanup();
+      textSheetOpen.value = false;
+    }
+  });
+
   it('closes with Escape, returning focus from inside it to the footline', () => {
     const close = openText();
     within(sheet()).getByRole('button', { name: 'Smaller text' }).focus();
@@ -174,20 +188,46 @@ describe('the start screen', () => {
 });
 
 describe('practice settings from the practice dialog', () => {
-  it('opens Settings, and closing Settings goes back to practice', async () => {
+  it('fold out in place, so practice is never left', async () => {
     const { vocabulary } = await import('../src/vocab/vocabulary');
     await vocabulary.set('en', [{ word: 'house', level: 1 }]);
     render(<App />);
     await act(() => void (modal.value = 'practice'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Practice settings' }));
-    expect(modal.value).toBe('settings');
-    expect(settingsFromPractice.value).toBe(true);
-    // Settings opens at the practice choices.
-    const dialog = await findDialog('How you study');
-    await act(() => void fireEvent.click(within(dialog).getByRole('button', { name: 'Close' })));
+    const button = await screen.findByRole('button', { name: 'Practice settings' });
+    await act(() => void fireEvent.click(button));
     expect(modal.value).toBe('practice');
-    expect(settingsFromPractice.value).toBe(false);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    // The Study page's practice choices, here.
+    expect(document.querySelector('#practice-settings .ink-pill[aria-label^="Saved phrases: "]')).toBeTruthy();
+    await act(() => void fireEvent.click(button));
+    expect(document.getElementById('practice-settings')).toBeNull();
     await vocabulary.set('en', [{ word: 'house', level: 0 }]);
   });
 });
 
+describe('closing Settings opened from somewhere else', () => {
+  it('goes back to Help when Help opened it', () => {
+    modal.value = 'help';
+    openDataPage('help');
+    expect(modal.value).toBe('settings');
+    closeDialog();
+    expect(modal.value).toBe('help');
+  });
+
+  it('goes back to the page when the start page or the desk opened it', () => {
+    openDataPage();
+    closeSettings();
+    expect(modal.value).toBe(null);
+    modal.value = 'settings';
+    closeDialog();
+    expect(modal.value).toBe(null);
+  });
+
+  it('forgets where it came from once something else replaced it', () => {
+    openDataPage('help');
+    modal.value = null;
+    modal.value = 'settings';
+    closeSettings();
+    expect(modal.value).toBe(null);
+  });
+});

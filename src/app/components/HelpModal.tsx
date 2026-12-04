@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { Fragment } from 'preact';
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { LANGUAGES, levels, modal, openDataPage } from '../state';
 import { analyserFor } from '../../text/analysers/index';
@@ -173,14 +173,27 @@ function Credits(): JSX.Element {
   );
 }
 
+/** How far down Help was when it opened Settings, for its next opening (back from Settings); otherwise its top. */
+let scrollWhenLeft = 0;
+
 /**
  * Help (story D3, mockup H1 with the colophon): a book page. A map of the reading screen answers "what is this?";
  * then the page ends as a colophon, short paragraphs that each end in a paper button: what HiLight keeps and sends,
  * writing to the maker, the tips and the keys, and the sources. Close is at the bottom (pattern A6).
  */
 export function HelpModal() {
+  const body = useRef<HTMLDivElement>(null);
+  // Back from Settings: the page as it was left, so that "What HiLight sends" is under the finger again.
+  useLayoutEffect(() => {
+    if (body.current) body.current.scrollTop = scrollWhenLeft;
+    scrollWhenLeft = 0;
+  }, []);
+  function openDataPageHere(): void {
+    scrollWhenLeft = body.current?.scrollTop ?? 0;
+    openDataPage('help');
+  }
   return (
-    <Modal title="Help" class="help-content" closeBelow onClose={() => (modal.value = null)}>
+    <Modal title="Help" class="help-content" closeBelow bodyRef={body} onClose={() => (modal.value = null)}>
       <ScreenMap />
       <section class="help-colophon" aria-labelledby="help-colophon-title">
         <p class="help-ornament" aria-hidden="true">
@@ -193,7 +206,7 @@ export function HelpModal() {
         </p>
         <WhereDataGoes />
         <div class="help-buttons">
-          <button type="button" class="btn btn-secondary" onClick={openDataPage}>
+          <button type="button" class="btn btn-secondary" onClick={openDataPageHere}>
             What HiLight sends
           </button>
         </div>
