@@ -98,6 +98,8 @@ export function partOfSpeechLabel(title: string): string {
 interface Line {
   text: string;
   formOf: boolean;
+  /** What a form-of line says the word means, in words of its own beside the form ("to him, for him" for le); '' when it says nothing more. */
+  gloss: string;
   /** The word a form-of line names, as the page to look up: "فخر" for "inflection of فَخَرَ". */
   lemma: string | null;
   /** How many definitions are nested in this one; the endpoint lists each of them again after it. */
@@ -132,7 +134,26 @@ function readDefinition(html: string): Line {
   // "inflection of فَخَرَ (faḵara):" introduced the nested list.
   if (nested > 0) text = text.replace(/\s*:$/, '');
   const formOf = link !== null || body.querySelector('.form-of-definition') !== null;
-  return { text, formOf, lemma: link && linkedWord(link), nested };
+  return { text, formOf, gloss: formOf ? glossBeside(body, text, link) : '', lemma: link && linkedWord(link), nested };
+}
+
+/** Text without brackets, quotation marks and spaces at its ends. */
+const bare = (text: string) => text.replace(/^[\s"“”(]+|[\s"“”)]+$/gu, '').replace(/\s+/g, ' ');
+
+/**
+ * What a form-of line also says the word means, in words of its own: the gloss Wiktionary gives with the linked word
+ * (hay: "third-person singular present indicative of haber (“there is, there are”)"; au: "contraction of à + le,
+ * literally “to the, for the, at the”"), else a part of the line set off by a semicolon that does not name the linked
+ * word (le: "to him, for him; dative of él"; lo: "accusative of él …; him, you (formal), it, that"). Without it the
+ * word showed only the linked word's meanings: le was given the subject pronoun él's "he". '' when there is none.
+ */
+function glossBeside(body: HTMLElement, text: string, link: Element | null): string {
+  const mentioned = [...body.querySelectorAll('.mention-gloss')].map((el) => bare(el.textContent ?? '')).filter(Boolean);
+  if (mentioned.length) return mentioned.join('; ');
+  const linked = link?.textContent?.trim();
+  if (!linked) return '';
+  const own = text.split(';').map(bare).filter((part) => !part.includes(linked) && /\p{L}{2,}/u.test(part.replace(/\([^)]*\)/g, ' ')));
+  return own.join('; ');
 }
 
 /**
@@ -144,6 +165,8 @@ function readDefinition(html: string): Line {
  */
 export function entryFrom(sections: Section[], word: string): DictionaryEntry | null {
   const definitions: Definition[] = [];
+  /** The forms named by lines that also give a meaning, kept for Forms after the meanings. */
+  const formsSaid: Definition[] = [];
   let first: Line | null = null;
   for (const section of sections) {
     const partOfSpeech = partOfSpeechLabel(section.partOfSpeech);
@@ -153,16 +176,22 @@ export function entryFrom(sections: Section[], word: string): DictionaryEntry | 
       first ??= line;
       if (line.lemma && line.nested > 0) i += line.nested;
       if (!line.text) continue;
-      definitions.push(
-        line.formOf ? { partOfSpeech, text: line.text, formOf: true, ...(line.lemma && { lemma: line.lemma }) } : { partOfSpeech, text: line.text },
-      );
+      if (line.gloss) {
+        // A meaning of the word itself; the form it names is said in Forms, without sending the word to that one's meanings.
+        definitions.push({ partOfSpeech, text: line.gloss });
+        formsSaid.push({ partOfSpeech, text: line.text, formOf: true });
+      } else {
+        definitions.push(
+          line.formOf ? { partOfSpeech, text: line.text, formOf: true, ...(line.lemma && { lemma: line.lemma }) } : { partOfSpeech, text: line.text },
+        );
+      }
       taken++;
     }
   }
   if (definitions.length === 0) return null;
 
-  const entry: DictionaryEntry = { word, phonetic: '', definitions: definitions.slice(0, MAX_TOTAL) };
-  if (first?.lemma) entry.lemma = first.lemma;
+  const entry: DictionaryEntry = { word, phonetic: '', definitions: [...definitions.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };
+  if (first?.lemma && !first.gloss) entry.lemma = first.lemma;
   return entry;
 }
 

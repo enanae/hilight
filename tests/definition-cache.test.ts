@@ -15,7 +15,7 @@ beforeEach(async () => {
 describe('deleteDefinitionsFrom', () => {
   it('deletes the rows of an old source, with or without the prefix, and keeps the others', async () => {
     await putDefinition('es', 'libro', 'wiktionary', entry('libro'));
-    await putDefinition('es', 'casa', 'wiktionary:2', entry('casa'));
+    await putDefinition('es', 'casa', 'wiktionary:3', entry('casa'));
     await putDefinition('es', 'perro', 'custom:https://example.org/{word}', entry('perro'));
     // A row from before the v2: prefix.
     const db = await openDB('hilight-vocab', 3);
@@ -25,7 +25,7 @@ describe('deleteDefinitionsFrom', () => {
     expect(await getDefinition('es', 'libro', 'wiktionary')).toBeNull();
     expect(await db.get('definition-cache', ['es', 'libro'])).toBeUndefined();
     expect(await db.get('definition-cache', ['es', 'gato'])).toBeUndefined();
-    expect(await getDefinition('es', 'casa', 'wiktionary:2')).toEqual(entry('casa'));
+    expect(await getDefinition('es', 'casa', 'wiktionary:3')).toEqual(entry('casa'));
     expect(await getDefinition('es', 'perro', 'custom:https://example.org/{word}')).toEqual(entry('perro'));
   });
 

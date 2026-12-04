@@ -164,8 +164,11 @@ export function splitSentences(text: string, locale: string): string[] {
     .filter(Boolean);
 }
 
-/** A sentence's piece ends with an initial ("S. M.", "J. R. Jiménez"), not the sentence's end. */
-const ENDS_WITH_INITIAL = /(?:^|[\s(«"“‘])\p{Lu}\.\s*$/u;
+/**
+ * A sentence's piece ends with an initial ("S. M.", "J. R. Jiménez") or a title before a name ("Mr. Dursley",
+ * "Sra. López", "Dr. Watson"), not the sentence's end.
+ */
+const ENDS_WITH_INITIAL = /(?:^|[\s(«"“‘])(?:\p{Lu}|Mr|Mrs|Ms|Messrs|Dr|Drs|Prof|Rev|Sr|Sra|Srta|Sres|Dña|Dn|Mme|Mlle|Mmes|Hr|Fr|Frl|Sig|Sigg|Dott|Hrn)\.\s*$/u;
 /**
  * A piece that starts with a lowercase letter goes on the sentence before it, when that one ends with a full stop
  * (an abbreviation: "etc. y luego"). After "!" or "?" a lowercase word may start a new sentence ("¡Marta! vivía").

@@ -11,7 +11,7 @@ import { getDefinition } from '../vocab/db';
 import { getDictionarySetting } from './settings';
 
 /** The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, so entries cached in the old shape are fetched again. */
-export const WIKTIONARY_SOURCE = 'wiktionary:2';
+export const WIKTIONARY_SOURCE = 'wiktionary:3';
 
 /** Where a language's definitions come from: the cache's source key, and the custom address when there is one. */
 export function sourceOf(language: string): { source: string; template: string | null } {
