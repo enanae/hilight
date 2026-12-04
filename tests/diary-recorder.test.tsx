@@ -15,6 +15,7 @@ function fakeReader(book: Book | null) {
     sectionIndex: signal(3),
     partLabel: signal<string | null>('chapter II'),
     firstWordOnScreen: () => null,
+    wordsOnScreen: () => [],
   } as unknown as Reader & { book: ReturnType<typeof signal<Book | null>> };
 }
 
