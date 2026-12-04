@@ -165,6 +165,37 @@ export async function pointingAtTheBookSearchesTheWordList(ctx) {
   await page.waitFor(() => window.__e2e.popup(), { message: 'with Contents open, right-click opens the card' });
 }
 
+/** With Vocabulary open, a left click finds the word in the list too, and still changes its level (Ane, 4 Dec). */
+export async function clickingAWordWithVocabularyOpenFindsItInTheList(ctx) {
+  const page = await openBook(ctx, WIDE);
+  await openColumn(page, 'Vocabulary', '#vocab-panel');
+  const before = await page.evaluate(() => window.__e2e.words('ventana')[0].dataset.level);
+  const { x, y } = await page.wordRect('ventana');
+  await page.click(x, y);
+  await settle(800);
+  const found = await page.evaluate(() => {
+    const scroller = document.querySelector('#vocab-panel .vocab-scroll');
+    const row = scroller.querySelector('.vb-row.open');
+    const view = scroller.getBoundingClientRect();
+    const box = row?.getBoundingClientRect();
+    return {
+      popup: window.__e2e.popup() !== null,
+      open: row?.dataset.key ?? null,
+      inView: box ? box.top >= view.top && box.bottom <= view.bottom + 400 : false,
+      outlined: window.__e2e.words('ventana')[0].classList.contains('hl-pressed'),
+      level: window.__e2e.words('ventana')[0].dataset.level,
+      rowLevel: row?.querySelector('.vb-row-word')?.dataset.level,
+    };
+  });
+  assert.equal(found.popup, false, 'no card opens');
+  assert.equal(found.open, 'ventana', "the word's row has its sentence open");
+  assert.ok(found.inView, 'the row is on screen');
+  assert.ok(found.outlined, 'the word keeps its outline in the book');
+  assert.notEqual(found.level, before, 'the click changed the level');
+  assert.equal(found.rowLevel, found.level, 'the row shows the new level');
+  await page.close();
+}
+
 /** W5: a word of a saved phrase, right-clicked with Vocabulary open, shows the saved phrase in the list. */
 export async function pointingAtASavedPhraseShowsItInTheList(ctx) {
   const page = await openBook(ctx, WIDE);

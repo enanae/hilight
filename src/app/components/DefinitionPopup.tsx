@@ -51,6 +51,8 @@ import { useBackCloses } from '../back-closes';
 
 /** The space between the popup and the word, the bars and the screen's edges. */
 const GAP = 8;
+/** How far a finger may move between down and up and still be a tap that closes the panel, in px. */
+const TAP_SLOP = 10;
 /** Below this window width the popup is a sheet at the bottom of the screen. */
 const SHEET_BELOW_WIDTH = 600;
 /** The sheet's share of the visible height, and the least it keeps when it must stay clear of a word it cannot move. */
@@ -139,6 +141,19 @@ export function placeSheet(room: Box, area: Box, word: Box | null = null, vertic
     maxHeight = lowered;
   }
   return { left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight: Math.max(0, maxHeight) };
+}
+
+/**
+ * How far to scroll the text so that a word (or a phrase) shows between the book's name and a sheet whose top is at
+ * `sheetTop`, in px (positive moves the text up); 0 when it already does. The least that shows it (design rule 1):
+ * its lower edge to just above the sheet, or its upper edge to just below the top of the room. Never up past the
+ * book's name (bug check, 4 Dec): the sheet is drawn for a new word at first with the last one's height, and a word
+ * scrolled clear of a taller sheet than its own went up behind the name.
+ */
+export function revealScroll(word: Box, room: Box, sheetTop: number): number {
+  if (word.top < room.top) return word.top - room.top - GAP;
+  if (word.bottom + GAP <= sheetTop) return 0;
+  return Math.max(0, Math.min(word.bottom + GAP - sheetTop, word.top - room.top - GAP));
 }
 
 /**
@@ -616,10 +631,8 @@ export function DefinitionPopup() {
     // then be hidden.
     const drawn = drawnFor.current === surface.anchor ? element.current?.getBoundingClientRect() : undefined;
     const sheetTop = drawn ? drawn.top : room.bottom - placeSheet(room, area).maxHeight;
-    if (word.top >= room.top && word.bottom + GAP <= sheetTop) return;
-    // The least that shows the word (design rule 1): its lower edge to just above the sheet, or its upper edge
-    // to just below the top of the room; as far as the scroller goes.
-    const wanted = word.top < room.top ? word.top - room.top - GAP : word.bottom + GAP - sheetTop;
+    const wanted = revealScroll(word, room, sheetTop);
+    if (wanted === 0) return;
     const delta = Math.max(-scroller.scrollTop, Math.min(wanted, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
     if (Math.abs(delta) < 1) return;
     ownScroll.current = scroller;
@@ -792,14 +805,31 @@ export function DefinitionPopup() {
       // The footline's Close beside the columns closes the panel on its click (Footline.tsx), not opening the desk after.
       if (sidePanelOpen.value && target instanceof Element && target.closest('#btn-desk')) return;
       if (endHandleAt(event.clientX, event.clientY, event.pointerType)) return;
+      // A finger on the page between words may be starting a scroll or a fling: the panel closes on a tap only, when
+      // the finger lifts where it came down (bug check, 4 Dec: flings near the top of a book, which start on its title
+      // or the space around it, closed the panel).
+      const scroller = liveScroller();
+      if (event.pointerType === 'touch' && scroller && event.composedPath().includes(scroller)) {
+        pendingTap = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        return;
+      }
       close();
     };
+    let pendingTap: { id: number; x: number; y: number } | null = null;
+    const onPointerUp = (event: PointerEvent) => {
+      const tap = pendingTap;
+      pendingTap = null;
+      if (tap && tap.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < TAP_SLOP) close();
+    };
+    const onPointerCancel = () => void (pendingTap = null);
     // A scroll does not end the mode: the card follows its word while the word is in the room between the bars.
     let frame = 0;
     const onScroll = (event: Event) => {
       // The reader scrolling the word clear of the sheet (see reveal) places the sheet when it ends.
       if (ownScroll.current !== null && event.target === ownScroll.current) return;
       if (inside(event)) return;
+      // A finger that scrolls the page is no tap.
+      pendingTap = null;
       frame ||= requestAnimationFrame(() => {
         frame = 0;
         if (asSheet()) return;
@@ -811,10 +841,14 @@ export function DefinitionPopup() {
       });
     };
     window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('pointerup', onPointerUp, true);
+    window.addEventListener('pointercancel', onPointerCancel, true);
     window.addEventListener('scroll', onScroll, true);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('pointerup', onPointerUp, true);
+      window.removeEventListener('pointercancel', onPointerCancel, true);
       window.removeEventListener('scroll', onScroll, true);
     };
   }, [surface !== null]);
@@ -1231,7 +1265,7 @@ export function DefinitionPopup() {
   return (
     <div
       ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.side && 'hl-popup-side', placement?.side && sideOnLeft.current === surface.anchor && 'hl-popup-side-left', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', !(popup && fixing) && !noting && 'word-panel'].filter(Boolean).join(' ')}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', placement?.side && 'hl-popup-side', placement?.side && sideOnLeft.current === surface.anchor && 'hl-popup-side-left', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', !(popup && fixing) && !noting && 'word-panel'].filter(Boolean).join(' ')}
       role="dialog"
       tabIndex={-1}
       aria-labelledby={named ? `${POPUP_KIND_ID} ${POPUP_NAME_ID}` : undefined}

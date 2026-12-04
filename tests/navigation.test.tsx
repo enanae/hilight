@@ -20,6 +20,7 @@ vi.mock('../src/app/actions', async () => {
       rtl: signal(false),
       counts: signal({ 0: 0, 1: 0, 2: 0 }),
       partLabel: signal<string | null>(null),
+      partFragment: signal<string | null | undefined>(undefined),
       goTo: vi.fn(async () => {}),
       returnTo: vi.fn(async () => {}),
       position: vi.fn(() => ({ sectionIndex: 0, scrollFraction: 0 })),

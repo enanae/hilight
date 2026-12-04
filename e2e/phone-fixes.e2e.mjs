@@ -292,6 +292,69 @@ export async function aWordLowOnThePageEndsJustAboveThePanel(ctx) {
   assert.ok(gap >= 0 && gap <= 16, `the word ends ${gap.toFixed(0)} px above the panel (wanted 0 to 16)`);
 }
 
+/**
+ * Bug check (4 Dec): the panel is drawn for a new word at first with the last one's height. A word opened low on the
+ * page after a tall panel was scrolled by that height and went up behind the book's name. It never goes above it.
+ */
+export async function aWordOpenedAfterATallPanelStaysBelowTheBooksName(ctx) {
+  const page = await openBook(ctx);
+  // A phrase's panel is taller than a word's.
+  await select(page, await wordsFrom(page, 'vivía', 3));
+  await sleep(800);
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+  await sleep(300);
+  const low = await page.evaluate(() => {
+    // Above the footline and anything over the page's foot (the toast that says the phrase was kept).
+    const covers = [...document.querySelectorAll('#footline, .toast, .slip, [role="status"]')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top > innerHeight / 2);
+    const foot = Math.min(...covers.map((r) => r.top), innerHeight);
+    const words = window.__e2e.words().filter((s) => s.dataset.word && s.getBoundingClientRect().bottom < foot - 4);
+    const word = words.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
+    word.setAttribute('data-e2e-low', '');
+    const r = word.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, foot, text: word.textContent };
+  });
+  await page.longPress(low.x, low.y);
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Definition of'), { message: `the panel for the low word (${JSON.stringify(low)})` });
+  await sleep(800);
+  const at = await page.evaluate(() => ({
+    word: window.__e2e.root().querySelector('[data-e2e-low]').getBoundingClientRect().top,
+    bar: document.querySelector('.running-head-title').getBoundingClientRect().bottom,
+  }));
+  assert.ok(at.word >= at.bar, `the word (top ${at.word.toFixed(0)}) is below the book's name (${at.bar.toFixed(0)})`);
+}
+
+/** Bug check (4 Dec): a scroll that starts on the page between words leaves the panel open; a tap there closes it. */
+export async function aScrollStartingBetweenWordsLeavesThePanelOpen(ctx) {
+  const page = await openBook(ctx);
+  const casa = await page.wordRect('casa', 0);
+  await page.longPress(casa.x, casa.y);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'casa' });
+  await sleep(300);
+  // A point between two words, above the panel.
+  const gap = await page.evaluate(() => {
+    const h = window.__e2e;
+    const top = h.popup().getBoundingClientRect().top;
+    const words = h.words().filter((s) => h.inView(s) && s.getBoundingClientRect().bottom < top - 40);
+    for (let i = 0; i + 1 < words.length; i++) {
+      const a = words[i].getBoundingClientRect();
+      const b = words[i + 1].getBoundingClientRect();
+      if (Math.abs(a.top - b.top) < 4 && b.left - a.right >= 3) return { x: (a.right + b.left) / 2, y: (a.top + a.bottom) / 2 };
+    }
+    return null;
+  });
+  assert.ok(gap, 'a space between words above the panel');
+  await page.touch('touchStart', [gap]);
+  for (let i = 1; i <= 8; i++) {
+    await sleep(16);
+    await page.touch('touchMove', [{ x: gap.x, y: gap.y + i * 12 }]);
+  }
+  await page.touch('touchEnd', []);
+  await sleep(400);
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Definition of casa', 'the scroll left the panel open');
+  await page.tapOutsidePopup();
+}
+
 /** RT5: a translation that cannot start ends with a message, and Show the Spanish stays where it was (rule 2). */
 export async function aTranslationThatCannotStartSaysSoWithoutMovingTheButton(ctx) {
   for (const size of [TALL, DESKTOP]) {

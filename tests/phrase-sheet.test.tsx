@@ -299,6 +299,17 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     for (const row of phraseStore.list('es')) await phraseStore.remove('es', row.id);
   });
 
+  it('is named for the words on the page when a saved phrase is met again in another wording', async () => {
+    const words = book('El gato duerme mucho. Los gatos duermen.');
+    await phraseStore.put({ language: 'es', id: 'el gato', text: 'El gato', words: ['el', 'gato'], translation: null, sentence: null, book: null, level: 1, saved: new Date().toISOString() });
+    act(() => void openPhrase(words[4]!, words[5]!, { savedId: 'el gato' }));
+    render(<DefinitionPopup />);
+    expect(screen.getByRole('dialog', { name: 'Phrase: Los gatos' })).toBeTruthy();
+    // It shows the saved phrase's level.
+    const status = await screen.findByRole('group', { name: 'Phrase level' });
+    await waitFor(() => expect(within(status).getByRole('button', { name: /Learning/ }).getAttribute('aria-pressed')).toBe('true'));
+  });
+
   it('saves with a level, says so in the header, and raises no toast when the panel closes', async () => {
     open(0, 2, 'El gato duerme mucho.');
     expect(screen.queryByRole('button', { name: 'Save phrase' })).toBeNull();

@@ -11,10 +11,7 @@
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-export const knownDefects = {
-  phoneSavedPhraseIsDrawnWhereItOccursAgain:
-    'A long press on the second form of a saved phrase ("no mostraban señales") opens the panel named for the form saved first ("no mostraba señales"), on Recall (walk of 4 Dec 2026).',
-};
+export const knownDefects = {};
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };
 

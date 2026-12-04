@@ -125,6 +125,11 @@
 #hilight-book[data-hl-probed] :is(p, div, li, dd, blockquote):not([data-hl-keep-align]) {
   text-align: var(--book-align) !important;
 }
+/* Headings are not justified with the text around them (bug check, 4 Dec: a long title spread over two lines with
+   huge gaps): they start at the line's start, unless the book aligns them itself (any rule of its own wins). */
+:where(#hilight-book[data-hl-probed]) :where(h1, h2, h3, h4, h5, h6) {
+  text-align: start;
+}
 #hilight-book :is(p, div, li, dd, dt, blockquote, td, th, span:not(.hl-word)) {
   line-height: inherit !important;
   -webkit-hyphens: inherit !important;

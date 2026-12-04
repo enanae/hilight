@@ -152,6 +152,9 @@ export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
     await page.clickButton('Reload to update', { timeout: 20_000 });
     await page.waitFor((c) => caches.keys().then((keys) => keys.includes(c)), { timeout: 15_000, message: 'version B\'s files are stored' }, cacheB);
     await page.waitForBook();
+    // The place is held while the page settles (reader.ts, holdPlace): the chapter's end is drawn a frame after the
+    // text, and the restored word reaches the top of the screen once there is room below it.
+    await page.waitFor((b) => Math.abs(window.__e2e.scroller().scrollTop - b) < 30, { timeout: 3000, message: 'the place restored' }, before).catch(() => {});
     const after = await page.evaluate(
       (w, a) => Promise.all([caches.keys(), window.__e2e.levelsOf(w), window.__e2e.scroller().scrollTop, document.documentElement.dataset.theme]).then(([keys, levels, scrollTop, theme]) => ({
         oldCacheGone: !keys.includes(a),
