@@ -16,6 +16,20 @@ const SIDEWAYS = { width: 814, height: 380 };
 const SIDEWAYS_SIZES = [SIDEWAYS, { width: 852, height: 330 }];
 const shotsDir = process.env.E2E_SHOTS ?? null;
 const shot = (page, name) => (shotsDir ? page.screenshot(join(shotsDir, `${name}.png`)) : Promise.resolve());
+/** E2E_THEME=light|sepia|dark: the colour scheme stored before the book opens, for screenshots in each theme. */
+const theme = process.env.E2E_THEME ?? null;
+
+/** A page held sideways at `size`, in E2E_THEME when given, with the Spanish book open. */
+async function sidewaysBook(ctx, size) {
+  const page = await ctx.newPage(size);
+  await page.goto(ctx.appUrl);
+  if (theme) {
+    await page.evaluate((t) => localStorage.setItem('hilight-theme', t), theme);
+    await page.reload();
+  }
+  await page.openBook(ctx.books.spanish);
+  return page;
+}
 
 /** The names of the elements matching `selector` inside `within` whose middle is covered by something else, or off screen. */
 function covered(page, within, selector) {
@@ -50,9 +64,7 @@ async function tapToLearning(page, words) {
 export async function wordPanelShowsItsLevelsAndCloseSideways(ctx) {
   for (const size of SIDEWAYS_SIZES) {
     const where = `${size.width}×${size.height}`;
-    const page = await ctx.newPage(size);
-    await page.goto(ctx.appUrl);
-    await page.openBook(ctx.books.spanish);
+    const page = await sidewaysBook(ctx, size);
     // Words high and low on the screen: the panel has least room beside one near an edge.
     for (const at of [0.25, 0.5, 0.75]) {
       const rect = await page.evaluate((f) => {
@@ -77,9 +89,7 @@ export async function wordPanelShowsItsLevelsAndCloseSideways(ctx) {
 }
 
 export async function tryOnPageControlsCanBeReachedSideways(ctx) {
-  const page = await ctx.newPage(SIDEWAYS);
-  await page.goto(ctx.appUrl);
-  await page.openBook(ctx.books.spanish);
+  const page = await sidewaysBook(ctx, SIDEWAYS);
   await openSettingsAt(page, 'try', 'page');
   await shot(page, 'sideways-02-try-on-page');
   const controls = await page.evaluate(() => document.querySelectorAll('#try-panel button, #try-panel input').length);
@@ -101,9 +111,7 @@ export async function tryOnPageControlsCanBeReachedSideways(ctx) {
 }
 
 export async function practiceAnswersAreOnScreenSideways(ctx) {
-  const page = await ctx.newPage(SIDEWAYS);
-  await page.goto(ctx.appUrl);
-  await page.openBook(ctx.books.spanish);
+  const page = await sidewaysBook(ctx, SIDEWAYS);
   await tapToLearning(page, ['casa', 'hablaba', 'río']);
   await page.tapOutsidePopup().catch(() => {});
   await page.openDesk();

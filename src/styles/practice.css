@@ -707,7 +707,7 @@
     position: sticky;
     bottom: calc(-1 * var(--practice-pad));
     z-index: 1;
-    background: var(--surface-raised);
+    background: var(--surface);
   }
   .practice-choices {
     flex-direction: row;
