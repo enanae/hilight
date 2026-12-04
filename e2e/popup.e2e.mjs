@@ -66,6 +66,8 @@ async function define(page, text) {
   }, { message: `the definition of ${text}`, timeout: 8000 });
   // The sheet has settled at its height.
   await new Promise((resolve) => setTimeout(resolve, 300));
+  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
+  await page.wholeSheet();
 }
 
 /** The boxes of the popup, its body, and every control of the part under the body. */

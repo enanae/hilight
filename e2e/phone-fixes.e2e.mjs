@@ -117,6 +117,8 @@ async function define(page, text, nth = 0) {
     text,
   );
   await sleep(300);
+  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
+  await page.wholeSheet();
 }
 
 /** The centres of `count` words from the nth word `first`, scrolled into the middle. */

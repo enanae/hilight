@@ -666,7 +666,10 @@ export function DefinitionPopup() {
     // and whenever it grows (the entry arrives), this runs again and scrolls by the extra height only if the word would
     // then be hidden.
     const drawn = drawnFor.current === surface.anchor ? element.current?.getBoundingClientRect() : undefined;
-    const sheetTop = drawn ? drawn.top : room.bottom - placeSheet(room, area).maxHeight;
+    // The low sheet's height as last drawn (LP1); until it has been drawn once, it is placed clear once drawn.
+    const guess = lowShown ? lowHeight.current : placeSheet(room, area).maxHeight;
+    if (!drawn && guess <= 0) return;
+    const sheetTop = drawn ? drawn.top : room.bottom - guess;
     if (word.top >= room.top && word.bottom + GAP <= sheetTop) return;
     // The least that shows the word (design rule 1): its lower edge to just above the sheet, or its upper edge
     // to just below the top of the room; as far as the scroller goes.
@@ -871,21 +874,31 @@ export function DefinitionPopup() {
     };
   }, [surface !== null]);
 
-  // The default height, measured for drags that start at the large height; a change of height animated from where it started.
+  /**
+   * The sheet's height as drawn, low or the whole panel, measured for drags that start at another height and for
+   * scrolling the next word clear of it. Not while it settles, when it is drawn at a height on the way: once it has.
+   */
+  const measureDrawn = () => {
+    const el = element.current;
+    if (!el || !placement?.sheet || 'settling' in el.dataset) return;
+    if (sheetHeight === 'large' || pose || noting || placement.overKeyboard) return;
+    const height = el.getBoundingClientRect().height;
+    const changed = drawnFor.current !== surface?.anchor || Math.abs(height - shownHeight.current) > 0.5;
+    shownHeight.current = height;
+    if (lowShown) lowHeight.current = height;
+    else restHeight.current = height;
+    drawnFor.current = surface?.anchor ?? null;
+    // Drawn for a new word, or grown for a longer definition: the word is kept clear of the sheet as drawn, by the
+    // least scroll (story RT1); reveal does nothing when it is clear.
+    if (changed) reveal();
+  };
+  const latestMeasure = useRef(measureDrawn);
+  latestMeasure.current = measureDrawn;
+  // A change of height animated from where it started.
   useLayoutEffect(() => {
     const el = element.current;
     if (!el || !placement?.sheet) return;
-    if (sheetHeight !== 'large' && !pose && !noting && !placement.overKeyboard) {
-      const height = el.getBoundingClientRect().height;
-      const changed = drawnFor.current !== surface?.anchor || Math.abs(height - shownHeight.current) > 1;
-      shownHeight.current = height;
-      if (lowShown) lowHeight.current = height;
-      else restHeight.current = height;
-      drawnFor.current = surface?.anchor ?? null;
-      // Drawn for a new word, or grown for a longer definition: the word is kept clear of the sheet as drawn, by the
-      // least scroll (story RT1); reveal does nothing when it is clear.
-      if (changed) reveal();
-    }
+    measureDrawn();
     const from = settleFrom.current;
     settleFrom.current = null;
     if (!from || reducedMotion() || typeof el.animate !== 'function') return;
@@ -902,7 +915,10 @@ export function DefinitionPopup() {
     // While it settles, what does not fit in it yet is hidden (reading-screen.css).
     el.dataset.settling = '';
     const settling = el.animate(frames, { duration });
-    settling.onfinish = settling.oncancel = () => delete el.dataset.settling;
+    settling.onfinish = settling.oncancel = () => {
+      delete el.dataset.settling;
+      latestMeasure.current();
+    };
   });
 
   /**
