@@ -34,7 +34,7 @@ import { fileURLToPath } from 'node:url';
 import { Connection } from './lib/cdp.mjs';
 import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { Page } from './lib/page.mjs';
-import { turnSettingsTo } from './lib/settings.mjs';
+import { openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
@@ -305,6 +305,8 @@ async function contentsLabels(page) {
 }
 
 async function chooseEntry(page, index) {
+  // A word's sheet left open covers the footline that leads to Contents.
+  await closePopup(page);
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'the contents panel with entries' });
   await page.evaluate((i) => {
@@ -314,7 +316,12 @@ async function chooseEntry(page, index) {
   await pause(page, 100);
   const rect = await page.evaluate((i) => window.__e2e.rect(document.querySelectorAll('#toc-panel .toc-link')[i]), index);
   await page.click(rect.x, rect.y);
-  await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { timeout: 15_000, message: 'the chosen section shown' });
+  await page.waitFor(() => !window.__e2e.busy(), { timeout: 15_000, message: 'the chosen section shown' });
+  // On a desktop Contents stays open beside the page after a choice; Escape closes it.
+  if (await page.evaluate(() => document.querySelector('#toc-panel.open') !== null)) {
+    await page.key('Escape');
+    await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'the contents panel closed' });
+  }
   await pause(page, 300);
 }
 
@@ -505,40 +512,42 @@ const SCENES = [
     async run(page, ctx) {
       await ctx.ensureBook('es');
       // A few candidates each, tried in order; a candidate counts when the popup shows what the state is about.
-      const tries = async (key, candidates, check) => {
+      // A candidate counts when, after its lookup and on the given tab of the word panel, the panel shows what the state is about.
+      const tries = async (key, candidates, tab, check) => {
         let tried = 0;
         for (const word of candidates) {
           if (tried >= 3) break;
           if (!(await firstPresent(page, [word]))) continue;
           tried++;
           await openPopup(page, word);
+          await waitForLookup(page);
+          if (tab) await page.clickButton(tab, { within: '.hl-popup .word-panel-tabs' });
+          await settle(page);
           if (await page.evaluate(check)) {
             await ctx.capture(key, { note: `"${word}"` });
             return word;
           }
           await closePopup(page);
         }
-        ctx.skip(key, `none of the words tried (${candidates.filter((_, i) => i < 8).join(', ')}) gave such a popup in this chapter`);
+        ctx.skip(key, `none of the words tried (${candidates.filter((_, i) => i < 8).join(', ')}) gave such a panel in this chapter`);
         return null;
       };
-      await tries('popup-senses', ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche', 'calle', 'cara', 'luz'], () => window.__e2e.popup().querySelectorAll('.hl-popup-defs:not(.hl-popup-forms) li').length >= 2);
+      await tries('popup-senses', ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche', 'calle', 'cara', 'luz'], 'Definitions', () => window.__e2e.popup().querySelectorAll('.meanings-list li').length >= 2);
       await closePopup(page);
-      await tries('popup-inflected', ['hablaba', 'dijo', 'miraba', 'estaba', 'tenía', 'pensó', 'vivían', 'quería'], () => window.__e2e.popup().querySelector('.hl-popup-lemma, .hl-popup-forms') !== null);
+      await tries('popup-inflected', ['hablaba', 'dijo', 'miraba', 'estaba', 'tenía', 'pensó', 'vivían', 'quería'], 'Forms', () => window.__e2e.popup().querySelector('.forms-chips') !== null);
       await closePopup(page);
-      const name = await tries('popup-name', ['Tomás', 'Dursley', 'Dumbledore', 'Hagrid', 'Grunnings', 'Privet', 'Petunia', 'Vernon'], () =>
-        window.__e2e.button('This is a name', '.hl-popup') !== null && window.__e2e.popup().querySelector('.hl-popup-empty') !== null);
+      // A word the dictionary does not have offers "This is a name" on Here; its fixes are at the foot of Forms.
+      const name = await tries('popup-name', ['Tomás', 'Dursley', 'Dumbledore', 'Hagrid', 'Grunnings', 'Privet', 'Petunia', 'Vernon'], null, () => window.__e2e.button('This is a name', '.hl-popup') !== null);
       if (name) {
-        await page.clickButton('More', { within: '.hl-popup' });
-        await page.clickButton('Fix this word', { within: '.hl-popup' });
-        await page.waitFor(() => document.querySelector('.hl-popup .word-fix'), { message: 'the word fix part open' });
+        await page.clickButton('Forms', { within: '.hl-popup .word-panel-tabs' });
+        await page.waitFor(() => document.querySelector('.hl-popup .forms-fixes'), { message: 'the fixes in Forms' });
         await settle(page);
-        // The popup grows: make sure it is wholly on screen.
         const inside = await page.evaluate(() => {
           const r = window.__e2e.popup().getBoundingClientRect();
           return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;
         });
-        await ctx.capture('popup-fix', { note: `"${name}"${inside ? '' : '; the popup reaches past the edge of the screen'}` });
-      } else ctx.skip('popup-fix', 'no popup for a name was reached');
+        await ctx.capture('popup-fix', { note: `"${name}"${inside ? '' : '; the panel reaches past the edge of the screen'}` });
+      } else ctx.skip('popup-fix', 'no panel for a name was reached');
       await closePopup(page);
     },
   },
@@ -595,7 +604,8 @@ const SCENES = [
         const orig = window.fetch.bind(window);
         window.fetch = (input, init) => (String(input?.url ?? input).includes('wiktionary.org') ? new Promise(() => {}) : orig(input, init));
       });
-      const word = await firstPresent(page, ['mano', 'puerta', 'noche', 'calle', 'casa']);
+      // Words no other scene looks up: an answer (or a miss) already remembered would show at once.
+      const word = await firstPresent(page, ['remitente', 'muelle', 'diminuta', 'brillante', 'antiguos', 'mano', 'puerta']);
       const rect = await page.wordRect(word, 0, { scroll: true });
       await pause(page, 200);
       const fresh = await page.wordRect(word, 0);
@@ -792,7 +802,7 @@ const SCENES = [
       await waitForLookup(page);
       await settle(page);
       await ctx.capture('review');
-      if (family(ctx.size) === 'phone') await page.clickButton('Learning', { within: '.hl-popup-status', partial: true });
+      if (family(ctx.size) === 'phone') await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
       else await page.key('2');
       await pause(page, 200);
       await ctx.capture('review-marked');
@@ -805,6 +815,11 @@ const SCENES = [
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await ctx.chapterTop();
+      // A tip in the slip keeps other toasts waiting their turn (story Q10): tips off first.
+      if (await page.evaluate(() => document.querySelector('.slip-tip') !== null)) {
+        await page.clickButton('No more tips');
+        await page.waitFor(() => document.querySelector('.slip-tip') === null, { message: 'tips off' });
+      }
       // Mark known is the K key and the vocabulary panel's foot; there is no toolbar.
       await page.key('k');
       await page.waitFor(() => document.querySelector('.undo-toast .toast-message'), { message: 'the undo toast' });
@@ -817,12 +832,16 @@ const SCENES = [
         await page.clickButton('Dismiss', { within: '.action-toast' });
       } else ctx.skip('toast-backup', 'fewer than 200 words were changed in this run');
 
-      await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.notAnEpub]);
+      // A file that is not a book has its own screen now (story O4); an error toast comes from a backup that is not one.
+      await openSettingsAt(page, 'data');
+      await page.setInputFiles('.backup-open-input', [ctx.notAnEpub]);
       await page.waitFor(() => document.querySelector('.error-toast'), { message: 'the error toast' });
       await ctx.capture('toast-error');
       // An error stays until it is closed (CS22).
       await page.evaluate(() => document.querySelectorAll('.error-toast [aria-label="Dismiss"]').forEach((b) => b.click()));
       await page.waitFor(() => !document.querySelector('.error-toast'), { timeout: 8000, message: 'the error toast gone' });
+      await page.key('Escape');
+      await page.waitFor(() => !document.querySelector('dialog[open]'), { message: 'Settings closed' });
 
       // The word-by-word mode past the end of the chapter: the step into the next one is said by a notice.
       await lastWordOfChapter(page);
@@ -984,7 +1003,7 @@ const SCENES = [
   },
   {
     name: 'levels',
-    keys: ['levels-settings', 'levels-settings-four', 'levels-reading', 'levels-popup', 'levels-review', 'levels-vocab', 'levels-six-reading', 'levels-six-review', 'levels-six-settings', 'levels-ja', 'levels-ja-vertical'],
+    keys: ['levels-settings', 'levels-settings-four', 'levels-reading', 'levels-popup', 'levels-review', 'levels-vocab', 'levels-six-reading', 'levels-six-review', 'levels-six-settings'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await ctx.chapterTop();
@@ -1020,7 +1039,17 @@ const SCENES = [
       await wordLevelsSection(page);
       await ctx.capture('levels-six-settings');
       await page.key('Escape');
-      // Japanese with the same levels: the line and tint stop short of each end of a word; then vertical text.
+      await setLevels(page, null);
+    },
+  },
+  {
+    // Its own scene: with the taps on a phone, both books together take longer than a scene may.
+    name: 'levels-ja',
+    keys: ['levels-ja', 'levels-ja-vertical'],
+    async run(page, ctx) {
+      await ctx.ensureBook('es');
+      await setLevels(page, SIX_LEVELS);
+      // Japanese with six levels: the line and tint stop short of each end of a word; then vertical text.
       await calm(page);
       await openBook(page, ctx.books.ja);
       await calm(page);
@@ -1170,7 +1199,12 @@ const SCENES = [
       await pause(page, 300);
       const label = await page.evaluate(() => window.__e2e.popupLabel());
       await ctx.capture('phrase-sheet', { note: label });
-      const line = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelectorAll('.phrase-word')[1]));
+      // The phrase's words are in its Words tab (story R12).
+      await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
+      const line = await page.waitFor(() => {
+        const head = window.__e2e.popup()?.querySelectorAll('.phrase-word-head')[1];
+        return head ? window.__e2e.rect(head) : null;
+      }, { message: "the phrase's second word" });
       await page.click(line.x, line.y);
       await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Definition of '), { message: "a word's definition from the sheet" });
       await waitForLookup(page);
@@ -1225,12 +1259,19 @@ const SCENES = [
     keys: ['start-links', 'start-vocab', 'start-practice'],
     async run(page, ctx) {
       if (ctx.current !== null) {
-        await openMenuItem(page, 'Close book');
+        // The start page is behind the shelf's "More books" now (no Close book on the desk).
+        await page.moreBooks();
         ctx.current = null;
       }
       await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .upload-links'), { message: 'the start screen with its links' });
       await page.evaluate(() => document.querySelector('.upload-links').scrollIntoView({ block: 'center' }));
       await ctx.capture('start-links');
+      // A returning reader reaches Vocabulary and Practice by the start page's tiles (story DD1); the links are for a first visit.
+      if (!(await page.evaluate(() => [...document.querySelectorAll('#upload-area .upload-link')].some((b) => b.textContent.trim() === 'Vocabulary')))) {
+        ctx.skip('start-vocab', 'a returning reader has the Words tile in place of the link');
+        ctx.skip('start-practice', 'a returning reader has the Practice tile in place of the link');
+        return;
+      }
       await page.clickButton('Vocabulary', { within: '#upload-area' });
       await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel open' });
       await pause(page, 400);
@@ -1292,7 +1333,8 @@ async function setVertical(page, on) {
   await page.waitFor(() => document.querySelector('.text-sheet.open .direction-choice'), { message: 'the Direction row' });
   const value = on ? 'down' : 'across';
   await page.evaluate((v) => document.querySelector(`.direction-choice input[value="${v}"]`).click(), value);
-  await page.waitFor((v) => Object.values(JSON.parse(localStorage.getItem('hilight-book-directions') ?? '{}')).includes(v), { message: `the book read ${value}` }, value);
+  // A choice that is the book's own way is not stored, so the page itself is waited for.
+  await page.waitFor((mode) => getComputedStyle(window.__e2e.scroller()).writingMode === mode, { message: `the book read ${value}` }, on ? 'vertical-rl' : 'horizontal-tb');
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.text-sheet.open') && !window.__e2e.busy(), { message: 'the Text sheet closed' });
   await pause(page, 300);
