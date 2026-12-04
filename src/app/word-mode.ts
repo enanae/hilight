@@ -288,7 +288,7 @@ export function markWith(level: Level, move: boolean, source: LevelSource): void
   if (!word || !isVocabularySpan(word)) return;
   lastLevel = level;
   const stored = setLevelBy(source, word, () => reader.setLevel(word, level));
-  sayLevelInHeader(word, level, stored);
+  sayLevelInHeader(word, level, stored, move);
   if (move) stepAfterMark(word, level);
 }
 
@@ -308,9 +308,11 @@ function stepAfterMark(marked: HTMLElement, level: Level): void {
 
 /**
  * The panel's header says the level just set, with Undo, for a few seconds (story Q11): the word the level was set
- * on goes back to the level it had, wherever the panel is by then.
+ * on goes back to the level it had, wherever the panel is by then. When the panel has moved on to the next word
+ * (`moved`), the message names the word it was for, "hermano: Learning" (story RT4), so the new word does not
+ * look marked.
  */
-function sayLevelInHeader(span: HTMLElement, level: Level, stored: Promise<void>): void {
+function sayLevelInHeader(span: HTMLElement, level: Level, stored: Promise<void>, moved: boolean): void {
   const word = span.dataset.word;
   if (!word) return;
   const lang = language.value;
@@ -318,7 +320,7 @@ function sayLevelInHeader(span: HTMLElement, level: Level, stored: Promise<void>
   if (before === level) return;
   void stored.then(() =>
     showHeaderNote({
-      text: levelOf(levels.value, level).name,
+      text: moved ? `${wordAsWritten(span)}: ${levelOf(levels.value, level).name}` : levelOf(levels.value, level).name,
       undo: () => {
         clearHeaderNote();
         void vocabulary.set(lang, [{ word, level: before }]);
@@ -327,6 +329,8 @@ function sayLevelInHeader(span: HTMLElement, level: Level, stored: Promise<void>
   );
 }
 
+/** A word as the text shows it, its pieces joined (a word split by markup is one word). */
+const wordAsWritten = (span: HTMLElement): string => (span.textContent ?? '').replace(/\s+/g, ' ').trim();
 
 /**
  * Apply a correction to the word in focus ("Fix this word", "This is a
