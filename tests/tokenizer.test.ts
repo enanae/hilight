@@ -101,6 +101,11 @@ describe('splitSentences', () => {
     ]);
   });
 
+  it('does not end a sentence at a title before a name', () => {
+    expect(splitSentences('Mr. and Mrs. Dursley were proud. Dr. Watson came in.', 'en')).toEqual(['Mr. and Mrs. Dursley were proud.', 'Dr. Watson came in.']);
+    expect(splitSentences('La Sra. López llegó tarde. Nadie la vio.', 'es')).toEqual(['La Sra. López llegó tarde.', 'Nadie la vio.']);
+  });
+
   it('still ends a sentence at a blank line', () => {
     expect(splitSentences('Capítulo primero\n\nEra una vez', 'es')).toEqual(['Capítulo primero', 'Era una vez']);
   });

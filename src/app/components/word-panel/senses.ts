@@ -3,8 +3,8 @@
  * and the analyser's gloss (stories R5, R6 and R8), apart from how it is drawn:
  *
  * - the meanings, in the dictionary's order: the analyser's gloss first (a
- *   Japanese, Chinese or Korean word), then the entry's own senses, then, for an
- *   inflected form, its dictionary form's senses;
+ *   Japanese, Chinese or Korean word), then the entry's own senses and, for an
+ *   inflected form, its dictionary form's senses, first when the entry's first line is the form;
  * - the meaning Here shows: the reader's pick when it is still one of them,
  *   else the first;
  * - the word class and dictionary form for the header ("verb · rozar");
@@ -54,9 +54,13 @@ export function wordSenses(entry: DictionaryEntry | null, gloss?: string): Sense
   const said = gloss ? glossSet(gloss) : null;
   const fresh = (d: Definition) => !said || !repeatsGloss(d.text, said);
   if (entry) {
-    senses.push(...entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense));
+    const own = entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense);
     // The dictionary form's definitions: of an inflected form, or of the word another line names it a form of.
-    if (entry.lemma !== entry.word) senses.push(...(entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)).map(asSense));
+    const lemmas = entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)).map(asSense) : [];
+    // In the dictionary's order: when its first line is the form ("era": first a form of ser, then the noun era), the
+    // form's meanings come first, as the word is most often that form.
+    if (entry.definitions[0]?.formOf) senses.push(...lemmas, ...own);
+    else senses.push(...own, ...lemmas);
   }
   const seen = new Set<string>();
   return senses.filter((sense) => {
