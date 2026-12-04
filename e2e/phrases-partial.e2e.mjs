@@ -74,6 +74,8 @@ async function select(page, words, mobile = true) {
     await page.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1 });
   }
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+  // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
+  await page.wholeSheet();
   // The sheet is placed in the frame after it opens.
   await sleep(150);
 }
@@ -151,6 +153,8 @@ export async function phonePartialMatchIsADottedLineAndThePopupSaysSo(ctx) {
   assert.match(await stateLine(page), /^Another form of your phrase Sin darse cuenta\?/);
   await page.clickButton('Sin darse cuenta', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Sin darse cuenta', { message: 'the saved phrase opened' });
+  // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
+  await page.wholeSheet();
   await page.key('Escape');
 
   // Selecting those words as a phrase says the same in the sheet.

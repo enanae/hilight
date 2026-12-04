@@ -46,7 +46,9 @@ import { LevelMark, levelWord } from './LevelMark';
 import { Icon } from './Icon';
 import { PhraseTranslation } from './PhraseTranslation';
 import { POPUP_NAME_ID } from './popup-ids';
-import { PanelHead } from './word-panel/PanelHead';
+import { LowState, PanelHead } from './word-panel/PanelHead';
+import { PhraseLowLine } from './word-panel/LowLine';
+import { definitionShown } from '../word-sheet';
 import { PanelBand } from './word-panel/PanelControls';
 import { HereSentence } from './word-panel/HereView';
 import { NoteBox } from './word-panel/NoteTab';
@@ -67,6 +69,7 @@ export function PhraseSheet({
   onResize,
   bodyRef,
   edge,
+  low = null,
 }: {
   /** The sheet's handle (DefinitionPopup.tsx): placed after the header in the accessibility tree. */
   corner: ComponentChildren;
@@ -75,6 +78,8 @@ export function PhraseSheet({
   bodyRef: Ref<HTMLDivElement>;
   /** What the header says at a chapter's edge, or null. */
   edge: string | null;
+  /** On a phone, the low sheet (as a word's, stories LP1 to LP7): the one line, the levels and ‹ Close ›; a tap on the line opens the whole panel. */
+  low?: { onOpen(): void } | null;
 }) {
   useLayoutEffect(onResize, [phrase.limit, phrase.words]);
   phrasesVersion.value;
@@ -148,6 +153,41 @@ export function PhraseSheet({
     offerUndo('Phrase forgotten', () => phraseStore.put(removed), { lineOnly: true, quiet: true });
   }
 
+  // "Show the definition: When I tap" (Study page) covers a phrase's translation in the low line too, until it is shown.
+  const [tappedFor, setTappedFor] = useState<string | null>(null);
+  const band = (tabs: readonly string[] | null, before: ComponentChildren) => (
+    <PanelBand before={before} tabs={tabs} level={row?.level ?? null} marks={!single && ready} label="Phrase level" onChoose={(level) => void choose(level)} />
+  );
+  if (low) {
+    return (
+      <PopupLayout
+        head={null}
+        corner={corner}
+        bodyRef={bodyRef}
+        controls={band(
+          null,
+          <>
+            {endsTip && <PhraseTip tip={endsTip} />}
+            <LowState edge={edge} />
+          </>,
+        )}
+      >
+        <PhraseLowLine
+          text={text}
+          lang={lang}
+          saved={row?.translation ?? null}
+          covered={covered || (definitionShown.value === 'tap' && tappedFor !== key)}
+          onShow={() => {
+            setTappedFor(key);
+            if (covered) uncover();
+          }}
+          onTranslated={(shown) => (translation.current = shown)}
+          onOpen={low.onOpen}
+        />
+      </PopupLayout>
+    );
+  }
+
   const tab = wordTab.value;
   return (
     <PopupLayout
@@ -166,16 +206,7 @@ export function PhraseSheet({
       }
       corner={corner}
       bodyRef={bodyRef}
-      controls={
-        <PanelBand
-          before={endsTip && <PhraseTip tip={endsTip} />}
-          tabs={[covered ? 'Recall' : 'Here', 'Words', 'Also seen', 'Note']}
-          level={row?.level ?? null}
-          marks={!single && ready}
-          label="Phrase level"
-          onChoose={(level) => void choose(level)}
-        />
-      }
+      controls={band([covered ? 'Recall' : 'Here', 'Words', 'Also seen', 'Note'], endsTip && <PhraseTip tip={endsTip} />)}
     >
       {tab === 'meanings' ? (
         <PhraseWordsTab phrase={phrase} row={row} onResize={onResize} onForget={row && ready ? () => void forget() : null} />
