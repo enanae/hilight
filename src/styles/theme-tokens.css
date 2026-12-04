@@ -121,7 +121,10 @@
   --surface-hover: rgba(255, 255, 255, 0.05);
   --surface-hover-strong: rgba(255, 255, 255, 0.1);
   --text: #dedad2;
-  --text-muted: #9b978f;
+  /* Raised from #9b978f (story RT10): the small grey lines (a download, a hint, the shelf's captions) were too dim. */
+  --text-muted: #aeaaa2;
+  /* A switch that is on: ink, a step softer than the text in dark, where full cream was the brightest thing on screen (RT10). */
+  --switch-on: #b5b1a9;
   --border: #2f2f35;
   /* The line between the vocabulary panel's groups. */
   --border-faint: rgba(255, 255, 255, 0.04);
@@ -205,6 +208,7 @@
   --surface-hover-strong: rgba(0, 0, 0, 0.08);
   --text: #1f1d1a;
   --text-muted: #6b665e;
+  --switch-on: var(--text);
   --border: #e3dfd6;
   --border-faint: rgba(0, 0, 0, 0.05);
   --border-control: #8d877d;
@@ -275,6 +279,7 @@
   --surface-hover-strong: rgba(60, 40, 10, 0.1);
   --text: #3b3126;
   --text-muted: #6e6152;
+  --switch-on: var(--text);
   --border: #dccfb2;
   --border-faint: rgba(60, 40, 10, 0.06);
   --border-control: #8b7c66;

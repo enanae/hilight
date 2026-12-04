@@ -137,3 +137,30 @@ export async function theShelfOffersTheStarterAndKeepsItsOrder(ctx) {
   assert.ok(after[1]?.startsWith('Ratón Pérez') && after.length === 4, `the starter is second, where its tile was (${JSON.stringify(after)})`);
   await page.close();
 }
+
+/** RT10: with a tip or a toast over the last lines, a page turn goes that much less, so those lines come first. */
+export async function aPageTurnKeepsTheLinesUnderTheSlip(ctx) {
+  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const turn = async () => {
+    const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+    await page.key(' ');
+    await page.waitFor((b) => window.__e2e.scroller().scrollTop !== b, { message: 'the page turned' }, before);
+    await new Promise((r) => setTimeout(r, 600));
+    return page.evaluate((b) => window.__e2e.scroller().scrollTop - b, before);
+  };
+  const plain = await turn();
+  await page.evaluate(() => (window.__e2e.scroller().scrollTop = 0));
+  await new Promise((r) => setTimeout(r, 300));
+  await page.evaluate(() => {
+    const slip = document.createElement('div');
+    slip.className = 'slip';
+    const area = window.__e2e.scroller().getBoundingClientRect();
+    Object.assign(slip.style, { position: 'fixed', left: `${area.left}px`, width: `${area.width}px`, top: `${area.bottom - 60}px`, height: '60px' });
+    document.body.append(slip);
+  });
+  const covered = await turn();
+  assert.ok(Math.abs(plain - covered - 60) <= 2, `the turn goes 60 px less with the slip (${plain} then ${covered})`);
+  await page.close();
+}
