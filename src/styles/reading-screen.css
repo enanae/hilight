@@ -1518,13 +1518,21 @@
 .word-panel-low {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 46px;
+  /* With its padding, 50 px: the sheet is 197 px with three levels, as in study A. */
+  box-sizing: border-box;
+  min-height: 50px;
   padding-bottom: 5px;
   overflow: hidden;
   cursor: pointer;
   /* A drag on the line moves the sheet, as the handle does (LP3). */
   touch-action: none;
+}
+/* The word and what follows it share a baseline, whatever their faces. */
+.word-panel-low-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
 }
 .word-panel-low-word {
   flex: none;
@@ -1579,4 +1587,9 @@
 }
 .hl-popup-sheet:not(.hl-popup-side) .panel-nav-left-hand > :last-child {
   order: 1;
+}
+/* Undo in the low sheet's state line: 36 px, as in study A. */
+.word-panel-low-state .word-panel-undo {
+  height: 36px;
+  padding: 0 12px;
 }

@@ -26,32 +26,34 @@ export function LowLine(props: {
   const { word, lang, facts, result, sense, machine, covered, onShow, onOpen } = props;
   return (
     <div class="word-panel-low" onClick={onOpen}>
-      {/* It names the sheet, as the heading of the full panel does. */}
-      <span id={POPUP_NAME_ID} class="word-panel-low-word book-lang" lang={lang} dir="auto">
-        {word}
-      </span>
-      {covered ? (
-        <button
-          type="button"
-          class="panel-button word-panel-low-show"
-          onClick={(event) => {
-            // The line under the button opens the full panel; the button only uncovers the definition.
-            event.stopPropagation();
-            onShow();
-          }}
-        >
-          Show definition
-        </button>
-      ) : (
-        <span class="word-panel-low-gloss">
-          {facts.length > 0 && (
-            <span class="word-panel-low-fact" lang={lang}>
-              {facts.join(' · ')} ·
-            </span>
-          )}{' '}
-          {lineText(result, sense, machine)}
+      <div class="word-panel-low-row">
+        {/* It names the sheet, as the heading of the full panel does. */}
+        <span id={POPUP_NAME_ID} class="word-panel-low-word book-lang" lang={lang} dir="auto">
+          {word}
         </span>
-      )}
+        {covered ? (
+          <button
+            type="button"
+            class="panel-button word-panel-low-show"
+            onClick={(event) => {
+              // The line under the button opens the full panel; the button only uncovers the definition.
+              event.stopPropagation();
+              onShow();
+            }}
+          >
+            Show definition
+          </button>
+        ) : (
+          <span class="word-panel-low-gloss">
+            {facts.length > 0 && (
+              <span class="word-panel-low-fact" lang={lang}>
+                {facts.join(' · ')} ·
+              </span>
+            )}{' '}
+            {lineText(result, sense, machine)}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
