@@ -278,9 +278,20 @@ const close = closePopup;
 
 /** The part of the page on screen: smaller than the window while a phone's keyboard is open, or zoomed in. */
 function visibleArea(): Box {
-  const view = window.visualViewport;
-  if (view) return { left: view.offsetLeft, top: view.offsetTop, right: view.offsetLeft + view.width, bottom: view.offsetTop + view.height };
-  return { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
+  return visibleAreaOf(window.visualViewport, window.innerWidth, window.innerHeight);
+}
+
+/**
+ * The visible area from the visual viewport. While iOS pulls the whole page down past its top (a drag on the sheet's
+ * body that the sheet does not scroll), the offset goes below 0 and comes back when the finger lifts; the sheet must
+ * not follow it, or it lifts off the bottom of the screen while the book's name drops (Ane, 4 Dec). An offset above 0
+ * is real (a keyboard, a zoom; iOS may scroll the page itself then) and is followed as it is.
+ */
+export function visibleAreaOf(view: Pick<VisualViewport, 'offsetLeft' | 'offsetTop' | 'width' | 'height'> | null | undefined, innerWidth: number, innerHeight: number): Box {
+  if (!view) return { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+  const left = Math.max(0, view.offsetLeft);
+  const top = Math.max(0, view.offsetTop);
+  return { left, top, right: left + view.width, bottom: top + view.height };
 }
 
 /**

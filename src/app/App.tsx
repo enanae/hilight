@@ -11,6 +11,7 @@ import { LevelRing } from './components/LevelRing';
 import { StartScreen } from './components/StartScreen';
 import { lazyComponent } from './lazy';
 import { handleKeydown } from './shortcuts';
+import { startPageScrollReset } from './page-scroll';
 import { modal, panel } from './state';
 
 // What a reader needs to open a book and read stays in the main chunk. The rest
@@ -45,6 +46,9 @@ export function App() {
     document.addEventListener('keydown', handleKeydown);
     return () => document.removeEventListener('keydown', handleKeydown);
   }, []);
+
+  // The page back at its top once a phone's keyboard has gone (iOS can leave it scrolled).
+  useEffect(startPageScrollReset, []);
 
   // A file dropped anywhere in the window opens as if chosen. Dragged text and links are not files: left alone.
   useEffect(() => {
