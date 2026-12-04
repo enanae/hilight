@@ -623,15 +623,13 @@ export function dismissUndo(): void {
   for (const toast of toasts.value) if (toast.kind === 'undo') dismissToast(toast);
 }
 
-/** A message with a button, shown beside the toasts until the reader uses the button or dismisses it; no timer. */
+/** A message with a button, shown beside the toasts until the reader uses it, puts it away (× or a swipe), or it no longer applies. */
 export interface ActionToast {
   message: string;
   /** A second, smaller line under the message. */
   detail?: string;
   label: string;
   run: () => void;
-  /** Goes by itself when it no longer applies (Back to my place), so it has no Dismiss button. */
-  lasting?: boolean;
   /** Runs when the reader puts it away with ×. */
   dismissed?: () => void;
 }

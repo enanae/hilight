@@ -94,6 +94,12 @@
 }
 .book-content:lang(ko) {
   --book-family: var(--font-book-ko);
+  /* Korean puts spaces between words: a line breaks there, not inside a word (Hana, live round 4 Dec). */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#hilight-book:lang(ko) :is(p, div, li, dd, blockquote) {
+  word-break: inherit !important;
 }
 /* Arabic: a Naskh face, larger, with room for the marks above and below. The
    measure stays in the reader's base size, so the column is as wide as for
@@ -400,6 +406,15 @@
    rest and one to warm up for the next chapter, as wide as the column; "Go on to …" follows in the bottom row. */
 .hl-chapter-end-row:empty {
   display: none;
+}
+/* The book's own styles reach the end's cards, which sit in its text: a paragraph indent moved a Learning word off
+   its highlight, and justified lines left wide gaps (live round, 4 Dec). The end's text is never indented or justified. */
+#hilight-book .hl-chapter-end :is(p, div, span, li, ul, section) {
+  text-indent: 0 !important;
+  text-align: start !important;
+}
+#hilight-book .hl-chapter-end :is(.hl-end-ornament, .hl-end-title) {
+  text-align: center !important;
 }
 .hl-chapter-end {
   box-sizing: border-box;

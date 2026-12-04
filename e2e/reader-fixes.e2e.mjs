@@ -219,6 +219,8 @@ export async function sheetKeepsItsHeightWhileTheDefinitionLoads(ctx) {
       await page.clickButton('Next word', { within: '.hl-popup' });
       await page.waitFor((l) => window.__e2e.popupLabel() !== l, { message: 'the next word' }, after.label);
       await loaded(page);
+      // The next word opens low (Ane, 4 Dec); its whole panel is measured.
+      await page.wholeSheet();
       await sleep(300);
       const next = await measure();
       await shot(page, `phone-02-sheet-next-long-${theme}`);

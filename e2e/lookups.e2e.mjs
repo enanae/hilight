@@ -94,6 +94,8 @@ export async function networkCutMidLookup(ctx) {
   await page.waitFor(() => !document.querySelector('.notice-toast') || !/offline/i.test(document.querySelector('.notice-toast').textContent), {
     message: 'the offline notice is taken away',
   });
+  // hablaba's sheet opened low, where the line says what failed; Try again is in the whole panel.
+  await page.wholeSheet();
   await page.clickButton('Try again', { within: '.hl-popup' });
   await page.waitFor(() => /speak|hablar/i.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the definition after Try again' });
   assert.equal(await offlineNotices(page), 1);

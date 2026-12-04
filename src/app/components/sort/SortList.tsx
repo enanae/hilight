@@ -4,7 +4,8 @@
  * the list is the check: a click on a word switches it between Know it and Not sure.
  */
 import type { JSX } from 'preact';
-import { outcomeOf, unsure, type Answer, type Outcome, type Sort } from '../../../pile/pile';
+import { useEffect, useRef } from 'preact/hooks';
+import { outcomeOf, shownWord, skipName, unsure, type Answer, type Outcome, type Sort } from '../../../pile/pile';
 import { UNKNOWN } from '../../../types';
 import { LevelMark } from '../LevelMark';
 import { outcomeName } from './sort-parts';
@@ -25,18 +26,21 @@ interface Props {
 export function SortList({ sort, onFlip }: Props): JSX.Element {
   const cards = unsure(sort);
   const current = sort.step === 'pass' ? sort.at : sort.step === 'cards' ? sort.items.indexOf(cards[sort.card]!) : -1;
+  const list = useRef<HTMLUListElement>(null);
+  // The word being sorted stays in view as the sort goes past the rows shown (Bjørn, Mateus).
+  useEffect(() => list.current?.querySelector('li.now')?.scrollIntoView({ block: 'nearest' }), [current]);
   return (
-    <ul class="sort-list" aria-label="This sort">
+    <ul ref={list} class="sort-list" aria-label="This sort">
       {sort.items.map((item, i) => {
         const given = sort.answers[i];
         const card = given === 'unsure' ? cards.indexOf(item) : -1;
         const chosen: Outcome | undefined = card >= 0 && card < sort.card ? sort.cards[card] : undefined;
         const shown: Outcome = chosen ?? (given ? outcomeOf(given) : { level: UNKNOWN });
-        const said = chosen ? outcomeName(chosen) : given ? ANSWER_NAMES[given] : `met ${item.met}`;
+        const said = chosen ? outcomeName(chosen) : given === 'skip' ? skipName(sort, item.word) : given ? ANSWER_NAMES[given] : `met ${item.met}`;
         const row = (
           <>
             <ListWord outcome={shown} lang={sort.language}>
-              {item.word}
+              {shownWord(item)}
             </ListWord>
             <span class="sort-list-said">{said}</span>
           </>

@@ -5,7 +5,7 @@
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import type { Outcome, Sort } from '../../../pile/pile';
+import { shownWord, skipName, type Outcome, type Sort } from '../../../pile/pile';
 import { vocabularyVersion } from '../../state';
 import { Icon } from '../Icon';
 import { PanelWord } from '../vocab/PanelWord';
@@ -35,15 +35,17 @@ export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll }
         ❦
       </p>
       <h3 class="sort-end-title">{count === 1 ? '1 word sorted' : `${count} words sorted`}</h3>
-      <p class="sort-hint sort-end-hint">Tap a word to change it.</p>
+      {/* The receipt says whose decisions these were (Priya, Ola and Mateus missed it in the live round). */}
+      <p class="sort-hint sort-end-hint">Each one by your own choice. Tap a word to change it.</p>
       <ul class="sort-end-rows">
-        {sort.items.map(({ word }) => {
+        {sort.items.map((item) => {
+          const word = item.word;
           const outcome = now(word);
           return (
             <li key={word}>
               <button type="button" class="sort-end-row" aria-expanded={open === word} onClick={() => setOpen(open === word ? null : word)}>
-                <EndWord word={word} outcome={outcome} lang={sort.language} />
-                <span class="sort-end-level">{outcomeName(outcome)}</span>
+                <EndWord word={word} text={shownWord(item)} outcome={outcome} lang={sort.language} />
+                <span class="sort-end-level">{outcomeName(outcome, skipName(sort, word))}</span>
               </button>
               {open === word && (
                 <div class="sort-end-change">
@@ -98,12 +100,12 @@ export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll }
 }
 
 /** The word as it is now: wearing its level and answering as on the page, a name, or muted for Not for me. */
-function EndWord({ word, outcome, lang }: { word: string; outcome: Outcome; lang: string }): JSX.Element {
-  if (outcome === 'skip') return <span class="sort-end-word sort-outside-word book-lang">{word}</span>;
-  if (outcome === 'name') return <span class="sort-end-word sort-name-word book-lang">{word}</span>;
+function EndWord({ word, text, outcome, lang }: { word: string; text: string; outcome: Outcome; lang: string }): JSX.Element {
+  if (outcome === 'skip') return <span class="sort-end-word sort-outside-word book-lang">{text}</span>;
+  if (outcome === 'name') return <span class="sort-end-word sort-name-word book-lang">{text}</span>;
   return (
     <PanelWord word={word} level={outcome.level} lang={lang} class="sort-end-word book-lang">
-      {word}
+      {text}
     </PanelWord>
   );
 }
