@@ -32,7 +32,7 @@ export function wordRuns(root: ParentNode): TextRun[] {
 }
 
 /** Wrap the words of one block of text (see highlightWords), telling onSpan of each span made. A run whose nodes left the tree is skipped. */
-export function markRun(run: TextRun, language: string, levelOf: (word: string) => Level, onSpan?: (span: HTMLElement) => void): void {
+export function markRun(run: TextRun, language: string, levelOf: (word: string) => Level, onSpan?: (span: HTMLElement, word: string) => void): void {
   const doc = run.nodes[0]?.ownerDocument;
   if (!doc || !run.nodes[0]!.parentNode) return;
   // What each text node becomes: plain strings and word spans, in order.
@@ -57,11 +57,12 @@ export function markRun(run: TextRun, language: string, levelOf: (word: string) 
       if (word) {
         const span = doc.createElement('span');
         span.className = 'hl-word';
-        span.dataset.word = word;
-        span.dataset.level = String(levelOf(word));
-        if (token.isName) span.dataset.name = '';
-        if (token.isGrammar) span.dataset.grammar = '';
-        if (!first) span.dataset.cont = '';
+        // Attributes rather than dataset: set on every word of a chapter, and dataset's names are converted at each use.
+        span.setAttribute('data-word', word);
+        span.setAttribute('data-level', String(levelOf(word)));
+        if (token.isName) span.setAttribute('data-name', '');
+        if (token.isGrammar) span.setAttribute('data-grammar', '');
+        if (!first) span.setAttribute('data-cont', '');
         else {
           if (token.reading) span.dataset.reading = token.reading;
           if (token.gloss) span.dataset.gloss = token.gloss;
@@ -69,7 +70,7 @@ export function markRun(run: TextRun, language: string, levelOf: (word: string) 
           if (token.parts && token.parts.length > 1) span.dataset.parts = token.parts.join(' ');
         }
         span.textContent = text;
-        onSpan?.(span);
+        onSpan?.(span, word);
         pieces[n]!.push(span);
         first = false;
       } else {
