@@ -152,8 +152,8 @@ describe('counting around the reader’s place', () => {
     expect(counts.get('diente')).toEqual({ met: 1, ahead: 0, soon: 0 });
   });
 
-  it('leaves out grammar words', () => {
-    expect(sectionWords(['El ratón de la casa y el diente'], 'es').keys).toEqual(['ratón', 'casa', 'diente']);
+  it('counts little words too, in every language', () => {
+    expect(sectionWords(['El ratón de la casa y el diente'], 'es').keys).toEqual(['el', 'ratón', 'de', 'la', 'casa', 'y', 'el', 'diente']);
   });
 });
 
