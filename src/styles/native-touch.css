@@ -53,6 +53,11 @@ select {
   -webkit-touch-callout: none;
 }
 
+/* A link opens when tapped; holding it does not bring up the phone's preview and its menu. */
+a[href] {
+  -webkit-touch-callout: none;
+}
+
 /* A field inside a label stays a field: Safari does not let a finger type or select in one that cannot be selected. */
 input,
 textarea,

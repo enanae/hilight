@@ -116,3 +116,40 @@ export async function everyControlAndScrollerAnswersAFingerAsAnApp(ctx) {
 
   assert.deepEqual([...new Set(faults)], []);
 }
+
+/** Ane, 4 Dec: Practice's answers at the foot missed taps. Every point of the bar is a button's, and pressing there presses it. */
+export async function practiceAnswersTakeAFingerAnywhereOnTheirBar(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  for (const word of ['casa', 'hablaba', 'río']) {
+    const rect = await page.wordRect(word, 0, { scroll: true });
+    await page.click(rect.x, rect.y);
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to learning` }, word);
+  }
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
+  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Start with 3 words', { within: '.practice' });
+  await page.waitFor(() => document.querySelectorAll('.practice-content .practice-actions > button').length >= 2, { message: 'a card with its answers' });
+  const misses = await page.evaluate(() => {
+    const bar = document.querySelector('.practice-content .practice-actions');
+    const r = bar.getBoundingClientRect();
+    const out = [];
+    for (let x = r.left + 2; x < r.right - 2; x += 4) {
+      for (const y of [r.top + 2, (r.top + r.bottom) / 2, r.bottom - 2]) {
+        const hit = document.elementFromPoint(x, y)?.closest('button');
+        if (!hit || hit.parentElement !== bar) out.push(`${Math.round(x)},${Math.round(y)}`);
+      }
+    }
+    // The bar's two ends, beside the first and the last button, are the dialog's margin, not a button's.
+    const buttons = [...bar.children].map((b) => b.getBoundingClientRect());
+    const first = Math.min(...buttons.map((b) => b.left));
+    const last = Math.max(...buttons.map((b) => b.right));
+    return out.filter((p) => {
+      const x = Number(p.split(',')[0]);
+      return x > first && x < last;
+    });
+  });
+  assert.deepEqual(misses, [], 'no point on the bar between its first and last button falls outside a button');
+}
