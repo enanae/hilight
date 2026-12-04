@@ -247,16 +247,40 @@ function isToolbarButton(target: EventTarget | null): boolean {
 }
 
 /**
- * Shift+Tab from the book's name at the top goes to the footline (story RT7): the browser would go round to the
- * last control of the page, which can be at the end of the book, and jump the page there.
+ * Tab and Shift+Tab between the page and its two bars (stories RT7 and M1): Shift+Tab from the page goes to the
+ * footline's Desk button, from there to the book's name, and from the book's name round to the footline; Tab from
+ * the book's name goes to the footline. The browser would otherwise walk through the links in the book's text (a
+ * footnote far down, the end of the book) and scroll the page there. Returns whether the key was taken.
  */
-function shiftTabFromTitle(event: KeyboardEvent): boolean {
-  if (event.key !== 'Tab' || !event.shiftKey || !(event.target instanceof Element) || event.target.id !== 'btn-shelf') return false;
+function tabAmongBars(event: KeyboardEvent): boolean {
+  if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey || !reader.book.value) return false;
+  const title = document.getElementById('btn-shelf');
   const footline = document.getElementById('btn-desk');
-  if (!footline) return false;
+  if (!title || !footline) return false;
+  const target = event.target instanceof Element ? event.target : null;
+  let to: HTMLElement | null = null;
+  if (target === title && !shelfOpen.value) to = footline;
+  else if (event.shiftKey && target === footline && !deskOpen.value) to = title;
+  else if (event.shiftKey && !onABar(target)) to = footline;
+  if (!to) return false;
   event.preventDefault();
-  footline.focus({ preventScroll: true });
+  to.focus({ preventScroll: true });
   return true;
+}
+
+/** Whether the target is on one of the page's bars or the surfaces they open (the desk, the shelf, the Text sheet). */
+function onABar(target: Element | null): boolean {
+  return target !== null && target.closest('#footline, .running-head, #shelf, #text-sheet') !== null;
+}
+
+/**
+ * Enter or Space on the footline's or the book name's button while its focus ring shows: the button is pressed
+ * (story M1). Without the ring (focus the app gave back after a dialog, not seen), the keys still mean the page.
+ */
+function pressesBarButton(event: KeyboardEvent): boolean {
+  if (event.key !== 'Enter' && event.key !== ' ') return false;
+  const target = event.target instanceof Element ? event.target : null;
+  return target !== null && isToolbarButton(target) && target.matches(':focus-visible');
 }
 
 function matches(shortcut: Shortcut, event: KeyboardEvent): boolean {
@@ -349,7 +373,7 @@ export function handleKeydown(event: KeyboardEvent): void {
   }
   // Escape with nothing open, on a control the reader tabbed to: back to the page, so that Tab and Enter mean the text again.
   if (event.key === 'Escape' && panel.value === null && (isKeyboardControl(event.target) || isToolbarButton(event.target))) (event.target as HTMLElement).blur();
-  if (shiftTabFromTitle(event)) return;
+  if (tabAmongBars(event) || pressesBarButton(event)) return;
   if (CONTROL_KEYS.has(event.key) && (isKeyboardControl(event.target) || isLightSurfaceControl(event.target))) return;
   const mode = 'reading';
   const panelOpen = panel.value !== null;
