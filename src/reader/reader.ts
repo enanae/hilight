@@ -330,20 +330,26 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     releasePlace?.();
     if (!mounted || !laidOut()) return;
     const { scroller, view } = mounted;
-    const atEnd = atSectionEnd();
-    const word = atEnd ? null : firstVisibleWord();
-    if (!atEnd && !word) return;
     // A restored place is its word: held by its text (which outlives the marking of words), so that a late font that
     // rewraps the lines keeps that word's line at the top, not the line before it.
     const placeBox = () => (textOffset === undefined ? null : textBoxAt(view.content, textOffset));
+    // A restored word near the end of a section whose end is not drawn yet (the chapter's end card comes a frame
+    // later) is held too: the scroll stops short at the end meanwhile, which is not the reader's place (bug check, 4 Dec:
+    // after an update, the page opened at the chapter's end). It is brought to the top once there is room.
+    const restored = textOffset !== undefined && placeBox() !== null;
+    const atEnd = !restored && atSectionEnd();
+    const word = atEnd ? null : firstVisibleWord();
+    if (!atEnd && !word && !restored) return;
     const held = () => placeBox() ?? word?.getBoundingClientRect() ?? null;
     const lineOf = () => {
       const box = held();
       return box ? linePosition(box, vertical.value).line : 0;
     };
     const at = lineOf();
+    const short = restored && atSectionEnd();
     const keep = () => {
       const a = axis();
+      if (short && placeBox()) return scrollToText(textOffset!);
       if (atEnd) {
         if (a.range(scroller) - a.offset(scroller) >= 1) a.setOffset(scroller, a.range(scroller));
         return;
