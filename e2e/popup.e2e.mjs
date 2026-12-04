@@ -370,7 +370,7 @@ const hereSentence = (page) =>
     const r = button?.getBoundingClientRect();
     return {
       words: context && context.getClientRects().length > 0 ? context.textContent : null,
-      button: button ? { text: button.textContent.trim(), x: Math.round(r.left), y: Math.round(r.top) } : null,
+      button: button ? { text: button.innerText.trim(), x: Math.round(r.left), y: Math.round(r.top) } : null,
       translated: popup.querySelector('.here-sentence')?.textContent.trim() ?? '',
     };
   });

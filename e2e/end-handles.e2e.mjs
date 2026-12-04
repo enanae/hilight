@@ -189,3 +189,32 @@ export async function aMouseDragsAHandleToo(ctx) {
   await mouseDragKnob(page, knob(await layout(page), 'end'), words[2]);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
 }
+
+/**
+ * Story RT2: a saved phrase made longer with its handle keeps its level, its mark stays in the text, and the shorter
+ * phrase is not left behind as a second saved phrase.
+ */
+export async function aSavedPhraseMadeLongerKeepsItsLevel(ctx) {
+  const page = await openBook(ctx);
+  const { words } = await layout(page);
+  await openWord(page, words[0]);
+  await dragKnob(page, knob(await layout(page), 'end'), words[1]);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía', { message: 'the phrase Marta vivía' });
+  await sleep(600);
+  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]')?.textContent.replace(/\s+/g, ' ').trim() === 'Marta vivía', { message: 'saved as Learning' });
+  await sleep(300);
+  await dragKnob(page, knob(await layout(page), 'end'), words[2]);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the longer phrase' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]')?.textContent.replace(/\s+/g, ' ').trim() === 'Marta vivía en', { message: 'the longer phrase is Learning too' });
+  await page.clickButton('Close', { within: '.hl-popup' });
+  const chunks = await page.waitFor(
+    () => {
+      const h = window.__e2e;
+      const chunks = [...h.root().querySelectorAll('.hl-chunk')].map((c) => c.textContent.replace(/\s+/g, ' ').trim());
+      return chunks.includes('Marta vivía en') && chunks;
+    },
+    { message: 'the longer phrase marked in the text' },
+  );
+  assert.ok(!chunks.includes('Marta vivía'), `the shorter phrase is gone (${JSON.stringify(chunks)})`);
+}

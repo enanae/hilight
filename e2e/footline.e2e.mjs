@@ -115,3 +115,52 @@ export async function whatChangedShowsOnceToAReaderFromBefore(ctx) {
   await new Promise((resolve) => setTimeout(resolve, 500));
   assert.equal(await page.evaluate(() => document.querySelector('.what-changed')), null, 'never again');
 }
+
+/** RT8: with one book, the shelf offers the language's starter book; once opened, the covers keep their places. */
+export async function theShelfOffersTheStarterAndKeepsItsOrder(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const tiles = () => page.evaluate(() => [...document.querySelectorAll('#shelf .shelf-tile')].map((t) => (t.getAttribute('title') ?? t.textContent).trim()));
+  const openShelf = async () => {
+    await page.clickButton('', { within: '.running-head', partial: true });
+    await page.waitFor(() => document.querySelector('#shelf:not([hidden]) .shelf-tile'), { message: 'the shelf' });
+  };
+  await openShelf();
+  const first = await tiles();
+  assert.equal(first[1], 'Ratón Pérez', `the starter book beside the one book (${JSON.stringify(first)})`);
+  await page.clickButton('Ratón Pérez', { within: '#shelf', partial: true });
+  await page.waitFor(() => /Ratón Pérez/.test(document.querySelector('#book-title')?.textContent ?? '') && !window.__e2e.busy(), { message: 'the starter book open', timeout: 20_000 });
+  await openShelf();
+  const after = await tiles();
+  assert.equal(after[0], first[0], `the first book keeps its place (${JSON.stringify(after)})`);
+  assert.ok(after[1]?.startsWith('Ratón Pérez') && after.length === 4, `the starter is second, where its tile was (${JSON.stringify(after)})`);
+  await page.close();
+}
+
+/** RT10: with a tip or a toast over the last lines, a page turn goes that much less, so those lines come first. */
+export async function aPageTurnKeepsTheLinesUnderTheSlip(ctx) {
+  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const turn = async () => {
+    const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+    await page.key(' ');
+    await page.waitFor((b) => window.__e2e.scroller().scrollTop !== b, { message: 'the page turned' }, before);
+    await new Promise((r) => setTimeout(r, 600));
+    return page.evaluate((b) => window.__e2e.scroller().scrollTop - b, before);
+  };
+  const plain = await turn();
+  await page.evaluate(() => (window.__e2e.scroller().scrollTop = 0));
+  await new Promise((r) => setTimeout(r, 300));
+  await page.evaluate(() => {
+    const slip = document.createElement('div');
+    slip.className = 'slip';
+    const area = window.__e2e.scroller().getBoundingClientRect();
+    Object.assign(slip.style, { position: 'fixed', left: `${area.left}px`, width: `${area.width}px`, top: `${area.bottom - 60}px`, height: '60px' });
+    document.body.append(slip);
+  });
+  const covered = await turn();
+  assert.ok(Math.abs(plain - covered - 60) <= 2, `the turn goes 60 px less with the slip (${plain} then ${covered})`);
+  await page.close();
+}

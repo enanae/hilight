@@ -50,6 +50,11 @@ export interface ReaderOptions {
   onRingEnd?: WordGestureHandlers['onRingEnd'];
   /** The reader's choice of gestures for a finger (see gestures.ts); today's when absent. */
   gestureScheme?(): GestureScheme;
+  /**
+   * How far, in px, something lying over the page covers the scroller's far end now (a tip or a toast above the
+   * footline): a page turn goes that much less, so the lines it covered come first on the next page (story RT10).
+   */
+  coveredAtEnd?(scroller: HTMLElement): number;
   /** The word in focus (the word-by-word mode's), brought back into view when vertical text reflows. */
   inFocus?(): HTMLElement | null;
   /** Keeps the measured text lengths of a book between visits, so that its percentage is there at once. */
@@ -254,7 +259,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -1331,7 +1336,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const scroller = mounted?.scroller;
       const a = axis();
       if (scroller && a.offset(scroller) < a.range(scroller) - END_SLACK_PX) {
-        a.scrollBy(scroller, a.screen(scroller) - SCREEN_OVERLAP_PX, smoothScroll());
+        a.scrollBy(scroller, a.screen(scroller) - SCREEN_OVERLAP_PX - (coveredAtEnd?.(scroller) ?? 0), smoothScroll());
       } else {
         await reader.nextSection();
       }

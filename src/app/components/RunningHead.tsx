@@ -16,6 +16,7 @@ import { bookKey, language, languageName } from '../state';
 import { shelfProgress, type ShelfBook } from '../../vocab/db';
 import { BookCover } from './BookCover';
 import { titleOf } from '../book-titles';
+import { openStarterBook, starterBook, type StarterBook } from '../starter-books';
 
 export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   const open = shelfOpen.value;
@@ -23,6 +24,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   const button = useRef<HTMLButtonElement>(null);
   const book = reader.book.value;
   const title = (book && titleOf(book)) ?? opening.value?.title ?? '';
+  const starter = starterOnShelf(shelf.value, language.value);
 
   useEffect(() => () => void (shelfOpen.value = false), []);
   useEffect(() => {
@@ -69,9 +71,10 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
       <div id="shelf" class="shelf" role="group" aria-label="Your books" hidden={!open}>
         {open && (
           <ul class="shelf-row">
-            {shelf.value.map((book) => (
+            {inShelfOrder(shelf.value).map((book) => (
               <ShelfTile key={book.id} book={book} />
             ))}
+            {starter && <StarterTile book={starter} />}
             <li>
               <button
                 type="button"
@@ -100,6 +103,48 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * The shelf's books in a fixed order (story RT8): the order they first came onto the shelf, so that opening one
+ * never moves the covers (press in place). Books kept before that was saved go first, as they were.
+ */
+export function inShelfOrder(books: readonly ShelfBook[]): ShelfBook[] {
+  return books
+    .map((book, i) => ({ book, at: book.firstOpenedAt ?? -(books.length - i) }))
+    .sort((a, b) => a.at - b.at)
+    .map(({ book }) => book);
+}
+
+/**
+ * With a single book on the shelf, the language's starter book is offered beside it (story RT8), unless that book
+ * is the starter itself; null otherwise.
+ */
+export function starterOnShelf(books: readonly ShelfBook[], language: string): StarterBook | null {
+  if (books.length !== 1) return null;
+  const starter = starterBook(language);
+  return starter && books[0]!.name !== starter.file ? starter : null;
+}
+
+/** The language's starter book, offered on a shelf of one book: its cover, and a tap opens it. */
+function StarterTile({ book }: { book: StarterBook }) {
+  return (
+    <li>
+      <button
+        type="button"
+        class="shelf-tile"
+        title={book.title}
+        onClick={() => {
+          shelfOpen.value = false;
+          void openStarterBook(book);
+        }}
+      >
+        <BookCover title={book.title} author="" language={book.language} size="shelf" />
+        {/* Placeholder text, for the writer. */}
+        <small class="shelf-tile-text">Starter book · {book.author}</small>
+      </button>
+    </li>
   );
 }
 

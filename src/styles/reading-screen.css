@@ -788,6 +788,16 @@
 .word-panel-state > button {
   flex: none;
 }
+/* A phrase gives way to the message instead (story RT6): the phrase wraps onto more lines, and the level and its
+   Undo stay whole at the right end, up to most of the line. */
+.word-panel-word:has(> .phrase-text) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.word-panel-head:has(.phrase-text) > .word-panel-state {
+  flex: none;
+  max-width: 60%;
+}
 /* A long message gives way, never its Undo: the text ends in an ellipsis, the button stays whole. */
 .word-panel-state-text {
   min-width: 0;
@@ -854,6 +864,24 @@
 }
 .here-sentence {
   min-height: 63px;
+}
+/* Why there is no translation, in the sentence's own space (story RT5): one line and one row of buttons, so that
+   Show the Spanish below it does not move. */
+.phrase-translation-compact {
+  margin-top: 0;
+}
+.phrase-translation-compact .hint {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phrase-translation-compact .phrase-translation-actions {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+}
+.phrase-translation-compact .phrase-translation-actions > .btn-secondary {
+  margin-left: 0;
 }
 /* The card at the word on a wider screen (story R13) has no sentence: it is right there on the page. Its space stays,
    kept for the translation that "Translate the sentence" shows there. */
@@ -1230,8 +1258,13 @@
   align-self: stretch;
   justify-content: center;
 }
-.hl-popup-side .here-translate-rest {
+/* A flex item, the button's text cannot be cut by a span and keep its space: the two labels, one shown. */
+.here-translate-short,
+.hl-popup-side .here-translate-long {
   display: none;
+}
+.hl-popup-side .here-translate-short {
+  display: inline;
 }
 .hl-popup-side .word-panel-tabs {
   grid-template-columns: repeat(2, minmax(0, 1fr));
