@@ -74,7 +74,8 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   assert.deepEqual(await page.waitFor(assumedSlip, { message: 'the slip' }), {
     message: 'Opened in Spanish at Capítulo I.',
     detail: 'Skipped 2 pages before it. The book said English.',
-    dismiss: false,
+    // It goes by itself once the reader reads on, and × puts it away sooner (it covered a chapter end's button).
+    dismiss: true,
   });
   assert.ok(await page.evaluate(() => window.__e2e.words().some((s) => window.__e2e.inView(s) && s.textContent === 'Marta')), 'the first chapter on screen');
   assert.equal(await page.evaluate(() => document.querySelector('.running-head, #running-head')?.textContent.includes('El reloj de la montaña')), true, 'the title from its title page');

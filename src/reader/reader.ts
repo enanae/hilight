@@ -7,6 +7,7 @@ import { batch, effect, signal, untracked, type ReadonlySignal } from '@preact/s
 import { blockOf, type TextRun } from '../text/blocks';
 import { chunkBlock, unwrapChunks, DRAWN_SELECTOR } from '../phrases/chunks';
 import type { ChunkSource } from '../phrases/recognise';
+import { isForeignBlock } from '../text/foreign-blocks';
 import { tokenize } from '../text/tokenizer';
 import { DEFAULT_LEVELS, displayLevel, nextLevel, type LevelConfig } from '../levels/config';
 import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type TocItem, type WordLevel } from '../types';
@@ -532,14 +533,24 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const spans = partSpans(atEnd ? Math.max(0, words.parts.length - 1) : partIndex);
     const unknown = new Set<string>();
     const kept = new Set<string>();
+    // A block in another language (Gutenberg's credits, a publisher's ads) is not the book's words to call known.
+    const foreign = new Map<Element, boolean>();
+    const inForeignBlock = (span: HTMLElement) => {
+      const block = blockOf(span);
+      let is = foreign.get(block);
+      if (is === undefined) foreign.set(block, (is = isForeignBlock(block.textContent ?? '', language)));
+      return is;
+    };
     const collect = (i: number) => {
       for (const span of spans.slice(i * COLLECT_STEP, (i + 1) * COLLECT_STEP)) {
         const word = span.dataset.word;
-        if (!word || !isVocabularySpan(span)) continue;
+        if (!word || !isVocabularySpan(span) || inForeignBlock(span)) continue;
         const level = Number(span.dataset.level) || UNKNOWN;
         // Only words never given a level: one at any of the reader's levels stays, even one shown as unknown.
-        if (level === UNKNOWN) unknown.add(word);
-        else if (level !== KNOWN) kept.add(word);
+        // Counted by the word a level belongs to (niños and niño are one), so that the count asked is the count marked.
+        const key = vocabulary.levelWord(language, word);
+        if (level === UNKNOWN) unknown.add(key);
+        else if (level !== KNOWN) kept.add(key);
       }
     };
     const steps = Math.ceil(spans.length / COLLECT_STEP);

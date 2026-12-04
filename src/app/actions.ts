@@ -451,13 +451,19 @@ let assumedAt: number | null = null;
 
 /**
  * The slip after a book's first opening: what HiLight decided, when it differs from the file, with Change (story
- * O2). It has no ×, as drawn: it goes by itself once the reader reads on for a page, or another book opens.
+ * O2). It goes by itself once the reader reads on for a page, or another book opens, and × puts it away.
  */
 function sayWhatWasAssumed(read: AsRead | null): void {
   asRead.value = read;
   if (actionToast.peek() === assumedOffer) actionToast.value = null;
   const slip = read && assumedSlip(read);
-  assumedOffer = slip && { ...slip, label: CHANGE_ASSUMED, run: () => (bookAsReadOpen.value = true), lasting: true };
+  assumedOffer = slip && {
+    ...slip,
+    label: CHANGE_ASSUMED,
+    run: () => (bookAsReadOpen.value = true),
+    lasting: true,
+    dismissed: () => (assumedOffer = null),
+  };
   assumedAt = reader.progress.peek();
   if (!assumedOffer) return;
   actionToast.value = assumedOffer;

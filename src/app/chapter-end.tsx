@@ -45,8 +45,8 @@ import { shelf } from './shelf';
 import { bookKey, language, levels, modal, settledVocabularyVersion, vocabularyVersion } from './state';
 import { nextChapter, percentText, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { titleOf } from './book-titles';
-import { placeOf, whenSaid, type Sitting } from '../diary/sittings';
-import { currentSitting, openDiary, sittings } from './diary';
+import { bulkMarksOf, placeOf, whenSaid, type Sitting } from '../diary/sittings';
+import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
 import { PanelWord } from './components/vocab/PanelWord';
 import { UndoMarks } from './components/diary/UndoMarks';
 
@@ -330,10 +330,12 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
         <div class="hl-end-card hl-book-known">
           <p>Words you knew in this book</p>
           <Dumbbell from={entry?.start?.known ?? null} to={now.known} />
-          {entry?.start && <WhileReading marked={Math.max(0, now.marked - entry.start.marked)} phrases={phrasesFrom(book, lang)} />}
+          {entry?.start && (
+            <WhileReading marked={Math.max(0, now.marked - entry.start.marked)} bulk={bulkKnown(book, lang)} phrases={phrasesFrom(book, lang)} />
+          )}
         </div>
       )}
-      <MarkRest unmarked={unmarked} section={sectionIndex} where={`in the last ${noun}`} />
+      <MarkRest unmarked={unmarked} section={sectionIndex} where={book.sectionCount === 1 ? 'in this book' : `in the last ${noun}`} />
       {learning > 0 && items.length > 0 && ahead && (
         <div class="hl-end-card hl-book-practise">
           <p>
@@ -366,11 +368,25 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
 }
 
 /** "212 words marked and 9 phrases saved while you read it.", leaving out what is none. */
-function WhileReading({ marked, phrases }: { marked: number; phrases: number }): JSX.Element | null {
-  const words = marked === 0 ? null : `${marked === 1 ? '1 word' : `${formatCount(marked)} words`} marked`;
+/**
+ * "8 words marked and 2 phrases saved while you read it, and 793 with Mark the rest known." Words marked all at once
+ * are not counted as marked while reading (Bjørn, Priya: "I didn't read 793 of them"), but said apart.
+ */
+function WhileReading({ marked, bulk, phrases }: { marked: number; bulk: number; phrases: number }): JSX.Element | null {
+  const byHand = Math.max(0, marked - bulk);
+  const words = byHand === 0 ? null : `${byHand === 1 ? '1 word' : `${formatCount(byHand)} words`} marked`;
   const saved = phrases === 0 ? null : `${phrases === 1 ? '1 phrase' : `${formatCount(phrases)} phrases`} saved`;
-  if (!words && !saved) return null;
-  return <p class="hl-end-legend">{[words, saved].filter(Boolean).join(' and ')} while you read it.</p>;
+  const all = bulk === 0 ? null : `${formatCount(bulk)} with Mark the rest known`;
+  if (!words && !saved && !all) return null;
+  const read = words || saved ? `${[words, saved].filter(Boolean).join(' and ')} while you read it` : null;
+  const line = [read, all].filter(Boolean).join(', and ');
+  return <p class="hl-end-legend">{line.charAt(0).toUpperCase() + line.slice(1)}.</p>;
+}
+
+/** This book's words marked all at once that are still known. */
+function bulkKnown(book: Book, lang: string): number {
+  const words = new Set(bulkMarksOf(sittings.value, lang, bookIdOf(book)).flatMap(({ mark }) => mark.words));
+  return [...words].filter((word) => vocabulary.level(lang, word) === KNOWN).length;
 }
 
 /** The phrases saved from this book. */
