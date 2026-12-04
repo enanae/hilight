@@ -114,7 +114,11 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
   const mark = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes')) : null), { message: 'Mark Known' });
   await page.click(mark.x, mark.y);
   await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'every unknown word known' });
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest') === null, { message: 'the card gone, nothing left to mark' });
+  // Nothing left to mark: the card says where the marked words can be looked over (story SP9).
+  await page.waitFor(
+    () => !window.__e2e.root().querySelector('.hl-mark-rest-btn') && window.__e2e.root().querySelector('.hl-mark-rest')?.textContent.includes('Marked all at once'),
+    { message: 'the card gives way to the note of where to look the words over' },
+  );
   await page.clickButton('Undo');
   await page.waitFor((n) => window.__e2e.counts().unknown === n, { message: 'the words back at unknown' }, before.unknown);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn') !== null, { message: 'the card back' });

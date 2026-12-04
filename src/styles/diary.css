@@ -283,3 +283,17 @@
 .vb-first-met .btn {
   margin-top: var(--space-3);
 }
+
+/* An entry's head and its Sort (story SP10), side by side. */
+.diary-entry-top {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-buttons);
+}
+.diary-entry-top .diary-entry-head {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.diary-sort {
+  flex: none;
+}

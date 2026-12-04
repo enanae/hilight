@@ -59,7 +59,8 @@ export function wordsOf(source: SourceId, facts: PileFacts): Candidate[] {
   switch (source) {
     case 'came-back':
       return all
-        .filter((w) => unknown(w) && facts.counts.get(w)!.met >= CAME_BACK_MIN)
+        // One sitting's words (SP10) were all met in it: each counts, however few times.
+        .filter((w) => unknown(w) && facts.counts.get(w)!.met >= (facts.only ? 1 : CAME_BACK_MIN))
         .sort((a, b) => facts.counts.get(b)!.met - facts.counts.get(a)!.met || byWord(a, b))
         .map(candidate);
     case 'looked-up':

@@ -121,3 +121,39 @@ export async function desktopSortOpensBesideTheBook(ctx) {
     await page.close();
   }
 }
+
+/** Mark the rest known says a note is kept, then where to find it; Sort then offers "Marked all at once" (SP9). */
+export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
+  const page = await openSpanish(ctx);
+  const inBook = (t) => page.evaluate((x) => window.__e2e.root().textContent.includes(x), t);
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight;
+  });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known' });
+  assert.ok(await inBook('HiLight keeps a note of which words this marks'), 'the note under Mark the rest');
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark Known' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').click());
+  await page.waitFor(() => window.__e2e.root().textContent.includes('open Sort and choose "Marked all at once"'), { message: 'the note of where to look', timeout: 10_000 });
+  await shot(page, 'sort-chapter-marked');
+  await openSort(page);
+  await onScreen(page, ['Marked all at once'], 'the source of the marked words');
+  await page.close();
+}
+
+/** A diary entry's Sort opens the start screen with that sitting's words only (SP10). */
+export async function phoneDiaryEntrySortsItsSitting(ctx) {
+  const page = await openSpanish(ctx);
+  await page.waitFor(() => (JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.passed?.length ?? 0) > 0, { message: 'the words passed', timeout: 10_000 });
+  const passed = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-diary')).at(-1).passed.map((p) => p.word));
+  await page.openPlace('Diary');
+  await page.waitFor(() => document.querySelector('.diary-entry .diary-sort'), { message: 'Sort on the entry' });
+  await page.clickButton('Sort', { within: '.diary-entry' });
+  await onScreen(page, ['Which words'], 'the start screen');
+  await page.clickButton(await page.evaluate(() => document.querySelector('.sort-begin').textContent.trim()));
+  await onScreen(page, ['Know it'], 'the first card');
+  const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+  assert.ok(passed.includes(word), `${word} was passed in the sitting`);
+  await page.close();
+}
