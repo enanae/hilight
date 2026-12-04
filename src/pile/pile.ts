@@ -114,6 +114,32 @@ export interface SortItem extends Candidate {
   /** Where it is met in the book, 0 to 1, for the strip; and where the reader is. */
   places: number[];
   readTo: number | null;
+  /** The word as the book writes it when that differs from its key: a name keeps its capital (Walter, not walter). */
+  shown?: string;
+}
+
+/** The word as a card shows it. */
+export const shownWord = (item: Pick<SortItem, 'word' | 'shown'>): string => item.shown ?? item.word;
+
+/**
+ * The word as the book writes it: with a capital when every time it is met inside a sentence (not first) it has one,
+ * as a name has. Else undefined, and the card shows its key.
+ */
+export function writtenAs(word: string, sentences: readonly string[]): string | undefined {
+  const first = word.charAt(0);
+  const upper = first.toLocaleUpperCase();
+  if (first === upper) return undefined;
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(`(?<![\\p{L}\\p{M}])${escaped}(?![\\p{L}\\p{M}])`, 'giu');
+  let inside = 0;
+  for (const sentence of sentences) {
+    for (const match of sentence.matchAll(pattern)) {
+      if (sentence.slice(0, match.index).trim().replace(/[\p{P}\s]/gu, '') === '') continue;
+      if (match[0].charAt(0) !== upper) return undefined;
+      inside += 1;
+    }
+  }
+  return inside > 0 ? upper + word.slice(1) : undefined;
 }
 
 export type Step = 'pass' | 'check' | 'cards' | 'end';
@@ -134,6 +160,8 @@ export interface Sort {
   before: Record<string, Before>;
   /** Where each word ended, once saved (the check, a card, a change at the end). */
   saved: Record<string, Outcome>;
+  /** Words taken out with Not a word (Chinese, Japanese): kept as Not for me, and called Not a word. */
+  cut?: string[];
 }
 
 export function startSort(language: string, book: string, source: SourceId, items: SortItem[]): Sort {
@@ -145,7 +173,23 @@ export function answer(sort: Sort, given: Answer): Sort {
   if (sort.step !== 'pass' || sort.at >= sort.items.length) return sort;
   const answers = [...sort.answers.slice(0, sort.at), given];
   const at = sort.at + 1;
-  return { ...sort, answers, at, step: at >= sort.items.length ? 'check' : 'pass' };
+  return { ...withoutCut(sort, sort.items[sort.at]!.word), answers, at, step: at >= sort.items.length ? 'check' : 'pass' };
+}
+
+/** The pass's word taken out with Not a word: it goes where Not for me goes, under its own name. */
+export function cutOut(sort: Sort): Sort {
+  const word = sort.items[sort.at]?.word;
+  const next = answer(sort, 'skip');
+  return next === sort || word === undefined ? sort : { ...next, cut: [...(next.cut ?? []), word] };
+}
+
+function withoutCut(sort: Sort, word: string): Sort {
+  return sort.cut?.includes(word) ? { ...sort, cut: sort.cut.filter((w) => w !== word) } : sort;
+}
+
+/** What a word put outside the levels is called: Not a word when it was cut out, else Not for me. */
+export function skipName(sort: Sort, word: string): 'Not a word' | 'Not for me' {
+  return sort.cut?.includes(word) ? 'Not a word' : 'Not for me';
 }
 
 /** A pass answer changed on the check screen. */
@@ -153,7 +197,7 @@ export function changeAnswer(sort: Sort, index: number, given: Answer): Sort {
   if (sort.step !== 'check' || index < 0 || index >= sort.items.length) return sort;
   const answers = [...sort.answers];
   answers[index] = given;
-  return { ...sort, answers };
+  return { ...(given === 'skip' ? sort : withoutCut(sort, sort.items[index]!.word)), answers };
 }
 
 /** The pass's outcome of an answer: Know it is Known, Not sure stays unknown until its card. */
@@ -287,6 +331,7 @@ export function cleanSort(value: unknown): Sort | null {
     cards: Array.isArray(s.cards) ? s.cards : [],
     before: typeof s.before === 'object' && s.before !== null ? s.before : {},
     saved: typeof s.saved === 'object' && s.saved !== null ? s.saved : {},
+    ...(Array.isArray(s.cut) && { cut: s.cut.filter((w): w is string => typeof w === 'string') }),
   };
 }
 
