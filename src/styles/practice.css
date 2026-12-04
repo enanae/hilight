@@ -698,3 +698,11 @@
   overflow-y: auto;
   padding: var(--practice-pad);
 }
+
+/* Why the warm-up cannot start, and the way to the reader's other words (story RT3). */
+.practice-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
