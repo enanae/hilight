@@ -8,13 +8,14 @@ const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uin
 const view = (offsetTop: number, height = 812) => ({ offsetLeft: 0, offsetTop, width: 393, height });
 
 describe('the visible area for the sheet', () => {
-  it('stays the window while the page is pulled down or up past its edge', () => {
+  it('stays the window while the page is pulled down past its top', () => {
     expect(visibleAreaOf(view(-111), 393, 812)).toEqual({ left: 0, top: 0, right: 393, bottom: 812 });
-    expect(visibleAreaOf(view(71), 393, 812)).toEqual({ left: 0, top: 0, right: 393, bottom: 812 });
   });
 
-  it('follows the visual viewport while a keyboard makes it shorter', () => {
+  it('follows the visual viewport while a keyboard is up, also where iOS scrolled the page for it', () => {
     expect(visibleAreaOf(view(120, 450), 393, 812)).toEqual({ left: 0, top: 120, right: 393, bottom: 570 });
+    // Measured on iOS with the Note box focused: the page scrolled by 315, the window 497 tall.
+    expect(visibleAreaOf(view(315, 390), 393, 497)).toEqual({ left: 0, top: 315, right: 393, bottom: 705 });
   });
 
   it('is the window without a visual viewport', () => {
