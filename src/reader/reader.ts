@@ -1089,6 +1089,23 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * The next (1) or previous (-1) section with words, at its start going forward and at its end
    * going back, unless the arrival says otherwise; a press while one is loading does nothing.
    */
+  /**
+   * To the start of the next (1) or previous (-1) part of the section on screen, when the section holds several
+   * chapters (a book whose contents point into one file at several places): "Next chapter" follows the contents,
+   * not the book's files, which skipped ten stories of one book at once (bug check, 4 Dec). Returns whether it moved.
+   */
+  function stepPart(dir: 1 | -1): boolean {
+    if (!mounted || busy.value || words.parts.length < 2) return false;
+    const part = words.parts[partOnScreen() + dir];
+    if (!part) return false;
+    const target = part.start ?? words.spans[part.from];
+    if (!target) return false;
+    scrollToStartOf(target);
+    updateProgress();
+    updatePart();
+    return true;
+  }
+
   function step(dir: 1 | -1, arrival: Arrival = dir === 1 ? 'top' : 'bottom'): Promise<void> {
     if (stepping) return stepping;
     const loading = show(sectionWithWords(sectionIndex.value + dir, dir), arrival).then(() => {});
@@ -1121,7 +1138,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const start = banner(doc, 'hl-start-banner', (pressed) => void step(-1, pressed));
       const end = banner(doc, 'hl-end-banner', () => void reader.nextSection());
       // Previous and Next above the text, in a row; "Go on to …" alone below it, the chapter's end above it.
-      const startNext = banner(doc, 'hl-start-next', (pressed) => void step(1, pressed));
+      // Next goes to the next contents entry: the next part of this section when it has one, else the next section.
+      const startNext = banner(doc, 'hl-start-next', (pressed) => {
+        // Within the section no new section is shown to end the pressed look: it ends here.
+        if (stepPart(1)) pressed.keep.removeAttribute('aria-busy');
+        else void step(1, pressed);
+      });
       const row = (className: string, ...buttons: HTMLElement[]): HTMLElement => {
         const div = doc.createElement('div');
         div.className = `hl-banner-row ${className}`;
@@ -1331,7 +1353,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     nextSection() {
-      return step(1);
+      return stepPart(1) ? Promise.resolve() : step(1);
     },
 
     previousSection() {

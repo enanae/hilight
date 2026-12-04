@@ -12,6 +12,8 @@ export interface Part {
   /** Index into the section's word spans of the part's first word; parts with no words have from === to. */
   from: number;
   to: number;
+  /** The element the part starts at (its contents entry's), or null for a part that starts at the section's top. */
+  start: Element | null;
 }
 
 /** The contents entries that point into a section, in reading order: their labels and fragments (null for the top). */
@@ -43,16 +45,16 @@ export function sectionParts(
     places.set(element, label);
   }
   const marks = [...places].sort(([a], [b]) => (a === b ? 0 : a === null ? -1 : b === null ? 1 : documentOrder(a, b)));
-  if (marks.length < 2) return [{ label: marks[0]?.[1] ?? null, from: 0, to: spans.length }];
+  if (marks.length < 2) return [{ label: marks[0]?.[1] ?? null, from: 0, to: spans.length, start: null }];
 
   const parts: Part[] = [];
   let from = 0;
-  marks.forEach(([, label], i) => {
+  marks.forEach(([start, label], i) => {
     const next = marks[i + 1]?.[0];
     let to = from;
     // A word belongs to this part until the next part's element comes before it or holds it.
     while (to < spans.length && !(next && startsAtOrBefore(next, spans[to]!))) to++;
-    parts.push({ label, from, to });
+    parts.push({ label, from, to, start });
     from = to;
   });
   return parts;
