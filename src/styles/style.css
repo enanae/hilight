@@ -2272,6 +2272,8 @@ kbd,
 .undo-toast,
 .notice-toast {
   pointer-events: auto;
+  /* Swiped sideways, a toast goes (swipe-away.ts); up and down still scroll. */
+  touch-action: pan-y;
   display: flex;
   align-items: center;
   gap: var(--space-4);

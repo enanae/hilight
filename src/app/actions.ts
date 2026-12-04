@@ -448,31 +448,39 @@ export const CHANGE_ASSUMED = 'Change';
 /** The slip saying what was assumed, while it is offered, and where the reader was when it was (Reader.progress). */
 let assumedOffer: ActionToast | null = null;
 let assumedAt: number | null = null;
+/** How long the slip saying what was assumed stays, when the reader neither reads on nor puts it away (Ane: it stayed forever on a one-page tale). */
+export const ASSUMED_SLIP_MS = 12_000;
+let assumedTimer: ReturnType<typeof setTimeout> | undefined;
+
+function dropAssumedOffer(): void {
+  clearTimeout(assumedTimer);
+  if (assumedOffer && actionToast.peek() === assumedOffer) actionToast.value = null;
+  assumedOffer = null;
+}
 
 /**
  * The slip after a book's first opening: what HiLight decided, when it differs from the file, with Change (story
- * O2). It goes by itself once the reader reads on for a page, or another book opens, and × puts it away.
+ * O2). It goes by itself after a few seconds, once the reader reads on for a page, or another book opens, and × puts it away.
  */
 function sayWhatWasAssumed(read: AsRead | null): void {
   asRead.value = read;
-  if (actionToast.peek() === assumedOffer) actionToast.value = null;
+  dropAssumedOffer();
   const slip = read && assumedSlip(read);
   assumedOffer = slip && {
     ...slip,
     label: CHANGE_ASSUMED,
     run: () => (bookAsReadOpen.value = true),
-    lasting: true,
-    dismissed: () => (assumedOffer = null),
+    dismissed: dropAssumedOffer,
   };
   assumedAt = reader.progress.peek();
   if (!assumedOffer) return;
   actionToast.value = assumedOffer;
+  assumedTimer = setTimeout(dropAssumedOffer, ASSUMED_SLIP_MS);
   stopWatchingReadingOn ??= effect(() => {
     const progress = reader.progress.value;
     if (assumedAt === null) assumedAt = progress;
     if (!assumedOffer || progress === null || assumedAt === null || Math.abs(progress - assumedAt) < onePage(reader.sectionLengths.value)) return;
-    if (actionToast.peek() === assumedOffer) actionToast.value = null;
-    assumedOffer = null;
+    dropAssumedOffer();
   });
 }
 

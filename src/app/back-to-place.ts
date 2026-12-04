@@ -87,7 +87,7 @@ export function slipText(to: string | null, kept: KeptPlace): { message: string;
 }
 
 function offer(to: string | null, kept: KeptPlace): void {
-  offered = { ...slipText(to, kept), label: 'Back to my place', run: () => void goBack(), lasting: true };
+  offered = { ...slipText(to, kept), label: 'Back to my place', run: () => void goBack() };
   actionToast.value = offered;
 }
 

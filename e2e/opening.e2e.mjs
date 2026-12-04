@@ -114,6 +114,30 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   assert.equal(await page.evaluate(assumedSlip), null, 'no slip the second time');
 }
 
+/** Ane: the slip stayed over a one-page tale for good. A swipe sideways puts it away, and it goes by itself in time. */
+export async function phoneAssumedSlipGoesWithASwipeOrByItself(ctx) {
+  const page = await ctx.newPage({});
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.messy);
+  await page.waitFor(assumedSlip, { message: 'the slip' });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/assumed-slip.png`);
+  const box = await page.evaluate(() => window.__e2e.rect(document.querySelector('.action-toast .slip-text')));
+  await page.touch('touchStart', [{ x: box.x - 40, y: box.y }]);
+  for (let dx = 10; dx <= 200; dx += 20) await page.touch('touchMove', [{ x: box.x - 40 + dx, y: box.y }]);
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => document.querySelector('.action-toast') === null, { message: 'the slip swiped away' });
+  assert.equal(await page.evaluate(() => document.querySelector('#book-as-read.open')), null, 'the swipe did not press Change');
+
+  // Opened again as new, the slip shows, and goes by itself after a few seconds with nothing done.
+  const fresh = await ctx.newPage({});
+  await fresh.goto(ctx.appUrl);
+  await fresh.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await fresh.openBook(ctx.books.messy);
+  await fresh.waitFor(assumedSlip, { message: 'the slip' });
+  await fresh.waitFor(() => document.querySelector('.action-toast') === null, { message: 'the slip gone by itself', timeout: 16000 });
+}
+
 export async function phoneBookAsItSaysShowsNoSlip(ctx) {
   const page = await ctx.newPage({});
   await page.goto(ctx.appUrl);
