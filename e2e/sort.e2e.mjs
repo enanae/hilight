@@ -65,13 +65,16 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await onScreen(page, [': Learning'], 'the second card, with the last choice named');
   await page.clickButton('Undo');
   await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes(': Learning'), { message: 'the first card again' });
+  // The word is read back under its own key, so a form with a dictionary form (niños, niño) still shows its level.
+  const learning = await page.evaluate(() => document.querySelector('.sort-word')?.textContent);
   await page.clickButton('Learning');
   await page.clickButton('Not for me');
 
   await onScreen(page, ['6 words sorted', 'Tap a word to change it.', 'Back to the book', 'Undo this sort'], 'the end');
   await shot(page, 'sort-end');
   const end = await text(page);
-  assert.match(end, /Learning/);
+  const row = await page.evaluate((w) => [...document.querySelectorAll('.sort-end-row')].find((r) => r.innerText.includes(w))?.innerText ?? '', learning);
+  assert.match(row, /Learning/, `${learning} wears the level chosen on its card`);
   assert.match(end, /A name/);
   assert.match(end, /Not for me/);
 

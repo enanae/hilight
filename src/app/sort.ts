@@ -119,7 +119,8 @@ export async function saveOutcomes(lang: string, outcomes: Record<string, Outcom
   for (const word of named) addName(lang, word, word, { quiet: true });
   setNotForMe(lang, entries.map(([w]) => w).filter((w) => !skipped.includes(w)), false);
   setNotForMe(lang, skipped, true);
-  await vocabulary.set(lang, levels, { exact: true });
+  // Under the word's own key, as level() reads it: a form the tables know goes to its dictionary form (niños, niño).
+  await vocabulary.set(lang, levels);
 }
 
 /** Put words back as they were before the sort. */
@@ -133,5 +134,5 @@ export async function restoreWords(lang: string, before: Record<string, Before>,
     setNotForMe(lang, [word], was.skip);
     levels.push({ word, level: was.level });
   }
-  if (levels.length > 0) await vocabulary.set(lang, levels, { exact: true });
+  if (levels.length > 0) await vocabulary.set(lang, levels);
 }
