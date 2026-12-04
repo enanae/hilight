@@ -1,0 +1,93 @@
+/** Failures that name the cause (story O4): what a file is, and the screen in the page's place. */
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FAILURE_TEXT, failureKind, fileCause, fileKind, openFailure } from '../src/app/open-failure';
+import { OpenFailurePage } from '../src/app/components/OpenFailure';
+import { removeShelfBook, shelfBookFile, shelfBooks } from '../src/vocab/db';
+
+vi.mock('../src/vocab/db', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/vocab/db')>()),
+  shelfBooks: vi.fn(async () => []),
+  shelfBookFile: vi.fn(async () => null),
+  shelfProgress: (b: { sectionIndex: number; sectionCount: number }) => b.sectionIndex / b.sectionCount,
+  removeShelfBook: vi.fn(async () => {}),
+}));
+
+const named = (bytes: Uint8Array<ArrayBuffer> | string, name: string) => new File([bytes], name);
+
+describe('what a file is', () => {
+  it('reads its first bytes before its name', async () => {
+    expect(await fileCause(named('%PDF-1.4', 'book.epub'))).toBe('pdf');
+    const mobi = new Uint8Array(80);
+    mobi.set(new TextEncoder().encode('BOOKMOBI'), 60);
+    expect(await fileCause(named(mobi, 'book.epub'))).toBe('kindle');
+    expect(await fileCause(named('PK\u0003\u0004', 'book.pdf'))).toBe('epub');
+  });
+
+  it('falls back on its name', async () => {
+    expect(await fileCause(named('', 'a.azw3'))).toBe('kindle');
+    expect(await fileCause(named('', 'a.PDF'))).toBe('pdf');
+    expect(await fileCause(named('', 'a.epub'))).toBe('epub');
+    expect(await fileCause(named('hello', 'a.txt'))).toBe('other');
+  });
+
+  it('names its kind as its badge shows it', () => {
+    expect(fileKind('a.pdf')).toBe('PDF');
+    expect(fileKind('a.kf8')).toBe('AZW3');
+    expect(fileKind('a.prc')).toBe('MOBI');
+    expect(fileKind('README')).toBe('FILE');
+  });
+
+  it('a badge says what the file is, over its name', () => {
+    expect(failureKind('libro.epub', 'pdf')).toBe('PDF');
+    expect(failureKind('libro.epub', 'kindle')).toBe('MOBI');
+    expect(failureKind('libro.azw3', 'kindle')).toBe('AZW3');
+    expect(failureKind('libro.zip', 'locked')).toBe('EPUB');
+    expect(failureKind('notes.txt', 'other')).toBe('TXT');
+  });
+
+  it('says "an" before a kind that starts with a vowel', () => {
+    expect(FAILURE_TEXT.kindle.what('AZW3')).toContain('This file is an AZW3,');
+    expect(FAILURE_TEXT.kindle.what('MOBI')).toContain('This file is a MOBI,');
+  });
+});
+
+describe('the failure screen', () => {
+  afterEach(cleanup);
+  beforeEach(() => {
+    openFailure.value = null;
+    vi.mocked(removeShelfBook).mockClear();
+  });
+
+  it('names the cause, the file and the next step; Choose another file is the main button', () => {
+    const choose = vi.fn();
+    openFailure.value = { cause: 'pdf', file: { name: 'libro.pdf', kind: 'PDF', size: 3 * 1024 * 1024 } };
+    render(<OpenFailurePage onChooseFile={choose} />);
+    expect(screen.getByRole('heading').textContent).toBe('This is a PDF');
+    expect(screen.getByText('3.0 MB')).toBeTruthy();
+    expect(screen.getByText(FAILURE_TEXT.pdf.next)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
+    expect(choose).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the start page' }));
+    expect(openFailure.value).toBeNull();
+  });
+
+  it('with no room, lists the stored books, finished first, each with Remove; Try again closes it once the book is kept', async () => {
+    vi.mocked(shelfBooks).mockResolvedValue([
+      { id: 'a', title: 'Marianela', sectionIndex: 1, sectionCount: 10 },
+      { id: 'b', title: 'Platero y yo', sectionIndex: 10, sectionCount: 10 },
+    ] as never);
+    vi.mocked(shelfBookFile).mockImplementation(async (id: string) => new Blob([new Uint8Array(id === 'a' ? 2048 : 4096)]) as never);
+    const retry = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    openFailure.value = { cause: 'full', file: { name: 'nuevo.epub', kind: 'EPUB', size: 1 }, retry };
+    render(<OpenFailurePage onChooseFile={() => {}} />);
+    await waitFor(() => expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Platero y yo · finishedRemove · 4 KB', 'MarianelaRemove · 2 KB']));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove Platero y yo, 4 KB' }));
+    await waitFor(() => expect(removeShelfBook).toHaveBeenCalledWith('b'));
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(retry).toHaveBeenCalledTimes(1));
+    expect(openFailure.value).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(openFailure.value).toBeNull());
+  });
+});

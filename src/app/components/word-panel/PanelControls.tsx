@@ -13,6 +13,8 @@ import { wordTab, type WordTab } from '../../panel-state';
 import { language } from '../../state';
 import { markWith, moveAfterMark, stepWord } from '../../word-mode';
 import { Icon } from '../Icon';
+import { reader } from '../../actions';
+import { sidePanelOpen } from '../../side-panel';
 import { LevelBand } from './LevelBand';
 
 /** The names of a word's four tab slots after the first (Here or Recall). */
@@ -62,13 +64,27 @@ export function PanelBand(props: {
   );
 }
 
-/** The four tabs; each slot keeps its place whatever its name (Here or Recall; a word's Forms is a phrase's Also seen). */
+/**
+ * The four tabs; each slot keeps its place whatever its name (Here or Recall; a word's Forms is a phrase's Also seen).
+ * Real tabs (story CS22): one Tab stop, the arrow keys move between them, Home and End go to the ends.
+ */
 function PanelTabs({ names }: { names: readonly string[] }) {
   const current = wordTab.value;
+  const onKeyDown = (event: KeyboardEvent) => {
+    const at = SLOTS.indexOf(current);
+    const next = tabKeyTarget(event.key, at, SLOTS.length);
+    if (next === null) return;
+    // The panel's own keys (arrows step through words) do not see it.
+    event.preventDefault();
+    event.stopPropagation();
+    wordTab.value = SLOTS[next] ?? current;
+    const list = event.currentTarget as HTMLElement;
+    list.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
+  };
   return (
-    <div class="word-panel-tabs" role="group" aria-label="Show">
+    <div class="word-panel-tabs" role="tablist" aria-label="Show" onKeyDown={onKeyDown}>
       {SLOTS.map((slot, i) => (
-        <button key={slot} type="button" aria-pressed={slot === current} onClick={() => (wordTab.value = slot)}>
+        <button key={slot} type="button" role="tab" aria-selected={slot === current} tabIndex={slot === current ? 0 : -1} onClick={() => (wordTab.value = slot)}>
           {names[i]}
         </button>
       ))}
@@ -76,19 +92,46 @@ function PanelTabs({ names }: { names: readonly string[] }) {
   );
 }
 
-/** ‹ Close ›: the previous and next marked word, each with its key, and Close between them. */
+/** Where a key moves the focus in a row of `count` tabs from `at`, or null for a key tabs leave alone. */
+export function tabKeyTarget(key: string, at: number, count: number): number | null {
+  if (key === 'ArrowRight') return (at + 1) % count;
+  if (key === 'ArrowLeft') return (at - 1 + count) % count;
+  if (key === 'Home') return 0;
+  if (key === 'End') return count - 1;
+  return null;
+}
+
+/**
+ * ‹ Close ›: the previous and next marked word, each with its key, and Close between them. In vertical text the
+ * arrows point the way the text runs (story V1): the left one goes on to the next word, the right one back, each
+ * with a small label; beside the columns on a phone, Close is the footline's, where ⋯ was.
+ */
 export function PanelNav() {
+  const vertical = reader.vertical?.value === true;
+  const back = (
+    <button type="button" class="hl-popup-move panel-nav-arrow" aria-label="Previous word" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
+      <Icon name={vertical ? 'chevron-right' : 'chevron-left'} size={20} />
+      {vertical && <span class="panel-nav-label" aria-hidden="true">back</span>}
+    </button>
+  );
+  const next = (
+    <button type="button" class="hl-popup-move panel-nav-arrow" aria-label="Next word" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
+      <Icon name={vertical ? 'chevron-left' : 'chevron-right'} size={20} />
+      {vertical && <span class="panel-nav-label" aria-hidden="true">next</span>}
+    </button>
+  );
+  const close = sidePanelOpen.value ? (
+    <span class="panel-nav-close" aria-hidden="true" />
+  ) : (
+    <button type="button" class="panel-nav-close" onClick={closePopup}>
+      Close
+    </button>
+  );
   return (
-    <div class="hl-popup-moves panel-nav" role="group" aria-label="Step through words">
-      <button type="button" class="hl-popup-move panel-nav-arrow" aria-label="Previous word" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
-        <Icon name="chevron-left" size={20} />
-      </button>
-      <button type="button" class="panel-nav-close" onClick={closePopup}>
-        Close
-      </button>
-      <button type="button" class="hl-popup-move panel-nav-arrow" aria-label="Next word" title="Next word (N)" aria-keyshortcuts="N" onClick={() => stepWord(1)}>
-        <Icon name="chevron-right" size={20} />
-      </button>
+    <div class={vertical ? 'hl-popup-moves panel-nav panel-nav-vertical' : 'hl-popup-moves panel-nav'} role="group" aria-label="Step through words">
+      {vertical ? next : back}
+      {close}
+      {vertical ? back : next}
     </div>
   );
 }

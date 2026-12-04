@@ -30,7 +30,7 @@ export async function badFilesOnTheStartScreen(ctx) {
   const files = await books(ctx);
   const page = await openApp(ctx, DESKTOP, { noBook: true });
   const problems = [];
-  for (const name of ['zero.epub', 'not-an-epub.epub', 'truncated.epub', 'empty-zip.epub', 'notes.txt']) {
+  for (const name of ['zero.epub', 'not-an-epub.epub', 'truncated.epub', 'empty-zip.epub']) {
     await page.setInputFiles(FILE_INPUT, [files[name]]);
     const shown = await page.waitFor(async () => {
       const t = [...document.querySelectorAll('.error-toast')].map((e) => e.textContent.trim());
@@ -42,6 +42,11 @@ export async function badFilesOnTheStartScreen(ctx) {
     await sleep(300);
   }
   assert.deepEqual(problems, []);
+  // A file that is not a book at all: the screen that names the cause (story O4), and back to the start.
+  await page.setInputFiles(FILE_INPUT, [files['notes.txt']]);
+  await page.waitFor(() => document.querySelector('.open-failure h2')?.textContent === 'This is not an epub book', { message: 'the failure screen for notes.txt' });
+  await page.clickButton('Back to the start page', { within: '.open-failure' });
+  await page.waitFor(() => !document.querySelector('.open-failure') && document.querySelector('#upload-area:not(.hidden)'), { message: 'the start screen again' });
   await page.setInputFiles(FILE_INPUT, [files['one-word.epub']]);
   await page.waitForBook();
   assert.equal(await page.evaluate(() => window.__e2e.words().length), 1, 'a good book opens after the bad ones');

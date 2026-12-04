@@ -13,6 +13,11 @@ const WIDE = '(min-width: 600px)';
 const MIN_LEFT_GAP = 16;
 /** The CSS property the host's transform reads (reading-screen.css). */
 export const PAGE_SHIFT_PROPERTY = '--hl-page-shift';
+/**
+ * In vertical text the block of columns is the scroller itself (story V5), so the scroller moves, by this property.
+ * Not the host's: the host would inherit it and move twice.
+ */
+export const BLOCK_SHIFT_PROPERTY = '--hl-block-shift';
 
 export interface Room {
   /** The left edge of the reading area, in screen pixels. */
@@ -62,6 +67,17 @@ function textBox(scroller: HTMLElement, host: HTMLElement): { left: number; righ
 }
 
 /**
+ * The block of vertical columns (story V5): the scroller's left and right edges as laid out with no shift. From
+ * offsets, which a transform leaves alone.
+ */
+function blockBox(scroller: HTMLElement): { left: number; right: number } | null {
+  const parent = scroller.offsetParent;
+  if (!(parent instanceof HTMLElement)) return null;
+  const left = parent.getBoundingClientRect().left + scroller.offsetLeft;
+  return { left, right: left + scroller.offsetWidth };
+}
+
+/**
  * Keep the page clear of the open column while `columnOpen` says one is open: measures again when the
  * window, the column (dragged wider) or the text (a new size) changes. Returns the cleanup, which slides
  * the page back.
@@ -74,12 +90,18 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement): () 
   let watched: HTMLElement | null = null;
   const resize = new ResizeObserver(() => schedule());
 
-  const apply = (next: number) => {
-    if (next === shift) return;
+  /** What moves: the page in horizontal text, the block of columns in vertical text. */
+  let moved: { element: HTMLElement; property: string } = { element: host, property: PAGE_SHIFT_PROPERTY };
+  const apply = (next: number, target = moved) => {
+    if (next === shift && target === moved) return;
+    if (target !== moved) moved.element.style.removeProperty(moved.property);
+    moved = target;
     shift = next;
-    if (shift === 0) host.style.removeProperty(PAGE_SHIFT_PROPERTY);
-    else host.style.setProperty(PAGE_SHIFT_PROPERTY, `${shift}px 0`);
+    if (shift === 0) moved.element.style.removeProperty(moved.property);
+    else moved.element.style.setProperty(moved.property, `${shift}px 0`);
   };
+  const pageTarget = moved;
+  const blockTarget = { element: scroller, property: BLOCK_SHIFT_PROPERTY };
 
   const measure = () => {
     frame = 0;
@@ -91,17 +113,21 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement): () 
       resize.observe(column);
       watched = column;
     }
-    const text = textBox(scroller, host);
     const vertical = host.dataset.writing === 'vertical-rl';
-    if (!text || vertical || !win.matchMedia(WIDE).matches) return apply(0);
+    const target = vertical ? blockTarget : pageTarget;
+    const text = vertical ? blockBox(scroller) : textBox(scroller, host);
+    if (!text || !win.matchMedia(WIDE).matches) return apply(0, target);
+    // The room starts where the scroller's container starts: in vertical text the scroller is the block, inset from it.
+    const room = (vertical ? scroller.offsetParent : scroller)?.getBoundingClientRect().left ?? 0;
     apply(
       pageShift({
-        roomLeft: scroller.getBoundingClientRect().left,
+        roomLeft: room,
         roomRight: doc.documentElement.clientWidth,
         textLeft: text.left,
         textRight: text.right,
         column: column.offsetWidth,
       }),
+      target,
     );
   };
 

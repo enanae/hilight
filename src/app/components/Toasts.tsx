@@ -98,6 +98,12 @@ function toastForTheSlip(all: readonly Toast[]): Toast | null {
   return all.at(-1) ?? null;
 }
 
+/** The message with a button put away with ×: it hears of it. */
+function dismissAction(toast: ActionToast): void {
+  actionToast.value = null;
+  toast.dismissed?.();
+}
+
 /**
  * The toasts. On the page: one at a time, in the slip just above the footline (slip.ts), with its action (Undo, Back
  * up) as a real button. In a dialog, whose page behind is inert: its own stack at the dialog's foot.
@@ -172,7 +178,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
               </button>
               {/* It has no time of its own, so it can be put away, unless it goes by itself. */}
               {!actionInSlip.lasting && (
-                <button type="button" class="slip-close" aria-label="Dismiss" onClick={() => (actionToast.value = null)}>
+                <button type="button" class="slip-close" aria-label="Dismiss" onClick={() => dismissAction(actionInSlip)}>
                   <Icon name="close" size={20} />
                 </button>
               )}

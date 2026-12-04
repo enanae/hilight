@@ -23,7 +23,7 @@ function page(html: string): HTMLElement[] {
 
 /** Turn the panel to its Forms tab, where the corrections are; returns it. */
 function menu(popup: HTMLElement) {
-  fireEvent.click(within(popup).getByRole('button', { name: 'Forms' }));
+  fireEvent.click(within(popup).getByRole('tab', { name: 'Forms' }));
   return within(popup);
 }
 

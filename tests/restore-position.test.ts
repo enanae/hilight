@@ -7,7 +7,7 @@ import { loadBook } from '../src/vocab/db';
 
 const { openedAt } = vi.hoisted(() => ({ openedAt: { value: undefined as unknown } }));
 
-vi.mock('../src/epub/epub', () => ({ openEpub: vi.fn() }));
+vi.mock('../src/epub/epub', async (importOriginal) => ({ ...(await importOriginal<typeof import('../src/epub/epub')>()), openEpub: vi.fn() }));
 vi.mock('../src/vocab/db', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/vocab/db')>()),
   loadBook: vi.fn(),

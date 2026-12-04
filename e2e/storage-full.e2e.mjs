@@ -172,11 +172,16 @@ export async function aFullStorageLosesNothingAndSaysSo(ctx) {
   await setQuota(page, ctx.origin, 1);
 
   try {
-    // The book opens and can be read, though it cannot be kept for next time.
-    await page.openBook(ctx.books.spanish);
-    await page.waitFor(() => [...document.querySelectorAll('.toast-message, .slip-text')].some((m) => /no room in the browser to keep this book/.test(m.textContent)), {
+    // The book opens, but cannot be kept for next time: the screen that names the cause says so (story O4), and Back
+    // goes to the book, which can be read.
+    await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.spanish]);
+    await page.waitFor(() => document.querySelector('.open-failure h2')?.textContent === 'No room for another book', {
+      timeout: 15_000,
       message: 'the reader is told the book could not be kept',
     });
+    await page.clickButton('Back to El reloj de la montaña', { within: '.open-failure' });
+    await page.waitFor(() => !document.querySelector('.open-failure'), { message: 'back to the book' });
+    await page.waitForBook();
 
     const marked = await markWords(page, WORDS);
     await page.waitFor(() => [...document.querySelectorAll('.slip-text')].some((m) => /Could not save your words/.test(m.textContent)), { message: 'the reader is told the words were not saved' });

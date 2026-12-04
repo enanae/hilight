@@ -15,12 +15,14 @@ import { shelf, shelfOfLanguages } from '../shelf';
 import { bookKey, language, languageName } from '../state';
 import { shelfProgress, type ShelfBook } from '../../vocab/db';
 import { BookCover } from './BookCover';
+import { titleOf } from '../book-titles';
 
 export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   const open = shelfOpen.value;
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const title = reader.book.value?.title ?? opening.value?.title ?? '';
+  const book = reader.book.value;
+  const title = (book && titleOf(book)) ?? opening.value?.title ?? '';
 
   useEffect(() => () => void (shelfOpen.value = false), []);
   useEffect(() => {
@@ -45,8 +47,11 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
 
   return (
     <div ref={root} class={open ? 'running-head shelf-open' : 'running-head'}>
+      {/* With no book and none opening (a file that did not open, over the start), there is no name to show: the head
+          keeps its place, so that nothing below it moves, but shows no lone caret. */}
       <button
         ref={button}
+        style={title ? undefined : { visibility: 'hidden' }}
         type="button"
         id="btn-shelf"
         class="running-head-title"
@@ -98,7 +103,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   );
 }
 
-/** A book on the shelf: its cover, how far through it the reader is and its author; a tap opens it where it was left. */
+/** A book on the shelf: its cover, how far through it the reader is (as the mockup: a percentage, no bar) and its author; a tap opens it where it was left. */
 function ShelfTile({ book }: { book: ShelfBook }) {
   const current = reader.book.value;
   const isCurrent = current !== null && (bookKey(current) ?? '') === book.id;
@@ -129,9 +134,6 @@ function ShelfTile({ book }: { book: ShelfBook }) {
           {how}
           {book.author && ` · ${book.author}`}
         </small>
-        <span class="shelf-tile-bar" aria-hidden="true">
-          <b style={{ width: `${Math.min(100, percent)}%` }} />
-        </span>
       </button>
     </li>
   );

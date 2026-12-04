@@ -28,7 +28,29 @@ interface ManifestItem {
   properties: string[];
 }
 
-/** Open an epub. Rejects with an Error when the data is not a readable epub. */
+/** The name of the error for a book whose text a shop has locked (DRM) so that only its own app can read it (story O4). */
+export const LOCKED_BOOK = 'LockedBookError';
+
+class LockedBookError extends Error {
+  constructor() {
+    super('The book is locked (DRM)');
+    this.name = LOCKED_BOOK;
+  }
+}
+
+/** How fonts are hidden in an epub (font obfuscation): the text stays readable. Any other encryption locks the text. */
+const FONT_OBFUSCATION = new Set(['http://www.idpf.org/2008/embedding', 'http://ns.adobe.com/pdf/enc#RC']);
+
+/** Whether the epub's text is locked: Adobe's rights file, or encryption of anything but its fonts. */
+async function isLocked(zip: Zip): Promise<boolean> {
+  if (zip.key('META-INF/rights.xml') !== undefined) return true;
+  const encryption = await zip.text('META-INF/encryption.xml');
+  if (encryption === undefined) return false;
+  const methods = all(parseXml(encryption, 'encryption.xml'), 'EncryptionMethod').map((m) => m.getAttribute('Algorithm') ?? '');
+  return methods.some((method) => !FONT_OBFUSCATION.has(method));
+}
+
+/** Open an epub. Rejects with an Error when the data is not a readable epub, named LOCKED_BOOK when its text is locked. */
 export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<Book> {
   let zip: Zip;
   try {
@@ -40,6 +62,7 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
 
   const container = await zip.text('META-INF/container.xml');
   if (container === undefined) throw new Error('Not an epub: META-INF/container.xml is missing');
+  if (await isLocked(zip)) throw new LockedBookError();
   const rootfile = first(parseXml(container, 'container.xml'), 'rootfile')?.getAttribute('full-path');
   const opfPath = rootfile ? zip.key(resolvePath('', rootfile)) : undefined;
   if (opfPath === undefined) throw new Error('Not an epub: the package (OPF) file is missing');

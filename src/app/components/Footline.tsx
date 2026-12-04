@@ -5,6 +5,8 @@
  * drawn desk object, Vocabulary first. The desk lies over the page (design rule 1). Its "Close ▾" is the same
  * button as ⋯, in the same place (design rule 2); it also closes a panel or the text sheet the desk opened.
  */
+import { sidePanelOpen } from '../side-panel';
+import { closePopup } from '../../phrases/selection';
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../../levels/config';
@@ -56,7 +58,9 @@ function closeOver(): void {
 export function Footline() {
   const book = reader.book.value;
   const open = deskOpen.value;
-  const closes = open || openedFromDesk();
+  // A word's panel beside the columns of vertical text (story V1) is closed here too, where ⋯ was.
+  const beside = sidePanelOpen.value;
+  const closes = open || openedFromDesk() || beside;
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   /** Set when the desk opens from the keyboard, so that its first place takes focus. */
@@ -89,6 +93,7 @@ export function Footline() {
   // Stays mounted without a book (empty and hidden with the reading screen): the toasts measure it (Toasts.tsx).
   if (!book) return <div ref={root} id="footline" class="footline" />;
   const toggle = (event: MouseEvent) => {
+    if (beside && !open) return closePopup();
     if (closes) return closeOver();
     // From the keyboard (Enter or Space: a click without a pointer) the first place takes focus.
     focusFirst.current = event.detail === 0;
@@ -132,7 +137,7 @@ export function Footline() {
           {closes ? (
             <>
               Close
-              <Icon name="chevron-down" class="footline-end-icon" />
+              {!beside && <Icon name="chevron-down" class="footline-end-icon" />}
             </>
           ) : (
             <Icon name="more" class="footline-end-icon" />
@@ -196,7 +201,8 @@ function AnalyserAnnouncer() {
 }
 
 /**
- * The book's running words in their levels, known first (as the vocabulary panel's band): one thin bar. Until the
+ * The book's running words in their levels, known first (as the vocabulary panel's band): one thin bar, from the
+ * side the book starts on. Until the
  * book's words are read (book-words.ts), the chapter's different words stand in.
  */
 function WordsBar(): JSX.Element {
@@ -213,7 +219,8 @@ function WordsBar(): JSX.Element {
   const order = [...config].reverse().map((level) => displayLevel(config, level.id));
   return (
     // For the browser tests: the words of the part on screen at each level (e2e/lib/page.mjs, counts).
-    <span class="footline-bar" aria-hidden="true" data-hl-counts={JSON.stringify(chapter)}>
+    // In vertical text it fills from the right, the way the book goes (story V2).
+    <span class="footline-bar" aria-hidden="true" dir={reader.vertical?.value === true ? 'rtl' : undefined} data-hl-counts={JSON.stringify(chapter)}>
       {order.map((level) => {
         const n = parts.find((part) => part.level === level)?.n ?? 0;
         return n > 0 ? <i key={level} data-level={level} style={{ flexGrow: n }} /> : null;

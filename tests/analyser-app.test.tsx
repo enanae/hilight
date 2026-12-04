@@ -1,8 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineWord, openBookFile, reader, retryDefinition } from '../src/app/actions';
-import { reloadForAnalyser, setAnalyserEnabled } from '../src/app/analysers';
+import { dropWordListQuestion, reloadForAnalyser, setAnalyserEnabled } from '../src/app/analysers';
 import { AnalyserQuestion } from '../src/app/components/AnalyserQuestion';
+import { WordListQuestion } from '../src/app/components/WordListQuestion';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
 import { DataPage } from '../src/app/components/settings/DataPage';
 import { Toasts } from '../src/app/components/Toasts';
@@ -20,7 +21,7 @@ const openBook = await vi.hoisted(async () => {
   return signal<Book | null>(null);
 });
 
-vi.mock('../src/epub/epub', () => ({ openEpub: vi.fn() }));
+vi.mock('../src/epub/epub', async (importOriginal) => ({ ...(await importOriginal<typeof import('../src/epub/epub')>()), openEpub: vi.fn() }));
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn() }));
 vi.mock('../src/reader/reader', async () => {
   const { signal } = await import('@preact/signals');
@@ -97,6 +98,7 @@ function Screen() {
   return (
     <>
       {modal.value === 'analyser' && <AnalyserQuestion />}
+      <WordListQuestion />
       <Toasts />
     </>
   );
@@ -106,6 +108,8 @@ const answers = () => JSON.parse(localStorage.getItem('hilight-analysers') ?? '{
 
 beforeEach(async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  // A word list question left by the previous test.
+  dropWordListQuestion();
   // Cancels a load left running by the previous test.
   setAnalyserEnabled('ja', false);
   setAnalyserEnabled('zh', false);
@@ -152,51 +156,54 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-describe('asking whether to download the analyser', () => {
-  it('asks when a Japanese book opens and no answer is stored, and not for an English book', async () => {
+describe('asking whether to download the word list (story O3)', () => {
+  const question = () => screen.findByRole('region', { name: 'This book is in Japanese.' });
+
+  it('asks before a Japanese book’s first page when no answer is stored, and not for an English book', async () => {
     render(<Screen />);
     await act(() => openTestBook('en', ENGLISH));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('region')).toBeNull();
 
-    await act(() => openTestBook('ja', JAPANESE));
-    const dialog = await screen.findByRole('dialog', { name: 'Download Japanese word data?' });
-    expect(dialog.textContent).toContain('Verbs become whole words.');
-    expect(dialog.textContent).toContain('17.8 MB');
+    void openTestBook('ja', JAPANESE);
+    const page = await question();
+    expect(page.textContent).toContain('Japanese has no spaces between words. HiLight needs a word list (about 18 MB, once)');
+    expect(page.textContent).toContain('On an older phone');
     expect(loadAnalyser).not.toHaveBeenCalled();
-    // Opened by the book, not from a control: no focus ring on the close button, even after keys were used.
-    expect(within(dialog).getByRole('button', { name: 'Close' }).hasAttribute('data-quiet-focus')).toBe(true);
+    expect(within(page).getAllByRole('button').map((b) => b.textContent)).toEqual(['Download and start reading', 'Start without it']);
   });
 
-  it('says the data is already on this device instead of naming a download', async () => {
+  it('says the word list is already on this device instead of naming a download', async () => {
     stored = true;
     render(<Screen />);
-    await act(() => openTestBook('ja', JAPANESE));
-    const dialog = await screen.findByRole('dialog', { name: 'Better Japanese word data' });
-    await waitFor(() => expect(dialog.textContent).toContain('already saved on this device'));
-    expect(dialog.textContent).not.toContain('17.8 MB');
-    expect(within(dialog).getByRole('button', { name: 'Turn on' })).toBeTruthy();
+    void openTestBook('ja', JAPANESE);
+    const page = await question();
+    await waitFor(() => expect(page.textContent).toContain('(already on this device)'));
+    expect(within(page).getByRole('button', { name: 'Start reading with it' })).toBeTruthy();
   });
 
-  it('on Download stores yes, loads the analyser, then highlights the page again', async () => {
+  it('on Download and start reading stores yes, opens the book, then loads the analyser and highlights the page again', async () => {
     render(<Screen />);
-    await act(() => openTestBook('ja', JAPANESE));
+    const opened = openTestBook('ja', JAPANESE);
     vi.mocked(reader.setLanguage).mockClear();
-    fireEvent.click(await screen.findByRole('button', { name: 'Download and use' }));
+    fireEvent.click(within(await question()).getByRole('button', { name: 'Download and start reading' }));
     expect(answers()).toEqual({ ja: 'yes' });
+    await act(() => opened);
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
     await waitFor(() => expect(reader.setLanguage).toHaveBeenCalledWith('ja'));
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('region')).toBeNull();
     expect(analyserStates.value.ja).toEqual({ kind: 'on' });
   });
 
-  it('on Not now stores no and does not load', async () => {
+  it('on Start without it stores no and does not load; the next Japanese book is not asked', async () => {
     render(<Screen />);
-    await act(() => openTestBook('ja', JAPANESE));
-    fireEvent.click(await screen.findByRole('button', { name: 'No thanks' }));
+    const opened = openTestBook('ja', JAPANESE);
+    fireEvent.click(within(await question()).getByRole('button', { name: 'Start without it' }));
+    await act(() => opened);
     expect(answers()).toEqual({ ja: 'no' });
     expect(loadAnalyser).not.toHaveBeenCalled();
 
     await act(() => openTestBook('ja', JAPANESE));
+    expect(screen.queryByRole('region')).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
@@ -361,7 +368,7 @@ describe('the definition popup with an analyser', () => {
 
     await act(async () => answer({ ok: true, entry: { word: '電話', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'telephone call' }] } }));
     // The entry adds to the gloss, so both are listed under the gloss's source (one that only repeats it is not: see definition-popup.test.tsx).
-    fireEvent.click(within(popup).getByRole('button', { name: 'Definitions' }));
+    fireEvent.click(within(popup).getByRole('tab', { name: 'Definitions' }));
     expect(popup.querySelector('.meanings-view .panel-small-line')?.textContent).toBe('CC-CEDICT');
     expect(popup.querySelectorAll('.meanings-list li')).toHaveLength(2);
     expect(popup.textContent).toContain('telephone; phone call');

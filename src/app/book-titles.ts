@@ -1,0 +1,64 @@
+/**
+ * The titles readers give their books (story O2). A book's own title can be its file's name
+ * ("raton_perez_coloma"); the reader can name it in the sheet "This book, as HiLight read it", and HiLight names it
+ * itself when the book has a better title inside it. The book keeps its own title underneath, so that the words,
+ * places and languages kept for it (by bookKey) stay with it; only what is shown changes.
+ */
+import { signal } from '@preact/signals';
+import { readStored, writeStored } from '../storage';
+import type { Book } from '../types';
+import { bookKey } from './state';
+
+export const BOOK_TITLES_KEY = 'hilight-book-titles';
+
+/** Characters a title found inside a book has at most; a longer heading is not a title. */
+const MAX_FOUND_TITLE = 80;
+/** Sections looked in for a book's own title. */
+const TITLE_SECTIONS = 3;
+
+function storedTitles(): Record<string, string> {
+  try {
+    const parsed: unknown = JSON.parse(readStored(BOOK_TITLES_KEY) ?? '{}');
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return Object.fromEntries(Object.entries(parsed).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1].trim() !== ''));
+  } catch {
+    return {};
+  }
+}
+
+/** The titles given, by book key. */
+const titles = signal<Record<string, string>>(storedTitles());
+
+/** The title to show for a book: the one given to it, else its own. */
+export function titleOf(book: Pick<Book, 'title' | 'author'>): string {
+  const key = bookKey(book);
+  return (key !== null && titles.value[key]) || book.title;
+}
+
+/** Give a book a title to show; an empty one, or its own, takes the given one away. */
+export function nameBook(book: Pick<Book, 'title' | 'author'>, title: string): void {
+  const key = bookKey(book);
+  if (key === null) return;
+  const { [key]: _, ...rest } = titles.peek();
+  const named = title.replace(/\s+/gu, ' ').trim();
+  titles.value = named && named !== book.title ? { ...rest, [key]: named } : rest;
+  writeStored(BOOK_TITLES_KEY, JSON.stringify(titles.value));
+}
+
+/** A book's title that is only its file's name: one word joined by underscores, or the name itself. */
+export function looksLikeFileName(title: string, fileName: string): boolean {
+  const name = fileName.replace(/\.epub$/iu, '');
+  return title.trim() === name.trim() || (/_/u.test(title) && !/\s/u.test(title.trim()));
+}
+
+/** The book's own title as printed on its title page (its first heading), when its label is only its file's name; else null. */
+export async function titleInside(book: Pick<Book, 'title' | 'sectionCount' | 'section'>, fileName: string): Promise<string | null> {
+  if (!looksLikeFileName(book.title, fileName)) return null;
+  const copy = document.implementation.createHTMLDocument('').createElement('div');
+  for (let i = 0; i < Math.min(book.sectionCount, TITLE_SECTIONS); i++) {
+    copy.innerHTML = (await book.section(i).catch(() => null))?.html ?? '';
+    const heading = copy.querySelector('h1, h2, h3')?.textContent?.replace(/\s+/gu, ' ').trim();
+    if (heading && heading.length <= MAX_FOUND_TITLE && !looksLikeFileName(heading, fileName)) return heading;
+  }
+  return null;
+}

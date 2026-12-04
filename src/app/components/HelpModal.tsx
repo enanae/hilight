@@ -17,6 +17,7 @@ import { startTipsAgain } from '../tips';
 import type { TipDemo } from '../tips';
 import { LEARNING, UNKNOWN } from '../../types';
 import { Icon } from './Icon';
+import { titleOf } from '../book-titles';
 
 /** Help's "See the tips again": the tips start over, on the page once Help is closed. */
 function showTipsAgain(): void {
@@ -68,7 +69,7 @@ function ScreenMap(): JSX.Element {
   const [chosen, setChosen] = useState(1);
   const all = pins(withMouse(), gestureScheme.value === 'ring');
   const pin = all[chosen]!;
-  const title = reader.book.value?.title || 'Your book';
+  const title = (reader.book.value && titleOf(reader.book.value)) || 'Your book';
   return (
     <figure class="help-map">
       <div class="help-map-frame">

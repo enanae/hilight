@@ -38,7 +38,7 @@ const paragraphs = (list) => list.map((p) => `<p>${p}</p>`).join('\n');
 /**
  * An epub 3 file.
  * @param {{ id: string, title: string, author: string, lang: string, sections: { file: string, title: string, body: string, dir?: string }[],
- *   toc: { label: string, href: string }[], spineDir?: string, css?: string, dir?: string }} book
+ *   toc: { label: string, href: string }[], spineDir?: string, css?: string, dir?: string, extra?: [string, string][] }} book
  */
 function epub(book) {
   const manifest = [
@@ -79,6 +79,7 @@ ${book.toc.map((t) => `  <li><a href="${t.href}">${escape(t.label)}</a></li>`).j
       xhtml({ title: s.title, lang: book.lang, dir: s.dir ?? book.dir ?? null, css: book.css ? 'style.css' : null, body: s.body }),
     ]),
     ...(book.css ? [['OEBPS/style.css', book.css]] : []),
+    ...(book.extra ?? []),
   ];
   return zipStored(files);
 }
@@ -257,13 +258,92 @@ function chapters() {
   });
 }
 
+/**
+ * A messy download (story O2): its title is its file's name, its label says English, and its text, in Spanish,
+ * comes after a title page, a copyright page and a list of contents.
+ */
+function messy() {
+  return epub({
+    id: 'e2e-es-messy',
+    title: 'el_reloj_de_la_montana',
+    author: 'Prueba E2E',
+    lang: 'en',
+    sections: [
+      { file: 'title.xhtml', title: 'Portada', body: '<h1>El reloj de la montaña</h1>\n<p>NOVELA</p>\n<p>MADRID. 1911.</p>' },
+      {
+        file: 'rights.xhtml',
+        title: 'Derechos',
+        body: '<p>© 1911 Editorial de Prueba. Todos los derechos reservados.</p>\n<p>Impreso en Madrid.</p>',
+      },
+      { file: 'c1.xhtml', title: 'Capítulo I', body: `<h2 id="cap1">CAPÍTULO I.</h2>\n${paragraphs(SPANISH_CHAPTER_ONE)}` },
+      { file: 'c2.xhtml', title: 'Capítulo II', body: `<h2 id="cap2">CAPÍTULO II.</h2>\n${paragraphs(SPANISH_CHAPTER_TWO)}` },
+    ],
+    toc: [
+      { label: 'Capítulo I', href: 'c1.xhtml' },
+      { label: 'Capítulo II', href: 'c2.xhtml' },
+    ],
+  });
+}
+
+/** A book from a shop, its text locked by Adobe's lock (story O4): its rights file says so. */
+function locked() {
+  return epub({
+    id: 'e2e-locked',
+    title: 'Un libro cerrado',
+    author: 'Prueba E2E',
+    lang: 'es',
+    sections: [{ file: 'c1.xhtml', title: 'Capítulo I', body: paragraphs(SPANISH_CHAPTER_ONE) }],
+    toc: [{ label: 'Capítulo I', href: 'c1.xhtml' }],
+    extra: [['META-INF/rights.xml', '<?xml version="1.0"?><rights xmlns="http://ns.adobe.com/adept"/>']],
+  });
+}
+
+/** A book of scanned pages (story O4): pictures and no text. */
+function pictures() {
+  const page = (n) => `<div><img src="p${n}.png" alt=""/></div>`;
+  return epub({
+    id: 'e2e-pictures',
+    title: 'Escaneado',
+    author: 'Prueba E2E',
+    lang: 'es',
+    sections: [
+      { file: 'p1.xhtml', title: '1', body: [1, 2, 3].map(page).join('\n') },
+      { file: 'p2.xhtml', title: '2', body: [4, 5].map(page).join('\n') },
+    ],
+    toc: [{ label: '1', href: 'p1.xhtml' }],
+  });
+}
+
+/** The first bytes of a PDF and of a Kindle file: enough for HiLight to tell what they are (story O4). */
+const PDF = new TextEncoder().encode('%PDF-1.7\n%\u00e2\u00e3\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n');
+function kindle() {
+  const bytes = new Uint8Array(1024);
+  bytes.set(new TextEncoder().encode('La_casa_del_rio'), 0);
+  bytes.set(new TextEncoder().encode('BOOKMOBI'), 60);
+  return bytes;
+}
+
 /** Write the books into dir; returns their paths. */
 export function writeBooks(dir) {
   mkdirSync(dir, { recursive: true });
-  const books = { spanish: spanish(), arabic: arabic(), japanese: japanese(), large: large(), chapters: chapters() };
+  const books = {
+    spanish: spanish(),
+    arabic: arabic(),
+    japanese: japanese(),
+    large: large(),
+    chapters: chapters(),
+    messy: messy(),
+    locked: locked(),
+    pictures: pictures(),
+  };
+  const others = { pdf: ['la-casa-del-rio.pdf', PDF], kindle: ['La casa del rio.azw3', kindle()] };
   const paths = {};
   for (const [name, bytes] of Object.entries(books)) {
     paths[name] = join(dir, `${name}.epub`);
+    writeFileSync(paths[name], bytes);
+  }
+  for (const [name, [file, bytes]] of Object.entries(others)) {
+    paths[name] = join(dir, file);
     writeFileSync(paths[name], bytes);
   }
   return paths;

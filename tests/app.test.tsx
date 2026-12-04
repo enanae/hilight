@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { changeLanguage, openBookFiles, retryDefinition } from '../src/app/actions';
 import { App } from '../src/app/App';
 import { SHORTCUTS } from '../src/app/shortcuts';
-import { FONT_SIZE, definition, fontSample, fontSize, justify, language, lineSpacing, modal, showError, showNotice, showUndo, toasts, verticalText } from '../src/app/state';
+import { FONT_SIZE, definition, fontSample, fontSize, justify, language, lineSpacing, modal, showError, showNotice, showUndo, toasts } from '../src/app/state';
 import { getDictionarySetting } from '../src/dictionary/settings';
 
 vi.mock('../src/app/actions', async () => {
@@ -137,14 +137,9 @@ describe('App', () => {
     expect(lineSpacing.value).toBe('loose');
     fireEvent.click(within(dialog).getByRole('switch', { name: 'Even right edge' }));
     expect(justify.value).not.toBe('auto');
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Fix' }));
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Layout of Japanese and Chinese books/ }));
-    fireEvent.click(within(dialog).getByRole('menuitemradio', { name: 'top to bottom, when made for it' }));
-    expect(verticalText.value).toBe('book');
     act(() => {
       lineSpacing.value = 'normal';
       justify.value = 'auto';
-      verticalText.value = 'off';
     });
   });
 
@@ -376,7 +371,7 @@ describe('App', () => {
     expect(popup.textContent).toContain('/ˈka.sas/');
     // The header names the word class and the dictionary form; Meanings lists the form's meanings too.
     expect(popup.querySelector('.word-panel-class')?.textContent).toBe('noun · casa');
-    fireEvent.click(within(popup).getByRole('button', { name: 'Definitions' }));
+    fireEvent.click(within(popup).getByRole('tab', { name: 'Definitions' }));
     expect(popup.querySelector('.meanings-list')?.textContent).toContain('house');
     // Named by the word as shown, in the book's language, which comes before Close (audit findings 6 and 16).
     const name = document.getElementById('hl-popup-name')!;
@@ -417,7 +412,7 @@ describe('App', () => {
     });
     const popup = await screen.findByRole('dialog');
     expect(popup.querySelector('.here-meaning')?.textContent).toBe('이웃 neighbour + 사람 person');
-    fireEvent.click(within(popup).getByRole('button', { name: 'Definitions' }));
+    fireEvent.click(within(popup).getByRole('tab', { name: 'Definitions' }));
     const text = popup.textContent;
     expect(text).toContain('No dictionary entry for “이웃사람” as a whole. Here are its parts:');
     expect(text).toContain('이웃: neighbour');

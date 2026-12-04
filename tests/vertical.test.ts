@@ -138,7 +138,7 @@ describe('the reader with vertical text', () => {
 
   beforeEach(() => {
     setting = signal<boolean>(true);
-    reader = createReader({ vocabulary, onDefine: () => {}, verticalText: setting });
+    reader = createReader({ vocabulary, onDefine: () => {}, verticalFor: () => setting.value });
     scroller = fakeScroller({ scrollWidth: 1100, clientWidth: 100, scrollHeight: 2100, clientHeight: 100 });
     host = document.createElement('div');
     scroller.append(host);
@@ -156,15 +156,17 @@ describe('the reader with vertical text', () => {
     await reader.open(book(true), 'en');
     expect(reader.vertical.value).toBe(true);
     expect(scroller.style.writingMode).toBe('vertical-rl');
+    expect(scroller.dataset.writing).toBe('vertical-rl');
     expect(host.dataset.writing).toBe('vertical-rl');
     // A book without contents has sections, not chapters.
-    expect(banners()).toEqual(['Previous section →', '← Next section', 'Go on to the next section']);
+    expect(banners()).toEqual(['Previous section →', '← Next section', 'Go on to the next section ←']);
   });
 
   it('leaves a horizontal book, and any book with the setting off, as it is', async () => {
     await reader.open(book(false), 'en');
     expect(reader.vertical.value).toBe(false);
     expect(scroller.style.writingMode).toBe('');
+    expect(scroller.dataset.writing).toBeUndefined();
     expect(host.dataset.writing).toBeUndefined();
 
     setting.value = false;
@@ -233,17 +235,28 @@ describe('the reader with vertical text', () => {
   });
 });
 
-describe('the vertical text setting', () => {
+describe('the way each vertical book is read (story V4)', () => {
   afterEach(() => localStorage.clear());
+  const made = { title: '駅の地図', author: '山田花子', vertical: true };
 
-  it('is off by default and kept in localStorage', async () => {
+  it('follows how the book was made until the reader chooses, and keeps the choice for that book', async () => {
     vi.resetModules();
-    const state = await import('../src/app/state');
-    expect(state.verticalText.value).toBe('off');
-    state.verticalText.value = 'book';
-    expect(localStorage.getItem('hilight-vertical')).toBe('book');
+    const directions = await import('../src/app/book-direction');
+    expect(directions.directionOf(made)).toBe('down');
+    expect(directions.directionOf({ ...made, vertical: false })).toBe('across');
+    directions.chooseDirection(made, 'across');
+    expect(directions.directionOf(made)).toBe('across');
+    expect(directions.directionOf({ title: 'Another', author: '', vertical: true })).toBe('down');
 
     vi.resetModules();
-    expect((await import('../src/app/state')).verticalText.value).toBe('book');
+    expect((await import('../src/app/book-direction')).directionOf(made)).toBe('across');
+  });
+
+  it('keeps the choices of the books chosen for last', async () => {
+    vi.resetModules();
+    const directions = await import('../src/app/book-direction');
+    for (let i = 0; i <= directions.BOOK_DIRECTIONS_MAX; i++) directions.chooseDirection({ title: `Book ${i}`, author: '' }, 'across');
+    expect(Object.keys(directions.bookDirections.value)).toHaveLength(directions.BOOK_DIRECTIONS_MAX);
+    expect(directions.directionOf({ title: 'Book 0', author: '', vertical: true })).toBe('down');
   });
 });

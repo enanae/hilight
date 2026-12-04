@@ -17,6 +17,7 @@ import { formatCount } from '../../format';
 import { levelSetBy } from '../../level-source';
 import { showError } from '../../state';
 import { StatusChoice } from '../StatusChoice';
+import { Icon } from '../Icon';
 import { BookTrack } from './BookTrack';
 import { partOfSpeech, shortGloss, useLookup } from './meaning';
 import { PanelWord } from './PanelWord';
@@ -96,7 +97,7 @@ export function WordEntry({ group, language, book, splitting, position, note, on
       {book && (
         <section class="vb-entry-section">
           <h4 class="vb-entry-heading">
-            Every sentence <span class="vb-entry-count">{found ? formatCount(occurrences.length) : ''}</span>
+            Every sentence <span class="vb-entry-count">{found ? countOf(occurrences.length, 'sentence') : ''}</span>
           </h4>
           {found === null ? (
             <p class="vb-quiet">Finding the sentences in this book…</p>
@@ -115,6 +116,7 @@ export function WordEntry({ group, language, book, splitting, position, note, on
                       <span lang={language}>{occurrence.form}</span> · {percentIn(occurrence.at)} into the book
                       <button type="button" class="btn-secondary vb-read-there" onClick={() => onReadThere(occurrence)}>
                         Read there
+                        <Icon name="chevron-right" class="btn-arrow" />
                       </button>
                     </p>
                   </li>
@@ -157,6 +159,11 @@ function focusSentence(index: number, setCurrent: (index: number) => void): void
  * first, most frequent first, wearing their level's mark, then the other forms
  * the language's table of forms knows, muted.
  */
+/** "28 sentences", "1 form": the number before the noun (story CS9). */
+function countOf(n: number, noun: string): string {
+  return `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
+}
+
 function FormsSection({ group, language, seen }: { group: WordGroup; language: string; seen: readonly string[] | null }): JSX.Element {
   const met = metForms(group, language, seen);
   const metWords = new Set(met.map((w) => w.word));
@@ -165,7 +172,7 @@ function FormsSection({ group, language, seen }: { group: WordGroup; language: s
   return (
     <section class="vb-entry-section">
       <h4 class="vb-entry-heading">
-        Forms <span class="vb-entry-count">{formatCount(met.length)} met</span>
+        Forms <span class="vb-entry-count">{countOf(met.length, 'form')} met{seen ? ' in this book' : ''}</span>
       </h4>
       <ul class="vb-forms-list book-lang" lang={language}>
         {met.map((form) => (

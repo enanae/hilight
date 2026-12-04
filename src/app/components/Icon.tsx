@@ -72,6 +72,17 @@ const SHAPES = {
   close: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />,
   'back-up': <path d="M4 14.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.5M12 4v11M7.5 10.5L12 15l4.5-4.5" />,
   import: <path d="M4 14.5V18a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.5M12 15V4M7.5 8.5L12 4l4.5 4.5" />,
+  // Safari's Share: a box with an arrow up out of it (the Home Screen steps, story O5).
+  share: <path d="M8.5 9.5H7a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.5a2 2 0 0 0-2-2h-1.5M12 14V3.5M8.5 7L12 3.5 15.5 7" />,
+  // Add to Home Screen: a plus in a rounded square.
+  'add-square': (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="4" />
+      <path d="M12 8.5v7M8.5 12h7" />
+    </>
+  ),
+  // Words carried from one place to the other: two arrows, there and back.
+  move: <path d="M4 8.5h14M14.5 5L18 8.5 14.5 12M20 15.5H6M9.5 12L6 15.5 9.5 19" />,
   language: (
     <>
       <circle cx="12" cy="12" r="9" />

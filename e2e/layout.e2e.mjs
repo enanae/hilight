@@ -1,33 +1,25 @@
 /** Vertical Japanese (desktop size), right-to-left Arabic (phone size) and the sizes between the phone and the desktop. */
 import assert from 'node:assert/strict';
-import { closeSettings, turnSettingsTo } from './lib/settings.mjs';
 
 const DESKTOP = { width: 1000, height: 700, mobile: false };
 
-/** Set the layout of Japanese and Chinese books, on Settings' Fix page: top to bottom (on) or across the page (off). */
-async function setVerticalSetting(page, on) {
-  // The header's button on the start screen; with a book open, the one under More.
-  if (await page.buttonCenter('Settings', { within: '.app-header' })) await page.clickButton('Settings', { within: '.app-header' });
-  else {
-    await page.openDesk();
-    await page.clickButton('Settings', { within: '#desk' });
-  }
-  await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'the settings book open' });
-  await turnSettingsTo(page, 'fix');
-  const pill = 'Layout of Japanese and Chinese books';
-  await page.evaluate((n) => window.__e2e.button(n, '.modal', true).scrollIntoView({ block: 'center' }), pill);
-  await page.clickButton(pill, { within: '.modal', partial: true });
-  await page.clickButton(on ? 'top to bottom, when made for it' : 'across the page', { within: '.ink-menu', partial: true });
-  await page.waitFor((want) => localStorage.getItem('hilight-vertical') === want, { message: `the layout ${on ? 'top to bottom' : 'across'}` }, on ? 'book' : 'off');
-  await closeSettings(page);
+/** Story V4: the open book read down the columns (on) or across (off), chosen in the Text sheet's Direction row. */
+async function setDirection(page, on) {
+  await page.openDesk();
+  await page.clickButton('Text', { within: '#desk' });
+  await page.waitFor(() => document.querySelector('.text-sheet.open .direction-choice'), { message: 'the Direction row' });
+  const value = on ? 'down' : 'across';
+  await page.evaluate((v) => document.querySelector(`.direction-choice input[value="${v}"]`).click(), value);
+  await page.waitFor((v) => Object.values(JSON.parse(localStorage.getItem('hilight-book-directions') ?? '{}')).includes(v), { message: `the book read ${value}` }, value);
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('.text-sheet.open'), { message: 'the Text sheet closed' });
 }
 
-/** The Japanese book with the setting on. The analyser question is answered "no" beforehand, so the browser splits the words. */
-async function verticalBook(ctx) {
-  const page = await ctx.newPage(DESKTOP);
+/** The Japanese book, read down its columns as it was made (story V4). The analyser question is answered "no" beforehand, so the browser splits the words. */
+async function verticalBook(ctx, size = DESKTOP) {
+  const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
-  await setVerticalSetting(page, true);
   await page.openBook(ctx.books.japanese);
   await page.waitFor(() => getComputedStyle(window.__e2e.scroller()).writingMode === 'vertical-rl', { message: 'the scroller set vertical-rl' });
   return page;
@@ -83,7 +75,7 @@ export async function verticalJapanese(ctx) {
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
 
-  // Switching the setting off keeps the first word on screen in view: the first word at least half on screen, as the
+  // Choosing Across for the book keeps the first word on screen in view: the first word at least half on screen, as the
   // reader takes it (a sliver of the column before, left by paging's 40 px overlap, is not the place).
   const anchor = await page.evaluate(() => {
     const h = window.__e2e;
@@ -94,7 +86,7 @@ export async function verticalJapanese(ctx) {
     });
     return { index: h.words().indexOf(first), text: first.textContent };
   });
-  await setVerticalSetting(page, false);
+  await setDirection(page, false);
   const kept = await page.waitFor((i) => {
     const h = window.__e2e;
     if (getComputedStyle(h.scroller()).writingMode !== 'horizontal-tb') return null;
@@ -105,6 +97,104 @@ export async function verticalJapanese(ctx) {
 }
 
 export const knownDefects = {};
+
+const PHONE = { width: 375, height: 812, mobile: true };
+
+/** Where a word's box and the panel's stand, and what the footline's button says. */
+const besideState = (page, index) =>
+  page.evaluate((i) => {
+    const h = window.__e2e;
+    const panel = document.querySelector('.hl-popup[role="dialog"]');
+    const r = (el) => el && el.getBoundingClientRect().toJSON();
+    return { word: r(h.words()[i]), panel: r(panel), side: panel?.classList.contains('hl-popup-side') ?? false, footline: document.querySelector('#btn-desk')?.getAttribute('aria-label'), scrollLeft: h.scroller().scrollLeft };
+  }, index);
+
+/**
+ * Story V1: in vertical text on a phone the word panel stands on the right, from below the book's name to above the
+ * footline, over the columns already read; a word under it is scrolled back just clear of it, and the footline's
+ * button reads Close and closes it without opening the desk.
+ */
+export async function phoneVerticalPanelBesideTheColumns(ctx) {
+  const page = await verticalBook(ctx, PHONE);
+  await page.waitFor(() => window.__e2e.scroller().scrollWidth > window.__e2e.scroller().clientWidth * 2, { message: 'columns laid out' });
+  // Story V2: the footline's bar fills from the right, the way the book goes.
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.footline-bar')).direction), 'rtl');
+  // Story V3: an unknown word's line is 2 px wide, on the left of the column.
+  const line = await page.evaluate(() => {
+    const span = window.__e2e.words().find((s) => s.dataset.level === '0' && s.dataset.name === undefined && s.dataset.grammar === undefined);
+    const style = getComputedStyle(span);
+    return { size: style.backgroundSize.split(',')[0].trim(), at: style.backgroundPosition.split(',')[0].trim() };
+  });
+  assert.ok(line.size.startsWith('2px'), `the line is 2 px wide (${line.size})`);
+  assert.ok(line.at.startsWith('0px') || line.at.startsWith('0%'), `on the column's left (${line.at})`);
+  // Forward a little, so that the first columns can go back.
+  await page.evaluate(() => (window.__e2e.scroller().scrollLeft = -150));
+  // A word on the right, which the panel would cover.
+  const index = await page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words();
+    return words.findIndex((s) => {
+      const r = s.getBoundingClientRect();
+      return r.left > 220 && r.right < 370 && r.top > 120 && r.bottom < 600 && s.dataset.word;
+    });
+  });
+  assert.ok(index >= 0, 'a word on the right of the screen');
+  const word = await besideState(page, index);
+  // A hold opens the panel (a tap may mark the word, by the tests' settings).
+  await page.longPress(word.word.left + word.word.width / 2, word.word.top + word.word.height / 2);
+  await page.waitFor(() => document.querySelector('.hl-popup-side'), { message: 'the panel beside the columns' });
+  await page.waitFor((i) => {
+    const w = window.__e2e.words()[i].getBoundingClientRect();
+    return w.right <= document.querySelector('.hl-popup-side').getBoundingClientRect().left;
+  }, { message: 'the word moved clear of the panel' }, index);
+  const open = await besideState(page, index);
+  assert.equal(Math.round(open.panel.right), 375, 'on the right edge');
+  assert.equal(Math.round(open.panel.width), 190, '190 px wide');
+  const head = await page.evaluate(() => document.querySelector('.running-head-title').getBoundingClientRect().bottom);
+  const foot = await page.evaluate(() => document.querySelector('#footline .footline-row').getBoundingClientRect().top);
+  assert.ok(Math.abs(open.panel.top - head) <= 1 && Math.abs(open.panel.bottom - foot) <= 1, `between the bars (${open.panel.top}-${open.panel.bottom}, bars ${head} and ${foot})`);
+  // The least scroll (design rule 1): the column ends 8 px before the panel.
+  assert.ok(open.panel.left - open.word.right <= 9, `moved no more than needed (gap ${open.panel.left - open.word.right})`);
+  assert.equal(open.footline, 'Close');
+  // The arrows point the way the text runs: next on the left.
+  const arrows = await page.evaluate(() => [...document.querySelectorAll('.hl-popup-side .panel-nav-arrow')].map((b) => b.getAttribute('aria-label')));
+  assert.deepEqual(arrows, ['Next word', 'Previous word']);
+  await page.clickButton('Close', { within: '#footline' });
+  await page.waitFor(() => !document.querySelector('.hl-popup[role="dialog"]'), { message: 'the panel closed' });
+  await page.waitFor(() => document.querySelector('#btn-desk').getAttribute('aria-label') === 'Desk' && !document.querySelector('#desk'), { message: 'the desk stays shut' });
+}
+
+/** Story V5 (Ane's 5B): on a computer one block of about 16 columns in the middle of the window; Contents steps it left. */
+export async function desktopVerticalTextIsOneBlockInTheMiddle(ctx) {
+  const page = await verticalBook(ctx, { width: 1280, height: 800, mobile: false });
+  const block = () =>
+    page.evaluate(() => {
+      const scroller = window.__e2e.scroller();
+      const box = scroller.getBoundingClientRect();
+      const column = parseFloat(getComputedStyle(window.__e2e.content()).lineHeight);
+      return { left: box.left, right: box.right, window: document.documentElement.clientWidth, columns: box.width / column };
+    });
+  const shut = await block();
+  assert.ok(Math.abs(shut.left - (shut.window - shut.right)) <= 1, `the block is in the middle (${shut.left} px left, ${shut.window - shut.right} px right)`);
+  assert.ok(Math.abs(shut.columns - 16) < 0.5, `the block is 16 columns wide (${shut.columns.toFixed(1)})`);
+
+  await page.key('t');
+  await page.waitFor(() => document.querySelector('.toc-panel.open'), { message: 'Contents open' });
+  const open = await page.waitFor(
+    () => {
+      const box = window.__e2e.scroller().getBoundingClientRect();
+      const column = document.querySelector('.toc-panel.open').getBoundingClientRect();
+      return box.right <= column.left && !window.__e2e.scroller().getAnimations().length && { right: box.right, column: column.left };
+    },
+    { message: 'the block stepped left of the column' },
+  );
+  assert.ok(open.right <= open.column, `the block ends at ${open.right}, the column starts at ${open.column}`);
+  const host = await page.evaluate(() => getComputedStyle(window.__e2e.scroller().querySelector('.book-host')).translate);
+  assert.equal(host, 'none', 'the page in the block does not move as well');
+
+  await page.key('Escape');
+  await page.waitFor((left) => Math.abs(window.__e2e.scroller().getBoundingClientRect().left - left) < 1, { message: 'the block back in the middle' }, shut.left);
+}
 
 export async function verticalMarginTapPagesForward(ctx) {
   const page = await verticalBook(ctx);

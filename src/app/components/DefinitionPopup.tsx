@@ -1,4 +1,5 @@
 import { effect, untracked } from '@preact/signals';
+import { sidePanelOpen } from '../side-panel';
 import { Reading } from './Reading';
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -72,6 +73,8 @@ const CARD_SHARE = 0.6;
 const OUTLINE_REACH = 4;
 /** How long after a press of the card's Previous, Next or a level the step it leads to keeps the card's place (a level waits for the word to be saved). */
 const KEEP_CARD_MS = 2000;
+/** The width of a phone's panel beside the columns of vertical text (story V1). */
+const SIDE_WIDTH = 190;
 /** Narrower than this beside a column of vertical text, the card goes above or below the word instead. */
 const CARD_LEAST_WIDTH = 240;
 /** The least room the popup's body keeps beside the parts that do not scroll, in lines of its text: three whole lines. */
@@ -132,6 +135,32 @@ export function placeSheet(room: Box, area: Box, word: Box | null = null, vertic
     maxHeight = lowered;
   }
   return { left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight: Math.max(0, maxHeight) };
+}
+
+/**
+ * A phone's panel in vertical text (story V1): a column on the right, over the columns already read, from below the
+ * book's name to above the footline (`room`), its full height. On the left (`onLeft`) when the word's column cannot
+ * be moved clear of the right (the first columns of a chapter); it then lies over columns ahead.
+ */
+export function placeSide(room: Box, area: Box, onLeft = false): Placement {
+  const width = Math.min(SIDE_WIDTH, 0.6 * (area.right - area.left));
+  return { left: onLeft ? area.left : area.right - width, width, top: room.top, maxHeight: Math.max(0, room.bottom - room.top) };
+}
+
+/**
+ * How far to scroll the columns of vertical text so that a word's column stands clear of the panel beside them, in
+ * px of scrollLeft (a positive amount moves the columns to the left, back towards the start); 0 when it already is.
+ * `back` is how far the scroller can go back. Null when the column cannot be moved clear of a panel on the right.
+ */
+export function sideScroll(word: Box, area: Box, back: number): number | null {
+  const edge = area.right - Math.min(SIDE_WIDTH, 0.6 * (area.right - area.left)) - GAP;
+  if (word.right > edge) {
+    const wanted = word.right - edge;
+    return wanted <= back ? wanted : null;
+  }
+  // A column cut by the left edge comes forward just enough to show.
+  if (word.left < area.left + GAP) return word.left - (area.left + GAP);
+  return 0;
 }
 
 /** The sheet's large height: up to 90 % of the visible height, below the top bar, and never less than the default height `rest`. */
@@ -258,10 +287,10 @@ function visibleArea(): Box {
  * The visible area less the book's name above the page and the footline below it. A phone's sheet lies over the
  * footline (the locked mockups), so only the name counts for it; a card keeps clear of both.
  */
-function roomBetweenBars(area: Box): Box {
+function roomBetweenBars(area: Box, footline = !asSheet()): Box {
   let { top, bottom } = area;
   const middle = (area.top + area.bottom) / 2;
-  for (const bar of document.querySelectorAll(asSheet() ? '.running-head-title' : '.running-head-title, #footline .footline-row')) {
+  for (const bar of document.querySelectorAll(footline ? '.running-head-title, #footline .footline-row' : '.running-head-title')) {
     const r = bar.getBoundingClientRect();
     // A bar not shown takes no room.
     if (r.height <= 0 || r.width <= 0) continue;
@@ -403,7 +432,12 @@ export function DefinitionPopup() {
   /** `cramped`: too low for the parts that do not scroll, so the whole popup scrolls. */
   /** `rest`: a word's sheet's height at the default height (SHEET_BODY). */
   /** `minHeight`: a card kept where it was (see keepCard). */
-  const [placement, setPlacement] = useState<(Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean }) | null>(null);
+  /** `side`: a phone's panel beside the columns of vertical text (story V1). */
+  const [placement, setPlacement] = useState<(Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean; side?: boolean }) | null>(null);
+  /** The word or phrase whose panel beside the columns went on the left, its column being at the start of the chapter. */
+  const sideOnLeft = useRef<DOMRect | null>(null);
+  /** A word's or a phrase's panel stands beside the columns of vertical text on a phone (story V1). */
+  const besideColumns = surface !== null && asPanel && surface.vertical && asSheet();
   /** The sheet's height, for the word it was chosen for: back to the default for another word. */
   const [sized, setSized] = useState<{ anchor: DOMRect; height: SheetHeight } | null>(null);
   const sheetHeight: SheetHeight = surface && sized?.anchor === surface.anchor ? sized.height : 'default';
@@ -489,6 +523,11 @@ export function DefinitionPopup() {
       // as tall as the note view, up to the whole room; no handle, no second height.
       return setPlacement({ left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight: Math.max(0, room.bottom - room.top - GAP), sheet, cramped: false });
     }
+    if (sheet && besideColumns) {
+      // Its full height between the book's name and the footline, whatever the tab: nothing in it moves (press in place).
+      const placed = placeSide(roomBetweenBars(area, true), area, sideOnLeft.current === surface.anchor);
+      return setPlacement({ ...placed, minHeight: placed.maxHeight, sheet, side: true, cramped: placed.maxHeight < least });
+    }
     if (sheet) {
       const placed = placeSheet(room, area, ownScroll.current ? null : word, surface.vertical);
       // The sheet grows beyond its usual height for the parts that do not scroll and three lines of the body, up to SHEET_GROW_SHARE.
@@ -550,6 +589,7 @@ export function DefinitionPopup() {
     const word = liveRect();
     if (!surface || !asSheet() || !scroller || !word) return;
     const area = visibleArea();
+    if (besideColumns) return revealBeside(scroller, word, area);
     const room = roomBetweenBars(area);
     // The sheet's height as last drawn, when it is taller than its usual share (it grows for its controls).
     // A word's sheet may still grow to show Here whole once the entry arrives (up to its grow share): the word is shown
@@ -576,6 +616,20 @@ export function DefinitionPopup() {
     // At once, not smoothly: stepping from word to word must answer in the same frame (story R9, Ane 3 Dec), and a
     // glide of a few hundred milliseconds reads as lag.
     scroller.scrollBy({ top: delta, behavior: 'auto' });
+  };
+  /**
+   * Beside the columns of vertical text (story V1): the word's column is moved clear of the panel by the least scroll
+   * (design rule 1), back towards the start when the panel would cover it; where the start is too near for that, the
+   * panel goes on the left instead and the text does not move.
+   */
+  const revealBeside = (scroller: HTMLElement, word: DOMRect, area: Box) => {
+    const back = Math.max(0, -scroller.scrollLeft);
+    const delta = sideScroll(word, area, back);
+    sideOnLeft.current = delta === null ? surface!.anchor : null;
+    if (delta === null || Math.abs(delta) < 1) return;
+    ownScroll.current = scroller;
+    scroller.scrollBy({ left: delta, behavior: 'auto' });
+    ownScroll.current = null;
   };
   /** A control that had focus and was replaced (Try again, N more forms, Fix this word) hands focus to the popup. */
   const keepFocus = () => {
@@ -611,6 +665,12 @@ export function DefinitionPopup() {
     if (!word || word.top < room.top || word.bottom > room.bottom) return false;
     return word.right + OUTLINE_REACH <= box.left || word.left - OUTLINE_REACH >= box.right || word.bottom + OUTLINE_REACH <= box.top || word.top - OUTLINE_REACH >= box.bottom;
   };
+  // The footline's button reads Close while the panel stands beside the columns (story V1).
+  const beside = besideColumns && placement?.side === true;
+  useLayoutEffect(() => {
+    sidePanelOpen.value = beside;
+  }, [beside]);
+  useEffect(() => () => void (sidePanelOpen.value = false), []);
   useLayoutEffect(keepCard, [surface?.anchor]);
   useLayoutEffect(reveal, [surface?.anchor]);
   // A card's height just before the reader switches tabs (or shows a covered definition) is held from then on, so
@@ -709,6 +769,8 @@ export function DefinitionPopup() {
       // extends the word or phrase to it, and a drag selects a phrase (gestures.ts, actions.ts). A handle on the
       // text moves an end of the word or the phrase (end-handles.ts).
       if (target instanceof Element && target.closest('.hl-word')) return;
+      // The footline's Close beside the columns closes the panel on its click (Footline.tsx), not opening the desk after.
+      if (sidePanelOpen.value && target instanceof Element && target.closest('#btn-desk')) return;
       if (endHandleAt(event.clientX, event.clientY, event.pointerType)) return;
       close();
     };
@@ -1049,7 +1111,7 @@ export function DefinitionPopup() {
   return (
     <div
       ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', !(popup && fixing) && !noting && 'word-panel'].filter(Boolean).join(' ')}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.side && 'hl-popup-side', placement?.side && sideOnLeft.current === surface.anchor && 'hl-popup-side-left', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', !(popup && fixing) && !noting && 'word-panel'].filter(Boolean).join(' ')}
       role="dialog"
       tabIndex={-1}
       aria-labelledby={named ? `${POPUP_KIND_ID} ${POPUP_NAME_ID}` : undefined}

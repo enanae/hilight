@@ -5,17 +5,18 @@
  * before the script runs, makes the same choice.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { closeBook, NO_TEXT, ONE_BOOK_AT_A_TIME, openBookFile, openBookFiles, restoreLastBook } from '../src/app/actions';
+import { closeBook, ONE_BOOK_AT_A_TIME, openBookFile, openBookFiles, restoreLastBook } from '../src/app/actions';
+import { openFailure } from '../src/app/open-failure';
 import { OPENING_STEPS } from '../src/app/components/ReaderArea';
 import { expectLastBook, LAST_TITLE_KEY, opening } from '../src/app/opening';
 import { language, toasts } from '../src/app/state';
 import { openEpub } from '../src/epub/epub';
 import type { Book } from '../src/types';
-import { loadBook } from '../src/vocab/db';
+import { loadBook, saveBook } from '../src/vocab/db';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
 
-vi.mock('../src/epub/epub', () => ({ openEpub: vi.fn() }));
+vi.mock('../src/epub/epub', async (importOriginal) => ({ ...(await importOriginal<typeof import('../src/epub/epub')>()), openEpub: vi.fn() }));
 vi.mock('../src/vocab/db', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/vocab/db')>()),
   loadBook: vi.fn(),
@@ -73,9 +74,10 @@ describe('starting with a book stored from the last visit', () => {
     vi.mocked(loadBook).mockResolvedValue({ file: new File(['x'], 'book.epub'), name: 'book.epub', sectionIndex: 0, scrollFraction: 0 });
     vi.mocked(openEpub).mockResolvedValue(book('Cuentos de la selva'));
     expectLastBook();
-    expect(opening.value).toEqual({ title: 'Cuentos', step: 'unpack', first: true });
+    expect(opening.value).toEqual({ title: 'Cuentos', step: 'unpack', first: true, file: { name: 'Cuentos', from: 'device', size: 0 } });
     await restoreLastBook();
-    expect(seen.opening).toEqual([{ title: 'Cuentos de la selva', step: 'read', first: true }]);
+    // Its place is kept: from unpacking straight to marking, with the file's name and size once it is read.
+    expect(seen.opening).toEqual([{ title: 'Cuentos de la selva', step: 'mark', first: true, file: { name: 'book', from: 'device', size: 1 } }]);
     expect(opening.value).toBeNull();
     // The title is kept for the next start.
     expect(localStorage.getItem(LAST_TITLE_KEY)).toBe('Cuentos de la selva');
@@ -103,6 +105,17 @@ describe('starting with a book stored from the last visit', () => {
 });
 
 describe('starting with no stored book', () => {
+  it('leaves a file chosen before the restore began alone (a slow phone, still loading the words)', async () => {
+    let read: (b: unknown) => void = () => {};
+    vi.mocked(openEpub).mockReturnValue(new Promise((resolve) => (read = resolve)) as never);
+    vi.mocked(loadBook).mockResolvedValue(null);
+    const chosen = openBookFile(new File(['x'], 'cuentos.epub'));
+    await restoreLastBook();
+    expect(opening.value).toMatchObject({ step: 'unpack', file: { name: 'cuentos', from: 'files' } });
+    read(book('Cuentos'));
+    await chosen;
+  });
+
   it('keeps the start screen', async () => {
     vi.mocked(loadBook).mockResolvedValue(null);
     expectLastBook();
@@ -114,7 +127,7 @@ describe('starting with no stored book', () => {
   it('shows the steps while a chosen file opens, and forgets the title when the book is closed', async () => {
     vi.mocked(openEpub).mockResolvedValue(book('Cuentos'));
     await openBookFile(new File(['x'], 'cuentos.epub'));
-    expect(seen.opening).toEqual([{ title: 'Cuentos', step: 'read', first: true }]);
+    expect(seen.opening).toEqual([{ title: 'Cuentos', step: 'mark', first: true, file: { name: 'cuentos', from: 'files', size: 1 } }]);
     expect(opening.value).toBeNull();
     expect(localStorage.getItem(LAST_TITLE_KEY)).toBe('Cuentos');
     closeBook();
@@ -160,7 +173,9 @@ describe("index.html's frame before the script", () => {
 
   it("says the step the app's first screen says, so that nothing changes when the app takes over", () => {
     paint();
-    expect(document.querySelector('#boot-frame .hl-loading-step')?.textContent).toBe(OPENING_STEPS.unpack);
+    const steps = [...document.querySelectorAll('#boot-frame .hl-opening-steps li')].map((li) => li.textContent);
+    expect(steps).toEqual(['Unpacking', OPENING_STEPS.start, OPENING_STEPS.mark]);
+    expect(document.querySelector('#boot-frame .hl-opening-steps .now')?.textContent).toBe('Unpacking');
   });
 });
 
@@ -170,13 +185,55 @@ describe('a book with no text, and several files at once', () => {
     vi.mocked(openEpub).mockClear();
   });
 
-  it('is not opened: the reader is told, and the start screen stays', async () => {
-    vi.mocked(openEpub).mockResolvedValue({ ...book('Fotos'), textBlocks: async () => ['   ', '...'] });
+  it('is not opened: the page says why, and no book is shown', async () => {
+    vi.mocked(openEpub).mockResolvedValue({ ...book('Fotos'), textBlocks: async () => ['   ', '...'], section: async () => ({ html: '<img src="a.png"><img src="b.png">' }) } as never);
     await openBookFile(new File(['x'], 'fotos.epub'));
-    expect(toasts.value.map((t) => t.message)).toEqual([NO_TEXT]);
+    expect(openFailure.value).toMatchObject({ cause: 'pictures', pictures: 6, file: { name: 'fotos.epub', kind: 'EPUB' } });
+    expect(toasts.value).toEqual([]);
     expect(opening.value).toBeNull();
     expect(localStorage.getItem(LAST_TITLE_KEY)).toBeNull();
     expect(seen.opening).toEqual([]);
+  });
+
+  it('names a PDF by its first bytes, even renamed, and does not try to read it', async () => {
+    await openBookFile(new File(['%PDF-1.7 ...'], 'libro.epub'));
+    expect(openFailure.value).toMatchObject({ cause: 'pdf', file: { name: 'libro.epub', kind: 'PDF', size: 12 } });
+    expect(openEpub).not.toHaveBeenCalled();
+    expect(opening.value).toBeNull();
+  });
+
+  it('names a locked book', async () => {
+    vi.mocked(openEpub).mockRejectedValue(Object.assign(new Error('locked'), { name: 'LockedBookError' }));
+    await openBookFile(new File(['PK'], 'cerrado.epub'));
+    expect(openFailure.value).toMatchObject({ cause: 'locked', file: { name: 'cerrado.epub' } });
+    expect(toasts.value).toEqual([]);
+  });
+
+  it('says when there is no room for the book, and Try again keeps it once there is', async () => {
+    vi.mocked(openEpub).mockResolvedValue(book('Grande'));
+    vi.mocked(saveBook).mockRejectedValueOnce(new DOMException('full', 'QuotaExceededError'));
+    await openBookFile(new File(['PK'], 'grande.epub'));
+    await vi.waitFor(() => expect(openFailure.value?.cause).toBe('full'));
+    expect(await openFailure.value!.retry!()).toBe(true);
+    expect(saveBook).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'grande.epub' }));
+  });
+
+  it('a file chosen after a damaged one: what was said about that one goes', async () => {
+    vi.mocked(openEpub).mockRejectedValueOnce(new Error('bad zip'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    await openBookFile(new File(['PK'], 'roto.epub'));
+    expect(toasts.value.map((t) => t.kind)).toEqual(['error']);
+    await openBookFile(new File(['hello'], 'notes.txt'));
+    expect(toasts.value).toEqual([]);
+    expect(openFailure.value?.cause).toBe('other');
+  });
+
+  it('a file chosen after a failure takes its place', async () => {
+    await openBookFile(new File(['%PDF'], 'a.pdf'));
+    expect(openFailure.value?.cause).toBe('pdf');
+    vi.mocked(openEpub).mockResolvedValue(book('Bueno'));
+    await openBookFile(new File(['PK'], 'bueno.epub'));
+    expect(openFailure.value).toBeNull();
   });
 
   it('opens the first of two files and says that only one opens', async () => {

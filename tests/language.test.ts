@@ -10,6 +10,7 @@ import {
   rememberedPosition,
   rememberPosition,
   toasts,
+  actionToast,
 } from '../src/app/state';
 import { openEpub } from '../src/epub/epub';
 import { UnsafeArchiveError } from '../src/epub/zip';
@@ -27,7 +28,7 @@ const { openBook, openedAt, position } = await vi.hoisted(async () => {
   };
 });
 
-vi.mock('../src/epub/epub', () => ({ openEpub: vi.fn() }));
+vi.mock('../src/epub/epub', async (importOriginal) => ({ ...(await importOriginal<typeof import('../src/epub/epub')>()), openEpub: vi.fn() }));
 vi.mock('../src/reader/reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
@@ -123,6 +124,13 @@ describe('chooseBookLanguage', () => {
     expect(choose({ tag: 'no', sample: ENGLISH })).toEqual({ language: 'nb', source: 'tag' });
   });
 
+  it('takes the language the common words plainly point to, in the Latin alphabet, over a tag that names another (story O2)', () => {
+    const spanish = 'Era una noche de invierno y el viento soplaba en la calle. La niña miraba por la ventana, y su madre le decía que no tuviera miedo, porque el ratón pasaba por la casa como cada año. '.repeat(3);
+    expect(choose({ tag: 'en', sample: spanish })).toEqual({ language: 'es', source: 'words' });
+    expect(choose({ tag: null, sample: spanish })).toEqual({ language: 'es', source: 'words' });
+    expect(choose({ tag: 'es', sample: spanish })).toEqual({ language: 'es', source: 'tag' });
+  });
+
   it('keeps the current language when neither tag nor script names one', () => {
     expect(choose({ tag: 'und', sample: ENGLISH })).toEqual({ language: 'fr', source: 'current' });
   });
@@ -150,19 +158,18 @@ describe('remembered book languages', () => {
 
 describe('opening a book', () => {
   it('reads a book tagged English but written in Hangul as Korean, and says so', async () => {
+    // Answered before, so that the word list question does not wait before the first page (story O3).
+    localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'no' }));
     const sections = [[], ['Introduction'], [HANGUL], [HANGUL, HANGUL], [HANGUL], [HANGUL]];
     vi.mocked(openEpub).mockResolvedValue(fakeBook({ language: 'en', sections }));
     await openBookFile(epubFile());
     expect(language.value).toBe('ko');
-    expect(toasts.value).toEqual([
-      expect.objectContaining({
-        kind: 'notice',
-        message: 'This book is written in Korean (listed as English). Change in Settings.',
-      }),
-    ]);
+    // The slip says it, with Change (story O2).
+    expect(actionToast.value).toEqual(expect.objectContaining({ message: expect.stringMatching(/^Opened in Korean\b/), detail: expect.stringMatching(/The book said English\.$/), label: 'Change' }));
   });
 
   it('remembers a language chosen while the book is open, and uses it when the book is opened again', async () => {
+    localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'no' }));
     vi.mocked(openEpub).mockResolvedValue(fakeBook({ language: 'en', sections: [[ENGLISH]] }));
     await openBookFile(epubFile());
     expect(language.value).toBe('en');

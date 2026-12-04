@@ -451,3 +451,34 @@
 .home-screen-steps > li + li {
   margin-top: var(--space-2);
 }
+
+/* --- The Home Screen app's first open (story O6, mockup 3B), in the start page's place --- */
+.home-screen-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-6);
+  line-height: 1.45;
+}
+.home-screen-welcome-title {
+  margin: 0;
+  font: 600 var(--text-2xl) / 1.25 var(--font-book);
+}
+.home-screen-welcome-card {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--space-5) + var(--space-1));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.home-screen-welcome-card > p {
+  margin: 0 0 var(--space-4);
+}
+.home-screen-welcome-card > .btn {
+  width: 100%;
+  min-height: 48px;
+}

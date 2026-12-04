@@ -85,7 +85,7 @@ const panel = (page) =>
       heading: popup.querySelector('.word-panel-word')?.textContent.trim() ?? null,
       wordClass: popup.querySelector('.word-panel-class, .word-panel-state')?.textContent.trim() ?? null,
       tabs: [...popup.querySelectorAll('.word-panel-tabs button')].map((b) => b.textContent.trim()),
-      tab: popup.querySelector('.word-panel-tabs [aria-pressed="true"]')?.textContent.trim() ?? null,
+      tab: popup.querySelector('.word-panel-tabs [aria-selected="true"]')?.textContent.trim() ?? null,
       level: pressed ? window.__e2e.text(pressed.querySelector('.level-mark')).trim() : null,
       close: popup.querySelector('.panel-nav-close') !== null,
       marked: popup.querySelector('.here-context mark')?.textContent ?? null,

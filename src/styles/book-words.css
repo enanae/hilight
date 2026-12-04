@@ -79,14 +79,12 @@
   background-image: none;
 }
 
-/* Vertical text: the line beside the column on its left, away from the
-   furigana, 1 px and fainter, since a line beside every word reads as a
-   chart; the tint over the column's width. */
+/* Vertical text (story V3, study 3B): the line beside the column on its left, away from the furigana, 2 px and at
+   full strength in the unknown colour, so that it shows next to dense characters; the tint over the column's width. */
 :host([data-writing='vertical-rl']) #hilight-book .hl-word {
-  --mark-line-paint: color-mix(in srgb, var(--mark-line) 60%, transparent);
   text-decoration-line: none;
   background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-tint-image, none);
-  background-size: 1px calc(100% - 0.2em), var(--mark-edge-width) calc(100% - 0.2em), 100% calc(100% - 0.2em);
+  background-size: max(2px, var(--unknown-line-width)) calc(100% - 0.2em), var(--mark-edge-width) calc(100% - 0.2em), 100% calc(100% - 0.2em);
   background-position: 0 50%, 0 50%, 50% 50%;
 }
 :host([data-writing='vertical-rl']) #hilight-book .hl-word[data-name] {
@@ -261,10 +259,9 @@
   background-position: 0 100%, 0 100%, 0 100%;
 }
 :host([data-writing='vertical-rl']) #hilight-book .hl-chunk {
-  --mark-line-paint: color-mix(in srgb, var(--mark-line) 60%, transparent);
   text-decoration-line: none;
   background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-tint-image, none);
-  background-size: 1px 100%, var(--mark-edge-width) 100%, 100% 100%;
+  background-size: max(2px, var(--unknown-line-width)) 100%, var(--mark-edge-width) 100%, 100% 100%;
   background-position: 0 0, 0 0, 0 0;
 }
 @media (forced-colors: active) {

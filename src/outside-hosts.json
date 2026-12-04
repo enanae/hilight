@@ -11,6 +11,7 @@
     }
   },
   "named": [
+    "http://ns.adobe.com",
     "https://chromewebstore.google.com",
     "https://claude.ai",
     "https://creativecommons.org",

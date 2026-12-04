@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { openBookFiles, reader } from './actions';
 import { opening } from './opening';
+import { openFailure } from './open-failure';
+import { HomeScreenWelcome, useHomeScreenWelcome } from './components/HomeScreenMove';
 import { DefinitionPopup } from './components/DefinitionPopup';
 import { Header } from './components/Header';
 import { ReaderArea } from './components/ReaderArea';
@@ -34,7 +36,9 @@ function closeModal(which: 'settings' | 'help' | 'analyser' | 'practice'): void 
 export function App() {
   const fileInput = useRef<HTMLInputElement>(null);
   // A book being opened shows the reading screen at once, with its title and the step (see opening).
-  const hasBook = reader.book.value !== null || opening.value !== null;
+  // So does a file that did not open, whose reason takes the page's place (story O4).
+  const hasBook = reader.book.value !== null || opening.value !== null || openFailure.value !== null;
+  const welcome = useHomeScreenWelcome();
 
   useEffect(() => {
     document.addEventListener('keydown', handleKeydown);
@@ -74,7 +78,9 @@ export function App() {
     <div class="app">
       <Header />
       <main class="main-area">
-        <StartScreen hidden={hasBook} onBrowse={chooseBook} />
+        {/* An empty Home Screen app on an iPhone opens on its welcome, in the start page's place (story O6). */}
+        {!hasBook && welcome === 'shown' && <HomeScreenWelcome />}
+        <StartScreen hidden={hasBook || welcome !== 'hidden'} onBrowse={chooseBook} />
         <ReaderArea open={hasBook} onOpenBook={chooseBook} />
         <TocPanel when={panel.value === 'toc'} onFail={() => closePanel('toc')} />
         <VocabPanel when={panel.value === 'vocab'} onFail={() => closePanel('vocab')} />
@@ -84,7 +90,8 @@ export function App() {
       <input
         ref={fileInput}
         type="file"
-        accept=".epub,application/epub+zip,application/octet-stream"
+        // Kindle files and PDFs can be chosen too, so that the reader is told why they do not open (story O4).
+        accept=".epub,application/epub+zip,application/octet-stream,.pdf,application/pdf,.mobi,.azw,.azw3"
         // One file only: with `multiple`, the iPhone's file chooser makes the reader tick a file and then
         // press Open, two taps where one opened the book. Several files can still arrive by a drop.
         hidden

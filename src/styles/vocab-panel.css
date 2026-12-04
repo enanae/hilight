@@ -872,10 +872,13 @@
   justify-content: space-between;
   align-items: baseline;
   margin: 0 0 var(--space-4);
+  /* A page you read: its headings in the book face (story CS8); the count beside it stays in the device font. */
+  font-family: var(--font-book);
   font-size: var(--text-lg);
   font-weight: 600;
 }
 .vb-entry-count {
+  font-family: var(--font-ui);
   font-size: var(--text-base);
   font-weight: 400;
   color: var(--text-muted);

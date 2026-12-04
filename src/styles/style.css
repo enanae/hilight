@@ -460,6 +460,30 @@ input[type='range'] {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Vertical text: the columns end short of the screen's edges, not cut off at them. */
+.epub-scroller[data-writing='vertical-rl'] {
+  left: 32px;
+  right: 32px;
+  /* Room for Contents or Vocabulary (page-room.ts, story W1): the block of columns moves, not the page in it. */
+  translate: var(--hl-block-shift, none);
+  transition: translate 0.3s ease;
+}
+/* On a computer (story V5, Ane's 5B): one block of about 16 columns in the middle of the window, with margins at
+   both sides, scrolling to the left as on a phone. A column is the book's size times its leading (2, book-theme.css). */
+@media (min-width: 600px) {
+  .epub-scroller[data-writing='vertical-rl'] {
+    --hl-block: calc(16 * 2 * var(--hl-font-size, 18px) * var(--hl-line-factor, 1));
+    left: max(32px, (100% - var(--hl-block)) / 2);
+    right: max(32px, (100% - var(--hl-block)) / 2);
+  }
+}
+@media (min-width: 1024px) {
+  .epub-scroller[data-writing='vertical-rl'] {
+    /* The book's size is 3 px larger here (book-theme.css). */
+    --hl-block: calc(16 * 2 * (var(--hl-font-size, 18px) + 3px) * var(--hl-line-factor, 1));
+  }
+}
+
 /* === Split Layout (Reference Pane) === */
 .reader-content-area {
   display: flex;
@@ -2080,11 +2104,71 @@ kbd,
 
 .hl-opening-title {
   max-width: 34em;
-  font-size: var(--text-lg);
+  margin: 0;
+  /* The interface's font, not the book's: the book's font asked for before the book is shown moves a restored place. */
+  font-size: var(--text-2xl);
   font-weight: 600;
+  line-height: 1.25;
   color: var(--text);
   text-align: center;
   text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* While a book opens with none on screen (story O1): where it came from, a bar, and the three steps. */
+.hl-opening-from {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.hl-opening-bar {
+  width: 200px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+.hl-opening-bar > b {
+  display: block;
+  height: 100%;
+  background: var(--text);
+  transition: width var(--dur-fast);
+}
+.hl-opening-steps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.hl-opening-steps li::before {
+  content: '';
+  display: inline-block;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border: 2px solid var(--border-control);
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+.hl-opening-steps .done {
+  color: var(--text);
+}
+.hl-opening-steps .done::before {
+  border-color: var(--known);
+  background: var(--known);
+}
+.hl-opening-steps .now {
+  color: var(--text);
+  font-weight: 600;
+}
+.hl-opening-steps .now::before {
+  border-color: var(--text);
+  background: radial-gradient(var(--text) 35%, transparent 40%);
 }
 
 .hl-loading-step {

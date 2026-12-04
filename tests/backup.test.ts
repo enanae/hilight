@@ -3,7 +3,8 @@ import { BackupError, DAMAGED_BACKUP, describeRestore, makeBackup, restoreBackup
 import { sealBackup } from '../src/app/backup-check';
 import { correctionList, corrections } from '../src/app/corrections';
 import { DEFAULT_LEVELS } from '../src/levels/config';
-import { FONT_SIZE, fontSize, justify, language, levels, lineSpacing, markUnknown, theme, toasts, verticalText } from '../src/app/state';
+import { bookDirections, chooseDirection, directionOf } from '../src/app/book-direction';
+import { FONT_SIZE, fontSize, justify, language, levels, lineSpacing, markUnknown, theme, toasts } from '../src/app/state';
 import { fetchAheadSetting } from '../src/dictionary/settings';
 import { putLemmas } from '../src/vocab/db';
 import { vocabulary } from '../src/vocab/vocabulary';
@@ -24,7 +25,7 @@ async function freshProfile(): Promise<void> {
   lineSpacing.value = 'normal';
   justify.value = 'auto';
   levels.value = DEFAULT_LEVELS;
-  verticalText.value = 'off';
+  bookDirections.value = {};
   theme.value = 'system';
   language.value = 'en';
   localStorage.clear();
@@ -47,7 +48,7 @@ describe('a backup', () => {
     localStorage.setItem('hilight-book-languages', JSON.stringify([{ book: 'Libro\nAutora', language: 'es' }]));
     localStorage.setItem('hilight-book-positions', JSON.stringify([{ book: 'Libro\nAutora', sectionIndex: 3, scrollFraction: 0.25 }]));
     localStorage.setItem('hilight-text-size', '20');
-    localStorage.setItem('hilight-vertical', 'book');
+    localStorage.setItem('hilight-book-directions', JSON.stringify({ '駅の地図\n山田花子': 'across' }));
     localStorage.setItem('hilight-theme', 'sepia');
     localStorage.setItem('hilight-line-spacing', 'loose');
     localStorage.setItem('hilight-justify', 'off');
@@ -66,6 +67,7 @@ describe('a backup', () => {
     expect(Object.keys(backup.settings).sort()).toEqual(
       [
         'analysers',
+        'bookDirections',
         'bookLanguages',
         'bookPositions',
         'corrections',
@@ -76,7 +78,6 @@ describe('a backup', () => {
         'lineSpacing',
         'markUnknown',
         'theme',
-        'verticalText',
       ],
     );
     expect(backup.settings.corrections).toEqual(CORRECTIONS);
@@ -105,7 +106,7 @@ describe('a backup', () => {
     localStorage.setItem('hilight-corrections', JSON.stringify(CORRECTIONS));
     localStorage.setItem('hilight-analysers', JSON.stringify({ es: 'yes' }));
     localStorage.setItem('hilight-text-size', '20');
-    localStorage.setItem('hilight-vertical', 'book');
+    chooseDirection({ title: '駅の地図', author: '山田花子' }, 'across');
     localStorage.setItem('hilight-theme', 'dark');
     localStorage.setItem('hilight-line-spacing', 'tight');
     localStorage.setItem('hilight-justify', 'on');
@@ -125,7 +126,7 @@ describe('a backup', () => {
     expect(corrections.value.es?.forms).toEqual([{ printed: 'casas', form: 'casa' }]);
     expect(JSON.parse(localStorage.getItem('hilight-analysers') ?? 'null')).toEqual({ es: 'yes' });
     expect(fontSize.value).toBe(20);
-    expect(verticalText.value).toBe('book');
+    expect(directionOf({ title: '駅の地図', author: '山田花子', vertical: true })).toBe('across');
     expect(theme.value).toBe('dark');
     expect(lineSpacing.value).toBe('tight');
     expect(justify.value).toBe('on');
@@ -202,7 +203,7 @@ describe('a backup', () => {
         bookLanguages: [{ book: 'A', language: 'es' }, { book: 5 }, 'x'],
         dictionaries: { es: { urlTemplate: 7 }, fr: { urlTemplate: 'https://x/{word}' } },
         fontSize: 'huge',
-        verticalText: 'sideways',
+        bookDirections: { A: 'sideways' },
         theme: 'neon',
         unknownSetting: 1,
       },
@@ -215,7 +216,7 @@ describe('a backup', () => {
     expect(localStorage.getItem('hilight-dict-settings')).toBeNull();
     expect(localStorage.getItem('hilight-corrections')).toBeNull();
     expect(localStorage.getItem('hilight-text-size')).toBeNull();
-    expect(localStorage.getItem('hilight-vertical')).toBeNull();
+    expect(localStorage.getItem('hilight-book-directions')).toBeNull();
     expect(localStorage.getItem('hilight-theme')).toBeNull();
     // The reminder's count of changed words is the app's own bookkeeping of the restored word, not a restored setting.
     expect(Object.keys(localStorage).filter((k) => k !== 'hilight-backup-reminder').sort()).toEqual(['hilight-analysers', 'hilight-book-languages']);

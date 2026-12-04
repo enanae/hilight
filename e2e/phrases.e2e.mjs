@@ -212,7 +212,6 @@ export async function phoneVerticalTextSelectsDownAColumn(ctx) {
   await page.goto(ctx.appUrl);
   await page.evaluate(() => {
     localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' }));
-    localStorage.setItem('hilight-vertical', 'book');
   });
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });

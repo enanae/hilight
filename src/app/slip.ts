@@ -6,15 +6,21 @@
  * Text sheet takes the slip's place; an error never waits.
  */
 import { computed, signal } from '@preact/signals';
-import { deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
+import { bookAsReadOpen, deskOpen, homeScreenHowOpen, shelfOpen, textSheetOpen } from './light-surfaces';
+import { openFailure } from './open-failure';
 import { panel } from './state';
 import { whatChangedDue } from './what-changed';
 
 /** A tip is in the slip now (set by TipLine.tsx). */
 export const tipInSlip = signal(false);
 
-/** Something takes the slip's place above the footline (the What changed card waits for a book, then lies there). */
-const slipCovered = computed(() => deskOpen.value || shelfOpen.value || textSheetOpen.value || whatChangedDue.value);
+/**
+ * Something takes the slip's place above the footline (the What changed card waits for a book, then lies there), or a
+ * file that did not open takes the page's place, with its buttons where the slip would lie.
+ */
+const slipCovered = computed(
+  () => deskOpen.value || shelfOpen.value || textSheetOpen.value || bookAsReadOpen.value || homeScreenHowOpen.value || whatChangedDue.value || openFailure.value !== null,
+);
 
 /** Something lies over the page: a tip steps aside. */
 export const slipAside = computed(() => panel.value !== null || slipCovered.value);

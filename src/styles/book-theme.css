@@ -357,8 +357,16 @@
   max-width: none;
   max-inline-size: var(--book-measure);
   margin: auto 0;
-  /* 32 px where the columns begin and end, at the screen's top and bottom. */
-  padding: 32px 1rem;
+  /* Where the columns begin and end, at the screen's top and bottom: 32 px on a phone, 40 px on a computer (V5). */
+  padding: var(--book-column-ends) 1rem;
+}
+:host([data-writing='vertical-rl']) {
+  --book-column-ends: 32px;
+}
+@media (min-width: 600px) {
+  :host([data-writing='vertical-rl']) {
+    --book-column-ends: 40px;
+  }
 }
 :host([data-writing='vertical-rl']) .book-content :is(img, svg, video, canvas) {
   max-inline-size: 100%;
@@ -396,10 +404,28 @@
   font: 400 var(--text-lg) / 1.45 var(--font-ui);
   color: var(--text);
 }
+/* In vertical text (story V4) the ornament is the book's: it stands in the column after the last line, near its top.
+   What the app says (the end's title and its cards) stays horizontal, lower down in the same strip. The section keeps
+   the book's vertical-rl, so its flex items run down the screen; each item but the ornament is horizontal. */
 :host([data-writing='vertical-rl']) .hl-chapter-end {
-  writing-mode: horizontal-tb;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
   width: min(34 * var(--book-size), 80vw);
-  margin: auto var(--space-6) auto 0;
+  /* The columns' own space at the top and the bottom (.book-content). */
+  padding: var(--book-column-ends) 0;
+  margin: 0 var(--space-6) 0 0;
+}
+:host([data-writing='vertical-rl']) .hl-chapter-end > :not(.hl-end-ornament) {
+  writing-mode: horizontal-tb;
+  align-self: stretch;
+}
+:host([data-writing='vertical-rl']) .hl-chapter-end > .hl-end-ornament {
+  /* At the strip's start, on the right: the column next to the last line; low in it, just above the end's title, as
+     in the frame (V4, Chapter end). */
+  align-self: flex-start;
+  margin: auto 0 var(--space-6) !important;
+  padding-block: var(--space-2);
 }
 .hl-chapter-end p {
   margin: 0;

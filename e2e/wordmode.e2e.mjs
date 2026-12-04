@@ -156,11 +156,10 @@ export async function arrowsInRightToLeftText(ctx) {
   assert.ok(up.rect.top < down.rect.top - 2, 'up goes back a line');
 }
 
-/** In vertical text down and up go along the column, left to the next column and right to the one before. */
+/** In vertical text (story V2) ← and ↓ go forward through the words, down the column and on to the next column; → and ↑ go back. */
 export async function arrowsInVerticalText(ctx) {
   const page = await openBook(ctx, ctx.books.japanese, DESKTOP, () => {
     localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' }));
-    localStorage.setItem('hilight-vertical', 'book');
   });
   const vertical = await page.waitFor(() => getComputedStyle(window.__e2e.scroller()).writingMode, { message: 'the writing mode' });
   assert.equal(vertical, 'vertical-rl');
@@ -171,16 +170,16 @@ export async function arrowsInVerticalText(ctx) {
   const from = await define(page, start);
   await page.key('ArrowDown');
   const down = await movedFrom(page, from.index, 'down arrow');
-  assert.ok(down.index > from.index, 'down goes forward along the column');
-  await page.key('ArrowUp');
-  const up = await movedFrom(page, down.index, 'up arrow');
-  assert.ok(up.index < down.index, 'up goes back');
+  assert.ok(down.index > from.index, 'down goes forward');
   await page.key('ArrowLeft');
-  const left = await movedFrom(page, up.index, 'left arrow');
-  assert.ok(left.rect.x < up.rect.x - 2, `left goes to the next column, on the left (${up.rect.x} → ${left.rect.x})`);
+  const left = await movedFrom(page, down.index, 'left arrow');
+  assert.ok(left.index > down.index, 'left goes forward too');
+  await page.key('ArrowUp');
+  const up = await movedFrom(page, left.index, 'up arrow');
+  assert.ok(up.index < left.index, 'up goes back');
   await page.key('ArrowRight');
-  const right = await movedFrom(page, left.index, 'right arrow');
-  assert.ok(right.rect.x > left.rect.x + 2, 'right goes back a column');
+  const right = await movedFrom(page, up.index, 'right arrow');
+  assert.ok(right.index < up.index, 'right goes back too');
 }
 
 /** At the end of a chapter the popup says so; one more press goes on into the next chapter. */

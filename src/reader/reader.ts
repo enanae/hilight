@@ -37,8 +37,11 @@ export interface ReaderOptions {
   onExtend?: WordGestureHandlers['onExtend'];
   /** A finger tap just beside a word (see WordGestureHandlers): returns whether it was taken. */
   onTapNear?: WordGestureHandlers['onTapNear'];
-  /** The reader's setting to show books that ask for vertical text that way; the reader follows it (see setVerticalText). */
-  verticalText?: ReadonlySignal<boolean>;
+  /**
+   * Whether a book that asks for vertical text is shown that way (story V4: the reader's choice for that book, else
+   * yes). Read in an effect, so the signals it reads are followed; the reader follows it (see setVerticalText).
+   */
+  verticalFor?: (book: Book) => boolean;
   /** A tap on a word, before the reader changes its level: returns true when it took the tap (the word-by-word mode moves there). */
   onTapWord?(span: HTMLElement, finger: boolean): boolean;
   /** The ring of levels (see WordGestureHandlers): offered only for a word with a level (not a name or a grammar word). */
@@ -213,8 +216,6 @@ export interface Reader {
 type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number; textOffset?: number } | { keep: HTMLElement; line: number };
 
 const SCREEN_OVERLAP_PX = 40;
-/** The empty margin at the screen's left and right edges in vertical text. */
-const VERTICAL_MARGIN_PX = 32;
 /** How far one line of a mouse wheel scrolls vertical text. */
 const WHEEL_LINE_PX = 40;
 /** Scroll positions this close to an end count as at the end. */
@@ -253,7 +254,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalText: verticalSetting, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -446,10 +447,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const { scroller, host } = mounted;
     // writing-mode on the scroller makes it scroll sideways from the right edge; the host and the shadow root inherit it.
     scroller.style.writingMode = vertical.value ? 'vertical-rl' : '';
-    // Columns end short of the screen's edges, not cut off at them.
-    scroller.style.left = scroller.style.right = vertical.value ? `${VERTICAL_MARGIN_PX}px` : '';
-    if (vertical.value) host.dataset.writing = 'vertical-rl';
-    else delete host.dataset.writing;
+    // The scroller's margins in vertical text are in style.css (.epub-scroller[data-writing]): the screen's edges on a
+    // phone, a block of columns in the middle of the window on a computer (story V5).
+    for (const element of [scroller, host]) {
+      if (vertical.value) element.dataset.writing = 'vertical-rl';
+      else delete element.dataset.writing;
+    }
   }
 
   const axis = () => scrollAxis(vertical.value);
@@ -918,20 +921,23 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const backward = vertical.value || rtl.value;
     start.textContent = backward ? `Previous ${noun} →` : `← Previous ${noun}`;
     startNext.textContent = backward ? `← Next ${noun}` : `Next ${noun} →`;
-    end.textContent = goOnLabel(b, null, noun);
+    end.textContent = goOnLabel(b, null, noun, backward);
     const [previous, next] = await Promise.all([sectionWithWords(index - 1, -1), sectionWithWords(index + 1, 1)]);
     if (mounted?.start !== start || book.value !== b || sectionIndex.value !== index) return;
-    end.textContent = goOnLabel(b, next, noun);
+    end.textContent = goOnLabel(b, next, noun, backward);
     start.hidden = previous === null;
     end.hidden = startNext.hidden = next === null;
     if (start.parentElement) start.parentElement.hidden = previous === null && next === null;
     if (end.parentElement) end.parentElement.hidden = next === null;
   }
 
-  /** The button under a chapter's text: "Go on to" the next chapter's title, or to "the next chapter" when it has none. */
-  function goOnLabel(b: Book | null, next: number | null, noun: string): string {
+  /**
+   * The button under a chapter's text: "Go on to" the next chapter's title, or to "the next chapter" when it has none.
+   * In vertical and right-to-left text an arrow points the way the book goes, to the left (story V4).
+   */
+  function goOnLabel(b: Book | null, next: number | null, noun: string, backward: boolean): string {
     const title = b && next !== null ? entriesIn(b.toc, next)[0]?.label : undefined;
-    return `Go on to ${title ?? `the next ${noun}`}`;
+    return `Go on to ${title ?? `the next ${noun}`}${backward ? ' ←' : ''}`;
   }
 
   /**
@@ -1188,7 +1194,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         scroller.removeEventListener('scroll', onScroll);
         resized?.disconnect();
         scroller.removeEventListener('wheel', onWheel);
-        scroller.style.writingMode = scroller.style.left = scroller.style.right = '';
+        scroller.style.writingMode = '';
+        delete scroller.dataset.writing;
         delete host.dataset.writing;
         delete host.dataset.chapterRows;
         cancelAnimationFrame(frame);
@@ -1432,9 +1439,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       untracked(countWords);
     });
   }
-  if (verticalSetting) {
+  if (verticalFor) {
     effect(() => {
-      const on = verticalSetting.value;
+      const open = book.value;
+      const on = open ? verticalFor(open) : false;
       untracked(() => reader.setVerticalText(on));
     });
   }

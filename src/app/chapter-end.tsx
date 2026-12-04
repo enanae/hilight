@@ -40,6 +40,7 @@ import { offPath } from './level-order';
 import { shelf } from './shelf';
 import { bookKey, language, levels, modal, vocabularyVersion } from './state';
 import { nextChapter, percentText, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
+import { titleOf } from './book-titles';
 
 /** Fewer items than this to practise in the next chapter: no offer. */
 export const MIN_ITEMS = 3;
@@ -246,11 +247,11 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
   const learning = words ? learningWords(words, lang) : 0;
   const others = shelf.value.filter((b) => b.id !== id && Math.round(shelfProgress(b) * 100) < 100).slice(0, 2);
   return (
-    <section class="hl-chapter-end hl-book-end" aria-label={`The end of ${book.title}`}>
+    <section class="hl-chapter-end hl-book-end" aria-label={`The end of ${titleOf(book)}`}>
       <p class="hl-end-ornament" aria-hidden="true">
         ❦
       </p>
-      <p class="hl-end-title">The end of {book.title}</p>
+      <p class="hl-end-title">The end of {titleOf(book)}</p>
       {now && (
         <div class="hl-end-card hl-book-known">
           <p>Words you knew in this book</p>
