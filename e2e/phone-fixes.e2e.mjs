@@ -245,6 +245,8 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
     const before = await popupLabel(page);
     await page.clickButton('Next', { within: '.hl-popup', partial: true });
     await page.waitFor((b) => window.__e2e.popupLabel() !== b && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'the next word', timeout: 8000 }, before);
+    // The next word opens low (Ane, 4 Dec); its whole panel starts at the top.
+    await page.wholeSheet();
     assert.deepEqual(await top(), { scrollTop: 0, firstVisible: true }, 'Next: the new word starts at the top');
 
     // A tap on another word.
@@ -253,6 +255,7 @@ export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
     const casa = await page.wordRect('casa', 0, { scroll: true });
     await page.click(casa.x, casa.y);
     await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa' && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'casa', timeout: 8000 });
+    await page.wholeSheet();
     assert.deepEqual(await top(), { scrollTop: 0, firstVisible: true }, 'a tap: the new word starts at the top');
 
     // Marking the word keeps its place.
