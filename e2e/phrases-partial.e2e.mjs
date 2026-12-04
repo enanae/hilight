@@ -119,6 +119,8 @@ async function define(page, word, nth = 0) {
   const rect = await page.wordRect(word, nth, { scroll: true });
   await page.longPress(rect.x, rect.y);
   await page.waitFor((w) => window.__e2e.popupLabel() === `Definition of ${w}`, { message: `the definition of ${word}` }, word);
+  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
+  await page.wholeSheet();
 }
 
 /** The phrase sheet's state line; in the word panel, the header's message, else the near-match question on Here. */

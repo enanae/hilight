@@ -34,6 +34,8 @@ async function define(page, text, nth = 0) {
   assert.ok(rect, `"${text}" is in the book`);
   await page.longPress(rect.x, rect.y);
   await waitForWord(page, text);
+  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
+  await page.wholeSheet();
 }
 
 async function waitForWord(page, text) {

@@ -21,10 +21,10 @@ export function speak(text: string, lang: string): void {
   window.speechSynthesis.speak(utterance);
 }
 
-export function PanelHead({ heading, say, lang, wordClass, edge }: { heading: ComponentChildren; say: string; lang: string; wordClass: string; edge: string | null }) {
-  // An action's undo (a name, a fix, a note removed) and a level just set say themselves in the same place.
+/** An action's undo (a name, a fix, a note removed), else a level just set with its Undo: they say themselves in the same place. */
+function panelNote(): HeaderNote | null {
   const offer = popupUndo.value;
-  const note: HeaderNote | null = offer
+  return offer
     ? {
         text: offer.message,
         undo: () => {
@@ -33,6 +33,24 @@ export function PanelHead({ heading, say, lang, wordClass, edge }: { heading: Co
         },
       }
     : headerNote.value;
+}
+
+/**
+ * The low sheet's state line (story LP5), between its one line and the levels: what the header's right end says in the
+ * full panel (the level just set with Undo, the chapter's edge), there only while it says something.
+ */
+export function LowState({ edge }: { edge: string | null }) {
+  const note = panelNote();
+  if (!edge && !note) return null;
+  return (
+    <div class="word-panel-low-state">
+      <HeadEnd note={note} edge={edge} wordClass="" />
+    </div>
+  );
+}
+
+export function PanelHead({ heading, say, lang, wordClass, edge }: { heading: ComponentChildren; say: string; lang: string; wordClass: string; edge: string | null }) {
+  const note = panelNote();
   return (
     <div class="hl-popup-head word-panel-head">
       <div class="hl-popup-head-main word-panel-word">{heading}</div>

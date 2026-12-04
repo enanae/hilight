@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
+import { wordSheetSize } from '../src/app/word-sheet';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reader } from '../src/app/actions';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
@@ -103,27 +104,30 @@ describe("the sheet's handle", () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
   });
 
-  it('is a button that switches between the two heights on a tap, and with the arrow keys', () => {
+  it('is a button that switches a word\'s sheet between low and the whole panel on a tap, and through its heights with the arrow keys', () => {
+    wordSheetSize.value = 'low';
     const popup = open();
     const handle = within(popup).getByRole('button', { name: 'Expand definition' });
+    // A word's sheet on a phone opens low, as tall as its one line and its band (story LP1).
     expect(handle.getAttribute('aria-expanded')).toBe('false');
+    expect(popup.querySelector('.word-panel-low')).not.toBeNull();
+    expect(popup.style.height).toBe('');
+
+    act(() => void fireEvent.click(handle));
+    expect(handle.getAttribute('aria-expanded')).toBe('true');
+    expect(popup.querySelector('.word-panel-low')).toBeNull();
     // At the default height a word's sheet has a height of its own, not its content's (jsdom measures nothing: the body's room alone, 184 px).
     const rest = popup.style.height;
     expect(rest).toBe('184px');
 
-    act(() => void fireEvent.click(handle));
-    expect(handle.getAttribute('aria-expanded')).toBe('true');
+    act(() => void fireEvent.keyDown(handle, { key: 'ArrowUp' }));
     // jsdom's window is 768 px high: up to 90 % of it, 691 px, and 8 px less than the room, 760 px.
     expect(popup.style.height).toBe(`${0.9 * 768}px`);
-
-    act(() => void fireEvent.click(handle));
-    expect(handle.getAttribute('aria-expanded')).toBe('false');
+    act(() => void fireEvent.keyDown(handle, { key: 'ArrowDown' }));
     expect(popup.style.height).toBe(rest);
-
-    act(() => void fireEvent.keyDown(handle, { key: 'ArrowUp' }));
-    expect(handle.getAttribute('aria-expanded')).toBe('true');
     act(() => void fireEvent.keyDown(handle, { key: 'ArrowDown' }));
     expect(handle.getAttribute('aria-expanded')).toBe('false');
+    expect(popup.querySelector('.word-panel-low')).not.toBeNull();
     // The arrow keys did not close the popup; Escape still does.
     expect(definition.value).not.toBeNull();
     act(() => void fireEvent.keyDown(handle, { key: 'Escape' }));

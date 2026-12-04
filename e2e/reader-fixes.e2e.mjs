@@ -79,7 +79,9 @@ async function press(page, text, nth = 0) {
   const rect = await page.wordRect(text, nth, { scroll: true });
   assert.ok(rect, `"${text}" is in the book`);
   await page.longPress(rect.x, rect.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-tabs, .phrase-text'), { message: `the popup of ${text}` });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-tabs, .word-panel-low, .phrase-text'), { message: `the popup of ${text}` });
+  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
+  await page.wholeSheet();
   return rect;
 }
 

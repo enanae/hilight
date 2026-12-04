@@ -43,6 +43,8 @@ async function lookUp(page, text, { close = true, nth = 0 } = {}) {
   await page.longPress(rect.x, rect.y);
   await page.waitFor((t) => window.__e2e.popupLabel() === `Definition of ${t}`, { message: `the definition of ${text}` }, text);
   await page.waitFor(() => !window.__e2e.popup()?.querySelector('.hl-placeholder'), { message: 'the entry shown' });
+  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
+  await page.wholeSheet();
   if (close) {
     await page.key('Escape');
     await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });

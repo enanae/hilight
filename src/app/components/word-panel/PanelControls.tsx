@@ -16,18 +16,24 @@ import { Icon } from '../Icon';
 import { reader } from '../../actions';
 import { sidePanelOpen } from '../../side-panel';
 import { LevelBand } from './LevelBand';
+import { readingHand } from '../../word-sheet';
 
 /** The names of a word's four tab slots after the first (Here or Recall). */
 const WORD_TABS = ['Definitions', 'Forms', 'Note'] as const;
 const SLOTS: WordTab[] = ['here', 'meanings', 'forms', 'note'];
 
-export function PanelControls({ word, marks, firstTab }: { word: string; marks: boolean; firstTab: string }) {
+/**
+ * A word's bottom band. `low`: the low sheet's (story LP1), without the tabs, and with the state line (`state`, LP5) above
+ * the levels.
+ */
+export function PanelControls({ word, marks, firstTab, low = false, state }: { word: string; marks: boolean; firstTab: string; low?: boolean; state?: ComponentChildren }) {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   const level = vocabulary.level(language.value, word);
   return (
     <PanelBand
-      tabs={[firstTab, ...WORD_TABS]}
+      tabs={low ? null : [firstTab, ...WORD_TABS]}
+      before={state}
       level={level}
       marks={marks}
       label="Word level"
@@ -42,7 +48,8 @@ export function PanelControls({ word, marks, firstTab }: { word: string; marks: 
  * pressed for a phrase not saved yet), and ‹ Close ›. `before` stands above the tabs (a phrase's tip).
  */
 export function PanelBand(props: {
-  tabs: readonly string[];
+  /** Null for none (the low sheet). */
+  tabs: readonly string[] | null;
   level: Level | null;
   marks: boolean;
   label: string;
@@ -51,9 +58,9 @@ export function PanelBand(props: {
 }) {
   const { tabs, level, marks, label, onChoose, before } = props;
   return (
-    <div class="hl-popup-controls word-panel-controls">
+    <div class={tabs ? 'hl-popup-controls word-panel-controls' : 'hl-popup-controls word-panel-controls word-panel-controls-low'}>
       {before}
-      <PanelTabs names={tabs} />
+      {tabs && <PanelTabs names={tabs} />}
       <div class="word-panel-band">
         <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'} inert={!marks}>
           <LevelBand current={level} label={label} onChoose={onChoose} />
@@ -140,8 +147,10 @@ export function PanelNav() {
       Close
     </button>
   );
+  // Held in the left hand, › and ‹ swap ends on a phone's sheet (story LP7, style.css); the order read stays the same.
+  const classes = ['hl-popup-moves', 'panel-nav', vertical && 'panel-nav-vertical', readingHand.value === 'left' && 'panel-nav-left-hand'].filter(Boolean).join(' ');
   return (
-    <div class={vertical ? 'hl-popup-moves panel-nav panel-nav-vertical' : 'hl-popup-moves panel-nav'} role="group" aria-label="Step through words">
+    <div class={classes} role="group" aria-label="Step through words">
       {vertical ? next : back}
       {close}
       {vertical ? back : next}

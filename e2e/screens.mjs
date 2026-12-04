@@ -176,6 +176,7 @@ const CATALOG = [
   ['popup-loading-large', 'popup-loading-large', ['phone'], "The same on a phone at the sheet's large height."],
   ['phrase-sheet', 'phrase-sheet', BOTH, 'Three words selected by sliding a finger along the line (desktop: a mouse drag): tinted on the page, and their sheet with the translation and one line per word.'],
   ['phrase-word', 'phrase-word', BOTH, "The second word's definition opened from the phrase's sheet, with the way back to the phrase."],
+  ['panel-low', 'panel-low', ['phone'], 'Story LP1: the low word sheet a phone opens with: one line (the word, its dictionary form, the definition), the levels and ‹ Close ›.'],
 ];
 const CATALOG_INDEX = new Map(CATALOG.map(([key], i) => [key, i]));
 
@@ -402,7 +403,8 @@ async function mixStatuses(page) {
 }
 
 /** Long-press a word (scrolled to the middle of the screen) and wait for its looked-up popup. */
-async function openPopup(page, text, { nth = 0 } = {}) {
+/** Open a word's panel; on a phone, its whole panel unless `low` (a phone's sheet opens low, story LP1). */
+async function openPopup(page, text, { nth = 0, low = false } = {}) {
   const rect = await page.wordRect(text, nth, { scroll: true });
   if (!rect) return null;
   await pause(page, 200);
@@ -410,6 +412,7 @@ async function openPopup(page, text, { nth = 0 } = {}) {
   await page.longPress(fresh.x, fresh.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: `the popup for "${text}"` });
   await waitForLookup(page);
+  if (!low) await page.wholeSheet();
   return fresh;
 }
 
@@ -554,7 +557,7 @@ const SCENES = [
   {
     // The word panel (stories R5 to R8, Q11): each tab, and the header's message after a level change.
     name: 'word-panel',
-    keys: ['panel-here', 'panel-meanings', 'panel-forms', 'panel-note', 'panel-marked', 'panel-recall', 'panel-recall-shown'],
+    keys: ['panel-low', 'panel-here', 'panel-meanings', 'panel-forms', 'panel-note', 'panel-marked', 'panel-recall', 'panel-recall-shown'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       const word = await firstPresent(page, ['casa', 'mano', 'cabeza', 'puerta', 'vez', 'tiempo', 'noche']);
@@ -564,6 +567,12 @@ const SCENES = [
       }
       // A panel left open by the book's opening would take the press.
       await closePopup(page);
+      if (page.mobile) {
+        await openPopup(page, word, { low: true });
+        await settle(page);
+        await ctx.capture('panel-low', { note: `"${word}"` });
+        await closePopup(page);
+      }
       await openPopup(page, word);
       await settle(page);
       await ctx.capture('panel-here', { note: `"${word}"` });

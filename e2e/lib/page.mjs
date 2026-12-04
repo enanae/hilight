@@ -360,6 +360,21 @@ export class Page {
     );
   }
 
+  /**
+   * On a phone, take an open word's low sheet (stories LP1 to LP3) to the whole panel with a tap on its handle; the
+   * size is then kept from word to word for the rest of the page's sitting. Does nothing when no sheet is low.
+   */
+  async wholeSheet() {
+    const handle = await this.evaluate(() => {
+      const popup = window.__e2e.popup();
+      return popup?.querySelector('.word-panel-low') ? window.__e2e.rect(popup.querySelector('.hl-popup-handle')) : null;
+    });
+    if (!handle) return;
+    await this.click(handle.x, handle.y);
+    await this.waitFor(() => window.__e2e.popup()?.querySelector('[role="tablist"]') && !('settling' in window.__e2e.popup().dataset), { message: 'the whole word panel, settled' });
+    await sleep(300);
+  }
+
   /** Open the first word on screen the arrows stop at, as Tab from the text does (there is no Word by word button since story R10). */
   async startStepping() {
     await this.evaluate(() => document.querySelector('.epub-scroller')?.focus({ preventScroll: true }));

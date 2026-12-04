@@ -51,6 +51,29 @@ export function BookSwitch(props: { label: string; hint?: ComponentChildren; che
 }
 
 /**
+ * One pick-one setting (rule A1): its name (16 px) above a joined row of its cells; picking one changes the setting in
+ * place, and the page stays where it is.
+ */
+export function BookChoice<T extends string>(props: { label: string; options: readonly { value: T; label: string }[]; value: T; onChange(value: T): void }): JSX.Element {
+  const id = useId();
+  const { label, options, value, onChange } = props;
+  return (
+    <div class="book-choice">
+      <span id={id} class="book-switch-label">
+        {label}
+      </span>
+      <div class="joined-row" role="group" aria-labelledby={id}>
+        {options.map((option) => (
+          <button key={option.value} type="button" aria-pressed={option.value === value} onClick={() => onChange(option.value)}>
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
  * A small action beside a row or under a section: drawn as a button (the
  * app's secondary button, or its danger button for an action that can't be
  * taken back), never as underlined text, so that it reads as something to press.
