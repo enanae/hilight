@@ -49,6 +49,8 @@ import { closePopup, phraseRect, shownPhrase, type Phrase } from '../../phrases/
 
 /** The space between the popup and the word, the bars and the screen's edges. */
 const GAP = 8;
+/** How far a finger may move between down and up and still be a tap that closes the panel, in px. */
+const TAP_SLOP = 10;
 /** Below this window width the popup is a sheet at the bottom of the screen. */
 const SHEET_BELOW_WIDTH = 600;
 /** The sheet's share of the visible height, and the least it keeps when it must stay clear of a word it cannot move. */
@@ -799,14 +801,31 @@ export function DefinitionPopup() {
       // The footline's Close beside the columns closes the panel on its click (Footline.tsx), not opening the desk after.
       if (sidePanelOpen.value && target instanceof Element && target.closest('#btn-desk')) return;
       if (endHandleAt(event.clientX, event.clientY, event.pointerType)) return;
+      // A finger on the page between words may be starting a scroll or a fling: the panel closes on a tap only, when
+      // the finger lifts where it came down (bug check, 4 Dec: flings near the top of a book, which start on its title
+      // or the space around it, closed the panel).
+      const scroller = liveScroller();
+      if (event.pointerType === 'touch' && scroller && event.composedPath().includes(scroller)) {
+        pendingTap = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        return;
+      }
       close();
     };
+    let pendingTap: { id: number; x: number; y: number } | null = null;
+    const onPointerUp = (event: PointerEvent) => {
+      const tap = pendingTap;
+      pendingTap = null;
+      if (tap && tap.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < TAP_SLOP) close();
+    };
+    const onPointerCancel = () => void (pendingTap = null);
     // A scroll does not end the mode: the card follows its word while the word is in the room between the bars.
     let frame = 0;
     const onScroll = (event: Event) => {
       // The reader scrolling the word clear of the sheet (see reveal) places the sheet when it ends.
       if (ownScroll.current !== null && event.target === ownScroll.current) return;
       if (inside(event)) return;
+      // A finger that scrolls the page is no tap.
+      pendingTap = null;
       frame ||= requestAnimationFrame(() => {
         frame = 0;
         if (asSheet()) return;
@@ -818,10 +837,14 @@ export function DefinitionPopup() {
       });
     };
     window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('pointerup', onPointerUp, true);
+    window.addEventListener('pointercancel', onPointerCancel, true);
     window.addEventListener('scroll', onScroll, true);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('pointerup', onPointerUp, true);
+      window.removeEventListener('pointercancel', onPointerCancel, true);
       window.removeEventListener('scroll', onScroll, true);
     };
   }, [surface !== null]);

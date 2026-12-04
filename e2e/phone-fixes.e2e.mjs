@@ -324,6 +324,37 @@ export async function aWordOpenedAfterATallPanelStaysBelowTheBooksName(ctx) {
   assert.ok(at.word >= at.bar, `the word (top ${at.word.toFixed(0)}) is below the book's name (${at.bar.toFixed(0)})`);
 }
 
+/** Bug check (4 Dec): a scroll that starts on the page between words leaves the panel open; a tap there closes it. */
+export async function aScrollStartingBetweenWordsLeavesThePanelOpen(ctx) {
+  const page = await openBook(ctx);
+  const casa = await page.wordRect('casa', 0);
+  await page.longPress(casa.x, casa.y);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'casa' });
+  await sleep(300);
+  // A point between two words, above the panel.
+  const gap = await page.evaluate(() => {
+    const h = window.__e2e;
+    const top = h.popup().getBoundingClientRect().top;
+    const words = h.words().filter((s) => h.inView(s) && s.getBoundingClientRect().bottom < top - 40);
+    for (let i = 0; i + 1 < words.length; i++) {
+      const a = words[i].getBoundingClientRect();
+      const b = words[i + 1].getBoundingClientRect();
+      if (Math.abs(a.top - b.top) < 4 && b.left - a.right >= 3) return { x: (a.right + b.left) / 2, y: (a.top + a.bottom) / 2 };
+    }
+    return null;
+  });
+  assert.ok(gap, 'a space between words above the panel');
+  await page.touch('touchStart', [gap]);
+  for (let i = 1; i <= 8; i++) {
+    await sleep(16);
+    await page.touch('touchMove', [{ x: gap.x, y: gap.y + i * 12 }]);
+  }
+  await page.touch('touchEnd', []);
+  await sleep(400);
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Definition of casa', 'the scroll left the panel open');
+  await page.tapOutsidePopup();
+}
+
 /** RT5: a translation that cannot start ends with a message, and Show the Spanish stays where it was (rule 2). */
 export async function aTranslationThatCannotStartSaysSoWithoutMovingTheButton(ctx) {
   for (const size of [TALL, DESKTOP]) {
