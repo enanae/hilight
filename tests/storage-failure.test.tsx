@@ -275,14 +275,45 @@ describe('saving words fails later', () => {
   });
 });
 
+/**
+ * Resolves once an open of `name` reports being blocked. Its listener is added
+ * before the page's own, and a promise resumes only after the whole event has
+ * been dispatched, so the page has started its wait by then.
+ */
+function whenOpenBlocked(name: string): Promise<void> {
+  const factory = indexedDB;
+  return new Promise((resolve) => {
+    vi.stubGlobal(
+      'indexedDB',
+      new Proxy(factory, {
+        get(target, property) {
+          if (property === 'open') {
+            return (openedName: string, version?: number) => {
+              const request = target.open(openedName, version);
+              if (openedName === name) request.addEventListener('blocked', () => resolve(), { once: true });
+              return request;
+            };
+          }
+          const value: unknown = Reflect.get(target, property);
+          return typeof value === 'function' ? value.bind(target) : value;
+        },
+      }),
+    );
+  });
+}
+
 describe('an open blocked by another tab', () => {
   it('goes on without the database after a short wait and says to close other tabs', async () => {
     // Another tab of an older version, which does not close on versionchange.
     const older = await openDB('hilight-vocab', 2);
+    const blocked = whenOpenBlocked('hilight-vocab');
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     const { state, vocabulary } = await freshModules();
     const { BLOCKED_WAIT_MS } = await import('../src/vocab/db');
     const loaded = vocabulary.load('es');
+    // The blocked event comes several tasks after the open, and when depends on the
+    // test environment; the wait is counted from it.
+    await blocked;
     await vi.advanceTimersByTimeAsync(BLOCKED_WAIT_MS);
     await loaded;
     await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
