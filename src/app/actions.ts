@@ -18,7 +18,7 @@ import { phraseStore } from '../phrases/store';
 import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
-import type { Book } from '../types';
+import { KNOWN, type Book } from '../types';
 import { clearBook, loadBook, removeShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { onePage } from './contents';
@@ -35,7 +35,7 @@ import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, r
 import { offerFormTable } from './form-tables';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
-import { noteDiaryLookup } from './diary';
+import { noteBulkMark, noteDiaryLookup } from './diary';
 import { exampleAround, sentenceAround } from './sentence';
 import { say } from './announce';
 import { formatCount } from './format';
@@ -986,13 +986,14 @@ const WORKING_NOTICE_MS = 60;
 export const MARKING_KNOWN_NOTICE = 'Marking words as known…';
 
 /** The Mark known in progress; a second press meanwhile does nothing. */
-let markingKnown: Promise<void> | null = null;
+let markingKnown: Promise<number> | null = null;
 
 /**
  * Only unknown words become known; words at the reader's own levels stay, so "tap what I do not know, then mark the rest"
  * works. The part on screen; with atEnd, the last part of the section (from the chapter's end, under its last line).
  */
-export function markChapterKnown(atEnd = false): Promise<void> {
+/** Marks the rest of the section known; resolves with how many words it marked. */
+export function markChapterKnown(atEnd = false): Promise<number> {
   if (markingKnown) return markingKnown;
   const run = markKnownNow(atEnd);
   markingKnown = run;
@@ -1003,7 +1004,7 @@ export function markChapterKnown(atEnd = false): Promise<void> {
   return run;
 }
 
-async function markKnownNow(atEnd: boolean): Promise<void> {
+async function markKnownNow(atEnd: boolean): Promise<number> {
   const lang = language.value;
   // A long chapter takes a while (its words may still be being marked): a message says so, unless the work is over first.
   const working = setTimeout(() => showNotice(MARKING_KNOWN_NOTICE), WORKING_NOTICE_MS);
@@ -1015,10 +1016,19 @@ async function markKnownNow(atEnd: boolean): Promise<void> {
     for (const toast of toasts.value) if (toast.message === MARKING_KNOWN_NOTICE) dismissToast(toast);
   }
   const { previous, kept } = result;
-  if (previous.length === 0) return;
+  if (previous.length === 0) return 0;
   const words = previous.length === 1 ? '1 word' : `${formatCount(previous.length)} words`;
   const keptNote = kept === 0 ? '' : `, ${keptText(formatCount(kept), levels.value)}`;
-  showUndo(`Marked ${words} as known${keptNote}`, undoSet(vocabulary, lang, previous));
+  // The note lets the words be looked over later in Sort (story SP1); Undo takes it back with the marks.
+  const marked = previous.map((p) => p.word);
+  noteBulkMark(lang, marked, KNOWN);
+  const undo = undoSet(vocabulary, lang, previous);
+  showUndo(`Marked ${words} as known${keptNote}`, async () => {
+    const back = await undo();
+    noteBulkMark(lang, marked, KNOWN, true);
+    return back;
+  });
+  return marked.length;
 }
 
 /** The kept words in the undo toast: "3 learning kept" with the default levels, the one level's name in its place, a general phrase for several levels. */

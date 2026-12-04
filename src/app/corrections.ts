@@ -7,7 +7,8 @@
 import { signal } from '@preact/signals';
 import { isLocalStorage, readStored, writeStored } from '../storage';
 import { isEmpty, setCorrections, type Corrections } from '../text/corrections';
-import { normalizeWord } from '../text/tokenizer';
+import { normalizeWord, setSkippedWords } from '../text/tokenizer';
+import { allNotForMe, notForMeVersion } from '../vocab/not-for-me';
 import { openSettingsAt, showUndo, wordSplitting, type WordContext } from './state';
 
 const CORRECTIONS_KEY = 'hilight-corrections';
@@ -90,6 +91,22 @@ function follow(all: Record<string, Corrections>): void {
 }
 
 follow(storedCorrections());
+
+/** The words put aside with Not for me, by language, as last handed to the tokenizer. */
+let skippedShown: Readonly<Record<string, readonly string[]>> = {};
+
+/** Hand the Not for me words to the tokenizer (story SP11), and split again the text of each language that changed. */
+function followNotForMe(): void {
+  const all = allNotForMe();
+  for (const language of new Set([...Object.keys(skippedShown), ...Object.keys(all)])) {
+    if (JSON.stringify(skippedShown[language] ?? []) === JSON.stringify(all[language] ?? [])) continue;
+    setSkippedWords(language, new Set(all[language] ?? []));
+    splittingChanged(language);
+  }
+  skippedShown = all;
+}
+
+notForMeVersion.subscribe(followNotForMe);
 
 /** Show what is stored now, for a change made in another tab. */
 function refreshCorrections(): void {
@@ -336,19 +353,19 @@ export function shownName(language: string, printed: string, name: string): stri
 }
 
 /** Keep a word as a name: "Albus is now marked as a name". */
-export function addName(language: string, printed: string, key: string): void {
+export function addName(language: string, printed: string, key: string, { quiet = false } = {}): void {
   const name = nameText(language, printed, key);
   if (!name || isName(language, printed, key)) return;
-  change(language, { removed: [], added: [{ kind: 'name', text: name }] }, `${shownName(language, printed, name)} is now marked as a name`);
+  change(language, { removed: [], added: [{ kind: 'name', text: name }] }, `${shownName(language, printed, name)} is now marked as a name`, quiet);
 }
 
 /** The word is no longer a name, whichever of its forms made it one. */
-export function removeName(language: string, printed: string, key: string): void {
+export function removeName(language: string, printed: string, key: string, { quiet = false } = {}): void {
   const names = namesOf(language, printed, key);
   const first = names[0];
   if (first === undefined) return;
   const removed = names.map((text): Correction => ({ kind: 'name', text }));
-  change(language, { removed, added: [] }, `${shownName(language, printed, first)} is no longer marked as a name`);
+  change(language, { removed, added: [] }, `${shownName(language, printed, first)} is no longer marked as a name`, quiet);
 }
 
 /**

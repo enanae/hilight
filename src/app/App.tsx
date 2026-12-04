@@ -24,13 +24,14 @@ const DiaryBook = lazyComponent(() => import('./components/diary/DiaryBook').the
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel));
 const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel));
+const SortView = lazyComponent(() => import('./components/sort/SortView').then((m) => m.SortView), { frame: { title: 'Sort words', onClose: closeFrame } });
 const PracticeView = lazyComponent(() => import('./components/PracticeView').then((m) => m.PracticeView), { frame: { title: 'Practice', onClose: closeFrame } });
 
 // A part whose code could not be fetched shows nothing: what asked for it is reset, unless something else was opened meanwhile.
 function closePanel(which: 'toc' | 'vocab'): void {
   if (panel.value === which) panel.value = null;
 }
-function closeModal(which: 'settings' | 'help' | 'analyser' | 'practice' | 'diary'): void {
+function closeModal(which: 'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort'): void {
   if (modal.value === which) modal.value = null;
 }
 
@@ -91,6 +92,7 @@ export function App() {
         <VocabPanel when={panel.value === 'vocab'} onFail={() => closePanel('vocab')} />
         {/* In the column beside the book on a computer, a dialog on a phone (PracticeFrame.tsx). */}
         {modal.value === 'practice' && <PracticeView onFail={() => closeModal('practice')} />}
+        {modal.value === 'sort' && <SortView onFail={() => closeModal('sort')} />}
       </main>
       <input
         ref={fileInput}

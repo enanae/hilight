@@ -1,0 +1,94 @@
+/* How the app answers a finger, as an installed app does (option A of the native-feel proposal, 4 Dec 2026).
+   Imported by style.css and by book-theme.css (the book's shadow root), so that the chapter's own buttons answer
+   the same way. Guarded by tests/native-touch-css.test.ts and e2e/native-touch.e2e.mjs.
+
+   1. A press shows at once in the app's own colours: no phone's grey flash, and a tint (or, for a control drawn as
+      text alone, a dimming) on every control that had none.
+   2. Holding a control never selects its label or opens the phone's copy menu; text fields, the definitions and
+      notes stay selectable.
+   3. Every box that scrolls keeps its own bounce: a pull past its end never moves the page or the bars behind it. */
+
+/* === 1. Press === */
+
+/* Every control below has a press look of its own; the phone's grey box over it would be a second colour. */
+:root,
+:host {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Boxes, rows, tabs and pills: the same tint as the buttons (style.css), over whatever fill they have. */
+:is(
+    .desk-place, .here-translate, .word-panel-say, .gesture-square, .size-step, .sound-play, .vb-step-btn, .ink-pill,
+    .book-tab, .vb-row-btn, .toc-link, .vb-phrase-row, .level-card-open, .footline-row, .panel-nav-arrow,
+    .panel-nav-close, .vb-form, .contents-line, .level-add, .word-panel-tabs > button, .level-band-row > button, .hl-end-button:not(.hl-end-primary),
+    .hl-end-cover
+  ):active:not(:disabled) {
+  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
+}
+
+/* The chapter end's main button: as the app's main button (style.css .btn-primary). */
+.hl-end-button.hl-end-primary:active:not(:disabled) {
+  border-color: var(--primary-fill-hover);
+  background: var(--primary-fill-hover);
+}
+
+/* Controls drawn as text or an icon alone, with no box to tint: they dim while pressed, as an iPhone's text buttons do. */
+/* Links too, which the phone's grey flash marked until now. */
+:is(a[href], .upload-link, .running-head-title, .help-pin, .slip-close, .level-handle, .level-bin, .try-tab-button, .hl-popup-handle):active:not(:disabled) {
+  opacity: 0.55;
+}
+
+/* === 2. No label selection or copy menu on controls === */
+
+button,
+[role='button'],
+[role='tab'],
+[role='menuitem'],
+[role='switch'],
+summary,
+label,
+select {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* A link opens when tapped; holding it does not bring up the phone's preview and its menu. */
+a[href] {
+  -webkit-touch-callout: none;
+}
+
+/* A field inside a label stays a field: Safari does not let a finger type or select in one that cannot be selected. */
+input,
+textarea,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* === 3. Each scroller keeps its own bounce === */
+
+/* The page itself never stretches (style.css, html and body); these boxes scroll inside it. A box listed here, or a
+   rule that sets overscroll-behavior itself, is how tests/native-touch-css.test.ts finds every scroller covered. */
+.last-time,
+.ink-menu,
+.practice-card,
+.practice-end,
+.practice-column .modal-body,
+.shelf,
+.shelf-row,
+.desk,
+.reader-area .text-sheet,
+.what-changed,
+.word-list-question,
+.open-failure,
+.upload-area,
+.epub-scroller,
+.ref-scroller,
+.toc-list,
+.vocab-scroll,
+.vb-band-keys,
+.vb-tpanel:has(.vb-chips),
+#hilight-book.book-content pre {
+  overscroll-behavior: contain;
+}

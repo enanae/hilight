@@ -5,7 +5,7 @@
  */
 import type { JSX } from 'preact';
 
-export type DeskIconName = 'vocabulary' | 'warm-up' | 'diary' | 'contents' | 'text' | 'settings' | 'help';
+export type DeskIconName = 'vocabulary' | 'warm-up' | 'diary' | 'contents' | 'text' | 'settings' | 'help' | 'sort';
 
 const PATHS: Record<DeskIconName, JSX.Element> = {
   vocabulary: (
@@ -54,6 +54,14 @@ const PATHS: Record<DeskIconName, JSX.Element> = {
     <>
       <circle class="f" cx="12" cy="12" r="8.5" />
       <path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.8v.1" />
+    </>
+  ),
+  // A tray with a slip of paper in it: the sorting pile (story SP2).
+  sort: (
+    <>
+      <rect class="f2" x="4" y="13" width="16" height="7" rx="1.5" />
+      <path class="f" d="M6.5 6.5l9-2 1.6 7.3-9 2z" />
+      <path d="M4 13h4.5l1 2h5l1-2H20" />
     </>
   ),
 };

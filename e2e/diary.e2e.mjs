@@ -53,7 +53,7 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   // The desk has seven places, the Diary third, and opens the diary book on its list.
   await page.openDesk();
   const places = await page.evaluate(() => [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent));
-  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Diary', 'Contents', 'Text', 'Settings', 'Help']);
+  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Diary', 'Contents', 'Text', 'Settings', 'Help', 'Sort']);
   await shot(page, 'diary-desk');
   await page.clickButton('Diary', { within: '#desk' });
   await page.waitFor(() => document.querySelector('.diary-entry'), { message: 'the diary list' });
@@ -155,5 +155,46 @@ export async function phoneChapterEndShowsThisSitting(ctx) {
   assert.deepEqual(card.buttons, ['Open in the diary', 'Undo the marks from this sitting']);
   await sleep(300);
   await shot(page, 'diary-chapter-end-dark');
+  await page.close();
+}
+
+/**
+ * The record the sorting pile reads (story SP1): the words passed on screen with no level go on the sitting with how
+ * many times each was met, and "Mark the rest known" leaves a note of its words that Undo takes back.
+ */
+export async function phoneSittingNotesWordsPassedAndMarkTheRest(ctx) {
+  const page = await openSpanish(ctx);
+  const sittingOf = () => page.evaluate(() => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1) ?? null);
+  await page.waitFor(() => (JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.passed?.length ?? 0) > 0, { message: 'the words on screen noted as passed' });
+  const first = await sittingOf();
+  const onScreen = await page.evaluate(() => {
+    const h = window.__e2e;
+    return h.words().filter((s) => h.inView(s) && s.dataset.level === '0' && s.dataset.name === undefined).map((s) => s.dataset.word);
+  });
+  assert.ok(onScreen.some((w) => first.passed.some((p) => p.word === w)), 'a word on screen with no level is on the sitting');
+  assert.ok(first.passed.every((p) => p.n >= 1), 'each passed word says how many times it was met');
+  // Scrolled on and back, the same place in the text is not met twice.
+  const total = (s) => s.passed.reduce((n, p) => n + p.n, 0);
+  await page.evaluate(() => window.__e2e.scroller().scrollBy(0, 1));
+  await sleep(5500);
+  await page.evaluate(() => window.__e2e.scroller().scrollBy(0, -1));
+  await sleep(5500);
+  assert.equal(total(await sittingOf()), total(first), 'the same screen does not count again');
+
+  // Mark the rest known at the chapter's end leaves a note with its words; Undo takes it back.
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight;
+  });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark Known' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').click());
+  await page.waitFor(() => (JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.bulk?.length ?? 0) === 1, { message: 'the note of the marks' });
+  const note = (await sittingOf()).bulk[0];
+  assert.equal(note.level, 2);
+  assert.ok(note.words.length > 0 && typeof note.at === 'number', 'the note keeps its words and time');
+  await page.clickButton('Undo');
+  await page.waitFor(() => (JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.bulk?.length ?? 0) === 0, { message: 'the note taken back with Undo' });
   await page.close();
 }

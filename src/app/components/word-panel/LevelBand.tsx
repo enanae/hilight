@@ -2,7 +2,7 @@
  * The level buttons in the panel's bottom band (stories R5 and Q15, study 3B), and the same row wherever a word is
  * marked (Settings' Try, consistency story CS2):
  *
- * - up to four levels in one row;
+ * - up to four levels in one row, or four in two rows of two when a name is too long for a quarter of the row;
  * - five or six in two rows of three, the path to Known read left to right and
  *   on to the second row;
  * - a level off the path comes last, after a thin gap.
@@ -20,10 +20,22 @@ import { LevelMark } from '../LevelMark';
 /** More levels than this and the band takes two rows of three. */
 const ONE_ROW_MOST = 4;
 const PER_ROW = 3;
+/**
+ * The longest name four buttons in one row show in full on a phone (about 85 px each): "Learning", "Familiar".
+ * A longer one ("Useful nouns") puts the four in two rows of two, so that every button keeps its whole name.
+ */
+const FOUR_IN_A_ROW_LONGEST = 8;
 
-/** The band's rows: the levels in shown order, split into rows of three when there are more than four. */
-export function bandRows<T>(shown: readonly T[]): T[][] {
-  if (shown.length <= ONE_ROW_MOST) return [[...shown]];
+/**
+ * The band's rows: the levels in shown order; four in one row when their names are short, else two rows of two;
+ * five or six in rows of three.
+ */
+export function bandRows<T>(shown: readonly T[], nameOf: (level: T) => string = () => ''): T[][] {
+  if (shown.length < ONE_ROW_MOST) return [[...shown]];
+  if (shown.length === ONE_ROW_MOST) {
+    const fits = shown.every((level) => nameOf(level).length <= FOUR_IN_A_ROW_LONGEST);
+    return fits ? [[...shown]] : [shown.slice(0, 2), shown.slice(2)];
+  }
   return [shown.slice(0, PER_ROW), shown.slice(PER_ROW)];
 }
 
@@ -47,7 +59,7 @@ export function LevelBand({
   const isOff = (level: LevelDef) => off.has(level.id);
   return (
     <div class="level-band" role="group" aria-label={label}>
-      {bandRows(shown).map((row, r) => (
+      {bandRows(shown, (level) => level.name).map((row, r) => (
         <div key={r} class="level-band-row">
           {row.map((level, i) => {
             const key = shown.indexOf(level) + 1;

@@ -146,8 +146,8 @@ describe('the footline and the desk', () => {
     expect(row.getAttribute('aria-expanded')).toBe('true');
     expect(row.getAttribute('aria-controls')).toBe('desk');
     expect(screen.getByRole('navigation', { name: 'Desk' })).toBeTruthy();
-    for (const name of ['Vocabulary', 'Practice', 'Contents', 'Text', 'Settings', 'Help']) expect(screen.getByRole('button', { name })).toBeTruthy();
-    expect(document.querySelectorAll('#desk svg[aria-hidden="true"]').length).toBe(7);
+    for (const name of ['Vocabulary', 'Practice', 'Contents', 'Text', 'Settings', 'Help', 'Sort']) expect(screen.getByRole('button', { name })).toBeTruthy();
+    expect(document.querySelectorAll('#desk svg[aria-hidden="true"]').length).toBe(8);
   });
 
   it('opened from the keyboard, puts focus on its first place; Escape closes it and puts focus back on the footline', async () => {

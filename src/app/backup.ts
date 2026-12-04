@@ -12,6 +12,7 @@ import { readStored, writeStored } from '../storage';
 import { getAllWords } from '../vocab/db';
 import { phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { vocabulary } from '../vocab/vocabulary';
+import { cleanNotForMe, mergeNotForMe, NOT_FOR_ME_KEY } from '../vocab/not-for-me';
 import { notes } from '../notes/notes';
 import { storedNotes, type NoteRow } from '../notes/store';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, migrateUnderlineSwitch, validLevels, withUnknownMark, type LevelConfig } from '../levels/config';
@@ -289,6 +290,8 @@ const SETTINGS: Setting[] = [
       sittings.value = merged;
     },
   },
+  // Words put outside the levels with Not for me (sorting pile, story SP11): merged as a union.
+  { name: 'notForMe', key: NOT_FOR_ME_KEY, format: 'json', clean: cleanNotForMe, merge: (v) => mergeNotForMe(v as Record<string, string[]>) },
   { name: 'analysers', key: 'hilight-analysers', format: 'json', clean: (v) => cleanMap(v, (e) => (e === 'yes' || e === 'no' ? e : undefined)) },
   {
     // A restored address would send every lookup in that language to the server of whoever made the file.

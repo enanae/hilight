@@ -46,6 +46,7 @@ import { NoteEditor } from './NoteField';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { closePopup, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
+import { FingerSpeed, rubberBand, springFrames } from '../drag-motion';
 
 /** The space between the popup and the word, the bars and the screen's edges. */
 const GAP = 8;
@@ -58,12 +59,14 @@ const SHEET_SHARE = 0.5;
 const SHEET_LEAST_SHARE = 0.3;
 /** The sheet's large height, as a share of the visible height. */
 const SHEET_LARGE_SHARE = 0.9;
+/** The most a sheet pulled past its large height gives, as a share of that height. */
+const RUBBER_SHARE = 0.1;
 /** A release faster than this, in px per ms, is a flick. */
 const FLICK_SPEED = 0.5;
 /** A press on the handle that moves less than this is a tap. */
 const DRAG_SLOP = 6;
-/** How long the sheet takes to settle at a height, or to leave. */
-const SETTLE_MS = 200;
+/** The drag of a finger pulling the definition down from its top (touch events, which have no pointer id of their own). */
+const BODY_PULL = -1;
 /** A sideways swipe on the handle longer than this, and mostly sideways, steps to the next or previous word. */
 const SWIPE_PX = 48;
 /** A click on the handle this soon after a drag ended is the drag's own click. */
@@ -473,7 +476,7 @@ export function DefinitionPopup() {
   const drawnPose = useRef(pose);
   drawnPose.current = pose;
   /** The pose a change of height starts from, animated to the new height once drawn. */
-  const settleFrom = useRef<{ height: number; shift: number } | null>(null);
+  const settleFrom = useRef<{ height: number; shift: number; speed: number } | null>(null);
   /** The sheet's height at the default height, measured when last drawn there. */
   const restHeight = useRef(0);
   /** A word's sheet's default height so far while it stays open (see place). */
@@ -866,29 +869,31 @@ export function DefinitionPopup() {
     settleFrom.current = null;
     if (!from || reducedMotion() || typeof el.animate !== 'function') return;
     const to = el.getBoundingClientRect().height;
-    el.animate(
-      [
-        { height: `${from.height}px`, maxHeight: `${from.height}px`, transform: `translateY(${from.shift}px)` },
-        { height: `${to}px`, maxHeight: `${to}px`, transform: 'translateY(0)' },
-      ],
-      { duration: SETTLE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
-    );
+    // A spring on the sheet's visible top, from where the finger left it and at the finger's speed (drag-motion.ts).
+    const fromTop = from.height - from.shift;
+    const poseAt = (top: number): Keyframe => {
+      const share = fromTop === to ? 1 : (top - fromTop) / (to - fromTop);
+      const height = from.height + (to - from.height) * share;
+      return { height: `${height}px`, maxHeight: `${height}px`, transform: `translateY(${from.shift * (1 - share)}px)` };
+    };
+    const { frames, duration } = springFrames(fromTop, to, -from.speed, poseAt);
+    if (duration > 0) el.animate(frames, { duration });
   });
 
-  /** Take the sheet to a height, or close it, from how it stands now (`from`, or as drawn). */
-  const settleSheet = (to: SheetHeight | 'closed', from?: { height: number; shift: number }) => {
+  /**
+   * Take the sheet to a height, or close it, from how it stands now (`from`, or as drawn), carrying on at `speed`
+   * (the finger's, in px per ms, positive downwards) when a drag let it go.
+   */
+  const settleSheet = (to: SheetHeight | 'closed', from?: { height: number; shift: number }, speed = 0) => {
     const el = element.current;
     if (!surface || !el) return;
-    const start = from ?? { height: el.getBoundingClientRect().height, shift: 0 };
+    const start = { ...(from ?? { height: el.getBoundingClientRect().height, shift: 0 }), speed };
     setPose(null);
     if (to === 'closed') {
       if (reducedMotion() || typeof el.animate !== 'function') return close();
-      // It slides out of the screen, then closes.
-      el.animate([{ transform: `translateY(${start.shift}px)` }, { transform: `translateY(${start.height + GAP}px)` }], {
-        duration: SETTLE_MS,
-        easing: 'ease-in',
-        fill: 'forwards',
-      }).onfinish = close;
+      // It slides out of the screen at the finger's speed, then closes once it is all but gone.
+      const { frames, duration } = springFrames(start.shift, start.height + GAP, speed, (shift) => ({ transform: `translateY(${shift}px)` }), 0.97);
+      el.animate(frames, { duration, fill: 'forwards' }).onfinish = close;
       return;
     }
     settleFrom.current = start;
@@ -907,8 +912,8 @@ export function DefinitionPopup() {
     start: number;
     rest: number;
     moved: boolean;
-    /** The pointer's recent positions, for its speed at the release. */
-    samples: { y: number; t: number }[];
+    /** The finger's speed, for the release. */
+    speed: FingerSpeed;
     /** The pose last set (the state may not be drawn yet). */
     pose: { height: number; shift: number } | null;
   } | null>(null);
@@ -936,17 +941,26 @@ export function DefinitionPopup() {
     event.stopPropagation();
   };
 
+  /** Start a drag of the sheet at (x, y): from the handle, the header, or (by a finger) the definition at its top. */
+  const beginDrag = (id: number, x: number, y: number, t: number, onHandle: boolean): boolean => {
+    const el = element.current;
+    if (!el || !placement?.sheet || placement.large === undefined) return false;
+    const start = el.getBoundingClientRect().height;
+    const rest = sheetHeight === 'default' ? start : Math.min(restHeight.current || placement.maxHeight, placement.maxHeight);
+    const speed = new FingerSpeed();
+    speed.add(y, t);
+    drag.current = { id, from: sheetHeight, startX: x, startY: y, onHandle, start, rest, moved: false, speed, pose: null };
+    return true;
+  };
+
   const onPointerDown = (event: PointerEvent) => {
     pressedInside.current = true;
-    const el = element.current;
     const target = event.target instanceof Element ? event.target : null;
-    if (!el || !placement?.sheet || placement.large === undefined || !event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0) return;
     // The handle, and the header above the body or a phrase at the top of it, but not the buttons in the header.
     const handle = target?.closest('.hl-popup-handle, .hl-popup-head, .hl-popup-body > .phrase-text:first-child');
     if (!handle || (!handle.classList.contains('hl-popup-handle') && target?.closest('button, a'))) return;
-    const start = el.getBoundingClientRect().height;
-    const rest = sheetHeight === 'default' ? start : Math.min(restHeight.current || placement.maxHeight, placement.maxHeight);
-    drag.current = { id: event.pointerId, from: sheetHeight, startX: event.clientX, startY: event.clientY, onHandle: handle.classList.contains('hl-popup-handle'), start, rest, moved: false, samples: [{ y: event.clientY, t: event.timeStamp }], pose: null };
+    if (!beginDrag(event.pointerId, event.clientX, event.clientY, event.timeStamp, handle.classList.contains('hl-popup-handle'))) return;
     try {
       handle.setPointerCapture(event.pointerId);
     } catch {
@@ -954,17 +968,18 @@ export function DefinitionPopup() {
     }
   };
 
-  const onPointerMove = (event: PointerEvent) => {
+  /** Move the dragged sheet with the finger at `y`. */
+  const moveDrag = (y: number, t: number) => {
     const d = drag.current;
-    if (!d || d.id !== event.pointerId || placement?.large === undefined) return;
-    const dy = event.clientY - d.startY;
+    if (!d || placement?.large === undefined) return;
+    const dy = y - d.startY;
     if (!d.moved && Math.abs(dy) < DRAG_SLOP) return;
     d.moved = true;
-    d.samples.push({ y: event.clientY, t: event.timeStamp });
-    // The speed at the release is measured over the last tenth of a second.
-    while (d.samples.length > 2 && event.timeStamp - d.samples[0]!.t > 100) d.samples.shift();
-    // Up to the large height it grows; below the default height it moves down, keeping its size.
-    const height = Math.min(placement.large, d.start - dy);
+    d.speed.add(y, t);
+    // Up to the large height it grows, and past it gives less and less (never more than RUBBER_SHARE of it, and it
+    // springs back when let go); below the default height it moves down, keeping its size.
+    const wanted = d.start - dy;
+    const height = wanted > placement.large ? placement.large + rubberBand(wanted - placement.large, RUBBER_SHARE * placement.large) : wanted;
     d.pose = height >= d.rest ? { height, shift: 0 } : { height: d.rest, shift: d.rest - height };
     // Drawn once by Preact, which marks the sheet as under the finger; after that each move is written straight
     // to the sheet's style, so that a move costs a style change and not a render of the whole panel.
@@ -972,20 +987,25 @@ export function DefinitionPopup() {
     else if (element.current) writeStyle(element.current, sheetStyle(placement, sheetHeight, d.pose));
   };
 
+  const onPointerMove = (event: PointerEvent) => {
+    if (drag.current?.id === event.pointerId) moveDrag(event.clientY, event.timeStamp);
+  };
+
   /** Put back the pose Preact last drew, so that its next render starts from the style it believes is there. */
   const restoreDrawnPose = () => {
     if (element.current && placement && drawnPose.current) writeStyle(element.current, sheetStyle(placement, sheetHeight, drawnPose.current));
   };
 
-  const onPointerEnd = (event: PointerEvent) => {
+  /** The finger lifted at (x, y), or the drag was cancelled: the sheet settles at a height or leaves. */
+  const endDrag = (cancelled: boolean, x: number, y: number, t: number) => {
     const d = drag.current;
-    if (!d || d.id !== event.pointerId) return;
+    if (!d) return;
     drag.current = null;
     if (!d.moved) {
       // A swipe along the handle, not up or down: to the next word (leftwards) or the previous one, mirrored in right-to-left text.
-      const dx = event.clientX - d.startX;
-      const dy = event.clientY - d.startY;
-      if (event.type === 'pointerup' && d.onHandle && (popup || onPhraseSheet()) && !noting && Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > 2 * Math.abs(dy)) {
+      const dx = x - d.startX;
+      const dy = y - d.startY;
+      if (!cancelled && d.onHandle && (popup || onPhraseSheet()) && !noting && Math.abs(dx) >= SWIPE_PX && Math.abs(dx) > 2 * Math.abs(dy)) {
         dragged.current = performance.now();
         const leftwards = dx < 0;
         stepWord(leftwards !== (reader.rtl.value === true) ? 1 : -1);
@@ -995,12 +1015,61 @@ export function DefinitionPopup() {
     dragged.current = performance.now();
     restoreDrawnPose();
     const shownPose = d.pose ?? { height: d.start, shift: 0 };
-    if (event.type === 'pointercancel' || placement?.large === undefined) return settleSheet(d.from, shownPose);
-    const first = d.samples[0]!;
-    const time = event.timeStamp - first.t;
-    const velocity = time > 0 ? (event.clientY - first.y) / time : 0;
-    settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, velocity, rest: d.rest, large: placement.large }), shownPose);
+    if (cancelled || placement?.large === undefined) return settleSheet(d.from, shownPose);
+    const velocity = d.speed.at(y, t);
+    settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, velocity, rest: d.rest, large: placement.large }), shownPose, velocity);
   };
+
+  const onPointerEnd = (event: PointerEvent) => {
+    if (drag.current?.id === event.pointerId) endDrag(event.type === 'pointercancel', event.clientX, event.clientY, event.timeStamp);
+  };
+
+  // A finger pulling down on the definition when it is already at its top pulls the sheet down, as on an iPhone. Only
+  // a pull that starts there does: a scroll that runs into the top, or one that starts upwards, stays a scroll.
+  useEffect(() => {
+    const box = body.current;
+    if (!box || !placement?.sheet || noting || placement.overKeyboard) return;
+    let pending: { x: number; y: number } | null = null;
+    const onTouchStart = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      const field = event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]');
+      pending = event.touches.length === 1 && touch && !field && box.scrollTop <= 0 && !drag.current ? { x: touch.clientX, y: touch.clientY } : null;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!touch) return;
+      if (drag.current?.id === BODY_PULL) {
+        event.preventDefault();
+        return moveDrag(touch.clientY, event.timeStamp);
+      }
+      if (!pending) return;
+      const dx = touch.clientX - pending.x;
+      const dy = touch.clientY - pending.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < DRAG_SLOP) return;
+      const from = pending;
+      pending = null;
+      // Down and mostly straight, with the definition still at its top, and before the browser has begun a scroll.
+      if (dy <= 0 || dy < 2 * Math.abs(dx) || box.scrollTop > 0 || !event.cancelable) return;
+      event.preventDefault();
+      if (beginDrag(BODY_PULL, from.x, from.y, event.timeStamp, false)) moveDrag(touch.clientY, event.timeStamp);
+    };
+    const onTouchEnd = (event: TouchEvent) => {
+      pending = null;
+      const touch = event.changedTouches[0];
+      if (drag.current?.id === BODY_PULL && touch) endDrag(event.type === 'touchcancel', touch.clientX, touch.clientY, event.timeStamp);
+    };
+    box.addEventListener('touchstart', onTouchStart, { passive: true });
+    // Not passive: once the pull is the sheet's, the definition must not also bounce.
+    box.addEventListener('touchmove', onTouchMove, { passive: false });
+    box.addEventListener('touchend', onTouchEnd);
+    box.addEventListener('touchcancel', onTouchEnd);
+    return () => {
+      box.removeEventListener('touchstart', onTouchStart);
+      box.removeEventListener('touchmove', onTouchMove);
+      box.removeEventListener('touchend', onTouchEnd);
+      box.removeEventListener('touchcancel', onTouchEnd);
+    };
+  });
 
   // An entry this session has already read or stored shows in the first frame, without placeholders.
   const result = popup ? (popup.result ?? peekedResult(popup)) : null;
@@ -1585,7 +1654,7 @@ function sheetStyle(
   pose: { height: number; shift: number } | null,
 ): Record<string, string> {
   if (!placement.sheet || placement.large === undefined) return {};
-  if (pose) return { height: `${pose.height}px`, maxHeight: `${placement.large}px`, transform: pose.shift ? `translateY(${pose.shift}px)` : '' };
+  if (pose) return { height: `${pose.height}px`, maxHeight: `${Math.max(placement.large, pose.height)}px`, transform: pose.shift ? `translateY(${pose.shift}px)` : '' };
   if (height === 'large') return { height: `${placement.large}px`, maxHeight: `${placement.large}px` };
   return placement.rest === undefined ? {} : { height: `${placement.rest}px` };
 }

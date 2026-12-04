@@ -20,7 +20,8 @@ const SKIPPED = `${NOT_TEXT}, .hl-word`;
  * to look the word up under, the first piece carries it in data-reading,
  * data-gloss or data-lookup, and a compound's parts in data-parts, separated
  * by spaces. Every piece of a name (see Token.isName) carries data-name, every
- * piece of a grammar word (Token.isGrammar) data-grammar.
+ * piece of a grammar word (Token.isGrammar) data-grammar, every piece of a word put aside with Not for me
+ * (Token.isSkipped) data-skip.
  */
 export function highlightWords(root: ParentNode, language: string, levelOf: (word: string) => Level): void {
   for (const run of wordRuns(root)) markRun(run, language, levelOf);
@@ -62,6 +63,7 @@ export function markRun(run: TextRun, language: string, levelOf: (word: string) 
         span.setAttribute('data-level', String(levelOf(word)));
         if (token.isName) span.setAttribute('data-name', '');
         if (token.isGrammar) span.setAttribute('data-grammar', '');
+        if (token.isSkipped) span.setAttribute('data-skip', '');
         if (!first) span.setAttribute('data-cont', '');
         else {
           if (token.reading) span.dataset.reading = token.reading;
@@ -106,7 +108,7 @@ export function paintLevels(root: ParentNode, entries: WordLevel[]): void {
 
 /** Whether a word span is vocabulary: not a name or a grammar word, so it has a status, is counted, and the word-by-word mode stops at it. */
 export function isVocabularySpan(span: HTMLElement): boolean {
-  return span.dataset.name === undefined && span.dataset.grammar === undefined;
+  return span.dataset.name === undefined && span.dataset.grammar === undefined && span.dataset.skip === undefined;
 }
 
 /** The words under root, in document order: one span per word, the first piece of a word cut by markup. */

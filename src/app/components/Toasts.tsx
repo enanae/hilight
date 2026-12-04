@@ -1,7 +1,8 @@
+import { signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
 import { tipInSlip, toastsAside } from '../slip';
-import { actionToast, dismissToast, holdToast, releaseToast, showError, toasts } from '../state';
+import { actionToast, dismissToast, holdToast, panel, releaseToast, showError, toasts } from '../state';
 import type { ActionToast, Toast } from '../state';
 import { Icon } from './Icon';
 import { LiveRegion } from './LiveRegion';
@@ -36,8 +37,9 @@ function holdWhileUsed(toast: Toast) {
   };
 }
 
-/** What a dialog or panel pins at its bottom edge: the toasts keep above these (Practice's Start and answers, the vocabulary panel's summary and button). */
-const PINNED_FOOTERS = '.modal[open] .practice-actions, .practice-column .practice-actions, .vocab-panel.open .vocab-actions';
+/** What a dialog, panel or page pins at its bottom edge: the toasts keep above these (Practice's Start and answers, the vocabulary panel's summary and button, the buttons of the word-list question and of a file that did not open). */
+const PINNED_FOOTERS =
+  '.modal[open] .practice-actions, .practice-column .practice-actions, .vocab-panel.open .vocab-actions, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
 /** The space kept between a toast and the footer it sits above. */
 const FOOTER_GAP = 12;
 
@@ -70,14 +72,19 @@ function act(toast: ActionToast): void {
 
 /** Toasts kept waiting for the slip (their timers held), so that each is seen for its whole time. */
 const waiting = new WeakSet<Toast>();
+/**
+ * How many dialogs show their own stack of the toasts now. While one does, every toast is in sight there and its
+ * time runs: held for the slip behind the dialog, "Phrase kept as Unknown" stayed for minutes over Settings.
+ */
+const dialogStacks = signal(0);
 
-/** Hold the timers of the toasts not in the slip now, and start again those that just came into it. */
-function holdTheWaiting(all: readonly Toast[], shown: Toast | null): void {
+/** Hold the timers of the toasts not in the slip now, and start again those that just came into it (or a dialog's stack). */
+function holdTheWaiting(all: readonly Toast[], shown: Toast | null, inDialog: boolean): void {
   for (const toast of all) {
-    if (toast !== shown && !waiting.has(toast)) {
+    if (toast !== shown && !inDialog && !waiting.has(toast)) {
       waiting.add(toast);
       holdToast(toast);
-    } else if (toast === shown && waiting.has(toast)) {
+    } else if ((toast === shown || inDialog) && waiting.has(toast)) {
       waiting.delete(toast);
       releaseToast(toast);
     }
@@ -113,11 +120,21 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   const action = actionToast.value;
   const all = toasts.value;
   const inSlip = place === 'page' ? toastForTheSlip(all) : null;
-  const actionInSlip = place === 'page' && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() ? action : null;
+  // A message with a button is about the page ("Opened where the story starts", "Back up"): it waits while Contents or
+  // the vocabulary panel is open, where it covered their last rows for minutes.
+  const actionInSlip = place === 'page' && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null ? action : null;
 
+  const inDialog = dialogStacks.value > 0;
   useEffect(() => {
-    if (place === 'page') holdTheWaiting(all, inSlip);
-  }, [place, all, inSlip]);
+    if (place === 'page') holdTheWaiting(all, inSlip, inDialog);
+  }, [place, all, inSlip, inDialog]);
+  useEffect(() => {
+    if (place !== 'dialog') return;
+    dialogStacks.value++;
+    return () => {
+      dialogStacks.value--;
+    };
+  }, [place]);
 
   // The footline appears with a book; the toasts keep above it. It is rendered before them (see App) and stays mounted.
   useEffect(() => {

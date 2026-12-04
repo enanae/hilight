@@ -1,17 +1,27 @@
 /**
- * Swipe down to close, for a panel or dialog on a touch screen (fix story
- * S14: the close buttons at the top are out of reach of a thumb). A finger
- * that comes down where nothing under it is scrolled away from its top, and
- * moves down by SWIPE_PX, mostly straight, closes it when it lifts. A finger
- * on a list scrolled down scrolls the list as before; a sideways move (a
- * slider, a row of filters) does nothing.
+ * Swipe down to close, for a panel or dialog on a touch screen (fix story S14: the close buttons at the top are out
+ * of reach of a thumb). A finger that comes down where nothing under it is scrolled away from its top, and moves
+ * down, mostly straight, takes the panel with it (option B of the native-feel proposal): let go far enough down, or
+ * with a flick, and it carries on off the screen and closes; let go short of that and it springs back. A finger on a
+ * list scrolled down scrolls the list as before; a sideways move (a slider, a row of filters) does nothing.
  */
 import { useEffect, useRef } from 'preact/hooks';
+import { FingerSpeed, springFrames } from './drag-motion';
 
 /** How far down a finger moves to close. */
 export const SWIPE_PX = 90;
 /** The move must be at least this many times longer down than across. */
 const STRAIGHTNESS = 2;
+/** A move shorter than this has not chosen a direction yet. */
+const SLOP_PX = 8;
+/** A release this fast downwards, in px per ms, closes from a shorter move, as a flick. */
+const FLICK_SPEED = 0.5;
+/** The least a flick must have moved, so that a jolt of the hand does not close. */
+const FLICK_LEAST_PX = 30;
+/** The share of its spring at which a leaving panel is off the screen and closes. */
+const LEAVE_SHARE = 0.9;
+/** How long a closed panel stays drawn off the screen, for its own closing (a slide sideways) to finish unseen. */
+const OFF_SCREEN_MS = 400;
 
 /** Whether `target` or any box between it and `root` is scrolled down from its top. */
 function scrolledAwayFromTop(target: EventTarget | null, root: HTMLElement): boolean {
@@ -27,43 +37,110 @@ function inField(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]') !== null;
 }
 
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+const canAnimate = (element: HTMLElement) => typeof element.animate === 'function' && !reducedMotion();
+const lowered = (px: number): Keyframe => ({ translate: `0 ${px}px` });
+
+/** Whether a release after a move `down` px, at `speed` px per ms, closes. */
+export function swipeCloses(down: number, speed: number): boolean {
+  return down >= SWIPE_PX || (speed > FLICK_SPEED && down >= FLICK_LEAST_PX);
+}
+
 /** Close `root` on a finger's swipe down; returns a function that stops listening. */
 export function listenForSwipeDown(root: HTMLElement, close: () => void): () => void {
-  let start: { x: number; y: number } | null = null;
-  let last: { x: number; y: number } | null = null;
+  /** The press: where it came down, and once it goes down straight, the panel follows it. */
+  let press: { x: number; y: number; following: boolean; down: number; speed: FingerSpeed } | null = null;
+
+  /** The panel `down` px below its place, and the dimmed page behind a dialog lighter by as much (style.css). */
+  const follow = (down: number) => {
+    root.style.translate = `0 ${down}px`;
+    root.style.setProperty('--swipe-down', String(Math.min(1, down / Math.max(1, root.getBoundingClientRect().height))));
+  };
+  const rest = () => {
+    root.style.translate = '';
+    root.style.removeProperty('--swipe-down');
+  };
 
   function onStart(event: TouchEvent): void {
     const touch = event.touches[0];
-    start = last = null;
+    press = null;
     if (event.touches.length !== 1 || !touch || inField(event.target) || scrolledAwayFromTop(event.target, root)) return;
-    start = last = { x: touch.clientX, y: touch.clientY };
-  }
-  function onMove(event: TouchEvent): void {
-    const touch = event.touches[0];
-    if (!start || !touch) return;
-    // A list that has scrolled since the finger came down is the finger's to scroll.
-    if (scrolledAwayFromTop(event.target, root)) start = null;
-    else last = { x: touch.clientX, y: touch.clientY };
-  }
-  function onEnd(): void {
-    if (start && last) {
-      const down = last.y - start.y;
-      const across = Math.abs(last.x - start.x);
-      if (down >= SWIPE_PX && down >= across * STRAIGHTNESS) close();
-    }
-    start = last = null;
+    press = { x: touch.clientX, y: touch.clientY, following: false, down: 0, speed: new FingerSpeed() };
+    press.speed.add(touch.clientY, event.timeStamp);
   }
 
-  const options = { passive: true } as const;
-  root.addEventListener('touchstart', onStart, options);
-  root.addEventListener('touchmove', onMove, options);
-  root.addEventListener('touchend', onEnd, options);
-  root.addEventListener('touchcancel', onEnd, options);
+  function onMove(event: TouchEvent): void {
+    const touch = event.touches[0];
+    if (!press || !touch) return;
+    const down = touch.clientY - press.y;
+    const across = Math.abs(touch.clientX - press.x);
+    if (!press.following) {
+      // A list that has scrolled since the finger came down is the finger's to scroll.
+      if (scrolledAwayFromTop(event.target, root)) return void (press = null);
+      if (Math.max(Math.abs(down), across) < SLOP_PX) return;
+      // Up or sideways first: not a swipe to close.
+      if (down < across * STRAIGHTNESS) return void (press = null);
+      press.following = true;
+    }
+    // The panel is the finger's now: the list under it does not also bounce.
+    if (event.cancelable) event.preventDefault();
+    press.down = Math.max(0, down);
+    press.speed.add(touch.clientY, event.timeStamp);
+    follow(press.down);
+  }
+
+  function onEnd(event: TouchEvent): void {
+    const ended = press;
+    press = null;
+    if (!ended?.following) return;
+    const touch = event.changedTouches?.[0];
+    const speed = touch ? ended.speed.at(touch.clientY, event.timeStamp) : 0;
+    if (event.type !== 'touchcancel' && swipeCloses(ended.down, speed)) leave(ended.down, speed);
+    else springBack(ended.down, speed);
+  }
+
+  /** On at the finger's speed until off the screen, then closed; drawn there until the panel's own closing is done. */
+  function leave(from: number, speed: number): void {
+    if (!canAnimate(root)) {
+      rest();
+      return close();
+    }
+    // Where its top is just below the screen; the spring is aimed a little further, so that it is off the screen,
+    // and closed, at LEAVE_SHARE of its way rather than in its slow last stretch.
+    const off = from + innerHeight - root.getBoundingClientRect().top + 8;
+    const { frames, duration } = springFrames(from, from + (off - from) / LEAVE_SHARE, speed, lowered, LEAVE_SHARE);
+    rest();
+    // The page behind a dialog shows undimmed as the dialog goes.
+    root.style.setProperty('--swipe-down', '1');
+    const out = root.animate(frames, { duration, fill: 'forwards' });
+    out.onfinish = () => {
+      close();
+      setTimeout(() => {
+        out.cancel();
+        root.style.removeProperty('--swipe-down');
+      }, OFF_SCREEN_MS);
+    };
+  }
+
+  /** Back to where it was, from where the finger left it. */
+  function springBack(from: number, speed: number): void {
+    rest();
+    if (!canAnimate(root) || from <= 0) return;
+    const { frames, duration } = springFrames(from, 0, speed, lowered);
+    if (duration > 0) root.animate(frames, { duration });
+  }
+
+  root.addEventListener('touchstart', onStart, { passive: true });
+  // Not passive: once the panel follows the finger, the move is not also a scroll.
+  root.addEventListener('touchmove', onMove, { passive: false });
+  root.addEventListener('touchend', onEnd, { passive: true });
+  root.addEventListener('touchcancel', onEnd, { passive: true });
   return () => {
     root.removeEventListener('touchstart', onStart);
     root.removeEventListener('touchmove', onMove);
     root.removeEventListener('touchend', onEnd);
     root.removeEventListener('touchcancel', onEnd);
+    rest();
   };
 }
 
