@@ -45,6 +45,69 @@ async function tap(page, text) {
 
 const levels = (page, text) => page.evaluate((t) => window.__e2e.levelsOf(t).join(','), text);
 
+/** The rows of a store of hilight-vocab for Spanish, read without the app. */
+function storeRows(page, store) {
+  return page.evaluate(
+    (name) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-vocab');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const request = open.result.transaction(name).objectStore(name).getAll();
+          request.onsuccess = () => {
+            resolve(request.result.filter((row) => row.language === 'es'));
+            open.result.close();
+          };
+          request.onerror = () => reject(request.error);
+        };
+      }),
+    store,
+  );
+}
+
+/**
+ * Ane, 4 Dec 2026: "lo", "una" and "los" came back unknown after every update. An earlier lookup had left "los" as
+ * a form of "el" in the lemma cache; at the next start, before the table was read, the level of "los" was moved to
+ * "el", and the table, once read, says "los" is a dictionary form of its own.
+ */
+export async function aReloadKeepsTheLevelsOfWordsThatAreTheirOwnForm(ctx) {
+  const page = await openSpanish(ctx);
+  await tableInUse(page);
+  await page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-vocab');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction(['words', 'lemma-cache'], 'readwrite');
+          tx.objectStore('lemma-cache').put({ language: 'es', word: 'los', lemma: 'el', rules: 2 });
+          tx.objectStore('lemma-cache').put({ language: 'es', word: 'una', lemma: 'un', rules: 2 });
+          tx.objectStore('words').put({ language: 'es', word: 'los', level: 2 });
+          tx.objectStore('words').put({ language: 'es', word: 'una', level: 2 });
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+  );
+  for (let start = 0; start < 2; start++) {
+    await page.reload();
+    await page.waitForBook();
+    await tableInUse(page);
+    await page.waitFor(() => !window.__e2e.busy(), { message: 'the page settled' });
+    const words = Object.fromEntries((await storeRows(page, 'words')).map((row) => [row.word, row.level]));
+    assert.equal(words.los, 2, `"los" keeps its level at start ${start + 1} (${JSON.stringify(words)})`);
+    assert.equal(words.una, 2, `"una" keeps its level at start ${start + 1}`);
+    assert.equal(words.el, undefined, '"el" was given no level');
+    for (const word of ['los', 'una']) {
+      const shown = (await levels(page, word)).split(',');
+      assert.ok(shown.length > 0 && shown.every((level) => level === '2'), `every "${word}" shows its level (${shown})`);
+    }
+  }
+}
+
 /** On Settings' Data page, get a download that is not on the device, or remove one that is (answering its question). */
 async function flip(page, name) {
   await openSettingsAt(page, 'data');

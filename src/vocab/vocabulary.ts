@@ -45,6 +45,11 @@ export interface WordForms {
   relatedForms?(language: string, form: string): string[];
   /** Tell the forms how far along each word's level is (undefined: no level), for choosing between dictionary forms. */
   useLevels?(rankOf: (language: string, word: string) => number | undefined): void;
+  /**
+   * Whether the language's dictionary forms are final (its table of forms is in use, or none will come); always,
+   * when absent. Until then no level moves: a guess can be overruled by the table, and a moved level is not moved back.
+   */
+  settled?(language: string): boolean;
 }
 
 export interface Vocabulary {
@@ -228,7 +233,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
    * announce, or null when nothing moved.
    */
   function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>): Required<Omit<VocabChange, 'language' | 'all' | 'before'>> | null {
-    if (!forms) return null;
+    if (!forms || forms.settled?.(language) === false) return null;
     const groups = new Map<string, string[]>();
     for (const word of candidates) {
       if (!words.has(word)) continue;
@@ -455,6 +460,11 @@ let order: (level: Level) => number = (level) => levelRank(DEFAULT_LEVELS, level
 
 export function setLevelOrder(rank: (level: Level) => number): void {
   order = rank;
+}
+
+/** A level's place in the reader's order (higher: further along). */
+export function levelOrder(level: Level): number {
+  return order(level);
 }
 
 export const vocabulary: Vocabulary = createVocabulary({ forms: levelForms, rank: (level) => order(level) });

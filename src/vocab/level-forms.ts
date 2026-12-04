@@ -50,4 +50,5 @@ export const levelForms: WordForms = {
   subscribe: (listener) => forms.subscribe((language, words, all) => follows(language) && listener(language, words, all)),
   relatedForms: (language, form) => (follows(language) ? forms.relatedForms(language, form).filter((word) => !keepsOwnLevel(language, word)) : []),
   useLevels: (rankOf) => forms.useLevels(rankOf),
+  settled: (language) => !follows(language) || forms.settled(language),
 };
