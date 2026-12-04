@@ -1,7 +1,6 @@
 /** The keyboard at desktop size: reaching the footline and the desk, the contents panel, and the word-by-word mode by keys. */
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { raiseNotice } from './lib/toasts.mjs';
 
 const activeId = (page) => page.evaluate(() => document.activeElement?.id ?? document.activeElement?.tagName ?? null);
 
@@ -179,17 +178,15 @@ export async function dialogShowsToasts(ctx) {
   await page.goto(ctx.appUrl);
   await page.clickButton('Settings');
   await page.waitFor(() => document.querySelector('dialog[open]'), { message: 'Settings open' });
-  const notEpub = join(await ctx.tempDir(), 'notes.txt');
-  writeFileSync(notEpub, 'not a book');
-  await page.setInputFiles('input[type="file"][accept*=".epub"]', [notEpub]);
+  await raiseNotice(page);
   const shown = await page.waitFor(() => {
-    const toast = document.querySelector('dialog[open] .error-toast');
+    const toast = document.querySelector('dialog[open] .notice-toast');
     if (!toast) return null;
     const r = toast.getBoundingClientRect();
     const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
     const pageCopy = document.querySelector('.app > .toast-area');
     return { onTop: toast.contains(hit), pageCopyHidden: getComputedStyle(pageCopy).display === 'none' };
-  }, { message: 'the error toast inside the dialog' });
+  }, { message: 'the toast inside the dialog' });
   assert.ok(shown.onTop, 'the toast is drawn above the dialog and takes taps');
   assert.ok(shown.pageCopyHidden, "the page's own copy of the toasts is hidden behind the dialog");
 }

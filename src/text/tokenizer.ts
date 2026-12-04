@@ -173,6 +173,15 @@ const ENDS_WITH_INITIAL = /(?:^|[\s(«"“‘])\p{Lu}\.\s*$/u;
 const STARTS_LOWER = /^\s*\p{Ll}/u;
 const ENDS_WITH_STOP = /\.\s*$/u;
 
+/** One line break on its own, as books' sources break their lines inside a paragraph; a blank line is two. */
+const LONE_LINE_BREAK = /(?<![\r\n])(?:\r\n|\r|\n)(?![\r\n])/g;
+
+/**
+ * The text with each lone line break as spaces, the same length so that places in it are places in the text: the
+ * segmenter ends a sentence at every line break, which would cut a paragraph of a book into its source lines.
+ */
+const withLinesJoined = (text: string) => text.replace(LONE_LINE_BREAK, (lineBreak) => ' '.repeat(lineBreak.length));
+
 /**
  * Where each sentence of the text starts and ends, as the browser's sentence
  * segmenter finds them, with its pieces put back together where it broke a
@@ -180,7 +189,7 @@ const ENDS_WITH_STOP = /\.\s*$/u;
  */
 export function sentenceBounds(text: string, locale: string): { start: number; end: number }[] {
   const bounds: { start: number; end: number }[] = [];
-  for (const part of segmenterFor(locale, 'sentence').segment(text)) {
+  for (const part of segmenterFor(locale, 'sentence').segment(withLinesJoined(text))) {
     const start = part.index;
     const end = part.index + part.segment.length;
     const last = bounds.at(-1);

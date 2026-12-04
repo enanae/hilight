@@ -92,6 +92,18 @@ describe('splitSentences', () => {
   it('drops empty results', () => {
     expect(splitSentences('   ', 'en')).toEqual([]);
   });
+
+  it('reads a line break in the source text as a space, not as the end of a sentence', () => {
+    // Project Gutenberg's books break their lines every few words inside a paragraph.
+    expect(splitSentences('Antojósele al rey Buby\nacompañarle en aquella expedición,\r\ny así se lo pidió. Quedóse éste pensativo.', 'es')).toEqual([
+      'Antojósele al rey Buby\nacompañarle en aquella expedición,\r\ny así se lo pidió.',
+      'Quedóse éste pensativo.',
+    ]);
+  });
+
+  it('still ends a sentence at a blank line', () => {
+    expect(splitSentences('Capítulo primero\n\nEra una vez', 'es')).toEqual(['Capítulo primero', 'Era una vez']);
+  });
 });
 
 describe('analysers', () => {

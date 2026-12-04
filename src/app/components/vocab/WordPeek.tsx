@@ -57,9 +57,10 @@ export function WordPeek({ group, language, book, splitting, position, onOpenEnt
   };
 
   return (
-    <div class="vb-peek">
+    // The peek's own words are English and run left to right in a right-to-left book's list too; its sentences run their own way.
+    <div class="vb-peek" dir="ltr">
       <div class="vb-peek-sentences">
-        <p class="vb-peek-sentence book-lang" lang={language}>
+        <p class="vb-peek-sentence book-lang" lang={language} dir="auto">
           {!book ? (
             <span class="vb-quiet">Open a book to see the sentences this word is in.</span>
           ) : found === null ? (
@@ -72,7 +73,7 @@ export function WordPeek({ group, language, book, splitting, position, onOpenEnt
         </p>
         {/* Unseen, the longest sentence holds the box's height, so the box keeps one height for the word. */}
         {longest && longest !== occurrence && (
-          <p class="vb-peek-sentence vb-peek-sizer book-lang" lang={language} aria-hidden="true">
+          <p class="vb-peek-sentence vb-peek-sizer book-lang" lang={language} dir="auto" aria-hidden="true">
             {longest.sentence}
           </p>
         )}
@@ -102,7 +103,7 @@ export function WordPeek({ group, language, book, splitting, position, onOpenEnt
       <div class="vb-peek-forms">
         <span class="vb-label">Forms</span>
         {forms.map((form) => (
-          <button key={form.word} type="button" class="vb-form" lang={language} onClick={() => showForm(form.word)}>
+          <button key={form.word} type="button" class="vb-form" lang={language} dir="auto" onClick={() => showForm(form.word)}>
             <PanelWord word={form.word} level={form.level}>
               {form.word}
             </PanelWord>
