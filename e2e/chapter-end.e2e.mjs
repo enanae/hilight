@@ -156,7 +156,10 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
   assert.equal(card.go, 'Warm up with 4 words');
   assert.equal(card.bar, 3);
   await shot(page, 'chapter-end-warm-up');
-  assert.ok(card.order[0].includes('hl-mark-rest') && card.order[1].includes('hl-warmup'), `mark the rest first, then the warm-up (${card.order})`);
+  // The diary's "This sitting" card may come first; Mark the rest comes before the warm-up.
+  const markRest = card.order.findIndex((c) => c.includes('hl-mark-rest'));
+  const warmUp = card.order.findIndex((c) => c.includes('hl-warmup'));
+  assert.ok(markRest >= 0 && markRest < warmUp, `mark the rest, then the warm-up (${card.order})`);
   await page.close();
 }
 
