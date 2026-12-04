@@ -157,3 +157,36 @@ export async function phoneDiaryEntrySortsItsSitting(ctx) {
   assert.ok(passed.includes(word), `${word} was passed in the sitting`);
   await page.close();
 }
+
+/** A word put aside with Not for me loses its mark on the page and leaves the counts; the word list gives it back (SP11). */
+export async function phoneNotForMeLeavesThePageAndComesBack(ctx) {
+  const page = await openSpanish(ctx);
+  await openSort(page);
+  await page.clickButton('Coming up', { partial: true });
+  await page.clickButton('Sort 6 words');
+  await onScreen(page, ['Know it'], 'the first card');
+  const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+  const unknownBefore = await page.evaluate(() => window.__e2e.counts().unknown);
+  await page.clickButton('Not for me');
+  for (let i = 1; i < 6; i++) await page.clickButton('Know it');
+  await page.clickButton('Save');
+  await onScreen(page, ['words sorted'], 'the end');
+  await page.clickButton('Back to the book');
+  const skipped = (w) => page.evaluate((x) => {
+    const spans = [...window.__e2e.root().querySelectorAll(`.hl-word[data-word="${x}"]`)];
+    return spans.length > 0 && spans.every((s) => s.hasAttribute('data-skip'));
+  }, w);
+  for (let i = 0; i < 50 && !(await skipped(word)); i++) await new Promise((r) => setTimeout(r, 100));
+  assert.ok(await skipped(word), `${word} wears no mark on the page`);
+  assert.ok((await page.evaluate(() => window.__e2e.counts().unknown)) < unknownBefore, 'the unknown count goes down');
+
+  await page.openPlace('Vocabulary');
+  // The line sits under the word list, at its end, as the names set aside do.
+  await page.waitFor(() => document.querySelector('.vocab-aside'), { message: 'the words set aside' });
+  await page.evaluate(() => document.querySelector('.vocab-aside').scrollIntoView({ block: 'center' }));
+  await page.clickButton('1 word set aside as Not for me');
+  await page.clickButton('Give back', { within: '.vocab-aside-list' });
+  for (let i = 0; i < 50 && (await skipped(word)); i++) await new Promise((r) => setTimeout(r, 100));
+  assert.ok(!(await skipped(word)), `${word} is back on the page`);
+  await page.close();
+}

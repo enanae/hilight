@@ -40,6 +40,11 @@ function write(all: Stored): void {
   notForMeVersion.value++;
 }
 
+/** Every language's words put outside the levels. */
+export function allNotForMe(): Readonly<Record<string, readonly string[]>> {
+  return stored();
+}
+
 /** The words of a language put outside the levels. */
 export function notForMe(language: string): ReadonlySet<string> {
   return new Set(stored()[language] ?? []);

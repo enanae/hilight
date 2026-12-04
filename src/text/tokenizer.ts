@@ -28,11 +28,13 @@ export interface Token {
   isName?: true;
   /** The analyser said the word is grammar (Japanese particles and auxiliaries): not highlighted, not counted, not vocabulary. */
   isGrammar?: true;
+  /** The reader put the word outside the levels with Not for me (story SP11): not highlighted, not counted, not vocabulary. */
+  isSkipped?: true;
 }
 
 /** Whether a token is a word that counts as vocabulary: not a name, not a grammar word. */
 export function isVocabulary(token: Token): boolean {
-  return token.isWord && !token.isName && !token.isGrammar;
+  return token.isWord && !token.isName && !token.isGrammar && !token.isSkipped;
 }
 
 /** Splits one language's text into tokens. Tokens must cover the text exactly: their `text` values joined give the input. */
@@ -112,7 +114,19 @@ function elisionFor(locale: string): RegExp | null {
 export function tokenize(text: string, locale: string): Token[] {
   const tokens = splitWords(text, locale);
   const corrections = correctionsFor(locale);
-  return corrections ? applyCorrections(tokens, corrections, (word) => normalizeWord(word, locale)) : tokens;
+  const corrected = corrections ? applyCorrections(tokens, corrections, (word) => normalizeWord(word, locale)) : tokens;
+  const skipped = skippedWords.get(primaryTag(locale));
+  if (!skipped || skipped.size === 0) return corrected;
+  return corrected.map((token) => (token.isWord && !token.isName && skipped.has(wordKey(token, locale)) ? { ...token, isSkipped: true } : token));
+}
+
+/** Per language (primary subtag): the words put outside the levels with Not for me, by key. */
+const skippedWords = new Map<string, ReadonlySet<string>>();
+
+/** Use these Not for me words for a language from now on (story SP11); an empty set drops them. */
+export function setSkippedWords(language: string, words: ReadonlySet<string>): void {
+  if (words.size > 0) skippedWords.set(primaryTag(language), words);
+  else skippedWords.delete(primaryTag(language));
 }
 
 function splitWords(text: string, locale: string): Token[] {

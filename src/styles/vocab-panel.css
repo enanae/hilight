@@ -1190,3 +1190,32 @@
 .vocab-header .panel-title {
   font-family: var(--font-book);
 }
+
+/* The words set aside with Not for me (story SP11), opened under their line, each with Give back. */
+.vocab-aside {
+  flex-direction: column;
+  align-items: stretch;
+}
+.vocab-aside > .vb-show-more {
+  align-self: center;
+}
+.vocab-aside-list {
+  max-height: 14rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.vocab-aside-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-buttons);
+  min-height: var(--row-h);
+  border-top: 1px solid var(--border);
+}
+.vocab-aside-list .book-lang {
+  font: var(--text-lg) / 1.3 var(--font-book);
+  color: var(--text-muted);
+}
