@@ -1081,6 +1081,8 @@ export function DefinitionPopup() {
 
   const onPointerDown = (event: PointerEvent) => {
     pressedInside.current = true;
+    // A drag whose lift never came (a pointer lost on the way) ends here, where it is: a new press is a new gesture.
+    if (drag.current && drag.current.id !== BODY_PULL && drag.current.id !== event.pointerId) endDrag(true, event.clientX, event.clientY, event.timeStamp);
     const target = event.target instanceof Element ? event.target : null;
     if (!event.isPrimary || event.button !== 0) return;
     // The handle, and the header above the body or a phrase at the top of it, but not the buttons in the header.
@@ -1101,6 +1103,17 @@ export function DefinitionPopup() {
     if (!d || placement?.large === undefined) return;
     const dy = y - d.startY;
     if (!d.moved && Math.abs(dy) < DRAG_SLOP) return;
+    if (!d.moved && d.id !== BODY_PULL) {
+      // Once it is a drag, the sheet itself holds the pointer: the part it went down on may leave the page mid-drag
+      // (the low line gives way to the whole panel, LP3), and Safari on an iPhone would go on sending the pointer's
+      // events to that part, out of the page, where the lift is lost and the sheet stays stuck (Ane, 4 Dec: a short
+      // quick flick). Not before it moves, so that a tap stays a click on the handle or the line.
+      try {
+        element.current?.setPointerCapture(d.id);
+      } catch {
+        // A pointer that is already gone: the window's listeners still end the drag.
+      }
+    }
     d.moved = true;
     d.speed.add(y, t);
     // Up to the large height it grows, and past it gives less and less (never more than RUBBER_SHARE of it, and it
@@ -1203,6 +1216,10 @@ export function DefinitionPopup() {
     };
   };
   useEffect(() => () => unfollow.current?.(), []);
+  // Another word or phrase never opens in the pose of a drag that is over: a pose left behind by a lost lift goes.
+  useEffect(() => {
+    if (!drag.current) setPose(null);
+  }, [surface?.anchor]);
 
   // A finger pulling down on the definition when it is already at its top pulls the sheet down, as on an iPhone. Only
   // a pull that starts there does: a scroll that runs into the top, or one that starts upwards, stays a scroll.
