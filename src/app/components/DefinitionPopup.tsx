@@ -47,6 +47,7 @@ import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { closePopup, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 import { FingerSpeed, rubberBand, springFrames } from '../drag-motion';
+import { useBackCloses } from '../back-closes';
 
 /** The space between the popup and the word, the bars and the screen's edges. */
 const GAP = 8;
@@ -1036,6 +1037,21 @@ export function DefinitionPopup() {
       box.removeEventListener('touchcancel', onTouchEnd);
     };
   });
+
+  // While a finger drags the sheet by its handle or header, its moves are the sheet's alone. With the keyboard up,
+  // Safari would otherwise also pan the page under the keyboard, and the book moved with the sheet (4 Dec).
+  useEffect(() => {
+    const el = element.current;
+    if (!el || !placement?.sheet) return;
+    const onTouchMove = (event: TouchEvent) => {
+      if (drag.current && drag.current.id !== BODY_PULL && event.cancelable) event.preventDefault();
+    };
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => el.removeEventListener('touchmove', onTouchMove);
+  }, [placement?.sheet === true, surface !== null]);
+
+  // On a phone, the back gesture closes the sheet, as in an installed app (back-closes.ts).
+  useBackCloses(surface !== null && asSheet(), close);
 
   // An entry this session has already read or stored shows in the first frame, without placeholders.
   const result = popup ? (popup.result ?? peekedResult(popup)) : null;
