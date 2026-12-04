@@ -10,13 +10,13 @@ const key = (k: string, shiftKey = false) => ({ key: k, shiftKey, ctrlKey: false
 afterEach(cleanup);
 
 describe('keys on the open desk (RT7)', () => {
-  it('the arrows move between the six places, a row at a time up and down, going round', () => {
-    expect(deskKeyTarget(key('ArrowRight'), 0, 6, false)).toBe(1);
-    expect(deskKeyTarget(key('ArrowLeft'), 0, 6, false)).toBe(5);
-    expect(deskKeyTarget(key('ArrowDown'), 1, 6, false)).toBe(4);
-    expect(deskKeyTarget(key('ArrowUp'), 1, 6, false)).toBe(4);
-    expect(deskKeyTarget(key('Home'), 4, 6, false)).toBe(0);
-    expect(deskKeyTarget(key('End'), 1, 6, false)).toBe(5);
+  it('the arrows move between the seven places, a row of four at a time up and down, going round', () => {
+    expect(deskKeyTarget(key('ArrowRight'), 0, 7, false)).toBe(1);
+    expect(deskKeyTarget(key('ArrowLeft'), 0, 7, false)).toBe(6);
+    expect(deskKeyTarget(key('ArrowDown'), 1, 7, false)).toBe(5);
+    expect(deskKeyTarget(key('ArrowUp'), 1, 7, false)).toBe(4);
+    expect(deskKeyTarget(key('Home'), 4, 7, false)).toBe(0);
+    expect(deskKeyTarget(key('End'), 1, 7, false)).toBe(6);
   });
 
   it('Tab goes round the places and the footline button', () => {

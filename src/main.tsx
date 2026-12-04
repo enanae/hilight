@@ -8,6 +8,7 @@ import './styles/vocab-panel.css';
 import './styles/practice.css';
 import './styles/settings-book.css';
 import './styles/sizes.css';
+import './styles/diary.css';
 import { effect, untracked } from '@preact/signals';
 import { render } from 'preact';
 import { App } from './app/App';
@@ -31,6 +32,7 @@ import { startLevelMarks } from './app/word-levels';
 import { startEndHandles } from './app/end-handles';
 import { startSoundFeedback } from './sound/feedback';
 import { startTipEvents } from './app/tip-events';
+import { startDiary } from './app/diary';
 
 startTheme();
 startMarkStrength();
@@ -39,6 +41,7 @@ startEndHandles();
 startSoundFeedback();
 startTipEvents();
 startUseRecord({ book: reader.book });
+startDiary(reader);
 registerServiceWorker();
 void countVisit();
 

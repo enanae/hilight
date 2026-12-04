@@ -51,6 +51,8 @@ export interface VocabChange {
   language: string;
   /** The stored rows that changed, with their new levels (0: no row any more). */
   entries: WordLevel[];
+  /** From a set() call: the same rows with the levels they had before it (the reading diary keeps both). */
+  before?: WordLevel[];
   /** Other words whose shown level may have changed: printed forms that show a changed word's level. Read it with level(). */
   forms?: string[];
   /** Printed forms whose levels moved to their dictionary form. */

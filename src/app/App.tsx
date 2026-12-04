@@ -19,6 +19,7 @@ import { modal, panel } from './state';
 const closeFrame = () => (modal.value = null);
 const SettingsBook = lazyComponent(() => import('./components/settings/SettingsBook').then((m) => m.SettingsBook), { frame: { title: 'Settings', onClose: closeFrame } });
 const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) => m.HelpModal), { frame: { title: 'Help', onClose: closeFrame } });
+const DiaryBook = lazyComponent(() => import('./components/diary/DiaryBook').then((m) => m.DiaryBook), { frame: { title: 'Reading diary', onClose: closeFrame } });
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel));
 const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel));
@@ -28,7 +29,7 @@ const PracticeView = lazyComponent(() => import('./components/PracticeView').the
 function closePanel(which: 'toc' | 'vocab'): void {
   if (panel.value === which) panel.value = null;
 }
-function closeModal(which: 'settings' | 'help' | 'analyser' | 'practice'): void {
+function closeModal(which: 'settings' | 'help' | 'analyser' | 'practice' | 'diary'): void {
   if (modal.value === which) modal.value = null;
 }
 
@@ -100,6 +101,7 @@ export function App() {
       {modal.value === 'settings' && <SettingsBook onFail={() => closeModal('settings')} />}
       {modal.value === 'help' && <HelpModal onFail={() => closeModal('help')} />}
       {modal.value === 'analyser' && <AnalyserQuestion onFail={() => closeModal('analyser')} />}
+      {modal.value === 'diary' && <DiaryBook onFail={() => closeModal('diary')} />}
       <DefinitionPopup />
       <Toasts />
       {/* The settings book is a modal dialog, above the page: it draws its own strip of levels (SettingsBook.tsx). */}

@@ -1,0 +1,308 @@
+/**
+ * The reading diary (stories RD2 and RD4), a book page opened from the desk:
+ * one entry per sitting, newest first, under a head for each day, the ❦
+ * between days. An entry gives the time of day, the chapter, its first and
+ * last lines, and the words looked up or marked in it, each wearing its level
+ * and answering as in the book (PanelWord). Search finds the sittings a word
+ * was met in.
+ *
+ * A sitting's own page gives the two lines in full, what the sitting did to
+ * each word ("looked up", "marked Known"), and Undo the marks from this
+ * sitting. ‹ and › step to the sitting before and after, in the same place.
+ */
+import type { JSX } from 'preact';
+import { useMemo, useState } from 'preact/hooks';
+import { clockTime, dayName, dayOf, placeOf, sittingsOf, sittingsWith, timeOfDay, type DiaryWord, type Sitting } from '../../../diary/sittings';
+import { vocabulary } from '../../../vocab/vocabulary';
+import { reader } from '../../actions';
+import { bookIdOf, clearDiary, diarySitting, sittings } from '../../diary';
+import { language, levels, modal, vocabularyVersion } from '../../state';
+import { levelName } from '../LevelMark';
+import { Modal } from '../Modal';
+import { PanelWord } from '../vocab/PanelWord';
+import { Icon } from '../Icon';
+import { UndoMarks } from './UndoMarks';
+
+export function DiaryBook(): JSX.Element {
+  const id = diarySitting.value;
+  const all = sittings.value;
+  const close = () => (modal.value = null);
+  const open = id ? all.find((s) => s.id === id) : undefined;
+  return (
+    <Modal title="Reading diary" class="help-content diary-content" titleHidden closeBelow onClose={close} footer={open ? <SittingNav sitting={open} /> : undefined}>
+      {open ? <SittingPage sitting={open} /> : <DiaryList />}
+    </Modal>
+  );
+}
+
+function DiaryList(): JSX.Element {
+  const lang = language.value;
+  const book = reader.book.value;
+  const here = book ? bookIdOf(book) : null;
+  const [scope, setScope] = useState<'book' | 'all'>(here ? 'book' : 'all');
+  const [query, setQuery] = useState('');
+  const all = sittings.value;
+  const list = sittingsOf(all, lang, scope === 'book' && here ? here : undefined);
+  const hits = query.trim() ? sittingsWith(all, lang, query) : null;
+  return (
+    <div class="diary">
+      <header class="diary-title">
+        <h2>Reading diary</h2>
+        <p>Each time you sit down to read, the book keeps a page.</p>
+      </header>
+      <label class="diary-search">
+        <span class="visually-hidden">Find a word in the diary</span>
+        <Icon name="search" />
+        <input type="search" placeholder="Find a word" lang={lang} value={query} onInput={(e) => setQuery(e.currentTarget.value)} enterKeyHint="search" />
+      </label>
+      {hits ? (
+        <SearchHits hits={hits} query={query} />
+      ) : (
+        <>
+          {here && (
+            <div class="joined-row diary-scope" role="group" aria-label="Which sittings">
+              <button type="button" aria-pressed={scope === 'book'} onClick={() => setScope('book')}>
+                This book
+              </button>
+              <button type="button" aria-pressed={scope === 'all'} onClick={() => setScope('all')}>
+                All books
+              </button>
+            </div>
+          )}
+          {list.length === 0 ? <p class="diary-empty">Nothing here yet. Read a while, and the book keeps a page of it here.</p> : <Days sittings={list} showBook={scope === 'all'} />}
+          {all.length > 0 && <ClearDiary />}
+        </>
+      )}
+    </div>
+  );
+}
+
+function Days({ sittings: list, showBook }: { sittings: Sitting[]; showBook: boolean }): JSX.Element {
+  const days: Sitting[][] = [];
+  for (const s of list) {
+    const last = days.at(-1);
+    if (last && dayOf(last[0]!.start) === dayOf(s.start)) last.push(s);
+    else days.push([s]);
+  }
+  return (
+    <>
+      {days.map((day, i) => (
+        <section key={day[0]!.id} class="diary-day" aria-label={dayName(day[0]!.start)}>
+          {i > 0 && (
+            <p class="diary-ornament" aria-hidden="true">
+              ❦
+            </p>
+          )}
+          <h3 class="diary-day-head">{dayName(day[0]!.start)}</h3>
+          {day.map((s) => (
+            <Entry key={s.id} sitting={s} showBook={showBook} />
+          ))}
+        </section>
+      ))}
+    </>
+  );
+}
+
+function Entry({ sitting, showBook }: { sitting: Sitting; showBook: boolean }): JSX.Element {
+  const place = placeOf(sitting);
+  return (
+    <article class="diary-entry">
+      <button type="button" class="diary-entry-head" onClick={() => (diarySitting.value = sitting.id)}>
+        <b>{timeOfDay(sitting.start)}</b>
+        <span>{[showBook ? sitting.title : null, place].filter(Boolean).join(' · ')}</span>
+        <Icon name="chevron-right" class="btn-arrow" />
+      </button>
+      <Lines sitting={sitting} />
+      <Words sitting={sitting} />
+    </article>
+  );
+}
+
+/** The first and last lines, quoted. */
+function Lines({ sitting, full = false }: { sitting: Sitting; full?: boolean }): JSX.Element | null {
+  const { firstLine, lastLine } = sitting;
+  if (!firstLine && !lastLine) return null;
+  if (full) {
+    return (
+      <>
+        {firstLine && (
+          <>
+            <h4 class="diary-label">Where you began</h4>
+            <blockquote class="diary-line book-lang" lang={sitting.language}>
+              {firstLine}
+            </blockquote>
+          </>
+        )}
+        {lastLine && lastLine !== firstLine && (
+          <>
+            <h4 class="diary-label">Where you stopped</h4>
+            <blockquote class="diary-line book-lang" lang={sitting.language}>
+              {lastLine}
+            </blockquote>
+          </>
+        )}
+      </>
+    );
+  }
+  return (
+    <p class="diary-lines book-lang" lang={sitting.language}>
+      <span>«{clip(firstLine ?? lastLine!, 'start')}»</span>
+      {lastLine && lastLine !== firstLine && (
+        <>
+          {' '}
+          <span class="diary-to">to</span> <span>«{clip(lastLine, 'end')}»</span>
+        </>
+      )}
+    </p>
+  );
+}
+
+/** A long line shortened to its first or last words. */
+function clip(line: string, keep: 'start' | 'end', max = 60): string {
+  if (line.length <= max) return line;
+  if (keep === 'start') return `${line.slice(0, max).replace(/\s+\S*$/, '')}…`;
+  return `…${line.slice(-max).replace(/^\S*\s+/, '')}`;
+}
+
+/** How many of a sitting's words its entry in the list names; its page has them all. */
+const LISTED_WORDS = 12;
+
+/** The sitting's words, each wearing its level now and answering as in the book. */
+function Words({ sitting }: { sitting: Sitting }): JSX.Element | null {
+  void vocabularyVersion.value;
+  if (sitting.words.length === 0) return null;
+  return (
+    <p class="diary-words book-lang" lang={sitting.language}>
+      {sitting.words.slice(0, LISTED_WORDS).map((w) => (
+        <PanelWord key={w.word} word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language}>
+          {w.word}
+        </PanelWord>
+      ))}
+      {sitting.words.length > LISTED_WORDS && <span class="diary-more">and {sitting.words.length - LISTED_WORDS} more</span>}
+    </p>
+  );
+}
+
+function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
+  void vocabularyVersion.value;
+  const place = placeOf(sitting);
+  return (
+    <div class="diary diary-sitting">
+      <button type="button" class="btn btn-secondary diary-back" onClick={() => (diarySitting.value = null)}>
+        <Icon name="chevron-left" class="btn-arrow" />
+        All sittings
+      </button>
+      <header class="diary-sitting-title">
+        <p class="diary-kicker">
+          {dayName(sitting.start)} · {timeOfDay(sitting.start)}
+        </p>
+        <h2>{place ? capitalised(place) : sitting.title}</h2>
+        <p class="diary-sub">
+          {place ? `${sitting.title}, ` : ''}
+          {clockTime(sitting.start)} to {clockTime(sitting.end)}
+        </p>
+      </header>
+      <Lines sitting={sitting} full />
+      {sitting.words.length > 0 ? (
+        <>
+          <h4 class="diary-label">Words in this sitting</h4>
+          <ul class="diary-word-rows">
+            {sitting.words.map((w) => (
+              <li key={w.word}>
+                <span class="book-lang" lang={sitting.language}>
+                  <PanelWord word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language}>
+                    {w.word}
+                  </PanelWord>
+                </span>
+                <span class="diary-did">{didOf(w)}</span>
+              </li>
+            ))}
+          </ul>
+          <div class="diary-actions">
+            <UndoMarks key={sitting.id} sitting={sitting} />
+          </div>
+        </>
+      ) : (
+        <p class="diary-empty">No words were looked up or marked in this sitting.</p>
+      )}
+    </div>
+  );
+}
+
+/** What the sitting did to a word: "looked up", "marked Known", "looked up, marked Learning". */
+export function didOf(w: DiaryWord): string {
+  const config = levels.value;
+  const marked = w.to === undefined ? null : w.to === 0 ? 'forgotten' : `marked ${levelName(config, w.to)}`;
+  return [w.looked ? 'looked up' : null, marked].filter(Boolean).join(', ');
+}
+
+const capitalised = (text: string): string => text.charAt(0).toLocaleUpperCase() + text.slice(1);
+
+/** ‹ and › to the sitting before and after (of the same language), which stay where they are. */
+function SittingNav({ sitting }: { sitting: Sitting }): JSX.Element {
+  const list = useMemo(() => sittings.value.filter((s) => s.language === sitting.language), [sittings.value, sitting.language]);
+  const at = list.findIndex((s) => s.id === sitting.id);
+  const before = at > 0 ? list[at - 1] : undefined;
+  const after = at >= 0 && at < list.length - 1 ? list[at + 1] : undefined;
+  return (
+    <div class="diary-nav">
+      <button type="button" class="btn btn-secondary diary-step" aria-label="The sitting before" disabled={!before} onClick={() => before && (diarySitting.value = before.id)}>
+        <Icon name="chevron-left" />
+      </button>
+      <button type="button" class="btn btn-secondary diary-step" aria-label="The sitting after" disabled={!after} onClick={() => after && (diarySitting.value = after.id)}>
+        <Icon name="chevron-right" />
+      </button>
+    </div>
+  );
+}
+
+function SearchHits({ hits, query }: { hits: { sitting: Sitting; words: string[] }[]; query: string }): JSX.Element {
+  if (hits.length === 0) return <p class="diary-empty">No sitting has a word starting with “{query.trim()}”.</p>;
+  return (
+    <ul class="diary-hits">
+      {hits.map(({ sitting, words }) => (
+        <li key={sitting.id}>
+          <button type="button" onClick={() => (diarySitting.value = sitting.id)}>
+            <b>
+              {dayName(sitting.start)}, {timeOfDay(sitting.start).toLowerCase()}
+            </b>
+            <span>{[sitting.title, placeOf(sitting)].filter(Boolean).join(' · ')}</span>
+            <span class="book-lang" lang={sitting.language}>
+              {words.join(', ')}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Clear the diary, asking first in the same place. */
+function ClearDiary(): JSX.Element {
+  const [asking, setAsking] = useState(false);
+  return (
+    <div class="diary-clear">
+      <p class="diary-ornament" aria-hidden="true">
+        ❦
+      </p>
+      <p>The diary is kept on this device only, and goes into your backups with your words.</p>
+      {asking ? (
+        <div class="diary-undo-ask" role="group" aria-label="Clear the diary">
+          <p>Clear every page of the diary? Your words and their levels stay.</p>
+          <div class="diary-undo-answers">
+            <button type="button" class="btn btn-secondary" onClick={() => setAsking(false)}>
+              Keep it
+            </button>
+            <button type="button" class="btn btn-danger" onClick={() => (clearDiary(), setAsking(false))}>
+              Clear the diary
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" class="btn btn-secondary" onClick={() => setAsking(true)}>
+          Clear the diary
+        </button>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,70 @@
+/** @vitest-environment jsdom */
+// The reading diary as it is kept (story RD1) and undone (RD3): a book open, a lookup and levels set go on the
+// sitting under way; Undo sets the words back unless they changed since.
+import { signal } from '@preact/signals';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { Reader } from '../src/reader/reader';
+import type { Book } from '../src/types';
+import { vocabulary } from '../src/vocab/vocabulary';
+import { currentSitting, noteDiaryLookup, noteReading, sittings, startDiary, undoSittingMarks, clearDiary } from '../src/app/diary';
+import { language } from '../src/app/state';
+
+function fakeReader(book: Book | null) {
+  return {
+    book: signal(book),
+    sectionIndex: signal(3),
+    partLabel: signal<string | null>('chapter II'),
+    firstWordOnScreen: () => null,
+  } as unknown as Reader & { book: ReturnType<typeof signal<Book | null>> };
+}
+
+const BOOK = { title: 'Ratón Pérez', author: 'Luis Coloma' } as Book;
+let stop: () => void = () => {};
+
+beforeEach(async () => {
+  localStorage.clear();
+  clearDiary();
+  language.value = 'es';
+  await vocabulary.load('es');
+});
+afterEach(() => stop());
+
+describe('keeping the diary', () => {
+  it('starts a sitting with the book and notes lookups and levels on it', async () => {
+    const reader = fakeReader(BOOK);
+    stop = startDiary(reader);
+    const s = noteReading();
+    expect(s?.title).toBe('Ratón Pérez');
+    expect(s?.startChapter).toBe('chapter II');
+    noteDiaryLookup('es', 'rozaba');
+    await vocabulary.set('es', [{ word: 'brinco', level: 1 }]);
+    await vocabulary.set('es', [{ word: 'brinco', level: 5 }]);
+    const kept = sittings.value.find((x) => x.id === currentSitting.value)!;
+    expect(kept.words).toEqual([{ word: 'rozaba', looked: true }, { word: 'brinco', from: 0, to: 5 }]);
+    expect(JSON.parse(localStorage.getItem('hilight-diary')!)).toHaveLength(1);
+  });
+
+  it('notes nothing while no book is open', async () => {
+    stop = startDiary(fakeReader(null));
+    expect(noteReading()).toBeNull();
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
+    expect(sittings.value).toEqual([]);
+  });
+
+  it('undoes a sitting’s marks, leaving a word changed since as it is', async () => {
+    stop = startDiary(fakeReader(BOOK));
+    noteReading();
+    await vocabulary.set('es', [{ word: 'sombrero', level: 5 }, { word: 'cartera', level: 2 }]);
+    const id = currentSitting.value!;
+    // Changed again later, outside the sitting (here with the diary stopped): the undo leaves it.
+    stop();
+    await vocabulary.set('es', [{ word: 'cartera', level: 3 }]);
+    stop = startDiary(fakeReader(BOOK));
+    const back = await undoSittingMarks(id);
+    expect(back).toBe(1);
+    expect(vocabulary.level('es', 'sombrero')).toBe(0);
+    expect(vocabulary.level('es', 'cartera')).toBe(3);
+    // The undo itself is not noted as a new change.
+    expect(sittings.value.find((x) => x.id === id)!.words).toEqual([]);
+  });
+});

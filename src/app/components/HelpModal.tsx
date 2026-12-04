@@ -56,7 +56,7 @@ function pins(mouse: boolean, ring: boolean): Pin[] {
     { name: 'Your books', demo: mouse ? 'click' : 'tap', text: `The book's name. ${press} it for the shelf of your books; More books at its end goes to the start page.` },
     word,
     { name: 'The footline', demo: mouse ? 'click' : 'tap', text: `The chapter you are in, how far through the book you are, and the book's words by level. ${press} it to open the desk.` },
-    { name: 'The desk', demo: mouse ? 'click' : 'tap', text: `⋯ opens the desk: Vocabulary, Practice, Contents, Text, Settings and Help. While one is open, Close sits here.` },
+    { name: 'The desk', demo: mouse ? 'click' : 'tap', text: `⋯ opens the desk: Vocabulary, Practice, Diary, Contents, Text, Settings and Help. While one is open, Close sits here.` },
   ];
 }
 

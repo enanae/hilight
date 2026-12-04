@@ -199,8 +199,8 @@
   bottom: 100%;
   inset-inline: 0;
   display: grid;
-  /* Six places, two rows of three (DD7). */
-  grid-template-columns: repeat(3, 1fr);
+  /* Seven places with the Diary, in rows of four. */
+  grid-template-columns: repeat(4, 1fr);
   gap: var(--gap-buttons);
   /* In a short window (a phone on its side, a large zoom) it scrolls inside the room above the footline. */
   max-height: calc(100dvh - var(--hl-foot-h));

@@ -23,6 +23,8 @@ import { partOfSpeech, shortGloss, useLookup } from './meaning';
 import { PanelWord } from './PanelWord';
 import { SentenceText } from './SentenceText';
 import { useOccurrences } from './use-occurrences';
+import { firstMet, placeOf, whenSaid } from '../../../diary/sittings';
+import { openDiary, sittings } from '../../diary';
 import { percentIn } from './WordPeek';
 
 interface Props {
@@ -92,6 +94,7 @@ export function WordEntry({ group, language, book, splitting, position, note, on
           {note}
         </blockquote>
       )}
+      <FirstMet language={language} word={group.key} />
       <FormsSection group={group} language={language} seen={found ? occurrences.map((o) => o.form) : null} />
       {family}
       {book && (
@@ -194,6 +197,27 @@ function FormsSection({ group, language, seen }: { group: WordGroup; language: s
         </button>
       )}
       {others.length > 0 && <p class="vb-hint">Muted forms are ones you haven't met yet.</p>}
+    </section>
+  );
+}
+
+/** "First met on Thursday 3 December, in the morning, in chapter II." from the reading diary (story RD6), with the way to that page. */
+function FirstMet({ language, word }: { language: string; word: string }): JSX.Element | null {
+  const met = firstMet(sittings.value, language, word);
+  if (!met) return null;
+  const { sitting, otherDays } = met;
+  const place = placeOf(sitting);
+  return (
+    <section class="vb-entry-section vb-first-met">
+      <p>
+        <b>First met</b> {whenSaid(sitting.start)}
+        {place ? `, in ${place}` : ''}
+        {sitting.title ? <>, in <i>{sitting.title}</i></> : null}.
+      </p>
+      {otherDays > 0 && <p class="vb-quiet">Met again on {otherDays === 1 ? '1 more day' : `${formatCount(otherDays)} more days`}.</p>}
+      <button type="button" class="btn btn-secondary vb-first-met-open" onClick={() => openDiary(sitting.id)}>
+        Open that page of the diary
+      </button>
     </section>
   );
 }
