@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tabKeyTarget } from '../src/app/components/word-panel/PanelControls';
-import { DefinitionPopup, largeSheetHeight, placeCard, placeSheet, placeSide, sheetRelease, sideScroll } from '../src/app/components/DefinitionPopup';
+import { DefinitionPopup, largeSheetHeight, placeCard, placeSheet, placeSide, sheetRelease, handleTap, heightBeside, sideScroll } from '../src/app/components/DefinitionPopup';
 import { glossSet as glossSenses, repeatsGloss } from '../src/app/components/word-panel/senses';
 import { clearHeaderNote, showHeaderNote } from '../src/app/panel-state';
 import { handleKeydown } from '../src/app/shortcuts';
@@ -122,6 +122,40 @@ describe('the sheet at its two heights', () => {
     expect(release('large', 650, 0.8)).toBe('default');
     // Slower than a flick: the position decides.
     expect(release('large', 650, 0.3)).toBe('large');
+  });
+});
+
+describe("a word's sheet on a phone, low or whole (story LP3)", () => {
+  const release = (from: 'low' | 'default' | 'large', shown: number, velocity = 0) => sheetRelease({ from, shown, velocity, low: 200, rest: 430, large: 700 });
+
+  it('goes to the nearest of its three heights when released slowly', () => {
+    expect(release('low', 300)).toBe('low');
+    expect(release('low', 330)).toBe('default');
+    expect(release('default', 310)).toBe('low');
+    expect(release('default', 580)).toBe('large');
+  });
+
+  it('closes only when less than two thirds of the low height is left', () => {
+    expect(release('default', 140)).toBe('low');
+    expect(release('low', 130)).toBe('closed');
+  });
+
+  it('goes one height on a flick: down from the whole panel to low, and from low it closes', () => {
+    expect(release('low', 210, -0.8)).toBe('default');
+    expect(release('default', 420, 0.8)).toBe('low');
+    expect(release('low', 190, 0.8)).toBe('closed');
+    expect(release('large', 650, 0.8)).toBe('default');
+  });
+
+  it("has a handle that switches between low and the whole panel, and arrow keys that step through the heights", () => {
+    expect(handleTap('low', true)).toBe('default');
+    expect(handleTap('default', true)).toBe('low');
+    expect(handleTap('large', true)).toBe('default');
+    expect(handleTap('default', false)).toBe('large');
+    expect(heightBeside('low', 1, true)).toBe('default');
+    expect(heightBeside('low', -1, true)).toBe('low');
+    expect(heightBeside('default', -1, false)).toBe('default');
+    expect(heightBeside('default', 1, false)).toBe('large');
   });
 });
 

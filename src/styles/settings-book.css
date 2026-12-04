@@ -1116,3 +1116,10 @@
   font-size: var(--text-base);
   color: var(--text-muted);
 }
+
+/* A pick-one row (LP6, LP7): its name, then the joined row under it */
+.book-choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}

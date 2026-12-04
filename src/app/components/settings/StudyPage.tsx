@@ -22,7 +22,18 @@ import { LevelBand } from '../word-panel/LevelBand';
 import { PanelWord } from '../vocab/PanelWord';
 import { InkPill } from '../InkPill';
 import { PracticeStart } from './PracticeStart';
-import { BookSection, BookSwitch } from './parts';
+import { BookChoice, BookSection, BookSwitch } from './parts';
+import { definitionShown, readingHand, type DefinitionShown, type ReadingHand } from '../../word-sheet';
+
+/** Stories LP6 and LP7: whether a phone's low sheet shows the definition at once, and which end › and ‹ take. */
+const DEFINITION_OPTIONS: { value: DefinitionShown; label: string }[] = [
+  { value: 'always', label: 'Always' },
+  { value: 'tap', label: 'When I tap' },
+];
+const HAND_OPTIONS: { value: ReadingHand; label: string }[] = [
+  { value: 'right', label: 'Right hand' },
+  { value: 'left', label: 'Left hand' },
+];
 
 /** The traced sentence ends at the first sentence end after this many words, or here. */
 const TRACE_MAX_WORDS = 12;
@@ -35,6 +46,8 @@ export function StudyPage(): JSX.Element {
       <BookSection title="Stepping with the arrows">
         <BookSwitch label="Stop at known words too" checked={stopAtKnown.value} onChange={(on) => (stopAtKnown.value = on)} />
         <BookSwitch label="Go to the next word after marking" checked={moveAfterMark.value} onChange={(on) => (moveAfterMark.value = on)} />
+        <BookChoice label="Show the definition" options={DEFINITION_OPTIONS} value={definitionShown.value} onChange={(v) => (definitionShown.value = v)} />
+        <BookChoice label="I read with my" options={HAND_OPTIONS} value={readingHand.value} onChange={(v) => (readingHand.value = v)} />
         <TracedSentence />
       </BookSection>
       <BookSection title="Recall">
@@ -172,6 +185,12 @@ function TracedSentence(): JSX.Element {
       </div>
       <p class="try-hint" role="status">
         {word === null ? 'The arrows have no stop in this sentence.' : stayed ? `The outline stays on ${word}, as Go to the next word is off.` : <>Try it: mark <strong>{word}</strong>. This marks it in your book too.</>}
+      </p>
+      {/* What the phone's low sheet shows at each stop (LP6). Placeholder text, for the writer. */}
+      <p class="try-hint">
+        {definitionShown.value === 'tap'
+          ? 'On a phone, the panel shows each word with Show definition: tap it to see the definition.'
+          : 'On a phone, the panel shows each word with its definition.'}
       </p>
     </div>
   );

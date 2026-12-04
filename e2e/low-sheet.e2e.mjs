@@ -1,0 +1,208 @@
+/**
+ * The low word sheet on a phone (stories LP1 to LP7): it opens low with one line about the word, the levels and
+ * ‹ Close › in the place they have in the whole panel; a tap on the line or a drag of the handle gives the whole
+ * panel, and the size is kept from word to word; Recall and "Show the definition: When I tap" cover the definition in
+ * the line; the state line after a mark grows the sheet upwards only; held in the left hand, › and ‹ swap ends.
+ */
+import assert from 'node:assert/strict';
+import { closeSettings, openSettingsAt } from './lib/settings.mjs';
+
+export const knownDefects = {};
+
+const wait = (page, ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
+
+/** The sheet as it stands: its box, whether it is low, its line, and the boxes of its levels, arrows and Close. */
+const sheet = (page) =>
+  page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    if (!popup) return null;
+    const rect = (el) => (el ? window.__e2e.rect(el) : null);
+    const r = popup.getBoundingClientRect();
+    return {
+      top: r.top,
+      height: r.height,
+      bottom: r.bottom,
+      low: popup.querySelector('.word-panel-low') !== null,
+      line: popup.querySelector('.word-panel-low')?.textContent ?? null,
+      lineBox: rect(popup.querySelector('.word-panel-low')),
+      tabs: popup.querySelector('[role="tablist"]') !== null,
+      show: rect(popup.querySelector('.word-panel-low-show')),
+      handle: rect(popup.querySelector('.hl-popup-handle')),
+      levels: rect(popup.querySelector('.level-band')),
+      back: rect(popup.querySelector('[aria-label="Previous word"]')),
+      next: rect(popup.querySelector('[aria-label="Next word"]')),
+      close: rect(popup.querySelector('.panel-nav-close')),
+      state: popup.querySelector('.word-panel-low-state')?.textContent ?? null,
+    };
+  });
+
+/** A finger down at (x, y), moved by `dy` in steps, and lifted. */
+async function drag(page, x, y, dy, steps = 16) {
+  await page.touch('touchStart', [{ x, y }]);
+  for (let i = 1; i <= steps; i++) {
+    await page.touch('touchMove', [{ x, y: y + (dy * i) / steps }]);
+    await wait(page, 16);
+  }
+  await wait(page, 150);
+  await page.touch('touchEnd', []);
+  await wait(page, 700);
+}
+
+async function openCasa(ctx, { setup = null } = {}) {
+  const page = await ctx.newPage();
+  if (setup) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: setup });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await tapWord(page, 'casa', 0);
+  return page;
+}
+
+async function tapWord(page, text, nth) {
+  const word = await page.wordRect(text, nth, { scroll: true });
+  await page.longPress(word.x, word.y);
+  // The definition, or Show definition in its place.
+  await page.waitFor(() => /house|Show definition/.test(window.__e2e.popup()?.textContent ?? ''), { message: `the sheet of "${text}"` });
+  await wait(page, 400);
+}
+
+const near = (a, b, what) => assert.ok(Math.abs(a - b) <= 1, `${what}: ${a} and ${b} differ by more than 1 px`);
+const samePlace = (a, b, what) => {
+  near(a.x, b.x, `${what} across`);
+  near(a.y, b.y, `${what} down`);
+};
+
+export async function theSheetOpensLowWithOneLineTheLevelsAndClose(ctx) {
+  const page = await openCasa(ctx);
+  const low = await sheet(page);
+  assert.ok(low.low, 'the one line shows');
+  assert.equal(low.tabs, false, 'no tabs in the low sheet');
+  assert.match(low.line, /casa/);
+  assert.match(low.line, /house/);
+  assert.ok(Math.abs(low.height - 197) <= 6, `about 197 px high with three levels (${low.height})`);
+  assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-say, .here-translate')), null, 'no ▶ and no Translate the sentence');
+}
+
+export async function theLevelsAndCloseSitWhereTheyDoInTheWholePanel(ctx) {
+  const page = await openCasa(ctx);
+  const low = await sheet(page);
+  await page.click(low.lineBox.x, low.lineBox.y);
+  await wait(page, 700);
+  const full = await sheet(page);
+  assert.equal(full.low, false, 'a tap on the line opens the whole panel');
+  assert.ok(full.tabs, 'with its tabs');
+  assert.ok(full.height > low.height + 100, `taller (${low.height} → ${full.height})`);
+  samePlace(low.levels, full.levels, 'the levels');
+  samePlace(low.back, full.back, '‹');
+  samePlace(low.next, full.next, '›');
+  samePlace(low.close, full.close, 'Close');
+}
+
+export async function aDragUpGivesTheWholePanelAndDownGoesBackLowThenCloses(ctx) {
+  const page = await openCasa(ctx);
+  const low = await sheet(page);
+  await drag(page, low.handle.x, low.handle.y, -200);
+  const full = await sheet(page);
+  assert.equal(full.low, false, 'dragged up, the whole panel');
+  samePlace(low.levels, full.levels, 'the levels after the drag');
+  await drag(page, full.handle.x, full.handle.y, full.height - low.height);
+  const back = await sheet(page);
+  assert.ok(back.low, 'dragged down from the whole panel, low again');
+  samePlace(low.levels, back.levels, 'the levels back low');
+  await drag(page, back.handle.x, back.handle.y, back.height * 0.8);
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'dragged down from low, the sheet closes' });
+}
+
+export async function theSizeIsKeptFromWordToWord(ctx) {
+  const page = await openCasa(ctx);
+  const low = await sheet(page);
+  await page.click(low.lineBox.x, low.lineBox.y);
+  await wait(page, 700);
+  await page.click(low.next.x, low.next.y);
+  await wait(page, 500);
+  assert.equal((await sheet(page)).low, false, 'the next word keeps the whole panel');
+  // Closed and opened again in the same sitting: still whole.
+  await page.click(low.close.x, low.close.y);
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+  await tapWord(page, 'casa', 1);
+  const again = await sheet(page);
+  assert.equal(again.low, false, 'opened again in the same sitting, whole');
+  await page.click(again.handle.x, again.handle.y);
+  await wait(page, 700);
+  assert.ok((await sheet(page)).low, 'a tap on the handle takes it low');
+  await page.click(low.next.x, low.next.y);
+  await wait(page, 500);
+  assert.ok((await sheet(page)).low, 'and the next word opens low');
+}
+
+export async function aLearningWordShowsShowDefinitionInTheLine(ctx) {
+  const page = await openCasa(ctx);
+  const first = await sheet(page);
+  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
+  await page.click(first.close.x, first.close.y);
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+  await tapWord(page, 'casa', 1);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-show'), { message: 'Show definition in the line' });
+  const covered = await sheet(page);
+  assert.doesNotMatch(covered.line, /house/, 'the definition is covered');
+  await page.click(covered.show.x, covered.show.y);
+  await wait(page, 300);
+  const shown = await sheet(page);
+  assert.match(shown.line, /house/, 'Show definition uncovers it in the line');
+  assert.ok(shown.low, 'still low');
+  near(shown.height, covered.height, 'the sheet does not grow');
+}
+
+export async function whenITapCoversEveryDefinition(ctx) {
+  const page = await openCasa(ctx, { setup: `try { localStorage.setItem('hilight-word-sheet-definition', 'tap'); } catch {}` });
+  const covered = await sheet(page);
+  assert.ok(covered.show, 'Show definition in the line');
+  assert.doesNotMatch(covered.line, /house/);
+  await page.click(covered.show.x, covered.show.y);
+  await wait(page, 300);
+  const shown = await sheet(page);
+  assert.match(shown.line, /house/);
+  near(shown.height, covered.height, 'the sheet does not grow');
+  assert.ok(shown.low, 'a tap on Show definition does not open the whole panel');
+}
+
+export async function theStateLineGrowsTheSheetUpwardsOnly(ctx) {
+  const page = await openCasa(ctx);
+  const before = await sheet(page);
+  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-state'), { message: 'the state line' });
+  await wait(page, 300);
+  const after = await sheet(page);
+  assert.match(after.state, /Undo/);
+  samePlace(before.levels, after.levels, 'the levels');
+  samePlace(before.next, after.next, '›');
+  near(before.bottom, after.bottom, 'the bottom edge');
+  assert.ok(after.top < before.top - 20, `the sheet grows upwards (${before.top} → ${after.top})`);
+}
+
+export async function theLeftHandSwapsTheArrows(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await openSettingsAt(page, 'study');
+  await page.clickButton('Left hand', { within: '.modal' });
+  await page.clickButton('When I tap', { within: '.modal' });
+  const pressed = await page.evaluate(() => [...document.querySelectorAll('.modal [aria-pressed="true"]')].map((b) => b.textContent.trim()));
+  assert.ok(pressed.includes('Left hand') && pressed.includes('When I tap'), `both choices picked (${pressed.join(', ')})`);
+  await closeSettings(page);
+  await tapWord(page, 'casa', 0);
+  const s = await sheet(page);
+  assert.ok(s.next.x < s.close.x && s.close.x < s.back.x, `› at the left, ‹ at the right (${s.next.x}, ${s.close.x}, ${s.back.x})`);
+  assert.equal(await page.evaluate(() => localStorage.getItem('hilight-reading-hand')), 'left', 'kept');
+}
+
+export async function theDesktopCardIsUnchanged(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const word = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('house'), { message: 'the card' });
+  const s = await sheet(page);
+  assert.equal(s.low, false, 'no low line on a desktop card');
+  assert.ok(s.tabs, 'its tabs');
+}

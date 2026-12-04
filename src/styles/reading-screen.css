@@ -1574,6 +1574,9 @@
 .hl-popup-sheet:not(.hl-popup-side) .panel-nav-left-hand > :first-child {
   order: 3;
 }
+.hl-popup-sheet:not(.hl-popup-side) .panel-nav-left-hand > :nth-child(2) {
+  order: 2;
+}
 .hl-popup-sheet:not(.hl-popup-side) .panel-nav-left-hand > :last-child {
   order: 1;
 }
