@@ -8,19 +8,42 @@ import { ANSWERS, outcomeOf, tally, type Answer, type Sort } from '../../../pile
 import { levels } from '../../state';
 import { LevelMark, levelWord } from '../LevelMark';
 import { Icon } from '../Icon';
-import { Snippet, TopLine } from './sort-parts';
+import { Key, Snippet, TopLine } from './sort-parts';
 
-const ANSWER_NAMES: Record<Answer, string> = { know: 'Know it', unsure: 'Not sure', name: 'A name', skip: 'Not for me' };
+const ANSWER_NAMES: Record<Answer, string> = {
+  know: 'Know it',
+  unsure: 'Not sure',
+  name: 'A name',
+  skip: 'Not for me',
+};
 
 interface Props {
   sort: Sort;
+  /** On a computer, where the list beside it is the check (SP12): only the heading, the line and Save. */
+  compact?: boolean;
   onChange(index: number, answer: Answer): void;
   onSave(): void;
   onUndo(): void;
 }
 
-export function SortCheck({ sort, onChange, onSave, onUndo }: Props): JSX.Element {
+export function SortCheck({ sort, compact = false, onChange, onSave, onUndo }: Props): JSX.Element {
   const count = tally(sort);
+  if (compact) {
+    return (
+      <div class="sort-body sort-check sort-check-compact">
+        <TopLine label="" count={sort.items.length} done={sort.items.length} last={null} onUndo={onUndo} />
+        <h3 class="sort-heading">Check before they count</h3>
+        <p class="sort-hint">Click a word in the list to switch Know it and Not sure.</p>
+        <p class="sort-summary" role="status">
+          {summaryLine(count)}
+        </p>
+        <button type="button" class="btn-primary sort-wide" data-key="Enter" aria-keyshortcuts="Enter" onClick={onSave}>
+          {count.unsure > 0 ? `Save, then sort ${count.unsure}` : 'Save'}
+          <Key>Enter</Key>
+        </button>
+      </div>
+    );
+  }
   return (
     <>
       <div class="sort-body sort-check">
@@ -50,8 +73,9 @@ export function SortCheck({ sort, onChange, onSave, onUndo }: Props): JSX.Elemen
         <p class="sort-summary" role="status">
           {summaryLine(count)}
         </p>
-        <button type="button" class="btn-primary sort-wide" onClick={onSave}>
+        <button type="button" class="btn-primary sort-wide" data-key="Enter" aria-keyshortcuts="Enter" onClick={onSave}>
           {count.unsure > 0 ? `Save, then sort ${count.unsure}` : 'Save'}
+          <Key>Enter</Key>
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
       </div>

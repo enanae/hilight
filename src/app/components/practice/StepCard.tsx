@@ -25,6 +25,7 @@ import { PanelWord } from '../vocab/PanelWord';
 import { LevelMark } from '../LevelMark';
 import { Icon } from '../Icon';
 import { BackButton } from './BackButton';
+import { useSwipe } from '../sort/use-swipe';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, PhraseSentence, readingOf, useCardSentence, type FindSentence } from './card-parts';
 
 interface Answers {
@@ -150,6 +151,12 @@ function Recall({ hint, front, answer, onAnswer, onShown }: Answers & { hint: st
   const [shown, setShown] = useState(false);
   const [missed, setMissed] = useState(false);
   const next = useRef<HTMLButtonElement>(null);
+  const card = useRef<HTMLDivElement>(null);
+  useSwipe(card, (side) => {
+    if (missed) return;
+    if (side === 'right') onAnswer(true);
+    else didNotKnow();
+  });
   const show = () => {
     if (shown) return;
     setShown(true);
@@ -185,8 +192,19 @@ function Recall({ hint, front, answer, onAnswer, onShown }: Answers & { hint: st
   });
   return (
     <>
-      {/* A tap anywhere on the card shows the answer; the button in its room does the same for keys and screen readers. */}
-      <div class="practice-card" onClick={show}>
+      {/* A tap anywhere on the card shows the answer; the button in its room does the same for keys and screen readers.
+          On a touch screen the card is also swiped: right Knew it, left Did not know (story SP13), as in Sort. */}
+      <div ref={card} class="practice-card practice-swipe" onClick={show}>
+        {!missed && (
+          <>
+            <span class="sort-swipe-label sort-swipe-yes" aria-hidden="true">
+              Knew it
+            </span>
+            <span class="sort-swipe-label sort-swipe-no" aria-hidden="true">
+              Did not know
+            </span>
+          </>
+        )}
         {front(shown)}
         <AnswerRoom shown={shown} hint={hint} onShow={show}>
           {answer}

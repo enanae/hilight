@@ -10,7 +10,7 @@ import type { LookupResult } from '../../../types';
 import { unsure, type Outcome, type Sort } from '../../../pile/pile';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
 import { LevelBand } from '../word-panel/LevelBand';
-import { CardSentence, OutsideRow, outcomeName, TopLine, WordHead } from './sort-parts';
+import { CardSentence, Key, OutsideRow, outcomeName, TopLine, WordHead } from './sort-parts';
 
 interface Props {
   sort: Sort;
@@ -32,8 +32,8 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
         <Definition key={item.word} word={item.word} lang={sort.language} />
       </div>
       <div class="sort-band">
-        <LevelBand current={null} label={`Level of ${item.word}`} keys={false} onChoose={(level) => onChoose({ level })} />
-        <OutsideRow current={null} onChoose={onChoose} />
+        <LevelBand current={null} label={`Level of ${item.word}`} keys onChoose={(level) => onChoose({ level })} />
+        <OutsideRow current={null} onChoose={onChoose} keys />
       </div>
     </>
   );
@@ -54,8 +54,9 @@ function Definition({ word, lang }: { word: string; lang: string }): JSX.Element
   if (!asked) {
     return (
       <div class="sort-definition">
-        <button type="button" class="btn-secondary" onClick={() => setAsked(true)}>
+        <button type="button" class="btn-secondary" data-key="Space" aria-keyshortcuts="Space" onClick={() => setAsked(true)}>
           Show the definition
+          <Key>Space</Key>
         </button>
       </div>
     );
