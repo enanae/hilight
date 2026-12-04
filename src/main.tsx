@@ -33,8 +33,10 @@ import { startEndHandles } from './app/end-handles';
 import { startSoundFeedback } from './sound/feedback';
 import { startTipEvents } from './app/tip-events';
 import { startDiary } from './app/diary';
+import { startPressFeedback } from './app/press-feedback';
 
 startTheme();
+startPressFeedback();
 startMarkStrength();
 startLevelMarks();
 startEndHandles();

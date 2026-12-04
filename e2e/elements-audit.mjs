@@ -129,6 +129,46 @@ function auditInPage(state) {
     for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).display === 'none' || e.hasAttribute('inert')) return false;
     return !el.closest('.visually-hidden');
   };
+  // Every rule that styles a pressed control, with :active taken out, so that an element can be asked whether it
+  // has one (the press tint that shows a finger's touch was taken; story NA3).
+  /** A selector list's parts, split at the commas outside brackets (an :is() list holds commas of its own). */
+  const partsOf = (list) => {
+    const parts = [];
+    let depth = 0;
+    let start = 0;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i] === '(') depth++;
+      else if (list[i] === ')') depth--;
+      else if (list[i] === ',' && depth === 0) {
+        parts.push(list.slice(start, i));
+        start = i + 1;
+      }
+    }
+    return parts.concat(list.slice(start));
+  };
+  const pressRules = [];
+  const collect = (rules) => {
+    for (const rule of rules) {
+      if (rule.cssRules && !rule.selectorText) collect(rule.cssRules);
+      else if (rule.selectorText?.includes(':active')) {
+        for (const part of partsOf(rule.selectorText)) if (part.includes(':active')) pressRules.push(part.replaceAll(':active', '').trim() || '*');
+      }
+    }
+  };
+  for (const sheet of document.styleSheets) {
+    try {
+      collect(sheet.cssRules);
+    } catch {
+      // A sheet from another origin cannot be read.
+    }
+  }
+  const pressed = (el) => pressRules.some((sel) => {
+    try {
+      return el.matches(sel);
+    } catch {
+      return false;
+    }
+  });
   const root = document.querySelector('dialog[open]') ?? document;
   const controls = 'label.theme-thumb, label.spacing-option, label.level-style, label.level-swatch, button, a[href], select, input:not([type=radio]):not([type=checkbox]), input[type=radio], input[type=checkbox], textarea, summary, [role=button], [role=switch]';
   const out = [];
@@ -166,6 +206,9 @@ function auditInPage(state) {
       color: s.color,
       contrast: Math.round(ratio(effective, bg) * 100) / 100,
       outline: s.outlineStyle === 'none' ? '' : `${s.outlineWidth} ${s.outlineStyle}`,
+      press: kind === 'control' ? (pressed(el) ? 'tint' : s.webkitTapHighlightColor === 'rgba(0, 0, 0, 0)' ? 'none' : 'flash') : '',
+      select: kind === 'control' ? s.webkitUserSelect || s.userSelect : '',
+      callout: kind === 'control' ? s.webkitTouchCallout ?? '' : '',
     });
   };
   for (const el of root.querySelectorAll(controls)) record(el, 'control');
