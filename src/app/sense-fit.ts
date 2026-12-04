@@ -16,7 +16,7 @@ const FILLER = new Set(
 
 /** Irregular English forms and their base form. */
 const IRREGULAR: Record<string, string> = {
-  was: 'be', were: 'be', is: 'be', are: 'be', am: 'be', been: 'be', being: 'be', "'s": 'be',
+  was: 'be', were: 'be', is: 'be', are: 'be', am: 'be', been: 'be', being: 'be', "'s": 'be', "'re": 'be', "'m": 'be',
   had: 'have', has: 'have', having: 'have',
   did: 'do', does: 'do', done: 'do',
   went: 'go', gone: 'go', goes: 'go',
@@ -47,8 +47,14 @@ const undouble = (stem: string) => (/([b-df-hj-np-tv-z])\1$/.test(stem) && !/(?:
 /** Two base forms that are the same word: "liv" (from "lived") and "live". */
 const same = (a: string, b: string) => a === b || `${a}e` === b || `${b}e` === a;
 
+/** An English contraction's second part, a word of its own: "it's" is "it" and "'s" (is), "they're" "they" and "'re". */
+const CONTRACTED = /^(\p{L}+)('(?:s|re|m|ve|ll|d))$/u;
+
 function words(text: string): string[] {
-  return text.toLowerCase().match(/[\p{L}']+/gu) ?? [];
+  return (text.toLowerCase().replace(/’/g, "'").match(/[\p{L}']+/gu) ?? []).flatMap((w) => {
+    const parts = w.match(CONTRACTED);
+    return parts ? [parts[1]!, parts[2]!] : [w];
+  });
 }
 
 /** The words of a meaning that can be matched: what is outside brackets, without filler, as base forms. */
