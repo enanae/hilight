@@ -117,8 +117,10 @@ export function PhraseSheet({
   useEffect(() => (endsTip ? endsTipShown : undefined), [endsTip !== null, phrase.anchorRect]);
 
   // A new phrase of the page closed without a level is kept as Unknown (story M4). A whole sentence is only looked at.
+  // Not one the reader forgot from its Words tab (Ane, 4 Dec: closing or Next brought it back as Unknown).
   const keepOnClose = useRef<(() => void) | null>(null);
-  keepOnClose.current = phrase.saved || phrase.sentence || single || row ? null : () => keepAsUnknown(phrase, translation.current, lang);
+  const forgotten = useRef(false);
+  keepOnClose.current = phrase.saved || phrase.sentence || single || row || forgotten.current ? null : () => keepAsUnknown(phrase, translation.current, lang);
   useEffect(() => () => keepOnClose.current?.(), []);
 
   // The number keys choose a level here as in a word's panel (popup-keys.ts).
@@ -147,8 +149,12 @@ export function PhraseSheet({
   }
 
   async function forget(): Promise<void> {
+    forgotten.current = true;
     const removed = await phraseStore.remove(lang, id);
-    if (!removed) return;
+    if (!removed) {
+      forgotten.current = false;
+      return;
+    }
     say(`${removed.text}: forgotten`);
     offerUndo('Phrase forgotten', () => phraseStore.put(removed), { lineOnly: true, quiet: true });
   }
