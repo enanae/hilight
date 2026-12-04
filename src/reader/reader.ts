@@ -129,6 +129,11 @@ export interface Reader {
    */
   readonly partLabel: ReadonlySignal<string | null>;
   /**
+   * Where a section holds several chapters: the fragment of the contents entry of the part on screen (null for the
+   * section's top), so that Contents can tell which of its entries the reader is in. Undefined otherwise.
+   */
+  readonly partFragment: ReadonlySignal<string | null | undefined>;
+  /**
    * How far through the book the reader is, 0..1: the share of the book's
    * text before the place on screen (see text-lengths.ts). Null while the
    * sections are being measured, after a book is opened for the first time.
@@ -268,6 +273,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   const markProgress = signal(1);
   const counts = signal<WordCounts>(noCounts(levels()));
   const partLabel = signal<string | null>(null);
+  const partFragment = signal<string | null | undefined>(undefined);
   const progress = signal<number | null>(null);
   const rtl = signal(false);
   const vertical = signal(false);
@@ -592,6 +598,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       markProgress.value = (to - from) / total;
       counts.value = noCounts(untracked(levels));
       partLabel.value = parts.length === 1 ? (parts[0]?.label ?? null) : null;
+      partFragment.value = undefined;
     });
     const job = runSliced(rest.length, (i) => mark(rest[i]!), {
       ...slices,
@@ -802,6 +809,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (index === partIndex) return;
     partIndex = index;
     partLabel.value = words.parts[index]?.label ?? null;
+    partFragment.value = words.parts.length > 1 ? words.parts[index]?.fragment : undefined;
     countWords();
   }
 
@@ -1125,6 +1133,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     markProgress,
     counts,
     partLabel,
+    partFragment,
     progress,
     sectionLengths,
     rtl,
@@ -1283,6 +1292,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         busy.value = false;
         counts.value = noCounts(untracked(levels));
         partLabel.value = null;
+        partFragment.value = undefined;
         progress.value = null;
         rtl.value = false;
         applyLayout();

@@ -12,6 +12,7 @@ vi.mock('../src/app/actions', async () => {
     reader: {
       book: signal(null),
       sectionIndex: signal(0),
+      partFragment: signal(undefined),
       sectionLengths: signal(null),
       progress: signal(null),
       rtl: signal(false),
@@ -26,6 +27,7 @@ vi.mock('../src/app/actions', async () => {
 const reader = actions.reader as unknown as {
   book: { value: Book | null };
   sectionIndex: { value: number };
+  partFragment: { value: string | null | undefined };
   sectionLengths: { value: readonly number[] | null };
   progress: { value: number | null };
   rtl: { value: boolean };
@@ -213,6 +215,21 @@ describe('entries that share a section', () => {
     expect(current().map(nameOf)).toEqual(['Four']);
   });
 
+  it('marks the chapter on screen, followed by scrolling, over the one chosen before (bug check, 4 Dec)', () => {
+    reader.book.value = book(shared(), 10);
+    reader.sectionIndex.value = 5;
+    reader.partFragment.value = 'c2';
+    panel.value = 'toc';
+    render(<TocPanel />);
+    expect(current().map(nameOf)).toEqual(['Two']);
+    fireEvent.click(screen.getByRole('button', { name: 'One' }));
+    act(() => void (reader.partFragment.value = null));
+    act(() => void (panel.value = 'toc'));
+    expect(current().map(nameOf)).toEqual(['One']);
+    act(() => void (reader.partFragment.value = 'c3'));
+    expect(current().map(nameOf)).toEqual(['Three']);
+    reader.partFragment.value = undefined;
+  });
 });
 
 describe('a short or flat table of contents', () => {

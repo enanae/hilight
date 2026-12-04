@@ -33,6 +33,7 @@ vi.mock('../src/reader/reader', async () => {
       position: () => ({ sectionIndex: 0, scrollFraction: 0 }),
       progress: signal(null),
       partLabel: signal(null),
+      partFragment: signal<string | null | undefined>(undefined),
       setLanguage: vi.fn(),
     }),
   };

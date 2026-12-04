@@ -26,7 +26,7 @@ export function TocPanel() {
   // The entry last chosen here, or gone back to: several entries can share a section, and this tells them apart.
   const chosen = chosenEntry.value;
   const section = reader.sectionIndex.value;
-  const foundPath = pathTo(toc, section, chosen?.toc === toc ? chosen.path : null);
+  const foundPath = pathTo(toc, section, chosen?.toc === toc ? chosen.path : null, reader.partFragment.value);
   // A section no entry points into belongs to the entry before it, unless that entry's section has no text (a cover):
   // a cover's entry is not where the reader is when the next file (a blurb, say) is shown.
   const behind = useCoverBehind(book, toc, foundPath, section);
@@ -172,13 +172,15 @@ function entryAt(items: TocItem[], path: number[]): TocItem | undefined {
 
 /**
  * The path (child indices from the top) of the entry for the shown section.
- * The entry last chosen, while its section is shown. Otherwise, when entries
+ * Where the shown section holds several chapters, the entries of the one on screen (`part`, its entry's fragment):
+ * the one last chosen among them, else the last of them, the most deeply nested. Otherwise the entry last chosen,
+ * while its section is shown. Otherwise, when entries
  * point into the shown section, the first of them in reading order (the
  * section's top is nearest to it); of entries at that same place the last,
  * which is the most deeply nested. Otherwise the last entry in reading order
  * whose section is the nearest before the shown one.
  */
-function pathTo(items: TocItem[], sectionIndex: number, chosen: number[] | null): number[] | null {
+export function pathTo(items: TocItem[], sectionIndex: number, chosen: number[] | null, part?: string | null): number[] | null {
   const entries: { path: number[]; at: number; fragment: string | null }[] = [];
   const visit = (list: TocItem[], path: number[]) => {
     list.forEach((item, i) => {
@@ -190,6 +192,11 @@ function pathTo(items: TocItem[], sectionIndex: number, chosen: number[] | null)
   visit(items, []);
 
   const key = chosen?.join('/');
+  if (part !== undefined) {
+    const inPart = entries.filter((e) => e.at === sectionIndex && e.fragment === part);
+    if (inPart.some((e) => e.path.join('/') === key)) return chosen;
+    if (inPart.length > 0) return inPart.at(-1)!.path;
+  }
   if (entries.some((e) => e.at === sectionIndex && e.path.join('/') === key)) return chosen;
   const here = entries.filter((e) => e.at === sectionIndex);
   if (here.length > 0) return here.filter((e) => e.fragment === here[0]!.fragment).at(-1)!.path;

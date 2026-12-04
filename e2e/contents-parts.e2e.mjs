@@ -26,5 +26,17 @@ export async function nextChapterGoesToTheNextContentsEntryInTheSameFile(ctx) {
   const percent = Number(/(\d+)%/.exec(after.place)?.[1] ?? NaN);
   assert.notEqual(after.chapter, before.chapter, `a new chapter (${JSON.stringify(after)})`);
   assert.ok(percent < 30, `the next story, not one far into the book (${JSON.stringify(after)})`);
+
+  // Contents says "You are here" on that story, not on the first one in the file; the first goes back to the first.
+  await page.openPlace('Contents');
+  await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'Contents open' });
+  await new Promise((r) => setTimeout(r, 400));
+  const names = await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].map((b) => ({ name: b.querySelector('.toc-name')?.textContent.trim(), here: b.getAttribute('aria-current') === 'true' })));
+  const here = names.filter((n) => n.here).map((n) => n.name);
+  assert.deepEqual(here, [names[1].name], `"You are here" on the second story (${JSON.stringify(names.slice(0, 3))})`);
+  await page.evaluate(() => document.querySelectorAll('#toc-panel .toc-link')[0].click());
+  await new Promise((r) => setTimeout(r, 800));
+  const back = await where();
+  assert.equal(back.chapter, before.chapter, `the first story's entry goes back to it (${JSON.stringify(back)})`);
   await page.close();
 }

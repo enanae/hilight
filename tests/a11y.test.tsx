@@ -16,6 +16,7 @@ vi.mock('../src/app/actions', async () => {
       book: signal(null),
       sectionIndex: signal(0),
       partLabel: signal(null),
+      partFragment: signal<string | null | undefined>(undefined),
       progress: signal(0),
       sectionLengths: signal(null),
       counts: signal({}),
