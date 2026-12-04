@@ -5,7 +5,10 @@
  *
  * - Mark the rest: "14 words in this chapter are still unmarked." with "Mark
  *   them Known". Pressed, the same card asks "Mark 14 words as Known?" with
- *   "Mark Known" and "Keep them", the buttons where the one pressed was.
+ *   "Mark Known" and "Keep them", the buttons where the one pressed was. A line
+ *   under it says a note of the words is kept (story SP9); once they are
+ *   marked, the card says where to look them over: Sort's "Marked all at once".
+ *   Nothing reminds the reader.
  * - The warm-up for the next chapter (story P5): how much of it the reader
  *   knows, the 6, 12 or 20 choice and "Warm up with 6 words" (fewer when fewer wait, story M8). Shown only when
  *   the next chapter has at least MIN_ITEMS saved words or phrases to practise.
@@ -20,6 +23,7 @@
  * It lives inside the book's shadow root (reader.ts places its row), so its
  * look is in book-theme.css.
  */
+import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -88,7 +92,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
       </p>
       <p class="hl-end-title">{here ? `End of ${here}` : `End of this ${noun}`}</p>
       <ThisSitting />
-      {unmarked > 0 && <MarkRestCard count={unmarked} where={`in this ${noun}`} />}
+      <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
       <WarmUpCard ahead={ahead} />
     </section>
   );
@@ -156,8 +160,26 @@ function useUnmarked(): number {
   return count;
 }
 
+/** The last Mark the rest of this book: its section and how many words it marked, for the note in its place. */
+const markedHere = signal<{ book: Book | null; section: number; count: number } | null>(null);
+
+/** Mark the rest while words are unmarked; once they are all marked by it, the note of where to look them over. */
+function MarkRest({ unmarked, section, where }: { unmarked: number; section: number; where: string }): JSX.Element | null {
+  if (unmarked > 0) return <MarkRestCard count={unmarked} section={section} where={where} />;
+  const marked = markedHere.value;
+  if (!marked || marked.section !== section || marked.book !== reader.book.peek()) return null;
+  return (
+    <div class="hl-end-card hl-mark-rest">
+      <p class="hl-mark-rest-note">
+        HiLight kept a note of {marked.count === 1 ? 'this word' : `these ${formatCount(marked.count)} words`}. When you have a minute, open Sort and choose "Marked all at
+        once". Nothing reminds you.
+      </p>
+    </div>
+  );
+}
+
 /** "14 words in this chapter are still unmarked." and Mark them Known, which asks once in the same card. */
-function MarkRestCard({ count, where }: { count: number; where: string }): JSX.Element {
+function MarkRestCard({ count, section, where }: { count: number; section: number; where: string }): JSX.Element {
   const known = levels.value.at(-1)!.name;
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -199,7 +221,8 @@ function MarkRestCard({ count, where }: { count: number; where: string }): JSX.E
             onClick={async () => {
               setBusy(true);
               try {
-                await markChapterKnown(true);
+                const marked = await markChapterKnown(true);
+                if (marked > 0) markedHere.value = { book: reader.book.peek(), section, count: marked };
               } finally {
                 setBusy(false);
                 setAsking(false);
@@ -218,6 +241,7 @@ function MarkRestCard({ count, where }: { count: number; where: string }): JSX.E
           Mark them {known}
         </button>
       )}
+      <p class="hl-mark-rest-note">HiLight keeps a note of which words this marks, so you can check them later.</p>
     </div>
   );
 }
@@ -309,7 +333,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
           {entry?.start && <WhileReading marked={Math.max(0, now.marked - entry.start.marked)} phrases={phrasesFrom(book, lang)} />}
         </div>
       )}
-      {unmarked > 0 && <MarkRestCard count={unmarked} where={`in the last ${noun}`} />}
+      <MarkRest unmarked={unmarked} section={sectionIndex} where={`in the last ${noun}`} />
       {learning > 0 && items.length > 0 && ahead && (
         <div class="hl-end-card hl-book-practise">
           <p>

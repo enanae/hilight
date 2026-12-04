@@ -1,0 +1,152 @@
+/**
+ * Sort (stories SP2 to SP8), opened from the desk's tray: the start screen, then one sort through its pass, its
+ * check, its Not sure cards and its end. It opens where Practice does (PracticeFrame): beside the book on a computer,
+ * over it on a phone. Close works on every screen and keeps a sort left half done (SP8); every level saved shows on
+ * the page at once.
+ */
+import type { JSX } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import {
+  answer,
+  changeAnswer,
+  changeAtEnd,
+  chooseCard,
+  saveCheck,
+  startSort,
+  undo,
+  type Answer,
+  type Before,
+  type Candidate,
+  type Outcome,
+  type SourceId,
+} from '../../../pile/pile';
+import { isNotForMe } from '../../../vocab/not-for-me';
+import { vocabulary } from '../../../vocab/vocabulary';
+import { reader } from '../../actions';
+import { isName } from '../../corrections';
+import { bookIdOf } from '../../diary';
+import { beforeOf, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize } from '../../sort';
+import { language } from '../../state';
+import { PracticeFrame } from '../practice/PracticeFrame';
+import { SortCard } from './SortCard';
+import { SortCheck } from './SortCheck';
+import { SortEnd } from './SortEnd';
+import { SortPass } from './SortPass';
+import { SortStart } from './SortStart';
+
+type Sources = { id: SourceId; words: Candidate[] }[];
+
+export function SortView(): JSX.Element {
+  return (
+    <PracticeFrame title="Sort words" onClose={closeSort}>
+      <div class="sort" tabIndex={-1}>
+        <SortScreens />
+      </div>
+    </PracticeFrame>
+  );
+}
+
+function SortScreens(): JSX.Element | null {
+  const lang = language.value;
+  const current = sort.value;
+  const [sorting, setSorting] = useState(false);
+  const [sources, setSources] = useState<Sources | null>(null);
+  const [chosen, setChosen] = useState<SourceId | null>(null);
+  const refresh = () => void readPile().then((found) => setSources(found ?? []));
+  useEffect(refresh, []);
+  // At the end, the pile is read again, for "Sort 6 more".
+  useEffect(() => {
+    if (sorting && current?.step === 'end') refresh();
+  }, [sorting, current?.step]);
+
+  async function begin(source: SourceId, words: Candidate[]): Promise<void> {
+    const book = reader.book.peek();
+    if (!book || words.length === 0) return;
+    const items = await itemsFor(book, lang, words);
+    sort.value = startSort(lang, bookIdOf(book), source, items);
+    setSorting(true);
+  }
+
+  if (!sorting || !current) {
+    if (!sources) return null;
+    const source = sources.find((s) => s.id === chosen)?.id ?? sources[0]?.id ?? null;
+    return (
+      <SortStart
+        sources={sources}
+        chosen={source}
+        onChoose={setChosen}
+        draft={draftHere()}
+        onCarryOn={() => setSorting(true)}
+        onBegin={(words) => source && void begin(source, words)}
+        onBack={closeSort}
+      />
+    );
+  }
+
+  const set = (next: typeof current) => (sort.value = next);
+  const onUndo = () => {
+    const { sort: back, restore } = undo(current);
+    set(back);
+    if (restore.length > 0) void restoreWords(lang, current.before, restore);
+  };
+
+  switch (current.step) {
+    case 'pass':
+      return <SortPass sort={current} onAnswer={(a: Answer) => set(answer(current, a))} onUndo={onUndo} />;
+    case 'check':
+      return (
+        <SortCheck
+          sort={current}
+          onChange={(i, a) => set(changeAnswer(current, i, a))}
+          onUndo={onUndo}
+          onSave={() => {
+            const before: Record<string, Before> = Object.fromEntries(current.items.map(({ word }) => [word, beforeOf(lang, word)]));
+            const saved = saveCheck(current, before);
+            set(saved.sort);
+            void saveOutcomes(lang, saved.save);
+          }}
+        />
+      );
+    case 'cards':
+      return (
+        <SortCard
+          sort={current}
+          onUndo={onUndo}
+          onChoose={(outcome) => {
+            const chosenCard = chooseCard(current, outcome);
+            if (!chosenCard) return;
+            set(chosenCard.sort);
+            void saveOutcomes(lang, { [chosenCard.word]: outcome });
+          }}
+        />
+      );
+    case 'end': {
+      const next = sources?.find((s) => s.id === current.source)?.words ?? [];
+      return (
+        <SortEnd
+          sort={current}
+          now={(word) => outcomeNow(lang, word)}
+          onChange={(word, outcome) => {
+            set(changeAtEnd(current, word, outcome));
+            void saveOutcomes(lang, { [word]: outcome });
+          }}
+          more={Math.min(sortSize.value, next.length)}
+          onMore={() => void begin(current.source, next.slice(0, sortSize.value))}
+          onBack={closeSort}
+          onUndoAll={() => {
+            void restoreWords(lang, current.before, current.items.map((i) => i.word)).then(refresh);
+            sort.value = null;
+            setSorting(false);
+          }}
+        />
+      );
+    }
+  }
+}
+
+/** Where a word is now: Not for me, a name, or its level. */
+function outcomeNow(lang: string, word: string): Outcome {
+  if (isNotForMe(lang, word)) return 'skip';
+  if (isName(lang, word, word)) return 'name';
+  return { level: vocabulary.level(lang, word) };
+}

@@ -1,0 +1,150 @@
+import { describe, expect, it } from 'vitest';
+import {
+  answer,
+  changeAnswer,
+  changeAtEnd,
+  chooseCard,
+  cleanSort,
+  metLine,
+  saveCheck,
+  sourcesWithWords,
+  startSort,
+  tally,
+  undo,
+  wordsLeft,
+  wordsOf,
+  type Before,
+  type PileFacts,
+  type Sort,
+  type SortItem,
+} from '../src/pile/pile';
+import { countsAround, sectionWords, type Around } from '../src/pile/scan';
+import { UNKNOWN, type Level } from '../src/types';
+
+function facts(over: Partial<Omit<PileFacts, 'counts'>> & { counts: Record<string, Partial<Around>> }): PileFacts {
+  const counts = new Map(Object.entries(over.counts).map(([w, c]) => [w, { met: 0, ahead: 0, soon: 0, ...c }]));
+  return {
+    looked: () => 0,
+    level: () => UNKNOWN,
+    outside: () => false,
+    marked: [],
+    ...over,
+    counts,
+  };
+}
+
+const item = (word: string): SortItem => ({ word, met: 3, ahead: 1, looked: 0, sentence: `Un ${word} aquí.`, places: [0.1], readTo: 0.2 });
+
+function sortOf(...words: string[]): Sort {
+  return startSort('es', 'book-1', 'came-back', words.map(item));
+}
+
+describe('the pile (SP3)', () => {
+  it('offers the unknown words met three times or more, most met first', () => {
+    const f = facts({ counts: { ratón: { met: 6 }, diente: { met: 3 }, casa: { met: 2 }, pie: { met: 9 } }, level: (w) => (w === 'pie' ? (2 as Level) : UNKNOWN) });
+    expect(wordsOf('came-back', f).map((c) => c.word)).toEqual(['ratón', 'diente']);
+  });
+
+  it('leaves out names and Not for me, and keeps to one sitting when asked', () => {
+    const f = facts({ counts: { ratón: { met: 6 }, Pérez: { met: 8 }, diente: { met: 4 } }, outside: (w) => w === 'Pérez', only: new Set(['diente']) });
+    expect(wordsOf('came-back', f).map((c) => c.word)).toEqual(['diente']);
+  });
+
+  it('offers words looked up in two sittings or more, and words coming up next', () => {
+    const f = facts({ counts: { ratón: { met: 1, soon: 0 }, diente: { met: 0, soon: 4 }, cola: { soon: 1 } }, looked: (w) => (w === 'ratón' ? 2 : 0) });
+    expect(wordsOf('looked-up', f).map((c) => c.word)).toEqual(['ratón']);
+    expect(wordsOf('coming-up', f).map((c) => c.word)).toEqual(['diente', 'cola']);
+  });
+
+  it('offers the words of Mark the rest known that are still Known', () => {
+    const f = facts({ counts: {}, marked: ['ratón', 'cola', 'ratón'], level: (w) => (w === 'ratón' ? (2 as Level) : (1 as Level)) });
+    expect(wordsOf('marked', f).map((c) => c.word)).toEqual(['ratón']);
+  });
+
+  it('lists only the sources that have words', () => {
+    const f = facts({ counts: { ratón: { met: 5 } } });
+    expect(sourcesWithWords(f).map((s) => s.id)).toEqual(['came-back']);
+  });
+
+  it('says how often a word was met', () => {
+    expect(metLine({ met: 6, ahead: 2, looked: 2 })).toBe('Met 6 times, 2 more ahead · looked up 2 times');
+    expect(metLine({ met: 1, ahead: 0, looked: 1 })).toBe('Met once, none ahead');
+  });
+});
+
+describe('one sort (SP4 to SP7)', () => {
+  it('goes through the pass to the check, where answers can change and nothing is saved', () => {
+    let s = sortOf('ratón', 'diente', 'Pérez');
+    s = answer(answer(answer(s, 'know'), 'unsure'), 'name');
+    expect(s.step).toBe('check');
+    s = changeAnswer(s, 0, 'skip');
+    expect(s.answers).toEqual(['skip', 'unsure', 'name']);
+    expect(s.saved).toEqual({});
+    expect(tally(s)).toEqual({ know: 0, unsure: 1, name: 1, skip: 1 });
+  });
+
+  it('saves the check, then gives each Not sure card a level, then ends', () => {
+    let s = answer(answer(sortOf('ratón', 'diente'), 'know'), 'unsure');
+    const before: Record<string, Before> = { ratón: { level: UNKNOWN, name: false, skip: false }, diente: { level: UNKNOWN, name: false, skip: false } };
+    const checked = saveCheck(s, before);
+    expect(checked.save).toEqual({ ratón: { level: 2 } });
+    s = checked.sort;
+    expect(s.step).toBe('cards');
+    const chosen = chooseCard(s, { level: 1 as Level })!;
+    expect(chosen.word).toBe('diente');
+    s = chosen.sort;
+    expect(s.step).toBe('end');
+    expect(s.saved).toEqual({ ratón: { level: 2 }, diente: { level: 1 } });
+    s = changeAtEnd(s, 'ratón', 'skip');
+    expect(s.saved.ratón).toBe('skip');
+  });
+
+  it('goes to the end at once when nothing was Not sure', () => {
+    const s = answer(sortOf('ratón'), 'know');
+    expect(saveCheck(s, {}).sort.step).toBe('end');
+  });
+
+  it('undoes one step at a time, taking back what was saved', () => {
+    let s = answer(answer(sortOf('ratón', 'diente', 'cola'), 'know'), 'unsure');
+    s = undo(s).sort;
+    expect(s.at).toBe(1);
+    expect(s.answers).toEqual(['know']);
+    s = answer(answer(s, 'unsure'), 'unsure');
+    expect(undo(s).sort.step).toBe('pass');
+    s = saveCheck(s, {}).sort;
+    s = chooseCard(s, { level: 1 as Level })!.sort;
+    const back = undo(s);
+    expect(back.restore).toEqual(['diente']);
+    expect(back.sort.card).toBe(0);
+    const toCheck = undo(back.sort);
+    expect(toCheck.sort.step).toBe('check');
+    expect(toCheck.restore).toEqual(['ratón']);
+  });
+
+  it('counts the words left in a sort closed half done', () => {
+    const s = answer(sortOf('ratón', 'diente', 'cola'), 'know');
+    expect(wordsLeft(s)).toBe(2);
+  });
+
+  it('keeps a stored sort only when it is well formed', () => {
+    const s = answer(sortOf('ratón'), 'know');
+    expect(cleanSort(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    expect(cleanSort({ ...s, source: 'nowhere' })).toBeNull();
+    expect(cleanSort({ ...s, items: [] })).toBeNull();
+    expect(cleanSort('x')).toBeNull();
+  });
+});
+
+describe('counting around the reader’s place', () => {
+  it('counts met before the place, ahead after it, and soon in the rest of this section and the next', () => {
+    const sections = [sectionWords(['ratón diente'], 'es'), sectionWords(['ratón cola ratón'], 'es'), sectionWords(['cola'], 'es'), sectionWords(['ratón'], 'es')];
+    const counts = countsAround(sections, { sectionIndex: 1, fraction: 0.5 });
+    expect(counts.get('ratón')).toEqual({ met: 2, ahead: 2, soon: 1 });
+    expect(counts.get('cola')).toEqual({ met: 0, ahead: 2, soon: 2 });
+    expect(counts.get('diente')).toEqual({ met: 1, ahead: 0, soon: 0 });
+  });
+
+  it('leaves out grammar words', () => {
+    expect(sectionWords(['El ratón de la casa y el diente'], 'es').keys).toEqual(['ratón', 'casa', 'diente']);
+  });
+});

@@ -671,3 +671,13 @@
     background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
   }
 }
+
+/* Under Mark the rest: a note of the words it marks is kept, to look over later in Sort (story SP9). */
+.hl-mark-rest-note {
+  margin: var(--space-4) 0 0 !important;
+  font: 13px / 1.4 var(--font-ui);
+  color: var(--text-muted);
+}
+.hl-end-card > .hl-mark-rest-note:first-child {
+  margin: 0 !important;
+}

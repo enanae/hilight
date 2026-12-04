@@ -1,0 +1,159 @@
+/**
+ * Sort (stories SP2 to SP8): the desk's Sort opens the start screen; a sort goes through its pass, its check, its
+ * Not sure cards and its end; Undo goes back one step; Close keeps a sort half done for Carry on; "Undo this sort"
+ * puts every word back.
+ */
+import assert from 'node:assert/strict';
+
+export const knownDefects = {};
+
+const PHONE = {};
+/** A screenshot for the mockup check, when E2E_SHOTS names a folder. */
+const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
+
+async function openSpanish(ctx, size = PHONE) {
+  const page = await ctx.newPage(size);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  return page;
+}
+
+const text = (page) => page.evaluate(() => document.querySelector('.sort')?.innerText ?? '');
+const onScreen = (page, words, message) => page.waitFor((w) => w.every((x) => document.querySelector('.sort')?.innerText.includes(x)), { message }, words);
+
+async function openSort(page) {
+  await page.openPlace('Sort');
+  await onScreen(page, ['Which words', 'How many'], 'the start screen');
+}
+
+/** The pressed button's centre, to check that the next word leaves it where it was. */
+const centre = (page, name) => page.buttonCenter(name);
+
+export async function phoneSortGoesFromPassToEnd(ctx) {
+  const page = await openSpanish(ctx);
+  await openSort(page);
+  await shot(page, 'sort-start');
+  // Nothing to choose from but Coming up at the book's start; at most 6 words.
+  await page.clickButton('Coming up', { partial: true });
+  await page.clickButton('6');
+  await page.clickButton('Sort 6 words');
+  await onScreen(page, ['Know it', 'Not sure'], 'the first card');
+  await shot(page, 'sort-pass');
+  const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+
+  const before = await centre(page, 'Know it');
+  await page.clickButton('Know it');
+  await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word at once' }, first);
+  assert.deepEqual(await centre(page, 'Know it'), before, 'the pressed button stays where it was');
+  assert.match(await text(page), new RegExp(`${first}: Know it`), 'the top line names the last answer');
+
+  // Undo goes back to the first word.
+  await page.clickButton('Undo');
+  await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent === w, { message: 'the first word again' }, first);
+  for (const name of ['Know it', 'Not sure', 'A name', 'Not for me', 'Know it', 'Not sure']) await page.clickButton(name);
+
+  await onScreen(page, ['Check before they count', 'Save, then sort 2'], 'the check');
+  assert.match(await text(page), /2 known, 1 name, 1 not for me\. 2 to sort next\./i);
+  await shot(page, 'sort-check');
+
+  await page.clickButton('Save, then sort 2');
+  await onScreen(page, ['Show the definition'], 'the first Not sure card');
+  await shot(page, 'sort-card');
+  await page.clickButton('Learning');
+  await onScreen(page, [': Learning'], 'the second card, with the last choice named');
+  await page.clickButton('Undo');
+  await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes(': Learning'), { message: 'the first card again' });
+  await page.clickButton('Learning');
+  await page.clickButton('Not for me');
+
+  await onScreen(page, ['6 words sorted', 'Tap a word to change it.', 'Back to the book', 'Undo this sort'], 'the end');
+  await shot(page, 'sort-end');
+  const end = await text(page);
+  assert.match(end, /Learning/);
+  assert.match(end, /A name/);
+  assert.match(end, /Not for me/);
+
+  // Undo this sort asks once more, then puts every word back and returns to the start.
+  await page.clickButton('Undo this sort');
+  await page.clickButton('Press again to undo all 6');
+  await onScreen(page, ['Which words'], 'the start screen after undoing the sort');
+  await page.close();
+}
+
+export async function phoneSortClosedHalfDoneCarriesOn(ctx) {
+  const page = await openSpanish(ctx);
+  await openSort(page);
+  await page.clickButton('Coming up', { partial: true });
+  await page.clickButton('6');
+  await page.clickButton('Sort 6 words');
+  await page.clickButton('Know it');
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('.sort'), { message: 'Sort closed' });
+  await openSort(page);
+  await onScreen(page, ['You stopped with 5 words left.', 'Carry on'], 'the sort left half done');
+  await page.clickButton('Carry on');
+  await onScreen(page, ['Know it', 'Not sure'], 'back in the pass');
+  await page.close();
+}
+
+const DESKTOP = { width: 1280, height: 800, mobile: false };
+
+/** On a computer Sort opens in the column beside the book, as Practice does; its screens in light, sepia and dark. */
+export async function desktopSortOpensBesideTheBook(ctx) {
+  for (const theme of ['light', 'sepia', 'dark']) {
+    const page = await ctx.newPage(DESKTOP);
+    await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('hilight-theme', ${JSON.stringify(theme)}); } catch {}` });
+    await page.goto(ctx.appUrl);
+    await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+    await page.openBook(ctx.books.spanish);
+    await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+    await openSort(page);
+    assert.ok(await page.evaluate(() => document.querySelector('#practice-column .sort')), 'Sort is in the column');
+    await shot(page, `sort-desktop-${theme}-start`);
+    await page.clickButton('Sort 6 words');
+    await onScreen(page, ['Know it'], 'the first card');
+    await shot(page, `sort-desktop-${theme}-pass`);
+    for (let i = 0; i < 6; i++) await page.clickButton(i % 2 ? 'Not sure' : 'Know it');
+    await onScreen(page, ['Check before they count'], 'the check');
+    await shot(page, `sort-desktop-${theme}-check`);
+    await page.close();
+  }
+}
+
+/** Mark the rest known says a note is kept, then where to find it; Sort then offers "Marked all at once" (SP9). */
+export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
+  const page = await openSpanish(ctx);
+  const inBook = (t) => page.evaluate((x) => window.__e2e.root().textContent.includes(x), t);
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight;
+  });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known' });
+  assert.ok(await inBook('HiLight keeps a note of which words this marks'), 'the note under Mark the rest');
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark Known' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').click());
+  await page.waitFor(() => window.__e2e.root().textContent.includes('open Sort and choose "Marked all at once"'), { message: 'the note of where to look', timeout: 10_000 });
+  await shot(page, 'sort-chapter-marked');
+  await openSort(page);
+  await onScreen(page, ['Marked all at once'], 'the source of the marked words');
+  await page.close();
+}
+
+/** A diary entry's Sort opens the start screen with that sitting's words only (SP10). */
+export async function phoneDiaryEntrySortsItsSitting(ctx) {
+  const page = await openSpanish(ctx);
+  await page.waitFor(() => (JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.passed?.length ?? 0) > 0, { message: 'the words passed', timeout: 10_000 });
+  const passed = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-diary')).at(-1).passed.map((p) => p.word));
+  await page.openPlace('Diary');
+  await page.waitFor(() => document.querySelector('.diary-entry .diary-sort'), { message: 'Sort on the entry' });
+  await page.clickButton('Sort', { within: '.diary-entry' });
+  await onScreen(page, ['Which words'], 'the start screen');
+  await page.clickButton(await page.evaluate(() => document.querySelector('.sort-begin').textContent.trim()));
+  await onScreen(page, ['Know it'], 'the first card');
+  const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+  assert.ok(passed.includes(word), `${word} was passed in the sitting`);
+  await page.close();
+}

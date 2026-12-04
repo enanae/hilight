@@ -1,0 +1,386 @@
+/* === Sort (SortView.tsx, stories SP2 to SP8), as the locked study draws it (sorting-pile r3) ===
+   It opens where Practice does: the dialog filling a phone, the column on a computer. The answers sit in a band at
+   the dialog's foot, in the thumb's reach, the same height from word to word so that a pressed button stays under
+   the finger. Words and sentences are in the book's typeface and wear their level, as on the page. */
+
+.sort {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+/* It takes the focus when Sort opens, only so that keys reach it: no ring. */
+.sort:focus {
+  outline: none;
+}
+
+.sort-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+/* The band of answers under a line, across the dialog's width (as .practice-actions). */
+.practice-content .sort-band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-buttons);
+  margin: auto calc(-1 * var(--practice-pad)) calc(-1 * var(--practice-pad));
+  padding: var(--space-4) var(--practice-pad) var(--space-5);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  /* A long check scrolls under it; the band stays in the thumb's reach. */
+  position: sticky;
+  bottom: calc(-1 * var(--practice-pad));
+  z-index: 1;
+}
+.sort-wide {
+  width: 100%;
+}
+.sort-note,
+.sort-hint {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+/* --- The start screen (SP3) --- */
+.sort-start {
+  display: flex;
+  flex-direction: column;
+}
+.sort-box {
+  padding: var(--space-5);
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  /* The dialog is the surface colour; a box stands on it in the page's. */
+  background: var(--bg);
+}
+.modal-body .sort-box p {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-base);
+  color: var(--text);
+}
+.sort-heading {
+  margin: 0 0 6px;
+  font: 600 var(--text-xl) / 1.3 var(--font-book);
+}
+.modal-body .sort-label {
+  margin: 0 0 6px;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+.sort-sources {
+  margin-bottom: 14px;
+}
+.sort-sources button {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-4) var(--space-5);
+  text-align: start;
+}
+.sort-source-detail {
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.sort-sizes {
+  margin-bottom: var(--space-4);
+}
+.modal-body .sort-start .sort-hint {
+  margin: 0 0 var(--space-4);
+}
+.sort-hint-room {
+  height: var(--space-4);
+}
+
+/* --- The top line: what this screen is, the dots, the last answer and Undo --- */
+.sort-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 32px;
+  margin-bottom: var(--space-5);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.sort-top-label {
+  white-space: nowrap;
+}
+.sort-dots {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+}
+.sort-dots i {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--border-control);
+  border-radius: 50%;
+}
+.sort-dots i.done {
+  background: var(--text);
+  border-color: var(--text);
+}
+.sort-dots i.now {
+  width: 10px;
+  height: 10px;
+  border-color: var(--text);
+}
+.sort-top-last {
+  flex: 1;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+.sort-top-last + .sort-undo,
+.sort-dots + .sort-undo {
+  margin-left: auto;
+}
+.sort-undo[disabled] {
+  opacity: 0.4;
+}
+
+/* --- A word on a card --- */
+.sort-word {
+  margin: 0 0 2px;
+  font: 600 var(--text-headword) / 1.15 var(--font-book);
+  overflow-wrap: anywhere;
+}
+.modal-body .sort-met {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.modal-body .sort-sentence {
+  margin: 14px 0 6px;
+  font: var(--text-lg) / 1.55 var(--font-book);
+  color: var(--text);
+}
+.sort-stack .sort-word {
+  font-size: 30px;
+}
+
+/* --- The first pass (SP4): a stack of two cards; the top one follows the finger --- */
+.sort-stack {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 300px;
+}
+@media (max-height: 640px) {
+  .sort-stack {
+    min-height: 230px;
+  }
+  .sort-stack .sort-word {
+    font-size: 26px;
+  }
+  .modal-body .sort-stack .sort-sentence {
+    font-size: 15px;
+  }
+}
+.sort-card {
+  --yes: 0;
+  --no: 0;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 40px var(--space-6) var(--space-6);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  /* Up and down stays the page's scroll; sideways is the card's. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sort-card.under {
+  transform: translateY(8px) scale(0.96);
+  opacity: 0.55;
+  box-shadow: none;
+}
+.sort-card:not(.under):not(.dragging) {
+  transition: transform var(--dur-fast) ease-out;
+}
+.sort-swipe-label {
+  position: absolute;
+  top: 10px;
+  padding: 2px 8px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius);
+  font: 600 var(--text-base) var(--font-ui);
+  pointer-events: none;
+}
+.sort-swipe-yes {
+  left: 14px;
+  color: var(--known);
+  opacity: var(--yes);
+}
+.sort-swipe-no {
+  right: 14px;
+  color: var(--learning);
+  opacity: var(--no);
+}
+.sort-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-buttons);
+}
+.sort-big {
+  min-height: 52px;
+  font-size: var(--text-lg);
+}
+/* A name and Not for me (and the row under the levels): 14 px under the answers above, so that a slip of the thumb
+   misses them. */
+.practice-content :is(.sort-pass, .sort-cards) + .sort-band {
+  gap: 14px;
+}
+
+/* --- Check before they count (SP5) --- */
+.sort-check-row {
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border);
+}
+.sort-check-word {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.sort-check-head {
+  align-self: flex-start;
+  font: 17px / 1.3 var(--font-book);
+}
+.sort-snippet {
+  font: 13px / 1.35 var(--font-book);
+  color: var(--text-muted);
+}
+.sort-snippet b {
+  font-weight: 600;
+  color: var(--text);
+}
+.sort-check-row {
+  scroll-margin-bottom: 8rem;
+}
+.joined-row.sort-check-answers button {
+  min-height: var(--control-h);
+  padding: 0 2px;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.modal-body .sort-summary {
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+/* The marks of what a word will be: a name's dotted line, and Not for me muted. */
+.sort-name-word {
+  text-decoration: underline dotted var(--name) 1px;
+  text-underline-offset: 0.22em;
+}
+.sort-outside-word {
+  color: var(--text-muted);
+}
+
+/* --- A Not sure card (SP6) --- */
+.sort-definition {
+  display: flex;
+  align-items: center;
+  min-height: var(--target-min);
+  margin-bottom: 6px;
+  font-size: var(--text-base);
+}
+.sort-definition > * {
+  flex: 1 1 auto;
+}
+.sort-definition > .btn-secondary {
+  flex: 0 0 auto;
+}
+.joined-row.sort-outside button {
+  min-height: 36px;
+  font-size: 13px;
+}
+
+/* --- The end (SP7): the ornament, then every word and where it ended --- */
+.sort-ornament {
+  margin: 6px 0 2px;
+  text-align: center;
+  font: 22px var(--font-book);
+  color: var(--text-muted);
+}
+.sort-end-title {
+  margin: 0;
+  text-align: center;
+  font: 600 13px var(--font-ui);
+  color: var(--text-muted);
+}
+.modal-body .sort-end-hint {
+  margin: 6px 0 10px;
+  font-size: 13px;
+  text-align: center;
+}
+.sort-end-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+.sort-end-row {
+  all: unset;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--row-h);
+  padding: 4px 6px;
+  border-top: 1px solid var(--border);
+  cursor: pointer;
+}
+.sort-end-row:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.sort-end-row[aria-expanded='true'] {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+  border-radius: var(--radius-lg);
+}
+.sort-end-word {
+  justify-self: start;
+  font: 17px / 1.3 var(--font-book);
+}
+.sort-end-level {
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.practice-content .sort-end-change {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-buttons);
+  margin: 0 calc(-1 * var(--practice-pad));
+  padding: var(--space-4) var(--practice-pad) 10px;
+  border-top: 1px solid var(--border);
+}
+.sort-end-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-buttons);
+}
+.sort-undo-all {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}

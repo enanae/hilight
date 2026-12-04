@@ -407,7 +407,9 @@ export const textLengthStore: TextLengthStore = {
 /** The side panels exclude each other. */
 export const panel = signal<'toc' | 'vocab' | null>(null);
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
-export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | null>(null);
+export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | null>(null);
+/** Practice or Sort: opened from the desk, in the column beside the book on a computer (PracticeFrame.tsx). */
+export const inColumnModal = (): boolean => modal.value === 'practice' || modal.value === 'sort';
 export const referenceOpen = signal(false);
 
 export function togglePanel(which: 'toc' | 'vocab'): void {
