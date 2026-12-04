@@ -1,6 +1,8 @@
 /**
  * Sort's start screen (story SP3): which words, as a pick-one column of the sources that have words; how many, 6,
- * 12 or 20; and the button that names the number it will take. A sort closed half done comes first, with Carry on.
+ * 12 or 20; and the button that names the number it will take. A sort closed half done comes first, with Carry on;
+ * then Carry on is the one filled button and the new sort's button is plain. The frame's title already says "Sort
+ * words", so the screen has a heading of its own only under a Carry on box.
  * No count of the words waiting is shown anywhere (D6): only "Only 4 words fit this choice" when fewer fit.
  */
 import type { JSX } from 'preact';
@@ -36,7 +38,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
           </button>
         </div>
       )}
-      <h3 class="sort-heading">Sort words</h3>
+      {draft && source && <h3 class="sort-heading">Or start a new sort</h3>}
       {sitting && source && <p class="sort-note">Only the words of your sitting on {sitting}.</p>}
       {!source ? (
         <>
@@ -79,7 +81,7 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
           )}
           <button
             type="button"
-            class="btn-primary sort-wide sort-begin"
+            class={`${draft ? 'btn-secondary' : 'btn-primary'} sort-wide sort-begin`}
             data-key="Enter"
             aria-keyshortcuts="Enter"
             onClick={() => onBegin(source.words.slice(0, size))}
