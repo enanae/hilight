@@ -145,3 +145,18 @@ export async function aForgottenPhraseIsNotKeptAgain(ctx) {
     await page.close();
   }
 }
+
+/** A new phrase left without a level, by Close or by Next, is not saved (Ane, 4 Dec): only a level picked saves it. */
+export async function aPhraseLeftWithoutALevelIsNotSaved(ctx) {
+  for (const leave of ['Close', 'Next']) {
+    const page = await openBook(ctx);
+    await selectThree(page, 'Marta');
+    if (leave === 'Close') await page.clickButton('Close', { within: '.hl-popup' });
+    else await page.clickButton('Next word', { within: '.hl-popup' });
+    await page.waitFor(() => !window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: `${leave}: the phrase sheet gone` });
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));
+    assert.deepEqual(await savedPhrases(page), [], `${leave}: nothing saved`);
+    assert.equal(await page.evaluate(() => /kept as Unknown/.test(document.body.textContent)), false, `${leave}: no "Phrase kept as Unknown"`);
+    await page.close();
+  }
+}

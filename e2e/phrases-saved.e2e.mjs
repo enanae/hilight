@@ -102,10 +102,9 @@ export async function phoneUndoTakesTheSavedPhraseBack(ctx) {
   const undo = await page.waitFor(() => { const b = [...window.__e2e.popup().querySelectorAll('button')].find((x) => x.textContent.trim() === 'Undo'); return b ? window.__e2e.rect(b) : null; }, { message: 'the Undo button in the sheet' });
   await page.click(undo.x, undo.y);
   await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('.level-band [aria-pressed="true"]'), { message: 'the level taken back: none picked' });
-  // Closed without a level, the phrase is kept as Unknown, and the slip saying so takes it back (R16 story M4).
+  // Closed without a level, the phrase is not saved (Ane, 4 Dec, in place of story M4), and nothing says it was.
   await openPhrases(page);
-  await page.waitFor(() => document.querySelector('.toast-area')?.textContent.includes('Phrase kept as Unknown'), { message: 'the slip: kept as Unknown' });
-  await page.clickButton('Undo', { within: '.toast-area' });
+  assert.equal(await page.evaluate(() => /Phrase kept as/.test(document.querySelector('.toast-area')?.textContent ?? '')), false, 'no "Phrase kept as Unknown"');
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-empty')?.textContent.includes('No phrases yet'), { message: 'no phrases listed' });
   assert.deepEqual(await rows(page), []);
 }

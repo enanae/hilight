@@ -588,19 +588,6 @@ export class Page {
     await this.session.send('Storage.clearDataForOrigin', { origin: this.origin, storageTypes: 'all' });
   }
 
-  /**
-   * A new phrase closed without a level is kept as Unknown, with an undo toast (story M4). For a test that only looked
-   * at the phrase: press that Undo, so that its words open one by one again.
-   */
-  async undoKeptPhrase() {
-    await this.waitFor(() => [...document.querySelectorAll('.toast-area')].some((a) => /Phrase kept as/.test(a.textContent)), { message: 'the phrase kept, with Undo' });
-    await this.evaluate(() => {
-      const area = [...document.querySelectorAll('.toast-area')].find((a) => /Phrase kept as/.test(a.textContent));
-      [...area.querySelectorAll('button')].find((b) => /Undo/.test(b.textContent))?.click();
-    });
-    await this.waitFor(() => ![...document.querySelectorAll('.toast-area')].some((a) => /Phrase kept as/.test(a.textContent)), { message: 'the kept phrase undone' });
-  }
-
   /** Let downloads go into dir without asking. */
   async allowDownloads(dir) {
     await this.connection.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir, eventsEnabled: true });
