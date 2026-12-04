@@ -160,7 +160,9 @@ function SortScreens(): JSX.Element | null {
           />
         );
       case 'end': {
-        const next = sources?.find((s) => s.id === current.source)?.words ?? [];
+        // A word this sort left Unknown still fits its source; "Sort 6 more" starts with other words.
+        const justSorted = new Set(current.items.map((i) => i.word));
+        const next = (sources?.find((s) => s.id === current.source)?.words ?? []).filter((w) => !justSorted.has(w.word));
         return (
           <SortEnd
             sort={current}

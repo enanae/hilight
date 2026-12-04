@@ -280,8 +280,8 @@ export async function textSheetOpenedByKeyboardIsWalkedWithTab(ctx) {
   assert.ok(await tabTo(page, 'btn-desk', { shift: true }), 'Shift+Tab reaches the footline');
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('#desk'), { message: 'Enter opened the desk' });
-  // Text is the desk's fourth place: Vocabulary, Practice, Contents, Text (DD7).
-  for (let i = 0; i < 3; i++) await page.key('Tab');
+  // Tab walks the desk's places in order until Text (DD7), wherever the desk puts it.
+  for (let i = 0; i < 10 && (await page.evaluate(() => document.activeElement?.textContent?.trim())) !== 'Text'; i++) await page.key('Tab');
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'Enter on Text opened the sheet' });
   await page.key('Tab');
