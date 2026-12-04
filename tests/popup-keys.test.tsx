@@ -7,6 +7,7 @@ import { definition, language, levels } from '../src/app/state';
 import { DEFAULT_LEVELS, parseLevels } from '../src/levels/config';
 import { vocabulary } from '../src/vocab/vocabulary';
 import { moveAfterMark, stopAtKnown } from '../src/app/word-mode';
+import { headerNote } from '../src/app/panel-state';
 import { openPhrase, shownPhrase } from '../src/phrases/selection';
 import { highlightWords } from '../src/reader/highlighter';
 
@@ -226,6 +227,20 @@ describe('a level digit in the word-by-word mode', () => {
     open();
     press({ key: '2', code: 'Digit2' });
     await vi.waitFor(() => expect(defineWord).toHaveBeenCalledWith(next));
+  });
+
+  it('the header names the word a mark was for once the panel has moved on (RT4)', async () => {
+    moveAfterMark.value = true;
+    open();
+    press({ key: '2', code: 'Digit2' });
+    await vi.waitFor(() => expect(headerNote.value?.text).toBe('casa: Learning'));
+    expect(headerNote.value?.undo).toBeTypeOf('function');
+  });
+
+  it('the header says only the level while the panel stays on the word', async () => {
+    open();
+    press({ key: '2', code: 'Digit2' });
+    await vi.waitFor(() => expect(headerNote.value?.text).toBe('Learning'));
   });
 
   it('Unknown stays on the word with the setting, as a correction (owner, 2026-12-01)', async () => {

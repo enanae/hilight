@@ -1,4 +1,5 @@
 /** The operations behind the buttons and shortcuts. */
+import { slipCover } from './slip';
 import { directionOf } from './book-direction';
 import { nextLevelOnPath, shownLevels } from './level-order';
 import { createChapterEnd } from './chapter-end';
@@ -100,6 +101,8 @@ export const reader = createReader({
     showMeaning(span);
   },
   chunks: chunkSource,
+  // A tip or a toast in the slip covers the last lines on screen: the next page starts with them.
+  coveredAtEnd: (scroller) => slipCover(scroller),
   // A drag across words tints them as it goes and opens the phrase's sheet when it ends (src/phrases/).
   onSelect: (from, to, done) => {
     if (!done) return previewPhrase(from, to);

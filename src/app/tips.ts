@@ -70,7 +70,8 @@ export const TIPS: Record<TipWay, readonly Tip[]> = {
   ],
   mouse: [
     { event: 'level-tap', text: 'Click a word to mark it Learning. Click again for Known.', demo: 'click', place: 'page' },
-    { event: 'meaning', text: 'Right-click a word to see what it means.', demo: 'right-click', place: 'page' },
+    // Right after the first click (story RT9, Ane's pick): what a click does, also with a card open, and the other way.
+    { event: 'meaning', text: 'A click changes a word\'s level, also while a word is open. Right-click a word for its definition.', demo: 'right-click', place: 'page' },
     { event: 'phrase', text: 'Drag across words to select a phrase.', demo: 'drag', place: 'page' },
     KEYBOARD,
   ],

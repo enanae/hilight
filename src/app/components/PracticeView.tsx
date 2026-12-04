@@ -14,7 +14,7 @@
  * "My phrases" practises the saved phrases alone, all of them that weren't
  * known today, with the same cards and end screen (fix story FS4).
  */
-import type { JSX } from 'preact';
+import type { ComponentProps, JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { cachedEntry, peekDefinition, sourceOf } from '../../dictionary/definition-memory';
 import { lookupWord } from '../../dictionary/lookup';
@@ -33,7 +33,7 @@ import { reader } from '../actions';
 import { cardSentence } from '../card-sentence';
 import { formatCount } from '../format';
 import { language, languageName, levels, modal, practiceSource, vocabularyVersion } from '../state';
-import { inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
+import { inTurn, isPractised, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpEmptyReason, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { PracticeFrame } from './practice/PracticeFrame';
 import type { FindSentence } from './practice/card-parts';
 import { SessionDots, type Dot } from './practice/SessionDots';
@@ -354,7 +354,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
           lang={lang}
           source={source}
           onSource={setSource}
-          ahead={ahead && aheadSummary(ahead, config, now())}
+          ahead={ahead && aheadSummary(ahead, config, withPhrases, now())}
           phrases={{ saved: allPhrases.length, reason: source === 'phrases' ? phrasesEmptyReason() : null }}
           available={available}
           onStart={() => start()}
@@ -529,8 +529,8 @@ function keepStep(lang: string, item: string, level: Level, key?: string): void 
 }
 
 /** The warm-up choice on the start screen: the book, which pages, and what the reader knows there. */
-function aheadSummary(ahead: PagesAhead, config: LevelConfig, now: number): { title: string; scope: string; readiness: Readiness } {
-  return { title: ahead.book.title, scope: scopeOf(ahead), readiness: readinessOf(ahead, config, now) };
+function aheadSummary(ahead: PagesAhead, config: LevelConfig, withPhrases: boolean, now: number): ComponentProps<typeof StartChoice>['ahead'] {
+  return { title: ahead.book.title, scope: scopeOf(ahead), readiness: readinessOf(ahead, config, now), emptyReason: warmUpEmptyReason(ahead, config, withPhrases) };
 }
 
 /** What was practised, by kind: "3 words", "2 phrases" or "3 words and 2 phrases". */

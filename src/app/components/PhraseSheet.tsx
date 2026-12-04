@@ -323,7 +323,7 @@ function keepAsUnknown(phrase: Phrase, translation: string | null, lang: string)
 }
 
 /** The saved row for a phrase of the page: its words' saved forms, the translation, the sentence and the book. */
-function rowFor(phrase: Phrase, translation: string | null, level: Level): SavedPhrase | null {
+export function rowFor(phrase: Phrase, translation: string | null, level: Level): SavedPhrase | null {
   const lang = language.value;
   const words = phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean);
   if (words.length < 2) return null;
@@ -346,9 +346,30 @@ function rowFor(phrase: Phrase, translation: string | null, level: Level): Saved
  * whose words may be another inflection of the ones on the page; once that is
  * forgotten, the level is the page's words' own.
  */
-function statusId(phrase: Phrase, lang: string): string {
+export function statusId(phrase: Phrase, lang: string): string {
   const pageId = phraseId(phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean));
   return phrase.saved?.id ?? (phrase.savedId && phraseStore.get(lang, phrase.savedId) ? phrase.savedId : pageId);
+}
+
+/**
+ * Story RT2: a saved phrase whose ends were dragged becomes the new phrase. The new one takes over its level and
+ * note, so its mark stays in the text, and the old one is forgotten, so it is not left behind as a second phrase.
+ * A phrase already saved under the new words keeps its own. The header says the level kept, with Undo.
+ */
+export async function takeOverSavedPhrase(from: SavedPhrase, to: Phrase): Promise<void> {
+  const lang = from.language;
+  const next = rowFor(to, null, from.level);
+  if (!next || next.id === from.id || phraseStore.get(lang, next.id)) return;
+  await phraseStore.put(from.note ? { ...next, note: from.note } : next);
+  await phraseStore.remove(lang, from.id);
+  say(`${next.text}: ${levelName(from.level)}`);
+  showHeaderNote({
+    text: levelName(from.level),
+    undo: () => {
+      clearHeaderNote();
+      void phraseStore.remove(lang, next.id).then(() => phraseStore.put(from));
+    },
+  });
 }
 
 /** "Back to the phrase", in the header of the definition of a word opened from the phrase's panel. */

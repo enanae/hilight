@@ -77,10 +77,19 @@ export function Footline() {
     };
     // Captured before the shortcut handler, so that this Escape only closes the desk.
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        if (root.current?.contains(document.activeElement)) button.current?.focus();
+        deskOpen.value = false;
+        return;
+      }
+      const places = [...(root.current?.querySelectorAll<HTMLButtonElement>('.desk-place') ?? [])];
+      const to = deskKeyTarget(event, places.indexOf(document.activeElement as HTMLButtonElement), places.length, document.activeElement === button.current);
+      if (to === null) return;
+      event.preventDefault();
       event.stopPropagation();
-      if (root.current?.contains(document.activeElement)) button.current?.focus();
-      deskOpen.value = false;
+      if (to === 'button') button.current?.focus();
+      else places[to]?.focus();
     };
     document.addEventListener('click', onClick);
     window.addEventListener('keydown', onKeyDown, true);
@@ -227,4 +236,32 @@ function WordsBar(): JSX.Element {
       })}
     </span>
   );
+}
+
+/** How many places the desk has in a row (two rows of three, DD7): the up and down arrows move by a row. */
+const DESK_COLUMNS = 3;
+
+/**
+ * Where a key moves focus on the open desk (story RT7), or null to leave the key alone. `at`: the focused place,
+ * -1 when focus is elsewhere; `onButton`: focus is on the footline's button. The arrows move between the places,
+ * going round at the ends (left and right by one, up and down by a row), Home and End to the first and the last;
+ * Tab and Shift+Tab go round the places and the footline's button. From anywhere else (the desk opened with the
+ * mouse), Tab or an arrow takes the first place, instead of closing the desk.
+ */
+export function deskKeyTarget(event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'ctrlKey' | 'metaKey' | 'altKey'>, at: number, count: number, onButton: boolean): number | 'button' | null {
+  if (count === 0 || event.ctrlKey || event.metaKey || event.altKey) return null;
+  const arrows: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: DESK_COLUMNS, ArrowUp: -DESK_COLUMNS };
+  if (event.key === 'Tab') {
+    if (onButton) return event.shiftKey ? count - 1 : 0;
+    if (at < 0) return event.shiftKey ? count - 1 : 0;
+    if (!event.shiftKey && at === count - 1) return 'button';
+    if (event.shiftKey && at === 0) return 'button';
+    return at + (event.shiftKey ? -1 : 1);
+  }
+  if (event.key === 'Home') return 0;
+  if (event.key === 'End') return count - 1;
+  const step = arrows[event.key];
+  if (step === undefined) return null;
+  if (at < 0) return 0;
+  return (at + step + count) % count;
 }

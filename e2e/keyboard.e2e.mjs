@@ -193,3 +193,76 @@ export async function dialogShowsToasts(ctx) {
   assert.ok(shown.onTop, 'the toast is drawn above the dialog and takes taps');
   assert.ok(shown.pageCopyHidden, "the page's own copy of the toasts is hidden behind the dialog");
 }
+
+/** RT7: the desk opened with the mouse takes the arrows and Tab; Shift+Tab from the book's name reaches the footline, not the book's end; Enter on Note goes into the box. */
+export async function keyboardReachesTheDeskAndTheNoteBox(ctx) {
+  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const focused = () => page.evaluate(() => ({ id: document.activeElement?.id ?? '', text: document.activeElement?.textContent ?? '', cls: String(document.activeElement?.className ?? '') }));
+
+  // Shift+Tab from the book's name: the footline, and the page stays where it was.
+  await page.evaluate(() => document.querySelector('#btn-shelf').focus());
+  const top = await page.evaluate(() => document.querySelector('.epub-scroller').scrollTop);
+  await page.key('Tab', { shift: true });
+  assert.equal((await focused()).id, 'btn-desk', 'Shift+Tab from the title reaches the footline');
+  assert.equal(await page.evaluate(() => document.querySelector('.epub-scroller').scrollTop), top, 'the page did not move');
+
+  // The desk opened with the mouse: an arrow takes its first place, the arrows move on, Tab goes round to the footline.
+  await page.evaluate(() => document.activeElement.blur());
+  await page.clickButton('Desk');
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'the desk' });
+  await page.key('ArrowRight');
+  assert.equal((await focused()).text, 'Vocabulary', 'an arrow takes the first place');
+  await page.key('ArrowRight');
+  assert.equal((await focused()).text, 'Practice', 'the right arrow moves on');
+  await page.key('ArrowDown');
+  assert.ok((await focused()).cls.includes('desk-place'), 'the down arrow stays on the desk');
+  await page.key('End');
+  await page.key('Tab');
+  assert.equal((await focused()).id, 'btn-desk', 'Tab from the last place goes to the footline');
+  assert.ok(await page.evaluate(() => document.querySelector('#desk') !== null), 'the desk stays open');
+  await page.key('Escape');
+
+  // Enter on the Note tab goes into the box.
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.key('Tab');
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'a word open' });
+  await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('[role="tab"]')].find((t) => t.textContent === 'Note').click());
+  await page.waitFor(() => window.__e2e.popup().querySelector('.note-tab-field'), { message: 'the note box' });
+  await page.evaluate(() => window.__e2e.popup().querySelector('[role="tab"][aria-selected="true"]').focus());
+  await page.key('Enter');
+  assert.ok((await focused()).cls.includes('note-tab-field'), `Enter on Note goes into the box (${(await focused()).cls})`);
+  await page.close();
+}
+
+/** M1: Shift+Tab from the page goes to the footline, past a link far down in the text, and the page stays where it is. */
+export async function shiftTabFromThePageSkipsTheLinksInTheText(ctx) {
+  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.evaluate(() => {
+    const root = window.__e2e.root();
+    const blocks = root.querySelectorAll('p');
+    const link = document.createElement('a');
+    link.href = '#note-1';
+    link.textContent = '1';
+    link.id = 'e2e-far-link';
+    blocks[blocks.length - 1].append(link);
+  });
+  const top = await page.evaluate(() => document.querySelector('.epub-scroller').scrollTop);
+  await page.key('Tab', { shift: true });
+  assert.equal(await activeId(page), 'btn-desk', 'Shift+Tab from the page reaches the footline');
+  await page.key('Tab', { shift: true });
+  assert.equal(await activeId(page), 'btn-shelf', 'then the book’s name');
+  await page.key('Tab', { shift: true });
+  assert.equal(await activeId(page), 'btn-desk', 'and round to the footline, not into the text');
+  await page.key('Tab', { shift: true });
+  await page.key('Tab');
+  assert.equal(await activeId(page), 'btn-desk', 'Tab from the book’s name goes to the footline');
+  assert.equal(await page.evaluate(() => document.querySelector('.epub-scroller').scrollTop), top, 'the page did not move');
+  // Enter on the focused footline opens the desk.
+  await page.key('Enter');
+  await page.waitFor(() => document.querySelector('#desk'), { message: 'Enter opened the desk' });
+  await page.close();
+}

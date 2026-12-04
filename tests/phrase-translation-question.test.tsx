@@ -86,7 +86,7 @@ describe('PhraseTranslation while files are fetched', () => {
     await screen.findByText('The cat sleeps.');
   });
 
-  it('stops after 15 seconds with nothing received, and offers Try again and the link', async () => {
+  it('stops after 6 seconds with nothing received, and offers Try again and the link', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       language.value = 'es';
@@ -94,7 +94,7 @@ describe('PhraseTranslation while files are fetched', () => {
       route.translate.mockImplementationOnce(() => new Promise<string>(() => {}));
       render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
       await screen.findByText(/translation: 0%/);
-      await vi.advanceTimersByTimeAsync(14_000);
+      await vi.advanceTimersByTimeAsync(5_000);
       expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
       await vi.advanceTimersByTimeAsync(1_500);
       await screen.findByText('Could not reach the server that holds the translation files. Check your connection and try again.');
@@ -114,15 +114,52 @@ describe('PhraseTranslation while files are fetched', () => {
       route.translationSupport.mockResolvedValueOnce('download');
       let finish: (text: string) => void = () => {};
       route.translate.mockImplementationOnce((_text: string, _from: string, _to: string, onProgress?: (p: number, b?: { received: number; total: number }) => void) => {
-        setTimeout(() => onProgress?.(0.01, { received: 400_000, total: 41_000_000 }), 5_000);
+        setTimeout(() => onProgress?.(0.01, { received: 400_000, total: 41_000_000 }), 3_000);
+        setTimeout(() => onProgress?.(0.01, { received: 450_000, total: 41_000_000 }), 15_000);
         return new Promise<string>((resolve) => (finish = resolve));
       });
       render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
       await vi.advanceTimersByTimeAsync(20_000);
       expect(route.stopTranslationDownload).not.toHaveBeenCalled();
-      expect(screen.getByText(/0\.4 of 41 MB/)).toBeTruthy();
+      expect(screen.getByText(/0\.5 of 41 MB/)).toBeTruthy();
       finish('The cat sleeps.');
       await screen.findByText('The cat sleeps.');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('stops a download that received nothing more for 15 seconds', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      language.value = 'es';
+      route.translationSupport.mockResolvedValueOnce('download');
+      route.translate.mockImplementationOnce((_text: string, _from: string, _to: string, onProgress?: (p: number, b?: { received: number; total: number }) => void) => {
+        setTimeout(() => onProgress?.(0.01, { received: 400_000, total: 41_000_000 }), 1_000);
+        return new Promise<string>(() => {});
+      });
+      render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
+      await vi.advanceTimersByTimeAsync(15_500);
+      expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('under a word, says it in one short line with Try again and Google Translate, the reason kept whole', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      language.value = 'es';
+      route.translationSupport.mockResolvedValueOnce('download');
+      route.translate.mockImplementationOnce(() => new Promise<string>(() => {}));
+      render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} compact />);
+      await vi.advanceTimersByTimeAsync(6_500);
+      const line = await screen.findByText('Could not get a translation here.');
+      expect(line.getAttribute('title')).toMatch(/Could not reach the server/);
+      expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+      expect(screen.getByText('Google Translate')).toBeTruthy();
     } finally {
       vi.useRealTimers();
     }

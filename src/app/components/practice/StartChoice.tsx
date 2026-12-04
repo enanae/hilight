@@ -27,7 +27,7 @@ interface Props {
   source: Source;
   onSource(source: Source): void;
   /** The pages ahead in the open book, and how much of them the reader knows; null without a book (or at its end). */
-  ahead: { title: string; scope: string; readiness: Readiness } | null;
+  ahead: { title: string; scope: string; readiness: Readiness; emptyReason: 'none saved' | 'practised' } | null;
   /** How many phrases the language has saved, and why My phrases has nothing to practise, when chosen and empty. */
   phrases: { saved: number; reason: string | null };
   /** How many items the chosen source has now (only whether there are any is said). */
@@ -87,11 +87,14 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
           ))}
         </div>
       </div>
-      {available === 0 && (
-        <p class="practice-note" role="status">
-          {source === 'ahead' ? 'You know every saved word on those pages for now.' : source === 'phrases' ? phrases.reason : 'Nothing to practise right now.'}
-        </p>
-      )}
+      {available === 0 &&
+        (source === 'ahead' && ahead ? (
+          <WarmUpEmpty reason={ahead.emptyReason} lang={lang} onAny={() => onSource('any')} />
+        ) : (
+          <p class="practice-note" role="status">
+            {source === 'phrases' ? phrases.reason : 'Nothing to practise right now.'}
+          </p>
+        ))}
       <button type="button" class="btn-secondary practice-settings-link" aria-expanded={settingsOpen} aria-controls="practice-settings" onClick={() => setSettingsOpen(!settingsOpen)}>
         Practice settings
         <Icon name="chevron-down" size={16} />
@@ -107,6 +110,25 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
         </button>
       </div>
     </>
+  );
+}
+
+/**
+ * Why the warm-up cannot start (story RT3), in words that agree with the line above it, and the way to the
+ * reader's other words.
+ */
+function WarmUpEmpty({ reason, lang, onAny }: { reason: 'none saved' | 'practised'; lang: string; onAny(): void }): JSX.Element {
+  return (
+    <div class="practice-empty" role="status">
+      <p class="practice-note">
+        {reason === 'none saved'
+          ? 'None of your saved words are on those pages yet, so there is nothing to warm up.'
+          : 'You have practised every saved word on those pages lately.'}
+      </p>
+      <button type="button" class="btn-secondary" onClick={onAny}>
+        Practise any of my {languageName(lang)} words
+      </button>
+    </div>
   );
 }
 

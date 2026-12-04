@@ -76,33 +76,47 @@ export function practisedStarts(config: LevelConfig): Map<Level, StartStep> {
 
 export const isPractised = (starts: ReadonlyMap<Level, StartStep>, level: Level): boolean => isStep(starts.get(level));
 
+/** The saved words (with how often they come up) and phrases on the pages ahead at a practised level. */
+function practisedAhead(ahead: PagesAhead, config: LevelConfig, withPhrases: boolean): { words: Map<string, number>; phrases: string[] } {
+  const { language } = ahead;
+  const starts = practisedStarts(config);
+  const words = new Map<string, number>();
+  for (const [key, count] of ahead.scan.words) {
+    if (!isPractised(starts, displayLevel(config, vocabulary.level(language, key)))) continue;
+    const saved = vocabulary.levelWord(language, key);
+    words.set(saved, (words.get(saved) ?? 0) + count);
+  }
+  const phrases = withPhrases
+    ? [...ahead.scan.phrases.keys()].filter((id) => {
+        const row = phraseStore.get(language, id);
+        return row !== undefined && isPractised(starts, displayLevel(config, row.level));
+      })
+    : [];
+  return { words, phrases };
+}
+
 /**
  * The warm-up's items: the saved words and phrases on the pages ahead, at a practised level, that the reader
  * does not already know there (knewLately), the ones that come up most first; words and phrases in turn.
  */
 export function warmUpItems(ahead: PagesAhead, config: LevelConfig, withPhrases: boolean, now: number): string[] {
   const { language } = ahead;
-  const starts = practisedStarts(config);
+  const practised = practisedAhead(ahead, config, withPhrases);
   const wordRecords = records(language);
-  const counts = new Map<string, number>();
-  for (const [key, count] of ahead.scan.words) {
-    const level = displayLevel(config, vocabulary.level(language, key));
-    if (!isPractised(starts, level)) continue;
-    const saved = vocabulary.levelWord(language, key);
-    if (knewLately(wordRecords[saved], now)) continue;
-    counts.set(saved, (counts.get(saved) ?? 0) + count);
-  }
-  const words = mostFirst(counts, [...counts.keys()]);
+  const words = mostFirst(practised.words, [...practised.words.keys()].filter((word) => !knewLately(wordRecords[word], now)));
   if (!withPhrases) return words;
   const phraseRecords = records(language, PHRASE_PRACTICE_KEY);
-  const phrases = mostFirst(
-    ahead.scan.phrases,
-    [...ahead.scan.phrases.keys()].filter((id) => {
-      const row = phraseStore.get(language, id);
-      return row !== undefined && isPractised(starts, displayLevel(config, row.level)) && !knewLately(phraseRecords[id], now);
-    }),
-  ).map(phraseItem);
+  const phrases = mostFirst(ahead.scan.phrases, practised.phrases.filter((id) => !knewLately(phraseRecords[id], now))).map(phraseItem);
   return inTurn(words, phrases);
+}
+
+/**
+ * Why a warm-up has nothing to practise (story RT3): none of the reader's practised words or phrases are on
+ * those pages ('none saved'), or the reader has practised them all lately ('practised').
+ */
+export function warmUpEmptyReason(ahead: PagesAhead, config: LevelConfig, withPhrases: boolean): 'none saved' | 'practised' {
+  const practised = practisedAhead(ahead, config, withPhrases);
+  return practised.words.size + practised.phrases.length === 0 ? 'none saved' : 'practised';
 }
 
 /** Where a figure about the pages ahead counts, for its label (FS7): "in Capítulo III", or "on the next pages". */

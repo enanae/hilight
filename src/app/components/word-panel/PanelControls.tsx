@@ -71,6 +71,12 @@ export function PanelBand(props: {
 function PanelTabs({ names }: { names: readonly string[] }) {
   const current = wordTab.value;
   const onKeyDown = (event: KeyboardEvent) => {
+    // The note box is above the tabs: Enter or Tab on the Note tab goes into it, where typing is written (story RT7).
+    if (current === 'note' && ((event.key === 'Tab' && !event.shiftKey) || event.key === 'Enter') && focusNoteField(event.currentTarget as HTMLElement)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     const at = SLOTS.indexOf(current);
     const next = tabKeyTarget(event.key, at, SLOTS.length);
     if (next === null) return;
@@ -90,6 +96,13 @@ function PanelTabs({ names }: { names: readonly string[] }) {
       ))}
     </div>
   );
+}
+
+/** Focus the note box of the panel the tabs are in; false when it has none. */
+function focusNoteField(tabs: HTMLElement): boolean {
+  const field = tabs.closest('.hl-popup')?.querySelector<HTMLTextAreaElement>('.note-tab-field');
+  field?.focus({ preventScroll: true });
+  return field !== null && field !== undefined;
 }
 
 /** Where a key moves the focus in a row of `count` tabs from `at`, or null for a key tabs leave alone. */

@@ -699,6 +699,14 @@
   padding: var(--practice-pad);
 }
 
+/* Why the warm-up cannot start, and the way to the reader's other words (story RT3). */
+.practice-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
 /* A short screen (a phone held sideways, story M3): Start and the answers' row stay at the dialog's foot while the
    rest scrolls, and the three choices sit side by side, so that a card's answers are on screen without scrolling. */
 @media (max-height: 500px) {

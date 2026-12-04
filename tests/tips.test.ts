@@ -44,7 +44,10 @@ describe('first-time tips', () => {
     const tips = await loaded();
     window.dispatchEvent(Object.assign(new Event('pointerdown'), { pointerType: 'mouse' }));
     expect(tips.currentTip.value?.text).toBe('Click a word to mark it Learning. Click again for Known.');
-    for (const event of ['level-tap', 'meaning', 'phrase'] as const) tips.tipDone(event);
+    tips.tipDone('level-tap');
+    // RT9: after the first click, what a click does, with a card open too, and how to get a definition.
+    expect(tips.currentTip.value?.text).toBe("A click changes a word's level, also while a word is open. Right-click a word for its definition.");
+    for (const event of ['meaning', 'phrase'] as const) tips.tipDone(event);
     expect(tips.currentTip.value?.text).toBe('Press → or Tab to open the first new word on screen.');
   });
 

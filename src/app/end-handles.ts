@@ -9,9 +9,11 @@
  */
 import { effect, untracked } from '@preact/signals';
 import { hideEndHandles, showEndHandles } from '../phrases/end-handles';
-import { markPhrase, openPhrase, phrase, phraseRange, shownPhrase, type PhraseEnd } from '../phrases/selection';
+import { markPhrase, openPhrase, phrase, phraseRange, shownPhrase, type Phrase, type PhraseEnd } from '../phrases/selection';
+import { phraseStore, type SavedPhrase } from '../phrases/store';
+import { statusId, takeOverSavedPhrase } from './components/PhraseSheet';
 import { defineWord, pressedWordSpan } from './actions';
-import { definition } from './state';
+import { definition, language } from './state';
 import { tipDone } from './tips';
 
 /** The first and last words the handles stand at now, or null when nothing on the page is open. */
@@ -47,10 +49,22 @@ function onDrop(): void {
   dragging = null;
   if (!drag) return;
   tipDone('ends');
-  if (openPhrase(drag.fixed, drag.to)) return;
+  const before = savedRowOf(shownPhrase());
+  const next = openPhrase(drag.fixed, drag.to);
+  if (next) {
+    if (before) void takeOverSavedPhrase(before, next);
+    return;
+  }
   // Back to one word: its popup, unless it is open already.
   if (pressedWordSpan() !== drag.fixed || !definition.peek()) defineWord(drag.fixed);
   else showHandles();
+}
+
+/** The saved phrase an open phrase of the page shows, or null when it is not saved. */
+function savedRowOf(open: Phrase | null): SavedPhrase | null {
+  if (!open || open.saved) return null;
+  const lang = language.peek();
+  return phraseStore.get(lang, statusId(open, lang)) ?? null;
 }
 
 function showHandles(): void {

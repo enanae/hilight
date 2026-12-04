@@ -1105,7 +1105,7 @@ label.setting-label {
 
 /* On: ink, as the main button. */
 .switch:checked {
-  background: var(--text);
+  background: var(--switch-on, var(--text));
 }
 
 .switch:checked::before {
