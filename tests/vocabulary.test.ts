@@ -85,7 +85,11 @@ describe('vocabulary', () => {
     vocab.subscribe(listener);
     await vocab.set('es', [{ word: 'a', level: 1 }, { word: 'b', level: 2 }]);
     expect(listener).toHaveBeenCalledTimes(1);
-    expect(listener).toHaveBeenCalledWith({ language: 'es', entries: [{ word: 'a', level: 1 }, { word: 'b', level: 2 }] });
+    expect(listener).toHaveBeenCalledWith({
+      language: 'es',
+      entries: [{ word: 'a', level: 1 }, { word: 'b', level: 2 }],
+      before: [{ word: 'a', level: 0 }, { word: 'b', level: 0 }],
+    });
   });
 
   it('skips unchanged entries and does not notify when nothing changed', async () => {

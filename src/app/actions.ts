@@ -35,6 +35,7 @@ import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, r
 import { offerFormTable } from './form-tables';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
+import { noteDiaryLookup } from './diary';
 import { exampleAround, sentenceAround } from './sentence';
 import { say } from './announce';
 import { formatCount } from './format';
@@ -866,6 +867,7 @@ function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPo
   if (previous && previous.sentence !== sentence) popup.lastSeen = previous;
   const chapter = reader.partLabel.value;
   if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), ...(chapter && { chapter }) });
+  noteDiaryLookup(lang, word);
 }
 
 /** How much of the block's text around a word WordContext keeps. */

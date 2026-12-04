@@ -4,6 +4,8 @@
  * where this one is. Device state (caches, the stored book, timings) is left
  * out. An older export file, a JSON array of word rows, also restores.
  */
+import { DIARY_KEY, cleanSittings, mergeSittings, readSittings, writeSittings, type Sitting } from '../diary/sittings';
+import { sittings } from './diary';
 import { BOOK_DIRECTIONS_KEY, cleanDirections, mergeDirections } from './book-direction';
 import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
@@ -272,6 +274,21 @@ const SETTINGS: Setting[] = [
   // Which way each vertical book is read (story V4): merged as the books' languages are.
   { name: 'bookDirections', key: BOOK_DIRECTIONS_KEY, format: 'json', clean: cleanDirections, merge: mergeDirections },
   { name: 'bookPositions', key: BOOK_POSITIONS_KEY, format: 'json', clean: cleanBookPositions, merge: mergeBookPositions },
+  // The reading diary (story RD1): merged sitting by sitting, the one that ended later winning.
+  {
+    name: 'diary',
+    key: DIARY_KEY,
+    format: 'json',
+    clean: (v) => {
+      const kept = cleanSittings(v);
+      return kept.length > 0 ? kept : undefined;
+    },
+    merge: (v) => {
+      const merged = mergeSittings(readSittings(), v as Sitting[]);
+      writeSittings(merged);
+      sittings.value = merged;
+    },
+  },
   { name: 'analysers', key: 'hilight-analysers', format: 'json', clean: (v) => cleanMap(v, (e) => (e === 'yes' || e === 'no' ? e : undefined)) },
   {
     // A restored address would send every lookup in that language to the server of whoever made the file.

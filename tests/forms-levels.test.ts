@@ -43,7 +43,7 @@ describe('a level set on any form', () => {
     expect(vocab.saved('nb')).toEqual([{ word: 'drage', level: 1 }]);
     expect(await storedRows('nb')).toEqual({ drage: 1 });
     // The reader repaints the forms the change names: the stored row and the forms that show it.
-    expect(changes.at(-1)).toEqual({ language: 'nb', entries: [{ word: 'drage', level: 1 }], forms: ['dragen', 'dragene'] });
+    expect(changes.at(-1)).toEqual({ language: 'nb', entries: [{ word: 'drage', level: 1 }], before: [{ word: 'drage', level: 0 }], forms: ['dragen', 'dragene'] });
     // The form was already in the lemma cache; nothing more is written.
     expect(written).toEqual([]);
   });

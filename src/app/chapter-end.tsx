@@ -41,6 +41,10 @@ import { shelf } from './shelf';
 import { bookKey, language, levels, modal, settledVocabularyVersion, vocabularyVersion } from './state';
 import { nextChapter, percentText, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { titleOf } from './book-titles';
+import { placeOf, whenSaid, type Sitting } from '../diary/sittings';
+import { currentSitting, openDiary, sittings } from './diary';
+import { PanelWord } from './components/vocab/PanelWord';
+import { UndoMarks } from './components/diary/UndoMarks';
 
 /** Fewer items than this to practise in the next chapter: no offer. */
 export const MIN_ITEMS = 3;
@@ -83,10 +87,54 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
         ❦
       </p>
       <p class="hl-end-title">{here ? `End of ${here}` : `End of this ${noun}`}</p>
+      <ThisSitting />
       {unmarked > 0 && <MarkRestCard count={unmarked} where={`in this ${noun}`} />}
       <WarmUpCard ahead={ahead} />
     </section>
   );
+}
+
+/**
+ * "This sitting" (story RD5), on top of the chapter end: where the sitting under way began, when, and the words
+ * looked up or marked in it, each answering as in the book; Open in the diary, and Undo the marks from this sitting.
+ * Left out when the sitting has no words yet.
+ */
+function ThisSitting(): JSX.Element | null {
+  const id = currentSitting.value;
+  vocabularyVersion.value;
+  const sitting: Sitting | undefined = id ? sittings.value.find((s) => s.id === id) : undefined;
+  if (!sitting || sitting.words.length === 0) return null;
+  const from = sitting.firstLine ? `From «${clipStart(sitting.firstLine)}» to here` : placeOf(sitting) ? `From ${placeOf(sitting)} to here` : 'Up to here';
+  return (
+    <div class="hl-end-card hl-this-sitting" role="group" aria-label="This sitting">
+      <p class="hl-end-kicker">This sitting</p>
+      <p class="hl-end-legend" lang={sitting.language}>
+        {from}, {whenSaid(sitting.start)}.
+      </p>
+      <p class="hl-diary-words" lang={sitting.language}>
+        {sitting.words.slice(0, SHOWN_WORDS).map((w) => (
+          <PanelWord key={w.word} word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language}>
+            {w.word}
+          </PanelWord>
+        ))}
+        {sitting.words.length > SHOWN_WORDS && <span class="hl-diary-more">and {formatCount(sitting.words.length - SHOWN_WORDS)} more</span>}
+      </p>
+      <div class="hl-diary-buttons">
+        <button type="button" class="hl-end-button" tabIndex={-1} onClick={() => openDiary(sitting.id)}>
+          Open in the diary
+        </button>
+        <UndoMarks key={sitting.id} sitting={sitting} look="book" />
+      </div>
+    </div>
+  );
+}
+
+/** How many of a sitting's words the chapter end names; the diary has them all. */
+const SHOWN_WORDS = 12;
+
+/** The first words of a line. */
+function clipStart(line: string, max = 40): string {
+  return line.length <= max ? line : `${line.slice(0, max).replace(/\s+\S*$/, '')}…`;
 }
 
 /** The words of the chapter's last part still unmarked, counted again a moment after levels change. */

@@ -1,0 +1,285 @@
+/* The reading diary (stories RD2 to RD7): a book page (the Help page's frame, .help-content), in the book face, with
+   small-caps day heads, the ❦ between days, quoted lines in the text's colour and the words wearing their marks. */
+.diary {
+  font-size: var(--text-lg);
+}
+.diary-title {
+  text-align: center;
+  margin: var(--space-2) 0 var(--space-6);
+}
+.diary-title h2,
+.diary-sitting-title h2 {
+  margin: 0 0 var(--space-2);
+  font: 600 1.5rem / 1.2 var(--font-book);
+}
+.diary-title p,
+.diary-sub {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.diary-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--control-h);
+  margin-bottom: var(--space-5);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text-muted);
+}
+.diary-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 400 1rem / 1 var(--font-ui);
+  outline: none;
+}
+.diary-search:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.diary-scope {
+  margin-bottom: var(--space-4);
+}
+.diary-day-head {
+  margin: var(--space-6) 0 var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  font: 600 var(--text-base) / 1.3 var(--font-book);
+  font-variant: small-caps;
+  text-transform: lowercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.diary-ornament {
+  margin: var(--space-6) 0 0;
+  text-align: center;
+  font: 400 1.25rem / 1 var(--font-book);
+  color: var(--text-muted);
+}
+.diary-entry {
+  padding: var(--space-4) 0 var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+.diary-entry-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--target-min, 44px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.diary-entry-head b {
+  font: 600 1.0625rem / 1.3 var(--font-book);
+}
+.diary-entry-head span {
+  flex: 1;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  text-align: end;
+}
+.diary-entry-head .btn-arrow {
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+}
+.diary-lines {
+  margin: var(--space-2) 0;
+  font: italic 400 0.9375rem / 1.5 var(--font-book);
+  color: var(--text);
+}
+.diary-to {
+  font-style: normal;
+  color: var(--text-muted);
+}
+.diary-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-6);
+  margin: var(--space-3) 0 0;
+  font: 400 1.0625rem / 2 var(--font-book);
+}
+.diary-words .panel-word {
+  cursor: pointer;
+}
+.diary-more {
+  font: 400 var(--text-base) / 2 var(--font-ui);
+  color: var(--text-muted);
+}
+.diary-empty {
+  margin: var(--space-6) 0;
+  color: var(--text-muted);
+  text-align: center;
+}
+.diary-back {
+  margin-bottom: var(--space-5);
+}
+.diary-kicker {
+  margin: 0 0 var(--space-3);
+  font: 600 var(--text-sm) / 1.3 var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.diary-sitting-title {
+  margin-bottom: var(--space-6);
+}
+.diary-label {
+  margin: var(--space-7) 0 var(--space-3);
+  font: 600 var(--text-base) / 1.3 var(--font-ui);
+  color: var(--text-muted);
+}
+.diary-line {
+  margin: 0;
+  font: italic 400 1rem / 1.55 var(--font-book);
+  color: var(--text);
+}
+.diary-word-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.diary-word-rows li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 44px;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+.diary-word-rows .book-lang {
+  font: 400 1.0625rem / 1.4 var(--font-book);
+}
+.diary-did {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  text-align: end;
+}
+.diary-actions,
+.last-time-buttons {
+  display: grid;
+  gap: var(--gap-buttons, 8px);
+  margin-top: var(--space-7);
+}
+.diary-actions .btn,
+.last-time-buttons .btn,
+.diary-clear .btn {
+  width: 100%;
+}
+.diary-undo-ask p {
+  margin: 0 0 var(--space-4);
+}
+.diary-undo-answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-buttons, 8px);
+}
+.diary-undo-said {
+  margin: 0;
+  color: var(--text-muted);
+}
+.diary-hits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.diary-hits button {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-4) 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.diary-hits b {
+  font: 600 1rem / 1.3 var(--font-book);
+}
+.diary-hits span {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.diary-hits span.book-lang {
+  font: italic 400 1rem / 1.4 var(--font-book);
+  color: var(--text);
+}
+.diary-clear {
+  margin-top: var(--space-6);
+  text-align: center;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.diary-clear .diary-undo-ask {
+  text-align: start;
+  color: var(--text);
+}
+/* ‹ and › under a sitting's page, above Close: they stay where they are from one sitting to the next. */
+.diary-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--gap-buttons, 8px);
+  padding: var(--space-4) var(--space-6) 0;
+}
+.diary-step {
+  min-width: 52px;
+}
+.diary-content .modal-body {
+  padding-bottom: var(--space-8);
+}
+
+/* Last time (story RD7): a book page over the top of the text, after a long gap. */
+.last-time {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 6;
+  max-height: 85%;
+  overflow: auto;
+  padding: var(--space-6) var(--space-7) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.1);
+  font-size: var(--text-lg);
+}
+.last-time > p {
+  margin: 0 0 var(--space-4);
+}
+.last-time .diary-ornament {
+  margin-top: var(--space-5);
+}
+@media (min-width: 601px) {
+  .last-time {
+    inset-inline: max(0px, calc((100% - 37.5rem) / 2));
+    border: 1px solid var(--border);
+    border-top: 0;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+}
+
+/* A word's entry: First met (story RD6). */
+.vb-first-met p {
+  margin: 0 0 var(--space-2);
+}
+.vb-first-met .btn {
+  margin-top: var(--space-3);
+}

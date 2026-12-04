@@ -1,10 +1,11 @@
 /**
  * The footline and the desk (stories R2 and R3): one thin line at the bottom of the reading screen in place of the
  * toolbar and the bottom bar. It shows where the reader is (the chapter and how far through the book), one bar of
- * the book's words in their levels, and ⋯, which opens the desk: the six places that are not the page, each a
+ * the book's words in their levels, and ⋯, which opens the desk: the seven places that are not the page, each a
  * drawn desk object, Vocabulary first. The desk lies over the page (design rule 1). Its "Close ▾" is the same
  * button as ⋯, in the same place (design rule 2); it also closes a panel or the text sheet the desk opened.
  */
+import { openDiary } from '../diary';
 import { sidePanelOpen } from '../side-panel';
 import { closePopup } from '../../phrases/selection';
 import type { JSX } from 'preact';
@@ -35,6 +36,7 @@ interface Place {
 const PLACES: Place[] = [
   { icon: 'vocabulary', name: 'Vocabulary', title: 'Your words and phrases (V)', run: () => openVocabulary('all'), main: true },
   { icon: 'warm-up', name: 'Practice', title: 'Practise your words, or the words of the pages ahead (L)', run: () => openPractice() },
+  { icon: 'diary', name: 'Diary', title: 'Your reading sittings: where you went and the words you met', run: () => openDiary() },
   { icon: 'contents', name: 'Contents', title: 'Go to another chapter (T)', run: () => (panel.value = 'toc') },
   { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true) },
   { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings') },
@@ -238,8 +240,8 @@ function WordsBar(): JSX.Element {
   );
 }
 
-/** How many places the desk has in a row (two rows of three, DD7): the up and down arrows move by a row. */
-const DESK_COLUMNS = 3;
+/** How many places the desk has in a row (seven places in rows of four, with the Diary): the up and down arrows move by a row. */
+const DESK_COLUMNS = 4;
 
 /**
  * Where a key moves focus on the open desk (story RT7), or null to leave the key alone. `at`: the focused place,

@@ -227,7 +227,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
    * had different levels, the one further along wins. Returns the change to
    * announce, or null when nothing moved.
    */
-  function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>): Required<Omit<VocabChange, 'language' | 'all'>> | null {
+  function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>): Required<Omit<VocabChange, 'language' | 'all' | 'before'>> | null {
     if (!forms) return null;
     const groups = new Map<string, string[]>();
     for (const word of candidates) {
@@ -354,7 +354,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       remember(language, next);
       await flush(language);
       const shown = formsShowing(language, changes.keys(), new Set(changes.keys()));
-      notify(shown.length > 0 ? { language, entries: next, forms: shown } : { language, entries: next });
+      notify(shown.length > 0 ? { language, entries: next, before: previous, forms: shown } : { language, entries: next, before: previous });
       return previous;
     },
 

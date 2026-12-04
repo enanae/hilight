@@ -1,0 +1,159 @@
+/**
+ * The reading diary (stories RD1 to RD7): a sitting is kept as the book is read, the desk's Diary opens the diary
+ * book with it, its page lists the words and undoes their marks, search finds it by a word, the chapter end shows
+ * "This sitting", a word's entry says where it was first met, and a book opened after a long gap shows Last time.
+ */
+import assert from 'node:assert/strict';
+
+export const knownDefects = {};
+
+const PHONE = {};
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** A screenshot for the mockup check, when E2E_SHOTS names a folder. */
+const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
+
+async function openSpanish(ctx, size = PHONE) {
+  const page = await ctx.newPage(size);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  return page;
+}
+
+/** Open the definition of the first word on screen with a tap, as a reader does, give it a level, and close. Returns the word. */
+async function lookUpAndMark(page, level = 'Learning', nth = 0) {
+  const { word, rect } = await page.evaluate((n) => {
+    const h = window.__e2e;
+    const span = h.words().filter((s) => h.inView(s) && s.dataset.level === '0' && s.closest('p'))[n];
+    return { word: span.dataset.word, rect: h.rect(span) };
+  }, nth);
+  await page.longPress(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: `the definition of ${word}` });
+  await page.clickButton(level, { within: '.hl-popup' });
+  await page.waitFor((w) => window.__e2e.levelsOf(w)[0] !== '0', { message: `${word} marked` }, word);
+  await page.clickButton('Close', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+  return word;
+}
+
+/** The diary kept on the device. */
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]'));
+
+export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
+  const page = await openSpanish(ctx);
+  // A lookup and a level set while reading go on the sitting under way.
+  await lookUpAndMark(page, 'Learning', 0);
+  await lookUpAndMark(page, 'Known', 0);
+  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').some((s) => s.words.length >= 2), { message: 'the sitting kept with its words' });
+  const [sitting] = await stored(page);
+  assert.equal(sitting.title.length > 0, true, 'the sitting names its book');
+  assert.ok(sitting.words.some((w) => w.looked), 'the lookup is on the sitting');
+
+  // The desk has seven places, the Diary third, and opens the diary book on its list.
+  await page.openDesk();
+  const places = await page.evaluate(() => [...document.querySelectorAll('#desk .desk-place')].map((b) => b.textContent));
+  assert.deepEqual(places, ['Vocabulary', 'Practice', 'Diary', 'Contents', 'Text', 'Settings', 'Help']);
+  await shot(page, 'diary-desk');
+  await page.clickButton('Diary', { within: '#desk' });
+  await page.waitFor(() => document.querySelector('.diary-entry'), { message: 'the diary list' });
+  const list = await page.evaluate(() => ({
+    title: document.querySelector('.diary-title h2')?.textContent,
+    days: document.querySelectorAll('.diary-day-head').length,
+    entry: document.querySelector('.diary-entry-head b')?.textContent,
+    words: document.querySelectorAll('.diary-entry .panel-word').length,
+  }));
+  assert.equal(list.title, 'Reading diary');
+  assert.equal(list.days, 1);
+  assert.match(list.entry, /^(Morning|Afternoon|Evening|Night)$/);
+  assert.ok(list.words >= 1, 'the entry shows its words');
+  await shot(page, 'diary-list');
+
+  // Its page: the words and what the sitting did to each, ‹ › and Close below.
+  await page.evaluate(() => document.querySelector('.diary-entry-head').click());
+  await page.waitFor(() => document.querySelector('.diary-sitting'), { message: 'the sitting page' });
+  const did = await page.evaluate(() => [...document.querySelectorAll('.diary-did')].map((d) => d.textContent));
+  assert.ok(did.some((d) => d.includes('looked up')), `what the sitting did: ${did}`);
+  await shot(page, 'diary-sitting');
+
+  // Search finds the sitting by the start of its word.
+  await page.evaluate(() => document.querySelector('.diary-back').click());
+  await page.waitFor(() => document.querySelector('.diary-search input'), { message: 'the list again' });
+  const looked = sitting.words.find((w) => w.looked).word;
+  await page.evaluate((q) => {
+    const input = document.querySelector('.diary-search input');
+    input.value = q;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, looked.slice(0, 3));
+  await page.waitFor(() => document.querySelector('.diary-hits li'), { message: 'a search hit' });
+  await shot(page, 'diary-search');
+  await page.close();
+}
+
+export async function phoneUndoSetsTheSittingsMarksBackAfterAsking(ctx) {
+  const page = await openSpanish(ctx);
+  const word = await lookUpAndMark(page, 'Known', 0);
+  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').some((s) => s.words.some((x) => x.from !== undefined)), { message: 'the mark on the sitting' });
+  await page.openPlace('Diary');
+  await page.waitFor(() => document.querySelector('.diary-entry-head'), { message: 'the diary' });
+  await page.evaluate(() => document.querySelector('.diary-entry-head').click());
+  await page.waitFor(() => document.querySelector('.diary-undo'), { message: 'Undo the marks' });
+  await page.evaluate(() => document.querySelector('.diary-undo').click());
+  const asked = await page.evaluate(() => document.querySelector('.diary-undo-ask p')?.textContent ?? '');
+  assert.match(asked, /back to the level it had before\?$/);
+  await shot(page, 'diary-undo-ask');
+  await page.clickButton('Undo them');
+  await page.waitFor(() => document.querySelector('.diary-undo-said'), { message: 'the undo said' });
+  await page.clickButton('Close');
+  await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '0', { message: `${word} back to unmarked` }, word);
+  await page.close();
+}
+
+export async function phoneLastTimeAfterALongGap(ctx) {
+  const page = await openSpanish(ctx);
+  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').length > 0, { message: 'a sitting under way' });
+  // A sitting with this book that ended three weeks ago.
+  await page.evaluate(() => {
+    const kept = JSON.parse(localStorage.getItem('hilight-diary') ?? '[]');
+    const book = kept[0]?.book;
+    const end = Date.now() - 21 * 86_400_000;
+    const old = { id: 'old', language: 'es', book, title: kept[0]?.title ?? '', start: end - 900_000, end, startSection: 1, endSection: 1, endChapter: 'chapter I', lastLine: 'Consta, sin embargo, que floreció en aquella época un rey Buby I.', words: [{ word: 'rey', looked: true }] };
+    localStorage.setItem('hilight-diary', JSON.stringify([old]));
+  });
+  await sleep(200);
+  await page.reload();
+  await page.waitFor(() => !window.__e2e.busy() && document.querySelector('.last-time'), { message: 'Last time', timeout: 15_000 });
+  const text = await page.evaluate(() => document.querySelector('.last-time').textContent);
+  assert.match(text, /You last read this book on/);
+  await shot(page, 'diary-last-time');
+  await page.clickButton('Read on');
+  await page.waitFor(() => !document.querySelector('.last-time'), { message: 'Last time put away' });
+  await page.close();
+}
+
+export async function phoneChapterEndShowsThisSitting(ctx) {
+  const page = await openSpanish(ctx);
+  await lookUpAndMark(page, 'Learning', 0);
+  await lookUpAndMark(page, 'Learning', 0);
+  // In the dark scheme, for the mockup check.
+  await page.evaluate(() => localStorage.setItem('hilight-theme', 'dark'));
+  await page.reload();
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book again' });
+  // The same sitting goes on after the reload: a break of half an hour ends it, not a reload.
+  await lookUpAndMark(page, 'Known', 0);
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight;
+  });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-this-sitting'), { message: 'This sitting at the chapter end' });
+  const card = await page.evaluate(() => {
+    const el = window.__e2e.root().querySelector('.hl-this-sitting');
+    el.scrollIntoView({ block: 'center' });
+    return { words: el.querySelectorAll('.panel-word').length, buttons: [...el.querySelectorAll('button')].map((b) => b.textContent) };
+  });
+  assert.equal(card.words, 3, 'the three words of the sitting');
+  assert.deepEqual(card.buttons, ['Open in the diary', 'Undo the marks from this sitting']);
+  await sleep(300);
+  await shot(page, 'diary-chapter-end-dark');
+  await page.close();
+}
