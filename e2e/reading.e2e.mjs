@@ -501,6 +501,8 @@ export async function placeKeptAfterAReloadWhenTheTextReflowsLate(ctx) {
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
     s.scrollTop = (s.scrollHeight - s.clientHeight) * 0.6;
+    // At the top of a line: a line cut in half at the top is not the place the reader is shown again, its next one is.
+    s.scrollTop += Math.round(window.__e2e.firstVisible().getBoundingClientRect().top - s.getBoundingClientRect().top);
   });
   // Saved a second after scrolling stops.
   await new Promise((resolve) => setTimeout(resolve, 1500));

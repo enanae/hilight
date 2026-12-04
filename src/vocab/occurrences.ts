@@ -37,7 +37,17 @@ type Found = Omit<Occurrence, 'at'> & { offset: number };
  * sentence (the first matching word in it), in reading order. Sections that
  * fail to load count as empty. Stops early, with what it found, when aborted.
  */
-export async function findOccurrences(book: Book, language: string, matches: (key: string) => boolean, signal?: AbortSignal): Promise<BookOccurrences> {
+/**
+ * `wordOf`, when several words are looked for at once, names the word each key stands for: each word then has its
+ * own sentences, so two words in one sentence both find it. Without it, all keys are forms of one word.
+ */
+export async function findOccurrences(
+  book: Book,
+  language: string,
+  matches: (key: string) => boolean,
+  signal?: AbortSignal,
+  wordOf: (key: string) => string = () => '',
+): Promise<BookOccurrences> {
   const found: Found[] = [];
   const starts: number[] = [];
   let bookOffset = 0;
@@ -47,7 +57,7 @@ export async function findOccurrences(book: Book, language: string, matches: (ke
     const blocks = await book.textBlocks(index).catch(() => [] as string[]);
     const seen = new Map<string, number>();
     for (const block of blocks) {
-      found.push(...occurrencesInBlock(block, language, matches, seen).map((hit) => ({ ...hit, sectionIndex: index, offset: bookOffset + hit.offset })));
+      found.push(...occurrencesInBlock(block, language, matches, seen, wordOf).map((hit) => ({ ...hit, sectionIndex: index, offset: bookOffset + hit.offset })));
       bookOffset += block.length;
     }
   }
@@ -67,10 +77,12 @@ function occurrencesInBlock(
   language: string,
   matches: (key: string) => boolean,
   seen: Map<string, number>,
+  wordOf: (key: string) => string,
 ): Omit<Found, 'sectionIndex'>[] {
   const sentences = sentenceBounds(block, language);
   const hits: Omit<Found, 'sectionIndex'>[] = [];
-  let lastSentence = -1;
+  // One hit per sentence for each word looked for.
+  const lastSentence = new Map<string, number>();
   let position = 0;
   for (const token of tokenize(block, language)) {
     const start = position;
@@ -81,8 +93,9 @@ function occurrencesInBlock(
     seen.set(key, nth + 1);
     if (!matches(key)) continue;
     const sentenceIndex = sentences.findIndex((bound) => start >= bound.start && start < bound.end);
-    if (sentenceIndex === lastSentence) continue;
-    lastSentence = sentenceIndex;
+    const word = wordOf(key);
+    if (lastSentence.get(word) === sentenceIndex) continue;
+    lastSentence.set(word, sentenceIndex);
     const bound = sentences[sentenceIndex] ?? { start: 0, end: block.length };
     hits.push({ word: key, form: normalizeWord(token.text, language), nth, sentence: block.slice(bound.start, bound.end).trim(), offset: bound.start });
   }

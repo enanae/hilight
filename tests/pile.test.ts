@@ -62,6 +62,13 @@ describe('the pile (SP3)', () => {
     expect(wordsOf('marked', f).map((c) => c.word)).toEqual(['ratón']);
   });
 
+  it('puts a sitting’s lookups first, and leaves words already sorted by hand out of Marked all at once, most met first', () => {
+    const sitting = facts({ counts: { ratón: { met: 9 }, diente: { met: 1 } }, only: new Set(['ratón', 'diente']), looked: (w) => (w === 'diente' ? 1 : 0) });
+    expect(wordsOf('came-back', sitting).map((c) => c.word)).toEqual(['diente', 'ratón']);
+    const marked = facts({ counts: { cola: { met: 2 }, pie: { met: 7 } }, marked: ['ratón', 'cola', 'pie'], level: () => 2 as Level, sorted: new Set(['ratón']) });
+    expect(wordsOf('marked', marked).map((c) => c.word)).toEqual(['pie', 'cola']);
+  });
+
   it('lists only the sources that have words', () => {
     const f = facts({ counts: { ratón: { met: 5 } } });
     expect(sourcesWithWords(f).map((s) => s.id)).toEqual(['came-back']);

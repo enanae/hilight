@@ -131,7 +131,7 @@ function SortSitting({ sitting }: { sitting: Sitting }): JSX.Element | null {
   const words = new Set([...(sitting.passed ?? []).map((p) => p.word), ...sitting.words.map((w) => w.word)]);
   if (!book || sitting.language !== language.value || sitting.book !== bookIdOf(book) || words.size === 0) return null;
   return (
-    <button type="button" class="btn-secondary btn-small diary-sort" onClick={() => openSort(words)}>
+    <button type="button" class="btn-secondary btn-small diary-sort" onClick={() => openSort(words, `${dayName(sitting.start)}, ${timeOfDay(sitting.start).toLowerCase()}`)}>
       Sort
     </button>
   );
