@@ -3,6 +3,9 @@
  * happens, from what the app already does: a book open and read (scrolling,
  * a tap, a key), a definition opened (actions.ts calls noteDiaryLookup) and a
  * word's level changed (the vocabulary's change, with the levels before it).
+ * For the sorting pile (story SP1) it also notes the words on screen that had
+ * no level (each place in the text once per sitting), the phrases made, and
+ * each "Mark the rest known" with its words (actions.ts calls noteBulkMark).
  * The record's rules are in diary/sittings.ts.
  *
  * Also opens the diary book (DiaryBook.tsx), at its list or at one sitting, and
@@ -10,6 +13,8 @@
  */
 import { effect, signal } from '@preact/signals';
 import type { Reader } from '../reader/reader';
+import { isVocabularySpan } from '../reader/highlighter';
+import { phraseStore } from '../phrases/store';
 import type { Book, Level } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
 import {
@@ -18,9 +23,13 @@ import {
   marksOf,
   readSittings,
   shortLine,
+  withBulk,
   withLevel,
   withLookup,
+  withoutBulk,
   withoutMarks,
+  withPassed,
+  withPhrase,
   worthKeeping,
   writeSittings,
   type Sitting,
@@ -87,6 +96,24 @@ function here(reader: Reader): { section: number; chapter?: string; line?: strin
   return { section: reader.sectionIndex.peek(), ...(chapter && { chapter }), ...(line && { line }) };
 }
 
+/** The places in the text (section and word) already noted as passed in the sitting under way. */
+let passedPlaces = { sitting: '', seen: new Set<string>() };
+
+/** The sitting with the words on screen that have no level noted as passed, each place in the text once. */
+function withWordsOnScreen(reader: Reader, sitting: Sitting): Sitting {
+  if (passedPlaces.sitting !== sitting.id) passedPlaces = { sitting: sitting.id, seen: new Set() };
+  const section = reader.sectionIndex.peek();
+  const words: string[] = [];
+  for (const { span, at } of reader.wordsOnScreen()) {
+    const place = `${section}:${at}`;
+    const word = span.dataset.word;
+    if (passedPlaces.seen.has(place) || !word || !isVocabularySpan(span) || Number(span.dataset.level) > 0) continue;
+    passedPlaces.seen.add(place);
+    words.push(vocabulary.levelWord(sitting.language, word));
+  }
+  return withPassed(sitting, words);
+}
+
 /** Note that the reader is reading now: the sitting under way goes on, or a new one starts. Returns it. */
 export function noteReading(now = Date.now()): Sitting | null {
   const reader = readerRef;
@@ -108,8 +135,9 @@ export function noteReading(now = Date.now()): Sitting | null {
       ...(!current.startChapter && at.chapter && { startChapter: at.chapter }),
     };
     currentSitting.value = next.id;
-    replace(next);
-    return next;
+    const passed = withWordsOnScreen(reader, next);
+    replace(passed);
+    return passed;
   }
   const sitting: Sitting = {
     id: `${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
@@ -126,8 +154,9 @@ export function noteReading(now = Date.now()): Sitting | null {
   };
   currentSitting.value = sitting.id;
   closedByReader = false;
-  save([...all, sitting]);
-  return sitting;
+  const passed = withWordsOnScreen(reader, sitting);
+  save([...all, passed]);
+  return passed;
 }
 
 let lastNoted = 0;
@@ -166,6 +195,38 @@ function noteLevels(lang: string, entries: { word: string; level: Level }[], bef
     // A form that lost its own level to its dictionary form is not a change of its own.
     if (vocabulary.levelWord(lang, word) !== word) continue;
     sitting = withLevel(sitting, word, was.get(word) ?? 0, level);
+  }
+  replace(sitting);
+}
+
+/**
+ * A "Mark the rest known" made (story SP1): its note goes on the sitting under way, with the words it changed and the
+ * level they were given, so that they can be sorted again later. With `undone`, the note is taken back.
+ */
+export function noteBulkMark(lang: string, words: readonly string[], level: Level, undone = false): void {
+  if (words.length === 0) return;
+  const sitting = noteReading();
+  if (!sitting || sitting.language !== lang) return;
+  if (undone) {
+    replace(withoutBulk(sitting, words));
+    return;
+  }
+  const chapter = readerRef?.partLabel.peek() ?? undefined;
+  replace(withBulk(sitting, { at: Date.now(), level, words: [...words], ...(chapter && { chapter }) }));
+}
+
+/** Phrases saved or forgotten while a book is open: one first saved in the sitting under way goes on it, and off again when forgotten. */
+function notePhrases(lang: string, ids: readonly string[]): void {
+  if (!readerRef?.book.peek()) return;
+  let sitting = noteReading();
+  if (!sitting || sitting.language !== lang) return;
+  for (const id of ids) {
+    const phrase = phraseStore.get(lang, id);
+    const saved = phrase ? Date.parse(phrase.saved) : NaN;
+    // A phrase changed (a translation added, say) that was first saved before this sitting is not this sitting's.
+    if (phrase && !(saved >= sitting.start)) continue;
+    if (!phrase && !sitting.phrases?.includes(id)) continue;
+    sitting = withPhrase(sitting, id, phrase !== undefined);
   }
   replace(sitting);
 }
@@ -215,11 +276,13 @@ export function startDiary(reader: Reader): () => void {
   const stopVocab = vocabulary.subscribe((change) => {
     if (change.before) noteLevels(change.language, change.entries, change.before);
   });
+  const stopPhrases = phraseStore.subscribe((change) => notePhrases(change.language, change.ids));
   const events = ['scroll', 'pointerdown', 'keydown'] as const;
   for (const name of events) window.addEventListener(name, onActivity, { capture: true, passive: true });
   return () => {
     stopBook();
     stopVocab();
+    stopPhrases();
     for (const name of events) window.removeEventListener(name, onActivity, { capture: true });
     readerRef = null;
   };

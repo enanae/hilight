@@ -18,7 +18,7 @@ import { phraseStore } from '../phrases/store';
 import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
-import type { Book } from '../types';
+import { KNOWN, type Book } from '../types';
 import { clearBook, loadBook, removeShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { onePage } from './contents';
@@ -35,7 +35,7 @@ import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, r
 import { offerFormTable } from './form-tables';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
-import { noteDiaryLookup } from './diary';
+import { noteBulkMark, noteDiaryLookup } from './diary';
 import { exampleAround, sentenceAround } from './sentence';
 import { say } from './announce';
 import { formatCount } from './format';
@@ -1011,7 +1011,15 @@ async function markKnownNow(atEnd: boolean): Promise<void> {
   if (previous.length === 0) return;
   const words = previous.length === 1 ? '1 word' : `${formatCount(previous.length)} words`;
   const keptNote = kept === 0 ? '' : `, ${keptText(formatCount(kept), levels.value)}`;
-  showUndo(`Marked ${words} as known${keptNote}`, undoSet(vocabulary, lang, previous));
+  // The note lets the words be looked over later in Sort (story SP1); Undo takes it back with the marks.
+  const marked = previous.map((p) => p.word);
+  noteBulkMark(lang, marked, KNOWN);
+  const undo = undoSet(vocabulary, lang, previous);
+  showUndo(`Marked ${words} as known${keptNote}`, async () => {
+    const back = await undo();
+    noteBulkMark(lang, marked, KNOWN, true);
+    return back;
+  });
 }
 
 /** The kept words in the undo toast: "3 learning kept" with the default levels, the one level's name in its place, a general phrase for several levels. */

@@ -10,9 +10,15 @@
  * in it, with the level each had before the sitting first changed it and the
  * level it ended at, so that a sitting's marks can be undone.
  *
+ * For the sorting pile (story SP1), a sitting also holds the words passed on
+ * screen while they had no level, with how many times each was met, the
+ * phrases made, and a note for each "Mark the rest known" with the words it
+ * marked, so that they can be looked over later. How many times a word was met
+ * and looked up across sittings is worked out from these (metIn).
+ *
  * Stored as JSON under one localStorage key, newest sittings last, at most
- * MAX_SITTINGS, each with at most MAX_WORDS words. The sorting pile reads the
- * same record.
+ * MAX_SITTINGS, each with at most MAX_WORDS words, MAX_PASSED passed words,
+ * MAX_PHRASES phrases and MAX_BULK notes of at most MAX_PASSED words each.
  */
 import { readStored, writeStored } from '../storage';
 import { isStoredLevel, type Level } from '../types';
@@ -26,6 +32,9 @@ export const MIN_SITTING_MS = 60 * 1000;
 export const LONG_GAP_MS = 14 * 24 * 60 * 60 * 1000;
 export const MAX_SITTINGS = 500;
 export const MAX_WORDS = 300;
+export const MAX_PASSED = 400;
+export const MAX_PHRASES = 100;
+export const MAX_BULK = 20;
 const MAX_LINE_CHARS = 300;
 
 /** A word met in a sitting: looked up, or its level changed (from the level it had before, to the one it ended at). */
@@ -34,6 +43,20 @@ export interface DiaryWord {
   looked?: true;
   from?: Level;
   to?: Level;
+}
+
+/** A word passed on screen while it had no level, and how many times it was met in the sitting. */
+export interface PassedWord {
+  word: string;
+  n: number;
+}
+
+/** One "Mark the rest known" in a sitting: when, in which chapter, the level given and the words it changed. */
+export interface BulkMark {
+  at: number;
+  chapter?: string;
+  level: Level;
+  words: string[];
 }
 
 export interface Sitting {
@@ -53,6 +76,12 @@ export interface Sitting {
   firstLine?: string;
   lastLine?: string;
   words: DiaryWord[];
+  /** Words met without a level (story SP1), most recently met last. */
+  passed?: PassedWord[];
+  /** The ids of the phrases made in the sitting. */
+  phrases?: string[];
+  /** The notes of the bulk marks made in the sitting. */
+  bulk?: BulkMark[];
 }
 
 // ─── Pure rules ──────────────────────────────────────────────────────
@@ -112,9 +141,71 @@ export function withoutMarks(sitting: Sitting, undone: ReadonlySet<string>): Sit
   return { ...sitting, words };
 }
 
+/** The sitting with each of `words` met once more without a level. Words beyond MAX_PASSED are not noted. */
+export function withPassed(sitting: Sitting, words: readonly string[]): Sitting {
+  if (words.length === 0) return sitting;
+  const passed = [...(sitting.passed ?? [])];
+  const index = new Map(passed.map((p, i) => [p.word, i]));
+  for (const word of words) {
+    const at = index.get(word);
+    if (at !== undefined) passed[at] = { word, n: passed[at]!.n + 1 };
+    else if (passed.length < MAX_PASSED) {
+      index.set(word, passed.length);
+      passed.push({ word, n: 1 });
+    }
+  }
+  return { ...sitting, passed };
+}
+
+/** The sitting with a phrase noted as made in it, or, with `made` false, as forgotten again. */
+export function withPhrase(sitting: Sitting, id: string, made = true): Sitting {
+  const phrases = (sitting.phrases ?? []).filter((p) => p !== id);
+  if (made && phrases.length < MAX_PHRASES) phrases.push(id);
+  return { ...sitting, phrases };
+}
+
+/** The sitting with a bulk mark noted; the oldest note goes beyond MAX_BULK. */
+export function withBulk(sitting: Sitting, mark: BulkMark): Sitting {
+  if (mark.words.length === 0) return sitting;
+  const note: BulkMark = { ...mark, words: mark.words.slice(0, MAX_PASSED) };
+  return { ...sitting, bulk: [...(sitting.bulk ?? []), note].slice(-MAX_BULK) };
+}
+
+/** The sitting with a bulk mark's note taken back (its Undo was pressed): the newest note with the same words. */
+export function withoutBulk(sitting: Sitting, words: readonly string[]): Sitting {
+  const bulk = sitting.bulk ?? [];
+  const key = [...words].sort().join('\n');
+  let at = bulk.length - 1;
+  while (at >= 0 && [...bulk[at]!.words].sort().join('\n') !== key) at--;
+  return at < 0 ? sitting : { ...sitting, bulk: bulk.filter((_, i) => i !== at) };
+}
+
 /** Whether a sitting is worth keeping: it has words, or it lasted a minute. */
 export function worthKeeping(sitting: Sitting): boolean {
-  return sitting.words.length > 0 || sitting.end - sitting.start >= MIN_SITTING_MS;
+  return sitting.words.length > 0 || (sitting.passed?.length ?? 0) > 0 || (sitting.bulk?.length ?? 0) > 0 || sitting.end - sitting.start >= MIN_SITTING_MS;
+}
+
+/** What the record knows of one word: how many times it was met without a level, and in how many sittings it was looked up. */
+export interface WordRecord {
+  met: number;
+  looked: number;
+}
+
+/** Each word's record across the sittings of a language (with `book`, of that book only). */
+export function metIn(all: readonly Sitting[], language: string, book?: string): Map<string, WordRecord> {
+  const words = new Map<string, WordRecord>();
+  const get = (word: string) => words.get(word) ?? words.set(word, { met: 0, looked: 0 }).get(word)!;
+  for (const s of all) {
+    if (s.language !== language || (book !== undefined && s.book !== book)) continue;
+    for (const p of s.passed ?? []) get(p.word).met += p.n;
+    for (const w of s.words) if (w.looked) get(w.word).looked += 1;
+  }
+  return words;
+}
+
+/** The bulk marks of a language (with `book`, of that book only), newest first, each with its sitting. */
+export function bulkMarksOf(all: readonly Sitting[], language: string, book?: string): { sitting: Sitting; mark: BulkMark }[] {
+  return sittingsOf(all, language, book).flatMap((sitting) => [...(sitting.bulk ?? [])].reverse().map((mark) => ({ sitting, mark })));
 }
 
 /** The sittings of one language, newest first; with `book`, only that book's. */
@@ -188,7 +279,32 @@ export function cleanSitting(value: unknown): Sitting | undefined {
     const t = text(s[key]);
     if (t) sitting[key] = t;
   }
+  const passed = cleanList(s.passed, cleanPassed, MAX_PASSED);
+  if (passed.length > 0) sitting.passed = passed;
+  const phrases = cleanList(s.phrases, (p) => (typeof p === 'string' && p !== '' ? p : undefined), MAX_PHRASES);
+  if (phrases.length > 0) sitting.phrases = phrases;
+  const bulk = cleanList(s.bulk, cleanBulk, MAX_BULK);
+  if (bulk.length > 0) sitting.bulk = bulk;
   return sitting;
+}
+
+function cleanList<T>(value: unknown, clean: (item: unknown) => T | undefined, max: number): T[] {
+  return Array.isArray(value) ? value.map(clean).filter((x): x is T => x !== undefined).slice(0, max) : [];
+}
+
+function cleanPassed(value: unknown): PassedWord | undefined {
+  const p = value as Record<string, unknown> | null;
+  if (typeof p !== 'object' || p === null || typeof p.word !== 'string' || p.word === '') return undefined;
+  return Number.isInteger(p.n) && (p.n as number) > 0 ? { word: p.word, n: p.n as number } : undefined;
+}
+
+function cleanBulk(value: unknown): BulkMark | undefined {
+  const b = value as Record<string, unknown> | null;
+  if (typeof b !== 'object' || b === null || !Number.isFinite(b.at) || !isLevel(b.level)) return undefined;
+  const words = cleanList(b.words, (w) => (typeof w === 'string' && w !== '' ? w : undefined), MAX_PASSED);
+  if (words.length === 0) return undefined;
+  const chapter = typeof b.chapter === 'string' && b.chapter !== '' ? b.chapter.slice(0, MAX_LINE_CHARS) : undefined;
+  return { at: b.at as number, level: b.level, words, ...(chapter && { chapter }) };
 }
 
 /** Every well-formed sitting in a value, oldest first, the newest MAX_SITTINGS. */

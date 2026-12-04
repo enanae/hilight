@@ -186,6 +186,11 @@ export interface Reader {
   cycle(span: HTMLElement): Promise<void>;
   /** The first word on screen, or null when no section is shown (Settings' book card starts its text there). */
   firstWordOnScreen(): HTMLElement | null;
+  /**
+   * Every word span on screen, in reading order, with its place among the shown section's words; none while the page
+   * is not laid out (the reading record notes the words passed, story SP1).
+   */
+  wordsOnScreen(): { span: HTMLElement; at: number }[];
   /** Set a word span's level, as a tap does (the definition popup's status control). */
   setLevel(span: HTMLElement, level: Level): Promise<void>;
   /**
@@ -1383,6 +1388,17 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     firstWordOnScreen() {
       return firstVisibleWord();
+    },
+
+    wordsOnScreen() {
+      if (!mounted) return [];
+      const box = mounted.scroller.getBoundingClientRect();
+      if (box.width === 0 && box.height === 0) return [];
+      const spans = wordSpans(mounted.view.content);
+      const first = firstVisibleWord(spans);
+      const shown: { span: HTMLElement; at: number }[] = [];
+      for (let i = first ? spans.indexOf(first) : spans.length; i < spans.length && onScreen(spans[i]!); i++) shown.push({ span: spans[i]!, at: i });
+      return shown;
     },
     cycle(span) {
       const now = Number(span.dataset.level) || 0;
