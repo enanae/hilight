@@ -5,15 +5,18 @@ import {
   changeAtEnd,
   chooseCard,
   cleanSort,
+  cutOut,
   metLine,
   replaceItem,
   saveCheck,
+  skipName,
   sourcesWithWords,
   startSort,
   tally,
   undo,
   wordsLeft,
   wordsOf,
+  writtenAs,
   type Before,
   type PileFacts,
   type Sort,
@@ -152,8 +155,8 @@ describe('counting around the reader’s place', () => {
     expect(counts.get('diente')).toEqual({ met: 1, ahead: 0, soon: 0 });
   });
 
-  it('leaves out grammar words', () => {
-    expect(sectionWords(['El ratón de la casa y el diente'], 'es').keys).toEqual(['ratón', 'casa', 'diente']);
+  it('counts little words too, in every language', () => {
+    expect(sectionWords(['El ratón de la casa y el diente'], 'es').keys).toEqual(['el', 'ratón', 'de', 'la', 'casa', 'y', 'el', 'diente']);
   });
 });
 
@@ -163,5 +166,23 @@ describe('Not a word (SP11)', () => {
     const next = replaceItem(s, 1, item('dientes'));
     expect(next.items.map((i) => i.word)).toEqual(['ratón', 'dientes']);
     expect(replaceItem(saveCheck(answer(next, 'know'), {}).sort, 0, item('x')).items[0]!.word).toBe('ratón');
+  });
+});
+
+describe('Not a word and how a word is written', () => {
+  it('takes a cut word out as Not for me, calls it Not a word, and forgets that when it is answered again', () => {
+    let s = cutOut(sortOf('好意', 'ratón'));
+    expect(s.answers).toEqual(['skip']);
+    expect(skipName(s, '好意')).toBe('Not a word');
+    expect(cleanSort(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    s = undo(s).sort;
+    s = answer(s, 'skip');
+    expect(skipName(s, '好意')).toBe('Not for me');
+  });
+
+  it('keeps a name’s capital when the book always writes it so inside a sentence', () => {
+    expect(writtenAs('walter', ['Walter kom.', 'Då sa Walter nej.'])).toBe('Walter');
+    expect(writtenAs('casa', ['Casa grande.', 'La casa es roja.'])).toBeUndefined();
+    expect(writtenAs('casa', ['Casa grande.'])).toBeUndefined();
   });
 });

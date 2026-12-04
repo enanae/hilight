@@ -162,7 +162,7 @@ const SCREENS = [
 ];
 
 /** style.css's --top-blur in a Home Screen app on an iPhone or iPad, in CSS px. */
-const TOP_BLUR = 32;
+const TOP_BLUR = 24;
 
 /** The lengths of the text's lines, in % of the column, as on the studies page; 0 is the gap between paragraphs. */
 const LINES = [92, 88, 95, 60, 0, 90, 94, 85, 91, 70, 0, 93, 89, 92, 40, 0];

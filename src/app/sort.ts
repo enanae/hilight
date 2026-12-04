@@ -12,8 +12,7 @@ import { findOccurrences } from '../vocab/occurrences';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { standsFor } from '../vocab/stands-for';
 import { vocabulary } from '../vocab/vocabulary';
-import { cleanSort, sourcesWithWords, type Before, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
-import { grammarWords } from '../phrases/grammar-words';
+import { cleanSort, sourcesWithWords, writtenAs, type Before, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
 import { bookSections, countsAround, type PilePlace } from '../pile/scan';
 import { reader } from './actions';
 import { addName, isName, removeName } from './corrections';
@@ -81,13 +80,11 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
   const id = bookIdOf(book);
   const sections = await bookSections(book, lang, wordSplitting.peek().count);
   const records = metIn(sittings.peek(), lang, id);
-  const grammar = grammarWords(lang);
   const facts: PileFacts = {
     counts: countsAround(sections, readerPlace()),
     looked: (word) => records.get(word)?.looked ?? 0,
     level: (word) => vocabulary.level(lang, word),
-    // Grammar words too: a bulk mark takes them along, and the reader knew them by the first page.
-    outside: (word) => isName(lang, word, word) || isNotForMe(lang, word) || grammar(word),
+    outside: (word) => isName(lang, word, word) || isNotForMe(lang, word),
     marked: bulkMarksOf(sittings.peek(), lang, id).flatMap(({ mark }) => mark.words),
     ...(sortOnly.peek() && { only: sortOnly.peek()! }),
     sorted: sortedIn(lang),
@@ -110,7 +107,8 @@ export async function itemsFor(book: Book, lang: string, words: readonly Candida
     const lastRead = read.at(-1) ?? mine[0];
     // The card's counts come from the same places as its strip, so the line and the dots agree.
     const counted = mine.length > 0 ? { met: read.length, ahead: mine.length - read.length } : {};
-    return { ...candidate, ...counted, sentence: lastRead?.sentence ?? null, places: mine.map((o) => o.at), readTo };
+    const shown = writtenAs(candidate.word, mine.map((o) => o.sentence));
+    return { ...candidate, ...counted, sentence: lastRead?.sentence ?? null, places: mine.map((o) => o.at), readTo, ...(shown && { shown }) };
   });
 }
 

@@ -6,7 +6,7 @@
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
-import type { Answer, Sort, SortItem } from '../../../pile/pile';
+import { skipName, type Answer, type Sort, type SortItem } from '../../../pile/pile';
 import { Icon } from '../Icon';
 import { CardSentence, Key, TopLine, WordHead } from './sort-parts';
 import { longerWord, offersNotAWord } from './not-a-word';
@@ -28,13 +28,16 @@ interface Props {
   onUndo(): void;
   /** Not a word (Chinese, Japanese): sort the longer word it was cut from in its place. */
   onLonger(longer: string): void;
+  /** Not a word, with no longer word to sort instead: the word is taken out, as Not for me is, and called Not a word. */
+  onCut(): void;
 }
 
-export function SortPass({ sort, onAnswer, onUndo, onLonger }: Props): JSX.Element {
+export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JSX.Element {
   const item = sort.items[sort.at]!;
   const next = sort.items[sort.at + 1];
   const previous = sort.at > 0 ? sort.items[sort.at - 1]! : null;
-  const last = previous ? `${previous.word}: ${ANSWER_NAMES[sort.answers[sort.at - 1]!]}` : null;
+  const said = sort.answers[sort.at - 1];
+  const last = previous && said ? `${previous.word}: ${said === 'skip' ? skipName(sort, previous.word) : ANSWER_NAMES[said]}` : null;
   const card = useRef<HTMLDivElement>(null);
   useSwipe(card, (side) => onAnswer(side === 'right' ? 'know' : 'unsure'), sort.at);
   const notAWord = offersNotAWord(sort.language);
@@ -63,7 +66,7 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger }: Props): JSX.Eleme
         </div>
       </div>
       <div class="sort-band">
-        {open && <NotAWordSheet word={item.word} longer={open.longer} onLonger={onLonger} onTakeOut={() => onAnswer('skip')} />}
+        {open && <NotAWordSheet word={item.word} longer={open.longer} onLonger={onLonger} onTakeOut={onCut} />}
         <div class="sort-answers">
           <button type="button" class="btn-secondary sort-big" data-key="ArrowLeft" aria-keyshortcuts="ArrowLeft" onClick={() => onAnswer('unsure')}>
             <Icon name="chevron-left" class="btn-arrow btn-arrow-back" />

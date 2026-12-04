@@ -729,9 +729,10 @@
 .vb-track {
   min-width: 0;
 }
+/* 38 px: the lowest dot of a stack, 8 px under the line, ends 2.5 px above the triangle of "you are here". */
 .vb-track-line {
   position: relative;
-  height: 32px;
+  height: 38px;
   cursor: pointer;
 }
 .vb-track-line::before,

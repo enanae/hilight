@@ -11,6 +11,7 @@ import {
   changeAnswer,
   changeAtEnd,
   chooseCard,
+  cutOut,
   saveCheck,
   startSort,
   replaceItem,
@@ -47,7 +48,17 @@ export function SortView(): JSX.Element {
   useEffect(() => root.current?.focus({ preventScroll: true }), []);
   return (
     <PracticeFrame title="Sort words" onClose={closeSort} columnClass="sort-column">
-      <div ref={root} class="sort" tabIndex={-1} onKeyDown={(event) => root.current && pressFor(root.current, event)}>
+      <div
+        ref={root}
+        class="sort"
+        tabIndex={-1}
+        onKeyDown={(event) => root.current && pressFor(root.current, event)}
+        // A click leaves no focus on the button clicked, so that Enter then means the screen's own Enter (Save, Sort N
+        // words), not that button again (Lars, Mateus: Enter changed a row). Keys and Tab keep their focus.
+        onClick={(event) => {
+          if (event.detail > 0 && (event.target as Element).closest('button')) root.current?.focus({ preventScroll: true });
+        }}
+      >
         <SortScreens />
       </div>
     </PracticeFrame>
@@ -119,7 +130,7 @@ function SortScreens(): JSX.Element | null {
   function sortScreen(current: NonNullable<typeof sort.value>): JSX.Element {
     switch (current.step) {
       case 'pass':
-        return <SortPass sort={current} onAnswer={(a: Answer) => set(answer(current, a))} onUndo={onUndo} onLonger={(longer) => void sortLonger(current, longer)} />;
+        return <SortPass sort={current} onAnswer={(a: Answer) => set(answer(current, a))} onUndo={onUndo} onLonger={(longer) => void sortLonger(current, longer)} onCut={() => set(cutOut(current))} />;
       case 'check':
         return (
           <SortCheck
@@ -149,7 +160,9 @@ function SortScreens(): JSX.Element | null {
           />
         );
       case 'end': {
-        const next = sources?.find((s) => s.id === current.source)?.words ?? [];
+        // A word this sort left Unknown still fits its source; "Sort 6 more" starts with other words.
+        const justSorted = new Set(current.items.map((i) => i.word));
+        const next = (sources?.find((s) => s.id === current.source)?.words ?? []).filter((w) => !justSorted.has(w.word));
         return (
           <SortEnd
             sort={current}

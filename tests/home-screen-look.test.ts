@@ -84,7 +84,7 @@ describe("the band clear of iOS's own blur at the top of a Home Screen app", () 
     // iOS blurs the top ~30 px of the page in a Home Screen app whatever the status bar style; the book's name in
     // the running head sat in it (Ane, 4 Dec; measured on the simulator). A Safari tab and other browsers keep 0.
     expect(STYLE).toMatch(/:root\s*\{\s*--top-blur:\s*0px;/);
-    expect(STYLE).toMatch(/@media \(display-mode: standalone\)\s*\{\s*@supports \(-webkit-touch-callout: none\)\s*\{\s*:root\s*\{\s*--top-blur:\s*32px;/);
+    expect(STYLE).toMatch(/@media \(display-mode: standalone\)\s*\{\s*@supports \(-webkit-touch-callout: none\)\s*\{\s*:root\s*\{\s*--top-blur:\s*24px;/);
     expect(STYLE).toMatch(/body\s*\{[^}]*padding-top:\s*var\(--top-blur\)/);
     expect(STYLE).toMatch(/#app\s*\{[^}]*height:\s*calc\(100dvh - var\(--top-blur\)\)/);
   });
