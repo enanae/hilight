@@ -1202,11 +1202,33 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // browser keeps the distance to the left edge: the view lands thousands of pixels from where it was. The
       // offset before the change is put back, and the word in focus is brought into view again.
       let lastOffset = 0;
+      // Across, a change of width (the phone turned on its side, and back) rewraps the lines. Safari keeps the scroll
+      // in px, which then shows a later page and leaves an open word's panel off screen (bug check, 4 Dec): the word
+      // in focus is brought back to the middle, else the first word on screen to where it was.
+      let lastWidth = scroller.clientWidth;
+      let seen: { span: HTMLElement; from: number } | null = null;
+      const noteFirstWord = () => {
+        const span = firstVisibleWord(words.spans);
+        seen = span ? { span, from: span.getBoundingClientRect().top - scroller.getBoundingClientRect().top } : null;
+      };
+      const keepAcross = () => {
+        const screen = scroller.getBoundingClientRect();
+        if (seen?.span.isConnected) axis().setOffset(scroller, axis().offset(scroller) + seen.span.getBoundingClientRect().top - screen.top - seen.from);
+        const focus = inFocus?.();
+        const box = focus?.isConnected ? focus.getBoundingClientRect() : null;
+        if (box && (box.top < screen.top || box.bottom > screen.bottom)) axis().setOffset(scroller, axis().offset(scroller) + box.top + box.height / 2 - (screen.top + screen.height / 2));
+      };
       const resized =
         typeof ResizeObserver === 'undefined'
           ? null
           : new ResizeObserver(() => {
-              if (!vertical.value) return;
+              const width = scroller.clientWidth;
+              const across = width !== lastWidth;
+              lastWidth = width;
+              if (!vertical.value) {
+                if (across && width > 0) keepAcross();
+                return;
+              }
               axis().setOffset(scroller, lastOffset);
               inFocus?.()?.scrollIntoView?.({ block: 'center' });
             });
@@ -1217,6 +1239,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
           frame = 0;
           updateProgress();
           updatePart();
+          if (!vertical.value) noteFirstWord();
         });
       };
       scroller.addEventListener('scroll', onScroll, { passive: true });
