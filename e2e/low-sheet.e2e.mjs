@@ -80,6 +80,7 @@ export async function theSheetOpensLowWithOneLineTheLevelsAndClose(ctx) {
   assert.match(low.line, /house/);
   assert.ok(Math.abs(low.height - 197) <= 6, `about 197 px high with three levels (${low.height})`);
   assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-say, .here-translate')), null, 'no ▶ and no Translate the sentence');
+  assert.equal(await page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup())), 'Definition of casa', 'the sheet is named by its word');
 }
 
 export async function theLevelsAndCloseSitWhereTheyDoInTheWholePanel(ctx) {
