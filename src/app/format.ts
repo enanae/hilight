@@ -4,3 +4,10 @@ const COUNT = new Intl.NumberFormat('en-US');
 export function formatCount(n: number): string {
   return COUNT.format(n);
 }
+
+/** "Start with 4 words", "Start with 1 phrase"; with nothing to practise, the verb alone (story M8). */
+export function startLabel(verb: string, count: number, unit: 'words' | 'phrases'): string {
+  if (count === 0) return verb;
+  const noun = count === 1 ? unit.slice(0, -1) : unit;
+  return `${verb} with ${formatCount(count)} ${noun}`;
+}

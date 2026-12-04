@@ -140,7 +140,7 @@ describe('practice: the start', () => {
     expect(await findDialog('Practice')).toBeTruthy();
   });
 
-  it('offers any of the words without a book, 6, 12 or 20 of them, and no count of words waiting', async () => {
+  it('offers any of the words without a book, 6, 12 or 20 of them, and names on Start the number it gives (story M8)', async () => {
     await save(['casa', 'perro', 'gato']);
     await open();
     expect(screen.queryByRole('button', { name: /Warm up for the next pages/ })).toBeNull();
@@ -148,7 +148,8 @@ describe('practice: the start', () => {
     const sizes = screen.getByRole('group', { name: 'How many words?' });
     expect([...sizes.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['6', '12', '20']);
     await act(() => void fireEvent.click(screen.getByRole('button', { name: '12' })));
-    expect(screen.getByRole('button', { name: 'Start with 12 words' })).toBeTruthy();
+    // Three are waiting: Start says 3, not the 12 chosen.
+    expect(screen.getByRole('button', { name: 'Start with 3 words' })).toBeTruthy();
     expect(localStorage.getItem('hilight-practice-size')).toBe('12');
     expect(document.body.textContent).not.toMatch(/\bready\b|\bdue\b|waiting/);
   });
@@ -163,12 +164,14 @@ describe('practice: the start', () => {
     saveRecord('es', 'casa', { box: 1, due: NOW + DAY_MS });
     await open();
     expect(screen.getByRole('status').textContent).toBe('Nothing to practise right now.');
-    expect((screen.getByRole('button', { name: 'Start with 6 words' }) as HTMLButtonElement).disabled).toBe(true);
+    // A greyed Start names no number (story M8).
+    expect((screen.getByRole('button', { name: 'Start' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('is shorter, with no message, when fewer words are due than chosen', async () => {
     await save(['a1', 'a2']);
     await open();
+    expect(screen.getByRole('button', { name: 'Start with 2 words' })).toBeTruthy();
     await start();
     expect(dots()).toHaveLength(2);
   });

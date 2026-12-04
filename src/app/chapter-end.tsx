@@ -7,7 +7,7 @@
  *   them Known". Pressed, the same card asks "Mark 14 words as Known?" with
  *   "Mark Known" and "Keep them", the buttons where the one pressed was.
  * - The warm-up for the next chapter (story P5): how much of it the reader
- *   knows, the 6, 12 or 20 choice and "Warm up with 6 words". Shown only when
+ *   knows, the 6, 12 or 20 choice and "Warm up with 6 words" (fewer when fewer wait, story M8). Shown only when
  *   the next chapter has at least MIN_ITEMS saved words or phrases to practise.
  *
  * "Go on to chapter III" follows, from the reader (reader.ts).
@@ -35,7 +35,7 @@ import { vocabulary } from '../vocab/vocabulary';
 import { closeBook, markChapterKnown, openShelfBook, reader } from './actions';
 import { bookStart, openBookWords } from './book-words';
 import { coverHue } from './components/BookCover';
-import { formatCount } from './format';
+import { formatCount, startLabel } from './format';
 import { offPath } from './level-order';
 import { shelf } from './shelf';
 import { bookKey, language, levels, modal, vocabularyVersion } from './state';
@@ -208,7 +208,7 @@ function WarmUpCard({ ahead }: { ahead: PagesAhead }): JSX.Element | null {
           modal.value = 'practice';
         }}
       >
-        Warm up with {size} words
+        {startLabel('Warm up', Math.min(size, items.length), 'words')}
       </button>
     </div>
   );
