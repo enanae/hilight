@@ -320,6 +320,8 @@ async function stepsFromPhrase(page, dir, byKey) {
   const fromPhrase = await popupLabel(page);
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+  // Moving on from the new phrase kept it (story M4); this test only looks at it.
+  await page.undoKeptPhrase();
   // The same step from the phrase's end word, in the word-by-word mode.
   const end = dir === 1 ? run.at(-1) : run[0];
   await define(page, end.text);

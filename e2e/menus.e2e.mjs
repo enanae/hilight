@@ -139,6 +139,8 @@ export async function everyMenuOptionCanBePressedWhereItOpens(ctx) {
       if (!document.querySelector('.practice-content')) document.querySelector('#btn-practice')?.click();
     });
     await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: `${where}: practice` });
+    // On a short screen Start stays at the dialog's foot (story M3): the button is scrolled up from under it first.
+    await page.evaluate(() => window.__e2e.button('Practice settings', '.practice-content').scrollIntoView({ block: 'center' }));
     await page.clickButton('Practice settings', { within: '.practice-content' });
     await page.waitFor(() => document.querySelector('#practice-settings .ink-pill'), { message: `${where}: practice settings` });
     await assertMenusPressable(page, '#practice-settings', `${where} Practice settings`);
