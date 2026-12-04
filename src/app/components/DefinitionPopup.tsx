@@ -47,7 +47,7 @@ import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { closePopup, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 import { FingerSpeed, rubberBand, springFrames } from '../drag-motion';
-import { definitionShown, wordSheetSize } from '../word-sheet';
+import { definitionShown } from '../word-sheet';
 import { LowLine } from './word-panel/LowLine';
 import { LowState } from './word-panel/PanelHead';
 import { useBackCloses } from '../back-closes';
@@ -216,6 +216,12 @@ export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity:
   for (let i = 1; i < stops.length; i++) if (shown > (stops[i - 1]![1] + stops[i]![1]) / 2) nearest = i;
   return stops[nearest]![0];
 }
+
+/**
+ * Where a word stands in its text, the same when the word is opened again (its box moves with the page's scroll):
+ * the text before it in its block, or for a block's first word the text after it. Null when that is not known.
+ */
+const spotOf = ({ context }: { context?: { before: string; after: string } }): string | null => (!context ? null : context.before || `\n${context.after}`);
 
 /**
  * Where a tap on the handle takes the sheet: a word's sheet on a phone (`low`) between the low height and the whole
@@ -505,13 +511,23 @@ export function DefinitionPopup() {
   const [noteFor, setNoteFor] = useState<DOMRect | null>(null);
   const noting = surface !== null && noteFor === surface.anchor;
   /**
-   * A word's sheet on a phone may be low (stories LP1 to LP3), and keeps its size, low or the whole panel, from word to
-   * word (wordSheetSize); the large height is for the word it was chosen for. Not beside columns of vertical text, nor
-   * while fixing the word or writing its note.
+   * A word's sheet on a phone may be low (stories LP1 to LP3). Each new word opens low (Ane, 4 Dec: Next should not
+   * leave the panel covering half the screen); a size the reader picks is for the word it was picked for. Not beside
+   * columns of vertical text, nor while fixing the word or writing its note.
    */
   const lowFits = popup !== null && surface !== null && !surface.vertical && asSheet() && !fixing && !noting;
-  const chosenHere = surface && sized?.anchor === surface.anchor ? sized.height : null;
-  const sheetHeight: SheetHeight = chosenHere === 'large' ? 'large' : !lowFits ? 'default' : wordSheetSize.value === 'low' ? 'low' : 'default';
+  // The same word opened again keeps its size: following its dictionary form, an undo, or a join or split made in
+  // "Fix this word" (which comes back at the whole panel the fix was opened from). Another word opens low.
+  const lastSurface = useRef<{ anchor: DOMRect; spot: string | null; fixing: boolean; height: SheetHeight | null } | null>(null);
+  const keptFor = useRef<{ anchor: DOMRect; height: SheetHeight } | null>(null);
+  const last = lastSurface.current;
+  const spot = popup ? spotOf(popup) : null;
+  if (surface && last && last.anchor !== surface.anchor && keptFor.current?.anchor !== surface.anchor) {
+    keptFor.current = last.fixing ? { anchor: surface.anchor, height: 'default' } : last.height && spot !== null && spot === last.spot ? { anchor: surface.anchor, height: last.height } : null;
+  }
+  const chosenHere = !surface ? null : sized?.anchor === surface.anchor ? sized.height : keptFor.current?.anchor === surface.anchor ? keptFor.current.height : null;
+  lastSurface.current = surface ? { anchor: surface.anchor, spot, fixing, height: chosenHere } : null;
+  const sheetHeight: SheetHeight = chosenHere === 'large' ? 'large' : !lowFits ? 'default' : (chosenHere ?? 'low');
   /** The sheet under the finger: its height, and how far it is pushed down below the default height. */
   const [pose, setPose] = useState<{ height: number; shift: number } | null>(null);
   /** The low sheet's height, measured when last drawn there (0 until then). */
@@ -978,8 +994,6 @@ export function DefinitionPopup() {
     }
     settleFrom.current = start;
     setSized({ anchor: surface.anchor, height: to });
-    // A word's sheet keeps the size the reader leaves it at, low or whole, from word to word (LP3).
-    if (popup && to !== 'large') wordSheetSize.value = to === 'low' ? 'low' : 'full';
   };
 
   /** A drag of the handle or the heading, from pointerdown to its release. */
@@ -1048,6 +1062,7 @@ export function DefinitionPopup() {
     const handle = target?.closest('.hl-popup-handle, .hl-popup-head, .hl-popup-body > .phrase-text:first-child, .word-panel-low');
     if (!handle || (!handle.classList.contains('hl-popup-handle') && target?.closest('button, a'))) return;
     if (!beginDrag(event.pointerId, event.clientX, event.clientY, event.timeStamp, handle.classList.contains('hl-popup-handle'))) return;
+    followPointer(event.pointerId);
     try {
       handle.setPointerCapture(event.pointerId);
     } catch {
@@ -1117,6 +1132,34 @@ export function DefinitionPopup() {
   const onPointerEnd = (event: PointerEvent) => {
     if (drag.current?.id === event.pointerId) endDrag(event.type === 'pointercancel', event.clientX, event.clientY, event.timeStamp);
   };
+
+  /**
+   * Follow the dragging pointer on the window, not on the part it went down on: that part may be gone mid-drag (the low
+   * line gives way to the whole panel as the sheet grows, LP3), and with it the pointer's capture, so that the lift
+   * would never reach the sheet and the sheet would stay where the finger left it (Ane, 4 Dec: a quick swipe up).
+   */
+  const latestPointer = useRef({ move: onPointerMove, end: onPointerEnd });
+  latestPointer.current = { move: onPointerMove, end: onPointerEnd };
+  const unfollow = useRef<(() => void) | null>(null);
+  const followPointer = (id: number) => {
+    unfollow.current?.();
+    const move = (event: PointerEvent) => latestPointer.current.move(event);
+    const end = (event: PointerEvent) => {
+      if (event.pointerId !== id) return;
+      latestPointer.current.end(event);
+      unfollow.current?.();
+    };
+    window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', end, true);
+    window.addEventListener('pointercancel', end, true);
+    unfollow.current = () => {
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', end, true);
+      window.removeEventListener('pointercancel', end, true);
+      unfollow.current = null;
+    };
+  };
+  useEffect(() => () => unfollow.current?.(), []);
 
   // A finger pulling down on the definition when it is already at its top pulls the sheet down, as on an iPhone. Only
   // a pull that starts there does: a scroll that runs into the top, or one that starts upwards, stays a scroll.
@@ -1208,11 +1251,11 @@ export function DefinitionPopup() {
     setSlowFor(null);
   };
 
-  /** Open or close "Fix this word": on a phone at the sheet's large height, and back to the size kept after. */
+  /** Open or close "Fix this word": on a phone at the sheet's large height, and back to the whole panel it was opened from. */
   const openFix = (on: boolean) => {
     if (!popup) return;
     setFixFor(on ? popup.anchor : null);
-    if (placement?.sheet) settleSheet(on ? 'large' : wordSheetSize.value === 'low' ? 'low' : 'default');
+    if (placement?.sheet) settleSheet(on ? 'large' : 'default');
   };
   // Focus inside the popup goes to the way back, or back to the menu's button.
   useLayoutEffect(() => {
@@ -1363,9 +1406,6 @@ export function DefinitionPopup() {
       style={style}
       onPointerDown={onPointerDown}
       onClickCapture={onClickCapture}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerEnd}
-      onPointerCancel={onPointerEnd}
     >
       <span id={POPUP_KIND_ID} hidden>
         {popup ? 'Definition of' : 'Phrase:'}

@@ -1,5 +1,4 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
-import { wordSheetSize } from '../src/app/word-sheet';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reader } from '../src/app/actions';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
@@ -105,7 +104,6 @@ describe("the sheet's handle", () => {
   });
 
   it('is a button that switches a word\'s sheet between low and the whole panel on a tap, and through its heights with the arrow keys', () => {
-    wordSheetSize.value = 'low';
     const popup = open();
     const handle = within(popup).getByRole('button', { name: 'Expand definition' });
     // A word's sheet on a phone opens low, as tall as its one line and its band (story LP1).

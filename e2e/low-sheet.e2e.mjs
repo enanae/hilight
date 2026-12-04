@@ -113,26 +113,30 @@ export async function aDragUpGivesTheWholePanelAndDownGoesBackLowThenCloses(ctx)
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'dragged down from low, the sheet closes' });
 }
 
-export async function theSizeIsKeptFromWordToWord(ctx) {
+export async function eachWordOpensLow(ctx) {
+  // Ane, 4 Dec: Next takes the panel back low, rather than leaving it over half the screen.
   const page = await openCasa(ctx);
   const low = await sheet(page);
   await page.click(low.lineBox.x, low.lineBox.y);
   await wait(page, 700);
+  assert.equal((await sheet(page)).low, false, 'a tap on the line opens the whole panel');
   await page.click(low.next.x, low.next.y);
   await wait(page, 500);
-  assert.equal((await sheet(page)).low, false, 'the next word keeps the whole panel');
-  // Closed and opened again in the same sitting: still whole.
+  const next = await sheet(page);
+  assert.ok(next.low, 'the next word opens low');
+  near(next.levels.y, low.levels.y, 'the levels are where they were');
+  await page.click(next.lineBox.x, next.lineBox.y);
+  await wait(page, 700);
+  await page.click(low.back.x, low.back.y);
+  await wait(page, 500);
+  assert.ok((await sheet(page)).low, 'the previous word opens low too');
+  // Closed and a word tapped again: low.
+  await page.click(next.lineBox.x, next.lineBox.y);
+  await wait(page, 700);
   await page.click(low.close.x, low.close.y);
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
   await tapWord(page, 'casa', 1);
-  const again = await sheet(page);
-  assert.equal(again.low, false, 'opened again in the same sitting, whole');
-  await page.click(again.handle.x, again.handle.y);
-  await wait(page, 700);
-  assert.ok((await sheet(page)).low, 'a tap on the handle takes it low');
-  await page.click(low.next.x, low.next.y);
-  await wait(page, 500);
-  assert.ok((await sheet(page)).low, 'and the next word opens low');
+  assert.ok((await sheet(page)).low, 'opened again, low');
 }
 
 export async function aLearningWordShowsShowDefinitionInTheLine(ctx) {
@@ -206,4 +210,28 @@ export async function theDesktopCardIsUnchanged(ctx) {
   const s = await sheet(page);
   assert.equal(s.low, false, 'no low line on a desktop card');
   assert.ok(s.tabs, 'its tabs');
+}
+
+/** A quick flick up from the line or the handle settles at the whole panel, never stuck between (Ane, 4 Dec). */
+export async function aQuickFlickUpSettlesAtTheWholePanel(ctx) {
+  for (const from of ['lineBox', 'handle']) {
+    const page = await openCasa(ctx);
+    const low = await sheet(page);
+    const start = low[from];
+    await page.touch('touchStart', [{ x: start.x, y: start.y }]);
+    for (let i = 1; i <= 4; i++) {
+      await page.touch('touchMove', [{ x: start.x, y: start.y - 60 * i }]);
+      await wait(page, 8);
+    }
+    await page.touch('touchEnd', []);
+    await wait(page, 900);
+    const after = await sheet(page);
+    const dragged = await page.evaluate(() => window.__e2e.popup().classList.contains('hl-popup-dragged'));
+    assert.equal(dragged, false, `from the ${from}: the drag has ended`);
+    assert.ok(after.tabs, `from the ${from}: the whole panel`);
+    const head = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.word-panel-head')));
+    assert.ok(head.y - head.height / 2 >= after.top + 20, `from the ${from}: the heading is below the handle, not cut (${head.y}, ${after.top})`);
+    samePlace(low.levels, after.levels, `from the ${from}: the levels`);
+    await page.close();
+  }
 }
