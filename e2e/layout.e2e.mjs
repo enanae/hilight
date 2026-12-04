@@ -127,15 +127,18 @@ export async function phoneVerticalPanelBesideTheColumns(ctx) {
   });
   assert.ok(line.size.startsWith('2px'), `the line is 2 px wide (${line.size})`);
   assert.ok(line.at.startsWith('0px') || line.at.startsWith('0%'), `on the column's left (${line.at})`);
-  // Forward a little, so that the first columns can go back.
-  await page.evaluate(() => (window.__e2e.scroller().scrollLeft = -150));
-  // A word on the right, which the panel would cover.
+  // Forward far enough that a column at the page's right edge can go back clear of a 190 px panel; with less room
+  // the panel goes on the left instead (revealBeside in DefinitionPopup.tsx).
+  await page.evaluate(() => (window.__e2e.scroller().scrollLeft = -300));
+  // A word on the right, which the panel would cover, inside the page: the page has a margin on each side, and a
+  // word past it is clipped and cannot be pressed.
   const index = await page.evaluate(() => {
     const h = window.__e2e;
+    const page = h.scroller().getBoundingClientRect();
     const words = h.words();
     return words.findIndex((s) => {
       const r = s.getBoundingClientRect();
-      return r.left > 220 && r.right < 370 && r.top > 120 && r.bottom < 600 && s.dataset.word;
+      return r.left > 220 && r.right < page.right && r.top > 120 && r.bottom < 600 && s.dataset.word;
     });
   });
   assert.ok(index >= 0, 'a word on the right of the screen');

@@ -342,6 +342,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     // later) is held too: the scroll stops short at the end meanwhile, which is not the reader's place (bug check, 4 Dec:
     // after an update, the page opened at the chapter's end). It is brought to the top once there is room.
     const restored = textOffset !== undefined && placeBox() !== null;
+    // The words on screen are marked between the scroll to the place and this hold. Without scroll anchoring (Safari)
+    // that can move the place down by several lines (place:reopenedBookShowsTheSameFirstWordWithoutScrollAnchoring,
+    // 786 px at 22 px text), so the place is put back at the top before its line is taken.
+    if (restored) scrollToText(textOffset);
     const atEnd = !restored && atSectionEnd();
     const word = atEnd ? null : firstVisibleWord();
     if (!atEnd && !word && !restored) return;
@@ -469,8 +473,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const { scroller, host } = mounted;
     // writing-mode on the scroller makes it scroll sideways from the right edge; the host and the shadow root inherit it.
     scroller.style.writingMode = vertical.value ? 'vertical-rl' : '';
-    // The scroller's margins in vertical text are in style.css (.epub-scroller[data-writing]): the screen's edges on a
-    // phone, a block of columns in the middle of the window on a computer (story V5).
+    // The scroller's margins in vertical text are in style.css (.epub-scroller[data-writing]): 32 px from the screen's
+    // edges on a phone, a block of columns in the middle of the window on a computer (story V5).
     for (const element of [scroller, host]) {
       if (vertical.value) element.dataset.writing = 'vertical-rl';
       else delete element.dataset.writing;
