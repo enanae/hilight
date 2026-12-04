@@ -5,21 +5,17 @@
  * or without a book (no footline to close it from), it stays the dialog it was.
  * Chosen once, when practice opens, so a session never moves under the reader.
  */
-import type { ComponentChildren, JSX } from "preact";
-import { useEffect, useId, useRef, useState } from "preact/hooks";
-import { reader } from "../../actions";
-import { Modal } from "../Modal";
+import type { ComponentChildren, JSX } from 'preact';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { reader } from '../../actions';
+import { Modal } from '../Modal';
 
 /** A computer's screen: the same line as the vocabulary panel's column (vocab-panel.css). */
-const COLUMN_QUERY = "(min-width: 601px) and (min-height: 501px)";
+const COLUMN_QUERY = '(min-width: 601px) and (min-height: 501px)';
 
 /** Whether practice opens in the column now. */
 export function practiceInColumn(): boolean {
-  return (
-    reader.book.value !== null &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia(COLUMN_QUERY).matches
-  );
+  return reader.book.value !== null && typeof window.matchMedia === 'function' && window.matchMedia(COLUMN_QUERY).matches;
 }
 
 interface Props {
@@ -30,12 +26,7 @@ interface Props {
   columnClass?: string;
 }
 
-export function PracticeFrame({
-  title,
-  onClose,
-  children,
-  columnClass,
-}: Props): JSX.Element {
+export function PracticeFrame({ title, onClose, children, columnClass }: Props): JSX.Element {
   const [column] = useState(practiceInColumn);
   if (!column) {
     return (
@@ -51,23 +42,13 @@ export function PracticeFrame({
   );
 }
 
-function PracticeColumn({
-  title,
-  children,
-  columnClass,
-}: {
-  title: string;
-  children: ComponentChildren;
-  columnClass?: string;
-}): JSX.Element {
+function PracticeColumn({ title, children, columnClass }: { title: string; children: ComponentChildren; columnClass?: string }): JSX.Element {
   const titleId = useId();
   const root = useRef<HTMLElement>(null);
   // Opened from the desk: the focus goes into the column, and back to the footline when it closes.
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    root.current
-      ?.querySelector<HTMLElement>(".practice")
-      ?.focus({ preventScroll: true });
+    root.current?.querySelector<HTMLElement>('.practice')?.focus({ preventScroll: true });
     return () => {
       if (before?.isConnected) before.focus({ preventScroll: true });
     };
@@ -76,7 +57,7 @@ function PracticeColumn({
     <section
       ref={root}
       id="practice-column"
-      class={`practice-column practice-content${columnClass ? ` ${columnClass}` : ""}`}
+      class={`practice-column practice-content${columnClass ? ` ${columnClass}` : ''}`}
       role="region"
       aria-labelledby={titleId}
     >

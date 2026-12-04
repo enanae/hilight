@@ -3,14 +3,14 @@
  * the same level row under it, to change it. Back to the book, and Sort N more from the same source. "Undo this sort"
  * sits apart and asks for a second press (D8). No praise and no streak (D9).
  */
-import type { JSX } from "preact";
-import { useState } from "preact/hooks";
-import type { Outcome, Sort } from "../../../pile/pile";
-import { vocabularyVersion } from "../../state";
-import { Icon } from "../Icon";
-import { PanelWord } from "../vocab/PanelWord";
-import { LevelBand } from "../word-panel/LevelBand";
-import { OutsideRow, outcomeName } from "./sort-parts";
+import type { JSX } from 'preact';
+import { useState } from 'preact/hooks';
+import type { Outcome, Sort } from '../../../pile/pile';
+import { vocabularyVersion } from '../../state';
+import { Icon } from '../Icon';
+import { PanelWord } from '../vocab/PanelWord';
+import { LevelBand } from '../word-panel/LevelBand';
+import { OutsideRow, outcomeName } from './sort-parts';
 
 interface Props {
   sort: Sort;
@@ -24,15 +24,7 @@ interface Props {
   onUndoAll(): void;
 }
 
-export function SortEnd({
-  sort,
-  now,
-  onChange,
-  more,
-  onMore,
-  onBack,
-  onUndoAll,
-}: Props): JSX.Element {
+export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll }: Props): JSX.Element {
   void vocabularyVersion.value;
   const [open, setOpen] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
@@ -42,28 +34,21 @@ export function SortEnd({
       <p class="sort-ornament" aria-hidden="true">
         ❦
       </p>
-      <h3 class="sort-end-title">
-        {count === 1 ? "1 word sorted" : `${count} words sorted`}
-      </h3>
+      <h3 class="sort-end-title">{count === 1 ? '1 word sorted' : `${count} words sorted`}</h3>
       <p class="sort-hint sort-end-hint">Tap a word to change it.</p>
       <ul class="sort-end-rows">
         {sort.items.map(({ word }) => {
           const outcome = now(word);
           return (
             <li key={word}>
-              <button
-                type="button"
-                class="sort-end-row"
-                aria-expanded={open === word}
-                onClick={() => setOpen(open === word ? null : word)}
-              >
+              <button type="button" class="sort-end-row" aria-expanded={open === word} onClick={() => setOpen(open === word ? null : word)}>
                 <EndWord word={word} outcome={outcome} lang={sort.language} />
                 <span class="sort-end-level">{outcomeName(outcome)}</span>
               </button>
               {open === word && (
                 <div class="sort-end-change">
                   <LevelBand
-                    current={typeof outcome === "object" ? outcome.level : null}
+                    current={typeof outcome === 'object' ? outcome.level : null}
                     label={`Level of ${word}`}
                     keys={false}
                     onChoose={(level) => {
@@ -72,7 +57,7 @@ export function SortEnd({
                     }}
                   />
                   <OutsideRow
-                    current={typeof outcome === "string" ? outcome : null}
+                    current={typeof outcome === 'string' ? outcome : null}
                     onChoose={(o) => {
                       onChange(word, o);
                       setOpen(null);
@@ -89,13 +74,8 @@ export function SortEnd({
           Back to the book
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
-        <button
-          type="button"
-          class="btn-secondary sort-wide"
-          disabled={more === 0}
-          onClick={onMore}
-        >
-          {more > 0 ? `Sort ${more} more` : "Sort more"}
+        <button type="button" class="btn-secondary sort-wide" disabled={more === 0} onClick={onMore}>
+          {more > 0 ? `Sort ${more} more` : 'Sort more'}
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
       </div>
@@ -108,7 +88,7 @@ export function SortEnd({
             setAsking(!asking);
           }}
         >
-          {asking ? `Press again to undo all ${count}` : "Undo this sort"}
+          {asking ? `Press again to undo all ${count}` : 'Undo this sort'}
         </button>
       </div>
     </div>
@@ -116,28 +96,11 @@ export function SortEnd({
 }
 
 /** The word as it is now: wearing its level and answering as on the page, a name, or muted for Not for me. */
-function EndWord({
-  word,
-  outcome,
-  lang,
-}: {
-  word: string;
-  outcome: Outcome;
-  lang: string;
-}): JSX.Element {
-  if (outcome === "skip")
-    return (
-      <span class="sort-end-word sort-outside-word book-lang">{word}</span>
-    );
-  if (outcome === "name")
-    return <span class="sort-end-word sort-name-word book-lang">{word}</span>;
+function EndWord({ word, outcome, lang }: { word: string; outcome: Outcome; lang: string }): JSX.Element {
+  if (outcome === 'skip') return <span class="sort-end-word sort-outside-word book-lang">{word}</span>;
+  if (outcome === 'name') return <span class="sort-end-word sort-name-word book-lang">{word}</span>;
   return (
-    <PanelWord
-      word={word}
-      level={outcome.level}
-      lang={lang}
-      class="sort-end-word book-lang"
-    >
+    <PanelWord word={word} level={outcome.level} lang={lang} class="sort-end-word book-lang">
       {word}
     </PanelWord>
   );

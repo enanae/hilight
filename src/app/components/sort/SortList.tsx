@@ -3,23 +3,17 @@
  * one being sorted outlined, each wearing what it got so far and saying it, or how often it was met. At the check
  * the list is the check: a click on a word switches it between Know it and Not sure.
  */
-import type { JSX } from "preact";
-import {
-  outcomeOf,
-  unsure,
-  type Answer,
-  type Outcome,
-  type Sort,
-} from "../../../pile/pile";
-import { UNKNOWN } from "../../../types";
-import { LevelMark } from "../LevelMark";
-import { outcomeName } from "./sort-parts";
+import type { JSX } from 'preact';
+import { outcomeOf, unsure, type Answer, type Outcome, type Sort } from '../../../pile/pile';
+import { UNKNOWN } from '../../../types';
+import { LevelMark } from '../LevelMark';
+import { outcomeName } from './sort-parts';
 
 const ANSWER_NAMES: Record<Answer, string> = {
-  know: "Know it",
-  unsure: "Not sure",
-  name: "A name",
-  skip: "Not for me",
+  know: 'Know it',
+  unsure: 'Not sure',
+  name: 'A name',
+  skip: 'Not for me',
 };
 
 interface Props {
@@ -30,26 +24,15 @@ interface Props {
 
 export function SortList({ sort, onFlip }: Props): JSX.Element {
   const cards = unsure(sort);
-  const current =
-    sort.step === "pass"
-      ? sort.at
-      : sort.step === "cards"
-        ? sort.items.indexOf(cards[sort.card]!)
-        : -1;
+  const current = sort.step === 'pass' ? sort.at : sort.step === 'cards' ? sort.items.indexOf(cards[sort.card]!) : -1;
   return (
     <ul class="sort-list" aria-label="This sort">
       {sort.items.map((item, i) => {
         const given = sort.answers[i];
-        const card = given === "unsure" ? cards.indexOf(item) : -1;
-        const chosen: Outcome | undefined =
-          card >= 0 && card < sort.card ? sort.cards[card] : undefined;
-        const shown: Outcome =
-          chosen ?? (given ? outcomeOf(given) : { level: UNKNOWN });
-        const said = chosen
-          ? outcomeName(chosen)
-          : given
-            ? ANSWER_NAMES[given]
-            : `met ${item.met}`;
+        const card = given === 'unsure' ? cards.indexOf(item) : -1;
+        const chosen: Outcome | undefined = card >= 0 && card < sort.card ? sort.cards[card] : undefined;
+        const shown: Outcome = chosen ?? (given ? outcomeOf(given) : { level: UNKNOWN });
+        const said = chosen ? outcomeName(chosen) : given ? ANSWER_NAMES[given] : `met ${item.met}`;
         const row = (
           <>
             <ListWord outcome={shown} lang={sort.language}>
@@ -59,17 +42,9 @@ export function SortList({ sort, onFlip }: Props): JSX.Element {
           </>
         );
         return (
-          <li
-            key={item.word}
-            class={i === current ? "now" : undefined}
-            aria-current={i === current || undefined}
-          >
-            {sort.step === "check" ? (
-              <button
-                type="button"
-                class="sort-list-row"
-                onClick={() => onFlip(i)}
-              >
+          <li key={item.word} class={i === current ? 'now' : undefined} aria-current={i === current || undefined}>
+            {sort.step === 'check' ? (
+              <button type="button" class="sort-list-row" onClick={() => onFlip(i)}>
                 {row}
               </button>
             ) : (
@@ -82,29 +57,11 @@ export function SortList({ sort, onFlip }: Props): JSX.Element {
   );
 }
 
-function ListWord({
-  outcome,
-  lang,
-  children,
-}: {
-  outcome: Outcome;
-  lang: string;
-  children: string;
-}): JSX.Element {
-  if (outcome === "skip")
-    return (
-      <span class="sort-list-word sort-outside-word book-lang">{children}</span>
-    );
-  if (outcome === "name")
-    return (
-      <span class="sort-list-word sort-name-word book-lang">{children}</span>
-    );
+function ListWord({ outcome, lang, children }: { outcome: Outcome; lang: string; children: string }): JSX.Element {
+  if (outcome === 'skip') return <span class="sort-list-word sort-outside-word book-lang">{children}</span>;
+  if (outcome === 'name') return <span class="sort-list-word sort-name-word book-lang">{children}</span>;
   return (
-    <LevelMark
-      level={outcome.level}
-      class="sort-list-word book-lang"
-      lang={lang}
-    >
+    <LevelMark level={outcome.level} class="sort-list-word book-lang" lang={lang}>
       {children}
     </LevelMark>
   );

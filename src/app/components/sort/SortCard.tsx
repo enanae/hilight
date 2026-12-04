@@ -3,21 +3,14 @@
  * sentence, and the definition behind a button. The level band is below, as on the reading page, with A name and
  * Not for me under it. A choice is saved at once and the next card comes at once; Undo goes back one card.
  */
-import type { JSX } from "preact";
-import { useEffect, useState } from "preact/hooks";
-import { lookupWord } from "../../../dictionary/lookup";
-import type { LookupResult } from "../../../types";
-import { unsure, type Outcome, type Sort } from "../../../pile/pile";
-import { CardDefinitions, CardPlaceholder } from "../practice/card-parts";
-import { LevelBand } from "../word-panel/LevelBand";
-import {
-  CardSentence,
-  Key,
-  OutsideRow,
-  outcomeName,
-  TopLine,
-  WordHead,
-} from "./sort-parts";
+import type { JSX } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
+import { lookupWord } from '../../../dictionary/lookup';
+import type { LookupResult } from '../../../types';
+import { unsure, type Outcome, type Sort } from '../../../pile/pile';
+import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
+import { LevelBand } from '../word-panel/LevelBand';
+import { CardSentence, Key, OutsideRow, outcomeName, TopLine, WordHead } from './sort-parts';
 
 interface Props {
   sort: Sort;
@@ -29,30 +22,17 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
   const cards = unsure(sort);
   const item = cards[sort.card]!;
   const previous = sort.card > 0 ? cards[sort.card - 1]! : null;
-  const last = previous
-    ? `${previous.word}: ${outcomeName(sort.cards[sort.card - 1]!)}`
-    : null;
+  const last = previous ? `${previous.word}: ${outcomeName(sort.cards[sort.card - 1]!)}` : null;
   return (
     <>
       <div class="sort-body sort-cards">
-        <TopLine
-          label="Not sure"
-          count={cards.length}
-          done={sort.card}
-          last={last}
-          onUndo={sort.card > 0 ? onUndo : null}
-        />
+        <TopLine label="Not sure" count={cards.length} done={sort.card} last={last} onUndo={sort.card > 0 ? onUndo : null} />
         <WordHead item={item} />
         <CardSentence item={item} lang={sort.language} />
         <Definition key={item.word} word={item.word} lang={sort.language} />
       </div>
       <div class="sort-band">
-        <LevelBand
-          current={null}
-          label={`Level of ${item.word}`}
-          keys
-          onChoose={(level) => onChoose({ level })}
-        />
+        <LevelBand current={null} label={`Level of ${item.word}`} keys onChoose={(level) => onChoose({ level })} />
         <OutsideRow current={null} onChoose={onChoose} keys />
       </div>
     </>
@@ -60,13 +40,7 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
 }
 
 /** The definition, shown only when asked for (D3): looking at it is a choice, not given away. */
-function Definition({
-  word,
-  lang,
-}: {
-  word: string;
-  lang: string;
-}): JSX.Element {
+function Definition({ word, lang }: { word: string; lang: string }): JSX.Element {
   const [asked, setAsked] = useState(false);
   const [result, setResult] = useState<LookupResult | null>(null);
   useEffect(() => {
@@ -80,13 +54,7 @@ function Definition({
   if (!asked) {
     return (
       <div class="sort-definition">
-        <button
-          type="button"
-          class="btn-secondary"
-          data-key="Space"
-          aria-keyshortcuts="Space"
-          onClick={() => setAsked(true)}
-        >
+        <button type="button" class="btn-secondary" data-key="Space" aria-keyshortcuts="Space" onClick={() => setAsked(true)}>
           Show the definition
           <Key>Space</Key>
         </button>
@@ -99,7 +67,7 @@ function Definition({
         <CardPlaceholder />
       ) : result.ok ? (
         <CardDefinitions lang={lang} entry={result.entry} hide={[]} />
-      ) : result.reason === "not-found" ? (
+      ) : result.reason === 'not-found' ? (
         <p class="sort-note">No definition found. It may be a name.</p>
       ) : (
         <p class="sort-note">Could not reach the dictionary.</p>

@@ -6,20 +6,15 @@
  */
 
 /** The name a key goes by on its button: a letter in lower case, " " as Space. */
-export function keyName(event: Pick<KeyboardEvent, "key">): string {
-  if (event.key === " ") return "Space";
+export function keyName(event: Pick<KeyboardEvent, 'key'>): string {
+  if (event.key === ' ') return 'Space';
   return event.key.length === 1 ? event.key.toLowerCase() : event.key;
 }
 
 /** The button a key presses, under root; null when none carries it or it is turned off. */
-export function buttonFor(
-  root: ParentNode,
-  key: string,
-): HTMLButtonElement | null {
+export function buttonFor(root: ParentNode, key: string): HTMLButtonElement | null {
   const quoted = JSON.stringify(key);
-  const button = root.querySelector<HTMLButtonElement>(
-    `button[data-key=${quoted}], button[aria-keyshortcuts=${quoted}]`,
-  );
+  const button = root.querySelector<HTMLButtonElement>(`button[data-key=${quoted}], button[aria-keyshortcuts=${quoted}]`);
   return button && !button.disabled ? button : null;
 }
 
@@ -27,10 +22,9 @@ export function buttonFor(
 export function pressFor(root: HTMLElement, event: KeyboardEvent): boolean {
   if (event.ctrlKey || event.metaKey || event.altKey) return false;
   const target = event.target as Element | null;
-  if (target?.closest("input, select, textarea")) return false;
+  if (target?.closest('input, select, textarea')) return false;
   const key = keyName(event);
-  if ((key === "Enter" || key === "Space") && target?.closest("button"))
-    return false;
+  if ((key === 'Enter' || key === 'Space') && target?.closest('button')) return false;
   const button = buttonFor(root, key);
   if (!button) return false;
   event.preventDefault();
