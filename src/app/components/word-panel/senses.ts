@@ -125,11 +125,18 @@ export function lemmaOf(entry: DictionaryEntry | null, word: string): string | n
 export function wordClass(entry: DictionaryEntry | null, word: string, shown: Sense | null = null): string {
   const senses = wordSenses(entry);
   const kind = shown?.partOfSpeech || (senses.find((sense) => sense.partOfSpeech)?.partOfSpeech ?? '');
+  return [kind.toLowerCase(), shownLemma(entry, word, shown)].filter(Boolean).join(' · ');
+}
+
+/**
+ * The dictionary form of the word for the meaning shown, or null: none when the meaning is the word's own ("era,
+ * age" is the noun era, not a form of ser), nor when the dictionary does not say what the word is a form of.
+ */
+export function shownLemma(entry: DictionaryEntry | null, word: string, shown: Sense | null = null): string | null {
   const found = lemmaOf(entry, word);
   // A meaning of the word itself, not a line saying what it is a form of ("plural of casa", where the dictionary does not flag it).
   const own = shown !== null && entry !== null && entry.definitions.some((d) => !d.formOf && d.text === shown.text) && !(found && ` ${shown.text.toLowerCase()} `.includes(` of ${found.toLowerCase()} `));
-  const lemma = own ? null : found;
-  return [kind.toLowerCase(), lemma].filter(Boolean).join(' · ');
+  return own ? null : found;
 }
 
 /** The entry of a lookup that found one. */

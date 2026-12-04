@@ -1506,3 +1506,74 @@
     padding-inline: max(var(--space-6), calc((100% - 30rem) / 2));
   }
 }
+
+/* === The low word sheet on a phone (stories LP1 to LP5, study A of "Stepping through words with less on screen") ===
+   The grab handle, one line about the word, a state line while there is something to undo, then the bottom band in
+   the same place as in the whole panel (the levels and ‹ Close ›), without the tabs. About 197 px with three levels. */
+.word-panel-low-sheet > .hl-popup-body {
+  gap: 0;
+  padding: 0 var(--panel-gutter);
+  overflow: hidden;
+}
+.word-panel-low {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding-bottom: 5px;
+  overflow: hidden;
+  cursor: pointer;
+  /* A drag on the line moves the sheet, as the handle does (LP3). */
+  touch-action: none;
+}
+.word-panel-low-word {
+  flex: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(20px * var(--book-lang-scale, 1));
+  font-weight: 600;
+  line-height: 1.2;
+}
+/* The fact and the definition on one line, cut with an ellipsis: the line never grows (LP2). */
+.word-panel-low-gloss {
+  min-width: 0;
+  font-size: var(--text-lg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.word-panel-low-fact {
+  color: var(--text-muted);
+}
+.word-panel-low-show {
+  flex: none;
+  padding: 0 14px;
+}
+/* The state line (LP5): the word just marked, its level and Undo, at the start of the line. */
+.word-panel-low-state {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 var(--panel-gutter);
+}
+.word-panel-low-state > .word-panel-state {
+  margin-left: 0;
+  text-align: start;
+}
+.word-panel-controls-low > .word-panel-band {
+  border-top: none;
+}
+/* The bottom band stays on the sheet's bottom edge while the sheet is taller or shorter than what it holds (the line
+   giving way to the whole panel under the finger, LP3): what does not fit goes out at the top, hidden. */
+.hl-popup-sheet.word-panel:not(.hl-popup-cramped):not(.hl-popup-side) {
+  justify-content: flex-end;
+}
+.hl-popup-sheet.word-panel:is(.hl-popup-dragged, [data-settling]) {
+  overflow: clip;
+}
+/* Held in the left hand (LP7): › at the left edge, ‹ at the right, Close between them; on a phone's sheet only. */
+.hl-popup-sheet:not(.hl-popup-side) .panel-nav-left-hand > :first-child {
+  order: 3;
+}
+.hl-popup-sheet:not(.hl-popup-side) .panel-nav-left-hand > :last-child {
+  order: 1;
+}

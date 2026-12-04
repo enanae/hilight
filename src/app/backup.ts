@@ -35,6 +35,7 @@ import {
 } from './backup-records';
 import { cleanKinds, kindsText, PHRASE_WORD_CARDS_KEY, phraseWordCards } from '../practice/phrase-words';
 import { moveAfterMark, MOVE_AFTER_MARK_KEY, stopAtKnown, STOP_AT_KNOWN_KEY } from './word-mode';
+import { definitionShown, DEFINITION_SHOWN_KEY, readingHand, READING_HAND_KEY } from './word-sheet';
 import { chosenStartSteps, cleanStartSteps, PRACTICE_PHRASES_KEY, practicePhrases, readPhraseOrder, START_STEPS_KEY } from '../practice/settings';
 import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
 import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
@@ -386,6 +387,24 @@ const SETTINGS: Setting[] = [
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
     apply: (v) => {
       moveAfterMark.value = v === 'on';
+    },
+  },
+  {
+    name: 'wordSheetDefinition',
+    key: DEFINITION_SHOWN_KEY,
+    format: 'text',
+    clean: (v) => (v === 'always' || v === 'tap' ? v : undefined),
+    apply: (v) => {
+      definitionShown.value = v === 'tap' ? 'tap' : 'always';
+    },
+  },
+  {
+    name: 'readingHand',
+    key: READING_HAND_KEY,
+    format: 'text',
+    clean: (v) => (v === 'right' || v === 'left' ? v : undefined),
+    apply: (v) => {
+      readingHand.value = v === 'left' ? 'left' : 'right';
     },
   },
   {
