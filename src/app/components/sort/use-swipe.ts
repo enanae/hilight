@@ -5,8 +5,8 @@
  * (0 to 1) say how near each answer is, for the labels in its corners. Only a finger or a pen drags: a mouse uses the
  * buttons and keys.
  */
-import type { RefObject } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import type { RefObject } from "preact";
+import { useEffect, useRef } from "preact/hooks";
 
 /** A flick this fast (px per ms) and this long answers however short it is. */
 const FLICK_SPEED = 0.6;
@@ -14,30 +14,53 @@ const FLICK_MIN_PX = 30;
 /** Moved less than this, the press is still a tap. */
 const START_PX = 8;
 
-export function decideSwipe(dx: number, dy: number, ms: number, width: number): 'right' | 'left' | null {
+export function decideSwipe(
+  dx: number,
+  dy: number,
+  ms: number,
+  width: number,
+): "right" | "left" | null {
   if (Math.abs(dx) <= Math.abs(dy)) return null;
-  const fast = Math.abs(dx) / Math.max(1, ms) > FLICK_SPEED && Math.abs(dx) > FLICK_MIN_PX;
-  if (Math.abs(dx) > width / 3 || fast) return dx > 0 ? 'right' : 'left';
+  const fast =
+    Math.abs(dx) / Math.max(1, ms) > FLICK_SPEED && Math.abs(dx) > FLICK_MIN_PX;
+  if (Math.abs(dx) > width / 3 || fast) return dx > 0 ? "right" : "left";
   return null;
 }
 
 /** `card` is the element to drag; `which` changes when another card takes its place, so that the new one is bound. */
-export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'right' | 'left') => void, which: unknown = null): void {
+export function useSwipe(
+  card: RefObject<HTMLElement | null>,
+  onSwipe: (side: "right" | "left") => void,
+  which: unknown = null,
+): void {
   const answer = useRef(onSwipe);
   answer.current = onSwipe;
   useEffect(() => {
     const el = card.current;
     if (!el) return;
-    let start: { id: number; x: number; y: number; t: number; moving: boolean } | null = null;
+    let start: {
+      id: number;
+      x: number;
+      y: number;
+      t: number;
+      moving: boolean;
+    } | null = null;
     const reset = () => {
-      el.classList.remove('dragging');
-      el.style.transform = '';
-      el.style.setProperty('--yes', '0');
-      el.style.setProperty('--no', '0');
+      el.classList.remove("dragging");
+      el.style.transform = "";
+      el.style.setProperty("--yes", "0");
+      el.style.setProperty("--no", "0");
     };
     const down = (e: PointerEvent) => {
-      if (e.pointerType === 'mouse' || (e.target as Element).closest('button')) return;
-      start = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moving: false };
+      if (e.pointerType === "mouse" || (e.target as Element).closest("button"))
+        return;
+      start = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        t: performance.now(),
+        moving: false,
+      };
     };
     const move = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return;
@@ -52,19 +75,30 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
         }
         start.moving = true;
         el.setPointerCapture(e.pointerId);
-        el.classList.add('dragging');
+        el.classList.add("dragging");
       }
       const third = el.offsetWidth / 3 || 1;
       el.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`;
-      el.style.setProperty('--yes', String(Math.max(0, Math.min(1, dx / third))));
-      el.style.setProperty('--no', String(Math.max(0, Math.min(1, -dx / third))));
+      el.style.setProperty(
+        "--yes",
+        String(Math.max(0, Math.min(1, dx / third))),
+      );
+      el.style.setProperty(
+        "--no",
+        String(Math.max(0, Math.min(1, -dx / third))),
+      );
     };
     const up = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id) return;
       const { x, y, t, moving } = start;
       start = null;
       if (!moving) return;
-      const side = decideSwipe(e.clientX - x, e.clientY - y, performance.now() - t, el.offsetWidth);
+      const side = decideSwipe(
+        e.clientX - x,
+        e.clientY - y,
+        performance.now() - t,
+        el.offsetWidth,
+      );
       reset();
       if (side) answer.current(side);
     };
@@ -72,15 +106,15 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
       start = null;
       reset();
     };
-    el.addEventListener('pointerdown', down);
-    el.addEventListener('pointermove', move);
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', cancel);
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", cancel);
     return () => {
-      el.removeEventListener('pointerdown', down);
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerup', up);
-      el.removeEventListener('pointercancel', cancel);
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", cancel);
     };
   }, [card, which]);
 }

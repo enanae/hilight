@@ -151,7 +151,7 @@ export async function phoneDiaryEntrySortsItsSitting(ctx) {
   await page.waitFor(() => document.querySelector('.diary-entry .diary-sort'), { message: 'Sort on the entry' });
   await page.clickButton('Sort', { within: '.diary-entry' });
   await onScreen(page, ['Which words'], 'the start screen');
-  await page.clickButton(await page.evaluate(() => document.querySelector('.sort-begin').textContent.trim()));
+  await page.clickButton(await page.evaluate(() => document.querySelector('.sort-begin').innerText.trim()));
   await onScreen(page, ['Know it'], 'the first card');
   const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
   assert.ok(passed.includes(word), `${word} was passed in the sitting`);
@@ -188,5 +188,39 @@ export async function phoneNotForMeLeavesThePageAndComesBack(ctx) {
   await page.clickButton('Give back', { within: '.vocab-aside-list' });
   for (let i = 0; i < 50 && (await skipped(word)); i++) await new Promise((r) => setTimeout(r, 100));
   assert.ok(!(await skipped(word)), `${word} is back on the page`);
+  await page.close();
+}
+
+/** On a computer the batch is listed beside the card, and the keys sort it while the sort has the focus (SP12). */
+export async function desktopSortWithKeys(ctx) {
+  const page = await ctx.newPage(DESKTOP);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  await openSort(page);
+  await page.key('Enter');
+  await onScreen(page, ['Know it'], 'the first card, from Enter');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-list li').length), 6, 'the batch beside the card');
+  await shot(page, 'sort-desktop-keys-pass');
+  const now = () => page.evaluate(() => document.querySelector('.sort-list li.now .sort-list-word')?.textContent ?? null);
+  const first = await now();
+  await page.key('ArrowRight');
+  await page.waitFor((w) => document.querySelector('.sort-list li.now .sort-list-word')?.textContent !== w, { message: 'the next word' }, first);
+  await page.key('z');
+  await page.waitFor((w) => document.querySelector('.sort-list li.now .sort-list-word')?.textContent === w, { message: 'Z undoes' }, first);
+  for (const key of ['ArrowRight', 'ArrowLeft', 'N', 'x', 'ArrowRight', 'ArrowLeft']) await page.key(key);
+  await onScreen(page, ['Check before they count', 'Click a word in the list'], 'the check');
+  await shot(page, 'sort-desktop-keys-check');
+  assert.match(await text(page), /2 known, 1 name, 1 not for me\. 2 to sort next\./i);
+  await page.key('Enter');
+  await onScreen(page, ['Show the definition'], 'the first Not sure card');
+  await page.key(' ');
+  await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes('Show the definition'), { message: 'Space shows the definition' });
+  await page.key('2');
+  await onScreen(page, [': Learning'], 'the second card after 2');
+  await shot(page, 'sort-desktop-keys-card');
+  await page.key('3');
+  await onScreen(page, ['6 words sorted'], 'the end');
   await page.close();
 }
