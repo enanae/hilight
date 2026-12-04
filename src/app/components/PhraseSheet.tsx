@@ -300,8 +300,6 @@ async function keepNote(phrase: Phrase, translation: string | null, lang: string
 /** Save a phrase of the page not saved yet, as Unknown (a note or a shape kept with it saves it). Returns whether it is saved now. */
 async function saveUnknown(phrase: Phrase, translation: string | null, lang: string, id: string): Promise<boolean> {
   if (phraseStore.get(lang, id)) return true;
-  // Its words left the page (another chapter or book opened): there is no sentence to keep it with.
-  if (!phrase.words.every((word) => word.isConnected)) return;
   const row = rowFor(phrase, translation, 0);
   if (!row) return false;
   await phraseStore.put(row);
