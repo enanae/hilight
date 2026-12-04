@@ -719,6 +719,23 @@ export const wordSplitting = signal<{ count: number; language: string | null }>(
 export const vocabularyVersion = signal(0);
 vocabulary.subscribe(() => vocabularyVersion.value++);
 
+/**
+ * vocabularyVersion, caught up just after the next frame: for what is worked out again over the whole book at a
+ * change but is not on screen at once (the chapter's end), so that a word just marked is painted before that work.
+ */
+export const settledVocabularyVersion = signal(0);
+let settling = false;
+vocabulary.subscribe(() => {
+  if (settling) return;
+  settling = true;
+  const catchUp = () => {
+    settling = false;
+    settledVocabularyVersion.value = vocabularyVersion.peek();
+  };
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => setTimeout(catchUp, 0));
+  else setTimeout(catchUp, 0);
+});
+
 /** How many words are saved for the current language. */
 export const savedCount = computed(() => {
   vocabularyVersion.value;

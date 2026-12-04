@@ -38,7 +38,7 @@ import { coverHue } from './components/BookCover';
 import { formatCount } from './format';
 import { offPath } from './level-order';
 import { shelf } from './shelf';
-import { bookKey, language, levels, modal, vocabularyVersion } from './state';
+import { bookKey, language, levels, modal, settledVocabularyVersion, vocabularyVersion } from './state';
 import { nextChapter, percentText, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { titleOf } from './book-titles';
 
@@ -177,7 +177,8 @@ function MarkRestCard({ count, where }: { count: number; where: string }): JSX.E
 /** "Chapter III: you know 86% of its words.", its bar, the 6/12/20 choice and Warm up. */
 function WarmUpCard({ ahead }: { ahead: PagesAhead }): JSX.Element | null {
   const config = levels.value;
-  vocabularyVersion.value;
+  // Worked out over the next chapter's words: a frame after a mark, so that the mark paints first.
+  settledVocabularyVersion.value;
   // Read again when a dialog closes: a warm-up's answers change what the reader knows there (FS7).
   modal.value;
   const now = Date.now();
@@ -234,7 +235,8 @@ function ShareBar({ readiness }: { readiness: Readiness }): JSX.Element {
 /** The end of the book (story Q14), in place of the end of a chapter. */
 function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIndex: number; unmarked: number; noun: string }): JSX.Element {
   const lang = language.value;
-  vocabularyVersion.value;
+  // Worked out over the whole book: a frame after a mark, so that the mark paints first.
+  settledVocabularyVersion.value;
   phrasesVersion.value;
   modal.value;
   const id = bookKey(book);

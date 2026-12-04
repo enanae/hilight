@@ -136,6 +136,8 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       const el = area.current;
       if (!el) return;
       el.style.removeProperty('--footer-lift');
+      // Nothing to lift, or no footer to clear: no sizes are read, so that a render (a word marked) does not force a layout of the page.
+      if (!el.firstElementChild || !document.querySelector(PINNED_FOOTERS)) return;
       const bottom = window.innerHeight - el.getBoundingClientRect().bottom;
       const lift = footerLift(el, bottom);
       if (lift > 0) el.style.setProperty('--footer-lift', `${Math.round(lift)}px`);
