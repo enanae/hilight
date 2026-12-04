@@ -26,7 +26,11 @@ function offersShare(): boolean {
   return typeof navigator !== 'undefined' && typeof navigator.share === 'function' && window.matchMedia?.('(pointer: coarse)').matches === true;
 }
 
-/** A download from which nothing has arrived after this long has not started: the sheet says so and offers Try again. */
+/**
+ * A download from which nothing has arrived after this long has not started (story RT5: a few seconds), and one that
+ * has received nothing more for STALLED_MS has stopped: the sheet says so and offers Try again and the link.
+ */
+export const NOT_STARTED_MS = 6_000;
 export const STALLED_MS = 15_000;
 
 /**
@@ -68,7 +72,20 @@ function megabytes(bytes: number): string {
  * `onTranslated` hears the translation (the sheet keeps it when the phrase is
  * saved). `noun`: what the link opens ("phrase" or "sentence").
  */
-export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text: string; noun: 'phrase' | 'sentence'; onResize(): void; onTranslated?(text: string): void }) {
+export function PhraseTranslation({
+  text,
+  noun,
+  onResize,
+  onTranslated,
+  compact = false,
+}: {
+  text: string;
+  noun: 'phrase' | 'sentence';
+  onResize(): void;
+  onTranslated?(text: string): void;
+  /** In the sentence's own space under a word (HereSentence): why there is no translation in one short line, its buttons on one row, so that what is below does not move (story RT5, rule 2). */
+  compact?: boolean;
+}) {
   const [state, setState] = useState<State>({ kind: 'idle' });
   const from = language.value;
   const to = targetLanguage(from);
@@ -108,19 +125,27 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
     const id = ++attempt.current;
     const current = () => attempt.current === id;
     setState({ kind: 'working', progress: downloading ? 0 : null });
-    // Nothing arrived after STALLED_MS: the download is stopped, and the sheet says it could not reach the files.
-    let arrived = false;
-    const stall = downloading
-      ? setTimeout(() => {
-          if (!current() || arrived) return;
-          attempt.current++;
-          void stopTranslationDownload().catch(() => {});
-          setState({ kind: 'failed', message: DOWNLOAD_FAILURE_MESSAGES.unreachable });
-        }, STALLED_MS)
-      : undefined;
+    // Nothing arrived after NOT_STARTED_MS, or nothing more for STALLED_MS: the download is stopped, and the sheet
+    // says it could not reach the files.
+    let seen = { progress: 0, received: 0 };
+    let stall: ReturnType<typeof setTimeout> | undefined;
+    const waitFor = (ms: number) => {
+      clearTimeout(stall);
+      stall = setTimeout(() => {
+        if (!current()) return;
+        attempt.current++;
+        void stopTranslationDownload().catch(() => {});
+        setState({ kind: 'failed', message: DOWNLOAD_FAILURE_MESSAGES.unreachable });
+      }, ms);
+    };
+    if (downloading) waitFor(NOT_STARTED_MS);
     try {
       const translated = await translate(text, from, to, (progress, bytes) => {
-        if (progress > 0 || (bytes?.received ?? 0) > 0) arrived = true;
+        const received = bytes?.received ?? 0;
+        // Once the files are all here, translating takes what it takes.
+        if (progress >= 1) clearTimeout(stall);
+        else if (downloading && (progress > seen.progress || received > seen.received)) waitFor(STALLED_MS);
+        seen = { progress: Math.max(progress, seen.progress), received: Math.max(received, seen.received) };
         if (current()) setState({ kind: 'working', progress: progress < 1 ? progress : null, ...(bytes && progress < 1 && { bytes }) });
       });
       if (!current()) return;
@@ -137,13 +162,13 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
 
   const link = (
     <a class="btn btn-secondary btn-small" href={translationLink(text, from, to)} target="_blank" rel="noopener noreferrer">
-      Open the {noun} in Google Translate
+      {compact ? 'Google Translate' : `Open the ${noun} in Google Translate`}
       <Icon name="out" class="btn-arrow" />
     </a>
   );
   return (
     // The download question with its buttons is shown whole: the sheet grows for it (DefinitionPopup.tsx, wholeHeight).
-    <div class="phrase-translation" data-sheet-whole={state.kind === 'ask' ? '' : undefined}>
+    <div class={compact ? 'phrase-translation phrase-translation-compact' : 'phrase-translation'} data-sheet-whole={state.kind === 'ask' ? '' : undefined}>
       {(state.kind === 'idle' || (state.kind === 'working' && state.progress === null)) && <p class="hint">Translating...</p>}
       {state.kind === 'working' && state.progress !== null && (
         <p class="hint">
@@ -178,7 +203,10 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
       )}
       {state.kind === 'failed' && (
         <>
-          <p class="hint">{state.message}</p>
+          {/* In little room the reason is said whole by the live region and kept as the line's title. */}
+          <p class="hint" title={compact ? state.message : undefined}>
+            {compact ? 'Could not get a translation here.' : state.message}
+          </p>
           <div class="phrase-translation-actions">
             <button type="button" class="btn btn-secondary btn-small" onClick={() => void go(true)}>
               Try again
@@ -192,7 +220,7 @@ export function PhraseTranslation({ text, noun, onResize, onTranslated }: { text
           <p class="hint">This browser cannot translate {languageName(from)} here.</p>
           <div class="phrase-translation-actions">
             {link}
-            {offersShare() && (
+            {!compact && offersShare() && (
               <button type="button" class="btn btn-secondary btn-small" onClick={() => void navigator.share({ text }).catch(() => {})}>
                 Open in a translation app on this phone
               </button>

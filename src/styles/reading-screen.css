@@ -865,6 +865,24 @@
 .here-sentence {
   min-height: 63px;
 }
+/* Why there is no translation, in the sentence's own space (story RT5): one line and one row of buttons, so that
+   Show the Spanish below it does not move. */
+.phrase-translation-compact {
+  margin-top: 0;
+}
+.phrase-translation-compact .hint {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phrase-translation-compact .phrase-translation-actions {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+}
+.phrase-translation-compact .phrase-translation-actions > .btn-secondary {
+  margin-left: 0;
+}
 /* The card at the word on a wider screen (story R13) has no sentence: it is right there on the page. Its space stays,
    kept for the translation that "Translate the sentence" shows there. */
 .hl-popup:not(.hl-popup-sheet) .here-context {

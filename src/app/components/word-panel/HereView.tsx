@@ -69,7 +69,7 @@ export function HereSentence({ window: shown, onResize }: { window: SentenceWind
     <>
       <div class="here-sentence">
         {translating ? (
-          <PhraseTranslation text={shown.sentence} noun="sentence" onResize={onResize} />
+          <PhraseTranslation text={shown.sentence} noun="sentence" onResize={onResize} compact />
         ) : (
           <p class="here-context book-lang" lang={lang} dir="auto">
             {shown.before}

@@ -292,6 +292,29 @@ export async function aWordLowOnThePageEndsJustAboveThePanel(ctx) {
   assert.ok(gap >= 0 && gap <= 16, `the word ends ${gap.toFixed(0)} px above the panel (wanted 0 to 16)`);
 }
 
+/** RT5: a translation that cannot start ends with a message, and Show the Spanish stays where it was (rule 2). */
+export async function aTranslationThatCannotStartSaysSoWithoutMovingTheButton(ctx) {
+  for (const size of [TALL, DESKTOP]) {
+    const page = await openBook(ctx, { size });
+    await define(page, 'vivía');
+    await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'the panel' });
+    await page.clickButton('Translate the sentence', { within: '.hl-popup', partial: true });
+    const button = () => page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.here-translate')));
+    await page.waitFor(() => /Show the Spanish/.test(window.__e2e.popup().querySelector('.here-translate')?.textContent ?? ''), { message: 'Show the Spanish' });
+    await sleep(400);
+    const before = await button();
+    await page.waitFor(() => window.__e2e.popup().querySelector('.phrase-translation-compact .phrase-translation-actions'), { message: 'the message', timeout: 12_000 });
+    await sleep(400);
+    await shot(page, `rt5-no-translation-${size.mobile === false ? 'desktop' : 'phone'}`);
+    const after = await button();
+    const texts = await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-translation-compact').textContent);
+    assert.match(texts, /Could not get a translation here\./);
+    assert.match(texts, /Google Translate/);
+    assert.ok(Math.abs(after.y - before.y) <= 1 && Math.abs(after.x - before.x) <= 1, `Show the Spanish stays put (${before.x},${before.y} → ${after.x},${after.y})`);
+    await page.close();
+  }
+}
+
 // ─── 7. One outline at a time ─────────────────────────────────────────
 
 export async function oneOutlineAfterSteppingAwayFromAPhrase(ctx) {
