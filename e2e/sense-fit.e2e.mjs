@@ -46,6 +46,8 @@ async function define(page, text) {
   const fresh = await page.wordRect(text, 0);
   await page.longPress(fresh.x, fresh.y);
   await page.waitFor((t) => window.__e2e.popupLabel() === `Definition of ${t}`, { message: `the panel of ${text}` }, text);
+  // These tests are about the whole panel: a phone's sheet opens low (story LP1).
+  await page.wholeSheet();
 }
 
 export async function phoneHereShowsTheDefinitionTheTranslationFits(ctx) {
