@@ -558,8 +558,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const lang = language;
     const levelOf = (word: string) => vocabulary.level(lang, word);
     const index = spansByWord;
-    const remember = (span: HTMLElement) => {
-      const word = span.dataset.word ?? '';
+    const remember = (span: HTMLElement, word = span.dataset.word ?? '') => {
       const list = index.get(word);
       if (list) list.push(span);
       else index.set(word, [span]);
