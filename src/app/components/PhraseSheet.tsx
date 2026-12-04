@@ -3,7 +3,8 @@
  * the phrase with ▶ and "phrase" in the header, the view of the tab picked, and the bottom band with the four tabs
  * (Here or Recall, Words, Also seen, Note), the level buttons and ‹ Close ›.
  *
- * - A new phrase opens with no level picked; picking any level saves it, Unknown included.
+ * - A new phrase opens with no level picked; picking any level saves it, Unknown included. Closed without a level,
+ *   it is kept as Unknown, with Undo (story M4, Ane's choice 4 Dec): selecting it was the reader's choice to keep it.
  * - Here shows the phrase's translation as its definition, the few words of its sentence with the phrase marked, and
  *   "Translate the sentence" just above the tabs. A Learning phrase opens on Recall, its translation covered.
  * - Words lists its words, each with its own mark and first definition; tapping one opens it. A saved phrase can be
@@ -33,7 +34,7 @@ import { partialAround } from '../../phrases/chunks';
 import { chunksDrawn } from '../../phrases/recognise';
 import { LikePhrase, selectionPartial } from './LikePhrase';
 import { sentenceAround } from '../sentence';
-import { coverLearning, language, levels } from '../state';
+import { coverLearning, language, levels, showUndo } from '../state';
 import { currentTip, endsTipShown } from '../tips';
 import { PhraseTip } from './TipLine';
 import { offerUndo } from '../popup-undo';
@@ -107,6 +108,11 @@ export function PhraseSheet({
   const endsTip = !phrase.saved && !single && phrase.words.length > 0 && tip?.place === 'phrase' ? tip : null;
   // Counted when that phrase closes, so the last showing stays while its panel is open.
   useEffect(() => (endsTip ? endsTipShown : undefined), [endsTip !== null, phrase.anchorRect]);
+
+  // A new phrase of the page closed without a level is kept as Unknown (story M4). A whole sentence is only looked at.
+  const keepOnClose = useRef<(() => void) | null>(null);
+  keepOnClose.current = phrase.saved || phrase.sentence || single || row ? null : () => keepAsUnknown(phrase, translation.current, lang);
+  useEffect(() => () => keepOnClose.current?.(), []);
 
   // The number keys choose a level here as in a word's panel (popup-keys.ts).
   useEffect(() => () => void (phraseLevelChooser.current = null), []);
@@ -305,6 +311,15 @@ async function saveUnknown(phrase: Phrase, translation: string | null, lang: str
 function keepTranslation(lang: string, id: string, text: string): void {
   const row = phraseStore.get(lang, id);
   if (row && !row.translation) void phraseStore.put({ ...row, translation: text });
+}
+
+/** Keep a phrase closed without a level, as Unknown, with Undo; not when the language changed meanwhile. */
+function keepAsUnknown(phrase: Phrase, translation: string | null, lang: string): void {
+  // Its words left the page (another chapter or book opened): there is no sentence to keep it with.
+  if (!phrase.words.every((word) => word.isConnected)) return;
+  const row = rowFor(phrase, translation, 0);
+  if (!row || row.language !== lang || phraseStore.get(lang, row.id)) return;
+  void phraseStore.put(row).then(() => showUndo(`Phrase kept as ${levelName(0)}`, () => phraseStore.remove(lang, row.id)));
 }
 
 /** The saved row for a phrase of the page: its words' saved forms, the translation, the sentence and the book. */

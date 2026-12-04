@@ -2557,6 +2557,14 @@ kbd,
   flex: none;
   overflow: visible;
 }
+/* The levels and Close stay at the card's foot while the rest scrolls behind them (story M3): a phone held sideways
+   can always mark the word and close the card. */
+.hl-popup-cramped > .hl-popup-controls {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: inherit;
+}
 .hl-popup-controls:empty {
   display: none;
 }

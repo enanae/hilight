@@ -62,11 +62,15 @@ beforeEach(() => {
   route.translationSupport.mockImplementation(async () => 'ready');
 });
 
-afterEach(() => {
+afterEach(async () => {
   act(() => closePopup());
   cleanup();
   root?.remove();
   vi.clearAllMocks();
+  // A phrase closed without a level is kept as Unknown (story M4): each test starts with none saved.
+  await new Promise((resolve) => setTimeout(resolve));
+  for (const lang of ['es', 'fr']) for (const row of phraseStore.list(lang)) await phraseStore.remove(lang, row.id);
+  toasts.value = [];
 });
 
 describe('phraseRange', () => {
@@ -308,6 +312,17 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     expect(screen.getByRole('group', { name: 'Phrase level' })).toBeTruthy();
     act(() => closePopup());
     expect(toasts.value).toEqual([]);
+  });
+
+  it('keeps a phrase closed without a level as Unknown, with an undo that forgets it (story M4)', async () => {
+    open(0, 2, 'El gato duerme mucho.');
+    await screen.findByRole('group', { name: 'Phrase level' });
+    act(() => closePopup());
+    await waitFor(() => expect(phraseStore.list('es')).toMatchObject([{ text: 'El gato duerme', level: 0 }]));
+    await waitFor(() => expect(toasts.value.map((t) => t.message)).toEqual(['Phrase kept as Unknown']));
+    const toast = toasts.value[0]!;
+    await act(async () => void (await (toast as { undo: () => Promise<unknown> }).undo()));
+    expect(phraseStore.list('es')).toHaveLength(0);
   });
 
   it('saves as Unknown too, and forgets from the foot of Words with an undo', async () => {

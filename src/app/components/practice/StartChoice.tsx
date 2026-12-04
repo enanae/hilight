@@ -2,8 +2,9 @@
  * The start of a session from the menu (stories P2 and P6): two large
  * choices, a warm-up for the next pages of the open book (with how much of
  * them the reader knows, in words) and any of the reader's words; how many words, 6, 12
- * or 20; and a start button that names the session. No count of words due or
- * waiting is shown anywhere (design rule 2). "My phrases", the saved
+ * or 20; and a start button that names the session with the number it will
+ * give: the size chosen, or fewer when fewer are waiting, and no number when
+ * there is nothing (story M8). No separate count of words due is shown (design rule 2). "My phrases", the saved
  * phrases alone, is reached from "Any of my words" and says how many there
  * are, or why it has nothing (fix story FS4). "Practice settings" folds out
  * the practice choices of Settings' Study page here (pattern B8), so the
@@ -14,7 +15,7 @@ import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
 import { SESSION_SIZES, sessionSize } from '../../../practice/settings';
-import { formatCount } from '../../format';
+import { formatCount, startLabel } from '../../format';
 import { languageName } from '../../state';
 import { PracticeSentence } from '../settings/StudyPage';
 import { percentText } from '../../warm-up';
@@ -105,7 +106,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
       )}
       <div class="practice-actions">
         <button type="button" class="btn-primary practice-start" disabled={available === 0} onClick={onStart}>
-          {verb} with {source === 'phrases' ? Math.min(size, Math.max(available, 1)) : size} {unit}
+          {startLabel(verb, Math.min(size, available), unit)}
         </button>
       </div>
     </>

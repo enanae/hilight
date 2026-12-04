@@ -4,9 +4,16 @@
  * every change to the shelf.
  */
 import { computed, signal } from '@preact/signals';
+import type { Book } from '../types';
 import { shelfBooks, type ShelfBook } from '../vocab/db';
 
 export const shelf = signal<readonly ShelfBook[]>([]);
+
+/**
+ * The open book and the id it is kept under on the shelf, once it is kept. Not always its title and author: two
+ * files with the same title are kept under two ids (story M5).
+ */
+export const openOnShelf = signal<{ book: Book; id: string } | null>(null);
 
 /** Read the shelf again; a shelf that cannot be read shows as empty. */
 export function refreshShelf(): void {

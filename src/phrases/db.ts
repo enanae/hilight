@@ -64,10 +64,12 @@ function phrases(): Promise<IDBPDatabase<PhraseSchema>> {
     'hilight-phrases',
     1,
     (db) => {
+      if (db.objectStoreNames.contains('phrases')) return;
       const store = db.createObjectStore('phrases', { keyPath: ['language', 'id'] });
       store.createIndex('by_language', 'language');
     },
     () => (phraseDb = null),
+    ['phrases'],
   ).catch((error: unknown) => {
     if (!(error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError)) phraseDb = null;
     throw error;

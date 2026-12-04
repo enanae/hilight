@@ -213,6 +213,8 @@ export async function shiftArrowAndSentenceKeyOpenThePhrase(ctx) {
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: casa pequeña', { message: 'Shift+right made a phrase of two words' });
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'Escape closed the phrase' });
+  // Closed without a level, the phrase was kept (story M4): undone, casa opens on its own again.
+  await page.undoKeptPhrase();
   await define(page, 'casa', 1);
   await page.key('s');
   const label = await page.waitFor(() => {

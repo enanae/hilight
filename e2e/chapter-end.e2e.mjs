@@ -149,7 +149,7 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
   assert.match(card.text, /^El puente: you know \d+% of its words\.$/);
   assert.equal(card.legend, '4 words to warm up');
   assert.deepEqual(card.sizes, ['6:true', '12:false', '20:false']);
-  assert.equal(card.go, 'Warm up with 6 words');
+  assert.equal(card.go, 'Warm up with 4 words');
   assert.equal(card.bar, 3);
   await shot(page, 'chapter-end-warm-up');
   assert.ok(card.order[0].includes('hl-mark-rest') && card.order[1].includes('hl-warmup'), `mark the rest first, then the warm-up (${card.order})`);

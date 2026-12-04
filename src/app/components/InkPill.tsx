@@ -124,7 +124,11 @@ export function useClosesOutside(open: boolean, pill: { current: HTMLElement | n
   }, [open]);
 }
 
-/** Under the pill, kept inside the width of its sentence's box (the menu's offset parent). */
+/**
+ * Under the pill, kept inside the width of its sentence's box (the menu's offset parent). Where the part of the page
+ * that can be seen has no room for it below (a pill near the tab bar or the screen's foot), it opens above the pill
+ * when there is more room there; either way it is no taller than the room, and scrolls inside (story M2).
+ */
 export function placeMenu(pill: HTMLElement, menu: HTMLElement): void {
   const frame = menu.offsetParent as HTMLElement | null;
   if (!frame) return;
@@ -132,5 +136,27 @@ export function placeMenu(pill: HTMLElement, menu: HTMLElement): void {
   const at = pill.getBoundingClientRect();
   const left = Math.max(0, Math.min(box.width - menu.offsetWidth, at.left - box.left));
   menu.style.left = `${left}px`;
-  menu.style.top = `${at.bottom - box.top + GAP_PX}px`;
+  menu.style.maxHeight = '';
+  const view = seenArea(pill);
+  const below = view.bottom - at.bottom - GAP_PX;
+  const above = at.top - view.top - GAP_PX;
+  const natural = menu.offsetHeight;
+  const upward = natural > below && above > below;
+  const room = Math.max(0, upward ? above : below);
+  if (natural > room) menu.style.maxHeight = `${room}px`;
+  const height = Math.min(natural, room);
+  menu.style.top = `${(upward ? at.top - GAP_PX - height : at.bottom + GAP_PX) - box.top}px`;
+}
+
+/** The part of the screen where `element` can be seen: the window, cut by every box around it that clips. */
+function seenArea(element: HTMLElement): { top: number; bottom: number } {
+  let top = 0;
+  let bottom = window.visualViewport?.height ?? window.innerHeight;
+  for (let box = element.parentElement; box; box = box.parentElement) {
+    if (getComputedStyle(box).overflowY === 'visible') continue;
+    const r = box.getBoundingClientRect();
+    top = Math.max(top, r.top);
+    bottom = Math.min(bottom, r.bottom);
+  }
+  return { top, bottom };
 }

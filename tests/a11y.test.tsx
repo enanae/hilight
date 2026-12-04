@@ -74,6 +74,20 @@ describe('the modal dialog', () => {
     showModal.mockRestore();
   });
 
+  it('stays open when a file chooser inside it is cancelled (story M6)', () => {
+    const onClose = vi.fn();
+    render(
+      <Modal title="Things" onClose={onClose}>
+        <input type="file" aria-label="A file" />
+      </Modal>,
+    );
+    // A cancelled file chooser fires cancel on its input, and the event bubbles.
+    screen.getByLabelText('A file').dispatchEvent(new Event('cancel', { bubbles: true, cancelable: true }));
+    expect(onClose).not.toHaveBeenCalled();
+    screen.getByRole('dialog', { name: 'Things' }).dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it('asks to close on Escape and on a click on the backdrop, not on a press that only ends there', () => {
     const onClose = vi.fn();
     render(<Harness open onClose={onClose} />);

@@ -122,7 +122,7 @@ export async function practiceFromTheMenu(ctx) {
   assert.doesNotMatch(await page.evaluate(() => document.querySelector('.practice-content').textContent), /\bready\b|\bdue\b/);
   await shot(page, 'phone-05-start-from-menu');
   await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
-  await page.clickButton('Start with 6 words', { within: '.practice' });
+  await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   const box = await page.evaluate(() => {
     const r = document.querySelector('.practice-content').getBoundingClientRect();
@@ -140,7 +140,7 @@ export async function warmUpOnADesktop(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await shot(page, 'desktop-01-start');
   await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
-  await page.clickButton('Start with 6 words', { within: '.practice' });
+  await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   await shot(page, 'desktop-02-card');
   const first = (await cardState(page)).buttons.at(-1);
