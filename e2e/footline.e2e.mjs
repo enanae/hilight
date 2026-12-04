@@ -115,3 +115,25 @@ export async function whatChangedShowsOnceToAReaderFromBefore(ctx) {
   await new Promise((resolve) => setTimeout(resolve, 500));
   assert.equal(await page.evaluate(() => document.querySelector('.what-changed')), null, 'never again');
 }
+
+/** RT8: with one book, the shelf offers the language's starter book; once opened, the covers keep their places. */
+export async function theShelfOffersTheStarterAndKeepsItsOrder(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const tiles = () => page.evaluate(() => [...document.querySelectorAll('#shelf .shelf-tile')].map((t) => (t.getAttribute('title') ?? t.textContent).trim()));
+  const openShelf = async () => {
+    await page.clickButton('', { within: '.running-head', partial: true });
+    await page.waitFor(() => document.querySelector('#shelf:not([hidden]) .shelf-tile'), { message: 'the shelf' });
+  };
+  await openShelf();
+  const first = await tiles();
+  assert.equal(first[1], 'Ratón Pérez', `the starter book beside the one book (${JSON.stringify(first)})`);
+  await page.clickButton('Ratón Pérez', { within: '#shelf', partial: true });
+  await page.waitFor(() => /Ratón Pérez/.test(document.querySelector('#book-title')?.textContent ?? '') && !window.__e2e.busy(), { message: 'the starter book open', timeout: 20_000 });
+  await openShelf();
+  const after = await tiles();
+  assert.equal(after[0], first[0], `the first book keeps its place (${JSON.stringify(after)})`);
+  assert.ok(after[1]?.startsWith('Ratón Pérez') && after.length === 4, `the starter is second, where its tile was (${JSON.stringify(after)})`);
+  await page.close();
+}
