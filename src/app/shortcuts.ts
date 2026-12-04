@@ -246,6 +246,19 @@ function isToolbarButton(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest('.footline-row, .running-head-title') !== null;
 }
 
+/**
+ * Shift+Tab from the book's name at the top goes to the footline (story RT7): the browser would go round to the
+ * last control of the page, which can be at the end of the book, and jump the page there.
+ */
+function shiftTabFromTitle(event: KeyboardEvent): boolean {
+  if (event.key !== 'Tab' || !event.shiftKey || !(event.target instanceof Element) || event.target.id !== 'btn-shelf') return false;
+  const footline = document.getElementById('btn-desk');
+  if (!footline) return false;
+  event.preventDefault();
+  footline.focus({ preventScroll: true });
+  return true;
+}
+
 function matches(shortcut: Shortcut, event: KeyboardEvent): boolean {
   // With Caps Lock on, a letter arrives in upper case although Shift is not held.
   const key = shortcut.letter && !event.shiftKey ? event.key.toLowerCase() : event.key;
@@ -336,6 +349,7 @@ export function handleKeydown(event: KeyboardEvent): void {
   }
   // Escape with nothing open, on a control the reader tabbed to: back to the page, so that Tab and Enter mean the text again.
   if (event.key === 'Escape' && panel.value === null && (isKeyboardControl(event.target) || isToolbarButton(event.target))) (event.target as HTMLElement).blur();
+  if (shiftTabFromTitle(event)) return;
   if (CONTROL_KEYS.has(event.key) && (isKeyboardControl(event.target) || isLightSurfaceControl(event.target))) return;
   const mode = 'reading';
   const panelOpen = panel.value !== null;

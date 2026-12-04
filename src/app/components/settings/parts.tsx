@@ -39,6 +39,12 @@ export function BookSwitch(props: { label: string; hint?: ComponentChildren; che
         checked={checked}
         aria-describedby={hint ? `${id}-hint` : undefined}
         onChange={(event) => onChange(event.currentTarget.checked)}
+        // Enter flips it too, as Space does: a switch reads as a button (story RT7).
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' || event.repeat) return;
+          event.preventDefault();
+          event.currentTarget.click();
+        }}
       />
     </div>
   );
