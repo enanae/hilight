@@ -18,6 +18,8 @@ const SLOP_PX = 8;
 const FLICK_SPEED = 0.5;
 /** The least a flick must have moved, so that a jolt of the hand does not close. */
 const FLICK_LEAST_PX = 30;
+/** The share of its spring at which a leaving panel is off the screen and closes. */
+const LEAVE_SHARE = 0.9;
 /** How long a closed panel stays drawn off the screen, for its own closing (a slide sideways) to finish unseen. */
 const OFF_SCREEN_MS = 400;
 
@@ -49,8 +51,14 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
   /** The press: where it came down, and once it goes down straight, the panel follows it. */
   let press: { x: number; y: number; following: boolean; down: number; speed: FingerSpeed } | null = null;
 
+  /** The panel `down` px below its place, and the dimmed page behind a dialog lighter by as much (style.css). */
   const follow = (down: number) => {
     root.style.translate = `0 ${down}px`;
+    root.style.setProperty('--swipe-down', String(Math.min(1, down / Math.max(1, root.getBoundingClientRect().height))));
+  };
+  const rest = () => {
+    root.style.translate = '';
+    root.style.removeProperty('--swipe-down');
   };
 
   function onStart(event: TouchEvent): void {
@@ -94,21 +102,29 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
   /** On at the finger's speed until off the screen, then closed; drawn there until the panel's own closing is done. */
   function leave(from: number, speed: number): void {
     if (!canAnimate(root)) {
-      root.style.translate = '';
+      rest();
       return close();
     }
-    const { frames, duration } = springFrames(from, Math.max(innerHeight, root.getBoundingClientRect().bottom) + 8, speed, lowered, 0.97);
-    root.style.translate = '';
+    // Where its top is just below the screen; the spring is aimed a little further, so that it is off the screen,
+    // and closed, at LEAVE_SHARE of its way rather than in its slow last stretch.
+    const off = from + innerHeight - root.getBoundingClientRect().top + 8;
+    const { frames, duration } = springFrames(from, from + (off - from) / LEAVE_SHARE, speed, lowered, LEAVE_SHARE);
+    rest();
+    // The page behind a dialog shows undimmed as the dialog goes.
+    root.style.setProperty('--swipe-down', '1');
     const out = root.animate(frames, { duration, fill: 'forwards' });
     out.onfinish = () => {
       close();
-      setTimeout(() => out.cancel(), OFF_SCREEN_MS);
+      setTimeout(() => {
+        out.cancel();
+        root.style.removeProperty('--swipe-down');
+      }, OFF_SCREEN_MS);
     };
   }
 
   /** Back to where it was, from where the finger left it. */
   function springBack(from: number, speed: number): void {
-    root.style.translate = '';
+    rest();
     if (!canAnimate(root) || from <= 0) return;
     const { frames, duration } = springFrames(from, 0, speed, lowered);
     if (duration > 0) root.animate(frames, { duration });
@@ -124,7 +140,7 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
     root.removeEventListener('touchmove', onMove);
     root.removeEventListener('touchend', onEnd);
     root.removeEventListener('touchcancel', onEnd);
-    root.style.translate = '';
+    rest();
   };
 }
 

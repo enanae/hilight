@@ -583,12 +583,23 @@
 }
 .practice-content .practice-actions {
   margin: auto calc(-1 * var(--practice-pad)) calc(-1 * var(--practice-pad));
-  padding: var(--space-4) var(--practice-pad) var(--space-5);
+  /* Clear of the phone's home bar, as the other bars at the screen's foot (Ane, 4 Dec: the buttons sat in the strip
+     where iOS takes a finger for its own swipe, so taps there were lost). */
+  padding: var(--space-4) var(--practice-pad) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
 }
 .practice-content .practice-actions > button {
+  position: relative;
   font-size: var(--text-lg);
 }
+/* Each answer takes the finger over the whole bar: up to its top line, down to its foot, and half the gap to the next
+   answer on either side, so that no press on the bar falls between buttons. The buttons look as before. */
+.practice-content .practice-actions > button::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--space-4) - 1px) calc(-0.5 * var(--space-4) - 1px) calc(-1 * var(--space-5) - env(safe-area-inset-bottom, 0px));
+}
+
 .practice-answer-room .practice-defs {
   font-size: var(--text-lg);
 }

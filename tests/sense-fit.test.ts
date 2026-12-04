@@ -15,6 +15,12 @@ describe('the meaning the translation fits (F1)', () => {
     expect(senseFittingTranslation(suave, 'Suddenly he felt something soft brushing his forehead.', 'en')).toBe(1);
   });
 
+  it('reads "it\'s" as "it is": French est is être\'s "to be", not "east"', () => {
+    const est = ['east', 'east', 'to be', 'to exist'];
+    expect(senseFittingTranslation(est, 'It’s the season of the harvest.', 'en')).toBe(2);
+    expect(senseFittingTranslation(est, 'The wind came from the east.', 'en')).toBe(0);
+  });
+
   it('finds no fit when the translation shares no word', () => {
     expect(senseFittingTranslation(['house, home', 'household, family'], 'Marta lived by the river.', 'en')).toBe(-1);
   });

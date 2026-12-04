@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
 import { OPENING_STEP_ORDER, opening, type Opening, type OpeningFrom, type OpeningStep } from '../opening';
 import { makeRoomForColumn } from '../page-room';
-import { fontSize, justify, language, LINE_SPACINGS, lineSpacing, modal, panel, referenceOpen, referenceSplit } from '../state';
+import { fontSize, inColumnModal, justify, language, LINE_SPACINGS, lineSpacing, panel, referenceOpen, referenceSplit } from '../state';
 import { Footline } from './Footline';
 import { RunningHead } from './RunningHead';
 import { TipLine } from './TipLine';
@@ -53,7 +53,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
   useLayoutEffect(() => reader.mount({ scroller: scroller.current!, host: host.current! }), []);
 
   // Contents, Vocabulary or Practice open wider than a phone: the page steps left if the column would cover line ends (W1).
-  const columnOpen = open && (panel.value !== null || modal.value === 'practice');
+  const columnOpen = open && (panel.value !== null || inColumnModal());
   useEffect(() => (columnOpen ? makeRoomForColumn(scroller.current!, host.current!) : undefined), [columnOpen]);
 
   const split = referenceOpen.value ? referenceSplit.value : null;

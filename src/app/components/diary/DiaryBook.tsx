@@ -16,6 +16,7 @@ import { clockTime, dayName, dayOf, placeOf, sittingsOf, sittingsWith, timeOfDay
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
 import { bookIdOf, clearDiary, diarySitting, sittings } from '../../diary';
+import { openSort } from '../../sort';
 import { language, levels, modal, vocabularyVersion } from '../../state';
 import { levelName } from '../LevelMark';
 import { Modal } from '../Modal';
@@ -107,14 +108,32 @@ function Entry({ sitting, showBook }: { sitting: Sitting; showBook: boolean }): 
   const place = placeOf(sitting);
   return (
     <article class="diary-entry">
-      <button type="button" class="diary-entry-head" onClick={() => (diarySitting.value = sitting.id)}>
-        <b>{timeOfDay(sitting.start)}</b>
-        <span>{[showBook ? sitting.title : null, place].filter(Boolean).join(' · ')}</span>
-        <Icon name="chevron-right" class="btn-arrow" />
-      </button>
+      <div class="diary-entry-top">
+        <button type="button" class="diary-entry-head" onClick={() => (diarySitting.value = sitting.id)}>
+          <b>{timeOfDay(sitting.start)}</b>
+          <span>{[showBook ? sitting.title : null, place].filter(Boolean).join(' · ')}</span>
+          <Icon name="chevron-right" class="btn-arrow" />
+        </button>
+        <SortSitting sitting={sitting} />
+      </div>
       <Lines sitting={sitting} />
       <Words sitting={sitting} />
     </article>
+  );
+}
+
+/**
+ * Sort, for the words of this sitting (story SP10): the words passed without a level and those looked up. Shown for
+ * the open book's sittings only, since a sort reads its sentences from the book.
+ */
+function SortSitting({ sitting }: { sitting: Sitting }): JSX.Element | null {
+  const book = reader.book.value;
+  const words = new Set([...(sitting.passed ?? []).map((p) => p.word), ...sitting.words.map((w) => w.word)]);
+  if (!book || sitting.language !== language.value || sitting.book !== bookIdOf(book) || words.size === 0) return null;
+  return (
+    <button type="button" class="btn-secondary btn-small diary-sort" onClick={() => openSort(words)}>
+      Sort
+    </button>
   );
 }
 
