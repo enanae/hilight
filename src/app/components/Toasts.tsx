@@ -8,7 +8,19 @@ import { Icon } from './Icon';
 import { LiveRegion } from './LiveRegion';
 import { pageSaid, say } from '../announce';
 
+/**
+ * A toast's button takes the focus with it when the toast goes: the focus goes back to the open Sort or Practice, whose
+ * keys then still work (Bjørn closed a toast with the mouse, and every key stopped until he clicked the panel).
+ */
+function keepKeys(): void {
+  setTimeout(() => {
+    if (document.activeElement && document.activeElement !== document.body) return;
+    document.querySelector<HTMLElement>('.sort, .practice')?.focus({ preventScroll: true });
+  });
+}
+
 function undo(toast: Toast): void {
+  keepKeys();
   dismissToast(toast);
   toast.undo?.().catch((error: unknown) => {
     console.error('[hilight] undo failed:', error);
@@ -37,9 +49,9 @@ function holdWhileUsed(toast: Toast) {
   };
 }
 
-/** What a dialog, panel or page pins at its bottom edge: the toasts keep above these (Practice's Start and answers, the vocabulary panel's summary and button, the buttons of the word-list question and of a file that did not open). */
+/** What a dialog, panel or page pins at its bottom edge: the toasts keep above these (Practice's Start and answers, Sort's answers, the vocabulary panel's summary and button, the buttons of the word-list question and of a file that did not open). */
 const PINNED_FOOTERS =
-  '.modal[open] .practice-actions, .practice-column .practice-actions, .vocab-panel.open .vocab-actions, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
+  '.modal[open] .practice-actions, .practice-column .practice-actions, .modal[open] .sort-band, .practice-column .sort-band, .vocab-panel.open .vocab-actions, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
 /** The space kept between a toast and the footer it sits above. */
 const FOOTER_GAP = 12;
 
@@ -107,6 +119,7 @@ function toastForTheSlip(all: readonly Toast[]): Toast | null {
 
 /** The message with a button put away with ×: it hears of it. */
 function dismissAction(toast: ActionToast): void {
+  keepKeys();
   actionToast.value = null;
   toast.dismissed?.();
 }
@@ -195,12 +208,11 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
               <button type="button" class="slip-act" onClick={() => act(actionInSlip)}>
                 {actionInSlip.label}
               </button>
-              {/* It has no time of its own, so it can be put away, unless it goes by itself. */}
-              {!actionInSlip.lasting && (
-                <button type="button" class="slip-close" aria-label="Dismiss" onClick={() => dismissAction(actionInSlip)}>
-                  <Icon name="close" size={20} />
-                </button>
-              )}
+              {/* It has no time of its own, so it can always be put away: one that goes by itself once the reader reads on
+                  ("Opened where the story starts") stayed over a chapter end's button for Hana (live round, 4 Dec). */}
+              <button type="button" class="slip-close" aria-label="Dismiss" onClick={() => dismissAction(actionInSlip)}>
+                <Icon name="close" size={20} />
+              </button>
             </div>
           )}
         </div>
@@ -215,7 +227,10 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
           <div key={toast} class="error-toast" role="alert">
             <Icon name="alert" class="toast-icon" />
             <span class="toast-message">{toast.message}</span>
-            <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => dismissToast(toast)}>
+            <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => {
+                keepKeys();
+                dismissToast(toast);
+              }}>
               <Icon name="close" />
             </button>
           </div>
@@ -232,7 +247,10 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
             <button type="button" class="undo-btn" onClick={() => undo(toast)}>
               Undo
             </button>
-            <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => dismissToast(toast)}>
+            <button type="button" class="toast-close" aria-label="Dismiss" onClick={() => {
+                keepKeys();
+                dismissToast(toast);
+              }}>
               <Icon name="close" />
             </button>
           </div>
@@ -249,7 +267,10 @@ function ToastSlip({ toast }: { toast: Toast }) {
       <div class="slip slip-toast error-toast" role="alert">
         <Icon name="alert" class="toast-icon" />
         <p class="slip-text toast-message">{toast.message}</p>
-        <button type="button" class="slip-close" aria-label="Dismiss" onClick={() => dismissToast(toast)}>
+        <button type="button" class="slip-close" aria-label="Dismiss" onClick={() => {
+                keepKeys();
+                dismissToast(toast);
+              }}>
           <Icon name="close" />
         </button>
       </div>

@@ -1,0 +1,43 @@
+/**
+ * Text in a book that is not in the book's language: Project Gutenberg's English credits ("Produced by…"), a
+ * publisher's advertisements, an English glossary. Mark the rest known leaves such a block alone, so that it does
+ * not mark "produced", "by" and "company" as known words of a Japanese or French book (live round, 4 Dec).
+ */
+
+/** Fewer words than this say too little about a block's language. */
+const MIN_WORDS = 4;
+/** Share of a block's words that are English little words for it to count as English. */
+const ENGLISH_SHARE = 0.12;
+/** English little words that are not words of the other Latin-script languages (unlike in, is, of, for, by, was). */
+const ONLY_ENGLISH = new Set(
+  'the and with this that these those which are you your from have been were would should could their there what'.split(' '),
+);
+
+const WORD = /[\p{L}\p{M}'’]+/gu;
+
+const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
+
+/** Languages not written in Latin letters (the app's, and their usual neighbours). */
+const NOT_LATIN = new Set(['ja', 'zh', 'ko', 'ar', 'fa', 'he', 'ru', 'uk', 'bg', 'sr', 'el', 'th', 'hi']);
+const LETTER = /\p{L}/gu;
+const LATIN = /\p{Script=Latin}/u;
+
+/**
+ * Whether a block of text is in another language than the book's. A book in another script (Japanese, Korean,
+ * Arabic...) has a block of Latin letters only as foreign; a book in Latin letters other than English, a block whose
+ * little words are mostly English ones.
+ */
+export function isForeignBlock(text: string, language: string): boolean {
+  const code = primary(language);
+  if (NOT_LATIN.has(code)) {
+    const letters = text.match(LETTER) ?? [];
+    return letters.length > 0 && letters.every((char) => LATIN.test(char));
+  }
+  if (code === 'en') return false;
+  // Little words of English that no other language here shares: a block full of them is English.
+  const words = text.match(WORD) ?? [];
+  if (words.length < MIN_WORDS) return false;
+  const english = words.filter((word) => ONLY_ENGLISH.has(word.toLowerCase())).length;
+  return english >= 2 && english / words.length >= ENGLISH_SHARE;
+}
+

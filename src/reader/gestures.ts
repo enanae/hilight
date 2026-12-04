@@ -188,6 +188,8 @@ export function classifyGesture(
 }
 
 const EDGE_FRACTION = 0.15;
+/** A finger tap this close to the screen's left or right edge turns the page, on a word or not. */
+const SCREEN_EDGE_PX = 12;
 /**
  * Vertical columns run to the screen's edges, so the 15 % zones hold
  * almost no free margin; the outer 8 % pages even beside a column.
@@ -609,13 +611,20 @@ export function listenForWordGestures(
     if (down?.stopsGlide) return;
     // A finger tap is placed where the finger came down, not where the browser moved its click.
     const [x, y] = down ? [down.x, down.y] : [event.clientX, event.clientY];
+    // A finger at the screen's very edge means to turn the page, even where a word reaches the edge (five readers opened
+    // the last word of a line, live round 4 Dec). Not in vertical text, whose columns have their own outer zone.
+    const screen = content.ownerDocument.defaultView;
+    if (down && screen && (x < SCREEN_EDGE_PX || x > screen.innerWidth - SCREEN_EDGE_PX) && !isVertical()) {
+      handlers.onEdgeTap(x < SCREEN_EDGE_PX ? 'left' : 'right');
+      return;
+    }
     const span = wordAt(event.target);
     if (span && (!down || fingerOnWord(content, span, x, y))) {
       handlers.onTap(span, down !== null);
       return;
     }
     const near = down ? wordNearestTo(content, x, y) : null;
-    const vertical = content.ownerDocument.defaultView?.getComputedStyle(content).writingMode?.startsWith('vertical') ?? false;
+    const vertical = isVertical();
     const box = content.getBoundingClientRect();
     // A box of no width is not laid out (jsdom): the content's box stands for it.
     const shown = visible();

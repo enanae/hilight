@@ -668,6 +668,9 @@ input[type='range'] {
 .book-lang:lang(ko),
 .book-lang :lang(ko) {
   --book-lang-family: var(--font-book-ko);
+  /* Korean breaks lines between words, not inside one (Sort's cards and the word panel as on the page). */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .book-lang:lang(ar),
 .book-lang :lang(ar) {

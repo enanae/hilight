@@ -630,7 +630,7 @@ export interface ActionToast {
   detail?: string;
   label: string;
   run: () => void;
-  /** Goes by itself when it no longer applies (Back to my place), so it has no Dismiss button. */
+  /** Goes by itself when it no longer applies (Back to my place); it can still be put away with ×. */
   lasting?: boolean;
   /** Runs when the reader puts it away with ×. */
   dismissed?: () => void;
