@@ -5,7 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
-import { writeFileSync } from 'node:fs';
+import { raiseNotice } from './lib/toasts.mjs';
 
 export const knownDefects = {};
 
@@ -128,18 +128,15 @@ export async function aToastStaysAbovePracticeStartOnAPhone(ctx) {
   await page.waitFor(() => window.__e2e.counts().learning === 1, { message: 'a word marked' });
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content .practice-start'), { message: "Practice's start screen" });
-  // An error toast, from a file that is not a book.
-  const file = `${ctx.tempDir()}/notes.txt`;
-  writeFileSync(file, 'Not a book.\n');
-  await page.setInputFiles('input[type="file"][accept*=".epub"]', [file]);
-  await page.waitFor(() => document.querySelector('.practice-content .error-toast'), { message: 'an error toast in the dialog' });
+  await raiseNotice(page);
+  await page.waitFor(() => document.querySelector('.practice-content .notice-toast'), { message: 'a toast in the dialog' });
   await page.evaluate(() => new Promise((r) => setTimeout(r, 400)));
   const rects = await page.evaluate(() => {
     const r = (e) => {
       const b = e.getBoundingClientRect();
       return { top: b.top, bottom: b.bottom };
     };
-    return { toast: r(document.querySelector('.practice-content .error-toast')), start: r(document.querySelector('.practice-content .practice-start')) };
+    return { toast: r(document.querySelector('.practice-content .notice-toast')), start: r(document.querySelector('.practice-content .practice-start')) };
   });
   assert.ok(rects.toast.bottom <= rects.start.top, `the toast (bottom ${rects.toast.bottom}) is above Start (top ${rects.start.top})`);
   assert.ok(rects.toast.top >= 0, 'the toast is on screen');

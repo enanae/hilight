@@ -151,6 +151,10 @@ export async function crossingIntoAChapterOfKnownWordsGoesOn(ctx) {
   await sleep(400);
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')][1].click());
   await page.waitFor(() => window.__e2e.root().textContent.includes('relojes') && !window.__e2e.busy(), { message: 'chapter two' });
+  // On a computer the contents stay open in the column beside the book, with the focus in them, where K is not
+  // the page's key: Escape puts the contents away first.
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'contents put away' });
   await page.key('k');
   await page.waitFor(() => window.__e2e.counts().unknown === 0 && window.__e2e.counts().known > 0, { message: 'chapter two known' });
   await page.evaluate(() => document.querySelector('#toc-panel.open') && document.querySelector('#btn-desk').click());
@@ -172,21 +176,14 @@ export async function crossingIntoAChapterOfKnownWordsGoesOn(ctx) {
   assert.ok(s.text.includes('remitente'), 'it went on to chapter three');
 }
 
-/** A book with no text at all is not opened: the reader is told so and the start screen stays. */
+/** A book with no text at all is not opened: its own screen says so (story O4), and no book is shown. */
 export async function aBookWithoutTextIsNotOpenedAndSaysSo(ctx) {
   const books = await booksIn(ctx);
   const page = await openApp(ctx, DESKTOP, { noBook: true });
   await page.setInputFiles('input[type="file"][accept*=".epub"]', [books['pictures.epub']]);
-  await page.waitFor(() => document.querySelector('.error-toast'), { message: 'a message' });
-  assert.ok(await page.evaluate(() => !document.querySelector('#upload-area.hidden') && document.querySelector('#reader-area.open') === null), 'the start screen stays');
-  const said = await page.evaluate(() => {
-    const area = document.querySelector('#reader-area');
-    const messages = [...document.querySelectorAll('.toast-area *, [role="status"], [role="alert"], .error-toast')].map((e) => e.textContent.trim()).filter(Boolean);
-    const inText = window.__e2e.root()?.innerText ?? '';
-    return { messages, inText: inText.replace(/\s+/g, ' ').trim(), page: area?.innerText.replace(/\s+/g, ' ') ?? '' };
-  });
-  const text = `${said.messages.join(' ')} ${said.inText}`;
-  assert.match(text, /no text|nothing to read|no words|only pictures|empty/i, `a message that the book has no text; the screen says: ${JSON.stringify(said)}`);
+  const heading = await page.waitFor(() => document.querySelector('.open-failure h1, .open-failure h2')?.textContent.trim() ?? null, { message: 'the screen that says why' });
+  assert.match(heading, /no text/i, `the screen says the book has no text (${heading})`);
+  assert.ok(await page.evaluate(() => document.querySelector('#reader-area.open') === null || window.__e2e.words().length === 0), 'no book is shown');
 }
 
 // ─── Markup, links and footnotes ───────────────────────────────────────

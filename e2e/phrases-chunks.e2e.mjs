@@ -11,7 +11,10 @@
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-export const knownDefects = {};
+export const knownDefects = {
+  phoneSavedPhraseIsDrawnWhereItOccursAgain:
+    'A long press on the second form of a saved phrase ("no mostraban señales") opens the panel named for the form saved first ("no mostraba señales"), on Recall (walk of 4 Dec 2026).',
+};
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };
 
@@ -96,8 +99,10 @@ export async function phoneSavedPhraseIsDrawnWhereItOccursAgain(ctx) {
   assert.deepEqual(words.map((w) => w.text), ['no', 'mostraba', 'señales']);
   await select(page, words);
   assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: no mostraba señales');
-  // The line for mostraba shows its dictionary form once it is looked up.
+  // The line for mostraba, in the Words tab (story R12), shows its dictionary form once it is looked up.
+  await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
   await page.waitFor(() => window.__e2e.popup()?.textContent.includes('mostrar'), { message: 'mostraba looked up as a form of mostrar' });
+  await page.clickButton('Here', { within: '.hl-popup .word-panel-tabs' });
   await choose(page, 'Learning');
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]'), { message: 'the saved phrase drawn as a chunk' });
   await page.tapOutsidePopup();
@@ -123,6 +128,8 @@ export async function phoneSavedPhraseIsDrawnWhereItOccursAgain(ctx) {
   await page.reload();
   await page.waitForBook();
   await page.waitFor(() => window.__e2e.root()?.querySelectorAll('.hl-chunk').length === 2, { message: 'both chunks after a reload' });
+  // The reader holds the restored place for 3 s while the page settles (reader.ts, holdPlace); the press waits for that.
+  await new Promise((resolve) => setTimeout(resolve, 3200));
 
   // A long press inside a chunk offers the phrase; its Words tab has the word on its own (story R12).
   const inside = await page.wordRect('mostraban', 0, { scroll: true });

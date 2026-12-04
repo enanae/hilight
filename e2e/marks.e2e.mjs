@@ -139,9 +139,17 @@ export async function marksTakeNoRoom(ctx) {
 export async function japaneseLinesHaveNoGaps(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
-  // Horizontal (the vertical setting is off by default), the browser's own word splitting.
+  // The browser's own word splitting.
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
   await page.openBook(ctx.books.japanese);
+  // The test book is made in vertical text and opens that way (story V4): it is read across here, chosen in the Text sheet.
+  await page.openDesk();
+  await page.clickButton('Text', { within: '#desk' });
+  await page.waitFor(() => document.querySelector('.text-sheet.open .direction-choice'), { message: 'the Direction row' });
+  await page.evaluate(() => document.querySelector('.direction-choice input[value="across"]').click());
+  await page.waitFor(() => getComputedStyle(window.__e2e.scroller()).writingMode === 'horizontal-tb', { message: 'the book read across' });
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('.text-sheet.open'), { message: 'the Text sheet closed' });
   assertNoMovement(await page.evaluate(layoutsByState, STATES, 10), 'Japanese');
   const found = await page.evaluate(() => {
     const content = window.__e2e.content();
