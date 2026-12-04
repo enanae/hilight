@@ -74,10 +74,12 @@ export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll }
           Back to the book
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
-        <button type="button" class="btn-secondary sort-wide" disabled={more === 0} onClick={onMore}>
-          {more > 0 ? `Sort ${more} more` : 'Sort more'}
-          <Icon name="chevron-right" class="btn-arrow" />
-        </button>
+        {more > 0 && (
+          <button type="button" class="btn-secondary sort-wide" onClick={onMore}>
+            Sort {more} more
+            <Icon name="chevron-right" class="btn-arrow" />
+          </button>
+        )}
       </div>
       <div class="sort-undo-all">
         <button
