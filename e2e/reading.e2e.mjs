@@ -435,6 +435,21 @@ export async function sheetHandleDragsBetweenHeights(ctx) {
   assert.equal((await page.wordRect('casa', 0)).level, level, 'tapping the handle does not change the word');
 }
 
+/** Bug check (4 Dec): the sheet at its large height shows the whole definition and sentence, not three lines of each. */
+export async function theLargeSheetShowsTheWholeDefinition(ctx) {
+  const page = await spanishBook(ctx);
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.here-sense'), { message: 'the definition' });
+  const clamp = () => page.evaluate(() => ['.here-sense', '.here-context'].map((sel) => getComputedStyle(window.__e2e.popup().querySelector(sel)).webkitLineClamp));
+  assert.deepEqual(await clamp(), ['3', '3'], 'at the default height, three lines each');
+  const handle = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.hl-popup-handle')));
+  await page.click(handle.x, handle.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-handle')?.getAttribute('aria-expanded') === 'true', { message: 'the large height' });
+  assert.deepEqual(await clamp(), ['none', 'none'], 'at the large height, no cut');
+  await page.close();
+}
+
 export async function popupSetsTheWordsStatus(ctx) {
   const page = await spanishBook(ctx);
   const rect = await page.wordRect('casa', 0, { scroll: true });

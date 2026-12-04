@@ -1248,7 +1248,11 @@
   margin-left: 0;
   text-align: start;
 }
-/* The sentence runs to its end here (V1): no cut after three lines; the body scrolls if it must. */
+/* The sentence runs to its end here (V1), and in the sheet at its large height the definition and the sentence too
+   (bug check, 4 Dec: the tall sheet kept them cut at three lines over an empty half): the body scrolls if it must. */
+.hl-popup-sheet-large .here-sense,
+.hl-popup-sheet-large .here-context,
+.hl-popup-sheet-large .here-sentence .sentence-translation-text,
 .hl-popup-side .here-context {
   display: block;
   -webkit-line-clamp: unset;
