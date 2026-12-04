@@ -138,6 +138,19 @@ export function placeSheet(room: Box, area: Box, word: Box | null = null, vertic
 }
 
 /**
+ * How far to scroll the text so that a word (or a phrase) shows between the book's name and a sheet whose top is at
+ * `sheetTop`, in px (positive moves the text up); 0 when it already does. The least that shows it (design rule 1):
+ * its lower edge to just above the sheet, or its upper edge to just below the top of the room. Never up past the
+ * book's name (bug check, 4 Dec): the sheet is drawn for a new word at first with the last one's height, and a word
+ * scrolled clear of a taller sheet than its own went up behind the name.
+ */
+export function revealScroll(word: Box, room: Box, sheetTop: number): number {
+  if (word.top < room.top) return word.top - room.top - GAP;
+  if (word.bottom + GAP <= sheetTop) return 0;
+  return Math.max(0, Math.min(word.bottom + GAP - sheetTop, word.top - room.top - GAP));
+}
+
+/**
  * A phone's panel in vertical text (story V1): a column on the right, over the columns already read, from below the
  * book's name to above the footline (`room`), its full height. On the left (`onLeft`) when the word's column cannot
  * be moved clear of the right (the first columns of a chapter); it then lies over columns ahead.
@@ -612,10 +625,8 @@ export function DefinitionPopup() {
     // then be hidden.
     const drawn = drawnFor.current === surface.anchor ? element.current?.getBoundingClientRect() : undefined;
     const sheetTop = drawn ? drawn.top : room.bottom - placeSheet(room, area).maxHeight;
-    if (word.top >= room.top && word.bottom + GAP <= sheetTop) return;
-    // The least that shows the word (design rule 1): its lower edge to just above the sheet, or its upper edge
-    // to just below the top of the room; as far as the scroller goes.
-    const wanted = word.top < room.top ? word.top - room.top - GAP : word.bottom + GAP - sheetTop;
+    const wanted = revealScroll(word, room, sheetTop);
+    if (wanted === 0) return;
     const delta = Math.max(-scroller.scrollTop, Math.min(wanted, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
     if (Math.abs(delta) < 1) return;
     ownScroll.current = scroller;
