@@ -23,7 +23,7 @@ html, body {
 
 /* The page reaches under a phone's notch and home indicator (viewport-fit=cover); in landscape the sides are kept clear. */
 /* In an app opened from the iPhone's Home Screen, iOS draws a blur of its own over the top of the page, under the
-   status bar, whatever the status bar style (iOS 26 and later; not in a Safari tab). It fades out about 30 px down,
+   status bar, whatever the status bar style (iOS 26 and later; not in a Safari tab). It fades out about 30 px down (26 to 30 on every iPhone measured),
    and it blurred the book's name in the running head and the start page's heading (Ane, 4 Dec, measured on the
    simulator). The page starts below it there: the band above is the page's colour, with nothing in it. */
 :root {
@@ -32,7 +32,7 @@ html, body {
 @media (display-mode: standalone) {
   @supports (-webkit-touch-callout: none) {
     :root {
-      --top-blur: 32px;
+      --top-blur: 24px;
     }
   }
 }
