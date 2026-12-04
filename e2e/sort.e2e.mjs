@@ -61,6 +61,11 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   await page.clickButton('Save, then sort 2');
   await onScreen(page, ['Show the definition'], 'the first Not sure card');
   await shot(page, 'sort-card');
+  // Undo on the first card goes back to the check, where nothing is saved yet.
+  await page.clickButton('Undo');
+  await onScreen(page, ['Check before they count', 'Save, then sort 2'], 'the check again');
+  await page.clickButton('Save, then sort 2');
+  await onScreen(page, ['Show the definition'], 'the first Not sure card again');
   await page.clickButton('Learning');
   await onScreen(page, [': Learning'], 'the second card, with the last choice named');
   await page.clickButton('Undo');
@@ -300,6 +305,6 @@ export async function phoneNotAWordInJapanese(ctx) {
   await page.waitFor(() => !document.querySelector('.sort')?.innerText.includes('Looking for it'), { message: 'the longer word looked for', timeout: 10_000 });
   await shot(page, 'sort-not-a-word');
   await page.clickButton(`Just take ${word} out`);
-  await onScreen(page, [`${word}: Not for me`], 'the piece taken out');
+  await onScreen(page, [`${word}: Not a word`], 'the piece taken out, under its own name');
   await page.close();
 }

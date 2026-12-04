@@ -5,7 +5,7 @@
 import type { JSX } from 'preact';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import { standsFor } from '../../../vocab/stands-for';
-import { metLine, type Outcome, type SortItem } from '../../../pile/pile';
+import { metLine, shownWord, type Outcome, type SortItem } from '../../../pile/pile';
 import { levelName } from '../LevelMark';
 import { levels } from '../../state';
 import { BookTrack } from '../vocab/BookTrack';
@@ -93,7 +93,7 @@ export function pieceOf(sentence: string, lang: string, matches: (key: string) =
 export function WordHead({ item }: { item: SortItem }): JSX.Element {
   return (
     <>
-      <div class="sort-word">{item.word}</div>
+      <div class="sort-word">{shownWord(item)}</div>
       <p class="sort-met">{metLine(item)}</p>
       {item.places.length > 0 && <BookTrack places={item.places} current={-1} readTo={item.readTo} onPick={() => {}} />}
     </>
@@ -123,9 +123,9 @@ export function Key({ children }: { children: string }): JSX.Element {
   );
 }
 
-/** An outcome's name: the level's own name, "A name" or "Not for me". */
-export function outcomeName(outcome: Outcome): string {
+/** An outcome's name: the level's own name, "A name", or "Not for me" (or "Not a word", for a word cut out). */
+export function outcomeName(outcome: Outcome, skip: string = 'Not for me'): string {
   if (outcome === 'name') return 'A name';
-  if (outcome === 'skip') return 'Not for me';
+  if (outcome === 'skip') return skip;
   return levelName(levels.value, outcome.level);
 }
