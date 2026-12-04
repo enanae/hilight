@@ -788,6 +788,16 @@
 .word-panel-state > button {
   flex: none;
 }
+/* A phrase gives way to the message instead (story RT6): the phrase wraps onto more lines, and the level and its
+   Undo stay whole at the right end, up to most of the line. */
+.word-panel-word:has(> .phrase-text) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.word-panel-head:has(.phrase-text) > .word-panel-state {
+  flex: none;
+  max-width: 60%;
+}
 /* A long message gives way, never its Undo: the text ends in an ellipsis, the button stays whole. */
 .word-panel-state-text {
   min-width: 0;
