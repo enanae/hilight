@@ -85,6 +85,11 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger }: Props): JSX.Eleme
             Not for me
             <Key>X</Key>
           </button>
+          {/* On a computer the top line gives way to the list, and Undo joins the answers, as the laptop study draws it. */}
+          <button type="button" class="btn-secondary btn-small sort-undo-lap" disabled={sort.at === 0} onClick={onUndo}>
+            Undo
+            <Key>Z</Key>
+          </button>
           {notAWord && (
             <button type="button" class="btn-secondary btn-small" aria-expanded={open !== null} onClick={ask}>
               Not a word

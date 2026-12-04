@@ -459,6 +459,13 @@ button.sort-list-row:focus-visible {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+.sort-undo-lap,
+.sort-lap .sort-pass .sort-top {
+  display: none;
+}
+.sort-lap .sort-undo-lap {
+  display: inline-flex;
+}
 /* Beside the list the answers follow the card, in a row, as the laptop study draws them. */
 .sort-lap .sort-band {
   position: static;
