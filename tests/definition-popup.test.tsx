@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tabKeyTarget } from '../src/app/components/word-panel/PanelControls';
-import { DefinitionPopup, largeSheetHeight, placeCard, placeSheet, placeSide, sheetRelease, handleTap, heightBeside, sideScroll } from '../src/app/components/DefinitionPopup';
+import { DefinitionPopup, largeSheetHeight, placeCard, placeSheet, placeSide, revealScroll, sheetRelease, handleTap, heightBeside, sideScroll } from '../src/app/components/DefinitionPopup';
 import { glossSet as glossSenses, repeatsGloss } from '../src/app/components/word-panel/senses';
 import { clearHeaderNote, showHeaderNote } from '../src/app/panel-state';
 import { handleKeydown } from '../src/app/shortcuts';
@@ -62,6 +62,26 @@ describe('tabKeyTarget (story CS22)', () => {
     expect(tabKeyTarget('ArrowLeft', 0, 4)).toBe(3);
     expect(tabKeyTarget('End', 1, 4)).toBe(3);
     expect(tabKeyTarget('Enter', 1, 4)).toBeNull();
+  });
+});
+
+describe('revealScroll', () => {
+  const room = { left: 0, right: 375, top: 32, bottom: 714 };
+  const word = (top: number) => ({ left: 100, right: 160, top, bottom: top + 28 });
+
+  it('scrolls a word the sheet covers up to just above it, and leaves a clear one', () => {
+    expect(revealScroll(word(416), room, 357)).toBe(416 + 28 + 8 - 357);
+    expect(revealScroll(word(200), room, 357)).toBe(0);
+  });
+
+  it('scrolls a word under the book name down below it', () => {
+    expect(revealScroll(word(10), room, 357)).toBe(10 - 32 - 8);
+  });
+
+  it('never scrolls a word up behind the book name, whatever the sheet (bug check, 4 Dec)', () => {
+    // A leftover sheet top from a taller panel: just above it would put the word at 24, under the name.
+    expect(revealScroll(word(322), room, 60)).toBe(322 - 32 - 8);
+    expect(revealScroll(word(36), room, 60)).toBe(0);
   });
 });
 

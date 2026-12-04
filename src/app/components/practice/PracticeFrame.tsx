@@ -22,9 +22,11 @@ interface Props {
   title: string;
   onClose(): void;
   children: ComponentChildren;
+  /** A class for the column on a computer, for a place that needs it wider (Sort, story SP12). */
+  columnClass?: string;
 }
 
-export function PracticeFrame({ title, onClose, children }: Props): JSX.Element {
+export function PracticeFrame({ title, onClose, children, columnClass }: Props): JSX.Element {
   const [column] = useState(practiceInColumn);
   if (!column) {
     return (
@@ -33,10 +35,14 @@ export function PracticeFrame({ title, onClose, children }: Props): JSX.Element 
       </Modal>
     );
   }
-  return <PracticeColumn title={title}>{children}</PracticeColumn>;
+  return (
+    <PracticeColumn title={title} columnClass={columnClass}>
+      {children}
+    </PracticeColumn>
+  );
 }
 
-function PracticeColumn({ title, children }: { title: string; children: ComponentChildren }): JSX.Element {
+function PracticeColumn({ title, children, columnClass }: { title: string; children: ComponentChildren; columnClass?: string }): JSX.Element {
   const titleId = useId();
   const root = useRef<HTMLElement>(null);
   // Opened from the desk: the focus goes into the column, and back to the footline when it closes.
@@ -48,7 +54,13 @@ function PracticeColumn({ title, children }: { title: string; children: Componen
     };
   }, []);
   return (
-    <section ref={root} id="practice-column" class="practice-column practice-content" role="region" aria-labelledby={titleId}>
+    <section
+      ref={root}
+      id="practice-column"
+      class={`practice-column practice-content${columnClass ? ` ${columnClass}` : ''}`}
+      role="region"
+      aria-labelledby={titleId}
+    >
       <div class="practice-column-header">
         <h2 id={titleId} class="panel-title">
           {title}

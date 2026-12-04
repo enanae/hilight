@@ -18,7 +18,19 @@ const PIECE_BEFORE = 3;
 const PIECE_WORDS = 7;
 
 /** The top line: what this screen is, a dot per word, the last answer, and Undo (D8: near at hand, away from the thumb). */
-export function TopLine({ label, count, done, last, onUndo }: { label: string; count: number; done: number; last: string | null; onUndo: (() => void) | null }): JSX.Element {
+export function TopLine({
+  label,
+  count,
+  done,
+  last,
+  onUndo,
+}: {
+  label: string;
+  count: number;
+  done: number;
+  last: string | null;
+  onUndo: (() => void) | null;
+}): JSX.Element {
   return (
     <div class="sort-top">
       {label && <span class="sort-top-label">{label}</span>}
@@ -28,8 +40,9 @@ export function TopLine({ label, count, done, last, onUndo }: { label: string; c
         ))}
       </span>
       {last && <span class="sort-top-last">{last}</span>}
-      <button type="button" class="btn-secondary btn-small sort-undo" disabled={onUndo === null} onClick={() => onUndo?.()}>
+      <button type="button" class="btn-secondary btn-small sort-undo" data-key="z" aria-keyshortcuts="Z" disabled={onUndo === null} onClick={() => onUndo?.()}>
         Undo
+        <Key>Z</Key>
       </button>
     </div>
   );
@@ -88,16 +101,25 @@ export function WordHead({ item }: { item: SortItem }): JSX.Element {
 }
 
 /** The row under the levels: A name and Not for me (SP11), each a cell of a pick-one row. */
-export function OutsideRow({ current, onChoose }: { current: Outcome | null; onChoose(outcome: Outcome): void }): JSX.Element {
+export function OutsideRow({ current, onChoose, keys = false }: { current: Outcome | null; onChoose(outcome: Outcome): void; keys?: boolean }): JSX.Element {
   return (
     <div class="joined-row sort-outside" role="group" aria-label="Not a level">
-      <button type="button" aria-pressed={current === 'name'} onClick={() => onChoose('name')}>
-        A name
+      <button type="button" data-key={keys ? 'n' : undefined} aria-pressed={current === 'name'} onClick={() => onChoose('name')}>
+        <span>A name{keys && <Key>N</Key>}</span>
       </button>
-      <button type="button" aria-pressed={current === 'skip'} onClick={() => onChoose('skip')}>
-        Not for me
+      <button type="button" data-key={keys ? 'x' : undefined} aria-pressed={current === 'skip'} onClick={() => onChoose('skip')}>
+        <span>Not for me{keys && <Key>X</Key>}</span>
       </button>
     </div>
+  );
+}
+
+/** A key's chip on its button (story SP12); hidden where the pointer is a finger. */
+export function Key({ children }: { children: string }): JSX.Element {
+  return (
+    <kbd class="key-chip" aria-hidden="true">
+      {children}
+    </kbd>
   );
 }
 

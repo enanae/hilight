@@ -127,3 +127,49 @@ export async function practiceAnswersAreOnScreenSideways(ctx) {
   await shot(page, 'sideways-05-practice-card');
   assert.deepEqual(await covered(page, '.practice-content', '.practice-actions button, .practice-choice'), [], 'every answer is on screen');
 }
+
+/**
+ * Bug check (4 Dec): turning the phone sideways with a word's panel open kept the scroll in px, so the reflowed text
+ * showed a later page and the panel, placed at its word, went off screen. The word stays on screen, the panel too,
+ * and turning back shows the same text.
+ */
+export async function turningSidewaysKeepsTheWordAndItsPanel(ctx) {
+  const page = await ctx.newPage({ width: 390, height: 844 });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy(), { message: 'the book' });
+  // A word some way into the chapter, so that px and text part ways when the lines get wider.
+  const word = await page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words().filter((s) => s.dataset.word && s.textContent.length > 3);
+    const span = words[Math.floor(words.length * 0.6)];
+    span.setAttribute('data-e2e-turn', '');
+    span.scrollIntoView({ block: 'center' });
+    return span.textContent;
+  });
+  // Safari has no scroll anchoring: without it the browser keeps the scroll in px as the text reflows.
+  await page.evaluate(() => {
+    window.__e2e.scroller().style.overflowAnchor = 'none';
+    for (const el of window.__e2e.root().querySelectorAll('*')) el.style.overflowAnchor = 'none';
+  });
+  await new Promise((r) => setTimeout(r, 300));
+  const at = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('[data-e2e-turn]')));
+  await page.longPress(at.x, at.y);
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Definition of'), { message: `the panel for ${word}` });
+  await new Promise((r) => setTimeout(r, 400));
+  const onScreen = () =>
+    page.evaluate(() => {
+      const w = window.__e2e.root().querySelector('[data-e2e-turn]').getBoundingClientRect();
+      const p = window.__e2e.popup()?.getBoundingClientRect();
+      return { word: w.top >= 0 && w.bottom <= innerHeight, panel: !!p && p.top >= 0 && p.bottom <= innerHeight + 1 && p.height > 40, open: window.__e2e.popup() !== null, wordTop: Math.round(w.top), panelTop: p && Math.round(p.top) };
+    });
+  await page.session.send('Emulation.setDeviceMetricsOverride', { width: 814, height: 380, deviceScaleFactor: 2, mobile: true });
+  await new Promise((r) => setTimeout(r, 900));
+  const sideways = await onScreen();
+  assert.ok(sideways.open && sideways.word && sideways.panel, `sideways: the word and its panel on screen (${JSON.stringify(sideways)})`);
+  await page.session.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await new Promise((r) => setTimeout(r, 900));
+  const back = await onScreen();
+  assert.ok(back.open && back.word && back.panel, `upright again: the word and its panel on screen (${JSON.stringify(back)})`);
+  await page.close();
+}

@@ -8,6 +8,7 @@ import { SESSION_SIZES } from '../../../practice/settings';
 import { SOURCES, wordsLeft, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
 import { sortSize } from '../../sort';
 import { Icon } from '../Icon';
+import { Key } from './sort-parts';
 
 interface Props {
   sources: { id: SourceId; words: Candidate[] }[];
@@ -69,9 +70,20 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
               </button>
             ))}
           </div>
-          {take < size ? <p class="sort-hint">{take === 1 ? 'Only 1 word fits this choice.' : `Only ${take} words fit this choice.`}</p> : <div class="sort-hint-room" />}
-          <button type="button" class="btn-primary sort-wide sort-begin" onClick={() => onBegin(source.words.slice(0, size))}>
+          {take < size ? (
+            <p class="sort-hint">{take === 1 ? 'Only 1 word fits this choice.' : `Only ${take} words fit this choice.`}</p>
+          ) : (
+            <div class="sort-hint-room" />
+          )}
+          <button
+            type="button"
+            class="btn-primary sort-wide sort-begin"
+            data-key="Enter"
+            aria-keyshortcuts="Enter"
+            onClick={() => onBegin(source.words.slice(0, size))}
+          >
             {take === 1 ? 'Sort 1 word' : `Sort ${take} words`}
+            <Key>Enter</Key>
             <Icon name="chevron-right" class="btn-arrow" />
           </button>
         </>

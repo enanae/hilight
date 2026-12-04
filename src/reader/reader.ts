@@ -129,6 +129,11 @@ export interface Reader {
    */
   readonly partLabel: ReadonlySignal<string | null>;
   /**
+   * Where a section holds several chapters: the fragment of the contents entry of the part on screen (null for the
+   * section's top), so that Contents can tell which of its entries the reader is in. Undefined otherwise.
+   */
+  readonly partFragment: ReadonlySignal<string | null | undefined>;
+  /**
    * How far through the book the reader is, 0..1: the share of the book's
    * text before the place on screen (see text-lengths.ts). Null while the
    * sections are being measured, after a book is opened for the first time.
@@ -273,6 +278,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   const markProgress = signal(1);
   const counts = signal<WordCounts>(noCounts(levels()));
   const partLabel = signal<string | null>(null);
+  const partFragment = signal<string | null | undefined>(undefined);
   const progress = signal<number | null>(null);
   const rtl = signal(false);
   const vertical = signal(false);
@@ -329,20 +335,26 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     releasePlace?.();
     if (!mounted || !laidOut()) return;
     const { scroller, view } = mounted;
-    const atEnd = atSectionEnd();
-    const word = atEnd ? null : firstVisibleWord();
-    if (!atEnd && !word) return;
     // A restored place is its word: held by its text (which outlives the marking of words), so that a late font that
     // rewraps the lines keeps that word's line at the top, not the line before it.
     const placeBox = () => (textOffset === undefined ? null : textBoxAt(view.content, textOffset));
+    // A restored word near the end of a section whose end is not drawn yet (the chapter's end card comes a frame
+    // later) is held too: the scroll stops short at the end meanwhile, which is not the reader's place (bug check, 4 Dec:
+    // after an update, the page opened at the chapter's end). It is brought to the top once there is room.
+    const restored = textOffset !== undefined && placeBox() !== null;
+    const atEnd = !restored && atSectionEnd();
+    const word = atEnd ? null : firstVisibleWord();
+    if (!atEnd && !word && !restored) return;
     const held = () => placeBox() ?? word?.getBoundingClientRect() ?? null;
     const lineOf = () => {
       const box = held();
       return box ? linePosition(box, vertical.value).line : 0;
     };
     const at = lineOf();
+    const short = restored && atSectionEnd();
     const keep = () => {
       const a = axis();
+      if (short && placeBox()) return scrollToText(textOffset!);
       if (atEnd) {
         if (a.range(scroller) - a.offset(scroller) >= 1) a.setOffset(scroller, a.range(scroller));
         return;
@@ -597,6 +609,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       markProgress.value = (to - from) / total;
       counts.value = noCounts(untracked(levels));
       partLabel.value = parts.length === 1 ? (parts[0]?.label ?? null) : null;
+      partFragment.value = undefined;
     });
     const job = runSliced(rest.length, (i) => mark(rest[i]!), {
       ...slices,
@@ -807,6 +820,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (index === partIndex) return;
     partIndex = index;
     partLabel.value = words.parts[index]?.label ?? null;
+    partFragment.value = words.parts.length > 1 ? words.parts[index]?.fragment : undefined;
     countWords();
   }
 
@@ -1094,6 +1108,23 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * The next (1) or previous (-1) section with words, at its start going forward and at its end
    * going back, unless the arrival says otherwise; a press while one is loading does nothing.
    */
+  /**
+   * To the start of the next (1) or previous (-1) part of the section on screen, when the section holds several
+   * chapters (a book whose contents point into one file at several places): "Next chapter" follows the contents,
+   * not the book's files, which skipped ten stories of one book at once (bug check, 4 Dec). Returns whether it moved.
+   */
+  function stepPart(dir: 1 | -1): boolean {
+    if (!mounted || busy.value || words.parts.length < 2) return false;
+    const part = words.parts[partOnScreen() + dir];
+    if (!part) return false;
+    const target = part.start ?? words.spans[part.from];
+    if (!target) return false;
+    scrollToStartOf(target);
+    updateProgress();
+    updatePart();
+    return true;
+  }
+
   function step(dir: 1 | -1, arrival: Arrival = dir === 1 ? 'top' : 'bottom'): Promise<void> {
     if (stepping) return stepping;
     const loading = show(sectionWithWords(sectionIndex.value + dir, dir), arrival).then(() => {});
@@ -1113,6 +1144,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     markProgress,
     counts,
     partLabel,
+    partFragment,
     progress,
     sectionLengths,
     rtl,
@@ -1126,7 +1158,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const start = banner(doc, 'hl-start-banner', (pressed) => void step(-1, pressed));
       const end = banner(doc, 'hl-end-banner', () => void reader.nextSection());
       // Previous and Next above the text, in a row; "Go on to …" alone below it, the chapter's end above it.
-      const startNext = banner(doc, 'hl-start-next', (pressed) => void step(1, pressed));
+      // Next goes to the next contents entry: the next part of this section when it has one, else the next section.
+      const startNext = banner(doc, 'hl-start-next', (pressed) => {
+        // Within the section no new section is shown to end the pressed look: it ends here.
+        if (stepPart(1)) pressed.keep.removeAttribute('aria-busy');
+        else void step(1, pressed);
+      });
       const row = (className: string, ...buttons: HTMLElement[]): HTMLElement => {
         const div = doc.createElement('div');
         div.className = `hl-banner-row ${className}`;
@@ -1170,11 +1207,33 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // browser keeps the distance to the left edge: the view lands thousands of pixels from where it was. The
       // offset before the change is put back, and the word in focus is brought into view again.
       let lastOffset = 0;
+      // Across, a change of width (the phone turned on its side, and back) rewraps the lines. Safari keeps the scroll
+      // in px, which then shows a later page and leaves an open word's panel off screen (bug check, 4 Dec): the word
+      // in focus is brought back to the middle, else the first word on screen to where it was.
+      let lastWidth = scroller.clientWidth;
+      let seen: { span: HTMLElement; from: number } | null = null;
+      const noteFirstWord = () => {
+        const span = firstVisibleWord(words.spans);
+        seen = span ? { span, from: span.getBoundingClientRect().top - scroller.getBoundingClientRect().top } : null;
+      };
+      const keepAcross = () => {
+        const screen = scroller.getBoundingClientRect();
+        if (seen?.span.isConnected) axis().setOffset(scroller, axis().offset(scroller) + seen.span.getBoundingClientRect().top - screen.top - seen.from);
+        const focus = inFocus?.();
+        const box = focus?.isConnected ? focus.getBoundingClientRect() : null;
+        if (box && (box.top < screen.top || box.bottom > screen.bottom)) axis().setOffset(scroller, axis().offset(scroller) + box.top + box.height / 2 - (screen.top + screen.height / 2));
+      };
       const resized =
         typeof ResizeObserver === 'undefined'
           ? null
           : new ResizeObserver(() => {
-              if (!vertical.value) return;
+              const width = scroller.clientWidth;
+              const across = width !== lastWidth;
+              lastWidth = width;
+              if (!vertical.value) {
+                if (across && width > 0) keepAcross();
+                return;
+              }
               axis().setOffset(scroller, lastOffset);
               inFocus?.()?.scrollIntoView?.({ block: 'center' });
             });
@@ -1185,6 +1244,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
           frame = 0;
           updateProgress();
           updatePart();
+          if (!vertical.value) noteFirstWord();
         });
       };
       scroller.addEventListener('scroll', onScroll, { passive: true });
@@ -1266,6 +1326,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         busy.value = false;
         counts.value = noCounts(untracked(levels));
         partLabel.value = null;
+        partFragment.value = undefined;
         progress.value = null;
         rtl.value = false;
         applyLayout();
@@ -1336,7 +1397,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     nextSection() {
-      return step(1);
+      return stepPart(1) ? Promise.resolve() : step(1);
     },
 
     previousSection() {

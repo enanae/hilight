@@ -4,6 +4,7 @@ import { directionOf } from './book-direction';
 import { nextLevelOnPath, shownLevels } from './level-order';
 import { createChapterEnd } from './chapter-end';
 import { computed, effect, untracked } from '@preact/signals';
+import { peekDefinition } from '../dictionary/definition-memory';
 import { lookupWord } from '../dictionary/lookup';
 import { LOCKED_BOOK, openEpub } from '../epub/epub';
 import { UnsafeArchiveError } from '../epub/zip';
@@ -33,6 +34,7 @@ import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from '../practice/store';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
 import { offerFormTable } from './form-tables';
+import { giveBackMovedLevels } from './give-back-levels';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
 import { noteBulkMark, noteDiaryLookup } from './diary';
@@ -130,6 +132,13 @@ export const reader = createReader({
     // A finger's tap gives the meaning in the schemes that say so (the hold menu, the default); a click changes the
     // level, unless the reader swapped the mouse's gestures (Settings → Taps).
     const meaningFirst = finger ? tapGivesMeaning(gestureScheme.value) : !clickChangesLevel.value;
+    // With Vocabulary open beside the page, a click also finds the word in the list (Ane, 4 Dec): its row opens, and
+    // the click still changes its level, unless the reader swapped the mouse's gestures, when it only finds the word.
+    if (!finger && findInVocabulary(span)) {
+      if (meaningFirst || !isVocabularySpan(span)) return true;
+      levelSetBy('tap', span);
+      return false;
+    }
     if (finger && meaningFirst) {
       closePhrase();
       showMeaning(span);
@@ -306,7 +315,7 @@ export async function changeLanguage(code: string): Promise<void> {
   await switchLanguage(code);
   if (book) {
     offerAnalyser(code);
-    void offerFormTable(code);
+    void useFormTable(code);
   }
 }
 
@@ -687,7 +696,13 @@ async function showBook(book: Book, at?: ReadingPosition): Promise<void> {
   // The book is shown with the browser's splitting until the analyser, if any, has loaded.
   offerAnalyser(language.value);
   // Fetched in the background; the page takes the forms' levels when it is in use.
-  void offerFormTable(language.value);
+  void useFormTable(language.value);
+}
+
+/** Fetch and use the language's table of forms; once it is in use, give back levels an earlier version moved wrongly. */
+async function useFormTable(code: string): Promise<void> {
+  await offerFormTable(code);
+  await giveBackMovedLevels(code).catch((error: unknown) => console.error('[hilight] could not give levels back:', error));
 }
 
 export function closeBook(): void {
@@ -827,6 +842,9 @@ export function defineWord(span: HTMLElement): void {
   if (definition.peek() === null) meaningOpened();
   // A phrase stays only while one of its own words is open from its sheet ("Back to the phrase"): any other word
   // (Next or Previous from the phrase, a long press, a step out of it) closes it, and its outline with it.
+  // Read before anything on the page changes, while its layout is still the one drawn: read after, it would
+  // lay the whole chapter out again in the middle of opening the panel.
+  const anchor = span.getBoundingClientRect();
   const shown = phrase.peek();
   if (shown && !(shown.viewing && shown.words.includes(firstPiece(span)))) closePhrase();
   const pieces = wordPieces(span);
@@ -835,7 +853,7 @@ export function defineWord(span: HTMLElement): void {
   const reading = pieces.find((piece) => piece.dataset.reading)?.dataset.reading;
   const gloss = pieces.find((piece) => piece.dataset.gloss)?.dataset.gloss;
   const lookup = pieces.find((piece) => piece.dataset.lookup)?.dataset.lookup;
-  const popup: Omit<DefinitionPopup, 'result'> = { word, anchor: span.getBoundingClientRect() };
+  const popup: Omit<DefinitionPopup, 'result'> = { word, anchor };
   if (getComputedStyle(span).writingMode?.startsWith('vertical')) popup.vertical = true;
   if (normalizeWord(printed, language.value) !== word) popup.printed = printed;
   if (reading) popup.reading = reading;
@@ -867,7 +885,14 @@ function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPo
   if (previous && previous.sentence !== sentence) popup.lastSeen = previous;
   const chapter = reader.partLabel.value;
   if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), ...(chapter && { chapter }) });
-  noteDiaryLookup(lang, word);
+  // Noted once the panel is drawn: the diary reads the page to find the sitting, and none of it is shown now.
+  afterPaint(() => noteDiaryLookup(lang, word));
+}
+
+/** Run `work` just after the next frame is drawn (at once where no frames come: a hidden page, jsdom without them). */
+function afterPaint(work: () => void): void {
+  if (typeof requestAnimationFrame !== 'function' || document.visibilityState === 'hidden') return work();
+  requestAnimationFrame(() => setTimeout(work, 0));
 }
 
 /** How much of the block's text around a word WordContext keeps. */
@@ -953,6 +978,12 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
   const controller = new AbortController();
   lookupController = controller;
   const { signal } = controller;
+  // An entry this session already has is shown with the panel's first drawing, not in a second one just after.
+  const known = fresh ? null : peekDefinition(lang, popup.lookup ?? popup.word);
+  if (known) {
+    definition.value = { ...popup, result: { ok: true, entry: known } };
+    return;
+  }
   definition.value = popup;
   lookupWord(lang, popup.lookup ?? popup.word, { fresh, signal }).then(async (result) => {
     if (definition.value !== popup) return;

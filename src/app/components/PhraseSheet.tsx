@@ -90,7 +90,9 @@ export function PhraseSheet({
   const single = !phrase.saved && phrase.words.length < 2;
   const id = statusId(phrase, lang);
   const row = phraseStore.get(lang, id) ?? phrase.saved ?? null;
-  const text = row?.text ?? phrase.text;
+  // Named as printed where it was opened: a saved phrase met again in another wording ("no mostraban señales" for a
+  // saved "no mostraba señales") shows the words on the page. Opened from the word list, it has none: its saved words.
+  const text = phrase.words.length > 0 ? phrase.text : (row?.text ?? phrase.text);
 
   // Recall: a Learning phrase opens with its translation covered, decided once as it opens (story R7's rule).
   const recall = useRef<{ key: string; covered: boolean } | null>(null);

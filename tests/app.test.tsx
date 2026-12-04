@@ -18,6 +18,7 @@ vi.mock('../src/app/actions', async () => {
       sectionLengths: signal([]),
       counts: signal({ 0: 0, 1: 0, 2: 0 }),
       partLabel: signal(null),
+      partFragment: signal<string | null | undefined>(undefined),
       mount: vi.fn(() => () => {}),
       firstStop: vi.fn(() => null),
     },

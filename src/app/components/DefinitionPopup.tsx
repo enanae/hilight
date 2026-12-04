@@ -50,9 +50,12 @@ import { FingerSpeed, rubberBand, springFrames } from '../drag-motion';
 import { definitionShown, wordSheetSize } from '../word-sheet';
 import { LowLine } from './word-panel/LowLine';
 import { LowState } from './word-panel/PanelHead';
+import { useBackCloses } from '../back-closes';
 
 /** The space between the popup and the word, the bars and the screen's edges. */
 const GAP = 8;
+/** How far a finger may move between down and up and still be a tap that closes the panel, in px. */
+const TAP_SLOP = 10;
 /** Below this window width the popup is a sheet at the bottom of the screen. */
 const SHEET_BELOW_WIDTH = 600;
 /** The sheet's share of the visible height, and the least it keeps when it must stay clear of a word it cannot move. */
@@ -141,6 +144,19 @@ export function placeSheet(room: Box, area: Box, word: Box | null = null, vertic
     maxHeight = lowered;
   }
   return { left: area.left, width: area.right - area.left, bottom: room.bottom, maxHeight: Math.max(0, maxHeight) };
+}
+
+/**
+ * How far to scroll the text so that a word (or a phrase) shows between the book's name and a sheet whose top is at
+ * `sheetTop`, in px (positive moves the text up); 0 when it already does. The least that shows it (design rule 1):
+ * its lower edge to just above the sheet, or its upper edge to just below the top of the room. Never up past the
+ * book's name (bug check, 4 Dec): the sheet is drawn for a new word at first with the last one's height, and a word
+ * scrolled clear of a taller sheet than its own went up behind the name.
+ */
+export function revealScroll(word: Box, room: Box, sheetTop: number): number {
+  if (word.top < room.top) return word.top - room.top - GAP;
+  if (word.bottom + GAP <= sheetTop) return 0;
+  return Math.max(0, Math.min(word.bottom + GAP - sheetTop, word.top - room.top - GAP));
 }
 
 /**
@@ -473,7 +489,9 @@ export function DefinitionPopup() {
   /** `rest`: a word's sheet's height at the default height (SHEET_BODY). */
   /** `minHeight`: a card kept where it was (see keepCard). */
   /** `side`: a phone's panel beside the columns of vertical text (story V1). */
-  const [placement, setPlacement] = useState<(Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean; side?: boolean }) | null>(null);
+  const [placement, setPlacementState] = useState<(Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean; side?: boolean }) | null>(null);
+  /** Placed again (place runs after every change of size): a placement like the one drawn draws nothing again. */
+  const setPlacement = (next: NonNullable<typeof placement>) => setPlacementState((drawn) => (drawn && sameFields(drawn, next) ? drawn : next));
   /** The word or phrase whose panel beside the columns went on the left, its column being at the start of the chapter. */
   const sideOnLeft = useRef<DOMRect | null>(null);
   /** A word's or a phrase's panel stands beside the columns of vertical text on a phone (story V1). */
@@ -656,9 +674,11 @@ export function DefinitionPopup() {
 
   /** On a phone, scroll the word into the visible part above the sheet, if the sheet would cover it. */
   const reveal = () => {
+    // A card leaves the page where it is: nothing to measure, so the page is not laid out early for it.
+    if (!surface || !asSheet()) return;
     const scroller = liveScroller();
     const word = liveRect();
-    if (!surface || !asSheet() || !scroller || !word) return;
+    if (!scroller || !word) return;
     const area = visibleArea();
     if (besideColumns) return revealBeside(scroller, word, area);
     const room = roomBetweenBars(area);
@@ -670,10 +690,8 @@ export function DefinitionPopup() {
     const guess = lowShown ? lowHeight.current : placeSheet(room, area).maxHeight;
     if (!drawn && guess <= 0) return;
     const sheetTop = drawn ? drawn.top : room.bottom - guess;
-    if (word.top >= room.top && word.bottom + GAP <= sheetTop) return;
-    // The least that shows the word (design rule 1): its lower edge to just above the sheet, or its upper edge
-    // to just below the top of the room; as far as the scroller goes.
-    const wanted = word.top < room.top ? word.top - room.top - GAP : word.bottom + GAP - sheetTop;
+    const wanted = revealScroll(word, room, sheetTop);
+    if (wanted === 0) return;
     const delta = Math.max(-scroller.scrollTop, Math.min(wanted, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
     if (Math.abs(delta) < 1) return;
     ownScroll.current = scroller;
@@ -847,14 +865,31 @@ export function DefinitionPopup() {
       // The footline's Close beside the columns closes the panel on its click (Footline.tsx), not opening the desk after.
       if (sidePanelOpen.value && target instanceof Element && target.closest('#btn-desk')) return;
       if (endHandleAt(event.clientX, event.clientY, event.pointerType)) return;
+      // A finger on the page between words may be starting a scroll or a fling: the panel closes on a tap only, when
+      // the finger lifts where it came down (bug check, 4 Dec: flings near the top of a book, which start on its title
+      // or the space around it, closed the panel).
+      const scroller = liveScroller();
+      if (event.pointerType === 'touch' && scroller && event.composedPath().includes(scroller)) {
+        pendingTap = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        return;
+      }
       close();
     };
+    let pendingTap: { id: number; x: number; y: number } | null = null;
+    const onPointerUp = (event: PointerEvent) => {
+      const tap = pendingTap;
+      pendingTap = null;
+      if (tap && tap.id === event.pointerId && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < TAP_SLOP) close();
+    };
+    const onPointerCancel = () => void (pendingTap = null);
     // A scroll does not end the mode: the card follows its word while the word is in the room between the bars.
     let frame = 0;
     const onScroll = (event: Event) => {
       // The reader scrolling the word clear of the sheet (see reveal) places the sheet when it ends.
       if (ownScroll.current !== null && event.target === ownScroll.current) return;
       if (inside(event)) return;
+      // A finger that scrolls the page is no tap.
+      pendingTap = null;
       frame ||= requestAnimationFrame(() => {
         frame = 0;
         if (asSheet()) return;
@@ -866,10 +901,14 @@ export function DefinitionPopup() {
       });
     };
     window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('pointerup', onPointerUp, true);
+    window.addEventListener('pointercancel', onPointerCancel, true);
     window.addEventListener('scroll', onScroll, true);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('pointerup', onPointerUp, true);
+      window.removeEventListener('pointercancel', onPointerCancel, true);
       window.removeEventListener('scroll', onScroll, true);
     };
   }, [surface !== null]);
@@ -1126,6 +1165,21 @@ export function DefinitionPopup() {
     };
   });
 
+  // While a finger drags the sheet by its handle or header, its moves are the sheet's alone. With the keyboard up,
+  // Safari would otherwise also pan the page under the keyboard, and the book moved with the sheet (4 Dec).
+  useEffect(() => {
+    const el = element.current;
+    if (!el || !placement?.sheet) return;
+    const onTouchMove = (event: TouchEvent) => {
+      if (drag.current && drag.current.id !== BODY_PULL && event.cancelable) event.preventDefault();
+    };
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    return () => el.removeEventListener('touchmove', onTouchMove);
+  }, [placement?.sheet === true, surface !== null]);
+
+  // On a phone, the back gesture closes the sheet, as in an installed app (back-closes.ts).
+  useBackCloses(surface !== null && asSheet(), close);
+
   // An entry this session has already read or stored shows in the first frame, without placeholders.
   const result = popup ? (popup.result ?? peekedResult(popup)) : null;
 
@@ -1301,7 +1355,7 @@ export function DefinitionPopup() {
   return (
     <div
       ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.side && 'hl-popup-side', placement?.side && sideOnLeft.current === surface.anchor && 'hl-popup-side-left', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', pose && 'hl-popup-dragged', !(popup && fixing) && !noting && 'word-panel'].filter(Boolean).join(' ')}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', placement?.side && 'hl-popup-side', placement?.side && sideOnLeft.current === surface.anchor && 'hl-popup-side-left', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', pose && 'hl-popup-dragged', !(popup && fixing) && !noting && 'word-panel'].filter(Boolean).join(' ')}
       role="dialog"
       tabIndex={-1}
       aria-labelledby={named ? `${POPUP_KIND_ID} ${POPUP_NAME_ID}` : undefined}
@@ -1753,6 +1807,14 @@ function sheetStyle(
   // The low sheet is as tall as what it holds (LP1).
   if (height === 'low') return {};
   return placement.rest === undefined ? {} : { height: `${placement.rest}px` };
+}
+
+/** Whether two flat records hold the same values under the same keys. */
+function sameFields(a: object, b: object): boolean {
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+  const keys = Object.keys(left);
+  return keys.length === Object.keys(right).length && keys.every((key) => Object.is(left[key], right[key]));
 }
 
 /** Write a style object as sheetStyle gives it (camel-case properties) onto an element. */

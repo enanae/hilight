@@ -12,6 +12,10 @@ export interface Part {
   /** Index into the section's word spans of the part's first word; parts with no words have from === to. */
   from: number;
   to: number;
+  /** The element the part starts at (its contents entry's), or null for a part that starts at the section's top. */
+  start: Element | null;
+  /** Its contents entry's fragment (null for the section's top), or undefined when no entry names the part. */
+  fragment?: string | null;
 }
 
 /** The contents entries that point into a section, in reading order: their labels and fragments (null for the top). */
@@ -36,23 +40,23 @@ export function sectionParts(
   spans: HTMLElement[],
   entries: { label: string; fragment: string | null }[],
 ): Part[] {
-  const places = new Map<Element | null, string>();
-  for (const { label, fragment } of entries) {
-    const element = fragment === null ? null : findId(content, fragment);
-    if (fragment !== null && !element) continue;
-    places.set(element, label);
+  const places = new Map<Element | null, { label: string; fragment: string | null }>();
+  for (const entry of entries) {
+    const element = entry.fragment === null ? null : findId(content, entry.fragment);
+    if (entry.fragment !== null && !element) continue;
+    places.set(element, entry);
   }
   const marks = [...places].sort(([a], [b]) => (a === b ? 0 : a === null ? -1 : b === null ? 1 : documentOrder(a, b)));
-  if (marks.length < 2) return [{ label: marks[0]?.[1] ?? null, from: 0, to: spans.length }];
+  if (marks.length < 2) return [{ label: marks[0]?.[1].label ?? null, from: 0, to: spans.length, start: null, ...(marks[0] && { fragment: marks[0][1].fragment }) }];
 
   const parts: Part[] = [];
   let from = 0;
-  marks.forEach(([, label], i) => {
+  marks.forEach(([start, { label, fragment }], i) => {
     const next = marks[i + 1]?.[0];
     let to = from;
     // A word belongs to this part until the next part's element comes before it or holds it.
     while (to < spans.length && !(next && startsAtOrBefore(next, spans[to]!))) to++;
-    parts.push({ label, from, to });
+    parts.push({ label, from, to, start, fragment });
     from = to;
   });
   return parts;

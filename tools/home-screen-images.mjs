@@ -161,6 +161,9 @@ const SCREENS = [
   { name: 'ipad-9-7', width: 768, height: 1024, ratio: 2, top: 20, bottom: 0, side: 0, landBottom: 0 },
 ];
 
+/** style.css's --top-blur in a Home Screen app on an iPhone or iPad, in CSS px. */
+const TOP_BLUR = 32;
+
 /** The lengths of the text's lines, in % of the column, as on the studies page; 0 is the gap between paragraphs. */
 const LINES = [92, 88, 95, 60, 0, 90, 94, 85, 91, 70, 0, 93, 89, 92, 40, 0];
 
@@ -175,7 +178,9 @@ function frameHtml({ width, height, top, bottom, side }, scheme) {
   const head = 32;
   const foot = 52;
   const bar = 13;
-  const textTop = top + head + 24 + (pitch - bar) / 2;
+  // The band the page leaves under the status bar in a Home Screen app, clear of iOS's own blur (style.css, --top-blur).
+  const blur = TOP_BLUR;
+  const textTop = top + blur + head + 24 + (pitch - bar) / 2;
   const textBottom = height - bottom - foot - 16;
   const count = Math.max(0, Math.floor((textBottom - textTop) / pitch));
   const lines = Array.from({ length: count }, (_, i) => LINES[i % LINES.length])
@@ -184,7 +189,7 @@ function frameHtml({ width, height, top, bottom, side }, scheme) {
   return `<!doctype html><html><head><style>
 *{margin:0;box-sizing:border-box}
 html,body{width:${width}px;height:${height}px;overflow:hidden;background:${colours.bg}}
-.head{position:absolute;left:0;right:0;top:${top}px;height:${head}px;border-bottom:1px solid ${colours.grey};display:flex;align-items:center;justify-content:center}
+.head{position:absolute;left:0;right:0;top:${top + blur}px;height:${head}px;border-bottom:1px solid ${colours.grey};display:flex;align-items:center;justify-content:center}
 .head b{display:block;width:${Math.min(240, width * 0.35)}px;height:14px;border-radius:7px;background:${colours.grey}}
 i{position:absolute;left:${(width - column) / 2}px;height:${bar}px;border-radius:${bar / 2}px;background:${colours.grey}}
 .foot{position:absolute;left:0;right:0;bottom:0;height:${foot + bottom}px;padding:0 ${16 + side}px ${bottom}px;background:${colours.surface};border-top:1px solid ${colours.grey};display:flex;align-items:center;gap:10px}

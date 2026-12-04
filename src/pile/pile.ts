@@ -199,6 +199,14 @@ export function chooseCard(sort: Sort, outcome: Outcome): { sort: Sort; word: st
   return { sort: next, word: item.word };
 }
 
+/** The pass's word at `index` replaced by another (Not a word, SP11: the longer word it was cut from). */
+export function replaceItem(sort: Sort, index: number, item: SortItem): Sort {
+  if (sort.step !== 'pass' || index < 0 || index >= sort.items.length) return sort;
+  const items = [...sort.items];
+  items[index] = item;
+  return { ...sort, items };
+}
+
 /** A word's outcome changed on the end page. */
 export function changeAtEnd(sort: Sort, word: string, outcome: Outcome): Sort {
   if (sort.step !== 'end' || !sort.items.some((i) => i.word === word)) return sort;

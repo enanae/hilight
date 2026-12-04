@@ -77,9 +77,25 @@ function showHandles(): void {
 
 /** Show the handles whenever a word or a phrase of the page opens, and take them away when it closes. Returns a function that stops. */
 export function startEndHandles(): () => void {
-  return effect(() => {
+  let frame = 0;
+  const stop = effect(() => {
     void phrase.value;
     void definition.value;
-    untracked(showHandles);
+    // Taken away at once; shown in the next frame's own layout. Placed now, the handles would lay the whole
+    // chapter out in the middle of opening the word's panel, and again once the panel is drawn.
+    if (!untracked(handleEnds)) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      untracked(showHandles);
+    } else if (typeof requestAnimationFrame !== 'function') untracked(showHandles);
+    else
+      frame ||= requestAnimationFrame(() => {
+        frame = 0;
+        showHandles();
+      });
   });
+  return () => {
+    cancelAnimationFrame(frame);
+    stop();
+  };
 }

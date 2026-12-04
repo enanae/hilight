@@ -438,6 +438,25 @@ export async function sheetHandleDragsBetweenHeights(ctx) {
   assert.equal((await page.wordRect('casa', 0)).level, level, 'tapping the handle does not change the word');
 }
 
+/** Bug check (4 Dec): the sheet at its large height shows the whole definition and sentence, not three lines of each. */
+export async function theLargeSheetShowsTheWholeDefinition(ctx) {
+  const page = await spanishBook(ctx);
+  const rect = await page.wordRect('casa', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the sheet' });
+  // The whole panel at its default height: a phone's sheet opens low (story LP1).
+  await page.wholeSheet();
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.here-sense'), { message: 'the definition' });
+  const clamp = () => page.evaluate(() => ['.here-sense', '.here-context'].map((sel) => getComputedStyle(window.__e2e.popup().querySelector(sel)).webkitLineClamp));
+  assert.deepEqual(await clamp(), ['3', '3'], 'at the default height, three lines each');
+  // Up one height from the whole panel: its handle's arrow key (a tap on it takes the sheet low).
+  await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-handle').focus());
+  await page.key('ArrowUp');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-handle')?.getAttribute('aria-expanded') === 'true', { message: 'the large height' });
+  assert.deepEqual(await clamp(), ['none', 'none'], 'at the large height, no cut');
+  await page.close();
+}
+
 export async function popupSetsTheWordsStatus(ctx) {
   const page = await spanishBook(ctx);
   const rect = await page.wordRect('casa', 0, { scroll: true });

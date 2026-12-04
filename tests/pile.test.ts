@@ -6,6 +6,7 @@ import {
   chooseCard,
   cleanSort,
   metLine,
+  replaceItem,
   saveCheck,
   sourcesWithWords,
   startSort,
@@ -146,5 +147,14 @@ describe('counting around the reader’s place', () => {
 
   it('leaves out grammar words', () => {
     expect(sectionWords(['El ratón de la casa y el diente'], 'es').keys).toEqual(['ratón', 'casa', 'diente']);
+  });
+});
+
+describe('Not a word (SP11)', () => {
+  it('puts the longer word in the piece’s place in the pass', () => {
+    const s = answer(sortOf('ratón', 'diente'), 'know');
+    const next = replaceItem(s, 1, item('dientes'));
+    expect(next.items.map((i) => i.word)).toEqual(['ratón', 'dientes']);
+    expect(replaceItem(saveCheck(answer(next, 'know'), {}).sort, 0, item('x')).items[0]!.word).toBe('ratón');
   });
 });
