@@ -77,6 +77,9 @@ export function Modal({ title, class: extraClass, openedByApp = false, onClose, 
       aria-labelledby={titleId}
       onKeyDown={showFocus}
       onCancel={(event) => {
+        // A file chooser closed without a file fires its own cancel, which bubbles up to here: that is not the
+        // dialog being dismissed, so Settings stays open on Open a backup (story M6).
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         onClose();
       }}
