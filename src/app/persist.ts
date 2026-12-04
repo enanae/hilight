@@ -1,4 +1,4 @@
-import { readStored, writeStored } from '../storage';
+import { readStored, storageProblemReported, writeStored } from '../storage';
 import { changesSinceBackup } from './backup-reminder';
 import { currentPlace } from './home-screen';
 import { actionToast } from './state';
@@ -32,11 +32,12 @@ export const NOT_KEPT = 'This browser may delete your words when the device runs
 /**
  * When the browser did not promise to keep the data (`kept` false) and there
  * are words that are in no backup yet, say so once, with a Back up button.
- * Waits for a later start while another message with a button is on screen.
+ * Waits for a later start while another message with a button is on screen, or after a storage problem.
  */
 export function tellIfDataNotKept(kept: boolean, backUp: () => void): void {
   if (kept || readStored(KEEP_DATA_NOTE_KEY) === 'shown' || changesSinceBackup() === 0) return;
-  if (actionToast.value !== null) return;
+  // One storage message at a time: after a problem this page load, this waits for a later start (story M7).
+  if (actionToast.value !== null || storageProblemReported()) return;
   writeStored(KEEP_DATA_NOTE_KEY, 'shown');
   actionToast.value = {
     message: currentPlace() === 'ios-browser' ? NOT_KEPT_IN_SAFARI : NOT_KEPT,

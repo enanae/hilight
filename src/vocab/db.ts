@@ -153,8 +153,34 @@ export class DatabaseTimeoutError extends Error {}
  * later), and the connection is closed when another tab needs a newer
  * version, so that this tab does not block it in turn. `forget` drops the
  * module's promise, so the next call opens again.
+ *
+ * A database that opens without one of its `stores` (something else made it
+ * first, empty, at this version) is repaired: it is opened again one version
+ * up, so that `upgrade`, which makes only the stores that are missing, runs
+ * (story M7). The version it was repaired to is kept, so that later opens ask
+ * for it; a database at a version above that is still refused, as one made by
+ * a newer HiLight.
  */
-export function open<T>(name: string, version: number, upgrade: OpenDBCallbacks<T>['upgrade'], forget: () => void): Promise<IDBPDatabase<T>> {
+export async function open<T>(
+  name: string,
+  version: number,
+  upgrade: OpenDBCallbacks<T>['upgrade'],
+  forget: () => void,
+  stores: readonly string[],
+): Promise<IDBPDatabase<T>> {
+  const repairedTo = Number(readStored(repairedKey(name))) || 0;
+  const db = await openWithin<T>(name, Math.max(version, repairedTo), upgrade, forget);
+  if (stores.every((store) => (db.objectStoreNames as DOMStringList).contains(store))) return db;
+  const repaired = db.version + 1;
+  db.close();
+  writeStored(repairedKey(name), String(repaired));
+  return openWithin<T>(name, repaired, upgrade, forget);
+}
+
+/** Where the version a database was repaired to is kept (see open). */
+const repairedKey = (name: string): string => `hilight-repaired-${name}`;
+
+function openWithin<T>(name: string, version: number, upgrade: OpenDBCallbacks<T>['upgrade'], forget: () => void): Promise<IDBPDatabase<T>> {
   return new Promise((resolve, reject) => {
     let gaveUp = false;
     const giveUp = (error: Error) => () => {
@@ -208,6 +234,7 @@ function vocab(): Promise<IDBPDatabase<VocabSchema>> {
       }
     },
     () => (vocabDb = null),
+    ['words', 'lemma-cache', 'definition-cache'],
   ).catch((error: unknown) => {
     // An open that was blocked or hung is not tried again this session: every use would wait again.
     if (!(error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError)) vocabDb = null;
@@ -221,9 +248,10 @@ function library(): Promise<IDBPDatabase<LibrarySchema>> {
     'hilight-library',
     1,
     (db) => {
-      db.createObjectStore('books');
+      if (!db.objectStoreNames.contains('books')) db.createObjectStore('books');
     },
     () => (libraryDb = null),
+    ['books'],
   ).catch((error: unknown) => {
     if (!(error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError)) libraryDb = null;
     throw error;

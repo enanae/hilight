@@ -34,10 +34,12 @@ function notes(): Promise<IDBPDatabase<NoteSchema>> {
     'hilight-notes',
     1,
     (db) => {
+      if (db.objectStoreNames.contains('notes')) return;
       const store = db.createObjectStore('notes', { keyPath: ['language', 'word'] });
       store.createIndex('by_language', 'language');
     },
     () => (noteDb = null),
+    ['notes'],
   ).catch((error: unknown) => {
     if (!(error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError)) noteDb = null;
     throw error;

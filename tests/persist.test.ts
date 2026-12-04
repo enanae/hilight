@@ -75,12 +75,28 @@ describe('telling the reader when the browser did not promise to keep the data',
     tellIfDataNotKept(false, backUp);
     expect(toast()).toBeNull();
     countChanges(3, () => true, backUp);
-    const waiting = { message: 'Could not save your words', label: 'Open vocabulary', run: () => {} };
+    const waiting = { message: 'Could not save your words', label: 'Back up', run: () => {} };
     actionToast.value = waiting;
     tellIfDataNotKept(false, backUp);
     expect(toast()).toBe(waiting);
     actionToast.value = null;
     tellIfDataNotKept(false, backUp);
     expect(toast()?.message).toBe(NOT_KEPT);
+  });
+
+  it('waits for a later start after a storage problem this page load, so that one storage message shows at a time (story M7)', async () => {
+    vi.resetModules();
+    const storage = await import('../src/storage');
+    const persist = await import('../src/app/persist');
+    const reminder = await import('../src/app/backup-reminder');
+    const state = await import('../src/app/state');
+    localStorage.removeItem(persist.KEEP_DATA_NOTE_KEY);
+    state.actionToast.value = null;
+    reminder.countChanges(3, () => true, () => {});
+    storage.reportStorageProblem('unavailable');
+    state.actionToast.value = null;
+    persist.tellIfDataNotKept(false, () => {});
+    expect(state.actionToast.value).toBeNull();
+    expect(localStorage.getItem(persist.KEEP_DATA_NOTE_KEY)).toBeNull();
   });
 });
