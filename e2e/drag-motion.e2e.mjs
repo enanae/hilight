@@ -125,3 +125,23 @@ export async function vocabularyFollowsASwipeDownAndSpringsBackWhenItStopsShort(
   await drag(page, start.x, start.y, 160);
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'a long swipe closes it' });
 }
+
+export async function settingsLightensThePageBehindAsItIsSwipedDown(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.openPlace('Settings');
+  await page.waitFor(() => document.querySelector('.modal[open]'), { message: 'Settings open' });
+  await wait(page, 400);
+  const shade = () => page.evaluate(() => Number(getComputedStyle(document.querySelector('.modal[open]'), '::backdrop').opacity));
+  assert.equal(await shade(), 1, 'the page behind is dimmed');
+  const start = await page.evaluate(() => {
+    const r = document.querySelector('.modal[open] .modal-body').getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + 40 };
+  });
+  await drag(page, start.x, start.y, 200, { hold: true });
+  const during = await shade();
+  assert.ok(during < 1, `swiped down, the page behind is less dimmed (${during})`);
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => !document.querySelector('.modal[open]'), { message: 'Settings closed by the swipe' });
+}
