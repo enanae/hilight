@@ -638,11 +638,11 @@ export const actionToast = signal<ActionToast | null>(null);
 // ─── Storage problems (see storage.ts), each said once per page load ─
 
 export const STORAGE_MESSAGES: Record<StorageProblem, string> = {
-  unavailable: "Private browsing or browser settings are blocking storage. Your words will not be kept when you close this tab.",
+  unavailable: "HiLight can't save on this device right now, so changes you make now may be lost when you close it. Back up your words in Settings › Data to keep them.",
   full: "Your browser's storage is full, so new changes may not be saved.",
-  'words-not-saved': 'Could not save your words. Save a backup in Vocabulary before you close this tab.',
-  'phrases-not-saved': 'Could not save your phrases. Save a backup in Vocabulary before you close this tab.',
-  'notes-not-saved': 'Could not save your notes. Save a backup in Vocabulary before you close this tab.',
+  'words-not-saved': 'Could not save your words. Back up before you close HiLight, so that you keep them.',
+  'phrases-not-saved': 'Could not save your phrases. Back up before you close HiLight, so that you keep them.',
+  'notes-not-saved': 'Could not save your notes. Back up before you close HiLight, so that you keep them.',
   blocked: 'Close any other open HiLight tabs, then reload this page to load your saved words.',
   'book-not-kept': 'There is no room in the browser to keep this book for next time. Your words are saved; open the file again to keep reading later.',
 };
@@ -651,7 +651,7 @@ export const STORAGE_MESSAGES: Record<StorageProblem, string> = {
 onStorageProblem((problem) => {
   const message = STORAGE_MESSAGES[problem];
   // Unsaved words stay at risk until backed up, so that message waits for the reader.
-  if (problem === 'words-not-saved' || problem === 'phrases-not-saved' || problem === 'notes-not-saved') actionToast.value = { message, label: 'Open vocabulary', run: () => (panel.value = 'vocab') };
+  if (problem === 'words-not-saved' || problem === 'phrases-not-saved' || problem === 'notes-not-saved') actionToast.value = { message, label: 'Back up', run: () => void import('./backup').then((m) => m.downloadBackup()) };
   else showNotice(message);
 });
 

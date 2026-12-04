@@ -239,6 +239,13 @@
   padding: var(--book-gutter) var(--book-gutter) 0;
   background: var(--bg);
 }
+/* A short screen (a phone held sideways) has no room for the settings under a pinned card: it scrolls away with
+   them (story M3). */
+@media (max-height: 500px) {
+  .try-pinned {
+    position: static;
+  }
+}
 .try-tab {
   display: flex;
   flex-direction: column;

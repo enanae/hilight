@@ -251,6 +251,8 @@ export async function desktopMouseDragClickHoldAndKeys(ctx) {
   await phraseSheet(page, 'the sheet again after Back');
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'Escape closed the sheet' });
+  // Closed without a level, the phrase was kept (story M4): undone, its words are single words again.
+  await page.undoKeptPhrase();
 
   // A click still moves a word along; a held press still defines.
   // The second "casa": the first is in the chapter's heading.

@@ -153,8 +153,34 @@ export class DatabaseTimeoutError extends Error {}
  * later), and the connection is closed when another tab needs a newer
  * version, so that this tab does not block it in turn. `forget` drops the
  * module's promise, so the next call opens again.
+ *
+ * A database that opens without one of its `stores` (something else made it
+ * first, empty, at this version) is repaired: it is opened again one version
+ * up, so that `upgrade`, which makes only the stores that are missing, runs
+ * (story M7). The version it was repaired to is kept, so that later opens ask
+ * for it; a database at a version above that is still refused, as one made by
+ * a newer HiLight.
  */
-export function open<T>(name: string, version: number, upgrade: OpenDBCallbacks<T>['upgrade'], forget: () => void): Promise<IDBPDatabase<T>> {
+export async function open<T>(
+  name: string,
+  version: number,
+  upgrade: OpenDBCallbacks<T>['upgrade'],
+  forget: () => void,
+  stores: readonly string[],
+): Promise<IDBPDatabase<T>> {
+  const repairedTo = Number(readStored(repairedKey(name))) || 0;
+  const db = await openWithin<T>(name, Math.max(version, repairedTo), upgrade, forget);
+  if (stores.every((store) => (db.objectStoreNames as DOMStringList).contains(store))) return db;
+  const repaired = db.version + 1;
+  db.close();
+  writeStored(repairedKey(name), String(repaired));
+  return openWithin<T>(name, repaired, upgrade, forget);
+}
+
+/** Where the version a database was repaired to is kept (see open). */
+const repairedKey = (name: string): string => `hilight-repaired-${name}`;
+
+function openWithin<T>(name: string, version: number, upgrade: OpenDBCallbacks<T>['upgrade'], forget: () => void): Promise<IDBPDatabase<T>> {
   return new Promise((resolve, reject) => {
     let gaveUp = false;
     const giveUp = (error: Error) => () => {
@@ -208,6 +234,7 @@ function vocab(): Promise<IDBPDatabase<VocabSchema>> {
       }
     },
     () => (vocabDb = null),
+    ['words', 'lemma-cache', 'definition-cache'],
   ).catch((error: unknown) => {
     // An open that was blocked or hung is not tried again this session: every use would wait again.
     if (!(error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError)) vocabDb = null;
@@ -221,9 +248,10 @@ function library(): Promise<IDBPDatabase<LibrarySchema>> {
     'hilight-library',
     1,
     (db) => {
-      db.createObjectStore('books');
+      if (!db.objectStoreNames.contains('books')) db.createObjectStore('books');
     },
     () => (libraryDb = null),
+    ['books'],
   ).catch((error: unknown) => {
     if (!(error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError)) libraryDb = null;
     throw error;
@@ -365,13 +393,14 @@ export async function shelfBookFile(id: string): Promise<Blob | null> {
  * The bytes are written once per book (Safari can lose a stored file rewritten
  * while the page goes away); its place is rewritten with the list.
  */
-export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob }): Promise<void> {
-  const { file, ...entry } = book;
+export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob }): Promise<string> {
+  const { file, ...named } = book;
   const bytes = await file.arrayBuffer();
+  const entry = { ...named, id: await shelfIdFor(named.id, bytes) };
   for (;;) {
     try {
       await putBook({ ...entry, openedAt: Date.now() }, bytes);
-      return;
+      return entry.id;
     } catch (error) {
       const others = (await shelfBooks()).filter((b) => b.id !== entry.id);
       const oldest = others.at(-1);
@@ -379,6 +408,27 @@ export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob 
       await removeShelfBook(oldest.id);
     }
   }
+}
+
+/**
+ * The shelf id for a book's bytes: the id its title and author give, unless another file is kept under it (two books
+ * with the same title, or two without one), when the next free "<id>\n2", "<id>\n3"... is used, so that neither
+ * replaces the other (story M5). The same file opened again finds the id it was kept under.
+ */
+async function shelfIdFor(base: string, bytes: ArrayBuffer): Promise<string> {
+  const db = await library();
+  for (let copy = 1; ; copy += 1) {
+    const id = copy === 1 ? base : `${base}\n${copy}`;
+    const kept = await db.get('books', bookData(id));
+    if (kept === undefined || sameBytes(kept as ArrayBuffer, bytes)) return id;
+  }
+}
+
+function sameBytes(a: ArrayBuffer, b: ArrayBuffer): boolean {
+  if (a.byteLength !== b.byteLength) return false;
+  const left = new Uint8Array(a);
+  const right = new Uint8Array(b);
+  return left.every((byte, i) => byte === right[i]);
 }
 
 async function putBook(entry: ShelfBook, bytes: ArrayBuffer): Promise<void> {
@@ -421,10 +471,10 @@ export async function saveBookStart(id: string, start: BookStart): Promise<boole
   return kept;
 }
 
-/** Give a shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */
-export async function renameShelfBook(id: string, title: string): Promise<boolean> {
+/** Give the open shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */
+export async function renameOpenShelfBook(title: string): Promise<boolean> {
   const tx = (await library()).transaction('books', 'readwrite');
-  const shelf = await tx.store.get(SHELF);
+  const [id, shelf] = await Promise.all([tx.store.get(OPEN_BOOK), tx.store.get(SHELF)]);
   const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
   const found = books.some((b) => b.id === id);
   if (found) void tx.store.put(books.map((b) => (b.id === id ? { ...b, title } : b)), SHELF);

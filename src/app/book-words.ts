@@ -12,8 +12,8 @@ import { saveBookStart, type BookStart } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './actions';
 import { offPath } from './level-order';
-import { refreshShelf, shelf } from './shelf';
-import { bookKey, language, levels, wordSplitting } from './state';
+import { openOnShelf, refreshShelf, shelf } from './shelf';
+import { language, levels, wordSplitting } from './state';
 
 interface Scan {
   book: Book;
@@ -84,7 +84,8 @@ function keepBookStart(): void {
   const book = reader.book.value;
   const lang = language.value;
   if (!words || !book) return;
-  const id = bookKey(book);
+  const kept = openOnShelf.value;
+  const id = kept?.book === book ? kept.id : null;
   const entry = shelf.value.find((b) => b.id === id);
   if (!id || !entry || entry.firstOpenedAt === undefined || entry.start !== undefined) return;
   void saveBookStart(id, untracked(() => bookStart(words, lang))).then((kept) => kept && refreshShelf(), () => {});

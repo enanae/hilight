@@ -5,9 +5,9 @@ import { IDBFactory } from 'fake-indexeddb';
 import { openDB } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const UNAVAILABLE = "Private browsing or browser settings are blocking storage. Your words will not be kept when you close this tab.";
+const UNAVAILABLE = "HiLight can't save on this device right now, so changes you make now may be lost when you close it. Back up your words in Settings › Data to keep them.";
 const FULL = "Your browser's storage is full, so new changes may not be saved.";
-const NOT_SAVED = 'Could not save your words. Save a backup in Vocabulary before you close this tab.';
+const NOT_SAVED = 'Could not save your words. Back up before you close HiLight, so that you keep them.';
 const BLOCKED = 'Close any other open HiLight tabs, then reload this page to load your saved words.';
 
 const ownLocalStorage = Object.getOwnPropertyDescriptor(window, 'localStorage');
@@ -234,7 +234,7 @@ describe('saving words fails later', () => {
     expect(vocabulary.level('es', 'casa')).toBe(1);
     expect(heard).toHaveBeenCalledTimes(1);
     expect(state.actionToast.value?.message).toBe(NOT_SAVED);
-    expect(state.actionToast.value?.label).toBe('Open vocabulary');
+    expect(state.actionToast.value?.label).toBe('Back up');
 
     // Dismissed, then another failed save: not shown again.
     state.actionToast.value = null;
@@ -261,17 +261,19 @@ describe('saving words fails later', () => {
     expect((await makeBackup()).words).toEqual([{ language: 'es', word: 'perro', level: 2 }]);
   });
 
-  it('opens the vocabulary panel from the message', async () => {
+  it('makes a backup from the message (story M7)', async () => {
     vi.doMock('../src/vocab/db', async (importOriginal) => ({
       ...(await importOriginal<typeof import('../src/vocab/db')>()),
       putWords: vi.fn(async () => {
         throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
       }),
     }));
+    const downloadBackup = vi.fn(async () => {});
+    vi.doMock('../src/app/backup', async (importOriginal) => ({ ...(await importOriginal<typeof import('../src/app/backup')>()), downloadBackup }));
     const { state, vocabulary } = await freshModules();
     await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
     state.actionToast.value?.run();
-    expect(state.panel.value).toBe('vocab');
+    await vi.waitFor(() => expect(downloadBackup).toHaveBeenCalledOnce());
   });
 });
 

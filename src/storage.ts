@@ -29,6 +29,11 @@ export function reportStorageProblem(problem: StorageProblem): void {
   for (const listener of [...listeners]) listener(problem);
 }
 
+/** Whether any storage problem was reported since the page loaded (a second warning then waits, story M7). */
+export function storageProblemReported(): boolean {
+  return reported.size > 0;
+}
+
 // ─── Saving again once there is room (safety epic, S5) ───────────────
 
 /** The problems that leave changes waiting in memory. */
