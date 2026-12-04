@@ -12,6 +12,7 @@ import { entryForms, forms } from '../../../phrases/forms';
 import { chunksDrawn } from '../../../phrases/recognise';
 import { normalizeWord } from '../../../text/tokenizer';
 import type { DictionaryEntry } from '../../../types';
+import { isNotForMe, notForMeVersion, setNotForMe } from '../../../vocab/not-for-me';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { pressedWordSpan } from '../../actions';
 import { setDictionaryForm } from '../../corrections';
@@ -26,6 +27,8 @@ export function FormsView(props: { word: string; printed: string; entry: Diction
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   chunksDrawn.value;
   const lang = language.value;
+  void notForMeVersion.value;
+  const aside = isNotForMe(lang, word);
   const lines = formLines(entry);
   const lemma = lemmaOf(entry, word) ?? word;
   const known = [...new Set([lemma, ...forms.formsOf(lang, lemma), word])];
@@ -54,7 +57,7 @@ export function FormsView(props: { word: string; printed: string; entry: Diction
         ))}
       </div>
       {marks && statusOwner(word, entry)}
-      {(onFix || nameLabel) && (
+      {(onFix || nameLabel || aside) && (
         <div class="forms-fixes">
           {onFix && (
             <button type="button" class="panel-button" onClick={onFix}>
@@ -64,6 +67,12 @@ export function FormsView(props: { word: string; printed: string; entry: Diction
           {nameLabel && (
             <button type="button" class="panel-button" aria-keyshortcuts="I" onClick={toggleName}>
               {nameLabel}
+            </button>
+          )}
+          {aside && (
+            // Put aside with Not for me in a sort (story SP11): this gives it back to the levels, unknown.
+            <button type="button" class="panel-button" onClick={() => setNotForMe(lang, [word], false)}>
+              Undo: {word} is Not for me
             </button>
           )}
         </div>

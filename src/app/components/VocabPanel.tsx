@@ -25,6 +25,7 @@ import { correctionsOf, openCorrectionSettings } from '../corrections';
 import { useFocusReturn } from '../focus';
 import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '../menu-keys';
 import { canSuggestNames, suggestsNames } from '../names';
+import { notForMe, notForMeVersion, setNotForMe } from '../../vocab/not-for-me';
 import { nameSearchOf, startNameSearch } from '../name-search';
 import { definition, language, languageName, lastLooked, levels, modal, panel, vocabularySeek, showError, showUndo, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
 import { CoverageBand, LevelKey } from './vocab/CoverageBand';
@@ -780,6 +781,7 @@ export function VocabPanel(): JSX.Element {
             {findNames && book && <FindNames book={book} lang={lang} />}
           </div>
         )}
+        {!showingPhrases && <NotForMeRow lang={lang} />}
       </div>
       {/* The one Close, at the bottom in reach (rule A6). With a book open the footline's Close sits just below, so this one
           would be a second Close (story DD2). */}
@@ -992,6 +994,43 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
  * → Word corrections, which the result opens. Without the Chinese word data
  * the search cannot run, and the button opens Settings, which says why.
  */
+/**
+ * The words put aside with Not for me in a sort (story SP11): "3 words set aside as Not for me", which opens their list,
+ * each with Give back, which returns it to the levels as unknown.
+ */
+function NotForMeRow({ lang }: { lang: string }): JSX.Element | null {
+  void notForMeVersion.value;
+  const [open, setOpen] = useState(false);
+  const list = useRef<HTMLUListElement>(null);
+  // Opened, the list is brought into view: it sits under the word list, at the panel's foot.
+  useEffect(() => {
+    if (open) list.current?.scrollIntoView({ block: 'nearest' });
+  }, [open]);
+  const words = [...notForMe(lang)].sort((a, b) => a.localeCompare(b, lang));
+  if (words.length === 0) return null;
+  return (
+    <div class="vocab-names-row vocab-aside">
+      <button type="button" class="vb-show-more vocab-names-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {formatCount(words.length)} {words.length === 1 ? 'word' : 'words'} set aside as Not for me
+      </button>
+      {open && (
+        <ul ref={list} class="vocab-aside-list">
+          {words.map((word) => (
+            <li key={word}>
+              <span class="book-lang" lang={lang}>
+                {word}
+              </span>
+              <button type="button" class="btn-secondary btn-small" onClick={() => setNotForMe(lang, [word], false)}>
+                Give back
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
   const search = nameSearchOf(book, lang);
   // Shown as it runs; said (from a region there from the start of the search) when it starts and when it ends.

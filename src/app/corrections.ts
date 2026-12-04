@@ -7,7 +7,8 @@
 import { signal } from '@preact/signals';
 import { isLocalStorage, readStored, writeStored } from '../storage';
 import { isEmpty, setCorrections, type Corrections } from '../text/corrections';
-import { normalizeWord } from '../text/tokenizer';
+import { normalizeWord, setSkippedWords } from '../text/tokenizer';
+import { allNotForMe, notForMeVersion } from '../vocab/not-for-me';
 import { openSettingsAt, showUndo, wordSplitting, type WordContext } from './state';
 
 const CORRECTIONS_KEY = 'hilight-corrections';
@@ -90,6 +91,22 @@ function follow(all: Record<string, Corrections>): void {
 }
 
 follow(storedCorrections());
+
+/** The words put aside with Not for me, by language, as last handed to the tokenizer. */
+let skippedShown: Readonly<Record<string, readonly string[]>> = {};
+
+/** Hand the Not for me words to the tokenizer (story SP11), and split again the text of each language that changed. */
+function followNotForMe(): void {
+  const all = allNotForMe();
+  for (const language of new Set([...Object.keys(skippedShown), ...Object.keys(all)])) {
+    if (JSON.stringify(skippedShown[language] ?? []) === JSON.stringify(all[language] ?? [])) continue;
+    setSkippedWords(language, new Set(all[language] ?? []));
+    splittingChanged(language);
+  }
+  skippedShown = all;
+}
+
+notForMeVersion.subscribe(followNotForMe);
 
 /** Show what is stored now, for a change made in another tab. */
 function refreshCorrections(): void {
