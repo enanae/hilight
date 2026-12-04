@@ -24,8 +24,10 @@
   </script>
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <!-- default: the status bar takes the theme-color above, which src/app/theme.ts sets to the scheme's page (story I4). -->
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <!-- black, not default: with default, iOS 26 lays a blur under the status bar that reaches into the page and blurs
+       the book's name in the running head (Ane, 4 Dec, Home Screen app; WebKit bug 301994). With black the page
+       starts below an opaque bar and nothing is drawn over it. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
   <meta name="apple-mobile-web-app-title" content="HiLight" />
   <!-- What the iPhone and iPad show while the app opens from the Home Screen: the reading screen's empty frame, in the
        phone's light or dark (story I3). Made, with these tags, by tools/home-screen-images.mjs; tests/home-screen-look.test.ts checks them. -->

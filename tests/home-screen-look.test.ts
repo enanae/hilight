@@ -68,7 +68,10 @@ describe('the colours while the app opens (I4)', () => {
     expect(MANIFEST.theme_color).toBe(SCHEME_COLOURS.light.bg);
   });
 
-  it("leave the iPhone's status bar to the theme colour, which follows the scheme", () => {
-    expect(INDEX).toContain('<meta name="apple-mobile-web-app-status-bar-style" content="default" />');
+  it("keep the iPhone's status bar opaque, so that iOS draws no blur over the book's name below it", () => {
+    // With "default" (and "black-translucent") iOS 26 blurs the top of the page under the status bar: the running
+    // head's book name came out blurred in the Home Screen app (Ane, 4 Dec; WebKit bug 301994).
+    const styles = [...INDEX.matchAll(/<meta name="apple-mobile-web-app-status-bar-style" content="([^"]*)"/g)].map((m) => m[1]);
+    expect(styles).toEqual(['black']);
   });
 });
