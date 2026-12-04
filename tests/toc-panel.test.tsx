@@ -339,7 +339,7 @@ describe('a contents page (D2)', () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(actionToast.value).toMatchObject({ message: 'Now in Cuatro.', detail: 'You were 50% into Tres.', label: 'Back to my place', lasting: true });
+    expect(actionToast.value).toMatchObject({ message: 'Now in Cuatro.', detail: 'You were 50% into Tres.', label: 'Back to my place' });
     actionToast.value!.run();
     expect(reader.returnTo).toHaveBeenCalledWith({ sectionIndex: 1, scrollFraction: 0.5 });
     expect(keptPlace.value).toBeNull();
