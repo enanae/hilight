@@ -365,13 +365,14 @@ export async function shelfBookFile(id: string): Promise<Blob | null> {
  * The bytes are written once per book (Safari can lose a stored file rewritten
  * while the page goes away); its place is rewritten with the list.
  */
-export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob }): Promise<void> {
-  const { file, ...entry } = book;
+export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob }): Promise<string> {
+  const { file, ...named } = book;
   const bytes = await file.arrayBuffer();
+  const entry = { ...named, id: await shelfIdFor(named.id, bytes) };
   for (;;) {
     try {
       await putBook({ ...entry, openedAt: Date.now() }, bytes);
-      return;
+      return entry.id;
     } catch (error) {
       const others = (await shelfBooks()).filter((b) => b.id !== entry.id);
       const oldest = others.at(-1);
@@ -379,6 +380,27 @@ export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob 
       await removeShelfBook(oldest.id);
     }
   }
+}
+
+/**
+ * The shelf id for a book's bytes: the id its title and author give, unless another file is kept under it (two books
+ * with the same title, or two without one), when the next free "<id>\n2", "<id>\n3"... is used, so that neither
+ * replaces the other (story M5). The same file opened again finds the id it was kept under.
+ */
+async function shelfIdFor(base: string, bytes: ArrayBuffer): Promise<string> {
+  const db = await library();
+  for (let copy = 1; ; copy += 1) {
+    const id = copy === 1 ? base : `${base}\n${copy}`;
+    const kept = await db.get('books', bookData(id));
+    if (kept === undefined || sameBytes(kept as ArrayBuffer, bytes)) return id;
+  }
+}
+
+function sameBytes(a: ArrayBuffer, b: ArrayBuffer): boolean {
+  if (a.byteLength !== b.byteLength) return false;
+  const left = new Uint8Array(a);
+  const right = new Uint8Array(b);
+  return left.every((byte, i) => byte === right[i]);
 }
 
 async function putBook(entry: ShelfBook, bytes: ArrayBuffer): Promise<void> {
@@ -421,10 +443,10 @@ export async function saveBookStart(id: string, start: BookStart): Promise<boole
   return kept;
 }
 
-/** Give a shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */
-export async function renameShelfBook(id: string, title: string): Promise<boolean> {
+/** Give the open shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */
+export async function renameOpenShelfBook(title: string): Promise<boolean> {
   const tx = (await library()).transaction('books', 'readwrite');
-  const shelf = await tx.store.get(SHELF);
+  const [id, shelf] = await Promise.all([tx.store.get(OPEN_BOOK), tx.store.get(SHELF)]);
   const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
   const found = books.some((b) => b.id === id);
   if (found) void tx.store.put(books.map((b) => (b.id === id ? { ...b, title } : b)), SHELF);

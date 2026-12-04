@@ -18,7 +18,7 @@ import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
 import type { Book } from '../types';
-import { clearBook, loadBook, removeShelfBook, renameShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
+import { clearBook, loadBook, removeShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { onePage } from './contents';
 import { countSavedWords } from './home-screen-invite';
@@ -26,7 +26,7 @@ import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailur
 import { nameBook, titleInside, titleOf } from './book-titles';
 import { bookAsReadOpen } from './light-surfaces';
 import { reportStorageProblem } from '../storage';
-import { refreshShelf } from './shelf';
+import { openOnShelf, refreshShelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from '../practice/store';
@@ -466,8 +466,7 @@ export function renameOpenBook(title: string): void {
   if (!book) return;
   nameBook(book, title);
   rememberLastTitle(titleOf(book));
-  const id = bookKey(book);
-  if (id) void renameShelfBook(id, titleOf(book)).then((found) => found && refreshShelf(), () => {});
+  void renameOpenShelfBook(titleOf(book)).then((found) => found && refreshShelf(), () => {});
 }
 
 /**
@@ -499,7 +498,8 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
     ...place,
     file,
   }).then(
-    () => {
+    (id) => {
+      openOnShelf.value = { book, id };
       refreshShelf();
       return true;
     },
@@ -619,6 +619,7 @@ export async function restoreLastBook(): Promise<void> {
   openingStep('mark', { title: titleOf(book) });
   // Stored already: a reload opens it again.
   reloadForAnalyser.shownBookKept = () => Promise.resolve(true);
+  if (saved.id !== undefined) openOnShelf.value = { book, id: saved.id };
   try {
     await showSavedBook(book, saved);
   } finally {
