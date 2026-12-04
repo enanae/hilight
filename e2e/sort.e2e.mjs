@@ -224,3 +224,59 @@ export async function desktopSortWithKeys(ctx) {
   await onScreen(page, ['6 words sorted'], 'the end');
   await page.close();
 }
+
+/** A finger drags across an element: from its centre, `dx` sideways in a few steps, then lets go. */
+async function swipe(page, selector, dx) {
+  const r = await page.evaluate((s) => window.__e2e.rect(document.querySelector(s)), selector);
+  await page.touch('touchStart', [{ x: r.x, y: r.y }]);
+  for (let i = 1; i <= 6; i++) await page.touch('touchMove', [{ x: r.x + (dx * i) / 6, y: r.y }]);
+  await page.touch('touchEnd', []);
+}
+
+/** In Sort's pass a swipe right is Know it and left Not sure; an up-and-down drag is not a swipe (SP4). */
+export async function phoneSortCardSwipes(ctx) {
+  const page = await openSpanish(ctx);
+  await openSort(page);
+  await page.clickButton('Coming up', { partial: true });
+  await page.clickButton('Sort 6 words');
+  await onScreen(page, ['Know it'], 'the first card');
+  const first = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+  await swipe(page, '.sort-card:not(.under)', 200);
+  await onScreen(page, [`${first}: Know it`], 'a swipe right is Know it');
+  const second = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+  await swipe(page, '.sort-card:not(.under)', -200);
+  await onScreen(page, [`${second}: Not sure`], 'a swipe left is Not sure');
+  await page.close();
+}
+
+/** Practice's cards swipe as Sort's do on a touch screen (SP13): right Knew it, and the card is not turned over by it. */
+export async function phonePracticeCardSwipes(ctx) {
+  const page = await openSpanish(ctx);
+  for (const word of ['casa', 'hablaba', 'río']) {
+    const rect = await page.wordRect(word, 0, { scroll: true });
+    await page.click(rect.x, rect.y);
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to learning` }, word);
+  }
+  await page.key('Escape').catch(() => {});
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'the start screen' });
+  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('Start with 3 words', { within: '.practice' });
+  await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
+  let swiped = 0;
+  for (let i = 0; i < 6 && swiped === 0; i++) {
+    const recognise = await page.evaluate(() => document.querySelectorAll('.practice-choice').length === 3);
+    const done = () => page.evaluate(() => document.querySelectorAll('.practice-dots .practice-dot:not(.ahead):not(.now)').length);
+    const before = await done();
+    if (recognise) {
+      await page.key('1');
+      await page.key('Enter');
+    } else {
+      await swipe(page, '.practice-card', 200);
+      swiped++;
+    }
+    await page.waitFor((n) => document.querySelectorAll('.practice-dots .practice-dot:not(.ahead):not(.now)').length !== n || document.querySelector('.practice-end-title'), { message: 'the next card' }, before);
+  }
+  assert.equal(swiped, 1, 'a card was answered by a swipe');
+  await page.close();
+}

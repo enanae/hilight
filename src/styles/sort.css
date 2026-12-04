@@ -504,3 +504,23 @@ button.sort-list-row:focus-visible {
   margin: var(--space-4) 0;
   text-align: start;
 }
+
+/* --- Practice's cards swipe as Sort's do, on a touch screen (story SP13); the buttons stay --- */
+.practice-card.practice-swipe {
+  --yes: 0;
+  --no: 0;
+  position: relative;
+  touch-action: pan-y;
+}
+.practice-card.practice-swipe:not(.dragging) {
+  transition: transform var(--dur-fast) ease-out;
+}
+.practice-card.practice-swipe .sort-swipe-label {
+  top: 0;
+}
+.practice-card.practice-swipe .sort-swipe-yes {
+  left: 0;
+}
+.practice-card.practice-swipe .sort-swipe-no {
+  right: 0;
+}

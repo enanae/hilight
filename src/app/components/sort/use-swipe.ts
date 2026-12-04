@@ -29,6 +29,11 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
     const el = card.current;
     if (!el) return;
     let start: { id: number; x: number; y: number; t: number; moving: boolean } | null = null;
+    // When the last drag ended: the click a drag ends with is not a tap (a practice card turns over on a tap).
+    let dragEnded = -Infinity;
+    const afterDrag = (click: MouseEvent) => {
+      if (performance.now() - dragEnded < 400) click.stopPropagation();
+    };
     const reset = () => {
       el.classList.remove('dragging');
       el.style.transform = '';
@@ -65,6 +70,7 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
       start = null;
       if (!moving) return;
       const side = decideSwipe(e.clientX - x, e.clientY - y, performance.now() - t, el.offsetWidth);
+      dragEnded = performance.now();
       reset();
       if (side) answer.current(side);
     };
@@ -76,7 +82,9 @@ export function useSwipe(card: RefObject<HTMLElement | null>, onSwipe: (side: 'r
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', cancel);
+    el.addEventListener('click', afterDrag, true);
     return () => {
+      el.removeEventListener('click', afterDrag, true);
       el.removeEventListener('pointerdown', down);
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);
