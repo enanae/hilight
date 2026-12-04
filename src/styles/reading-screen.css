@@ -745,6 +745,11 @@
 .here-sentence {
   min-height: 63px;
 }
+/* The card at the word on a wider screen (story R13) has no sentence: it is right there on the page. Its space stays,
+   kept for the translation that "Translate the sentence" shows there. */
+.hl-popup:not(.hl-popup-sheet) .here-context {
+  display: none;
+}
 .here-context,
 .here-sentence .sentence-translation-text {
   display: -webkit-box;
