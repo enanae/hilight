@@ -6,6 +6,7 @@
  * button as ⋯, in the same place (design rule 2); it also closes a panel or the text sheet the desk opened.
  */
 import { openDiary } from '../diary';
+import { closeSort, openSort } from '../sort';
 import { sidePanelOpen } from '../side-panel';
 import { closePopup } from '../../phrases/selection';
 import type { JSX } from 'preact';
@@ -17,7 +18,7 @@ import { openBookWords } from '../book-words';
 import { reader } from '../actions';
 import { deskOpen, textSheetOpen } from '../light-surfaces';
 import { offPath } from '../level-order';
-import { analyserStates, language, languageName, levels, modal, openPractice, openVocabulary, panel, vocabularyVersion } from '../state';
+import { analyserStates, inColumnModal, language, languageName, levels, modal, openPractice, openVocabulary, panel, vocabularyVersion } from '../state';
 import { DeskIcon, type DeskIconName } from './DeskIcon';
 import { Icon } from './Icon';
 
@@ -41,12 +42,14 @@ const PLACES: Place[] = [
   { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true) },
   { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings') },
   { icon: 'help', name: 'Help', title: 'Help with reading, gestures and shortcuts (?)', run: () => (modal.value = 'help') },
+  // The tray (story SP2): no count, no dot, no badge, ever (D6).
+  { icon: 'sort', name: 'Sort', title: 'Sort the words you passed without marking, a few at a time', run: () => openSort() },
 ];
 
 /** Whether something the desk opened lies over the page now, so that the footline's button closes it. */
 function openedFromDesk(): boolean {
   // Practice, too, in the column on a computer (on a phone it is a dialog over the footline).
-  return panel.value !== null || textSheetOpen.value || modal.value === 'practice';
+  return panel.value !== null || textSheetOpen.value || inColumnModal();
 }
 
 /** Close what the footline's button closes: the desk, or a panel or the text sheet it opened. */
@@ -54,6 +57,7 @@ function closeOver(): void {
   deskOpen.value = false;
   panel.value = null;
   if (modal.value === 'practice') modal.value = null;
+  if (modal.value === 'sort') closeSort();
   textSheetOpen.value = false;
 }
 

@@ -336,19 +336,19 @@ export function shownName(language: string, printed: string, name: string): stri
 }
 
 /** Keep a word as a name: "Albus is now marked as a name". */
-export function addName(language: string, printed: string, key: string): void {
+export function addName(language: string, printed: string, key: string, { quiet = false } = {}): void {
   const name = nameText(language, printed, key);
   if (!name || isName(language, printed, key)) return;
-  change(language, { removed: [], added: [{ kind: 'name', text: name }] }, `${shownName(language, printed, name)} is now marked as a name`);
+  change(language, { removed: [], added: [{ kind: 'name', text: name }] }, `${shownName(language, printed, name)} is now marked as a name`, quiet);
 }
 
 /** The word is no longer a name, whichever of its forms made it one. */
-export function removeName(language: string, printed: string, key: string): void {
+export function removeName(language: string, printed: string, key: string, { quiet = false } = {}): void {
   const names = namesOf(language, printed, key);
   const first = names[0];
   if (first === undefined) return;
   const removed = names.map((text): Correction => ({ kind: 'name', text }));
-  change(language, { removed, added: [] }, `${shownName(language, printed, first)} is no longer marked as a name`);
+  change(language, { removed, added: [] }, `${shownName(language, printed, first)} is no longer marked as a name`, quiet);
 }
 
 /**

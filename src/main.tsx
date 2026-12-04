@@ -6,6 +6,7 @@ import './styles/reading-screen.css';
 import './styles/start-screen.css';
 import './styles/vocab-panel.css';
 import './styles/practice.css';
+import './styles/sort.css';
 import './styles/settings-book.css';
 import './styles/sizes.css';
 import './styles/diary.css';
