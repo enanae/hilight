@@ -234,8 +234,9 @@ export async function phoneSheetMovesAndKeepsTheWordAboveIt(ctx) {
   const hidden = [];
   let current = await focus(page);
   const startTop = await page.evaluate(() => window.__e2e.scroller().scrollTop);
-  // Enough steps to pass the sheet's top edge: the text starts higher since the running head replaced the toolbar.
-  for (let i = 0; i < 70; i++) {
+  // Enough steps to pass the sheet's top edge: the text starts higher since the running head replaced the toolbar,
+  // and each word opens the low sheet (Ane, 4 Dec), whose top is lower.
+  for (let i = 0; i < 120; i++) {
     if (i % 4 === 1) await page.clickButton('Learning', { within: '.level-band', partial: true });
     await page.clickButton('Next', { within: '.hl-popup-moves', partial: true, timeout: 3000 });
     const next = await movedFrom(page, current.index, `Next ${i + 1}`);

@@ -70,6 +70,9 @@ async function mouseDrag(page, points, { shift = false } = {}) {
 
 /** The panel's name and its word lines (its Words tab), once it shows a phrase. */
 async function phraseSheet(page, message = 'the phrase sheet') {
+  // A phone's phrase sheet opens low (Ane, 4 Dec): the word lines are in the whole panel.
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message });
+  await page.wholeSheet();
   return page.waitFor(
     () => {
       const popup = window.__e2e.popup();
@@ -294,6 +297,9 @@ export async function phoneDownloadQuestionIsWholeInTheSheet(ctx) {
     await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
     // S opens the whole sentence as a phrase (the panel's own "Translate the sentence" translates in place).
     await page.key('s');
+    // The sentence's sheet opens low on a phone (Ane, 4 Dec): the question is in the whole panel.
+    await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the sentence sheet' });
+    await page.wholeSheet();
     await page.waitFor(() => document.querySelector('.hl-popup .phrase-translation .question-main'), { message: 'the download question' });
     await sleep(400);
     const seen = await page.evaluate(() => {

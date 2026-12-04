@@ -1560,6 +1560,23 @@
   flex: none;
   padding: 0 14px;
 }
+/* A phrase's low line: the phrase on its first line, its translation under it, each cut with an ellipsis. */
+.word-panel-low-phrase {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2px;
+}
+.word-panel-low-phrase > .word-panel-low-word {
+  flex: none;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.word-panel-low-phrase > .word-panel-low-show {
+  align-self: flex-start;
+}
 /* The state line (LP5): the word just marked, its level and Undo, at the start of the line. */
 .word-panel-low-state {
   display: flex;

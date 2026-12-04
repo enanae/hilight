@@ -222,6 +222,8 @@ export async function noteOnASavedPhrase(ctx) {
     return b ? window.__e2e.rect(b) : null;
   }, { message: 'the Learning button' });
   await page.click(learning.x, learning.y);
+  // A phone's phrase sheet opens low (Ane, 4 Dec): the Note tab is in the whole panel.
+  await page.wholeSheet();
   // The note is the panel's Note tab (story R12), as for a word.
   await page.clickButton('Note', { within: '.hl-popup .word-panel-tabs' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.note-tab-field'), { message: 'the note field' });

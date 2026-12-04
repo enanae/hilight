@@ -235,3 +235,84 @@ export async function aQuickFlickUpSettlesAtTheWholePanel(ctx) {
     await page.close();
   }
 }
+
+/** A phrase of `count` words from the `nth` "from", chosen with a finger drawn across it. */
+async function selectPhrase(page, from, count, nth = 0) {
+  const words = await page.evaluate(
+    (f, n, k) => {
+      const h = window.__e2e;
+      const all = h.words();
+      const at = all.indexOf(all.filter((s) => s.textContent === f)[k]);
+      all[at].scrollIntoView({ block: 'center' });
+      return all.slice(at, at + n).map((s) => h.rect(s));
+    },
+    from,
+    count,
+    nth,
+  );
+  const [a, b] = [words[0], words.at(-1)];
+  const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8));
+  await page.touch('touchStart', [{ x: a.x, y: a.y }]);
+  for (let i = 1; i <= steps; i++) {
+    await wait(page, 16);
+    await page.touch('touchMove', [{ x: a.x + ((b.x - a.x) * i) / steps, y: a.y + ((b.y - a.y) * i) / steps }]);
+  }
+  await wait(page, 16);
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+  await wait(page, 500);
+}
+
+export async function aPhraseOpensLowToo(ctx) {
+  // Ane, 4 Dec: the low panel, its pull up and its quick flick are for phrases as for words.
+  const page = await openCasa(ctx);
+  const word = await sheet(page);
+  await page.click(word.close.x, word.close.y);
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+  await selectPhrase(page, 'Marta', 3);
+  const low = await sheet(page);
+  assert.ok(low.low, 'the phrase opens low');
+  assert.equal(low.tabs, false, 'no tabs');
+  const label = await page.evaluate(() => window.__e2e.popupLabel());
+  assert.ok(low.line.startsWith(label.slice('Phrase: '.length)), `the line starts with the phrase (${low.line})`);
+  samePlace(word.levels, low.levels, 'the levels where a word has them');
+  samePlace(word.close, low.close, 'Close where a word has it');
+  await page.click(low.lineBox.x, low.lineBox.y);
+  await wait(page, 700);
+  const full = await sheet(page);
+  assert.ok(full.tabs && !full.low, 'a tap on the line opens the whole phrase panel');
+  samePlace(low.levels, full.levels, 'the levels in the whole panel');
+  // A quick flick up from the line of another phrase: the whole panel, not stuck partway.
+  await page.click(full.close.x, full.close.y);
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+  await selectPhrase(page, 'Marta', 3, 1);
+  const second = await sheet(page);
+  assert.ok(second.low, 'a new phrase opens low again');
+  const start = second.lineBox;
+  await page.touch('touchStart', [{ x: start.x, y: start.y }]);
+  for (let i = 1; i <= 4; i++) {
+    await page.touch('touchMove', [{ x: start.x, y: start.y - 60 * i }]);
+    await wait(page, 8);
+  }
+  await page.touch('touchEnd', []);
+  await wait(page, 900);
+  const flicked = await sheet(page);
+  assert.ok(flicked.tabs, 'flicked up: the whole phrase panel');
+  assert.equal(await page.evaluate(() => window.__e2e.popup().classList.contains('hl-popup-dragged')), false, 'the drag has ended');
+}
+
+export async function aPhraseMarkedLowSaysSoAndStaysLow(ctx) {
+  const page = await openCasa(ctx);
+  const word = await sheet(page);
+  await page.click(word.close.x, word.close.y);
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+  await selectPhrase(page, 'Marta', 3);
+  const before = await sheet(page);
+  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-state'), { message: 'the state line' });
+  await wait(page, 300);
+  const after = await sheet(page);
+  assert.ok(after.low, 'still low');
+  assert.match(after.state, /Learning/);
+  samePlace(before.levels, after.levels, 'the levels stay under the finger');
+}
