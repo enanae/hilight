@@ -1,10 +1,9 @@
 /**
  * The sorting pile's view of a book (story SP3): every word met in the pages already read, how many times, how many
  * times it comes again further on, and how often in the next pages. Counted from the book's own text, so that it
- * works for a book read before the reading record existed. Names and grammar words (articles, prepositions and the
- * like, grammar-words.ts) are left out: they would fill every sort, and a reader knows them by the first page.
+ * works for a book read before the reading record existed. Little words (de, la, och) are counted too, in every
+ * language: met so often, they come first, and a reader can give them a level early on (Ane, 4 Dec).
  */
-import { grammarWords } from '../phrases/grammar-words';
 import { isVocabulary, tokenize, wordKey } from '../text/tokenizer';
 import type { Book } from '../types';
 
@@ -35,7 +34,6 @@ export interface Around {
 export function sectionWords(blocks: readonly string[], language: string): SectionWords {
   const keys: string[] = [];
   const ends: number[] = [];
-  const grammar = grammarWords(language);
   let offset = 0;
   for (const block of blocks) {
     let position = offset;
@@ -43,7 +41,6 @@ export function sectionWords(blocks: readonly string[], language: string): Secti
       position += token.text.length;
       if (!isVocabulary(token)) continue;
       const key = wordKey(token, language);
-      if (grammar(token.text, key)) continue;
       keys.push(key);
       ends.push(position);
     }
