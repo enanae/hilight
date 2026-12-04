@@ -73,6 +73,8 @@ async function select(page, words, mobile = true) {
     await page.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1 });
   }
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase panel' });
+  // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
+  await page.wholeSheet();
   await sleep(300);
 }
 
@@ -174,6 +176,8 @@ export async function phoneLearningPhraseOpensOnRecall(ctx) {
   const rect = await page.wordRect('darse', 0, { scroll: true });
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the saved phrase' });
+  // A phone's phrase sheet opens low (Ane, 4 Dec); these tests are about the whole panel.
+  await page.wholeSheet();
   await sleep(300);
   const again = await panel(page);
   assert.equal(again.tabs[0], 'Recall');

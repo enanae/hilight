@@ -45,7 +45,7 @@ import { knownTranslation, targetLanguage, translate, translationSupport } from 
 import { NoteEditor } from './NoteField';
 import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
-import { closePopup, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
+import { closePopup, phrase as phraseSignal, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 import { FingerSpeed, rubberBand, springFrames } from '../drag-motion';
 import { definitionShown } from '../word-sheet';
 import { LowLine } from './word-panel/LowLine';
@@ -217,11 +217,23 @@ export function sheetRelease(drag: { from: SheetHeight; shown: number; velocity:
   return stops[nearest]![0];
 }
 
+/** What tells a word or a phrase opened again from another one: see spotOf and phraseSpot. */
+type Spot = string | { start: Element; end: Element };
+
 /**
  * Where a word stands in its text, the same when the word is opened again (its box moves with the page's scroll):
  * the text before it in its block, or for a block's first word the text after it. Null when that is not known.
  */
 const spotOf = ({ context }: { context?: { before: string; after: string } }): string | null => (!context ? null : context.before || `\n${context.after}`);
+
+/** A phrase's two ends on the page: with one end moved, it is the same phrase. */
+const phraseSpot = (phrase: Phrase): Spot => ({ start: phrase.anchor, end: phrase.focus });
+
+function sameSpot(a: Spot | null, b: Spot | null): boolean {
+  if (a === null || b === null) return false;
+  if (typeof a === 'string' || typeof b === 'string') return a === b;
+  return a.start === b.start || a.end === b.end;
+}
 
 /**
  * Where a tap on the handle takes the sheet: a word's sheet on a phone (`low`) between the low height and the whole
@@ -511,21 +523,34 @@ export function DefinitionPopup() {
   const [noteFor, setNoteFor] = useState<DOMRect | null>(null);
   const noting = surface !== null && noteFor === surface.anchor;
   /**
-   * A word's sheet on a phone may be low (stories LP1 to LP3). Each new word opens low (Ane, 4 Dec: Next should not
-   * leave the panel covering half the screen); a size the reader picks is for the word it was picked for. Not beside
-   * columns of vertical text, nor while fixing the word or writing its note.
+   * A word's or a phrase's sheet on a phone may be low (stories LP1 to LP3; phrases too, Ane 4 Dec). Each new word or
+   * phrase opens low (Ane, 4 Dec: Next should not leave the panel covering half the screen); a size the reader picks
+   * is for the word or phrase it was picked for. Not beside columns of vertical text, nor while fixing the word or
+   * writing its note.
    */
-  const lowFits = popup !== null && surface !== null && !surface.vertical && asSheet() && !fixing && !noting;
-  // The same word opened again keeps its size: following its dictionary form, an undo, or a join or split made in
-  // "Fix this word" (which comes back at the whole panel the fix was opened from). Another word opens low.
-  const lastSurface = useRef<{ anchor: DOMRect; spot: string | null; fixing: boolean; height: SheetHeight | null } | null>(null);
+  const lowFits = surface !== null && !surface.vertical && asSheet() && !fixing && !noting;
+  // The same word or phrase opened again keeps its size: a word after following its dictionary form, an undo, or a
+  // join or split made in "Fix this word" (which comes back at the whole panel the fix was opened from); a phrase
+  // with an end moved, or back from one of its words. Another word or phrase opens low.
+  const lastSurface = useRef<{ anchor: DOMRect; spot: Spot | null; fixing: boolean; height: SheetHeight | null } | null>(null);
   const keptFor = useRef<{ anchor: DOMRect; height: SheetHeight } | null>(null);
+  /** The phrase open while one of its words is looked at, and its size, for "Back to the phrase". */
+  const phraseLeft = useRef<{ spot: Spot; height: SheetHeight } | null>(null);
+  if (phraseSignal.value === null) phraseLeft.current = null;
   const last = lastSurface.current;
-  const spot = popup ? spotOf(popup) : null;
+  const spot = popup ? spotOf(popup) : phrase ? phraseSpot(phrase) : null;
   if (surface && last && last.anchor !== surface.anchor && keptFor.current?.anchor !== surface.anchor) {
-    keptFor.current = last.fixing ? { anchor: surface.anchor, height: 'default' } : last.height && spot !== null && spot === last.spot ? { anchor: surface.anchor, height: last.height } : null;
+    const back = phrase && phraseLeft.current && sameSpot(phraseLeft.current.spot, spot) ? phraseLeft.current.height : null;
+    keptFor.current = last.fixing
+      ? { anchor: surface.anchor, height: 'default' }
+      : last.height && sameSpot(last.spot, spot)
+        ? { anchor: surface.anchor, height: last.height }
+        : back
+          ? { anchor: surface.anchor, height: back }
+          : null;
   }
   const chosenHere = !surface ? null : sized?.anchor === surface.anchor ? sized.height : keptFor.current?.anchor === surface.anchor ? keptFor.current.height : null;
+  if (phrase && spot) phraseLeft.current = chosenHere ? { spot, height: chosenHere } : null;
   lastSurface.current = surface ? { anchor: surface.anchor, spot, fixing, height: chosenHere } : null;
   const sheetHeight: SheetHeight = chosenHere === 'large' ? 'large' : !lowFits ? 'default' : (chosenHere ?? 'low');
   /** The sheet under the finger: its height, and how far it is pushed down below the default height. */
@@ -1056,13 +1081,15 @@ export function DefinitionPopup() {
 
   const onPointerDown = (event: PointerEvent) => {
     pressedInside.current = true;
+    // A drag whose lift never came (a pointer lost on the way) ends here, where it is: a new press is a new gesture.
+    if (drag.current && drag.current.id !== BODY_PULL && drag.current.id !== event.pointerId) endDrag(true, event.clientX, event.clientY, event.timeStamp);
     const target = event.target instanceof Element ? event.target : null;
     if (!event.isPrimary || event.button !== 0) return;
     // The handle, and the header above the body or a phrase at the top of it, but not the buttons in the header.
     const handle = target?.closest('.hl-popup-handle, .hl-popup-head, .hl-popup-body > .phrase-text:first-child, .word-panel-low');
     if (!handle || (!handle.classList.contains('hl-popup-handle') && target?.closest('button, a'))) return;
     if (!beginDrag(event.pointerId, event.clientX, event.clientY, event.timeStamp, handle.classList.contains('hl-popup-handle'))) return;
-    followPointer(event.pointerId);
+    followPointer(event.pointerId, event.target);
     try {
       handle.setPointerCapture(event.pointerId);
     } catch {
@@ -1076,6 +1103,17 @@ export function DefinitionPopup() {
     if (!d || placement?.large === undefined) return;
     const dy = y - d.startY;
     if (!d.moved && Math.abs(dy) < DRAG_SLOP) return;
+    if (!d.moved && d.id !== BODY_PULL) {
+      // Once it is a drag, the sheet itself holds the pointer: the part it went down on may leave the page mid-drag
+      // (the low line gives way to the whole panel, LP3), and Safari on an iPhone would go on sending the pointer's
+      // events to that part, out of the page, where the lift is lost and the sheet stays stuck (Ane, 4 Dec: a short
+      // quick flick). Not before it moves, so that a tap stays a click on the handle or the line.
+      try {
+        element.current?.setPointerCapture(d.id);
+      } catch {
+        // A pointer that is already gone: the window's listeners still end the drag.
+      }
+    }
     d.moved = true;
     d.speed.add(y, t);
     // Up to the large height it grows, and past it gives less and less (never more than RUBBER_SHARE of it, and it
@@ -1134,32 +1172,54 @@ export function DefinitionPopup() {
   };
 
   /**
-   * Follow the dragging pointer on the window, not on the part it went down on: that part may be gone mid-drag (the low
-   * line gives way to the whole panel as the sheet grows, LP3), and with it the pointer's capture, so that the lift
-   * would never reach the sheet and the sheet would stay where the finger left it (Ane, 4 Dec: a quick swipe up).
+   * Follow the dragging pointer on the window and on the part it went down on. That part may be gone mid-drag (the
+   * low line gives way to the whole panel as the sheet grows, LP3). Chrome then sends the pointer's events to the
+   * window; Safari on an iPhone keeps sending them to the part that is gone, where only a listener on that part itself
+   * hears them. Missed, the lift would never reach the sheet, and it would stay where the finger left it (Ane, 4 Dec:
+   * a quick swipe up, even a short one).
    */
   const latestPointer = useRef({ move: onPointerMove, end: onPointerEnd });
   latestPointer.current = { move: onPointerMove, end: onPointerEnd };
   const unfollow = useRef<(() => void) | null>(null);
-  const followPointer = (id: number) => {
+  const followPointer = (id: number, part: EventTarget | null) => {
     unfollow.current?.();
-    const move = (event: PointerEvent) => latestPointer.current.move(event);
+    // An event heard on the part and again on the window is handled once.
+    let last: Event | null = null;
+    const move = (event: PointerEvent) => {
+      if (event === last) return;
+      last = event;
+      latestPointer.current.move(event);
+    };
     const end = (event: PointerEvent) => {
-      if (event.pointerId !== id) return;
+      if (event.pointerId !== id || event === last) return;
+      last = event;
       latestPointer.current.end(event);
       unfollow.current?.();
     };
-    window.addEventListener('pointermove', move, true);
-    window.addEventListener('pointerup', end, true);
-    window.addEventListener('pointercancel', end, true);
+    const targets = part && part !== window ? [window, part] : [window];
+    // Its moves are the sheet's alone, also once the part is gone from the sheet (see the touchmove listener below).
+    const hold = (event: Event) => void (event.cancelable && drag.current?.id === id && event.preventDefault());
+    part?.addEventListener('touchmove', hold, { passive: false });
+    for (const target of targets) {
+      target.addEventListener('pointermove', move as EventListener, true);
+      target.addEventListener('pointerup', end as EventListener, true);
+      target.addEventListener('pointercancel', end as EventListener, true);
+    }
     unfollow.current = () => {
-      window.removeEventListener('pointermove', move, true);
-      window.removeEventListener('pointerup', end, true);
-      window.removeEventListener('pointercancel', end, true);
+      part?.removeEventListener('touchmove', hold);
+      for (const target of targets) {
+        target.removeEventListener('pointermove', move as EventListener, true);
+        target.removeEventListener('pointerup', end as EventListener, true);
+        target.removeEventListener('pointercancel', end as EventListener, true);
+      }
       unfollow.current = null;
     };
   };
   useEffect(() => () => unfollow.current?.(), []);
+  // Another word or phrase never opens in the pose of a drag that is over: a pose left behind by a lost lift goes.
+  useEffect(() => {
+    if (!drag.current) setPose(null);
+  }, [surface?.anchor]);
 
   // A finger pulling down on the definition when it is already at its top pulls the sheet down, as on an iPhone. Only
   // a pull that starts there does: a scroll that runs into the top, or one that starts upwards, stays a scroll.
@@ -1422,7 +1482,14 @@ export function DefinitionPopup() {
           onDone={() => openNote(false)}
         />
       ) : !popup ? (
-        <PhraseSheet corner={handle} phrase={phrase!} onResize={settle} bodyRef={body} edge={wordModeNote.value ? edgeText(wordModeNote.value) : null} />
+        <PhraseSheet
+          corner={handle}
+          phrase={phrase!}
+          onResize={settle}
+          bodyRef={body}
+          edge={wordModeNote.value ? edgeText(wordModeNote.value) : null}
+          low={lowShown ? { onOpen: () => performance.now() - dragged.current > CLICK_AFTER_DRAG_MS && settleSheet('default') } : null}
+        />
       ) : lowShown ? (
         // The low sheet (LP1): the one line, the state line, the levels and ‹ Close ›; the whole panel is a pull away.
         <PopupLayout

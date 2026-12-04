@@ -544,6 +544,8 @@ export async function arabicIsAlignedAndDirected(ctx) {
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
   // The phrase panel's word lines, in its Words tab.
   await slide(page, 'كان', 3);
+  // A phone's phrase sheet opens low (Ane, 4 Dec): the Words tab is in the whole panel.
+  await page.wholeSheet();
   await page.clickButton('Words', { within: '.hl-popup .word-panel-tabs' });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.phrase-word-head'), { message: 'the word lines' });
   const lines = await page.evaluate(() =>

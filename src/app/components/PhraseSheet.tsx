@@ -46,7 +46,9 @@ import { LevelMark, levelWord } from './LevelMark';
 import { Icon } from './Icon';
 import { PhraseTranslation } from './PhraseTranslation';
 import { POPUP_NAME_ID } from './popup-ids';
-import { PanelHead } from './word-panel/PanelHead';
+import { LowState, PanelHead } from './word-panel/PanelHead';
+import { PhraseLowLine } from './word-panel/LowLine';
+import { definitionShown } from '../word-sheet';
 import { PanelBand } from './word-panel/PanelControls';
 import { HereSentence } from './word-panel/HereView';
 import { NoteBox } from './word-panel/NoteTab';
@@ -67,6 +69,7 @@ export function PhraseSheet({
   onResize,
   bodyRef,
   edge,
+  low = null,
 }: {
   /** The sheet's handle (DefinitionPopup.tsx): placed after the header in the accessibility tree. */
   corner: ComponentChildren;
@@ -75,6 +78,8 @@ export function PhraseSheet({
   bodyRef: Ref<HTMLDivElement>;
   /** What the header says at a chapter's edge, or null. */
   edge: string | null;
+  /** On a phone, the low sheet (as a word's, stories LP1 to LP7): the one line, the levels and ‹ Close ›; a tap on the line opens the whole panel. */
+  low?: { onOpen(): void } | null;
 }) {
   useLayoutEffect(onResize, [phrase.limit, phrase.words]);
   phrasesVersion.value;
@@ -112,8 +117,10 @@ export function PhraseSheet({
   useEffect(() => (endsTip ? endsTipShown : undefined), [endsTip !== null, phrase.anchorRect]);
 
   // A new phrase of the page closed without a level is kept as Unknown (story M4). A whole sentence is only looked at.
+  // Not one the reader forgot from its Words tab (Ane, 4 Dec: closing or Next brought it back as Unknown).
   const keepOnClose = useRef<(() => void) | null>(null);
-  keepOnClose.current = phrase.saved || phrase.sentence || single || row ? null : () => keepAsUnknown(phrase, translation.current, lang);
+  const forgotten = useRef(false);
+  keepOnClose.current = phrase.saved || phrase.sentence || single || row || forgotten.current ? null : () => keepAsUnknown(phrase, translation.current, lang);
   useEffect(() => () => keepOnClose.current?.(), []);
 
   // The number keys choose a level here as in a word's panel (popup-keys.ts).
@@ -142,10 +149,49 @@ export function PhraseSheet({
   }
 
   async function forget(): Promise<void> {
+    forgotten.current = true;
     const removed = await phraseStore.remove(lang, id);
-    if (!removed) return;
+    if (!removed) {
+      forgotten.current = false;
+      return;
+    }
     say(`${removed.text}: forgotten`);
     offerUndo('Phrase forgotten', () => phraseStore.put(removed), { lineOnly: true, quiet: true });
+  }
+
+  // "Show the definition: When I tap" (Study page) covers a phrase's translation in the low line too, until it is shown.
+  const [tappedFor, setTappedFor] = useState<string | null>(null);
+  const band = (tabs: readonly string[] | null, before: ComponentChildren) => (
+    <PanelBand before={before} tabs={tabs} level={row?.level ?? null} marks={!single && ready} label="Phrase level" onChoose={(level) => void choose(level)} />
+  );
+  if (low) {
+    return (
+      <PopupLayout
+        head={null}
+        corner={corner}
+        bodyRef={bodyRef}
+        controls={band(
+          null,
+          <>
+            {endsTip && <PhraseTip tip={endsTip} />}
+            <LowState edge={edge} />
+          </>,
+        )}
+      >
+        <PhraseLowLine
+          text={text}
+          lang={lang}
+          saved={row?.translation ?? null}
+          covered={covered || (definitionShown.value === 'tap' && tappedFor !== key)}
+          onShow={() => {
+            setTappedFor(key);
+            if (covered) uncover();
+          }}
+          onTranslated={(shown) => (translation.current = shown)}
+          onOpen={low.onOpen}
+        />
+      </PopupLayout>
+    );
   }
 
   const tab = wordTab.value;
@@ -166,16 +212,7 @@ export function PhraseSheet({
       }
       corner={corner}
       bodyRef={bodyRef}
-      controls={
-        <PanelBand
-          before={endsTip && <PhraseTip tip={endsTip} />}
-          tabs={[covered ? 'Recall' : 'Here', 'Words', 'Also seen', 'Note']}
-          level={row?.level ?? null}
-          marks={!single && ready}
-          label="Phrase level"
-          onChoose={(level) => void choose(level)}
-        />
-      }
+      controls={band([covered ? 'Recall' : 'Here', 'Words', 'Also seen', 'Note'], endsTip && <PhraseTip tip={endsTip} />)}
     >
       {tab === 'meanings' ? (
         <PhraseWordsTab phrase={phrase} row={row} onResize={onResize} onForget={row && ready ? () => void forget() : null} />
