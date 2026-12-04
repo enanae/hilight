@@ -473,7 +473,9 @@ export function DefinitionPopup() {
   /** `rest`: a word's sheet's height at the default height (SHEET_BODY). */
   /** `minHeight`: a card kept where it was (see keepCard). */
   /** `side`: a phone's panel beside the columns of vertical text (story V1). */
-  const [placement, setPlacement] = useState<(Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean; side?: boolean }) | null>(null);
+  const [placement, setPlacementState] = useState<(Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean; side?: boolean }) | null>(null);
+  /** Placed again (place runs after every change of size): a placement like the one drawn draws nothing again. */
+  const setPlacement = (next: NonNullable<typeof placement>) => setPlacementState((drawn) => (drawn && sameFields(drawn, next) ? drawn : next));
   /** The word or phrase whose panel beside the columns went on the left, its column being at the start of the chapter. */
   const sideOnLeft = useRef<DOMRect | null>(null);
   /** A word's or a phrase's panel stands beside the columns of vertical text on a phone (story V1). */
@@ -656,9 +658,11 @@ export function DefinitionPopup() {
 
   /** On a phone, scroll the word into the visible part above the sheet, if the sheet would cover it. */
   const reveal = () => {
+    // A card leaves the page where it is: nothing to measure, so the page is not laid out early for it.
+    if (!surface || !asSheet()) return;
     const scroller = liveScroller();
     const word = liveRect();
-    if (!surface || !asSheet() || !scroller || !word) return;
+    if (!scroller || !word) return;
     const area = visibleArea();
     if (besideColumns) return revealBeside(scroller, word, area);
     const room = roomBetweenBars(area);
@@ -1737,6 +1741,14 @@ function sheetStyle(
   // The low sheet is as tall as what it holds (LP1).
   if (height === 'low') return {};
   return placement.rest === undefined ? {} : { height: `${placement.rest}px` };
+}
+
+/** Whether two flat records hold the same values under the same keys. */
+function sameFields(a: object, b: object): boolean {
+  const left = a as Record<string, unknown>;
+  const right = b as Record<string, unknown>;
+  const keys = Object.keys(left);
+  return keys.length === Object.keys(right).length && keys.every((key) => Object.is(left[key], right[key]));
 }
 
 /** Write a style object as sheetStyle gives it (camel-case properties) onto an element. */
