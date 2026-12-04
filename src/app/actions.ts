@@ -130,6 +130,13 @@ export const reader = createReader({
     // A finger's tap gives the meaning in the schemes that say so (the hold menu, the default); a click changes the
     // level, unless the reader swapped the mouse's gestures (Settings → Taps).
     const meaningFirst = finger ? tapGivesMeaning(gestureScheme.value) : !clickChangesLevel.value;
+    // With Vocabulary open beside the page, a click also finds the word in the list (Ane, 4 Dec): its row opens, and
+    // the click still changes its level, unless the reader swapped the mouse's gestures, when it only finds the word.
+    if (!finger && findInVocabulary(span)) {
+      if (meaningFirst || !isVocabularySpan(span)) return true;
+      levelSetBy('tap', span);
+      return false;
+    }
     if (finger && meaningFirst) {
       closePhrase();
       showMeaning(span);
