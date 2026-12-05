@@ -1028,10 +1028,11 @@ let markingKnown: Promise<number> | null = null;
 
 /**
  * Only unknown words become known; words at the reader's own levels stay, so "tap what I do not know, then mark the rest"
- * works. The part on screen; with atEnd, the last part of the section (from the chapter's end, under its last line).
+ * works. The part on screen; with atEnd, the last part of the section (from the chapter's end, under its last line);
+ * with a number, that part (from a tale's end, in a file of several).
  */
 /** Marks the rest of the section known; resolves with how many words it marked. */
-export function markChapterKnown(atEnd = false): Promise<number> {
+export function markChapterKnown(atEnd: boolean | number = false): Promise<number> {
   if (markingKnown) return markingKnown;
   const run = markKnownNow(atEnd);
   markingKnown = run;
@@ -1042,7 +1043,7 @@ export function markChapterKnown(atEnd = false): Promise<number> {
   return run;
 }
 
-async function markKnownNow(atEnd: boolean): Promise<number> {
+async function markKnownNow(atEnd: boolean | number): Promise<number> {
   const lang = language.value;
   // A long chapter takes a while (its words may still be being marked): a message says so, unless the work is over first.
   const working = setTimeout(() => showNotice(MARKING_KNOWN_NOTICE), WORKING_NOTICE_MS);
