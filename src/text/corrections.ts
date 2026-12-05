@@ -15,7 +15,12 @@ export interface Corrections {
   splits: { text: string; parts: string[] }[];
   /** A printed word and the dictionary form it is saved and looked up under. */
   forms: { printed: string; form: string }[];
-  /** Names: a word whose key (see wordKey) or printed form is one of these is a name. */
+  /**
+   * Names: a word whose key (see wordKey) or printed form is one of these is a name. A name with a capital letter
+   * (marked since story NM1) matches only a word printed the same way, capital included, so that Rosa is a name and
+   * rosa the colour stays a word; one stored without capitals (names marked before, and languages without capitals)
+   * matches its words whatever their case, as before.
+   */
   names: string[];
 }
 
@@ -49,6 +54,8 @@ interface Index {
   splits: Map<string, string[]>;
   forms: Map<string, string>;
   names: Set<string>;
+  /** The names with a capital letter, as printed (see printedName). */
+  printedNames: Set<string>;
 }
 
 // Built once per Corrections object, since every block of every section is corrected.
@@ -67,7 +74,8 @@ function indexOf(corrections: Corrections): Index {
       joins,
       splits: new Map(corrections.splits.map((split) => [split.text, split.parts])),
       forms: new Map(corrections.forms.map((form) => [form.printed, form.form])),
-      names: new Set(corrections.names),
+      names: new Set(corrections.names.filter((name) => !keepsCase(name))),
+      printedNames: new Set(corrections.names.filter(keepsCase)),
     };
     indexes.set(corrections, index);
   }
@@ -102,17 +110,27 @@ export function applyCorrections(tokens: Token[], corrections: Corrections, norm
       return [corrected];
     });
   }
-  if (index.names.size > 0) {
-    const names = index.names;
+  if (index.names.size > 0 || index.printedNames.size > 0) {
+    const { names, printedNames } = index;
     result = replaceEach(result, (token) => {
       if (!token.isWord || token.isName) return null;
       // The key covers a name the analyser gave a form (Korean 해리는: 해리), the printed form one it gave another word.
       const printed = normalize(token.text);
-      const isName = names.has(printed) || (token.lemma !== undefined && names.has(token.lemma));
+      const isName = names.has(printed) || (token.lemma !== undefined && names.has(token.lemma)) || printedNames.has(printedName(token.text));
       return isName ? [{ ...token, isName: true }] : null;
     });
   }
   return result;
+}
+
+/** Whether a stored name keeps its case (NM1): it has a capital letter. */
+export function keepsCase(name: string): boolean {
+  return name !== name.toLowerCase();
+}
+
+/** A word or a run of words as a name with its case kept is stored and matched: composed, spaces collapsed, trimmed. */
+export function printedName(text: string): string {
+  return text.normalize('NFC').replace(/\s+/g, ' ').trim();
 }
 
 /** Replace each token by what `change` returns for it; null keeps it. The same array comes back when nothing changed. */

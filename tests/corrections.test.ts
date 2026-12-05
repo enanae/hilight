@@ -292,13 +292,32 @@ describe('stored corrections', () => {
   it('keeps a name, lists it, and undoes it from its toast', async () => {
     const { addName, correctionList, corrections, describeCorrection, toasts, tokenize: split } = await load();
     addName('en', 'Albus', 'albus');
-    expect(corrections.value.en?.names).toEqual(['albus']);
-    expect(toasts.value.at(-1)?.message).toBe('Albus is now marked as a name');
+    // Kept with its capital (story NM1): it matches Albus, not albus.
+    expect(corrections.value.en?.names).toEqual(['Albus']);
+    expect(toasts.value.at(-1)?.message).toBe('Albus: a name');
     expect(split('Albus said', 'en')[0]?.isName).toBe(true);
-    expect(correctionList('en').map(describeCorrection)).toEqual(['albus is marked as a name']);
-    expect(JSON.parse(localStorage.getItem('hilight-corrections')!)).toEqual({ en: { joins: [], splits: [], forms: [], names: ['albus'] } });
+    expect(split('albus said', 'en')[0]?.isName).toBeUndefined();
+    expect(correctionList('en').map(describeCorrection)).toEqual(['Albus is marked as a name']);
+    expect(JSON.parse(localStorage.getItem('hilight-corrections')!)).toEqual({ en: { joins: [], splits: [], forms: [], names: ['Albus'] } });
     await toasts.value.find((t) => t.kind === 'undo')!.undo!();
     expect(corrections.value.en).toBeUndefined();
+  });
+
+  it('keeps a name with its capital apart from the same word in lower case, and keeps names stored before as they were (NM1)', async () => {
+    const { addName, isName, removeName, corrections, tokenize: split } = await load();
+    addName('es', 'Rosa', 'rosa');
+    expect(corrections.value.es?.names).toEqual(['Rosa']);
+    expect(isName('es', 'Rosa', 'rosa')).toBe(true);
+    expect(isName('es', 'rosa', 'rosa')).toBe(false);
+    expect(split('Rosa vio una rosa', 'es').filter((t) => t.isName).map((t) => t.text)).toEqual(['Rosa']);
+    removeName('es', 'Rosa', 'rosa');
+    expect(corrections.value.es).toBeUndefined();
+    // A name stored before NM1, in lower case, still matches every case of the word.
+    const stored = { es: { joins: [], splits: [], forms: [], names: ['marta'] } };
+    localStorage.setItem('hilight-corrections', JSON.stringify(stored));
+    const again = await load();
+    expect(again.isName('es', 'Marta', 'marta')).toBe(true);
+    expect(again.tokenize('Marta y marta', 'es').filter((t) => t.isName).map((t) => t.text)).toEqual(['Marta', 'marta']);
   });
 
   it('keeps a Korean name under its dictionary form when the printed word starts with it, else under the printed word', async () => {
@@ -307,26 +326,26 @@ describe('stored corrections', () => {
     expect(nameText('ko', '서연', '서다')).toBe('서연');
     addName('ko', '해리는', '해리');
     expect(corrections.value.ko?.names).toEqual(['해리']);
-    expect(toasts.value.at(-1)?.message).toBe('해리 is now marked as a name');
+    expect(toasts.value.at(-1)?.message).toBe('해리: a name');
     removeName('ko', '해리가', '해리');
     expect(corrections.value.ko).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('해리 is no longer marked as a name');
+    expect(toasts.value.at(-1)?.message).toBe('해리: not a name');
   });
 
   it('removes a name from the list, and the message names the word', async () => {
     const { addName, removeCorrections, corrections, toasts } = await load();
     addName('en', 'Dedalus', 'dedalus');
-    removeCorrections('en', [{ kind: 'name', text: 'dedalus' }]);
+    removeCorrections('en', [{ kind: 'name', text: 'Dedalus' }]);
     expect(corrections.value.en).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('Removed word correction for dedalus');
+    expect(toasts.value.at(-1)?.message).toBe('Removed word correction for Dedalus');
   });
 
   it("removes a name from the popup's Undo with its own message", async () => {
     const { addName, removeCorrection, corrections, toasts } = await load();
     addName('en', 'Dedalus', 'dedalus');
-    removeCorrection('en', { kind: 'name', text: 'dedalus' });
+    removeCorrection('en', { kind: 'name', text: 'Dedalus' });
     expect(corrections.value.en).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('dedalus is no longer marked as a name');
+    expect(toasts.value.at(-1)?.message).toBe('Dedalus is no longer marked as a name');
   });
 
   it("keeps another tab's name when this tab makes the next correction", async () => {
@@ -336,7 +355,7 @@ describe('stored corrections', () => {
     stored.en.names = ['bristol'];
     localStorage.setItem('hilight-corrections', JSON.stringify(stored));
     addName('en', 'Albus', 'albus');
-    expect(corrections.value.en).toEqual({ joins: ['ice cream'], splits: [], forms: [], names: ['bristol', 'albus'] });
+    expect(corrections.value.en).toEqual({ joins: ['ice cream'], splits: [], forms: [], names: ['bristol', 'Albus'] });
   });
 
   it('stores a confirmed name suggestion as a join and a name in one change', async () => {

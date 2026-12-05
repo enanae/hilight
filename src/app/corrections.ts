@@ -6,7 +6,7 @@
  */
 import { signal } from '@preact/signals';
 import { isLocalStorage, readStored, writeStored } from '../storage';
-import { isEmpty, setCorrections, type Corrections } from '../text/corrections';
+import { isEmpty, keepsCase, printedName, setCorrections, type Corrections } from '../text/corrections';
 import { normalizeWord, setSkippedWords } from '../text/tokenizer';
 import { allNotForMe, notForMeVersion } from '../vocab/not-for-me';
 import { openSettingsAt, showUndo, wordSplitting, type WordContext } from './state';
@@ -320,20 +320,32 @@ export function removeCorrections(language: string, corrections: Correction[]): 
 }
 
 /**
- * The text a word is kept under as a name: its key when the printed word
- * starts with it (Korean 해리는, key 해리: 해리, which covers 해리가 too),
- * else the normalised printed word, so that an analyser's guess at another
- * dictionary word for a name never makes that word a name.
+ * The text a word is kept under as a name: as printed when it has a capital
+ * letter (story NM1: Rosa is a name, rosa the colour stays a word); else its
+ * key when the printed word starts with it (Korean 해리는, key 해리: 해리, which
+ * covers 해리가 too), else the normalised printed word, so that an analyser's
+ * guess at another dictionary word for a name never makes that word a name.
  */
 export function nameText(language: string, printed: string, key: string): string {
+  const exact = printedName(printed);
+  if (keepsCase(exact)) return exact;
   const word = normalizeWord(printed, language);
   return key !== '' && word.startsWith(key) ? key : word;
 }
 
-/** The stored names that make a word a name: its key, its normalised printed form, or both. */
+/** The stored names that make a word a name: its key, its normalised printed form, its printed form with its capital (NM1). */
 function namesOf(language: string, printed: string, key: string): string[] {
   const word = normalizeWord(printed, language);
-  return correctionsOf(language).names.filter((name) => name === key || name === word);
+  const exact = printedName(printed);
+  return correctionsOf(language).names.filter((name) => (keepsCase(name) ? name === exact : name === key || name === word));
+}
+
+/**
+ * Whether a word known only by its key (the sorting pile's words) is a name: a name with its capital counts for every
+ * case of it here, as the key has none.
+ */
+export function isNameKey(language: string, key: string): boolean {
+  return correctionsOf(language).names.some((name) => name === key || (keepsCase(name) && normalizeWord(name, language) === key));
 }
 
 /** Whether a word (printed form and key) is a stored name. */
@@ -349,23 +361,45 @@ export function storedName(language: string, printed: string, key: string): stri
 
 /** A name as the reader sees it: as printed ("Albus") when that is what is stored, else as stored ("해리"). */
 export function shownName(language: string, printed: string, name: string): string {
-  return normalizeWord(printed, language) === name ? printed.trim() : name;
+  return !keepsCase(name) && normalizeWord(printed, language) === name ? printed.trim() : name;
 }
 
-/** Keep a word as a name: "Albus is now marked as a name". */
+/** Keep a word as a name: "Albus: a name". */
 export function addName(language: string, printed: string, key: string, { quiet = false } = {}): void {
   const name = nameText(language, printed, key);
   if (!name || isName(language, printed, key)) return;
-  change(language, { removed: [], added: [{ kind: 'name', text: name }] }, `${shownName(language, printed, name)} is now marked as a name`, quiet);
+  change(language, { removed: [], added: [{ kind: 'name', text: name }] }, `${shownName(language, printed, name)}: a name`, quiet);
 }
 
-/** The word is no longer a name, whichever of its forms made it one. */
+/**
+ * The word is no longer a name, whichever of its forms made it one. A name of several words made one word to be a
+ * name (see addNameRun) goes back to its words too (story NM5).
+ */
 export function removeName(language: string, printed: string, key: string, { quiet = false } = {}): void {
   const names = namesOf(language, printed, key);
   const first = names[0];
   if (first === undefined) return;
   const removed = names.map((text): Correction => ({ kind: 'name', text }));
-  change(language, { removed, added: [] }, `${shownName(language, printed, first)} is no longer marked as a name`, quiet);
+  const joined = normalizeWord(printed, language);
+  if (/\s/u.test(joined) && correctionsOf(language).joins.includes(joined)) removed.push({ kind: 'join', text: joined });
+  change(language, { removed, added: [] }, `${shownName(language, printed, first)}: not a name`, quiet);
+}
+
+/**
+ * Words printed one after the other (Tomás Ruiz, 山田太郎) kept as one name: one word, and a name with its capitals
+ * (stories NM3 and NM4). A split of the same text or a shorter join inside it gives way, as in joinWords.
+ */
+export function addNameRun(language: string, printed: string): void {
+  const joined = normalizeWord(printed, language);
+  const name = nameText(language, printed, joined);
+  if (!joined || !name) return;
+  const current = correctionList(language);
+  const removed = current.filter((c) => (c.kind === 'split' && c.text === joined) || (c.kind === 'join' && joined.includes(c.text) && c.text !== joined));
+  const added: Correction[] = [];
+  if (!current.some((c) => c.kind === 'join' && c.text === joined)) added.push({ kind: 'join', text: joined });
+  if (!current.some((c) => c.kind === 'name' && c.text === name)) added.push({ kind: 'name', text: name });
+  if (removed.length === 0 && added.length === 0) return;
+  change(language, { removed, added }, `${shownName(language, printed, name)}: a name`);
 }
 
 /**

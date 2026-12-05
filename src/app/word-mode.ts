@@ -19,12 +19,13 @@
 import { shownLevels } from './level-order';
 import { effect, signal } from '@preact/signals';
 import { isVocabularySpan } from '../reader/highlighter';
-import { firstPiece, openSentence, shownPhrase } from '../phrases/selection';
+import { closePhrase, firstPiece, openSentence, shownPhrase } from '../phrases/selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import { movedBy, setLevelBy, type LevelSource } from './level-source';
 import { defineWord, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
-import { addName, removeName, storedName } from './corrections';
+import { addName, addNameRun, removeName, storedName } from './corrections';
+import { definitionFound, guessName } from './name-guess';
 import { sentenceAround } from './sentence';
 import { definition, language, levels, showNotice } from './state';
 import { clearHeaderNote, showHeaderNote } from './panel-state';
@@ -381,13 +382,52 @@ function reopenAfter(change: () => void, then: 'same' | 'next'): void {
 export function toggleName(): void {
   const popup = definition.value;
   const context = popup?.context;
-  if (!popup || !context) return;
+  if (!popup || !context) {
+    // A phrase's sheet: the phrase is the name (NM4, NM6).
+    if (shownPhrase()) namePhrase();
+    return;
+  }
   const lang = language.value;
   if (storedName(lang, context.printed, popup.word) !== null) {
     keepWordAfter(() => removeName(lang, context.printed, popup.word));
     return;
   }
+  // The whole name the line offers, when it guesses one of several words (NM3, NM6).
+  const guess = guessName(pressedWordSpan(), lang, definitionFound(popup.result ?? null));
+  if (guess?.kind === 'run') {
+    nameWholeRun(guess.text);
+    return;
+  }
   keepWordAfter(() => addName(lang, context.printed, popup.word), 'next');
+}
+
+/** "All of it is a name": the words printed as `text` around the word in focus become one name, then the word after it opens (NM3). */
+export function nameWholeRun(text: string): void {
+  keepWordAfter(() => addNameRun(language.value, text), 'next');
+}
+
+/**
+ * Name on a phrase's line (NM4): the phrase becomes one word that is a name, and is not saved as a phrase. The sheet
+ * closes, and the word after the phrase opens with the undo in its state line.
+ */
+export function namePhrase(): void {
+  const shown = shownPhrase();
+  const last = shown?.words.at(-1);
+  if (!shown || !last) return;
+  const place = placeOf(last);
+  undoInPopup(
+    () => {
+      closePhrase();
+      addNameRun(language.value, shown.text);
+      reader.finishMarking();
+      const span = place ? spanAt(place) : null;
+      if (!span) return;
+      const found = reader.wordBeside(span, 1, stopAtKnown.value);
+      if (found) open(found.span, found.onScreen);
+      else defineWord(span);
+    },
+    (undo) => async () => keepWordAfter(() => void undo()),
+  );
 }
 
 /**

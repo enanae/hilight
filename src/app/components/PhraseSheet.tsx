@@ -48,6 +48,7 @@ import { PhraseTranslation } from './PhraseTranslation';
 import { POPUP_NAME_ID } from './popup-ids';
 import { LowState, PanelHead } from './word-panel/PanelHead';
 import { PhraseLowLine } from './word-panel/LowLine';
+import { namePhrase } from '../word-mode';
 import { definitionShown } from '../word-sheet';
 import { PanelBand } from './word-panel/PanelControls';
 import { HereSentence } from './word-panel/HereView';
@@ -178,6 +179,7 @@ export function PhraseSheet({
           }}
           onTranslated={(shown) => (translation.current = shown)}
           onOpen={low.onOpen}
+          onName={phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.stop && !phrase.sentence ? namePhrase : null}
         />
       </PopupLayout>
     );

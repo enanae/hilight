@@ -1,0 +1,156 @@
+/**
+ * Quicker name marking (stories NM1 to NM6): Name in the low line when a word looks like a name, the whole name of
+ * several words with its dashed outline, Name on a picked phrase, Not a name on a name, the laptop card's line and key
+ * I. Names keep their capital, so naming Rosa leaves the colour rosa a word.
+ */
+import assert from 'node:assert/strict';
+
+export const knownDefects = {};
+
+const wait = (page, ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
+
+/** The open word's line: its text, its name button's label and box, and the state line. */
+const line = (page) =>
+  page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    if (!popup) return null;
+    const button = popup.querySelector('.word-panel-low-name-button, .word-panel-name-line-button');
+    return {
+      label: window.__e2e.labelOf(popup),
+      text: popup.querySelector('.word-panel-low, .word-panel-name-line')?.textContent ?? null,
+      button: button?.textContent.replace(/I$/, '').trim() ?? null,
+      box: button ? window.__e2e.rect(button) : null,
+      state: popup.querySelector('.word-panel-low-state, .word-panel-state')?.textContent ?? null,
+      outline: window.__e2e.root().querySelector('.hl-name-guess path') !== null,
+    };
+  });
+
+/** Whether the nth word printed as `text` wears the name's dots. */
+const isNamed = (page, text, nth = 0) => page.evaluate((t, n) => window.__e2e.words().filter((s) => s.textContent === t)[n]?.hasAttribute('data-name') ?? null, text, nth);
+
+async function openNames(ctx, options = {}) {
+  const page = await ctx.newPage(options);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.names);
+  return page;
+}
+
+/** Open a word as a reader does: a tap (touch) or a right click (mouse); its line is drawn once its lookup is done. */
+async function openWord(page, text, nth = 0) {
+  const word = await page.wordRect(text, nth, { scroll: true });
+  if (page.mobile) await page.longPress(word.x, word.y);
+  else await page.rightClick(word.x, word.y);
+  await page.waitFor((t) => (window.__e2e.labelOf(window.__e2e.popup()) ?? '').endsWith(t) && !/Looking up/.test(window.__e2e.popup().textContent), { message: `the sheet of "${text}"` }, text);
+  await wait(page, 300);
+  return line(page);
+}
+
+async function press(page, box) {
+  await page.click(box.x, box.y);
+  await wait(page, 500);
+}
+
+export async function aWordWithNoDefinitionShowsNameAndOneTapNamesItAndMovesOn(ctx) {
+  const page = await openNames(ctx);
+  const marta = await openWord(page, 'Marta');
+  assert.equal(marta.button, 'Name', `Name in the line (${marta.text})`);
+  await press(page, marta.box);
+  const next = await line(page);
+  assert.equal(next.label, 'Definition of vivía', 'the next word opens at once');
+  assert.match(next.state, /Marta: a name/);
+  assert.match(next.state, /Undo/);
+  assert.equal(await isNamed(page, 'Marta'), true, 'Marta wears the dots');
+  // The next word has no definition either. With the state line shown, Name stays under the finger from word to word.
+  assert.equal(next.button, 'Name');
+  await press(page, next.box);
+  const third = await line(page);
+  assert.equal(third.label, 'Definition of en');
+  assert.ok(Math.abs(third.box.x - next.box.x) <= 1 && Math.abs(third.box.y - next.box.y) <= 1, `Name stays under the finger (${JSON.stringify([next.box, third.box])})`);
+}
+
+export async function rosaIsANameAndTheColourRosaStaysAWord(ctx) {
+  const page = await openNames(ctx);
+  const rosa = await openWord(page, 'Rosa');
+  assert.equal(rosa.button, 'Name', 'a capital mid-sentence looks like a name');
+  await press(page, rosa.box);
+  assert.equal(await isNamed(page, 'Rosa'), true, 'Rosa is a name');
+  assert.equal(await isNamed(page, 'rosa'), false, 'the colour rosa stays a word');
+}
+
+export async function aNameOfSeveralWordsIsTakenWholeWithItsDashedOutline(ctx) {
+  const page = await openNames(ctx);
+  const ruiz = await openWord(page, 'Ruiz');
+  assert.equal(ruiz.button, 'All of it is a name');
+  assert.match(ruiz.text, /^Tomás Ruiz/);
+  assert.match(ruiz.text, /looks like a name/);
+  assert.ok(ruiz.outline, 'a dashed outline around the whole name');
+  await press(page, ruiz.box);
+  const next = await line(page);
+  assert.equal(next.label, 'Definition of hablaba', 'the first word after the name opens');
+  assert.match(next.state, /Tomás Ruiz: a name/);
+  assert.equal(next.outline, false, 'the outline goes with the guess');
+  assert.equal(await page.evaluate(() => window.__e2e.words().some((s) => s.textContent.startsWith('Tomás') && s.hasAttribute('data-name'))), true, 'Tomás Ruiz is one name');
+  const river = await openWord(page, 'Río');
+  assert.match(river.text, /^Villanueva del Río/, 'linking words stay inside the name');
+  const street = await openWord(page, 'Martín');
+  assert.match(street.text, /^San Martín/);
+}
+
+export async function aNameOffersNotANameWhichGivesItBack(ctx) {
+  const page = await openNames(ctx);
+  const marta = await openWord(page, 'Marta');
+  await press(page, marta.box);
+  const named = await openWord(page, 'Marta');
+  assert.equal(named.button, 'Not a name');
+  assert.match(named.text, /a name, not counted/);
+  await press(page, named.box);
+  const back = await line(page);
+  assert.equal(back.label, 'Definition of Marta', 'the word stays open');
+  assert.match(back.state, /Marta: not a name/);
+  assert.equal(await isNamed(page, 'Marta'), false, 'Marta is a word again');
+}
+
+export async function aWordWithADefinitionInLowerCaseShowsNoName(ctx) {
+  const page = await openNames(ctx);
+  const casa = await openWord(page, 'casa');
+  assert.equal(casa.button, null, `no Name on casa (${casa.text})`);
+}
+
+export async function aPickedPhraseCanBeNamed(ctx) {
+  const page = await openNames(ctx);
+  const words = await page.evaluate(() => {
+    const all = window.__e2e.words();
+    const at = all.findIndex((s) => s.textContent === 'Buenos');
+    all[at].scrollIntoView({ block: 'center' });
+    return [all[at], all[at + 1]].map((s) => window.__e2e.rect(s));
+  });
+  const [a, b] = words;
+  const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8));
+  await page.touch('touchStart', [{ x: a.x, y: a.y }]);
+  for (let i = 1; i <= steps; i++) {
+    await wait(page, 16);
+    await page.touch('touchMove', [{ x: a.x + ((b.x - a.x) * i) / steps, y: a.y + ((b.y - a.y) * i) / steps }]);
+  }
+  await wait(page, 16);
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+  await wait(page, 500);
+  const box = await page.evaluate(() => {
+    const button = window.__e2e.popup().querySelector('.word-panel-low-name-button');
+    return button ? window.__e2e.rect(button) : null;
+  });
+  assert.ok(box, 'Name in the phrase line');
+  await press(page, box);
+  assert.equal(await page.evaluate(() => window.__e2e.words().some((s) => s.textContent.startsWith('Buenos') && s.hasAttribute('data-name'))), true, 'Buenos Aires is one name');
+}
+
+export async function onALaptopTheCardOffersTheWholeNameAndKeyITakesIt(ctx) {
+  const page = await openNames(ctx, { width: 1280, height: 800 });
+  const ruiz = await openWord(page, 'Ruiz');
+  assert.equal(ruiz.button, 'All of it is a name', `the card's line (${ruiz.text})`);
+  assert.ok(ruiz.outline, 'with the dashed outline');
+  await page.key('i');
+  await wait(page, 500);
+  assert.equal((await line(page)).label, 'Definition of hablaba', 'I takes the whole name and moves on');
+  assert.equal(await page.evaluate(() => window.__e2e.words().some((s) => s.textContent.startsWith('Tomás') && s.hasAttribute('data-name'))), true, 'Tomás Ruiz is one name');
+}

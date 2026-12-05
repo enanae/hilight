@@ -172,9 +172,9 @@ describe('Fix this word', () => {
     const popup = await open(albus!);
     // Not in a dictionary: the link right under "No definition found".
     fireEvent.click(await within(popup).findByRole('button', { name: 'This is a name' }));
-    expect(corrections.value.en?.names).toEqual(['albus']);
+    expect(corrections.value.en?.names).toEqual(['Albus']);
     expect(definition.value).not.toBeNull();
-    expect(popupUndo.value?.message).toBe('Albus is now marked as a name');
+    expect(popupUndo.value?.message).toBe('Albus: a name');
     expect(toasts.value).toEqual([]);
     cleanup();
     clearPopupUndo();
@@ -184,7 +184,7 @@ describe('Fix this word', () => {
     expect(rows.queryByRole('button', { name: 'This is a name' })).toBeNull();
     fireEvent.click(rows.getByRole('button', { name: 'Undo: Albus is a name' }));
     expect(corrections.value.en).toBeUndefined();
-    expect(popupUndo.value?.message).toBe('Albus is no longer marked as a name');
+    expect(popupUndo.value?.message).toBe('Albus: not a name');
   });
 
   it('offers "This is a name" under "No definition found", and only there', async () => {
@@ -197,7 +197,7 @@ describe('Fix this word', () => {
     expect(popup.getAllByRole('button', { name: 'This is a name' })).toHaveLength(1);
     expect(popup.getByRole('button', { name: 'This is a name' }).closest('.here-failed')?.textContent).toContain('No definition found');
     fireEvent.click(popup.getByRole('button', { name: 'This is a name' }));
-    expect(corrections.value.en?.names).toEqual(['albus']);
+    expect(corrections.value.en?.names).toEqual(['Albus']);
   });
 
   it('offers "This is a name" in the menu beside "Fix this word" when a definition was found, without opening the fix controls', async () => {
@@ -216,7 +216,7 @@ describe('Fix this word', () => {
     expect(rows.getByRole('button', { name: 'Fix this word' })).toBeTruthy();
     expect(popup.queryByRole('group', { name: 'Fix this word' })).toBeNull();
     fireEvent.click(name);
-    expect(corrections.value.en?.names).toEqual(['hope']);
+    expect(corrections.value.en?.names).toEqual(['Hope']);
     expect(definition.value).not.toBeNull();
   });
 
@@ -226,7 +226,7 @@ describe('Fix this word', () => {
     const popup = await open(harry!);
     fireEvent.click(await within(popup).findByRole('button', { name: 'This is a name' }));
     expect(corrections.value.ko?.names).toEqual(['해리']);
-    expect(popupUndo.value?.message).toBe('해리 is now marked as a name');
+    expect(popupUndo.value?.message).toBe('해리: a name');
   });
 });
 
@@ -268,7 +268,7 @@ describe('Word corrections in Settings', () => {
     const { addName } = await import('../src/app/corrections');
     addName('en', 'Albus', 'albus');
     render(<FixPage />);
-    fireEvent.click(screen.getByRole('button', { name: 'Undo: albus is a name' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Undo: Albus is a name' }));
     expect(corrections.value.en).toBeUndefined();
   });
 });
