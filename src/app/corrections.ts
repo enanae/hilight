@@ -17,7 +17,7 @@ const CORRECTIONS_KEY = 'hilight-corrections';
 export type Correction =
   | { kind: 'join'; text: string }
   | { kind: 'split'; text: string; parts: string[] }
-  | { kind: 'form'; printed: string; form: string }
+  | { kind: 'form'; printed: string; form: string; at?: readonly [before: string, after: string] }
   | { kind: 'name'; text: string };
 
 const NONE: Corrections = { joins: [], splits: [], forms: [], names: [] };
@@ -38,8 +38,11 @@ function parseCorrections(value: unknown): Corrections {
     }
   }
   for (const item of list(forms)) {
-    const { printed, form } = (item ?? {}) as Record<string, unknown>;
-    if (isText(printed) && isText(form)) result.forms.push({ printed, form });
+    const { printed, form, at } = (item ?? {}) as Record<string, unknown>;
+    if (!isText(printed) || !isText(form)) continue;
+    // Only here (story FX4): the words right before and after, '' at the edge of a block.
+    if (Array.isArray(at) && at.length === 2 && at.every((x) => typeof x === 'string')) result.forms.push({ printed, form, at: [at[0] as string, at[1] as string] });
+    else result.forms.push({ printed, form });
   }
   return result;
 }
@@ -131,7 +134,7 @@ function toList({ joins, splits, forms, names }: Corrections): Correction[] {
   return [
     ...joins.map((text): Correction => ({ kind: 'join', text })),
     ...splits.map(({ text, parts }): Correction => ({ kind: 'split', text, parts })),
-    ...forms.map(({ printed, form }): Correction => ({ kind: 'form', printed, form })),
+    ...forms.map(({ printed, form, at }): Correction => (at ? { kind: 'form', printed, form, at } : { kind: 'form', printed, form })),
     ...names.map((text): Correction => ({ kind: 'name', text })),
   ];
 }
@@ -141,7 +144,7 @@ function fromList(list: Correction[]): Corrections {
   for (const c of list) {
     if (c.kind === 'join') result.joins.push(c.text);
     else if (c.kind === 'split') result.splits.push({ text: c.text, parts: c.parts });
-    else if (c.kind === 'form') result.forms.push({ printed: c.printed, form: c.form });
+    else if (c.kind === 'form') result.forms.push(c.at ? { printed: c.printed, form: c.form, at: c.at } : { printed: c.printed, form: c.form });
     else result.names.push(c.text);
   }
   return result;
@@ -160,10 +163,15 @@ export function describeCorrection(correction: Correction): string {
     case 'split':
       return `${correction.text} is split into ${correction.parts.join(' + ')}`;
     case 'form':
-      return `${correction.printed} is looked up as ${correction.form}`;
+      return `${correction.printed} is looked up as ${correction.form}${correction.at ? ` in “${placeText(correction.printed, correction.at)}”` : ''}`;
     case 'name':
       return `${correction.text} is marked as a name`;
   }
+}
+
+/** A form's place as the reader reads it: the word between its two neighbours ("noche fue una"). */
+function placeText(printed: string, [before, after]: readonly [string, string]): string {
+  return [before, printed, after].filter(Boolean).join(' ');
 }
 
 /** What one action did to a language's corrections: the items it took out, then the ones it put in. */
@@ -179,7 +187,7 @@ const identity = (c: Correction): string => `${c.kind}:${describeCorrection(c)}`
  * A name stands beside a join of the same text (a joined name).
  */
 const subject = (c: Correction): string =>
-  c.kind === 'form' ? `form:${c.printed}` : c.kind === 'name' ? `name:${c.text}` : `text:${c.text}`;
+  c.kind === 'form' ? `form:${c.printed}${c.at ? `\n${c.at[0]}\n${c.at[1]}` : ''}` : c.kind === 'name' ? `name:${c.text}` : `text:${c.text}`;
 
 /**
  * Apply an edit to a list. An added item replaces any item about the same
@@ -273,26 +281,39 @@ export function splitWord(language: string, text: string, parts: string[]): void
   change(language, { removed: replaced, added: [{ kind: 'split', text: whole, parts: pieces }] }, `${whole} is now split into ${pieces.join(' + ')}`);
 }
 
-/** Save and look a printed word up under a form the reader typed; the printed word itself, or nothing, removes the form. */
-export function setDictionaryForm(language: string, printed: string, form: string, { itself = false }: { itself?: boolean } = {}): void {
+/**
+ * Save and look a printed word up under a form the reader typed or picked; the printed word itself, or nothing,
+ * removes the form. `at` (story FX4): only between these two words (as printed; '' at the edge of a block), else
+ * everywhere.
+ */
+export function setDictionaryForm(
+  language: string,
+  printed: string,
+  form: string,
+  { itself = false, at }: { itself?: boolean; at?: readonly [before: string, after: string] } = {},
+): void {
   const word = normalizeWord(printed, language);
   const lemma = normalizeWord(form, language);
   if (!word) return;
-  const existing = correctionList(language).find((c): c is Extract<Correction, { kind: 'form' }> => c.kind === 'form' && c.printed === word);
+  const place = at ? ([normalizeWord(at[0], language), normalizeWord(at[1], language)] as const) : undefined;
+  const samePlace = (c: Extract<Correction, { kind: 'form' }>) => (place ? c.at?.[0] === place[0] && c.at?.[1] === place[1] : !c.at);
+  const existing = correctionList(language).find((c): c is Extract<Correction, { kind: 'form' }> => c.kind === 'form' && c.printed === word && samePlace(c));
   const removed = existing ? [existing] : [];
-  // Chosen in the popup over the other dictionary forms a table of forms gives: the word keeps a status of its own (src/vocab/level-forms.ts).
+  const where = place ? ' here' : '';
+  const make = (to: string): Correction => (place ? { kind: 'form', printed: word, form: to, at: place } : { kind: 'form', printed: word, form: to });
+  // Chosen over the other dictionary forms a table of forms gives: the word keeps a status of its own (src/vocab/level-forms.ts).
   if (itself && lemma === word) {
     if (existing?.form === word) return;
     // Placeholder text, for the writer.
-    change(language, { removed, added: [{ kind: 'form', printed: word, form: word }] }, `${word} now has its own level`);
+    change(language, { removed, added: [make(word)] }, place ? `${word} is now looked up as ${word} here` : `${word} now has its own level`);
     return;
   }
   if (!lemma || lemma === word) {
-    if (existing) change(language, { removed, added: [] }, `${word} is no longer looked up as ${existing.form}`);
+    if (existing) change(language, { removed, added: [] }, `${word} is no longer looked up as ${existing.form}${where}`);
     return;
   }
   if (existing?.form === lemma) return;
-  change(language, { removed, added: [{ kind: 'form', printed: word, form: lemma }] }, `${word} is now looked up as ${lemma}`);
+  change(language, { removed, added: [make(lemma)] }, `${word} is now looked up as ${lemma}${where}`);
 }
 
 /** The popup's Undo of the correction a word came from; the message says which kind is gone. */
@@ -303,7 +324,7 @@ export function removeCorrection(language: string, correction: Correction): void
       : correction.kind === 'split'
         ? `${correction.text} is no longer split`
         : correction.kind === 'form'
-          ? `${correction.printed} is no longer looked up as ${correction.form}`
+          ? `${correction.printed} is no longer looked up as ${correction.form}${correction.at ? ' here' : ''}`
           : `${correction.text} is no longer marked as a name`;
   change(language, { removed: [correction], added: [] }, message);
 }
@@ -452,18 +473,21 @@ export function correctionBehind(language: string, context: WordContext): Correc
   const { joins, splits, forms } = correctionsOf(language);
   const word = normalizeWord(context.printed, language);
   if (joins.includes(word)) return { kind: 'join', text: word };
-  const form = forms.find((f) => f.printed === word);
+  // A form for this place (story FX4) before one for everywhere.
+  const before = normalizeWord(context.previous?.printed ?? '', language);
+  const after = normalizeWord(context.next?.printed ?? '', language);
+  const form = forms.find((f) => f.printed === word && f.at?.[0] === before && f.at?.[1] === after) ?? forms.find((f) => f.printed === word && !f.at);
   if (form) return { kind: 'form', ...form };
-  const before = normalizeWord(context.before, language);
-  const after = normalizeWord(context.after, language);
+  const textBefore = normalizeWord(context.before, language);
+  const textAfter = normalizeWord(context.after, language);
   for (const split of splits) {
     for (const [i, part] of split.parts.entries()) {
       if (part !== word) continue;
       const head = split.parts.slice(0, i).join('');
       const tail = split.parts.slice(i + 1).join('');
       // A space next to the word means it was printed apart, not cut from a longer word.
-      const fitsBefore = head === '' || (!/\s$/u.test(context.before) && before.endsWith(head));
-      const fitsAfter = tail === '' || (!/^\s/u.test(context.after) && after.startsWith(tail));
+      const fitsBefore = head === '' || (!/\s$/u.test(context.before) && textBefore.endsWith(head));
+      const fitsAfter = tail === '' || (!/^\s/u.test(context.after) && textAfter.startsWith(tail));
       if (fitsBefore && fitsAfter) return { kind: 'split', ...split };
     }
   }

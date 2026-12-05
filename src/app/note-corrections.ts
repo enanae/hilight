@@ -25,8 +25,9 @@ effect(() => {
   before = now;
   if (previous === null) return;
   for (const language of new Set([...Object.keys(previous), ...Object.keys(now)])) {
-    const old = new Map((previous[language]?.forms ?? []).map((c) => [keyOf(c), c]));
-    const current = new Map((now[language]?.forms ?? []).map((c) => [keyOf(c), c]));
+    // A form that holds only in one place (story FX4) leaves the note where it is: the word keeps its own elsewhere.
+    const old = new Map((previous[language]?.forms ?? []).filter((c) => !c.at).map((c) => [keyOf(c), c]));
+    const current = new Map((now[language]?.forms ?? []).filter((c) => !c.at).map((c) => [keyOf(c), c]));
     let made = moved.get(language);
     for (const [key, c] of current) {
       if (old.has(key) || c.form === c.printed) continue;

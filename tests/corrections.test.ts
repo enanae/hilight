@@ -46,6 +46,18 @@ describe('applyCorrections', () => {
     expect(joined).toEqual([{ text: 'ice cream', isWord: true, lemma: 'ice cream' }]);
   });
 
+  it('gives a word a form only between the two words it was given there (story FX4), before its form for everywhere', () => {
+    const sentence = (text: string): Token[] =>
+      text.split(/( )/).map((part) => ({ text: part, isWord: part !== ' ' }));
+    const only = corrections({ forms: [{ printed: 'was', form: 'be', at: ['it', 'here'] }, { printed: 'was', form: 'wash' }] });
+    const lemmas = (tokens: Token[]) => tokens.filter((t) => t.isWord).map((t) => t.lemma ?? null);
+    expect(lemmas(applyCorrections(sentence('It was here'), only, normalize))).toEqual([null, 'be', null]);
+    expect(lemmas(applyCorrections(sentence('It was there'), only, normalize))).toEqual([null, 'wash', null]);
+    const placedOnly = corrections({ forms: [{ printed: 'was', form: 'be', at: ['', 'here'] }] });
+    expect(lemmas(applyCorrections(sentence('was here'), placedOnly, normalize))).toEqual(['be', null]);
+    expect(lemmas(applyCorrections(sentence('It was here'), placedOnly, normalize))).toEqual([null, null, null]);
+  });
+
   it('does not join a run that ends in a gap', () => {
     const result = applyCorrections([...tokens, { text: '.', isWord: false }], corrections({ joins: ['cream.'] }), normalize);
     expect(words(result)).toEqual(['ice', 'cream']);
@@ -225,6 +237,27 @@ describe('stored corrections', () => {
     expect(toasts.value.at(-1)?.message).toBe('대학생이 is now split into 대학생 + 이');
     await toasts.value.find((t) => t.kind === 'undo')!.undo!();
     expect(corrections.value.ko).toEqual({ joins: ['김철수'], splits: [], forms: [], names: [] });
+  });
+
+  it('keeps a form for one place apart from the form for every place, and says where (story FX4)', async () => {
+    const { setDictionaryForm, describeCorrection, correctionList, corrections, toasts } = await load();
+    setDictionaryForm('es', 'era', 'ser', { at: ['Letra', 'elegante'] });
+    expect(toasts.value.at(-1)?.message).toBe('era is now looked up as ser here');
+    setDictionaryForm('es', 'era', 'época');
+    expect(corrections.value.es?.forms).toEqual([
+      { printed: 'era', form: 'ser', at: ['letra', 'elegante'] },
+      { printed: 'era', form: 'época' },
+    ]);
+    expect(correctionList('es').map(describeCorrection)).toContain('era is looked up as ser in “letra era elegante”');
+    // The same place again replaces the form there, and only there.
+    setDictionaryForm('es', 'era', 'serie', { at: ['letra', 'elegante'] });
+    expect(corrections.value.es?.forms).toEqual([
+      { printed: 'era', form: 'época' },
+      { printed: 'era', form: 'serie', at: ['letra', 'elegante'] },
+    ]);
+    // Kept across a reload.
+    const reloaded = await load();
+    expect(reloaded.corrections.value.es?.forms).toContainEqual({ printed: 'era', form: 'serie', at: ['letra', 'elegante'] });
   });
 
   it('undo puts back what its action replaced unless the reader has corrected the same text since', async () => {

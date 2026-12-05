@@ -24,7 +24,7 @@ import { chunkWordsAround } from '../phrases/chunks';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import { movedBy, setLevelBy, type LevelSource } from './level-source';
 import { defineWord, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
-import { addName, addNameRun, removeName, storedName } from './corrections';
+import { addName, addNameRun, joinWords, removeName, storedName } from './corrections';
 import { definitionFound, guessName } from './name-guess';
 import { sentenceAround } from './sentence';
 import { definition, language, levels, showNotice } from './state';
@@ -425,6 +425,36 @@ export function namePhrase(): void {
       const found = reader.wordBeside(span, 1, stopAtKnown.value);
       if (found) open(found.span, found.onScreen);
       else defineWord(span);
+    },
+    (undo) => async () => keepWordAfter(() => void undo()),
+  );
+}
+
+/** What may stand between the words of a phrase made one word (story FX6): a space, a hyphen or an apostrophe. */
+const JOINABLE_PHRASE = /^[\p{L}\p{M}\p{N}\s\-‐‑'’]+$/u;
+
+/** Whether the phrase on the sheet may be made one word: several words of the page, nothing but spaces, hyphens and apostrophes between them. */
+export function phraseJoinable(): boolean {
+  const shown = shownPhrase();
+  return !!shown && shown.words.length > 1 && !shown.sentence && !shown.saved && JOINABLE_PHRASE.test(shown.text);
+}
+
+/**
+ * Make it one word (story FX6): the phrase's words become one word, looked up and counted as one; the phrase's sheet
+ * closes and the word opens in its place, with the undo in its state line.
+ */
+export function joinPhrase(): void {
+  const shown = shownPhrase();
+  const first = shown?.words[0];
+  if (!shown || !first || !phraseJoinable()) return;
+  const place = placeOf(first);
+  undoInPopup(
+    () => {
+      closePhrase();
+      joinWords(language.value, shown.text);
+      reader.finishMarking();
+      const span = place ? spanAt(place) : null;
+      if (span) open(span, isOnScreen(span));
     },
     (undo) => async () => keepWordAfter(() => void undo()),
   );

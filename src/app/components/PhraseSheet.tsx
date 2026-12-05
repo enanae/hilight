@@ -48,7 +48,7 @@ import { PhraseTranslation } from './PhraseTranslation';
 import { POPUP_NAME_ID } from './popup-ids';
 import { LowState, PanelHead } from './word-panel/PanelHead';
 import { PhraseLowLine } from './word-panel/LowLine';
-import { namePhrase } from '../word-mode';
+import { joinPhrase, namePhrase, phraseJoinable } from '../word-mode';
 import { definitionShown } from '../word-sheet';
 import { PanelBand } from './word-panel/PanelControls';
 import { HereSentence } from './word-panel/HereView';
@@ -448,6 +448,15 @@ function PhraseWordsTab({ phrase, row, onResize, onForget }: { phrase: Phrase; r
         )
       )}
       {spans.length > 0 && <p class="panel-small-line">Tap a word to open it on its own.</p>}
+      {phraseJoinable() && (
+        // Story FX6: these words are one word, not a phrase. Placeholder text, for the writer.
+        <div class="phrase-one-word">
+          <button type="button" class="btn btn-secondary btn-small" onClick={joinPhrase}>
+            Make it one word
+          </button>
+          <p class="panel-small-line">Looked up and counted as one word, everywhere in the language, instead of a phrase with words of their own.</p>
+        </div>
+      )}
       {onForget && (
         <button type="button" class="btn btn-secondary btn-small phrase-forget" onClick={onForget}>
           Forget this phrase

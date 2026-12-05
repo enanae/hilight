@@ -10,6 +10,7 @@
  * - Shift with an arrow along the text makes a phrase; S takes the sentence;
  * - I says the word is a name; A switches between every word and words not known.
  */
+import { wordTab } from './panel-state';
 import { shownLevels } from './level-order';
 import { blockWords, phrase, shownPhrase } from '../phrases/selection';
 import { blockOf } from '../text/blocks';
@@ -168,6 +169,12 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
       event.preventDefault();
       clearWordModeNote();
       toggleName();
+      return true;
+    case 'f':
+      // The word's Fix tab (story FX1); a phrase has none.
+      if (!definition.value?.context) return false;
+      event.preventDefault();
+      wordTab.value = 'fix';
       return true;
     case 's':
       event.preventDefault();

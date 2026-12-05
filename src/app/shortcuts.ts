@@ -126,6 +126,11 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => {},
   },
   {
+    mode: 'popup', section: 'In a definition', keys: [], label: 'F',
+    help: 'Fix the word: its outline, the word it is looked up as, and more',
+    run: () => {},
+  },
+  {
     mode: 'popup', section: 'In a definition', keys: [], label: 'A',
     get help() {
       return `Include or skip ${lowerName(levels.value.at(-1)!)} words`;

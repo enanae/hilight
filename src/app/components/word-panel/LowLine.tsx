@@ -19,6 +19,16 @@ export type LowName =
   | { kind: 'run'; text: string; onName(): void }
   | { kind: 'name'; onTakeBack(): void };
 
+/**
+ * The line's offer of the word's other dictionary form (story FX5): the two forms the app knows, as a pick-one row,
+ * the one in use pressed. Picking the other applies it here only.
+ */
+export interface LowForms {
+  offered: readonly string[];
+  current: string;
+  onPick(form: string): void;
+}
+
 export function LowLine(props: {
   /** The word as printed, in the book's language `lang`. */
   word: string;
@@ -34,8 +44,10 @@ export function LowLine(props: {
   /** A tap on the line opens the full panel (LP2); the handle does the same from the keyboard. */
   onOpen(): void;
   name: LowName | null;
+  /** The choice of dictionary form, when the word has two and the line offers no name. */
+  forms?: LowForms | null;
 }) {
-  const { word, lang, facts, result, sense, machine, covered, onShow, onOpen, name } = props;
+  const { word, lang, facts, result, sense, machine, covered, onShow, onOpen, name, forms = null } = props;
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3).
   const run = name?.kind === 'run' ? name.text : null;
   return (
@@ -73,7 +85,21 @@ export function LowLine(props: {
           </span>
         )}
       </div>
-      {name && <NameButton name={name} />}
+      {name ? <NameButton name={name} /> : forms && <FormsChoice forms={forms} lang={lang} />}
+    </div>
+  );
+}
+
+/** The two dictionary forms at the line's right end (FX5): its own presses, which do not open the full panel. */
+function FormsChoice({ forms, lang }: { forms: LowForms; lang: string }) {
+  return (
+    // Placeholder text, for the writer.
+    <div class="joined-row word-panel-low-forms" role="group" aria-label="Looked up as, here" lang={lang} onClick={(event) => event.stopPropagation()}>
+      {forms.offered.map((form) => (
+        <button key={form} type="button" aria-pressed={form === forms.current} onClick={() => form !== forms.current && forms.onPick(form)}>
+          {form}
+        </button>
+      ))}
     </div>
   );
 }

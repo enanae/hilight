@@ -107,7 +107,8 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
 function correctionParts(correction: Correction): [string, string, string] {
   switch (correction.kind) {
     case 'form':
-      return [correction.printed, 'is a form of', correction.form];
+      // Only here (story FX4): the place is said after the form.
+      return [correction.printed, 'is a form of', correction.at ? `${correction.form}, in “${[correction.at[0], correction.printed, correction.at[1]].filter(Boolean).join(' ')}”` : correction.form];
     case 'join':
       return [correction.text, 'is one word', ''];
     case 'split':
@@ -128,7 +129,7 @@ function Corrections({ lang, shownAsNames }: { lang: string; shownAsNames: Reado
   });
   return (
     <>
-      <p class="try-hint">Added from a definition when a word was looked up wrong.</p>
+      <p class="try-hint">Added from a word's Fix tab when something about it looked wrong.</p>
       {rows.length === 0 ? (
         <p class="try-hint">No corrections in this language yet.</p>
       ) : (
@@ -136,7 +137,7 @@ function Corrections({ lang, shownAsNames }: { lang: string; shownAsNames: Reado
           {rows.map((group) => {
             const [word, how, target] = correctionParts(group[0]!);
             return (
-              <li key={`${group[0]!.kind}:${word}`} class="correction-row">
+              <li key={`${group[0]!.kind}:${word}:${target}`} class="correction-row">
                 <span class="correction-words">
                   <span class="book-word" lang={lang}>
                     {word}

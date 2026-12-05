@@ -6,20 +6,22 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { peekDefinition } from '../../dictionary/definition-memory';
 import { startFetchAhead } from '../../dictionary/fetch-ahead-page';
 import { onNetworkChange } from '../../dictionary/network';
-import type { LookupResult } from '../../types';
+import type { DictionaryEntry, LookupResult } from '../../types';
+import { normalizeWord } from '../../text/tokenizer';
 import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
 import { pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
 import { lastInput } from '../input-modality';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
-import { nameWholeRun, onPhraseSheet, stepWord, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
+import { keepWordAfter, nameWholeRun, onPhraseSheet, stepWord, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
 import { clearGuessOutline, drawGuessOutline } from '../../phrases/outline';
 import { offerUndo, popupUndo } from '../popup-undo';
 import { sectionNoun } from '../../reader/reader';
 import { Icon } from './Icon';
-import { FixView, NameLink, nameLabel, offersNameOnMiss } from './WordFix';
+import { NameLink, offersNameOnMiss } from './WordFix';
+import { FixTab } from './word-panel/FixTab';
 import { LiveRegion } from './LiveRegion';
 import { sheetSaid } from '../announce';
 import { POPUP_KIND_ID, POPUP_NAME_ID } from './popup-ids';
@@ -50,8 +52,9 @@ import { notesVersion } from '../../notes/store';
 import { closePopup, phrase as phraseSignal, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 import { FingerSpeed, rubberBand, springFrames } from '../drag-motion';
 import { definitionShown } from '../word-sheet';
-import { LowLine, type LowName } from './word-panel/LowLine';
-import { storedName } from '../corrections';
+import { LowLine, type LowForms, type LowName } from './word-panel/LowLine';
+import { formChoices } from './word-panel/form-choices';
+import { setDictionaryForm, storedName } from '../corrections';
 import { LowState } from './word-panel/PanelHead';
 import { useBackCloses } from '../back-closes';
 
@@ -519,23 +522,19 @@ export function DefinitionPopup() {
   const besideColumns = surface !== null && asPanel && surface.vertical && asSheet();
   /** The sheet's height, for the word it was chosen for: back to the default for another word. */
   const [sized, setSized] = useState<{ anchor: DOMRect; height: SheetHeight } | null>(null);
-  /** The word whose "Fix this word" is open in place of the body. */
-  const [fixFor, setFixFor] = useState<DOMRect | null>(null);
-  const fixing = popup !== null && fixFor === popup.anchor;
   /** The note view (NoteField.tsx), open for the word or phrase whose box this is, in place of the body. */
   const [noteFor, setNoteFor] = useState<DOMRect | null>(null);
   const noting = surface !== null && noteFor === surface.anchor;
   /**
    * A word's or a phrase's sheet on a phone may be low (stories LP1 to LP3; phrases too, Ane 4 Dec). Each new word or
    * phrase opens low (Ane, 4 Dec: Next should not leave the panel covering half the screen); a size the reader picks
-   * is for the word or phrase it was picked for. Not beside columns of vertical text, nor while fixing the word or
-   * writing its note.
+   * is for the word or phrase it was picked for. Not beside columns of vertical text, nor while writing its note.
    */
-  const lowFits = surface !== null && !surface.vertical && asSheet() && !fixing && !noting;
+  const lowFits = surface !== null && !surface.vertical && asSheet() && !noting;
   // The same word or phrase opened again keeps its size: a word after following its dictionary form, an undo, or a
-  // join or split made in "Fix this word" (which comes back at the whole panel the fix was opened from); a phrase
+  // join or split made on the Fix tab (which comes back at the whole panel); a phrase
   // with an end moved, or back from one of its words. Another word or phrase opens low.
-  const lastSurface = useRef<{ anchor: DOMRect; spot: Spot | null; fixing: boolean; height: SheetHeight | null } | null>(null);
+  const lastSurface = useRef<{ anchor: DOMRect; spot: Spot | null; height: SheetHeight | null } | null>(null);
   const keptFor = useRef<{ anchor: DOMRect; height: SheetHeight } | null>(null);
   /** The phrase open while one of its words is looked at, and its size, for "Back to the phrase". */
   const phraseLeft = useRef<{ spot: Spot; height: SheetHeight } | null>(null);
@@ -544,9 +543,8 @@ export function DefinitionPopup() {
   const spot = popup ? spotOf(popup) : phrase ? phraseSpot(phrase) : null;
   if (surface && last && last.anchor !== surface.anchor && keptFor.current?.anchor !== surface.anchor) {
     const back = phrase && phraseLeft.current && sameSpot(phraseLeft.current.spot, spot) ? phraseLeft.current.height : null;
-    keptFor.current = last.fixing
-      ? { anchor: surface.anchor, height: 'default' }
-      : last.height && sameSpot(last.spot, spot)
+    keptFor.current =
+      last.height && sameSpot(last.spot, spot)
         ? { anchor: surface.anchor, height: last.height }
         : back
           ? { anchor: surface.anchor, height: back }
@@ -554,7 +552,7 @@ export function DefinitionPopup() {
   }
   const chosenHere = !surface ? null : sized?.anchor === surface.anchor ? sized.height : keptFor.current?.anchor === surface.anchor ? keptFor.current.height : null;
   if (phrase && spot) phraseLeft.current = chosenHere ? { spot, height: chosenHere } : null;
-  lastSurface.current = surface ? { anchor: surface.anchor, spot, fixing, height: chosenHere } : null;
+  lastSurface.current = surface ? { anchor: surface.anchor, spot, height: chosenHere } : null;
   const sheetHeight: SheetHeight = chosenHere === 'large' ? 'large' : !lowFits ? 'default' : (chosenHere ?? 'low');
   /** The sheet under the finger: its height, and how far it is pushed down below the default height. */
   /**
@@ -1011,9 +1009,11 @@ export function DefinitionPopup() {
    * Take the sheet to a height, or close it, from how it stands now (`from`, or as drawn), carrying on at `speed`
    * (the finger's, in px per ms, positive downwards) when a drag let it go.
    */
-  const settleSheet = (to: SheetHeight | 'closed', from?: { height: number; shift: number }, speed = 0) => {
+  const settleSheet = (asked: SheetHeight | 'closed', from?: { height: number; shift: number }, speed = 0) => {
     const el = element.current;
     if (!surface || !el) return;
+    // The Fix tab's rows and tools need the room (story FX1): a word's panel with Fix picked opens at the large height.
+    const to = asked === 'default' && popup && wordTab.value === 'fix' ? 'large' : asked;
     const start = { ...(from ?? { height: el.getBoundingClientRect().height, shift: 0 }), speed };
     setPose(null);
     if (to === 'closed') {
@@ -1325,17 +1325,6 @@ export function DefinitionPopup() {
     setSlowFor(null);
   };
 
-  /** Open or close "Fix this word": on a phone at the sheet's large height, and back to the whole panel it was opened from. */
-  const openFix = (on: boolean) => {
-    if (!popup) return;
-    setFixFor(on ? popup.anchor : null);
-    if (placement?.sheet) settleSheet(on ? 'large' : 'default');
-  };
-  // Focus inside the popup goes to the way back, or back to the menu's button.
-  useLayoutEffect(() => {
-    settle();
-    if (focusInside.current) element.current?.querySelector<HTMLElement>(fixing ? '.hl-popup-back' : '.hl-popup-menu-btn')?.focus({ preventScroll: true });
-  }, [fixing]);
   // Leaving the note view: focus goes back to the note's link (a word's) or the menu's button (a phrase's).
   const wasNoting = useRef(false);
   useLayoutEffect(() => {
@@ -1344,25 +1333,29 @@ export function DefinitionPopup() {
     settle();
     if (left && focusInside.current) element.current?.querySelector<HTMLElement>('.hl-note-edit, .hl-note-add, .hl-popup-menu-btn')?.focus({ preventScroll: true });
   }, [noting]);
-  // Escape while "Fix this word" or the note view is open goes back; captured before the shortcuts (shortcuts.ts), which would close the popup.
+  // Fix picked (its tab, or F; story FX1): a phone's sheet grows to its large height, low or not, for the rows and tools.
+  const fixPicked = wordTab.value === 'fix';
   useEffect(() => {
-    if (!fixing && !noting) return;
+    if (fixPicked && popup && placement?.sheet && sheetHeight !== 'large') settleSheet('large');
+  }, [fixPicked]);
+  // Escape while the note view is open goes back; captured before the shortcuts (shortcuts.ts), which would close the popup.
+  useEffect(() => {
+    if (!noting) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.repeat) return;
       event.stopPropagation();
       event.preventDefault();
-      if (fixing) openFix(false);
-      else openNote(false, true);
+      openNote(false, true);
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [fixing, noting]);
+  }, [noting]);
 
   // The scrolling part starts at the top for every word and phrase, when the definition arrives after its
-  // placeholder, and when "Fix this word" or the note view closes; staying on the word (marking it) keeps its place.
+  // placeholder, and when the note view closes; staying on the word (marking it) keeps its place.
   useLayoutEffect(() => {
     if (body.current) body.current.scrollTop = 0;
-  }, [surface?.anchor, result === null, fixing, noting, phrase?.viewing]);
+  }, [surface?.anchor, result === null, noting, phrase?.viewing]);
   // The parts that do not scroll change size (a state line comes, "Save as" goes, the header wraps): placed again,
   // so that the sheet grows for them and the scrolling part keeps its three lines.
   useLayoutEffect(() => {
@@ -1468,15 +1461,13 @@ export function DefinitionPopup() {
   );
   // A word's panel has Close in its bottom band (story R5): only the handle stays in the corner.
   // The dialog is named by the word or the phrase as shown (in the book's language), after a fixed part in English.
-  const named = !(popup && fixing);
   return (
     <div
       ref={element}
-      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', placement?.side && 'hl-popup-side', placement?.side && sideOnLeft.current === surface.anchor && 'hl-popup-side-left', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', pose && 'hl-popup-dragged', !(popup && fixing) && !noting && 'word-panel'].filter(Boolean).join(' ')}
+      class={['hl-popup', placement?.sheet && 'hl-popup-sheet', placement?.sheet && sheetHeight === 'large' && 'hl-popup-sheet-large', placement?.side && 'hl-popup-side', placement?.side && sideOnLeft.current === surface.anchor && 'hl-popup-side-left', placement?.sheet && 'top' in placement && 'hl-popup-sheet-top', placement?.cramped && 'hl-popup-cramped', noting && 'hl-popup-noting', placement?.overKeyboard && 'word-panel-over-keyboard', lowShown && 'word-panel-low-sheet', pose && 'hl-popup-dragged', !noting && 'word-panel'].filter(Boolean).join(' ')}
       role="dialog"
       tabIndex={-1}
-      aria-labelledby={named ? `${POPUP_KIND_ID} ${POPUP_NAME_ID}` : undefined}
-      aria-label={named ? undefined : `Definition of ${popup?.printed ?? popup?.word ?? ''}`}
+      aria-labelledby={`${POPUP_KIND_ID} ${POPUP_NAME_ID}`}
       style={style}
       onPointerDown={onPointerDown}
       onClickCapture={onClickCapture}
@@ -1517,7 +1508,6 @@ export function DefinitionPopup() {
             result={result}
             waiting={{ slow, keep: keepWaiting, stop: () => stopWaiting(popup) }}
             onResize={settle}
-            onFix={null}
             low={{
               covered: (recall.value?.word === popup.word && recall.value.anchor === popup.anchor && !recall.value.shown) || (definitionShown.value === 'tap' && tappedFor !== popup.anchor),
               onShow: () => {
@@ -1533,37 +1523,24 @@ export function DefinitionPopup() {
       ) : (
         <PopupLayout
           head={
-            fixing ? (
-              <div class="hl-popup-head">
-                <button type="button" class="hl-popup-icon hl-popup-back" aria-label="Back" title="Back" onClick={() => openFix(false)}>
-                  <Icon name="chevron-left" />
-                </button>
-                <div class="hl-popup-title">Fix this word</div>
-              </div>
-            ) : (
-              <PanelHead
-                heading={
-                  <>
-                    <PhraseBack />
-                    <Heading popup={popup} phonetic={headPhonetic(popup, result)} />
-                  </>
-                }
-                say={popup.printed ?? popup.context?.printed.trim() ?? popup.word}
-                lang={language.value}
-                wordClass={headClass(popup, result)}
-                edge={wordModeNote.value ? edgeText(wordModeNote.value) : null}
-              />
-            )
+            <PanelHead
+              heading={
+                <>
+                  <PhraseBack />
+                  <Heading popup={popup} phonetic={headPhonetic(popup, result)} />
+                </>
+              }
+              say={popup.printed ?? popup.context?.printed.trim() ?? popup.word}
+              lang={language.value}
+              wordClass={headClass(popup, result)}
+              edge={wordModeNote.value ? edgeText(wordModeNote.value) : null}
+            />
           }
-          corner={fixing ? corner : handle}
+          corner={handle}
           bodyRef={body}
-          controls={!fixing && <PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab={recall.value?.word === popup.word && recall.value.anchor === popup.anchor ? 'Recall' : 'Here'} />}
+          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab={recall.value?.word === popup.word && recall.value.anchor === popup.anchor ? 'Recall' : 'Here'} />}
         >
-          {fixing ? (
-            <FixView popup={popup} />
-          ) : (
-            <WordPanelBody popup={popup} result={result} waiting={{ slow, keep: keepWaiting, stop: () => stopWaiting(popup) }} onResize={settle} onFix={popup.context ? () => openFix(true) : null} card={!placement?.sheet} />
-          )}
+          <WordPanelBody popup={popup} result={result} waiting={{ slow, keep: keepWaiting, stop: () => stopWaiting(popup) }} onResize={settle} card={!placement?.sheet} />
         </PopupLayout>
       )}
       {/* The sheet's own live region, there while the sheet is: the state line, and for a word when its lookup has
@@ -1694,13 +1671,12 @@ function WordPanelBody(props: {
   result: LookupResult | null;
   waiting: Waiting;
   onResize(): void;
-  onFix: (() => void) | null;
   /** The low sheet's one line in place of a tab (LP2): whether its definition is covered, and what its taps do. */
   low?: { covered: boolean; onShow(): void; onOpen(): void };
   /** The card at the word, wider than a phone (NM6): Here starts with the name its line offers. */
   card?: boolean;
 }) {
-  const { popup, result, waiting, onResize, onFix, low, card = false } = props;
+  const { popup, result, waiting, onResize, low, card = false } = props;
   const lang = language.value;
   const entry = entryOf(result);
   const span = pressedWordSpan();
@@ -1712,7 +1688,23 @@ function WordPanelBody(props: {
   const name = useLineName(popup, span, low || card ? result : null, senses.length > 0);
   if (low) {
     const sense = senses[here] ?? null;
-    return <LowLine word={printed} lang={lang} facts={lowFacts(popup, result, sense)} result={result} sense={sense} machine={machine} covered={low.covered} onShow={low.onShow} onOpen={low.onOpen} name={name} />;
+    // A word with two dictionary forms the app knows is a word: their choice comes before a guess that it is a name.
+    const forms = lineForms(popup, entry);
+    return (
+      <LowLine
+        word={printed}
+        lang={lang}
+        facts={lowFacts(popup, result, sense)}
+        result={result}
+        sense={sense}
+        machine={machine}
+        covered={low.covered}
+        onShow={low.onShow}
+        onOpen={low.onOpen}
+        name={name?.kind === 'word' && forms ? null : name}
+        forms={name && name.kind !== 'word' ? null : forms}
+      />
+    );
   }
   switch (wordTab.value) {
     case 'meanings':
@@ -1728,15 +1720,10 @@ function WordPanelBody(props: {
       );
     case 'forms':
       return (
-        <FormsView
-          word={popup.word}
-          printed={printed}
-          entry={entry}
-          marks={wordMarks(popup.word)}
-          nameLabel={offersNameOnMiss(popup) ? null : nameLabel(popup)}
-          onFix={onFix}
-        />
+        <FormsView word={popup.word} printed={printed} entry={entry} />
       );
+    case 'fix':
+      return <FixTab key={`${popup.anchor.left},${popup.anchor.top}`} popup={popup} entry={entry} senseCount={senses.length} />;
     case 'note':
       return <NoteTab key={popup.word} word={popup.word} printed={printed} />;
     default: {
@@ -1767,6 +1754,25 @@ function WordPanelBody(props: {
     }
   }
 }
+
+/**
+ * The line's choice of dictionary form (story FX5): when the app knows exactly two for the word, each short enough to
+ * sit at the line's end. Picking one applies it here only, between the word's two neighbours.
+ */
+function lineForms(popup: DefinitionPopupState, entry: DictionaryEntry | null): LowForms | null {
+  const context = popup.context;
+  if (!context) return null;
+  const lang = language.value;
+  const printed = context.printed.trim();
+  const choices = formChoices(lang, popup.word, printed, entry);
+  if (!choices || choices.offered.length !== 2 || choices.offered.some((form) => Array.from(form).length > LINE_FORM_CHARS)) return null;
+  const plain = normalizeWord(printed, lang);
+  const at = [context.previous?.printed ?? '', context.next?.printed ?? ''] as const;
+  return { ...choices, onPick: (form) => keepWordAfter(() => setDictionaryForm(lang, printed, form, { itself: form === plain, at })) };
+}
+
+/** The longest dictionary form the low line offers at its end (FX5), in characters. */
+const LINE_FORM_CHARS = 9;
 
 /** The card's line about a word that looks like a name (NM6): the whole name when it has several words, and its button with key I. */
 function CardNameLine({ name, lang }: { name: Exclude<LowName, { kind: 'name' }>; lang: string }) {

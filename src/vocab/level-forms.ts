@@ -28,7 +28,7 @@ function keepsOwnLevel(language: string, word: string): boolean {
   const corrections = correctionsFor(language);
   if (!corrections) return false;
   let words = ownLevel.get(corrections);
-  if (!words) ownLevel.set(corrections, (words = new Set([...corrections.joins, ...corrections.names, ...corrections.forms.filter((f) => f.printed === f.form).map((f) => f.printed)])));
+  if (!words) ownLevel.set(corrections, (words = new Set([...corrections.joins, ...corrections.names, ...corrections.forms.filter((f) => !f.at && f.printed === f.form).map((f) => f.printed)])));
   return words.has(word);
 }
 
