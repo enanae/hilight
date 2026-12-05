@@ -31,7 +31,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
 import { isNameKey, joinWords } from '../../corrections';
 import { bookIdOf } from '../../diary';
-import { beforeOf, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize, sortStraight, startReading } from '../../sort';
+import { beforeOf, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize, sortStraight, startReading, roundAtEnd, goOnHere, goOnFromRound } from '../../sort';
 import { footersMoved } from '../Toasts';
 import { language } from '../../state';
 import { PracticeFrame, practiceInColumn } from '../practice/PracticeFrame';
@@ -182,7 +182,14 @@ function SortScreens(): JSX.Element | null {
         const size = roundSize(current.source, sortSize.value);
         return (
           <SortEnd
-            {...(current.source === 'before' && { round: { harder: gettingHarder(current), wide, onStartReading: startReading } })}
+            {...(current.source === 'before' && {
+              round: {
+                harder: gettingHarder(current),
+                wide,
+                onStartReading: startReading,
+                atEnd: roundAtEnd.value && { where: roundAtEnd.value, goOn: roundAtEnd.value.part === true ? goOnHere() : null, onGoOn: goOnFromRound },
+              },
+            })}
             sort={current}
             now={(word) => outcomeNow(lang, word)}
             onChange={(word, outcome) => {

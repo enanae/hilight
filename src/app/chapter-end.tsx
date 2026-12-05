@@ -197,6 +197,11 @@ function useUnmarked(part?: number): number | null {
 }
 
 /** The last Mark the rest of this book: its section and how many words it marked, for the note in its place. */
+/** Words marked from a round's end in Sort (study R3): the chapter's card then says where to look them over, as here. */
+export function noteMarkedAtEnd(section: number, part: number | undefined, count: number): void {
+  markedHere.value = { book: reader.book.peek(), section, part, count };
+}
+
 const markedHere = signal<{ book: Book | null; section: number; part?: number; count: number } | null>(null);
 
 /** Mark the rest while words are unmarked; once they are all marked by it, the note of where to look them over. */
@@ -213,6 +218,9 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
     </div>
   );
 }
+
+/** How soon after Mark them Known a tap on its answer is taken as the same double tap. */
+export const DOUBLE_TAP_MS = 400;
 
 /**
  * "14 words in this chapter are still unmarked." and Mark them Known, which asks once in the same card. With no count
@@ -236,6 +244,13 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
     if (shown.current) (asking ? keep : mark).current?.focus({ preventScroll: true });
     shown.current = true;
   }, [asking]);
+  // The answer takes a tap only a moment after the question: a quick double tap on Mark them Known is not an answer.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!asking) return setReady(false);
+    const timer = setTimeout(() => setReady(true), DOUBLE_TAP_MS);
+    return () => clearTimeout(timer);
+  }, [asking]);
   const ask = () => {
     setLineHeight(line.current?.getBoundingClientRect().height ?? null);
     setAsking(true);
@@ -257,19 +272,22 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
           class={`hl-end-button hl-sort-first-btn${asking ? '' : ' hl-end-primary'}`}
           tabIndex={-1}
           disabled={count === null || busy}
-          onClick={() => void reader.unknownWordsIn(part ?? true).then((only) => only.size > 0 && sortBeforeReading(only))}
+          onClick={() => void reader.unknownWordsIn(part ?? true).then((only) => only.size > 0 && sortBeforeReading(only, { part: part ?? true, where }))}
         >
           Sort the most used first <Icon name="chevron-right" size={18} />
         </button>
       )}
       {asking ? (
-        <div class="hl-end-pair">
+        // The answer takes the pressed button's place and size; the way back comes under it (study C1).
+        <div class="hl-end-stack">
           <button
             type="button"
             class="hl-end-button hl-end-primary hl-mark-rest-yes"
+            data-ready={ready || undefined}
             tabIndex={-1}
             disabled={busy}
             onClick={async () => {
+              if (!ready) return;
               setBusy(true);
               try {
                 const marked = await markChapterKnown(part ?? true);
@@ -280,10 +298,10 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
               }
             }}
           >
-            Mark {known}
+            Mark {formatCount(count ?? 0)} {known}
           </button>
           <button ref={keep} type="button" class="hl-end-button hl-mark-rest-keep" tabIndex={-1} disabled={busy} onClick={() => setAsking(false)}>
-            Keep them
+            Leave them unmarked
           </button>
         </div>
       ) : (

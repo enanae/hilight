@@ -13,12 +13,12 @@ const DESKTOP = { width: 1280, height: 800, mobile: false };
 /** A screenshot for the mockup check, when E2E_SHOTS names a folder. */
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
 
-async function openRaton(ctx, { size = PHONE, theme = null } = {}) {
+async function openRaton(ctx, { size = PHONE, theme = null, book = RATON } = {}) {
   const page = await ctx.newPage({ ...size, sortFirst: true });
   if (theme) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('hilight-theme', ${JSON.stringify(theme)}); } catch {}` });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(RATON);
+  await page.openBook(book);
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
   return page;
 }
@@ -160,7 +160,51 @@ export async function phoneChapterEndSortsTheMostUsedFirst(ctx) {
   void before;
 }
 
-/** On a computer: the next page under the list; Enter sorts 20 more, S starts reading (SF6). */
+/**
+ * A round from a chapter end ends with that chapter's Mark the rest card (study R3), which asks in place (C1), and the
+ * ink button goes on to the next chapter. A line under the next page says how many of its words are still unmarked (E1).
+ */
+export async function phoneChapterEndRoundMarksTheRest(ctx) {
+  // A book of several chapters: the round's end has a next chapter to go on to.
+  const page = await openRaton(ctx, { book: ctx.books.spanish });
+  await pressInLead(page, 'Start reading');
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.dispatchEvent(new WheelEvent('wheel', { deltaY: 100 }));
+    s.scrollTop = s.scrollHeight;
+  });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-sort-first-btn:not(:disabled)'), { message: 'Sort the most used first' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-sort-first-btn').click());
+  await onScreen(page, ['Know it'], 'the round');
+  for (let i = 0; i < 20; i++) {
+    const word = await cardWord(page);
+    if (word === null || !(await sortText(page)).includes('Know it')) break;
+    await page.clickButton('Know it');
+    await page.waitFor((w) => (document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null) !== w, { message: 'the next word' }, word);
+  }
+  await page.waitFor(() => document.querySelector('.sort')?.innerText.includes('Save'), { message: 'the check' });
+  await page.clickButton('Save', { partial: true });
+  await page.waitFor(() => /still unmarked\./.test(document.querySelector('.sort-round-rest')?.textContent ?? ''), { message: "the chapter's card" });
+  assert.match(await page.waitFor(() => document.querySelector('.sort-next-left')?.textContent, { message: 'the line under the next page' }), /(words? on your next page (is|are) still unmarked|Every word on your next page has a level now)/);
+  const ink = await page.evaluate(() => document.querySelector('.sort-start-reading')?.textContent ?? '');
+  assert.match(ink, /^Go on to /, 'the ink button goes on to the next chapter');
+  await shot(page, 'r3-round-end');
+  const rect = (sel) => page.evaluate((s) => window.__e2e.rect(document.querySelector(s)), sel);
+  const button = await rect('.sort-round-rest-btn');
+  await page.click(button.x, button.y);
+  await page.waitFor(() => document.querySelector('.sort-round-rest-yes[data-ready]'), { message: 'the question' });
+  const yes = await rect('.sort-round-rest-yes');
+  assert.ok(Math.abs(yes.top - button.top) <= 1, `the answer is where the button was (${yes.top}, ${button.top})`);
+  await page.click(yes.x, yes.y);
+  await page.waitFor(() => /kept a note of/.test(document.querySelector('.sort-round-rest')?.textContent ?? ''), { message: 'the note after marking' });
+  const section = await page.evaluate(() => window.__e2e.section?.() ?? null);
+  await page.evaluate(() => document.querySelector('.sort-start-reading').click());
+  await page.waitFor(() => !document.querySelector('.sort'), { message: 'Sort closed' });
+  void section;
+  await page.close();
+}
+
+/** On a computer: the next page under the list; Enter presses the ink Start reading, Space sorts 20 more (SF6, study F1). */
 export async function desktopRoundEndWithKeys(ctx) {
   const page = await openRaton(ctx, { size: DESKTOP });
   await page.waitFor(`!!(${LEAD})()`, { message: 'the block before page one' });
@@ -180,8 +224,8 @@ export async function desktopRoundEndWithKeys(ctx) {
   const [list, preview] = await page.evaluate(() => ['.sort-end-rows', '.sort-next-page'].map((s) => document.querySelector(s)?.getBoundingClientRect().top ?? -1));
   assert.ok(preview > list, 'the next page under the list');
   await shot(page, 'sf6-desktop-end');
-  await page.key('s');
-  await page.waitFor(() => !document.querySelector('.sort'), { message: 'S starts reading' });
+  await page.key('Enter');
+  await page.waitFor(() => !document.querySelector('.sort'), { message: 'Enter starts reading' });
   await page.close();
 }
 

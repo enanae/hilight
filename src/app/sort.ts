@@ -55,6 +55,29 @@ export function openSort(only: ReadonlySet<string> | null = null, sitting: strin
   modal.value = 'sort';
 }
 
+/** A round from a chapter's (or a tale's) Mark the rest (SF5): the round's end offers to mark the rest there too (study R3). */
+export interface RoundAtEnd {
+  /** The chapter (true) or the tale's index, as markChapterKnown takes it. */
+  part: true | number;
+  /** "in this chapter", "in Una donnina". */
+  where: string;
+}
+export const roundAtEnd = signal<RoundAtEnd | null>(null);
+
+/** The reader's own "Go on to …" under the chapter, when it shows one (null at a tale's or the book's end). */
+export function goOnHere(): string | null {
+  const root = (reader.firstWordOnScreen()?.getRootNode() ?? document) as ParentNode;
+  const button = root.querySelector<HTMLElement>('.hl-end-banner') ?? document.querySelector<HTMLElement>('.hl-end-banner');
+  if (!button || button.closest('[hidden]')) return null;
+  return button.textContent?.trim() || null;
+}
+
+/** Go on to the next chapter from a round's end (study R3): Sort closes as Start reading closes it. */
+export function goOnFromRound(): void {
+  startReading();
+  void reader.nextSection();
+}
+
 /** Sort was opened straight into a round of "Before you read", with no start screen (SF4, SF5). */
 export const sortStraight = signal(false);
 
@@ -62,9 +85,10 @@ export const sortStraight = signal(false);
  * Open Sort straight into a round of "Before you read" (SF4 from before page one, SF5 from a chapter end with that
  * chapter's words). A sort closed half done is dropped: the reader asked for a new one.
  */
-export function sortBeforeReading(only: ReadonlySet<string> | null = null): void {
+export function sortBeforeReading(only: ReadonlySet<string> | null = null, atEnd: RoundAtEnd | null = null): void {
   if (sort.peek()?.step !== 'end' && sort.peek()) sort.value = null;
   sortOnly.value = only;
+  roundAtEnd.value = atEnd;
   sortSitting.value = null;
   sortStraight.value = true;
   modal.value = 'sort';
@@ -75,6 +99,7 @@ export function closeSort(): void {
   if (sort.peek()?.step === 'end') sort.value = null;
   if (modal.peek() === 'sort') modal.value = null;
   sortStraight.value = false;
+  roundAtEnd.value = null;
 }
 
 /** Start reading, from a round's end (SF2): Sort closes and the offer before page one goes (SF4). */

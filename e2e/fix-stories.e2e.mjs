@@ -51,7 +51,7 @@ export async function markRestAtChapterEnd(ctx) {
   // Nothing changes before the answer.
   assert.equal((await page.evaluate(() => window.__e2e.counts())).unknown, before.unknown);
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/s4-question.png`);
-  await tapInBook(page, '.hl-mark-rest-yes');
+  await tapInBook(page, '.hl-mark-rest-yes[data-ready]');
   await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'every unknown word known' });
   const toast = await page.waitFor(() => [...document.querySelectorAll('.undo-toast')].map((t) => t.textContent).find((t) => /as known/.test(t)), { message: 'the undo toast' });
   assert.match(toast, /Undo/);
