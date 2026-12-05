@@ -39,7 +39,8 @@ export function FormsView(props: { word: string; printed: string; entry: Diction
           <>
             <span lang={lang}>{printed}</span>: {lines.join('; ')}
           </>
-        ) : lemma !== word ? (
+        ) : lemma !== word || normalizeWord(printed, lang) !== word ? (
+          // The dictionary's lemma, or the analyser's (Korean 듣고 is saved as 듣다): the printed word is a form of it.
           <>
             <span lang={lang}>{printed}</span> is a form of <span lang={lang}>{lemma}</span>.
           </>
