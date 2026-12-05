@@ -90,7 +90,21 @@ const KANA_START = /^[\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
 function startsRun(piece: LinderaPiece): boolean {
   const pos = field(piece, 0);
-  return !piece.is_unknown && (pos === '動詞' || pos === '形容詞' || pos === '助動詞' || isContinuativeNoun(piece));
+  return !piece.is_unknown && (pos === '動詞' || pos === '形容詞' || pos === '助動詞' || isContinuativeNoun(piece) || isNumeral(piece));
+}
+
+/** A number written in kanji (一, 二, 三十): IPADIC's 名詞-数. */
+function isNumeral(piece: LinderaPiece): boolean {
+  return !piece.is_unknown && field(piece, 0) === '名詞' && field(piece, 1) === '数' && /\p{Script=Han}/u.test(piece.surface);
+}
+
+/**
+ * A run of numerals takes the next numeral and then one counter (名詞-接尾-助数詞): 一人, 二三人 and 一匹 are one
+ * word each, as a reader sees them, not a number and a 人 to look up on its own.
+ */
+function countsWith(run: readonly Placed[], piece: LinderaPiece): boolean {
+  if (!run.every((placed) => isNumeral(placed.piece))) return false;
+  return isNumeral(piece) || (!piece.is_unknown && field(piece, 0) === '名詞' && field(piece, 1) === '接尾' && field(piece, 2) === '助数詞');
 }
 
 function isContinuativeNoun(piece: LinderaPiece): boolean {
@@ -131,8 +145,11 @@ function inflects(piece: LinderaPiece): boolean {
   return pos === '助詞' && sub === '接続助詞' && CONJUNCTIVE.has(piece.surface);
 }
 
+/** A dash drawn with the long-vowel mark (ーー), as some books print one: not a word. */
+const MARKS_ONLY = /^[ー―‐－]+$/u;
+
 function isWordPiece(piece: LinderaPiece): boolean {
-  if (!/\p{L}/u.test(piece.surface)) return false;
+  if (!/\p{L}/u.test(piece.surface) || MARKS_ONLY.test(piece.surface)) return false;
   if (piece.is_unknown) return true;
   return field(piece, 0) !== '記号' || field(piece, 1) === 'アルファベット';
 }
@@ -160,7 +177,9 @@ function wordToken(text: string, pieces: readonly LinderaPiece[]): Token {
   const compound = second !== undefined && joinsCompound(head, second);
   // A compound's form is its first half as printed and the second half's dictionary form: 見なおした, 見なおす.
   const secondForm = second && (field(second, 6) ?? second.surface);
-  const lemma = compound ? head.surface + secondForm : (!head.is_unknown && field(head, 6)) || text;
+  // A number with its counter (一人) is saved as printed.
+  const counted = pieces.length > 1 && isNumeral(head);
+  const lemma = compound ? head.surface + secondForm : counted ? text : (!head.is_unknown && field(head, 6)) || text;
   const token: Token = { text, isWord: true, lemma: normalizeWord(lemma, 'ja') };
   const reading = readingOf(pieces, text);
   if (reading) token.reading = reading;
@@ -194,9 +213,10 @@ export function japaneseTokens(text: string, pieces: readonly LinderaPiece[]): T
     const head = run[0]?.piece;
     // The second half of a compound verb is not a dependent; a noun takes nothing else.
     const compound = run.length === 1 && contiguous && joinsCompound(head!, piece);
-    const nounOnly = run.length === 1 && field(head!, 0) === '名詞';
+    const nounOnly = (run.length === 1 && field(head!, 0) === '名詞') || (run.length > 0 && isNumeral(head!));
     const joins =
-      compound || (run.length > 0 && !nounOnly && contiguous && inflects(piece) && !(isDependentVerb(piece) && dependents >= 1));
+      compound || (run.length > 0 && !nounOnly && contiguous && inflects(piece) && !(isDependentVerb(piece) && dependents >= 1)) ||
+      (run.length > 0 && contiguous && countsWith(run, piece));
     if (joins) {
       run.push(placed);
       if (!compound && isDependentVerb(piece)) dependents++;

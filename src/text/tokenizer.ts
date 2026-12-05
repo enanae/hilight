@@ -130,8 +130,9 @@ export function setSkippedWords(language: string, words: ReadonlySet<string>): v
 }
 
 function splitWords(text: string, locale: string): Token[] {
-  const analyser = analysers.get(primaryTag(locale));
-  if (analyser) return analyser.tokenize(text);
+  const language = primaryTag(locale);
+  const analyser = analysers.get(language);
+  if (analyser) return language === 'ja' ? withoutPrintedReadings(analyser.tokenize(text)) : analyser.tokenize(text);
   const elision = elisionFor(locale);
   const tokens: Token[] = [];
   for (const part of segmenterFor(locale, 'word').segment(text)) {
@@ -143,7 +144,31 @@ function splitWords(text: string, locale: string): Token[] {
       tokens.push({ text: part.segment, isWord });
     }
   }
-  return tokens;
+  return language === 'ja' ? withoutPrintedReadings(tokens) : tokens;
+}
+
+/** Kana only, with the long-vowel mark: how a reading is written. */
+const KANA_ONLY = /^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u;
+const HAS_HAN = /\p{Script=Han}/u;
+
+/**
+ * Japanese books from Project Gutenberg print a word's reading after it in brackets, where the original had ruby:
+ * 鴉の糞（くそ）が. The reading is not a word of the text: its tokens become gaps, so that it is not underlined,
+ * counted or saved (in 料（しろ）, the analyser read しろ as the verb する). Only kana right after a word with a
+ * kanji, between an opening bracket and a closing one, counts as a reading.
+ */
+function withoutPrintedReadings(tokens: Token[]): Token[] {
+  const out = [...tokens];
+  for (let i = 1; i < out.length; i++) {
+    const open = out[i]!;
+    if (open.isWord || !/^[（(]$/u.test(open.text) || !out[i - 1]!.isWord || !HAS_HAN.test(out[i - 1]!.text)) continue;
+    let close = i + 1;
+    while (close < out.length && out[close]!.isWord && KANA_ONLY.test(out[close]!.text)) close++;
+    if (close === i + 1 || close >= out.length || !/^[）)]/u.test(out[close]!.text)) continue;
+    for (let j = i + 1; j < close; j++) out[j] = { text: out[j]!.text, isWord: false };
+    i = close;
+  }
+  return out;
 }
 
 /** normalizeWord's answers by locale: a chapter repeats its words, and each of its tens of thousands is normalised as it is marked. */
