@@ -507,6 +507,33 @@ export async function addShelfBooks(books: readonly (ShelfBook & { bytes: ArrayB
   return added.length;
 }
 
+/** A shelf book as it was before it was taken off: its entry, its bytes and its place in the list, for an undo. */
+export interface RemovedShelfBook {
+  entry: ShelfBook;
+  bytes: ArrayBuffer;
+  index: number;
+}
+
+/** The shelf book `id` with its bytes and place, to keep before taking it off; null when it or its bytes are gone. */
+export async function shelfBookForUndo(id: string): Promise<RemovedShelfBook | null> {
+  const db = await library();
+  const shelf = await shelfBooks();
+  const index = shelf.findIndex((b) => b.id === id);
+  const bytes = await db.get('books', bookData(id));
+  return index >= 0 && isBytes(bytes) ? { entry: shelf[index]!, bytes: bytes as ArrayBuffer, index } : null;
+}
+
+/** Put a book taken off the shelf back where it was, with its bytes (the undo of removeShelfBook). */
+export async function putBackShelfBook({ entry, bytes, index }: RemovedShelfBook): Promise<void> {
+  const tx = (await library()).transaction('books', 'readwrite');
+  const stored = await tx.store.get(SHELF);
+  const shelf: ShelfBook[] = (Array.isArray(stored) ? stored : []).filter((b) => b.id !== entry.id);
+  shelf.splice(Math.min(index, shelf.length), 0, entry);
+  void tx.store.put(bytes, bookData(entry.id));
+  void tx.store.put(shelf.slice(0, SHELF_MAX), SHELF);
+  await tx.done;
+}
+
 /** Take a book off the shelf, with its bytes; it is no longer reopened at the next start. */
 export async function removeShelfBook(id: string): Promise<void> {
   const tx = (await library()).transaction('books', 'readwrite');

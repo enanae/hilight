@@ -3,7 +3,7 @@ import { slipCover } from './slip';
 import { directionOf } from './book-direction';
 import { nextLevelOnPath, shownLevels } from './level-order';
 import { createChapterEnd } from './chapter-end';
-import { computed, effect, untracked } from '@preact/signals';
+import { computed, effect, signal, untracked } from '@preact/signals';
 import { peekDefinition } from '../dictionary/definition-memory';
 import { lookupWord } from '../dictionary/lookup';
 import { LOCKED_BOOK, openEpub } from '../epub/epub';
@@ -20,7 +20,9 @@ import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
 import { KNOWN, type Book } from '../types';
-import { clearBook, loadBook, removeShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
+import { clearBook, loadBook, removeShelfBook,
+  shelfBookForUndo,
+  putBackShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { onePage } from './contents';
 import { countSavedWords } from './home-screen-invite';
@@ -31,6 +33,7 @@ import { reportStorageProblem } from '../storage';
 import { openOnShelf, refreshShelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
+import { levelOf } from '../levels/config';
 import { moveRecords } from '../practice/store';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
 import { offerFormTable } from './form-tables';
@@ -188,7 +191,16 @@ export const reader = createReader({
     // Lifted away from the levels: the word shakes its head, so the reader sees nothing was set (fix story S14).
     if (span && at && level === undefined) showUnchanged(span);
     if (!span || level === undefined || !span.dataset.word) return;
-    void setLevelBy('ring', span, () => reader.setLevel(span, level));
+    const word = span.dataset.word;
+    const lang = language.value;
+    const before = vocabulary.level(lang, word);
+    const stored = setLevelBy('ring', span, () => reader.setLevel(span, level));
+    // No card opens for a slide, so the level set is said with Undo: a hold that drifted up set Known with nothing on
+    // screen to say so (R17, Rosa).
+    if (before !== level) {
+      const printed = (span.textContent ?? '').replace(/\s+/g, ' ').trim();
+      void stored.then(() => showUndo(`${printed}: ${levelOf(levels.value, level).name}`, () => vocabulary.set(lang, [{ word, level: before }])));
+    }
   },
   gestureScheme: () => gestureScheme.value,
   inFocus: () => pressedWordSpan(),
@@ -451,9 +463,15 @@ let assumedAt: number | null = null;
 /** How long the slip saying what was assumed stays, when the reader neither reads on nor puts it away (Ane: it stayed forever on a one-page tale). */
 export const ASSUMED_SLIP_MS = 12_000;
 let assumedTimer: ReturnType<typeof setTimeout> | undefined;
+/**
+ * Whether the slip saying what was assumed is offered: the first tip waits for it, since the two share the slip's
+ * place and the tip pushed it out within seconds, before Change could be reached (R17).
+ */
+export const assumedSlipShown = signal(false);
 
 function dropAssumedOffer(): void {
   clearTimeout(assumedTimer);
+  assumedSlipShown.value = false;
   if (assumedOffer && actionToast.peek() === assumedOffer) actionToast.value = null;
   assumedOffer = null;
 }
@@ -475,6 +493,7 @@ function sayWhatWasAssumed(read: AsRead | null): void {
   assumedAt = reader.progress.peek();
   if (!assumedOffer) return;
   actionToast.value = assumedOffer;
+  assumedSlipShown.value = true;
   assumedTimer = setTimeout(dropAssumedOffer, ASSUMED_SLIP_MS);
   stopWatchingReadingOn ??= effect(() => {
     const progress = reader.progress.value;
@@ -557,8 +576,16 @@ export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Prom
 
 /** Take a book off the shelf; its words and its place are kept. */
 export async function removeFromShelf(id: string): Promise<void> {
+  // Kept first, so that the × (which takes it off at once, R17 Leo) can be undone.
+  const kept = await shelfBookForUndo(id).catch(() => null);
   await removeShelfBook(id).catch(() => {});
   refreshShelf();
+  if (kept) {
+    showUndo(`Removed ${kept.entry.title || kept.entry.name} from recent books`, async () => {
+      await putBackShelfBook(kept);
+      refreshShelf();
+    });
+  }
 }
 
 /** Placeholder text, for the writer: what a book with no text in any section is told. */

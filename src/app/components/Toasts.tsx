@@ -146,6 +146,7 @@ function dismissAction(toast: ActionToast): void {
  */
 export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   const area = useRef<HTMLDivElement>(null);
+  useGoneToastGuard(area);
   const action = actionToast.value;
   const all = toasts.value;
   const inSlip = place === 'page' ? toastForTheSlip(all) : null;
@@ -296,6 +297,48 @@ function ToastSlip({ toast }: { toast: Toast }) {
       <CloseButton onClose={gone} />
     </div>
   );
+}
+
+/** How long after a toast goes a press where it stood is taken as meant for it. */
+const GONE_TOAST_GUARD_MS = 600;
+/** Where the last toast stood when it went, and when. */
+let goneToast: { rect: DOMRect; at: number } | null = null;
+
+/**
+ * A finger reaching for a toast's × as the toast goes by itself must not press what was under it (R17: "Go on to the
+ * next chapter" was pressed instead, and on a laptop a word was marked). A press where a toast stood, just after it
+ * went, is swallowed.
+ */
+function guardGoneToast(event: Event): void {
+  if (!goneToast || performance.now() - goneToast.at > GONE_TOAST_GUARD_MS) return;
+  const { clientX: x, clientY: y } = event as PointerEvent;
+  const { left, right, top, bottom } = goneToast.rect;
+  if (x < left || x > right || y < top || y > bottom) return;
+  event.preventDefault();
+  event.stopPropagation();
+}
+if (typeof window !== 'undefined') {
+  for (const type of ['pointerdown', 'pointerup', 'click']) window.addEventListener(type, guardGoneToast, true);
+}
+
+/** Keep the place of the toasts in the area, so that a press there just after they go can be swallowed. */
+function useGoneToastGuard(area: { current: HTMLDivElement | null }): void {
+  const last = useRef<DOMRect | null>(null);
+  useLayoutEffect(() => {
+    const el = area.current;
+    if (!el) return;
+    const shown = [...el.children].map((child) => child.getBoundingClientRect()).filter((r) => r.width > 0);
+    if (shown.length > 0) {
+      const left = Math.min(...shown.map((r) => r.left));
+      const top = Math.min(...shown.map((r) => r.top));
+      const right = Math.max(...shown.map((r) => r.right));
+      const bottom = Math.max(...shown.map((r) => r.bottom));
+      last.current = new DOMRect(left, top, right - left, bottom - top);
+    } else if (last.current) {
+      goneToast = { rect: last.current, at: performance.now() };
+      last.current = null;
+    }
+  });
 }
 
 /** Toasts already said. */

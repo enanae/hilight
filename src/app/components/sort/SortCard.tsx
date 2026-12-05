@@ -5,12 +5,13 @@
  * the first card back to the check.
  */
 import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { lookupWord } from '../../../dictionary/lookup';
 import type { LookupResult } from '../../../types';
 import { unsure, type Outcome, type Sort } from '../../../pile/pile';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
 import { LevelBand } from '../word-panel/LevelBand';
+import { useSteadyHeight } from './use-steady-height';
 import { CardSentence, Key, OutsideRow, outcomeName, TopLine, WordHead } from './sort-parts';
 
 interface Props {
@@ -24,9 +25,11 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
   const item = cards[sort.card]!;
   const previous = sort.card > 0 ? cards[sort.card - 1]! : null;
   const last = previous ? `${previous.word}: ${outcomeName(sort.cards[sort.card - 1]!)}` : null;
+  const body = useRef<HTMLDivElement>(null);
+  useSteadyHeight(body, 'cards', sort.card);
   return (
     <>
-      <div class="sort-body sort-cards">
+      <div ref={body} class="sort-body sort-cards">
         <TopLine label="Not sure" count={cards.length} done={sort.card} last={last} onUndo={onUndo} />
         <WordHead item={item} />
         <CardSentence item={item} lang={sort.language} />
