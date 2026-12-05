@@ -32,6 +32,12 @@ function offersShare(): boolean {
  */
 export const NOT_STARTED_MS = 6_000;
 export const STALLED_MS = 15_000;
+/**
+ * Translating with the files in place answers within seconds; after this long the sheet stops waiting and says so,
+ * with Try again and the link (R17: "Translating..." stayed for minutes, and a phrase was saved with nothing).
+ */
+export const TRANSLATING_MS = 20_000;
+export const TRANSLATION_TOO_SLOW = 'The translation did not come. Try again, or open it in Google Translate.';
 
 /**
  * What the sheet's live region says for a state of the translation, or null to say nothing new: the progress of a
@@ -129,21 +135,22 @@ export function PhraseTranslation({
     // says it could not reach the files.
     let seen = { progress: 0, received: 0 };
     let stall: ReturnType<typeof setTimeout> | undefined;
-    const waitFor = (ms: number) => {
+    const waitFor = (ms: number, message: string = DOWNLOAD_FAILURE_MESSAGES.unreachable) => {
       clearTimeout(stall);
       stall = setTimeout(() => {
         if (!current()) return;
         attempt.current++;
-        void stopTranslationDownload().catch(() => {});
-        setState({ kind: 'failed', message: DOWNLOAD_FAILURE_MESSAGES.unreachable });
+        if (message === DOWNLOAD_FAILURE_MESSAGES.unreachable) void stopTranslationDownload().catch(() => {});
+        setState({ kind: 'failed', message });
       }, ms);
     };
     if (downloading) waitFor(NOT_STARTED_MS);
+    else waitFor(TRANSLATING_MS, TRANSLATION_TOO_SLOW);
     try {
       const translated = await translate(text, from, to, (progress, bytes) => {
         const received = bytes?.received ?? 0;
         // Once the files are all here, translating takes what it takes.
-        if (progress >= 1) clearTimeout(stall);
+        if (progress >= 1) waitFor(TRANSLATING_MS, TRANSLATION_TOO_SLOW);
         else if (downloading && (progress > seen.progress || received > seen.received)) waitFor(STALLED_MS);
         seen = { progress: Math.max(progress, seen.progress), received: Math.max(received, seen.received) };
         if (current()) setState({ kind: 'working', progress: progress < 1 ? progress : null, ...(bytes && progress < 1 && { bytes }) });

@@ -87,6 +87,13 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
           ))}
         </div>
       </div>
+      {available > 0 && available < size && (
+        // Why the start button names fewer than the size picked (R17: five of twelve readers were puzzled), without a
+        // separate count of what is due (design rule 2).
+        <p class="practice-note" role="status">
+          Fewer {unit} are waiting now, so this one is shorter.
+        </p>
+      )}
       {available === 0 &&
         (source === 'ahead' && ahead ? (
           <WarmUpEmpty reason={ahead.emptyReason} lang={lang} onAny={() => onSource('any')} />
