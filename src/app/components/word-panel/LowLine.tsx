@@ -10,6 +10,15 @@ import { targetLanguage, translate, translationSupport } from '../../../translat
 import { POPUP_NAME_ID } from '../popup-ids';
 import { meaningParts, type Sense } from './senses';
 
+/**
+ * What the line offers about names (stories NM2, NM3 and NM5): Name for a word that looks like one, the whole name of
+ * several words when the text shows one ("All of it is a name"), or Not a name on a word that is a name.
+ */
+export type LowName =
+  | { kind: 'word'; onName(): void }
+  | { kind: 'run'; text: string; onName(): void }
+  | { kind: 'name'; onTakeBack(): void };
+
 export function LowLine(props: {
   /** The word as printed, in the book's language `lang`. */
   word: string;
@@ -24,16 +33,24 @@ export function LowLine(props: {
   onShow(): void;
   /** A tap on the line opens the full panel (LP2); the handle does the same from the keyboard. */
   onOpen(): void;
+  name: LowName | null;
 }) {
-  const { word, lang, facts, result, sense, machine, covered, onShow, onOpen } = props;
+  const { word, lang, facts, result, sense, machine, covered, onShow, onOpen, name } = props;
+  // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3).
+  const run = name?.kind === 'run' ? name.text : null;
   return (
     <div class="word-panel-low" onClick={onOpen}>
       <div class="word-panel-low-row">
         {/* It names the sheet, as the heading of the full panel does. */}
-        <span id={POPUP_NAME_ID} class="word-panel-low-word book-lang" lang={lang} dir="auto">
-          {word}
+        <span id={POPUP_NAME_ID} class={`word-panel-low-word book-lang${name?.kind === 'name' ? ' word-panel-low-name' : ''}`} lang={lang} dir="auto">
+          {run ?? word}
         </span>
-        {covered ? (
+        {run !== null ? (
+          // Placeholder text, for the writer.
+          <span class="word-panel-low-gloss word-panel-low-fact">looks like a name</span>
+        ) : name?.kind === 'name' ? (
+          <span class="word-panel-low-gloss word-panel-low-fact">a name, not counted</span>
+        ) : covered ? (
           <button
             type="button"
             class="panel-button word-panel-low-show"
@@ -56,7 +73,27 @@ export function LowLine(props: {
           </span>
         )}
       </div>
+      {name && <NameButton name={name} />}
     </div>
+  );
+}
+
+/** The line's name button, at its right end (NM2): its own press, which does not open the full panel. */
+function NameButton({ name }: { name: LowName }) {
+  const label = name.kind === 'name' ? 'Not a name' : name.kind === 'run' ? 'All of it is a name' : 'Name';
+  return (
+    <button
+      type="button"
+      class="panel-button word-panel-low-name-button"
+      aria-keyshortcuts="I"
+      onClick={(event) => {
+        event.stopPropagation();
+        if (name.kind === 'name') name.onTakeBack();
+        else name.onName();
+      }}
+    >
+      {label}
+    </button>
   );
 }
 
@@ -85,8 +122,10 @@ export function PhraseLowLine(props: {
   /** Hears a translation made here, which the sheet keeps when the phrase is saved. */
   onTranslated(text: string): void;
   onOpen(): void;
+  /** Name, always at the line's right end (NM4): the phrase is one word that is a name. Null where it cannot be one. */
+  onName: (() => void) | null;
 }) {
-  const { text, lang, saved, covered, onShow, onTranslated, onOpen } = props;
+  const { text, lang, saved, covered, onShow, onTranslated, onOpen, onName } = props;
   const made = useLineTranslation(saved === null ? text : null, lang);
   useEffect(() => {
     if (made.kind === 'done') onTranslated(made.text);
@@ -96,23 +135,26 @@ export function PhraseLowLine(props: {
   const standIn = made.kind === 'working' ? 'Translating…' : 'Tap for the translation';
   return (
     <div class="word-panel-low word-panel-low-phrase" onClick={onOpen}>
-      <span id={POPUP_NAME_ID} class="word-panel-low-word book-lang" lang={lang} dir="auto">
-        {text}
-      </span>
-      {covered ? (
-        <button
-          type="button"
-          class="panel-button word-panel-low-show"
-          onClick={(event) => {
-            event.stopPropagation();
-            onShow();
-          }}
-        >
-          Show translation
-        </button>
-      ) : (
-        <span class="word-panel-low-gloss">{shown ?? <span class="word-panel-low-fact">{standIn}</span>}</span>
-      )}
+      <div class="word-panel-low-phrase-text">
+        <span id={POPUP_NAME_ID} class="word-panel-low-word book-lang" lang={lang} dir="auto">
+          {text}
+        </span>
+        {covered ? (
+          <button
+            type="button"
+            class="panel-button word-panel-low-show"
+            onClick={(event) => {
+              event.stopPropagation();
+              onShow();
+            }}
+          >
+            Show translation
+          </button>
+        ) : (
+          <span class="word-panel-low-gloss">{shown ?? <span class="word-panel-low-fact">{standIn}</span>}</span>
+        )}
+      </div>
+      {onName && <NameButton name={{ kind: 'word', onName }} />}
     </div>
   );
 }

@@ -294,7 +294,7 @@ describe('stored corrections', () => {
     addName('en', 'Albus', 'albus');
     // Kept with its capital (story NM1): it matches Albus, not albus.
     expect(corrections.value.en?.names).toEqual(['Albus']);
-    expect(toasts.value.at(-1)?.message).toBe('Albus is now marked as a name');
+    expect(toasts.value.at(-1)?.message).toBe('Albus: a name');
     expect(split('Albus said', 'en')[0]?.isName).toBe(true);
     expect(split('albus said', 'en')[0]?.isName).toBeUndefined();
     expect(correctionList('en').map(describeCorrection)).toEqual(['Albus is marked as a name']);
@@ -326,10 +326,10 @@ describe('stored corrections', () => {
     expect(nameText('ko', '서연', '서다')).toBe('서연');
     addName('ko', '해리는', '해리');
     expect(corrections.value.ko?.names).toEqual(['해리']);
-    expect(toasts.value.at(-1)?.message).toBe('해리 is now marked as a name');
+    expect(toasts.value.at(-1)?.message).toBe('해리: a name');
     removeName('ko', '해리가', '해리');
     expect(corrections.value.ko).toBeUndefined();
-    expect(toasts.value.at(-1)?.message).toBe('해리 is no longer marked as a name');
+    expect(toasts.value.at(-1)?.message).toBe('해리: not a name');
   });
 
   it('removes a name from the list, and the message names the word', async () => {

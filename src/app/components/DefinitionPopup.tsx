@@ -13,7 +13,9 @@ import { formArrow } from '../../text/script';
 import { pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
 import { lastInput } from '../input-modality';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
-import { onPhraseSheet, stepWord, wordModeNote, type WordModeNote } from '../word-mode';
+import { nameWholeRun, onPhraseSheet, stepWord, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
+import { definitionFound, guessName } from '../name-guess';
+import { clearGuessOutline, drawGuessOutline } from '../../phrases/outline';
 import { offerUndo, popupUndo } from '../popup-undo';
 import { sectionNoun } from '../../reader/reader';
 import { Icon } from './Icon';
@@ -48,7 +50,8 @@ import { notesVersion } from '../../notes/store';
 import { closePopup, phrase as phraseSignal, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 import { FingerSpeed, rubberBand, springFrames } from '../drag-motion';
 import { definitionShown } from '../word-sheet';
-import { LowLine } from './word-panel/LowLine';
+import { LowLine, type LowName } from './word-panel/LowLine';
+import { storedName } from '../corrections';
 import { LowState } from './word-panel/PanelHead';
 import { useBackCloses } from '../back-closes';
 
@@ -1559,7 +1562,7 @@ export function DefinitionPopup() {
           {fixing ? (
             <FixView popup={popup} />
           ) : (
-            <WordPanelBody popup={popup} result={result} waiting={{ slow, keep: keepWaiting, stop: () => stopWaiting(popup) }} onResize={settle} onFix={popup.context ? () => openFix(true) : null} />
+            <WordPanelBody popup={popup} result={result} waiting={{ slow, keep: keepWaiting, stop: () => stopWaiting(popup) }} onResize={settle} onFix={popup.context ? () => openFix(true) : null} card={!placement?.sheet} />
           )}
         </PopupLayout>
       )}
@@ -1664,6 +1667,27 @@ function useWordByTranslation(span: HTMLElement | null, from: string): string | 
   return found && found.key === key ? found.text : null;
 }
 
+/**
+ * What the word's line offers about names (NM2, NM3, NM5), and the dashed outline on the page around a guessed name of
+ * several words while it is offered. Null while `result` is null: the line is not shown.
+ */
+function useLineName(popup: DefinitionPopupState, span: HTMLElement | null, result: LookupResult | null, hasSenses: boolean): LowName | null {
+  const lang = language.value;
+  const context = popup.context;
+  const shown = result !== null && context !== undefined;
+  const taken = shown && storedName(lang, context.printed, popup.word) !== null;
+  const guess = shown && !taken ? guessName(span, lang, hasSenses || definitionFound(result)) : null;
+  const run = guess?.kind === 'run' ? guess : null;
+  useEffect(() => {
+    if (!run) return;
+    drawGuessOutline(run.first, run.last);
+    return clearGuessOutline;
+  }, [run?.first, run?.last]);
+  if (taken) return { kind: 'name', onTakeBack: toggleName };
+  if (run) return { kind: 'run', text: run.text, onName: () => nameWholeRun(run.text) };
+  return guess ? { kind: 'word', onName: toggleName } : null;
+}
+
 /** The panel's body: the view of the tab picked (stories R6 and R8). */
 function WordPanelBody(props: {
   popup: DefinitionPopupState;
@@ -1673,8 +1697,10 @@ function WordPanelBody(props: {
   onFix: (() => void) | null;
   /** The low sheet's one line in place of a tab (LP2): whether its definition is covered, and what its taps do. */
   low?: { covered: boolean; onShow(): void; onOpen(): void };
+  /** The card at the word, wider than a phone (NM6): Here starts with the name its line offers. */
+  card?: boolean;
 }) {
-  const { popup, result, waiting, onResize, onFix, low } = props;
+  const { popup, result, waiting, onResize, onFix, low, card = false } = props;
   const lang = language.value;
   const entry = entryOf(result);
   const span = pressedWordSpan();
@@ -1683,9 +1709,10 @@ function WordPanelBody(props: {
   const { senses, here } = panelSenses(popup, result, shownWindow?.sentence ?? null);
   const machine = useWordByTranslation(result !== null && !result.ok && result.reason === 'not-found' && senses.length === 0 ? span : null, lang);
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
+  const name = useLineName(popup, span, low || card ? result : null, senses.length > 0);
   if (low) {
     const sense = senses[here] ?? null;
-    return <LowLine word={printed} lang={lang} facts={lowFacts(popup, result, sense)} result={result} sense={sense} machine={machine} covered={low.covered} onShow={low.onShow} onOpen={low.onOpen} />;
+    return <LowLine word={printed} lang={lang} facts={lowFacts(popup, result, sense)} result={result} sense={sense} machine={machine} covered={low.covered} onShow={low.onShow} onOpen={low.onOpen} name={name} />;
   }
   switch (wordTab.value) {
     case 'meanings':
@@ -1717,23 +1744,49 @@ function WordPanelBody(props: {
       if (covered && covered.word === popup.word && covered.anchor === popup.anchor && !covered.shown) {
         return <RecallView word={popup.word} printed={printed} lastSeen={popup.lastSeen ?? null} onPage={span ? otherSentenceOnPage(span, lang) : null} book={reader.book.value?.title ?? ''} />;
       }
+      // The card's name line (NM6), but not for a word whose Here offers This is a name under No definition found.
+      const offer = card && name && name.kind !== 'name' && !(name.kind === 'word' && offersNameOnMiss(popup)) ? name : null;
       return (
-        <HereView
-          key={`${popup.anchor.left},${popup.anchor.top}`}
-          word={printed}
-          result={result}
-          sense={senses[here] ?? null}
-          index={here}
-          window={shownWindow}
-          waiting={waiting}
-          nameLink={offersNameOnMiss(popup) ? <NameLink /> : null}
-          like={likeAround(span)}
-          machine={machine}
-          onResize={onResize}
-        />
+        <>
+          {offer && <CardNameLine name={offer} lang={lang} />}
+          <HereView
+            key={`${popup.anchor.left},${popup.anchor.top}`}
+            word={printed}
+            result={result}
+            sense={senses[here] ?? null}
+            index={here}
+            window={shownWindow}
+            waiting={waiting}
+            nameLink={offersNameOnMiss(popup) ? <NameLink /> : null}
+            like={likeAround(span)}
+            machine={machine}
+            onResize={onResize}
+          />
+        </>
       );
     }
   }
+}
+
+/** The card's line about a word that looks like a name (NM6): the whole name when it has several words, and its button with key I. */
+function CardNameLine({ name, lang }: { name: Exclude<LowName, { kind: 'name' }>; lang: string }) {
+  return (
+    <div class="word-panel-name-line">
+      {name.kind === 'run' && (
+        <span class="word-panel-name-line-run book-lang" lang={lang} dir="auto">
+          {name.text}
+        </span>
+      )}
+      {/* Placeholder text, for the writer. */}
+      <span class="word-panel-name-line-says">looks like a name</span>
+      <button type="button" class="panel-button word-panel-name-line-button" aria-keyshortcuts="I" onClick={name.onName}>
+        {name.kind === 'run' ? 'All of it is a name' : 'Name'}
+        <kbd class="key-chip" aria-hidden="true">
+          I
+        </kbd>
+      </button>
+    </div>
+  );
 }
 
 /**

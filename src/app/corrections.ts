@@ -364,20 +364,42 @@ export function shownName(language: string, printed: string, name: string): stri
   return !keepsCase(name) && normalizeWord(printed, language) === name ? printed.trim() : name;
 }
 
-/** Keep a word as a name: "Albus is now marked as a name". */
+/** Keep a word as a name: "Albus: a name". */
 export function addName(language: string, printed: string, key: string, { quiet = false } = {}): void {
   const name = nameText(language, printed, key);
   if (!name || isName(language, printed, key)) return;
-  change(language, { removed: [], added: [{ kind: 'name', text: name }] }, `${shownName(language, printed, name)} is now marked as a name`, quiet);
+  change(language, { removed: [], added: [{ kind: 'name', text: name }] }, `${shownName(language, printed, name)}: a name`, quiet);
 }
 
-/** The word is no longer a name, whichever of its forms made it one. */
+/**
+ * The word is no longer a name, whichever of its forms made it one. A name of several words made one word to be a
+ * name (see addNameRun) goes back to its words too (story NM5).
+ */
 export function removeName(language: string, printed: string, key: string, { quiet = false } = {}): void {
   const names = namesOf(language, printed, key);
   const first = names[0];
   if (first === undefined) return;
   const removed = names.map((text): Correction => ({ kind: 'name', text }));
-  change(language, { removed, added: [] }, `${shownName(language, printed, first)} is no longer marked as a name`, quiet);
+  const joined = normalizeWord(printed, language);
+  if (/\s/u.test(joined) && correctionsOf(language).joins.includes(joined)) removed.push({ kind: 'join', text: joined });
+  change(language, { removed, added: [] }, `${shownName(language, printed, first)}: not a name`, quiet);
+}
+
+/**
+ * Words printed one after the other (Tomás Ruiz, 山田太郎) kept as one name: one word, and a name with its capitals
+ * (stories NM3 and NM4). A split of the same text or a shorter join inside it gives way, as in joinWords.
+ */
+export function addNameRun(language: string, printed: string): void {
+  const joined = normalizeWord(printed, language);
+  const name = nameText(language, printed, joined);
+  if (!joined || !name) return;
+  const current = correctionList(language);
+  const removed = current.filter((c) => (c.kind === 'split' && c.text === joined) || (c.kind === 'join' && joined.includes(c.text) && c.text !== joined));
+  const added: Correction[] = [];
+  if (!current.some((c) => c.kind === 'join' && c.text === joined)) added.push({ kind: 'join', text: joined });
+  if (!current.some((c) => c.kind === 'name' && c.text === name)) added.push({ kind: 'name', text: name });
+  if (removed.length === 0 && added.length === 0) return;
+  change(language, { removed, added }, `${shownName(language, printed, name)}: a name`);
 }
 
 /**

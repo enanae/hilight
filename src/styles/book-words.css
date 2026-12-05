@@ -348,6 +348,13 @@
   stroke: var(--text-muted);
   stroke-width: 1px;
 }
+/* A name of several words that the word's line guesses (NM3): a dashed, muted line around all of it, the word in
+   focus keeping its own dark ring inside. */
+.book-content .hl-name-guess svg {
+  stroke: var(--text-muted);
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+}
 @media (forced-colors: active) {
   .hl-phrase-outline svg {
     forced-color-adjust: none;

@@ -912,18 +912,25 @@ function afterPaint(work: () => void): void {
 /** How much of the block's text around a word WordContext keeps. */
 const CONTEXT_CHARS = 40;
 
+/** A word of a block (see blockWords): its text, where it starts and ends in the block's text, and its spans. */
+export interface BlockWord {
+  printed: string;
+  start: number;
+  end: number;
+  nodes: Text[];
+  spans: HTMLElement[];
+}
+
 /**
- * The word's place in its block of text (see textRuns): the text around it
- * and the words before and after it. Null when its text is not found there.
+ * The words of the block a text node is in (see textRuns), each with its pieces, in order, with the block's text;
+ * null when the node is not in a block's text.
  */
-function wordContext(pieces: HTMLElement[]): WordContext | null {
-  const firstNode = pieces[0]?.firstChild;
+export function blockWordsAt(firstNode: Node | null | undefined): { text: string; words: BlockWord[] } | null {
   if (!(firstNode instanceof Text) || !firstNode.parentElement) return null;
   // Only the word's own block is walked, so a long section costs no more than a short one.
   const run = textRuns(blockOf(firstNode.parentElement)).find((r) => r.nodes.includes(firstNode));
   if (!run) return null;
-  // The words of the block, each with its pieces' text nodes and where it starts and ends in run.text.
-  const words: { printed: string; start: number; end: number; nodes: Text[] }[] = [];
+  const words: BlockWord[] = [];
   let lastSpan: HTMLElement | null = null;
   run.nodes.forEach((node, i) => {
     const span = node.parentElement;
@@ -936,24 +943,37 @@ function wordContext(pieces: HTMLElement[]): WordContext | null {
       last.printed += node.data;
       last.end = start + node.data.length;
       last.nodes.push(node);
+      last.spans.push(span);
     } else {
-      words.push({ printed: node.data, start, end: start + node.data.length, nodes: [node] });
+      words.push({ printed: node.data, start, end: start + node.data.length, nodes: [node], spans: [span] });
     }
   });
-  const index = words.findIndex((word) => word.nodes.includes(firstNode));
+  return { text: run.text, words };
+}
+
+/**
+ * The word's place in its block of text (see textRuns): the text around it
+ * and the words before and after it. Null when its text is not found there.
+ */
+function wordContext(pieces: HTMLElement[]): WordContext | null {
+  const firstNode = pieces[0]?.firstChild;
+  const block = blockWordsAt(firstNode);
+  if (!block) return null;
+  const { text, words } = block;
+  const index = words.findIndex((word) => word.nodes.includes(firstNode as Text));
   const word = words[index];
   if (!word) return null;
   const context: WordContext = {
     printed: word.printed,
-    before: run.text.slice(Math.max(0, word.start - CONTEXT_CHARS), word.start),
-    after: run.text.slice(word.end, word.end + CONTEXT_CHARS),
+    before: text.slice(Math.max(0, word.start - CONTEXT_CHARS), word.start),
+    after: text.slice(word.end, word.end + CONTEXT_CHARS),
   };
   const previous = words[index - 1];
   const next = words[index + 1];
-  if (previous) context.previous = { printed: previous.printed, between: run.text.slice(previous.end, word.start) };
-  if (next) context.next = { printed: next.printed, between: run.text.slice(word.end, next.start) };
+  if (previous) context.previous = { printed: previous.printed, between: text.slice(previous.end, word.start) };
+  if (next) context.next = { printed: next.printed, between: text.slice(word.end, next.start) };
   const afterNext = words[index + 2];
-  if (next && afterNext) context.afterNext = { printed: afterNext.printed, between: run.text.slice(next.end, afterNext.start) };
+  if (next && afterNext) context.afterNext = { printed: afterNext.printed, between: text.slice(next.end, afterNext.start) };
   return context;
 }
 

@@ -174,7 +174,7 @@ describe('Fix this word', () => {
     fireEvent.click(await within(popup).findByRole('button', { name: 'This is a name' }));
     expect(corrections.value.en?.names).toEqual(['Albus']);
     expect(definition.value).not.toBeNull();
-    expect(popupUndo.value?.message).toBe('Albus is now marked as a name');
+    expect(popupUndo.value?.message).toBe('Albus: a name');
     expect(toasts.value).toEqual([]);
     cleanup();
     clearPopupUndo();
@@ -184,7 +184,7 @@ describe('Fix this word', () => {
     expect(rows.queryByRole('button', { name: 'This is a name' })).toBeNull();
     fireEvent.click(rows.getByRole('button', { name: 'Undo: Albus is a name' }));
     expect(corrections.value.en).toBeUndefined();
-    expect(popupUndo.value?.message).toBe('Albus is no longer marked as a name');
+    expect(popupUndo.value?.message).toBe('Albus: not a name');
   });
 
   it('offers "This is a name" under "No definition found", and only there', async () => {
@@ -226,7 +226,7 @@ describe('Fix this word', () => {
     const popup = await open(harry!);
     fireEvent.click(await within(popup).findByRole('button', { name: 'This is a name' }));
     expect(corrections.value.ko?.names).toEqual(['해리']);
-    expect(popupUndo.value?.message).toBe('해리 is now marked as a name');
+    expect(popupUndo.value?.message).toBe('해리: a name');
   });
 });
 

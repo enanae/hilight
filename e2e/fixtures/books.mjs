@@ -147,6 +147,23 @@ function spanish() {
   });
 }
 
+/** Spanish text with names of one and several words (stories NM1 to NM7): the mockup's text. */
+export const NAMES_TEXT = [
+  'Marta vivía en una casa pequeña junto al río Tajo. Su vecina, doña Rosa, tenía un jardín con flores de color rosa. Su hermano Tomás Ruiz hablaba poco.',
+  'Pasaba las tardes en el taller de la calle San Martín, donde arreglaba relojes antiguos para los vecinos de Villanueva del Río. Una amiga de Buenos Aires le escribía cada mes.',
+];
+
+function names() {
+  return epub({
+    id: 'e2e-es-names',
+    title: 'Los nombres',
+    author: 'Prueba E2E',
+    lang: 'es',
+    sections: [{ file: 'c1.xhtml', title: 'Uno', body: `<h2 id="c1">Uno</h2>\n${paragraphs(NAMES_TEXT)}` }],
+    toc: [{ label: 'Uno', href: 'c1.xhtml' }],
+  });
+}
+
 /** Words that occur only in chapter 3 of the Spanish book, and only in chapter 2. */
 export const ONLY_IN_CHAPTER_THREE = ['nieve', 'lobo', 'pinos', 'cabaña'];
 export const ONLY_IN_CHAPTER_TWO = ['sombrero', 'abrigo', 'bronce'];
@@ -328,6 +345,7 @@ export function writeBooks(dir) {
   mkdirSync(dir, { recursive: true });
   const books = {
     spanish: spanish(),
+    names: names(),
     arabic: arabic(),
     japanese: japanese(),
     large: large(),

@@ -149,27 +149,37 @@ export function textBoxes(first: HTMLElement, last: HTMLElement): DOMRect[] {
   return boxes;
 }
 
-/** The overlay drawn now, and what redraws it when the page is laid out anew. */
-let drawn: { element: HTMLElement; redraw: () => void } | null = null;
-
-function onResize(): void {
-  drawn?.redraw();
+/** An outline over the text, drawn by one of the functions below: its overlay, and what redraws it when the page is laid out anew. */
+interface Overlay {
+  drawn: { element: HTMLElement; redraw: () => void } | null;
+  readonly className: string;
+  /** Space between the text and the line, and the corners' radius. */
+  readonly pad: number;
+  readonly radius: number;
+  readonly onResize: () => void;
 }
+
+function overlay(className: string, pad: number, radius: number): Overlay {
+  const made: Overlay = { drawn: null, className, pad, radius, onResize: () => made.drawn?.redraw() };
+  return made;
+}
+
+/** The phrase's outline, and the dashed one around a name the word's line guesses (story NM3). */
+const phraseOverlay = overlay(OUTLINE_CLASS, PAD_PX, RADIUS_PX);
+// Further out and rounder than the word's own ring inside it, as the mockup draws it.
+const guessOverlay = overlay(`${OUTLINE_CLASS} hl-name-guess`, 6, 9);
 
 /**
  * Draw the outline quietly (a thin, muted line) while one of the phrase's
  * words is the thing in focus, so that the word's own ring is the only dark one.
  */
 export function quietOutline(quiet: boolean): void {
-  drawn?.element.classList.toggle('hl-phrase-outline-quiet', quiet);
+  phraseOverlay.drawn?.element.classList.toggle('hl-phrase-outline-quiet', quiet);
 }
 
 /** Remove the outline. */
 export function clearOutline(): void {
-  if (!drawn) return;
-  drawn.element.remove();
-  drawn = null;
-  window.removeEventListener('resize', onResize);
+  clear(phraseOverlay);
 }
 
 /**
@@ -178,12 +188,33 @@ export function clearOutline(): void {
  * is drawn where nothing is laid out (jsdom).
  */
 export function drawOutline(first: HTMLElement, last: HTMLElement): void {
-  clearOutline();
+  draw(phraseOverlay, first, last);
+}
+
+/** Draw the dashed outline around a name of several words that the word's line guesses (NM3), replacing the one before. */
+export function drawGuessOutline(first: HTMLElement, last: HTMLElement): void {
+  draw(guessOverlay, first, last);
+}
+
+/** Remove the guessed name's dashed outline. */
+export function clearGuessOutline(): void {
+  clear(guessOverlay);
+}
+
+function clear(over: Overlay): void {
+  if (!over.drawn) return;
+  over.drawn.element.remove();
+  over.drawn = null;
+  window.removeEventListener('resize', over.onResize);
+}
+
+function draw(over: Overlay, first: HTMLElement, last: HTMLElement): void {
+  clear(over);
   const content = first.closest<HTMLElement>('.book-content');
   if (!content || typeof document.createRange !== 'function') return;
   const doc = first.ownerDocument;
   const element = doc.createElement('div');
-  element.className = OUTLINE_CLASS;
+  element.className = over.className;
   element.setAttribute('aria-hidden', 'true');
   const svg = doc.createElementNS(SVG, 'svg');
   element.append(svg);
@@ -191,7 +222,7 @@ export function drawOutline(first: HTMLElement, last: HTMLElement): void {
   const redraw = () => {
     if (typeof doc.createRange().getClientRects !== 'function') return;
     const vertical = doc.defaultView?.getComputedStyle(first).writingMode?.startsWith('vertical') ?? false;
-    const shapes = outlineShapes(lineFragments(textBoxes(first, last), vertical));
+    const shapes = outlineShapes(lineFragments(textBoxes(first, last), vertical), over.pad);
     // The overlay's own corner, wherever its containing block puts it: the shapes are placed from there.
     const origin = element.getBoundingClientRect();
     const toScreen = ([a, b]: [number, number]): [number, number] => (vertical ? [-b, a] : [a, b]);
@@ -214,12 +245,12 @@ export function drawOutline(first: HTMLElement, last: HTMLElement): void {
     svg.style.top = `${top - origin.top}px`;
     const paths = shapes.map((shape) => {
       const path = doc.createElementNS(SVG, 'path');
-      path.setAttribute('d', roundedPath(shape.map(toScreen).map(([x, y]) => [x - left, y - top])));
+      path.setAttribute('d', roundedPath(shape.map(toScreen).map(([x, y]) => [x - left, y - top]), over.radius));
       return path;
     });
     svg.replaceChildren(...paths);
   };
   redraw();
-  drawn = { element, redraw };
-  window.addEventListener('resize', onResize);
+  over.drawn = { element, redraw };
+  window.addEventListener('resize', over.onResize);
 }
