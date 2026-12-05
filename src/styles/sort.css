@@ -121,9 +121,11 @@
   border: 1.5px solid var(--border-control);
   border-radius: 50%;
 }
-/* A round of 20 (SF2): smaller dots, closer, so that the line fits beside "Check before they count" on a phone. */
+/* A round of 20 (SF2): smaller dots, closer, in two rows where the line is short, so that Undo stays on screen. */
 .sort-dots:has(> i:nth-child(13)) {
-  gap: 2px;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 3px 2px;
 }
 .sort-dots:has(> i:nth-child(13)) i:not(.now) {
   width: 6px;
