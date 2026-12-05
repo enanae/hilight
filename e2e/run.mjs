@@ -255,6 +255,13 @@ async function main() {
         const page = new Page(connection, { targetId, sessionId, mobile, width, height, origin: server.origin, fixtures, formTables });
         pages.push(page);
         await page.init();
+        // The tab's first page of the app starts with empty localStorage, as clearStorage below leaves it. A closed tab
+        // of the test before can still flush a write after that clear (the reading place, on pagehide); the next test
+        // then opened as a returning reader, with the "Where things moved" card over its page. A reload keeps the tab's
+        // sessionStorage, so it keeps what the test stored.
+        await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+          source: `try { if (sessionStorage.getItem('hilight-e2e-tab') === null) { localStorage.clear(); sessionStorage.setItem('hilight-e2e-tab', '1'); } } catch {}`,
+        });
         if (!firstVisit) {
           await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
             source: `try { if (localStorage.getItem('hilight-first-hint') === null) localStorage.setItem('hilight-first-hint', 'seen'); } catch {}`,
