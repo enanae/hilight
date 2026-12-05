@@ -72,7 +72,8 @@ async function chapterEndInOrder(ctx, size) {
   assert.equal(parts.title, 'End of La casa del río');
   assert.equal(parts.cards.length, 1, `only Mark the rest: nothing in El puente to warm up for (${parts.cards})`);
   assert.match(parts.cards[0], /^\d+ words in this chapter are still unmarked\.$/);
-  assert.deepEqual(parts.buttons, ['Mark them Known']);
+  // The reader's first book in Spanish, with few words: Sort the most used first, above Mark them Known (SF5).
+  assert.deepEqual(parts.buttons.map((b) => b.trim()), ['Sort the most used first', 'Mark them Known']);
   assert.equal(parts.go, 'Go on to El puente');
   assert.ok(parts.goBelow, 'Go on comes after the chapter end');
   assert.ok(Math.abs(parts.goWidth - parts.cardWidth) <= 1, `Go on is as wide as the cards (${parts.goWidth}, ${parts.cardWidth})`);

@@ -16,7 +16,7 @@ import { forwardEdge, linePosition, scrollAxis, smoothScroll } from './axis';
 import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } from './gestures';
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
-import { createSectionView, type SectionView } from './section-view';
+import { createSectionView, partEndBox, type SectionView } from './section-view';
 import { afterFrame, frameStep, runSliced, type SliceOptions, type SlicedJob } from './slices';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopsAt, wordOnAdjacentLine } from './word-stops';
@@ -89,6 +89,11 @@ export interface ReaderOptions {
 export interface ChapterEnd {
   readonly row: HTMLElement;
   show(sectionIndex: number | null): void;
+  /**
+   * The end of one part of a section that holds several (tales in one file), drawn into `box`, which sits in the text
+   * before the next part; null takes it away.
+   */
+  part?(box: HTMLElement, at: { sectionIndex: number; part: number; label: string | null } | null): void;
 }
 
 /**
@@ -178,16 +183,24 @@ export interface Reader {
    * Set every unknown word (level 0) of the part on screen to known; words at the reader's own levels and names stay.
    * Waits for the marking to end, and reads the words a slice at a time. Returns the previous levels (for undo) and
    * how many words at the reader's levels were left alone; nothing when another section was shown meanwhile.
-   * With atEnd, the section's last part (the one its end follows) wherever the page is.
+   * With atEnd, the section's last part (the one its end follows) wherever the page is; with a number, that part.
    */
-  markSectionKnown(atEnd?: boolean): Promise<{ previous: WordLevel[]; kept: number }>;
+  markSectionKnown(atEnd?: boolean | number): Promise<{ previous: WordLevel[]; kept: number }>;
   /**
    * How many different words markSectionKnown would change now; 0 when another section was shown meanwhile.
    * With atEnd, in the section's last part (the one its end follows) wherever the page is.
    */
-  countSectionUnknown(atEnd?: boolean): Promise<number>;
+  countSectionUnknown(atEnd?: boolean | number): Promise<number>;
+  /** The words, as written on the page's spans, that markSectionKnown would change now (SF5: Sort them first). */
+  unknownWordsIn(atEnd?: boolean | number): Promise<Set<string>>;
   /** Resolves when the shown section's words are all marked and painted (at once when they are). */
   whenMarked(): Promise<void>;
+  /**
+   * A box above the first paragraph on screen, in the book's text but not of it (partEndBox): `draw` fills it, and is
+   * called with null when it goes. The page is moved so that the box is at the top, the paragraph under it (SF4).
+   * Returns what takes it away; it goes too when another section is shown. Null when no words are on screen.
+   */
+  showLead(draw: (box: HTMLElement | null) => void): (() => void) | null;
   /** Move a word span's level on to the next in the configured order: unknown, the reader's levels, known, unknown. */
   cycle(span: HTMLElement): Promise<void>;
   /** The first word on screen, or null when no section is shown (Settings' book card starts its text there). */
@@ -527,16 +540,17 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * The different words of the part on screen still at unknown, and those at the reader's own levels,
    * once the marking has ended; read a slice at a time. Null when another section was shown meanwhile.
    */
-  async function partWordsByLevel(atEnd = false): Promise<{ unknown: Set<string>; kept: Set<string> } | null> {
+  async function partWordsByLevel(atEnd: boolean | number = false): Promise<{ unknown: Set<string>; kept: Set<string>; spelled: Set<string> } | null> {
     if (!mounted) return null;
     const token = navigation;
     const stale = () => !mounted || token !== navigation;
     await whenMarked();
     if (stale()) return null;
     updatePart();
-    const spans = partSpans(atEnd ? Math.max(0, words.parts.length - 1) : partIndex);
+    const spans = partSpans(typeof atEnd === 'number' ? atEnd : atEnd ? Math.max(0, words.parts.length - 1) : partIndex);
     const unknown = new Set<string>();
     const kept = new Set<string>();
+    const spelled = new Set<string>();
     // A block in another language (Gutenberg's credits, a publisher's ads) is not the book's words to call known.
     const foreign = new Map<Element, boolean>();
     const inForeignBlock = (span: HTMLElement) => {
@@ -553,14 +567,16 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         // Only words never given a level: one at any of the reader's levels stays, even one shown as unknown.
         // Counted by the word a level belongs to (niños and niño are one), so that the count asked is the count marked.
         const key = vocabulary.levelWord(language, word);
-        if (level === UNKNOWN) unknown.add(key);
-        else if (level !== KNOWN) kept.add(key);
+        if (level === UNKNOWN) {
+          unknown.add(key);
+          spelled.add(word);
+        } else if (level !== KNOWN) kept.add(key);
       }
     };
     const steps = Math.ceil(spans.length / COLLECT_STEP);
     if (steps <= 1) collect(0);
     else if (!(await runSliced(steps, collect, slices).done) || stale()) return null;
-    return { unknown, kept };
+    return { unknown, kept, spelled };
   }
 
   /** Drop the marking and the repaint in progress, and what was found from the spans. */
@@ -960,6 +976,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     // At once, unlike the buttons: it does not wait for the sections around, and the place is set after it.
     const index = sectionIndex.value;
     mounted.endOffer?.show(index);
+    placePartEnds(index);
     const b = book.value;
     const noun = sectionNoun(b);
     // In vertical text and in right-to-left text the start banner is at the right end and the end banner at the left.
@@ -974,6 +991,48 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     end.hidden = startNext.hidden = next === null;
     if (start.parentElement) start.parentElement.hidden = previous === null && next === null;
     if (end.parentElement) end.parentElement.hidden = next === null;
+  }
+
+  /** The part-end boxes in the shown section's text. */
+  let partEnds: HTMLElement[] = [];
+  /** The box above the first paragraph (showLead), while it is there. */
+  let lead: { host: HTMLElement; remove: () => void } | null = null;
+  function clearLead(): void {
+    lead?.remove();
+  }
+
+  /** Take the part-end boxes out of the text, their cards first. */
+  function clearPartEnds(): void {
+    for (const box of partEnds) {
+      const body = box.shadowRoot?.lastElementChild;
+      if (body instanceof HTMLElement) mounted?.endOffer?.part?.(body, null);
+      box.remove();
+    }
+    partEnds = [];
+  }
+
+  /**
+   * An end after each part but the last, in a section that holds several (tales in one file): placed before the next
+   * part's first element, at once, before the place is set, so that the text does not move under it afterwards.
+   */
+  function placePartEnds(index: number): void {
+    clearPartEnds();
+    const offer = mounted?.endOffer;
+    const b = book.value;
+    if (!mounted || !offer?.part || !b) return;
+    const { content } = mounted.view;
+    const parts = sectionParts(content, [], entriesIn(b.toc, index));
+    for (let i = 1; i < parts.length; i++) {
+      let at = parts[i]!.start;
+      if (!at) continue;
+      // An anchor inside a heading or a line: the end goes before the block that holds it.
+      while (at.parentElement && at.parentElement !== content && getComputedStyle(at).display.startsWith('inline')) at = at.parentElement;
+      const { host, body } = partEndBox(content.ownerDocument);
+      if (mounted.host.dataset.writing) host.dataset.writing = mounted.host.dataset.writing;
+      at.before(host);
+      partEnds.push(host);
+      offer.part(body, { sectionIndex: index, part: i - 1, label: parts[i - 1]!.label });
+    }
   }
 
   /**
@@ -999,6 +1058,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (button.parentElement) button.parentElement.hidden = rows;
     }
     mounted.endOffer?.show(null);
+    clearPartEnds();
+    // The block above the first paragraph stays while its section does (the words marked again, a word list loaded:
+    // Bjørn's block before page one went when the analyser arrived); another section, or the book closed, takes it.
+    if (rows || !lead?.host.isConnected) clearLead();
   }
 
   /** Whether any part of the span is inside the scroller's box. */
@@ -1447,7 +1510,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       return place;
     },
 
-    async markSectionKnown(atEnd = false) {
+    async markSectionKnown(atEnd: boolean | number = false) {
       const lang = language;
       const found = await partWordsByLevel(atEnd);
       if (!found) return { previous: [], kept: 0 };
@@ -1456,11 +1519,46 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       return { previous, kept: kept.size };
     },
 
-    async countSectionUnknown(atEnd = false) {
+    async countSectionUnknown(atEnd: boolean | number = false) {
       return (await partWordsByLevel(atEnd))?.unknown.size ?? 0;
     },
 
+    async unknownWordsIn(atEnd: boolean | number = false) {
+      return (await partWordsByLevel(atEnd))?.spelled ?? new Set<string>();
+    },
+
     whenMarked,
+
+    showLead(draw) {
+      clearLead();
+      const word = mounted ? firstVisibleWord() : null;
+      if (!mounted || !word) return null;
+      const { content } = mounted.view;
+      const { host, body } = partEndBox(content.ownerDocument);
+      host.classList.add('hl-lead-row');
+      if (mounted.host.dataset.writing) host.dataset.writing = mounted.host.dataset.writing;
+      blockOf(word, content).before(host);
+      draw(body);
+      const remove = () => {
+        if (lead?.host !== host) return;
+        lead = null;
+        draw(null);
+        // Taken away while in view (Start reading), the paragraph under it comes to the top, where the block began.
+        const under = host.nextElementSibling;
+        const inView = mounted !== null && host.isConnected && host.getBoundingClientRect().bottom > mounted.scroller.getBoundingClientRect().top;
+        host.remove();
+        if (inView && under) {
+          releasePlace?.();
+          scrollToStartOf(under);
+          holdPlace();
+        }
+      };
+      lead = { host, remove };
+      releasePlace?.();
+      scrollToStartOf(host);
+      holdPlace();
+      return remove;
+    },
 
     firstWordOnScreen() {
       return firstVisibleWord();

@@ -409,11 +409,11 @@
 }
 /* The book's own styles reach the end's cards, which sit in its text: a paragraph indent moved a Learning word off
    its highlight, and justified lines left wide gaps (live round, 4 Dec). The end's text is never indented or justified. */
-#hilight-book .hl-chapter-end :is(p, div, span, li, ul, section) {
+:is(#hilight-book, .hl-chapter-end-row) .hl-chapter-end :is(p, div, span, li, ul, section) {
   text-indent: 0 !important;
   text-align: start !important;
 }
-#hilight-book .hl-chapter-end :is(.hl-end-ornament, .hl-end-title) {
+:is(#hilight-book, .hl-chapter-end-row) .hl-chapter-end :is(.hl-end-ornament, .hl-end-title) {
   text-align: center !important;
 }
 .hl-chapter-end {
@@ -562,6 +562,66 @@
 .hl-end-legend {
   font-size: var(--text-base);
   color: var(--text-muted);
+}
+/* Sort first (SF5): the hint under the count, then the ink "Sort the most used first" above "Mark them Known". */
+.hl-sort-first-hint {
+  font-size: 0.8125rem !important;
+  margin: calc(-1 * var(--space-2)) 0 var(--space-4) !important;
+}
+.hl-end-button.hl-sort-first-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  margin-bottom: var(--gap-buttons);
+}
+/* Sort first, before page one (SF4, study A1): in the book's look, above the first paragraph, a rule under it. */
+.hl-before {
+  padding: 2px 0 var(--space-5);
+  border-bottom: 1px solid var(--border);
+  font: 400 var(--text-lg) / 1.45 var(--font-ui);
+  color: var(--text);
+  /* The page's own alignment and spacing reach in through the box: the block keeps the app's. */
+  text-align: start;
+  text-indent: 0;
+  word-spacing: normal;
+  letter-spacing: normal;
+}
+.hl-before p {
+  margin: 0;
+}
+.hl-before-title {
+  margin-bottom: var(--space-2) !important;
+  font: 600 1.0625rem / 1.3 var(--font-book);
+}
+.hl-before-text {
+  margin-bottom: 0.625rem !important;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.hl-before-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-buttons);
+}
+.hl-before-buttons .hl-end-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-3);
+}
+:host(.hl-lead-row) {
+  margin-bottom: var(--space-5) !important;
+}
+/* In vertical text the block stays horizontal, a strip before the first column. */
+:host([data-writing='vertical-rl']) .hl-before {
+  writing-mode: horizontal-tb;
+  /* Narrow enough that the book's first columns show beside it on a phone. */
+  width: min(34 * var(--book-size), 70vw);
+  padding: var(--space-4) var(--space-4) var(--space-4) 0;
+  border-bottom: 0;
+  border-left: 1px solid var(--border);
 }
 /* What the next chapter holds: known, learning and unknown, in the colours of the footline's bar. */
 .hl-end-bar {

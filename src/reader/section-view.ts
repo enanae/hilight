@@ -64,6 +64,27 @@ export function createSectionView(host: HTMLElement): SectionView {
   };
 }
 
+/** Inside a part-end box the card spans the text's column: the content has its padding already. */
+const PART_END_CSS = `:host { display: block; contain: none !important; margin: 0 0 2rem; text-indent: 0; text-align: start; }
+.hl-chapter-end { padding: 0; max-width: none; }`;
+
+/**
+ * A box placed in the book's text, between two of its parts, with a shadow root of its own (story: an end after each
+ * tale in one file). Its text is not the book's: the word marking, the place by characters and the parts' ids never see
+ * it, the book's styles do not reach it, and a tap in it is not a tap on the text around.
+ */
+export function partEndBox(doc: Document): { host: HTMLElement; body: HTMLElement } {
+  const host = doc.createElement('div');
+  host.className = 'hl-part-end-row';
+  const shadow = host.attachShadow({ mode: 'open' });
+  const style = doc.createElement('style');
+  style.textContent = `${themeCss}\n${PART_END_CSS}`;
+  const body = doc.createElement('div');
+  shadow.replaceChildren(style, body);
+  for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick', 'contextmenu']) host.addEventListener(type, (event) => event.stopPropagation());
+  return { host, body };
+}
+
 const GENERIC_FAMILY = /\b(serif|sans-serif|monospace|cursive|fantasy|math|emoji|fangsong|system-ui|ui-[a-z-]+|inherit|initial|unset|revert|var)\b/i;
 
 /**

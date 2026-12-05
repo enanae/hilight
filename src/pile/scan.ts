@@ -87,3 +87,17 @@ export function bookSections(book: Book, language: string, splitting: number): P
   reading.catch(() => forBook.delete(key));
   return reading;
 }
+
+/** The words after the place, in reading order: the rest of its section, then the whole of the next (SF1). */
+export function wordsAfter(sections: readonly SectionWords[], place: PilePlace): string[] {
+  const words: string[] = [];
+  for (const index of [place.sectionIndex, place.sectionIndex + 1]) {
+    const section = sections[index];
+    if (!section) continue;
+    const cut = index === place.sectionIndex ? place.fraction * section.length : -Infinity;
+    section.keys.forEach((key, i) => {
+      if (section.ends[i]! > cut) words.push(key);
+    });
+  }
+  return words;
+}

@@ -47,6 +47,7 @@ import { clickChangesLevel, closeRing, hoverRing, showRing } from './level-ring'
 import { levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
+import { offerSortFirst } from './sort-first';
 import {
   actionToast,
   bookKey,
@@ -393,10 +394,12 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   let at: ReadingPosition | undefined;
   let keptOnShelf: (kept: boolean) => void = () => {};
   let firstOpen: AsRead | null = null;
+  let openedIn: string | null = null;
   try {
     if (language) rememberLanguageOnce(book, language);
     const choice = await bookLanguage(book);
     const lang = choice.language;
+    openedIn = lang;
     if (overtaken()) return;
     await switchLanguage(lang);
     // The first Japanese, Chinese or Korean book asks about the word list before its first page (story O3).
@@ -425,6 +428,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     return;
   }
   sayWhatWasAssumed(firstOpen);
+  if (openedIn) void offerSortFirst(openedIn);
   const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }));
   void keep().then(keptOnShelf);
 }
@@ -1048,10 +1052,11 @@ let markingKnown: Promise<number> | null = null;
 
 /**
  * Only unknown words become known; words at the reader's own levels stay, so "tap what I do not know, then mark the rest"
- * works. The part on screen; with atEnd, the last part of the section (from the chapter's end, under its last line).
+ * works. The part on screen; with atEnd, the last part of the section (from the chapter's end, under its last line);
+ * with a number, that part (from a tale's end, in a file of several).
  */
 /** Marks the rest of the section known; resolves with how many words it marked. */
-export function markChapterKnown(atEnd = false): Promise<number> {
+export function markChapterKnown(atEnd: boolean | number = false): Promise<number> {
   if (markingKnown) return markingKnown;
   const run = markKnownNow(atEnd);
   markingKnown = run;
@@ -1062,7 +1067,7 @@ export function markChapterKnown(atEnd = false): Promise<number> {
   return run;
 }
 
-async function markKnownNow(atEnd: boolean): Promise<number> {
+async function markKnownNow(atEnd: boolean | number): Promise<number> {
   const lang = language.value;
   // A long chapter takes a while (its words may still be being marked): a message says so, unless the work is over first.
   const working = setTimeout(() => showNotice(MARKING_KNOWN_NOTICE), WORKING_NOTICE_MS);
