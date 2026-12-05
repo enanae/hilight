@@ -169,3 +169,17 @@ describe('wordKey', () => {
     expect(wordKey({ text: 'I', isWord: true }, 'tr')).toBe('ı');
   });
 });
+
+describe('a reading printed in brackets after a Japanese word', () => {
+  const wordsOf = (text: string) => tokenize(text, 'ja').filter((t) => t.isWord).map((t) => t.text);
+
+  it('is not a word of the text', () => {
+    expect(wordsOf('鴉の糞（くそ）が')).not.toContain('くそ');
+    expect(wordsOf('大きな面皰（にきび）を')).not.toContain('にきび');
+  });
+
+  it('is only kana after a word with a kanji, between brackets', () => {
+    expect(wordsOf('それ（あれ）だ')).toContain('あれ');
+    expect(wordsOf('東京（とうきょう')).toContain('とう');
+  });
+});
