@@ -121,6 +121,14 @@
   border: 1.5px solid var(--border-control);
   border-radius: 50%;
 }
+/* A round of 20 (SF2): smaller dots, closer, so that the line fits beside "Check before they count" on a phone. */
+.sort-dots:has(> i:nth-child(13)) {
+  gap: 2px;
+}
+.sort-dots:has(> i:nth-child(13)) i:not(.now) {
+  width: 6px;
+  height: 6px;
+}
 .sort-dots i.done {
   background: var(--text);
   border-color: var(--text);
@@ -552,4 +560,84 @@ button.sort-list-row:focus-visible {
   display: flex;
   flex-direction: column;
   gap: var(--gap-buttons);
+}
+
+/* --- A round of "Before you read" (stories SF2, SF3, B1 left phone) --- */
+.sort-round-end .sort-end-title {
+  margin-bottom: 14px;
+}
+.modal-body .sort-next-label {
+  margin: 0 0 6px;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+/* The next page as it looks now: the book's face in the reader's colours, its unknown words wearing their mark. */
+.sort-next-page {
+  max-height: 230px;
+  overflow: hidden;
+  margin-bottom: var(--space-6);
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  color: var(--text);
+  font: 13px / 1.55 var(--book-lang-family, var(--font-book));
+}
+.modal-body .sort-next-page p {
+  margin: 0 0 0.6em;
+  font: inherit;
+  color: inherit;
+}
+.sort-next-page .level-mark {
+  text-underline-offset: 0.22em;
+}
+/* In vertical text the page runs as the book does: columns from the right (SF7). */
+.sort-next-page.sort-next-vertical {
+  writing-mode: vertical-rl;
+  height: 230px;
+  max-height: none;
+  max-width: 100%;
+}
+.modal-body .sort-next-page.sort-next-vertical p {
+  margin: 0 0 0 0.6em;
+}
+/* "These are getting harder" (SF3): above the page, the buttons where they always are. */
+.sort-box.sort-harder {
+  margin-bottom: var(--space-6);
+  padding: var(--space-6);
+  background: var(--surface);
+}
+.modal-body .sort-box .sort-harder-title {
+  margin: 0 0 6px;
+  font: 600 var(--text-xl) / 1.3 var(--font-book);
+}
+.modal-body .sort-harder p:last-child {
+  margin: 0;
+}
+/* The short check (SF3): the Know it words as one row, which opens to them. */
+.sort-check-fold {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--row-h);
+  padding: var(--space-4) 6px;
+  border-top: 1px solid var(--border);
+  font: 17px / 1.3 var(--font-ui);
+  cursor: pointer;
+}
+.sort-check-fold:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.sort-check-fold .sort-fold-arrow {
+  transition: transform var(--motion-fast, 0.15s);
+}
+.sort-check-fold[aria-expanded='true'] .sort-fold-arrow {
+  transform: rotate(180deg);
+}
+.sort-round-end .sort-end-rows {
+  margin-bottom: 0;
 }

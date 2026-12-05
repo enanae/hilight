@@ -7,7 +7,7 @@
  */
 import type { JSX } from 'preact';
 import { SESSION_SIZES } from '../../../practice/settings';
-import { SOURCES, wordsLeft, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
+import { roundSize, SOURCES, wordsLeft, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
 import { sortSitting, sortSize } from '../../sort';
 import { Icon } from '../Icon';
 import { Key } from './sort-parts';
@@ -23,9 +23,10 @@ interface Props {
 }
 
 export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin, onBack }: Props): JSX.Element {
-  const size = sortSize.value;
   const sitting = sortSitting.value;
   const source = sources.find((s) => s.id === chosen) ?? sources[0];
+  // A round of "Before you read" is 20 words whatever the choice, which it leaves as it is (SF2).
+  const size = roundSize(source?.id ?? 'came-back', sortSize.value);
   const take = source ? Math.min(size, source.words.length) : 0;
   return (
     <div class="sort-start">
@@ -64,16 +65,20 @@ export function SortStart({ sources, chosen, onChoose, draft, onCarryOn, onBegin
               );
             })}
           </div>
-          <p class="sort-label" id="sort-how-many">
-            How many
-          </p>
-          <div class="joined-row sort-sizes" role="group" aria-labelledby="sort-how-many">
-            {SESSION_SIZES.map((n) => (
-              <button type="button" key={n} aria-pressed={size === n} onClick={() => (sortSize.value = n)}>
-                {n}
-              </button>
-            ))}
-          </div>
+          {source.id !== 'before' && (
+            <>
+              <p class="sort-label" id="sort-how-many">
+                How many
+              </p>
+              <div class="joined-row sort-sizes" role="group" aria-labelledby="sort-how-many">
+                {SESSION_SIZES.map((n) => (
+                  <button type="button" key={n} aria-pressed={size === n} onClick={() => (sortSize.value = n)}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           {take < size ? (
             <p class="sort-hint">{take === 1 ? 'Only 1 word fits this choice.' : `Only ${take} words fit this choice.`}</p>
           ) : (

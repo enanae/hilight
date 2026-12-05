@@ -144,8 +144,12 @@ function dismissAction(toast: ActionToast): void {
  * The toasts. On the page: one at a time, in the slip just above the footline (slip.ts), with its action (Undo, Back
  * up) as a real button. In a dialog, whose page behind is inert: its own stack at the dialog's foot.
  */
+/** Bumped when a pinned footer comes or moves without a render here (a Sort screen's band): the toasts are placed again. */
+export const footersMoved = signal(0);
+
 export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   const area = useRef<HTMLDivElement>(null);
+  void footersMoved.value;
   const action = actionToast.value;
   const all = toasts.value;
   const inSlip = place === 'page' ? toastForTheSlip(all) : null;

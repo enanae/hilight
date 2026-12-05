@@ -47,6 +47,7 @@ import { clickChangesLevel, closeRing, hoverRing, showRing } from './level-ring'
 import { levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
+import { offerSortFirst } from './sort-first';
 import {
   actionToast,
   bookKey,
@@ -393,10 +394,12 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   let at: ReadingPosition | undefined;
   let keptOnShelf: (kept: boolean) => void = () => {};
   let firstOpen: AsRead | null = null;
+  let openedIn: string | null = null;
   try {
     if (language) rememberLanguageOnce(book, language);
     const choice = await bookLanguage(book);
     const lang = choice.language;
+    openedIn = lang;
     if (overtaken()) return;
     await switchLanguage(lang);
     // The first Japanese, Chinese or Korean book asks about the word list before its first page (story O3).
@@ -425,6 +428,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     return;
   }
   sayWhatWasAssumed(firstOpen);
+  if (openedIn) void offerSortFirst(openedIn);
   const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }));
   void keep().then(keptOnShelf);
 }

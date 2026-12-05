@@ -5,13 +5,15 @@
  * the page at once.
  */
 import type { JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import {
   answer,
   changeAnswer,
   changeAtEnd,
   chooseCard,
   cutOut,
+  gettingHarder,
+  roundSize,
   saveCheck,
   startSort,
   replaceItem,
@@ -29,7 +31,8 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
 import { isNameKey, joinWords } from '../../corrections';
 import { bookIdOf } from '../../diary';
-import { beforeOf, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize } from '../../sort';
+import { beforeOf, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize, sortStraight, startReading } from '../../sort';
+import { footersMoved } from '../Toasts';
 import { language } from '../../state';
 import { PracticeFrame, practiceInColumn } from '../practice/PracticeFrame';
 import { SortList } from './SortList';
@@ -79,10 +82,22 @@ function SortScreens(): JSX.Element | null {
     if (document.activeElement === document.body) document.querySelector<HTMLElement>('.sort')?.focus({ preventScroll: true });
   });
   useEffect(refresh, []);
+  // Opened straight into a round of "Before you read" (SF4, SF5): it starts as soon as the words are read.
+  const [straight, setStraight] = useState(sortStraight.peek());
+  useEffect(() => {
+    if (!straight || !sources) return;
+    const before = sources.find((s) => s.id === 'before');
+    if (!before) return setStraight(false);
+    void begin('before', before.words.slice(0, roundSize('before', sortSize.peek()))).finally(() => setStraight(false));
+  }, [sources]);
   // At the end, the pile is read again, for "Sort 6 more".
   useEffect(() => {
     if (sorting && current?.step === 'end') refresh();
   }, [sorting, current?.step]);
+  // Each screen pins its own band: a toast keeps above it (the round's end has two buttons there).
+  useLayoutEffect(() => {
+    footersMoved.value++;
+  }, [current?.step]);
 
   async function begin(source: SourceId, words: Candidate[]): Promise<void> {
     const book = reader.book.peek();
@@ -96,7 +111,7 @@ function SortScreens(): JSX.Element | null {
   }
 
   if (!sorting || !current) {
-    if (!sources) return null;
+    if (!sources || straight) return null;
     const source = sources.find((s) => s.id === chosen)?.id ?? sources[0]?.id ?? null;
     return (
       <SortStart
@@ -136,6 +151,7 @@ function SortScreens(): JSX.Element | null {
           <SortCheck
             sort={current}
             compact={wide}
+            short={current.source === 'before'}
             onChange={(i, a) => set(changeAnswer(current, i, a))}
             onUndo={onUndo}
             onSave={() => {
@@ -163,16 +179,18 @@ function SortScreens(): JSX.Element | null {
         // A word this sort left Unknown still fits its source; "Sort 6 more" starts with other words.
         const justSorted = new Set(current.items.map((i) => i.word));
         const next = (sources?.find((s) => s.id === current.source)?.words ?? []).filter((w) => !justSorted.has(w.word));
+        const size = roundSize(current.source, sortSize.value);
         return (
           <SortEnd
+            {...(current.source === 'before' && { round: { harder: gettingHarder(current), wide, onStartReading: startReading } })}
             sort={current}
             now={(word) => outcomeNow(lang, word)}
             onChange={(word, outcome) => {
               set(changeAtEnd(current, word, outcome));
               void saveOutcomes(lang, { [word]: outcome });
             }}
-            more={Math.min(sortSize.value, next.length)}
-            onMore={() => void begin(current.source, next.slice(0, sortSize.value))}
+            more={Math.min(size, next.length)}
+            onMore={() => void begin(current.source, next.slice(0, size))}
             onBack={closeSort}
             onUndoAll={() => {
               void restoreWords(

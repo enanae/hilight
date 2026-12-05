@@ -25,7 +25,8 @@ const onScreen = (page, words, message) => page.waitFor((w) => w.every((x) => do
 
 async function openSort(page) {
   await page.openPlace('Sort');
-  await onScreen(page, ['Which words', 'How many'], 'the start screen');
+  // "Before you read" is chosen first at a book's start (SF1): it has no How many row, rounds being 20.
+  await onScreen(page, ['Which words', 'Before you read'], 'the start screen');
 }
 
 /** The pressed button's centre, to check that the next word leaves it where it was. */
@@ -35,7 +36,7 @@ export async function phoneSortGoesFromPassToEnd(ctx) {
   const page = await openSpanish(ctx);
   await openSort(page);
   await shot(page, 'sort-start');
-  // Nothing to choose from but Coming up at the book's start; at most 6 words.
+  // At the book's start: Before you read, and Coming up; at most 6 words.
   await page.clickButton('Coming up', { partial: true });
   await page.clickButton('6');
   await page.clickButton('Sort 6 words');
@@ -120,6 +121,7 @@ export async function desktopSortOpensBesideTheBook(ctx) {
     await openSort(page);
     assert.ok(await page.evaluate(() => document.querySelector('#practice-column .sort')), 'Sort is in the column');
     await shot(page, `sort-desktop-${theme}-start`);
+    await page.clickButton('Coming up', { partial: true });
     await page.clickButton('Sort 6 words');
     await onScreen(page, ['Know it'], 'the first card');
     await shot(page, `sort-desktop-${theme}-pass`);
@@ -207,6 +209,7 @@ export async function desktopSortWithKeys(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
   await openSort(page);
+  await page.clickButton('Coming up', { partial: true });
   await page.key('Enter');
   await onScreen(page, ['Know it'], 'the first card, from Enter');
   assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-list li').length), 6, 'the batch beside the card');

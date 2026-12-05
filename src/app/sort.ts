@@ -13,8 +13,10 @@ import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { standsFor } from '../vocab/stands-for';
 import { vocabulary } from '../vocab/vocabulary';
 import { cleanSort, sourcesWithWords, writtenAs, type Before, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
-import { bookSections, countsAround, type PilePlace } from '../pile/scan';
+import { bookSections, countsAround, wordsAfter, type PilePlace } from '../pile/scan';
 import { reader } from './actions';
+import { blockOf, NOT_TEXT } from '../text/blocks';
+import { isVocabularySpan } from '../reader/highlighter';
 import { addName, isNameKey, removeName } from './corrections';
 import { bookIdOf, sittings } from './diary';
 import { language, modal, wordSplitting } from './state';
@@ -46,8 +48,24 @@ function readSort(): Sort | null {
 
 /** Open Sort (the desk's tray), at its start screen, or at the sort closed half done; with `only`, one sitting's words. */
 export function openSort(only: ReadonlySet<string> | null = null, sitting: string | null = null): void {
+  sortStraight.value = false;
   sortOnly.value = only;
   sortSitting.value = only ? sitting : null;
+  modal.value = 'sort';
+}
+
+/** Sort was opened straight into a round of "Before you read", with no start screen (SF4, SF5). */
+export const sortStraight = signal(false);
+
+/**
+ * Open Sort straight into a round of "Before you read" (SF4 from before page one, SF5 from a chapter end with that
+ * chapter's words). A sort closed half done is dropped: the reader asked for a new one.
+ */
+export function sortBeforeReading(only: ReadonlySet<string> | null = null): void {
+  if (sort.peek()?.step !== 'end' && sort.peek()) sort.value = null;
+  sortOnly.value = only;
+  sortSitting.value = null;
+  sortStraight.value = true;
   modal.value = 'sort';
 }
 
@@ -55,6 +73,14 @@ export function openSort(only: ReadonlySet<string> | null = null, sitting: strin
 export function closeSort(): void {
   if (sort.peek()?.step === 'end') sort.value = null;
   if (modal.peek() === 'sort') modal.value = null;
+  sortStraight.value = false;
+}
+
+/** Start reading, from a round's end (SF2): Sort closes and the offer before page one goes (SF4). */
+export const readingStarted = signal(0);
+export function startReading(): void {
+  closeSort();
+  readingStarted.value++;
 }
 
 /** The sort closed half done in the open book, which the start screen offers to carry on. */
@@ -80,8 +106,11 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
   const id = bookIdOf(book);
   const sections = await bookSections(book, lang, wordSplitting.peek().count);
   const records = metIn(sittings.peek(), lang, id);
+  const place = readerPlace();
   const facts: PileFacts = {
-    counts: countsAround(sections, readerPlace()),
+    counts: countsAround(sections, place),
+    next: wordsAfter(sections, place),
+    early: atTheStart(book, place),
     looked: (word) => records.get(word)?.looked ?? 0,
     level: (word) => vocabulary.level(lang, word),
     outside: (word) => isNameKey(lang, word) || isNotForMe(lang, word),
@@ -90,6 +119,17 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
     sorted: sortedIn(lang),
   };
   return sourcesWithWords(facts);
+}
+
+/** Under this share of the book read, the reader is at its start (SF1). */
+const START_SHARE = 0.05;
+
+/** The reader is in the book's first chapter, or has read under 5% of it: "Before you read" leads the sources (SF1). */
+function atTheStart(book: Book, place: PilePlace): boolean {
+  const progress = reader.progress.peek();
+  if (progress !== null && progress < START_SHARE) return true;
+  const first = book.toc.find((item) => item.location)?.location?.sectionIndex;
+  return first !== undefined && place.sectionIndex <= first;
 }
 
 /** The words of a sort, with each one's sentence and places in the book, read in one pass. */
@@ -110,6 +150,53 @@ export async function itemsFor(book: Book, lang: string, words: readonly Candida
     const shown = writtenAs(candidate.word, mine.map((o) => o.sentence));
     return { ...candidate, ...counted, sentence: lastRead?.sentence ?? null, places: mine.map((o) => o.at), readTo, ...(shown && { shown }) };
   });
+}
+
+/** The next page's preview takes at least this many paragraphs, and this many characters, and at most this many paragraphs (SF2). */
+const PREVIEW_BLOCKS = 2;
+const PREVIEW_CHARS = 320;
+const PREVIEW_MAX_BLOCKS = 4;
+
+/** The start of the reader's next page, about two paragraphs from the place on screen, for a round's end (SF2). */
+export function nextPageBlocks(): PageSegment[][] {
+  const first = reader.firstWordOnScreen();
+  if (!first) return [];
+  const root = first.getRootNode() as ParentNode;
+  const blocks: Element[] = [];
+  let chars = 0;
+  for (const span of root.querySelectorAll<HTMLElement>('[data-word]')) {
+    if (blocks.length === 0 && span !== first && !(first.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+    if (span.closest('.hl-chapter-end-row')) continue;
+    const block = blockOf(span, root as Node);
+    if (blocks.at(-1) === block) continue;
+    if (blocks.length >= PREVIEW_MAX_BLOCKS || (blocks.length >= PREVIEW_BLOCKS && chars >= PREVIEW_CHARS)) break;
+    blocks.push(block);
+    chars += block.textContent?.length ?? 0;
+  }
+  return blocks.map(segmentsOf);
+}
+
+/** A piece of a block's text: a word as the reader split it (its key), or what lies between words. */
+export interface PageSegment {
+  text: string;
+  word?: string;
+}
+
+/** A block's text as the page shows it, its words as the reader split them (so Chinese and Japanese too, SF7). */
+function segmentsOf(block: Element): PageSegment[] {
+  const out: (PageSegment & { span: Element | null })[] = [];
+  const walker = block.ownerDocument.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest(NOT_TEXT)) continue;
+    const span = parent.closest<HTMLElement>('[data-word]');
+    const word = span && isVocabularySpan(span) ? span.dataset.word : undefined;
+    const last = out.at(-1);
+    // A word cut by markup is one piece.
+    if (word && last?.word === word && last.span === span) last.text += node.textContent ?? '';
+    else out.push({ text: node.textContent ?? '', ...(word && { word }), span });
+  }
+  return out.map(({ text, word }) => ({ text, ...(word && { word }) }));
 }
 
 // ─── Saving ──────────────────────────────────────────────────────────

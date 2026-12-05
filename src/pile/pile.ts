@@ -10,13 +10,19 @@ import { UNKNOWN, type Level } from '../types';
 import type { Around } from './scan';
 
 /** Where the words of a sort come from (SP3), in the order the start screen lists them. */
-export type SourceId = 'came-back' | 'looked-up' | 'coming-up' | 'marked';
+export type SourceId = 'before' | 'came-back' | 'looked-up' | 'coming-up' | 'marked';
 export const SOURCES: readonly { id: SourceId; name: string; detail: string }[] = [
+  { id: 'before', name: 'Before you read', detail: "The book's most used words, then your next page" },
   { id: 'came-back', name: 'Came back most', detail: 'Met three times or more in pages you read' },
   { id: 'looked-up', name: 'Looked up again', detail: 'Opened more than once, still unknown' },
   { id: 'coming-up', name: 'Coming up', detail: 'Most met in the next pages' },
   { id: 'marked', name: 'Marked all at once', detail: 'Set to Known by Mark the rest known' },
 ];
+
+/** "Before you read" (story SF1): the book's most used words it starts with, before the next page's. */
+export const MOST_USED = 20;
+/** A sort from "Before you read" takes this many words, whatever the reader's 6, 12 or 20 (SF2). */
+export const BEFORE_ROUND = 20;
 
 /** Met at least this many times in the pages read, a word "came back". */
 export const CAME_BACK_MIN = 3;
@@ -38,6 +44,10 @@ export interface PileFacts {
   only?: ReadonlySet<string>;
   /** Words a sort has already given a level by hand: "Marked all at once" no longer offers them. */
   sorted?: ReadonlySet<string>;
+  /** The words after the reader's place, in reading order: the rest of this section, then the next (SF1). */
+  next?: readonly string[];
+  /** The reader is at the book's start (its first chapter, or under 5% read): "Before you read" is listed first (SF1). */
+  early?: boolean;
 }
 
 /** A word waiting to be sorted, with what the cards say of it. */
@@ -58,7 +68,17 @@ export function wordsOf(source: SourceId, facts: PileFacts): Candidate[] {
   const unknown = (word: string) => open(word) && facts.level(word) === UNKNOWN;
   const all = [...facts.counts.keys()];
   const byWord = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  const used = (w: string) => (facts.counts.get(w)?.met ?? 0) + (facts.counts.get(w)?.ahead ?? 0);
   switch (source) {
+    case 'before': {
+      const most = all.filter(unknown).sort((a, b) => used(b) - used(a) || byWord(a, b));
+      // Limited to some words (a chapter's, from its end, SF5): those, most used in the book first.
+      if (facts.only) return most.map(candidate);
+      const first = most.slice(0, MOST_USED);
+      const taken = new Set(first);
+      const page = [...new Set(facts.next ?? [])].filter((w) => !taken.has(w) && facts.counts.has(w) && unknown(w));
+      return [...first, ...page].map(candidate);
+    }
     case 'came-back':
       return all
         // One sitting's words (SP10) were all met in it: each counts, however few times, and its lookups come first.
@@ -88,7 +108,23 @@ export function wordsOf(source: SourceId, facts: PileFacts): Candidate[] {
 
 /** The sources that have words now, each with its words. */
 export function sourcesWithWords(facts: PileFacts): { id: SourceId; words: Candidate[] }[] {
-  return SOURCES.map(({ id }) => ({ id, words: wordsOf(id, facts) })).filter((s) => s.words.length > 0);
+  // "Before you read" leads at the book's start, and comes last after it (SF1).
+  const order = facts.early ? SOURCES : [...SOURCES.slice(1), SOURCES[0]!];
+  return order.map(({ id }) => ({ id, words: wordsOf(id, facts) })).filter((s) => s.words.length > 0);
+}
+
+/** How many words a sort from a source takes: a round of 20 from "Before you read", else the reader's choice. */
+export function roundSize(source: SourceId, chosen: number): number {
+  return source === 'before' ? BEFORE_ROUND : chosen;
+}
+
+/** In the last answers of a pass, at least this many of so many were Not sure: the words are getting harder (SF3). */
+export const HARDER = { unsure: 4, of: 6 } as const;
+
+/** The pass's last answers were mostly Not sure: the round end says the rest are best met in the book (SF3). */
+export function gettingHarder(sort: Pick<Sort, 'answers'>): boolean {
+  const last = sort.answers.slice(-HARDER.of);
+  return last.length >= HARDER.of && last.filter((a) => a === 'unsure').length >= HARDER.unsure;
 }
 
 // ─── One sort ────────────────────────────────────────────────────────

@@ -42,6 +42,7 @@ import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
 import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
 import { STRONGER_MARKS_KEY, strongerMarks } from './mark-strength';
 import { backupMade } from './backup-reminder';
+import { mergeShown, SORT_FIRST_KEY } from './sort-first';
 import { backupBooks, cleanBackupBooks, restoreBackupBooks, type BackupBook } from './backup-books';
 import { type BackupCheck, backupIsWhole, sealBackup } from './backup-check';
 import { refreshShelf } from './shelf';
@@ -292,6 +293,13 @@ const SETTINGS: Setting[] = [
     },
   },
   // Words put outside the levels with Not for me (sorting pile, story SP11): merged as a union.
+  {
+    name: 'sortFirstShown',
+    key: SORT_FIRST_KEY,
+    format: 'json',
+    clean: (v) => (Array.isArray(v) && v.some(isLanguage) ? v.filter(isLanguage) : undefined),
+    merge: (v) => mergeShown(v as string[]),
+  },
   { name: 'notForMe', key: NOT_FOR_ME_KEY, format: 'json', clean: cleanNotForMe, merge: (v) => mergeNotForMe(v as Record<string, string[]>) },
   { name: 'analysers', key: 'hilight-analysers', format: 'json', clean: (v) => cleanMap(v, (e) => (e === 'yes' || e === 'no' ? e : undefined)) },
   {

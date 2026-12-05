@@ -37,6 +37,9 @@ import { KNOWN, UNKNOWN, type Book } from '../types';
 import { shelfProgress, type ShelfBook } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
 import { closeBook, markChapterKnown, openShelfBook, reader } from './actions';
+import { Icon } from './components/Icon';
+import { sortBeforeReading } from './sort';
+import { CHAPTER_OFFER_BELOW, firstBookIn } from './sort-first';
 import { bookStart, openBookWords } from './book-words';
 import { coverHue } from './components/BookCover';
 import { formatCount, startLabel } from './format';
@@ -222,6 +225,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
   const [lineHeight, setLineHeight] = useState<number | null>(null);
   const keep = useRef<HTMLButtonElement>(null);
   const mark = useRef<HTMLButtonElement>(null);
+  const sortFirst = useSortFirst();
   const words = count === 1 ? '1 word' : `${formatCount(count ?? 0)} words`;
   // Focus follows the question and its answer, never the card's arrival: shown at the end of a chapter, the card must not
   // take focus from the text or from Contents open beside the page.
@@ -242,6 +246,18 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
         </p>
       ) : (
         <p ref={line}>{count === null ? 'Counting the words still unmarked…' : `${words} ${where} ${count === 1 ? 'is' : 'are'} still unmarked.`}</p>
+      )}
+      {sortFirst && <p class="hl-end-legend hl-sort-first-hint">Know most of them? Check the ones the book uses most, then mark the rest.</p>}
+      {sortFirst && (
+        <button
+          type="button"
+          class="hl-end-button hl-end-primary hl-sort-first-btn"
+          tabIndex={-1}
+          disabled={count === null || busy}
+          onClick={() => void reader.unknownWordsIn(part ?? true).then((only) => only.size > 0 && sortBeforeReading(only))}
+        >
+          Sort the most used first <Icon name="chevron-right" size={18} />
+        </button>
       )}
       {asking ? (
         <div class="hl-end-pair">
@@ -276,6 +292,16 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
       <p class="hl-mark-rest-note">HiLight keeps a note of which words this marks, so you can check them later.</p>
     </div>
   );
+}
+
+/**
+ * The first book in a language, while the reader has few words with a level there: Sort the chapter's most used
+ * words before marking the rest (SF5).
+ */
+function useSortFirst(): boolean {
+  const lang = language.value;
+  vocabularyVersion.value;
+  return firstBookIn(lang) && vocabulary.saved(lang).length < CHAPTER_OFFER_BELOW;
 }
 
 /** "Chapter III: you know 86% of its words.", its bar, the 6/12/20 choice and Warm up. */
