@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 
-const STARTER_ES = fileURLToPath(new URL('../public/starters/es.epub', import.meta.url));
+/** The Spanish starter book until December 2026 (Gutenberg's Ratón Pérez), kept for its floated pictures. */
+const RATON_PEREZ = fileURLToPath(new URL('../tests/fixtures/raton-perez.epub', import.meta.url));
 
 export const knownDefects = {};
 
@@ -65,14 +66,12 @@ export async function starterBookOpensAtOnce(ctx) {
     timeout: 30_000,
     message: 'the starter book open',
   });
-  // It opens past Gutenberg's notice and the title pages, on the first sentence of the book's own text.
-  await page.waitFor(() => window.__e2e.firstVisible()?.textContent === 'Hace', { timeout: 10_000, message: 'the book open on its first sentence' });
-  // Gutenberg's notice, still in the book above it, has no marked words.
-  assert.equal(await page.evaluate(() => window.__e2e.root().querySelectorAll('#pg-header .hl-word, #pg-footer .hl-word, .pg-boilerplate .hl-word').length), 0);
+  // It opens past its title page, at the easiest story.
+  await page.waitFor(() => window.__e2e.firstVisible()?.textContent === 'Me', { timeout: 10_000, message: 'the book open on "¡Me gusta leer!"' });
   // It is on the shelf like any book.
   await closeBook(page);
   const [title] = await recentTitles(page);
-  assert.match(title, /^Ratón Pérez/);
+  assert.match(title, /^Cuentos de Global Storybooks/);
 }
 
 export async function starterBookOpensInTheCatalogueLanguage(ctx) {
@@ -110,8 +109,8 @@ export async function koreanStarterBookOpensWithItsWordsMarked(ctx) {
 export async function continueKeepsTheSameFirstWord(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
-  // The Spanish starter book: its pictures float beside the text, as in the walk-through where the place crept up.
-  await page.openBook(STARTER_ES);
+  // Gutenberg's Ratón Pérez: its pictures float beside the text, as in the walk-through where the place crept up.
+  await page.openBook(RATON_PEREZ);
   // Safari draws a word's box further below its letters than Chrome does: the line above a place put at the top
   // showed a sliver of its boxes, and each Continue moved the place up a line (walk-through, 3 Dec). Taller word
   // boxes give Chrome the same sliver.

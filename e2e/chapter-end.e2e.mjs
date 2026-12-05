@@ -222,14 +222,14 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
 }
 
 /**
- * The end of the Spanish starter book, opened from Contents at its notes (the live walk, 3 Dec): the empty listing
+ * The end of Gutenberg's Ratón Pérez (the Spanish starter book until December 2026), opened from Contents at its notes (the live walk, 3 Dec): the empty listing
  * left in the notes is not drawn as an empty box, and "Words you knew" draws its point on a whole track.
  */
 export async function desktopBookEndHasATrackAndNoEmptyBox(ctx) {
   const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(`${process.cwd()}/public/starters/es.epub`);
+  await page.openBook(`${process.cwd()}/tests/fixtures/raton-perez.epub`);
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents' });
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel button')].find((b) => /NOTAS/.test(b.textContent))?.click());

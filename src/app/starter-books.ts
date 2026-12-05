@@ -1,7 +1,8 @@
 /**
- * One public-domain book per language, shipped with the app in
- * public/starters/ so that a new reader can start at once (plan D1). Most
- * files come from Project Gutenberg, unchanged, with its licence inside.
+ * One free book per language, shipped with the app in public/starters/ so
+ * that a new reader can start at once (plan D1). Some files come from Project
+ * Gutenberg, unchanged, with its licence inside; others are built by HiLight
+ * from openly licensed stories (tools/starters/).
  * Each opens like a chosen file and then lives on the shelf like any book.
  */
 import { openBookFile, openShelfBook } from './actions';
@@ -22,19 +23,19 @@ export interface StarterBook {
 /** The files in public/starters/; where each comes from is in SOURCES.md there. */
 export const STARTER_BOOKS: readonly StarterBook[] = [
   { language: 'en', title: 'A Collection of Beatrix Potter Stories', author: 'Beatrix Potter', file: 'en.epub' },
-  { language: 'es', title: 'Ratón Pérez', author: 'Luis Coloma', file: 'es.epub' },
+  { language: 'es', title: 'Cuentos de Global Storybooks', author: 'African Storybook', file: 'es.epub' },
   { language: 'fr', title: 'Contes et légendes', author: 'H. A. Guerber', file: 'fr.epub' },
-  { language: 'de', title: 'Märchen und Erzählungen für Anfänger', author: 'H. A. Guerber', file: 'de.epub' },
-  { language: 'it', title: 'Lezioni e racconti per i bambini', author: 'Ida Baccini', file: 'it.epub' },
-  { language: 'pt', title: 'Contos para a infância', author: 'Guerra Junqueiro (ed.)', file: 'pt.epub' },
+  { language: 'de', title: 'Geschichten von Global Storybooks', author: 'African Storybook', file: 'de.epub' },
+  { language: 'it', title: 'Storie da Global Storybooks', author: 'African Storybook', file: 'it.epub' },
+  { language: 'pt', title: 'Histórias do Global Storybooks', author: 'African Storybook', file: 'pt.epub' },
   { language: 'ja', title: '羅生門', author: '芥川龍之介', file: 'ja.epub' },
   { language: 'zh', title: '非洲故事集', author: '非洲故事書', file: 'zh.epub' },
-  { language: 'nl', title: 'Dubbele Twee', author: 'Jacob van der Klei', file: 'nl.epub' },
-  { language: 'sv', title: 'Helena Nybloms sagor', author: 'Helena Nyblom', file: 'sv.epub' },
+  { language: 'nl', title: 'Verhalen van Global Storybooks', author: 'African Storybook', file: 'nl.epub' },
+  { language: 'sv', title: 'Berättelser från Global Storybooks', author: 'African Storybook', file: 'sv.epub' },
   { language: 'nb', title: 'Fortellinger fra Global Storybooks', author: 'African Storybook', file: 'nb.epub' },
-  { language: 'da', title: 'Fra Mindebo: Jyske Folkeæventyr', author: 'Evald Tang Kristensen', file: 'da.epub' },
+  { language: 'da', title: 'Fortællinger fra Global Storybooks', author: 'African Storybook', file: 'da.epub' },
   { language: 'fi', title: 'Satukirja lapsille', author: 'Asbjørnsen og Moe', file: 'fi.epub' },
-  { language: 'pl', title: 'Sklepy cynamonowe', author: 'Bruno Schulz', file: 'pl.epub' },
+  { language: 'pl', title: 'Opowiadania z Global Storybooks', author: 'African Storybook', file: 'pl.epub' },
   { language: 'ko', title: '방정환 동화', author: '방정환', file: 'ko.epub' },
 ];
 

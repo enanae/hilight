@@ -128,13 +128,13 @@ export async function theShelfOffersTheStarterAndKeepsItsOrder(ctx) {
   };
   await openShelf();
   const first = await tiles();
-  assert.equal(first[1], 'Ratón Pérez', `the starter book beside the one book (${JSON.stringify(first)})`);
-  await page.clickButton('Ratón Pérez', { within: '#shelf', partial: true });
-  await page.waitFor(() => /Ratón Pérez/.test(document.querySelector('#book-title')?.textContent ?? '') && !window.__e2e.busy(), { message: 'the starter book open', timeout: 20_000 });
+  assert.equal(first[1], 'Cuentos de Global Storybooks', `the starter book beside the one book (${JSON.stringify(first)})`);
+  await page.clickButton('Cuentos de Global Storybooks', { within: '#shelf', partial: true });
+  await page.waitFor(() => /Cuentos de Global Storybooks/.test(document.querySelector('#book-title')?.textContent ?? '') && !window.__e2e.busy(), { message: 'the starter book open', timeout: 20_000 });
   await openShelf();
   const after = await tiles();
   assert.equal(after[0], first[0], `the first book keeps its place (${JSON.stringify(after)})`);
-  assert.ok(after[1]?.startsWith('Ratón Pérez') && after.length === 4, `the starter is second, where its tile was (${JSON.stringify(after)})`);
+  assert.ok(after[1]?.startsWith('Cuentos de Global Storybooks') && after.length === 4, `the starter is second, where its tile was (${JSON.stringify(after)})`);
   await page.close();
 }
 

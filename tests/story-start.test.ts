@@ -17,17 +17,9 @@ const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uin
 /** How each starter book's own text begins. */
 const OPENS_ON: Record<string, string> = {
   'en.epub': 'ONCE upon a time there were four little Rabbits',
-  'es.epub': 'Hace cerca de veinte años que escribí estas páginas',
   'fr.epub': 'Il y avait une fois un, deux, trois ours',
-  'de.epub': 'Es war einmal ein Mann',
-  'it.epub': 'Ella cortesemente mi chiede quattro righe di prefazione',
-  'pt.epub': 'Estava uma mãe muito afflicta',
   'ja.epub': '或日の暮方の事である。',
-  'nl.epub': "'t Was in 't laatst van November.",
-  'sv.epub': 'Det var en gång en yngling som hette Walter.',
-  'da.epub': 'Da Forlæggeren af de tre forudgaaende Samlinger',
   'fi.epub': 'Pässi ja porsas, jotka menivät metsään asumaan.',
-  'pl.epub': 'W lipcu ojciec mój wyjeżdżał do wód',
 };
 
 /** The text from offset on in an element made of html, whitespace collapsed. */
@@ -140,6 +132,21 @@ describe('a book that is not from Gutenberg', () => {
     const book = await openEpub(new Uint8Array(readFileSync('public/starters/nb.epub')).buffer);
     expect(await findStoryStart(book, 'nb')).toMatchObject({ sectionIndex: 1, textOffset: 0, label: 'Jeg liker å lese' });
     expect(book.toc.map((item) => item.label).slice(0, 3)).toEqual(['Fortellinger fra Global Storybooks', 'Jeg liker å lese', 'Å telle dyr']);
+  });
+
+  it.each([
+    ['sv', 'Jag gillar att läsa!', 'Att räkna djur'],
+    ['de', 'Ich lese gerne!', 'Tiere zählen'],
+    ['es', '¡Me gusta leer!', 'Contando animales'],
+    ['da', 'Jeg kan lide at læse!', 'At tælle dyr'],
+    ['it', 'Mi piace leggere!', 'Contando gli animali'],
+    ['pl', 'Lubię czytać!', 'Liczymy zwierzęta'],
+    ['nl', 'Ik hou van lezen!', 'Dieren tellen'],
+    ['pt', 'Eu gosto de ler', 'Contando os animais'],
+  ])('such as the %s starter book from Global Storybooks, which opens past its title page at the easiest story', async (language, first, second) => {
+    const book = await openEpub(new Uint8Array(readFileSync(`public/starters/${language}.epub`)).buffer);
+    expect(await findStoryStart(book, language)).toMatchObject({ sectionIndex: 1, textOffset: 0, label: first });
+    expect(book.toc.map((item) => item.label).slice(1, 3)).toEqual([first, second]);
   });
 
   it('such as the Chinese starter book, the same stories in Traditional characters as written in Taiwan', async () => {
