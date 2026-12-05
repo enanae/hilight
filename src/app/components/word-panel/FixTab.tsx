@@ -64,7 +64,7 @@ export function FixTab({ popup, entry, senseCount }: { popup: DefinitionPopup; e
   if (view !== 'list') {
     return (
       <div class="fix-tab" role="group" aria-label="Fix">
-        <button type="button" class="fix-tab-back" onClick={() => setView('list')}>
+        <button type="button" class="fix-tab-back" aria-label="Back to the Fix list" onClick={() => setView('list')}>
           <span aria-hidden="true">‹</span> Fix
         </button>
         {view === 'edge' ? <EdgeTool popup={popup} /> : <FormTool popup={popup} entry={entry} />}

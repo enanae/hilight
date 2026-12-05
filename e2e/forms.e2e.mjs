@@ -135,18 +135,28 @@ export async function phoneFormArrivingLaterTakesTheWordsLevel(ctx) {
   assert.deepEqual([after.x, after.y, after.width], [before.x, before.y, before.width], 'no jump in the layout');
 }
 
+/**
+ * Open the Fix tab's "looked up as" tool (story FX4) and, with `every`, make the choice hold for every time the word
+ * is printed, as the Forms tab's old "Counts as" row did.
+ */
+async function openFormTool(page, { every = true } = {}) {
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true, reveal: true });
+  if (every) await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
+}
+
 export async function desktopAFormWithTwoDictionaryFormsFollowsTheReadersChoice(ctx) {
   const page = await openChapter(ctx, null, DESKTOP);
   await lookUp(page, 'era', { close: false });
-  // The choice is on the panel's Forms tab.
-  await page.clickButton('Forms', { within: '.hl-popup' });
+  // The choice is on the panel's Fix tab, under "It is looked up as the wrong word".
+  await openFormTool(page);
   // The noun comes first: the status follows "era" until the reader chooses "ser".
   const offered = await page.evaluate(() =>
-    [...window.__e2e.popup().querySelectorAll('.hl-popup-owner button')].map((b) => `${b.textContent}:${b.getAttribute('aria-pressed')}`),
+    [...window.__e2e.popup().querySelectorAll('.fix-choices button')].map((b) => `${b.textContent}:${b.getAttribute('aria-pressed')}`),
   );
   assert.deepEqual(offered, ['era:true', 'ser:false']);
   await shot(page, 'desktop-status-follows-era-ser');
-  await page.clickButton('ser', { within: '.hl-popup-owner' });
+  await page.clickButton('ser', { within: '.fix-choices', reveal: true });
   // Kept as a correction: the word is saved (and looked up) as ser from now on.
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser'), { message: 'era saved as ser' });
   await page.clickButton('Close', { within: '.hl-popup' });
@@ -180,7 +190,7 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   await page.evaluate(() => (window.__e2e.scroller().style.overflowAnchor = 'none'));
   await lookUp(page, 'era', { close: false });
   const eraTop = () => page.evaluate(() => Math.round(window.__e2e.rect(window.__e2e.words('era')[0]).y));
-  await page.clickButton('Forms', { within: '.hl-popup' });
+  await openFormTool(page);
   const top = await eraTop();
   const stays = async (why) => {
     await sleep(400);
@@ -188,7 +198,7 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
     assert.ok(await page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-moves') !== null), `${why}: Previous and Next are there`);
     assert.equal(await eraTop(), top, `${why}: the text did not move`);
   };
-  await page.clickButton('ser', { within: '.hl-popup-owner' });
+  await page.clickButton('ser', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser'), { message: 'era saved as ser' });
   await stays('the popup stays on era after following ser');
   // ser becomes Known; then era is its own word again (Undo), and following ser, now Known, keeps the popup too.
@@ -198,7 +208,9 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   await page.clickButton('Undo', { within: '.hl-popup' });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'era'), { message: 'era its own word again' });
   await stays('the popup stays on era after the undo');
-  await page.clickButton('ser', { within: '.hl-popup-owner' });
+  await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true, reveal: true });
+  await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
+  await page.clickButton('ser', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('era').every((s) => s.dataset.word === 'ser' && s.dataset.level === '2'), { message: 'era follows ser, which is Known' });
   await stays('the popup stays on era after following ser, which is Known');
 }

@@ -186,15 +186,17 @@ export async function desktopStatusFollowsListsTheTablesTwoCandidates(ctx) {
   const rect = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
-  // "Counts as" lives in the panel's Forms tab.
-  await page.clickButton('Forms', { within: '.hl-popup .word-panel-tabs' });
-  await page.waitFor(() => window.__e2e.popup()?.querySelectorAll('.hl-popup-owner button').length === 2, { message: 'two dictionary forms offered' });
+  // The word it is looked up as is chosen on the panel's Fix tab (story FX4), here for every "casa".
+  await page.clickButton('Fix', { within: '.hl-popup .word-panel-tabs' });
+  await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true, reveal: true });
+  await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
+  await page.waitFor(() => window.__e2e.popup()?.querySelectorAll('.fix-choices button').length === 2, { message: 'two dictionary forms offered' });
   const offered = await page.evaluate(() =>
-    [...window.__e2e.popup().querySelectorAll('.hl-popup-owner button')].map((b) => `${b.textContent}:${b.getAttribute('aria-pressed')}`),
+    [...window.__e2e.popup().querySelectorAll('.fix-choices button')].map((b) => `${b.textContent}:${b.getAttribute('aria-pressed')}`),
   );
   // The lookup gave casa as its own dictionary form (rule c); the table adds casar.
   assert.deepEqual(offered, ['casa:true', 'casar:false']);
-  await page.clickButton('casar', { within: '.hl-popup-owner' });
+  await page.clickButton('casar', { within: '.fix-choices', reveal: true });
   await page.waitFor(() => window.__e2e.words('casa').every((s) => s.dataset.word === 'casar'), { message: 'casa saved as casar' });
 }
 
