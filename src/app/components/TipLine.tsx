@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
-import { assumedSlipShown, reader } from '../actions';
+import { reader } from '../actions';
 import { phrase } from '../../phrases/selection';
 import { definition, modal, toasts } from '../state';
-import { slipAside, tipInSlip } from '../slip';
+import { assumedSlipShown, slipAside, tipInSlip } from '../slip';
 import { currentTip, turnTipsOff, type Tip, type TipDemo } from '../tips';
 import { Icon } from './Icon';
 

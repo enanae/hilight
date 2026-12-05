@@ -165,15 +165,27 @@ function Lines({ sitting, full = false }: { sitting: Sitting; full?: boolean }):
   }
   return (
     <p class="diary-lines book-lang" lang={sitting.language}>
-      <span>«{clip(firstLine ?? lastLine!, 'start')}»</span>
+      <span>{quoted(clip(firstLine ?? lastLine!, 'start'), sitting.language)}</span>
       {lastLine && lastLine !== firstLine && (
         <>
           {' '}
-          <span class="diary-to">to</span> <span>«{clip(lastLine, 'end')}»</span>
+          <span class="diary-to">to</span> <span>{quoted(clip(lastLine, 'end'), sitting.language)}</span>
         </>
       )}
     </p>
   );
+}
+
+/** Opening and closing quotation marks, for a line that does not already start or end with one. */
+const QUOTE_MARKS = /^[«»"“”„‘’'‹›「」『』]|[«»"“”„‘’'‹›「」『』]$/;
+
+/**
+ * A line between quotation marks in the book's own style (corner brackets for Chinese and Japanese), unless it is
+ * already quoted: a line that began with « was shown as ««…» (R17).
+ */
+function quoted(line: string, language: string): string {
+  if (QUOTE_MARKS.test(line)) return line;
+  return language === 'ja' || language.startsWith('zh') ? `「${line}」` : `«${line}»`;
 }
 
 /** A long line shortened to its first or last words. */

@@ -1,9 +1,9 @@
 /** The operations behind the buttons and shortcuts. */
-import { slipCover } from './slip';
+import { assumedSlipShown, slipCover } from './slip';
 import { directionOf } from './book-direction';
 import { nextLevelOnPath, shownLevels } from './level-order';
 import { createChapterEnd } from './chapter-end';
-import { computed, effect, signal, untracked } from '@preact/signals';
+import { computed, effect, untracked } from '@preact/signals';
 import { peekDefinition } from '../dictionary/definition-memory';
 import { lookupWord } from '../dictionary/lookup';
 import { LOCKED_BOOK, openEpub } from '../epub/epub';
@@ -463,11 +463,6 @@ let assumedAt: number | null = null;
 /** How long the slip saying what was assumed stays, when the reader neither reads on nor puts it away (Ane: it stayed forever on a one-page tale). */
 export const ASSUMED_SLIP_MS = 12_000;
 let assumedTimer: ReturnType<typeof setTimeout> | undefined;
-/**
- * Whether the slip saying what was assumed is offered: the first tip waits for it, since the two share the slip's
- * place and the tip pushed it out within seconds, before Change could be reached (R17).
- */
-export const assumedSlipShown = signal(false);
 
 function dropAssumedOffer(): void {
   clearTimeout(assumedTimer);

@@ -122,7 +122,9 @@
 .vocab-filters {
   position: sticky;
   top: 0;
-  z-index: 1;
+  /* Above a row's own raised parts (the "you are here" dot of a peek's track, z-index 1), so that the open "Which
+     words?" menu is not drawn under them (R17). */
+  z-index: 2;
   padding: var(--space-4) var(--space-6) 0;
   background: var(--surface);
   border-bottom: 1px solid transparent;
