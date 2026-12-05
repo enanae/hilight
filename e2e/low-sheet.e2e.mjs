@@ -316,3 +316,27 @@ export async function aPhraseMarkedLowSaysSoAndStaysLow(ctx) {
   assert.match(after.state, /Learning/);
   samePlace(before.levels, after.levels, 'the levels stay under the finger');
 }
+
+export async function aDragFromTheLineKeepsTheLineUntilTheLift(ctx) {
+  // Safari on an iPhone sends the rest of a touch to the part it went down on, even once that part has left the page:
+  // the line must stay until the finger lifts, or the lift is lost and the sheet stays stuck (Ane, 4 Dec).
+  const page = await openCasa(ctx);
+  const low = await sheet(page);
+  await page.evaluate(() => (window.__e2e.popup().querySelector('.word-panel-low').__pressed = true));
+  await page.touch('touchStart', [{ x: low.lineBox.x, y: low.lineBox.y }]);
+  for (let i = 1; i <= 10; i++) {
+    await page.touch('touchMove', [{ x: low.lineBox.x, y: low.lineBox.y - 20 * i }]);
+    await wait(page, 16);
+  }
+  const during = await page.evaluate(() => {
+    const p = window.__e2e.popup();
+    return { same: p.querySelector('.word-panel-low')?.__pressed === true, height: p.getBoundingClientRect().height };
+  });
+  assert.ok(during.same, 'the line the finger went down on is still there');
+  assert.ok(during.height > low.height + 100, `the sheet follows the finger (${low.height} → ${during.height})`);
+  await page.touch('touchEnd', []);
+  await wait(page, 900);
+  const after = await sheet(page);
+  assert.ok(after.tabs && !after.low, 'let go: the whole panel');
+  samePlace(low.levels, after.levels, 'the levels');
+}

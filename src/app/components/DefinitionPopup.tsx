@@ -554,14 +554,17 @@ export function DefinitionPopup() {
   lastSurface.current = surface ? { anchor: surface.anchor, spot, fixing, height: chosenHere } : null;
   const sheetHeight: SheetHeight = chosenHere === 'large' ? 'large' : !lowFits ? 'default' : (chosenHere ?? 'low');
   /** The sheet under the finger: its height, and how far it is pushed down below the default height. */
-  const [pose, setPose] = useState<{ height: number; shift: number } | null>(null);
+  /**
+   * `keepLow`: the drag began on the low line, which stays drawn until the finger lifts (see moveDrag).
+   */
+  const [pose, setPose] = useState<{ height: number; shift: number; keepLow?: boolean } | null>(null);
   /** The low sheet's height, measured when last drawn there (0 until then). */
   const lowHeight = useRef(0);
   /**
    * The low sheet's one line shows (LP1): at the low height, and under the finger at it or below it. Pulled above it,
    * the whole panel shows, its bottom band in place and its top uncovered as the sheet grows (style.css).
    */
-  const lowShown = lowFits && (pose ? lowHeight.current > 0 && pose.height <= lowHeight.current + 0.5 : sheetHeight === 'low');
+  const lowShown = lowFits && (pose ? pose.keepLow === true || (lowHeight.current > 0 && pose.height <= lowHeight.current + 0.5) : sheetHeight === 'low');
   /** The word whose definition the reader uncovered in the low line, with "Show the definition: When I tap" (LP6). */
   const [tappedFor, setTappedFor] = useState<DOMRect | null>(null);
   /** The pose as last rendered; the moves after it are written to the sheet's style directly (see onPointerMove). */
@@ -1035,11 +1038,13 @@ export function DefinitionPopup() {
     /** A word's low height on a phone (LP3), when the sheet may be low; and whether the sheet was last drawn low. */
     low?: number;
     lowDrawn: boolean;
+    /** The press began on the low line: it stays drawn until the lift (see moveDrag). */
+    onLine: boolean;
     moved: boolean;
     /** The finger's speed, for the release. */
     speed: FingerSpeed;
     /** The pose last set (the state may not be drawn yet). */
-    pose: { height: number; shift: number } | null;
+    pose: { height: number; shift: number; keepLow?: boolean } | null;
   } | null>(null);
   /** When the last drag ended, so that the click that follows a drag on the handle does not change the height again. */
   /** Whether the pointer of the coming click on the handle went down on the handle itself. */
@@ -1066,7 +1071,7 @@ export function DefinitionPopup() {
   };
 
   /** Start a drag of the sheet at (x, y): from the handle, the header, or (by a finger) the definition at its top. */
-  const beginDrag = (id: number, x: number, y: number, t: number, onHandle: boolean): boolean => {
+  const beginDrag = (id: number, x: number, y: number, t: number, onHandle: boolean, onLine = false): boolean => {
     const el = element.current;
     if (!el || !placement?.sheet || placement.large === undefined) return false;
     const start = el.getBoundingClientRect().height;
@@ -1075,7 +1080,7 @@ export function DefinitionPopup() {
     const rest = low ?? (sheetHeight === 'default' ? start : Math.min(restHeight.current || placement.maxHeight, placement.maxHeight));
     const speed = new FingerSpeed();
     speed.add(y, t);
-    drag.current = { id, from: sheetHeight, startX: x, startY: y, onHandle, start, rest, low, lowDrawn: lowShown, moved: false, speed, pose: null };
+    drag.current = { id, from: sheetHeight, startX: x, startY: y, onHandle, start, rest, low, lowDrawn: lowShown, onLine: onLine && lowShown, moved: false, speed, pose: null };
     return true;
   };
 
@@ -1088,7 +1093,7 @@ export function DefinitionPopup() {
     // The handle, and the header above the body or a phrase at the top of it, but not the buttons in the header.
     const handle = target?.closest('.hl-popup-handle, .hl-popup-head, .hl-popup-body > .phrase-text:first-child, .word-panel-low');
     if (!handle || (!handle.classList.contains('hl-popup-handle') && target?.closest('button, a'))) return;
-    if (!beginDrag(event.pointerId, event.clientX, event.clientY, event.timeStamp, handle.classList.contains('hl-popup-handle'))) return;
+    if (!beginDrag(event.pointerId, event.clientX, event.clientY, event.timeStamp, handle.classList.contains('hl-popup-handle'), handle.classList.contains('word-panel-low'))) return;
     followPointer(event.pointerId, event.target);
     try {
       handle.setPointerCapture(event.pointerId);
@@ -1120,11 +1125,16 @@ export function DefinitionPopup() {
     // springs back when let go); below the default height it moves down, keeping its size.
     const wanted = d.start - dy;
     const height = wanted > placement.large ? placement.large + rubberBand(wanted - placement.large, RUBBER_SHARE * placement.large) : wanted;
-    d.pose = height >= d.rest ? { height, shift: 0 } : { height: d.rest, shift: d.rest - height };
+    const placed = height >= d.rest ? { height, shift: 0 } : { height: d.rest, shift: d.rest - height };
+    // Pulled up from the low line, the line stays until the finger lifts, and the whole panel shows then. Safari on an
+    // iPhone sends the rest of a touch to the part it went down on, even once that part has left the page: the line
+    // taken away mid-drag lost the lift, and the sheet stayed stuck (Ane, 4 Dec: a short quick flick). A drag of the
+    // handle, which stays, uncovers the whole panel as it grows (LP3).
+    d.pose = d.onLine ? { ...placed, keepLow: true } : placed;
     // Drawn once by Preact, which marks the sheet as under the finger; after that each move is written straight
     // to the sheet's style, so that a move costs a style change and not a render of the whole panel. Drawn again
     // when the pose crosses the low height, where the one line gives way to the whole panel or comes back (LP3).
-    const low = d.low !== undefined && d.pose.height <= d.low + 0.5;
+    const low = d.low !== undefined && (d.onLine || d.pose.height <= d.low + 0.5);
     if (!drawnPose.current || low !== d.lowDrawn) {
       d.lowDrawn = low;
       setPose(d.pose);
@@ -1162,8 +1172,9 @@ export function DefinitionPopup() {
     const shownPose = d.pose ?? { height: d.start, shift: 0 };
     if (cancelled || placement?.large === undefined) return settleSheet(d.from, shownPose);
     const velocity = d.speed.at(y, t);
-    // The whole panel's height as last placed, or measured; the large height when neither is known yet.
-    const rest = d.low === undefined ? d.rest : Math.max(d.low, placement.rest ?? (restHeight.current || placement.large));
+    // The whole panel's height as last placed, or measured; when neither is known yet (pulled from the low line, the
+    // whole panel has not been drawn), the share of the screen a whole panel keeps to (placeSheet).
+    const rest = d.low === undefined ? d.rest : Math.max(d.low, placement.rest ?? (restHeight.current || Math.min(SHEET_SHARE * window.innerHeight, placement.large)));
     settleSheet(sheetRelease({ from: d.from, shown: shownPose.height - shownPose.shift, velocity, low: d.low, rest, large: placement.large }), shownPose, velocity);
   };
 
