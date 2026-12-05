@@ -56,9 +56,9 @@ export async function findOccurrences(
     starts.push(bookOffset);
     const blocks = await book.textBlocks(index).catch(() => [] as string[]);
     const seen = new Map<string, number>();
-    for (const block of blocks) {
-      found.push(...occurrencesInBlock(block, language, matches, seen, wordOf).map((hit) => ({ ...hit, sectionIndex: index, offset: bookOffset + hit.offset })));
-      bookOffset += block.length;
+    for (const { text, length } of joinBrokenLines(blocks)) {
+      found.push(...occurrencesInBlock(text, language, matches, seen, wordOf).map((hit) => ({ ...hit, sectionIndex: index, offset: bookOffset + hit.offset })));
+      bookOffset += length;
     }
   }
   const length = Math.max(bookOffset, 1);
@@ -66,6 +66,28 @@ export async function findOccurrences(
     occurrences: found.map(({ offset, ...hit }) => ({ ...hit, at: Math.min(offset / length, 1) })),
     sectionStarts: [...starts.map((start) => start / length), 1],
   };
+}
+
+/** A line that stops mid-sentence: no full stop, question or exclamation mark (or closing quote after one) at its end. */
+const OPEN_END = /[^.!?…。！？»"”’)\]]\s*$/u;
+/** A line that goes on a sentence: it starts with a lower-case letter. */
+const GOES_ON = /^\s*\p{Ll}/u;
+
+/**
+ * Blocks joined where a book put each printed line in a paragraph of its own (a plain-text conversion: Sofia's Polish
+ * starter gave the sentence "Wielka jej"), so that a sentence is whole. Each joined block keeps the length of the
+ * blocks it came from, for the places in the book.
+ */
+export function joinBrokenLines(blocks: readonly string[]): { text: string; length: number }[] {
+  const joined: { text: string; length: number }[] = [];
+  for (const block of blocks) {
+    const last = joined.at(-1);
+    if (last && OPEN_END.test(last.text) && GOES_ON.test(block)) {
+      last.text = `${last.text.trimEnd()} ${block.trimStart()}`;
+      last.length += block.length;
+    } else joined.push({ text: block, length: block.length });
+  }
+  return joined;
 }
 
 /**
