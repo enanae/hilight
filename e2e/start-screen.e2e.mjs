@@ -50,6 +50,11 @@ export async function recentBookCanBeRemoved(ctx) {
   await closeBook(page);
   await page.clickButton('Remove El reloj de la montaña from recent books', { within: '.start-books' });
   await page.waitFor(() => document.querySelectorAll('.start-book').length === 1, { message: 'one recent book left' });
+  // The × takes it off at once, with Undo (R17): Undo puts it back where it was.
+  await page.clickButton('Undo');
+  await page.waitFor(() => document.querySelectorAll('.start-book').length === 2, { message: 'the book back after Undo' });
+  await page.clickButton('Remove El reloj de la montaña from recent books', { within: '.start-books' });
+  await page.waitFor(() => document.querySelectorAll('.start-book').length === 1, { message: 'one recent book left again' });
   await page.reload();
   await page.waitFor(() => document.querySelectorAll('.start-book').length === 1, { message: 'still one after a reload' });
   assert.deepEqual(await recentTitles(page), ['الخريطة القديمة']);

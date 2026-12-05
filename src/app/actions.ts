@@ -33,7 +33,6 @@ import { reportStorageProblem } from '../storage';
 import { openOnShelf, refreshShelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
-import { levelOf } from '../levels/config';
 import { moveRecords } from '../practice/store';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
 import { offerFormTable } from './form-tables';
@@ -191,16 +190,7 @@ export const reader = createReader({
     // Lifted away from the levels: the word shakes its head, so the reader sees nothing was set (fix story S14).
     if (span && at && level === undefined) showUnchanged(span);
     if (!span || level === undefined || !span.dataset.word) return;
-    const word = span.dataset.word;
-    const lang = language.value;
-    const before = vocabulary.level(lang, word);
-    const stored = setLevelBy('ring', span, () => reader.setLevel(span, level));
-    // No card opens for a slide, so the level set is said with Undo: a hold that drifted up set Known with nothing on
-    // screen to say so (R17, Rosa).
-    if (before !== level) {
-      const printed = (span.textContent ?? '').replace(/\s+/g, ' ').trim();
-      void stored.then(() => showUndo(`${printed}: ${levelOf(levels.value, level).name}`, () => vocabulary.set(lang, [{ word, level: before }])));
-    }
+    void setLevelBy('ring', span, () => reader.setLevel(span, level));
   },
   gestureScheme: () => gestureScheme.value,
   inFocus: () => pressedWordSpan(),

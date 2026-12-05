@@ -107,6 +107,26 @@ describe('PhraseTranslation while files are fetched', () => {
     }
   });
 
+  it('stops waiting for a translation that never comes, with the files in place, and says so (R17)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      language.value = 'es';
+      route.translationSupport.mockResolvedValueOnce('ready');
+      route.translate.mockImplementationOnce(() => new Promise<string>(() => {}));
+      render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} />);
+      await screen.findByText('Translating...');
+      await vi.advanceTimersByTimeAsync(19_000);
+      expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+      await vi.advanceTimersByTimeAsync(1_500);
+      await screen.findByText('The translation did not come. Try again, or open it in Google Translate.');
+      expect(route.stopTranslationDownload).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+      await screen.findByText('The cat sleeps.');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('does not stop a download whose bytes are arriving', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
