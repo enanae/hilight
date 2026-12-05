@@ -1,25 +1,17 @@
 # Starter books
 
-One free book per language, offered on the start screen: the easiest children's book, fairy tales or folk tales Project Gutenberg has in the language, else a short classic. Each file is Project Gutenberg's own EPUB, unchanged, with Project Gutenberg's licence inside. Every author, and every translator, died before 1955.
+One free book per language, offered on the start screen. Where Project Gutenberg has an easy book in today's spelling, it is that book: Project Gutenberg's own EPUB, unchanged, with Project Gutenberg's licence inside, by authors and translators who all died before 1955. The other languages get graded stories from Global Storybooks (below), because Gutenberg's books in them are in the spelling of their time or badly made (checked December 2026).
 
 The French reader's file is labelled English (its preface is in English); the app opens every starter book in the language listed in `src/app/starter-books.ts`.
 
 | File | Title | Author (died) | Gutenberg |
 |---|---|---|---|
 | en.epub | A Collection of Beatrix Potter Stories | Beatrix Potter (1943) | [582](https://www.gutenberg.org/ebooks/582.epub3.images) |
-| es.epub | Ratón Pérez: cuento infantil | Luis Coloma (1915) | [36558](https://www.gutenberg.org/ebooks/36558.epub3.images) |
 | fr.epub | Contes et légendes. 1re Partie | H. A. Guerber (1929) | [18873](https://www.gutenberg.org/ebooks/18873.epub3.images) |
-| de.epub | Märchen und Erzählungen für Anfänger. Erster Teil | H. A. Guerber (1929) | [35794](https://www.gutenberg.org/ebooks/35794.epub3.images) |
-| it.epub | Lezioni e Racconti per i bambini | Ida Baccini (1911) | [17805](https://www.gutenberg.org/ebooks/17805.epub.noimages) |
-| pt.epub | Contos para a infância | Guerra Junqueiro (selector) (1923) | [16429](https://www.gutenberg.org/ebooks/16429.epub3.images) |
 | ja.epub | 羅生門 | 芥川龍之介 (1927) | [1982](https://www.gutenberg.org/ebooks/1982.epub3.images) |
-| nl.epub | Dubbele Twee: Leesboek voor het vierde leerjaar | Jacob van der Klei (1951) | [29144](https://www.gutenberg.org/ebooks/29144.epub3.images) |
-| sv.epub | Helena Nybloms Sagor | Helena Nyblom (1926) | [53173](https://www.gutenberg.org/ebooks/53173.epub3.images) |
-| da.epub | Fra Mindebo: Jyske Folkeæventyr | Evald Tang Kristensen (1929) | [46278](https://www.gutenberg.org/ebooks/46278.epub3.images) |
 | fi.epub | Satukirja lapsille | Peter Christen Asbjørnsen and Jørgen Moe (1885), translated by D. K. Wyyryläinen (1917) | [74758](https://www.gutenberg.org/ebooks/74758.epub3.images) |
-| pl.epub | Sklepy cynamonowe | Bruno Schulz (1942) | [8119](https://www.gutenberg.org/ebooks/8119.epub3.images) |
 
-Japanese and Polish keep a short classic: Gutenberg has no easier book in them whose rights are clear.
+Japanese keeps a short classic: Gutenberg has no easier book in it whose rights are clear. Finnish keeps its 1917 translation, whose spelling is a little dated: Global Storybooks has no Finnish stories.
 
 ## Norwegian
 
@@ -36,3 +28,20 @@ No starter book yet for Russian, Arabic, Hindi, Thai, Vietnamese or Turkish. Tho
 ## Chinese
 
 Gutenberg's Chinese books are a century old (魯迅's *吶喊* of 1923 was the starter until December 2026). So zh.epub is built by HiLight (`node tools/starters/taiwan-chinese-book.mjs <folder>`) from the same 29 CC BY stories as the Norwegian book, in the Mandarin translations of [Global Storybooks](https://global-asp.github.io/storybooks-minnesota/stories/zh/) (by dohliam and Vicky Liu), ordered by level. The site's Mandarin is in Simplified characters; the book is written in Traditional characters with Taiwan's words for things by [OpenCC](https://github.com/BYVoid/OpenCC) (opencc-js, preset cn → twp), a change CC BY allows and the book's last page states. Only the text is taken, not the pictures. The credits are in Chinese on the last page.
+
+## Danish, Dutch, German, Italian, Polish, Portuguese, Spanish and Swedish
+
+Until December 2026 these starters were Gutenberg books: in the spelling of their time (Portuguese *afflicta, creança*; Danish *saa, Kjøbenhavn* and Jutlandic dialect; Swedish *af, öfver, hvilka*; Dutch *zoo, leeren*; German *muß, daß*; Spanish *á, fué*), or, for Polish (*Sklepy cynamonowe*), with a paragraph break at every printed line. Now each is built by HiLight (`node tools/starters/storybooks-book.mjs <language> <folder>`) from the same African Storybook stories as the Norwegian book, in that language's translation on a Global Storybooks site:
+
+| File | Title | Site |
+|---|---|---|
+| da.epub | Fortællinger fra Global Storybooks | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/da/) |
+| de.epub | Geschichten von Global Storybooks | [Storybooks Minnesota](https://global-asp.github.io/storybooks-minnesota/stories/de/) |
+| es.epub | Cuentos de Global Storybooks | [Storybooks Minnesota](https://global-asp.github.io/storybooks-minnesota/stories/es/) |
+| it.epub | Storie da Global Storybooks | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/it/) |
+| nl.epub | Verhalen van Global Storybooks | [Storybooks Ireland](https://global-asp.github.io/storybooks-ireland/stories/nl/) (10 stories, levels 1 and 2) |
+| pl.epub | Opowiadania z Global Storybooks | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/pl/) |
+| pt.epub | Histórias do Global Storybooks | [Storybooks UK](https://global-asp.github.io/storybooks-uk/stories/pt/) (Brazilian Portuguese) |
+| sv.epub | Berättelser från Global Storybooks | [Storybooks Minnesota](https://global-asp.github.io/storybooks-minnesota/stories/sv/) |
+
+As in the Norwegian book, only the stories under CC BY 3.0 or CC BY 4.0 are taken (29 in each, 10 in Dutch), ordered by level, the text without the pictures, and the last page credits each story's writer, translator, source and licence in the book's own language. Gutenberg's Ratón Pérez is kept in `tests/fixtures/raton-perez.epub` for the tests that need its pictures and notes.

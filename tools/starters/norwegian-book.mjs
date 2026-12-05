@@ -41,15 +41,24 @@ const LICENCES = {
 
 const decode = (html) => html.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
+/** The colophon's headings as the sites write them: in English, or in Danish on Børnebøger for Danmark. */
+const HEADINGS = {
+  'Written by': 'Written by|Skrevet af',
+  'Translated by': 'Translated by|Oversat af',
+  Level: 'Level|Niveau',
+  Source: 'Source|Kilde',
+};
+
 /** The text after a colophon heading such as "Written by:", or ''. */
 function colophon(html, heading) {
-  const line = html.match(new RegExp(`colophon-heading">${heading}:</span>([\\s\\S]*?)</h5>`));
+  const line = html.match(new RegExp(`colophon-heading">(?:${HEADINGS[heading]}):</span>([\\s\\S]*?)</h5>`));
   return line ? decode(line[1]) : '';
 }
 
 /** A story's title, level, credits, licence and pages, read from its web page. */
 export function readStory(id, html) {
-  const licenceUrl = html.match(/rel="license" href="([^"]*)"/)?.[1] ?? '';
+  // Some sites link the licence's page in their own language ("…/by/3.0/deed.da"): the licence is the same.
+  const licenceUrl = (html.match(/rel="license" href="([^"]*)"/)?.[1] ?? '').replace(/deed\.[a-z-]+$/, '');
   const licence = LICENCES[licenceUrl];
   if (!licence) throw new Error(`Story ${id} is under ${licenceUrl || 'no licence'}, which the book cannot carry`);
   return {
@@ -58,7 +67,7 @@ export function readStory(id, html) {
     level: colophon(html, 'Level').replace(/\D/g, ''),
     writer: colophon(html, 'Written by'),
     translator: colophon(html, 'Translated by'),
-    source: html.match(/colophon-heading">Source:<\/span> <a href="([^"]*)"/)?.[1] ?? '',
+    source: html.match(/colophon-heading">(?:Source|Kilde):<\/span> <a href="([^"]*)"/)?.[1] ?? '',
     licence,
     licenceUrl,
     pages: [...html.matchAll(/-txt def"><h3>([\s\S]*?)<\/h3>/g)].map((match) => decode(match[1])).filter(Boolean),
