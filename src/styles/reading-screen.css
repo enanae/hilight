@@ -1736,26 +1736,30 @@
   color: var(--text-muted);
   font-size: var(--text-lg);
 }
-.fix-back,
-.fix-tab-back {
-  align-self: flex-start;
-  display: inline-flex;
+.fix-tool-head {
+  display: flex;
   align-items: center;
   gap: var(--space-2);
+}
+.fix-back,
+.fix-tab-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
   min-height: var(--target-min);
   margin-left: calc(-1 * var(--space-3));
-  padding: 0 var(--space-3);
+  padding: 0;
   border: none;
   border-radius: var(--radius);
   background: none;
   color: var(--text);
   font: inherit;
-  font-size: var(--text-base);
-  font-weight: 600;
+  font-size: var(--text-2xl);
   cursor: pointer;
 }
-.fix-tab-back > span {
-  font-size: var(--text-lg);
+.fix-tool-title {
+  font-size: var(--text-xl);
 }
 .fix-tool {
   display: flex;
@@ -1780,6 +1784,7 @@
 }
 /* The letters with a wide gap between each two (FX3): each gap a 44 px tall target, a hairline until pressed. */
 .fix-chars {
+  font-family: var(--book-lang-family, var(--font-book));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1822,6 +1827,7 @@
 }
 /* The text around the word as it will be, the cuts marked. */
 .fix-preview {
+  font-family: var(--book-lang-family, var(--font-book));
   margin: 0;
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
@@ -1851,6 +1857,10 @@
 }
 .fix-split {
   min-height: var(--target-min);
+}
+/* The dictionary forms as wide as their words, as the mockup draws them; Where keeps the full width. */
+.fix-choices {
+  align-self: flex-start;
 }
 .fix-joins {
   display: flex;

@@ -1,6 +1,6 @@
 /**
  * The word panel's Fix tab (stories FX1 to FX4): what can look wrong with a word, in the reader's words, each row
- * saying what it does; two of them open a tool in the tab, with "‹ Fix" to come back.
+ * saying what it does; two of them open a tool in the tab, with ‹ and the tool's title to come back.
  *
  * - The outline takes too much or too little: cut the word between its letters, or take in the word next to it, with
  *   the text around it shown as it will be.
@@ -45,6 +45,9 @@ const languageName = (code: string) => LANGUAGES.find((l) => l.code === code)?.n
 
 type View = 'list' | 'edge' | 'form';
 
+/** Each tool's title, beside the way back to the list (as the locked mockup draws it). */
+const TOOL_TITLES = { edge: 'Where the word starts and ends', form: 'Looked up as' } as const;
+
 export function FixTab({ popup, entry, senseCount }: { popup: DefinitionPopup; entry: DictionaryEntry | null; senseCount: number }) {
   const [view, setView] = useState<View>('list');
   // Escape inside a tool goes back to the list; on the list it closes the panel, as anywhere else.
@@ -64,9 +67,12 @@ export function FixTab({ popup, entry, senseCount }: { popup: DefinitionPopup; e
   if (view !== 'list') {
     return (
       <div class="fix-tab" role="group" aria-label="Fix">
-        <button type="button" class="fix-tab-back" aria-label="Back to the Fix list" onClick={() => setView('list')}>
-          <span aria-hidden="true">‹</span> Fix
-        </button>
+        <div class="fix-tool-head">
+          <button type="button" class="fix-tab-back" aria-label="Back to the Fix list" onClick={() => setView('list')}>
+            <span aria-hidden="true">‹</span>
+          </button>
+          <b class="fix-tool-title">{TOOL_TITLES[view]}</b>
+        </div>
         {view === 'edge' ? <EdgeTool popup={popup} /> : <FormTool popup={popup} entry={entry} />}
       </div>
     );
