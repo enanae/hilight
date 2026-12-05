@@ -1,5 +1,5 @@
 /**
- * A note follows a dictionary form given by hand (Fix this word → Dictionary
+ * A note follows a dictionary form given by hand (the Fix tab → Looked up as
  * form, corrections.ts): the note kept under the printed word moves to the
  * form typed, joined to a note there. The correction's undo moves it back,
  * when it was moved this session. A note kept under a dictionary form that

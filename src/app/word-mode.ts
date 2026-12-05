@@ -5,7 +5,7 @@
  * the arrows. It starts from a tap, long press, right-click or Enter on a
  * word, and from Tab, which starts at the first word on screen the arrows stop at. It ends only when the
  * reader ends it: Escape, the popup's close button, or a click on the page
- * outside a word. Marking, "This is a name" and "Fix this word" keep it on;
+ * outside a word. Marking, "This is a name" and the Fix tab keep it on;
  * "Whole sentence" opens the sentence's sheet in its place.
  *
  * Two settings, kept in localStorage: whether it stops on every word or only
@@ -334,7 +334,7 @@ function sayLevelInHeader(span: HTMLElement, level: Level, stored: Promise<void>
 const wordAsWritten = (span: HTMLElement): string => (span.textContent ?? '').replace(/\s+/g, ' ').trim();
 
 /**
- * Apply a correction to the word in focus ("Fix this word", "This is a
+ * Apply a correction to the word in focus (the Fix tab, "This is a
  * name"), which splits the chapter's words anew, and keep the mode on: on the
  * same place in the text, or, with `next`, on the next word after it.
  */

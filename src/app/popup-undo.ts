@@ -1,6 +1,6 @@
 /**
  * The one undo offer of an action taken in the definition popup or the
- * phrase's sheet ("This is a name", "Fix this word", a phrase's status). It
+ * phrase's sheet ("This is a name", the Fix tab, a phrase's status). It
  * shows in the popup's state line, and no toast is raised for it. When the
  * reader goes on to another word or closes the popup, the offer moves to an
  * undo toast, so that it is never offered twice at once and never lost; a

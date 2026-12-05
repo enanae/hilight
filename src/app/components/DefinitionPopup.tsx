@@ -292,7 +292,7 @@ export function cardSide(pressed: Box, room: Box, area: Box, height: number, sen
  * put while its content arrives: below, if the room there takes the card at
  * its largest or is more than above; else above. Below, its top
  * edge stays under the word; above, its bottom edge stays over it, so that
- * growing ("Fix this word") takes it away from the word. Beside a column of
+ * growing (the Fix tab) takes it away from the word. Beside a column of
  * vertical text, on the right if it fits there (the text already read), else
  * on the left. At most 60 % of the visible height; the body scrolls.
  *
@@ -768,7 +768,7 @@ export function DefinitionPopup() {
     scroller.scrollBy({ left: delta, behavior: 'auto' });
     ownScroll.current = null;
   };
-  /** A control that had focus and was replaced (Try again, N more forms, Fix this word) hands focus to the popup. */
+  /** A control that had focus and was replaced (Try again, N more forms, a Fix tool) hands focus to the popup. */
   const keepFocus = () => {
     const el = element.current;
     if (el && focusInside.current && focusedElement() === null) el.focus({ preventScroll: true });

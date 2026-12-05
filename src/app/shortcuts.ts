@@ -200,7 +200,7 @@ function isTextEntry(target: EventTarget | null): boolean {
   return ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable;
 }
 
-/** The field of a view for writing (a note, "Fix this word") open in the popup, if one is. */
+/** The field of a view for writing (a note, the Fix tab) open in the popup, if one is. */
 function openWritingField(): HTMLElement | null {
   return document.querySelector<HTMLElement>('.hl-popup textarea, .hl-popup input[type="text"], .hl-popup input[type="search"]');
 }
