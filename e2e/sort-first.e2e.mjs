@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 
 export const knownDefects = {};
 
-const RATON = new URL('../public/starters/es.epub', import.meta.url).pathname;
+const RATON = new URL('../tests/fixtures/raton-perez.epub', import.meta.url).pathname;
 const PHONE = {};
 const DESKTOP = { width: 1280, height: 800, mobile: false };
 /** A screenshot for the mockup check, when E2E_SHOTS names a folder. */

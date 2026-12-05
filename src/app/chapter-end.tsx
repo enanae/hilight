@@ -38,7 +38,7 @@ import { shelfProgress, type ShelfBook } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
 import { closeBook, markChapterKnown, openShelfBook, reader } from './actions';
 import { Icon } from './components/Icon';
-import { sortBeforeReading } from './sort';
+import { sortBeforeReading, sortedIn } from './sort';
 import { CHAPTER_OFFER_BELOW, firstBookIn } from './sort-first';
 import { bookStart, openBookWords } from './book-words';
 import { coverHue } from './components/BookCover';
@@ -48,7 +48,7 @@ import { shelf } from './shelf';
 import { bookKey, language, levels, modal, settledVocabularyVersion, vocabularyVersion } from './state';
 import { nextChapter, percentText, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { titleOf } from './book-titles';
-import { bulkMarksOf, placeOf, whenSaid, type Sitting } from '../diary/sittings';
+import { placeOf, sittingsOf, whenSaid, type Sitting } from '../diary/sittings';
 import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
 import { PanelWord } from './components/vocab/PanelWord';
 import { UndoMarks } from './components/diary/UndoMarks';
@@ -392,7 +392,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
           <p>Words you knew in this book</p>
           <Dumbbell from={entry?.start?.known ?? null} to={now.known} />
           {entry?.start && (
-            <WhileReading marked={Math.max(0, now.marked - entry.start.marked)} bulk={bulkKnown(book, lang)} phrases={phrasesFrom(book, lang)} />
+            <WhileReading {...markedSince(book, lang, words!, Math.max(0, now.marked - entry.start.marked))} phrases={phrasesFrom(book, lang)} />
           )}
         </div>
       )}
@@ -444,10 +444,26 @@ function WhileReading({ marked, bulk, phrases }: { marked: number; bulk: number;
   return <p class="hl-end-legend">{line.charAt(0).toUpperCase() + line.slice(1)}.</p>;
 }
 
-/** This book's words marked all at once that are still known. */
-function bulkKnown(book: Book, lang: string): number {
-  const words = new Set(bulkMarksOf(sittings.value, lang, bookIdOf(book)).flatMap(({ mark }) => mark.words));
-  return [...words].filter((word) => vocabulary.level(lang, word) === KNOWN).length;
+/**
+ * The book's words given a level since its first opening, split into those the reader marked one by one (on the page,
+ * in a panel or in Sort) and the rest, marked all at once. Counted over the same words, the book's own, so that the two
+ * add up (Lars, 5 Dec: "1,114 marked while you read it, and 400 with Mark the rest known" after 80 by hand and 1,219
+ * at once; a bulk note keeps only its first 400 words, and counted them by their dictionary form).
+ */
+function markedSince(book: Book, lang: string, words: ReadonlyMap<string, number>, marked: number): { marked: number; bulk: number } {
+  const config = levels.value;
+  const bookSittings = sittingsOf(sittings.value, lang, bookIdOf(book));
+  // A sitting notes every change of level, a bulk mark's too: the words in its bulk notes were not marked one by one.
+  const atOnce = new Set(bookSittings.flatMap((sitting) => (sitting.bulk ?? []).flatMap((mark) => mark.words)));
+  const byHand = new Set<string>(sortedIn(lang));
+  for (const sitting of bookSittings) for (const w of sitting.words) if (w.to !== undefined && !atOnce.has(w.word)) byHand.add(w.word);
+  let hand = 0;
+  for (const key of words.keys()) {
+    if (displayLevel(config, vocabulary.level(lang, key)) === UNKNOWN) continue;
+    if (byHand.has(key) || byHand.has(vocabulary.levelWord(lang, key))) hand++;
+  }
+  hand = Math.min(hand, marked);
+  return { marked, bulk: marked - hand };
 }
 
 /** The phrases saved from this book. */

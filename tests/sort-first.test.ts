@@ -9,7 +9,7 @@ const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uin
 
 describe('Before you read on Ratón Pérez (SF1)', () => {
   it('starts with the 20 most used words in the book, then the next page in reading order', async () => {
-    const book = await openEpub(new Uint8Array(readFileSync('public/starters/es.epub')));
+    const book = await openEpub(new Uint8Array(readFileSync('tests/fixtures/raton-perez.epub')));
     const sections = await bookSections(book, 'es', 0);
     // The first section with a story's worth of words, at its top.
     const sectionIndex = sections.findIndex((s) => s.keys.length > 200);

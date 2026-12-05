@@ -31,6 +31,21 @@ describe('korean analyser', () => {
     ]);
   });
 
+  it('puts right the words ko-dic misreads in the starter book', () => {
+    // 한 alone is "one", not 하다; 그러한 still is 그러하다.
+    expect(summary('나무꾼 한 사람이')).toEqual([['나무꾼', '나무꾼'], ['한', '한'], ['사람이', '사람']]);
+    expect(lemmaOf('그러한')).toBe('그러하다');
+    // 그것이 is 그것, not the interjection 그.
+    expect(summary('“예, 그것이 제 것이올시다.”')[1]).toEqual(['그것이', '그것']);
+    // The old ending -ㅁ세 is a verb's promise, not a noun and 세다; the noun 감세 and 힘세다 stay.
+    expect(summary('내가 찾아다 줌세.')[2]).toEqual(['줌세', '주다']);
+    expect(lemmaOf('감세')).toBe('감세');
+    expect(lemmaOf('힘센')).toBe('힘세다');
+    // After a quotation, 물었다 asks (묻다); a dog that 물었다 bites (물다).
+    expect(summary('이것이냐고 물었으므로 또')[1]).toEqual(['물었으므로', '묻다']);
+    expect(summary('개가 물었다.')[1]).toEqual(['물었다', '물다']);
+  });
+
   it('saves a noun under itself, whatever particle follows', () => {
     for (const word of ['해리는', '해리가', '해리의', '해리에게']) expect(lemmaOf(word)).toBe('해리');
     expect(lemmaOf('친구의')).toBe('친구');

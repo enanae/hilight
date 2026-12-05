@@ -35,6 +35,8 @@ vi.mock('../src/reader/reader', async () => {
       partLabel: signal(null),
       partFragment: signal<string | null | undefined>(undefined),
       setLanguage: vi.fn(),
+      whenMarked: vi.fn(async () => {}),
+      showLead: vi.fn(() => () => {}),
     }),
   };
 });

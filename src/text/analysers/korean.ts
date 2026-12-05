@@ -246,11 +246,47 @@ function withoutGloss(pieces: readonly LinderaPiece[]): readonly LinderaPiece[] 
   return pieces.filter((p, i) => i <= firstHangul || !HANJA_ONLY.test(p.surface));
 }
 
+/**
+ * Words ko-dic reads wrongly in the starter book's tales (checked December 2026), put right before the rules above:
+ *
+ * - 한 standing alone is the determiner "one" (한 사람, 한 놈), not 하다: ko-dic reads it as 하 + ᆫ.
+ * - 그것이, 이것이, 저것이: ko-dic reads 그 as an interjection and 것이 as ᆯ + 것 + 이; the word is 그것.
+ * - The old promising ending -ㅁ세 (줌세, "I will give"): ko-dic reads 줌세 as the noun 줌 + the adjective 세다.
+ *   A one-syllable noun ending in ㅁ before 세 is read as a verb stem with it: 줌세 → 주다.
+ */
+function misreadLemma(text: string, pieces: readonly LinderaPiece[]): string | undefined {
+  if (text === '한') return '한';
+  const pronoun = /^([그이저])것/u.exec(text);
+  if (pronoun && headTag(pieces[0]!) !== 'NP') return `${pronoun[1]}것`;
+  const [noun, ending] = pieces;
+  if (pieces.length === 2 && tagOf(noun!) === 'NNG' && ending!.surface === '세' && headTag(ending!) === 'VA' && [...noun!.surface].length === 1) {
+    const code = noun!.surface.charCodeAt(0) - 0xac00;
+    // A syllable's final consonant is code % 28; 16 is ㅁ.
+    if (code >= 0 && code < 11172 && code % 28 === 16) return `${String.fromCharCode(code - 16 + 0xac00)}다`;
+  }
+  return undefined;
+}
+
+/** A verb that asks: after a quotation ending in 고 (…냐고, …라고), 물었다 is a form of 묻다 ("ask"), not 물다 ("bite"). */
+function askedAfterQuote(tokens: Token[]): Token[] {
+  let previous: Token | undefined;
+  for (const token of tokens) {
+    if (!token.isWord) {
+      if (/[.!?。]/u.test(token.text)) previous = undefined;
+      continue;
+    }
+    if (token.lemma === '물다' && previous?.text.endsWith('고')) token.lemma = '묻다';
+    previous = token;
+  }
+  return tokens;
+}
+
 function runToken(text: string, printed: readonly LinderaPiece[]): Token {
   if (!/\p{L}/u.test(text)) return { text, isWord: false };
   const pieces = withoutGloss(printed);
-  const chopped = choppedLemma(pieces);
-  const lemma = chopped?.lemma ?? koreanLemma(pieces.flatMap(morphemes)) ?? text;
+  const misread = misreadLemma(text, pieces);
+  const chopped = misread ? undefined : choppedLemma(pieces);
+  const lemma = misread ?? chopped?.lemma ?? koreanLemma(pieces.flatMap(morphemes)) ?? text;
   const token: Token = { text, isWord: true, lemma: normalizeWord(lemma, 'ko') };
   if (chopped?.parts) token.parts = chopped.parts;
   return token;
@@ -284,7 +320,7 @@ export function koreanTokens(text: string, pieces: readonly LinderaPiece[]): Tok
   }
   flushRun();
   if (position < text.length) tokens.push({ text: text.slice(position), isWord: false });
-  return tokens;
+  return askedAfterQuote(tokens);
 }
 
 /** An analyser over a lindera tokenizer. Each call frees lindera's token objects once read. */

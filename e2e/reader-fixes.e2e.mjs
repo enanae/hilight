@@ -713,7 +713,8 @@ export async function contentsMarksTheEntryAfterACover(ctx) {
   }
 }
 
-const STARTER_ES = new URL('../public/starters/es.epub', import.meta.url).pathname;
+/** The Spanish starter book until December 2026 (Gutenberg's Ratón Pérez). */
+const STARTER_ES = new URL('../tests/fixtures/raton-perez.epub', import.meta.url).pathname;
 
 /**
  * On a phone, the Spanish starter book's dedication (set 30% from the left) and its pictures (floated left and

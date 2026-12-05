@@ -48,3 +48,15 @@ describe('the reader\'s place in the book', () => {
     expect(placeInBook([0, 0.25, 1], 1, 0.5)).toBeCloseTo(0.625);
   });
 });
+
+describe('lines a book put in paragraphs of their own', () => {
+  it('joins a line that stops mid-sentence with the next, keeping the lengths', async () => {
+    const { joinBrokenLines } = await import('../src/vocab/occurrences');
+    const lines = ['Tłuja siedzi wśród pościeli. Wielka jej', 'głowa się chwieje.', 'Nowy akapit.', 'Inny.'];
+    expect(joinBrokenLines(lines)).toEqual([
+      { text: 'Tłuja siedzi wśród pościeli. Wielka jej głowa się chwieje.', length: lines[0]!.length + lines[1]!.length },
+      { text: 'Nowy akapit.', length: 12 },
+      { text: 'Inny.', length: 5 },
+    ]);
+  });
+});
