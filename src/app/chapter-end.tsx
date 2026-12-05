@@ -77,8 +77,10 @@ export function createChapterEnd(doc: Document): ChapterEnd {
  * the ornament, "End of" its title, and Mark the rest for its words. The warm-up and This sitting stay at the file's end.
  * Its card keeps its room while the words are counted, so that the text after it does not move.
  */
-function PartEnd({ sectionIndex, part, label }: { sectionIndex: number; part: number; label: string | null }): JSX.Element | null {
+function PartEnd({ sectionIndex, part, label: heading }: { sectionIndex: number; part: number; label: string | null }): JSX.Element | null {
   const book = reader.book.peek();
+  // A tale's heading may end in a full stop ("Una donnina."), which reads wrong inside a sentence.
+  const label = heading?.replace(/[.:;,]+$/u, '').trim() || null;
   const unmarked = useUnmarked(part);
   if (!book) return null;
   const title = label ? `End of ${label}` : 'End of this part';
@@ -251,7 +253,8 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
       {sortFirst && (
         <button
           type="button"
-          class="hl-end-button hl-end-primary hl-sort-first-btn"
+          // While Mark them Known asks, its answer is the one ink button on the card.
+          class={`hl-end-button hl-sort-first-btn${asking ? '' : ' hl-end-primary'}`}
           tabIndex={-1}
           disabled={count === null || busy}
           onClick={() => void reader.unknownWordsIn(part ?? true).then((only) => only.size > 0 && sortBeforeReading(only))}

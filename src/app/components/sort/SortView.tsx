@@ -137,7 +137,7 @@ function SortScreens(): JSX.Element | null {
   if (!wide || current.step === 'end') return screen;
   return (
     <div class="sort-lap">
-      <SortList sort={current} onFlip={(i) => set(changeAnswer(current, i, current.answers[i] === 'know' ? 'unsure' : 'know'))} />
+      <SortList sort={current} short={current.source === 'before'} onFlip={(i) => set(changeAnswer(current, i, current.answers[i] === 'know' ? 'unsure' : 'know'))} />
       <div class="sort-lap-card">{screen}</div>
     </div>
   );

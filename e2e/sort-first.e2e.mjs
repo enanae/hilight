@@ -60,6 +60,8 @@ export async function phoneBlockBeforePageOneOpensARound(ctx) {
   });
   assert.ok(top >= -1 && top < 80, `the block at the top of the page (${top})`);
   await shot(page, 'sf4-block');
+  const firstWord = () => page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible()));
+  const under = await firstWord();
 
   // Sort first goes straight to the first word: no start screen.
   await pressInLead(page, 'Sort first');
@@ -98,6 +100,8 @@ export async function phoneBlockBeforePageOneOpensARound(ctx) {
   await page.clickButton('Start reading', { partial: true });
   await page.waitFor(() => !document.querySelector('.sort'), { message: 'Sort closed' });
   await page.waitFor(`!(${LEAD})()`, { message: 'the block gone' });
+  // The paragraph that was under the block is at the top, where the block began (Sofia landed in the contents).
+  assert.ok(Math.abs((await firstWord()) - under) <= 12, `the page starts where the block was: word ${await firstWord()}, was ${under}`);
   await page.reload();
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book again' });
   await page.openPlace('Sort');

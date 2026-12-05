@@ -87,9 +87,12 @@ describe('the pile (SP3)', () => {
     counts['luego'] = { ahead: 1 };
     const f = facts({ counts, next: ['luego', 'w3', 'página', 'luego', 'w22'], outside: (w) => w === 'w1', level: (w) => (w === 'w2' ? (2 as Level) : UNKNOWN) });
     const words = wordsOf('before', f).map((c) => c.word);
-    // w1 is a name, w2 has a level: the 20 most used of the rest, then the page's words not among them, in order.
-    expect(words.slice(0, 20)).toEqual(['w0', ...Array.from({ length: 19 }, (_, i) => `w${i + 3}`)]);
-    expect(words.slice(20)).toEqual(['luego', 'página', 'w22']);
+    // w1 is a name; w2 has a level, so 19 of the book's 20 most used are left; then the page's words not among them, in order.
+    expect(words.slice(0, 19)).toEqual(['w0', ...Array.from({ length: 18 }, (_, i) => `w${i + 3}`)]);
+    expect(words.slice(19)).toEqual(['luego', 'página', 'w22']);
+    // Once those are sorted, the next round starts with the next page, not with the next most used words.
+    const sorted = (w: string) => w === 'w0' || /^w([2-9]|1\d|20)$/.test(w);
+    expect(wordsOf('before', { ...f, level: (w) => (sorted(w) ? (2 as Level) : UNKNOWN) }).map((c) => c.word)).toEqual(['luego', 'página', 'w22']);
     // A chapter's words only (SF5): those, most used first.
     expect(wordsOf('before', { ...f, only: new Set(['página', 'w5', 'w9']) }).map((c) => c.word)).toEqual(['w5', 'w9', 'página']);
   });

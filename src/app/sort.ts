@@ -16,6 +16,7 @@ import { cleanSort, sourcesWithWords, writtenAs, type Before, type Candidate, ty
 import { bookSections, countsAround, wordsAfter, type PilePlace } from '../pile/scan';
 import { reader } from './actions';
 import { blockOf, NOT_TEXT } from '../text/blocks';
+import { isVocabulary, tokenize, wordKey } from '../text/tokenizer';
 import { isVocabularySpan } from '../reader/highlighter';
 import { addName, isNameKey, removeName } from './corrections';
 import { bookIdOf, sittings } from './diary';
@@ -158,10 +159,19 @@ const PREVIEW_CHARS = 320;
 const PREVIEW_MAX_BLOCKS = 4;
 
 /** The start of the reader's next page, about two paragraphs from the place on screen, for a round's end (SF2). */
-export function nextPageBlocks(): PageSegment[][] {
+export async function nextPageBlocks(): Promise<PageSegment[][]> {
   const first = reader.firstWordOnScreen();
-  if (!first) return [];
+  const book = reader.book.peek();
+  if (!first || !book) return [];
   const root = first.getRootNode() as ParentNode;
+  // At a chapter's end (a round from its Mark the rest, SF5), the next page is the next chapter's first.
+  const end = root.querySelector('.hl-chapter-end-row');
+  const next = reader.sectionIndex.peek() + 1;
+  // At the end of the book there is no next page to show.
+  const box = end?.getBoundingClientRect();
+  // On screen, whichever way the lines run (in vertical text the end is to the left).
+  const endInView = box !== undefined && box.width > 0 && box.top < window.innerHeight && box.bottom > 0 && box.left < window.innerWidth && box.right > 0;
+  if (endInView) return next < book.sectionCount ? nextSectionBlocks(book, next) : [];
   const blocks: Element[] = [];
   let chars = 0;
   for (const span of root.querySelectorAll<HTMLElement>('[data-word]')) {
@@ -174,6 +184,20 @@ export function nextPageBlocks(): PageSegment[][] {
     chars += block.textContent?.length ?? 0;
   }
   return blocks.map(segmentsOf);
+}
+
+/** The first paragraphs of a chapter not on the page, split as the tokenizer splits them. */
+async function nextSectionBlocks(book: Book, index: number): Promise<PageSegment[][]> {
+  const lang = language.peek();
+  const texts = (await book.textBlocks(index).catch(() => [] as string[])).map((t) => t.trim()).filter(Boolean);
+  const out: PageSegment[][] = [];
+  let chars = 0;
+  for (const text of texts) {
+    if (out.length >= PREVIEW_MAX_BLOCKS || (out.length >= PREVIEW_BLOCKS && chars >= PREVIEW_CHARS)) break;
+    out.push(tokenize(text, lang).map((token) => (isVocabulary(token) ? { text: token.text, word: wordKey(token, lang) } : { text: token.text })));
+    chars += text.length;
+  }
+  return out;
 }
 
 /** A piece of a block's text: a word as the reader split it (its key), or what lies between words. */

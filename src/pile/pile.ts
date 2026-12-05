@@ -74,7 +74,10 @@ export function wordsOf(source: SourceId, facts: PileFacts): Candidate[] {
       const most = all.filter(unknown).sort((a, b) => used(b) - used(a) || byWord(a, b));
       // Limited to some words (a chapter's, from its end, SF5): those, most used in the book first.
       if (facts.only) return most.map(candidate);
-      const first = most.slice(0, MOST_USED);
+      // The book's 20 most used words are a fixed set: once sorted, the next round goes on to the next page (live round:
+      // four rounds of little words never reached it).
+      const top = all.filter(open).sort((a, b) => used(b) - used(a) || byWord(a, b)).slice(0, MOST_USED);
+      const first = top.filter(unknown);
       const taken = new Set(first);
       const page = [...new Set(facts.next ?? [])].filter((w) => !taken.has(w) && facts.counts.has(w) && unknown(w));
       return [...first, ...page].map(candidate);

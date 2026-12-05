@@ -95,12 +95,7 @@ export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll, 
   );
 
   if (round) {
-    const page = (
-      <>
-        <p class="sort-label sort-next-label">Your next page now</p>
-        <NextPage lang={sort.language} />
-      </>
-    );
+    const page = <NextPage lang={sort.language} />;
     return (
       <>
         <div class="sort-body sort-end sort-round-end">

@@ -1059,7 +1059,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     }
     mounted.endOffer?.show(null);
     clearPartEnds();
-    clearLead();
+    // The block above the first paragraph stays while its section does (the words marked again, a word list loaded:
+    // Bjørn's block before page one went when the analyser arrived); another section, or the book closed, takes it.
+    if (rows || !lead?.host.isConnected) clearLead();
   }
 
   /** Whether any part of the span is inside the scroller's box. */
@@ -1541,7 +1543,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         if (lead?.host !== host) return;
         lead = null;
         draw(null);
+        // Taken away while in view (Start reading), the paragraph under it comes to the top, where the block began.
+        const under = host.nextElementSibling;
+        const inView = mounted !== null && host.isConnected && host.getBoundingClientRect().bottom > mounted.scroller.getBoundingClientRect().top;
         host.remove();
+        if (inView && under) {
+          releasePlace?.();
+          scrollToStartOf(under);
+          holdPlace();
+        }
       };
       lead = { host, remove };
       releasePlace?.();

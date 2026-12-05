@@ -4,7 +4,8 @@
  * the list is the check: a click on a word switches it between Know it and Not sure.
  */
 import type { JSX } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Icon } from '../Icon';
 import { outcomeOf, shownWord, skipName, unsure, type Answer, type Outcome, type Sort } from '../../../pile/pile';
 import { UNKNOWN } from '../../../types';
 import { LevelMark } from '../LevelMark';
@@ -21,22 +22,42 @@ interface Props {
   sort: Sort;
   /** At the check: switch a word between Know it and Not sure. */
   onFlip(index: number): void;
+  /** The short check (SF3): at the check, the Know it words are one row, which opens to them. */
+  short?: boolean;
 }
 
-export function SortList({ sort, onFlip }: Props): JSX.Element {
+export function SortList({ sort, onFlip, short = false }: Props): JSX.Element {
   const cards = unsure(sort);
+  // The rows folded are those answered Know it when the check opened: a row changed there stays where it is.
+  const [folded, setFolded] = useState<ReadonlySet<number>>(new Set());
+  const [unfolded, setUnfolded] = useState(false);
+  useEffect(() => {
+    setUnfolded(false);
+    setFolded(new Set(short && sort.step === 'check' ? sort.items.flatMap((_, i) => (sort.answers[i] === 'know' ? [i] : [])) : []));
+  }, [sort.step]);
   const current = sort.step === 'pass' ? sort.at : sort.step === 'cards' ? sort.items.indexOf(cards[sort.card]!) : -1;
   const list = useRef<HTMLUListElement>(null);
   // The word being sorted stays in view as the sort goes past the rows shown (Bjørn, Mateus).
   useEffect(() => list.current?.querySelector('li.now')?.scrollIntoView({ block: 'nearest' }), [current]);
   return (
     <ul ref={list} class="sort-list" aria-label="This sort">
+      {folded.size > 0 && (
+        <li>
+          <button type="button" class="sort-check-fold" aria-expanded={unfolded} onClick={() => setUnfolded(!unfolded)}>
+            <span>
+              {folded.size} {ANSWER_NAMES.know}
+            </span>
+            <Icon name="chevron-down" class="sort-fold-arrow" />
+          </button>
+        </li>
+      )}
       {sort.items.map((item, i) => {
+        if (folded.has(i) && !unfolded) return null;
         const given = sort.answers[i];
         const card = given === 'unsure' ? cards.indexOf(item) : -1;
         const chosen: Outcome | undefined = card >= 0 && card < sort.card ? sort.cards[card] : undefined;
         const shown: Outcome = chosen ?? (given ? outcomeOf(given) : { level: UNKNOWN });
-        const said = chosen ? outcomeName(chosen) : given === 'skip' ? skipName(sort, item.word) : given ? ANSWER_NAMES[given] : `met ${item.met}`;
+        const said = chosen ? outcomeName(chosen) : given === 'skip' ? skipName(sort, item.word) : given ? ANSWER_NAMES[given] : metShort(item.met);
         const row = (
           <>
             <ListWord outcome={shown} lang={sort.language}>
@@ -69,4 +90,9 @@ function ListWord({ outcome, lang, children }: { outcome: Outcome; lang: string;
       {children}
     </LevelMark>
   );
+}
+
+/** How often a word was met, as its card says it: "Not met yet", "Met once", "Met 6 times". */
+function metShort(met: number): string {
+  return met === 0 ? 'Not met yet' : met === 1 ? 'Met once' : `Met ${met} times`;
 }
