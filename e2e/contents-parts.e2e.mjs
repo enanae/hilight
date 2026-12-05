@@ -40,3 +40,64 @@ export async function nextChapterGoesToTheNextContentsEntryInTheSameFile(ctx) {
   assert.equal(back.chapter, before.chapter, `the first story's entry goes back to it (${JSON.stringify(back)})`);
   await page.close();
 }
+
+/** The partEnd card of the first tale, as the reader sees it, or null before it is drawn. */
+const firstPartEnd = () => {
+  const host = window.__e2e.root().querySelector('#hilight-book .hl-part-end-row');
+  const end = host?.shadowRoot?.querySelector('.hl-part-end');
+  if (!end) return null;
+  const btn = end.querySelector('.hl-mark-rest-btn');
+  return { title: end.querySelector('.hl-end-title')?.textContent, line: end.querySelector('.hl-mark-rest p')?.textContent ?? null, ready: btn ? !btn.disabled : null, rows: window.__e2e.root().querySelectorAll('#hilight-book .hl-part-end-row').length };
+};
+
+/** Live round, 4 Dec: a file of several tales ended only after the last. Each tale now ends with its own end and Mark the rest. */
+export async function eachTaleInOneFileEndsWithItsOwnEnd(ctx) {
+  const page = await ctx.newPage({ width: 390, height: 844 });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'off'));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(POTTER);
+  await page.waitFor(() => !window.__e2e.busy(), { message: 'the book open' });
+  const first = await page.evaluate(() => document.querySelector('.footline-chapter')?.textContent ?? '');
+  await page.waitFor(() => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row')?.shadowRoot?.querySelector('.hl-mark-rest-btn:not(:disabled)'), {
+    message: 'the first tale end, counted',
+    timeout: 15000,
+  });
+  const end = await page.evaluate(firstPartEnd);
+  assert.ok(end?.rows >= 1, `a tale end in the file (${JSON.stringify(end)})`);
+  assert.match(end.title, /^End of /, JSON.stringify(end));
+  assert.match(end.line, /^\d+ words? in .+ (is|are) still unmarked\.$/, JSON.stringify(end));
+  // Its text is not the book's: no word spans in it, and the book's text has no "End of" from it.
+  assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('#hilight-book').textContent.includes('still unmarked')), false, 'the card is not in the text');
+
+  // Mark them Known marks that tale's words, and only from its own card; a tap on the card opens no word.
+  const unmarked = Number(/^(\d+)/.exec(end.line)[1]);
+  const tap = async (selector) => {
+    const box = await page.evaluate((s) => window.__e2e.rect(window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector(s)), selector);
+    await page.evaluate((s) => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector(s).scrollIntoView({ block: 'center' }), selector);
+    await new Promise((r) => setTimeout(r, 300));
+    const at = await page.evaluate((s) => window.__e2e.rect(window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector(s)), selector);
+    await page.click(at.x, at.y);
+    return box;
+  };
+  await tap('.hl-mark-rest-btn');
+  await page.waitFor(() => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector('.hl-mark-rest-yes'), { message: 'the question' });
+  assert.equal(await page.evaluate(() => document.querySelector('.hl-popup.open, .hl-popup[open]')), null, 'no word opened by the tap');
+  await tap('.hl-mark-rest-yes');
+  const note = await page.waitFor(() => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector('.hl-mark-rest-note')?.textContent.match(/kept a note of (?:these ([\d,]+) words|this word)/), { message: 'the note after marking' });
+  assert.ok(note, 'marked');
+  // The end of the file still counts the last tale's words, which were left as they were.
+  const lastLeft = await page.evaluate(() => {
+    const spans = [...window.__e2e.root().querySelectorAll('#hilight-book .hl-word')];
+    const after = window.__e2e.root().querySelectorAll('#hilight-book .hl-part-end-row');
+    const lastRow = after[after.length - 1];
+    return spans.filter((s) => lastRow.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING).filter((s) => s.dataset.level === '0').length;
+  });
+  assert.ok(lastLeft > 0, `the last tale's words untouched (${lastLeft}), ${unmarked} marked in the first (${first})`);
+  if (process.env.E2E_SHOTS) {
+    await page.evaluate(() => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').scrollIntoView({ block: 'center' }));
+    await new Promise((r) => setTimeout(r, 300));
+    await page.screenshot(`${process.env.E2E_SHOTS}/tale-end.png`);
+  }
+}
