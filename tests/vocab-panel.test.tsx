@@ -506,7 +506,8 @@ describe('VocabPanel with names', () => {
   beforeEach(async () => {
     const { addName } = await import('../src/app/corrections');
     await saveWords([{ word: 'casa', level: 1 }, { word: 'perro', level: 2 }]);
-    addName('es', 'Perro', 'perro');
+    // Printed in lower case, the name is kept in lower case and covers the saved word perro (story NM1).
+    addName('es', 'perro', 'perro');
   });
 
   afterEach(async () => {

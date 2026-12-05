@@ -15,7 +15,7 @@ import { vocabulary } from '../vocab/vocabulary';
 import { cleanSort, sourcesWithWords, writtenAs, type Before, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
 import { bookSections, countsAround, type PilePlace } from '../pile/scan';
 import { reader } from './actions';
-import { addName, isName, removeName } from './corrections';
+import { addName, isNameKey, removeName } from './corrections';
 import { bookIdOf, sittings } from './diary';
 import { language, modal, wordSplitting } from './state';
 
@@ -84,7 +84,7 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
     counts: countsAround(sections, readerPlace()),
     looked: (word) => records.get(word)?.looked ?? 0,
     level: (word) => vocabulary.level(lang, word),
-    outside: (word) => isName(lang, word, word) || isNotForMe(lang, word),
+    outside: (word) => isNameKey(lang, word) || isNotForMe(lang, word),
     marked: bulkMarksOf(sittings.peek(), lang, id).flatMap(({ mark }) => mark.words),
     ...(sortOnly.peek() && { only: sortOnly.peek()! }),
     sorted: sortedIn(lang),
@@ -116,7 +116,7 @@ export async function itemsFor(book: Book, lang: string, words: readonly Candida
 
 /** What a word is now: its level, and whether it is a name or Not for me. */
 export function beforeOf(lang: string, word: string): Before {
-  return { level: vocabulary.level(lang, word), name: isName(lang, word, word), skip: isNotForMe(lang, word) };
+  return { level: vocabulary.level(lang, word), name: isNameKey(lang, word), skip: isNotForMe(lang, word) };
 }
 
 // ─── Sorted by hand ──────────────────────────────────────────────────

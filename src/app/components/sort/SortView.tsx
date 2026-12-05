@@ -27,7 +27,7 @@ import { normalizeWord } from '../../../text/tokenizer';
 import { isNotForMe } from '../../../vocab/not-for-me';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
-import { isName, joinWords } from '../../corrections';
+import { isNameKey, joinWords } from '../../corrections';
 import { bookIdOf } from '../../diary';
 import { beforeOf, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize } from '../../sort';
 import { language } from '../../state';
@@ -211,6 +211,6 @@ async function sortLonger(current: Sort, longer: string): Promise<void> {
 /** Where a word is now: Not for me, a name, or its level. */
 function outcomeNow(lang: string, word: string): Outcome {
   if (isNotForMe(lang, word)) return 'skip';
-  if (isName(lang, word, word)) return 'name';
+  if (isNameKey(lang, word)) return 'name';
   return { level: vocabulary.level(lang, word) };
 }

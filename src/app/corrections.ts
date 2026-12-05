@@ -6,7 +6,7 @@
  */
 import { signal } from '@preact/signals';
 import { isLocalStorage, readStored, writeStored } from '../storage';
-import { isEmpty, setCorrections, type Corrections } from '../text/corrections';
+import { isEmpty, keepsCase, printedName, setCorrections, type Corrections } from '../text/corrections';
 import { normalizeWord, setSkippedWords } from '../text/tokenizer';
 import { allNotForMe, notForMeVersion } from '../vocab/not-for-me';
 import { openSettingsAt, showUndo, wordSplitting, type WordContext } from './state';
@@ -320,20 +320,32 @@ export function removeCorrections(language: string, corrections: Correction[]): 
 }
 
 /**
- * The text a word is kept under as a name: its key when the printed word
- * starts with it (Korean 해리는, key 해리: 해리, which covers 해리가 too),
- * else the normalised printed word, so that an analyser's guess at another
- * dictionary word for a name never makes that word a name.
+ * The text a word is kept under as a name: as printed when it has a capital
+ * letter (story NM1: Rosa is a name, rosa the colour stays a word); else its
+ * key when the printed word starts with it (Korean 해리는, key 해리: 해리, which
+ * covers 해리가 too), else the normalised printed word, so that an analyser's
+ * guess at another dictionary word for a name never makes that word a name.
  */
 export function nameText(language: string, printed: string, key: string): string {
+  const exact = printedName(printed);
+  if (keepsCase(exact)) return exact;
   const word = normalizeWord(printed, language);
   return key !== '' && word.startsWith(key) ? key : word;
 }
 
-/** The stored names that make a word a name: its key, its normalised printed form, or both. */
+/** The stored names that make a word a name: its key, its normalised printed form, its printed form with its capital (NM1). */
 function namesOf(language: string, printed: string, key: string): string[] {
   const word = normalizeWord(printed, language);
-  return correctionsOf(language).names.filter((name) => name === key || name === word);
+  const exact = printedName(printed);
+  return correctionsOf(language).names.filter((name) => (keepsCase(name) ? name === exact : name === key || name === word));
+}
+
+/**
+ * Whether a word known only by its key (the sorting pile's words) is a name: a name with its capital counts for every
+ * case of it here, as the key has none.
+ */
+export function isNameKey(language: string, key: string): boolean {
+  return correctionsOf(language).names.some((name) => name === key || (keepsCase(name) && normalizeWord(name, language) === key));
 }
 
 /** Whether a word (printed form and key) is a stored name. */
@@ -349,7 +361,7 @@ export function storedName(language: string, printed: string, key: string): stri
 
 /** A name as the reader sees it: as printed ("Albus") when that is what is stored, else as stored ("해리"). */
 export function shownName(language: string, printed: string, name: string): string {
-  return normalizeWord(printed, language) === name ? printed.trim() : name;
+  return !keepsCase(name) && normalizeWord(printed, language) === name ? printed.trim() : name;
 }
 
 /** Keep a word as a name: "Albus is now marked as a name". */
