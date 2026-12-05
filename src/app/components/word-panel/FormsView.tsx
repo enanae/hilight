@@ -6,6 +6,7 @@
  */
 import { useEffect, useState } from 'preact/hooks';
 import { forms } from '../../../phrases/forms';
+import { normalizeWord } from '../../../text/tokenizer';
 import { chunksDrawn } from '../../../phrases/recognise';
 import type { DictionaryEntry } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
