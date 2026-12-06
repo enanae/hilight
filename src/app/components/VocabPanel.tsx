@@ -73,7 +73,7 @@ const LEMMA_BUDGET = 30;
 const LEMMA_BATCH = 2;
 /** How many rows show above the word Vocabulary opens on, so that it reads as a place in the list (story VT7). */
 const ROWS_ABOVE = 3;
-/** Below this window width the panel covers the book: "Read there" closes it to show the place. */
+/** Below this window width the panel covers the book: "Open in book" closes it to show the place. */
 const COVERS_BOOK_PX = 700;
 
 type Filter = 'all' | Level;
@@ -671,7 +671,7 @@ export function VocabPanel(): JSX.Element {
     button?.scrollIntoView?.({ block: 'nearest' });
   }, [open, focused, showingEntry]);
 
-  /** "Read there": the book at that sentence, the panel closed where it covers the book. */
+  /** "Open in book": the book at that sentence, the panel closed where it covers the book. */
   function readThere(occurrence: Occurrence): void {
     if (window.innerWidth < COVERS_BOOK_PX) panel.value = null;
     void reader.revealWord({ sectionIndex: occurrence.sectionIndex, word: occurrence.word, nth: occurrence.nth });
@@ -787,7 +787,7 @@ export function VocabPanel(): JSX.Element {
           </p>
           {!reviewing && (
             <button type="button" class="btn btn-secondary btn-small" onClick={() => setChosen(new Set(groups.map((group) => group.key)))}>
-              All shown
+              Select all
             </button>
           )}
           <button type="button" class="btn btn-secondary btn-small" onClick={() => setChosen(null)}>
