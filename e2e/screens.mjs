@@ -540,7 +540,7 @@ const SCENES = [
       await tries('popup-inflected', ['hablaba', 'dijo', 'miraba', 'estaba', 'tenía', 'pensó', 'vivían', 'quería'], 'Forms', () => window.__e2e.popup().querySelector('.forms-chips') !== null);
       await closePopup(page);
       // A word the dictionary does not have offers "This is a name" on Here; its fixes are at the foot of Forms.
-      const name = await tries('popup-name', ['Tomás', 'Dursley', 'Dumbledore', 'Hagrid', 'Grunnings', 'Privet', 'Petunia', 'Vernon'], null, () => window.__e2e.button('This is a name', '.hl-popup') !== null);
+      const name = await tries('popup-name', ['Tomás', 'Dursley', 'Dumbledore', 'Hagrid', 'Grunnings', 'Privet', 'Petunia', 'Vernon'], null, () => window.__e2e.button('Ignore', '.hl-popup') !== null);
       if (name) {
         await page.clickButton('Forms', { within: '.hl-popup .word-panel-tabs' });
         await page.waitFor(() => document.querySelector('.hl-popup .forms-fixes'), { message: 'the fixes in Forms' });

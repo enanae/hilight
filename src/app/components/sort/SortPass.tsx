@@ -83,10 +83,6 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
           </button>
         </div>
         <div class="sort-answers sort-answers-side">
-          <button type="button" class="btn-secondary btn-small" data-key="n" aria-keyshortcuts="N" onClick={() => onAnswer('name')}>
-            A name
-            <Key>N</Key>
-          </button>
           <button type="button" class="btn-secondary btn-small" data-key="x" aria-keyshortcuts="X" onClick={() => onAnswer('skip')}>
             Ignore
             <Key>X</Key>

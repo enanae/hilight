@@ -56,6 +56,7 @@ import { definitionShown } from '../word-sheet';
 import { LowLine, type LowForms, type LowName } from './word-panel/LowLine';
 import { formChoices } from './word-panel/form-choices';
 import { setDictionaryForm, storedName } from '../corrections';
+import { isNotForMe } from '../../vocab/not-for-me';
 import { LowState } from './word-panel/PanelHead';
 import { useBackCloses } from '../back-closes';
 
@@ -1704,7 +1705,7 @@ function useLineName(popup: DefinitionPopupState, span: HTMLElement | null, resu
   const lang = language.value;
   const context = popup.context;
   const shown = result !== null && context !== undefined;
-  const taken = shown && storedName(lang, context.printed, popup.word) !== null;
+  const taken = shown && (storedName(lang, context.printed, popup.word) !== null || isNotForMe(lang, popup.word));
   const guess = shown && !taken ? guessName(span, lang, hasSenses || definitionFound(result)) : null;
   const run = guess?.kind === 'run' ? guess : null;
   useEffect(() => {
@@ -1786,7 +1787,7 @@ function WordPanelBody(props: {
       if (covered && covered.word === popup.word && covered.anchor === popup.anchor && !covered.shown) {
         return <RecallView word={popup.word} printed={printed} lastSeen={popup.lastSeen ?? null} onPage={span ? otherSentenceOnPage(span, lang) : null} book={reader.book.value?.title ?? ''} />;
       }
-      // The card's name line (NM6), but not for a word whose Here offers This is a name under No definition found.
+      // The card's name line (NM6), but not for a word whose Here offers Ignore under No definition found.
       const offer = card && name && name.kind !== 'name' && !(name.kind === 'word' && offersNameOnMiss(popup)) ? name : null;
       return (
         <>
@@ -1847,7 +1848,7 @@ function CardNameLine({ name, lang }: { name: Exclude<LowName, { kind: 'name' }>
       {/* Placeholder text, for the writer. */}
       <span class="word-panel-name-line-says">looks like a name</span>
       <button type="button" class="panel-button word-panel-name-line-button" aria-keyshortcuts="I" onClick={name.onName}>
-        {name.kind === 'run' ? 'All of it is a name' : 'Name'}
+        {name.kind === 'run' ? 'Ignore all of it' : 'Ignore'}
         <kbd class="key-chip" aria-hidden="true">
           I
         </kbd>

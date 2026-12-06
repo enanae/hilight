@@ -61,7 +61,7 @@ export function LowLine(props: {
           // Placeholder text, for the writer.
           <span class="word-panel-low-gloss word-panel-low-fact">looks like a name</span>
         ) : name?.kind === 'name' ? (
-          <span class="word-panel-low-gloss word-panel-low-fact">a name, not counted</span>
+          <span class="word-panel-low-gloss word-panel-low-fact">ignored, not counted</span>
         ) : covered ? (
           <button
             type="button"
@@ -106,7 +106,7 @@ function FormsChoice({ forms, lang }: { forms: LowForms; lang: string }) {
 
 /** The line's name button, at its right end (NM2): its own press, which does not open the full panel. */
 function NameButton({ name }: { name: LowName }) {
-  const label = name.kind === 'name' ? 'Not a name' : name.kind === 'run' ? 'All of it is a name' : 'Name';
+  const label = name.kind === 'name' ? 'Stop ignoring' : name.kind === 'run' ? 'Ignore all of it' : 'Ignore';
   return (
     <button
       type="button"

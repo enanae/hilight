@@ -26,8 +26,9 @@ import { movedBy, setLevelBy, type LevelSource } from './level-source';
 import { defineWord, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
 import { addName, addNameRun, joinWords, removeName, storedName } from './corrections';
 import { definitionFound, guessName } from './name-guess';
+import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { sentenceAround } from './sentence';
-import { definition, language, levels, showNotice } from './state';
+import { definition, language, levels, showNotice, showUndo } from './state';
 import { clearHeaderNote, showHeaderNote } from './panel-state';
 import { levelOf } from '../levels/config';
 import { vocabulary } from '../vocab/vocabulary';
@@ -392,6 +393,11 @@ export function toggleName(): void {
     keepWordAfter(() => removeName(lang, context.printed, popup.word));
     return;
   }
+  // A word ignored from the sorting pile or the Fix tab (once "Not for me") is taken back the same way.
+  if (isNotForMe(lang, popup.word)) {
+    keepWordAfter(() => stopIgnoring(lang, popup.word, context.printed));
+    return;
+  }
   // The whole name the line offers, when it guesses one of several words (NM3, NM6).
   const guess = guessName(pressedWordSpan(), lang, definitionFound(popup.result ?? null));
   if (guess?.kind === 'run') {
@@ -401,7 +407,13 @@ export function toggleName(): void {
   keepWordAfter(() => addName(lang, context.printed, popup.word), 'next');
 }
 
-/** "All of it is a name": the words printed as `text` around the word in focus become one name, then the word after it opens (NM3). */
+/** Take back a word ignored by its key (the sorting pile's way), with the undo in the panel: "rosa: not ignored". */
+function stopIgnoring(language: string, key: string, printed: string): void {
+  setNotForMe(language, [key], false);
+  showUndo(`${printed.trim()}: not ignored`, async () => setNotForMe(language, [key], true));
+}
+
+/** "Ignore all of it": the words printed as `text` around the word in focus become one name, then the word after it opens (NM3). */
 export function nameWholeRun(text: string): void {
   keepWordAfter(() => addNameRun(language.value, text), 'next');
 }

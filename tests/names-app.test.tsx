@@ -137,7 +137,7 @@ describe('names on the Fix page', () => {
     addName('zh', '小白', '小白');
     cleanup();
     render(<FixPage />);
-    expect(screen.getByRole('button', { name: 'Undo: 小白 is a name' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Undo: 小白 is ignored' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Undo: 骆闻舟/ })).toBeNull();
   });
 

@@ -350,9 +350,9 @@ export async function nameIsSetAside(ctx) {
   // The low sheet says "No definition found"; pulled up, the whole panel offers the ways out (story LP2).
   await page.wholeSheet();
   // "This is a name" is in the popup itself under "No definition found", or in its "⋯" menu.
-  const direct = await page.buttonCenter('This is a name', { within: '.hl-popup' });
+  const direct = await page.buttonCenter('Ignore', { within: '.hl-popup' });
   if (!direct) await page.clickButton('More', { within: '.hl-popup' });
-  await page.clickButton('This is a name', { within: '.hl-popup' });
+  await page.clickButton('Ignore', { within: '.hl-popup' });
   await page.waitFor((w) => {
     const spans = window.__e2e.words().filter((s) => s.dataset.word === w || s.textContent === 'Tomás');
     return spans.length > 0 && spans.every((s) => s.dataset.name !== undefined);
@@ -373,8 +373,8 @@ export async function nameIsSetAside(ctx) {
   assert.equal(after.unknown, before.unknown - 1, 'the unknown count drops by one word');
 
   await page.openPlace('Vocabulary');
-  const text = await page.waitFor(() => document.querySelector('#vocab-panel.open .vocab-names-row')?.textContent ?? null, { message: 'the names row in the vocabulary panel' });
-  assert.match(text, /1 name set aside/);
+  const text = await page.waitFor(() => document.querySelector('#vocab-panel.open .vocab-names-row')?.textContent ?? null, { message: 'the ignored words row in the word list' });
+  assert.match(text, /1 word ignored/);
 }
 
 /** A finger drag from (x, y) by dy, in steps; with `pause`, the finger rests before it lifts, so that the release is slow. */

@@ -114,7 +114,7 @@ function correctionParts(correction: Correction): [string, string, string] {
     case 'split':
       return [correction.text, 'is split into', correction.parts.join(' + ')];
     case 'name':
-      return [correction.text, 'is a name', ''];
+      return [correction.text, 'is ignored', ''];
   }
 }
 
