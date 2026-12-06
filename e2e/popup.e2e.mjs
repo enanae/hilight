@@ -309,7 +309,10 @@ export async function cardKeepsClearOfTheSentence(ctx) {
   await page.close();
 }
 
-/** A long message in the header (an undo offer) wraps beside the word or under it; the word keeps its width (Ane, 3 Dec: it went one letter a line). */
+/**
+ * A long undo offer leaves the word its width (Ane, 3 Dec: it went one letter a line). Since round A (MA1, MA2) the offer
+ * sits on the top row, on one line: its end ("one word") and Undo whole, only the word part may be cut.
+ */
 export async function phoneHeaderMessageLeavesTheWordWhole(ctx) {
   const page = await openBook(ctx, PHONE);
   await define(page, 'casa');
@@ -320,11 +323,23 @@ export async function phoneHeaderMessageLeavesTheWordWhole(ctx) {
     const head = document.querySelector('.hl-popup .word-panel-head');
     const word = head.querySelector('.hl-popup-word');
     const lineHeight = parseFloat(getComputedStyle(word).lineHeight);
-    const state = head.querySelector('.word-panel-state').getBoundingClientRect();
-    return { wordHeight: word.getBoundingClientRect().height, lineHeight, stateRight: state.right, headRight: head.getBoundingClientRect().right, scrolls: head.scrollWidth > head.clientWidth + 1 };
+    const row = document.querySelector('.hl-popup .word-panel-state');
+    const rest = row.querySelector('.word-panel-top-rest');
+    const undo = row.querySelector('.word-panel-undo').getBoundingClientRect();
+    return {
+      wordHeight: word.getBoundingClientRect().height,
+      lineHeight,
+      restCut: rest.scrollWidth > rest.clientWidth + 1,
+      undoRight: undo.right,
+      rowRight: row.getBoundingClientRect().right,
+      rowHeight: row.getBoundingClientRect().height,
+      scrolls: head.scrollWidth > head.clientWidth + 1,
+    };
   });
   assert.ok(shape.wordHeight < shape.lineHeight * 1.6, `the word on one line (${shape.wordHeight} px, line ${shape.lineHeight} px)`);
-  assert.ok(shape.stateRight <= shape.headRight + 1, 'the message inside the header');
+  assert.equal(shape.restCut, false, '"one word" whole');
+  assert.ok(shape.undoRight <= shape.rowRight + 1, 'Undo inside the top row');
+  assert.equal(shape.rowHeight, 40, 'the top row keeps its 40 px');
   assert.equal(shape.scrolls, false, 'nothing reaches past the header');
   await page.close();
 }
@@ -343,7 +358,8 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
       const levels = popup.querySelector('.level-band');
       return {
         word: window.__e2e.labelOf(popup),
-        state: state?.textContent ?? null,
+        // The top row is always there (round A, MA1): a message in it is the "state line".
+        state: state?.querySelector('.word-panel-top-message')?.textContent || null,
         moves: popup.querySelector('.hl-popup-moves').getBoundingClientRect().top,
         levels: levels?.getBoundingClientRect().top ?? null,
       };

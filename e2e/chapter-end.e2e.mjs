@@ -122,12 +122,17 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
   const mark = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]')) : null), { message: 'Mark Known' });
   await page.click(mark.x, mark.y);
   await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'every unknown word known' });
-  // Nothing left to mark: the card says where the marked words can be looked over (story SP9).
-  await page.waitFor(
-    () => !window.__e2e.root().querySelector('.hl-mark-rest-btn') && window.__e2e.root().querySelector('.hl-mark-rest')?.textContent.includes('Marked known in one go'),
-    { message: 'the card gives way to the note of where to look the words over' },
+  // Nothing left to mark: the card says what it did, with Undo in it, and no toast (round A, MA4).
+  const undo = await page.waitFor(
+    () => {
+      const card = window.__e2e.root().querySelector('.hl-mark-rest.placed-message');
+      const button = card?.querySelector('.hl-mark-rest-undo');
+      return card && /^Marked [\d,]+ words? Known/.test(card.textContent) && button ? window.__e2e.rect(button) : null;
+    },
+    { message: 'the card says what it marked, with Undo' },
   );
-  await page.clickButton('Undo');
+  assert.equal(await page.evaluate(() => document.querySelector('.undo-toast')), null, 'no toast');
+  await page.click(undo.x, undo.y);
   await page.waitFor((n) => window.__e2e.counts().unknown === n, { message: 'the words back at unknown' }, before.unknown);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn') !== null, { message: 'the card back' });
   await page.close();

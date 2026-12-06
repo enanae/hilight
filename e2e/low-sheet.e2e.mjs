@@ -81,7 +81,8 @@ export async function theSheetOpensLowWithOneLineTheLevelsAndClose(ctx) {
   assert.match(low.line, /casa/);
   assert.match(low.line, /house/);
   assert.ok(low.key > 0, 'a new reader sees the key under the levels');
-  assert.ok(Math.abs(low.height - low.key - 197) <= 6, `about 197 px high with three levels, and the key (${low.height})`);
+  // 12 px more than before round A: the 40 px top row holds the message and Undo beside the handle (MA1).
+  assert.ok(Math.abs(low.height - low.key - 209) <= 6, `about 209 px high with three levels, and the key (${low.height})`);
   assert.equal(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-say, .here-translate')), null, 'no ▶ and no Translate the sentence');
   assert.equal(await page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup())), 'Definition of casa', 'the sheet is named by its word');
 }
@@ -173,7 +174,8 @@ export async function whenITapCoversEveryDefinition(ctx) {
   assert.ok(shown.low, 'a tap on Show definition does not open the whole panel');
 }
 
-export async function theStateLineGrowsTheSheetUpwardsOnly(ctx) {
+/** Round A (MA1): the message and Undo sit on the top row, so the panel keeps its height and place. */
+export async function aMarkKeepsTheSheetsHeight(ctx) {
   const page = await openCasa(ctx);
   const before = await sheet(page);
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
@@ -184,7 +186,7 @@ export async function theStateLineGrowsTheSheetUpwardsOnly(ctx) {
   samePlace(before.levels, after.levels, 'the levels');
   samePlace(before.next, after.next, '›');
   near(before.bottom, after.bottom, 'the bottom edge');
-  assert.ok(after.top < before.top - 20, `the sheet grows upwards (${before.top} → ${after.top})`);
+  near(before.top, after.top, 'the top edge');
 }
 
 export async function theLeftHandSwapsTheArrows(ctx) {

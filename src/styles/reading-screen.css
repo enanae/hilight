@@ -710,6 +710,10 @@
   padding: var(--top-row) 0 0;
   background: var(--surface);
 }
+/* A card beside the word has no handle: its top row is as tall as its Undo, so that it fits as much above the word. */
+.hl-popup.word-panel:not(.hl-popup-sheet, .hl-popup-side) {
+  --top-row: 36px;
+}
 .hl-popup-sheet.word-panel {
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);

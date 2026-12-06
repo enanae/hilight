@@ -235,6 +235,9 @@ export async function phoneChapterEndRoundMarksTheRest(ctx) {
   assert.ok(await page.evaluate(() => document.querySelector('.sort-start-reading').classList.contains('btn-secondary')), 'one ink button while it asks');
   assert.ok(Math.abs(yes.top - button.top) <= 1, `the answer is where the button was (${yes.top}, ${button.top})`);
   await page.click(yes.x, yes.y);
+  // The card says what it marked, with Undo (round A, MA4); the next step brings the note of where to look them over.
+  await page.waitFor(() => /^Marked \d+ words? Known.*Undo$/.test(document.querySelector('.sort-round-rest')?.textContent ?? ''), { message: 'the card says what it marked' });
+  await page.evaluate(() => document.querySelector('.sort-round-rest .placed-message-text').closest('.sort-box').parentElement.click());
   await page.waitFor(() => /kept a note of/.test(document.querySelector('.sort-round-rest')?.textContent ?? ''), { message: 'the note after marking' });
   // The chapter's words are all marked: Sort N more has nothing left to offer (Priya, round SF8b).
   assert.equal(await page.evaluate(() => document.querySelector('.sort-more')), null, 'no Sort more after the rest was marked');

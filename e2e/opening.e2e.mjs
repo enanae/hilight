@@ -42,10 +42,15 @@ export async function phoneOpeningShowsTheBookAndTheSteps(ctx) {
 }
 
 /** The slip's two lines, or null when no slip with Change is shown. */
+/** What was guessed about the book: a line in the book, above its first chapter, with Change (round A, MA5). */
 const assumedSlip = () => {
-  const slip = document.querySelector('.action-toast');
-  if (!slip || !/Change/.test(slip.querySelector('.slip-act')?.textContent ?? '')) return null;
-  return { message: slip.querySelector('.slip-text').firstChild.textContent.trim(), detail: slip.querySelector('.slip-detail')?.textContent ?? null, dismiss: slip.querySelector('.slip-close') !== null };
+  const line = window.__e2e.root().querySelector('.hl-assumed-line');
+  if (!line || line.closest('[hidden]') || line.getBoundingClientRect().height === 0) return null;
+  return {
+    message: line.querySelector('.hl-assumed-text').firstChild.textContent.trim(),
+    detail: line.querySelector('.hl-assumed-detail')?.textContent.trim() ?? null,
+    change: line.querySelector('.hl-assumed-change')?.textContent ?? null,
+  };
 };
 
 /** The sheet "This book, as HiLight read it", as the reader sees it. */
@@ -71,16 +76,17 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.messy);
   // Opened at once, past the title and copyright pages, in the language of its text, with its own title.
-  assert.deepEqual(await page.waitFor(assumedSlip, { message: 'the slip' }), {
+  assert.deepEqual(await page.waitFor(assumedSlip, { message: 'the line in the book' }), {
     message: 'Opened in Spanish at Capítulo I.',
     detail: 'Skipped 2 pages before it. The book said English.',
-    // It goes by itself once the reader reads on, and × puts it away sooner (it covered a chapter end's button).
-    dismiss: true,
+    change: 'Change',
   });
+  assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'nothing over the page');
   assert.ok(await page.evaluate(() => window.__e2e.words().some((s) => window.__e2e.inView(s) && s.textContent === 'Marta')), 'the first chapter on screen');
   assert.equal(await page.evaluate(() => document.querySelector('.running-head, #running-head')?.textContent.includes('El reloj de la montaña')), true, 'the title from its title page');
 
-  await page.clickButton('Change');
+  const change = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('.hl-assumed-change')));
+  await page.click(change.x, change.y);
   assert.deepEqual(await page.waitFor(sheet, { message: 'the sheet' }), {
     heading: 'This book, as HiLight read it',
     title: 'El reloj de la montaña',
@@ -111,31 +117,26 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   assert.equal(await page.evaluate(() => document.querySelector('.running-head, #running-head')?.textContent.includes('Mi reloj')), true, 'the title kept');
   assert.ok(await page.evaluate(() => window.__e2e.words().some((s) => window.__e2e.inView(s) && s.textContent === 'NOVELA')), 'the place kept');
   await sleep(300);
-  assert.equal(await page.evaluate(assumedSlip), null, 'no slip the second time');
+  assert.equal(await page.evaluate(assumedSlip), null, 'no line the second time');
 }
 
-/** Ane: the slip stayed over a one-page tale for good. A swipe sideways puts it away, and it goes by itself in time. */
-export async function phoneAssumedSlipGoesWithASwipeOrByItself(ctx) {
+/**
+ * Ane: the slip stayed over a one-page tale for good. Since round A (MA5) it is a line in the book instead: it scrolls
+ * away with the page, nothing lies over the text, and it does not show once Change was used.
+ */
+export async function phoneAssumedLineScrollsWithThePage(ctx) {
   const page = await ctx.newPage({});
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.messy);
-  await page.waitFor(assumedSlip, { message: 'the slip' });
-  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/assumed-slip.png`);
-  const box = await page.evaluate(() => window.__e2e.rect(document.querySelector('.action-toast .slip-text')));
-  await page.touch('touchStart', [{ x: box.x - 40, y: box.y }]);
-  for (let dx = 10; dx <= 200; dx += 20) await page.touch('touchMove', [{ x: box.x - 40 + dx, y: box.y }]);
-  await page.touch('touchEnd', []);
-  await page.waitFor(() => document.querySelector('.action-toast') === null, { message: 'the slip swiped away' });
-  assert.equal(await page.evaluate(() => document.querySelector('#book-as-read.open')), null, 'the swipe did not press Change');
-
-  // Opened again as new, the slip shows, and goes by itself after a few seconds with nothing done.
-  const fresh = await ctx.newPage({});
-  await fresh.goto(ctx.appUrl);
-  await fresh.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await fresh.openBook(ctx.books.messy);
-  await fresh.waitFor(assumedSlip, { message: 'the slip' });
-  await fresh.waitFor(() => document.querySelector('.action-toast') === null, { message: 'the slip gone by itself', timeout: 16000 });
+  await page.waitFor(assumedSlip, { message: 'the line in the book' });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/assumed-line.png`);
+  const before = await page.evaluate(() => window.__e2e.root().querySelector('.hl-assumed-line').getBoundingClientRect().top);
+  await page.evaluate(() => window.__e2e.scroller().scrollBy(0, 120));
+  await sleep(300);
+  const after = await page.evaluate(() => window.__e2e.root().querySelector('.hl-assumed-line').getBoundingClientRect().top);
+  assert.ok(after < before - 50, `the line moves with the text (${before} → ${after})`);
+  assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'no slip over the page');
 }
 
 export async function phoneBookAsItSaysShowsNoSlip(ctx) {
@@ -272,16 +273,21 @@ export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
     return { ...h.rect(span), word: span.dataset.word };
   });
   await page.click(word.x, word.y);
-  const slip = await page.waitFor(
+  // Round A (MA6): nothing over the page as the word is saved; the invitation waits for the chapter end, as a card.
+  await sleep(500);
+  assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'no slip over the page');
+  await page.key('Escape');
+  await page.evaluate(() => window.__e2e.scroller().scrollTo(0, window.__e2e.scroller().scrollHeight));
+  const card = await page.waitFor(
     () => {
-      const s = document.querySelector('.action-toast');
-      return s && { message: s.querySelector('.toast-message').firstChild.textContent, detail: s.querySelector('.slip-detail').textContent, act: s.querySelector('.slip-act').textContent, close: s.querySelector('.slip-close') !== null };
+      const c = window.__e2e.root().querySelector('.hl-request');
+      return c && window.__e2e.inView(c) && { message: c.querySelector('.hl-request-text').textContent, detail: c.querySelector('.hl-end-legend')?.textContent, buttons: [...c.querySelectorAll('button')].map((b) => b.textContent) };
     },
-    { message: 'the invitation' },
+    { message: 'the invitation at the chapter end' },
   );
-  assert.deepEqual(slip, { message: 'Keep HiLight on your Home Screen?', detail: 'It opens like an app and keeps your words safer.', act: 'How', close: true });
-
-  await page.clickButton('How', { within: '.action-toast' });
+  assert.deepEqual(card, { message: 'Keep HiLight on your Home Screen?', detail: 'It opens like an app and keeps your words safer.', buttons: ['How', 'Not now'] });
+  const how = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('.hl-request button')));
+  await page.click(how.x, how.y);
   const sheet = await page.waitFor(
     () => {
       const s = document.querySelector('#home-screen-how.open');
@@ -294,7 +300,6 @@ export async function phoneSafariOffersTheHomeScreenAfterFiftyWords(ctx) {
     steps: ['In Safari, tap Share', 'Choose Add to Home Screen', 'Open it there, and bring your words with the file HiLight makes now'],
     button: 'Make the file for my words',
   });
-  assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'the slip gave way to the sheet');
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#home-screen-how.open'), { message: 'the sheet closed' });
 }
