@@ -110,8 +110,8 @@ export function LevelKey({ config, level, count, pressed, title, onPress }: Leve
   return (
     <button type="button" class="vb-band-key" aria-pressed={pressed} title={title} onClick={onPress}>
       <i class="vb-band-dot" data-level={level} aria-hidden="true" />
-      <span class="vb-band-count">{formatCount(count)}</span>{' '}
-      <span class="vb-band-name">{levelName(config, levelOf(config, level).id)}</span>
+      <span class="vb-band-count" data-text={formatCount(count)}>{formatCount(count)}</span>{' '}
+      <span class="vb-band-name" data-text={levelName(config, levelOf(config, level).id)}>{levelName(config, levelOf(config, level).id)}</span>
     </button>
   );
 }

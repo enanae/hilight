@@ -97,6 +97,18 @@ export async function phoneBlockBeforePageOneOpensARound(ctx) {
   assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-next-page p').length >= 2), 'about two paragraphs of the next page');
   assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-next-page .level-mark').length > 0), 'its unknown words wear their mark');
   assert.ok(!/\d+\s?%/.test(await sortText(page)), 'no percentages');
+  // A word on the next page answers as on the page: held, its level strip opens (design rule 1).
+  const held = await page.evaluate(() => {
+    const word = document.querySelector('.sort-next-page .panel-word[data-level="0"]');
+    word.scrollIntoView({ block: 'center' });
+    const box = word.getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  });
+  await page.longPress(held.x, held.y);
+  await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the level strip opens over the next page' });
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('.level-ring'), { message: 'Escape closes the strip and leaves Sort open' });
+  assert.ok((await page.evaluate(() => !!document.querySelector('.sort-next-page'))), 'Sort still open');
   // Sort 20 more above Start reading, both in the band at the foot.
   const [more, start] = await page.evaluate(() => ['.sort-more', '.sort-start-reading'].map((s) => document.querySelector(s).getBoundingClientRect().top));
   assert.ok(more < start, 'Sort 20 more above Start reading');

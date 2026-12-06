@@ -38,9 +38,11 @@ import { watchForBeginners } from './app/beginner-slip';
 import { startPressFeedback } from './app/press-feedback';
 import { watchReading } from './app/reading-tracker';
 import { watchStoryEdges } from './app/story-range';
+import { keepPressedButtonsInPlace } from './app/keep-under-finger';
 
 startTheme();
 startPressFeedback();
+keepPressedButtonsInPlace();
 startMarkStrength();
 startLevelMarks();
 startEndHandles();
