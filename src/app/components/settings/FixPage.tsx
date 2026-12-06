@@ -11,7 +11,8 @@ import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName
 import { formatCount } from '../../format';
 import { canSuggestNames, suggestsNames } from '../../names';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
-import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, language } from '../../state';
+import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, koreanWordData, language } from '../../state';
+import { koreanWordDataSizeMb } from '../../../text/analysers/index';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
 import { InkPill } from '../InkPill';
@@ -21,6 +22,11 @@ const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label
 const CHINESE_OPTIONS = [
   { value: 'tw', label: 'as in Taiwan' },
   { value: 'cn', label: 'as on the mainland' },
+] as const;
+/** The two Korean word data downloads (see text/analysers/index.ts), with their sizes so the reader can weigh them. */
+const KOREAN_OPTIONS = [
+  { value: 'kiwi', label: `the more accurate word data (${Math.round(koreanWordDataSizeMb('kiwi'))} MB)` },
+  { value: 'small', label: `the smaller word data (${Math.round(koreanWordDataSizeMb('small'))} MB)` },
 ] as const;
 const READING_OPTIONS = [
   { value: 'pinyin', label: 'pinyin' },
@@ -94,6 +100,19 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
               options={READING_OPTIONS}
               value={chineseReadingStyle.value}
               onChange={(v) => (chineseReadingStyle.value = v)}
+            />
+            .
+          </>
+        )}
+        {language.value === 'ko' && (
+          <>
+            {' '}Split Korean words with{' '}
+            <InkPill
+              name="Korean word data"
+              question="Which Korean word data should split words?"
+              options={KOREAN_OPTIONS}
+              value={koreanWordData.value}
+              onChange={(v) => (koreanWordData.value = v)}
             />
             .
           </>

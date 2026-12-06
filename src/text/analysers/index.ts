@@ -10,6 +10,7 @@ import { isDownloaded, pruneDownloads, removeDownload } from './download';
 import japaneseUrl from 'lindera-wasm-ipadic-web/lindera_wasm_bg.wasm?url';
 import koreanUrl from 'lindera-wasm-ko-dic-web/lindera_wasm_bg.wasm?url';
 import chineseUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
+import { kiwiUrls } from './kiwi-urls';
 
 export interface AnalyserInfo {
   language: string;
@@ -33,16 +34,76 @@ export interface LoadedAnalyser {
 
 interface Entry {
   info: AnalyserInfo;
-  /** where the adapter downloads its dictionary file from */
-  url: string;
+  /** where the adapter downloads its files from */
+  urls: string[];
   load(onProgress: (fraction: number) => void): Promise<LoadedAnalyser>;
 }
 
+/**
+ * The two Korean analysers the reader can pick between in Settings: Kiwi,
+ * larger and more accurate (the default), or lindera with ko-dic, smaller.
+ * Checked on the Korean starter book (December 2026): ko-dic with this app's
+ * rules gave about 1 word in 16 a wrong dictionary form, Kiwi about 1 in 200.
+ */
+export type KoreanWordData = 'kiwi' | 'small';
+
+const KOREAN_SMALL: Entry = {
+  urls: [koreanUrl],
+  info: {
+    language: 'ko',
+    name: 'Korean',
+    sizeMb: 37.6,
+    memoryMb: 300,
+    credit: 'mecab-ko-dic dictionary (Yongwoon Lee and Yungho Yu, Apache licence 2.0), via lindera (MIT licence)',
+    benefit:
+      'Without this, words stay glued to their grammar endings. With it, particles and endings are separated so each word is counted and looked up by its base dictionary form.',
+  },
+  load: async (onProgress) => (await import('./korean')).loadKorean(onProgress),
+};
+
+const KOREAN_KIWI: Entry = {
+  urls: kiwiUrls(),
+  info: {
+    language: 'ko',
+    name: 'Korean',
+    sizeMb: 102.8,
+    memoryMb: 750,
+    credit: 'Kiwi, the Korean Intelligent Word Identifier, with its model (Minchul Lee, Apache licence 2.0)',
+    benefit:
+      'Without this, words stay glued to their grammar endings. With it, particles and endings are separated so each word is counted and looked up by its base dictionary form.',
+  },
+  load: async (onProgress) => (await import('./korean-kiwi')).loadKiwi(onProgress),
+};
+
+const KOREAN: Record<KoreanWordData, Entry> = { kiwi: KOREAN_KIWI, small: KOREAN_SMALL };
+let koreanWordData: KoreanWordData = 'kiwi';
+
+/** Which Korean analyser loadAnalyser('ko') and the other functions here mean from now on (see app/analysers.ts). */
+export function setKoreanWordData(kind: KoreanWordData): void {
+  koreanWordData = kind;
+}
+
+/** The size in MB of each Korean analyser's download, for the choice in Settings. */
+export function koreanWordDataSizeMb(kind: KoreanWordData): number {
+  return KOREAN[kind].info.sizeMb;
+}
+
+/** Every analyser the app can use, Korean's two included, for the credits. */
+export function allAnalysers(): AnalyserInfo[] {
+  return [ENTRIES.get('ja')!.info, KOREAN_KIWI.info, KOREAN_SMALL.info, ENTRIES.get('zh')!.info];
+}
+
+/** The language's analyser entry; for Korean, the one the reader picked. */
+function entryOf(language: string): Entry | undefined {
+  return language === 'ko' ? KOREAN[koreanWordData] : ENTRIES.get(language);
+}
+
+/** The analysers of the other languages, one each. */
 const ENTRIES = new Map<string, Entry>([
   [
     'ja',
     {
-      url: japaneseUrl,
+      urls: [japaneseUrl],
       info: {
         language: 'ja',
         name: 'Japanese',
@@ -56,25 +117,9 @@ const ENTRIES = new Map<string, Entry>([
     },
   ],
   [
-    'ko',
-    {
-      url: koreanUrl,
-      info: {
-        language: 'ko',
-        name: 'Korean',
-        sizeMb: 37.6,
-        memoryMb: 300,
-        credit: 'mecab-ko-dic dictionary (Yongwoon Lee and Yungho Yu, Apache licence 2.0), via lindera (MIT licence)',
-        benefit:
-          'Without this, words stay glued to their grammar endings. With it, particles and endings are separated so each word is counted and looked up by its base dictionary form.',
-      },
-      load: async (onProgress) => (await import('./korean')).loadKorean(onProgress),
-    },
-  ],
-  [
     'zh',
     {
-      url: chineseUrl,
+      urls: [chineseUrl],
       info: {
         language: 'zh',
         name: 'Chinese',
@@ -91,8 +136,9 @@ const ENTRIES = new Map<string, Entry>([
 
 const loaded = new Map<string, LoadedAnalyser>();
 const loading = new Map<string, { promise: Promise<void>; listeners: Set<(fraction: number) => void> }>();
-/** Languages whose analyser finished loading at some point in this page's life. */
+/** The analysers that finished loading at some point in this page's life: language, and for Korean which of the two. */
 const started = new Set<string>();
+const startedKey = (language: string) => (language === 'ko' ? `ko-${koreanWordData}` : language);
 const timings = new Map<string, AnalyserTimings>();
 
 export interface AnalyserTimings {
@@ -106,7 +152,7 @@ export interface AnalyserTimings {
 
 /** The analyser available for a language, or null. */
 export function analyserFor(language: string): AnalyserInfo | null {
-  return ENTRIES.get(language)?.info ?? null;
+  return entryOf(language)?.info ?? null;
 }
 
 export function isAnalyserLoaded(language: string): boolean {
@@ -119,7 +165,7 @@ export function isAnalyserLoaded(language: string): boolean {
  * memory, only a reload does.
  */
 export function analyserWasStarted(language: string): boolean {
-  return started.has(language);
+  return started.has(startedKey(language));
 }
 
 /** How long the last successful load of the language's analyser took in this page, or null. */
@@ -142,13 +188,14 @@ export function loadAnalyser(language: string, onProgress?: (fraction: number) =
     if (onProgress) pending.listeners.add(onProgress);
     return pending.promise;
   }
-  const entry = ENTRIES.get(language);
+  const entry = entryOf(language);
   if (!entry) return Promise.reject(new Error(`No analyser for language "${language}"`));
+  const key = startedKey(language);
 
   const listeners = new Set<(fraction: number) => void>(onProgress ? [onProgress] : []);
   const begin = performance.now();
   // Asked before loading starts and not awaited until it is done, so it delays nothing.
-  const wasStored = isDownloaded(entry.url);
+  const wasStored = allDownloaded(entry.urls);
   let downloadedAt: number | null = null;
   const promise = entry
     .load((fraction) => {
@@ -160,7 +207,7 @@ export function loadAnalyser(language: string, onProgress?: (fraction: number) =
       // Settled long ago; awaited before the checks so nothing can change between them and the registration.
       const cached = await wasStored;
       // The WASM has started and keeps its memory even when the load was cancelled meanwhile.
-      started.add(language);
+      started.add(key);
       if (loading.get(language)?.promise !== promise) {
         result.release();
         throw new Error(`The ${entry.info.name} analyser was unloaded while loading`);
@@ -188,27 +235,40 @@ export function unloadAnalyser(language: string): void {
 }
 
 /**
- * Another language whose analyser has started in this page, other than
- * `language`, or null. Its WebAssembly memory stays until a reload (see
- * analyserWasStarted), so starting `language`'s too would hold both.
+ * Another analyser that has started in this page, other than `language`'s,
+ * or null: another language's, or for Korean the one not picked now. Its
+ * WebAssembly memory stays until a reload (see analyserWasStarted), so
+ * starting `language`'s too would hold both.
  */
 export function otherAnalyserHeld(language: string): string | null {
-  return [...started].find((other) => other !== language) ?? null;
+  const key = startedKey(language);
+  const other = [...started].find((held) => held !== key);
+  return other === undefined ? null : other.split('-')[0]!;
 }
 
-/** Whether the language's analyser file is stored on this device. */
+async function allDownloaded(urls: string[]): Promise<boolean> {
+  return (await Promise.all(urls.map(isDownloaded))).every(Boolean);
+}
+
+/** Whether the language's analyser files are all stored on this device. */
 export async function isAnalyserDownloaded(language: string): Promise<boolean> {
-  const entry = ENTRIES.get(language);
-  return entry ? isDownloaded(entry.url) : false;
+  const entry = entryOf(language);
+  return entry ? allDownloaded(entry.urls) : false;
 }
 
-/** Unload the language's analyser and delete its stored file. */
+/** Unload the language's analyser and delete its stored files. */
 export async function removeAnalyserData(language: string): Promise<void> {
-  const entry = ENTRIES.get(language);
+  const entry = entryOf(language);
   if (!entry) return;
   unloadAnalyser(language);
-  await removeDownload(entry.url);
+  await Promise.all(entry.urls.map(removeDownload));
 }
 
-// Files stored for an older version of the app are no use to this one.
-void pruneDownloads([...ENTRIES.values()].map((entry) => entry.url));
+/** Delete the stored files of the Korean analyser the reader did not pick, if any. */
+export async function removeOtherKoreanData(): Promise<void> {
+  const other = KOREAN[koreanWordData === 'kiwi' ? 'small' : 'kiwi'];
+  await Promise.all(other.urls.map(removeDownload));
+}
+
+// Files stored for an older version of the app are no use to this one; both Korean analysers' files are kept.
+void pruneDownloads([...ENTRIES.values(), KOREAN_KIWI, KOREAN_SMALL].flatMap((entry) => entry.urls));

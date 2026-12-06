@@ -105,3 +105,6 @@ dist
 
 # End-to-end test builds, screenshots and logs
 e2e/.artifacts/
+
+# Kiwi's Korean model files, fetched by tools/kiwi-model.mjs (too big for git)
+public/kiwi/

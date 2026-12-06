@@ -7,7 +7,20 @@
 import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { setChineseReading, setChineseScript } from '../text/chinese-script';
-import { analyserFor, analyserTimings, analyserWasStarted, isAnalyserDownloaded, isAnalyserLoaded, loadAnalyser, otherAnalyserHeld, removeAnalyserData, unloadAnalyser } from '../text/analysers/index';
+import {
+  analyserFor,
+  analyserTimings,
+  analyserWasStarted,
+  isAnalyserDownloaded,
+  isAnalyserLoaded,
+  loadAnalyser,
+  otherAnalyserHeld,
+  removeAnalyserData,
+  removeOtherKoreanData,
+  setKoreanWordData,
+  unloadAnalyser,
+  type KoreanWordData,
+} from '../text/analysers/index';
 import { levelRank } from '../levels/config';
 import { conversionEntries, planConversion } from '../vocab/convert';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
@@ -21,6 +34,7 @@ import {
   analyserStates,
   chineseReadingStyle,
   chineseVariant,
+  koreanWordData,
   languageName,
   levels,
   modal,
@@ -288,3 +302,31 @@ effect(() => {
   setChineseReading(chineseReadingStyle.value);
   if (isAnalyserLoaded('zh')) splittingChanged('zh');
 });
+
+/**
+ * Korean word data follows the reader's pick in Settings. A new pick unloads
+ * the one in use, deletes the other's stored files, and starts the new one
+ * if the reader uses Korean word data; that reloads the page when the old
+ * one's memory is held (see reloadForAnalyser).
+ */
+let koreanPicked: KoreanWordData = koreanWordData.peek();
+setKoreanWordData(koreanPicked);
+effect(() => {
+  const kind = koreanWordData.value;
+  if (kind === koreanPicked) return;
+  koreanPicked = kind;
+  void switchKoreanWordData(kind);
+});
+
+async function switchKoreanWordData(kind: KoreanWordData): Promise<void> {
+  const wasLoaded = isAnalyserLoaded('ko');
+  unloadAnalyser('ko');
+  attempts.delete('ko');
+  setState('ko', { kind: 'off' });
+  setKoreanWordData(kind);
+  setHeld('ko', false);
+  if (wasLoaded) splittingChanged('ko');
+  await removeOtherKoreanData();
+  await refreshAnalyserDownloaded('ko');
+  if (analyserAnswer('ko') === 'yes') await startAnalyser('ko');
+}

@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "e2e": "node e2e/run.mjs",
     "screens": "node e2e/screens.mjs",
-    "screens:compare": "node e2e/compare-screens.mjs"
+    "screens:compare": "node e2e/compare-screens.mjs",
+    "kiwi-model": "node tools/kiwi-model.mjs"
   },
   "license": "MIT",
   "dependencies": {
@@ -21,6 +22,7 @@
     "dompurify": "^3.5.0",
     "fflate": "^0.8.3",
     "idb": "^8.0.4",
+    "kiwi-nlp": "0.25.0",
     "lindera-wasm-cc-cedict-web": "^2.3.4",
     "lindera-wasm-ipadic-web": "^2.3.4",
     "lindera-wasm-ko-dic-web": "^2.3.4",

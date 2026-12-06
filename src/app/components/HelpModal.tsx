@@ -2,8 +2,8 @@ import type { JSX } from 'preact';
 import { Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
-import { LANGUAGES, levels, modal, openDataPage } from '../state';
-import { analyserFor } from '../../text/analysers/index';
+import { levels, modal, openDataPage } from '../state';
+import { allAnalysers } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
 import { ContactButtons } from './ContactButtons';
 import { LevelMark } from './LevelMark';
@@ -151,8 +151,8 @@ function Credits(): JSX.Element {
         Definitions: <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>, written by its contributors, under{' '}
         <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shortens the entries to fit the popup; each popup links to the full entry.
       </li>
-      {LANGUAGES.flatMap((l) => analyserFor(l.code) ?? []).map((info) => (
-        <li key={info.language}>
+      {allAnalysers().map((info) => (
+        <li key={info.credit}>
           {info.name} word data: {info.credit}
         </li>
       ))}

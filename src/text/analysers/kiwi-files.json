@@ -1,0 +1,38 @@
+{
+  "about": "The Kiwi model files the app downloads for Korean, from kiwipiepy_model on PyPI (Apache licence 2.0). tools/kiwi-model.mjs puts them in public/kiwi/<version>/; bytes are for download progress.",
+  "version": "0.25.0",
+  "files": [
+    {
+      "name": "cong.mdl",
+      "bytes": 75854705
+    },
+    {
+      "name": "nounchr.mdl",
+      "bytes": 9734234
+    },
+    {
+      "name": "sj.morph",
+      "bytes": 8462892
+    },
+    {
+      "name": "default.dict",
+      "bytes": 3090551
+    },
+    {
+      "name": "extract.mdl",
+      "bytes": 17370
+    },
+    {
+      "name": "combiningRule.txt",
+      "bytes": 3480
+    },
+    {
+      "name": "contraction.dict",
+      "bytes": 521
+    },
+    {
+      "name": "dialect.dict",
+      "bytes": 644
+    }
+  ]
+}

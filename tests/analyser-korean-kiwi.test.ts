@@ -1,0 +1,97 @@
+// @vitest-environment node
+import { describe, expect, it, vi } from 'vitest';
+import { KiwiBuilder } from 'kiwi-nlp';
+import list from '../src/text/analysers/kiwi-files.json';
+import { kiwiAnalyser, kiwiTokens, type KiwiMorpheme, type KiwiTokenizer } from '../src/text/analysers/korean-kiwi';
+
+/** Morphemes laid out one after another from `start`, as Kiwi gives them for one word. */
+function word(start: number, ...pieces: [string, string][]): KiwiMorpheme[] {
+  let position = start;
+  return pieces.map(([str, tag]) => {
+    const morpheme = { str, tag, position, length: str.length };
+    position += str.length;
+    return morpheme;
+  });
+}
+
+const words = (text: string, morphemes: KiwiMorpheme[]) =>
+  kiwiTokens(text, morphemes)
+    .filter((t) => t.isWord)
+    .map((t) => (t.parts ? [t.text, t.lemma, t.parts] : [t.text, t.lemma]));
+
+describe('kiwiTokens', () => {
+  it('covers the text exactly, breaking words at spaces and punctuation', () => {
+    const text = '금도끼를 주었다.';
+    const morphemes = [...word(0, ['금', 'NNG'], ['도끼', 'NNG'], ['를', 'JKO']), ...word(5, ['주', 'VV'], ['었', 'EP'], ['다', 'EF']), ...word(8, ['.', 'SF'])];
+    expect(kiwiTokens(text, morphemes).map((t) => t.text)).toEqual(['금도끼를', ' ', '주었다', '.']);
+    expect(words(text, morphemes)).toEqual([
+      ['금도끼를', '금도끼', ['금', '도끼']],
+      ['주었다', '주다'],
+    ]);
+  });
+
+  it('drops the irregular mark, so 물었습니다 is 묻다', () => {
+    const morphemes = [
+      { str: '묻', tag: 'VV-I', position: 0, length: 1 },
+      { str: '었', tag: 'EP', position: 1, length: 1 },
+      { str: '습니다', tag: 'EF', position: 2, length: 3 },
+    ];
+    expect(words('물었습니다', morphemes)).toEqual([['물었습니다', '묻다']]);
+  });
+
+  it('keeps overlapping morphemes in one word (주 + ᆷ세 in 줌세)', () => {
+    const morphemes = [
+      { str: '주', tag: 'VV', position: 0, length: 1 },
+      { str: 'ᆷ세', tag: 'EF', position: 0, length: 2 },
+    ];
+    expect(words('줌세', morphemes)).toEqual([['줌세', '주다']]);
+  });
+
+  it('joins what Kiwi cuts finer than a headword', () => {
+    expect(words('가끔가끔', word(0, ['가끔', 'MAG'], ['가끔', 'MAG']))).toEqual([['가끔가끔', '가끔가끔']]);
+    expect(words('못하고', word(0, ['못', 'MAG'], ['하', 'VV'], ['고', 'EC']))).toEqual([['못하고', '못하다']]);
+    expect(words('열여덟', word(0, ['열', 'NR'], ['여덟', 'NR']))).toEqual([['열여덟', '열여덟']]);
+    expect(words('열두', word(0, ['열', 'NR'], ['두', 'MM']))).toEqual([['열두', '열두']]);
+    expect(words('두말없이', word(0, ['두', 'MM'], ['말', 'NNG'], ['없이', 'MAG']))).toEqual([['두말없이', '두말없이']]);
+    expect(words('아니하였고', word(0, ['아니', 'IC'], ['하', 'VX'], ['였', 'EP'], ['고', 'EC']))).toEqual([['아니하였고', '아니하다']]);
+  });
+
+  it('leaves 안 apart from the verb it negates, and a plural 들 off the noun', () => {
+    expect(words('안했나', word(0, ['안', 'MAG'], ['하', 'VV'], ['였', 'EP'], ['나', 'EC']))).toEqual([['안했나', '안']]);
+    expect(words('사람들은', word(0, ['사람', 'NNG'], ['들', 'XSN'], ['은', 'JX']))).toEqual([['사람들은', '사람']]);
+  });
+
+  it('gives a verb made with 하다 its dictionary form', () => {
+    const morphemes = [
+      { str: '생각', tag: 'NNG', position: 0, length: 2 },
+      { str: '하', tag: 'XSV', position: 2, length: 1 },
+      { str: '었', tag: 'EP', position: 2, length: 1 },
+      { str: '습니다', tag: 'EF', position: 3, length: 3 },
+    ];
+    expect(words('생각했습니다', morphemes)).toEqual([['생각했습니다', '생각하다']]);
+  });
+
+  it('is not a word without a letter', () => {
+    expect(words('60', word(0, ['60', 'SN']))).toEqual([]);
+  });
+});
+
+const { existsSync, readFileSync } = await vi.importActual<{ existsSync(path: string): boolean; readFileSync(path: string): Uint8Array }>('node:fs');
+
+const MODEL = `public/kiwi/${list.version}`;
+const haveModel = list.files.every((file) => existsSync(`${MODEL}/${file.name}`));
+
+// Needs the model files (npm run kiwi-model); about 1.5 s and 800 MB to build.
+describe.skipIf(!haveModel)('the Kiwi analyser itself', () => {
+  it('splits a passage of the Korean starter book into words with dictionary forms', async () => {
+    const builder = await KiwiBuilder.create('node_modules/kiwi-nlp/dist/kiwi-wasm.wasm');
+    const modelFiles = Object.fromEntries(list.files.map((f) => [f.name, readFileSync(`${MODEL}/${f.name}`)]));
+    const kiwi = await builder.build({ modelFiles, modelType: 'cong', loadMultiDict: false, loadTypoDict: false });
+    const analyser = kiwiAnalyser(kiwi as unknown as KiwiTokenizer);
+    const text = '산신령이 금도끼를 들고 나와서 물었습니다. "이것이 네 도끼냐?"';
+    const tokens = analyser.tokenize(text);
+    expect(tokens.map((t) => t.text).join('')).toBe(text);
+    const lemmas = Object.fromEntries(tokens.filter((t) => t.isWord).map((t) => [t.text, t.lemma]));
+    expect(lemmas).toMatchObject({ 금도끼를: '금도끼', 물었습니다: '묻다', 나와서: '나오다', 도끼냐: '도끼' });
+  }, 60_000);
+});
