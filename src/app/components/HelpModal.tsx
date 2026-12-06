@@ -52,7 +52,7 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
     { name: 'Your books', demo: mouse ? 'click' : 'tap', text: `The book's name. ${press} it for your books; More books at its end goes to the start page.` },
     word,
     { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `The chapter you are in, how many pages are left in it (Settings can show another number here), and how much of the book's text you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
-    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `⋯ opens the menu: Vocabulary, Practice, Diary, Contents, Text, Settings and Help. While one is open, Close sits here.` },
+    { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `⋯ opens the menu: Vocabulary, Practice, Diary, Contents, Text, Settings and Help. Each of them has Close at its foot.` },
   ];
 }
 
@@ -82,9 +82,13 @@ function ScreenMap(): JSX.Element {
               vecinos del pueblo…
             </span>
           </div>
+          {/* As the bottom bar shows it by default (round C, RK2): the pages left in the chapter, then how much is known. */}
           <div class="help-map-foot">
-            <span>12%</span>
+            <span class="help-map-left">
+              <b>2 pages left</b>
+            </span>
             <i />
+            <span>64% known</span>
             <span>⋯</span>
           </div>
         </div>

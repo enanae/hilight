@@ -1754,8 +1754,16 @@ kbd,
   padding: 0 var(--space-4);
   font-size: var(--text-sm);
 }
-.help-map-foot i {
+.help-map-left {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.help-map-foot i {
+  flex: none;
+  width: 1.5rem;
   height: 3px;
   border-radius: 2px;
   background: linear-gradient(90deg, var(--known) 70%, var(--learning-bg) 70% 82%, var(--unknown) 82%);
