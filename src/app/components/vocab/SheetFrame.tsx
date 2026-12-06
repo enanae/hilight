@@ -1,10 +1,11 @@
 /**
  * The page a word or a phrase opens as, in place of Vocabulary's list (stories VT6, VT9, VT16, VT17). Every part has
  * one surface: the top bar and the bottom bar are on the desk tone and stay put; the page between them is paper and
- * alone scrolls. The top bar holds the headword and its definition on one line, and the file tabs that join it to the
- * page; it shrinks once the page is scrolled. The bottom bar, where the thumb is, holds "Your level for this word",
- * the level row, and the row before and after in the list with Back to list between them. The list stays underneath,
- * so Back to list finds it scrolled where it was.
+ * alone scrolls. The top bar holds the headword, its definition on the line under it and the reader's note; it keeps
+ * its size while the page scrolls, so nothing jumps (story IN6). The bottom bar, where the thumb is, holds the tabs
+ * (In context, Other forms, Family) as a pick-one row (IN1), "Your level for this word", the level row, and the row
+ * before and after in the list with Back to list between them. The list stays underneath, so Back to list finds it
+ * scrolled where it was.
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -21,16 +22,13 @@ export interface SheetSteps {
   onStep(key: string): void;
 }
 
-/** How far the page is scrolled before the top bar shrinks. */
-const SHRINK_AFTER_PX = 24;
-
 export function SheetFrame<T extends string>(props: {
   /** The sheet's name for assistive technology: the word or phrase. */
   label: string;
   /** What is open: another starts at the top with its whole head. */
   openKey: string;
-  /** The top bar's content, given whether the page is scrolled (then it is drawn smaller). */
-  head(small: boolean): ComponentChildren;
+  /** The top bar's content: the word or phrase, its definition and the note. */
+  head: ComponentChildren;
   tabs: readonly (readonly [T, string])[];
   tab: T;
   onTab(tab: T): void;
@@ -49,7 +47,6 @@ export function SheetFrame<T extends string>(props: {
   children: ComponentChildren;
 }): JSX.Element {
   const { tab, steps, noun, language } = props;
-  const [scrolled, setScrolled] = useState(false);
   const page = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLDivElement>(null);
   // Nothing is cut short (VT17): when a neighbour's name does not fit its button, both show their arrows only, and
@@ -77,19 +74,28 @@ export function SheetFrame<T extends string>(props: {
   const arrowsOnly = tight.names === names && tight.on;
   useLayoutEffect(() => {
     if (page.current) page.current.scrollTop = 0;
-    setScrolled(false);
   }, [props.openKey, tab]);
   return (
     <div class={`vt-word vt-sheet-${noun}`} role="dialog" aria-label={props.label}>
-      <div class="vt-word-top vt-bar">
-        {props.head(scrolled)}
-        <div class="vt-tabs" role="tablist" aria-label={props.tabsLabel}>
+      <div class="vt-word-top vt-bar">{props.head}</div>
+      <div
+        ref={page}
+        id="vt-word-page"
+        class="vt-word-page vt-paper"
+        role="tabpanel"
+        aria-labelledby={`vt-tab-${tab}`}
+      >
+        {props.children}
+      </div>
+      <div class="vt-word-last vt-bar">
+        <div class="joined-row vt-tabs" role="tablist" aria-label={props.tabsLabel}>
           {props.tabs.map(([value, name]) => (
             <button
               key={value}
               type="button"
               role="tab"
               id={`vt-tab-${value}`}
+              class={tab === value ? 'active' : undefined}
               aria-selected={tab === value}
               aria-controls="vt-word-page"
               onClick={() => props.onTab(value)}
@@ -98,18 +104,6 @@ export function SheetFrame<T extends string>(props: {
             </button>
           ))}
         </div>
-      </div>
-      <div
-        ref={page}
-        id="vt-word-page"
-        class="vt-word-page vt-paper"
-        role="tabpanel"
-        aria-labelledby={`vt-tab-${tab}`}
-        onScroll={(e) => setScrolled(e.currentTarget.scrollTop > SHRINK_AFTER_PX)}
-      >
-        {props.children}
-      </div>
-      <div class="vt-word-last vt-bar">
         <p class="vt-word-level-caption">{props.levelCaption}</p>
         {props.levels}
         <div ref={nav} class={'vt-word-nav' + (arrowsOnly ? ' arrows-only' : '')}>

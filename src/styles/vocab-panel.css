@@ -1296,20 +1296,15 @@
 .vt-word-head {
   padding: 10px 18px 0;
 }
-/* The word and its definition on one line ("chico small · adjective"); a long definition wraps under the word. */
-.vt-word-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 10px;
-}
+/* The word, then "small · adjective" on the line under it (story IN2). */
 .vt-word-word {
   margin: 0;
-  font: 600 30px / 1.2 var(--font-book);
+  font: 600 28px / 1.2 var(--font-book);
 }
 .vt-word-def {
-  margin: 0 0 4px;
-  font-size: 16px;
+  margin: 2px 0 8px;
+  font-size: 17px;
+  line-height: 1.3;
   color: var(--text);
 }
 .vt-word-pos {
@@ -1347,54 +1342,18 @@
     font-size: 12px;
   }
 }
-/* Scrolled: the word smaller, its definition cut to one line, the note to one short line. */
-.vt-word-head.small .vt-word-title {
-  flex-wrap: nowrap;
-}
-.vt-word-head.small .vt-word-word {
-  font-size: 22px;
-}
-.vt-word-head.small .vt-word-def {
-  margin: 0;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.vt-word-head.small .vt-word-note {
-  margin: 0 0 4px;
-  padding: 0;
-  border: 0;
-  font-size: 14px;
-}
-/* File tabs: the picked one is joined to the paper below; the others sit on the desk. */
+/* The tabs (In context, Other forms, Family): a pick-one row in the bottom bar, in thumb reach (story IN1). */
 .vt-tabs {
   display: flex;
-  gap: 4px;
-  margin-top: 10px;
-  padding: 0 8px;
+  margin-bottom: 8px;
 }
 .vt-tabs > button {
-  position: relative;
-  flex: 1;
-  min-height: 42px;
-  margin-bottom: -1px;
-  border: 1px solid transparent;
-  border-bottom: 0;
-  border-radius: 10px 10px 0 0;
-  background: none;
-  color: var(--text-muted);
-  font: 15px var(--font-ui);
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 15px;
   white-space: nowrap;
-  cursor: pointer;
-}
-.vt-tabs > button[aria-selected='true'] {
-  z-index: 2;
-  border-color: var(--border-control);
-  background: var(--paper);
-  color: var(--text);
-  font-weight: 600;
-  box-shadow: 0 1px 0 var(--paper);
 }
 .vt-word-page {
   flex: 1 1 auto;
@@ -1410,7 +1369,7 @@
 }
 .vt-sentence {
   margin: 6px 0 8px;
-  font: 18px / 1.5 var(--font-book);
+  font: 20px / 1.5 var(--font-book);
 }
 .vt-stepper {
   display: flex;
@@ -1428,14 +1387,59 @@
   flex: 1;
   margin: 0;
   text-align: center;
-  font-size: 14px;
-  line-height: 1.25;
+  font-size: 13px;
+  line-height: 1.3;
   color: var(--text-muted);
 }
 .vt-stepper-where b {
   display: block;
   color: var(--text);
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 400;
+}
+/* The word's other sentences under the one shown, each a row that shows it above; lines only between rows. */
+.vt-others {
+  margin-top: 18px;
+}
+.vt-others-head {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.vt-others-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vt-others-list > li + li {
+  border-top: 1px solid var(--border);
+}
+.vt-other {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.vt-other-sentence {
+  display: block;
+  font: 17px / 1.45 var(--font-book);
+}
+.vt-other-where {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.vt-others-more {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
 }
 .vt-context .vt-showing {
   margin: 0 0 8px;
@@ -1541,7 +1545,7 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0 10px;
-  font-family: var(--font-book);
+  font-size: 17px;
   white-space: nowrap;
 }
 .vt-word-step-name {
@@ -1605,10 +1609,7 @@
 }
 /* A phrase's sheet (VT9): the book it came from under its sentence, other wordings, its words as list rows. */
 .vt-phrase-word {
-  font-size: 26px;
-}
-.vt-word-head.small .vt-phrase-word {
-  font-size: 19px;
+  font-size: 24px;
 }
 .vt-phrase-book {
   margin: 8px 0 0;

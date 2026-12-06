@@ -68,7 +68,7 @@ export function WordSheet(props: Props): JSX.Element {
     <SheetFrame
       label={group.key}
       openKey={group.key}
-      head={(small) => <WordHead group={group} language={language} note={props.note} small={small} />}
+      head={<WordHead group={group} language={language} note={props.note} />}
       levelCaption="Your level for this word"
       levels={<WordLevelRow word={group.key} language={language} level={vocabulary.level(language, group.key)} />}
       tabs={tabs}
@@ -109,14 +109,14 @@ export function WordSheet(props: Props): JSX.Element {
   );
 }
 
-/** The word in its mark, "to have · verb", the reader's note, and the level row; smaller once the page is scrolled. */
-function WordHead({ group, language, note, small }: { group: WordGroup; language: string; note: string | null; small: boolean }): JSX.Element {
+/** The word in its mark, "to have · verb" on the line under it, and the reader's note. */
+function WordHead({ group, language, note }: { group: WordGroup; language: string; note: string | null }): JSX.Element {
   const level = vocabulary.level(language, group.key);
   const [attempt, setAttempt] = useState(0);
   const result = useLookup(language, group.key, attempt);
   const definition = result?.ok ? [shortGloss(result.entry), partOfSpeech(result.entry)] : null;
   return (
-    <div class={'vt-word-head' + (small ? ' small' : '')}>
+    <div class="vt-word-head">
       <div class="vt-word-title">
         <h3 class="vt-word-word book-lang" lang={language}>
           <PanelWord word={group.key} level={level}>
@@ -142,7 +142,7 @@ function WordHead({ group, language, note, small }: { group: WordGroup; language
           )}
         </p>
       </div>
-      {result !== null && !result.ok && !small && (
+      {result !== null && !result.ok && (
         <button type="button" class="btn btn-small btn-secondary vb-refetch" onClick={() => setAttempt((n) => n + 1)}>
           Look up again
         </button>
@@ -235,7 +235,70 @@ function ContextTab(props: {
         Read there
         <Icon name="chevron-right" class="btn-arrow" />
       </button>
+      <OtherSentences
+        key={listKey}
+        shown={shown}
+        at={Math.min(at, shown.length - 1)}
+        language={language}
+        matches={matches}
+        chapterOf={props.chapterOf}
+        onPick={setAt}
+      />
     </div>
+  );
+}
+
+/** How many other sentences are listed at first, and how many more each press of "Show more" adds. */
+const OTHERS_AT_ONCE = 40;
+
+/**
+ * The word's other sentences under the one shown (story IN2), so the page is never empty below it: each with its
+ * chapter, in the book's order. A tap on one shows it above, with its place in "9 of 46"; the marked word in it
+ * answers a mouse and a hold as in the book.
+ */
+function OtherSentences(props: {
+  shown: readonly Occurrence[];
+  at: number;
+  language: string;
+  matches(key: string): boolean;
+  chapterOf: ((section: number) => ChapterName | null) | null;
+  onPick(index: number): void;
+}): JSX.Element | null {
+  const { shown, at, language } = props;
+  const [limit, setLimit] = useState(OTHERS_AT_ONCE);
+  if (shown.length < 2) return null;
+  const others = shown.map((occurrence, index) => ({ occurrence, index })).filter(({ index }) => index !== at);
+  const pick = (index: number, button: HTMLElement) => {
+    props.onPick(index);
+    button.closest('.vt-word-page')?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  return (
+    <section class="vt-others" aria-label="Other sentences in this book">
+      <h4 class="vt-others-head">Other sentences in this book</h4>
+      <ul class="vt-others-list">
+        {others.slice(0, limit).map(({ occurrence, index }) => {
+          const chapter = props.chapterOf?.(occurrence.sectionIndex) ?? null;
+          return (
+            <li key={index}>
+              <button type="button" class="vt-other" onClick={(e) => pick(index, e.currentTarget)}>
+                <span class="vt-other-sentence book-lang" lang={language}>
+                  <SentenceText text={occurrence.sentence} language={language} matches={props.matches} />
+                </span>
+                <span class="vt-other-where">
+                  {formatCount(index + 1)} of {formatCount(shown.length)}
+                  {chapter && ` · ${chapterText(chapter)}`}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {others.length > limit && (
+        <button type="button" class="btn btn-secondary vt-others-more" onClick={() => setLimit(limit + OTHERS_AT_ONCE)}>
+          Show more ({formatCount(others.length - limit)} left)
+        </button>
+      )}
+    </section>
   );
 }
 
