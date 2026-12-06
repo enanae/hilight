@@ -49,6 +49,17 @@ export interface BandIgnore {
   onIgnore: (() => void) | null;
 }
 
+/**
+ * The rows with Ignore's slot (null) added: at the end of the last row when its levels still fit beside it on a small
+ * phone (two levels, or three short names: Unknown, Learning, Known), else in a row of its own. Like the levels'
+ * rows, it depends only on the reader's levels, never on the word.
+ */
+export function withIgnore<T>(rows: T[][], nameOf: (level: T) => string = () => ''): (T | null)[][] {
+  const last = rows.at(-1) ?? [];
+  const room = last.length <= 2 || (last.length === 3 && last.every((level) => nameOf(level).length <= FOUR_IN_A_ROW_LONGEST));
+  return room ? [...rows.slice(0, -1), [...last, null]] : [...rows, [null]];
+}
+
 export function LevelBand({
   current,
   label,
@@ -69,11 +80,12 @@ export function LevelBand({
   const off = offPath.value;
   const chosen = current === null ? null : displayLevel(levels.value, current);
   const isOff = (level: LevelDef) => off.has(level.id);
+  const nameOf = (level: LevelDef) => level.name;
   // With the app's own levels, each button says what its level is for (study D3-A, on a computer).
   const purpose = hasDefaultLevels(levels.value) ? LEVEL_PURPOSE : null;
   return (
     <div class="level-band" role="group" aria-label={label}>
-      {bandRows<LevelDef | null>(ignore ? [...shown, null] : shown, (level) => level?.name ?? 'Ignore').map((row, r) => (
+      {(ignore ? withIgnore(bandRows(shown, nameOf), nameOf) : bandRows(shown, nameOf)).map((row, r) => (
         <div key={r} class="level-band-row">
           {row.map((level, i) => {
             // Null is Ignore's slot.

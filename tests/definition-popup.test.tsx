@@ -265,7 +265,7 @@ describe('DefinitionPopup', () => {
     const popup = show(entry);
 
     expect(popup.querySelector('.here-meaning')?.textContent).toBe('to boast, to brag');
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Forms' }));
+    fireEvent.click(within(popup).getByRole('tab', { name: 'Other forms' }));
     const what = popup.querySelector('.forms-what')?.textContent ?? '';
     expect(what).toContain('inflection of فَخَرَ (faḵara)');
     expect(what).toContain('inflection of فَخِرَ (faḵira)');
@@ -287,7 +287,7 @@ describe('DefinitionPopup', () => {
   it('shows every form line on Forms', () => {
     const form = (lemma: string) => ({ partOfSpeech: 'Verb', text: `inflection of ${lemma}`, formOf: true as const });
     const popup = show({ word: 'يعمل', phonetic: '', definitions: [form('عَمِلَ'), form('عَمَّلَ'), form('أَعْمَلَ')], lemma: 'عمل' });
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Forms' }));
+    fireEvent.click(within(popup).getByRole('tab', { name: 'Other forms' }));
     expect(popup.querySelector('.forms-what')?.textContent).toBe('يعمل: inflection of عَمِلَ; inflection of عَمَّلَ; inflection of أَعْمَلَ');
   });
 

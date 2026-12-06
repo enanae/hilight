@@ -85,13 +85,13 @@ export async function phoneBlockBeforePageOneOpensARound(ctx) {
   await shot(page, 'sf4-round');
   await answerRound(page);
 
-  // The short check: the Know it words in one row, which opens to them.
-  await onScreen(page, ['Review before saving', '16 Know it'], 'the short check');
+  // The short check: the Known words in one row, which opens to them.
+  await onScreen(page, ['Review before saving', '16 Known'], 'the short check');
   assert.equal(await page.evaluate(() => document.querySelectorAll('.sort-check-row').length), 4, 'only the other answers are listed');
   await shot(page, 'sf3-short-check');
-  await page.clickButton('16 Know it');
-  await page.waitFor(() => document.querySelectorAll('.sort-check-row').length === 20, { message: 'the Know it words, unfolded' });
-  await page.clickButton('16 Know it');
+  await page.clickButton('16 Known');
+  await page.waitFor(() => document.querySelectorAll('.sort-check-row').length === 20, { message: 'the Known words, unfolded' });
+  await page.clickButton('16 Known');
   await page.waitFor(() => document.querySelectorAll('.sort-check-row').length === 4, { message: 'folded again' });
   await page.clickButton('Save, then sort 4');
   for (let i = 0; i < 4; i++) {

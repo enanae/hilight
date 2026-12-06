@@ -269,7 +269,7 @@ export async function practiceGivesAPhraseWithNoneItsSentenceWithAGap(ctx) {
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
   await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
-  await page.clickButton('My phrases', { within: '.practice' });
+  await page.clickButton('Phrases', { within: '.practice' });
   await page.clickButton('Start', { within: '.practice', partial: true });
   let gap = null;
   for (let i = 0; i < 4 && !gap; i++) {

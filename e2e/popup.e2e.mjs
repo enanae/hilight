@@ -114,7 +114,7 @@ export async function tabsByMouseKeyboardAndTouch(ctx) {
   const desk = await openBook(ctx, DESKTOP);
   await define(desk, 'casa');
   const tabs = await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].map((b) => b.textContent));
-  assert.deepEqual(tabs, ['In context', 'Definitions', 'Forms', 'Note', 'Fix'], 'the five tabs');
+  assert.deepEqual(tabs, ['In context', 'Definitions', 'Other forms', 'Note', 'Fix'], 'the five tabs');
   await desk.clickButton('Fix', { within: '.hl-popup' });
   await desk.waitFor(() => document.querySelector('.hl-popup .fix-tab'), { message: 'the Fix tab' });
   for (const name of ['The word is split in the wrong place', 'It is looked up as the wrong word', 'Ignore'])
@@ -185,7 +185,7 @@ export async function sixLevelsFitAtPhoneAndDesktop(ctx) {
     const rows = [...new Set(levels.map((c) => Math.round(c.top)))];
     assert.equal(rows.length, 2, `${label}: in two rows`);
     assertWhole(b, `${label}, six levels`);
-    const perRow = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.level-band-row')].map((row) => row.querySelectorAll('button').length));
+    const perRow = await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.level-band-row')].map((row) => row.querySelectorAll('button:not(.level-band-ignore)').length).filter((n) => n > 0));
     assert.deepEqual(perRow, [3, 3], `${label}: two rows of three (study 3B)`);
   }
 }
@@ -214,7 +214,7 @@ export async function tabsLevelsAndMovesStayPutFromTabToTab(ctx) {
         await define(page, word);
         const start = await where(page);
         assert.ok(start.tabs && start.levels && start.moves, `${label}, ${word}: the band is there`);
-        for (const tab of ['Definitions', 'Forms', 'Note', 'In context', 'Forms', 'Definitions']) {
+        for (const tab of ['Definitions', 'Other forms', 'Note', 'In context', 'Other forms', 'Definitions']) {
           await page.clickButton(tab, { within: '.hl-popup .word-panel-tabs' });
           await new Promise((resolve) => setTimeout(resolve, 350));
           assert.deepEqual(await where(page), start, `${label}, ${word}: after ${tab}, the tabs, levels and moves are where they were`);

@@ -311,10 +311,10 @@ export async function myPhrasesFromPracticeEndsInAPhraseSession(ctx) {
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
   await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
-  await page.clickButton('My phrases', { within: '.practice' });
-  await page.waitFor(() => [...document.querySelectorAll('.practice-type button')].some((b) => b.getAttribute('aria-pressed') === 'true' && b.textContent === 'My phrases'), { message: 'My phrases chosen' });
+  await page.clickButton('Phrases', { within: '.practice' });
+  await page.waitFor(() => [...document.querySelectorAll('.practice-type button')].some((b) => b.getAttribute('aria-pressed') === 'true' && b.textContent === 'Phrases'), { message: 'My phrases chosen' });
   const chosen = await page.evaluate(() => [...document.querySelectorAll('.practice-type button')].find((b) => b.getAttribute('aria-pressed') === 'true')?.textContent);
-  assert.equal(chosen, 'My phrases', 'My phrases is chosen');
+  assert.equal(chosen, 'Phrases', 'My phrases is chosen');
   assert.match(await page.evaluate(() => document.querySelector('.practice').textContent), /You have 2 saved phrases\./, 'says how many phrases');
   await shot(page, 'practice-start');
   await page.evaluate(() => document.querySelector('.practice-start').click());

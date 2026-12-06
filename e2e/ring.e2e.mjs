@@ -365,10 +365,10 @@ export async function phoneMouseRowLeavesTheFingerTapAlone(ctx) {
   await moveThrough(page, path({ x: at.x, y: at.y - 16 }, cellPoint(ring, 1)));
   await lift(page);
   await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: 'casa set to learning by the ring' }, 'casa');
-  // Settings shows both as stored: the finger's question on Marks it (QM2), the mouse's squares swapped.
+  // Settings shows the finger's question on Marks it (QM2); a phone has no mouse, so no mouse squares (R18, PR 234).
   await openSettingsAt(page, 'try', 'taps');
   const marks = await page.evaluate(() => [...document.querySelectorAll('.tap-question button')].map((b) => `${b.textContent}: ${b.getAttribute('aria-pressed')}`));
   assert.deepEqual(marks, ['Shows its definition: false', 'Marks it: true']);
   const squares = await page.evaluate(() => [...document.querySelectorAll('.gesture-square')].map((b) => b.getAttribute('aria-label').split('.')[0]));
-  assert.deepEqual(squares, ['Mouse, Click: Definition', 'Mouse, Right-click: Level']);
+  assert.deepEqual(squares, []);
 }

@@ -12,7 +12,7 @@ import { PageTab } from './PageTab';
 import { SoundTab } from './SoundTab';
 import { TapsTab, useLitSquare } from './TapsTab';
 
-const TAB_NAMES: Record<TryTab, string> = { page: 'Page', marks: 'Levels', taps: 'Taps', sound: 'Sound' };
+const TAB_NAMES: Record<TryTab, string> = { page: 'Text', marks: 'Levels', taps: 'Taps', sound: 'Sound' };
 
 export function TryOnPage({ tab, onTab }: { tab: TryTab; onTab(tab: TryTab): void }): JSX.Element {
   const [lit, light] = useLitSquare();

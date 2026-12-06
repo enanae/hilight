@@ -106,7 +106,7 @@ describe('App', () => {
     // The header's button; the toolbar's menu has a Settings item too.
     fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Settings' }));
     const dialog = await findDialog('Settings');
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Page/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Text/ }));
     const book = screen.getByRole('dialog', { name: 'Try on your book' });
     act(() => void (fontSize.value = 17));
     const larger = within(book).getByRole<HTMLButtonElement>('button', { name: 'Larger text' });
@@ -133,7 +133,7 @@ describe('App', () => {
     const dialog = await findDialog('Settings');
     const headings = [...dialog.querySelectorAll('.contents-heading')].map((h) => h.textContent);
     expect(headings).toEqual(['Try on your book', 'How you study', 'When something looks wrong', 'Your data']);
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Page/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Text/ }));
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');
     fireEvent.click(within(dialog).getByRole('switch', { name: 'Even right edge' }));

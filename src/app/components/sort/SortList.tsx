@@ -12,8 +12,9 @@ import { LevelMark } from '../LevelMark';
 import { AnswerMark } from './SortCheck';
 import { outcomeName } from './sort-parts';
 
+// After the pass, a Know it answer is named by its level, as everywhere else (R18 Q8).
 const ANSWER_NAMES: Record<Answer, string> = {
-  know: 'Know it',
+  know: 'Known',
   unsure: 'Not sure',
   name: 'Ignored',
   skip: 'Ignored',
