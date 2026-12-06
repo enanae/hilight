@@ -1845,8 +1845,8 @@ function CardNameLine({ name, lang }: { name: Exclude<LowName, { kind: 'name' }>
           {name.text}
         </span>
       )}
-      {/* Placeholder text, for the writer. */}
-      <span class="word-panel-name-line-says">looks like a name</span>
+      {/* Worded as the phone's line says it. */}
+      <span class="word-panel-name-line-says">a name?</span>
       <button type="button" class="panel-button word-panel-name-line-button" aria-keyshortcuts="I" onClick={name.onName}>
         {name.kind === 'run' ? 'Ignore all of it' : 'Ignore'}
         <kbd class="key-chip" aria-hidden="true">

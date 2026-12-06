@@ -9,7 +9,7 @@ import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { lookupWord } from '../../../dictionary/lookup';
 import type { LookupResult } from '../../../types';
-import { unsure, type Outcome, type Sort } from '../../../pile/pile';
+import { shownWord, unsure, type Outcome, type Sort } from '../../../pile/pile';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
 import { LevelBand } from '../word-panel/LevelBand';
 import { useSteadyHeight } from './use-steady-height';
@@ -25,7 +25,7 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
   const cards = unsure(sort);
   const item = cards[sort.card]!;
   const previous = sort.card > 0 ? cards[sort.card - 1]! : null;
-  const last = previous ? `${previous.word}: ${outcomeName(sort.cards[sort.card - 1]!)}` : null;
+  const last = previous ? `${shownWord(previous)}: ${outcomeName(sort.cards[sort.card - 1]!)}` : null;
   const body = useRef<HTMLDivElement>(null);
   useSteadyHeight(body, 'cards', sort.card);
   return (

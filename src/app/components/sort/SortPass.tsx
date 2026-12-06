@@ -6,7 +6,7 @@
 import type { JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
-import { skipName, type Answer, type Sort, type SortItem } from '../../../pile/pile';
+import { shownWord, skipName, type Answer, type Sort, type SortItem } from '../../../pile/pile';
 import { Icon } from '../Icon';
 import { CardSentence, Key, TopLine, WordHead } from './sort-parts';
 import { longerWord, offersNotAWord } from './not-a-word';
@@ -38,7 +38,7 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
   const next = sort.items[sort.at + 1];
   const previous = sort.at > 0 ? sort.items[sort.at - 1]! : null;
   const said = sort.answers[sort.at - 1];
-  const last = previous && said ? `${previous.word}: ${said === 'skip' ? skipName(sort, previous.word) : ANSWER_NAMES[said]}` : null;
+  const last = previous && said ? `${shownWord(previous)}: ${said === 'skip' ? skipName(sort, previous.word) : ANSWER_NAMES[said]}` : null;
   const card = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   useSteadyHeight(body, 'pass', sort.at);

@@ -491,7 +491,7 @@ const SCENES = [
       await define(page, 'Tomás');
       await waitForLookup(page);
       await page.clickButton('Ignore', { within: '.hl-popup' });
-      await page.waitFor(() => /: ignored/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: 'the undo in the state line' });
+      await page.waitFor(() => /: Ignored/.test(document.querySelector('.hl-popup .hl-popup-state')?.textContent ?? ''), { message: 'the undo in the state line' });
       await waitForLookup(page);
       await t.cap('undo', 'After "This is a name"', 'The mode moved on to the next word; the state line offers the undo ("Tomás: a name · Undo"), and no toast does.');
       await closePopup(page).catch(() => {});
