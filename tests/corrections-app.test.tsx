@@ -255,6 +255,15 @@ describe('Word corrections in Settings', () => {
     modal.value = null;
   });
 
+  it('says under the language pack choice when the pack could not be loaded (R18)', async () => {
+    const { analyserStates } = await import('../src/app/state');
+    language.value = 'ko';
+    analyserStates.value = { ko: { kind: 'failed' } };
+    render(<FixPage />);
+    expect(screen.getByText(/This language pack could not be loaded/)).toBeTruthy();
+    analyserStates.value = {};
+  });
+
   it('says so when the language has no corrections', () => {
     language.value = 'zh';
     render(<FixPage />);

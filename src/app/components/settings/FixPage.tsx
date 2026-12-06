@@ -13,7 +13,7 @@ import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName
 import { formatCount } from '../../format';
 import { canSuggestNames, suggestsNames } from '../../names';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
-import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, japaneseWordData, koreanWordData, language, learningLanguage } from '../../state';
+import { LANGUAGES, analyserStates, chineseReadingStyle, chineseVariant, defaultBookLanguage, japaneseWordData, koreanWordData, language, learningLanguage } from '../../state';
 import { languagePackMemoryMb, languagePackSizeMb } from '../../../text/analysers/index';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
@@ -143,6 +143,10 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
           </>
         )}
       </p>
+      {/* A pack that could not be loaded is not left looking as if it were in use (R18). */}
+      {(language.value === 'ko' || language.value === 'ja') && analyserStates.value[language.value]?.kind === 'failed' && (
+        <p class="try-hint">This language pack could not be loaded, so words are split more simply for now. To try again, open Data.</p>
+      )}
       {language.value === 'ko' && <p class="try-hint">{KOREAN_MEMORY_NOTE}</p>}
       {language.value === 'ja' && <p class="try-hint">{JAPANESE_MEMORY_NOTE}</p>}
       {language.value === 'zh' && <PlacedMessage place="setting" itemKey="zh-variant" class="setting-message" />}
