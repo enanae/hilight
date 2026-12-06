@@ -50,9 +50,7 @@ export function ContentsPage({ onGo }: { onGo(place: SettingsPlace): void }): JS
   };
   return (
     <div class="book-page-body contents">
-      <p class="contents-title" aria-hidden="true">
-        Settings
-      </p>
+      {/* "Settings" is the frame's title (round E, CF1). */}
       {(Object.keys(PART_NAMES) as (keyof typeof PART_NAMES)[]).map((part) => (
         <section key={part} class="contents-group" data-part={part} aria-label={PART_NAMES[part]}>
           <p class="contents-heading" aria-hidden="true">

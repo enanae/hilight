@@ -464,7 +464,8 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     const touchedAhead = there !== null && (current.source === 'ahead' || current.session.answered.some((target) => there.has(target)));
     const warmUp = current.before && ahead && touchedAhead ? { before: current.before, after: readinessOf(ahead, config, now()) } : null;
     const aheadDone = current.source === 'ahead' && ahead;
-    const doneLabel = !aheadDone ? 'Close' : current.from === 'book' ? `Start ${ahead.label ?? 'the next chapter'}` : 'Read on';
+    // Only a warm-up for the pages ahead has a main action; any other session ends with the frame's Close alone (CF9).
+    const doneLabel = !aheadDone ? null : current.from === 'book' ? `Start ${ahead.label ?? 'the next chapter'}` : 'Read on';
     return (
       <SessionEnd
         rows={rows}

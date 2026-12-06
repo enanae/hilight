@@ -414,9 +414,6 @@
 }
 
 /* --- On a computer (SP12): a wider column, the batch listed beside the card --- */
-.practice-column.sort-column {
-  width: min(42rem, 62vw);
-}
 /* The list and the card each scroll on their own inside the column, so a sort of 20 ends above the footline. */
 .sort:has(> .sort-lap) {
   min-height: 0;

@@ -430,9 +430,12 @@ export const textLengthStore: TextLengthStore = {
 export const panel = signal<'toc' | 'vocab' | null>(null);
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
 export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | null>(null);
-/** Practice or Sort: opened from the desk, in the column beside the book on a computer (PracticeFrame.tsx). */
-export const inColumnModal = (): boolean => modal.value === 'practice' || modal.value === 'sort';
 export const referenceOpen = signal(false);
+/**
+ * One step back inside the open dialog place (a Settings page to its contents, a sitting to the Diary), while there is
+ * one: Escape and the phone's back take it before closing the place (round E, story CF8).
+ */
+export const dialogStepBack = signal<(() => void) | null>(null);
 
 export function togglePanel(which: 'toc' | 'vocab'): void {
   panel.value = panel.value === which ? null : which;
@@ -477,6 +480,13 @@ export function closeSettings(): void {
   settingsReturn.value = null;
   modal.value = back === 'help' ? 'help' : null;
   if (back === 'text-sheet') textSheetOpen.value = true;
+}
+
+/** Escape in an open dialog place: one step back inside it, else close it the way its own Close button does. */
+export function escapeDialog(): void {
+  const back = dialogStepBack.value;
+  if (back) back();
+  else closeDialog();
 }
 
 /** Close the open dialog the way its own Close button does. */

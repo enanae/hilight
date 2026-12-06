@@ -10,6 +10,7 @@ import './styles/sort.css';
 import './styles/settings-book.css';
 import './styles/sizes.css';
 import './styles/diary.css';
+import './styles/panel-frame.css';
 import { effect, untracked } from '@preact/signals';
 import { render } from 'preact';
 import { App } from './app/App';

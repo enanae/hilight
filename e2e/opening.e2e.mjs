@@ -102,7 +102,7 @@ export async function phoneMessyBookSaysWhatWasAssumedAndEachIsOneTapToChange(ct
   await page.evaluate(() => document.querySelector('#book-as-read .as-read-field').select());
   await page.session.send('Input.insertText', { text: 'Mi reloj' });
   await page.waitFor(() => document.querySelector('.running-head, #running-head')?.textContent.includes('Mi reloj'), { message: 'the new title shown' });
-  await page.clickButton('Done', { within: '#book-as-read' });
+  await page.clickButton('Close', { within: '#book-as-read' });
   await page.waitFor(() => !document.querySelector('#book-as-read.open'), { message: 'the sheet closed' });
 
   // Remembered for this book: opened again, it keeps its title, its language and its place, and the slip does not show again.

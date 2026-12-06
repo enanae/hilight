@@ -65,9 +65,9 @@ function holdWhileUsed(toast: Toast) {
   };
 }
 
-/** What a dialog, panel or page pins at its bottom edge: the toasts keep above these (Practice's Start and answers, Sort's answers, the vocabulary panel's summary and button, the buttons of the word-list question and of a file that did not open). */
+/** What a dialog, panel or page pins at its bottom edge: the toasts keep above these (Practice's Start and answers, Sort's answers, the vocabulary panel's summary and button, the Close row of a frame (round E), the buttons of the word-list question and of a file that did not open). */
 const PINNED_FOOTERS =
-  '.modal[open] .practice-actions, .practice-column .practice-actions, .modal[open] .sort-band, .practice-column .sort-band, .vocab-panel.open .vocab-actions, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
+  '.modal[open] .practice-actions, .frame-column[open] .practice-actions, .modal[open] .sort-band, .frame-column[open] .sort-band, .vocab-panel.open .vocab-actions, .modal[open] > .frame-last, .modal[open] > .book-tabs, :is(.vocab-panel, .toc-panel, .text-sheet).open .frame-last, .desk .frame-last, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
 /** The space kept between a toast and the footer it sits above. */
 const FOOTER_GAP = 12;
 
