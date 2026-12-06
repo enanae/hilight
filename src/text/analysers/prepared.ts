@@ -1,0 +1,263 @@
+/**
+ * What the analysers that run in a worker of their own share (Kiwi for
+ * Korean, Sudachi for Japanese): the page asks for words synchronously, so
+ * the words of every text the worker has split are kept, the shown book is
+ * split whole before the analyser is put in use (prepare), and a text not
+ * split yet is asked for and answered from words seen before meanwhile.
+ *
+ * The worker's side of the conversation: it gets one build message of its
+ * own kind, then { type: 'analyse', id, texts }; it answers { type: 'built' }
+ * or { type: 'failed', message }, and { type: 'analysed', id, results } with
+ * the pieces of each text in order.
+ */
+import type { Analyser, Token } from '../tokenizer';
+import { analyserBookText, type LoadedAnalyser } from './index';
+
+/** A request to the worker to split texts. */
+export interface AnalyseRequest {
+  type: 'analyse';
+  id: number;
+  texts: string[];
+}
+
+/** What the worker answers. */
+export type WorkerReply<Piece> = { type: 'built' } | { type: 'failed'; message: string } | { type: 'analysed'; id: number; results: Piece[][] };
+
+/** The pieces of several texts at once, worked out in the worker. */
+export interface PiecesBackend<Piece> {
+  analyse(texts: string[]): Promise<Piece[][]>;
+}
+
+/** A place in a text where the page may find a word before the worker has split the text: its start and its text. */
+export interface Segment {
+  index: number;
+  segment: string;
+}
+
+/** How a worker-backed analyser turns pieces into words, and splits a text it has not had back yet. */
+export interface PreparedOptions<Piece> {
+  /** The analyser's name, for the console. */
+  name: string;
+  tokens(text: string, pieces: readonly Piece[]): Token[];
+  /** The text's likely words, each looked up among the words seen before. */
+  segments(text: string): Iterable<Segment>;
+}
+
+/** How many texts go to the worker in one message, so that progress can be told while a book is prepared. */
+const BATCH = 40;
+/** At most this many texts' tokens are kept; the oldest go first. */
+const MAX_TEXTS = 60_000;
+/** How long after the last answer from the worker the page is told its words were refined. */
+const REFINE_DELAY_MS = 300;
+
+/**
+ * Words from an analyser running in a worker. A text not split yet gets
+ * each of its likely words (options.segments) with the dictionary form the
+ * analyser gave the same printed word elsewhere, or none; it goes to the
+ * worker, and once the worker answers, `refined` is called so the page splits
+ * again.
+ */
+export class PreparedAnalyser<Piece> implements Analyser {
+  private readonly texts = new Map<string, Token[]>();
+  private readonly words = new Map<string, Token>();
+  private readonly waiting = new Set<string>();
+  private flushing = false;
+  private refineTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(
+    private readonly backend: PiecesBackend<Piece>,
+    private readonly refined: () => void,
+    private readonly options: PreparedOptions<Piece>,
+  ) {}
+
+  tokenize(text: string): Token[] {
+    const known = this.texts.get(text) ?? this.fromCollapsed(text);
+    if (known) return known;
+    // Nothing for the analyser in a text with no letter: spaces between paragraphs, numbers.
+    if (/\p{L}/u.test(text)) this.ask(text);
+    return this.fromWords(text);
+  }
+
+  /** Have the worker split these texts, reporting the fraction done; texts already split are skipped. */
+  async prepare(texts: readonly string[], onProgress?: (fraction: number) => void): Promise<void> {
+    const todo = [...new Set(texts)].filter((text) => !this.texts.has(text) && /\p{L}/u.test(text));
+    for (let i = 0; i < todo.length; i += BATCH) {
+      const batch = todo.slice(i, i + BATCH);
+      const results = await this.backend.analyse(batch);
+      batch.forEach((text, j) => this.store(text, results[j] ?? []));
+      onProgress?.(Math.min(1, (i + batch.length) / todo.length));
+    }
+    onProgress?.(1);
+  }
+
+  /**
+   * The words of a text that was split with its white space collapsed: the
+   * book's blocks are (blockTexts), the page's runs of text are not (a line
+   * break inside a paragraph, an indent).
+   */
+  private fromCollapsed(text: string): Token[] | undefined {
+    const collapsed = collapseSpace(text);
+    if (collapsed === text) return undefined;
+    const tokens = this.texts.get(collapsed);
+    return tokens && spreadOver(text, collapsed, tokens);
+  }
+
+  private store(text: string, pieces: readonly Piece[]): void {
+    const tokens = this.options.tokens(text, pieces);
+    if (this.texts.size >= MAX_TEXTS) this.texts.delete(this.texts.keys().next().value!);
+    this.texts.set(text, tokens);
+    for (const token of tokens) if (token.isWord && !this.words.has(token.text)) this.words.set(token.text, token);
+  }
+
+  /** The text split into its likely words, each with what the analyser gave the same printed word before (see the class comment). */
+  private fromWords(text: string): Token[] {
+    const tokens: Token[] = [];
+    let position = 0;
+    for (const { index, segment } of this.options.segments(text)) {
+      if (index < position || !/[\p{L}\p{N}]/u.test(segment)) continue;
+      if (index > position) tokens.push({ text: text.slice(position, index), isWord: false });
+      tokens.push(this.words.get(segment) ?? { text: segment, isWord: /\p{L}/u.test(segment) });
+      position = index + segment.length;
+    }
+    if (position < text.length) tokens.push({ text: text.slice(position), isWord: false });
+    return tokens;
+  }
+
+  private ask(text: string): void {
+    this.waiting.add(text);
+    if (this.flushing) return;
+    this.flushing = true;
+    setTimeout(() => void this.flush(), 0);
+  }
+
+  private async flush(): Promise<void> {
+    const batch = [...this.waiting];
+    this.waiting.clear();
+    try {
+      await this.prepare(batch);
+    } catch (error) {
+      console.error(`[hilight] ${this.options.name} could not split a text:`, error);
+    }
+    this.flushing = false;
+    if (this.waiting.size > 0) {
+      this.flushing = true;
+      setTimeout(() => void this.flush(), 0);
+      return;
+    }
+    if (this.refineTimer !== null) clearTimeout(this.refineTimer);
+    this.refineTimer = setTimeout(() => {
+      this.refineTimer = null;
+      this.refined();
+    }, REFINE_DELAY_MS);
+  }
+
+  /** Stop telling the page about refined words (the analyser is no longer in use). */
+  stop(): void {
+    if (this.refineTimer !== null) clearTimeout(this.refineTimer);
+    this.refineTimer = null;
+  }
+}
+
+/** The text with each run of white space as one space, trimmed, as blockTexts gives a book's blocks. */
+const collapseSpace = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+/**
+ * The tokens of `collapsed` (collapseSpace of `original`) made to cover
+ * `original` instead: a word has no white space, so it stays as it is; a gap
+ * takes the white space the collapsing took out, and so do the start and the
+ * end.
+ */
+function spreadOver(original: string, collapsed: string, tokens: readonly Token[]): Token[] {
+  // Where each character of `collapsed` starts in `original`, and after them where the last one ends.
+  const starts: number[] = [];
+  let at = original.search(/\S/);
+  if (at < 0) at = original.length;
+  for (const character of collapsed) {
+    for (let unit = 0; unit < character.length; unit++) starts.push(at + unit);
+    if (character === ' ') while (at < original.length && /\s/.test(original[at]!)) at++;
+    else at += character.length;
+  }
+  starts.push(at);
+  const out: Token[] = [];
+  const gap = (text: string) => text && out.push({ text, isWord: false });
+  gap(original.slice(0, starts[0]));
+  let position = 0;
+  for (const token of tokens) {
+    const text = original.slice(starts[position], starts[position + token.text.length]);
+    out.push(text === token.text ? token : { ...token, text });
+    position += token.text.length;
+  }
+  gap(original.slice(starts[collapsed.length]));
+  return out;
+}
+
+/**
+ * Hand the worker its build message (its buffers transferred, not copied),
+ * and resolve once it says it is built, with the backend that asks it to
+ * split texts. A worker that fails or stops rejects this and every request
+ * still waiting; one that fails to build is ended.
+ */
+export function startAnalyserWorker<Piece>(worker: Worker, build: { message: unknown; transfer: Transferable[] }, name: string): Promise<PiecesBackend<Piece>> {
+  const waiting = new Map<number, { resolve(results: Piece[][]): void; reject(error: Error): void }>();
+  let nextId = 0;
+  const backend: PiecesBackend<Piece> = {
+    analyse: (texts) =>
+      new Promise((resolve, reject) => {
+        const id = nextId++;
+        waiting.set(id, { resolve, reject });
+        worker.postMessage({ type: 'analyse', id, texts } satisfies AnalyseRequest);
+      }),
+  };
+  return new Promise((resolve, reject) => {
+    let built = false;
+    const fail = (error: Error) => {
+      if (!built) worker.terminate();
+      reject(error);
+      for (const { reject: rejectOne } of waiting.values()) rejectOne(error);
+      waiting.clear();
+    };
+    worker.onerror = (event) => fail(new Error(event.message || `${name} stopped`));
+    worker.onmessage = ({ data }: MessageEvent<WorkerReply<Piece>>) => {
+      if (data.type === 'built') {
+        built = true;
+        resolve(backend);
+      }
+      else if (data.type === 'failed') fail(new Error(data.message));
+      else {
+        waiting.get(data.id)?.resolve(data.results);
+        waiting.delete(data.id);
+      }
+    };
+    worker.postMessage(build.message, build.transfer);
+  });
+}
+
+/** The bytes as an ArrayBuffer of their own, which can be handed to a worker without a copy. */
+export function ownBuffer(bytes: Uint8Array): ArrayBuffer {
+  return bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength ? (bytes.buffer as ArrayBuffer) : (bytes.slice().buffer as ArrayBuffer);
+}
+
+/**
+ * Split the shown book with the analyser, its progress running from `from`
+ * to 1, and return it ready for use; the worker ends if that fails, and when
+ * the analyser is released (which, unlike WebAssembly in the page, gives its
+ * memory back).
+ */
+export async function readyForBook<Piece>(analyser: PreparedAnalyser<Piece>, worker: Worker, from: number, onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
+  onProgress(from);
+  try {
+    const texts = await analyserBookText.blocks().catch(() => []);
+    await analyser.prepare(texts, (fraction) => onProgress(from + fraction * (1 - from)));
+  } catch (error) {
+    worker.terminate();
+    throw error;
+  }
+  return {
+    analyser,
+    prepare: (texts) => analyser.prepare(texts),
+    release: () => {
+      analyser.stop();
+      worker.terminate();
+    },
+  };
+}

@@ -91,11 +91,12 @@ describe('a backup', () => {
     localStorage.setItem('hilight-analyser-timings', JSON.stringify({ ja: { downloadMs: 1, startMs: 2, cached: true } }));
     localStorage.setItem('hilight-analysers-converted', JSON.stringify(['es']));
     localStorage.setItem('hilight-deleted-definition-sources', JSON.stringify(['old']));
-    localStorage.setItem('hilight-ref-split', '0.600');
+    // A value no timestamp in the backup can contain (its milliseconds have three digits), so the check below is not up to the clock.
+    localStorage.setItem('hilight-ref-split', '0.613579');
     localStorage.setItem('hilight-book-text-lengths', JSON.stringify([{ book: 'Libro\nAutora', lengths: [5, 900] }]));
 
     const text = JSON.stringify(await makeBackup());
-    for (const left of ['timings', 'converted', 'deleted-definition', 'ref-split', '0.6', 'lengths', 'casas', 'rules', 'downloadMs']) {
+    for (const left of ['timings', 'converted', 'deleted-definition', 'ref-split', '0.613579', 'lengths', 'casas', 'rules', 'downloadMs']) {
       expect(text).not.toContain(left);
     }
     expect(JSON.parse(text).settings).toEqual({});

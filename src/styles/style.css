@@ -980,8 +980,8 @@ input[type='range'] {
   outline: none;
 }
 
-/* The close button focused on opening, when the dialog was not opened from the keyboard (Modal.tsx). */
-.modal-header [data-quiet-focus]:focus-visible {
+/* The button focused on opening (Close in the last row, or the title), when the place was not opened from the keyboard (Modal.tsx). */
+[data-quiet-focus]:focus-visible {
   outline: none;
 }
 
@@ -1751,6 +1751,11 @@ kbd,
   padding: var(--space-3) var(--space-4);
   background: var(--bg);
   font: var(--text-sm)/1.6 var(--font-book);
+  overflow: hidden;
+}
+.help-map-para {
+  display: block;
+  margin-top: 0.6em;
 }
 .help-map-unknown {
   color: var(--text);

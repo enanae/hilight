@@ -19,10 +19,11 @@ import {
   otherAnalyserHeld,
   prepareAnalyser,
   removeAnalyserData,
-  removeOtherKoreanData,
-  setKoreanWordData,
+  removeOtherLanguagePacks,
+  setLanguagePack,
   unloadAnalyser,
-  type KoreanWordData,
+  type ChoiceLanguage,
+  type LanguagePackChoices,
 } from '../text/analysers/index';
 import { levelRank } from '../levels/config';
 import { conversionEntries, planConversion } from '../vocab/convert';
@@ -37,6 +38,7 @@ import {
   analyserStates,
   chineseReadingStyle,
   chineseVariant,
+  japaneseWordData,
   koreanWordData,
   languageName,
   levels,
@@ -327,29 +329,35 @@ effect(() => {
 });
 
 /**
- * Korean language pack follows the reader's pick in Settings. A new pick unloads
- * the one in use, deletes the other's stored files, and starts the new one
- * if the reader uses Korean language pack; that reloads the page when the old
- * one's memory is held (see reloadForAnalyser).
+ * The Korean and Japanese language packs follow the reader's pick in
+ * Settings. A new pick unloads the one in use, deletes the other's stored
+ * files, and starts the new one if the reader uses that language's pack;
+ * that reloads the page when the old one's memory is held (see
+ * reloadForAnalyser).
  */
-let koreanPicked: KoreanWordData = koreanWordData.peek();
-setKoreanWordData(koreanPicked);
-effect(() => {
-  const kind = koreanWordData.value;
-  if (kind === koreanPicked) return;
-  koreanPicked = kind;
-  void switchKoreanWordData(kind);
-});
+followLanguagePackPick('ko', koreanWordData);
+followLanguagePackPick('ja', japaneseWordData);
 
-async function switchKoreanWordData(kind: KoreanWordData): Promise<void> {
-  const wasLoaded = isAnalyserLoaded('ko');
-  unloadAnalyser('ko');
-  attempts.delete('ko');
-  setState('ko', { kind: 'off' });
-  setKoreanWordData(kind);
-  setHeld('ko', false);
-  if (wasLoaded) splittingChanged('ko');
-  await removeOtherKoreanData();
-  await refreshAnalyserDownloaded('ko');
-  if (analyserAnswer('ko') === 'yes') await startAnalyser('ko');
+function followLanguagePackPick<L extends ChoiceLanguage>(language: L, pick: { value: LanguagePackChoices[L]; peek(): LanguagePackChoices[L] }): void {
+  let current = pick.peek();
+  setLanguagePack(language, current);
+  effect(() => {
+    const kind = pick.value;
+    if (kind === current) return;
+    current = kind;
+    void switchLanguagePack(language, kind);
+  });
+}
+
+async function switchLanguagePack<L extends ChoiceLanguage>(language: L, kind: LanguagePackChoices[L]): Promise<void> {
+  const wasLoaded = isAnalyserLoaded(language);
+  unloadAnalyser(language);
+  attempts.delete(language);
+  setState(language, { kind: 'off' });
+  setLanguagePack(language, kind);
+  setHeld(language, false);
+  if (wasLoaded) splittingChanged(language);
+  await removeOtherLanguagePacks(language);
+  await refreshAnalyserDownloaded(language);
+  if (analyserAnswer(language) === 'yes') await startAnalyser(language);
 }

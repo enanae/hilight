@@ -43,8 +43,9 @@ export function ColourChoice(): JSX.Element {
             <span class="theme-thumb-aa" style={thumbStyle(choice)} aria-hidden="true">
               {choice === 'system' ? (
                 <>
-                  <span style={{ color: SCHEME_COLOURS.light.text }}>A</span>
-                  <span style={{ color: SCHEME_COLOURS.dark.text }}>a</span>
+                  {/* Each letter in the middle of its own half, so that neither runs into the other colour. */}
+                  <span class="theme-thumb-half" style={{ color: SCHEME_COLOURS.light.text }}>A</span>
+                  <span class="theme-thumb-half" style={{ color: SCHEME_COLOURS.dark.text }}>a</span>
                 </>
               ) : (
                 'Aa'
