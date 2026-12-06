@@ -1,5 +1,5 @@
 import { effect, untracked } from '@preact/signals';
-import { sidePanelOpen } from '../side-panel';
+import { cardBeside, sidePanelOpen } from '../side-panel';
 import { Reading } from './Reading';
 import type { ComponentChildren, Ref } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -12,7 +12,7 @@ import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
 import { pressedSentenceRect, pressedWordRect, pressedWordScroller, pressedWordSpan, reader, retryDefinition, scrollerOf } from '../actions';
-import { lastInput } from '../input-modality';
+import { lastInput, pointsWithMouse } from '../input-modality';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { keepWordAfter, nameWholeRun, onPhraseSheet, stepWord, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
@@ -50,7 +50,7 @@ import { notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { closePopup, phrase as phraseSignal, phraseRect, shownPhrase, type Phrase } from '../../phrases/selection';
 import { FingerSpeed, rubberBand, springFrames } from '../drag-motion';
-import { definitionShown } from '../word-sheet';
+import { definitionShown, readingHand } from '../word-sheet';
 import { LowLine, type LowForms, type LowName } from './word-panel/LowLine';
 import { formChoices } from './word-panel/form-choices';
 import { setDictionaryForm, storedName } from '../corrections';
@@ -380,6 +380,25 @@ export function visibleAreaOf(view: Pick<VisualViewport, 'offsetLeft' | 'offsetT
  */
 const SHORT_SCREEN_PX = 500;
 
+/** A pinned card's share of the screen's width at most (a phone on its side): the text keeps the rest. */
+const PINNED_SHARE = 0.42;
+
+/**
+ * A phone on its side (R18): a card, not a sheet, on a screen without a mouse at most SHORT_SCREEN_PX tall, for horizontal text.
+ * Its card is pinned to one side (see cardBeside) rather than placed by the word.
+ */
+function pinsCard(vertical: boolean): boolean {
+  // The layout's height, not the visible area's: a tablet's keyboard makes the visible area short, not the screen.
+  return !asSheet() && !vertical && !pointsWithMouse() && window.innerHeight <= SHORT_SCREEN_PX;
+}
+
+/** The pinned card's box: the whole height of the room, on the reading hand's side, where the thumb reaches it. */
+export function pinnedCard(room: Box, area: Box, hand: 'left' | 'right'): { left: number; top: number; width: number; height: number } {
+  const width = Math.round(Math.min(CARD_WIDTH, PINNED_SHARE * (area.right - area.left)));
+  const left = hand === 'right' ? area.right - GAP - width : area.left + GAP;
+  return { left, top: room.top + GAP, width, height: Math.max(0, room.bottom - room.top - 2 * GAP) };
+}
+
 /**
  * The visible area less the book's name above the page and the footline below it. A phone's sheet lies over the
  * footline (the locked mockups), so only the name counts for it; a card keeps clear of both,
@@ -659,6 +678,14 @@ export function DefinitionPopup() {
     // little of the body. A card keeps clear of its word instead; where its side of the word is too short for those
     // parts, the whole card scrolls (cramped), as a wide window that is very low (a phone on its side) needs.
     const least = fixed + leastBody(inner);
+    if (pinsCard(surface.vertical)) {
+      // Nothing about the word moves it (press in place): the text made room for it, and only scrolls.
+      const pin = pinnedCard(room, area, readingHand.value);
+      const side = readingHand.value;
+      if (cardBeside.value?.side !== side || cardBeside.value.width !== pin.width + 2 * GAP) cardBeside.value = { side, width: pin.width + 2 * GAP };
+      return setPlacement({ left: pin.left, width: pin.width, top: pin.top, maxHeight: pin.height, minHeight: pin.height, sheet, cramped: pin.height < fixed });
+    }
+    if (cardBeside.value) cardBeside.value = null;
     const keep = keptCard.current;
     if (!sheet && keep?.anchor === surface.anchor) {
       const { box, cramped } = keep;
@@ -745,6 +772,7 @@ export function DefinitionPopup() {
 
   /** On a phone, scroll the word into the visible part above the sheet, if the sheet would cover it. */
   const reveal = () => {
+    if (surface && cardBeside.value) return revealPinned();
     // A card leaves the page where it is: nothing to measure, so the page is not laid out early for it.
     if (!surface || !asSheet()) return;
     const scroller = liveScroller();
@@ -780,6 +808,17 @@ export function DefinitionPopup() {
     // At once, not smoothly: stepping from word to word must answer in the same frame (story R9, Ane 3 Dec), and a
     // glide of a few hundred milliseconds reads as lag.
     scroller.scrollBy({ top: delta, behavior: 'auto' });
+  };
+  /** Beside a pinned card the word is never under it: only a word above or below the room is scrolled into it. */
+  const revealPinned = () => {
+    const scroller = liveScroller();
+    const word = liveRect();
+    if (!scroller || !word) return;
+    const room = roomBetweenBars(visibleArea());
+    if (word.top >= room.top + END_DOT_ROOM_PX && word.bottom <= room.bottom) return;
+    ownScroll.current = scroller;
+    scroller.scrollBy({ top: word.top + word.height / 2 - (room.top + room.bottom) / 2, behavior: 'auto' });
+    ownScroll.current = null;
   };
   /**
    * Beside the columns of vertical text (story V1): the word's column is moved clear of the panel by the least scroll
@@ -835,6 +874,11 @@ export function DefinitionPopup() {
     sidePanelOpen.value = beside;
   }, [beside]);
   useEffect(() => () => void (sidePanelOpen.value = false), []);
+  // The text gives back the room a pinned card took once the card closes.
+  useEffect(() => () => void (cardBeside.value = null), []);
+  useEffect(() => {
+    if (!surface) cardBeside.value = null;
+  }, [surface === null]);
   useLayoutEffect(keepCard, [surface?.anchor]);
   useLayoutEffect(reveal, [surface?.anchor]);
   // A card's height just before the reader switches tabs (or shows a covered definition) is held from then on, so
