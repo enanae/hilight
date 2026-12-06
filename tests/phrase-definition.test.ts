@@ -86,6 +86,13 @@ describe("a phrase's dictionary forms (PD2)", () => {
     expect(phraseCandidates('es', 'se dio cuenta', ['se', 'dio', 'cuenta'], formOf)).toEqual(['se dio cuenta', 'se dar cuenta', 'darse cuenta']);
     expect(phraseCandidates('fr', 'se dio cuenta', ['se', 'dio', 'cuenta'], formOf)).not.toContain('darse cuenta');
   });
+
+  it('joins a Japanese or Chinese phrase without spaces, as it is written (R18)', () => {
+    const forms: Record<string, string> = { 待っ: '待つ', て: 'て', い: 'いる', た: 'た' };
+    const candidates = phraseCandidates('ja', '雨やみを待っていた', ['雨', 'やみ', 'を', '待っ', 'て', 'い', 'た'], (w) => forms[w] ?? w);
+    expect(candidates).toEqual(['雨やみを待っていた', '雨やみを待つているた']);
+    expect(candidates.every((c) => !c.includes(' '))).toBe(true);
+  });
 });
 
 describe('why there is no translation (PD3)', () => {

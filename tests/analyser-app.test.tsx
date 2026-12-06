@@ -250,7 +250,7 @@ describe('asking whether to download the word list (story O3)', () => {
     await act(() => openTestBook('ja', JAPANESE));
     expect(
       await screen.findByText(
-        'Could not download the Japanese language pack. Check your internet connection, then try again in Settings.',
+        'Could not download the Japanese language pack. Check your internet connection. To try again, open Settings, then Data.',
       ),
     ).toBeTruthy();
     expect(toasts.value).toHaveLength(1);
@@ -268,7 +268,7 @@ describe('asking whether to download the word list (story O3)', () => {
     await act(() => openTestBook('ja', JAPANESE));
     expect(
       await screen.findByText(
-        'Could not load the Japanese language pack. Words are split more simply for now. Try again in Settings.',
+        'Could not load the Japanese language pack. Words are split more simply for now. To try again, open Settings, then Data.',
       ),
     ).toBeTruthy();
   });

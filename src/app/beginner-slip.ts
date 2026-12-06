@@ -9,6 +9,7 @@ import { readStored, writeStored } from '../storage';
 import { bookCoverage, knownShare } from '../vocab/coverage';
 import { vocabulary } from '../vocab/vocabulary';
 import { openBookWords } from './book-words';
+import { pressWord } from './input-modality';
 import { offPath } from './level-order';
 import { actionToast, definition, language, languageName, levels, type ActionToast } from './state';
 
@@ -51,7 +52,7 @@ export function beginnerSlip(lang: string): ActionToast {
   };
   const slip: ActionToast = {
     message: `Lots of underlined words? That is normal when you are new to ${languageName(lang)}.`,
-    detail: `Tap only the words you want to learn. A word loses its underline once you mark it ${levels.peek().at(-1)?.name ?? 'Known'}.`,
+    detail: `${pressWord()} only the words you want to learn. A word loses its underline once you mark it ${levels.peek().at(-1)?.name ?? 'Known'}.`,
     label: 'Got it',
     run: dismiss,
   };

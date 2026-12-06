@@ -254,8 +254,8 @@ async function startAnalyser(language: string): Promise<void> {
     const name = languageName(language);
     showNotice(
       (await isAnalyserDownloaded(language))
-        ? `Could not load the ${name} language pack. Words are split more simply for now. Try again in Settings.`
-        : `Could not download the ${name} language pack. Check your internet connection, then try again in Settings.`,
+        ? `Could not load the ${name} language pack. Words are split more simply for now. To try again, open Settings, then Data.`
+        : `Could not download the ${name} language pack. Check your internet connection. To try again, open Settings, then Data.`,
     );
     return;
   }
