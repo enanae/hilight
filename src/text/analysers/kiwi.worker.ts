@@ -12,23 +12,23 @@
  */
 import { KiwiBuilder } from 'kiwi-nlp';
 import type { KiwiMorpheme } from './korean-kiwi';
+import type { AnalyseRequest, WorkerReply } from './prepared';
 
 interface KiwiInstance {
   tokenize(text: string): KiwiMorpheme[];
 }
 
-export type KiwiWorkerRequest =
-  | { type: 'build'; wasm: ArrayBuffer; files: Record<string, ArrayBuffer> }
-  | { type: 'analyse'; id: number; texts: string[] };
+export interface KiwiBuildRequest {
+  type: 'build';
+  wasm: ArrayBuffer;
+  files: Record<string, ArrayBuffer>;
+}
 
-export type KiwiWorkerReply =
-  | { type: 'built' }
-  | { type: 'failed'; message: string }
-  | { type: 'analysed'; id: number; results: KiwiMorpheme[][] };
+type KiwiWorkerRequest = KiwiBuildRequest | AnalyseRequest;
 
 let kiwi: KiwiInstance | null = null;
 
-const reply = (message: KiwiWorkerReply) => (self as unknown as Worker).postMessage(message);
+const reply = (message: WorkerReply<KiwiMorpheme>) => (self as unknown as Worker).postMessage(message);
 
 async function build(wasm: ArrayBuffer, files: Record<string, ArrayBuffer>): Promise<void> {
   // Kiwi fetches its WebAssembly by address: given the downloaded bytes, so it is not downloaded twice.

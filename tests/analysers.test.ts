@@ -9,7 +9,9 @@ import {
   loadAnalyser,
   otherAnalyserHeld,
   removeAnalyserData,
-  setKoreanWordData,
+  setLanguagePack,
+  languagePackSizeMb,
+  allAnalysers,
   unloadAnalyser,
 } from '../src/text/analysers';
 import { download, isDownloaded, pruneDownloads, removeDownload } from '../src/text/analysers/download';
@@ -21,6 +23,7 @@ import { hasAnalyser, tokenize, type Analyser } from '../src/text/tokenizer';
 vi.mock('../src/text/analysers/japanese', () => ({ loadJapanese: vi.fn() }));
 vi.mock('../src/text/analysers/korean', () => ({ loadKorean: vi.fn() }));
 vi.mock('../src/text/analysers/korean-kiwi', () => ({ loadKiwi: vi.fn() }));
+vi.mock('../src/text/analysers/japanese-sudachi', () => ({ loadSudachi: vi.fn() }));
 const loader = vi.mocked(loadJapanese);
 
 const fake: Analyser = { tokenize: (text) => [{ text, isWord: true, lemma: 'whole' }] };
@@ -59,12 +62,29 @@ describe('analyserFor', () => {
 });
 
 describe('Korean word data', () => {
-  afterEach(() => setKoreanWordData('kiwi'));
+  afterEach(() => setLanguagePack('ko', 'kiwi'));
 
   it('is Kiwi unless the reader picks the smaller one', () => {
-    setKoreanWordData('small');
+    setLanguagePack('ko', 'small');
     expect(analyserFor('ko')).toMatchObject({ name: 'Korean', sizeMb: 37.6 });
     expect(analyserFor('ko')?.credit).toContain('mecab-ko-dic');
+  });
+});
+
+describe('Japanese language packs', () => {
+  afterEach(() => setLanguagePack('ja', 'ipadic'));
+
+  it('is IPADIC unless the reader picks Sudachi', () => {
+    expect(analyserFor('ja')?.credit).toContain('IPADIC');
+    setLanguagePack('ja', 'sudachi');
+    expect(analyserFor('ja')).toMatchObject({ name: 'Japanese', sizeMb: 77.7 });
+    expect(analyserFor('ja')?.credit).toContain('SudachiDict');
+  });
+
+  it('gives both sizes for the choice in Settings, and credits both', () => {
+    expect(languagePackSizeMb('ja', 'ipadic')).toBe(17.8);
+    expect(languagePackSizeMb('ja', 'sudachi')).toBe(77.7);
+    expect(allAnalysers().filter((info) => info.language === 'ja')).toHaveLength(2);
   });
 });
 
@@ -181,11 +201,11 @@ describe('start-up timings and memory', () => {
 
   it('counts the Korean word data not picked now as held, once started, so that picking the other reloads first', async () => {
     // Kiwi was started by the test before; the smaller one has not been.
-    setKoreanWordData('small');
+    setLanguagePack('ko', 'small');
     expect(analyserWasStarted('ko')).toBe(false);
     expect(otherAnalyserHeld('ko')).not.toBeNull();
     expect(loadKorean).not.toHaveBeenCalled();
-    setKoreanWordData('kiwi');
+    setLanguagePack('ko', 'kiwi');
   });
 });
 
