@@ -106,7 +106,7 @@ export async function offlineReload(ctx) {
   await page.reload();
   await page.waitForBook();
   const shown = await page.evaluate(() => ({
-    toolbar: window.__e2e.button('Desk', '#footline') !== null,
+    toolbar: window.__e2e.button('Menu', '#footline') !== null,
     text: window.__e2e.content().textContent.includes('Marta vivía'),
   }));
   assert.ok(shown.toolbar, 'the app is shown');

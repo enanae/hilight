@@ -1,7 +1,7 @@
 /**
  * The reading diary (stories RD1 to RD7): a sitting is kept as the book is read, the desk's Diary opens the diary
  * book with it, its page lists the words and undoes their marks, search finds it by a word, the chapter end shows
- * "This sitting", a word's entry says where it was first met, and a book opened after a long gap shows Last time.
+ * "This session", a word's entry says where it was first met, and a book opened after a long gap shows Last time.
  */
 import assert from 'node:assert/strict';
 
@@ -145,14 +145,14 @@ export async function phoneChapterEndShowsThisSitting(ctx) {
     const s = window.__e2e.scroller();
     s.scrollTop = s.scrollHeight;
   });
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-this-sitting'), { message: 'This sitting at the chapter end' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-this-sitting'), { message: 'This session at the chapter end' });
   const card = await page.evaluate(() => {
     const el = window.__e2e.root().querySelector('.hl-this-sitting');
     el.scrollIntoView({ block: 'center' });
     return { words: el.querySelectorAll('.panel-word').length, buttons: [...el.querySelectorAll('button')].map((b) => b.textContent) };
   });
   assert.equal(card.words, 3, 'the three words of the sitting');
-  assert.deepEqual(card.buttons, ['Open in the diary', 'Undo the marks from this sitting']);
+  assert.deepEqual(card.buttons, ['Open in the diary', 'Undo the marks from this session']);
   await sleep(300);
   await shot(page, 'diary-chapter-end-dark');
   await page.close();

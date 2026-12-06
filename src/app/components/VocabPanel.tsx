@@ -998,7 +998,7 @@ function VocabMenu(props: VocabMenuProps): JSX.Element {
  * the search cannot run, and the button opens Settings, which says why.
  */
 /**
- * The words put aside with Not for me in a sort (story SP11): "3 words set aside as Not for me", which opens their list,
+ * The words put aside with Not for me in a sort (story SP11): "3 words ignored", which opens their list,
  * each with Give back, which returns it to the levels as unknown.
  */
 function NotForMeRow({ lang }: { lang: string }): JSX.Element | null {
@@ -1014,7 +1014,7 @@ function NotForMeRow({ lang }: { lang: string }): JSX.Element | null {
   return (
     <div class="vocab-names-row vocab-aside">
       <button type="button" class="vb-show-more vocab-names-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {formatCount(words.length)} {words.length === 1 ? 'word' : 'words'} set aside as Not for me
+        {formatCount(words.length)} {words.length === 1 ? 'word' : 'words'} ignored
       </button>
       {open && (
         <ul ref={list} class="vocab-aside-list">
@@ -1024,7 +1024,7 @@ function NotForMeRow({ lang }: { lang: string }): JSX.Element | null {
                 {word}
               </span>
               <button type="button" class="btn-secondary btn-small" onClick={() => setNotForMe(lang, [word], false)}>
-                Give back
+                Stop ignoring
               </button>
             </li>
           ))}

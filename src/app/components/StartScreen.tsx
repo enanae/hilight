@@ -64,7 +64,7 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
           Read books in the language you are learning
         </h2>
         <p class="upload-lead">
-          Words you have not met yet are underlined. See what any word means and mark how well you know it. HiLight remembers your
+          Words you have not seen yet are underlined. See what any word means and mark how well you know it. HiLight remembers your
           words across every book so you can practise them later.
         </p>
         <Steps />
@@ -189,7 +189,7 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
       {others.length > 0 && (
         <section class="start-tile start-recent" aria-labelledby="start-recent-title">
           <h2 id="start-recent-title" class="start-label">
-            Recent books
+            Your books
           </h2>
           <ul class="start-recent-list">
             {others.map((book) => (

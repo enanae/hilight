@@ -166,7 +166,7 @@ export async function wordByWordCardKeepsItsButtonsUnderThePointer(ctx) {
 async function panelTogglesStay(ctx, size) {
   const page = await openBook(ctx, ctx.books.spanish, size);
   for (const [name, panel] of [['Contents', '#toc-panel'], ['Vocabulary', '#vocab-panel']]) {
-    const before = await page.buttonCenter('Desk', { within: '#footline' });
+    const before = await page.buttonCenter('Menu', { within: '#footline' });
     assert.ok(before, 'the footline\'s ⋯');
     await page.openPlace(name);
     await page.waitFor((sel) => document.querySelector(`${sel}.open`), { message: `${name} opens its panel` }, panel);

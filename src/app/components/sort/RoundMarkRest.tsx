@@ -57,7 +57,7 @@ export function RoundMarkRest({
         <p>
           HiLight kept a note of{" "}
           {marked === 1 ? "this word" : `these ${formatCount(marked)} words`}.
-          When you have a minute, open Sort and choose "Marked all at once".
+          When you have a minute, open Sort and choose "Marked known in one go".
           Nothing reminds you.
         </p>
       </div>
@@ -78,8 +78,8 @@ export function RoundMarkRest({
       ) : (
         <p ref={line}>
           {count === null
-            ? "Counting the words still unmarked…"
-            : `${words} ${atEnd.where} ${count === 1 ? "is" : "are"} still unmarked.`}
+            ? "Counting the words still unknown…"
+            : `${words} ${atEnd.where} ${count === 1 ? "is" : "are"} still unknown.`}
         </p>
       )}
       {asking ? (
@@ -118,7 +118,7 @@ export function RoundMarkRest({
             disabled={busy}
             onClick={() => setAsking(false)}
           >
-            {count === 1 ? "Leave it unmarked" : "Leave them unmarked"}
+            {count === 1 ? "Leave it unknown" : "Leave them unknown"}
           </button>
         </div>
       ) : (

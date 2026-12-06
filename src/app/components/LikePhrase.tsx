@@ -53,7 +53,7 @@ export function LikePhrase({ match }: { match: PartialOnPage }) {
         <button type="button" class="btn btn-secondary btn-small" title="These words will be marked as your phrase, here and wherever they appear in this form" onClick={() => void same()}>
           Yes, mark it as that phrase
         </button>
-        <button type="button" class="btn btn-secondary btn-small" title="These words will no longer be shown as like your phrase" onClick={() => void notSame()}>
+        <button type="button" class="btn btn-secondary btn-small" title="These words will no longer be suggested as a form of your phrase" onClick={() => void notSame()}>
           No, don’t suggest it here
         </button>
       </span>

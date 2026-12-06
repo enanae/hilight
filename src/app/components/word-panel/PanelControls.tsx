@@ -101,7 +101,7 @@ function PanelTabs({ names }: { names: readonly string[] }) {
   return (
     <div class={names.length > 4 ? 'word-panel-tabs word-panel-tabs-five' : 'word-panel-tabs'} role="tablist" aria-label="Show" onKeyDown={onKeyDown}>
       {slots.map((slot, i) => (
-        <button key={slot} type="button" role="tab" aria-selected={slot === current} tabIndex={slot === current ? 0 : -1} onClick={() => (wordTab.value = slot)}>
+        <button key={slot} type="button" role="tab" aria-selected={slot === current} tabIndex={slot === current ? 0 : -1} data-label={names[i]} onClick={() => (wordTab.value = slot)}>
           {names[i]}
         </button>
       ))}

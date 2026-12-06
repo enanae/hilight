@@ -3,7 +3,7 @@
  * (nothing pops up over the text): an ornament and "End of chapter II", then
  * two cards in this order, each left out when it has nothing to do:
  *
- * - Mark the rest: "14 words in this chapter are still unmarked." with "Mark
+ * - Mark the rest: "14 words in this chapter are still unknown." with "Mark
  *   them Known". Pressed, the same card asks "Mark 14 words as Known?" with
  *   "Mark Known" and "Keep them", the buttons where the one pressed was. A line
  *   under it says a note of the words is kept (story SP9); once they are
@@ -144,8 +144,8 @@ function ThisSitting(): JSX.Element | null {
   if (!sitting || sitting.words.length === 0) return null;
   const from = sitting.firstLine ? `From «${clipStart(sitting.firstLine)}» to here` : placeOf(sitting) ? `From ${placeOf(sitting)} to here` : 'Up to here';
   return (
-    <div class="hl-end-card hl-this-sitting" role="group" aria-label="This sitting">
-      <p class="hl-end-kicker">This sitting</p>
+    <div class="hl-end-card hl-this-sitting" role="group" aria-label="This session">
+      <p class="hl-end-kicker">This session</p>
       <p class="hl-end-legend" lang={sitting.language}>
         {from}, {whenSaid(sitting.start)}.
       </p>
@@ -213,8 +213,8 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
   return (
     <div class="hl-end-card hl-mark-rest">
       <p class="hl-mark-rest-note">
-        HiLight kept a note of {marked.count === 1 ? 'this word' : `these ${formatCount(marked.count)} words`}. When you have a minute, open Sort and choose "Marked all at
-        once". Nothing reminds you.
+        HiLight kept a note of {marked.count === 1 ? 'this word' : `these ${formatCount(marked.count)} words`}. When you have a minute, open Sort and choose "Marked known in
+        one go". Nothing reminds you.
       </p>
     </div>
   );
@@ -224,7 +224,7 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
 export const DOUBLE_TAP_MS = 400;
 
 /**
- * "14 words in this chapter are still unmarked." and Mark them Known, which asks once in the same card. With no count
+ * "14 words in this chapter are still unknown." and Mark them Known, which asks once in the same card. With no count
  * yet, the same card says it is counting, its button not yet pressable.
  */
 function MarkRestCard({ count, section, part, where }: { count: number | null; section: number; part?: number; where: string }): JSX.Element {
@@ -263,7 +263,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
           Mark {words} as {known}?
         </p>
       ) : (
-        <p ref={line}>{count === null ? 'Counting the words still unmarked…' : `${words} ${where} ${count === 1 ? 'is' : 'are'} still unmarked.`}</p>
+        <p ref={line}>{count === null ? 'Counting the words still unknown…' : `${words} ${where} ${count === 1 ? 'is' : 'are'} still unknown.`}</p>
       )}
       {sortFirst && <p class="hl-end-legend hl-sort-first-hint">Know most of them? Check the ones the book uses most, then mark the rest.</p>}
       {sortFirst && (
@@ -302,7 +302,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
             Mark {formatCount(count ?? 0)} {known}
           </button>
           <button ref={keep} type="button" class="hl-end-button hl-mark-rest-keep" tabIndex={-1} disabled={busy} onClick={() => setAsking(false)}>
-            {count === 1 ? 'Leave it unmarked' : 'Leave them unmarked'}
+            {count === 1 ? 'Leave it unknown' : 'Leave them unknown'}
           </button>
         </div>
       ) : (

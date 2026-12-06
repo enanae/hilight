@@ -37,7 +37,7 @@ interface Place {
 const PLACES: Place[] = [
   { icon: 'vocabulary', name: 'Vocabulary', title: 'Your words and phrases (V)', run: () => openVocabulary('all'), main: true },
   { icon: 'warm-up', name: 'Practice', title: 'Practise your words, or the words of the pages ahead (L)', run: () => openPractice() },
-  { icon: 'diary', name: 'Diary', title: 'Your reading sittings: where you went and the words you met', run: () => openDiary() },
+  { icon: 'diary', name: 'Diary', title: 'Your reading sessions: where you read and the words you saw', run: () => openDiary() },
   { icon: 'contents', name: 'Contents', title: 'Go to another chapter (T)', run: () => (panel.value = 'toc') },
   { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true) },
   { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings') },
@@ -124,7 +124,7 @@ export function Footline() {
   return (
     <div ref={root} id="footline" class={open ? 'footline desk-open' : 'footline'}>
       {open && (
-        <nav id="desk" class="desk" aria-label="Desk">
+        <nav id="desk" class="desk" aria-label="Menu">
           {PLACES.map((place) => (
             <button key={place.icon} type="button" class={place.main ? 'desk-place main' : 'desk-place'} title={place.title} onClick={go(place)}>
               <DeskIcon name={place.icon} />
@@ -141,7 +141,7 @@ export function Footline() {
         class="footline-row"
         aria-expanded={closes}
         aria-controls={open ? 'desk' : undefined}
-        aria-label={closes ? 'Close' : 'Desk'}
+        aria-label={closes ? 'Close' : 'Menu'}
         title={closes ? 'Close' : 'Vocabulary, Practice, Contents, Text, Settings and Help'}
         dir={reader.rtl.value ? 'rtl' : undefined}
         onClick={toggle}
@@ -174,7 +174,7 @@ function Position() {
   if (download?.kind === 'loading') {
     return (
       <span class="footline-place footline-analyser">
-        {languageName(language.value)} word data {Math.round(download.progress * 100)}%
+        {languageName(language.value)} language pack {Math.round(download.progress * 100)}%
       </span>
     );
   }
@@ -206,8 +206,8 @@ function AnalyserAnnouncer() {
   useEffect(() => {
     const was = previous.current;
     previous.current = kind;
-    if (kind === 'loading' && was !== 'loading') setMessage(`Downloading ${languageName(lang)} word data`);
-    else if (kind === 'on' && was === 'loading') setMessage(`${languageName(lang)} word data is ready`);
+    if (kind === 'loading' && was !== 'loading') setMessage(`Downloading the ${languageName(lang)} language pack`);
+    else if (kind === 'on' && was === 'loading') setMessage(`The ${languageName(lang)} language pack is ready`);
   }, [kind, lang]);
   return (
     <span class="visually-hidden" aria-live="polite">

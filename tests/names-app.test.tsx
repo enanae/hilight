@@ -80,7 +80,7 @@ describe('names on the Fix page', () => {
     ready = false;
     render(<FixPage />);
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Find names' }).disabled).toBe(true);
-    expect(screen.getByText(/Turn on this language’s word data \(on the Data page\) first/)).toBeTruthy();
+    expect(screen.getByText(/Turn on the language pack for this language \(on the Data page\) first/)).toBeTruthy();
   });
 
   it('shows progress while it looks, announcing only the start and the end', async () => {

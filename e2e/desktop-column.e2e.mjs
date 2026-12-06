@@ -260,7 +260,7 @@ const entryCenter = (page, name) =>
   );
 
 /**
- * W4 (3B): on a computer Contents stays open after a jump. The entry looked at gets a blue edge and "Looking here",
+ * W4 (3B): on a computer Contents stays open after a jump. The entry looked at gets a blue edge and "Viewing",
  * the entry left keeps its mark as "Your place", and Back to my place sits at the top of the column, in the same spot
  * after every jump. ↑ and ↓ move through the entries and Enter goes there. Back to my place returns and goes away.
  */
@@ -282,7 +282,7 @@ export async function contentsStaysOpenBesideThePage(ctx) {
   assert.match(after.entries[0].cls, /\bhere\b/, 'the entry left keeps its mark');
   assert.match(after.entries[0].note, /^Your place/, `the entry left (${after.entries[0].note})`);
   assert.match(after.entries[2].cls, /\bnow\b/, 'the entry looked at has the blue edge');
-  assert.match(after.entries[2].note, /^Looking here/, `the entry looked at (${after.entries[2].note})`);
+  assert.match(after.entries[2].note, /^Viewing/, `the entry looked at (${after.entries[2].note})`);
   assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'no slip beside the column');
 
   // By the keys: up to the middle entry and Enter; the button keeps its spot, and the first place stays kept.
