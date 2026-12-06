@@ -482,3 +482,16 @@
   width: 100%;
   min-height: 48px;
 }
+
+/* A book just removed keeps its row, faded, with Undo where its × was (round A, MA4). */
+.start-removed-book .start-recent-open {
+  cursor: default;
+}
+
+.start-removed-book :is(.book-cover, .start-book-title) {
+  opacity: 0.5;
+}
+
+.start-removed-undo {
+  flex: none;
+}

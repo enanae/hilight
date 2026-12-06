@@ -2,8 +2,10 @@ import { signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
 import { tipInSlip, toastsAside } from '../slip';
-import { actionToast, dismissToast, holdToast, panel, releaseToast, showError, toastTimedOutAt, toasts } from '../state';
+import { actionToast, dismissToast, panel, showError, stepTaken, toasts } from '../state';
 import type { ActionToast, Toast } from '../state';
+import { answer, overdueRequest, putAway, type Request } from '../requests';
+import { closeTip } from '../tips';
 import { Icon } from './Icon';
 import { LiveRegion } from './LiveRegion';
 import { swipeAway } from './swipe-away';
@@ -26,7 +28,7 @@ function close(toast: Toast): void {
   dismissToast(toast);
 }
 
-/** × on every toast: it closes by itself too, but need not be waited for. */
+/** × on every toast. */
 function CloseButton({ onClose, class: className = 'slip-close' }: { onClose: () => void; class?: string }) {
   return (
     <button type="button" class={className} aria-label="Dismiss" onClick={onClose}>
@@ -44,30 +46,18 @@ function undo(toast: Toast): void {
   });
 }
 
-/** Undo toasts with a pointer over them. */
-const hovered = new WeakSet<Toast>();
-
-/** Handlers that stop a toast's timer while the pointer is over it or focus is inside it, and start it again after both have left. */
-function holdWhileUsed(toast: Toast) {
-  return {
-    onPointerEnter: () => {
-      hovered.add(toast);
-      holdToast(toast);
-    },
-    onPointerLeave: (event: PointerEvent) => {
-      hovered.delete(toast);
-      if (!(event.currentTarget as Element).contains(document.activeElement)) releaseToast(toast);
-    },
-    onFocusIn: () => holdToast(toast),
-    onFocusOut: (event: FocusEvent) => {
-      if (!hovered.has(toast) && !(event.currentTarget as Element).contains(event.relatedTarget as Node | null)) releaseToast(toast);
-    },
-  };
-}
-
 /** What a dialog, panel or page pins at its bottom edge: the toasts keep above these (Practice's Start and answers, Sort's answers, the vocabulary panel's summary and button, the Close row of a frame (round E), the buttons of the word-list question and of a file that did not open). */
 const PINNED_FOOTERS =
   '.modal[open] .practice-actions, .frame-column[open] .practice-actions, .modal[open] .sort-band, .frame-column[open] .sort-band, .vocab-panel.open .vocab-actions, .modal[open] > .frame-last, .modal[open] > .book-tabs, :is(.vocab-panel, .toc-panel, .text-sheet).open .frame-last, .desk .frame-last, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
+/** The same in the book's shadow root (story MA7): Go on to … under a chapter's end, which scrolls with the page. */
+const PINNED_IN_BOOK = '.hl-banner-row-end:not([hidden])';
+
+/** Every element the toasts keep above, in the page and in the book. */
+function pinnedFooters(): Element[] {
+  const found = [...document.querySelectorAll(PINNED_FOOTERS)];
+  for (const host of document.querySelectorAll('[data-chapter-rows]')) found.push(...(host.shadowRoot?.querySelectorAll(PINNED_IN_BOOK) ?? []));
+  return found;
+}
 /** The space kept between a toast and the footer it sits above. */
 const FOOTER_GAP = 12;
 
@@ -84,7 +74,7 @@ export function footerLift(area: HTMLElement, bottom: number): number {
   const right = Math.max(...toasts.map((r) => r.right));
   const top = window.innerHeight - bottom - height;
   let lift = 0;
-  for (const footer of document.querySelectorAll(PINNED_FOOTERS)) {
+  for (const footer of pinnedFooters()) {
     const r = footer.getBoundingClientRect();
     const across = r.left < right && r.right > left;
     const down = r.bottom > top && r.top < window.innerHeight - bottom;
@@ -93,30 +83,32 @@ export function footerLift(area: HTMLElement, bottom: number): number {
   return lift;
 }
 
-function act(toast: ActionToast): void {
-  actionToast.value = null;
-  toast.run();
+/** A message with a button in the slip: the app's (actionToast), or a request about words at risk that waited too long. */
+interface Offer {
+  message: string;
+  detail?: string;
+  label: string;
+  act(): void;
+  dismiss(): void;
 }
 
-/** Toasts kept waiting for the slip (their timers held), so that each is seen for its whole time. */
-const waiting = new WeakSet<Toast>();
-/**
- * How many dialogs show their own stack of the toasts now. While one does, every toast is in sight there and its
- * time runs: held for the slip behind the dialog, "Phrase kept as Unknown" stayed for minutes over Settings.
- */
-const dialogStacks = signal(0);
+function offerOf(toast: ActionToast): Offer {
+  return {
+    ...toast,
+    act: () => {
+      actionToast.value = null;
+      toast.run();
+    },
+    dismiss: () => {
+      actionToast.value = null;
+      toast.dismissed?.();
+    },
+  };
+}
 
-/** Hold the timers of the toasts not in the slip now, and start again those that just came into it (or a dialog's stack). */
-function holdTheWaiting(all: readonly Toast[], shown: Toast | null, inDialog: boolean): void {
-  for (const toast of all) {
-    if (toast !== shown && !inDialog && !waiting.has(toast)) {
-      waiting.add(toast);
-      holdToast(toast);
-    } else if ((toast === shown || inDialog) && waiting.has(toast)) {
-      waiting.delete(toast);
-      releaseToast(toast);
-    }
-  }
+/** A request that waited 30 minutes of reading for a chapter end (story MA6): above the bottom bar, until answered or ×. */
+function requestOffer(request: Request): Offer {
+  return { message: request.message, detail: request.detail, label: request.label, act: () => answer(request), dismiss: () => putAway(request) };
 }
 
 /** The desk, the shelf or the Text sheet takes the slip's place over an open book. */
@@ -134,10 +126,9 @@ function toastForTheSlip(all: readonly Toast[]): Toast | null {
 }
 
 /** The message with a button put away with ×: it hears of it. */
-function dismissAction(toast: ActionToast): void {
+function dismissAction(offer: Offer): void {
   keepKeys();
-  actionToast.value = null;
-  toast.dismissed?.();
+  offer.dismiss();
 }
 
 /**
@@ -149,26 +140,15 @@ export const footersMoved = signal(0);
 
 export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   const area = useRef<HTMLDivElement>(null);
-  useGoneToastGuard(area);
   void footersMoved.value;
-  const action = actionToast.value;
+  const overdue = overdueRequest.value;
+  const app = actionToast.value;
+  const action = overdue ? requestOffer(overdue) : app ? offerOf(app) : null;
   const all = toasts.value;
   const inSlip = place === 'page' ? toastForTheSlip(all) : null;
   // A message with a button is about the page ("Opened where the story starts", "Back up"): it waits while Contents or
   // the vocabulary panel is open, where it covered their last rows for minutes.
   const actionInSlip = place === 'page' && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null ? action : null;
-
-  const inDialog = dialogStacks.value > 0;
-  useEffect(() => {
-    if (place === 'page') holdTheWaiting(all, inSlip, inDialog);
-  }, [place, all, inSlip, inDialog]);
-  useEffect(() => {
-    if (place !== 'dialog') return;
-    dialogStacks.value++;
-    return () => {
-      dialogStacks.value--;
-    };
-  }, [place]);
 
   // The footline appears with a book; the toasts keep above it. It is rendered before them (see App) and stays mounted.
   useEffect(() => {
@@ -188,14 +168,19 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       if (!el) return;
       el.style.removeProperty('--footer-lift');
       // Nothing to lift, or no footer to clear: no sizes are read, so that a render (a word marked) does not force a layout of the page.
-      if (!el.firstElementChild || !document.querySelector(PINNED_FOOTERS)) return;
+      if (!el.firstElementChild || pinnedFooters().length === 0) return;
       const bottom = window.innerHeight - el.getBoundingClientRect().bottom;
       const lift = footerLift(el, bottom);
       if (lift > 0) el.style.setProperty('--footer-lift', `${Math.round(lift)}px`);
     };
     place();
     window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
+    // Go on to … scrolls with the page: the toasts are placed again as it comes up under them.
+    document.addEventListener('scroll', place, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener('resize', place);
+      document.removeEventListener('scroll', place, { capture: true });
+    };
   });
 
   // Notices, undo offers and messages with a button are said through the page's live region, which is there
@@ -207,12 +192,13 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
       say(toast.message);
     }
   }, [all]);
+  const saidOf = overdue ?? app;
   useEffect(() => {
-    if (action && !said.has(action)) {
-      said.add(action);
+    if (action && saidOf && !said.has(saidOf)) {
+      said.add(saidOf);
       say(action.detail ? `${action.message} ${action.detail}` : action.message);
     }
-  }, [action]);
+  }, [saidOf]);
 
   if (place === 'page') {
     return (
@@ -226,7 +212,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
                 {actionInSlip.message}
                 {actionInSlip.detail && <small class="slip-detail">{actionInSlip.detail}</small>}
               </p>
-              <button type="button" class="slip-act" onClick={() => act(actionInSlip)}>
+              <button type="button" class="slip-act" onClick={() => actionInSlip.act()}>
                 {actionInSlip.label}
               </button>
               <CloseButton onClose={() => dismissAction(actionInSlip)} />
@@ -253,7 +239,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
           </div>
         ) : (
           // The message alone is said (by the page's live region), without the names of the buttons beside it.
-          <div key={toast} class="undo-toast" {...holdWhileUsed(toast)} {...swipeAway(() => close(toast))}>
+          <div key={toast} class="undo-toast" {...swipeAway(() => close(toast))}>
             <span class="toast-message" title={toast.message}>
               {toast.message}
             </span>
@@ -270,7 +256,7 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
 
 /**
  * One toast in the page's slip: its text, Undo as a real button for an undo, and × on every one. Each also goes with a
- * swipe sideways, and by itself in time.
+ * swipe sideways, and an undo or a notice with the reader's next step (MA9).
  */
 function ToastSlip({ toast }: { toast: Toast }) {
   const gone = () => close(toast);
@@ -293,7 +279,7 @@ function ToastSlip({ toast }: { toast: Toast }) {
   }
   return (
     // The message alone is said (by the page's live region), without the name of the button beside it.
-    <div class="slip slip-toast undo-toast" {...holdWhileUsed(toast)} {...swipeAway(gone)}>
+    <div class="slip slip-toast undo-toast" {...swipeAway(gone)}>
       <p class="slip-text toast-message">{toast.message}</p>
       <button type="button" class="slip-act undo-btn" onClick={() => undo(toast)}>
         Undo
@@ -303,50 +289,32 @@ function ToastSlip({ toast }: { toast: Toast }) {
   );
 }
 
-/** How long after a toast goes a press where it stood is taken as meant for it. */
-const GONE_TOAST_GUARD_MS = 600;
-/** A toast that went within this long of its timer running out went by itself. */
-const TIMED_OUT_RENDER_MS = 250;
-/** Where the last toast stood when it went, and when. */
-let goneToast: { rect: DOMRect; at: number } | null = null;
+/** Keys that only move about or hold a modifier: no step (Tab reaches a toast's Undo). */
+const NOT_A_STEP = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
+
+/** When the press under way began (its pointerdown): a press is a step from its start, not from its click. */
+let pressStartedAt = -Infinity;
+/** A click this long after its pointerdown is still that press's. */
+const PRESS_MS = 2000;
 
 /**
- * A finger reaching for a toast's × as the toast goes by itself must not press what was under it (R17: "Go on to the
- * next chapter" was pressed instead, and on a laptop a word was marked). A press where a toast stood, just after it
- * went, is swallowed.
+ * A press or a key outside the toasts is the reader's next step (story MA9): an undo or a notice before it goes, and a
+ * tip too. A press counts from its pointerdown, so that what the press itself brings (a tip after a tap, raised on its
+ * pointerup) stays; a scroll, which ends in no click, is reading and no step.
  */
-function guardGoneToast(event: Event): void {
-  if (!goneToast || performance.now() - goneToast.at > GONE_TOAST_GUARD_MS) return;
-  const { clientX: x, clientY: y } = event as PointerEvent;
-  const { left, right, top, bottom } = goneToast.rect;
-  if (x < left || x > right || y < top || y > bottom) return;
-  event.preventDefault();
-  event.stopPropagation();
+function stepOutside(event: Event): void {
+  if (event instanceof KeyboardEvent && NOT_A_STEP.has(event.key)) return;
+  const target = event.composedPath()[0];
+  // Undo in a message's own place (MA4) is part of that message, as a toast's own buttons are.
+  if (target instanceof Element && target.closest('.toast-area, .placed-message')) return;
+  const when = event.type === 'click' && event.timeStamp - pressStartedAt < PRESS_MS ? pressStartedAt : event.timeStamp;
+  stepTaken(when);
+  if (!(target instanceof Element && target.closest('.slip-tip'))) closeTip(when);
 }
 if (typeof window !== 'undefined') {
-  for (const type of ['pointerdown', 'pointerup', 'click']) window.addEventListener(type, guardGoneToast, true);
-}
-
-/** Keep the place of the toasts in the area, so that a press there just after they go can be swallowed. */
-function useGoneToastGuard(area: { current: HTMLDivElement | null }): void {
-  const last = useRef<DOMRect | null>(null);
-  useLayoutEffect(() => {
-    const el = area.current;
-    if (!el) return;
-    const shown = [...el.children].map((child) => child.getBoundingClientRect()).filter((r) => r.width > 0);
-    if (shown.length > 0) {
-      const left = Math.min(...shown.map((r) => r.left));
-      const top = Math.min(...shown.map((r) => r.top));
-      const right = Math.max(...shown.map((r) => r.right));
-      const bottom = Math.max(...shown.map((r) => r.bottom));
-      last.current = new DOMRect(left, top, right - left, bottom - top);
-    } else if (last.current) {
-      // Only a toast whose time ran out: one put away by the reader, or by a panel opening, was not reached for.
-      const now = performance.now();
-      if (now - toastTimedOutAt < TIMED_OUT_RENDER_MS) goneToast = { rect: last.current, at: now };
-      last.current = null;
-    }
-  });
+  window.addEventListener('pointerdown', (event) => void (pressStartedAt = event.timeStamp), true);
+  window.addEventListener('click', stepOutside, true);
+  window.addEventListener('keydown', stepOutside, true);
 }
 
 /** Toasts already said. */

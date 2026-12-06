@@ -7,6 +7,7 @@
  * size and Remove; a download not on the device is a dashed row with Get.
  * Stays here: what never leaves the device, and the use record's switch.
  */
+import { PlacedMessage } from '../PlacedMessage';
 import { percentText } from '../../percent';
 import { Icon } from '../Icon';
 import type { JSX } from 'preact';
@@ -444,12 +445,15 @@ function GoesOutDetails(): JSX.Element {
  * also how they move to another device or to the Home Screen app (story Q8:
  * a reader with two devices should not think their words are lost).
  */
+/** What Back up and Open a backup did, or why they could not, is said under them (MA4, MA7). */
+const BACKUP_ROW = { place: 'data', key: 'backup' } as const;
+
 function BackupRow(): JSX.Element {
   const input = useRef<HTMLInputElement>(null);
   const open = async (field: HTMLInputElement) => {
     const file = field.files?.[0];
     if (!file) return;
-    await import('../../backup').then((m) => m.restoreBackupFile(file));
+    await import('../../backup').then((m) => m.restoreBackupFile(file, undefined, BACKUP_ROW));
     field.value = '';
   };
   return (
@@ -461,11 +465,12 @@ function BackupRow(): JSX.Element {
         </span>
         {/* Making a backup and opening one, side by side (story DD4). */}
         <span class="data-row-actions">
-          <SmallAction onClick={() => void import('../../backup').then((m) => m.downloadBackup())}>Back up</SmallAction>
+          <SmallAction onClick={() => void import('../../backup').then((m) => m.downloadBackup({}, BACKUP_ROW))}>Back up</SmallAction>
           <SmallAction onClick={() => input.current?.click()}>Open a backup</SmallAction>
         </span>
         <input ref={input} type="file" class="backup-open-input" aria-label="Choose a backup or saved word list to open" accept=".json" hidden onChange={(e) => void open(e.currentTarget)} />
       </div>
+      <PlacedMessage place="data" itemKey={BACKUP_ROW.key} class="data-row-message" />
     </div>
   );
 }

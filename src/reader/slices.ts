@@ -50,6 +50,17 @@ function nextFrame(): Promise<void> {
   });
 }
 
+/** Resolves when the browser has nothing else to do, or after `timeoutMs` (Safari has no requestIdleCallback: a timer there). */
+export function whenIdle(timeoutMs = 2000): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(() => resolve(), { timeout: timeoutMs });
+    else setTimeout(resolve, IDLE_FALLBACK_MS);
+  });
+}
+
+/** Where there is no requestIdleCallback, how long to wait before work that can wait. */
+const IDLE_FALLBACK_MS = 1000;
+
 /** A yield that waits for the next frame: one slice per frame, for work whose cost is in the drawing it causes. */
 export async function frameStep(): Promise<void> {
   if (canWaitForFrames()) await nextFrame();

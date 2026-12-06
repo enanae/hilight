@@ -53,11 +53,12 @@ export async function markRestAtChapterEnd(ctx) {
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/s4-question.png`);
   await tapInBook(page, '.hl-mark-rest-yes[data-ready]');
   await page.waitFor(() => window.__e2e.counts().unknown === 0, { message: 'every unknown word known' });
-  const toast = await page.waitFor(() => [...document.querySelectorAll('.undo-toast')].map((t) => t.textContent).find((t) => /as known/.test(t)), { message: 'the undo toast' });
-  assert.match(toast, /Undo/);
+  // The card says what it did, with its Undo (round A, MA4).
+  const said = await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest.placed-message')?.textContent, { message: 'the card says it' });
+  assert.match(said, /^Marked \d+ words? Known.*Undo$/);
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/s4-done.png`);
   // Undo puts them back.
-  await page.clickButton('Undo');
+  await tapInBook(page, '.hl-mark-rest-undo');
   await page.waitFor((n) => window.__e2e.counts().unknown === n, { message: 'the words back at unknown' }, before.unknown);
 }
 

@@ -28,7 +28,8 @@ async function lookUpAndMark(page, level = 'Learning', nth = 0) {
     const span = h.words().filter((s) => h.inView(s) && s.dataset.level === '0' && s.closest('p'))[n];
     return { word: span.dataset.word, rect: h.rect(span) };
   }, nth);
-  await page.longPress(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  // h.rect gives the middle of the word in x and y.
+  await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: `the definition of ${word}` });
   await page.clickButton(level, { within: '.hl-popup' });
   await page.waitFor((w) => window.__e2e.levelsOf(w)[0] !== '0', { message: `${word} marked` }, word);
@@ -194,7 +195,9 @@ export async function phoneSittingNotesWordsPassedAndMarkTheRest(ctx) {
   const note = (await sittingOf()).bulk[0];
   assert.equal(note.level, 2);
   assert.ok(note.words.length > 0 && typeof note.at === 'number', 'the note keeps its words and time');
-  await page.clickButton('Undo');
+  // Undo sits in the chapter end's card, where Mark Known was pressed (round A, MA4).
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-undo'), { message: 'Undo in the card' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-undo').click());
   await page.waitFor(() => (JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.bulk?.length ?? 0) === 0, { message: 'the note taken back with Undo' });
   await page.close();
 }

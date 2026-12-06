@@ -35,8 +35,6 @@ import { chunksDrawn } from '../../phrases/recognise';
 import { LikePhrase, selectionPartial } from './LikePhrase';
 import { sentenceAround } from '../sentence';
 import { coverLearning, language, levels } from '../state';
-import { currentTip, endsTipShown } from '../tips';
-import { PhraseTip } from './TipLine';
 import { offerUndo } from '../popup-undo';
 import { say } from '../announce';
 import { phraseLevelChooser } from '../popup-keys';
@@ -50,7 +48,7 @@ import type { PhraseDefinition } from '../../phrases/db';
 import { targetLanguage } from '../../translate/translator';
 import { DefinitionBox, SourceLabel, useBackFromLink, useDictionaryEntry, useLineTranslation } from './word-panel/PhraseDefinition';
 import { POPUP_NAME_ID } from './popup-ids';
-import { LowState, PanelHead } from './word-panel/PanelHead';
+import { PanelHead } from './word-panel/PanelHead';
 import { PhraseLowLine } from './word-panel/LowLine';
 import { joinPhrase, namePhrase, phraseJoinable } from '../word-mode';
 import { definitionShown } from '../word-sheet';
@@ -73,7 +71,6 @@ export function PhraseSheet({
   phrase,
   onResize,
   bodyRef,
-  edge,
   low = null,
 }: {
   /** The sheet's handle (DefinitionPopup.tsx): placed after the header in the accessibility tree. */
@@ -81,8 +78,6 @@ export function PhraseSheet({
   phrase: Phrase;
   onResize(): void;
   bodyRef: Ref<HTMLDivElement>;
-  /** What the header says at a chapter's edge, or null. */
-  edge: string | null;
   /** On a phone, the low sheet (as a word's, stories LP1 to LP7): the one line, the levels and ‹ Close ›; a tap on the line opens the whole panel. */
   low?: { onOpen(): void } | null;
 }) {
@@ -146,12 +141,6 @@ export function PhraseSheet({
     redraw((n) => n + 1);
   };
 
-  // The tip for the handles on the page (tips.ts), in the first phrases of the page a new reader opens.
-  const tip = currentTip.value;
-  const endsTip = !phrase.saved && !single && phrase.words.length > 0 && tip?.place === 'phrase' ? tip : null;
-  // Counted when that phrase closes, so the last showing stays while its panel is open.
-  useEffect(() => (endsTip ? endsTipShown : undefined), [endsTip !== null, phrase.anchorRect]);
-
   // The number keys choose a level here as in a word's panel (popup-keys.ts).
   useEffect(() => () => void (phraseLevelChooser.current = null), []);
   phraseLevelChooser.current = single || !ready ? null : (level) => void choose(level);
@@ -167,9 +156,9 @@ export function PhraseSheet({
     const name = levelName(level);
     // Said by the page's live region, as a word's level is ("el gato: Learning").
     say(`${next.text}: ${name}`);
-    // The header says the level with Undo, as for a word (story Q11); undoing a first save forgets the phrase.
+    // The top row says the level with Undo, as for a word (story MA1); undoing a first save forgets the phrase.
     showHeaderNote({
-      text: name,
+      text: `${next.text}: ${name}`,
       undo: () => {
         clearHeaderNote();
         void (before ? phraseStore.put(before) : phraseStore.remove(lang, id));
@@ -181,7 +170,7 @@ export function PhraseSheet({
     const removed = await phraseStore.remove(lang, id);
     if (!removed) return;
     say(`${removed.text}: forgotten`);
-    offerUndo('Phrase forgotten', () => phraseStore.put(removed), { lineOnly: true, quiet: true });
+    offerUndo('Phrase forgotten', () => phraseStore.put(removed), { quiet: true });
   }
 
   // "Show the definition: When I tap" (Study page) covers a phrase's translation in the low line too, until it is shown.
@@ -195,13 +184,7 @@ export function PhraseSheet({
         head={null}
         corner={corner}
         bodyRef={bodyRef}
-        controls={band(
-          null,
-          <>
-            {endsTip && <PhraseTip tip={endsTip} />}
-            <LowState edge={edge} />
-          </>,
-        )}
+        controls={band(null, null)}
       >
         <PhraseLowLine
           text={text}
@@ -236,12 +219,11 @@ export function PhraseSheet({
           say={text}
           lang={lang}
           wordClass={single ? 'sentence' : phrase.sentence ? 'sentence' : 'phrase'}
-          edge={edge}
         />
       }
       corner={corner}
       bodyRef={bodyRef}
-      controls={band([covered ? 'Test yourself' : 'In context', 'Words', 'Other forms', 'Note'], endsTip && <PhraseTip tip={endsTip} />)}
+      controls={band([covered ? 'Test yourself' : 'In context', 'Words', 'Other forms', 'Note'], null)}
     >
       {tab === 'meanings' ? (
         <PhraseWordsTab phrase={phrase} row={row} onResize={onResize} onForget={row && ready ? () => void forget() : null} />
@@ -525,7 +507,7 @@ export async function takeOverSavedPhrase(from: SavedPhrase, to: Phrase): Promis
   await phraseStore.remove(lang, from.id);
   say(`${next.text}: ${levelName(from.level)}`);
   showHeaderNote({
-    text: levelName(from.level),
+    text: `${next.text}: ${levelName(from.level)}`,
     undo: () => {
       clearHeaderNote();
       void phraseStore.remove(lang, next.id).then(() => phraseStore.put(from));

@@ -4,7 +4,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataPage } from '../src/app/components/settings/DataPage';
-import { language, toasts } from '../src/app/state';
+import { language, placedMessage, toasts } from '../src/app/state';
 import { vocabulary } from '../src/vocab/vocabulary';
 
 function fileInput(): HTMLInputElement {
@@ -34,6 +34,7 @@ beforeEach(async () => {
   language.value = 'es';
   await vocabulary.set('es', vocabulary.saved('es').map((w) => ({ word: w.word, level: 0 })));
   toasts.value = [];
+  placedMessage.value = null;
 });
 
 afterEach(() => cleanup());
@@ -58,7 +59,7 @@ describe('the backup row on the Data page', () => {
     const file = JSON.parse(await download.text()) as { app: string; words: { language: string; word: string }[] };
     expect(file.app).toBe('hilight');
     expect(file.words.map((w) => `${w.language}:${w.word}`).sort()).toEqual(['es:casa', 'fr:chat']);
-    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toMatch(/^hilight-backup-\d{4}-\d{2}-\d{2}\.json holds \d+ words?, \d+ phrases? and \d+ notes?\.$/));
+    await waitFor(() => expect(shownUnderButtons()).toMatch(/^hilight-backup-\d{4}-\d{2}-\d{2}\.json holds \d+ words?, \d+ phrases? and \d+ notes?\.$/));
   });
 
   it('Open a backup asks for a file', () => {
@@ -71,23 +72,29 @@ describe('the backup row on the Data page', () => {
   it('restores a backup', async () => {
     render(<DataPage />);
     choose(JSON.stringify({ app: 'hilight', backup: 1, created: '', words: [{ language: 'es', word: 'gato', level: 2 }], settings: {} }));
-    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'undo')?.message).toBe('Restored 1 word in 1 language.'));
+    await waitFor(() => expect(shownUnderButtons()).toBe('Restored 1 word in 1 language.'));
     expect(vocabulary.level('es', 'gato')).toBe(2);
   });
 
   it('says how many words a word list stored', async () => {
     render(<DataPage />);
     choose(JSON.stringify([{ language: 'es', word: 'gato', level: 2 }, { language: 'es', word: 'luna', level: 1 }, { nope: true }]));
-    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'undo')?.message).toBe('Imported 2 words.'));
-    toasts.value = [];
+    await waitFor(() => expect(shownUnderButtons()).toBe('Imported 2 words.'));
+    placedMessage.value = null;
     choose('[]');
-    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'notice')?.message).toBe('No new words were found in that file.'));
+    await waitFor(() => expect(shownUnderButtons()).toBe('No new words were found in that file.'));
   });
 
   it('reports a file that is not a backup', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     render(<DataPage />);
     choose('not json', 'vocab.json');
-    await waitFor(() => expect(toasts.value.find((t) => t.kind === 'error')?.message).toBe('That file is not a HiLight backup or word list.'));
+    await waitFor(() => expect(shownUnderButtons()).toBe('That file is not a HiLight backup or word list.'));
   });
 });
+
+/** What the backup row says under its buttons (MA4, MA7): its message, without its Undo. */
+function shownUnderButtons(): string | undefined {
+  expect(toasts.value).toEqual([]);
+  return document.querySelector('.data-row-message .placed-message-text')?.textContent ?? undefined;
+}

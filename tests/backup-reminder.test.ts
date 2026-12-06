@@ -1,22 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BACKUP_REMINDER_KEY, backupMade, changesSinceBackup, countChanges, remindIfDue } from '../src/app/backup-reminder';
-import { actionToast } from '../src/app/state';
+import { requestForChapterEnd, waitingRequests } from '../src/app/requests';
 
 let busy = false;
 const isBusy = () => busy;
 const backUp = vi.fn();
-/** Read through a function, so that the type is not narrowed by an assignment above the read. */
-const toast = () => actionToast.value;
+/** The reminder waiting for the next chapter end (story MA6), or null. */
+const toast = () => waitingRequests.value.find((request) => request.id === 'backup') ?? null;
 
 beforeEach(() => {
   localStorage.removeItem(BACKUP_REMINDER_KEY);
-  actionToast.value = null;
+  waitingRequests.value = [];
   busy = false;
   backUp.mockClear();
 });
 
 afterEach(() => {
-  actionToast.value = null;
+  waitingRequests.value = [];
 });
 
 describe('the backup reminder', () => {
@@ -35,7 +35,7 @@ describe('the backup reminder', () => {
   it('comes at most once per 200 changes', () => {
     countChanges(250, isBusy, backUp);
     expect(toast()).not.toBeNull();
-    actionToast.value = null;
+    waitingRequests.value = [];
     countChanges(100, isBusy, backUp);
     expect(toast()).toBeNull();
     countChanges(100, isBusy, backUp);
@@ -51,11 +51,12 @@ describe('the backup reminder', () => {
     expect(toast()).not.toBeNull();
   });
 
-  it('does not push away a message that is already waiting for the reader', () => {
-    const waiting = { message: 'Could not save your words', label: 'Open vocabulary', run: () => {} };
-    actionToast.value = waiting;
+  it('waits behind a more urgent request, which the next chapter end asks first (MA6)', () => {
+    const storage = { id: 'storage' as const, message: 'This browser may delete your words', label: 'Back up', run: () => {}, atRisk: true };
+    waitingRequests.value = [storage];
     countChanges(300, isBusy, backUp);
-    expect(toast()).toBe(waiting);
+    expect(toast()).not.toBeNull();
+    expect(requestForChapterEnd.value).toBe(storage);
   });
 
   it('starts counting again after a backup, which also takes the reminder away', () => {
@@ -117,7 +118,7 @@ describe('the reminder after time has passed', () => {
     vi.setSystemTime(Date.now() + 3 * DAY);
     remindIfDue(isBusy, backUp);
     expect(toast()).not.toBeNull();
-    actionToast.value = null;
+    waitingRequests.value = [];
     vi.setSystemTime(Date.now() + DAY);
     remindIfDue(isBusy, backUp);
     expect(toast()).toBeNull();

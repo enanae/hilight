@@ -23,18 +23,14 @@ import { readingHand } from '../../word-sheet';
 const WORD_TABS = ['Definitions', 'Forms', 'Note', 'Fix'] as const;
 const SLOTS: WordTab[] = ['here', 'meanings', 'forms', 'note', 'fix'];
 
-/**
- * A word's bottom band. `low`: the low sheet's (story LP1), without the tabs, and with the state line (`state`, LP5) above
- * the levels.
- */
-export function PanelControls({ word, marks, firstTab, low = false, state }: { word: string; marks: boolean; firstTab: string; low?: boolean; state?: ComponentChildren }) {
+/** A word's bottom band. `low`: the low sheet's (story LP1), without the tabs. */
+export function PanelControls({ word, marks, firstTab, low = false }: { word: string; marks: boolean; firstTab: string; low?: boolean }) {
   const [, redraw] = useState(0);
   useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
   const level = vocabulary.level(language.value, word);
   return (
     <PanelBand
       tabs={low ? null : [firstTab, ...WORD_TABS]}
-      before={state}
       level={level}
       marks={marks}
       label="Word level"

@@ -10,7 +10,7 @@
  * localStorage, so they survive reloads.
  */
 import { readStored, writeStored } from '../storage';
-import { actionToast, type ActionToast } from './state';
+import { ask, withdraw } from './requests';
 
 export const BACKUP_REMINDER_KEY = 'hilight-backup-reminder';
 /** Changes between reminders. */
@@ -58,9 +58,6 @@ export function changesSinceBackup(): number {
   return read().changed;
 }
 
-/** The toast on screen, so that a backup can take it away. */
-let shown: ActionToast | null = null;
-
 /**
  * Count `n` changed words, then show the reminder if it is due and `busy()`
  *  (a dialog open, the word-by-word mode on) is false. `backUp` starts the download.
@@ -85,22 +82,20 @@ export function remindIfDue(busy: () => boolean, backUp: () => void): void {
   const tally = read();
   const now = Date.now();
   if (!isDue(tally, now) || busy()) return;
-  // The one slot for a message with a button may hold a more urgent one (words that could not be saved).
-  if (actionToast.value !== null) return;
   write({ ...tally, reminded: tally.changed, remindedAt: now });
-  // Placeholder text, for the writer's review.
-  shown = {
+  // Placeholder text, for the writer's review. It waits for the next chapter end (story MA6).
+  ask({
+    id: 'backup',
     // Also how words move to another device (story Q8).
     message: `${tally.changed} words changed since your last backup. Back up, or move to another device.`,
     label: 'Back up',
     run: backUp,
-  };
-  actionToast.value = shown;
+    atRisk: true,
+  });
 }
 
 /** A backup was made: the count starts again, and a reminder still on screen goes. */
 export function backupMade(): void {
   write({ changed: 0, reminded: 0 });
-  if (shown !== null && actionToast.value === shown) actionToast.value = null;
-  shown = null;
+  withdraw('backup');
 }

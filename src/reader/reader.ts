@@ -16,7 +16,7 @@ import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } f
 import { isVocabularySpan, markRun, unwrapWords, wordRuns, wordSpans } from './highlighter';
 import { entriesIn, partAt, sectionParts, type Part } from './parts';
 import { createSectionView, partEndBox, type SectionView } from './section-view';
-import { afterFrame, frameStep, runSliced, type SliceOptions, type SlicedJob } from './slices';
+import { afterFrame, frameStep, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { stopsAt, wordOnAdjacentLine } from './word-stops';
 import { textBoxAt, textOffsetOf } from './text-place';
@@ -77,6 +77,11 @@ export interface ReaderOptions {
    */
   chapterEnd?(doc: Document): ChapterEnd;
   /**
+   * What is shown at a chapter's start, above its text (a line saying what HiLight guessed about the book, story MA5):
+   * made once with its row, then told the section shown (null while one loads or none is shown).
+   */
+  chapterStart?(doc: Document): ChapterStart;
+  /**
    * Changes whenever a setting changes how the text is laid out (text size,
    * line spacing, justification, the page's width). The first word on screen
    * is kept where it is while the text is laid out again.
@@ -93,6 +98,12 @@ export interface ChapterEnd {
    * before the next part; null takes it away.
    */
   part?(box: HTMLElement, at: { sectionIndex: number; part: number; label: string | null } | null): void;
+}
+
+/** What the reader shows at a chapter's start, above its text (see ReaderOptions.chapterStart). */
+export interface ChapterStart {
+  readonly row: HTMLElement;
+  show(sectionIndex: number | null): void;
 }
 
 /**
@@ -229,6 +240,11 @@ export interface Reader {
    * is not laid out (the reading record notes the words passed, story SP1).
    */
   wordsOnScreen(): { span: HTMLElement; at: number }[];
+  /**
+   * The marked word spans from `from` on, in reading order, at most `count`. Unlike wordBeside it does not finish
+   * the marking first: in a long chapter still being marked, the words after the screen may not be there yet.
+   */
+  markedWordsFrom(from: HTMLElement, count: number): HTMLElement[];
   /** Set a word span's level, as a tap does (the definition popup's status control). */
   setLevel(span: HTMLElement, level: Level): Promise<void>;
   /**
@@ -302,7 +318,7 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -344,6 +360,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     end: HTMLElement;
     startNext: HTMLElement;
     endOffer: ChapterEnd | null;
+    startNote: ChapterStart | null;
   } | null = null;
   /** Bumped by every navigation, so a section that finishes loading late is dropped. */
   let navigation = 0;
@@ -517,10 +534,24 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       shown = { section, arrival };
       sectionIndex.value = index;
       render();
+      readAhead(b, index, token);
       return true;
     } finally {
       if (token === navigation) busy.value = false;
     }
+  }
+
+  /**
+   * Read the next section once this one is marked and the browser is idle, so that Next shows it without reading it
+   * first (a long one takes a phone a quarter of a second to read). The book keeps it (see epub.ts recentSections).
+   */
+  function readAhead(b: Book, index: number, token: number): void {
+    if (index + 1 >= b.sectionCount || !laidOut()) return;
+    void whenMarked()
+      .then(() => whenIdle())
+      .then(() => {
+        if (token === navigation && book.value === b) void b.section(index + 1).catch(() => {});
+      });
   }
 
   /** Lay the host out top to bottom when the setting is on and the open book asks for it; the scroller then scrolls sideways. */
@@ -556,9 +587,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (mounted && shown) {
       const { view } = mounted;
       applyLayout();
-      view.show(shown.section);
-      // The book's language, so that a screen reader picks its voice and the browser its fonts and hyphenation.
+      // The book's language, so that a screen reader picks its voice and the browser its fonts and hyphenation. Set
+      // before the section goes in: set after, it made the browser work out the long section's styles a second time.
       view.content.lang = language;
+      view.show(shown.section);
       // A section marked at once is marked before its place is set: words wrapped after it would make the
       // browser's scroll anchoring move the page, and show its scrollbar, which then takes taps at the edge.
       const atOnce = marksAtOnce();
@@ -862,6 +894,17 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     updatePart();
   }
 
+  /**
+   * The word spans of the shown section, in reading order. Once it is marked they are the list found then (finding
+   * them again reads every word of a long chapter: a tenth of a second on a phone, each time the reading is noted).
+   */
+  function shownSpans(): HTMLElement[] {
+    if (!mounted) return [];
+    const { spans } = words;
+    const found = !markJob && spans.length > 0 && spans[0]!.isConnected && spans[spans.length - 1]!.isConnected;
+    return found ? spans : wordSpans(mounted.view.content);
+  }
+
   /** The words of a part; all of the section's when it has no such part. */
   function partSpans(index: number): HTMLElement[] {
     const part = words.parts[index];
@@ -1011,6 +1054,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     // At once, unlike the buttons: it does not wait for the sections around, and the place is set after it.
     const index = sectionIndex.value;
     mounted.endOffer?.show(index);
+    mounted.startNote?.show(index);
+    placeStartNote();
     placePartEnds(index);
     const b = book.value;
     const noun = sectionNoun(b);
@@ -1044,6 +1089,23 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       box.remove();
     }
     partEnds = [];
+  }
+
+  /**
+   * The chapter start's line goes under the chapter's heading (round A, MA5): after the first heading when no text comes
+   * before it, else above the text. Placed at once, before the place is set, as the part ends are.
+   */
+  function placeStartNote(): void {
+    const row = mounted?.startNote?.row;
+    if (!mounted || !row) return;
+    const { content } = mounted.view;
+    const heading = content.querySelector('h1, h2, h3, h4, h5, h6');
+    const textFirst = heading && [...content.querySelectorAll('p')].find((p) => p.textContent?.trim() && !(heading.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING));
+    if (heading && !textFirst) {
+      let at: Element = heading;
+      while (at.parentElement && at.parentElement !== content && at.parentElement.children.length === 1) at = at.parentElement;
+      at.after(row);
+    } else content.before(row);
   }
 
   /**
@@ -1093,6 +1155,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (button.parentElement) button.parentElement.hidden = rows;
     }
     mounted.endOffer?.show(null);
+    mounted.startNote?.show(null);
     clearPartEnds();
     // The block above the first paragraph stays while its section does (the words marked again, a word list loaded:
     // Bjørn's block before page one went when the analyser arrived); another section, or the book closed, takes it.
@@ -1293,7 +1356,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       view.content.after(endRow);
       const endOffer = chapterEnd?.(doc) ?? null;
       if (endOffer) endRow.before(endOffer.row);
-      mounted = { scroller, host, view, start, end, startNext, endOffer };
+      const startNote = chapterStart?.(doc) ?? null;
+      mounted = { scroller, host, view, start, end, startNext, endOffer, startNote };
 
       const stopGestures = listenForWordGestures(view.content, {
         onTap: (span, finger) => {
@@ -1616,19 +1680,25 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     firstWordOnScreen() {
-      return firstVisibleWord();
+      return firstVisibleWord(shownSpans());
     },
 
     wordsOnScreen() {
       if (!mounted) return [];
       const box = mounted.scroller.getBoundingClientRect();
       if (box.width === 0 && box.height === 0) return [];
-      const spans = wordSpans(mounted.view.content);
+      const spans = shownSpans();
       const first = firstVisibleWord(spans);
       const shown: { span: HTMLElement; at: number }[] = [];
       for (let i = first ? spans.indexOf(first) : spans.length; i < spans.length && onScreen(spans[i]!); i++) shown.push({ span: spans[i]!, at: i });
       return shown;
     },
+    markedWordsFrom(from, count) {
+      const spans = shownSpans();
+      const at = spans.indexOf(from);
+      return at < 0 ? [] : spans.slice(at, at + count);
+    },
+
     cycle(span) {
       const now = Number(span.dataset.level) || 0;
       return setLevel(span, nextLevelOption ? nextLevelOption(now) : nextLevel(levels(), now));
