@@ -1153,6 +1153,12 @@
   font: 15px/1.5 var(--font-ui);
   resize: none;
 }
+/* 16 px on a touch screen: Safari zooms the whole page in when a field under 16 px takes the focus. */
+@media (pointer: coarse) {
+  .note-tab-field {
+    font-size: 16px;
+  }
+}
 .note-tab-field:focus-visible,
 .note-tab-field:focus {
   outline: 2px solid var(--text);
