@@ -20,7 +20,7 @@ interface Props {
 
 export function PracticeFrame({ title, onClose, children, columnClass }: Props): JSX.Element {
   return (
-    <Modal title={title} class={`practice-content${columnClass ? ` ${columnClass}` : ''}`} columnId="practice-column" onClose={onClose}>
+    <Modal title={title} class={`practice-content${columnClass ? ` ${columnClass}` : ''}`} columnId="practice-column" place={columnClass ? 'sort' : 'practice'} onClose={onClose}>
       {children}
     </Modal>
   );

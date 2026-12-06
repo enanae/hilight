@@ -9,7 +9,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { UNKNOWN, type Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { closePopup } from '../../../phrases/selection';
-import { wordTab, type WordTab } from '../../panel-state';
+import { panelStepBack, wordTab, type WordTab } from '../../panel-state';
 import { language, levels } from '../../state';
 import { LEVEL_KEY_TEXT, levelKeyShown } from '../../level-key';
 import { markWith, moveAfterMark, stepWord } from '../../word-mode';
@@ -132,6 +132,21 @@ export function tabKeyTarget(key: string, at: number, count: number): number | n
  */
 export function PanelNav() {
   const vertical = reader.vertical?.value === true;
+  const step = panelStepBack.value;
+  // One step in (a Fix tool): "‹ Fix", narrower, and Close, in the same row (round E, CF3).
+  if (step && !sidePanelOpen.value) {
+    return (
+      <div class="hl-popup-moves panel-nav panel-nav-step" role="group" aria-label="Back or close">
+        <button type="button" class="panel-nav-back" aria-label={step.name} onClick={step.onBack}>
+          <Icon name="chevron-left" size={18} />
+          {step.label}
+        </button>
+        <button type="button" class="panel-nav-close" onClick={closePopup}>
+          Close
+        </button>
+      </div>
+    );
+  }
   const back = (
     <button type="button" class="hl-popup-move panel-nav-arrow" aria-label="Previous word" title="Previous word (P)" aria-keyshortcuts="P" onClick={() => stepWord(-1)}>
       <Icon name={vertical ? 'chevron-right' : 'chevron-left'} size={20} />

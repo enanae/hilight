@@ -355,3 +355,57 @@
   color: var(--text);
   font-size: var(--text-base);
 }
+
+/* The keyboard up (writing a note, a Fix): the tab bar and the last row stand on the keyboard with a clear edge, and
+   the field and Save above them stay whole: no fade at the foot of the body, which made them melt into the tab bar
+   (round E, CF13; Fix tab simulator walk, 6 Dec). */
+.word-panel-over-keyboard .hl-popup-body.hl-popup-body-more {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.word-panel-over-keyboard .hl-popup-body {
+  scroll-padding-bottom: var(--space-6);
+}
+.word-panel-over-keyboard .hl-popup-controls {
+  box-shadow: 0 -1px 0 var(--border-control);
+}
+
+/* One step inside the word panel (a Fix tool, writing a note): "‹ Fix" or "‹ casa", narrower, and Close, in the row
+   where ‹ Close › was, at its height (CF3, CF4). It stays on the keyboard while a note is written (CF13). */
+.hl-popup-moves.panel-nav.panel-nav-step,
+.word-panel-over-keyboard .panel-nav.panel-nav-step {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.panel-nav-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+.panel-nav-back-label {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.hl-popup-noting > .hl-popup-controls {
+  padding-top: var(--space-4);
+}
+
+/* The column's left edge, which a drag moves (PanelResizer.tsx): over the border, as Vocabulary's. */
+.modal.frame-column {
+  overflow: visible;
+}
+.modal.frame-column.resizing {
+  transition: none;
+}

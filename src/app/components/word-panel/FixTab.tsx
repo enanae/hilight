@@ -17,7 +17,8 @@ import { normalizeWord } from '../../../text/tokenizer';
 import type { DictionaryEntry } from '../../../types';
 import { isNotForMe, notForMeVersion } from '../../../vocab/not-for-me';
 import { correctionBehind, describeCorrection, joinWords, removeCorrection, setDictionaryForm, splitWord, type Correction } from '../../corrections';
-import { wordTab } from '../../panel-state';
+import { panelStepBack, wordTab } from '../../panel-state';
+import { useBackCloses } from '../../back-closes';
 import { language, type DefinitionPopup, type NeighbourWord } from '../../state';
 import { keepWordAfter, toggleName } from '../../word-mode';
 import { nameLabel } from '../WordFix';
@@ -49,6 +50,16 @@ const TOOL_TITLES = { edge: 'Where the word starts and ends', form: 'Looked up a
 
 export function FixTab({ popup, entry, senseCount }: { popup: DefinitionPopup; entry: DictionaryEntry | null; senseCount: number }) {
   const [view, setView] = useState<View>('list');
+  // A tool is one step in: the panel's last row says "‹ Fix" beside Close, and the phone's back goes there too (CF3, CF8).
+  useEffect(() => {
+    if (view === 'list') return;
+    const step = { label: 'Fix', name: 'Back to the Fix list', onBack: () => setView('list') };
+    panelStepBack.value = step;
+    return () => {
+      if (panelStepBack.value === step) panelStepBack.value = null;
+    };
+  }, [view]);
+  useBackCloses(view !== 'list', () => setView('list'));
   // Escape inside a tool goes back to the list; on the list it closes the panel, as anywhere else.
   useEffect(() => {
     if (view === 'list') return;
@@ -67,9 +78,6 @@ export function FixTab({ popup, entry, senseCount }: { popup: DefinitionPopup; e
     return (
       <div class="fix-tab" role="group" aria-label="Fix">
         <div class="fix-tool-head">
-          <button type="button" class="fix-tab-back" aria-label="Back to the Fix list" onClick={() => setView('list')}>
-            <span aria-hidden="true">‹</span>
-          </button>
           <b class="fix-tool-title">{TOOL_TITLES[view]}</b>
         </div>
         {view === 'edge' ? <EdgeTool popup={popup} /> : <FormTool popup={popup} entry={entry} />}

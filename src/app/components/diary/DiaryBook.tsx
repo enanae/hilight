@@ -33,6 +33,7 @@ export function DiaryBook(): JSX.Element {
     <Modal
       title="Reading diary"
       class="help-content diary-content"
+      place="diary"
       onClose={close}
       footer={open ? <SittingNav sitting={open} /> : undefined}
       // A sitting's page is one step in: "‹ Diary" goes back to the list (round E, CF3).

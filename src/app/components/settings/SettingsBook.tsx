@@ -51,6 +51,7 @@ export function SettingsBook(): JSX.Element {
     <Modal
       title={page === 'contents' ? 'Settings' : PART_NAMES[page]}
       class="settings-book"
+      place="settings"
       // A part is one step in: "‹ Settings" goes back to the contents page (round E, CF3).
       back={page === 'contents' ? null : { label: 'Settings', onBack: () => go({ page: 'contents' }) }}
       bodyRef={body}
