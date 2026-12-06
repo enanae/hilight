@@ -89,7 +89,6 @@ textarea,
 .ref-scroller,
 .toc-list,
 .vocab-scroll,
-.vb-band-keys,
 .vb-tpanel:has(.vb-chips),
 #hilight-book.book-content pre {
   overscroll-behavior: contain;

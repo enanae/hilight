@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parseParadigms } from '../src/forms/paradigms';
+
+const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
+const { gunzipSync } = await vi.importActual<{ gunzipSync(bytes: Uint8Array): Uint8Array }>('node:zlib');
 
 const SAMPLE = ['#hilight-paradigms 1 es', '@verb ind.pres.1s ind.pres.2s inf', '@noun sg pl f.sg', 'tener\tverb\t3go 1ienes =', 'casa\tnoun\t= 4s -', 'casa\tverb\t3o - ='].join('\n');
 
@@ -20,7 +21,7 @@ describe('parseParadigms (story VT15)', () => {
   });
 
   it('reads the Spanish file as built, with tener conjugated as in a grammar book', () => {
-    const text = gunzipSync(readFileSync('public/forms/paradigms.es.txt.gz')).toString('utf8');
+    const text = new TextDecoder().decode(gunzipSync(readFileSync('public/forms/paradigms.es.txt.gz')));
     const table = parseParadigms(text);
     const tener = table.of('tener').find((t) => t.kind === 'verb')!;
     expect(tener.cells.get('ind.pres.1s')).toBe('tengo');

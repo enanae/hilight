@@ -273,44 +273,18 @@ export async function menusAndPanelsFromTheKeyboard(ctx) {
   await page.allowDownloads(dir);
   const focused = async () => (await active(page)).text;
 
-  // The vocabulary panel's ⋯ menu: the two Forget buttons, usable once the book has saved words (a click marks one).
+  // The vocabulary panel from the keyboard, once the book has saved words (a click marks one).
   for (const word of ['Marta', 'casa']) {
     const r = await page.wordRect(word, 0);
     await page.click(r.x, r.y);
   }
   await page.key('v');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  // The panel's title takes focus (so the list's keys work at once); Tab goes on to the ⋯ button, its first control.
+  // The panel's title takes focus (so the list's keys work at once); Tab goes on to Words, its first control (VT1).
   await page.waitFor(() => document.activeElement?.id === 'vocab-panel-title', { message: 'focus on the panel\'s title' });
   await page.key('Tab');
-  await page.waitFor(() => document.activeElement?.getAttribute('aria-label') === 'More', { message: 'Tab reaches the ⋯ button, the panel\'s first control' });
-  await page.waitFor(() => [...document.querySelectorAll('#vocab-menu [role="menuitem"]')].every((b) => !b.disabled), { message: 'both Forget buttons usable' });
-  await page.key('Enter');
-  await page.waitFor(() => document.activeElement?.textContent?.trim() === 'Forget this book’s words', { message: 'focus on the first item' });
-  await shot(page, 'desktop-04-vocab-menu-keyboard');
-  await page.key('ArrowDown');
-  assert.equal(await focused(), 'Forget all my words');
-  await page.key('ArrowDown');
-  assert.equal(await focused(), 'Forget this book’s words', 'the down arrow goes round');
-  await page.key('ArrowUp');
-  assert.equal(await focused(), 'Forget all my words', 'the up arrow goes round');
-  await page.key('Home');
-  assert.equal(await focused(), 'Forget this book’s words');
-  await page.key('End');
-  assert.equal(await focused(), 'Forget all my words');
-  await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('#vocab-menu.open'), { message: 'Escape closes the menu' });
-  assert.equal((await active(page)).label, 'More', 'focus back on the ⋯ button');
-  assert.ok(await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null), 'the panel stays open');
-  await page.key('ArrowDown');
-  await page.waitFor(() => document.activeElement?.textContent?.trim() === 'Forget this book’s words', { message: 'the down arrow opens it on its first item' });
-  await page.key('Tab');
-  await page.waitFor(() => !document.querySelector('#vocab-menu.open'), { message: 'Tab closes the menu' });
-  assert.equal((await active(page)).label, 'More', 'focus back on the ⋯ button after Tab');
-  await page.key(' ');
-  await page.waitFor(() => document.activeElement?.textContent?.trim() === 'Forget this book’s words', { message: 'Space opens it' });
-  await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('#vocab-menu.open'), { message: 'Escape closes the menu again' });
+  await page.waitFor(() => document.activeElement?.textContent?.trim() === 'Words', { message: 'Tab reaches Words, the panel\'s first control' });
+  await shot(page, 'desktop-04-vocab-keyboard');
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Escape closes the panel' });
   const afterPanel = await active(page);
@@ -614,10 +588,9 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   await sleep(500);
   const start = await page.evaluate(() => window.__dict.count);
   const startEntries = await page.evaluate(() => window.__dict.entries.length);
-  // A visit: the saved words listed (not only this book's), then scrolled to the end.
+  // A visit: the book's words listed, then scrolled to the end.
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the panel again' });
-  await page.choose('Show', 'saved', { within: '#vocab-panel' });
   await sleep(3000);
   const onOpen = (await page.evaluate(() => window.__dict.count)) - start;
   for (let i = 0; i < 20; i++) {

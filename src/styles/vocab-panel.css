@@ -74,28 +74,6 @@
   }
 }
 
-/* The header is the shared frame header (style.css, === Frames ===). */
-.vocab-header-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-buttons);
-}
-
-/* The More button: square, like the close button beside it. */
-.vocab-more-btn {
-  min-width: 2.5rem;
-  padding: 0;
-}
-
-.vocab-menu-wrap {
-  position: relative;
-}
-
-/* The toolbar's menu (.overflow-menu, style.css), wide enough for the Forget question on two lines. */
-.vocab-menu {
-  width: 15rem;
-}
-
 /* Everything between the header and the footer scrolls: the filters stay at the top, the "In this book" row goes with the list. */
 .vocab-scroll {
   flex: 1;
@@ -111,30 +89,6 @@
 .vb-tpanel {
   scrollbar-width: thin;
   scrollbar-color: var(--border-control) transparent;
-}
-
-/* The overview (CoverageBand.tsx, or the phrase filters) scrolls away with the list. */
-.vocab-overview {
-  padding: var(--space-4) var(--space-6) 0;
-}
-
-/* The search and scope: on the panel's colour, so the words scroll under them; a line below them once they do. */
-.vocab-filters {
-  position: sticky;
-  top: 0;
-  /* Above a row's own raised parts (the "you are here" dot of a peek's track, z-index 1), so that the open "Which
-     words?" menu is not drawn under them (R17). */
-  z-index: 2;
-  padding: var(--space-4) var(--space-6) 0;
-  background: var(--surface);
-  border-bottom: 1px solid transparent;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.vocab-scroll.scrolled .vocab-filters {
-  border-bottom-color: var(--border);
 }
 
 /* The search field with its magnifier inside, at the start (as in the locked mockup). */
@@ -198,16 +152,6 @@
   }
 }
 
-
-.vocab-book-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--gap-buttons);
-  padding: 0 var(--space-6) var(--space-4);
-  border-bottom: 1px solid var(--border);
-}
-
 /* Information, not a link: muted, and wrapping under the checkbox when the row is too narrow, never cut short. */
 .vocab-scan-status {
   min-width: 0;
@@ -219,32 +163,6 @@
 
 .vocab-list {
   padding: 0 0 var(--space-2);
-}
-
-/* In the More menu: Forget in book and Forget all, or the question in their place. They are all the menu holds now
-   (Back up moved to Settings' Data page, story DD4), so no line above them. */
-.vocab-forget {
-  display: block;
-}
-
-.vocab-forget-question {
-  display: block;
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--text);
-}
-
-.vocab-forget-answers {
-  display: flex;
-  gap: var(--space-3);
-  padding: 0 var(--space-2) var(--space-2);
-}
-
-.vocab-forget-answers > button {
-  flex: 1;
-  padding: 0 var(--space-4);
 }
 
 /* Empty state */
@@ -315,13 +233,6 @@
   }
 }
 
-/* A finger needs 44 px: the status badge's button, the group buttons and the filters. */
-@media (pointer: coarse) {
-  .vocab-more-btn {
-    min-width: var(--target-min);
-  }
-}
-
 /* A word or phrase with a note (NoteField.tsx): a small icon on its row, the note in the word's detail and under a phrase's translation. */
 .vb-note-mark {
   display: inline-flex;
@@ -339,101 +250,6 @@
   color: var(--text);
 }
 
-/* ===== The word notebook (stories V1 to V4) =====
-   Book words in the book's face, the interface in the system face; sizes from the scale (12, 14, 16, 18 px) and the
-   headword's 20 and 28 px; touch targets 44 px. */
-
-/* --- The band: how much of the book is known, and its key, which filters the list --- */
-.vb-band-line {
-  margin: 0;
-  font-size: var(--text-base);
-  color: var(--text-muted);
-}
-.vb-band-line b {
-  color: var(--text);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.vb-band-bar {
-  position: relative;
-  display: flex;
-  gap: 2px;
-  height: 6px;
-  margin-top: var(--space-4);
-  border-radius: var(--radius-pill);
-  overflow: hidden;
-}
-/* Each level's part in the colour its mark shows: the known words' green, the learning words' tint, the unknown words'
-   line. Calm beside the words, as in the locked mockup. */
-.vb-band-bar i {
-  display: block;
-  flex: 1 1 0;
-  min-width: 2px;
-  background: var(--level-band, var(--level-text));
-}
-.vb-band-bar i.off {
-  opacity: 0.25;
-}
-/* 95% and 98% known: where reading gets comfortable. A notch in the panel's colour across the band. */
-.vb-band-mark {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  margin-left: -1px;
-  background: var(--surface);
-}
-/* The keys as one joined row (Ane picked option A, 2026-12-03, instead of pills that wrapped raggedly; CS1 gives it the
-   shared look in joined-row.css): equal cells, the dot and count on top and the name under them, on every screen.
-   The pressed key is the filter in use. Cells are at least 44 px tall and 3.5rem wide; with more levels than fit,
-   the row slides sideways. */
-.vb-band-second {
-  margin-top: var(--space-1);
-}
-/* "Words in this book, each counted once" over the keys (RK5). */
-.vb-band-keys-heading {
-  margin: var(--space-4) 0 0;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-.vb-band-keys-heading + .vb-band-keys {
-  margin-top: var(--space-2);
-}
-.vb-band-keys {
-  /* Sized by their text, so that a long name gets the room a short one leaves. */
-  grid-auto-columns: auto;
-  margin: var(--space-4) 0 0;
-  padding: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-/* Each label keeps the room it takes in bold, so that choosing a level (bold) does not push its neighbours aside. */
-.vb-band-keys > .vb-band-key > :is(.vb-band-count, .vb-band-name) {
-  display: inline-flex;
-  flex-direction: column;
-}
-.vb-band-keys > .vb-band-key > :is(.vb-band-count, .vb-band-name)::after {
-  content: attr(data-text);
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  font-weight: 600;
-}
-.vb-band-keys::-webkit-scrollbar {
-  display: none;
-}
-.vb-band-keys > .vb-band-key {
-  flex-direction: row;
-  flex-wrap: nowrap;
-  align-content: center;
-  column-gap: var(--space-2);
-  row-gap: 0;
-  min-height: var(--target-min);
-  padding: var(--space-2) var(--space-1);
-  font-size: var(--text-base);
-  line-height: 1.2;
-  white-space: nowrap;
-}
 .vb-band-dot {
   flex: none;
   width: 8px;
@@ -441,24 +257,6 @@
   border-radius: 50%;
   /* The level's own colour at full strength: a tint as pale as the band's part would not show on the chip. */
   background: var(--level-text);
-}
-.vb-band-count {
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-.vb-band-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Scope and order under the search: two ink pills (InkPill.tsx, rule A4), 8 px apart, and a line across the whole
-   panel under them starts the list. */
-.vocab-filters .vocab-book-row {
-  margin: 0 calc(-1 * var(--space-6));
-  padding: var(--space-2) var(--space-6) var(--space-4);
-  border-bottom: 1px solid var(--border);
 }
 
 /* --- Rows --- */
@@ -517,16 +315,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.vb-row-forms {
-  display: block;
-  margin-top: var(--space-2);
-  font-family: var(--book-lang-family, var(--font-book));
-  font-size: var(--text-base);
-  line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+
 .vb-quiet {
   color: var(--text-muted);
 }
@@ -778,11 +567,7 @@
   overscroll-behavior: contain;
   background: var(--bg);
 }
-/* ‹ Vocabulary (or the word before): a white button that only goes back (rule A6, kind 2). */
-.vb-back {
-  max-width: 100%;
-  margin-inline-start: 0;
-}
+
 .vb-entry {
   padding: var(--space-6) var(--space-6) var(--space-8);
 }
@@ -1144,11 +929,6 @@
   border-top: 1px solid var(--border);
   flex-shrink: 0;
 }
-@media (pointer: coarse) {
-  .vocab-close-bottom {
-    min-height: var(--target-min);
-  }
-}
 
 /* The panel's title is a book page's heading (rule B1). */
 .vocab-header .panel-title {
@@ -1182,24 +962,6 @@
 .vocab-aside-list .book-lang {
   font: var(--text-lg) / 1.3 var(--font-book);
   color: var(--text-muted);
-}
-/* How the top line's share is counted (study D1-A), under the band (study 4A). */
-.vb-band-how {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-/* A phone on its side keeps its rows for the word list. */
-@media (max-height: 500px) {
-  .vb-band-how {
-    display: none;
-  }
-}
-
-/* The level key in use takes the row's chosen look (joined-row.css); its tick goes before the dot. */
-.vb-band-keys > .vb-band-key[aria-pressed='true']::before {
-  content: '✓';
-  content: '✓' / '';
 }
 
 /* === Phrases with no translation in the list (stories PD1 and PD6) === */
@@ -1256,4 +1018,252 @@
 }
 .phrase-definition-missing .question-main {
   font-size: var(--text-base);
+}
+
+/* === Vocabulary, stories VT1 to VT16 (locked 6 Dec 2026): bars on the desk tone, the list on paper ===
+   Two surfaces only (VT16): the parts that stay put (the title row, the top bar, the bottom bar with the level row and
+   Close) sit on --desk; the list, which alone scrolls, is --paper. Where a bar meets the paper there is one hard 1 px
+   edge in the control border colour, and no shadow. Sizes are the mockup's (vocab-tab/studies/combined2.py, study D). */
+.vocab-panel.frame {
+  background: var(--desk);
+}
+.vocab-panel .vt-bar {
+  flex: none;
+  background: var(--desk);
+}
+.vocab-panel > .vocab-header.frame-head {
+  min-height: 0;
+  padding: 2px var(--space-6) 10px;
+  border-bottom: 0;
+}
+.vocab-panel > .vocab-header .frame-title {
+  font: 600 24px / 1.25 var(--font-book);
+}
+/* Words / Phrases: a small pick-one in the title row. */
+.vt-kind {
+  flex: none;
+  border-radius: 8px;
+}
+.vt-kind > button {
+  position: relative;
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+/* Drawn 36 px high as in the mockup; a finger can press 44 px. */
+.vt-kind > button::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+.vt-kind > button[aria-pressed='true'] {
+  font-weight: 600;
+}
+.vt-kind-label {
+  display: inline-grid;
+}
+.vt-kind-label::after {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+.vt-top {
+  padding: 0 var(--space-6) 10px;
+  border-bottom: 1px solid var(--border-control);
+}
+.vt-top[hidden] {
+  display: none;
+}
+.vt-search-row {
+  display: flex;
+  gap: var(--gap-buttons);
+  align-items: center;
+}
+.vt-search-row > .vocab-search-field {
+  flex: 1;
+  min-width: 0;
+}
+.vt-search-row .vocab-search {
+  min-height: 44px;
+  border-radius: 10px;
+}
+.vt-share-line {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.vt-share-line b {
+  color: var(--text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.vt-share-bar {
+  display: flex;
+  gap: 2px;
+  height: 4px;
+  margin-top: 5px;
+  border-radius: 2px;
+  overflow: hidden;
+}
+.vt-share-bar > i {
+  display: block;
+  flex: 1 1 0;
+  min-width: 2px;
+  background: var(--level-band, var(--level-text));
+}
+.vt-orders {
+  margin-top: 12px;
+  border-radius: 10px;
+}
+.vt-orders > button {
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 14.5px;
+}
+.vt-orders > button[aria-pressed='true'],
+.vt-level-row > button[aria-pressed='true'] {
+  font-weight: 600;
+}
+/* "Showing only Almost · 48 words" with Show all, while a level is picked (VT2). */
+.vt-showing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-buttons);
+  margin: 10px 0 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 14px;
+}
+.vt-showing .btn-small {
+  min-height: 32px;
+}
+/* What the list shows when it is not plain: found in sentences (VT5), or what Most frequent means (VT3). */
+.vt-info {
+  margin: 8px 2px 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.vt-info.vocab-scan-status {
+  margin-inline-start: 2px;
+}
+
+/* The paper: only the list scrolls. */
+.vocab-panel > .vocab-scroll.vt-paper {
+  background: var(--paper);
+}
+.vocab-panel > .vocab-scroll.vt-paper[hidden] {
+  display: none;
+}
+
+/* A day of Recent (VT3): its heading sticks while its words scroll under it, and wraps, never cut. */
+.vt-day-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding: 14px 18px 6px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+  font: 400 13px / 1.4 var(--font-ui);
+  color: var(--text-muted);
+}
+.vt-day-name {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.vt-day-count {
+  font-variant-numeric: tabular-nums;
+}
+.vt-day-line {
+  flex-basis: 100%;
+  margin-top: 1px;
+  font-family: var(--font-book);
+  font-size: 12.5px;
+}
+
+/* One line per row, every row the same height (VT4). */
+.vocab-panel .vb-row-btn {
+  min-height: 0;
+  padding: 11px 18px;
+}
+.vocab-panel .vb-row-line {
+  gap: 10px;
+}
+.vocab-panel .vb-row-word {
+  font-size: 19px;
+  white-space: nowrap;
+}
+.vocab-panel .vb-row-gloss {
+  max-width: 55%;
+  font-size: 14.5px;
+  text-align: end;
+}
+.vb-row-times {
+  flex: none;
+  font-size: 13px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* The bottom bar: the level row's caption, the row, and under it the frame's Close row, on the desk (VT2, VT16). */
+.vt-bottom {
+  padding: 8px var(--space-6) 0;
+  border-top: 1px solid var(--border-control);
+}
+.vocab-panel > .frame-last {
+  border-top: 0;
+  background: var(--desk);
+}
+.vt-caption {
+  margin: 0 2px 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.vt-level-row {
+  border-radius: 10px;
+}
+.vt-level-row > button {
+  flex-direction: column;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 2px;
+  font-size: 12px;
+  line-height: 1.1;
+}
+.vt-level-row > .vt-level-all {
+  /* Narrower than a level's cell (VT2). */
+  grid-column: span 1;
+}
+.vt-level-row {
+  grid-template-columns: 0.7fr;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.vt-level-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vt-level-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.vt-level-count > .vb-band-dot {
+  width: 7px;
+  height: 7px;
 }

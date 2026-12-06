@@ -926,7 +926,6 @@ input[type='range'] {
   }
 }
 
-
 /* === Modal === */
 /* A <dialog> opened with showModal (Modal.tsx): the browser puts it above the page, centred. */
 .modal {
@@ -1167,7 +1166,6 @@ label.setting-label {
   outline-offset: 2px;
 }
 
-
 .settings-select {
   min-width: 8.75rem;
   max-width: 100%;
@@ -1201,7 +1199,6 @@ label.setting-label {
 .settings-stepper > .settings-stepper-larger {
   font-size: var(--text-xl);
 }
-
 
 .settings-stepper-value {
   min-width: 2.5em;
@@ -1258,12 +1255,6 @@ label.setting-label {
   }
 }
 
-@media (max-width: 600px) {
-  .vocab-book-toggle {
-    min-height: var(--target-min);
-  }
-}
-
 /* The main answer last on the right, so it comes first in the markup and in Tab order. */
 .modal-actions {
   display: flex;
@@ -1305,18 +1296,14 @@ label.setting-label {
 .btn-secondary,
 .btn-quiet,
 .btn-danger,
-.vocab-export-btn,
-.vocab-import-btn,
 .vb-show-more,
-.vb-refetch-btn,
 .hl-popup-retry,
 .undo-btn,
 .toolbar-btn,
 .icon-btn,
 .overflow-item,
 .toast-close,
-.hl-popup-close,
-.vocab-forget-btn {
+.hl-popup-close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1344,18 +1331,14 @@ label.setting-label {
   .btn-secondary,
   .btn-quiet,
   .btn-danger,
-  .vocab-export-btn,
-  .vocab-import-btn,
   .vb-show-more,
-  .vb-refetch-btn,
   .hl-popup-retry,
   .undo-btn,
   .toolbar-btn,
   .icon-btn,
   .overflow-item,
   .toast-close,
-  .hl-popup-close,
-  .vocab-forget-btn {
+  .hl-popup-close {
     min-height: var(--target-min);
   }
 }
@@ -1382,20 +1365,15 @@ label.setting-label {
 
 /* Secondary, and danger, which is secondary with danger-coloured text. */
 .btn-secondary,
-.vocab-export-btn,
-.vocab-import-btn,
 .vb-show-more,
-.vb-refetch-btn,
 .hl-popup-retry,
 .undo-btn,
-.btn-danger,
-.vocab-forget-btn {
+.btn-danger {
   border-color: var(--border-button);
   background-color: var(--control);
 }
 
 .btn-danger,
-.vocab-forget-btn,
 .overflow-danger {
   color: var(--danger);
 }
@@ -1412,30 +1390,30 @@ label.setting-label {
 
 /* Hover and press: a tint over the fill, whatever the fill is. */
 @media (hover: hover) {
-  :is(.btn, .btn-secondary, .btn-quiet, .vocab-export-btn, .vocab-import-btn, .vb-show-more, .vb-refetch-btn, .hl-popup-retry, .undo-btn,
+  :is(.btn, .btn-secondary, .btn-quiet, .vb-show-more, .hl-popup-retry, .undo-btn,
       .toolbar-btn, .icon-btn, .overflow-item, .toast-close, .hl-popup-close):hover:not(:disabled, .btn-primary) {
     background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
   }
 
-  :is(.btn-secondary, .vocab-export-btn, .vocab-import-btn, .vb-show-more, .vb-refetch-btn, .hl-popup-retry, .undo-btn):hover:not(:disabled) {
+  :is(.btn-secondary, .vb-show-more, .hl-popup-retry, .undo-btn):hover:not(:disabled) {
     border-color: var(--border-control);
   }
 
-  :is(.btn-danger, .vocab-forget-btn, .overflow-danger):hover:not(:disabled) {
+  :is(.btn-danger, .overflow-danger):hover:not(:disabled) {
     background-image: linear-gradient(var(--danger-tint), var(--danger-tint));
   }
 
-  :is(.btn-danger, .vocab-forget-btn):hover:not(:disabled) {
+  .btn-danger:hover:not(:disabled) {
     border-color: var(--danger);
   }
 }
 
-:is(.btn, .btn-secondary, .btn-quiet, .vocab-export-btn, .vocab-import-btn, .vb-show-more, .vb-refetch-btn, .hl-popup-retry, .undo-btn,
+:is(.btn, .btn-secondary, .btn-quiet, .vb-show-more, .hl-popup-retry, .undo-btn,
     .toolbar-btn, .icon-btn, .overflow-item, .toast-close, .hl-popup-close):active:not(:disabled, .btn-primary) {
   background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 
-:is(.btn-danger, .vocab-forget-btn, .overflow-danger):active:not(:disabled) {
+:is(.btn-danger, .overflow-danger):active:not(:disabled) {
   background-image: linear-gradient(var(--danger-tint), var(--danger-tint));
 }
 
@@ -1465,7 +1443,6 @@ label.setting-label {
   background-color: var(--selected);
   color: var(--text);
 }
-
 
 /* The six kinds of button (CS21): 1 act and move on, ink with ›; 2 only go, white with › or ‹; 3 leave the app,
    white with the out-arrow; 4 act here, white; 5 small side action, white and 32 px (.btn-small); 6 delete, white
@@ -1503,7 +1480,6 @@ label.setting-label {
 .hl-popup-close,
 .modal-header .toolbar-btn,
 .toc-header .toolbar-btn,
-.vocab-close-btn,
 .btn-close-book {
   min-width: 2.5rem;
   padding: 0;
@@ -1515,7 +1491,6 @@ label.setting-label {
   .hl-popup-close,
   .modal-header .toolbar-btn,
   .toc-header .toolbar-btn,
-  .vocab-close-btn,
   .btn-close-book {
     min-width: var(--target-min);
   }
@@ -3310,15 +3285,7 @@ kbd,
   color: var(--text-muted);
   font-style: italic;
 }
-.vocab-kind {
-  display: flex;
-  margin-bottom: var(--space-3);
-}
-.vocab-kind > button {
-  flex: 1;
-  /* Inside the control's 1 px border. */
-  min-height: calc(var(--control-h) - 2px);
-}
+
 .vb-phrase-row {
   display: flex;
   flex-direction: column;

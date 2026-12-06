@@ -627,7 +627,7 @@ const OPEN_FIRST = {
     frame: fn(() => document.querySelector('#vocab-panel.open') !== null),
     done: fn(() => {
       const p = document.querySelector('#vocab-panel.open');
-      return p !== null && p.querySelector('.vocab-list')?.children.length > 0 && p.querySelector('.vb-band') !== null;
+      return p !== null && p.querySelector('.vocab-list')?.children.length > 0 && p.querySelector('.vt-share') !== null;
     }),
     tracked: [{ name: 'panel', get: fn(() => document.querySelector('#vocab-panel')) }, { name: 'list', get: fn(() => document.querySelector('#vocab-panel .vocab-list')) }],
     book: true,
@@ -722,21 +722,21 @@ export async function phone7VocabInBook(ctx) {
     {
       done: fn(() => {
         const p = document.querySelector('#vocab-panel');
-        return !!p?.querySelector('.vb-list li') && !!p.querySelector('.vb-band-line');
+        return !!p?.querySelector('.vb-list li') && !!p.querySelector('.vt-share-line');
       }),
       frame: fn(() => document.querySelector('#vocab-panel.open') !== null),
       tracked: [
         { name: 'panel', get: fn(() => document.querySelector('#vocab-panel')) },
-        { name: 'band', get: fn(() => document.querySelector('#vocab-panel .vb-band')) },
+        { name: 'share', get: fn(() => document.querySelector('#vocab-panel .vt-share')) },
         { name: 'list', get: fn(() => document.querySelector('#vocab-panel .vocab-list')) },
-        { name: 'filters', get: fn(() => document.querySelector('#vocab-panel .vocab-filters')) },
+        { name: 'levels', get: fn(() => document.querySelector('#vocab-panel .vt-level-row')) },
       ],
       limit: 80_000,
     },
     'Vocabulary',
     { within: '#desk' },
   );
-  const status = await page.evaluate(() => document.querySelector('#vocab-panel .vb-band-line')?.textContent ?? null);
+  const status = await page.evaluate(() => document.querySelector('#vocab-panel .vt-share-line')?.textContent ?? null);
   const got = record(ctx, PHONE, '7 open the vocabulary panel (the book\'s words listed by themselves), 30,000-word section', r, { extra: { status } });
   sane('vocab in book', got, 80_000);
 }

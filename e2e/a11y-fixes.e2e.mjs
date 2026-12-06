@@ -86,12 +86,12 @@ export async function phoneFocusRingOnAChosenOptionStandsOutInEveryScheme(ctx) {
     await sleep(300);
     await page.key('Escape');
     await sleep(300);
-    // The vocabulary panel's level filter in use: a key of the band, pressed.
+    // The vocabulary panel's level row in use: a level's cell, pressed (story VT2).
     await page.openPlace('Vocabulary');
-    await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-band-key'), { message: 'the vocabulary panel' });
-    await page.evaluate(() => document.querySelector('#vocab-panel .vb-band-key').click());
-    await page.waitFor(() => document.querySelector('#vocab-panel .vb-band-key[aria-pressed="true"]'), { message: 'a level filter on' });
-    for (const sel of ['#vocab-panel .vb-band-keys .vb-band-key[aria-pressed="true"]']) {
+    await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-level-row button:not(.vt-level-all)'), { message: 'the vocabulary panel' });
+    await page.evaluate(() => document.querySelector('#vocab-panel .vt-level-row button:not(.vt-level-all)').click());
+    await page.waitFor(() => document.querySelector('#vocab-panel .vt-level-row button:not(.vt-level-all)[aria-pressed="true"]'), { message: 'a level filter on' });
+    for (const sel of ['#vocab-panel .vt-level-row button[aria-pressed="true"]']) {
       const ring = await ringOnChosen(page, sel);
       assert.ok(ring?.focused && ring.ratio >= 3, `${theme}: ${sel} ring ${JSON.stringify(ring)}`);
       ctx.measure(`focus ring on ${sel.split(' ').at(-2)}, ${theme}`, ring.ratio, ':1');

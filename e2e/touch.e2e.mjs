@@ -72,11 +72,11 @@ export async function touchTargetsAreAtLeast44At375(ctx) {
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.toc-panel.open'), { message: 'Contents closed' });
 
-  // The vocabulary panel's search field and sort control (shown while the book's words are listed, as they are with a book open).
+  // The vocabulary panel's controls: Words or Phrases, the search, the order, the level row and the rows (VT1 to VT4).
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('.vocab-panel.open .vocab-search'), { message: 'the vocabulary panel' });
-  await page.waitFor(() => document.querySelector('.vocab-panel .vocab-order'), { message: 'the sort control' });
-  for (const h of await pressHeights(page, '.vocab-panel .vocab-search, .vocab-panel .vocab-order')) assert.ok(h >= MIN_TARGET, `vocabulary panel field ${h}`);
+  await page.waitFor(() => document.querySelector('.vocab-panel .vt-orders'), { message: 'the order row' });
+  for (const h of await pressHeights(page, '.vocab-panel .vt-kind button, .vocab-panel .vocab-search, .vocab-panel .vt-orders button, .vocab-panel .vt-level-row button, .vocab-panel .vb-row-btn')) assert.ok(h >= MIN_TARGET, `vocabulary panel control ${h}`);
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.vocab-panel.open'), { message: 'the panel closed' });
 

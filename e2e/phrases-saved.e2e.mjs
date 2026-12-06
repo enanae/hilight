@@ -59,7 +59,7 @@ async function choose(page, name) {
 async function openPhrases(page) {
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
-  await page.choose('Show', 'phrases', { within: '#vocab-panel' });
+  await page.clickButton('Phrases', { within: '#vocab-panel .vt-kind' });
 }
 
 const rows = (page) => page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-phrase-row')].map((r) => r.textContent));
