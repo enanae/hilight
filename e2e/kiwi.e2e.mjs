@@ -1,11 +1,21 @@
 /** The Kiwi Korean language pack (the default for Korean): downloaded from the site, built in its worker, the book split by it. */
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import model from '../src/text/analysers/kiwi-files.json' with { type: 'json' };
+
+/** The model files are not in git: without them the app falls back to simpler splitting, so say what is missing instead. */
+function assertPackBuilt(ctx) {
+  const missing = model.files.map((f) => join(ctx.buildDir, 'kiwi', model.version, f.name)).filter((path) => !existsSync(path));
+  assert.deepEqual(missing, [], 'the Kiwi model is in the build: run `npm run kiwi-model`, then build again (not --reuse)');
+}
 
 export const knownDefects = {};
 
 const STARTER = new URL('../public/starters/ko.epub', import.meta.url).pathname;
 
 export async function kiwiSplitsTheKoreanStarterBook(ctx) {
+  assertPackBuilt(ctx);
   const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
   await page.goto(ctx.appUrl);
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));

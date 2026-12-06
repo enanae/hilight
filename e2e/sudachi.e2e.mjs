@@ -1,5 +1,14 @@
 /** The Sudachi Japanese language pack, picked in Settings: downloaded from the site, built in its worker, the book split by it. */
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import files from '../src/text/analysers/sudachi-files.json' with { type: 'json' };
+
+/** The pack's files are not in git: without them the app falls back to simpler splitting, so say what is missing instead. */
+function assertPackBuilt(ctx) {
+  const missing = files.files.map((f) => join(ctx.buildDir, 'sudachi', files.version, f.name)).filter((path) => !existsSync(path));
+  assert.deepEqual(missing, [], 'the Sudachi files are in the build: run `npm run sudachi-files`, then build again (not --reuse)');
+}
 
 export const knownDefects = {};
 
@@ -22,6 +31,7 @@ async function openWithPack(ctx, pack) {
 const wordsShown = (page) => page.evaluate(() => window.__e2e.words().map((s) => s.dataset.word));
 
 export async function sudachiSplitsTheJapaneseStarterBook(ctx) {
+  assertPackBuilt(ctx);
   const started = Date.now();
   const page = await openWithPack(ctx, 'sudachi');
   ctx.measure('Sudachi: book open to words split', Date.now() - started, 'ms');
