@@ -40,6 +40,7 @@ const reader = actions.reader as unknown as {
   sectionIndex: { value: number };
   progress: { value: number };
   partLabel: { value: string | null };
+  sectionLengths: { value: number[] | null };
   goTo: ReturnType<typeof vi.fn>;
 };
 
@@ -70,7 +71,7 @@ describe('position in the book', () => {
   it('the footline shows the contents entry on screen and how far through the book, when that is the choice (RK2)', () => {
     bottomBarShows.value = 'book';
     reader.book.value = book(25, []);
-    (reader.sectionLengths as { value: number[] | null }).value = Array.from({ length: 25 }, () => 1000);
+    reader.sectionLengths.value = Array.from({ length: 25 }, () => 1000);
     reader.sectionIndex.value = 21;
     reader.progress.value = 0.508;
     reader.partLabel.value = '第二章 消えたガラス';
@@ -82,14 +83,14 @@ describe('position in the book', () => {
       reader.partLabel.value = null;
     });
     expect(place(container)).toBe('52% of the book');
-    (reader.sectionLengths as { value: number[] | null }).value = null;
+    reader.sectionLengths.value = null;
     bottomBarShows.value = 'pages-left';
   });
 
   it('the footline shows the pages left in the chapter by default (RK2)', () => {
     const toc = [1, 2, 3].map((n) => ({ label: `Capítulo ${n}`, href: `c${n}.xhtml`, location: { sectionIndex: n - 1, fragment: null }, children: [] }));
     reader.book.value = book(3, toc);
-    (reader.sectionLengths as { value: number[] | null }).value = [4500, 4500, 4500];
+    reader.sectionLengths.value = [4500, 4500, 4500];
     reader.sectionIndex.value = 1;
     // A third of the way into the second chapter: two of its three pages are left.
     reader.progress.value = 5999 / 13500;
@@ -98,7 +99,7 @@ describe('position in the book', () => {
     expect(place(container)).toBe('Capítulo 2 · 2 pages left in this chapter');
     act(() => void (reader.progress.value = 8900 / 13500));
     expect(place(container)).toBe('Capítulo 2 · Last page of this chapter');
-    (reader.sectionLengths as { value: number[] | null }).value = null;
+    reader.sectionLengths.value = null;
   });
 
   it('the footline shows no percentage while the book is being measured', () => {
