@@ -40,7 +40,7 @@ import { definitionShown, DEFINITION_SHOWN_KEY, readingHand, READING_HAND_KEY } 
 import { chosenStartSteps, cleanStartSteps, PRACTICE_PHRASES_KEY, practicePhrases, readPhraseOrder, START_STEPS_KEY } from '../practice/settings';
 import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
 import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
-import { STRONGER_MARKS_KEY, strongerMarks } from './mark-strength';
+import { STRONGER_MARKS_KEY, chosenStrongerMarks } from './mark-strength';
 import { backupMade } from './backup-reminder';
 import { mergeShown, SORT_FIRST_KEY } from './sort-first';
 import { cleanQuickMarks, mergeQuickMarks, QUICK_MARKS_KEY } from '../vocab/quick-marks';
@@ -475,7 +475,7 @@ const SETTINGS: Setting[] = [
     format: 'text',
     clean: (v) => (v === 'on' || v === 'off' ? v : undefined),
     apply: (v) => {
-      strongerMarks.value = v === 'on';
+      chosenStrongerMarks.value = v === 'on';
     },
   },
   {

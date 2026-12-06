@@ -140,18 +140,20 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
                       {/* Each level named here wears its mark, as in the word panel's level row (CS2). */}
                       <button type="button" aria-pressed={pick === row.level} onClick={() => choose(row, row.level)}>
                         {row.offer === KNOWN ? (
-                          'Keep practising'
+                          <span class="cell-label">Keep practising</span>
                         ) : (
-                          <span>
+                          <span class="cell-label">
                             Keep <LevelMark level={row.level}>{name(row.level)}</LevelMark>
                           </span>
                         )}
                       </button>
                       <button type="button" aria-pressed={pick === row.offer} onClick={() => choose(row, row.offer!)}>
                         {row.offer === KNOWN ? (
-                          <LevelMark level={KNOWN}>{name(KNOWN)}</LevelMark>
+                          <span class="cell-label">
+                            <LevelMark level={KNOWN}>{name(KNOWN)}</LevelMark>
+                          </span>
                         ) : (
-                          <span>
+                          <span class="cell-label">
                             Move to <LevelMark level={row.offer}>{name(row.offer)}</LevelMark>
                           </span>
                         )}

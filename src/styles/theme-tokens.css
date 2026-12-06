@@ -12,13 +12,14 @@
   /* === Made of the scheme's own values === */
   --link: var(--accent);
   --focus-ring: var(--accent);
-  /* The main button is ink: the text colour as a fill, the page colour as its text.
-     The accent is kept for the focus ring, links and progress, so that a reader's
-     own accent (launch plan B9) changes those and nothing else. Like a switch that is on, the ink is a step
-     softer than the text in dark, where full cream glared as the brightest thing on screen (bug check, 4 Dec). */
-  --primary-fill: var(--switch-on);
+  /* The main button (round B, locked by Ane 6 Dec): ink by day, the light page's paper at night, each scheme's
+     --primary-fill and --on-primary below. The accent is kept for the focus ring, links and progress, so that a
+     reader's own accent (launch plan B9) changes those and nothing else. A switch that is on takes the same fill. */
+  --switch-on: var(--primary-fill);
+  /* The one chosen look (round B): a 2 px outline in the text colour, drawn inside the option, with bold text and a
+     tick (joined-row.css). Every pick-one row, the level band, menus of options and toggle buttons wear it. */
+  --chosen-outline: inset 0 0 0 2px var(--text);
   --primary-fill-hover: color-mix(in srgb, var(--primary-fill) 84%, var(--bg));
-  --on-primary: var(--bg);
 
   /* === Shadows: one for whatever floats; a side panel's falls away from its edge === */
   --shadow-toast: var(--shadow);
@@ -111,13 +112,9 @@
   --surface-raised: #232328;
   /* Inside a control: fields, secondary buttons, a switch that is off, key chips. */
   --control: #2c2c31;
-  /* The chosen option of a segmented control, a toggle that is on. */
+  /* The row the reader is on (Contents, the word list) and the empty part of a bar. Not a chosen option: that is
+     drawn as an outline with a tick (--chosen-outline). */
   --selected: #34343a;
-  /* The chosen cell of a joined row (joined-row.css) and a pressed toggle: a light tint with a faint shade along
-     its top edge (look D, Ane, 3 Dec 2026). Dark takes its own tint step and a deeper shade. */
-  /* Raised from #36363c (live round, 4 Dec): four readers could hardly tell the chosen cell in dark. */
-  --chosen: #48484f;
-  --chosen-edge: inset 0 1px 0 rgba(0, 0, 0, 0.45);
   /* Fills over the surfaces: a row under the pointer, a chip, a small button under the pointer. */
   --surface-hover-faint: rgba(255, 255, 255, 0.03);
   --surface-hover: rgba(255, 255, 255, 0.05);
@@ -125,11 +122,10 @@
   --text: #dedad2;
   /* Raised from #9b978f (story RT10): the small grey lines (a download, a hint, the shelf's captions) were too dim. */
   --text-muted: #aeaaa2;
-  /* A switch that is on: ink, a step softer than the text in dark, where full cream was the brightest thing on screen (RT10). */
-  --switch-on: #b5b1a9;
-  /* The main button a step softer again (live round, 4 Dec: "Sort 6 words" and "Save" still the brightest thing on
-     screen at night): dark text on it stays well over 4.5:1. */
-  --primary-fill: #a29e96;
+  /* The main button at night: the light page's paper with its ink (round B, Ane 6 Dec). The softened greys it had
+     (#a29e96, a switch at #b5b1a9) read as greyed out; sepia paper (#cbbd99) was too brown. */
+  --primary-fill: #fbfaf7;
+  --on-primary: #1f1d1a;
   --border: #2f2f35;
   /* The line between the vocabulary panel's groups. */
   --border-faint: rgba(255, 255, 255, 0.04);
@@ -206,15 +202,14 @@
   --surface-raised: #f2f0eb;
   --control: #ffffff;
   --selected: #e8e3d8;
-  --chosen: #efebe2;
-  --chosen-edge: inset 0 1px 0 rgba(0, 0, 0, 0.06);
   --surface-hover-faint: rgba(0, 0, 0, 0.025);
   --surface-hover: rgba(0, 0, 0, 0.045);
   --surface-hover-strong: rgba(0, 0, 0, 0.08);
   --text: #1f1d1a;
   --text-muted: #6b665e;
-  --switch-on: var(--text);
-  --primary-fill: var(--switch-on);
+  /* The main button: ink, with the page's colour as its text. */
+  --primary-fill: #1f1d1a;
+  --on-primary: #fbfaf7;
   --border: #e3dfd6;
   --border-faint: rgba(0, 0, 0, 0.05);
   --border-control: #8d877d;
@@ -278,15 +273,14 @@
   --surface-raised: #ebe1c8;
   --control: #fdf9ef;
   --selected: #e4dbc9;
-  --chosen: #ece3cf;
-  --chosen-edge: inset 0 1px 0 rgba(0, 0, 0, 0.06);
   --surface-hover-faint: rgba(60, 40, 10, 0.03);
   --surface-hover: rgba(60, 40, 10, 0.055);
   --surface-hover-strong: rgba(60, 40, 10, 0.1);
   --text: #3b3126;
   --text-muted: #6e6152;
-  --switch-on: var(--text);
-  --primary-fill: var(--switch-on);
+  /* The main button: ink, with the page's colour as its text. */
+  --primary-fill: #3b3126;
+  --on-primary: #f4ecd8;
   --border: #dccfb2;
   --border-faint: rgba(60, 40, 10, 0.06);
   --border-control: #8b7c66;

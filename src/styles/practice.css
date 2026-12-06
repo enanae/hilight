@@ -129,10 +129,15 @@
   font-weight: 400;
 }
 
-/* ‹ Undo: an ink button at the start of every row of answers, in the same place on every card. */
+/* ‹ Undo: a small ordinary button at the start of every row of answers, in the same place on every card (round B,
+   S1): 36 px tall in the bar of 44 px answers, its target still the bar's height (below). */
 .practice-actions > .practice-back {
   flex: none;
+  align-self: center;
+  min-height: 36px;
   padding: 0 var(--space-5);
+  font-size: var(--text-base);
+  font-weight: 500;
 }
 
 /* The answer buttons share the width. */
@@ -142,7 +147,7 @@
   flex: 1 1 0;
 }
 .practice-actions > .practice-missed {
-  flex: 1.5 1 0;
+  flex: 1 1 0;
 }
 .practice-actions > .practice-retry {
   align-self: center;
@@ -170,7 +175,7 @@
     border-radius: 0;
   }
 
-  .practice-actions > button {
+  .practice-actions > button:not(.practice-back) {
     flex: 1 1 0;
     min-height: var(--target-min);
   }
@@ -352,9 +357,6 @@
 }
 .practice-actions > .practice-next {
   flex: 1 1 0;
-}
-.practice-actions > .practice-next:disabled {
-  opacity: 0.4;
 }
 @media (hover: none), (pointer: coarse) {
   .practice-choice kbd {
@@ -592,6 +594,41 @@
   position: relative;
   font-size: var(--text-lg);
 }
+.practice-content .practice-actions > .practice-back {
+  font-size: var(--text-base);
+}
+/* On a phone the two answers beside Undo each keep their words on one line (Did not know wrapped on an iPhone while
+   Knew it did not): 14 px words and 8 px sides. */
+@media (max-width: 600px) {
+  .practice-content .practice-actions > :is(.practice-missed, .practice-knew) {
+    padding-inline: var(--space-4);
+    font-size: var(--text-base);
+    white-space: nowrap;
+  }
+  .practice-content .practice-actions > .practice-back {
+    padding-inline: var(--space-4);
+  }
+}
+/* Undo is 4 px shorter at each end than the answers beside it: its reach makes up for it, so it too takes the finger
+   up to the bar's line and down to its foot. */
+.practice-content .practice-actions > .practice-back::after {
+  inset: calc(-1 * var(--space-4) - 5px) calc(-0.5 * var(--space-4) - 1px) calc(-1 * var(--space-5) - 4px - env(safe-area-inset-bottom, 0px));
+}
+
+/* Why the main button is greyed out (round B, S4), on the line above the bar. The line keeps its room when there is
+   nothing to say, so the bar never moves. */
+.practice-reason {
+  min-height: calc(var(--text-sm) * 1.4);
+  margin: auto 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+  text-align: center;
+}
+/* 4 px over the bar's line, inside the column's 16 px gap. */
+.practice-content .practice-reason + .practice-actions {
+  margin-top: calc(var(--space-2) - var(--space-6));
+}
 /* Each answer takes the finger over the whole bar: up to its top line, down to its foot, and half the gap to the next
    answer on either side, so that no press on the bar falls between buttons. The buttons look as before. */
 .practice-content .practice-actions > button::after {
@@ -710,12 +747,9 @@
   padding: var(--practice-pad);
 }
 
-/* Why the warm-up cannot start, and the way to the reader's other words (story RT3). */
-.practice-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
+/* When the warm-up cannot start, the way to the reader's other words (story RT3); why is said above Start. */
+.practice > .practice-any {
+  align-self: flex-start;
 }
 
 /* A short screen (a phone held sideways, story M3): Start and the answers' row stay at the dialog's foot while the

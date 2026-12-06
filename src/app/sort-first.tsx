@@ -175,10 +175,10 @@ export function TapQuestion({ onPick, look = 'book' }: { onPick?(): void; look?:
       </p>
       <div class="joined-row" role="group" aria-labelledby={`tap-question-${look}`}>
         <button type="button" aria-pressed={!marks} onClick={() => pick(false)}>
-          Shows its definition
+          <span class="cell-label">Shows its definition</span>
         </button>
         <button type="button" aria-pressed={marks} onClick={() => pick(true)}>
-          Marks it
+          <span class="cell-label">Marks it</span>
         </button>
       </div>
       <div class="tap-question-hints">

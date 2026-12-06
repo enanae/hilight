@@ -829,10 +829,10 @@ function MissingFilter({ count, on, onPick }: { count: number; on: boolean; onPi
     // Placeholder text, for the writer.
     <div class="joined-row vb-missing-filter" role="group" aria-label="Show phrases">
       <button type="button" aria-pressed={!on} onClick={() => on && onPick(false)}>
-        All
+        <span class="cell-label">All</span>
       </button>
       <button type="button" aria-pressed={on} onClick={() => !on && onPick(true)}>
-        No translation ({count})
+        <span class="cell-label">No translation ({count})</span>
       </button>
     </div>
   );
