@@ -553,6 +553,19 @@ export function openVocabulary(filter: 'all' | Level = 'all'): void {
   panel.value = 'vocab';
 }
 
+/**
+ * Open the vocabulary panel on one word's page (R18 Q5: a tap on a highlighted word outside the book opens it). `word`
+ * as the list keeps it, its dictionary form. Closes the dialog the word was tapped in (the diary, practice's end).
+ * The panel opens before the seek is set; the seek, marked `page`, opens the word's page as well as finding its row.
+ */
+export function openVocabularyAt(word: string): void {
+  if (modal.value !== null) closeDialog();
+  lastLooked.value = { language: language.value, word };
+  vocabFilter.value = 'all';
+  panel.value = 'vocab';
+  vocabularySeek.value = { language: language.value, word, page: true };
+}
+
 // ─── Definition popup ────────────────────────────────────────────────
 
 export interface DefinitionPopup {
@@ -605,7 +618,7 @@ effect(() => {
  * A word pointed at in the book while Vocabulary is open on a computer (story W5): the list finds it and opens its
  * sentence. A new object each time, so that pointing at the same word again finds it again.
  */
-export const vocabularySeek = signal<{ language: string; word: string; phraseId?: string } | null>(null);
+export const vocabularySeek = signal<{ language: string; word: string; phraseId?: string; page?: boolean } | null>(null);
 
 /** A word next to the defined one in the same block of text. */
 export interface NeighbourWord {

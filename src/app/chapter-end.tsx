@@ -233,7 +233,7 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
       </p>
       <p class="hl-diary-words" lang={sitting.language}>
         {sitting.words.slice(0, SHOWN_WORDS).map((w) => (
-          <PanelWord key={w.word} word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language}>
+          <PanelWord key={w.word} word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language} opens>
             {w.word}
           </PanelWord>
         ))}

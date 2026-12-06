@@ -161,7 +161,7 @@ export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneL
                     {row.phrase ? (
                       <LevelMark level={pick}>{row.text}</LevelMark>
                     ) : (
-                      <PanelWord word={row.text} level={pick} lang={row.lang}>
+                      <PanelWord word={row.text} level={pick} lang={row.lang} opens>
                         {row.text}
                       </PanelWord>
                     )}
