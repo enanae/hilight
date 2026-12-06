@@ -20,7 +20,7 @@ import { vocabulary } from '../src/vocab/vocabulary';
 
 vi.mock('../src/sound/feedback', () => ({ answerShown: vi.fn(), practiceAnswered: vi.fn(), practiceRoundDone: vi.fn(), holdTook: vi.fn() }));
 
-vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn(async () => new Map()) }));
+vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn(async () => new Map()), lookupExact: vi.fn(async () => ({ ok: false, reason: 'not-found' })), dictionaryAnsweredLately: () => false }));
 
 vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
@@ -616,15 +616,27 @@ describe('phrases in practice (P9)', () => {
     expect(vocabulary.level('es', 'mostraba')).toBe(0);
   });
 
-  it('a phrase saved without a meaning starts at Remember and shows what was saved with it', async () => {
+  it('a phrase saved with no definition is practised from its sentence with a gap, its back offering Get it (PD7)', async () => {
     practicePhrases.value = 'mixed';
     await open();
     await start();
     await answer(true);
-    expect(cardText()).toContain('de vez');
-    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Show the definition' })));
-    expect(cardText()).toContain('No definition was saved with this phrase.');
+    expect(cardText()).toContain('Phrase · fill in the gap');
+    expect(cardText()).not.toContain('de vez');
+    expect(document.querySelector('.practice-sentence .practice-blank')?.getAttribute('aria-label')).toBe('hidden phrase');
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Think of the phrase, then tap to show it' })));
     expect(cardText()).toContain('de vez en cuando');
+    expect(cardText()).toContain('No translation yet');
+    expect(cardText()).not.toContain('No definition was saved');
+    expect(screen.getByRole('button', { name: 'Get it' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add a definition' })).toBeTruthy();
+    // The reader's own definition is kept with the phrase.
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Add a definition' })));
+    await act(() => void fireEvent.input(screen.getByRole('textbox', { name: 'Your definition' }), { target: { value: 'now and then' } }));
+    await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Done' })));
+    await waitFor(() => expect(phraseStore.get('es', 'de vez')?.definition).toEqual({ text: 'now and then', from: 'yours' }));
+    expect(cardText()).toContain('now and then');
+    expect(cardText()).toContain('Yours');
   });
 
   it('Say it blanks the whole phrase', async () => {

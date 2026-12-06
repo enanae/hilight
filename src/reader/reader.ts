@@ -395,9 +395,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     // that can move the place down by several lines (place:reopenedBookShowsTheSameFirstWordWithoutScrollAnchoring,
     // 786 px at 22 px text), so the place is put back at the top before its line is taken.
     if (restored) scrollToText(textOffset);
-    const atEnd = !restored && atSectionEnd();
-    const word = atEnd ? null : firstVisibleWord();
-    if (!atEnd && !word && !restored) return;
+    // A place at the section's first character is its start, with the row above the text: the page stays at its top
+    // as the section is drawn. It is not its end, though a section not drawn yet is at both (a starter book opened on
+    // its first story went to the story's end once the chapter's end card was drawn below it, Mac run of 6 Dec).
+    if (textOffset === 0) return axis().setOffset(scroller, 0);
+    // A place given by its text before that text is laid out: brought to the top once it is.
+    const waiting = textOffset !== undefined && !restored;
+    const atEnd = !restored && !waiting && atSectionEnd();
+    const word = atEnd || waiting ? null : firstVisibleWord();
+    if (!atEnd && !word && !restored && !waiting) return;
     const held = () => placeBox() ?? word?.getBoundingClientRect() ?? null;
     const lineOf = () => {
       const box = held();
@@ -407,7 +413,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const short = restored && atSectionEnd();
     const keep = () => {
       const a = axis();
-      if (short && placeBox()) return scrollToText(textOffset!);
+      if ((short || waiting) && placeBox()) return scrollToText(textOffset!);
+      if (waiting) return;
       if (atEnd) {
         if (a.range(scroller) - a.offset(scroller) >= 1) a.setOffset(scroller, a.range(scroller));
         return;

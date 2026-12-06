@@ -1,5 +1,10 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { percentText } from '../percent';
+import { noTranslationLine } from '../../phrases/why-none';
+import { dictionaryAnsweredLately } from '../../dictionary/lookup';
+import { fillInAfterDownload } from '../../phrases/fill-in';
+import { SourceLabel } from './word-panel/PhraseDefinition';
 import { DOWNLOAD_FAILURE_MESSAGES, type DownloadBytes } from '../../translate/files';
 import { stopTranslationDownload, targetLanguage, translate, TranslationDownloadError, translationLink, translationSupport } from '../../translate/translator';
 import { language, languageName } from '../state';
@@ -16,7 +21,11 @@ export type State =
   /** The browser cannot translate this pair: a link to a translation site is offered. */
   | { kind: 'link' }
   /** The download of the translation files failed: the reason, a way to try again, and the link. */
-  | { kind: 'failed'; message: string };
+  | { kind: 'failed'; message: string }
+  /** A phrase whose download the reader said No thanks to: why there is none (PD3), Download and the link. */
+  | { kind: 'declined'; downloadMb: number }
+  /** A phrase on a device that is offline and has no translation ready: it is added when back online (PD3). */
+  | { kind: 'offline' };
 
 /**
  * Whether to offer sending the text to another app: on a touch device whose
@@ -61,6 +70,7 @@ export function translationSaid(state: State, quarter: { current: number }, from
   if (state.kind === 'ask') return `Translating ${languageName(from)} into ${languageName(to)} on this device needs a one-time download.`;
   if (state.kind === 'failed') return state.message;
   if (state.kind === 'link') return `This browser cannot translate ${languageName(from)} here.`;
+  if (state.kind === 'declined' || state.kind === 'offline') return noTranslationLine(state.kind === 'offline' ? { kind: 'offline' } : { kind: 'download', mb: state.downloadMb }, languageName(from), false);
   return null;
 }
 
@@ -85,6 +95,13 @@ export function PhraseTranslation({
   onResize,
   onTranslated,
   compact = false,
+  saved = false,
+  labelled = false,
+  onLink,
+  extra,
+  language: bookLanguage,
+  noneLine,
+  onNone,
 }: {
   text: string;
   noun: 'phrase' | 'sentence';
@@ -92,12 +109,31 @@ export function PhraseTranslation({
   onTranslated?(text: string): void;
   /** In the sentence's own space under a word (HereSentence): why there is no translation in one short line, its buttons on one row, so that what is below does not move (story RT5, rule 2). */
   compact?: boolean;
+  /** A phrase that is saved: the line on why there is none adds what happens next (PD3). */
+  saved?: boolean;
+  /** The translation wears the label Translation (PD1). */
+  labelled?: boolean;
+  /** Hears a press of the Google Translate link. */
+  onLink?(): void;
+  /** More buttons beside the sheet's own, by state (Add a definition, PD4); none while working. */
+  extra?(kind: State['kind']): ComponentChildren;
+  /** The book's language, when not the open book's (a saved phrase of another language). */
+  language?: string;
+  /** What a phrase's sheet says when this device has no translator, in place of the panel's line. */
+  noneLine?: string;
+  /** Hears that no translation came: none can be made here, the reader said No thanks, or it failed. */
+  onNone?(): void;
 }) {
   const [state, setState] = useState<State>({ kind: 'idle' });
-  const from = language.value;
+  /** Saved phrases waiting for a translation got one after the download made here (PD5). */
+  const [othersFilled, setOthersFilled] = useState(false);
+  const from = bookLanguage ?? language.value;
   const to = targetLanguage(from);
 
   useEffect(onResize, [state.kind]);
+  useEffect(() => {
+    if (state.kind === 'link' || state.kind === 'declined' || state.kind === 'failed' || state.kind === 'offline') onNone?.();
+  }, [state.kind]);
   // Said through the sheet's live region (DefinitionPopup.tsx): the download's progress at most every quarter, and the
   // end (the translation, or why there is none). Emptied when the sheet closes, so nothing more is said after it.
   const quarter = useRef(-1);
@@ -123,6 +159,11 @@ export function PhraseTranslation({
     if (attempt.current !== id) return;
     if (support === 'none') {
       setState({ kind: 'link' });
+      return;
+    }
+    // Offline, a download cannot start: a phrase says it is added when back online (PD3, PD5).
+    if (support !== 'ready' && noun === 'phrase' && navigator.onLine === false && !dictionaryAnsweredLately()) {
+      setState({ kind: 'offline' });
       return;
     }
     if (typeof support === 'object') {
@@ -168,6 +209,8 @@ export function PhraseTranslation({
       if (!current()) return;
       setState({ kind: 'done', text: translated });
       onTranslated?.(translated);
+      // After a download the reader agreed to, the saved phrases waiting for a translation get one too (PD5).
+      if (downloading) void fillInAfterDownload(from).then((filled) => current() && filled > 0 && setOthersFilled(true));
     } catch (error) {
       if (!current()) return;
       console.error('[hilight] translation failed:', error);
@@ -178,7 +221,7 @@ export function PhraseTranslation({
   }
 
   const link = (
-    <a class="btn btn-secondary btn-small" href={translationLink(text, from, to)} target="_blank" rel="noopener noreferrer">
+    <a class="btn btn-secondary btn-small" href={translationLink(text, from, to)} target="_blank" rel="noopener noreferrer" onClick={onLink}>
       {compact ? 'Google Translate' : `Open the ${noun} in Google Translate`}
       <Icon name="out" class="btn-arrow" />
     </a>
@@ -207,16 +250,41 @@ export function PhraseTranslation({
             <button type="button" class="btn-secondary" onClick={() => void go(true)}>
               Download and translate
             </button>
-            <button type="button" class="btn btn-secondary btn-small" onClick={() => setState({ kind: 'link' })}>
+            <button
+              type="button"
+              class="btn btn-secondary btn-small"
+              onClick={() => setState(noun === 'phrase' ? { kind: 'declined', downloadMb: state.downloadMb } : { kind: 'link' })}
+            >
               No thanks
             </button>
+            {extra?.('ask')}
           </div>
         </>
       )}
       {state.kind === 'done' && (
-        <p class="sentence-translation-text" lang={to} dir="auto">
-          {state.text}
-        </p>
+        <>
+          <p class="sentence-translation-text" lang={to} dir="auto">
+            {state.text}
+            {labelled && <SourceLabel source="Translation" />}
+          </p>
+          {/* Placeholder text, for the writer. */}
+          {othersFilled && <p class="hint">Saved phrases waiting for a translation got one too.</p>}
+          {extra && <div class="phrase-translation-actions">{extra('done')}</div>}
+        </>
+      )}
+      {(state.kind === 'declined' || state.kind === 'offline') && (
+        <>
+          <p class="hint">{noTranslationLine(state.kind === 'offline' ? { kind: 'offline' } : { kind: 'download', mb: state.downloadMb }, languageName(from), saved)}</p>
+          <div class="phrase-translation-actions">
+            {state.kind === 'declined' && (
+              <button type="button" class="btn btn-secondary btn-small" onClick={() => void go(true)}>
+                Download
+              </button>
+            )}
+            {state.kind === 'declined' && link}
+            {extra?.(state.kind)}
+          </div>
+        </>
       )}
       {state.kind === 'failed' && (
         <>
@@ -229,14 +297,18 @@ export function PhraseTranslation({
               Try again
             </button>
             {link}
+            {extra?.('failed')}
           </div>
         </>
       )}
       {state.kind === 'link' && (
         <>
-          <p class="hint">This browser cannot translate {languageName(from)} here.</p>
+          <p class="hint">
+            {noun === 'phrase' ? (noneLine ?? noTranslationLine({ kind: 'none' }, languageName(from), saved)) : `This browser cannot translate ${languageName(from)} here.`}
+          </p>
           <div class="phrase-translation-actions">
             {link}
+            {extra?.('link')}
             {!compact && offersShare() && (
               <button type="button" class="btn btn-secondary btn-small" onClick={() => void navigator.share({ text }).catch(() => {})}>
                 Open in a translation app on this phone

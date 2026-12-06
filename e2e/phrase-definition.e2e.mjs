@@ -1,0 +1,291 @@
+/**
+ * Phrases with no translation (stories PD1 to PD7), at phone size with no browser translator, so that translating
+ * here needs the one-time download (the build names the on-device models): the small panel says why there is no
+ * translation, with Download and Add a definition; a phrase the dictionary has gets its entry, labelled Dictionary; a
+ * definition written in the box is kept as Yours when a level is picked; the word list shows what is missing with
+ * Get it and "All | No translation"; Practice gives a phrase with none the sentence with a gap.
+ */
+import assert from 'node:assert/strict';
+
+export const knownDefects = {};
+
+const wait = (page, ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
+const NO_BROWSER_TRANSLATOR = `Object.defineProperty(globalThis, 'Translator', { value: undefined, configurable: true });`;
+
+/** The phrase that ends with the word `last`, `count` words long, chosen with a finger drawn across it. */
+async function selectPhrase(page, last, count) {
+  const words = await page.evaluate(
+    (f, n) => {
+      const h = window.__e2e;
+      const all = h.words();
+      const at = all.indexOf(all.find((s) => s.textContent === f)) - n + 1;
+      all[at].scrollIntoView({ block: 'center' });
+      return all.slice(at, at + n).map((s) => h.rect(s));
+    },
+    last,
+    count,
+  );
+  const [a, b] = [words[0], words.at(-1)];
+  const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8));
+  await page.touch('touchStart', [{ x: a.x, y: a.y }]);
+  for (let i = 1; i <= steps; i++) {
+    await wait(page, 16);
+    await page.touch('touchMove', [{ x: a.x + ((b.x - a.x) * i) / steps, y: a.y + ((b.y - a.y) * i) / steps }]);
+  }
+  await wait(page, 16);
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+}
+
+/** The low line's second line, once it no longer says it is looking. */
+const lowLine = (page) =>
+  page.waitFor(
+    () => {
+      const gloss = window.__e2e.popup()?.querySelector('.word-panel-low-gloss');
+      const text = gloss?.textContent ?? '';
+      return text && !text.startsWith('Looking up') ? text : null;
+    },
+    { message: 'the low line' },
+  );
+
+/** The saved phrases of Spanish, as stored. */
+const stored = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const open = indexedDB.open('hilight-phrases');
+        open.onsuccess = () => {
+          const all = open.result.transaction('phrases').objectStore('phrases').getAll();
+          all.onsuccess = () => {
+            open.result.close();
+            resolve(all.result);
+          };
+        };
+      }),
+  );
+
+async function openSpanish(ctx, options = {}) {
+  const page = await ctx.newPage(options);
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: NO_BROWSER_TRANSLATOR });
+  await page.goto(ctx.appUrl);
+  return page;
+}
+
+async function pickLevel(page, name) {
+  await page.clickButton(name, { within: '.hl-popup .level-band', partial: true });
+}
+
+export async function phoneLowLineSaysWhyThereIsNoTranslation(ctx) {
+  const page = await openSpanish(ctx);
+  await page.openBook(ctx.books.spanish);
+  await selectPhrase(page, 'veces', 2);
+  const line = await lowLine(page);
+  assert.match(line, /^Download needed \(\d+ MB\)$/, 'the line says why, with the real size');
+  // Whole on one line beside Ignore, on the narrowest phone (375 px), also for the other reasons and a long language
+  // name: the panel keeps its height and nothing is cut.
+  const fits = await page.evaluate(() => {
+    const gloss = window.__e2e.popup().querySelector('.word-panel-low-gloss');
+    const shown = gloss.textContent;
+    const out = {};
+    for (const text of [shown, 'Offline: added when online', 'No translator for Portuguese']) {
+      gloss.textContent = text;
+      out[text] = gloss.scrollWidth <= gloss.clientWidth;
+    }
+    gloss.textContent = shown;
+    return { out, title: gloss.title };
+  });
+  assert.deepEqual(Object.values(fits.out), [true, true, true], `each fits: ${JSON.stringify(fits.out)}`);
+  assert.match(fits.title, /^No translation yet: download needed \(\d+ MB\)\.$/, 'the whole line is kept as its title');
+  assert.equal(await page.evaluate(() => document.body.textContent.includes('Tap for the translation')), false, '"Tap for the translation" is gone');
+  // Picking a level saves it at once, and the line adds what happens next.
+  await pickLevel(page, 'Learning');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.title.endsWith('It is added after the download.'), {
+    message: 'the line after saving',
+  });
+  const [row] = await stored(page);
+  assert.equal(row.translation, null);
+  assert.equal(row.definition, undefined);
+  // Download asks the same question as the whole panel.
+  await page.clickButton('Download', { within: '.hl-popup .phrase-low-actions' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.phrase-translation .question-main'), { message: 'the download question' });
+}
+
+export async function phoneDictionaryEntryComesFirst(ctx) {
+  const page = await openSpanish(ctx);
+  await page.openBook(ctx.books.spanish);
+  await selectPhrase(page, 'silencio', 2);
+  const line = await lowLine(page);
+  assert.equal(line, 'in silence, silentlyDictionary', 'the entry, labelled Dictionary');
+  await pickLevel(page, 'Unknown');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-state'), { message: 'saved' });
+  await wait(page, 300);
+  const [row] = await stored(page);
+  assert.deepEqual(row.definition, { text: 'in silence, silently', from: 'dictionary' });
+}
+
+export async function phoneOwnDefinitionIsKeptWhenALevelIsPicked(ctx) {
+  const page = await openSpanish(ctx);
+  await page.openBook(ctx.books.spanish);
+  await selectPhrase(page, 'veces', 2);
+  await lowLine(page);
+  const levelsBefore = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.level-band')));
+  await page.clickButton('Add a definition', { within: '.hl-popup' });
+  await page.waitFor(() => document.activeElement?.matches('.hl-popup .definition-box input'), { message: 'the box, with the focus' });
+  // Typing in the box picks no level and moves to no other word.
+  await page.session.send('Input.insertText', { text: 'twice' });
+  await page.key('2');
+  assert.equal(await page.evaluate(() => document.querySelector('.hl-popup .definition-box input').value), 'twice2');
+  await page.evaluate(() => {
+    const input = document.querySelector('.hl-popup .definition-box input');
+    input.value = 'twice';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.clickButton('Done', { within: '.hl-popup' });
+  assert.equal(await lowLine(page), 'twiceYours');
+  assert.equal((await stored(page)).length, 0, 'writing it saves nothing');
+  const levelsAfter = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.level-band')));
+  assert.ok(Math.abs(levelsAfter.y - levelsBefore.y) < 1, 'the levels stay under the finger');
+  await pickLevel(page, 'Known');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-state'), { message: 'saved' });
+  await wait(page, 300);
+  const [row] = await stored(page);
+  assert.deepEqual(row.definition, { text: 'twice', from: 'yours' });
+}
+
+export async function phoneOfflineSaysItIsAddedLater(ctx) {
+  const page = await openSpanish(ctx);
+  await page.openBook(ctx.books.spanish);
+  await page.setOffline(true);
+  // The test's network answers Wiktionary even offline: the app's requests to it fail, as on a phone with no signal.
+  await page.evaluate(() => {
+    const fetchOnline = window.fetch;
+    window.fetch = (url, options) => (String(url).includes('wiktionary.org') ? Promise.reject(new TypeError('Failed to fetch')) : fetchOnline(url, options));
+  });
+  try {
+    await selectPhrase(page, 'carta', 2);
+    assert.equal(await lowLine(page), 'Offline: added when online');
+    assert.equal(await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('.phrase-low-actions button')].map((b) => b.textContent).join('|')), 'Add a definition');
+  } finally {
+    await page.setOffline(false);
+  }
+}
+
+/** Saved phrases as in the studies: two with a translation, two with none. */
+async function seed(page) {
+  await page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-phrases', 1);
+        open.onupgradeneeded = () => {
+          const store = open.result.createObjectStore('phrases', { keyPath: ['language', 'id'] });
+          store.createIndex('by_language', 'language');
+        };
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction('phrases', 'readwrite');
+          const row = (text, translation, sentence, level, saved) => ({ language: 'es', id: text, text, words: text.split(' '), translation, sentence, book: null, level, saved });
+          const s = tx.objectStore('phrases');
+          s.put(row('la sal del mar', null, 'Y la sal del mar en la piel.', 0, '2026-11-30T09:00:00.000Z'));
+          s.put(row('da en el clavo', 'hits the nail on the head', 'Mi abuela siempre da en el clavo.', 2, '2026-11-30T10:00:00.000Z'));
+          s.put(row('a menudo', null, 'Miraba a menudo por la ventana.', 1, '2026-11-30T11:00:00.000Z'));
+          s.put(row('a pesar de', 'despite, in spite of', 'Salió a pesar de la lluvia.', 1, '2026-11-30T12:00:00.000Z'));
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve(true);
+          };
+        };
+      }),
+  );
+}
+
+const listRows = (page) =>
+  page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-item')].map((li) => ({ id: li.dataset.id, line: li.querySelector('.phrase-definition-line')?.textContent ?? '' })));
+
+export async function wordListShowsWhatIsMissing(ctx) {
+  const page = await openSpanish(ctx);
+  await seed(page);
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the vocabulary panel' });
+  await page.choose('Show', 'phrases', { within: '#vocab-panel' });
+  await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-item').length === 4, { message: 'four phrases' });
+  const rows = await listRows(page);
+  assert.equal(rows.find((r) => r.id === 'a pesar de').line, 'despite, in spite ofTranslation', 'a filled row: the definition and its source');
+  assert.match(rows.find((r) => r.id === 'la sal del mar').line, /^No translation yet: download needed \(\d+ MB\)Get it$/);
+  // "All | No translation (2)": only the two with none, each with Get it and Add a definition.
+  const filter = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-missing-filter button')].map((b) => `${b.textContent}:${b.getAttribute('aria-pressed')}`));
+  assert.deepEqual(filter, ['All:true', 'No translation (2):false']);
+  const before = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('No translation (2)', document.querySelector('#vocab-panel'))));
+  await page.clickButton('No translation (2)', { within: '#vocab-panel' });
+  await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-item').length === 2, { message: 'the two with none' });
+  const after = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('No translation (2)', document.querySelector('#vocab-panel'))));
+  assert.ok(Math.abs(after.x - before.x) < 1 && Math.abs(after.y - before.y) < 1, 'the pressed button stays under the finger');
+  assert.match((await listRows(page)).find((r) => r.id === 'a menudo').line, /Get itAdd a definition$/);
+  // Get it on a phrase the dictionary has: its entry, labelled, and the row stays in the view.
+  await page.evaluate(() => {
+    const row = [...document.querySelectorAll('#vocab-panel .vb-item')].find((li) => li.dataset.id === 'a menudo');
+    [...row.querySelectorAll('button')].find((b) => b.textContent === 'Get it').click();
+  });
+  await page.waitFor(() => [...document.querySelectorAll('#vocab-panel .vb-item')].find((li) => li.dataset.id === 'a menudo')?.textContent.includes('Dictionary'), {
+    message: 'a menudo got its entry',
+  });
+  assert.equal((await listRows(page)).find((r) => r.id === 'a menudo').line, 'often, frequentlyDictionary');
+  assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .vb-missing-filter button[aria-pressed="true"]')?.textContent), 'No translation (1)');
+  // Add a definition in the row: a box, kept as Yours.
+  await page.evaluate(() => {
+    const row = [...document.querySelectorAll('#vocab-panel .vb-item')].find((li) => li.dataset.id === 'la sal del mar');
+    [...row.querySelectorAll('button')].find((b) => b.textContent === 'Add a definition').click();
+  });
+  await page.waitFor(() => document.activeElement?.matches('#vocab-panel .definition-box input'), { message: 'the box' });
+  await page.session.send('Input.insertText', { text: 'sea salt' });
+  await page.key('Enter');
+  await page.waitFor(() => [...document.querySelectorAll('#vocab-panel .vb-item')].find((li) => li.dataset.id === 'la sal del mar')?.textContent.includes('Yours'), {
+    message: 'kept as Yours',
+  });
+  // Search finds a phrase by its definition, whatever its source.
+  const saved = await stored(page);
+  assert.deepEqual(saved.find((r) => r.id === 'la sal del mar').definition, { text: 'sea salt', from: 'yours' });
+  await page.clickButton('All', { within: '#vocab-panel .vb-missing-filter' });
+  await page.evaluate(() => {
+    const input = document.querySelector('#vocab-panel .vocab-search');
+    input.value = 'frequently';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-item').length === 1, { message: 'one found' });
+  assert.equal((await listRows(page))[0].id, 'a menudo');
+}
+
+export async function practiceGivesAPhraseWithNoneItsSentenceWithAGap(ctx) {
+  const page = await openSpanish(ctx);
+  await seed(page);
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'the practice dialog' });
+  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  await page.clickButton('My phrases', { within: '.practice' });
+  await page.clickButton('Start', { within: '.practice', partial: true });
+  let gap = null;
+  for (let i = 0; i < 4 && !gap; i++) {
+    await page.waitFor(() => document.querySelector('.practice-card'), { message: 'a card' });
+    const kind = await page.evaluate(() => document.querySelector('.practice-card .practice-kind')?.textContent);
+    if (kind === 'Phrase · fill in the gap') {
+      gap = await page.evaluate(() => document.querySelector('.practice-card').textContent);
+      break;
+    }
+    await page.clickButton('Knew it', { within: '.practice', partial: true });
+    await wait(page, 300);
+    if (await page.evaluate(() => !!window.__e2e.button('Next', document.querySelector('.practice')))) await page.clickButton('Next', { within: '.practice' });
+  }
+  assert.ok(gap, 'a phrase with no definition comes up with a gap');
+  assert.ok(gap.includes('Think of the phrase, then tap to show it'));
+  assert.equal(await page.evaluate(() => document.querySelector('.practice-card .practice-blank')?.getAttribute('aria-label')), 'hidden phrase');
+  await page.clickButton('Think of the phrase, then tap to show it', { within: '.practice' });
+  await page.waitFor(() => document.querySelector('.practice-card')?.textContent.includes('No translation yet'), { message: 'the back' });
+  const back = await page.evaluate(() => document.querySelector('.practice-card').textContent);
+  assert.ok(back.includes('Get it') && back.includes('Add a definition'), back);
+  assert.ok(!back.includes('No definition was saved'));
+}
