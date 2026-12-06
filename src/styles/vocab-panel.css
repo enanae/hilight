@@ -1953,4 +1953,41 @@
 }
 .vt-unmarked > p {
   margin: 0;
+/* === Large text on a phone (a11y): the title row in two lines ===
+   With the system text 125 % and up, "Vocabulary" (or Search and Choose, once the list has scrolled) and Words /
+   Phrases no longer fit in one row: Choose ran under Words at 150 %. When the list is narrower than 22 of the
+   reader's rems, the title (or the two buttons) has the first line and Words / Phrases the second, across the row.
+   The row keeps one height while the list scrolls; the day headings stick under it. */
+.vocab-panel > .vocab-scroll {
+  container: vt-list / inline-size;
+}
+@container vt-list (max-width: 22rem) {
+  .vocab-scroll > .vocab-header.frame-head,
+  .vocab-scroll:has(> .vocab-header) .vt-day-head {
+    --vt-title-h: 108px;
+  }
+  .vocab-scroll > .vocab-header.frame-head {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 4px;
+    padding-bottom: var(--space-4);
+  }
+  .vocab-scroll > .vocab-header .frame-title {
+    flex: 1 0 100%;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .vocab-scroll > .vocab-header .vt-kind {
+    flex: 1 1 100%;
+  }
+  .vocab-scroll > .vocab-header .vt-kind > button {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .vocab-scroll > .vocab-header .vt-shortcuts {
+    inset-block: 4px auto;
+    height: 44px;
+  }
 }

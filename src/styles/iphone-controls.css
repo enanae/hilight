@@ -457,3 +457,144 @@ textarea {
 .vocab-panel:not(.open) {
   box-shadow: none;
 }
+
+/* === One button family (R19 walkthrough, Q6, 6 Dec) ===
+   Every button on a phone is a filled capsule, semibold; Undo has one look; titles one size with one hairline under
+   them; cards that kept an outline get a fill; tabs are one segmented row. Settings' own pages are restyled by the
+   Settings thread and are left alone here. */
+
+/* Capsules on a phone, the frame's last row, the word panel's arrows and Close, and the book's own buttons. The
+   doubled classes win over the rules in book-theme.css and panel-frame.css, which come later or are more specific. */
+@media (pointer: coarse), (max-width: 600px) {
+  .frame-last > .btn.btn,
+  .frame-head-back.btn.btn,
+  .panel-nav .panel-nav-arrow.panel-nav-arrow,
+  .panel-nav .panel-nav-close.panel-nav-close,
+  .panel-button.panel-button,
+  .here-translate.here-translate,
+  .practice-choice.practice-choice,
+  .slip-act.slip-act,
+  .what-changed-back.what-changed-back,
+  .hl-assumed-change.hl-assumed-change,
+  .shelf-open-epub.shelf-open-epub,
+  .vb-step-btn.vb-step-btn,
+  .vt-word-step.vt-word-step,
+  .hl-end-button.hl-end-button,
+  .hl-end-small-button.hl-end-small-button,
+  .hl-banner.hl-end-banner.hl-end-banner {
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+  /* Close and the step back line up with the content at 16 px, not 12. */
+  .frame-last {
+    padding-inline: var(--space-6);
+  }
+}
+
+/* The main button of a last row (Practice's end: Close is the one thing left to do) is ink, as every main button. */
+.frame-last > .btn-primary.btn-primary {
+  border-color: transparent;
+  background-color: var(--primary-fill);
+  color: var(--on-primary);
+}
+
+/* The right answer in Practice: a green fill, not a green outline. */
+.practice-choice.right.right {
+  border-color: transparent;
+  background-color: var(--known-bg);
+}
+
+/* --- Undo, one look: the chapter end's "Undo the marks from this session" joins the small capsule, and Practice's
+   and Sort's Undo keep its size and weight in every state. --- */
+.hl-end-button.diary-undo.diary-undo,
+.practice-back.practice-back,
+.sort-undo.sort-undo,
+.sort-undo-lap.sort-undo-lap {
+  justify-self: start;
+  width: auto;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+/* --- Titles: one size (20 px in the book face), one hairline colour under them --- */
+.vocab-panel > .vocab-header .frame-title,
+.vocab-scroll > .vocab-header .frame-title,
+.vt-review-title {
+  font-size: 1.25rem;
+}
+.frame > .frame-head,
+.frame-sheet > .frame-head,
+.vt-review-title {
+  border-bottom-color: var(--border-control);
+}
+
+/* --- Cards that still had an outline: a fill on the desk tone instead --- */
+.hl-end-card.hl-end-card,
+.hl-end-cover.hl-end-cover,
+.help-map-note,
+.sort-box,
+.sort-card,
+.sort-next-page {
+  border-color: transparent;
+  background-color: var(--desk);
+}
+.sort-card {
+  border-radius: var(--radius-lg);
+}
+.definition-source {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+/* The current row in the laptop Sort list and the open row of Sort's end list: filled, not ringed. */
+.sort-list li.now .sort-list-row,
+.sort-end-row[aria-expanded='true'] {
+  outline: none;
+  background-color: var(--fill-strong);
+}
+/* Keys shown on a computer (1 2 3, Enter, Space, Z): a small fill, no box. */
+.key-chip {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+/* --- Tabs: one style, the segmented row the Vocabulary word page uses (IN1) --- */
+.word-panel-tabs {
+  gap: 0;
+  margin: var(--space-4) var(--panel-gutter, var(--space-6)) 0;
+  padding: var(--track-inset);
+  border-top: none;
+  border-radius: var(--radius-track);
+  background: var(--fill);
+}
+.word-panel-tabs > button {
+  min-height: calc(var(--target-min, 44px) - 2 * var(--track-inset));
+  padding: 2px 6px;
+  border-top: none;
+  border-radius: calc(var(--radius-track) - var(--track-inset));
+  color: var(--text);
+}
+.word-panel-tabs > button[aria-selected='true'] {
+  background: var(--chosen-fill);
+  color: var(--on-chosen);
+}
+
+/* --- Contents: an inset card on the desk tone, as Vocabulary's list (the rough-edges rule paints the list paper;
+   the card is the paper now). The chapter you are in is shaded across the card, with no ink edge. --- */
+.toc-panel > .toc-list.toc-list {
+  padding-top: var(--space-6);
+  background: var(--desk);
+}
+.toc-list > .toc-entry.here > .toc-row.toc-row {
+  background: var(--fill-strong);
+  box-shadow: none;
+}
+/* Practice's Undo is drawn 32 px high, 4 px less than before: its finger area grows by 2 px above and below, so the
+   bar still takes a finger anywhere along it (native-touch). */
+.practice-content .practice-actions > .practice-back.practice-back::after {
+  inset: calc(-1 * var(--space-4) - 7px) calc(-0.5 * var(--space-4) - 1px) calc(-1 * var(--space-5) - 6px - env(safe-area-inset-bottom, 0px));
+}
