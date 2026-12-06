@@ -1821,7 +1821,7 @@
 .fix-tool {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-5);
 }
 .fix-part {
   display: flex;
@@ -1940,7 +1940,8 @@
 .word-panel-low-forms > button {
   min-height: 34px;
   padding: 0 var(--space-4);
-  font-size: var(--text-sm);
+  /* Large enough that the chosen cell's bold reads at a glance (iPhone check, 6 Dec). */
+  font-size: var(--text-base);
 }
 /* Make it one word, under a phrase's words (story FX6). */
 .phrase-one-word {

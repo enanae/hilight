@@ -454,7 +454,7 @@ function PhraseWordsTab({ phrase, row, onResize, onForget }: { phrase: Phrase; r
           <button type="button" class="btn btn-secondary btn-small" onClick={joinPhrase}>
             Make it one word
           </button>
-          <p class="panel-small-line">Looked up and counted as one word, everywhere in the language, instead of a phrase with words of their own.</p>
+          <p class="panel-small-line">Then it is looked up and counted as one word.</p>
         </div>
       )}
       {onForget && (
