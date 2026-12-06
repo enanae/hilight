@@ -49,6 +49,7 @@ function fakeVocabulary(initial: Record<string, Level> = {}) {
     level: (language: string, word: string) => (language === 'en' ? (levels.get(word) ?? 0) : 0),
     levelWord: (_language: string, word: string) => word,
     saved: () => [],
+    changedAt: () => undefined,
     set: vi.fn(async (language: string, entries: WordLevel[]) => {
       const previous = entries.map(({ word }) => ({ word, level: levels.get(word) ?? 0 }) as WordLevel);
       if (language === 'en') for (const { word, level } of entries) levels.set(word, level);

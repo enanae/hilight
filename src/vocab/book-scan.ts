@@ -1,6 +1,6 @@
 /** Whole-book reads for the vocabulary panel: every word with its count, and example sentences. */
 import { tokenizeBlock } from '../text/book-text';
-import { isVocabulary, normalizeWord, splitSentences, wordKey, wordsOf } from '../text/tokenizer';
+import { isVocabulary, normalizeWord, sentenceBounds, splitSentences, wordKey, wordsOf } from '../text/tokenizer';
 import type { Book } from '../types';
 import { isGoodExample, tidyExample } from '../text/examples';
 
@@ -30,6 +30,84 @@ export async function scanBookWords(
     onProgress?.((i + 1) / book.sectionCount);
   }
   return words;
+}
+
+/** A sentence of the book and the words in it, by key (as scanBookWords counts them). */
+export interface IndexedSentence {
+  text: string;
+  keys: readonly string[];
+}
+
+/**
+ * What the Vocabulary tab needs from one read of the book (stories VT3, VT5): every word with its count, as
+ * scanBookWords gives them; the counts of each section, so that words can be counted from the reader's place on;
+ * and the sentences with their words, so that a search can find the words of the sentences that hold the text typed.
+ */
+export interface BookIndex {
+  words: Map<string, number>;
+  sections: Map<string, number>[];
+  sentences: IndexedSentence[];
+}
+
+/** Read the whole book once into a BookIndex. Sections that fail to load are skipped (left empty). */
+export async function scanBookIndex(book: Book, language: string, onProgress?: (fraction: number) => void): Promise<BookIndex> {
+  const words = new Map<string, number>();
+  const sections: Map<string, number>[] = [];
+  const sentences: IndexedSentence[] = [];
+  for (let i = 0; i < book.sectionCount; i++) {
+    const counts = new Map<string, number>();
+    const blocks = await book.textBlocks(i).catch(() => []);
+    for (const block of blocks) indexBlock(block, language, counts, sentences);
+    for (const [word, n] of counts) words.set(word, (words.get(word) ?? 0) + n);
+    sections.push(counts);
+    onProgress?.((i + 1) / book.sectionCount);
+  }
+  return { words, sections, sentences };
+}
+
+/** Count a block's words into `counts`, and add its sentences with their words to `sentences`. */
+function indexBlock(block: string, language: string, counts: Map<string, number>, sentences: IndexedSentence[]): void {
+  const bounds = sentenceBounds(block, language);
+  const keysOf = bounds.map(() => [] as string[]);
+  let at = 0;
+  let sentence = 0;
+  for (const token of tokenizeBlock(block, language)) {
+    const start = at;
+    at += token.text.length;
+    if (!isVocabulary(token)) continue;
+    const word = wordKey(token, language);
+    counts.set(word, (counts.get(word) ?? 0) + 1);
+    while (sentence < bounds.length - 1 && start >= bounds[sentence]!.end) sentence++;
+    if (bounds.length > 0) keysOf[sentence]!.push(word);
+  }
+  bounds.forEach(({ start, end }, i) => {
+    const text = block.slice(start, end).trim();
+    if (text && keysOf[i]!.length > 0) sentences.push({ text, keys: [...new Set(keysOf[i])] });
+  });
+}
+
+/** How often each word comes up from a section on to the end of the book (story VT3, Most frequent). */
+export function countsFrom(index: Pick<BookIndex, 'sections'>, sectionIndex: number): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const section of index.sections.slice(Math.max(0, sectionIndex))) for (const [word, n] of section) counts.set(word, (counts.get(word) ?? 0) + n);
+  return counts;
+}
+
+/**
+ * The words met in the book's sentences that hold the text (story VT5), by key. Found without case and without the
+ * accents on Latin letters; a language written without spaces is matched inside words too, as every language is.
+ */
+export function wordsInSentencesWith(index: Pick<BookIndex, 'sentences'>, query: string): Set<string> {
+  const found = new Set<string>();
+  const wanted = foldText(query.trim());
+  if (!wanted) return found;
+  for (const sentence of index.sentences) if (foldText(sentence.text).includes(wanted)) for (const key of sentence.keys) found.add(key);
+  return found;
+}
+
+/** Lower case, without the accents on Latin letters (é → e); other scripts are left whole. */
+export function foldText(text: string): string {
+  return text.normalize('NFD').replace(/(\p{Script=Latin})\p{M}+/gu, '$1').normalize('NFC').toLocaleLowerCase();
 }
 
 /** Up to `max` distinct sentences of the book that contain the word (a word key, as scanBookWords returns). */

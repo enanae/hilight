@@ -368,3 +368,45 @@ export function whenSaid(at: number, now = Date.now()): string {
   if (day === dayOf(now - 24 * 60 * 60 * 1000)) return part === 'night' ? 'last night' : `yesterday ${part}`;
   return `on ${dayName(at, now)}, ${part === 'night' ? 'at night' : `in the ${part}`}`;
 }
+
+// ─── Dates for the Vocabulary tab (story VT3) ────────────────────────
+
+/**
+ * When each word's level was last changed, as far as the diary knows: the end of the newest sitting that changed it,
+ * or the time of a "Mark the rest known" that did. For words saved before the vocabulary kept a date of its own.
+ */
+export function lastChangeDates(all: readonly Sitting[], language: string): Map<string, number> {
+  const dates = new Map<string, number>();
+  const note = (word: string, at: number) => {
+    if ((dates.get(word) ?? 0) < at) dates.set(word, at);
+  };
+  for (const sitting of all) {
+    if (sitting.language !== language) continue;
+    for (const word of sitting.words) if (word.to !== undefined) note(word.word, sitting.end);
+    for (const mark of sitting.bulk ?? []) for (const word of mark.words) note(word, mark.at);
+  }
+  return dates;
+}
+
+/** Where in a book the reader read on one day: the first and last section of its sittings, and where the last one ended. */
+export interface DayReading {
+  from: number;
+  to: number;
+  last: number;
+}
+
+export function dayReading(all: readonly Sitting[], book: string, day: string): DayReading | null {
+  let found: DayReading | null = null;
+  let lastEnd = -Infinity;
+  for (const sitting of all) {
+    if (sitting.book !== book || (dayOf(sitting.start) !== day && dayOf(sitting.end) !== day)) continue;
+    const from = Math.min(sitting.startSection, sitting.endSection);
+    const to = Math.max(sitting.startSection, sitting.endSection);
+    found = found ? { from: Math.min(found.from, from), to: Math.max(found.to, to), last: found.last } : { from, to, last: sitting.endSection };
+    if (sitting.end > lastEnd) {
+      lastEnd = sitting.end;
+      found.last = sitting.endSection;
+    }
+  }
+  return found;
+}

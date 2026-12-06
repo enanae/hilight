@@ -61,6 +61,8 @@ export interface Vocabulary {
   levelWord(language: string, word: string): string;
   /** The saved words (every level but 0) of a loaded language. */
   saved(language: string): WordLevel[];
+  /** When a saved word's level was last set (ms since 1970), or undefined when that is not known (saved before dates were kept, or not saved). */
+  changedAt(language: string, word: string): number | undefined;
   /**
    * Set levels (0 forgets the word). A word whose dictionary form is known sets
    * the level of that form, and its forms lose any level of their own; with
@@ -84,6 +86,12 @@ function isVocabRow(value: unknown): value is VocabRow {
   return typeof row.language === 'string' && typeof row.word === 'string' && isStoredLevel(row.level);
 }
 
+/** A row's date of its last change, when it holds a sound one. */
+function changedOf(row: { changed?: unknown }): number | undefined {
+  const at = row.changed;
+  return typeof at === 'number' && Number.isFinite(at) && at > 0 ? at : undefined;
+}
+
 export interface VocabularyOptions {
   /** The dictionary forms known; without them every word keeps its own level. */
   forms?: WordForms;
@@ -96,6 +104,13 @@ export const BEFORE_FORMS_KEY = 'hilight-words-before-forms';
 
 export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LEVELS, level) }: VocabularyOptions = {}): Vocabulary {
   const loaded = new Map<string, Map<string, Level>>();
+  /** Per language, when each saved word's level was last set, where that is known (story VT3). */
+  const dates = new Map<string, Map<string, number>>();
+  const datesOf = (language: string): Map<string, number> => {
+    let found = dates.get(language);
+    if (!found) dates.set(language, (found = new Map()));
+    return found;
+  };
   /** Reads in flight, by language. */
   const reading = new Map<string, Promise<Map<string, Level>>>();
   /** Languages whose saved words could not be read: their map holds only this session's changes. */
@@ -142,6 +157,11 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     keepBeforeForms(language, rows);
     // The stored words, with this session's changes that are not stored yet on top.
     const words = new Map(rows.map((row) => [row.word, row.level]));
+    const known = datesOf(language);
+    for (const row of rows) {
+      const at = changedOf(row);
+      if (at !== undefined && !known.has(row.word)) known.set(row.word, at);
+    }
     apply(words, Array.from(unsaved.get(language) ?? [], ([word, level]) => ({ word, level })));
     loaded.set(language, words);
     const wasUnread = unread.delete(language);
@@ -192,7 +212,10 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     const forgotten: string[] = [];
     for (const [word, level] of batch) {
       if (level === 0) forgotten.push(word);
-      else rows.push({ language, word, level });
+      else {
+        const changed = dates.get(language)?.get(word);
+        rows.push(changed === undefined ? { language, word, level } : { language, word, level, changed });
+      }
     }
     try {
       // A put and a delete together (a level moved to a dictionary form) are one transaction.
@@ -257,7 +280,11 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
         if (rank(level) < rank(lowest)) lowest = level;
       }
       if (own !== winner) entries.push({ word: key, level: winner });
+      const known = datesOf(language);
+      const newest = Math.max(...[key, ...members].map((word) => known.get(word) ?? 0));
+      if (newest > 0) known.set(key, newest);
       for (const word of members) {
+        known.delete(word);
         entries.push({ word, level: 0 });
         moved.push({ from: word, to: key });
         forms.keep(language, word);
@@ -331,6 +358,10 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       return Array.from(loaded.get(language) ?? [], ([word, level]) => ({ word, level }));
     },
 
+    changedAt(language, word) {
+      return loaded.get(language)?.has(word) ? dates.get(language)?.get(word) : undefined;
+    },
+
     async set(language, entries, { exact = false } = {}) {
       const words = await wordsOf(language);
 
@@ -355,6 +386,12 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
 
       const next = changed.map(([word, { after }]) => ({ word, level: after }));
       const previous = changed.map(([word, { before }]) => ({ word, level: before }));
+      const known = datesOf(language);
+      const now = Date.now();
+      for (const { word, level } of next) {
+        if (level === 0) known.delete(word);
+        else known.set(word, now);
+      }
       apply(words, next);
       remember(language, next);
       await flush(language);
@@ -368,7 +405,8 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       const byLanguage = new Map<string, VocabRow[]>();
       for (const row of rows as unknown[]) {
         if (!isVocabRow(row)) continue;
-        const clean: VocabRow = { language: row.language, word: row.word, level: row.level };
+        const changed = changedOf(row);
+        const clean: VocabRow = { language: row.language, word: row.word, level: row.level, ...(changed !== undefined && { changed }) };
         const group = byLanguage.get(row.language);
         if (group) group.push(clean);
         else byLanguage.set(row.language, [clean]);
@@ -377,6 +415,8 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       let stored = 0;
       for (const [language, languageRows] of byLanguage) {
         const entries = languageRows.map(({ word, level }) => ({ word, level }));
+        const known = datesOf(language);
+        for (const row of languageRows) if (row.changed !== undefined) known.set(row.word, row.changed);
         // A read in flight would otherwise miss the rows written below.
         await reading.get(language);
         if (loaded.has(language)) {
@@ -409,7 +449,12 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
 
     exportRows(language) {
       const rows: VocabRow[] = [];
-      for (const [word, level] of loaded.get(language) ?? []) if (level !== 0) rows.push({ language, word, level });
+      const known = dates.get(language);
+      for (const [word, level] of loaded.get(language) ?? []) {
+        if (level === 0) continue;
+        const changed = known?.get(word);
+        rows.push(changed === undefined ? { language, word, level } : { language, word, level, changed });
+      }
       return rows;
     },
 
