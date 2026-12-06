@@ -1661,3 +1661,29 @@
     padding-top: 12px;
   }
 }
+
+/* === Folded while the list scrolls down (VT17, phone held upright) ===
+   The top is one short bar: Words / Phrases at the start, Search at the end, the hard line under it. The bottom is the
+   level row alone: no caption, no Close. Any scroll up brings both back (use-fold.ts). */
+.vt-share-item {
+  padding: 2px var(--space-6) 10px;
+}
+.vocab-panel.folded > .vocab-header.frame-head {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-control);
+}
+.vt-fold-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-inline-start: auto;
+}
+.vocab-panel.folded .vt-bottom .vt-caption,
+.vocab-panel.folded > .frame-last {
+  display: none;
+}
+.vocab-panel.folded > .vt-bottom {
+  padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+}
