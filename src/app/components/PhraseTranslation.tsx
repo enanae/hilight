@@ -110,7 +110,16 @@ export function PhraseTranslation({
   }, []);
 
   async function run(): Promise<void> {
-    const support = await translationSupport(from, to);
+    // Finding out whether this device can translate can hang too (no network for the browser's own check): the same
+    // wait, then the same message (R17).
+    const id = attempt.current;
+    const asking = setTimeout(() => {
+      if (attempt.current !== id) return;
+      attempt.current++;
+      setState({ kind: 'failed', message: TRANSLATION_TOO_SLOW });
+    }, TRANSLATING_MS);
+    const support = await translationSupport(from, to).finally(() => clearTimeout(asking));
+    if (attempt.current !== id) return;
     if (support === 'none') {
       setState({ kind: 'link' });
       return;
@@ -215,7 +224,7 @@ export function PhraseTranslation({
             {compact ? 'Could not get a translation here.' : state.message}
           </p>
           <div class="phrase-translation-actions">
-            <button type="button" class="btn btn-secondary btn-small" onClick={() => void go(true)}>
+            <button type="button" class="btn btn-secondary btn-small" onClick={() => void (state.message === TRANSLATION_TOO_SLOW ? run() : go(true))}>
               Try again
             </button>
             {link}
