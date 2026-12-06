@@ -12,8 +12,8 @@ import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName
 import { formatCount } from '../../format';
 import { canSuggestNames, suggestsNames } from '../../names';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
-import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, koreanWordData, language, learningLanguage } from '../../state';
-import { koreanWordDataSizeMb } from '../../../text/analysers/index';
+import { LANGUAGES, chineseReadingStyle, chineseVariant, defaultBookLanguage, japaneseWordData, koreanWordData, language, learningLanguage } from '../../state';
+import { languagePackMemoryMb, languagePackSizeMb } from '../../../text/analysers/index';
 import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
 import { InkPill } from '../InkPill';
@@ -24,11 +24,21 @@ const CHINESE_OPTIONS = [
   { value: 'tw', label: 'as in Taiwan' },
   { value: 'cn', label: 'as on the mainland' },
 ] as const;
-/** The two Korean language packs (see text/analysers/index.ts), with their sizes so the reader can weigh them. */
+/** The two Korean and the two Japanese language packs (see text/analysers/index.ts), with their sizes so the reader can weigh them. */
 const KOREAN_OPTIONS = [
-  { value: 'kiwi', label: `more accurate (${Math.round(koreanWordDataSizeMb('kiwi'))} MB)` },
-  { value: 'small', label: `smaller (${Math.round(koreanWordDataSizeMb('small'))} MB)` },
+  { value: 'kiwi', label: `more accurate (${Math.round(languagePackSizeMb('ko', 'kiwi'))} MB)` },
+  { value: 'small', label: `smaller (${Math.round(languagePackSizeMb('ko', 'small'))} MB)` },
 ] as const;
+const JAPANESE_OPTIONS = [
+  { value: 'sudachi', label: `more accurate (${Math.round(languagePackSizeMb('ja', 'sudachi'))} MB)` },
+  { value: 'ipadic', label: `smaller (${Math.round(languagePackSizeMb('ja', 'ipadic'))} MB)` },
+] as const;
+/** How much more memory the more accurate pack needs, rounded to 50 MB, so the reader knows what it costs on a phone. */
+function extraMemoryNote(extraMb: number): string {
+  return `The more accurate pack uses about ${Math.round(extraMb / 50) * 50} MB more memory while you read, which may slow down an older phone.`;
+}
+const KOREAN_MEMORY_NOTE = extraMemoryNote(languagePackMemoryMb('ko', 'kiwi') - languagePackMemoryMb('ko', 'small'));
+const JAPANESE_MEMORY_NOTE = extraMemoryNote(languagePackMemoryMb('ja', 'sudachi') - languagePackMemoryMb('ja', 'ipadic'));
 const READING_OPTIONS = [
   { value: 'pinyin', label: 'pinyin' },
   { value: 'zhuyin', label: 'Zhuyin' },
@@ -118,7 +128,22 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
             language pack.
           </>
         )}
+        {language.value === 'ja' && (
+          <>
+            {' '}Split Japanese words with the{' '}
+            <InkPill
+              name="Japanese language pack"
+              question="Which Japanese language pack should split words?"
+              options={JAPANESE_OPTIONS}
+              value={japaneseWordData.value}
+              onChange={(v) => (japaneseWordData.value = v)}
+            />{' '}
+            language pack.
+          </>
+        )}
       </p>
+      {language.value === 'ko' && <p class="try-hint">{KOREAN_MEMORY_NOTE}</p>}
+      {language.value === 'ja' && <p class="try-hint">{JAPANESE_MEMORY_NOTE}</p>}
     </div>
   );
 }

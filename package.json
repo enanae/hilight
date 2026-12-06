@@ -13,7 +13,8 @@
     "e2e": "node e2e/run.mjs",
     "screens": "node e2e/screens.mjs",
     "screens:compare": "node e2e/compare-screens.mjs",
-    "kiwi-model": "node tools/kiwi-model.mjs"
+    "kiwi-model": "node tools/kiwi-model.mjs",
+    "sudachi-files": "node tools/sudachi-files.mjs"
   },
   "license": "MIT",
   "dependencies": {
@@ -26,7 +27,8 @@
     "lindera-wasm-cc-cedict-web": "^2.3.4",
     "lindera-wasm-ipadic-web": "^2.3.4",
     "lindera-wasm-ko-dic-web": "^2.3.4",
-    "preact": "^11.2.0"
+    "preact": "^11.2.0",
+    "sudachi-wasm333": "1.0.4"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

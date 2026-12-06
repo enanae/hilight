@@ -7,7 +7,7 @@ import type { TextLengthStore } from '../reader/text-lengths';
 import { languageOfScript } from '../text/script';
 import { languageOfWords } from '../text/language-of-words';
 import type { Encounter } from './encounters';
-import type { KoreanWordData } from '../text/analysers/index';
+import type { JapaneseWordData, KoreanWordData } from '../text/analysers/index';
 import { onSavingRecovered, onStorageProblem, readStored, writeStored, type StorageProblem } from '../storage';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, levelRank, migrateUnderlineSwitch, parseLevels, unknownIsMarked, type LevelConfig } from '../levels/config';
 import type { Book, DictionaryEntry, Level, LookupResult } from '../types';
@@ -281,6 +281,15 @@ export const koreanWordData = signal<KoreanWordData>(
   storedKoreanWordData === 'kiwi' || storedKoreanWordData === 'small' ? storedKoreanWordData : usedKoreanWordDataBefore() ? 'small' : 'kiwi',
 );
 
+/**
+ * Which Japanese language pack the reader picked in Settings: 'ipadic', the
+ * smaller (the default, so nothing large downloads without the reader's
+ * asking), or 'sudachi', larger and more accurate (see text/analysers/index.ts).
+ */
+export const JAPANESE_WORD_DATA_KEY = 'hilight-japanese-word-data';
+const storedJapaneseWordData = readStored(JAPANESE_WORD_DATA_KEY);
+export const japaneseWordData = signal<JapaneseWordData>(storedJapaneseWordData === 'sudachi' ? 'sudachi' : 'ipadic');
+
 /** 'system' follows the device between light and dark (see theme.ts). */
 export const THEMES = ['system', 'light', 'sepia', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
@@ -295,6 +304,7 @@ effect(() => void (defaultBookLanguage.value !== null && writeStored('hilight-de
 effect(() => void writeStored('hilight-chinese-variant', chineseVariant.value));
 effect(() => void writeStored('hilight-chinese-reading', chineseReadingStyle.value));
 effect(() => void writeStored(KOREAN_WORD_DATA_KEY, koreanWordData.value));
+effect(() => void writeStored(JAPANESE_WORD_DATA_KEY, japaneseWordData.value));
 effect(() => void writeStored(THEME_KEY, theme.value));
 effect(() => {
   const size = fontSize.value;
