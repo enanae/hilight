@@ -232,7 +232,7 @@ function ContextTab(props: {
           <b>
             {formatCount(at + 1)} of {formatCount(shown.length)}
           </b>
-          {chapter && <span class="vt-stepper-chapter">{chapterText(chapter).replace(/^Chapter /, '')}</span>}
+          {chapter && <span class="vt-stepper-chapter">{chapterText(chapter)}</span>}
         </p>
         <button
           type="button"
@@ -303,8 +303,8 @@ function ChapterBars(props: {
   return (
     <div class="vt-chapters">
       <p class="vt-chapters-line">
-        {formatCount(shown.length)} {shown.length === 1 ? 'sentence' : 'sentences'} in {formatCount(met)} {met === 1 ? 'chapter' : 'chapters'}. Click
-        a chapter to go to its sentences.
+        {formatCount(shown.length)} {shown.length === 1 ? 'sentence' : 'sentences'} in {formatCount(met)} of the book’s {formatCount(chapters.length)}{' '}
+        chapters. Click a chapter to go to its sentences.
       </p>
       <div class="vt-chapter-bars" data-level={props.level}>
         {chapters.map((chapter) => {
