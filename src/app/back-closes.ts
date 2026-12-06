@@ -70,12 +70,16 @@ function closedElsewhere(layer: Layer): void {
   syncHistory();
 }
 
+/** A computer's screen (frame-place.ts, COLUMN_QUERY): kept here so that this module imports nothing of the app's. */
+const wideScreen = () => typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 601px) and (min-height: 501px)').matches;
+
 /** While `open`, a step back closes it (`close` is read when that happens). */
 export function useBackCloses(open: boolean, close: () => void): void {
   const latest = useRef(close);
   latest.current = close;
   useEffect(() => {
-    if (!open) return;
+    // On a computer the browser's Back leaves HiLight, as on any web page; Escape is the one step there (CF8).
+    if (!open || wideScreen()) return;
     let wentBack = false;
     const layer: Layer = {
       close: () => {
