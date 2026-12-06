@@ -184,6 +184,13 @@
   }
 }
 
+/* The narrowest phones (320 px): "in this chapter" is never cut (RK2), so the small level bar gives way; "64% known" stays. */
+@container (max-width: 20rem) {
+  .footline-row:has(.footline-place-long) .footline-bar {
+    display: none;
+  }
+}
+
 .footline-how b {
   color: var(--text);
   font-weight: 600;
