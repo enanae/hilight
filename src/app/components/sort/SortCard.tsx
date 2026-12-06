@@ -1,7 +1,8 @@
 /**
  * A Not sure card (story SP6), as study B1 draws it: the word, how often it was met and the strip of where, its
  * sentence, and the definition behind a button. The level band is below, as on the reading page, with A name and
- * Not for me under it. A choice is saved at once and the next card comes at once; Undo goes back one card, and from
+ * Not for me under it; "How well do you know it?" over the band says why the round's answers became levels (study N1).
+ * A choice is saved at once and the next card comes at once; Undo goes back one card, and from
  * the first card back to the check.
  */
 import type { JSX } from 'preact';
@@ -36,6 +37,8 @@ export function SortCard({ sort, onChoose, onUndo }: Props): JSX.Element {
         <Definition key={item.word} word={item.word} lang={sort.language} />
       </div>
       <div class="sort-band">
+        {/* The round asked Know it or Not sure; here the reader's own levels answer a question (study N1). */}
+        <p class="sort-band-question">How well do you know it?</p>
         <LevelBand current={null} label={`Level of ${item.word}`} keys onChoose={(level) => onChoose({ level })} />
         <OutsideRow current={null} onChoose={onChoose} keys />
       </div>

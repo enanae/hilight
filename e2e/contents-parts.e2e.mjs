@@ -82,9 +82,9 @@ export async function eachTaleInOneFileEndsWithItsOwnEnd(ctx) {
     return box;
   };
   await tap('.hl-mark-rest-btn');
-  await page.waitFor(() => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector('.hl-mark-rest-yes'), { message: 'the question' });
+  await page.waitFor(() => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'the question' });
   assert.equal(await page.evaluate(() => document.querySelector('.hl-popup.open, .hl-popup[open]')), null, 'no word opened by the tap');
-  await tap('.hl-mark-rest-yes');
+  await tap('.hl-mark-rest-yes[data-ready]');
   const note = await page.waitFor(() => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector('.hl-mark-rest-note')?.textContent.match(/kept a note of (?:these ([\d,]+) words|this word)/), { message: 'the note after marking' });
   assert.ok(note, 'marked');
   // The end of the file still counts the last tale's words, which were left as they were.

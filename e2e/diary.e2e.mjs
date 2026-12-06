@@ -188,8 +188,8 @@ export async function phoneSittingNotesWordsPassedAndMarkTheRest(ctx) {
   });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark Known' });
-  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'Mark Known' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]').click());
   await page.waitFor(() => (JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.bulk?.length ?? 0) === 1, { message: 'the note of the marks' });
   const note = (await sittingOf()).bulk[0];
   assert.equal(note.level, 2);

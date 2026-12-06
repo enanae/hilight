@@ -5,7 +5,8 @@
  *
  * A round of "Before you read" (stories SF2, SF3) ends with the reader's next page as it looks now, with "Sort 20 more"
  * above "Start reading" in the thumb's reach; when the last answers were mostly Not sure, a box first says the words are
- * getting harder. The words and Undo this sort follow the page (on a computer, the page follows the words).
+ * getting harder. The words and Undo this sort follow the page (on a computer, the page follows the words). On a
+ * computer Enter presses the ink button, Start reading, as it presses Save on the check; Space, which goes on elsewhere in Sort, is Sort 20 more (study F1).
  */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
@@ -13,6 +14,8 @@ import { HARDER, shownWord, skipName, type Outcome, type Sort } from '../../../p
 import { vocabularyVersion } from '../../state';
 import { Icon } from '../Icon';
 import { NextPage } from './NextPage';
+import { RoundMarkRest } from './RoundMarkRest';
+import type { RoundAtEnd } from '../../sort';
 import { Key } from './sort-parts';
 import { PanelWord } from '../vocab/PanelWord';
 import { LevelBand } from '../word-panel/LevelBand';
@@ -29,13 +32,21 @@ interface Props {
   onBack(): void;
   onUndoAll(): void;
   /** A round of "Before you read" (SF2): its end shows the next page, and Start reading. */
-  round?: { harder: boolean; wide: boolean; onStartReading(): void };
+  round?: {
+    harder: boolean;
+    wide: boolean;
+    onStartReading(): void;
+    /** A round from a chapter's end (study R3): its Mark the rest card, and Go on to the next chapter when there is one. */
+    atEnd?: { where: RoundAtEnd; goOn: string | null; onGoOn(): void } | null;
+  };
 }
 
 export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll, round }: Props): JSX.Element {
   void vocabularyVersion.value;
   const [open, setOpen] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
+  const [restAsking, setRestAsking] = useState(false);
+  const [restMarked, setRestMarked] = useState(false);
   const count = sort.items.length;
   const rows = (
     <ul class="sort-end-rows">
@@ -96,6 +107,10 @@ export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll, 
 
   if (round) {
     const page = <NextPage lang={sort.language} />;
+    const atEnd = round.atEnd ?? null;
+    // Before the list of words, so that a computer does not put it under twenty rows (Mateus, study R3).
+    const rest = atEnd && <RoundMarkRest atEnd={atEnd.where} onAsking={setRestAsking} onMarked={() => setRestMarked(true)} />;
+    const goOn = atEnd?.goOn ?? null;
     return (
       <>
         <div class="sort-body sort-end sort-round-end">
@@ -111,27 +126,35 @@ export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll, 
           )}
           {round.wide ? (
             <>
+              {rest}
               {rows}
               {page}
             </>
           ) : (
             <>
               {page}
+              {rest}
               {rows}
             </>
           )}
           {undoAll}
         </div>
         <div class="sort-band sort-round-band">
-          {more > 0 && (
-            <button type="button" class="btn-secondary sort-wide sort-more" data-key="Enter" aria-keyshortcuts="Enter" onClick={onMore}>
+          {more > 0 && !restMarked && (
+            <button type="button" class="btn-secondary sort-wide sort-more" data-key="Space" aria-keyshortcuts="Space" onClick={onMore}>
               Sort {more} more
-              <Key>Enter</Key>
+              <Key>Space</Key>
             </button>
           )}
-          <button type="button" class="btn-primary sort-wide sort-start-reading" data-key="s" aria-keyshortcuts="S" onClick={round.onStartReading}>
-            Start reading
-            <Key>S</Key>
+          <button
+            type="button"
+            class={`${restAsking ? 'btn-secondary' : 'btn-primary'} sort-wide sort-start-reading`}
+            data-key="Enter"
+            aria-keyshortcuts="Enter"
+            onClick={goOn && atEnd ? atEnd.onGoOn : round.onStartReading}
+          >
+            {goOn ?? 'Start reading'}
+            <Key>Enter</Key>
             <Icon name="chevron-right" class="btn-arrow" />
           </button>
         </div>

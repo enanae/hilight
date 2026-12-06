@@ -56,14 +56,14 @@ const KEYBOARD: Tip = { event: 'word-by-word', text: 'Press → or Tab to open t
 /** The tips for the reading screen of 3 Dec 2026 (seam fix C1, round 6 Q10): a word first, then the arrows, then a phrase. */
 export const TIPS: Record<TipWay, readonly Tip[]> = {
   'tap-for-meaning': [
-    { event: 'meaning', text: 'Tap a word to see what it means.', demo: 'tap', place: 'page' },
+    { event: 'meaning', text: 'Tap a word to see its definition.', demo: 'tap', place: 'page' },
     ARROWS,
     { event: 'phrase', text: 'Hold a word and slide along the line to select a phrase.', demo: 'hold-along', place: 'page' },
     DRAG_ENDS,
   ],
   'tap-for-level': [
     { event: 'level-tap', text: 'Tap a word to mark it Learning. Tap again for Known.', demo: 'tap', place: 'page' },
-    { event: 'meaning', text: 'Hold a word and let go to see what it means.', demo: 'hold', place: 'page' },
+    { event: 'meaning', text: 'Hold a word and let go to see its definition.', demo: 'hold', place: 'page' },
     ARROWS,
     { event: 'phrase', text: 'Slide along the line from a word to select a phrase.', demo: 'slide-along', place: 'page' },
     DRAG_ENDS,
@@ -76,7 +76,7 @@ export const TIPS: Record<TipWay, readonly Tip[]> = {
     KEYBOARD,
   ],
   'click-for-meaning': [
-    { event: 'meaning', text: 'Click a word to see what it means.', demo: 'click', place: 'page' },
+    { event: 'meaning', text: 'Click a word to see its definition.', demo: 'click', place: 'page' },
     { event: 'level-tap', text: 'Right-click a word to mark it Learning. Right-click again for Known.', demo: 'right-click', place: 'page' },
     { event: 'phrase', text: 'Drag across words to select a phrase.', demo: 'drag', place: 'page' },
     KEYBOARD,

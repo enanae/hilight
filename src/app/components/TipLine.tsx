@@ -9,6 +9,8 @@ import { Icon } from './Icon';
 import { sortFirstOffered } from '../sort-first';
 
 const TIP_WORD_CLASS = 'hl-tip-word';
+/** Said after a tip that outlines a word to try it on. */
+const TRY_IT = 'Try the outlined word.';
 /** How long the page must be still after a scroll before another word is suggested. */
 const SCROLL_SETTLE_MS = 300;
 
@@ -37,7 +39,8 @@ export function TipLine({ host, scroller }: { host: RefObject<HTMLElement | null
       <span class="slip-demo">
         <TipDemoDrawing demo={tip.demo} />
       </span>
-      <p class="slip-text">{tip.text}</p>
+      {/* The outline is the tip's own, and says so: alone it read as a stray focus box (study T1). It goes with the tip. */}
+      <p class="slip-text">{suggestsWord ? `${tip.text} ${TRY_IT}` : tip.text}</p>
       <button type="button" class="slip-close" aria-label="No more tips" title="No more tips. You can turn them back on in Help." onClick={turnTipsOff}>
         <Icon name="close" size={20} />
       </button>

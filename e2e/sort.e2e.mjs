@@ -143,8 +143,8 @@ export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known' });
   assert.ok(await inBook('HiLight keeps a note of which words this marks'), 'the note under Mark the rest');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark Known' });
-  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'Mark Known' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]').click());
   await page.waitFor(() => window.__e2e.root().textContent.includes('open Sort and choose "Marked all at once"'), { message: 'the note of where to look', timeout: 10_000 });
   await shot(page, 'sort-chapter-marked');
   await openSort(page);
