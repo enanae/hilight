@@ -71,7 +71,12 @@ export async function theStartScreenOpensVocabularyAndPracticeWithoutABook(ctx) 
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   // A saved word, so that practice has something to offer.
-  await page.evaluate(() => localStorage.setItem('hilight-lang', 'es'));
+  // The language being learned is its own setting since the start page's "I am learning" was kept apart from the
+  // open book's language (7170b3d); the first load already wrote it, so both are set.
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-lang', 'es');
+    localStorage.setItem('hilight-learning', 'es');
+  });
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen again' });
 

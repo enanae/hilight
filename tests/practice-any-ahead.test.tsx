@@ -85,7 +85,7 @@ describe('any of my words, with pages ahead (FS7)', () => {
     ahead.current = await nextChapter(book('El rabo y el regalo.'), 'es', 0);
     await runAnyOfMyWords();
     expect(screen.getByText('Done for now')).toBeTruthy();
-    expect(document.querySelector('.practice-ready-line')!.textContent).toMatch(/^Words you know in Chapter III \d+% → \d+%/);
+    expect(document.querySelector('.practice-ready-line')!.textContent).toMatch(/^Words you know in Chapter III of \S.* \d+% → \d+%/);
   });
 
   it('shows how many words are Known instead, when none of its words are there', async () => {
