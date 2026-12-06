@@ -247,7 +247,10 @@ function howFar(shows: BottomBarShows, story: number | null): JSX.Element | null
   }
   const place = chapterPlace();
   if (shows === 'chapter-of') return place.number ? <>Chapter {formatCount(place.number.at)} of {formatCount(place.number.of)}</> : null;
-  const left = place.facts?.pagesLeft;
+  // Pages are the reader's own screens at their text size (R19: a short chapter at large text said "Last page" on
+  // its first screen, counted in Contents' fixed pages); Contents' count where the screens are not known.
+  const screens = reader.screensLeft?.() ?? null;
+  const left = screens === null ? place.facts?.pagesLeft : Math.ceil(screens - 0.02);
   if (left === null || left === undefined) return null;
   // "Less than a page left in this chapter" does not fit beside "64% known" on a phone: on the last page it says so.
   if (Math.round(left) < 1) {
