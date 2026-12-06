@@ -68,7 +68,7 @@ export function Snippet({ item, lang }: { item: SortItem; lang: string }): JSX.E
   const piece = pieceOf(item.sentence, lang, matches);
   return (
     <span class="sort-snippet book-lang" lang={lang}>
-      {tokenize(piece, lang).map((token, i) => (token.isWord && matches(wordKey(token, lang)) ? <b key={i}>{token.text}</b> : token.text))}
+      {tokenize(piece, lang).map((token, i) => (token.isWord && !token.isName && matches(wordKey(token, lang)) ? <b key={i}>{token.text}</b> : token.text))}
     </span>
   );
 }
@@ -77,7 +77,12 @@ export function Snippet({ item, lang }: { item: SortItem; lang: string }): JSX.E
 export function pieceOf(sentence: string, lang: string, matches: (key: string) => boolean): string {
   const tokens = tokenize(sentence.replace(/^…/, ''), lang);
   const words = tokens.map((t, i) => (t.isWord ? i : -1)).filter((i) => i >= 0);
-  const hit = words.findIndex((i) => matches(wordKey(tokens[i]!, lang)));
+  const matching = words.filter((i) => !tokens[i]!.isName && matches(wordKey(tokens[i]!, lang)));
+  // Centred on the word as the card shows it: a form printed with a capital inside the sentence (doña Rosa) gives way
+  // to one printed in lower case (color rosa) when there is one.
+  const lower = (i: number) => tokens[i]!.text.charAt(0) === tokens[i]!.text.charAt(0).toLocaleLowerCase();
+  const chosen = matching.find((i) => i === words[0] || lower(i)) ?? matching[0];
+  const hit = chosen === undefined ? -1 : words.indexOf(chosen);
   if (hit < 0) return sentence;
   const first = words[Math.max(0, hit - PIECE_BEFORE)]!;
   const lastWord = Math.min(words.length - 1, Math.max(0, hit - PIECE_BEFORE) + PIECE_WORDS - 1);

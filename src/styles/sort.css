@@ -121,8 +121,15 @@
   border: 1.5px solid var(--border-control);
   border-radius: 50%;
 }
-/* A round of 20 (SF2): smaller dots, closer, in two rows where the line is short, so that Undo stays on screen. */
+/* A round of 20 (SF2): smaller dots, closer, kept on one row; the last answer beside them gives way (cut with an
+   ellipsis) so that the dots stay whole and Undo stays on screen. */
 .sort-dots:has(> i:nth-child(13)) {
+  flex: none;
+  gap: 2px;
+}
+/* Beside the first card's label ("Swipe right: know it"), which is never cut, the dots may still take two rows. */
+.sort-top-label + .sort-dots:has(> i:nth-child(13)) {
+  flex: 1;
   flex-wrap: wrap;
   min-width: 0;
   gap: 3px 2px;
@@ -141,7 +148,8 @@
   border-color: var(--text);
 }
 .sort-top-last {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
   overflow: hidden;
   text-align: right;
   text-overflow: ellipsis;

@@ -18,6 +18,8 @@ export interface Occurrence {
   nth: number;
   /** The whole sentence, trimmed. */
   sentence: string;
+  /** Printed with a capital inside its sentence (not as its first word), as a name is: Rosa, where the key is rosa. */
+  capital?: true;
   /** Where the sentence starts in the book's text, 0 (the start) to 1 (the end). */
   at: number;
 }
@@ -113,13 +115,16 @@ function occurrencesInBlock(
     const key = wordKey(token, language);
     const nth = seen.get(key) ?? 0;
     seen.set(key, nth + 1);
-    if (!matches(key)) continue;
+    // A word the reader ignored as a name (Rosa) is not the word looked for (rosa), though its key is the same.
+    if (!matches(key) || token.isName) continue;
     const sentenceIndex = sentences.findIndex((bound) => start >= bound.start && start < bound.end);
     const word = wordOf(key);
     if (lastSentence.get(word) === sentenceIndex) continue;
     lastSentence.set(word, sentenceIndex);
     const bound = sentences[sentenceIndex] ?? { start: 0, end: block.length };
-    hits.push({ word: key, form: normalizeWord(token.text, language), nth, sentence: block.slice(bound.start, bound.end).trim(), offset: bound.start });
+    const first = token.text.charAt(0);
+    const capital = first !== first.toLocaleLowerCase() && /[\p{L}\p{N}]/u.test(block.slice(bound.start, start));
+    hits.push({ word: key, form: normalizeWord(token.text, language), nth, sentence: block.slice(bound.start, bound.end).trim(), offset: bound.start, ...(capital && { capital: true as const }) });
   }
   return hits;
 }
