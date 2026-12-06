@@ -126,7 +126,7 @@ const LAYOUTS: Record<string, Partial<Record<Paradigm['kind'], readonly { name: 
         ],
       },
       {
-        name: 'Other',
+        name: 'Imperative',
         cards: [
           {
             title: 'Imperative',
@@ -138,6 +138,12 @@ const LAYOUTS: Record<string, Partial<Record<Paradigm['kind'], readonly { name: 
               ['imp.3p', 'ustedes', 'ustedes'],
             ],
           },
+        ],
+      },
+      // The verb's own forms, drawn above the moods as conjugation tables print them (WordSheet.tsx): a group with no name has no tab.
+      {
+        name: '',
+        cards: [
           {
             title: 'Infinitive, gerund and participle',
             rows: [
