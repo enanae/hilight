@@ -303,7 +303,8 @@ const PRESS_MS = 2000;
  * pointerup) stays; a scroll, which ends in no click, is reading and no step.
  */
 function stepOutside(event: Event): void {
-  if (event instanceof KeyboardEvent && NOT_A_STEP.has(event.key)) return;
+  // A key held down repeats: only its first press is a step, or holding K would clear the message its own first press gave.
+  if (event instanceof KeyboardEvent && (NOT_A_STEP.has(event.key) || event.repeat)) return;
   const target = event.composedPath()[0];
   // Undo in a message's own place (MA4) is part of that message, as a toast's own buttons are.
   if (target instanceof Element && target.closest('.toast-area, .placed-message')) return;
