@@ -310,7 +310,7 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
             type="text"
             class="word-fix-input"
             lang={lang}
-            placeholder={choices ? 'Or type another word' : 'Type the dictionary form'}
+            placeholder={choices ? 'Type another word' : 'Type the dictionary form'}
             autocomplete="off"
             autocapitalize="off"
             spellcheck={false}
