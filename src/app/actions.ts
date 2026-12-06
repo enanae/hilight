@@ -245,11 +245,28 @@ function markByTap(span: HTMLElement): boolean {
   }
   definition.value = null;
   const before = Number(span.dataset.level) || 0;
-  const sentence = sentenceAround(span, language.value)?.text ?? '';
+  const sentence = tappedSentence(span);
   void setLevelBy('tap', span, () => reader.setLevel(span, result.level)).then(() => {
     if (isFirstMark(levels.value, before)) noteTapped(span, result.level, sentence);
   });
   return true;
+}
+
+/**
+ * The sentence a word was tapped in (QM4). A heading is never noted as one: a word tapped in a chapter's title takes
+ * the first sentence of the text that has it, or none.
+ */
+function tappedSentence(span: HTMLElement): string {
+  const lang = language.value;
+  if (!inHeading(span)) return sentenceAround(span, lang)?.text ?? '';
+  const root = span.getRootNode() as ParentNode;
+  const inText = [...root.querySelectorAll<HTMLElement>('[data-word]')].find((other) => other.dataset.word === span.dataset.word && !inHeading(other));
+  return inText ? (sentenceAround(inText, lang)?.text ?? '') : '';
+}
+
+/** Whether a word is part of a chapter's (or any) heading rather than its text. */
+function inHeading(span: HTMLElement): boolean {
+  return span.closest('h1, h2, h3, h4, h5, h6, [role="heading"]') !== null;
 }
 
 /** Note a word a tap gave its first level, with the book, chapter and sentence it was tapped in (QM4). */

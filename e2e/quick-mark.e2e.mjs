@@ -156,6 +156,9 @@ export async function phoneWithFiveLevelsTheTapMarksWaitForTheirLevels(ctx) {
     ['casa', 0, true],
     ['río', 0, true],
   ]);
+  // "casa" was tapped in the chapter's title: the note keeps a sentence of the text instead, never the heading.
+  const casaSentence = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('hilight-quick-marks')))[0][0].sentence);
+  assert.ok(!casaSentence.startsWith('Capítulo') && casaSentence.includes('casa'), `a sentence of the text: ${casaSentence}`);
 
   // The chapter end: Mark the rest, then the card, then the warm-up.
   await page.evaluate(() => {

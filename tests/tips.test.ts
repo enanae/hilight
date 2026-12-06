@@ -30,6 +30,18 @@ describe('first-time tips', () => {
     expect(tips.currentTip.value).toBeNull();
   });
 
+  it("name the reader's own levels when a tap marks (QM3)", async () => {
+    const levels = [
+      { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+      { id: 1, name: 'New', color: 'amber', style: 'highlight' },
+      { id: 3, name: 'Seen', color: 'teal', style: 'highlight' },
+      { id: 2, name: 'Got it', color: 'green', style: 'none' },
+    ];
+    const tips = await loaded({ 'hilight-touch-gestures': 'ring', 'hilight-levels': JSON.stringify(levels) });
+    touchThePage();
+    expect(tips.currentTip.value?.text).toBe('Tap a word to mark it New. Tap again for Got it.');
+  });
+
   it('skip a gesture the reader found before its tip came', async () => {
     const tips = await loaded();
     touchThePage();
