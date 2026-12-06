@@ -64,9 +64,10 @@ function openedFromDesk(): boolean {
 /** Close what the footline's button closes: the desk, or a panel, the text sheet or a place in the column it opened. */
 function closeOver(): void {
   deskOpen.value = false;
+  // A place in the column closes alone, back to what opened it (Settings from the Text sheet gives the sheet back).
+  if (modal.value === 'sort') return closeSort();
+  if (columnPlace.value !== null) return closeDialog();
   panel.value = null;
-  if (modal.value === 'sort') closeSort();
-  else if (columnPlace.value !== null) closeDialog();
   textSheetOpen.value = false;
 }
 

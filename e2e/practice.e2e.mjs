@@ -126,9 +126,12 @@ export async function practiceFromTheMenu(ctx) {
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   const box = await page.evaluate(() => {
     const r = document.querySelector('.practice-content').getBoundingClientRect();
-    return { width: r.width, height: r.height };
+    const head = document.querySelector('.running-head-title').getBoundingClientRect();
+    return { width: r.width, top: r.top, bottom: r.bottom, below: head.bottom };
   });
-  assert.deepEqual(box, { width: 375, height: 812 }, 'the dialog fills the screen');
+  // A page in round E's frame: under the book's name, down to the screen's foot.
+  assert.equal(box.width, 375, 'the page fills the width');
+  assert.ok(box.top <= box.below + 1 && box.top >= 0 && box.bottom === 812, `the page reaches from the book's name to the foot (${JSON.stringify(box)})`);
 }
 
 export async function warmUpOnADesktop(ctx) {
@@ -150,7 +153,7 @@ export async function warmUpOnADesktop(ctx) {
   const second = (await cardState(page)).buttons.at(-1);
   if (second) assert.equal(Math.round(second.bottom), Math.round(first.bottom), 'the buttons stay in place on a desktop');
   // On a computer practice sits in the column beside the book, with no darkened dialog, and the footline's Close closes it (CS12).
-  assert.ok(await page.evaluate(() => document.querySelector('#practice-column') !== null && document.querySelector('dialog[open]') === null), 'practice in the column, no dialog');
+  assert.ok(await page.evaluate(() => document.querySelector('#practice-column[open]') !== null && document.querySelector('dialog:modal') === null), 'practice in the column, no modal dialog');
   await page.clickButton('Close', { within: '#footline' });
   await page.waitFor(() => !document.querySelector('#practice-column'), { message: 'the footline closed practice' });
 }

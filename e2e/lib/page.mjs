@@ -411,6 +411,8 @@ export class Page {
       if (state.same) return;
     }
     await this.openDesk();
+    // In a short window the places scroll between the menu's handle and its Close row: brought into view first.
+    await this.evaluate((n) => window.__e2e.button(n, '#desk')?.scrollIntoView({ block: 'nearest' }), name);
     await this.clickButton(name, { within: '#desk' });
   }
 

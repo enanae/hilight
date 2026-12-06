@@ -79,6 +79,9 @@ export async function phoneFocusRingOnAChosenOptionStandsOutInEveryScheme(ctx) {
     assert.ok(segment?.focused && segment.style === 'solid' && segment.width >= 2, `${theme}: a ring on the chosen line spacing (${JSON.stringify(segment)})`);
     assert.ok(segment.ratio >= 3, `${theme}: the ring on the chosen segment is ${segment.ratio}:1`);
     ctx.measure(`focus ring on a chosen segment, ${theme}`, segment.ratio, ':1');
+    // Escape goes one step (story CF8): from the page to Settings' contents, then out.
+    await page.key('Escape');
+    await sleep(300);
     await page.key('Escape');
     await sleep(300);
     // The vocabulary panel's level filter in use: a key of the band, pressed.
@@ -334,14 +337,16 @@ export async function shortWindowMenusAndSheetsScrollInsideTheScreen(ctx) {
   // 320 × 200: a phone's width at 400 % zoom.
   const page = await withBook(ctx, { width: 320, height: 200, mobile: false });
   await page.openDesk();
-  const menu = await page.evaluate(() => { const m = document.querySelector('#desk'); const r = m.getBoundingClientRect(); return { bottom: r.bottom, scrolls: m.scrollHeight > m.clientHeight && getComputedStyle(m).overflowY === 'auto' }; });
-  assert.ok(menu.bottom <= 200 + 1 && menu.scrolls, `the desk stays on screen and scrolls (${JSON.stringify(menu)})`);
+  // The desk's places scroll between its handle and its Close row (round E's frame).
+  const menu = await page.evaluate(() => { const m = document.querySelector('#desk'); const p = m.querySelector('.desk-places'); const r = m.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, scrolls: p.scrollHeight > p.clientHeight && getComputedStyle(p).overflowY === 'auto' }; });
+  assert.ok(menu.top >= -1 && menu.bottom <= 200 + 1 && menu.scrolls, `the desk stays on screen and its places scroll (${JSON.stringify(menu)})`);
   await page.key('Escape');
   await sleep(200);
   await page.openPlace('Text');
   await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet' });
   await sleep(200);
-  const sheet = await page.evaluate(() => { const m = document.querySelector('#text-sheet'); const r = m.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, scrolls: m.scrollHeight > m.clientHeight }; });
+  // Its body scrolls between its handle and its Close row.
+  const sheet = await page.evaluate(() => { const m = document.querySelector('#text-sheet'); const b = m.querySelector('.frame-body'); const r = m.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, scrolls: b.scrollHeight > b.clientHeight }; });
   assert.ok(sheet.top >= -1 && sheet.bottom <= 200 + 1 && sheet.left >= 0 && sheet.scrolls, `the Text sheet stays on screen and scrolls (${JSON.stringify(sheet)})`);
   await page.close();
 }

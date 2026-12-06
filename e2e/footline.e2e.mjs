@@ -31,7 +31,7 @@ export async function footlineAndDeskOnAPhone(ctx) {
   assert.ok(before.foot.bottom - before.foot.top <= 60, `the footline is one thin line (${before.foot.bottom - before.foot.top} px)`);
   assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'El reloj de la montaña');
 
-  // ⋯ opens the desk over the page, above the footline; the text does not move (design rule 1).
+  // ⋯ opens the desk over the page and over the footline; the text does not move (design rule 1).
   const dots = await page.buttonCenter('Menu', { within: '#footline' });
   await page.openDesk();
   const desk = await page.evaluate(() => {
@@ -40,19 +40,19 @@ export async function footlineAndDeskOnAPhone(ctx) {
   });
   assert.deepEqual(desk.places, ['Vocabulary', 'Practice', 'Diary', 'Contents', 'Text', 'Settings', 'Help', 'Sort']);
   const open = await layout(page);
-  assert.ok(desk.bottom <= open.foot.top + 0.5 && desk.top >= 0, `the desk lies just above the footline (${JSON.stringify(desk)})`);
+  assert.ok(Math.abs(desk.bottom - open.height) < 1 && desk.top >= 0, `the desk rises from the screen's bottom (${JSON.stringify(desk)})`);
   assert.deepEqual(open.first, before.first, 'the text stays where it was');
-  // Close ▾ is the same button, under the same place (design rule 2).
-  const close = await page.buttonCenter('Close', { within: '#footline' });
-  assert.ok(Math.abs(close.y - dots.y) < 1, `Close is on the line where ⋯ was (${close.y} and ${dots.y})`);
-  await page.click(close.x, close.y);
+  // The desk's own Close is under the finger that pressed ⋯ (design rule 2, story CF1).
+  const close = await page.evaluate(() => window.__e2e.rect(document.querySelector('#desk .frame-close')));
+  assert.ok(dots.y >= close.top && dots.y <= close.bottom && dots.x >= close.left && dots.x <= close.right, `Close lies under ⋯ (${JSON.stringify(close)}, ${dots.x},${dots.y})`);
+  await page.click(dots.x, dots.y);
   await page.waitFor(() => document.querySelector('#desk') === null, { message: 'the desk closed' });
 
-  // A place opens what it names over the page, and the footline's Close closes it again.
+  // A place opens what it names over the page, and its own Close row closes it again.
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Contents open' });
   assert.deepEqual((await layout(page)).first, before.first, 'the text stays where it was under Contents');
-  await page.clickButton('Close', { within: '#footline' });
+  await page.clickButton('Close contents', { within: '#toc-panel .frame-last' });
   await page.waitFor(() => document.querySelector('#toc-panel.open') === null, { message: 'Contents closed' });
 
   // The book's name opens the shelf, over the page.
