@@ -126,7 +126,12 @@ async function define(page, word, nth = 0) {
 }
 
 /** The phrase sheet's state line; in the word panel, the header's message, else the near-match question on Here. */
-const stateLine = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-state, .word-panel-state, .hl-popup-like')?.textContent ?? null);
+// The question about a near match when there is one, else the panel's top row (always drawn since round A, MA1).
+const stateLine = (page) =>
+  page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    return (popup?.querySelector('.hl-popup-like') ?? popup?.querySelector('.hl-popup-state, .word-panel-state'))?.textContent ?? null;
+  });
 
 export async function phonePartialMatchIsADottedLineAndThePopupSaysSo(ctx) {
   const page = await openChapterThree(ctx);

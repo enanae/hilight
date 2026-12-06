@@ -156,9 +156,11 @@ export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'Mark Known' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]').click());
+  // What was done, with Undo, until the next step (round A, MA4); after it, the note of where to look.
+  await page.waitFor(() => /^Marked [\d,]+ words? Known/.test(window.__e2e.root().querySelector('.hl-mark-rest-done')?.textContent ?? ''), { message: 'what was marked, in the card', timeout: 10_000 });
+  await openSort(page);
   await page.waitFor(() => window.__e2e.root().textContent.includes('open Sort and choose "Marked known in one go"'), { message: 'the note of where to look', timeout: 10_000 });
   await shot(page, 'sort-chapter-marked');
-  await openSort(page);
   await onScreen(page, ['Marked known in one go'], 'the source of the marked words');
   await page.close();
 }
