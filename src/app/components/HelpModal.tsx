@@ -1,12 +1,13 @@
 import type { JSX } from 'preact';
 import { Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { levels, modal, openDataPage } from '../state';
+import { language, levels, modal, openDataPage, sampleWords } from '../state';
 import { lastInput, pointsWithMouse } from '../input-modality';
 import { allAnalysers } from '../../text/analysers/index';
 import { SHORTCUT_SECTIONS, SHORTCUTS } from '../shortcuts';
 import { ContactButtons } from './ContactButtons';
-import { LevelMark } from './LevelMark';
+import { hasDefaultName, LevelMark } from './LevelMark';
+import { writtenWithoutSpaces } from '../../text/script';
 import { Modal } from './Modal';
 import { HomeScreenHelp } from './HomeScreenMove';
 import { PracticeLevelsHelp } from './practice/PracticeLevelsHelp';
@@ -15,7 +16,7 @@ import { TipDemoDrawing } from './TipLine';
 import { gestureScheme, tapGivesMeaning } from '../gesture-scheme';
 import { startTipsAgain, tipsOn, turnTipsOff } from '../tips';
 import type { TipDemo } from '../tips';
-import { LEARNING, UNKNOWN } from '../../types';
+import { KNOWN, LEARNING, UNKNOWN } from '../../types';
 import { Icon } from './Icon';
 
 /** Help's "See the tips again": each tip can come again, when the reader next does its gesture the long way (MA8). */
@@ -39,7 +40,7 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
   const known = config.at(-1)?.name ?? 'Known';
   const marks = (
     <>
-      {' '}An underlined word is {unknown}; a highlighted word is {learning} or a level of your own.
+      {' '}An underlined word is {unknown}; a highlighted word is {learning} or a level of your own. Every look is listed below.
     </>
   );
   const word: Pin = mouse
@@ -104,11 +105,78 @@ function ScreenMap(): JSX.Element {
         <span class="slip-demo">
           <TipDemoDrawing demo={pin.demo} />
         </span>
-        <p>
-          <b>{`${chosen + 1}. ${pin.name}.`}</b> {pin.text}
-        </p>
+        <div class="help-map-text">
+          <p>
+            <b>{`${chosen + 1}. ${pin.name}.`}</b> {pin.text}
+          </p>
+          {chosen === 1 && <WordLooks />}
+        </div>
       </figcaption>
     </figure>
+  );
+}
+
+/** What each level says about a word, where the app's own name is kept. */
+const LOOK_SAYS: Partial<Record<number, string>> = {
+  [UNKNOWN]: 'not marked yet, or marked as new to you',
+  [LEARNING]: 'a word you are learning',
+  [KNOWN]: 'a word you know',
+};
+
+/**
+ * Every look a word can have on the page (R19 Q7), in the reader's own level colours and on words of the language
+ * they are reading: each level in order, an ignored word, a saved phrase, and a phrase met in another shape.
+ */
+function WordLooks(): JSX.Element {
+  const config = levels.value;
+  // The open book's language, else the one the reader is learning: never a sample in a language they do not read.
+  const { words, lang, dir } = sampleWords(language.value);
+  const [first, second] = words;
+  const phrase = writtenWithoutSpaces(lang) ? `${first}${second}` : `${first} ${second}`;
+  const sample = (i: number) => (i % 2 === 0 ? first : second);
+  return (
+    <ul class="help-looks" aria-label="How a word can look">
+      {config.map((level, i) => {
+        const says = hasDefaultName(config, level.id) ? LOOK_SAYS[level.id] : undefined;
+        return (
+          <li key={level.id}>
+            <span class="help-look-sample" lang={lang} dir={dir}>
+              <LevelMark level={level.id}>{sample(i)}</LevelMark>
+            </span>
+            <span>
+              <b>{level.name}</b>
+              {says && `: ${says}`}
+            </span>
+          </li>
+        );
+      })}
+      <li>
+        <span class="help-look-sample" lang={lang} dir={dir}>
+          <span class="help-look-ignored">{first}</span>
+        </span>
+        <span>
+          <b>Ignored</b>: a name or a word in another language, dotted and not counted
+        </span>
+      </li>
+      <li>
+        <span class="help-look-sample" lang={lang} dir={dir}>
+          <LevelMark level={LEARNING}>{phrase}</LevelMark>
+        </span>
+        <span>
+          <b>A saved phrase</b>: one mark under all its words, in the phrase's level
+        </span>
+      </li>
+      <li>
+        <span class="help-look-sample" lang={lang} dir={dir}>
+          <span class="level-mark help-look-partial" data-level={LEARNING}>
+            {phrase}
+          </span>
+        </span>
+        <span>
+          <b>The phrase in another shape</b>: dots in its level's colour, lower down
+        </span>
+      </li>
+    </ul>
   );
 }
 

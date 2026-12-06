@@ -387,9 +387,14 @@ export async function lettersTypedInTheSearchFieldDoNotRunShortcuts(ctx) {
   const s = await snap(page);
   assert.ok(s.vocab && !s.toc && !s.dialog && !s.popup && !s.focusMode && !s.refOpen, `no shortcut ran: ${JSON.stringify(s)}`);
   assert.deepEqual(await page.counts(), counts, 'no word was marked (K would mark the chapter known)');
-  // Escape in the field closes the panel, as the code says.
+  // Escape goes back one step at a time (R19): it clears the field, then leaves it, then closes the panel.
   await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Escape in the field closed the panel' });
+  await page.waitFor(() => document.querySelector('.vocab-search').value === '', { message: 'Escape cleared the field' });
+  assert.ok(await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null), 'Vocabulary is still open');
+  await page.key('Escape');
+  await page.waitFor(() => document.activeElement !== document.querySelector('.vocab-search'), { message: 'Escape left the field' });
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Escape then closed the panel' });
 }
 
 /** Typing in the Fix tab's "Look it up as" field: the keys type, the word keeps its level and the popup stays on its word. */
