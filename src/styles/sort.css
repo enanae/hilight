@@ -669,3 +669,77 @@ button.sort-list-row:focus-visible {
 .modal-body .sort-round-rest .sort-note {
   margin: var(--space-4) 0 0;
 }
+
+/* --- Give levels (QM5, QM6, study 3A): one word a tap marked at a time --- */
+.give-count {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  text-align: center;
+}
+.modal-body .give-card .sort-sentence,
+.give-card .sort-sentence {
+  margin: var(--space-8) 0 var(--space-4);
+  font: 1.1875rem / 1.7 var(--font-book);
+}
+.give-word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.give-word b {
+  font: 600 1.1875rem / 1.4 var(--font-book);
+  color: var(--text);
+}
+.give-gloss {
+  color: var(--text);
+}
+/* At the dialog's foot, in the thumb's reach: the same place from word to word, so a pressed cell stays under the finger. */
+.give-band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  padding-top: var(--space-4);
+}
+/* The levels in rows of three, Not now in the last cell: one joined grid (a pick-one shape). */
+.joined-row.give-levels {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.joined-row.give-levels > button {
+  min-height: 48px;
+  font-size: var(--text-lg);
+  border-inline-start: 1px solid var(--border-control);
+  border-block-start: 1px solid var(--border-control);
+  margin: -1px 0 0 -1px;
+}
+.give-close {
+  min-height: var(--control-h);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+.give-done {
+  text-align: center;
+}
+.give-done-line {
+  margin: 0 0 var(--space-4);
+  font: var(--text-xl) / 1.4 var(--font-book);
+  color: var(--text);
+}
+.give-close-room {
+  visibility: hidden;
+}
+.give-done-back {
+  min-height: 48px;
+}

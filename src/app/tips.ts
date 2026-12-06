@@ -17,6 +17,8 @@
 import { computed, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
+import { firstLevelName } from './level-order';
+import { levels } from './state';
 import { clickChangesLevel } from './level-ring';
 
 export const TIPS_KEY = 'hilight-tips';
@@ -63,7 +65,7 @@ export const TIPS: Record<TipWay, readonly Tip[]> = {
   ],
   'tap-for-level': [
     { event: 'level-tap', text: 'Tap a word to mark it Learning. Tap again for Known.', demo: 'tap', place: 'page' },
-    { event: 'meaning', text: 'Hold a word and let go to see its definition.', demo: 'hold', place: 'page' },
+    { event: 'meaning', text: 'Long-press a word and let go to see its definition.', demo: 'hold', place: 'page' },
     ARROWS,
     { event: 'phrase', text: 'Slide along the line from a word to select a phrase.', demo: 'slide-along', place: 'page' },
     DRAG_ENDS,
@@ -126,8 +128,16 @@ export const tipWay = computed<TipWay>(() => {
 export const currentTip = computed<Tip | null>(() => {
   const { off, done } = state.value;
   if (off) return null;
-  return TIPS[tipWay.value].find((tip) => !done.includes(tip.event)) ?? null;
+  const tip = TIPS[tipWay.value].find((tip) => !done.includes(tip.event)) ?? null;
+  return tip && withLevelNames(tip);
 });
+
+/** A tip about marking says the reader's own level names: "mark it New" when their first level is New. */
+function withLevelNames(tip: Tip): Tip {
+  if (tip.event !== 'level-tap') return tip;
+  const known = levels.value.at(-1)?.name ?? 'Known';
+  return { ...tip, text: tip.text.replace('Learning', firstLevelName()).replace(/Known\.$/, `${known}.`) };
+}
 
 /** The reader did something a tip teaches: that tip is never shown again, wherever it is in the order. */
 export function tipDone(event: TipEvent): void {

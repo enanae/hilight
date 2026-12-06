@@ -74,9 +74,9 @@ async function withLongEntries(ctx, words, run) {
 }
 
 /** A page with the Spanish book, `count` levels, a theme, and the chapter "La montaña" when `mountain`. */
-async function openBook(ctx, { size = TALL, count = 3, theme = '', mountain = false } = {}) {
+async function openBook(ctx, { size = TALL, count = 3, theme = '', mountain = false, gestures = 'ring' } = {}) {
   assert.ok(LEVELS[count].every((l) => ['violet', 'blue', 'teal', 'green', 'amber', 'orange', 'red', 'grey'].includes(l.color)), 'curated colours only');
-  const page = await ctx.newPage({ ...size, formTables: 'small' });
+  const page = await ctx.newPage({ ...size, formTables: 'small', gestures });
   await page.goto(ctx.appUrl);
   await page.evaluate(
     (levels, t) => {
@@ -230,7 +230,8 @@ async function shot(page, name) {
 
 export async function newWordStartsAtTheTopOfItsDefinition(ctx) {
   await withLongEntries(ctx, ['tiempo', 'casa'], async () => {
-    const page = await openBook(ctx);
+    // A tap that gives the definition moves the open panel to the word tapped (a tap that marks closes it, QM3).
+    const page = await openBook(ctx, { gestures: 'hold-menu' });
     await define(page, 'tiempo');
     // Here does not scroll (story R6): the long list is on Meanings, which stays open from word to word.
     await page.clickButton('Definitions', { within: '.hl-popup' });

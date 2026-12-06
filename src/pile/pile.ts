@@ -10,14 +10,21 @@ import { UNKNOWN, type Level } from '../types';
 import type { Around } from './scan';
 
 /** Where the words of a sort come from (SP3), in the order the start screen lists them. */
-export type SourceId = 'before' | 'came-back' | 'looked-up' | 'coming-up' | 'marked';
+export type SourceId = 'tapped' | 'before' | 'came-back' | 'looked-up' | 'coming-up' | 'marked';
 export const SOURCES: readonly { id: SourceId; name: string; detail: string }[] = [
+  // Its detail names the reader's first level: see tappedDetail.
+  { id: 'tapped', name: 'Marked while reading', detail: 'Words you tapped New, still to get a level' },
   { id: 'before', name: 'Most common in this book', detail: "The book's most used words, then your next page" },
   { id: 'came-back', name: 'Seen most often', detail: 'Seen three times or more in pages you read' },
   { id: 'looked-up', name: 'Looked up again', detail: 'Opened more than once, still unknown' },
   { id: 'coming-up', name: 'In the next pages', detail: 'Seen most in the next pages' },
   { id: 'marked', name: 'Marked known in one go', detail: 'Set to Known by Mark the rest known' },
 ];
+
+/** "Marked while reading" (story QM6): the words a tap gave the first level, named as the reader calls that level. */
+export function tappedDetail(firstLevel: string): string {
+  return `Words you tapped ${firstLevel}, still to get a level`;
+}
 
 /** "Before you read" (story SF1): the book's most used words it starts with, before the next page's. */
 export const MOST_USED = 20;
@@ -48,6 +55,8 @@ export interface PileFacts {
   next?: readonly string[];
   /** The reader is at the book's start (its first chapter, or under 5% read): "Before you read" is listed first (SF1). */
   early?: boolean;
+  /** The words of this book a tap marked, still waiting for their own level (QM4), in the order they were met. */
+  tapped?: readonly string[];
 }
 
 /** A word waiting to be sorted, with what the cards say of it. */
@@ -70,6 +79,8 @@ export function wordsOf(source: SourceId, facts: PileFacts): Candidate[] {
   const byWord = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   const used = (w: string) => (facts.counts.get(w)?.met ?? 0) + (facts.counts.get(w)?.ahead ?? 0);
   switch (source) {
+    case 'tapped':
+      return [...new Set(facts.tapped ?? [])].filter(open).map(candidate);
     case 'before': {
       const most = all.filter(unknown).sort((a, b) => used(b) - used(a) || byWord(a, b));
       // Limited to some words (a chapter's, from its end, SF5): those, most used in the book first.
@@ -111,8 +122,9 @@ export function wordsOf(source: SourceId, facts: PileFacts): Candidate[] {
 
 /** The sources that have words now, each with its words. */
 export function sourcesWithWords(facts: PileFacts): { id: SourceId; words: Candidate[] }[] {
-  // "Before you read" leads at the book's start, and comes last after it (SF1).
-  const order = facts.early ? SOURCES : [...SOURCES.slice(1), SOURCES[0]!];
+  // "Marked while reading" always leads (QM6); "Before you read" follows it at the book's start, and comes last after it (SF1).
+  const [tapped, before, ...rest] = SOURCES;
+  const order = facts.early ? SOURCES : [tapped!, ...rest, before!];
   return order.map(({ id }) => ({ id, words: wordsOf(id, facts) })).filter((s) => s.words.length > 0);
 }
 
@@ -205,6 +217,14 @@ export interface Sort {
 
 export function startSort(language: string, book: string, source: SourceId, items: SortItem[]): Sort {
   return { language, book, source, items, step: 'pass', at: 0, answers: [], card: 0, cards: [], before: {}, saved: {} };
+}
+
+/**
+ * A sort of the words a tap marked (QM5, QM6): no first pass, straight to a card per word, each given a level there.
+ * `before` keeps what each word was, for Undo this sort at the end.
+ */
+export function startLevelCards(language: string, book: string, items: SortItem[], before: Record<string, Before>): Sort {
+  return { ...startSort(language, book, 'tapped', items), step: 'cards', answers: items.map(() => 'unsure'), before };
 }
 
 /** The pass answered: on to the next word, or to the check after the last. */

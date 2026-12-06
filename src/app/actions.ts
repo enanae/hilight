@@ -1,7 +1,9 @@
 /** The operations behind the buttons and shortcuts. */
 import { assumedSlipShown, slipCover } from './slip';
 import { directionOf } from './book-direction';
-import { nextLevelOnPath, shownLevels } from './level-order';
+import { nextLevelOnPath, offPath, shownLevels } from './level-order';
+import { isFirstMark, tapResult } from './tap-marks';
+import { dropChanged, noteQuickMark } from '../vocab/quick-marks';
 import { createChapterEnd } from './chapter-end';
 import { computed, effect, untracked } from '@preact/signals';
 import { peekDefinition } from '../dictionary/definition-memory';
@@ -19,7 +21,7 @@ import { phraseStore } from '../phrases/store';
 import { blockOf, textRuns } from '../text/blocks';
 import { hasAnalyser, normalizeWord, tokenize } from '../text/tokenizer';
 import { lowerName, readerLevels, type LevelConfig } from '../levels/config';
-import { KNOWN, type Book } from '../types';
+import { KNOWN, type Book, type Level } from '../types';
 import { clearBook, loadBook, removeShelfBook,
   shelfBookForUndo,
   putBackShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
@@ -39,7 +41,7 @@ import { offerFormTable } from './form-tables';
 import { giveBackMovedLevels } from './give-back-levels';
 import { countChanges, remindIfDue } from './backup-reminder';
 import { lastEncounter, recordEncounter } from './encounters';
-import { noteBulkMark, noteDiaryLookup } from './diary';
+import { bookIdOf, noteBulkMark, noteDiaryLookup } from './diary';
 import { exampleAround, sentenceAround } from './sentence';
 import { say } from './announce';
 import { formatCount } from './format';
@@ -136,6 +138,8 @@ export const reader = createReader({
     // A finger's tap gives the meaning in the schemes that say so (the hold menu, the default); a click changes the
     // level, unless the reader swapped the mouse's gestures (Settings → Taps).
     const meaningFirst = finger ? tapGivesMeaning(gestureScheme.value) : !clickChangesLevel.value;
+    // When a finger's tap marks (QM3), its own rule: a mouse click keeps the one below (QM7).
+    if (finger && !meaningFirst) return markByTap(span);
     // With Vocabulary open beside the page, a click also finds the word in the list (Ane, 4 Dec): its row opens, and
     // the click still changes its level, unless the reader swapped the mouse's gestures, when it only finds the word.
     if (!finger && findInVocabulary(span)) {
@@ -226,6 +230,56 @@ function findInVocabulary(span: HTMLElement): boolean {
   vocabularySeek.value = { language: language.value, word };
   return true;
 }
+
+/**
+ * A finger's tap that marks (story QM3): the word's next level by tap-marks.ts, or its definition on a Known word, a
+ * name or a word with no level. A definition or a phrase open elsewhere closes, so that it never covers the word
+ * just marked. A first mark is noted as still waiting for its own level (QM4). Returns true: the reader does nothing more.
+ */
+function markByTap(span: HTMLElement): boolean {
+  const result = isVocabularySpan(span) ? tapResult(levels.value, offPath.value, Number(span.dataset.level) || 0) : 'definition';
+  closePhrase();
+  if (result === 'definition') {
+    showMeaning(span);
+    return true;
+  }
+  definition.value = null;
+  const before = Number(span.dataset.level) || 0;
+  const sentence = tappedSentence(span);
+  void setLevelBy('tap', span, () => reader.setLevel(span, result.level)).then(() => {
+    if (isFirstMark(levels.value, before)) noteTapped(span, result.level, sentence);
+  });
+  return true;
+}
+
+/**
+ * The sentence a word was tapped in (QM4). A heading is never noted as one: a word tapped in a chapter's title takes
+ * the first sentence of the text that has it, or none.
+ */
+function tappedSentence(span: HTMLElement): string {
+  const lang = language.value;
+  if (!inHeading(span)) return sentenceAround(span, lang)?.text ?? '';
+  const root = span.getRootNode() as ParentNode;
+  const inText = [...root.querySelectorAll<HTMLElement>('[data-word]')].find((other) => other.dataset.word === span.dataset.word && !inHeading(other));
+  return inText ? (sentenceAround(inText, lang)?.text ?? '') : '';
+}
+
+/** Whether a word is part of a chapter's (or any) heading rather than its text. */
+function inHeading(span: HTMLElement): boolean {
+  return span.closest('h1, h2, h3, h4, h5, h6, [role="heading"]') !== null;
+}
+
+/** Note a word a tap gave its first level, with the book, chapter and sentence it was tapped in (QM4). */
+function noteTapped(span: HTMLElement, level: Level, sentence: string): void {
+  const book = reader.book.peek();
+  const key = span.dataset.word;
+  if (!book || !key) return;
+  const lang = language.value;
+  noteQuickMark(lang, { word: vocabulary.levelWord(lang, key), level, book: bookIdOf(book), section: reader.sectionIndex.peek(), sentence, at: Date.now() });
+}
+
+// A word whose level changed since a tap gave it its first one leaves the note (QM4).
+vocabulary.subscribe(({ language: lang }) => dropChanged(lang, (word) => vocabulary.level(lang, word)));
 
 /** A word's meaning: the sheet of a saved phrase it is part of, else the word's own definition. */
 function showMeaning(span: HTMLElement): void {

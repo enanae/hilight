@@ -25,6 +25,18 @@ describe('the touch gestures setting', () => {
     expect(await loaded({ 'hilight-touch-gestures': 'ring' })).toBe('ring');
   });
 
+  it('stores nothing until the reader chooses, so that a new reader is still asked (QM1)', async () => {
+    await loaded({});
+    expect(localStorage.getItem('hilight-touch-gestures')).toBeNull();
+    const { setTapMarks, tapChoiceStored } = await import('../src/app/gesture-scheme');
+    expect(tapChoiceStored()).toBe(false);
+    setTapMarks(false);
+    expect(localStorage.getItem('hilight-touch-gestures')).toBe('hold-menu');
+    expect(tapChoiceStored()).toBe(true);
+    setTapMarks(true);
+    expect(localStorage.getItem('hilight-touch-gestures')).toBe('ring');
+  });
+
   it('gives the default to a reader who chose a scheme that is no longer offered', async () => {
     expect(await loaded({ 'hilight-touch-gestures': 'mix' })).toBe('hold-menu');
   });

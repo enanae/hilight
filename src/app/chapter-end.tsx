@@ -38,12 +38,13 @@ import { shelfProgress, type ShelfBook } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
 import { closeBook, markChapterKnown, openShelfBook, reader } from './actions';
 import { Icon } from './components/Icon';
-import { sortBeforeReading, sortedIn } from './sort';
+import { giveLevelsFromEnd, sortBeforeReading, sortedIn, tappedIn } from './sort';
+import { quickMarksVersion } from '../vocab/quick-marks';
 import { CHAPTER_OFFER_BELOW, firstBookIn } from './sort-first';
 import { bookStart, openBookWords } from './book-words';
 import { coverHue } from './components/BookCover';
 import { formatCount, startLabel } from './format';
-import { offPath } from './level-order';
+import { firstLevelName, offPath } from './level-order';
 import { shelf } from './shelf';
 import { bookKey, language, levels, modal, settledVocabularyVersion, vocabularyVersion } from './state';
 import { nextChapter, percentText, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
@@ -127,6 +128,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
       <p class="hl-end-title">{here ? `End of ${here}` : `End of this ${noun}`}</p>
       <ThisSitting />
       <MarkRest unmarked={unmarked} section={sectionIndex} where={`in this ${noun}`} />
+      <GiveLevelsCard section={sectionIndex} noun={noun} />
       <WarmUpCard ahead={ahead} />
     </section>
   );
@@ -317,6 +319,31 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
 }
 
 /**
+ * "You marked 5 words New in this chapter." with Give them levels, and "Or later, from Sort." (story QM5, study 3A):
+ * the words a tap gave the first level in this chapter, still waiting for their own. Only with more than three levels
+ * (tappedIn gives none otherwise), and gone when none is left. No total across chapters.
+ */
+function GiveLevelsCard({ section, noun }: { section: number; noun: string }): JSX.Element | null {
+  const book = reader.book.peek();
+  vocabularyVersion.value;
+  quickMarksVersion.value;
+  if (!book) return null;
+  const words = tappedIn(language.value, bookIdOf(book), section).map((mark) => mark.word);
+  if (words.length === 0) return null;
+  return (
+    <div class="hl-end-card hl-give-levels" role="group" aria-label="Words to give levels">
+      <p>
+        You marked {words.length === 1 ? '1 word' : `${formatCount(words.length)} words`} {firstLevelName()} in this {noun}.
+      </p>
+      <button type="button" class="hl-end-button hl-give-levels-btn" tabIndex={-1} onClick={() => giveLevelsFromEnd(words)}>
+        {words.length === 1 ? 'Give it a level' : 'Give them levels'}
+      </button>
+      <p class="hl-end-legend hl-give-levels-later">Or later, from Sort.</p>
+    </div>
+  );
+}
+
+/**
  * The first book in a language, while the reader has few words with a level there: Sort the chapter's most used
  * words before marking the rest (SF5).
  */
@@ -416,6 +443,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
         </div>
       )}
       <MarkRest unmarked={unmarked} section={sectionIndex} where={book.sectionCount === 1 ? 'in this book' : `in the last ${noun}`} />
+      <GiveLevelsCard section={sectionIndex} noun={book.sectionCount === 1 ? 'book' : noun} />
       {learning > 0 && items.length > 0 && ahead && (
         <div class="hl-end-card hl-book-practise">
           <p>
