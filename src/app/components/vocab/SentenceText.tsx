@@ -15,7 +15,8 @@ export function SentenceText({ text, language, matches }: Props): JSX.Element {
   return (
     <>
       {tokenize(text, language).map((token, i) => {
-        if (!token.isWord) return token.text;
+        // A word the reader ignored as a name (Rosa) is not the word looked at (rosa), though its key is the same.
+        if (!token.isWord || token.isName) return token.text;
         const key = wordKey(token, language);
         if (!matches(key)) return token.text;
         return (

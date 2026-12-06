@@ -8,7 +8,7 @@ import { bulkMarksOf, metIn } from '../diary/sittings';
 import { SESSION_SIZES, type SessionSize } from '../practice/settings';
 import { readStored, writeStored } from '../storage';
 import { UNKNOWN, type Book, type Level } from '../types';
-import { findOccurrences } from '../vocab/occurrences';
+import { findOccurrences, type Occurrence } from '../vocab/occurrences';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { standsFor } from '../vocab/stands-for';
 import { vocabulary } from '../vocab/vocabulary';
@@ -218,10 +218,12 @@ export async function itemsFor(book: Book, lang: string, words: readonly Candida
   return words.map((candidate) => {
     const mine = occurrences.filter((o) => o.word === candidate.word || standsFor(o.word, candidate.word, lang));
     const read = mine.filter((o) => o.at <= readTo);
-    const lastRead = read.at(-1) ?? mine[0];
+    const shown = writtenAs(candidate.word, mine.map((o) => o.sentence));
+    // A word shown in lower case (rosa) takes a sentence where it is printed so, not one where it is a name (doña Rosa).
+    const fitting = (list: Occurrence[]) => (shown ? list : list.filter((o) => !o.capital));
+    const lastRead = fitting(read).at(-1) ?? fitting(mine)[0] ?? read.at(-1) ?? mine[0];
     // The card's counts come from the same places as its strip, so the line and the dots agree.
     const counted = mine.length > 0 ? { met: read.length, ahead: mine.length - read.length } : {};
-    const shown = writtenAs(candidate.word, mine.map((o) => o.sentence));
     return { ...candidate, ...counted, sentence: lastRead?.sentence ?? null, places: mine.map((o) => o.at), readTo, ...(shown && { shown }) };
   });
 }
