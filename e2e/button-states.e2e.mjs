@@ -1,0 +1,145 @@
+/**
+ * Round B, the button looks (locked by Ane, 6 Dec): one main button per screen, Undo a small ordinary button, a
+ * greyed-out button with no fill and a dashed edge and a line that says why, one chosen look (outline and tick), the
+ * focus ring only after a key press, and Stronger marks on by default for Chinese and Japanese.
+ */
+import assert from 'node:assert/strict';
+
+export const knownDefects = {};
+
+/** Runs in the page: the visible main buttons inside a root. */
+function mainButtons(root) {
+  return [...document.querySelector(root).querySelectorAll('.btn-primary')].filter((b) => b.getClientRects().length > 0).map((b) => b.textContent.trim());
+}
+
+/** Runs in the page: how a button is drawn. */
+function looks(selector) {
+  const b = document.querySelector(selector);
+  if (!b) return null;
+  const s = getComputedStyle(b);
+  return { disabled: b.disabled, outline: s.outlineStyle, fill: s.backgroundColor, primary: b.classList.contains('btn-primary') };
+}
+
+async function learningWords(page, words) {
+  for (const word of words) {
+    const rect = await page.wordRect(word, 0, { scroll: true });
+    await page.click(rect.x, rect.y);
+    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to learning` }, word);
+  }
+}
+
+/** Tap a button in the practice dialog by its class, as a finger does. */
+async function tap(page, selector) {
+  const rect = await page.waitFor((s) => {
+    const b = document.querySelector(s);
+    return b && !b.disabled ? window.__e2e.rect(b) : null;
+  }, { message: selector }, selector);
+  await page.click(rect.x, rect.y);
+}
+
+export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await learningWords(page, ['casa', 'hablaba', 'río']);
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
+  await page.clickButton('Any of my Spanish words', { within: '.practice', partial: true });
+  assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), ['Start with 3 words'], 'the start screen has one main button');
+  await page.clickButton('Start with 3 words', { within: '.practice' });
+  const kind = await page.waitFor(() => (document.querySelector('.practice-choice') ? 'recognise' : document.querySelector('.practice-show') ? 'recall' : null), { timeout: 10_000, message: 'the first card' });
+
+  // Undo on the first card: an ordinary button, greyed out (no fill, a dashed edge).
+  const undo = await page.evaluate(looks, '.practice-back');
+  assert.deepEqual(undo, { disabled: true, outline: 'dashed', fill: 'rgba(0, 0, 0, 0)', primary: false }, 'Undo with nothing to take back is greyed out');
+
+  if (kind === 'recognise') {
+    assert.equal(await page.evaluate(() => document.querySelector('.practice-reason').textContent), 'Pick a definition first', 'the reason line says why Next waits');
+    assert.equal((await page.evaluate(looks, '.practice-next')).outline, 'dashed', 'Next is greyed out until a pick');
+    const before = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-next')));
+    await tap(page, '.practice-choice');
+    await page.waitFor(() => document.querySelector('.practice-choice.right'), { message: 'the right definition shown' });
+    const after = await page.evaluate(() => window.__e2e.rect(document.querySelector('.practice-next')));
+    assert.ok(Math.abs(before.y - after.y) <= 1 && Math.abs(before.x - after.x) <= 1, 'Next stays put when its reason goes');
+    assert.equal(await page.evaluate(() => document.querySelector('.practice-reason').textContent), '', 'no reason once Next can be pressed');
+    assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), ['Next Enter'], 'one main button on the card');
+  }
+
+  // Answer the rest with taps; the answers are two equal ordinary buttons, never main ones.
+  for (let i = 0; i < 12; i++) {
+    const state = await page.waitFor(
+      () => (document.querySelector('.practice-end') ? 'end' : document.querySelector('.practice-next:not(:disabled)') ? 'next' : document.querySelector('.practice-choice:not(:disabled)') ? 'pick' : document.querySelector('.practice-knew') ? 'answer' : null),
+      { timeout: 10_000, message: 'a card or the end' },
+    );
+    if (state === 'end') break;
+    if (state === 'pick') await tap(page, '.practice-choice');
+    else if (state === 'next') await tap(page, '.practice-next');
+    else {
+      const answers = await page.evaluate(() => ['.practice-missed', '.practice-knew'].map((s) => document.querySelector(s)).map((b) => ({ main: b.classList.contains('btn-primary'), width: Math.round(b.getBoundingClientRect().width) })));
+      assert.deepEqual(answers.map((a) => a.main), [false, false], 'Did not know and Knew it are ordinary buttons');
+      assert.ok(Math.abs(answers[0].width - answers[1].width) <= 1, 'Did not know and Knew it are as wide as each other');
+      await tap(page, '.practice-knew');
+    }
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
+
+  // The end: Close is the main button, Undo the small ordinary one; Close took the focus after a tap, with no ring.
+  assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), ['Close'], 'Close is the one main button at the end');
+  assert.equal((await page.evaluate(looks, '.practice-back')).primary, false, 'Undo is not a main button at the end');
+  const ring = () => {
+    const el = document.activeElement;
+    const s = getComputedStyle(el);
+    return { name: el?.textContent.trim(), shown: s.outlineStyle !== 'none' && s.outlineColor !== 'rgba(0, 0, 0, 0)' };
+  };
+  await page.waitFor(() => document.activeElement?.textContent.trim() === 'Close', { message: 'Close focused' });
+  assert.equal((await page.evaluate(ring)).shown, false, 'no focus ring on Close after a tap');
+  await page.key('Tab', { shift: true });
+  await page.key('Tab');
+  const keyed = await page.evaluate(ring);
+  assert.deepEqual(keyed, { name: 'Close', shown: true }, 'the ring shows after a key press');
+}
+
+export async function phoneChosenOptionsWearAnOutlineAndATick(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.openPlace('Text');
+  await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet open' });
+  const marks = await page.evaluate(() =>
+    ['.theme-thumbs', '.spacing-choice'].map((row) => {
+      const chosen = document.querySelector(`#text-sheet ${row} > label:has(> input:checked)`);
+      const other = document.querySelector(`#text-sheet ${row} > label:has(> input:not(:checked))`);
+      return {
+        row,
+        tick: getComputedStyle(chosen, '::after').content.includes('✓'),
+        otherTick: getComputedStyle(other, '::after').content.includes('✓'),
+        outline: getComputedStyle(chosen).boxShadow.includes('inset'),
+      };
+    }),
+  );
+  for (const m of marks) assert.deepEqual(m, { row: m.row, tick: true, otherTick: false, outline: true }, `the chosen cell of ${m.row} has an outline and a tick in its corner`);
+  await page.key('Escape');
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content'), { message: 'practice open' });
+  const size = await page.evaluate(() => {
+    const chosen = document.querySelector('.practice-content [aria-pressed="true"] .cell-label');
+    return chosen ? getComputedStyle(chosen, '::before').content : null;
+  });
+  // With nothing saved, Practice says so and offers no choices; with choices, the chosen one carries the tick.
+  if (size !== null) assert.ok(size.includes('✓'), 'a chosen cell carries a tick before its label');
+}
+
+export async function strongerMarksAreOnForJapaneseUntilTheReaderChooses(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.marks ?? null), null, 'Spanish: the usual marks');
+  const japanese = await ctx.newPage();
+  await japanese.goto(ctx.appUrl);
+  // No word list download in the test: the marks follow the language either way.
+  await japanese.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
+  await japanese.openBook(ctx.books.japanese);
+  await japanese.waitFor(() => document.documentElement.dataset.marks === 'strong', { message: 'Japanese: stronger marks' });
+  assert.equal(await japanese.evaluate(() => localStorage.getItem('hilight-marks-choice')), null, 'the default is not written down as a choice');
+}

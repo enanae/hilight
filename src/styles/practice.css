@@ -597,6 +597,11 @@
 .practice-content .practice-actions > .practice-back {
   font-size: var(--text-base);
 }
+/* Undo is 4 px shorter at each end than the answers beside it: its reach makes up for it, so it too takes the finger
+   up to the bar's line and down to its foot. */
+.practice-content .practice-actions > .practice-back::after {
+  inset: calc(-1 * var(--space-4) - 5px) calc(-0.5 * var(--space-4) - 1px) calc(-1 * var(--space-5) - 4px - env(safe-area-inset-bottom, 0px));
+}
 
 /* Why the main button is greyed out (round B, S4), on the line above the bar. The line keeps its room when there is
    nothing to say, so the bar never moves. */
