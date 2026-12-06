@@ -10,7 +10,11 @@ import { markChapterKnown, reader } from "../../actions";
 import { DOUBLE_TAP_MS, noteMarkedAtEnd } from "../../chapter-end";
 import { formatCount } from "../../format";
 import type { RoundAtEnd } from "../../sort";
-import { levels, vocabularyVersion } from "../../state";
+import { levels, messageAt, vocabularyVersion } from "../../state";
+import { PlacedMessage } from "../PlacedMessage";
+
+/** Where this card's Mark them Known message goes (MA4). */
+const SORT_ROUND = "sort-round";
 
 interface Props {
   atEnd: RoundAtEnd;
@@ -52,6 +56,14 @@ export function RoundMarkRest({
     return () => clearTimeout(timer);
   }, [asking]);
   if (marked !== null) {
+    // Just marked: the card says so, with Undo, until the reader's next step (MA4); then the note about Sort.
+    if (messageAt("mark-rest", SORT_ROUND)) {
+      return (
+        <div class="sort-box sort-round-rest">
+          <PlacedMessage place="mark-rest" itemKey={SORT_ROUND} />
+        </div>
+      );
+    }
     return (
       <div class="sort-box sort-round-rest" role="status">
         <p>
@@ -94,7 +106,7 @@ export function RoundMarkRest({
               setBusy(true);
               try {
                 const section = reader.sectionIndex.peek();
-                const n = await markChapterKnown(atEnd.part);
+                const n = await markChapterKnown(atEnd.part, { place: "mark-rest", key: SORT_ROUND });
                 if (n > 0) {
                   noteMarkedAtEnd(
                     section,

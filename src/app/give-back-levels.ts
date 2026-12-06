@@ -60,6 +60,7 @@ export async function giveBackMovedLevels(language: string): Promise<number> {
   const previous = await vocabulary.set(language, entries, { exact: true });
   const example = entries.slice(0, 3).map((e) => `“${e.word}”`).join(', ');
   const count = entries.length === 1 ? '1 word' : `${entries.length} words`;
-  showUndo(`Gave ${count} back the level an update had taken (${example})`, undoSet(vocabulary, language, previous));
+  // Said in the What changed card, with its Undo (MA4).
+  showUndo(`Gave ${count} back the level an update had taken (${example})`, undoSet(vocabulary, language, previous), { place: 'what-changed', key: language });
   return entries.length;
 }

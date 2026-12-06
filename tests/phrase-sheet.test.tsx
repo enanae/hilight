@@ -247,13 +247,13 @@ describe('a whole sentence in the phrase sheet', () => {
     expect(screen.queryByText('A phrase can be up to 12 words long.')).toBeNull();
     const status = await screen.findByRole('group', { name: 'Phrase level' });
     fireEvent.click(within(status).getByRole('button', { name: /Learning/ }));
-    await waitFor(() => expect(headerNote.value?.text).toBe('Learning'));
+    await waitFor(() => expect(headerNote.value?.text).toBe(`${text}: Learning`));
     const saved = phraseStore.list('es');
     expect(saved).toHaveLength(1);
     expect(saved[0]!.words).toHaveLength(15);
     expect(saved[0]!.text).toBe(text);
     expect(saved[0]!.translation).toBe(`[${text}]`);
-    expect(document.querySelector('.word-panel-state')?.textContent).toBe('LearningUndo');
+    expect(document.querySelector('.word-panel-state')?.textContent).toBe(`${text}: LearningUndo`);
     expect(toasts.value).toEqual([]);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(0));
@@ -321,7 +321,7 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     await waitFor(() => expect(within(status).getByRole('button', { name: /Learning/ }).getAttribute('aria-pressed')).toBe('true'));
   });
 
-  it('saves with a level, says so in the header, and raises no toast when the panel closes', async () => {
+  it('saves with a level, says so on the top row, and raises no toast when the panel closes', async () => {
     open(0, 2, 'El gato duerme mucho.');
     expect(screen.queryByRole('button', { name: 'Save phrase' })).toBeNull();
     const status = await screen.findByRole('group', { name: 'Phrase level' });
@@ -329,7 +329,7 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
     fireEvent.click(within(status).getByRole('button', { name: /Learning/ }));
     await waitFor(() => expect(phraseStore.list('es')).toHaveLength(1));
     expect(phraseStore.list('es')[0]!.level).toBe(1);
-    await waitFor(() => expect(document.querySelector('.word-panel-state')?.textContent).toBe('LearningUndo'));
+    await waitFor(() => expect(document.querySelector('.word-panel-state')?.textContent).toBe('El gato duerme: LearningUndo'));
     // Saved: the levels stay for choosing another.
     expect(screen.getByRole('group', { name: 'Phrase level' })).toBeTruthy();
     act(() => closePopup());

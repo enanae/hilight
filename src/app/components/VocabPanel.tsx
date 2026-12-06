@@ -1,4 +1,5 @@
 /** The slide-in vocabulary panel: a notebook of the reader's words, those of the open book or all saved, by dictionary form. */
+import { PlacedMessage } from './PlacedMessage';
 import { percentText } from '../percent';
 import { ROW_DWELL_MS } from './vocab/meaning';
 import { LiveRegion } from './LiveRegion';
@@ -19,6 +20,8 @@ import { digitOf } from '../popup-keys';
 import { listKeyAction } from './vocab/list-keys';
 import { Icon } from './Icon';
 import { PanelResizer } from './PanelResizer';
+import { FrameBackButton, FrameHandle, FrameLastRow, shownBack, type FrameBack } from './frame/FrameParts';
+import { useBackCloses } from '../back-closes';
 import { InkPill, type PillOption } from './InkPill';
 import { undoSet, vocabulary } from '../../vocab/vocabulary';
 import { reader } from '../actions';
@@ -48,6 +51,9 @@ import { howToMarkAWord } from '../gesture-scheme';
 import { pointsWithMouse } from '../input-modality';
 
 /** Rows rendered at first and added by each "Show more". */
+/** Where a change to many words of the list at once is said: at the top of the list (MA4). */
+const ALL_ROWS = "*all";
+
 const PAGE = 300;
 /** The most dictionary forms looked up in one visit of the panel, and how many at a time (the dictionary refuses bursts). */
 const LEMMA_BUDGET = 30;
@@ -133,7 +139,10 @@ export function VocabPanel(): JSX.Element {
   // Opening moves focus to the panel's first control (the close button on the start page); closing returns it to the button that opened the panel.
   // Opened, the panel's title takes focus, so that the list's keys work at once (↓ goes to the first row) and Tab
   // goes on to ⋯ and the search.
-  useFocusReturn(open, panelElement, (el) => el.querySelector<HTMLElement>('.vb-back, #vocab-panel-title'));
+  useFocusReturn(open, panelElement, (el) => shownBack(el) ?? el.querySelector<HTMLElement>('#vocab-panel-title'));
+  // The phone's back and the browser's: one step from an entry to the list, then to the book (CF8).
+  useBackCloses(open, () => (panel.value = null));
+  useBackCloses(open && entries.length > 0, () => setEntries((now) => now.slice(0, -1)));
 
   // A scan of another book or language, or made before an analyser was loaded or unloaded, is stale.
   const scan =
@@ -468,7 +477,8 @@ export function VocabPanel(): JSX.Element {
 
   async function setLevels(entries: WordLevel[], message: (n: number) => string): Promise<void> {
     const previous = await save(entries);
-    if (previous.length > 0) showUndo(message(previous.length), undoSet(vocabulary, lang, previous));
+    // Said at the top of the list the words left (MA4).
+    if (previous.length > 0) showUndo(message(previous.length), undoSet(vocabulary, lang, previous), { place: 'vocab-row', key: ALL_ROWS });
   }
 
   function forget(inBookOnly: boolean): void {
@@ -584,7 +594,7 @@ export function VocabPanel(): JSX.Element {
   const showingEntry = entryGroup !== null;
   useEffect(() => {
     if (!open || focused === null) return;
-    if (showingEntry) return void panelElement.current?.querySelector<HTMLElement>('.vb-back')?.focus();
+    if (showingEntry) return void (panelElement.current && shownBack(panelElement.current))?.focus();
     const row = [...(listScroll.current?.querySelectorAll<HTMLElement>('.vb-row') ?? [])].find((r) => r.dataset.key === focused);
     const button = row?.querySelector<HTMLElement>('.vb-row-btn');
     button?.focus({ preventScroll: true });
@@ -601,26 +611,30 @@ export function VocabPanel(): JSX.Element {
   if (!book) status = 'No book open';
   else if (scan && !scan.words) status = scan.progress > 0 ? `Scanning ${percentText(scan.progress)}` : 'Scanning book…';
 
+  /** The entry's one step back: to the list, or to the word it was opened from (CF3). */
+  const back: FrameBack | null = entryGroup
+    ? entries.length > 1
+      ? { label: entries.at(-2), lang, onBack: () => setEntries(entries.slice(0, -1)) }
+      : { label: 'Vocabulary', onBack: () => setEntries(entries.slice(0, -1)) }
+    : null;
+  const close = () => (panel.value = null);
+
   return (
     <div
       ref={panelElement}
       id="vocab-panel"
-      class={'vocab-panel' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '')}
+      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '')}
       inert={!open}
       role="region"
       aria-labelledby="vocab-panel-title"
     >
-      <div class="vocab-header">
-        {entryGroup ? (
-          <button type="button" class="btn btn-secondary vb-back" onClick={() => setEntries(entries.slice(0, -1))}>
-            <Icon name="chevron-left" class="btn-arrow btn-arrow-back" />
-            <span id="vocab-panel-title">{entries.length > 1 ? <span lang={lang}>{entries.at(-2)}</span> : 'Vocabulary'}</span>
-          </button>
-        ) : (
-          <h2 id="vocab-panel-title" class="panel-title" tabIndex={-1}>
-            Vocabulary
-          </h2>
-        )}
+      <FrameHandle />
+      <div class="vocab-header frame-head">
+        {/* In the column on a computer the step back opens the title row (Frame A); on a phone it is in the last row. */}
+        {back && <FrameBackButton back={back} class="frame-head-back" />}
+        <h2 id="vocab-panel-title" class={entryGroup ? 'visually-hidden' : 'panel-title frame-title'} tabIndex={-1}>
+          Vocabulary
+        </h2>
         <div class="vocab-header-actions">
           {!entryGroup && (
             <VocabMenu
@@ -733,6 +747,7 @@ export function VocabPanel(): JSX.Element {
         </div>
         {/* A right-to-left book's words run and align right. */}
         <div class="vocab-list book-lang" dir={reader.rtl.value ? 'rtl' : undefined}>
+          <PlacedMessage place="vocab-row" itemKey={ALL_ROWS} class="vb-row-message vb-all-message" />
           {showingPhrases && (missingCount > 0 || missingOnly) && (
             <MissingFilter
               count={missingCount}
@@ -799,15 +814,9 @@ export function VocabPanel(): JSX.Element {
         )}
         {!showingPhrases && <IgnoredRow lang={lang} names={names} />}
       </div>
-      {/* The one Close, at the bottom in reach (rule A6). With a book open the footline's Close sits just below, so this one
-          would be a second Close (story DD2). */}
-      {book === null && (
-        <div class="vocab-actions">
-          <button type="button" class="btn-secondary vocab-close-bottom" aria-label="Close vocabulary" onClick={() => (panel.value = null)}>
-            Close
-          </button>
-        </div>
-      )}
+      {/* The one Close, at the bottom where ⋯ was, with the step back beside it in an entry (round E, CF2, CF3). On a
+          computer with a book open the footline's Close does it (Frame A): the row is not drawn there (panel-frame.css). */}
+      <FrameLastRow onClose={close} back={back} closeName="Close vocabulary" />
       {/* Last in the panel, so that opening it puts focus on its first control, not on the edge. */}
       <PanelResizer panel={panelElement} />
     </div>

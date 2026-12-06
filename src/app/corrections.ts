@@ -9,7 +9,7 @@ import { isLocalStorage, readStored, writeStored } from '../storage';
 import { isEmpty, keepsCase, printedName, setCorrections, type Corrections } from '../text/corrections';
 import { normalizeWord, setSkippedWords } from '../text/tokenizer';
 import { allNotForMe, notForMeVersion } from '../vocab/not-for-me';
-import { openSettingsAt, showUndo, wordSplitting, type WordContext } from './state';
+import { openSettingsAt, showUndo, wordSplitting, type MessagePlace, type WordContext } from './state';
 
 const CORRECTIONS_KEY = 'hilight-corrections';
 
@@ -241,10 +241,13 @@ export function countCorrections(all: Readonly<Record<string, Corrections>>): nu
   return Object.values(all).reduce((sum, list) => sum + toList(list).length, 0);
 }
 
-/** Make the edit and offer an undo that reverses only it: what it added goes, what it removed comes back. */
-function change(language: string, edit: Edit, message: string, quiet = false): void {
+/**
+ * Make the edit and offer an undo that reverses only it: what it added goes, what it removed comes back. The message
+ * names the word first, then what happened to it ("骆闻舟: one word"), short enough for the panel's top row (MA2).
+ */
+function change(language: string, edit: Edit, message: string, quiet = false, at?: { place: MessagePlace; key: string }): void {
   store(language, edit);
-  if (!quiet) showUndo(message, async () => store(language, { removed: edit.added, added: edit.removed }, true));
+  if (!quiet) showUndo(message, async () => store(language, { removed: edit.added, added: edit.removed }, true), at);
 }
 
 /**
@@ -256,7 +259,7 @@ export function joinWords(language: string, text: string, { quiet = false } = {}
   const joined = normalizeWord(text, language);
   if (!joined) return;
   const current = correctionList(language);
-  const message = `${joined} is now treated as one word`;
+  const message = `${joined}: one word`;
   const split = current.find((c) => c.kind === 'split' && c.text === joined);
   if (split) {
     change(language, { removed: [split], added: [] }, message, quiet);
@@ -274,11 +277,11 @@ export function splitWord(language: string, text: string, parts: string[]): void
   const current = correctionList(language);
   const join = current.find((c) => c.kind === 'join' && c.text === whole);
   if (join) {
-    change(language, { removed: [join], added: [] }, `${whole} is no longer treated as one word`);
+    change(language, { removed: [join], added: [] }, `${whole}: not one word`);
     return;
   }
   const replaced = current.filter((c) => c.kind === 'split' && c.text === whole);
-  change(language, { removed: replaced, added: [{ kind: 'split', text: whole, parts: pieces }] }, `${whole} is now split into ${pieces.join(' + ')}`);
+  change(language, { removed: replaced, added: [{ kind: 'split', text: whole, parts: pieces }] }, `${whole}: split into ${pieces.join(' + ')}`);
 }
 
 /**
@@ -305,27 +308,27 @@ export function setDictionaryForm(
   if (itself && lemma === word) {
     if (existing?.form === word) return;
     // Placeholder text, for the writer.
-    change(language, { removed, added: [make(word)] }, place ? `${word} is now looked up as ${word} here` : `${word} now has its own level`);
+    change(language, { removed, added: [make(word)] }, place ? `${word}: looked up as itself here` : `${word}: its own level`);
     return;
   }
   if (!lemma || lemma === word) {
-    if (existing) change(language, { removed, added: [] }, `${word} is no longer looked up as ${existing.form}${where}`);
+    if (existing) change(language, { removed, added: [] }, `${word}: not looked up as ${existing.form}${where}`);
     return;
   }
   if (existing?.form === lemma) return;
-  change(language, { removed, added: [make(lemma)] }, `${word} is now looked up as ${lemma}${where}`);
+  change(language, { removed, added: [make(lemma)] }, `${word}: looked up as ${lemma}${where}`);
 }
 
 /** The popup's Undo of the correction a word came from; the message says which kind is gone. */
 export function removeCorrection(language: string, correction: Correction): void {
   const message =
     correction.kind === 'join'
-      ? `${correction.text} is no longer treated as one word`
+      ? `${correction.text}: not one word`
       : correction.kind === 'split'
-        ? `${correction.text} is no longer split`
+        ? `${correction.text}: not split`
         : correction.kind === 'form'
-          ? `${correction.printed} is no longer looked up as ${correction.form}${correction.at ? ' here' : ''}`
-          : `${correction.text} is no longer ignored`;
+          ? `${correction.printed}: not looked up as ${correction.form}${correction.at ? ' here' : ''}`
+          : `${correction.text}: Not ignored`;
   change(language, { removed: [correction], added: [] }, message);
 }
 
@@ -337,7 +340,11 @@ export function removeCorrection(language: string, correction: Correction): void
 export function removeCorrections(language: string, corrections: Correction[]): void {
   const [first] = corrections;
   if (!first) return;
-  change(language, { removed: corrections, added: [] }, `Removed word correction for ${first.kind === 'form' ? first.printed : first.text}`);
+  // Said in Settings under the list the row left (MA4).
+  change(language, { removed: corrections, added: [] }, `Removed word correction for ${first.kind === 'form' ? first.printed : first.text}`, false, {
+    place: 'corrections',
+    key: language,
+  });
 }
 
 /**

@@ -2,8 +2,9 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
 import { OPENING_STEP_ORDER, opening, type Opening, type OpeningFrom, type OpeningStep } from '../opening';
 import { makeRoomForColumn } from '../page-room';
-import { fontSize, inColumnModal, justify, language, LINE_SPACINGS, lineSpacing, panel, referenceOpen, referenceSplit } from '../state';
+import { fontSize, justify, language, LINE_SPACINGS, lineSpacing, panel, referenceOpen, referenceSplit } from '../state';
 import { Footline } from './Footline';
+import { columnPlace } from './frame/frame-place';
 import { RunningHead } from './RunningHead';
 import { TipLine } from './TipLine';
 import { ReferencePane } from './ReferencePane';
@@ -53,8 +54,8 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
   // A layout effect runs during render(), before main.tsx restores the last book.
   useLayoutEffect(() => reader.mount({ scroller: scroller.current!, host: host.current! }), []);
 
-  // Contents, Vocabulary or Practice open wider than a phone: the page steps left if the column would cover line ends (W1).
-  const columnOpen = open && (panel.value !== null || inColumnModal());
+  // Contents, Vocabulary or a place in the column (Settings, Help, the Diary, Practice, Sort) open wider than a phone: the page steps left if the column would cover line ends (W1).
+  const columnOpen = open && (panel.value !== null || columnPlace.value !== null);
   useEffect(() => (columnOpen ? makeRoomForColumn(scroller.current!, host.current!) : undefined), [columnOpen]);
 
   const split = referenceOpen.value ? referenceSplit.value : null;
@@ -94,7 +95,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
         </div>
         {referenceOpen.value && <ReferencePane />}
       </div>
-      <TipLine host={host} scroller={scroller} />
+      <TipLine />
       <TextSheet />
       <BookAsRead />
       <HomeScreenHow />

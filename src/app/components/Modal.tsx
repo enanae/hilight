@@ -1,115 +1,132 @@
 import type { ComponentChildren, Ref } from 'preact';
-import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useBackCloses } from '../back-closes';
 import { focusReturn } from '../focus';
 import { focusedByKeyboard } from '../input-modality';
+import { dialogStepBack } from '../state';
 import { useSwipeDownToClose } from '../swipe-close';
-import { Icon } from './Icon';
+import { columnPlace, opensInColumn } from './frame/frame-place';
+import { FrameBackButton, FrameHandle, FrameLastRow, type FrameBack } from './frame/FrameParts';
+import { PanelResizer } from './PanelResizer';
 import { Toasts } from './Toasts';
 
 interface ModalProps {
   title: string;
-  /** Extra class for the dialog box. */
+  /** Extra class for the frame. */
   class?: string;
-  /** Opened by the app (a book opening), not from a control: the close button starts without a focus ring, whatever had focus before. */
+  /** Opened by the app (a book opening), not from a control: Close starts without a focus ring, whatever had focus before. */
   openedByApp?: boolean;
   onClose(): void;
   children: ComponentChildren;
-  /** The title names the dialog but is not shown in its bar (the body shows it, as the settings book's contents page). */
-  titleHidden?: boolean;
-  /** Below the body, outside its scrolling: the settings book's tabs. */
+  /** Below the body, above the last row, outside its scrolling: the settings book's tabs, a sitting's ‹ and ›. */
   footer?: ComponentChildren;
-  /** The scrolling body, for a dialog that turns its content like pages. */
+  /** The scrolling body, for a place that turns its content like pages. */
   bodyRef?: Ref<HTMLDivElement>;
-  /** Close is a paper button at the bottom, within a thumb's reach, not the × in the title bar (pattern A6, a page). */
-  closeBelow?: boolean;
+  /** One step inside the place (a Settings page, a sitting of the Diary): the way back to where it was opened from. */
+  back?: FrameBack | null;
+  /** In the column on a computer: its id, for the places the tests and the toasts look for (Practice, Sort). */
+  columnId?: string;
+  /** The place's name, under which a width dragged in the column is kept (Frame A); none: no edge to drag. */
+  place?: string;
 }
 
 /**
- * A modal <dialog> over a dimmed backdrop. The browser keeps Tab inside it,
- * makes the page behind it inert and turns Escape into a `cancel` event.
- * Escape, the close button and a click on the backdrop close it; the app's
- * state decides whether it is shown, so closing is asking `onClose`. Opening
- * it moves focus to its close button, and closing it returns focus to the
- * control that opened it. Unless it was opened from a control the keyboard
- * had focused, the close button shows no focus ring until a key is pressed:
- * opened by a pointer, a shortcut or a book opening, a ring there looks like
- * a stray mark beside the title. The page behind is inert, so the dialog
- * carries its own copy of the toasts (an Undo after removing a word
- * correction, say); the page's copy is hidden meanwhile (style.css). A
- * finger's swipe down from the top of its content closes it (swipe-close.ts).
+ * A place that is not a panel of its own (Settings, Help, the Diary, Practice and Sort, the language pack question,
+ * a place still loading), in the one frame of round E (story CF1): a handle, the title in the book face over a
+ * hairline, the body, and the last row.
+ *
+ * On a phone, or with no book open, it is a page from under the book's name to the bottom of the screen, a modal
+ * <dialog> with nothing dimmed behind it (CF5): the browser keeps Tab inside it and makes the page behind inert,
+ * so the dialog carries its own copy of the toasts. Its last row covers the footline: one Close, where ⋯ was (CF2),
+ * or "‹ <place>" and Close one step inside (CF3). A swipe down from its handle or title closes it (CF7).
+ *
+ * On a computer with a book open it is the column beside the book (Frame A, CF11), opened without a backdrop: the
+ * book stays readable and the footline's button, where ⋯ was, is its Close. Chosen once, on opening, so a place
+ * never moves under the reader.
+ *
+ * Escape (shortcuts.ts) and the phone's back go one step at a time (CF8). Opening moves focus into the frame and
+ * closing gives it back to the control that opened it; unless that was a control the keyboard had focused, the
+ * button focused first shows no ring until a key is pressed.
  */
-export function Modal({ title, class: extraClass, openedByApp = false, onClose, children, titleHidden = false, footer, bodyRef, closeBelow = false }: ModalProps) {
+export function Modal({ title, class: extraClass, openedByApp = false, onClose, children, footer, bodyRef, back = null, columnId, place }: ModalProps) {
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
-  // On a touch screen the close button is out of a thumb's reach: a swipe down closes too (fix story S14).
+  const [column] = useState(opensInColumn);
+  // On a phone, swipe down closes all the way to the book, also from a step inside (CF7).
   useSwipeDownToClose(dialog, onClose);
-  /** Whether the pointer went down on the backdrop: a press inside that ends outside (selecting text) does not close. */
-  const downOnBackdrop = useRef(false);
+  // The phone's back: one history entry for the place, one more for a step inside it (CF8).
+  useBackCloses(true, onClose);
+  useBackCloses(back !== null, () => back?.onBack());
+  const latestBack = useRef(back);
+  latestBack.current = back;
+  useEffect(() => {
+    if (!back) return;
+    const step = () => latestBack.current?.onBack();
+    dialogStepBack.value = step;
+    return () => {
+      if (dialogStepBack.value === step) dialogStepBack.value = null;
+    };
+  }, [back !== null]);
 
   // Read while rendering, before focus moves into the dialog.
   const [fromKeyboard] = useState(() => !openedByApp && focusedByKeyboard(document.activeElement));
   useLayoutEffect(() => {
     const box = dialog.current!;
     const giveBack = focusReturn(box);
-    if (!fromKeyboard) closeButton.current?.setAttribute('data-quiet-focus', '');
-    box.showModal();
-    closeButton.current?.focus({ preventScroll: true });
+    const first = column ? box.querySelector<HTMLElement>('.frame-title') : closeButton.current;
+    if (!fromKeyboard) first?.setAttribute('data-quiet-focus', '');
+    if (column) {
+      box.show();
+      columnPlace.value = title;
+    } else box.showModal();
+    first?.focus({ preventScroll: true });
     return () => {
       box.close();
+      if (column && columnPlace.value === title) columnPlace.value = null;
       giveBack();
     };
   }, []);
-  const showFocus = () => closeButton.current?.removeAttribute('data-quiet-focus');
+  const showFocus = () => dialog.current?.querySelector('[data-quiet-focus]')?.removeAttribute('data-quiet-focus');
 
-  /** The backdrop is the dialog element itself, outside its box. */
-  function onBackdrop(event: MouseEvent): boolean {
-    const box = dialog.current;
-    if (event.target !== box || !box) return false;
-    const r = box.getBoundingClientRect();
-    return event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom;
-  }
-
+  const classes = ['modal', 'frame', 'frame-page', column ? 'frame-column' : 'frame-modal', extraClass].filter(Boolean).join(' ');
   return (
     <dialog
       ref={dialog}
-      class={extraClass ? `modal ${extraClass}` : 'modal'}
+      id={column ? columnId : undefined}
+      class={classes}
       aria-labelledby={titleId}
-      onKeyDown={showFocus}
-      onCancel={(event) => {
-        // A file chooser closed without a file fires its own cancel, which bubbles up to here: that is not the
-        // dialog being dismissed, so Settings stays open on Open a backup (story M6).
-        if (event.target !== event.currentTarget) return;
+      onKeyDown={(event) => {
+        showFocus();
+        // Escape goes one step: back inside the place, else closed (CF8). An open menu inside takes it first; taken
+        // here, the shortcuts (shortcuts.ts) leave it alone.
+        if (event.key !== 'Escape' || event.defaultPrevented || event.repeat) return;
+        if (event.target instanceof Element && event.target.closest('[role="menu"]')) return;
         event.preventDefault();
-        onClose();
+        if (latestBack.current) latestBack.current.onBack();
+        else onClose();
       }}
-      onPointerDown={(event) => (downOnBackdrop.current = onBackdrop(event))}
-      onClick={(event) => {
-        if (downOnBackdrop.current && onBackdrop(event)) onClose();
+      onCancel={(event) => {
+        // Escape is taken on its keydown, above; a file chooser closed without a file fires its own cancel, which
+        // bubbles up to here (story M6): neither closes the place.
+        event.preventDefault();
       }}
     >
-      <div class="modal-header">
-        <h2 id={titleId} class={titleHidden ? 'visually-hidden' : undefined}>
+      {!column && <FrameHandle />}
+      <div class="modal-header frame-head">
+        {column && back && <FrameBackButton back={back} class="frame-head-back" />}
+        <h2 id={titleId} class="frame-title" tabIndex={-1} onBlur={showFocus}>
           {title}
         </h2>
-        {!closeBelow && (
-          <button ref={closeButton} type="button" class="toolbar-btn" aria-label="Close" onClick={onClose} onBlur={showFocus}>
-            <Icon name="close" />
-          </button>
-        )}
       </div>
-      <div class="modal-body" ref={bodyRef}>
+      <div class="modal-body frame-body" ref={bodyRef}>
         {children}
       </div>
       {footer}
-      {closeBelow && (
-        <div class="modal-closebar">
-          <button ref={closeButton} type="button" class="btn btn-secondary" aria-label="Close" onClick={onClose} onBlur={showFocus}>
-            Close
-          </button>
-        </div>
-      )}
-      <Toasts place="dialog" />
+      {!column && <FrameLastRow onClose={onClose} back={back} closeRef={closeButton} onCloseBlur={showFocus} />}
+      {!column && <Toasts place="dialog" />}
+      {/* Last, so that opening the place puts focus on its first control, not on the edge. */}
+      {column && place && <PanelResizer panel={dialog} place={place} />}
     </dialog>
   );
 }

@@ -44,27 +44,15 @@ describe('the slip on the page (story Q10)', () => {
     tipInSlip.value = false;
   });
 
-  it('shows one toast at a time, its action a real button; the others wait with their time held', () => {
-    vi.useFakeTimers();
-    try {
-      showNotice('Fine');
-      showUndo('Marked 14 words Known.', async () => {});
-      render(<Toasts />);
-      const area = document.querySelector('.toast-area') as HTMLElement;
-      expect([...area.children].map((c) => c.textContent)).toEqual(['Marked 14 words Known.Undo']);
-      expect(area.querySelector('.slip .slip-act')?.textContent).toBe('Undo');
-      act(() => void vi.advanceTimersByTime(19_000));
-      expect(toasts.value.map((t) => t.kind)).toEqual(['notice', 'undo']);
-      act(() => void vi.advanceTimersByTime(1000));
-      // The notice's turn: its full time starts now.
-      expect(area.textContent).toBe('Fine');
-      act(() => void vi.advanceTimersByTime(7000));
-      expect(area.textContent).toBe('Fine');
-      act(() => void vi.advanceTimersByTime(1000));
-      expect(toasts.value).toEqual([]);
-    } finally {
-      vi.useRealTimers();
-    }
+  it('shows one toast at a time, its action a real button; the next shows once it has gone', () => {
+    showNotice('Fine');
+    showUndo('Marked 14 words Known.', async () => {});
+    render(<Toasts />);
+    const area = document.querySelector('.toast-area') as HTMLElement;
+    expect([...area.children].map((c) => c.textContent)).toEqual(['Marked 14 words Known.Undo']);
+    expect(area.querySelector('.slip .slip-act')?.textContent).toBe('Undo');
+    act(() => dismissToast(toasts.value.find((t) => t.kind === 'undo')!));
+    expect(area.textContent).toBe('Fine');
   });
 
   it('keeps a toast waiting while a tip is in the slip, but not an error', () => {
@@ -81,31 +69,16 @@ describe('the slip on the page (story Q10)', () => {
 });
 
 describe('the toasts, either place', () => {
-  it('removes an undo toast after 20 s, but not while the pointer is over it or focus is inside it', () => {
+  it('goes on no timer: a press on the toast itself keeps it, a press elsewhere takes it away (MA9)', () => {
     vi.useFakeTimers();
     try {
       showUndo('Done', async () => {});
-      vi.advanceTimersByTime(19_000);
-      expect(toasts.value).toHaveLength(1);
-      vi.advanceTimersByTime(1000);
-      expect(toasts.value).toEqual([]);
-
-      showUndo('Again', async () => {});
       render(<Toasts />);
-      const toast = document.querySelector('.undo-toast') as HTMLElement;
-      fireEvent.pointerEnter(toast);
-      vi.advanceTimersByTime(60_000);
+      vi.advanceTimersByTime(10 * 60_000);
       expect(toasts.value).toHaveLength(1);
-      // The time starts again when the pointer leaves.
-      fireEvent.pointerLeave(toast);
-      vi.advanceTimersByTime(19_000);
+      fireEvent.click(document.querySelector('.toast-area .toast-message')!);
       expect(toasts.value).toHaveLength(1);
-      const undoButton = screen.getByRole('button', { name: 'Undo' });
-      fireEvent.focusIn(undoButton);
-      vi.advanceTimersByTime(60_000);
-      expect(toasts.value).toHaveLength(1);
-      fireEvent.focusOut(undoButton, { relatedTarget: document.body });
-      vi.advanceTimersByTime(20_000);
+      fireEvent.click(document.body);
       expect(toasts.value).toEqual([]);
     } finally {
       vi.useRealTimers();

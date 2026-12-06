@@ -95,7 +95,8 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
       queued = true;
       rowLookupQueue.push(async () => {
         queued = false;
-        if (stale || !visible || rowLookupsSpent >= ROW_LOOKUP_BUDGET) return;
+        // A panel closed meanwhile is inert: its rows are no longer read, whatever the observer last said.
+        if (stale || !visible || row.current?.closest('[inert]') || rowLookupsSpent >= ROW_LOOKUP_BUDGET) return;
         rowLookupsSpent++;
         const found = await lookupWord(language, word, { background: true, signal: controller.signal }).catch(() => null);
         if (stale || !found) return;
@@ -118,7 +119,7 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
       seen = new IntersectionObserver((items) => {
         visible = items.at(-1)?.isIntersecting ?? false;
         clearTimeout(dwell);
-        if (visible) dwell = setTimeout(() => visible && lookUp(), ROW_DWELL_MS);
+        if (visible) dwell = setTimeout(() => visible && !element.closest('[inert]') && lookUp(), ROW_DWELL_MS);
       });
       seen.observe(element);
     });

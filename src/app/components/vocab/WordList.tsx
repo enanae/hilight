@@ -5,6 +5,7 @@
  * A tap on the row opens its peek in place (story V2), and another row's
  * closes it. Every marked word in it answers as in the book (PanelWord).
  */
+import { PlacedMessage } from '../PlacedMessage';
 import type { JSX } from 'preact';
 import { useRef } from 'preact/hooks';
 import type { Level } from '../../../types';
@@ -55,7 +56,7 @@ function WordRow({ group, language, levelOf, open, focused, onToggle, peek, hasN
     <li ref={rowElement} class={'vb-row' + (isOpen ? ' open' : '') + (focused === group.key ? ' kb' : '')} data-word={group.words[0]?.word ?? group.key} data-key={group.key}>
       <button type="button" class="vb-row-btn" aria-expanded={isOpen} onClick={() => onToggle(group.key)}>
         <span class="vb-row-line">
-          <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onToggle(group.key)}>
+          <PanelWord word={group.key} level={levelOf(group)} alsoWords={others} lang={language} class="vb-row-word" onMeaning={() => onToggle(group.key)} inRow>
             {group.key}
           </PanelWord>
           {hasNote(group.key) && (
@@ -80,6 +81,7 @@ function WordRow({ group, language, levelOf, open, focused, onToggle, peek, hasN
           </span>
         )}
       </button>
+      <PlacedMessage place="vocab-row" itemKey={group.key} class="vb-row-message" />
       {isOpen && peek(group)}
     </li>
   );

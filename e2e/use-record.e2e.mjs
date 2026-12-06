@@ -15,8 +15,7 @@ const storedRecord = (page) => page.evaluate(() => JSON.parse(localStorage.getIt
 const openSettings = (page) => openSettingsAt(page, 'data');
 
 async function closeSettings(page) {
-  await page.key('Escape');
-  await page.waitFor(() => document.querySelector('.modal') === null, { message: 'Settings closed' });
+  await page.escapeOut({ message: 'Settings closed' });
 }
 
 const scrollToButton = (page, name) =>

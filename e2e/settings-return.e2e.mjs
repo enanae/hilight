@@ -28,8 +28,14 @@ function settingsOpen(page) {
 }
 
 async function closeSettingsBy(page, how) {
-  if (how === 'escape') await page.key('Escape');
-  else await page.clickButton('Close', { within: '.modal.settings-book' });
+  // Escape goes one step at a time (story CF8): from a page inside Settings, first to its contents, then out.
+  if (how === 'escape') {
+    await page.key('Escape');
+    if (await page.evaluate(() => document.querySelector('.modal.settings-book') !== null)) await page.key('Escape');
+  }
+  // Its own Close row on a phone and on the start page; in the column on a computer, the footline's Close (round E).
+  else if (await page.buttonCenter('Close', { within: '.modal.settings-book' })) await page.clickButton('Close', { within: '.modal.settings-book' });
+  else await page.clickButton('Close', { within: '#footline' });
   await page.waitFor(() => document.querySelector('.modal.settings-book') === null, { message: `Settings closed (${how})` });
 }
 

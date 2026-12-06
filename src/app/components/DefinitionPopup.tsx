@@ -30,7 +30,7 @@ import { LevelMark } from './LevelMark';
 import { limitText, PhraseBack, PhraseSheet, phraseNote } from './PhraseSheet';
 import { PopupLayout } from './PopupLayout';
 import { endHandleAt } from '../../phrases/end-handles';
-import { PanelHead } from './word-panel/PanelHead';
+import { PanelHead, PanelTopRow } from './word-panel/PanelHead';
 import { LikePhrase } from './LikePhrase';
 import { partialAround } from '../../phrases/chunks';
 import { PanelControls } from './word-panel/PanelControls';
@@ -57,7 +57,6 @@ import { LowLine, type LowForms, type LowName } from './word-panel/LowLine';
 import { formChoices } from './word-panel/form-choices';
 import { setDictionaryForm, storedName } from '../corrections';
 import { isNotForMe } from '../../vocab/not-for-me';
-import { LowState } from './word-panel/PanelHead';
 import { useBackCloses } from '../back-closes';
 
 /** The space between the popup and the word, the bars and the screen's edges. */
@@ -1542,6 +1541,7 @@ export function DefinitionPopup() {
       <span id={POPUP_KIND_ID} hidden>
         {popup ? 'Definition of' : 'Phrase:'}
       </span>
+      {!noting && <PanelTopRow edge={wordModeNote.value ? edgeText(wordModeNote.value) : null} />}
       {noting ? (
         <NoteView
           corner={corner}
@@ -1559,7 +1559,6 @@ export function DefinitionPopup() {
           phrase={phrase!}
           onResize={settle}
           bodyRef={body}
-          edge={wordModeNote.value ? edgeText(wordModeNote.value) : null}
           low={lowShown ? { onOpen: () => performance.now() - dragged.current > CLICK_AFTER_DRAG_MS && settleSheet('default') } : null}
         />
       ) : lowShown ? (
@@ -1568,7 +1567,7 @@ export function DefinitionPopup() {
           head={null}
           corner={handle}
           bodyRef={body}
-          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab="In context" low state={<LowState edge={wordModeNote.value ? edgeText(wordModeNote.value) : null} />} />}
+          controls={<PanelControls word={popup.word} marks={wordMarks(popup.word)} firstTab="In context" low />}
         >
           <WordPanelBody
             popup={popup}
@@ -1600,7 +1599,6 @@ export function DefinitionPopup() {
               say={popup.printed ?? popup.context?.printed.trim() ?? popup.word}
               lang={language.value}
               wordClass={headClass(popup, result)}
-              edge={wordModeNote.value ? edgeText(wordModeNote.value) : null}
             />
           }
           corner={handle}
@@ -1963,12 +1961,11 @@ function NoteView({
   onBack(): void;
   onDone(): void;
 }) {
+  // Writing a note is one step in: the phone's back goes back to the word (round E, CF8).
+  useBackCloses(true, onBack);
   return (
     <>
       <div class="hl-popup-head">
-        <button type="button" class="hl-popup-icon hl-popup-back" aria-label="Back" title="Back" onClick={onBack}>
-          <Icon name="chevron-left" />
-        </button>
         <div id={POPUP_NAME_ID} class="hl-popup-title hl-note-title" lang={language.value} dir="auto">
           {title}
         </div>
@@ -1976,6 +1973,20 @@ function NoteView({
       {corner}
       <div ref={bodyRef} class="hl-popup-body">
         {note && <NoteEditor text={note.text} onSave={note.save} onDone={onDone} onResize={onResize} discard={discard} />}
+      </div>
+      {/* "‹ casa" back to the word, beside Close, where ‹ Close › was (round E, CF3); no ‹ at the top left. */}
+      <div class="hl-popup-controls">
+        <div class="hl-popup-moves panel-nav panel-nav-step" role="group" aria-label="Back or close">
+          <button type="button" class="panel-nav-back" aria-label={`Back to ${title}`} onClick={onBack}>
+            <Icon name="chevron-left" size={18} />
+            <span class="panel-nav-back-label" lang={language.value} dir="auto">
+              {title}
+            </span>
+          </button>
+          <button type="button" class="panel-nav-close" onClick={closePopup}>
+            Close
+          </button>
+        </div>
       </div>
     </>
   );

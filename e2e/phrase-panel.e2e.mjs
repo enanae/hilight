@@ -85,7 +85,7 @@ const panel = (page) =>
     const pressed = popup.querySelector('.level-band [aria-pressed="true"]');
     return {
       heading: popup.querySelector('.word-panel-word')?.textContent.trim() ?? null,
-      wordClass: popup.querySelector('.word-panel-class, .word-panel-state')?.textContent.trim() ?? null,
+      wordClass: popup.querySelector('.word-panel-class')?.textContent.trim() ?? null,
       tabs: [...popup.querySelectorAll('.word-panel-tabs button')].map((b) => b.textContent.trim()),
       tab: popup.querySelector('.word-panel-tabs [aria-selected="true"]')?.textContent.trim() ?? null,
       level: pressed ? window.__e2e.text(pressed.querySelector('.level-mark')).trim() : null,
@@ -254,17 +254,21 @@ export async function phraseBandStaysPutFromTabToTabOnPhoneAndDesktop(ctx) {
   }
 }
 
-/** RT6: a long phrase wraps in the header; the level just set and its Undo stay whole, inside the header. */
+/**
+ * RT6: a long phrase wraps in the header. The level just set and its Undo sit on the top row (round A, MA1): the level
+ * name and Undo stay whole; only the phrase itself may be cut there (MA2).
+ */
 export async function phoneLongPhraseKeepsItsLevelAndUndoWhole(ctx) {
   const page = await openChapterThree(ctx, PHONE);
   await select(page, await wordsFrom(page, 'Sin', 7));
   await level(page, 'Learning');
   await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.word-panel-state')?.textContent ?? ''), { message: 'the level in the header' });
   const shape = await page.evaluate(() => {
-    const head = window.__e2e.popup().querySelector('.word-panel-head');
-    const text = head.querySelector('.word-panel-state-text');
-    const undo = head.querySelector('.word-panel-undo');
-    const phrase = head.querySelector('.phrase-text');
+    const row = window.__e2e.popup().querySelector('.word-panel-state');
+    const head = row;
+    const text = row.querySelector('.word-panel-top-rest');
+    const undo = row.querySelector('.word-panel-undo');
+    const phrase = window.__e2e.popup().querySelector('.word-panel-head .phrase-text');
     return {
       textCut: text.scrollWidth > text.clientWidth + 1,
       undoCut: undo.scrollWidth > undo.clientWidth + 1 || undo.getBoundingClientRect().right > head.getBoundingClientRect().right + 1,
@@ -274,7 +278,7 @@ export async function phoneLongPhraseKeepsItsLevelAndUndoWhole(ctx) {
   });
   await shot(page, 'phrase-long-header');
   assert.equal(shape.textCut, false, 'the level name whole');
-  assert.equal(shape.undoCut, false, 'Undo whole, inside the header');
+  assert.equal(shape.undoCut, false, 'Undo whole, inside the top row');
   assert.equal(shape.phraseCut, false, 'the phrase not cut');
   assert.ok(shape.phraseLines >= 2, `the phrase wraps (${shape.phraseLines} lines)`);
   await page.close();

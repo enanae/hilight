@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reader } from '../src/app/actions';
 import { VocabPanel } from '../src/app/components/VocabPanel';
 import { correctionsOf } from '../src/app/corrections';
-import { language, lastLooked, levels, modal, panel, toasts, vocabFilter, wordSplitting } from '../src/app/state';
+import { language, lastLooked, levels, modal, panel, placedMessage, toasts, vocabFilter, wordSplitting } from '../src/app/state';
 import { DEFAULT_LEVELS, parseLevels } from '../src/levels/config';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { forms } from '../src/phrases/forms';
@@ -122,6 +122,7 @@ beforeEach(async () => {
   await vocabulary.set('es', vocabulary.saved('es').map((w) => ({ word: w.word, level: 0 })));
   bookSignal.value = null;
   toasts.value = [];
+  placedMessage.value = null;
   panel.value = null;
   vi.mocked(fetchLemmas).mockResolvedValue(new Map());
   vi.mocked(lookupWord).mockResolvedValue({ ok: false, reason: 'not-found' });
@@ -186,10 +187,10 @@ describe('VocabPanel with saved words', () => {
     // The click is the word's: the row's peek stays closed.
     expect(row('casa').getAttribute('aria-expanded')).toBe('false');
     // A click is easily given by accident in a list: it can be undone.
-    await waitFor(() => expect(toasts.value.find((toast) => toast.kind === 'undo')?.message).toBe('“casa” is now Known'));
-    const undo = toasts.value.find((toast) => toast.kind === 'undo');
+    await waitFor(() => expect(placedMessage.value?.message).toBe('“casa” is now Known'));
+    const undo = placedMessage.value;
     await act(async () => {
-      if (undo?.kind === 'undo') await undo.undo?.();
+      await undo?.undo?.();
     });
     await waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(1));
     clickWithMouse(rowWord('casa'));
@@ -257,7 +258,7 @@ describe('VocabPanel with saved words', () => {
     forgetAll();
     await waitFor(() => expect(vocabulary.saved('es')).toEqual([]));
     await vocabulary.set('es', [{ word: 'casa', level: 2 }]);
-    await toasts.value.find((t) => t.kind === 'undo')?.undo?.();
+    await placedMessage.value?.undo?.();
     expect(vocabulary.level('es', 'casa')).toBe(2);
     expect(vocabulary.level('es', 'perro')).toBe(2);
   });
@@ -281,7 +282,7 @@ describe('VocabPanel with saved words', () => {
     forgetAll();
     await waitFor(() => expect(vocabulary.saved('es')).toEqual([]));
     await waitFor(() => expect(screen.getByText(/No words yet/)).toBeTruthy());
-    const toast = toasts.value.find((t) => t.kind === 'undo');
+    const toast = placedMessage.value;
     expect(toast?.message).toBe('Set 2 words back to unknown');
     await toast?.undo?.();
     expect(vocabulary.level('es', 'casa')).toBe(1);
@@ -297,15 +298,16 @@ describe('VocabPanel with saved words', () => {
   });
 });
 
-describe('closing the vocabulary panel (DD2)', () => {
-  it('has its own × only without a book: with one, the footline\'s Close closes it', async () => {
+describe('closing the vocabulary panel (round E, CF2)', () => {
+  it('ends in one Close row, with a book or without (on a computer with a book the footline\'s Close stands in, panel-frame.css)', async () => {
     await openPanel();
-    expect(screen.getByRole('button', { name: 'Close vocabulary' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Close vocabulary' }).closest('.frame-last')).not.toBeNull();
     await act(() => {
       bookSignal.value = fakeBook;
     });
-    expect(screen.queryByRole('button', { name: 'Close vocabulary' })).toBeNull();
-    expect(document.querySelector('#vocab-panel .vocab-close-bottom')).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Close vocabulary' })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Close vocabulary' }));
+    expect(panel.value).toBeNull();
   });
 });
 
@@ -444,7 +446,7 @@ describe('VocabPanel with a book open', () => {
     fireEvent.click(screen.getByText('Forget this book’s words'));
     await waitFor(() => expect(vocabulary.level('es', 'perro')).toBe(0));
     await vocabulary.set('es', [{ word: 'casa', level: 2 }]);
-    await toasts.value.find((t) => t.kind === 'undo')?.undo?.();
+    await placedMessage.value?.undo?.();
     expect(vocabulary.level('es', 'casa')).toBe(2);
     expect(vocabulary.level('es', 'perro')).toBe(2);
   });
@@ -496,7 +498,8 @@ describe('VocabPanel with a book open', () => {
     // A meaning found reads alone, as in the locked mockup.
     expect(screen.queryByText('Look up again')).toBeNull();
     vi.mocked(lookupWord).mockResolvedValue({ ok: false, reason: 'offline' });
-    fireEvent.click(screen.getByRole('button', { name: /Vocabulary/ }));
+    // "‹ Vocabulary": in the last row on a phone, opening the title row in a column (both drawn; CSS shows one).
+    fireEvent.click(document.querySelector<HTMLElement>('#vocab-panel .frame-last .frame-back')!);
     fireEvent.click(await screen.findByRole('button', { name: 'Open entry' }));
     fireEvent.click(await screen.findByText('Look up again'));
     await waitFor(() => expect(lookupWord).toHaveBeenLastCalledWith('es', 'casa', { fresh: true, signal: expect.any(AbortSignal) }));

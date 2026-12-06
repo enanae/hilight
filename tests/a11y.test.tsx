@@ -86,25 +86,43 @@ describe('the modal dialog', () => {
     // A cancelled file chooser fires cancel on its input, and the event bubbles.
     screen.getByLabelText('A file').dispatchEvent(new Event('cancel', { bubbles: true, cancelable: true }));
     expect(onClose).not.toHaveBeenCalled();
-    screen.getByRole('dialog', { name: 'Things' }).dispatchEvent(new Event('cancel', { cancelable: true }));
+    fireEvent.keyDown(screen.getByLabelText('A file'), { key: 'Escape' });
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('asks to close on Escape and on a click on the backdrop, not on a press that only ends there', () => {
+  it('is one frame: a handle, its title, the body, and one Close in the last row (round E, CF1, CF2)', () => {
     const onClose = vi.fn();
     render(<Harness open onClose={onClose} />);
     const dialog = screen.getByRole<HTMLDialogElement>('dialog', { name: 'Things' });
+    expect([...dialog.children].map((c) => c.className.split(' ').find((n) => n.startsWith('frame-')))).toEqual(['frame-handle', 'frame-head', 'frame-body', 'frame-last', undefined]);
+    expect(within(dialog).getAllByRole('button', { name: 'Close' })).toHaveLength(1);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('goes one step back on Escape, then closes; nothing dimmed, so no click outside closes it (CF5, CF8)', () => {
+    const onClose = vi.fn();
+    const onBack = vi.fn();
+    const { rerender } = render(
+      <Modal title="Things" onClose={onClose} back={{ label: 'Things', onBack }}>
+        <button type="button">First inside</button>
+      </Modal>,
+    );
+    const dialog = screen.getByRole<HTMLDialogElement>('dialog', { name: 'Things' });
+    // One step in, the last row is "‹ Things" and Close.
+    expect([...dialog.querySelectorAll('.frame-last button')].map((b) => b.textContent)).toEqual(['Things', 'Close']);
+    fireEvent.keyDown(within(dialog).getByRole('button', { name: 'First inside' }), { key: 'Escape' });
+    expect(onBack).toHaveBeenCalledOnce();
+    expect(onClose).not.toHaveBeenCalled();
+    rerender(
+      <Modal title="Things" onClose={onClose}>
+        <button type="button">First inside</button>
+      </Modal>,
+    );
     fireEvent.keyDown(within(dialog).getByRole('button', { name: 'First inside' }), { key: 'Escape' });
     expect(onClose).toHaveBeenCalledOnce();
-    expect(dialog.open).toBe(true);
-
-    // jsdom lays nothing out: the box is 0 × 0 at the origin, so (50, 50) is outside it, on the backdrop.
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Last inside' }));
     fireEvent.click(dialog, { clientX: 50, clientY: 50 });
     expect(onClose).toHaveBeenCalledOnce();
-    fireEvent.pointerDown(dialog, { clientX: 50, clientY: 50 });
-    fireEvent.click(dialog, { clientX: 50, clientY: 50 });
-    expect(onClose).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -128,8 +146,9 @@ describe('the contents panel', () => {
     await act(() => {
       panel.value = 'toc';
     });
-    // With a book open the footline's Close closes the panel (story DD2), so focus goes to the panel's first entry.
-    expect(screen.queryByRole('button', { name: 'Close contents' })).toBeNull();
+    // Its Close is in the last row (round E, CF2; on a computer the footline's Close stands in for it, panel-frame.css),
+    // so focus goes to the panel's first entry.
+    expect(screen.getByRole('button', { name: 'Close contents' }).closest('.frame-last')).not.toBeNull();
     expect(region.contains(document.activeElement)).toBe(true);
     await act(() => {
       panel.value = null;

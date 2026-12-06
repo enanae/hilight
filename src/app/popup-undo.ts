@@ -1,11 +1,8 @@
 /**
  * The one undo offer of an action taken in the definition popup or the
  * phrase's sheet ("This is a name", the Fix tab, a phrase's status). It
- * shows in the popup's state line, and no toast is raised for it. When the
- * reader goes on to another word or closes the popup, the offer moves to an
- * undo toast, so that it is never offered twice at once and never lost; a
- * phrase's status is the exception (lineOnly): its offer ends with the sheet,
- * and the toast would sit over the vocabulary panel where the phrase is found.
+ * shows on the panel's top row (round A, MA1), and no toast is raised for it.
+ * It stays until the reader's next step and ends with the panel (MA9).
  *
  * An offer belongs to the popup shown once the action is done: a correction
  * opens the word again (or the next word, for a name), which is the popup that
@@ -13,14 +10,11 @@
  */
 import { effect, signal } from '@preact/signals';
 import { phrase } from '../phrases/selection';
-import { definition, showUndo, undoTarget } from './state';
-import { saidAlready } from './announce';
+import { definition, undoTarget } from './state';
 
 export interface PopupUndo {
   message: string;
   undo(): Promise<unknown>;
-  /** Shown in the state line only: when the popup moves on or closes, the offer goes without a toast (a phrase's status, which the vocabulary panel can change again). */
-  lineOnly?: boolean;
   /** Not said by the sheet's live region: what it follows was said already (a phrase's level, by the page's region). */
   quiet?: boolean;
 }
@@ -31,7 +25,7 @@ export const popupUndo = signal<PopupUndo | null>(null);
 /** The popup the offer belongs to (its word's box, or the phrase's), and whether the popup that will show it is still to open. */
 let bound: object | null = null;
 let awaiting = false;
-/** Set while an action re-opens the word: the popups shown meanwhile do not move the offer to a toast. */
+/** Set while an action re-opens the word: the popups shown meanwhile, or none for a moment, do not end the offer. */
 let holding = false;
 
 /** What identifies the popup on screen: the word's box, or the phrase's; null when none is open. */
@@ -40,9 +34,9 @@ function surface(): object | null {
   return definition.value?.anchor ?? (p && !p.viewing ? p.anchorRect : null);
 }
 
-/** Offer an undo in the popup open now; `lineOnly`: never moved to a toast; `quiet`: not said again (see PopupUndo). */
-export function offerUndo(message: string, undo: () => Promise<unknown>, { lineOnly = false, quiet = false } = {}): void {
-  popupUndo.value = { message, undo, ...(lineOnly && { lineOnly }), ...(quiet && { quiet }) };
+/** Offer an undo in the popup open now; `quiet`: not said again (see PopupUndo). */
+export function offerUndo(message: string, undo: () => Promise<unknown>, { quiet = false } = {}): void {
+  popupUndo.value = { message, undo, ...(quiet && { quiet }) };
   bound = surface();
   awaiting = bound === null;
 }
@@ -78,11 +72,11 @@ export function undoInPopup(run: () => void, wrap: (undo: () => Promise<unknown>
   }
 }
 
-// Another word, another phrase, or none: the offer moves to a toast.
+// The panel closed: the offer goes with it (story MA9), never to a toast. Moving to another word inside the panel keeps
+// it on the panel's top row (MA1); a tap on another word on the page takes it away (clearPanelMessage).
 effect(() => {
   const key = surface();
-  const offer = popupUndo.peek();
-  if (!offer || holding) return;
+  if (!popupUndo.peek() || holding) return;
   if (awaiting) {
     if (key !== null) {
       bound = key;
@@ -90,11 +84,6 @@ effect(() => {
     }
     return;
   }
-  if (key === bound) return;
-  clearPopupUndo();
-  if (!offer.lineOnly) {
-    // The sheet's region said it when it was offered (unless quiet): the toast it moves to does not say it again.
-    if (!offer.quiet) saidAlready(offer.message);
-    showUndo(offer.message, offer.undo);
-  }
+  if (key === null) clearPopupUndo();
+  else bound = key;
 });

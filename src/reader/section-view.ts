@@ -64,6 +64,25 @@ export function createSectionView(host: HTMLElement): SectionView {
   };
 }
 
+/** A chapter start box: the line under the chapter's heading (round A, MA5), in the text's column. */
+const CHAPTER_START_CSS = `:host { display: block; contain: none !important; margin: 0 0 1.25em; text-indent: 0; text-align: start; }`;
+
+/**
+ * A box placed in the book's text under a chapter's heading, with a shadow root of its own, as a part end's box is: the
+ * word marking and the place by characters never see its text, and a tap in it is not a tap on the text around.
+ */
+export function chapterStartBox(doc: Document): { host: HTMLElement; body: HTMLElement } {
+  const host = doc.createElement('div');
+  host.className = 'hl-chapter-start-row';
+  const shadow = host.attachShadow({ mode: 'open' });
+  const style = doc.createElement('style');
+  style.textContent = `${themeCss}\n${CHAPTER_START_CSS}`;
+  const body = doc.createElement('div');
+  shadow.replaceChildren(style, body);
+  for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick', 'contextmenu']) host.addEventListener(type, (event) => event.stopPropagation());
+  return { host, body };
+}
+
 /** Inside a part-end box the card spans the text's column: the content has its padding already. */
 const PART_END_CSS = `:host { display: block; contain: none !important; margin: 0 0 2rem; text-indent: 0; text-align: start; }
 .hl-chapter-end { padding: 0; max-width: none; }`;

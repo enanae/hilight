@@ -28,7 +28,8 @@ async function lookUpAndMark(page, level = 'Learning', nth = 0) {
     const span = h.words().filter((s) => h.inView(s) && s.dataset.level === '0' && s.closest('p'))[n];
     return { word: span.dataset.word, rect: h.rect(span) };
   }, nth);
-  await page.longPress(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  // h.rect gives the middle of the word in x and y.
+  await page.longPress(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: `the definition of ${word}` });
   await page.clickButton(level, { within: '.hl-popup' });
   await page.waitFor((w) => window.__e2e.levelsOf(w)[0] !== '0', { message: `${word} marked` }, word);
@@ -58,7 +59,7 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   await page.clickButton('Diary', { within: '#desk' });
   await page.waitFor(() => document.querySelector('.diary-entry'), { message: 'the diary list' });
   const list = await page.evaluate(() => ({
-    title: document.querySelector('.diary-title h2')?.textContent,
+    title: document.querySelector('.diary-content .frame-title')?.textContent,
     days: document.querySelectorAll('.diary-day-head').length,
     entry: document.querySelector('.diary-entry-head b')?.textContent,
     words: document.querySelectorAll('.diary-entry .panel-word').length,
@@ -69,15 +70,15 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   assert.ok(list.words >= 1, 'the entry shows its words');
   await shot(page, 'diary-list');
 
-  // Its page: the words and what the sitting did to each, ‹ › and Close below.
+  // Its page: the words and what the sitting did to each, ‹ › and "‹ Diary" | Close below.
   await page.evaluate(() => document.querySelector('.diary-entry-head').click());
   await page.waitFor(() => document.querySelector('.diary-sitting'), { message: 'the sitting page' });
   const did = await page.evaluate(() => [...document.querySelectorAll('.diary-did')].map((d) => d.textContent));
   assert.ok(did.some((d) => d.includes('looked up')), `what the sitting did: ${did}`);
   await shot(page, 'diary-sitting');
 
-  // Search finds the sitting by the start of its word.
-  await page.evaluate(() => document.querySelector('.diary-back').click());
+  // "‹ Diary" in the last row goes back one step, to the list (round E, CF3); search finds the sitting by its word.
+  await page.clickButton('Diary', { within: '.diary-content .frame-last' });
   await page.waitFor(() => document.querySelector('.diary-search input'), { message: 'the list again' });
   const looked = sitting.words.find((w) => w.looked).word;
   await page.evaluate((q) => {
@@ -194,7 +195,9 @@ export async function phoneSittingNotesWordsPassedAndMarkTheRest(ctx) {
   const note = (await sittingOf()).bulk[0];
   assert.equal(note.level, 2);
   assert.ok(note.words.length > 0 && typeof note.at === 'number', 'the note keeps its words and time');
-  await page.clickButton('Undo');
+  // Undo sits in the chapter end's card, where Mark Known was pressed (round A, MA4).
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-undo'), { message: 'Undo in the card' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-undo').click());
   await page.waitFor(() => (JSON.parse(localStorage.getItem('hilight-diary') ?? '[]').at(-1)?.bulk?.length ?? 0) === 0, { message: 'the note taken back with Undo' });
   await page.close();
 }

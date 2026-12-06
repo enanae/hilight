@@ -12,7 +12,7 @@ import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
 import { startWordMode } from './word-mode';
 import { closePopup, shownPhrase } from '../phrases/selection';
 import { lowerName } from '../levels/config';
-import { closeDialog, definition, levels, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
+import { closeDialog, escapeDialog, definition, levels, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
 
 /** Placeholder text, for the writer. */
 export type ShortcutSection = 'Reading' | 'In a definition' | 'General';
@@ -339,8 +339,8 @@ function tabInsidePopup(event: KeyboardEvent, popup: HTMLElement): void {
  */
 export function handleKeydown(event: KeyboardEvent): void {
   if (MODIFIERS.has(event.key)) return;
-  // Held down, Escape would close one layer after another.
-  if (event.key === 'Escape' && event.repeat) return;
+  // Held down, Escape would close one layer after another. Taken already (an open place's step back, Modal.tsx): done.
+  if (event.key === 'Escape' && (event.repeat || event.defaultPrevented)) return;
   if (keepKeyForWritingField(event)) return;
   const popup = event.target instanceof Element ? event.target.closest<HTMLElement>('.hl-popup') : null;
   if (popup) {
@@ -372,7 +372,8 @@ export function handleKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' || (event.key === '?' && modal.value === 'help')) {
       // Handled here only: the dialog's own cancel would land on whatever dialog this one gave way to (Help, back from Settings).
       event.preventDefault();
-      closeDialog();
+      if (event.key === 'Escape') escapeDialog();
+      else closeDialog();
     }
     return;
   }

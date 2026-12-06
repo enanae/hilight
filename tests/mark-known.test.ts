@@ -23,16 +23,16 @@ describe('markChapterKnown', () => {
   it('says how many words it marked', async () => {
     mark.mockResolvedValue({ previous: Array.from({ length: 1338 }, (_, i) => ({ word: `w${i}`, level: 0 as const })), kept: 0 });
     await markChapterKnown();
-    expect(message()).toBe('Marked 1,338 words as known');
+    expect(message()).toBe('Marked 1,338 words Known.');
   });
 
   it('says how many learning words it left alone', async () => {
     mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }, { word: 'b', level: 0 }], kept: 2 });
     await markChapterKnown();
-    expect(message()).toBe('Marked 2 words as known, 2 learning kept');
+    expect(message()).toBe('Marked 2 words Known, 2 learning kept.');
     mark.mockResolvedValue({ previous: [{ word: 'a', level: 0 }], kept: 1 });
     await markChapterKnown();
-    expect(message()).toBe('Marked 1 word as known, 1 learning kept');
+    expect(message()).toBe('Marked 1 word Known, 1 learning kept.');
   });
 
   it('undoes only the words not changed since', async () => {
@@ -43,7 +43,7 @@ describe('markChapterKnown', () => {
       kept: 0,
     }));
     await markChapterKnown();
-    expect(message()).toBe('Marked 300 words as known');
+    expect(message()).toBe('Marked 300 words Known.');
     // Three words tapped since: to learning, to unknown, and round to known again.
     await vocabulary.set('en', [{ word: 'm1', level: 1 }]);
     await vocabulary.set('en', [{ word: 'm2', level: 0 }]);
@@ -100,7 +100,7 @@ describe('markChapterKnown', () => {
       expect(toasts.value.map((t) => t.message)).toEqual([MARKING_KNOWN_NOTICE]);
       finish({ previous: [{ word: 'a', level: 0 }], kept: 0 });
       await run;
-      expect(toasts.value.map((t) => t.message)).toEqual(['Marked 1 word as known']);
+      expect(toasts.value.map((t) => t.message)).toEqual(['Marked 1 word Known.']);
     } finally {
       vi.useRealTimers();
     }

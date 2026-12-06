@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeBackup, restoreBackup } from '../src/app/backup';
 import { StatusChoice } from '../src/app/components/StatusChoice';
 import { MarksTab } from '../src/app/components/settings/MarksTab';
-import { levels, toasts } from '../src/app/state';
+import { levels, placedMessage, toasts } from '../src/app/state';
 import { removeReaderLevel, restoreLevel } from '../src/app/word-levels';
 import { DEFAULT_LEVELS, parseLevels, type LevelConfig } from '../src/levels/config';
 import { wordSpans } from '../src/reader/highlighter';
@@ -129,8 +129,12 @@ describe('removing a level that has words', () => {
     expect(levels.value.map((l) => l.id)).toEqual([0, 1, 2]);
     expect(vocabulary.level('es', 'mesa')).toBe(1);
     expect(vocabulary.level('fr', 'table')).toBe(1);
-    const toast = toasts.value.find((t) => t.kind === 'undo');
+    // Said in the level list, where the level was (MA4), not as a toast.
+    expect(toasts.value.find((t) => t.kind === 'undo')).toBeUndefined();
+    const toast = placedMessage.value;
+    expect(toast?.place).toBe('level-list');
     expect(toast?.message).toBe('Removed level “Useful nouns” and moved 2 words');
+    placedMessage.value = null;
     await toast!.undo!();
     expect(levels.value).toEqual(FOUR);
     expect(vocabulary.level('es', 'mesa')).toBe(3);
@@ -213,7 +217,7 @@ describe('the interface with the reader\'s levels', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Remove the level Useful nouns' }));
       const question = screen.getByRole('alertdialog', { name: 'Remove Useful nouns?' });
       await waitFor(() => expect(question.textContent).toContain('Its 1 word goes back to Learning.'));
-      expect(question.textContent).toContain("This can't be undone.");
+      expect(question.textContent).not.toMatch(/can't be undone|for good/);
       fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
       expect(screen.queryByRole('alertdialog')).toBeNull();
       expect(levels.value).toHaveLength(4);

@@ -469,9 +469,12 @@ export const textLengthStore: TextLengthStore = {
 export const panel = signal<'toc' | 'vocab' | null>(null);
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
 export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | null>(null);
-/** Practice or Sort: opened from the desk, in the column beside the book on a computer (PracticeFrame.tsx). */
-export const inColumnModal = (): boolean => modal.value === 'practice' || modal.value === 'sort';
 export const referenceOpen = signal(false);
+/**
+ * One step back inside the open dialog place (a Settings page to its contents, a sitting to the Diary), while there is
+ * one: Escape and the phone's back take it before closing the place (round E, story CF8).
+ */
+export const dialogStepBack = signal<(() => void) | null>(null);
 
 export function togglePanel(which: 'toc' | 'vocab'): void {
   panel.value = panel.value === which ? null : which;
@@ -516,6 +519,13 @@ export function closeSettings(): void {
   settingsReturn.value = null;
   modal.value = back === 'help' ? 'help' : null;
   if (back === 'text-sheet') textSheetOpen.value = true;
+}
+
+/** Escape in an open dialog place: one step back inside it, else close it the way its own Close button does. */
+export function escapeDialog(): void {
+  const back = dialogStepBack.value;
+  if (back) back();
+  else closeDialog();
 }
 
 /** Close the open dialog the way its own Close button does. */
@@ -612,64 +622,81 @@ export interface Toast {
   kind: 'error' | 'undo' | 'notice';
   message: string;
   undo?: () => Promise<unknown>;
-  /** How long it stays, when not its kind's time (TOAST_MS). */
-  ms?: number;
+  /** When it came (performance.now()): a step the reader takes after it puts an undo or a notice away (story MA9). */
+  at: number;
 }
 /** At most one toast of each kind is shown. */
 export const toasts = signal<Toast[]>([]);
 
+const now = (): number => (typeof performance === 'undefined' ? Date.now() : performance.now());
+
 /**
- * How long each kind stays. An error stays until it is closed (CS22). An
- * undo toast stays long enough to be read and reached, and its timer stops
- * while the pointer or focus is on it (see holdToast), so it does not vanish
- * under a finger.
+ * Nothing goes on a timer (round A, story MA9). An undo or a notice stays until the reader's next step (see
+ * stepTaken), an error until × or until it no longer applies (MA7).
  */
-const TOAST_MS: Record<Toast['kind'], number> = { error: Infinity, undo: 20_000, notice: 8000 };
-const toastTimers = new Map<Toast, ReturnType<typeof setTimeout>>();
-
-function startTimer(toast: Toast): void {
-  clearTimeout(toastTimers.get(toast));
-  const ms = toast.ms ?? TOAST_MS[toast.kind];
-  if (Number.isFinite(ms))
-    toastTimers.set(
-      toast,
-      setTimeout(() => {
-        markToastTimedOut();
-        dismissToast(toast);
-      }, ms),
-    );
-}
-
-/** When a toast last went by itself (its time ran out), by performance.now(); read by Toasts.tsx. */
-export let toastTimedOutAt = -Infinity;
-
-/** A toast or slip is going by itself now: a press where it stood, just after, is meant for it (Toasts.tsx). */
-export function markToastTimedOut(): void {
-  toastTimedOutAt = typeof performance === 'undefined' ? 0 : performance.now();
-}
-
-function showToast(toast: Toast): void {
-  // A toast replaced by a newer one of its kind loses its timer too.
-  for (const old of toasts.value) if (old.kind === toast.kind) dismissToast(old);
-  toasts.value = [...toasts.value, toast];
-  startTimer(toast);
-}
-
-/** Stop a toast's timer while the pointer is over it or focus is inside it. */
-export function holdToast(toast: Toast): void {
-  clearTimeout(toastTimers.get(toast));
-  toastTimers.delete(toast);
-}
-
-/** Start a held toast's timer again, from the beginning; nothing for a toast already gone. */
-export function releaseToast(toast: Toast): void {
-  if (toasts.value.includes(toast)) startTimer(toast);
+function showToast(toast: Omit<Toast, 'at'>): void {
+  const shown: Toast = { ...toast, at: now() };
+  toasts.value = [...toasts.value.filter((old) => old.kind !== shown.kind), shown];
 }
 
 export function dismissToast(toast: Toast): void {
-  clearTimeout(toastTimers.get(toast));
-  toastTimers.delete(toast);
   toasts.value = toasts.value.filter((t) => t !== toast);
+}
+
+/**
+ * The reader took a step at `when` (a press, a key, a page turn; story MA9): an undo or a notice that came before it
+ * has had its moment and goes. Reading is not a step.
+ */
+export function stepTaken(when: number = now()): void {
+  if (toasts.value.some((toast) => toast.kind !== 'error' && toast.at < when)) toasts.value = toasts.value.filter((toast) => toast.kind === 'error' || toast.at >= when);
+  const placed = placedMessage.peek();
+  if (placed && !placed.error && placed.at < when) placedMessage.value = null;
+}
+
+/**
+ * Where a message about an action is shown, in the place the action happened (round A, story MA4), instead of a toast:
+ * the chapter end's Mark the rest card, a row of Your books, the level list in Settings, a word's row in Vocabulary,
+ * the What changed card, a word's Practice card, a choice in Settings, Settings → Data.
+ */
+export type MessagePlace = 'mark-rest' | 'shelf-row' | 'level-list' | 'vocab-row' | 'what-changed' | 'practice-card' | 'setting' | 'data' | 'corrections';
+
+/** A message in its place: which place, which row or item there (`key`), what it says, and Undo when there is one. */
+export interface PlacedMessage {
+  place: MessagePlace;
+  key: string;
+  message: string;
+  undo?: () => Promise<unknown>;
+  /** An error in its own place (MA7): it stays until the next message there, not only until the next step. */
+  error?: true;
+  at: number;
+}
+
+/** The one message in its place now, until the reader's next step (MA9), or null. */
+export const placedMessage = signal<PlacedMessage | null>(null);
+
+/** Say what an action did in the place it happened (MA4), with Undo when given; the next step takes it away. */
+export function sayInPlace(place: MessagePlace, key: string, message: string, undo?: () => Promise<unknown>): void {
+  placedMessage.value = { place, key, message, ...(undo && { undo }), at: now() };
+}
+
+/** An error said in its own place (MA7), such as under its button in Settings → Data; it stays until replaced. */
+export function sayErrorInPlace(place: MessagePlace, key: string, message: string): void {
+  placedMessage.value = { place, key, message, error: true, at: now() };
+}
+
+/** Undo the message's action: the message goes at once, and an error says so if the undo fails. */
+export function undoInPlace(placed: PlacedMessage): void {
+  if (placedMessage.peek() === placed) placedMessage.value = null;
+  placed.undo?.().catch((error: unknown) => {
+    console.error('[hilight] undo failed:', error);
+    showError('Could not undo that action. Please try again.');
+  });
+}
+
+/** The message shown at `place` (and its `key`, when given), or null. */
+export function messageAt(place: MessagePlace, key?: string): PlacedMessage | null {
+  const placed = placedMessage.value;
+  return placed && placed.place === place && (key === undefined || placed.key === key) ? placed : null;
 }
 
 export function showError(message: string): void {
@@ -683,15 +710,19 @@ export function showNotice(message: string): void {
 
 /**
  * Where an undo goes instead of a toast while it is set: the definition
- * popup's state line, for an action taken in the popup (popup-undo.ts), so
+ * popup's top row, for an action taken in the popup (popup-undo.ts), so
  * that the same undo is not offered twice.
  */
 export const undoTarget: { current: ((message: string, undo: () => Promise<unknown>) => void) | null } = { current: null };
 
-/** `ms`: how long the toast stays, when not the undo toast's usual time. */
-export function showUndo(message: string, undo: () => Promise<unknown>, ms?: number): void {
+/**
+ * Offer to undo an action: in the panel's top row while an action of the panel runs (undoTarget), in the action's own
+ * place when it has one (`at`, story MA4), else as a toast.
+ */
+export function showUndo(message: string, undo: () => Promise<unknown>, at?: { place: MessagePlace; key: string }): void {
   if (undoTarget.current) undoTarget.current(message, undo);
-  else showToast({ kind: 'undo', message, undo, ...(ms !== undefined && { ms }) });
+  else if (at) sayInPlace(at.place, at.key, message, undo);
+  else showToast({ kind: 'undo', message, undo });
 }
 
 /** Drop the undo toast, for when another book or language makes it meaningless. */

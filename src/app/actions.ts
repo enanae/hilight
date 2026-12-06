@@ -1,5 +1,6 @@
 /** The operations behind the buttons and shortcuts. */
-import { assumedSlipShown, slipCover } from './slip';
+import { slipCover } from './slip';
+import { assumedLine, createAssumedLine } from './assumed-line';
 import { directionOf } from './book-direction';
 import { nextLevelOnPath, offPath, shownLevels } from './level-order';
 import { isFirstMark, tapResult } from './tap-marks';
@@ -26,14 +27,12 @@ import { clearBook, loadBook, removeShelfBook,
   shelfBookForUndo,
   putBackShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
-import { onePage } from './contents';
 import { storyProgress } from './story-range';
 import { countSavedWords } from './home-screen-invite';
 import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
-import { bookAsReadOpen } from './light-surfaces';
 import { reportStorageProblem } from '../storage';
-import { openOnShelf, refreshShelf } from './shelf';
+import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from '../practice/store';
@@ -54,9 +53,9 @@ import { levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
 import { offerSortFirst } from './sort-first';
+import { clearPanelMessage } from './panel-state';
+import { wordOpenedByTap } from './tip-events';
 import {
-  actionToast,
-  markToastTimedOut,
   bookKey,
   chooseBookLanguage,
   definition,
@@ -66,7 +65,6 @@ import {
   fontSize,
   justify,
   language,
-  languagePackLoading,
   defaultBookLanguage,
   learningLanguage,
   levels,
@@ -89,10 +87,10 @@ import {
   vocabularyVersion,
   wordSplitting,
   type DefinitionPopup,
-  type ActionToast,
   type LanguageSource,
   type ReadingPosition,
   type WordContext,
+  type MessagePlace,
 } from './state';
 
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
@@ -102,6 +100,7 @@ export const reader = createReader({
   vocabulary,
   // Under a chapter's last line: its title, mark the rest, the warm-up for the next one; or the end of the book.
   chapterEnd: (doc) => createChapterEnd(doc),
+  chapterStart: (doc) => createAssumedLine(doc),
   // A long press on a word of a saved phrase on the page offers the phrase first (its sheet has the word on its own).
   // A right-click changes the level instead when the reader swapped the mouse's gestures (Settings → Taps).
   onDefine: (span, byRightClick) => {
@@ -130,8 +129,11 @@ export const reader = createReader({
   // In the word-by-word mode (a definition or a phrase's sheet open), a tap on a word moves the mode there.
   // A finger tap just beside a word opens it where a tap only shows the meaning; elsewhere it would change a word not touched.
   onTapNear: (span) => {
-    if (!tapGivesMeaning(gestureScheme.value)) return false;
+    // With the More menu or the Text sheet open, the tap only closes it, whatever a tap does (round E, CF10).
     if (closeLightSurfaces()) return true;
+    if (!tapGivesMeaning(gestureScheme.value)) return false;
+    // Another word tapped on the page is the reader's next step: the panel's message goes (story MA9).
+    clearPanelMessage();
     closePhrase();
     showMeaning(span);
     return true;
@@ -139,6 +141,8 @@ export const reader = createReader({
   onTapWord: (span, finger) => {
     // A tap on the page while the More menu or the Text sheet is open only closes it.
     if (closeLightSurfaces()) return true;
+    // Another word tapped on the page is the reader's next step: the panel's message goes (story MA9).
+    clearPanelMessage();
     // A finger's tap gives the meaning in the schemes that say so (the hold menu, the default); a click changes the
     // level, unless the reader swapped the mouse's gestures (Settings → Taps).
     const meaningFirst = finger ? tapGivesMeaning(gestureScheme.value) : !clickChangesLevel.value;
@@ -168,6 +172,7 @@ export const reader = createReader({
     movedBy('tap');
     closePhrase();
     defineWord(span);
+    wordOpenedByTap(span, reader.wordBeside);
     // A click with the card open (story R13) also does what a click does: the reader moves the word one level along.
     if (!finger && !meaningFirst && isVocabularySpan(span)) {
       levelSetBy('tap', span);
@@ -287,7 +292,9 @@ vocabulary.subscribe(({ language: lang }) => dropChanged(lang, (word) => vocabul
 
 /** A word's meaning: the sheet of a saved phrase it is part of, else the word's own definition. */
 function showMeaning(span: HTMLElement): void {
-  if (!openChunk(span)) defineWord(span);
+  if (openChunk(span)) return;
+  defineWord(span);
+  wordOpenedByTap(span, reader.wordBeside);
 }
 
 /** Said when a finger lifts from the menu of levels away from every level. */
@@ -330,7 +337,9 @@ vocabulary.subscribe(({ language: lang, moved, merged }) => {
     n === 1
       ? `Forms of “${merged[0]!.word}” had different levels. They now all have the one further along.`
       : `Forms of ${formatCount(n)} words had different levels. Each word now has the one further along.`;
-  showUndo(message, undoSet(vocabulary, lang, merged.map(({ word, earlier }) => ({ word, level: earlier }))));
+  // In Practice, on that word's card (MA4), not over the round.
+  const onCard = untracked(() => modal.value) === 'practice' && n === 1 ? { place: 'practice-card' as const, key: merged[0]!.word } : undefined;
+  showUndo(message, undoSet(vocabulary, lang, merged.map(({ word, earlier }) => ({ word, level: earlier }))), onCard);
 });
 // The reading page's undo ("Rosa: Ignored · Undo") goes when a place opens over the book (Sort, Practice, the diary...):
 // it is about the page left behind, and would cover the bottom of the place's own buttons.
@@ -507,7 +516,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     keptOnShelf(false);
     return;
   }
-  sayWhatWasAssumed(firstOpen);
+  sayWhatWasAssumed(firstOpen, at?.sectionIndex ?? 0);
   if (openedIn) void offerSortFirst(openedIn);
   const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }));
   void keep().then(keptOnShelf);
@@ -526,65 +535,15 @@ async function picturesIn(book: Book): Promise<number> {
   return count;
 }
 
-/** Placeholder text, for the writer: the slip's button that opens "This book, as HiLight read it". */
-export const CHANGE_ASSUMED = 'Change';
-
-/** The slip saying what was assumed, while it is offered, and where the reader was when it was (Reader.progress). */
-let assumedOffer: ActionToast | null = null;
-let assumedAt: number | null = null;
-/** How long the slip saying what was assumed stays, when the reader neither reads on nor puts it away (Ane: it stayed forever on a one-page tale). */
-export const ASSUMED_SLIP_MS = 12_000;
-let assumedTimer: ReturnType<typeof setTimeout> | undefined;
-
-function dropAssumedOffer(): void {
-  clearTimeout(assumedTimer);
-  assumedSlipShown.value = false;
-  if (assumedOffer && actionToast.peek() === assumedOffer) actionToast.value = null;
-  assumedOffer = null;
-}
-
 /**
- * The slip after a book's first opening: what HiLight decided, when it differs from the file, with Change (story
- * O2). It goes by itself after a few seconds, once the reader reads on for a page, or another book opens, and × puts it away.
+ * The line after a book's first opening saying what HiLight decided, when it differs from the file, with Change (stories
+ * O2 and MA5): in the book, above the chapter it opened at, so nothing covers the page as a book opens.
  */
-function sayWhatWasAssumed(read: AsRead | null): void {
-  // Said about the book: while its language pack gets ready the book is not shown yet (LanguagePackProgress), so it waits.
-  if (languagePackLoading.peek()) {
-    const book = reader.book.peek();
-    const stop = languagePackLoading.subscribe((loading) => {
-      if (loading) return;
-      queueMicrotask(() => stop());
-      if (reader.book.peek() === book) sayWhatWasAssumed(read);
-    });
-    return;
-  }
+function sayWhatWasAssumed(read: AsRead | null, sectionIndex: number): void {
   asRead.value = read;
-  dropAssumedOffer();
   const slip = read && assumedSlip(read);
-  assumedOffer = slip && {
-    ...slip,
-    label: CHANGE_ASSUMED,
-    run: () => (bookAsReadOpen.value = true),
-    dismissed: dropAssumedOffer,
-  };
-  assumedAt = reader.progress.peek();
-  if (!assumedOffer) return;
-  actionToast.value = assumedOffer;
-  assumedSlipShown.value = true;
-  assumedTimer = setTimeout(() => {
-    markToastTimedOut();
-    dropAssumedOffer();
-  }, ASSUMED_SLIP_MS);
-  stopWatchingReadingOn ??= effect(() => {
-    const progress = reader.progress.value;
-    if (assumedAt === null) assumedAt = progress;
-    if (!assumedOffer || progress === null || assumedAt === null || Math.abs(progress - assumedAt) < onePage(reader.sectionLengths.value)) return;
-    dropAssumedOffer();
-  });
+  assumedLine.value = slip ? { ...slip, sectionIndex } : null;
 }
-
-/** Watches for the reader reading on, from the first slip saying what was assumed. */
-let stopWatchingReadingOn: (() => void) | undefined;
 
 /** The title the reader gives the open book in "This book, as HiLight read it": shown at once, and on the shelf. */
 export function renameOpenBook(title: string): void {
@@ -658,13 +617,21 @@ export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Prom
 export async function removeFromShelf(id: string): Promise<void> {
   // Kept first, so that the × (which takes it off at once, R17 Leo) can be undone.
   const kept = await shelfBookForUndo(id).catch(() => null);
+  // The last book gone, the start page welcomes a new reader and has no row to say it in: the Undo is a toast then.
+  const lastBook = shelf.peek().length <= 1;
   await removeShelfBook(id).catch(() => {});
   refreshShelf();
   if (kept) {
-    showUndo(`Removed ${kept.entry.title || kept.entry.name} from recent books`, async () => {
-      await putBackShelfBook(kept);
-      refreshShelf();
-    });
+    // In the book's own row of Your books (MA4), which stays where the book was.
+    removedFromShelf.value = { book: kept.entry, index: kept.index };
+    showUndo(
+      `Removed ${kept.entry.title || kept.entry.name} from recent books`,
+      async () => {
+        await putBackShelfBook(kept);
+        refreshShelf();
+      },
+      lastBook ? undefined : { place: 'shelf-row', key: id },
+    );
   }
 }
 
@@ -834,6 +801,7 @@ export function closeBook(): void {
   definition.value = null;
   referenceOpen.value = false;
   dismissUndo();
+  assumedLine.value = null;
   opening.value = null;
   forgetLastTitle();
   clearBook().then(refreshShelf, () => {});
@@ -1161,9 +1129,9 @@ let markingKnown: Promise<number> | null = null;
  * with a number, that part (from a tale's end, in a file of several).
  */
 /** Marks the rest of the section known; resolves with how many words it marked. */
-export function markChapterKnown(atEnd: boolean | number = false): Promise<number> {
+export function markChapterKnown(atEnd: boolean | number = false, at?: { place: MessagePlace; key: string }): Promise<number> {
   if (markingKnown) return markingKnown;
-  const run = markKnownNow(atEnd);
+  const run = markKnownNow(atEnd, at);
   markingKnown = run;
   const done = () => {
     if (markingKnown === run) markingKnown = null;
@@ -1172,7 +1140,7 @@ export function markChapterKnown(atEnd: boolean | number = false): Promise<numbe
   return run;
 }
 
-async function markKnownNow(atEnd: boolean | number): Promise<number> {
+async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace; key: string }): Promise<number> {
   const lang = language.value;
   // A long chapter takes a while (its words may still be being marked): a message says so, unless the work is over first.
   const working = setTimeout(() => showNotice(MARKING_KNOWN_NOTICE), WORKING_NOTICE_MS);
@@ -1191,11 +1159,16 @@ async function markKnownNow(atEnd: boolean | number): Promise<number> {
   const marked = previous.map((p) => p.word);
   noteBulkMark(lang, marked, KNOWN);
   const undo = undoSet(vocabulary, lang, previous);
-  showUndo(`Marked ${words} as known${keptNote}`, async () => {
-    const back = await undo();
-    noteBulkMark(lang, marked, KNOWN, true);
-    return back;
-  });
+  // In the card that asked (MA4); from the keyboard's K, with no card, as a toast.
+  showUndo(
+    `Marked ${words} ${levels.value.at(-1)!.name}${keptNote}.`,
+    async () => {
+      const back = await undo();
+      noteBulkMark(lang, marked, KNOWN, true);
+      return back;
+    },
+    at,
+  );
   return marked.length;
 }
 
