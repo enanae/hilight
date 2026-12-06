@@ -766,3 +766,16 @@
 .hl-end-card > .hl-mark-rest-note:first-child {
   margin: 0 !important;
 }
+/* Under the block's buttons, what each choice does (study D2-A): under them, so the buttons never move. */
+.hl-before-after {
+  display: grid;
+  margin-top: 0.625rem;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.hl-before-after > p {
+  grid-area: 1 / 1;
+}
+.hl-before-held {
+  visibility: hidden;
+}

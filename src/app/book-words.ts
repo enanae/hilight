@@ -75,6 +75,14 @@ export function bookStart(words: ReadonlyMap<string, number>, lang: string): Boo
   return { known: knownShare(bookCoverage(words, levelOf, config, offPath.peek())), marked };
 }
 
+/** What the reader knew of the open book when they first opened it (story Q14), or null when that was not kept. */
+export function openBookStart(): BookStart | null {
+  const book = reader.book.value;
+  const kept = openOnShelf.value;
+  if (!book || kept?.book !== book) return null;
+  return shelf.value.find((b) => b.id === kept.id)?.start ?? null;
+}
+
 /**
  * At a book's first opening, once its words are read, what the reader knew of it is kept, for the end of the book
  * (story Q14). A book that was on the shelf before this was kept has no start.

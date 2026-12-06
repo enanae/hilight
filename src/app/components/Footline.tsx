@@ -12,7 +12,7 @@ import { closePopup } from '../../phrases/selection';
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../../levels/config';
-import { bookCoverage } from '../../vocab/coverage';
+import { bookCoverage, knownShare } from '../../vocab/coverage';
 import { vocabulary } from '../../vocab/vocabulary';
 import { openBookWords } from '../book-words';
 import { reader } from '../actions';
@@ -148,6 +148,7 @@ export function Footline() {
       >
         <Position />
         <WordsBar />
+        <KnownShare />
         <span class="footline-end" aria-hidden="true">
           {closes ? (
             <>
@@ -240,6 +241,30 @@ function WordsBar(): JSX.Element {
         const n = parts.find((part) => part.level === level)?.n ?? 0;
         return n > 0 ? <i key={level} data-level={level} style={{ flexGrow: n }} /> : null;
       })}
+    </span>
+  );
+}
+
+/**
+ * "74% known" beside the bar (study D1-A): how much of the book's text the reader knows, counted by how often each
+ * word comes up (the Vocabulary panel's top line says so, with the share when the book was begun). Only once the
+ * book's words are read: the chapter's different words would give another kind of number.
+ */
+function KnownShare(): JSX.Element | null {
+  const config = levels.value;
+  const lang = language.value;
+  const version = vocabularyVersion.value;
+  const words = openBookWords();
+  const off = offPath.value;
+  const share = useMemo(() => {
+    if (!words) return null;
+    const coverage = bookCoverage(words, (word) => vocabulary.level(lang, word), config, off);
+    return coverage.total > 0 ? knownShare(coverage) : null;
+  }, [words, config, lang, version, off]);
+  if (share === null) return null;
+  return (
+    <span class="footline-known">
+      <bdi dir="ltr">{Math.round(share * 100)}%</bdi> known
     </span>
   );
 }

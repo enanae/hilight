@@ -16,6 +16,7 @@ import type { Level } from '../../../types';
 import { offPath, shownLevels } from '../../level-order';
 import { levels } from '../../state';
 import { LevelMark } from '../LevelMark';
+import { hasDefaultLevels, LEVEL_PURPOSE } from '../../level-key';
 
 /** More levels than this and the band takes two rows of three. */
 const ONE_ROW_MOST = 4;
@@ -57,6 +58,8 @@ export function LevelBand({
   const off = offPath.value;
   const chosen = current === null ? null : displayLevel(levels.value, current);
   const isOff = (level: LevelDef) => off.has(level.id);
+  // With the app's own levels, each button says what its level is for (study D3-A, on a computer).
+  const purpose = hasDefaultLevels(levels.value) ? LEVEL_PURPOSE : null;
   return (
     <div class="level-band" role="group" aria-label={label}>
       {bandRows(shown, (level) => level.name).map((row, r) => (
@@ -72,6 +75,7 @@ export function LevelBand({
                 type="button"
                 class={isOff(level) ? 'level-band-off' : undefined}
                 aria-pressed={level.id === chosen}
+                title={purpose?.[level.id]}
                 aria-keyshortcuts={keys ? String(key) : undefined}
                 disabled={disabled}
                 onClick={() => onChoose(level.id)}
@@ -80,6 +84,12 @@ export function LevelBand({
                   <kbd class="key-chip level-band-key" aria-hidden="true">
                     {key}
                   </kbd>
+                )}
+                {/* The chosen level carries a tick as well as its tint (study D3-C), so it reads as chosen even beside a tinted level. */}
+                {level.id === chosen && (
+                  <span class="level-band-tick" aria-hidden="true">
+                    ✓
+                  </span>
                 )}
                 <LevelMark level={level.id}>{level.name}</LevelMark>
               </button>,

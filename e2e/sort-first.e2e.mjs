@@ -32,6 +32,12 @@ const pressInLead = (page, name) =>
     if (!button) throw new Error('no ' + ${JSON.stringify(name)});
     button.click();
   })()`);
+/** New to Spanish, then Start reading in its place (study D2-A). */
+async function startReading(page) {
+  await pressInLead(page, 'New to');
+  await page.waitFor(`[...((${LEAD})()?.querySelectorAll('button') ?? [])].some((b) => b.textContent.trim() === 'Start reading')`, { message: 'Start reading' });
+  await pressInLead(page, 'Start reading');
+}
 const sortText = (page) => page.evaluate(() => document.querySelector('.sort')?.innerText ?? '');
 const onScreen = (page, words, message) => page.waitFor((w) => w.every((x) => document.querySelector('.sort')?.innerText.includes(x)), { message }, words);
 const cardWord = (page) => page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word, .sort-list li.now .sort-list-word')?.textContent ?? null);
@@ -50,7 +56,7 @@ async function answerRound(page, { keys = false } = {}) {
 
 export async function phoneBlockBeforePageOneOpensARound(ctx) {
   const page = await openRaton(ctx);
-  await page.waitFor(`(${LEAD})()?.textContent.includes('Already read some Spanish?')`, { message: 'the block before page one' });
+  await page.waitFor(`(${LEAD})()?.textContent.includes('How much Spanish do you know?')`, { message: 'the block before page one' });
   assert.match(await leadText(page), /Every word has a line until you tell HiLight you know it\./);
   assert.equal(await page.evaluate(() => document.querySelector('.slip-tip')), null, 'no tip while the block is there');
   // It stands at the top, the first paragraph under it.
@@ -64,7 +70,7 @@ export async function phoneBlockBeforePageOneOpensARound(ctx) {
   const under = await firstWord();
 
   // Sort first goes straight to the first word: no start screen.
-  await pressInLead(page, 'Sort first');
+  await pressInLead(page, 'I know some');
   await onScreen(page, ['Know it', 'Not sure'], 'the first word of the round');
   assert.ok(!(await sortText(page)).includes('Which words'), 'no start screen');
   await shot(page, 'sf4-round');
@@ -112,16 +118,36 @@ export async function phoneBlockBeforePageOneOpensARound(ctx) {
 export async function phoneStartReadingPutsTheBlockAway(ctx) {
   const page = await openRaton(ctx);
   await page.waitFor(`!!(${LEAD})()`, { message: 'the block before page one' });
-  await pressInLead(page, 'Start reading');
+  await startReading(page);
   await page.waitFor(`!(${LEAD})()`, { message: 'the block gone' });
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-sort-first-shown'))), ['es'], 'shown in Spanish');
+  await page.close();
+}
+
+/** New to Spanish (study D2-A): Start reading comes in the same place, the reassurance under it. */
+export async function phoneNewReaderGetsStartReadingInPlace(ctx) {
+  const page = await openRaton(ctx);
+  await page.waitFor(`!!(${LEAD})()`, { message: 'the block before page one' });
+  const box = (label) =>
+    page.evaluate(`(() => {
+      const b = [...((${LEAD})()?.querySelectorAll('button') ?? [])].find((x) => x.textContent.trim().startsWith(${JSON.stringify(label)}));
+      const r = b?.getBoundingClientRect();
+      return r ? [Math.round(r.left), Math.round(r.top), Math.round(r.width)] : null;
+    })()`);
+  const before = await box('New to');
+  await pressInLead(page, 'New to');
+  await page.waitFor(`(${LEAD})()?.textContent.includes('lines are expected')`, { message: 'the reassurance' });
+  assert.deepEqual(await box('Start reading'), before, 'Start reading under the finger');
+  assert.equal(await page.evaluate(() => localStorage.getItem('hilight-sort-first-shown')), null, 'not yet put away');
+  await pressInLead(page, 'Start reading');
+  await page.waitFor(`!(${LEAD})()`, { message: 'the block gone' });
   await page.close();
 }
 
 /** A round from Sort's start screen: "Before you read" first at the book's start, 20 words, no How many row. */
 export async function phoneBeforeYouReadIsFirstAtTheStart(ctx) {
   const page = await openRaton(ctx);
-  await pressInLead(page, 'Start reading');
+  await startReading(page);
   await page.openPlace('Sort');
   await onScreen(page, ['Before you read', "The book's most used words, then your next page"], 'the source');
   const first = await page.evaluate(() => document.querySelector('.sort-sources button')?.innerText ?? '');
@@ -135,7 +161,7 @@ export async function phoneBeforeYouReadIsFirstAtTheStart(ctx) {
 /** At a chapter end of the first book in a language: Sort the most used first, then back to the end (SF5). */
 export async function phoneChapterEndSortsTheMostUsedFirst(ctx) {
   const page = await openRaton(ctx);
-  await pressInLead(page, 'Start reading');
+  await startReading(page);
   // A reader's own scroll (a wheel here) ends the hold on the place that opening the book keeps.
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
@@ -167,7 +193,7 @@ export async function phoneChapterEndSortsTheMostUsedFirst(ctx) {
 export async function phoneChapterEndRoundMarksTheRest(ctx) {
   // A book of several chapters: the round's end has a next chapter to go on to.
   const page = await openRaton(ctx, { book: ctx.books.spanish });
-  await pressInLead(page, 'Start reading');
+  await startReading(page);
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
     s.dispatchEvent(new WheelEvent('wheel', { deltaY: 100 }));
@@ -212,7 +238,7 @@ export async function desktopRoundEndWithKeys(ctx) {
   const page = await openRaton(ctx, { size: DESKTOP });
   await page.waitFor(`!!(${LEAD})()`, { message: 'the block before page one' });
   await shot(page, 'sf6-desktop-block');
-  await pressInLead(page, 'Sort first');
+  await pressInLead(page, 'I know some');
   await onScreen(page, ['Know it'], 'the first word');
   await answerRound(page, { keys: true });
   await onScreen(page, ['Check before they count'], 'the check');
@@ -242,7 +268,7 @@ async function roundEndIn(ctx, book, name) {
   await page.openBook(book);
   await page.waitFor(`!!(${LEAD})()`, { message: 'the block before page one' });
   await shot(page, `sf7-${name}-block`);
-  await pressInLead(page, 'Sort first');
+  await pressInLead(page, 'I know some');
   await onScreen(page, ['Know it'], 'the first word');
   for (let i = 0; i < 20; i++) {
     const word = await cardWord(page);
