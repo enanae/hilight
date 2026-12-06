@@ -440,12 +440,25 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const moved = lineOf() - at;
       if (Math.abs(moved) >= 1) a.setOffset(scroller, a.offset(scroller) + moved);
     };
-    const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(keep);
+    // Where the hold left the page. A scroll far from it (more than half a screen) was made by something else: a jump
+    // to a link, the next part, a word revealed. That is the new place: holding the old one would take the page back
+    // there as paragraphs laid out late (content-visibility) change the text's height.
+    let left = axis().offset(scroller);
+    const keepHere = () => {
+      keep();
+      left = axis().offset(scroller);
+    };
+    const onScroll = () => {
+      const half = (vertical.value ? scroller.clientWidth : scroller.clientHeight) / 2;
+      if (Math.abs(axis().offset(scroller) - left) > half) release();
+    };
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(keepHere);
     resized?.observe(view.content);
     // The chapter's end is drawn once its words are counted: a place at the end stays at the end below it.
     if (mounted.endOffer) resized?.observe(mounted.endOffer.row);
     void document.fonts?.ready.then(() => {
-      if (releasePlace === release) keep();
+      if (releasePlace === release) keepHere();
     });
     const inputs = ['pointerdown', 'wheel', 'keydown', 'touchstart'] as const;
     const timer = setTimeout(() => release(), HOLD_PLACE_MS);
@@ -454,6 +467,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       releasePlace = null;
       clearTimeout(timer);
       resized?.disconnect();
+      scroller.removeEventListener('scroll', onScroll);
       for (const type of inputs) scroller.removeEventListener(type, release, true);
     }
     for (const type of inputs) scroller.addEventListener(type, release, { capture: true, passive: true });
@@ -1231,7 +1245,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     let hit: HTMLElement | null = null;
     for (let y = box.top + 4; y < box.top + Math.min(box.height / 3, 160) && hit === null; y += 10) {
       for (const share of [0.3, 0.5, 0.7]) {
-        const word = root.elementFromPoint(box.left + box.width * share, y)?.closest<HTMLElement>('.hl-word:not([data-cont])');
+        const drawn = root.elementFromPoint(box.left + box.width * share, y);
+        // Something of the app's lies over the text (a panel, the dimmed page while a chapter opens): no word can be
+        // hit, and each further try costs a phone a few milliseconds (a quarter of a second in all, under Contents).
+        if (drawn && drawn.getRootNode() !== root) return null;
+        const word = drawn?.closest<HTMLElement>('.hl-word:not([data-cont])');
         if (word && mounted.view.content.contains(word)) {
           hit = word;
           break;
@@ -1337,7 +1355,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const target = part.start ?? words.spans[part.from];
     if (!target) return false;
     jumped();
+    // The place held since the section opened is let go: paragraphs laid out late (content-visibility) would put it back.
+    releasePlace?.();
     scrollToStartOf(target);
+    holdPlace();
     updateProgress();
     updatePart();
     return true;
