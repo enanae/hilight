@@ -11,14 +11,20 @@ export interface ChapterName {
 
 /**
  * A namer of sections: the chapter a section is in, among the top-level Contents entries given by their keys (the
- * story's chapters, see storyChapters; all top-level entries when null). Null before the first of them.
+ * story's chapters, see storyChapters; all top-level entries when null). Null before the first of them, and in a file
+ * where more than one of them begins.
  */
 export function chapterNamer(toc: readonly TocItem[], storyKeys: readonly string[] | null): (section: number) => ChapterName | null {
   const chapters = toc
     .map((item, i) => ({ item, key: String(i) }))
     .filter(({ item, key }) => item.location !== null && (storyKeys === null || storyKeys.includes(key)))
     .map(({ item }, i) => ({ number: i + 1, title: item.label.trim(), section: item.location!.sectionIndex }));
+  // Where several chapters begin in one file (a collection of tales in one part), a place in that file cannot be told
+  // apart from the next tale's without its position there: it gets no name rather than a wrong one.
+  const startsIn = new Map<number, number>();
+  for (const chapter of chapters) startsIn.set(chapter.section, (startsIn.get(chapter.section) ?? 0) + 1);
   return (section) => {
+    if ((startsIn.get(section) ?? 0) > 1) return null;
     let found: ChapterName | null = null;
     for (const chapter of chapters) if (chapter.section <= section) found = { number: chapter.number, title: chapter.title };
     return found;

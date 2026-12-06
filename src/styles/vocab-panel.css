@@ -1704,6 +1704,19 @@
   margin-top: -1px;
   border-top: 0;
 }
+.vocab-scroll > .vocab-header .frame-title {
+  opacity: calc(1 - var(--vt-compact, 0));
+}
+/* Search and Choose, once the search field has scrolled away: over the title's place, as the title fades out. */
+.vt-shortcuts {
+  position: absolute;
+  inset-block: 4px 0;
+  inset-inline-start: var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  will-change: opacity;
+}
 .vt-search-shortcut {
   display: inline-flex;
   align-items: center;
@@ -1711,13 +1724,128 @@
   width: 44px;
   min-height: 44px;
   padding: 0;
-  will-change: opacity;
+}
+.vt-fold-choose {
+  min-height: 44px;
+}
+/* Choosing several words (VT8): a tick box on each row, the count with All shown and Cancel above the list, and
+   "Give them a level…" where the level filter was. */
+.vt-choose {
+  flex: none;
+  min-height: 44px;
+}
+.vt-choose-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-buttons);
+}
+.vt-choose-bar > button {
+  min-height: 44px;
+}
+.vt-chosen-count {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+}
+.vt-tick {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  align-self: center;
+  margin-inline-end: 4px;
+  border: 1.5px solid var(--text-muted);
+  border-radius: 5px;
+  background: var(--paper);
+  color: var(--paper);
+  vertical-align: middle;
+}
+.vb-row-btn[aria-checked='true'] .vt-tick {
+  border-color: var(--text);
+  background: var(--text);
+}
+.vt-give-level {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 8px;
+}
+/* Review before saving: a real sheet over the dimmed list, so it has a handle. */
+.vt-review-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgb(0 0 0 / 0.28);
+}
+.vt-review {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 31;
+  display: flex;
+  flex-direction: column;
+  max-height: 85%;
+  border-top: 1px solid var(--border-control);
+  border-radius: 20px 20px 0 0;
+  background: var(--paper);
+}
+.vt-review-handle {
+  width: 36px;
+  height: 5px;
+  margin: 8px auto 0;
+  border-radius: 3px;
+  background: var(--border-control);
+}
+.vt-review-title {
+  margin: 0;
+  padding: 8px var(--space-6) 10px;
+  border-bottom: 1px solid var(--border);
+  font: 600 24px / 1.25 var(--font-book);
+}
+.vt-review-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 10px var(--space-6) 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.vt-review-ask {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+.vt-review-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0 0 12px;
+  font: 19px / 1.4 var(--font-book);
+}
+.vt-review .vt-word-levels {
+  margin-bottom: 12px;
+}
+.vt-review-ignore {
+  min-height: 44px;
+  margin-bottom: 8px;
+}
+.vt-review-last {
+  display: flex;
+  gap: var(--gap-buttons);
+  padding: 10px var(--space-6) calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border-control);
+  background: var(--desk);
+}
+.vt-review-last > button {
+  min-height: 44px;
+}
+.vt-review-save {
+  flex: 1;
 }
 .vt-share-item {
   padding: 2px var(--space-6) 10px;
 }
-@media (max-width: 600px) and (min-height: 500.02px) {
-  .vt-day-head {
-    top: var(--vt-title-h, 64px);
-  }
+/* The day headings stick under the title row while it is in the list (not while choosing, when it is above it). */
+.vocab-scroll:has(> .vocab-header) .vt-day-head {
+  top: var(--vt-title-h, 64px);
 }

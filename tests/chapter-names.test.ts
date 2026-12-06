@@ -18,6 +18,12 @@ describe('chapter names (story VT3)', () => {
     expect(chapterNamer(TOC, null)(1)?.number).toBe(2);
   });
 
+  it('names no chapter in a file where several begin (tales collected in one file)', () => {
+    const name = chapterNamer([entry('Peter Rabbit', 1), entry('Jemima Puddle-Duck', 1), entry('Tom Kitten', 2)], null);
+    expect(name(1)).toBeNull();
+    expect(name(2)).toEqual({ number: 3, title: 'Tom Kitten' });
+  });
+
   it("says a day's reading in one chapter or several", () => {
     const c = (number: number, title: string) => ({ number, title });
     expect(dayChaptersText(c(10, 'La decisión'), c(10, 'La decisión'), c(10, 'La decisión'))).toBe('Chapter 10 · La decisión');
