@@ -148,6 +148,11 @@ export async function phoneOfflineSaysItIsAddedLater(ctx) {
   const page = await openSpanish(ctx);
   await page.openBook(ctx.books.spanish);
   await page.setOffline(true);
+  // The test's network answers Wiktionary even offline: the app's requests to it fail, as on a phone with no signal.
+  await page.evaluate(() => {
+    const fetchOnline = window.fetch;
+    window.fetch = (url, options) => (String(url).includes('wiktionary.org') ? Promise.reject(new TypeError('Failed to fetch')) : fetchOnline(url, options));
+  });
   try {
     await selectPhrase(page, 'carta', 2);
     assert.equal(await lowLine(page), 'No translation yet: you are offline. It is added when you are back online.');

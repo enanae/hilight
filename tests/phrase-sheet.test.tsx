@@ -32,6 +32,7 @@ const dictionary = vi.hoisted(() => ({
   calls: [] as string[],
 }));
 vi.mock('../src/dictionary/lookup', () => ({
+  dictionaryAnsweredLately: () => false,
   lookupWord: vi.fn(async (_lang: string, word: string): Promise<LookupResult> => {
     dictionary.calls.push(word);
     dictionary.running++;

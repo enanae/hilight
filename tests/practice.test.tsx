@@ -20,7 +20,7 @@ import { vocabulary } from '../src/vocab/vocabulary';
 
 vi.mock('../src/sound/feedback', () => ({ answerShown: vi.fn(), practiceAnswered: vi.fn(), practiceRoundDone: vi.fn(), holdTook: vi.fn() }));
 
-vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn(async () => new Map()), lookupExact: vi.fn(async () => ({ ok: false, reason: 'not-found' })) }));
+vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn(async () => new Map()), lookupExact: vi.fn(async () => ({ ok: false, reason: 'not-found' })), dictionaryAnsweredLately: () => false }));
 
 vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');

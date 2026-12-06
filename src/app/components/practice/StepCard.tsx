@@ -25,6 +25,8 @@ import { PanelWord } from '../vocab/PanelWord';
 import { LevelMark } from '../LevelMark';
 import type { SavedPhrase } from '../../../phrases/store';
 import { PhraseDefinitionLine } from '../vocab/PhraseDefinitionLine';
+import { SourceLabel } from '../word-panel/PhraseDefinition';
+import type { DefinitionSource } from '../../../phrases/definition';
 import { Icon } from '../Icon';
 import { BackButton } from './BackButton';
 import { useSwipe } from '../sort/use-swipe';
@@ -342,6 +344,8 @@ export interface PhraseCardProps extends Answers {
   sentence: string | null;
   /** What else was saved with it (its note), shown when it has no definition. */
   note: string | null;
+  /** Where the definition came from, labelled beside it (PD1). */
+  source?: DefinitionSource | null;
   /** The saved phrase, for the back of a card with no definition: "No translation yet", Get it and Add a definition (PD7). */
   row?: SavedPhrase | null;
   choices: readonly string[] | null;
@@ -433,7 +437,16 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
           {inSentence(false)}
         </>
       )}
-      answer={translation ? <p class="practice-translation">{translation}</p> : missingBack}
+      answer={
+        translation ? (
+          <p class="practice-translation">
+            {translation}
+            {props.source && <SourceLabel source={props.source} />}
+          </p>
+        ) : (
+          missingBack
+        )
+      }
     />
   );
 }

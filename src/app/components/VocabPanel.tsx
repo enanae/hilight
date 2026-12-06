@@ -386,12 +386,12 @@ export function VocabPanel(): JSX.Element {
   const phraseLevelCounts = useMemo(() => {
     const tally = new Map<Level, number>();
     for (const p of savedPhrases) {
-      if (!phraseMatches(p)) continue;
+      if (!phraseMatches(p) || (missingOnly && !missingOnly.has(p.id) && !lacksDefinition(p))) continue;
       const shown = displayLevel(config, p.level);
       tally.set(shown, (tally.get(shown) ?? 0) + 1);
     }
     return tally;
-  }, [savedPhrases, phraseQuery, config]);
+  }, [savedPhrases, phraseQuery, config, missingOnly]);
   const showingPhrases = kind === 'phrases';
 
   const query = normalizeWord(search, lang);

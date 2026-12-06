@@ -15,6 +15,7 @@ vi.mock('../src/translate/translator', () => route);
 
 const entries = vi.hoisted(() => ({ phrases: {} as Record<string, string>, offline: false, asked: [] as string[][] }));
 vi.mock('../src/dictionary/lookup', () => ({
+  dictionaryAnsweredLately: () => false,
   lookupWord: vi.fn(),
   lookupExact: vi.fn(async (_lang: string, forms: readonly string[]): Promise<LookupResult> => {
     entries.asked.push([...forms]);

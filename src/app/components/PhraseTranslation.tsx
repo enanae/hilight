@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { noTranslationLine } from '../../phrases/why-none';
+import { dictionaryAnsweredLately } from '../../dictionary/lookup';
 import { fillInAfterDownload } from '../../phrases/fill-in';
 import { SourceLabel } from './word-panel/PhraseDefinition';
 import { DOWNLOAD_FAILURE_MESSAGES, type DownloadBytes } from '../../translate/files';
@@ -160,7 +161,7 @@ export function PhraseTranslation({
       return;
     }
     // Offline, a download cannot start: a phrase says it is added when back online (PD3, PD5).
-    if (support !== 'ready' && noun === 'phrase' && navigator.onLine === false) {
+    if (support !== 'ready' && noun === 'phrase' && navigator.onLine === false && !dictionaryAnsweredLately()) {
       setState({ kind: 'offline' });
       return;
     }

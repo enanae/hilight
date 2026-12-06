@@ -3,6 +3,7 @@
  * translator for the language, or it is offline. The line says it where the definition would be, with the one button
  * that can fix it; after saving, it adds what happens next.
  */
+import { dictionaryAnsweredLately } from '../dictionary/lookup';
 import { targetLanguage, translationSupport } from '../translate/translator';
 
 export type NoTranslation =
@@ -11,7 +12,8 @@ export type NoTranslation =
   | { kind: 'none' }
   | { kind: 'offline' };
 
-const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
+/** Online, as the browser says, or as the dictionary's recent answer shows. */
+const online = () => typeof navigator === 'undefined' || navigator.onLine !== false || dictionaryAnsweredLately();
 
 /** Whether this device can translate the book's language now ('ready'), and why not otherwise. */
 export async function translationState(from: string): Promise<'ready' | NoTranslation> {

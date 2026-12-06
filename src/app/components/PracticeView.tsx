@@ -42,7 +42,7 @@ import { StartChoice, type Source } from './practice/StartChoice';
 import { PracticeBack } from './practice/BackButton';
 import { PhraseCard, WordCard } from './practice/StepCard';
 import { NothingSaved } from './practice/NothingSaved';
-import { definitionText } from '../../phrases/definition';
+import { definitionOf, definitionText } from '../../phrases/definition';
 
 interface Props {
   /** The time, injectable for tests. */
@@ -397,6 +397,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
           level={displayLevel(config, row.level)}
           step={shown.step}
           translation={definitionText(row)}
+          source={definitionOf(row)?.source ?? null}
           row={row}
           sentence={row.sentence}
           note={row.note ?? null}

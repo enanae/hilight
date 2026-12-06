@@ -347,6 +347,15 @@ export async function fetchLemmas(
   return lemmas;
 }
 
+/** When the dictionary last answered a lookupExact (found or not), in ms; 0 when never. */
+let dictionaryAnswered = 0;
+
+/**
+ * Whether the dictionary answered in the last few minutes: the device is online even where the browser says it is not
+ * (Safari in the iPhone simulator reports navigator.onLine false with a working network).
+ */
+export const dictionaryAnsweredLately = (now = Date.now()): boolean => dictionaryAnswered > 0 && now - dictionaryAnswered < 5 * 60_000;
+
 /**
  * The first of `forms` that has an entry of its own, looked up as given, one after another: no other forms, no
  * search and no compound parts, so that a phrase finds only its own entry (story PD2). Cached like a lookup.
@@ -362,6 +371,7 @@ export async function lookupExact(language: string, forms: readonly string[], op
       const known = remembers(memoryKey(source, language, form));
       const entry = known ?? (await entryOf(form, lookup, controller.signal));
       if (controller.signal.aborted) return CANCELLED;
+      if (entry !== undefined) dictionaryAnswered = Date.now();
       if (entry) return { ok: true, entry };
       if (entry === undefined) failed = true;
     }
