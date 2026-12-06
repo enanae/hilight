@@ -45,6 +45,8 @@ export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll, 
   void vocabularyVersion.value;
   const [open, setOpen] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
+  const [restAsking, setRestAsking] = useState(false);
+  const [restMarked, setRestMarked] = useState(false);
   const count = sort.items.length;
   const rows = (
     <ul class="sort-end-rows">
@@ -107,7 +109,7 @@ export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll, 
     const page = <NextPage lang={sort.language} />;
     const atEnd = round.atEnd ?? null;
     // Before the list of words, so that a computer does not put it under twenty rows (Mateus, study R3).
-    const rest = atEnd && <RoundMarkRest atEnd={atEnd.where} />;
+    const rest = atEnd && <RoundMarkRest atEnd={atEnd.where} onAsking={setRestAsking} onMarked={() => setRestMarked(true)} />;
     const goOn = atEnd?.goOn ?? null;
     return (
       <>
@@ -138,7 +140,7 @@ export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll, 
           {undoAll}
         </div>
         <div class="sort-band sort-round-band">
-          {more > 0 && (
+          {more > 0 && !restMarked && (
             <button type="button" class="btn-secondary sort-wide sort-more" data-key="Space" aria-keyshortcuts="Space" onClick={onMore}>
               Sort {more} more
               <Key>Space</Key>
@@ -146,7 +148,7 @@ export function SortEnd({ sort, now, onChange, more, onMore, onBack, onUndoAll, 
           )}
           <button
             type="button"
-            class="btn-primary sort-wide sort-start-reading"
+            class={`${restAsking ? 'btn-secondary' : 'btn-primary'} sort-wide sort-start-reading`}
             data-key="Enter"
             aria-keyshortcuts="Enter"
             onClick={goOn && atEnd ? atEnd.onGoOn : round.onStartReading}

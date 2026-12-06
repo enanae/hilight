@@ -133,9 +133,12 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
   const sections = await bookSections(book, lang, wordSplitting.peek().count);
   const records = metIn(sittings.peek(), lang, id);
   const place = readerPlace();
+  // The next page as the round's end shows it comes first, so that the rounds clear the page the reader sees
+  // (Ines, round SF8b: a second round went to one paragraph's colours further on, and her page barely changed).
+  const page = (await nextPageBlocks()).flat().flatMap((piece) => (piece.word === undefined ? [] : [piece.word]));
   const facts: PileFacts = {
     counts: countsAround(sections, place),
-    next: wordsAfter(sections, place),
+    next: [...page, ...wordsAfter(sections, place)],
     early: atTheStart(book, place),
     looked: (word) => records.get(word)?.looked ?? 0,
     level: (word) => vocabulary.level(lang, word),

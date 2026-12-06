@@ -4,15 +4,27 @@
  * Known" takes the pressed button's place, "Leave them unmarked" comes under it, and a double tap is not an answer.
  * Once marked, it says where to look the words over, and the chapter's own card says the same.
  */
-import type { JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
-import { markChapterKnown, reader } from '../../actions';
-import { DOUBLE_TAP_MS, noteMarkedAtEnd } from '../../chapter-end';
-import { formatCount } from '../../format';
-import type { RoundAtEnd } from '../../sort';
-import { levels, vocabularyVersion } from '../../state';
+import type { JSX } from "preact";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { markChapterKnown, reader } from "../../actions";
+import { DOUBLE_TAP_MS, noteMarkedAtEnd } from "../../chapter-end";
+import { formatCount } from "../../format";
+import type { RoundAtEnd } from "../../sort";
+import { levels, vocabularyVersion } from "../../state";
 
-export function RoundMarkRest({ atEnd }: { atEnd: RoundAtEnd }): JSX.Element | null {
+interface Props {
+  atEnd: RoundAtEnd;
+  /** While it asks, its answer is the one ink button on the screen (Mateus, round SF8b). */
+  onAsking(asking: boolean): void;
+  /** The rest marked: Sort N more has nothing left to offer from the chapter. */
+  onMarked(): void;
+}
+
+export function RoundMarkRest({
+  atEnd,
+  onAsking,
+  onMarked,
+}: Props): JSX.Element | null {
   const version = vocabularyVersion.value;
   const known = levels.value.at(-1)!.name;
   const [count, setCount] = useState<number | null>(null);
@@ -20,15 +32,21 @@ export function RoundMarkRest({ atEnd }: { atEnd: RoundAtEnd }): JSX.Element | n
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [marked, setMarked] = useState<number | null>(null);
+  // The question takes the line's place at the line's height, so that the answer is where the button was (Ines, SF8b).
+  const line = useRef<HTMLParagraphElement>(null);
+  const [lineHeight, setLineHeight] = useState<number | null>(null);
   // Counted again when a word on the list is changed.
   useEffect(() => {
     let live = true;
-    void reader.countSectionUnknown(atEnd.part).then((n) => live && setCount(n));
+    void reader
+      .countSectionUnknown(atEnd.part)
+      .then((n) => live && setCount(n));
     return () => {
       live = false;
     };
   }, [atEnd.part, version]);
   useEffect(() => {
+    onAsking(asking);
     if (!asking) return setReady(false);
     const timer = setTimeout(() => setReady(true), DOUBLE_TAP_MS);
     return () => clearTimeout(timer);
@@ -37,22 +55,32 @@ export function RoundMarkRest({ atEnd }: { atEnd: RoundAtEnd }): JSX.Element | n
     return (
       <div class="sort-box sort-round-rest" role="status">
         <p>
-          HiLight kept a note of {marked === 1 ? 'this word' : `these ${formatCount(marked)} words`}. When you have a minute, open Sort and choose "Marked all at once".
+          HiLight kept a note of{" "}
+          {marked === 1 ? "this word" : `these ${formatCount(marked)} words`}.
+          When you have a minute, open Sort and choose "Marked all at once".
           Nothing reminds you.
         </p>
       </div>
     );
   }
   if (count === 0) return null;
-  const words = count === 1 ? '1 word' : `${formatCount(count ?? 0)} words`;
+  const words = count === 1 ? "1 word" : `${formatCount(count ?? 0)} words`;
   return (
     <div class="sort-box sort-round-rest">
       {asking ? (
-        <p class="sort-round-rest-question" role="status">
+        <p
+          class="sort-round-rest-question"
+          role="status"
+          style={lineHeight ? { minHeight: `${lineHeight}px` } : undefined}
+        >
           Mark {words} as {known}?
         </p>
       ) : (
-        <p>{count === null ? 'Counting the words still unmarked…' : `${words} ${atEnd.where} ${count === 1 ? 'is' : 'are'} still unmarked.`}</p>
+        <p ref={line}>
+          {count === null
+            ? "Counting the words still unmarked…"
+            : `${words} ${atEnd.where} ${count === 1 ? "is" : "are"} still unmarked.`}
+        </p>
       )}
       {asking ? (
         <div class="sort-round-rest-stack">
@@ -68,8 +96,13 @@ export function RoundMarkRest({ atEnd }: { atEnd: RoundAtEnd }): JSX.Element | n
                 const section = reader.sectionIndex.peek();
                 const n = await markChapterKnown(atEnd.part);
                 if (n > 0) {
-                  noteMarkedAtEnd(section, atEnd.part === true ? undefined : atEnd.part, n);
+                  noteMarkedAtEnd(
+                    section,
+                    atEnd.part === true ? undefined : atEnd.part,
+                    n,
+                  );
                   setMarked(n);
+                  onMarked();
                 }
               } finally {
                 setBusy(false);
@@ -79,16 +112,32 @@ export function RoundMarkRest({ atEnd }: { atEnd: RoundAtEnd }): JSX.Element | n
           >
             Mark {formatCount(count ?? 0)} {known}
           </button>
-          <button type="button" class="btn-secondary sort-wide sort-round-rest-keep" disabled={busy} onClick={() => setAsking(false)}>
-            Leave them unmarked
+          <button
+            type="button"
+            class="btn-secondary sort-wide sort-round-rest-keep"
+            disabled={busy}
+            onClick={() => setAsking(false)}
+          >
+            {count === 1 ? "Leave it unmarked" : "Leave them unmarked"}
           </button>
         </div>
       ) : (
-        <button type="button" class="btn-secondary sort-wide sort-round-rest-btn" disabled={count === null} onClick={() => setAsking(true)}>
-          Mark them {known}
+        <button
+          type="button"
+          class="btn-secondary sort-wide sort-round-rest-btn"
+          disabled={count === null}
+          onClick={() => {
+            setLineHeight(line.current?.getBoundingClientRect().height ?? null);
+            setAsking(true);
+          }}
+        >
+          Mark {count === 1 ? "it" : "them"} {known}
         </button>
       )}
-      <p class="sort-note">HiLight keeps a note of which words this marks, so you can check them later.</p>
+      <p class="sort-note">
+        HiLight keeps a note of which words this marks, so you can check them
+        later.
+      </p>
     </div>
   );
 }

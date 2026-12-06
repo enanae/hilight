@@ -79,8 +79,9 @@ export function createChapterEnd(doc: Document): ChapterEnd {
  */
 function PartEnd({ sectionIndex, part, label: heading }: { sectionIndex: number; part: number; label: string | null }): JSX.Element | null {
   const book = reader.book.peek();
-  // A tale's heading may end in a full stop ("Una donnina."), which reads wrong inside a sentence.
-  const label = heading?.replace(/[.:;,]+$/u, '').trim() || null;
+  // A tale's heading may end in a full stop ("Una donnina.") or carry a note's mark ("LES TROIS OURS. [1]", Ines,
+  // round SF8b), which read wrong inside a sentence.
+  const label = heading?.replace(/\s*\[\d+\]/gu, '').replace(/[.:;,]+$/u, '').trim() || null;
   const unmarked = useUnmarked(part);
   if (!book) return null;
   const title = label ? `End of ${label}` : 'End of this part';
@@ -301,13 +302,13 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
             Mark {formatCount(count ?? 0)} {known}
           </button>
           <button ref={keep} type="button" class="hl-end-button hl-mark-rest-keep" tabIndex={-1} disabled={busy} onClick={() => setAsking(false)}>
-            Leave them unmarked
+            {count === 1 ? 'Leave it unmarked' : 'Leave them unmarked'}
           </button>
         </div>
       ) : (
         // Like Go on, out of the Tab order: K and the vocabulary's menu do the same from the keyboard.
         <button ref={mark} type="button" class="hl-end-button hl-mark-rest-btn" tabIndex={-1} disabled={count === null} onClick={ask}>
-          Mark them {known}
+          Mark {count === 1 ? 'it' : 'them'} {known}
         </button>
       )}
       <p class="hl-mark-rest-note">HiLight keeps a note of which words this marks, so you can check them later.</p>
