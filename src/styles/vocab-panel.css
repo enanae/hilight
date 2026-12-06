@@ -1224,3 +1224,15 @@
   font: var(--text-lg) / 1.3 var(--font-book);
   color: var(--text-muted);
 }
+/* How the top line's share is counted (study D1-A). */
+.vb-band-how {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+/* A phone on its side keeps its rows for the word list. */
+@media (max-height: 500px) {
+  .vb-band-how {
+    display: none;
+  }
+}

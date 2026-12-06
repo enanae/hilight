@@ -26,9 +26,11 @@ interface Props {
   /** The level listed alone, or 'all'. */
   filter: 'all' | Level;
   onFilter: (filter: 'all' | Level) => void;
+  /** The share of the book's words known when the reader first opened it (0..1), when that was kept. */
+  startKnown?: number | null;
 }
 
-export function CoverageBand({ config, coverage, rows, filter, onFilter }: Props): JSX.Element {
+export function CoverageBand({ config, coverage, rows, filter, onFilter, startKnown = null }: Props): JSX.Element {
   // Known first, then the reader's own levels from the furthest along, then unknown: the band fills from the left as the reader learns.
   // Levels off the path come last (levels/path.ts).
   const off = offPath.value;
@@ -40,7 +42,11 @@ export function CoverageBand({ config, coverage, rows, filter, onFilter }: Props
         <>
           <p class="vb-band-line">
             You know <b>{Math.round(knownShare(coverage) * 100)}%</b> of this book’s words
+            {/* How it changed, once it has: the same number twice says nothing. */}
+            {startKnown !== null && Math.round(startKnown * 100) !== Math.round(knownShare(coverage) * 100) && <> · {Math.round(startKnown * 100)}% when you began it</>}
           </p>
+          {/* The footline's "N% known" is this number (study D1-A): say how it is counted. */}
+          <p class="vb-band-how">Counted by how often each word comes up, so a common word counts more than a rare one.</p>
           <div class="vb-band-bar" aria-hidden="true">
             {order.map((level) => {
               const words = coverage.shares.find((share) => share.level === level)?.words ?? 0;

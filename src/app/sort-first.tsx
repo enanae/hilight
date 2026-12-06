@@ -6,6 +6,7 @@
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { render } from 'preact';
+import { useState } from 'preact/hooks';
 import { readStored, writeStored } from '../storage';
 import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './actions';
@@ -83,33 +84,55 @@ export async function offerSortFirst(lang: string): Promise<void> {
   });
 }
 
-/** The block before page one (SF4, study A1): in the book's look, Sort first and Start reading side by side. */
+/**
+ * The block before page one (SF4, study A1; study D2-A): it asks how much of the language the reader knows. Some goes
+ * to Sort first; New says that every line is expected and puts Start reading in the same place as the button just
+ * pressed, the words under it, so that nothing moves under the finger.
+ */
 function SortFirstOffer({ lang, onRead }: { lang: string; onRead(): void }): JSX.Element {
+  const [isNew, setNew] = useState(false);
+  const name = languageName(lang);
   return (
-    <section class="hl-before" aria-label="Sort first" lang="en" dir="ltr">
-      <p class="hl-before-title">Already read some {languageName(lang)}?</p>
-      <p class="hl-before-text">Every word has a line until you tell HiLight you know it. Sort the words this book uses most, then start reading with fewer lines.</p>
+    <section class="hl-before" aria-label="Before page one" lang="en" dir="ltr">
+      <p class="hl-before-title">How much {name} do you know?</p>
+      <p class="hl-before-text">Every word has a line until you tell HiLight you know it.</p>
       <div class="hl-before-buttons">
-        <button
-          type="button"
-          class="hl-end-button hl-end-primary"
-          onClick={() => {
-            markShown(lang);
-            sortBeforeReading();
-          }}
-        >
-          Sort first <Icon name="chevron-right" size={18} />
-        </button>
-        <button
-          type="button"
-          class="hl-end-button"
-          onClick={() => {
-            markShown(lang);
-            onRead();
-          }}
-        >
-          Start reading
-        </button>
+        {isNew ? (
+          <button
+            type="button"
+            class="hl-end-button hl-end-primary"
+            ref={(button) => button?.focus({ preventScroll: true })}
+            onClick={() => {
+              markShown(lang);
+              onRead();
+            }}
+          >
+            Start reading
+          </button>
+        ) : (
+          <button type="button" class="hl-end-button" onClick={() => setNew(true)}>
+            New to {name}
+          </button>
+        )}
+        {!isNew && (
+          <button
+            type="button"
+            class="hl-end-button"
+            onClick={() => {
+              markShown(lang);
+              sortBeforeReading();
+            }}
+          >
+            I know some <Icon name="chevron-right" size={18} />
+          </button>
+        )}
+      </div>
+      {/* Both lines are laid out in the same place, one hidden: the block keeps its height, so the page does not move. */}
+      <div class="hl-before-after">
+        <p class={isNew ? undefined : 'hl-before-held'}>
+          All those lines are expected in a new language. Tap only the words you want to learn; leave the rest as they are.
+        </p>
+        <p class={isNew ? 'hl-before-held' : undefined}>Know some already? Sort the words this book uses most, then read with fewer lines.</p>
       </div>
     </section>
   );

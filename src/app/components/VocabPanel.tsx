@@ -21,6 +21,7 @@ import { PanelResizer } from './PanelResizer';
 import { InkPill, type PillOption } from './InkPill';
 import { undoSet, vocabulary } from '../../vocab/vocabulary';
 import { reader } from '../actions';
+import { openBookStart } from '../book-words';
 import { correctionsOf, openCorrectionSettings } from '../corrections';
 import { useFocusReturn } from '../focus';
 import { focusMenuItem, menuButtonKeyDown, menuKeyDown, type MenuFocus } from '../menu-keys';
@@ -663,7 +664,7 @@ export function VocabPanel(): JSX.Element {
         {/* The overview and level filters scroll away with the list, so that a peek or a long list gets the room (Ane, 2026-12-03); the search and scope stay. */}
         <div class="vocab-overview">
           {!showingPhrases && (
-            <CoverageBand config={config} coverage={coverage} rows={keyCounts} filter={filter} onFilter={(value) => refilter(() => setFilter(value))} />
+            <CoverageBand config={config} coverage={coverage} startKnown={bookMode ? (openBookStart()?.known ?? null) : null} rows={keyCounts} filter={filter} onFilter={(value) => refilter(() => setFilter(value))} />
           )}
           {showingPhrases && (
             <PhraseFilters config={config} counts={phraseLevelCounts} filter={filter} onFilter={(value) => refilter(() => setFilter(value))} />

@@ -10,7 +10,8 @@ import { UNKNOWN, type Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { closePopup } from '../../../phrases/selection';
 import { wordTab, type WordTab } from '../../panel-state';
-import { language } from '../../state';
+import { language, levels } from '../../state';
+import { LEVEL_KEY_TEXT, levelKeyShown } from '../../level-key';
 import { markWith, moveAfterMark, stepWord } from '../../word-mode';
 import { Icon } from '../Icon';
 import { reader } from '../../actions';
@@ -65,6 +66,7 @@ export function PanelBand(props: {
         <div class={marks ? 'word-panel-levels' : 'word-panel-levels word-panel-levels-none'} inert={!marks}>
           <LevelBand current={level} label={label} onChoose={onChoose} />
         </div>
+        {levelKeyShown(levels.value, vocabulary.saved(language.value).length) && <p class="level-key">{LEVEL_KEY_TEXT}</p>}
         <PanelNav />
       </div>
     </div>
