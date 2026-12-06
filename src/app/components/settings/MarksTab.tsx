@@ -209,7 +209,7 @@ function BinIcon(): JSX.Element {
   );
 }
 
-/** Asked inside the card: removing a level cannot be undone. "Keep it" is on the right, under the thumb. */
+/** Asked inside the card before a level goes; the list then says what moved, with Undo. "Keep it" is on the right, under the thumb. */
 function RemoveQuestion({ level, previous, onKeep }: { level: LevelDef; previous: LevelDef; onKeep(): void }): JSX.Element {
   const [words, setWords] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -222,7 +222,8 @@ function RemoveQuestion({ level, previous, onKeep }: { level: LevelDef; previous
   return (
     <div class="level-remove" role="alertdialog" aria-label={`Remove ${level.name}?`}>
       <p>
-        <strong>Remove “{level.name}” for good?</strong> {what} This can't be undone.
+        {/* Removing says so in the list with Undo (round A, MA4): the question no longer warns it is for good. */}
+        <strong>Remove “{level.name}”?</strong> {what}
       </p>
       <div class="level-remove-answers">
         <button

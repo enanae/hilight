@@ -217,7 +217,7 @@ describe('the interface with the reader\'s levels', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Remove the level Useful nouns' }));
       const question = screen.getByRole('alertdialog', { name: 'Remove Useful nouns?' });
       await waitFor(() => expect(question.textContent).toContain('Its 1 word goes back to Learning.'));
-      expect(question.textContent).toContain("This can't be undone.");
+      expect(question.textContent).not.toMatch(/can't be undone|for good/);
       fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
       expect(screen.queryByRole('alertdialog')).toBeNull();
       expect(levels.value).toHaveLength(4);

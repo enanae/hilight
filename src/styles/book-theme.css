@@ -877,3 +877,9 @@
   font-size: var(--text-base);
   color: var(--text);
 }
+
+/* Undo after Mark them Known: small as drawn, centred where Mark N Known was pressed (press in place). */
+.hl-mark-rest-undo {
+  display: block;
+  margin-inline: auto;
+}
