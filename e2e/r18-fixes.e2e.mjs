@@ -55,3 +55,27 @@ export async function thePanelsMessageCanBeClosed(ctx) {
   await page.waitFor(() => document.querySelector('.word-panel-state .word-panel-undo') === null, { message: 'the message put away' });
   assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the panel stays open');
 }
+
+/** Ignore on the Fix tab moves on to the next word, which opens on its first tab, not on Fix (R18, R11). */
+export async function theWordAfterAnIgnoreOpensOnItsFirstTab(ctx) {
+  const page = await ctx.newPage({});
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const first = await page.evaluate(() => {
+    const span = window.__e2e.words().find((s) => window.__e2e.inView(s));
+    return { ...window.__e2e.rect(span), word: span.dataset.word };
+  });
+  await page.longPress(first.x, first.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the panel' });
+  await page.wholeSheet();
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.fix-tab') !== null, { message: 'the Fix tab' });
+  await page.evaluate(() => window.__e2e.popup().querySelector('.fix-tab button[aria-keyshortcuts="I"], .fix-tab button')?.scrollIntoView({ block: 'nearest' }));
+  await page.clickButton('Ignore', { within: '.fix-tab', partial: true });
+  const pressedWord = () => window.__e2e.words().find((s) => s.classList.contains('hl-pressed'))?.dataset.word;
+  await page.waitFor(`(${pressedWord})() !== undefined && (${pressedWord})() !== ${JSON.stringify(first.word)}`, { message: 'the panel moved on' });
+  await sleep(300);
+  const tab = await page.evaluate(() => window.__e2e.popup()?.querySelector('[role="tab"][aria-selected="true"]')?.textContent ?? null);
+  assert.notEqual(tab, 'Fix', 'the next word does not open on the Fix tab');
+  assert.equal(await page.evaluate(() => window.__e2e.popup()?.querySelector('.fix-tab') ?? null), null);
+}

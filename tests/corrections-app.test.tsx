@@ -179,7 +179,7 @@ describe('The Fix tab', () => {
     language.value = 'en';
     const [albus] = page('<p><span class="hl-word" data-word="albus">Albus</span> said</p>');
     const popup = await open(albus!);
-    // Not in a dictionary: the link right under "No definition found".
+    // Beside the levels (R18 Q7).
     fireEvent.click(await within(popup).findByRole('button', { name: 'Ignore' }));
     expect(corrections.value.en?.names).toEqual(['Albus']);
     expect(definition.value).not.toBeNull();
@@ -190,13 +190,13 @@ describe('The Fix tab', () => {
     const [again] = page('<p><span class="hl-word" data-word="albus" data-name="">Albus</span> said</p>');
     const next = await open(again!);
     const rows = menu(next);
-    expect(rows.queryByRole('button', { name: /^Ignore/ })).toBeNull();
+    expect(rows.queryAllByRole('button', { name: /^Ignore/ }).filter((button) => !button.closest('.level-band'))).toEqual([]);
     fireEvent.click(rows.getByRole('button', { name: /^Stop ignoring/ }));
     expect(corrections.value.en).toBeUndefined();
     expect(popupUndo.value?.message).toBe('Albus: Not ignored');
   });
 
-  it('offers Ignore under "No definition found", and only there', async () => {
+  it('offers Ignore once, beside the levels, when no definition is found', async () => {
     language.value = 'en';
     const [albus] = page('<p><span class="hl-word" data-word="albus">Albus</span> said</p>');
     render(<DefinitionPopup />);
@@ -204,12 +204,12 @@ describe('The Fix tab', () => {
     const popup = within(await screen.findByRole('dialog'));
     await popup.findByText(/No definition found for/);
     expect(popup.getAllByRole('button', { name: 'Ignore' })).toHaveLength(1);
-    expect(popup.getByRole('button', { name: 'Ignore' }).closest('.here-failed')?.textContent).toContain('No definition found');
+    expect(popup.getByRole('button', { name: 'Ignore' }).closest('.level-band')).not.toBeNull();
     fireEvent.click(popup.getByRole('button', { name: 'Ignore' }));
     expect(corrections.value.en?.names).toEqual(['Albus']);
   });
 
-  it('offers Ignore on the Fix tab when a definition was found, and nowhere else', async () => {
+  it('offers Ignore beside the levels and on the Fix tab when a definition was found', async () => {
     language.value = 'en';
     lookupWord.mockResolvedValueOnce({ ok: true, entry: { word: 'hope', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'a wish' }] } });
     const [hope] = page('<p><span class="hl-word" data-word="hope">Hope</span> said</p>');
@@ -218,14 +218,14 @@ describe('The Fix tab', () => {
     const dialog = await screen.findByRole('dialog');
     const popup = within(dialog);
     await popup.findByText('a wish');
-    expect(popup.queryByRole('button', { name: 'Ignore' })).toBeNull();
+    expect(popup.getByRole('button', { name: 'Ignore' }).closest('.level-band')).not.toBeNull();
     const rows = menu(dialog);
-    const name = rows.getByRole('button', { name: /^Ignore/ });
+    const name = rows.getAllByRole('button', { name: /^Ignore/ }).find((button) => !button.closest('.level-band'))!;
     expect(name.getAttribute('aria-keyshortcuts')).toBe('I');
     fireEvent.click(within(dialog).getByRole('tab', { name: 'Forms' }));
     expect(popup.queryByRole('button', { name: /name/ })).toBeNull();
     fireEvent.click(within(dialog).getByRole('tab', { name: 'Fix' }));
-    const again = popup.getByRole('button', { name: /^Ignore/ });
+    const again = popup.getAllByRole('button', { name: /^Ignore/ }).find((button) => !button.closest('.level-band'))!;
     expect(again.isConnected).toBe(true);
     fireEvent.click(again);
     expect(corrections.value.en?.names).toEqual(['Hope']);

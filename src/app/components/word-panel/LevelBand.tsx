@@ -5,7 +5,10 @@
  * - up to four levels in one row, or four in two rows of two when a name is too long for a quarter of the row;
  * - five or six in two rows of three, the path to Known read left to right and
  *   on to the second row;
- * - a level off the path comes last, after a thin gap.
+ * - a level off the path comes last, after a thin gap;
+ * - in the word panel, Ignore after the levels (R18 Q7): one place for words and phrases alike.
+   It counts as one more button when the rows are laid out, and is always there (greyed out where it does not apply),
+   so the band keeps one height from word to word.
  *
  * Every button is 44 px tall and carries its full name in its level's mark, so
  * the band's height depends only on how many levels the reader has, never on
@@ -40,12 +43,19 @@ export function bandRows<T>(shown: readonly T[], nameOf: (level: T) => string = 
   return [shown.slice(0, PER_ROW), shown.slice(PER_ROW)];
 }
 
+/** Ignore at the band's end: a name, or a word in another language, is not counted and skipped when you step. */
+export interface BandIgnore {
+  /** Null where Ignore does not apply (a phrase already saved): the button stays, greyed out. */
+  onIgnore: (() => void) | null;
+}
+
 export function LevelBand({
   current,
   label,
   onChoose,
   keys = true,
   disabled = false,
+  ignore,
 }: {
   current: number | null;
   label: string;
@@ -53,6 +63,7 @@ export function LevelBand({
   /** Whether the digit keys set the level here (the word panel); elsewhere (Settings' Try) no key chip is shown. */
   keys?: boolean;
   disabled?: boolean;
+  ignore?: BandIgnore;
 }) {
   const shown = shownLevels.value;
   const off = offPath.value;
@@ -62,12 +73,15 @@ export function LevelBand({
   const purpose = hasDefaultLevels(levels.value) ? LEVEL_PURPOSE : null;
   return (
     <div class="level-band" role="group" aria-label={label}>
-      {bandRows(shown, (level) => level.name).map((row, r) => (
+      {bandRows<LevelDef | null>(ignore ? [...shown, null] : shown, (level) => level?.name ?? 'Ignore').map((row, r) => (
         <div key={r} class="level-band-row">
           {row.map((level, i) => {
+            // Null is Ignore's slot.
+            if (level === null) return <IgnoreButton key="ignore" ignore={ignore!} keys={keys} disabled={disabled} />;
             const key = shown.indexOf(level) + 1;
             // The thin gap before the first level off the path, inside its row.
-            const gap = i > 0 && isOff(level) && !isOff(row[i - 1]!);
+            const before = row[i - 1];
+            const gap = i > 0 && isOff(level) && before !== null && before !== undefined && !isOff(before);
             return [
               gap && <span key={`gap-${level.id}`} class="level-band-gap" aria-hidden="true" />,
               <button
@@ -98,5 +112,26 @@ export function LevelBand({
         </div>
       ))}
     </div>
+  );
+}
+
+function IgnoreButton({ ignore, keys, disabled }: { ignore: BandIgnore; keys: boolean; disabled: boolean }) {
+  const { onIgnore } = ignore;
+  return (
+    <button
+      type="button"
+      class="level-band-ignore"
+      title="Such as a name or a word in another language: not counted, skipped when you step"
+      aria-keyshortcuts={keys ? 'I' : undefined}
+      disabled={disabled || onIgnore === null}
+      onClick={() => onIgnore?.()}
+    >
+      {keys && (
+        <kbd class="key-chip level-band-key" aria-hidden="true">
+          I
+        </kbd>
+      )}
+      Ignore
+    </button>
   );
 }

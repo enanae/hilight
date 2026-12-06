@@ -1295,6 +1295,18 @@
 .level-band-off {
   font-style: italic;
 }
+/* Ignore after the levels (R18 Q7): no level's mark, the muted text of a choice that sets the word aside. As wide as
+   its word, so the levels keep their room for their names and the chosen one's tick. */
+.level-band-row > .level-band-ignore {
+  flex: none;
+  padding: 0 var(--space-3);
+  /* Set apart by its muted name and a double rule, not a gap: the room goes to the levels' names. */
+  border-left-width: 3px;
+  border-left-style: double;
+}
+.level-band-ignore:not(:disabled) {
+  color: var(--text-muted);
+}
 .level-band-off:not([aria-pressed='true']) {
   color: var(--text-muted);
 }
@@ -2056,6 +2068,19 @@ span.panel-nav-close {
 .level-band-tick {
   margin-right: 3px;
   font-weight: 700;
+}
+/* Beside Ignore the levels are narrower: they give up their padding, and the tick moves to the button's top corner,
+   opposite the key, so that the chosen level's whole name still fits on a small phone (R18 Q7). */
+.level-band:has(.level-band-ignore) .level-band-tick {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+.level-band:has(.level-band-ignore) .level-band-row > button:not(.level-band-ignore) {
+  padding: 0 1px;
 }
 /* The key under the levels for a reader's first marks (study D3-A), on a phone's sheet: the card on a computer keeps
    clear of the word's sentence, and its level buttons say the same in their titles. */

@@ -510,7 +510,8 @@ describe('the keys in help and in the popup', () => {
     const popup = open();
     expect(popup.querySelector('.hl-popup-keys')).toBeNull();
     const chips = (root: Element) => [...root.querySelectorAll('kbd.key-chip')].map((k) => k.textContent);
-    expect(chips(popup.querySelector('.level-band')!)).toEqual(['1', '2', '3']);
+    // Ignore beside the levels takes I (R18 Q7).
+    expect(chips(popup.querySelector('.level-band')!)).toEqual(['1', '2', '3', 'I']);
     // ‹ and › name their keys in their tooltips, as the locked mockup draws them bare.
     expect(within(popup).getByRole('button', { name: 'Next word' }).getAttribute('aria-keyshortcuts')).toBe('N');
     cleanup();

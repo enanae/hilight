@@ -38,6 +38,8 @@ async function openWord(page, text, nth = 0) {
 
 const tabs = (page) => page.evaluate(() => [...(window.__e2e.popup()?.querySelectorAll('[role="tab"]') ?? [])].map((t) => t.textContent.trim()));
 const panelText = (page) => page.evaluate(() => window.__e2e.popup()?.textContent ?? '');
+/** The panel's text above its levels: Ignore stands beside the levels for every tab (R18 Q7). */
+const tabText = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.hl-popup-body')?.textContent ?? '');
 
 async function openFix(page) {
   await page.wholeSheet();
@@ -68,7 +70,8 @@ export async function formsNoLongerHoldsTheFixes(ctx) {
   await page.wholeSheet();
   await page.clickButton('Forms', { within: '.hl-popup' });
   await wait(page, 200);
-  const text = await panelText(page);
+  const text = await tabText(page);
+  assert.ok(text.length > 0, 'the Forms tab has text');
   assert.ok(!/Fix this word|Ignore|Counts as/.test(text), `Forms has none of the fixes: ${text}`);
 }
 

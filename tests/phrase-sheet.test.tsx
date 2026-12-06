@@ -373,7 +373,7 @@ describe('saving a phrase from its sheet (test readers A, B, C and E)', () => {
   it('takes the number keys for the levels, with their chips on the buttons', async () => {
     open(0, 2, 'El gato duerme mucho.');
     const status = await screen.findByRole('group', { name: 'Phrase level' });
-    expect([...status.querySelectorAll('.key-chip')].map((chip) => chip.textContent)).toEqual(['1', '2', '3']);
+    expect([...status.querySelectorAll('.key-chip')].map((chip) => chip.textContent)).toEqual(['1', '2', '3', 'I']);
     act(() => handleKeydown(new KeyboardEvent('keydown', { key: '3', code: 'Digit3' })));
     await waitFor(() => expect(phraseStore.list('es')[0]?.level).toBe(2));
     act(() => handleKeydown(new KeyboardEvent('keydown', { key: '2', code: 'Digit2' })));

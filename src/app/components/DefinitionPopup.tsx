@@ -16,12 +16,10 @@ import { lastInput } from '../input-modality';
 import { definition, dismissToast, language, showNotice, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { keepWordAfter, nameWholeRun, onPhraseSheet, stepWord, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
-import { startsWithCapital } from '../../text/name-guess';
 import { clearGuessOutline, drawGuessOutline } from '../../phrases/outline';
 import { offerUndo, popupUndo } from '../popup-undo';
 import { sectionNoun } from '../../reader/reader';
 import { Icon } from './Icon';
-import { NameLink, offersNameOnMiss } from './WordFix';
 import { FixTab } from './word-panel/FixTab';
 import { LiveRegion } from './LiveRegion';
 import { sheetSaid } from '../announce';
@@ -1756,7 +1754,8 @@ function WordPanelBody(props: {
     // A word with a capital that looks like a name keeps Name in the line, even with two dictionary forms (Rosa
     // mid-sentence: rosa, roso): its capital says more (Ane, 6 Dec); its forms stay in the Fix tab. A word in lower
     // case keeps its forms there instead.
-    const nameFirst = name !== null && (name.kind !== 'word' || startsWithCapital(printed));
+    // A single guessed name's Ignore is beside the levels now (R18 Q7): it leaves the line to the forms.
+    const nameFirst = name !== null && name.kind !== 'word';
     const forms = nameFirst ? null : lineForms(popup, entry);
     return (
       <LowLine
@@ -1799,8 +1798,8 @@ function WordPanelBody(props: {
       if (covered && covered.word === popup.word && covered.anchor === popup.anchor && !covered.shown) {
         return <RecallView word={popup.word} printed={printed} lastSeen={popup.lastSeen ?? null} onPage={span ? otherSentenceOnPage(span, lang) : null} book={reader.book.value?.title ?? ''} />;
       }
-      // The card's name line (NM6), but not for a word whose Here offers Ignore under No definition found.
-      const offer = card && name && name.kind !== 'name' && !(name.kind === 'word' && offersNameOnMiss(popup)) ? name : null;
+      // The card's name line (NM6), for a whole name of several words: a single word's Ignore is beside the levels.
+      const offer = card && name?.kind === 'run' ? name : null;
       return (
         <>
           {offer && <CardNameLine name={offer} lang={lang} />}
@@ -1812,7 +1811,6 @@ function WordPanelBody(props: {
             index={here}
             window={shownWindow}
             waiting={waiting}
-            nameLink={offersNameOnMiss(popup) ? <NameLink /> : null}
             like={likeAround(span)}
             machine={machine}
             onResize={onResize}
