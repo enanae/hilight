@@ -31,11 +31,24 @@ function thisDevice(): string {
   return touch && narrow ? 'this phone' : 'this browser';
 }
 
-/** The line's words for a reason, before "No translation yet:". */
+/** A download's size in whole megabytes ("42 MB"), or nothing when it is not known. */
+const size = (mb: number | null) => (mb ? ` (${Math.max(1, Math.round(mb))} MB)` : '');
+
+/** The line's words for a reason, after "No translation yet:". */
 export function reasonText(reason: NoTranslation, languageName: string): string {
-  if (reason.kind === 'download') return reason.mb ? `needs a one-time download (${reason.mb} MB)` : 'needs a one-time download';
+  if (reason.kind === 'download') return `download needed${size(reason.mb)}`;
   if (reason.kind === 'offline') return 'you are offline';
-  return `${thisDevice()} has no translator for ${languageName}`;
+  return `no translator for ${languageName} ${thisDevice() === 'this phone' ? 'on this phone' : 'in this browser'}`;
+}
+
+/**
+ * The small panel's line (PD3), short enough for one line beside Ignore on a 375 px phone ("Download needed (42 MB)"):
+ * the panel does not grow, and the whole line is in the whole panel.
+ */
+export function shortLine(reason: NoTranslation, languageName: string): string {
+  if (reason.kind === 'download') return `Download needed${size(reason.mb)}`;
+  if (reason.kind === 'offline') return 'Offline: added when online';
+  return `No translator for ${languageName}`;
 }
 
 /** The whole line (PD3): why, and, for a saved phrase, what happens next. */
