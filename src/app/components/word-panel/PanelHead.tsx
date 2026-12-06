@@ -53,7 +53,7 @@ export function PanelTopRow({ edge }: { edge: string | null }) {
   const note = panelNote() ?? (edge ? { text: edge } : null);
   const parts = note ? messageParts(note.text) : null;
   return (
-    <div class="word-panel-state">
+    <div class={note ? 'word-panel-state' : 'word-panel-state word-panel-state-empty'}>
       <span class="word-panel-top-message" title={note?.text}>
         {parts?.word && <b class="word-panel-top-word">{parts.word}</b>}
         {parts && <span class="word-panel-top-rest">{parts.rest}</span>}

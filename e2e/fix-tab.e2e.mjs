@@ -169,9 +169,8 @@ export async function aComputerCardGrowsUpwardsForFix(ctx) {
   const tool = await measure();
   await shot(page, 'desktop-3-tool-low-word');
   assert.equal(tool.tabsTop, here.tabsTop, 'the tabs stay put with a tool open');
-  // era is in the chapter's first lines: above it, the card with its top row (round A, MA1: 36 px) is 22 px short of
-  // the whole tool, so the tool's list scrolls by less than that row.
-  assert.ok(tool.over < 36, `the tool shows whole but for less than the top row (${tool.over} px over)`);
+  // era is in the chapter's first lines: the card's empty top row takes no room on Fix, so the tool fits above it.
+  assert.equal(tool.scrolls, false, `the tool shows whole (${tool.over} px over)`);
   await page.clickButton('In context', { within: '.hl-popup' });
   await wait(page, 300);
   assert.equal((await measure()).tabsTop, here.tabsTop, 'back on Here, the tabs are where they were');

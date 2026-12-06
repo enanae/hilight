@@ -761,6 +761,12 @@
 .hl-popup.word-panel:not(.hl-popup-sheet, .hl-popup-side) {
   --top-row: 36px;
 }
+/* On its Fix tab, a card's empty top row shrinks to a 12 px margin: above a word in a chapter's first lines the tools then show
+   whole. The card's height is held, so a message coming takes the room from the body and the tabs, levels and ‹ Close ›
+   stay under the pointer. */
+.hl-popup.word-panel.word-panel-fixing:not(.hl-popup-sheet, .hl-popup-side):has(> .word-panel-state-empty) {
+  --top-row: 12px;
+}
 .hl-popup-sheet.word-panel {
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08);
