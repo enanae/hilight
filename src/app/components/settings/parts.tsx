@@ -65,7 +65,7 @@ export function BookChoice<T extends string>(props: { label: string; options: re
       <div class="joined-row" role="group" aria-labelledby={id}>
         {options.map((option) => (
           <button key={option.value} type="button" aria-pressed={option.value === value} onClick={() => onChange(option.value)}>
-            {option.label}
+            <span class="cell-label">{option.label}</span>
           </button>
         ))}
       </div>

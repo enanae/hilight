@@ -42,7 +42,7 @@ const PAGE_HELPERS = `(() => {
     firstVisible: () => h.words().find((s) => h.inView(s, true)) ?? null,
     /** The words of the part on screen at each level, as the footline's bar carries them: unknown, learning, known. */
     counts: () => {
-      const counts = JSON.parse(document.querySelector('#footline .footline-bar')?.dataset.hlCounts ?? '{}');
+      const counts = JSON.parse(document.querySelector('#footline .footline-counts')?.dataset.hlCounts ?? '{}');
       // The counts of the default levels: unknown (id 0), learning (1), known (2).
       return { unknown: counts[0] ?? 0, learning: counts[1] ?? 0, known: counts[2] ?? 0 };
     },

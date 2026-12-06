@@ -1,4 +1,5 @@
 /** The slide-in vocabulary panel: a notebook of the reader's words, those of the open book or all saved, by dictionary form. */
+import { percentText } from '../percent';
 import { ROW_DWELL_MS } from './vocab/meaning';
 import { LiveRegion } from './LiveRegion';
 import type { JSX } from 'preact';
@@ -598,7 +599,7 @@ export function VocabPanel(): JSX.Element {
 
   let status = '';
   if (!book) status = 'No book open';
-  else if (scan && !scan.words) status = scan.progress > 0 ? `Scanning ${Math.round(scan.progress * 100)}%` : 'Scanning book…';
+  else if (scan && !scan.words) status = scan.progress > 0 ? `Scanning ${percentText(scan.progress)}` : 'Scanning book…';
 
   return (
     <div
@@ -829,10 +830,10 @@ function MissingFilter({ count, on, onPick }: { count: number; on: boolean; onPi
     // Placeholder text, for the writer.
     <div class="joined-row vb-missing-filter" role="group" aria-label="Show phrases">
       <button type="button" aria-pressed={!on} onClick={() => on && onPick(false)}>
-        All
+        <span class="cell-label">All</span>
       </button>
       <button type="button" aria-pressed={on} onClick={() => !on && onPick(true)}>
-        No translation ({count})
+        <span class="cell-label">No translation ({count})</span>
       </button>
     </div>
   );
@@ -1104,7 +1105,7 @@ function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {
       <LiveRegion text={said} />
     </>
   );
-  if (search.kind === 'running') return live(`Scanning the book for names… ${Math.round(search.progress * 100)}%`, 'Scanning the book for names…');
+  if (search.kind === 'running') return live(`Scanning the book for names… ${percentText(search.progress)}`, 'Scanning the book for names…');
   if (search.kind === 'done') {
     const n = search.names.length;
     if (n === 0) return live('No likely names found.', 'No likely names found.');

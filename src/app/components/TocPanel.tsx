@@ -2,7 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../actions';
 import { useFocusReturn } from '../focus';
 import { chosenEntry, contentsStaysOpen, goBack, jumpTo, keptPlace, placeName } from '../back-to-place';
-import { entryFacts, type EntryFacts } from '../contents';
+import { choosingEdge } from '../book-as-read';
+import { readingOf, updateReading } from '../book-reading';
+import { pagesLeftText } from '../chapter-place';
+import { entryFacts, pathTo, type EntryFacts } from '../contents';
+import { openStory } from '../story-range';
 import { language, panel } from '../state';
 import type { Book, BookLocation, TocItem } from '../../types';
 import { formatCount } from '../format';
@@ -51,6 +55,11 @@ export function TocPanel() {
     scrollPending.current = true;
   }, [open, currentKey, toc]);
 
+  // Choosing where the story starts or ends lasts while Contents is open.
+  useEffect(() => {
+    if (!open) choosingEdge.value = null;
+  }, [open]);
+
   // Waits for the render that shows the expanded branch.
   useEffect(() => {
     if (!scrollPending.current) return;
@@ -72,7 +81,14 @@ export function TocPanel() {
   const beside = kept !== null && contentsStaysOpen();
   const placeKey = beside ? (pathTo(toc, kept.place.sectionIndex, null)?.join('/') ?? null) : currentKey;
   const lookingKey = beside && currentKey !== placeKey ? currentKey : null;
-  const facts = entryFacts(toc, reader.sectionLengths.value, placeKey, beside ? (kept.progress ?? null) : reader.progress.value);
+  const facts = entryFacts(toc, reader.sectionLengths.value, {
+    currentKey: placeKey,
+    progress: beside ? (kept.progress ?? null) : reader.progress.value,
+    read: new Set(readingOf(book).read),
+    story: openStory.value,
+    // Chapters that share the file on screen are measured there.
+    shown: beside ? null : reader.screenSpan(),
+  });
   // How far into its entry the reader is, when the entry's length is known (not for entries that share a file).
   const currentFacts = currentKey ? facts.get(currentKey) : undefined;
   const here = {
@@ -104,6 +120,11 @@ export function TocPanel() {
           </button>
         )}
       </div>
+      {choosingEdge.value && (
+        <p class="toc-choosing" role="status">
+          {choosingEdge.value === 'start' ? 'Pick the chapter the story starts with.' : 'Pick the first chapter after the story.'}
+        </p>
+      )}
       {beside && (
         <div class="toc-back">
           {/* Placeholder text, for the writer. In the same spot after every jump, so it can be clicked again without moving. */}
@@ -123,6 +144,7 @@ export function TocPanel() {
         onKeyDown={(event) => moveThroughEntries(event, list.current)}
       >
         <TocEntries
+          title={book?.title ?? ''}
           items={toc}
           path=""
           depth={0}
@@ -134,6 +156,7 @@ export function TocPanel() {
           expanded={expanded}
           toggle={toggle}
           choose={(key, location, label) => {
+            chooseEdge(book, location);
             chosenEntry.value = { toc, path: key.split('/').map(Number) };
             if (!contentsStaysOpen()) panel.value = null;
             void jumpTo(location, label, here);
@@ -171,44 +194,15 @@ function entryAt(items: TocItem[], path: number[]): TocItem | undefined {
 }
 
 /**
- * The path (child indices from the top) of the entry for the shown section.
- * Where the shown section holds several chapters, the entries of the one on screen (`part`, its entry's fragment):
- * the one last chosen among them, else the last of them, the most deeply nested. Otherwise the entry last chosen,
- * while its section is shown. Otherwise, when entries
- * point into the shown section, the first of them in reading order (the
- * section's top is nearest to it); of entries at that same place the last,
- * which is the most deeply nested. Otherwise the last entry in reading order
- * whose section is the nearest before the shown one.
+ * After "Choose…" in "This book, as HiLight read it" (story RK3): the entry picked is where the story starts, or the
+ * first entry after it. Choosing stops when Contents closes.
  */
-export function pathTo(items: TocItem[], sectionIndex: number, chosen: number[] | null, part?: string | null): number[] | null {
-  const entries: { path: number[]; at: number; fragment: string | null }[] = [];
-  const visit = (list: TocItem[], path: number[]) => {
-    list.forEach((item, i) => {
-      const here = [...path, i];
-      if (item.location) entries.push({ path: here, at: item.location.sectionIndex, fragment: item.location.fragment });
-      visit(item.children, here);
-    });
-  };
-  visit(items, []);
-
-  const key = chosen?.join('/');
-  if (part !== undefined) {
-    const inPart = entries.filter((e) => e.at === sectionIndex && e.fragment === part);
-    if (inPart.some((e) => e.path.join('/') === key)) return chosen;
-    if (inPart.length > 0) return inPart.at(-1)!.path;
-  }
-  if (entries.some((e) => e.at === sectionIndex && e.path.join('/') === key)) return chosen;
-  const here = entries.filter((e) => e.at === sectionIndex);
-  if (here.length > 0) return here.filter((e) => e.fragment === here[0]!.fragment).at(-1)!.path;
-  let best: number[] | null = null;
-  let bestAt = -1;
-  for (const { path, at } of entries) {
-    if (at < sectionIndex && bestAt <= at) {
-      best = path;
-      bestAt = at;
-    }
-  }
-  return best;
+function chooseEdge(book: Book | null, location: BookLocation): void {
+  const edge = choosingEdge.peek();
+  choosingEdge.value = null;
+  if (!book || !edge) return;
+  const place = { sectionIndex: location.sectionIndex, textOffset: 0, share: 0 };
+  updateReading(book, (entry) => ({ ...entry, [edge]: place }));
 }
 
 /** Every entry with children when the toc is small, none otherwise. */
@@ -228,6 +222,8 @@ function initiallyExpanded(toc: TocItem[]): Set<string> {
 }
 
 interface EntriesProps {
+  /** The book's title: an entry before the story with that name is its title page. */
+  title: string;
   items: TocItem[];
   /** The parent's key followed by "/", or "" at the top. */
   path: string;
@@ -248,15 +244,18 @@ interface EntriesProps {
 }
 
 /**
- * "Read", "You are here · 62%" or "11 pages" under an entry's name; after a jump wider than a phone (W4), "Your
- * place · 62%" for the entry left and "Viewing · 9 pages" for the one looked at.
+ * "Read", "You are here · 3 pages left" or "11 pages" under an entry's name (story RK1), and for an entry that is not
+ * the story what it is ("Title page"); after a jump wider than a phone (W4), "Your place · 3 pages left" for the
+ * entry left and "Viewing · 9 pages" for the one looked at.
  */
-function entryNote(facts: EntryFacts | undefined, role: 'place' | 'looking' | null = null): string | null {
+function entryNote(facts: EntryFacts | undefined, label: string, title: string, role: 'place' | 'looking' | null = null): string | null {
   if (!facts) return null;
   if (role === 'looking') return facts.pages ? `Viewing · ${pagesText(facts.pages)}` : 'Viewing';
+  const what = facts.kind === 'before' ? (label.toLowerCase() === title.trim().toLowerCase() ? 'Title page' : 'Before the story') : facts.kind === 'after' ? 'After the story' : null;
   if (facts.state === 'read') return 'Read';
   const where = role === 'place' ? 'Your place' : 'You are here';
-  if (facts.state === 'here') return facts.pages === null ? where : `${where} · ${Math.round(facts.done * 100)}%`;
+  if (facts.state === 'here') return facts.pagesLeft === null ? where : `${where} · ${pagesLeftText(facts.pagesLeft).replace(/^L/u, 'l')}`;
+  if (what) return what;
   if (!facts.pages) return null;
   return pagesText(facts.pages);
 }
@@ -279,7 +278,7 @@ function moveThroughEntries(event: KeyboardEvent, list: HTMLElement | null): voi
 
 const MARKS: Record<EntryFacts['state'], string> = { read: '✓', here: '●', ahead: '' };
 
-function TocEntries({ items, path, depth, nested, currentKey, placeKey, lookingKey, facts, expanded, toggle, choose }: EntriesProps) {
+function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, lookingKey, facts, expanded, toggle, choose }: EntriesProps) {
   return (
     <>
       {items.map((item, i) => {
@@ -290,7 +289,7 @@ function TocEntries({ items, path, depth, nested, currentKey, placeKey, lookingK
         const about = facts.get(key);
         const state = key === placeKey ? 'here' : (about?.state ?? 'ahead');
         const role = key === lookingKey ? 'looking' : key === placeKey && placeKey !== currentKey ? 'place' : null;
-        const note = entryNote(about, role);
+        const note = entryNote(about, label, title, role);
         const id = `toc-${key.replaceAll('/', '-')}`;
         const hasChildren = item.children.length > 0;
         const isOpen = hasChildren && expanded.has(key);
@@ -334,10 +333,9 @@ function TocEntries({ items, path, depth, nested, currentKey, placeKey, lookingK
                     </small>
                   )}
                 </span>
-                {about && about.length !== null && (
-                  <span class="toc-length" aria-hidden="true" style={{ width: `${Math.round(16 + 44 * about.length)}px` }}>
-                    <b style={{ width: `${Math.round(about.done * 100)}%` }} />
-                  </span>
+                {/* Its length only, one solid line: not a track to fill, which read as "did I lose my reading?" (RK1). */}
+                {about && about.length !== null && about.length > 0 && (
+                  <span class="toc-length" aria-hidden="true" style={{ width: `${Math.round(16 + 44 * about.length)}px` }} />
                 )}
                 {/* A row that takes you somewhere ends in › (rule 20). */}
                 <Icon name="chevron-right" class="row-go" />
@@ -346,6 +344,7 @@ function TocEntries({ items, path, depth, nested, currentKey, placeKey, lookingK
             {isOpen && (
               <ul>
                 <TocEntries
+                  title={title}
                   items={item.children}
                   path={`${key}/`}
                   depth={depth + 1}

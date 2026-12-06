@@ -21,6 +21,12 @@ export interface AsRead {
 /** What was decided for the book open now, when it opened for the first time in this visit; else null. */
 export const asRead = signal<AsRead | null>(null);
 
+/**
+ * The reader chose "Choose…" for where the story starts or ends (story RK3): the next entry picked in Contents is
+ * the story's first chapter, or the first one after it. Null when not choosing.
+ */
+export const choosingEdge = signal<'start' | 'end' | null>(null);
+
 /** The language a label names, as the reader would say it ("English"), or null for none. */
 export function labelName(tag: string | null): string | null {
   if (!tag || tag === 'und') return null;

@@ -10,6 +10,9 @@
  * again when focus comes back to the control the reader last tabbed to and
  * did not press: pressing it (Enter or Space) opens something, and when that
  * closes and focus returns, Tab means the page again.
+ *
+ * The same input is written on <html> as data-input ("keyboard" or "pointer"), so that the focus ring shows only
+ * after a key press (round B, S3: a ring on Close after a tap read as "this is the main one"). See style.css.
  */
 let last: 'keyboard' | 'pointer' = 'pointer';
 /** The element that last took focus while the keyboard was in use; null after a pointer focused something. */
@@ -23,6 +26,12 @@ export function lastInput(): 'keyboard' | 'pointer' {
   return last;
 }
 
+function use(input: 'keyboard' | 'pointer'): void {
+  last = input;
+  if (document.documentElement.dataset.input !== input) document.documentElement.dataset.input = input;
+}
+use(last);
+
 /** Whether the reader walked to the target with Tab, or came back to the control they had walked to. */
 export function focusedByKeyboard(target: EventTarget | null): boolean {
   return target !== null && target === keyboardFocused;
@@ -33,7 +42,7 @@ export function focusedByKeyboard(target: EventTarget | null): boolean {
 window.addEventListener(
   'keydown',
   (event) => {
-    last = 'keyboard';
+    use('keyboard');
     tabbed = event.key === 'Tab';
     // Pressing the control that was tabbed to opens something: it is no longer a control the reader is walking along.
     if ((event.key === 'Enter' || event.key === ' ') && event.target === tabTarget) tabTarget = null;
@@ -43,7 +52,7 @@ window.addEventListener(
 window.addEventListener(
   'pointerdown',
   () => {
-    last = 'pointer';
+    use('pointer');
     tabbed = false;
     tabTarget = null;
   },

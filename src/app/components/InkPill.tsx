@@ -100,8 +100,7 @@ export function InkPill<T extends string>(props: {
               data-value={option.value}
               onClick={() => choose(option.value)}
             >
-              <span class="ink-menu-label">{option.label}</span>
-              {option.value === value && <Icon name="check" class="ink-menu-tick" />}
+              <span class="ink-menu-label cell-label">{option.label}</span>
             </button>
           ))}
         </div>

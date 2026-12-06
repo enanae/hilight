@@ -116,9 +116,10 @@
   align-items: center;
   justify-content: center;
   height: 120px;
-  /* The words keep clear of the dashed edge, as the covers' titles do of theirs. */
+  /* The words keep clear of the edge, as the covers' titles do of theirs. A plain edge: dashed means "greyed out"
+     (round B). */
   padding: 0 var(--space-3);
-  border: 1px dashed var(--border-control);
+  border: 1px solid var(--border-control);
   border-radius: var(--radius);
   color: var(--text-muted);
   font-size: var(--text-sm);
@@ -137,6 +138,7 @@
 }
 
 .footline-row {
+  container-type: inline-size;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -155,21 +157,60 @@
 
 .footline-place {
   display: flex;
-  flex: none;
-  max-width: 45%;
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
 }
 
+/* The chapter's name is cut first when space is short; how far the reader is ("1 page left in this chapter") never is (RK2). */
 .footline-chapter {
+  flex: 0 1 auto;
+  min-width: 1.5em;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.footline-sep,
+.footline-how {
+  flex: none;
+}
+
+/* On a phone "2 pages left in this chapter" takes the room the chapter's name had: the name goes, never "in this
+   chapter" (RK2). */
+@container (max-width: 30rem) {
+  .footline-place-long .footline-chapter,
+  .footline-place-long .footline-sep {
+    display: none;
+  }
+}
+
+/* The narrowest phones (320 px): "in this chapter" is never cut (RK2), so the small level bar gives way; "64% known" stays. */
+@container (max-width: 20rem) {
+  .footline-row:has(.footline-place-long) .footline-bar {
+    display: none;
+  }
+}
+
+.footline-how b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* The small level bar sits right beside "64% known", apart from the place (RK2). */
+.footline-words {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
 .footline-bar {
   display: flex;
-  flex: 1;
-  height: 6px;
+  flex: none;
+  width: 44px;
+  height: 5px;
   overflow: hidden;
   border-radius: var(--radius-sm);
   background: var(--selected);
@@ -427,8 +468,14 @@
   color: var(--text-muted);
   font-size: var(--text-sm);
 }
+/* Another language chosen: the pill wears the one chosen look (round B), as the row beside it does. */
 .as-read-other.chosen {
-  font-weight: 600;
+  box-shadow: var(--chosen-outline);
+  font-weight: 700;
+}
+.as-read-other.chosen::before {
+  content: '✓';
+  content: '✓' / '';
 }
 .as-read-done {
   width: 100%;
@@ -950,8 +997,8 @@
   height: 36px;
 }
 .panel-button[aria-pressed='true'] {
-  background: var(--selected);
-  font-weight: 600;
+  box-shadow: var(--chosen-outline);
+  font-weight: 700;
 }
 .here-note {
   margin: 0 0 8px;
@@ -1168,8 +1215,10 @@
   padding: 0 3px;
 }
 .level-band-row > button[aria-pressed='true'] {
-  background: var(--selected);
-  font-weight: 600;
+  /* The one chosen look (round B): an outline in the text colour, bold, and the tick (LevelBand.tsx). */
+  z-index: 1;
+  box-shadow: var(--chosen-outline);
+  font-weight: 700;
 }
 @media (hover: hover) {
   .level-band-row > button:hover {
@@ -1177,7 +1226,7 @@
   }
 }
 .level-band-row > button:focus-visible {
-  outline-offset: -4px;
+  outline-offset: -5px;
 }
 .level-band-gap {
   flex: none;
@@ -1376,8 +1425,14 @@
 .also-seen-same {
   flex: none;
 }
+/* A toggle that is on: the one chosen look (round B), an outline in the text colour, bold, and a tick. */
 .also-seen-same[aria-pressed='true'] {
-  background: var(--selected);
+  box-shadow: var(--chosen-outline);
+  font-weight: 700;
+}
+.also-seen-same[aria-pressed='true']::before {
+  content: '✓\00a0';
+  content: '✓\00a0' / '';
 }
 .also-seen .panel-small-line {
   margin-top: var(--space-4);

@@ -1,9 +1,10 @@
 /**
  * The top of the word list (story V1): how much of the open book's text the
- * reader knows, as a number and a band with a part per level (known first),
+ * reader knows (the Known level only, story RK4), and with the reader's middle levels too when that differs, as
+ * numbers and a band with a part per level (known first),
  * with 95% and 98% marked where reading gets comfortable; and under it the
  * band's key, which is the filter. Each key is a chip naming its level with
- * the number of words it lists ("109 Known", design rule 4) and a dot in the
+ * the number of words it lists ("109 Known", design rule 4), under a heading that says each word counts once (RK5), and a dot in the
  * level's colour; a tap lists only that level's words, a
  * second tap all of them again. Every key looks alike whatever its level's
  * mark (Ane, 2026-12-03): the dot, not the mark, tells them apart. Without a
@@ -13,7 +14,10 @@ import type { JSX } from 'preact';
 import { displayLevel, levelOf, type LevelConfig } from '../../../levels/config';
 import type { Level } from '../../../types';
 import { COMFORT_MARKS, knownShare, type Coverage } from '../../../vocab/coverage';
+import { useId } from 'preact/hooks';
 import { formatCount } from '../../format';
+import { knownOrMiddleShare, withMiddleLabel } from '../../known-words';
+import { percentOf, percentText } from '../../percent';
 import { offPath } from '../../level-order';
 import { levelName, levelWord } from '../LevelMark';
 
@@ -36,17 +40,25 @@ export function CoverageBand({ config, coverage, rows, filter, onFilter, startKn
   const off = offPath.value;
   const order = [...config].reverse().map((level) => level.id).sort((a, b) => Number(off.has(a)) - Number(off.has(b)));
   const listed = (level: Level) => filter === 'all' || filter === level;
+  const keysId = useId();
+  const known = coverage ? knownShare(coverage) : 0;
+  const middle = withMiddleLabel(config, off);
+  const withMiddle = coverage && middle ? { label: middle, share: knownOrMiddleShare(coverage) } : null;
   return (
     <div class="vb-band">
       {coverage && coverage.total > 0 && (
         <>
           <p class="vb-band-line">
-            You know <b>{Math.round(knownShare(coverage) * 100)}%</b> of this book’s words
+            You know <b>{percentText(known)}</b> of this book’s text
             {/* How it changed, once it has: the same number twice says nothing. */}
-            {startKnown !== null && Math.round(startKnown * 100) !== Math.round(knownShare(coverage) * 100) && <> · {Math.round(startKnown * 100)}% when you began it</>}
+            {startKnown !== null && percentOf(startKnown) !== percentOf(known) && <> · {percentText(startKnown)} when you began it</>}
           </p>
-          {/* The footline's "N% known" is this number (study D1-A): say how it is counted. */}
-          <p class="vb-band-how">Counted by how often each word comes up, so a common word counts more than a rare one.</p>
+          {/* The second number, for "can I read this?" (RK4): shown only when it says something the first does not. */}
+          {withMiddle && percentOf(withMiddle.share) !== percentOf(known) && (
+            <p class="vb-band-line vb-band-second">
+              {withMiddle.label}, <b>{percentText(withMiddle.share)}</b>.
+            </p>
+          )}
           <div class="vb-band-bar" aria-hidden="true">
             {order.map((level) => {
               const words = coverage.shares.find((share) => share.level === level)?.words ?? 0;
@@ -57,9 +69,17 @@ export function CoverageBand({ config, coverage, rows, filter, onFilter, startKn
               <span key={mark} class="vb-band-mark" style={{ left: `${mark * 100}%` }} />
             ))}
           </div>
+          {/* The footline's "N% known" is this number (study D1-A): say how it is counted. */}
+          <p class="vb-band-how">Counted by how often each word comes up, so a common word counts more than a rare one.</p>
         </>
       )}
-      <div class="joined-row vb-band-keys" role="group" aria-label="Show words at level">
+      {/* A plain number counts words, each once (RK5): not the share above, so that nobody adds the keys up to it. */}
+      {coverage && coverage.total > 0 && (
+        <p id={keysId} class="vb-band-keys-heading">
+          Words in this book, each counted once
+        </p>
+      )}
+      <div class="joined-row vb-band-keys" role="group" {...(coverage && coverage.total > 0 ? { 'aria-labelledby': keysId } : { 'aria-label': 'Show words at level' })}>
         {order.map((level) => (
           <LevelKey
             key={level}

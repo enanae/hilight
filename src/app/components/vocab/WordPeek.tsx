@@ -6,6 +6,7 @@
  * arrows and the track of dots to step through its other sentences; its
  * forms met, most frequent first; and the way into the full entry.
  */
+import { percentText } from '../../percent';
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Book } from '../../../types';
@@ -127,7 +128,7 @@ export function WordPeek({ group, language, book, splitting, position, onOpenEnt
 
 /** "46%": how far into the book a place is. */
 export function percentIn(at: number): string {
-  return `${Math.round(at * 100)}%`;
+  return percentText(at);
 }
 
 /** The last sentence at or before the reader's place, else the first. */

@@ -7,6 +7,7 @@
  * size and Remove; a download not on the device is a dashed row with Get.
  * Stays here: what never leaves the device, and the use record's switch.
  */
+import { percentText } from '../../percent';
 import { Icon } from '../Icon';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -344,7 +345,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       name: `${languageName(code)} language pack`,
       bytes: onDevice ? info.sizeMb * MB : 0,
       colour: 'teal',
-      note: state.kind === 'loading' ? `Downloading ${Math.round(state.progress * 100)}%` : state.kind === 'failed' ? 'Could not be loaded' : undefined,
+      note: state.kind === 'loading' ? `Downloading ${percentText(state.progress)}` : state.kind === 'failed' ? 'Could not be loaded' : undefined,
       remove: () => removeAnalyserFile(code),
       get: state.kind === 'loading' ? undefined : () => setAnalyserEnabled(code, true),
     });

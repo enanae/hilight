@@ -21,9 +21,19 @@ const LOOKS = {
   book: { button: 'hl-end-button', primary: 'hl-end-button hl-end-primary', pair: 'hl-end-pair', ask: 'hl-diary-ask', said: 'hl-end-legend' },
 };
 
-export function UndoMarks({ sitting, look = 'app' }: { sitting: Sitting; look?: keyof typeof LOOKS }): JSX.Element | null {
+export function UndoMarks({
+  sitting,
+  look = 'app',
+  onAsking,
+}: {
+  sitting: Sitting;
+  look?: keyof typeof LOOKS;
+  /** Told whether the question is open (a hook, called on every render): the chapter end's other main buttons give way. */
+  onAsking?(asking: boolean): void;
+}): JSX.Element | null {
   const c = LOOKS[look];
   const [asking, setAsking] = useState(false);
+  onAsking?.(asking);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<number | null>(null);
   const marks = marksOf(sitting);

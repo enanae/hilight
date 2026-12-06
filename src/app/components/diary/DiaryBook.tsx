@@ -63,10 +63,10 @@ function DiaryList(): JSX.Element {
           {here && (
             <div class="joined-row diary-scope" role="group" aria-label="Which sessions">
               <button type="button" aria-pressed={scope === 'book'} onClick={() => setScope('book')}>
-                This book
+                <span class="cell-label">This book</span>
               </button>
               <button type="button" aria-pressed={scope === 'all'} onClick={() => setScope('all')}>
-                All books
+                <span class="cell-label">All books</span>
               </button>
             </div>
           )}
