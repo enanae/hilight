@@ -10,9 +10,11 @@
    It counts as one more button when the rows are laid out, and is always there (greyed out where it does not apply),
    so the band keeps one height from word to word.
  *
- * Every button is 44 px tall and carries its full name in its level's mark, so
- * the band's height depends only on how many levels the reader has, never on
- * the word. The digit keys 1 to 6 follow the same order (popup-keys.ts).
+ * Since the iPhone-native round (Ane, 6 Dec: "Row 3"), every level is one 44 px cell in ONE row, showing only its
+ * look on "Aa" (as Settings shows colours): the names no longer squeeze against the lines between cells. The line
+ * under the row names the chosen level, and pressing or holding a cell (or pointing at it) shows that level's name
+ * above it. bandRows and withIgnore are kept for rows that still show names. The digit keys 1 to 6 follow the same
+ * order (popup-keys.ts).
  */
 import { displayLevel, type LevelDef } from '../../../levels/config';
 import type { Level } from '../../../types';
@@ -80,49 +82,55 @@ export function LevelBand({
   const off = offPath.value;
   const chosen = current === null ? null : displayLevel(levels.value, current);
   const isOff = (level: LevelDef) => off.has(level.id);
-  const nameOf = (level: LevelDef) => level.name;
   // With the app's own levels, each button says what its level is for (study D3-A, on a computer).
   const purpose = hasDefaultLevels(levels.value) ? LEVEL_PURPOSE : null;
+  const chosenLevel = shown.find((level) => level.id === chosen) ?? null;
+  const row: (LevelDef | null)[] = ignore ? [...shown, null] : [...shown];
   return (
-    <div class="level-band" role="group" aria-label={label}>
-      {(ignore ? withIgnore(bandRows(shown, nameOf), nameOf) : bandRows(shown, nameOf)).map((row, r) => (
-        <div key={r} class="level-band-row">
-          {row.map((level, i) => {
-            // Null is Ignore's slot.
-            if (level === null) return <IgnoreButton key="ignore" ignore={ignore!} keys={keys} disabled={disabled} />;
-            const key = shown.indexOf(level) + 1;
-            // The thin gap before the first level off the path, inside its row.
-            const before = row[i - 1];
-            const gap = i > 0 && isOff(level) && before !== null && before !== undefined && !isOff(before);
-            return [
-              gap && <span key={`gap-${level.id}`} class="level-band-gap" aria-hidden="true" />,
-              <button
-                key={level.id}
-                type="button"
-                class={isOff(level) ? 'level-band-off' : undefined}
-                aria-pressed={level.id === chosen}
-                title={purpose?.[level.id]}
-                aria-keyshortcuts={keys ? String(key) : undefined}
-                disabled={disabled}
-                onClick={() => onChoose(level.id)}
-              >
-                {keys && (
-                  <kbd class="key-chip level-band-key" aria-hidden="true">
-                    {key}
-                  </kbd>
-                )}
-                {/* The chosen level carries a tick as well as its tint (study D3-C), so it reads as chosen even beside a tinted level. */}
-                {level.id === chosen && (
-                  <span class="level-band-tick" aria-hidden="true">
-                    ✓
-                  </span>
-                )}
-                <LevelMark level={level.id}>{level.name}</LevelMark>
-              </button>,
-            ];
-          })}
-        </div>
-      ))}
+    <div class="level-band level-band-samples" role="group" aria-label={label}>
+      <div class="level-band-row">
+        {row.map((level, i) => {
+          // Null is Ignore's slot.
+          if (level === null) return <IgnoreButton key="ignore" ignore={ignore!} keys={keys} disabled={disabled} />;
+          const key = shown.indexOf(level) + 1;
+          // The thin gap before the first level off the path.
+          const before = row[i - 1];
+          const gap = i > 0 && isOff(level) && before !== null && before !== undefined && !isOff(before);
+          return [
+            gap && <span key={`gap-${level.id}`} class="level-band-gap" aria-hidden="true" />,
+            <button
+              key={level.id}
+              type="button"
+              class={isOff(level) ? 'level-band-off' : undefined}
+              aria-pressed={level.id === chosen}
+              aria-label={level.name}
+              data-name={level.name}
+              title={purpose?.[level.id] ? `${level.name}: ${purpose[level.id]}` : level.name}
+              aria-keyshortcuts={keys ? String(key) : undefined}
+              disabled={disabled}
+              onClick={() => onChoose(level.id)}
+            >
+              {keys && (
+                <kbd class="key-chip level-band-key" aria-hidden="true">
+                  {key}
+                </kbd>
+              )}
+              <LevelMark level={level.id}>Aa</LevelMark>
+            </button>,
+          ];
+        })}
+      </div>
+      {/* The chosen level's name, and with the app's own levels what it is for. A space holds the line's height. */}
+      <p class="level-band-chosen" aria-hidden="true">
+        {chosenLevel ? (
+          <>
+            <b>{chosenLevel.name}</b>
+            {purpose?.[chosenLevel.id] && <span>{` · ${purpose[chosenLevel.id]}`}</span>}
+          </>
+        ) : (
+          '\u00a0'
+        )}
+      </p>
     </div>
   );
 }

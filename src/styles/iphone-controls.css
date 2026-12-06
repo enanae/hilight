@@ -1,0 +1,288 @@
+/* === iPhone-native controls (round "Make the phone design feel iPhone-native", locked 6 Dec, stories IN3-IN9) ===
+   Ane: square shading inside curved edges, very thin edges everywhere, not phone-native. The locked mix draws
+   HiLight's controls the way an iPhone draws them, on the solid desk-tone bars of the surfaces round:
+
+   - A pick-one row (.joined-row, the level band, the word's status row) is a segmented control: a soft grey track
+     with no outline, and the chosen cell filled with ink (--chosen-fill, the text colour) with its label in the page's
+     colour, no tick (Ane, 6 Dec: "Ink 3"; a raised white thumb was "too iPhone gimmicky"). The thumb sits --track-inset inside the track with the track's corner
+     less the inset, so the curves nest (IN4, IN9). Thin dividers stand only between two cells neither of which is
+     chosen.
+   - Ordinary buttons and fields are a soft fill (--fill) with no outline; on a phone a button is a capsule (IN5).
+     The main button keeps round B's ink / light paper.
+   - Greyed out keeps the button's shape and place, drops its fill and dims it; no dashed edge (IN7).
+   - Phone text uses five sizes (IN3): 13, 15, 17, 20 and 28 px.
+
+   Loaded last by the app (main.tsx, after greyed-out.css) and by the book's shadow root (book-theme.css), so it
+   wins over the rules it replaces without !important. */
+
+/* --- Pick-one rows: track and thumb --- */
+.joined-row,
+.level-band-row,
+.status-choice {
+  gap: 0;
+  padding: var(--track-inset);
+  border: none;
+  border-radius: var(--radius-track);
+  background-color: var(--fill);
+}
+
+:is(.joined-row, .level-band-row, .status-choice) > :is(button, label) {
+  border: none;
+  border-radius: calc(var(--radius-track) - var(--track-inset));
+  background-color: transparent;
+  /* The track's own padding takes the 4 px the cell gave up: the row stays 44 px tall on a phone. */
+  min-height: calc(var(--control-h) - 2 * var(--track-inset));
+}
+@media (pointer: coarse), (max-width: 600px) {
+  :is(.joined-row, .level-band-row, .status-choice) > :is(button, label) {
+    min-height: calc(var(--target-min) - 2 * var(--track-inset));
+  }
+}
+.level-band-row > button {
+  height: auto;
+  min-height: calc(var(--target-min) - 2 * var(--track-inset));
+  border-left: none;
+}
+.joined-row > :is(button, label) + :is(button, label),
+.joined-row.joined-column > :is(button, label) + :is(button, label) {
+  border: none;
+}
+
+/* A divider between two cells that are not chosen: a short line in the middle of the left edge. */
+:is(.joined-row:not(.joined-column), .level-band-row, .status-choice) > :is(button, label, .level-band-gap) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *) {
+  background-image: linear-gradient(var(--separator), var(--separator));
+  background-position: left center;
+  background-size: 1px 50%;
+  background-repeat: no-repeat;
+}
+.joined-row.joined-column > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, :has(> input:checked)):not(:is([aria-pressed='true'], .active, :has(> input:checked)) + *) {
+  background-image: linear-gradient(var(--separator), var(--separator));
+  background-position: center top;
+  background-size: calc(100% - 2 * var(--space-5)) 1px;
+  background-repeat: no-repeat;
+}
+
+/* The chosen cell: filled with ink. */
+:is(.joined-row, .level-band-row, .status-choice) > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)),
+.ink-menu-option[aria-checked='true'],
+.level-ring-label.current,
+.as-read-other.chosen,
+.panel-button[aria-pressed='true'],
+.also-seen-same[aria-pressed='true'] {
+  background-color: var(--chosen-fill);
+  background-image: none;
+  box-shadow: none;
+  color: var(--on-chosen);
+  font-weight: 700;
+}
+/* A level's mark keeps its own look inside the ink: the word or "Aa" sits on a small piece of page. */
+:is(.joined-row, .level-band-row, .status-choice) > :is(button[aria-pressed='true'], .current) .level-mark,
+.ink-menu-option[aria-checked='true'] .level-mark,
+.level-ring-label.current .level-mark {
+  background-color: var(--bg);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+}
+/* Muted text inside the ink (a count, a hint) takes the page colour, softened. */
+:is(.joined-row, .level-band-row, .status-choice) > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) :is(small, .muted, [class*='count'], [class*='hint']) {
+  color: var(--on-chosen);
+  opacity: 0.8;
+}
+
+/* No tick: the ink is the chosen look. (Selectors as specific as the ones that draw the tick, loaded after them.) */
+.joined-row > :is(button[aria-pressed='true'], button.active, label:has(> input:checked)) .cell-label::before,
+.status-choice > .current::before,
+.ink-menu-option[aria-checked='true'] .cell-label::before,
+.level-ring-label.current:not(.hover) .level-ring-name::before,
+.as-read-other.chosen::before,
+.also-seen-same[aria-pressed='true']::before {
+  content: none;
+}
+.joined-row.icon-cells > :is(button[aria-pressed='true'], label:has(> input:checked))::after {
+  content: none;
+}
+
+/* Press: the cell darkens a little under the finger. */
+:is(.joined-row, .level-band-row, .status-choice) > :is(button, label):active:not(:disabled) {
+  background-image: linear-gradient(var(--fill), var(--fill));
+  background-size: 100% 100%;
+}
+@media (hover: hover) {
+  :is(.joined-row, .level-band-row, .status-choice) > :is(button, label):hover:not(:disabled) {
+    background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
+    background-size: 100% 100%;
+  }
+}
+
+/* The gap before Ignore in the level band: a little space on the track, no box. */
+.level-band-gap {
+  border-left: none;
+  background: transparent;
+}
+
+/* Focus inside the thumb, inside the track. */
+:is(.joined-row, .level-band-row, .status-choice) > button:focus-visible,
+.joined-row > label:has(> input:focus-visible) {
+  outline-offset: -3px;
+}
+
+/* --- Ordinary buttons and fields: a fill, no outline --- */
+.btn-secondary,
+.vb-show-more,
+.hl-popup-retry,
+.undo-btn,
+.btn-danger,
+:is(.hl-popup, .undo-toast) :is(.btn-secondary, .hl-popup-retry, .undo-btn) {
+  border-color: transparent;
+  background-color: var(--fill);
+  background-image: none;
+}
+@media (hover: hover) {
+  :is(.btn-secondary, .vb-show-more, .hl-popup-retry, .undo-btn, .btn-danger):hover:not(:disabled),
+  :is(.hl-popup, .undo-toast) :is(.btn-secondary, .hl-popup-retry, .undo-btn):hover:not(:disabled) {
+    border-color: transparent;
+    background-color: var(--fill-strong);
+    background-image: none;
+  }
+}
+:is(.btn-secondary, .vb-show-more, .hl-popup-retry, .undo-btn, .btn-danger):active:not(:disabled),
+:is(.hl-popup, .undo-toast) :is(.btn-secondary, .hl-popup-retry, .undo-btn):active:not(:disabled) {
+  border-color: transparent;
+  background-color: var(--fill-strong);
+  background-image: none;
+}
+
+input:is([type='text'], [type='search'], [type='url'], [type='email'], [type='number'], :not([type])):not(.joined-row input),
+select,
+textarea {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+/* On a phone a button is a capsule: its corners can never stick out of a rounder frame. */
+@media (pointer: coarse), (max-width: 600px) {
+  .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-quiet,
+  .btn-danger,
+  .vb-show-more,
+  .hl-popup-retry,
+  .undo-btn,
+  .icon-btn,
+  .toast-close,
+  .hl-popup-close {
+    border-radius: var(--radius-pill);
+  }
+}
+
+/* --- Greyed out: same shape, no fill, dimmed (IN7) --- */
+:is(button, [role='button']):is(:disabled, [aria-disabled='true']):not(.practice-choice) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  color: var(--text);
+  opacity: 0.32;
+}
+
+/* --- The level row: colour only (Ane, 6 Dec, "Row 3") ---
+   Each level is one cell showing its look on "Aa"; the line under the row names the chosen level; pressing or
+   holding a cell, or pointing at it, shows its name above it. */
+.level-band-samples .level-band-row {
+  overflow: visible;
+}
+.level-band-samples .level-band-row > button {
+  overflow: visible;
+}
+.level-band-samples .level-band-row > button > .level-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 1.625rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-book);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1;
+}
+.level-band-samples .level-band-row > button::after {
+  position: absolute;
+  bottom: calc(100% + var(--space-3));
+  left: 50%;
+  z-index: var(--z-menu);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  background-color: var(--primary-fill);
+  color: var(--on-primary);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  content: attr(data-name);
+  opacity: 0;
+}
+.level-band-samples .level-band-row > button:active:not(:disabled)::after {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .level-band-samples .level-band-row > button:hover:not(:disabled)::after {
+    opacity: 1;
+  }
+}
+.level-band-chosen {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+.level-band-chosen b {
+  color: var(--text);
+}
+
+/* --- Every other button drawn with an outline: a fill instead (IN5) --- */
+.frame-head-back.btn,
+.footline-end.footline-close,
+.panel-nav-back,
+.panel-nav .panel-nav-arrow,
+.panel-nav-close,
+.shelf-open-epub,
+.toast-area.slip-area .slip-act,
+.word-panel-say,
+.word-panel-undo,
+.panel-button,
+.hl-end-button,
+.hl-end-small-button,
+.hl-assumed-change,
+.practice-choice,
+.help-levels-cell {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+/* Desk places are objects on the desk: a sheet of the page's paper, no outline. */
+.desk-place {
+  border-color: transparent;
+  background-color: var(--control);
+}
+
+/* --- Fields: a fill, no outline; the focus ring shows where you type --- */
+.diary-search,
+.as-read-field,
+.note-tab-field,
+.definition-box > input,
+.input-full,
+.settings-select,
+.hl-note-input,
+.word-fix-input,
+.vocab-search {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+:is(.diary-search, .as-read-field, .note-tab-field, .definition-box > input, .input-full, .settings-select, .hl-note-input,
+    .word-fix-input, .vocab-search):focus-within {
+  box-shadow: 0 0 0 2px var(--focus-ring);
+}

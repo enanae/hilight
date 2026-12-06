@@ -18,7 +18,15 @@
   --switch-on: var(--primary-fill);
   /* The one chosen look (round B): a 2 px outline in the text colour, drawn inside the option, with bold text and a
      tick (joined-row.css). Every pick-one row, the level band, menus of options and toggle buttons wear it. */
-  --chosen-outline: inset 0 0 0 2px var(--text);
+  /* Since the iPhone-native round (Ane, 6 Dec, "Ink 3"): the chosen cell of a pick-one row is filled with ink (the
+     text colour) with its label in the page's colour, inside a soft track (iphone-controls.css). No outline, no tick. */
+  --chosen-fill: var(--text);
+  --on-chosen: var(--bg);
+  --chosen-outline: none;
+  /* Corners (IN9): a track of a pick-one row; its thumb sits --track-inset inside it with the track's corner less
+     the inset, so the two curves run side by side. */
+  --radius-track: 10px;
+  --track-inset: 2px;
   --primary-fill-hover: color-mix(in srgb, var(--primary-fill) 84%, var(--bg));
 
   /* === Shadows: one for whatever floats; a side panel's falls away from its edge === */
@@ -95,6 +103,17 @@
     --control-h: var(--target-min);
   }
 }
+/* A phone's five interface sizes (iPhone-native round, story IN3): 13, 15, 17, 20 and 28 px, the iPhone's own
+   footnote, subheadline, body, title 3 and title 1. */
+@media (max-width: 600px) {
+  :root {
+    --text-sm: 0.8125rem;
+    --text-base: 0.9375rem;
+    --text-lg: 1.0625rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.75rem;
+  }
+}
 @media (max-resolution: 1.5dppx) {
   :root {
     --unknown-line-width: 1px;
@@ -115,6 +134,11 @@
   --paper: #26262b;
   /* Inside a control: fields, secondary buttons, a switch that is off, key chips. */
   --control: #2c2c31;
+  /* iPhone-native controls (IN4, IN5): a soft fill instead of an outline, and the raised thumb of a chosen cell. */
+  --fill: rgba(255, 255, 255, 0.09);
+  --fill-strong: rgba(255, 255, 255, 0.15);
+  --thumb: #2c2c31;
+  --separator: rgba(255, 255, 255, 0.14);
   /* The row the reader is on (Contents, the word list) and the empty part of a bar. Not a chosen option: that is
      drawn as an outline with a tick (--chosen-outline). */
   --selected: #34343a;
@@ -209,6 +233,10 @@
   --paper: #fbfaf7;
   --surface-raised: #f2f0eb;
   --control: #ffffff;
+  --fill: rgba(60, 50, 30, 0.075);
+  --fill-strong: rgba(60, 50, 30, 0.13);
+  --thumb: #ffffff;
+  --separator: rgba(60, 50, 30, 0.18);
   --selected: #e8e3d8;
   --surface-hover-faint: rgba(0, 0, 0, 0.025);
   --surface-hover: rgba(0, 0, 0, 0.045);
@@ -283,6 +311,10 @@
   --paper: #f9f3e3;
   --surface-raised: #ebe1c8;
   --control: #fdf9ef;
+  --fill: rgba(70, 50, 20, 0.08);
+  --fill-strong: rgba(70, 50, 20, 0.14);
+  --thumb: #fffdf7;
+  --separator: rgba(70, 50, 20, 0.2);
   --selected: #e4dbc9;
   --surface-hover-faint: rgba(60, 40, 10, 0.03);
   --surface-hover: rgba(60, 40, 10, 0.055);
