@@ -169,8 +169,11 @@ export function VocabPanel(): JSX.Element {
     const row = [...(listScroll.current?.querySelectorAll<HTMLElement>('.vb-item') ?? [])].find((r) => r.dataset.id === shownPhrase);
     row?.scrollIntoView?.({ block: 'center' });
   }, [open, shownPhrase, kind]);
+  // The seek last acted on: a seek set just before the panel opens (openVocabularyAt) is acted on once it is open.
+  const sought = useRef<typeof seek>(null);
   useEffect(() => {
-    if (!open || !seek || seek.language !== lang) return;
+    if (!open || !seek || seek.language !== lang || sought.current === seek) return;
+    sought.current = seek;
     setEntries([]);
     setFocused(null);
     if (seek.phraseId) {
@@ -187,7 +190,9 @@ export function VocabPanel(): JSX.Element {
     setSearch('');
     seeking.current = seek.word;
     setGoingTo(seek.word);
-  }, [seek]);
+    // A tap on a word outside the book opens its page too (R18 Q5).
+    if (seek.page) setEntry(seek.word);
+  }, [seek, open]);
 
   // Another book's or language's level filter could leave the new list looking empty. Not on mounting:
   // the panel is fetched when first opened, perhaps by a count in the bottom bar that set the filter.

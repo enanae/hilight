@@ -11,7 +11,10 @@
  *   A reader who swapped the mouse's gestures (Settings → Taps) gets the two the
  *   other way round, as in the book.
  * - tapped with a finger: nothing of its own, so the control around it (a
- *   row, a form, a circle) does what it does.
+ *   row, a form, a circle) does what it does; a word that stands alone
+ *   (`opens`: the chapter's end, the diary, practice's end) answers as a tap in
+ *   the book does (R18 Q5): with "A tap on a word: Marks it", one level along,
+ *   with an undo; else its page in Vocabulary opens.
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
@@ -22,7 +25,8 @@ import type { Level } from '../../../types';
 import { undoSet, vocabulary } from '../../../vocab/vocabulary';
 import { clickChangesLevel, closeRing, hoverRing, levelRing, pinRing, showRing } from '../../level-ring';
 import { levelSetBy } from '../../level-source';
-import { language, levels, showError, showUndo } from '../../state';
+import { language, levels, openVocabularyAt, showError, showUndo } from '../../state';
+import { gestureScheme, tapGivesMeaning } from '../../gesture-scheme';
 
 /** A finger that moves further than this before the hold is scrolling, not holding. */
 const MOVE_TOLERANCE_PX = 10;
@@ -45,6 +49,8 @@ interface Props {
    * Save): the word's level is then `level`, not the saved one, and a click's change needs no Undo of its own.
    */
   onLevel?: (level: Level) => void;
+  /** The word stands alone, in no control of its own: a finger's tap does what it does in the book (R18 Q5). */
+  opens?: boolean;
   children: ComponentChildren;
 }
 
@@ -58,8 +64,10 @@ interface Press {
   held: boolean;
 }
 
-export function PanelWord({ word, level, alsoWords = [], lang, class: className, onMeaning, onLevel, inRow, children }: Props): JSX.Element {
+export function PanelWord({ word, level, alsoWords = [], lang, class: className, onMeaning, onLevel, inRow, opens = false, children }: Props): JSX.Element {
   const element = useRef<HTMLSpanElement>(null);
+  // A word that stands alone opens its page by a right-click too, as a word in the book shows its definition.
+  const meaning = onMeaning ?? (opens ? () => openVocabularyAt(word) : undefined);
   const press = useRef<Press | null>(null);
   // The click that follows a hold, or a mouse click that changed the level, is not the row's.
   const swallowClick = useRef(false);
@@ -153,13 +161,21 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
       event.stopPropagation();
       return;
     }
+    // A finger's tap on a word that stands alone: as in the book.
+    if (opens && lastPointer.current !== 'mouse' && event.detail !== 0) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (tapGivesMeaning(gestureScheme.value)) openVocabularyAt(word);
+      else stepLevel();
+      return;
+    }
     // A finger's tap, or Enter on the control around the word, is the control's.
     if (lastPointer.current !== 'mouse' || event.detail === 0) return;
-    if (!clickChangesLevel.value && !onMeaning) return;
+    if (!clickChangesLevel.value && !meaning) return;
     event.preventDefault();
     event.stopPropagation();
     if (clickChangesLevel.value) stepLevel();
-    else onMeaning?.();
+    else meaning?.();
   };
 
   function stepLevel(): void {
@@ -198,9 +214,9 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
           event.preventDefault();
           return stepLevel();
         }
-        if (!onMeaning) return;
+        if (!meaning) return;
         event.preventDefault();
-        onMeaning();
+        meaning();
       }}
     >
       {children}
