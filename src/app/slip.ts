@@ -18,7 +18,7 @@ export const tipInSlip = signal(false);
  * Something takes the slip's place above the footline (the What changed card waits for a book, then lies there), or a
  * file that did not open takes the page's place, with its buttons where the slip would lie.
  */
-const slipCovered = computed(
+export const slipCovered = computed(
   () => deskOpen.value || shelfOpen.value || textSheetOpen.value || bookAsReadOpen.value || homeScreenHowOpen.value || whatChangedDue.value || openFailure.value !== null,
 );
 

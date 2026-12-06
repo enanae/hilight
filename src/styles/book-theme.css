@@ -870,3 +870,9 @@
   min-width: 0;
   margin: 0 !important;
 }
+/* What a tap on a word does (round A, story MA8): the box's last line, in place of a tip as the book opens. */
+.hl-before-gesture {
+  margin-top: var(--space-4) !important;
+  font-size: var(--text-base);
+  color: var(--text);
+}

@@ -17,6 +17,7 @@ import { firstLevelName } from './level-order';
 import { shelf } from './shelf';
 import { Icon } from './components/Icon';
 import { beginnerSlipDone } from './beginner-slip';
+import { firstGestureLine, tipWay } from './tips';
 
 /** Under this many words with a level in a language, a book opening offers to sort first (SF4). */
 export const OFFER_BELOW = 100;
@@ -152,7 +153,8 @@ function SortFirstOffer({ lang, onRead, asksTap }: { lang: string; onRead(): voi
         </p>
         <p class={isNew ? 'hl-before-held' : undefined}>Know some already? Sort the words this book uses most, then read with fewer underlined words.</p>
       </div>
-      {asksTap && <TapQuestion onPick={() => setTapPicked(true)} />}
+      {/* What a tap does, said once here instead of a tip as the book opens (round A, MA8); the tap question says it itself. */}
+      {asksTap ? <TapQuestion onPick={() => setTapPicked(true)} /> : <p class="hl-before-gesture">{firstGestureLine(tipWay.value)}</p>}
     </section>
   );
 }

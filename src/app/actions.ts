@@ -53,6 +53,7 @@ import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
 import { offerSortFirst } from './sort-first';
 import { clearPanelMessage } from './panel-state';
+import { wordOpenedByTap } from './tip-events';
 import {
   bookKey,
   chooseBookLanguage,
@@ -167,6 +168,7 @@ export const reader = createReader({
     movedBy('tap');
     closePhrase();
     defineWord(span);
+    wordOpenedByTap(span, reader.wordBeside);
     // A click with the card open (story R13) also does what a click does: the reader moves the word one level along.
     if (!finger && !meaningFirst && isVocabularySpan(span)) {
       levelSetBy('tap', span);
@@ -286,7 +288,9 @@ vocabulary.subscribe(({ language: lang }) => dropChanged(lang, (word) => vocabul
 
 /** A word's meaning: the sheet of a saved phrase it is part of, else the word's own definition. */
 function showMeaning(span: HTMLElement): void {
-  if (!openChunk(span)) defineWord(span);
+  if (openChunk(span)) return;
+  defineWord(span);
+  wordOpenedByTap(span, reader.wordBeside);
 }
 
 /** Said when a finger lifts from the menu of levels away from every level. */

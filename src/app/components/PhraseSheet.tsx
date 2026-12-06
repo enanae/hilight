@@ -35,8 +35,6 @@ import { chunksDrawn } from '../../phrases/recognise';
 import { LikePhrase, selectionPartial } from './LikePhrase';
 import { sentenceAround } from '../sentence';
 import { coverLearning, language, levels } from '../state';
-import { currentTip, endsTipShown } from '../tips';
-import { PhraseTip } from './TipLine';
 import { offerUndo } from '../popup-undo';
 import { say } from '../announce';
 import { phraseLevelChooser } from '../popup-keys';
@@ -108,12 +106,6 @@ export function PhraseSheet({
     redraw((n) => n + 1);
   };
 
-  // The tip for the handles on the page (tips.ts), in the first phrases of the page a new reader opens.
-  const tip = currentTip.value;
-  const endsTip = !phrase.saved && !single && phrase.words.length > 0 && tip?.place === 'phrase' ? tip : null;
-  // Counted when that phrase closes, so the last showing stays while its panel is open.
-  useEffect(() => (endsTip ? endsTipShown : undefined), [endsTip !== null, phrase.anchorRect]);
-
   // The number keys choose a level here as in a word's panel (popup-keys.ts).
   useEffect(() => () => void (phraseLevelChooser.current = null), []);
   phraseLevelChooser.current = single || !ready ? null : (level) => void choose(level);
@@ -157,10 +149,7 @@ export function PhraseSheet({
         head={null}
         corner={corner}
         bodyRef={bodyRef}
-        controls={band(
-          null,
-          endsTip && <PhraseTip tip={endsTip} />,
-        )}
+        controls={band(null, null)}
       >
         <PhraseLowLine
           text={text}
@@ -196,7 +185,7 @@ export function PhraseSheet({
       }
       corner={corner}
       bodyRef={bodyRef}
-      controls={band([covered ? 'Test yourself' : 'In context', 'Words', 'Other forms', 'Note'], endsTip && <PhraseTip tip={endsTip} />)}
+      controls={band([covered ? 'Test yourself' : 'In context', 'Words', 'Other forms', 'Note'], null)}
     >
       {tab === 'meanings' ? (
         <PhraseWordsTab phrase={phrase} row={row} onResize={onResize} onForget={row && ready ? () => void forget() : null} />

@@ -5,6 +5,7 @@ import { tipInSlip, toastsAside } from '../slip';
 import { actionToast, dismissToast, panel, showError, stepTaken, toasts } from '../state';
 import type { ActionToast, Toast } from '../state';
 import { answer, overdueRequest, putAway, type Request } from '../requests';
+import { closeTip } from '../tips';
 import { Icon } from './Icon';
 import { LiveRegion } from './LiveRegion';
 import { swipeAway } from './swipe-away';
@@ -291,14 +292,26 @@ function ToastSlip({ toast }: { toast: Toast }) {
 /** Keys that only move about or hold a modifier: no step (Tab reaches a toast's Undo). */
 const NOT_A_STEP = new Set(['Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock']);
 
-/** A press or a key outside the toasts is the reader's next step (story MA9): an undo or a notice before it goes. */
+/** When the press under way began (its pointerdown): a press is a step from its start, not from its click. */
+let pressStartedAt = -Infinity;
+/** A click this long after its pointerdown is still that press's. */
+const PRESS_MS = 2000;
+
+/**
+ * A press or a key outside the toasts is the reader's next step (story MA9): an undo or a notice before it goes, and a
+ * tip too. A press counts from its pointerdown, so that what the press itself brings (a tip after a tap, raised on its
+ * pointerup) stays; a scroll, which ends in no click, is reading and no step.
+ */
 function stepOutside(event: Event): void {
   if (event instanceof KeyboardEvent && NOT_A_STEP.has(event.key)) return;
   const target = event.composedPath()[0];
   if (target instanceof Element && target.closest('.toast-area')) return;
-  stepTaken(event.timeStamp);
+  const when = event.type === 'click' && event.timeStamp - pressStartedAt < PRESS_MS ? pressStartedAt : event.timeStamp;
+  stepTaken(when);
+  if (!(target instanceof Element && target.closest('.slip-tip'))) closeTip(when);
 }
 if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', (event) => void (pressStartedAt = event.timeStamp), true);
   window.addEventListener('click', stepOutside, true);
   window.addEventListener('keydown', stepOutside, true);
 }

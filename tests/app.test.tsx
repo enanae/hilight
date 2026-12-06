@@ -254,7 +254,7 @@ describe('App', () => {
     expect(dialog.querySelector('.help-map-note')!.textContent).toMatch(/^3\. The bottom bar\..*open the menu/);
     expect(dialog.querySelector('.help-colophon h3')!.textContent).toBe('About this copy of HiLight');
     expect(dialog.querySelector('.help-colophon')!.textContent).toContain('once a day');
-    for (const name of ['What HiLight sends', 'See the tips again', 'Keys on a laptop', 'Sources and licences']) within(dialog).getByRole('button', { name });
+    for (const name of ['What HiLight sends', 'Turn tips off', 'Keys on a laptop', 'Sources and licences']) within(dialog).getByRole('button', { name });
     for (const name of ['Say hello', 'Report a problem']) within(dialog).getByRole('link', { name });
     // Close is a paper button at the bottom; no × in the title bar.
     const close = within(dialog).getByRole('button', { name: 'Close' });

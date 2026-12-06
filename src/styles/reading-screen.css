@@ -2007,3 +2007,9 @@
 .language-pack-progress .hl-opening-steps {
   margin-top: var(--space-3);
 }
+
+/* A tip over a phone's open panel (round A, story MA8, study 3C): just above the panel's top edge, over the page. */
+.slip-tip.slip-tip-over-panel {
+  position: fixed;
+  z-index: calc(var(--z-popup) + 1);
+}
