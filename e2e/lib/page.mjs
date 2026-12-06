@@ -42,7 +42,7 @@ const PAGE_HELPERS = `(() => {
     firstVisible: () => h.words().find((s) => h.inView(s, true)) ?? null,
     /** The words of the part on screen at each level, as the footline's bar carries them: unknown, learning, known. */
     counts: () => {
-      const counts = JSON.parse(document.querySelector('#footline .footline-bar')?.dataset.hlCounts ?? '{}');
+      const counts = JSON.parse(document.querySelector('#footline .footline-counts')?.dataset.hlCounts ?? '{}');
       // The counts of the default levels: unknown (id 0), learning (1), known (2).
       return { unknown: counts[0] ?? 0, learning: counts[1] ?? 0, known: counts[2] ?? 0 };
     },
@@ -396,6 +396,19 @@ export class Page {
    * Settings or Help. A panel or the Text sheet the place opens closes again with the footline's
    * Close, as its button did; with something else open over the page, that is closed first.
    */
+  /**
+   * Escape until no dialog place is open: Escape goes one step at a time (story CF8), so a page inside Settings
+   * takes two presses, one to its contents and one out.
+   */
+  async escapeOut({ message = 'the dialog closed' } = {}) {
+    for (let i = 0; i < 3; i++) {
+      if (await this.evaluate(() => document.querySelector('.modal') === null)) return;
+      await this.key('Escape');
+      await sleep(150);
+    }
+    await this.waitFor(() => document.querySelector('.modal') === null, { message });
+  }
+
   async openPlace(name) {
     const shown = { Contents: '#toc-panel.open', Vocabulary: '#vocab-panel.open', Text: '#text-sheet.open' }[name];
     const state = await this.evaluate(

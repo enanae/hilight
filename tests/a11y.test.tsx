@@ -13,6 +13,7 @@ vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
   return {
     reader: {
+      screenSpan: () => null,
       book: signal(null),
       sectionIndex: signal(0),
       partLabel: signal(null),

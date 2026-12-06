@@ -1,11 +1,11 @@
 /**
  * The footline and the desk (stories R2 and R3): one thin line at the bottom of the reading screen in place of the
- * toolbar and the bottom bar. It shows where the reader is (the chapter and how far through the book), one bar of
- * the book's words in their levels, and ⋯, which opens the desk: the seven places that are not the page, each a
- * drawn desk object, Vocabulary first. The desk lies over the page (design rule 1). On a phone the desk, like every
- * panel, covers the footline and ends in its own Close row where ⋯ was (round E, CF2, CF6); on a computer the
- * footline stays in view and its button turns into Close in ⋯'s place, for the desk, the Text card and every place
- * in the column (Frame A, CF11).
+ * toolbar and the bottom bar. It shows where the reader is (the chapter and what the reader chose to see of how far,
+ * story RK2), a small bar of the book's words in their levels beside "64% known", and ⋯, which opens the desk: the
+ * seven places that are not the page, each a drawn desk object, Vocabulary first. The desk lies over the page (design
+ * rule 1). On a phone the desk, like every panel, covers the footline and ends in its own Close row where ⋯ was
+ * (round E, CF2, CF6); on a computer the footline stays in view and its button turns into Close in ⋯'s place, for the
+ * desk, the Text card and every place in the column (Frame A, CF11).
  */
 import { openDiary } from '../diary';
 import { closeSort, openSort } from '../sort';
@@ -22,6 +22,12 @@ import { deskOpen, textSheetOpen } from '../light-surfaces';
 import { offPath } from '../level-order';
 import { analyserStates, closeDialog, language, languageName, levels, modal, openPractice, openVocabulary, panel, vocabularyVersion } from '../state';
 import { columnPlace } from './frame/frame-place';
+import { bottomBarShows, type BottomBarShows } from '../bottom-bar';
+import { readingOf } from '../book-reading';
+import { chapterPlace, pagesLeftText } from '../chapter-place';
+import { formatCount } from '../format';
+import { percentText } from '../percent';
+import { storyProgress } from '../story-range';
 import { DeskIcon, type DeskIconName } from './DeskIcon';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useSwipeDownToClose } from '../swipe-close';
@@ -170,8 +176,9 @@ export function Footline() {
         onClick={toggle}
       >
         <Position />
-        <WordsBar />
         <KnownShare />
+        {/* For the browser tests: the words of the part on screen at each level (e2e/lib/page.mjs, counts). */}
+        <span hidden class="footline-counts" data-hl-counts={JSON.stringify(reader.counts.value)} />
         {/* Close is drawn as a button, in ⋯'s place (round E, CF2 and CF11): the whole line still presses it. */}
         <span class={closes ? 'footline-end footline-close' : 'footline-end'} aria-hidden="true">
           {closes ? 'Close' : <Icon name="more" class="footline-end-icon" />}
@@ -183,34 +190,70 @@ export function Footline() {
 }
 
 /**
- * "II · 62%": the chapter on screen, cut short to fit, and how far through the book's text. While the language's
- * word analyser downloads, how far that has got stands in its place.
+ * The left of the bottom bar (story RK2): the chapter on screen, cut short to fit, and what the reader chose to see
+ * of how far they are (bottom-bar.ts): the pages left in the chapter, how far through the book's story, the chapter's
+ * number, or nothing. "in this chapter" is never cut: readers read "1 page left" alone as the book. While the
+ * language's word analyser downloads, how far that has got stands in its place.
  */
 function Position() {
   const download = analyserStates.value[language.value];
   if (download?.kind === 'loading') {
     return (
       <span class="footline-place footline-analyser">
-        {languageName(language.value)} language pack {Math.round(download.progress * 100)}%
+        {languageName(language.value)} language pack {percentText(download.progress)}
       </span>
     );
   }
   const label = reader.partLabel.value;
-  const progress = reader.progress.value;
-  const percent = progress === null ? null : `${Math.round(progress * 100)}%`;
-  // At the end of the book, as its cover on the shelf says (story Q14).
-  if (percent === '100%') return <span class="footline-place">Finished</span>;
+  const story = storyProgress.value;
+  // At the end of the story, reached by reading on (story RK3); a jump to the end does not finish a book.
+  if (story !== null && story >= 1 && readingOf(reader.book.value).finished) return <span class="footline-place">Finished</span>;
+  const shows = bottomBarShows.value;
+  const how = howFar(shows, story);
   return (
-    <span class="footline-place">
+    <span class={shows === 'pages-left' && how ? 'footline-place footline-place-long' : 'footline-place'}>
       {/* The chapter's name is the book's text, read in its language. */}
       {label && (
         <bdi class="footline-chapter" lang={language.value}>
           {label}
         </bdi>
       )}
-      {label && percent && <span aria-hidden="true">{"\u00a0·\u00a0"}</span>}
-      {percent && <bdi dir="ltr">{percent}</bdi>}
+      {label && how && (
+        <span class="footline-sep" aria-hidden="true">
+          {"\u00a0·\u00a0"}
+        </span>
+      )}
+      {how && <span class="footline-how">{how}</span>}
     </span>
+  );
+}
+
+/** "1 page left in this chapter", "74% of the book", "Chapter 3 of 12", or null for the chapter's name only. */
+function howFar(shows: BottomBarShows, story: number | null): JSX.Element | null {
+  if (shows === 'none') return null;
+  if (shows === 'book') {
+    return story === null ? null : (
+      <>
+        <b>{percentText(story)}</b> of the book
+      </>
+    );
+  }
+  const place = chapterPlace();
+  if (shows === 'chapter-of') return place.number ? <>Chapter {formatCount(place.number.at)} of {formatCount(place.number.of)}</> : null;
+  const left = place.facts?.pagesLeft;
+  if (left === null || left === undefined) return null;
+  // "Less than a page left in this chapter" does not fit beside "64% known" on a phone: on the last page it says so.
+  if (Math.round(left) < 1) {
+    return (
+      <>
+        <b>Last page</b> of this chapter
+      </>
+    );
+  }
+  return (
+    <>
+      <b>{pagesLeftText(left)}</b> in this chapter
+    </>
   );
 }
 
@@ -234,38 +277,10 @@ function AnalyserAnnouncer() {
 }
 
 /**
- * The book's running words in their levels, known first (as the vocabulary panel's band): one thin bar, from the
- * side the book starts on. Until the
- * book's words are read (book-words.ts), the chapter's different words stand in.
- */
-function WordsBar(): JSX.Element {
-  const config = levels.value;
-  const lang = language.value;
-  const version = vocabularyVersion.value;
-  const words = openBookWords();
-  const chapter = reader.counts.value;
-  const off = offPath.value;
-  const parts = useMemo(() => {
-    if (words) return bookCoverage(words, (word) => vocabulary.level(lang, word), config, off).shares.map((share) => ({ level: share.level, n: share.words }));
-    return config.map((level) => ({ level: level.id, n: off.has(level.id) ? 0 : (chapter[level.id] ?? 0) }));
-  }, [words, chapter, config, lang, version, off]);
-  const order = [...config].reverse().map((level) => displayLevel(config, level.id));
-  return (
-    // For the browser tests: the words of the part on screen at each level (e2e/lib/page.mjs, counts).
-    // In vertical text it fills from the right, the way the book goes (story V2).
-    <span class="footline-bar" aria-hidden="true" dir={reader.vertical?.value === true ? 'rtl' : undefined} data-hl-counts={JSON.stringify(chapter)}>
-      {order.map((level) => {
-        const n = parts.find((part) => part.level === level)?.n ?? 0;
-        return n > 0 ? <i key={level} data-level={level} style={{ flexGrow: n }} /> : null;
-      })}
-    </span>
-  );
-}
-
-/**
- * "74% known" beside the bar (study D1-A): how much of the book's text the reader knows, counted by how often each
- * word comes up (the Vocabulary panel's top line says so, with the share when the book was begun). Only once the
- * book's words are read: the chapter's different words would give another kind of number.
+ * The book's words in their levels beside "64% known" (story RK2): one small bar, known first, as the vocabulary
+ * panel's band, from the side the book starts on, and how much of the book's text is known (study D1-A), counted by
+ * how often each word comes up (the Vocabulary panel's top line says so). Nothing until the book's words are counted:
+ * the chapter's words would give another kind of number.
  */
 function KnownShare(): JSX.Element | null {
   const config = levels.value;
@@ -273,15 +288,21 @@ function KnownShare(): JSX.Element | null {
   const version = vocabularyVersion.value;
   const words = openBookWords();
   const off = offPath.value;
-  const share = useMemo(() => {
-    if (!words) return null;
-    const coverage = bookCoverage(words, (word) => vocabulary.level(lang, word), config, off);
-    return coverage.total > 0 ? knownShare(coverage) : null;
-  }, [words, config, lang, version, off]);
-  if (share === null) return null;
+  const coverage = useMemo(() => (words ? bookCoverage(words, (word) => vocabulary.level(lang, word), config, off) : null), [words, config, lang, version, off]);
+  if (!coverage || coverage.total === 0) return null;
+  const order = [...config].reverse().map((level) => displayLevel(config, level.id));
   return (
-    <span class="footline-known">
-      <bdi dir="ltr">{Math.round(share * 100)}%</bdi> known
+    <span class="footline-words">
+      {/* In vertical text it fills from the right, the way the book goes (story V2). */}
+      <span class="footline-bar" aria-hidden="true" dir={reader.vertical?.value === true ? 'rtl' : undefined}>
+        {order.map((level) => {
+          const n = coverage.shares.find((share) => share.level === level)?.words ?? 0;
+          return n > 0 ? <i key={level} data-level={level} style={{ flexGrow: n }} /> : null;
+        })}
+      </span>
+      <span class="footline-known">
+        <bdi dir="ltr">{percentText(knownShare(coverage))}</bdi> known
+      </span>
     </span>
   );
 }

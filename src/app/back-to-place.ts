@@ -3,6 +3,7 @@
  * back. A second jump keeps the first place. The place is let go once the reader reads on for a page where they
  * landed, goes back, or opens another book. The desktop Contents column (story W4) reads `keptPlace` too.
  */
+import { percentText } from './percent';
 import { effect, signal } from '@preact/signals';
 import type { ReadingPlace } from '../reader/reader';
 import type { BookLocation, TocItem } from '../types';
@@ -65,7 +66,7 @@ export async function jumpTo(location: BookLocation, to: string | null, from: Om
 
 /** "II, 62%": the kept place as the column's Back to my place names it (W4). */
 export function placeName(kept: KeptPlace): string {
-  return [kept.label, kept.done === null ? null : `${Math.round(kept.done * 100)}%`].filter(Boolean).join(', ');
+  return [kept.label, kept.done === null ? null : percentText(kept.done)].filter(Boolean).join(', ');
 }
 
 /** Back to the kept place, and let it go. */
@@ -82,7 +83,7 @@ export async function goBack(): Promise<void> {
 export function slipText(to: string | null, kept: KeptPlace): { message: string; detail: string } {
   const message = to ? `Now in ${to}.` : 'Now at another chapter.';
   if (kept.done === null) return { message, detail: kept.label ? `You were in ${kept.label}.` : 'You were in the chapter you left.' };
-  const percent = `${Math.round(kept.done * 100)}%`;
+  const percent = percentText(kept.done);
   return { message, detail: kept.label ? `You were ${percent} into ${kept.label}.` : `You were ${percent} into the chapter you left.` };
 }
 

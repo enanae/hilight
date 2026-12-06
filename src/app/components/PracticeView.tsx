@@ -27,7 +27,7 @@ import { RECOGNISE, REMEMBER, SAY_IT, stepAfter, stepNow, suggestion, type Step 
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { answerShown, practiceAnswered, practiceRoundDone } from '../../sound/feedback';
-import { KNOWN, type Level, type LookupResult } from '../../types';
+import { type Level, type LookupResult } from '../../types';
 import { vocabulary } from '../../vocab/vocabulary';
 import { reader } from '../actions';
 import { cardSentence } from '../card-sentence';
@@ -475,11 +475,11 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
     return (
       <SessionEnd
         rows={rows}
-        summary={`${answeredText(current.session.answered)}: ${formatCount(current.session.answered.length - current.session.missed.length)} known, ${formatCount(current.session.missed.length)} missed.`}
+        summary={`${answeredText(current.session.answered)}: ${formatCount(current.session.answered.length - current.session.missed.length)} right, ${formatCount(current.session.missed.length)} missed.`}
         title={aheadDone && current.from === 'book' && ahead.label ? `Ready for ${ahead.label}` : 'Done for now'}
-        readyLabel={ahead ? `Words you know ${scopeOf(ahead)}` : ''}
+        scope={ahead ? scopeOf(ahead) : ''}
         warmUp={warmUp}
-        known={warmUp ? null : knownIn()}
+        wordsIn={warmUp ? null : lang}
         doneLabel={doneLabel}
         onDone={() => {
           close();
@@ -488,12 +488,6 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence }: Pro
         onLevel={(row, level) => void setItemLevel(row, level)}
       />
     );
-  }
-
-  /** How many of the language's saved words are Known, for the end of a session that is not a warm-up. */
-  function knownIn(): { language: string; count: number; saved: number } {
-    const saved = vocabulary.saved(lang);
-    return { language: languageName(lang), count: saved.filter((w) => w.level === KNOWN).length, saved: saved.length };
   }
 
   /** The reader's choice on the end screen: the item's level, and its record's level, so that its step stays. */

@@ -5,7 +5,10 @@
  */
 import { computed, signal } from '@preact/signals';
 import type { Book } from '../types';
-import { shelfBooks, type ShelfBook } from '../vocab/db';
+import { shelfBooks, shelfProgress, type ShelfBook } from '../vocab/db';
+import { bookReading } from './book-reading';
+import { formatCount } from './format';
+import { percentOf } from './percent';
 
 export const shelf = signal<readonly ShelfBook[]>([]);
 
@@ -28,3 +31,18 @@ export function refreshShelf(): void {
  * HiLight will switch language on opening it (seam fix Q9). With one language, nothing is added.
  */
 export const shelfOfLanguages = computed(() => new Set(shelf.value.map((book) => book.language)).size > 1);
+
+/**
+ * Whether a shelf book is finished (story RK3): its story's last page came on screen by reading on. A book not read
+ * since that was kept says what it said before, Finished at 100% of its place.
+ */
+export function shelfFinished(book: ShelfBook): boolean {
+  const record = bookReading.value[book.id];
+  if (record && !record.legacy) return record.finished === true;
+  return Math.round(shelfProgress(book) * 100) >= 100;
+}
+
+/** "15% read" or "Finished", as a shelf book's cover says it. */
+export function shelfReadText(book: ShelfBook): string {
+  return shelfFinished(book) ? 'Finished' : `${formatCount(percentOf(shelfProgress(book)))}% read`;
+}

@@ -108,28 +108,24 @@ export async function textSheetComesBackOpen(ctx) {
 }
 
 export async function wordListComesBackAsItWasLeft(ctx) {
+  // The word list's one door to Settings: "Find names in this book" in a Chinese book read without the language pack,
+  // which opens Settings at Fix to say why the search cannot run here.
   await forEachSizeAndClose(ctx, async (size, how) => {
     const page = await ctx.newPage(SIZES[size]);
     await page.goto(ctx.appUrl);
-    // One name set aside for Spanish, so that the word list offers "1 name set aside".
-    await page.evaluate(() => localStorage.setItem('hilight-corrections', JSON.stringify({ es: { names: ['Marta'] } })));
+    await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ zh: 'no' })));
     await page.reload();
-    await page.openBook(ctx.books.spanish);
-    for (const word of ['casa', 'ventana', 'jardín', 'carta', 'puerta']) {
-      const rect = await page.wordRect(word, 0, { scroll: true });
-      await page.click(rect.x, rect.y);
-      await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" saved` }, word);
-    }
+    await page.openBook(ctx.books.chinese);
     await page.openPlace('Vocabulary');
     await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the word list open' });
-    await page.evaluate(() => window.__e2e.button('1 name set aside', '#vocab-panel').scrollIntoView({ block: 'center' }));
-    const before = await buttonRect(page, '1 name set aside', '#vocab-panel');
-    await page.clickButton('1 name set aside', { within: '#vocab-panel' });
+    await page.evaluate(() => window.__e2e.button('Find names in this book', '#vocab-panel').scrollIntoView({ block: 'center' }));
+    const before = await buttonRect(page, 'Find names in this book', '#vocab-panel');
+    await page.clickButton('Find names in this book', { within: '#vocab-panel' });
     await settingsOpen(page);
     assert.ok(await page.evaluate(() => document.querySelector('.book-page[data-page="fix"]')), `${size}: Settings opens at Fix`);
     await closeSettingsBy(page, how);
     await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: `${size}, ${how}: the word list still open` });
-    assertSamePlace(before, await buttonRect(page, '1 name set aside', '#vocab-panel'), `${size}, ${how}: 1 name set aside`);
+    assertSamePlace(before, await buttonRect(page, 'Find names in this book', '#vocab-panel'), `${size}, ${how}: Find names in this book`);
     await page.close?.();
   });
 }

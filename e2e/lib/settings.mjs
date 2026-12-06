@@ -23,7 +23,8 @@ export async function turnSettingsTo(page, at, tab = null) {
     await page.waitFor((name) => document.querySelector(`.book-page[data-page="${name}"]`), { message: `the ${at} page` }, at);
   }
   if (tab) {
-    await page.clickButton(TRY_TABS[tab], { within: '.try-tabs' });
+    // On a short screen the tabs can sit below the fold of the page: scrolled to first, as a reader would.
+    await page.clickButton(TRY_TABS[tab], { within: '.try-tabs', reveal: true });
     await page.waitFor((name) => document.querySelector(`#try-tab-${name}[aria-selected="true"]`), { message: `the ${tab} tab` }, tab);
   }
 }

@@ -107,7 +107,7 @@ function DirectionChoice(): JSX.Element | null {
       <p id={id} class="try-label">
         Direction
       </p>
-      <div class="joined-row direction-choice">
+      <div class="joined-row icon-cells direction-choice">
         {DIRECTIONS.map((choice) => (
           <label key={choice.value} class="direction-option">
             <input type="radio" name={id} value={choice.value} checked={current === choice.value} onChange={() => chooseDirection(book, choice.value)} />

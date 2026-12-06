@@ -107,6 +107,18 @@ export interface ReadingPlace {
   textOffset?: number;
 }
 
+/**
+ * The part of the shown section's text on screen, as shares of its characters (0..1): from the first word on screen
+ * to the end of the last one, 0 and 1 when the section's start or end is on screen. With where each of its parts
+ * (chapters that share the file) starts, by its contents entry's fragment (null for the section's top).
+ */
+export interface ScreenSpan {
+  sectionIndex: number;
+  from: number;
+  to: number;
+  parts: { fragment: string | null; from: number }[];
+}
+
 /** Different words by the level they are shown as (see displayLevel): every configured level's id, 0 when it has none. */
 export type WordCounts = Readonly<Partial<Record<Level, number>>>;
 
@@ -151,6 +163,12 @@ export interface Reader {
   readonly rtl: ReadonlySignal<boolean>;
   /** The book is shown top to bottom, lines running right to left, and the page scrolls to the left. */
   readonly vertical: ReadonlySignal<boolean>;
+  /**
+   * Counts the moves that are not reading on (story RK1): opening a book, Contents, a link in the book, Previous or
+   * Next chapter above the text, going back to a place, showing a word from the vocabulary. Scrolling, paging and
+   * "Go on to" under the text are reading on and leave it alone.
+   */
+  readonly jumps: ReadonlySignal<number>;
 
   /** Attach to the page; call once the elements exist. Returns a detach function. */
   mount(elements: ReaderElements): () => void;
@@ -178,6 +196,8 @@ export interface Reader {
   pageBack(): Promise<void>;
   /** Where the reader is, for saving. */
   position(): ReadingPlace;
+  /** The shown section's text on screen (see ScreenSpan), or null while a section loads or nothing is laid out. */
+  screenSpan(): ScreenSpan | null;
   /**
    * Set every unknown word (level 0) of the part on screen to known; words at the reader's own levels and names stay.
    * Waits for the marking to end, and reads the words a slice at a time. Returns the previous levels (for undo) and
@@ -295,6 +315,22 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   const progress = signal<number | null>(null);
   const rtl = signal(false);
   const vertical = signal(false);
+  const jumps = signal(0);
+  /** Set while the reader reads on into the next section (paging past the end, "Go on to"), which is not a jump. */
+  let readingOn = false;
+  /** A move that is not reading on (see Reader.jumps). */
+  const jumped = () => {
+    if (!readingOn) jumps.value++;
+  };
+  /** Moves into the next section by reading on. */
+  const readOn = <T,>(move: () => T): T => {
+    readingOn = true;
+    try {
+      return move();
+    } finally {
+      readingOn = false;
+    }
+  };
 
   let language = '';
   /** The reader's setting; the book decides whether it applies. */
@@ -359,9 +395,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     // that can move the place down by several lines (place:reopenedBookShowsTheSameFirstWordWithoutScrollAnchoring,
     // 786 px at 22 px text), so the place is put back at the top before its line is taken.
     if (restored) scrollToText(textOffset);
-    const atEnd = !restored && atSectionEnd();
-    const word = atEnd ? null : firstVisibleWord();
-    if (!atEnd && !word && !restored) return;
+    // A place at the section's first character is its start, with the row above the text: the page stays at its top
+    // as the section is drawn. It is not its end, though a section not drawn yet is at both (a starter book opened on
+    // its first story went to the story's end once the chapter's end card was drawn below it, Mac run of 6 Dec).
+    if (textOffset === 0) return axis().setOffset(scroller, 0);
+    // A place given by its text before that text is laid out: brought to the top once it is.
+    const waiting = textOffset !== undefined && !restored;
+    const atEnd = !restored && !waiting && atSectionEnd();
+    const word = atEnd || waiting ? null : firstVisibleWord();
+    if (!atEnd && !word && !restored && !waiting) return;
     const held = () => placeBox() ?? word?.getBoundingClientRect() ?? null;
     const lineOf = () => {
       const box = held();
@@ -371,7 +413,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const short = restored && atSectionEnd();
     const keep = () => {
       const a = axis();
-      if (short && placeBox()) return scrollToText(textOffset!);
+      if ((short || waiting) && placeBox()) return scrollToText(textOffset!);
+      if (waiting) return;
       if (atEnd) {
         if (a.range(scroller) - a.offset(scroller) >= 1) a.setOffset(scroller, a.range(scroller));
         return;
@@ -454,6 +497,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   async function show(target: number | null | Promise<number | null>, arrival: Arrival): Promise<boolean> {
     const b = book.value;
     if (!b) return false;
+    jumped();
     const token = ++navigation;
     busy.value = true;
     try {
@@ -1188,6 +1232,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (!part) return false;
     const target = part.start ?? words.spans[part.from];
     if (!target) return false;
+    jumped();
     scrollToStartOf(target);
     updateProgress();
     updatePart();
@@ -1218,6 +1263,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     sectionLengths,
     rtl,
     vertical,
+    jumps,
 
     mount({ scroller, host }) {
       const view = createSectionView(host);
@@ -1225,7 +1271,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // A pressed button stays under the finger, so that it can be pressed again (see keepOnScreen); except
       // "Go on to …" under the text, which opens the next chapter at its start, to be read from there.
       const start = banner(doc, 'hl-start-banner', (pressed) => void step(-1, pressed));
-      const end = banner(doc, 'hl-end-banner', () => void reader.nextSection());
+      const end = banner(doc, 'hl-end-banner', () => void readOn(() => reader.nextSection()));
       // Previous and Next above the text, in a row; "Go on to …" alone below it, the chapter's end above it.
       // Next goes to the next contents entry: the next part of this section when it has one, else the next section.
       const startNext = banner(doc, 'hl-start-next', (pressed) => {
@@ -1439,6 +1485,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     async goTo({ sectionIndex: index, fragment }) {
       if (shown && mounted && index === sectionIndex.value && !busy.value) {
+        jumped();
         scrollTo(fragment ? { fragment } : 'top');
         // Now, not on the next scroll frame: whoever jumped (Back to my place) reads where the reader landed.
         updateProgress();
@@ -1453,7 +1500,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     async revealWord({ sectionIndex: index, word, nth }) {
-      if (!(shown && mounted && index === sectionIndex.value && !busy.value) && !(await show(index, 'top'))) return;
+      const here = shown && mounted && index === sectionIndex.value && !busy.value;
+      if (here) jumped();
+      if (!here && !(await show(index, 'top'))) return;
       settle();
       if (!mounted) return;
       const spans = wordSpans(mounted.view.content).filter((span) => span.dataset.word === word);
@@ -1479,7 +1528,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (scroller && a.offset(scroller) < a.range(scroller) - END_SLACK_PX) {
         a.scrollBy(scroller, a.screen(scroller) - SCREEN_OVERLAP_PX - (coveredAtEnd?.(scroller) ?? 0), smoothScroll());
       } else {
-        await reader.nextSection();
+        await readOn(() => reader.nextSection());
       }
     },
 
@@ -1489,7 +1538,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (scroller && a.offset(scroller) > END_SLACK_PX) {
         a.scrollBy(scroller, -(a.screen(scroller) - SCREEN_OVERLAP_PX), smoothScroll());
       } else {
-        await reader.previousSection();
+        await readOn(() => reader.previousSection());
       }
     },
 
@@ -1499,6 +1548,21 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const textOffset = shown && mounted && !busy.value ? firstWordOffset() : shown && typeof shown.arrival === 'object' && 'fraction' in shown.arrival ? shown.arrival.textOffset : undefined;
       if (textOffset !== undefined) place.textOffset = textOffset;
       return place;
+    },
+
+    screenSpan() {
+      if (!mounted || !shown || busy.value) return null;
+      const { content } = mounted.view;
+      const total = content.textContent?.length ?? 0;
+      if (total === 0) return null;
+      const share = (node: Node) => Math.min(1, textOffsetOf(content, node) / total);
+      const seen = reader.wordsOnScreen();
+      const first = seen[0]?.span;
+      const last = seen.at(-1)?.span;
+      const from = atSectionStart() || !first ? 0 : share(first);
+      const to = atSectionEnd() || !last ? 1 : Math.min(1, (textOffsetOf(content, last) + (last.textContent?.length ?? 0)) / total);
+      const parts = words.parts.length > 1 ? words.parts.map((part) => ({ fragment: part.fragment ?? null, from: part.start ? share(part.start) : 0 })) : [];
+      return { sectionIndex: sectionIndex.value, from, to: Math.max(from, to), parts };
     },
 
     async markSectionKnown(atEnd: boolean | number = false) {
@@ -1616,7 +1680,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (inSection) return inSection;
       // On to the next section that has a stop; none: nothing is shown, and the mode stays on its word.
       const target = sectionWithStop(sectionIndex.value + dir, dir, includeKnown);
-      const shownNow = await show(target, dir === 1 ? 'top' : 'bottom');
+      const shownNow = await readOn(() => show(target, dir === 1 ? 'top' : 'bottom'));
       if (!shownNow || !mounted) return null;
       settle();
       return stopFrom(dir === 1 ? 0 : words.parts.length - 1, dir, includeKnown);

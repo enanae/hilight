@@ -63,7 +63,7 @@ export async function warmUpFromAChaptersEnd(ctx) {
     },
     { timeout: 10_000, message: 'the warm-up offered at the chapter end' },
   );
-  assert.match(offer, /^El puente: you know \d+% of its words\.\s*4 words to warm up/);
+  assert.match(offer, /^Known in El puente: \d+%[\s\S]*4 words to warm up/);
   await shot(page, 'phone-01-chapter-end-offer');
 
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-warmup-go').click());
@@ -101,7 +101,7 @@ export async function warmUpFromAChaptersEnd(ctx) {
   assert.equal(new Set(places.map((p) => Math.round(p.bottom))).size, 1, `the answer buttons stay in one place: ${places.map((p) => p.bottom)}`);
   const end = await page.evaluate(() => document.querySelector('.practice-content').textContent);
   assert.match(end, /Ready for El puente/);
-  assert.match(end, /Words you know in El puente/);
+  assert.match(end, /Known in El puente/);
   await shot(page, 'phone-04-end');
   await page.clickButton('Start El puente', { within: '.practice' });
   await page.waitFor(() => !document.querySelector('.modal') && window.__e2e.words('sombrero').length > 0, { message: 'chapter two opened' });

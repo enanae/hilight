@@ -311,23 +311,26 @@ export async function nextWordOffScreenKeepsTheDefinitionOpenAndScrollsTheLeast(
  * definition is open. The open word keeps its place: it stays marked, and Next steps on from it.
  */
 export async function wordSplitAnewKeepsTheOpenWord(ctx) {
+  // The words of the shown section are split anew when a correction changes (a name marked, say) or the language pack
+  // refines its split. Since the pack covers the book while it loads (nothing is opened before the words are split),
+  // the split anew comes from a name here: I marks the open word a name, which splits the page again, and moves on.
   const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
   await page.goto(ctx.appUrl);
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
   await page.reload();
-  const release = page.holdRequests('lindera_wasm_bg');
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(new URL('../public/starters/ko.epub', import.meta.url).pathname, { timeout: 30_000 });
+  await page.waitFor(() => document.querySelector('.language-pack-progress') === null, { timeout: 60_000, message: 'the Korean language pack ready' });
   const start = await page.evaluate(() => {
     const h = window.__e2e;
     return h.words().filter((s) => h.inView(s) && s.closest('p'))[0].textContent;
   });
   const before = await define(page, start);
-  await page.evaluate(() => (window.__oldSpan = window.__e2e.words()[0]));
-  release();
-  await page.waitFor(() => !window.__oldSpan.isConnected, { timeout: 60_000, message: 'the words split anew' });
-  const after = await focus(page);
-  assert.ok(after.open && after.index >= 0, `the open word is still marked after the split (was ${before.text})`);
+  await page.evaluate(() => (window.__oldSpan = window.__e2e.words().at(-1)));
+  await page.key('i');
+  await page.waitFor(() => !window.__oldSpan.isConnected, { timeout: 30_000, message: 'the words split anew' });
+  const after = await movedFrom(page, before.index, 'I moved on');
+  assert.ok(after.open && after.index > before.index, `the next word is open and marked after the split (was ${before.text}, now ${after.text})`);
   const next = await page.buttonCenter('Next word');
   await page.click(next.x, next.y);
   const moved = await movedFrom(page, after.index, 'Next after the split');

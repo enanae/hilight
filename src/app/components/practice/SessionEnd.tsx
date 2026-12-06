@@ -16,7 +16,11 @@ import { stepsExplained } from '../../../practice/settings';
 import { stepChangeText, type Step } from '../../../practice/steps';
 import { KNOWN, type Level } from '../../../types';
 import { formatCount } from '../../format';
-import { levels } from '../../state';
+import { languageName, levels, vocabularyVersion } from '../../state';
+import { displayLevel } from '../../../levels/config';
+import { vocabulary } from '../../../vocab/vocabulary';
+import { middleLevels } from '../../known-words';
+import { offPath } from '../../level-order';
 import { LevelMark } from '../LevelMark';
 import { PanelWord } from '../vocab/PanelWord';
 import { BackButton } from './BackButton';
@@ -42,16 +46,42 @@ interface Props {
   summary: string;
   /** "Ready for chapter III" after a warm-up, else "Done for now". */
   title: string;
-  /** For a warm-up: the share known before and now, and what the line calls it ("Words you know in it"). */
-  readyLabel: string;
+  /** For a warm-up: where the pages ahead are ("in Capítulo III"), and the share known there before and now. */
+  scope: string;
   warmUp: { before: Readiness; after: Readiness } | null;
-  /** For any other session: the language's name and how many of its saved words are Known and saved, before the session's choices. */
-  known: { language: string; count: number; saved: number } | null;
+  /** For any other session: the language whose saved words are counted by level ("Your words in Spanish"). */
+  wordsIn: string | null;
   /** The main button: "Start chapter III", "Read on" or "Close". */
   doneLabel: string | null;
   onDone(): void;
   /** Set the item's level (the reader chose a level the screen offered, or went back to the one it had). */
   onLevel(row: EndRow, level: Level): void;
+}
+
+/**
+ * "Your words in Spanish" and how many saved words are at Known and at each of the reader's middle levels, each level
+ * name wearing its mark: "111 Known · 40 Learning" (RK4). Plain counts, in place of a bar filled against the saved
+ * words that readers read as "almost done with Norwegian" (RK8). Follows the choices made on this screen.
+ */
+function YourWords({ lang }: { lang: string }): JSX.Element {
+  const config = levels.value;
+  void vocabularyVersion.value;
+  const saved = vocabulary.saved(lang);
+  const shown = [config.find((level) => level.id === KNOWN), ...[...middleLevels(config, offPath.value)].reverse()].filter((level) => level !== undefined);
+  const counts = shown.map((level) => ({ level: level.id, name: level.name, count: saved.filter((w) => displayLevel(config, w.level) === level.id).length }));
+  return (
+    <div class="practice-known">
+      <p class="practice-known-heading">Your words in {languageName(lang)}</p>
+      <p class="practice-known-line">
+        {counts.map(({ level, name, count }, i) => (
+          <span key={level}>
+            {i > 0 && ' · '}
+            <b>{formatCount(count)}</b> <LevelMark level={level}>{name}</LevelMark>
+          </span>
+        ))}
+      </p>
+    </div>
+  );
 }
 
 /** "One word is ready for a new level." (round 4); nothing when none is. */
@@ -60,7 +90,7 @@ function offersText(count: number): string | null {
   return count === 1 ? 'One word is ready for a new level.' : `${formatCount(count)} words are ready for a new level.`;
 }
 
-export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, doneLabel, onDone, onLevel }: Props): JSX.Element {
+export function SessionEnd({ rows, summary, title, scope, warmUp, wordsIn, doneLabel, onDone, onLevel }: Props): JSX.Element {
   const config = levels.value;
   const done = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => done.current?.focus({ preventScroll: true }), []);
@@ -74,7 +104,6 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
   useEffect(() => {
     if (explain && lang !== undefined) stepsExplained.value = [...stepsExplained.peek(), lang];
   }, []);
-  const madeKnown = rows.filter((row) => row.level !== KNOWN && chosen.get(row.item) === KNOWN && !row.phrase).length;
 
   function choose(row: EndRow, level: Level): void {
     setChosen(new Map(chosen).set(row.item, level));
@@ -93,7 +122,7 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
           {summary}
         </p>
         {warmUp && (
-          <ReadinessBar readiness={warmUp.after} before={warmUp.before} label={readyLabel}>
+          <ReadinessBar readiness={warmUp.after} before={warmUp.before} scope={scope}>
             {phrases.length > 0 && (
               <p class="practice-ready-line">
                 <span>Saved phrases there you knew today</span>{' '}
@@ -104,16 +133,7 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
             )}
           </ReadinessBar>
         )}
-        {known && (
-          <div class="practice-known">
-            <p class="practice-known-line">
-              {formatCount(known.count + madeKnown)} {known.count + madeKnown === 1 ? 'word' : 'words'} known in {known.language}
-            </p>
-            <div class="practice-ready-bar" aria-hidden="true">
-              <i data-level={KNOWN} style={{ width: `${known.saved === 0 ? 0 : ((known.count + madeKnown) / known.saved) * 100}%` }} />
-            </div>
-          </div>
-        )}
+        {wordsIn && <YourWords lang={wordsIn} />}
         {explain && (
           <p class="practice-note practice-explain">
             Each word climbs three steps: Recognise is picking its definition, Remember is recalling its definition, and Produce is recalling the word itself.
@@ -144,18 +164,20 @@ export function SessionEnd({ rows, summary, title, readyLabel, warmUp, known, do
                       {/* Each level named here wears its mark, as in the word panel's level row (CS2). */}
                       <button type="button" aria-pressed={pick === row.level} onClick={() => choose(row, row.level)}>
                         {row.offer === KNOWN ? (
-                          'Keep practising'
+                          <span class="cell-label">Keep practising</span>
                         ) : (
-                          <span>
+                          <span class="cell-label">
                             Keep <LevelMark level={row.level}>{name(row.level)}</LevelMark>
                           </span>
                         )}
                       </button>
                       <button type="button" aria-pressed={pick === row.offer} onClick={() => choose(row, row.offer!)}>
                         {row.offer === KNOWN ? (
-                          <LevelMark level={KNOWN}>{name(KNOWN)}</LevelMark>
+                          <span class="cell-label">
+                            <LevelMark level={KNOWN}>{name(KNOWN)}</LevelMark>
+                          </span>
                         ) : (
-                          <span>
+                          <span class="cell-label">
                             Move to <LevelMark level={row.offer}>{name(row.offer)}</LevelMark>
                           </span>
                         )}

@@ -1,0 +1,130 @@
+/**
+ * Story RK9: every number about reading means one thing, and the places that show the same thing agree. On a phone,
+ * in the Spanish test book: the bottom bar says the pages left in the chapter; a jump in Contents ticks nothing; a
+ * chapter read to its end is ticked "Read"; "% known" in the bottom bar is the Vocabulary's "You know N% of this
+ * book's text"; the chapter end's warm-up says "Known in ..."; Sort counts every word sorted, with the round apart;
+ * and Your books says how much of the story is read.
+ */
+import assert from 'node:assert/strict';
+
+export const knownDefects = {};
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const footline = (page) =>
+  page.evaluate(() => ({
+    place: document.querySelector('#footline .footline-place')?.innerText.trim() ?? '',
+    known: document.querySelector('#footline .footline-words')?.textContent ?? '',
+  }));
+
+/** Each Contents entry's name and note, Contents open. */
+async function contentsNotes(page) {
+  await page.openPlace('Contents');
+  await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'Contents open' });
+  await sleep(300);
+  const notes = await page.evaluate(() =>
+    Object.fromEntries([...document.querySelectorAll('#toc-panel .toc-link')].map((b) => [b.querySelector('.toc-name').textContent.trim(), b.querySelector('.toc-note')?.textContent ?? ''])),
+  );
+  await page.clickButton('Close', { within: '#footline' });
+  await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'Contents closed' });
+  return notes;
+}
+
+const sortText = (page) => page.evaluate(() => document.querySelector('.sort')?.innerText ?? '');
+const onSort = (page, words, message) => page.waitFor((w) => w.every((x) => document.querySelector('.sort')?.innerText.includes(x)), { timeout: 10_000, message }, words);
+
+/** A round of six words, every one Known, saved. */
+async function sortSixKnown(page) {
+  await onSort(page, ['Know it'], 'the first card');
+  for (let i = 0; i < 6; i++) {
+    const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent ?? null);
+    await page.clickButton('Know it');
+    if (i < 5) await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next card' }, word);
+  }
+  await onSort(page, ['Review before saving'], 'the check');
+  await page.clickButton('Save', { within: '.sort', partial: true });
+}
+
+export async function phoneEveryNumberAgrees(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => document.querySelector('#footline .footline-bar') && !window.__e2e.busy(), { timeout: 30_000, message: 'the book scanned' });
+
+  // RK2: the bottom bar says the pages left in the chapter, by default, and how much of the book's text is known.
+  let foot = await footline(page);
+  assert.match(foot.place, /^(\d+ pages? left|Last page) (in|of) this chapter$/, `pages left (${foot.place})`);
+  assert.match(foot.known, /^\d+% known$/, `known (${foot.known})`);
+
+  // RK1: a jump in Contents ticks nothing it passes over.
+  await page.goToChapter('La montaña');
+  let notes = await contentsNotes(page);
+  assert.notEqual(notes['La casa del río'], 'Read', `a chapter jumped over is not read (${JSON.stringify(notes)})`);
+  assert.notEqual(notes['El puente'], 'Read', `a chapter jumped over is not read (${JSON.stringify(notes)})`);
+
+  // A chapter read to its end, page by page, is ticked.
+  await page.goToChapter('La casa del río');
+  await sleep(1000);
+  // Page down a screen at a time, as a reader scrolls, until the chapter's end is on screen.
+  for (let i = 0; i < 40; i++) {
+    const atEnd = await page.evaluate(() => {
+      const s = window.__e2e.scroller();
+      const before = s.scrollTop;
+      s.scrollTop = before + s.clientHeight * 0.8;
+      return s.scrollTop === before;
+    });
+    if (atEnd) break;
+    await sleep(300);
+  }
+  await sleep(600);
+  // RK4: the chapter end's warm-up says "Known in", the Known level alone.
+  const warmUp = await page.evaluate(() => window.__e2e.root().querySelector('.hl-warmup p')?.textContent ?? null);
+  if (warmUp !== null) assert.match(warmUp, /^Known in El puente: \d+%$/);
+  // Going on reads on: the chapter left behind is ticked; "You are here" moves on.
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-banner').click());
+  await page.waitFor(() => window.__e2e.words('sombrero').length > 0 && !window.__e2e.busy(), { message: 'El puente' });
+  await sleep(400);
+  notes = await contentsNotes(page);
+  assert.equal(notes['La casa del río'], 'Read', `the chapter read to its end is ticked (${JSON.stringify(notes)})`);
+  assert.match(notes['El puente'], /^You are here/, 'the chapter after it is where you are, not read');
+
+  // RK3: "% known" in the bottom bar is the Vocabulary's "You know N% of this book's text".
+  foot = await footline(page);
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-band-line'), { message: 'the vocabulary band' });
+  const band = await page.evaluate(() => document.querySelector('#vocab-panel .vb-band-line').textContent);
+  const known = /^(\d+)% known$/.exec(foot.known)?.[1];
+  assert.match(band, new RegExp(`^You know ${known}% of this book’s text`), `the band and the bottom bar agree (${band} / ${foot.known})`);
+  await page.clickButton('Close', { within: '#footline' });
+  await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Vocabulary closed' });
+
+  // RK7: Sort's end counts every word sorted since it opened, with the round said apart.
+  await page.openPlace('Sort');
+  await onSort(page, ['Which words'], 'the Sort start');
+  await page.clickButton('In the next pages', { partial: true });
+  await page.clickButton('6');
+  await page.clickButton('Sort 6 words');
+  await sortSixKnown(page);
+  await onSort(page, ['6 words sorted', 'Undo this round'], 'the first round end');
+  assert.doesNotMatch(await sortText(page), /in this round/, 'one round: no round count');
+  await page.clickButton('Sort 6 more', { within: '.sort', partial: true });
+  await sortSixKnown(page);
+  await onSort(page, ['12 words sorted', '6 in this round', 'Undo this round'], 'the second round end');
+  await page.clickButton('Back to the book', { within: '.sort', partial: true }).catch(() => page.key('Escape'));
+  await page.waitFor(() => !document.querySelector('.sort'), { message: 'Sort closed' });
+
+  // The known share grew with twelve words at Known, in the bottom bar and the band alike.
+  await sleep(400);
+  const after = await footline(page);
+  assert.ok(Number(/^(\d+)%/.exec(after.known)[1]) >= Number(known), `known did not fall (${foot.known} → ${after.known})`);
+
+  // RK1/RK2: Your books says how much of the story is read, never "Finished" partway.
+  await page.moreBooks();
+  const shelf = await page.waitFor(() => [...document.querySelectorAll('.start-book, .shelf-book, [class*="book-tile"]')].map((b) => b.textContent).find((t) => t.includes('El reloj')) ?? null, {
+    message: 'the book on the start page',
+  });
+  assert.match(shelf, /\d+% read/, `the start page says how much is read (${shelf})`);
+  assert.doesNotMatch(shelf, /Finished/);
+  await page.close();
+}

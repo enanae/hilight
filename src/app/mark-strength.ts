@@ -1,28 +1,53 @@
 /**
  * Stronger marks (launch plan E6, option c): the line under an unknown word
  * in its full colour at 2 px, and a line under each tint, so that the marks
- * stand 3:1 apart from the page. Off by default; on when the reader asks for
- * it in Settings, or when the device asks for more contrast. Shown as
+ * stand 3:1 apart from the page. On when the reader asks for it in Settings,
+ * or when the device asks for more contrast. Until the reader chooses, it is
+ * on for books in a language written without spaces between words (Chinese,
+ * Japanese: round B, U2), where the faint line was the only sign of where one
+ * word ends and the next begins, and off for the rest. Shown as
  * data-marks="strong" on <html>, which theme-tokens.css turns into the
  * marks' tokens; the book's shadow root inherits them.
  */
-import { effect, signal } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
+import { language } from './state';
 
-export const STRONGER_MARKS_KEY = 'hilight-stronger-marks';
+/** The reader's own choice, written only when they make it: 'on' or 'off'. */
+export const STRONGER_MARKS_KEY = 'hilight-marks-choice';
+/** Before round B the setting was written on every start, so an 'off' there is no choice; an 'on' was one. */
+const OLD_KEY = 'hilight-stronger-marks';
 
 const MORE_CONTRAST_QUERY = '(prefers-contrast: more)';
 
-/** The reader's choice in Settings. */
-export const strongerMarks = signal(readStored(STRONGER_MARKS_KEY) === 'on');
-effect(() => void writeStored(STRONGER_MARKS_KEY, strongerMarks.value ? 'on' : 'off'));
+function storedChoice(): boolean | null {
+  const stored = readStored(STRONGER_MARKS_KEY);
+  if (stored === 'on' || stored === 'off') return stored === 'on';
+  return readStored(OLD_KEY) === 'on' ? true : null;
+}
 
-/** Whether the marks are drawn strong: the reader's choice, or the device's. */
+/** The reader's choice in Settings; null until they make one. */
+export const chosenStrongerMarks = signal<boolean | null>(storedChoice());
+effect(() => {
+  const chosen = chosenStrongerMarks.value;
+  if (chosen !== null) writeStored(STRONGER_MARKS_KEY, chosen ? 'on' : 'off');
+});
+
+/** Whether a language is written without spaces between its words. */
+export function writtenWithoutSpaces(lang: string): boolean {
+  const base = lang.toLowerCase().split('-')[0];
+  return base === 'zh' || base === 'ja';
+}
+
+/** The setting as the reader sees it in Settings: their choice, or the default for the book's language. */
+export const strongerMarks = computed(() => chosenStrongerMarks.value ?? writtenWithoutSpaces(language.value));
+
+/** Whether the marks are drawn strong: the setting, or the device's ask. */
 export function marksAreStrong(chosen: boolean, deviceWantsMoreContrast: boolean): boolean {
   return chosen || deviceWantsMoreContrast;
 }
 
-/** Follow the choice and the device; returns a function that stops. */
+/** Follow the setting and the device; returns a function that stops. */
 export function startMarkStrength(): () => void {
   const query = typeof window.matchMedia === 'function' ? window.matchMedia(MORE_CONTRAST_QUERY) : null;
   const deviceWantsMoreContrast = signal(query?.matches ?? false);

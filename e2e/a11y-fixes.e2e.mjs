@@ -62,6 +62,8 @@ function ringOnChosen(page, selector) {
     const el = document.querySelector(sel);
     if (!el) return null;
     el.scrollIntoView({ block: 'center' });
+    // A keyboard user's focus: the ring shows only after a key press (round B, S3).
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift' }));
     el.focus({ focusVisible: true });
     const drawn = el.matches('input') ? el.closest('label') : el;
     const s = getComputedStyle(drawn);

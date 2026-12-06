@@ -71,7 +71,12 @@ async function openDefinitions(page, count) {
   for (let i = 0; i < count; i++) {
     const word = await page.evaluate((n) => {
       const h = window.__e2e;
-      const shown = h.words().filter((s) => h.inView(s) && s.textContent.length > 3);
+      // Not under a tip or notice that stands over the page (the beginner's tip comes after a few lookups).
+      const uncovered = (s) => {
+        const r = h.rect(s);
+        return document.elementFromPoint(r.x, r.y)?.closest('.epub-scroller') != null;
+      };
+      const shown = h.words().filter((s) => h.inView(s) && s.textContent.length > 3 && uncovered(s));
       const span = shown[n % shown.length];
       return span ? { ...h.rect(span), text: span.textContent } : null;
     }, i);

@@ -158,7 +158,7 @@ export async function phoneWarmUpCardOffersTheNextChapter(ctx) {
       order: [...window.__e2e.root().querySelectorAll('.hl-end-card')].map((x) => x.className),
     };
   });
-  assert.match(card.text, /^El puente: you know \d+% of its words\.$/);
+  assert.match(card.text, /^Known in El puente: \d+%$/);
   assert.equal(card.legend, '4 words to warm up');
   assert.deepEqual(card.sizes, ['6:true', '12:false', '20:false']);
   assert.equal(card.go, 'Warm up with 4 words');
@@ -215,7 +215,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
     };
   });
   assert.equal(end.title, 'The end of El reloj de la montaña');
-  assert.match(end.known, /^Words you knew in this book.*\d+% now/);
+  assert.match(end.known, /^How much of this book’s text you knew.*\d+% now/);
   assert.match(end.known, /\d+% at the start/);
   // Words marked all at once are said apart, not as read (live round, 4 Dec).
   assert.match(end.known, /\d+ words marked while you read it, and \d+ with Mark the rest known\./);

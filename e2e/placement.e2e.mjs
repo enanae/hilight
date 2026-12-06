@@ -45,7 +45,8 @@ export async function textSheetChangesTheTextSizeWithThePageVisible(ctx) {
     const shown = await pageVisibleAbove(page);
     assert.ok(shown.inReader, `${phone ? 'phone' : 'desktop'}: the page shows above the sheet, with no backdrop over it`);
     // Settings' own Page controls (DD3) make the sheet a little taller than half the screen; the top of the page stays in view.
-    if (phone) assert.ok(Math.abs(shown.sheetBottom - shown.footlineTop) <= 1 && shown.sheetTop > shown.height / 3, `phone: a sheet on the footline, in the lower part (${JSON.stringify(shown)})`);
+    // Round E: on a phone the sheet covers the footline and ends in its own Close row at the screen's foot.
+    if (phone) assert.ok(Math.abs(shown.sheetBottom - shown.height) <= 1 && shown.sheetTop > shown.height / 3, `phone: a sheet over the footline, in the lower part (${JSON.stringify(shown)})`);
     else assert.ok(shown.sheetTop > shown.height / 3 && shown.height - shown.sheetBottom < 80, `desktop: a small card just above the footline (${JSON.stringify(shown)})`);
 
     await page.clickButton('Larger text', { within: '#text-sheet' });

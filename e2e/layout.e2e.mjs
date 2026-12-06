@@ -117,7 +117,8 @@ const besideState = (page, index) =>
 export async function phoneVerticalPanelBesideTheColumns(ctx) {
   const page = await verticalBook(ctx, PHONE);
   await page.waitFor(() => window.__e2e.scroller().scrollWidth > window.__e2e.scroller().clientWidth * 2, { message: 'columns laid out' });
-  // Story V2: the footline's bar fills from the right, the way the book goes.
+  // Story V2: the footline's bar fills from the right, the way the book goes (drawn once the book is scanned).
+  await page.waitFor(() => document.querySelector('.footline-bar'), { timeout: 30_000, message: 'the book scanned' });
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.footline-bar')).direction), 'rtl');
   // Story V3: an unknown word's line is 2 px wide, on the left of the column.
   const line = await page.evaluate(() => {

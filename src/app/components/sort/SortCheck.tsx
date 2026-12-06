@@ -83,7 +83,7 @@ export function SortCheck({ sort, compact = false, short = false, onChange, onLe
                 {/* "A name" is no longer offered: a word once sorted so shows as pressed Ignored (one Ignore, Ane 6 Dec). */}
                 {ANSWERS.filter((a) => a !== 'name').map((a) => (
                   <button type="button" key={a} aria-pressed={given === a || (a === 'skip' && given === 'name')} onClick={() => onChange(i, a)}>
-                    {a === 'skip' ? skipName(sort, item.word) : ANSWER_NAMES[a]}
+                    <span class="cell-label">{a === 'skip' ? skipName(sort, item.word) : ANSWER_NAMES[a]}</span>
                   </button>
                 ))}
               </div>
