@@ -148,6 +148,10 @@ const bare = (text: string) => text.replace(/^[\s"“”(]+|[\s"“”)]+$/gu, '
  * word showed only the linked word's meanings: le was given the subject pronoun él's "he". '' when there is none.
  */
 function glossBeside(body: HTMLElement, text: string, link: Element | null): string {
+  // The line's own words before the form-of part come first: "sister; female equivalent of hermano
+  // (“brother”)" means sister, not brother (walk of 6 Dec); "grandmother, female equivalent of abuelo" too.
+  const outside = wordsBeforeFormOf(body);
+  if (outside) return outside;
   const mentioned = [...body.querySelectorAll('.mention-gloss')].map((el) => bare(el.textContent ?? '')).filter(Boolean);
   if (mentioned.length) return mentioned.join('; ');
   const linked = link?.textContent?.trim();
@@ -157,23 +161,49 @@ function glossBeside(body: HTMLElement, text: string, link: Element | null): str
 }
 
 /**
+ * The words a form-of line gives before its form-of part ("sister; female equivalent of hermano"), when it has any;
+ * ''. Words after the part tend to go on with it ("accusative of él and usted …"), so they are left to glossBeside.
+ */
+function wordsBeforeFormOf(body: HTMLElement): string {
+  const part = body.querySelector('.form-of-definition');
+  if (!part) return '';
+  const range = body.ownerDocument.createRange();
+  range.setStart(body, 0);
+  range.setEndBefore(part);
+  const before = bare(range.toString().replace(/^[\s,;:]+|[\s,;:]+$/gu, ''));
+  return /\p{L}{2,}/u.test(before) ? before : '';
+}
+
+/**
+ * The sections with a Letter last: in running text "y" is the conjunction, not the letter Wiktionary lists first
+ * (walk of 6 Dec).
+ */
+function inReadingOrder(sections: Section[]): Section[] {
+  const letter = (section: Section) => section.partOfSpeech.trim().toLowerCase() === 'letter';
+  return [...sections.filter((section) => !letter(section)), ...sections.filter(letter)];
+}
+
+/**
  * The entry made of a language's sections: at most 3 definitions per part of
  * speech and 6 in all, as text. Null when there are none. Sets `lemma` when
  * the first definition is a form-of reference. A form-of line with the
  * readings of the form nested in it (Arabic "inflection of فَخَرَ:", then
  * "non-past active:" and three moods) is kept as one line, without them.
  */
-export function entryFrom(sections: Section[], word: string): DictionaryEntry | null {
+export function entryFrom(sections: Section[], word: string, prefer: (lemma: string) => boolean = () => false): DictionaryEntry | null {
   const definitions: Definition[] = [];
   /** The forms named by lines that also give a meaning, kept for Forms after the meanings. */
   const formsSaid: Definition[] = [];
   let first: Line | null = null;
-  for (const section of sections) {
+  /** The dictionary forms the word's form-of lines name without a meaning of their own, in order. */
+  const lemmas: string[] = [];
+  for (const section of inReadingOrder(sections)) {
     const partOfSpeech = partOfSpeechLabel(section.partOfSpeech);
     let taken = 0;
     for (let i = 0; i < section.definitions.length && taken < MAX_PER_PART_OF_SPEECH; i++) {
       const line = readDefinition(section.definitions[i] ?? '');
       first ??= line;
+      if (line.formOf && line.lemma && !line.gloss) lemmas.push(line.lemma);
       if (line.lemma && line.nested > 0) i += line.nested;
       if (!line.text) continue;
       if (line.gloss) {
@@ -191,7 +221,8 @@ export function entryFrom(sections: Section[], word: string): DictionaryEntry | 
   if (definitions.length === 0) return null;
 
   const entry: DictionaryEntry = { word, phonetic: '', definitions: [...definitions.slice(0, MAX_TOTAL), ...formsSaid.slice(0, MAX_TOTAL)] };
-  if (first?.lemma && !first.gloss) entry.lemma = first.lemma;
+  // Of several forms it may be (vive: vivar, vivir), a common one before Wiktionary's order (walk of 6 Dec).
+  if (first?.lemma && !first.gloss) entry.lemma = lemmas.find(prefer) ?? first.lemma;
   return entry;
 }
 
