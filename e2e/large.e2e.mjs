@@ -184,11 +184,27 @@ export async function largeSectionShowsInSlices(ctx) {
   });
   await page.waitFor(() => window.__e2e.firstVisible() !== null, { message: 'a word on screen' });
   await new Promise((resolve) => setTimeout(resolve, 1500));
-  const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+  // The place is its first word on screen and where that word sits, not a scroll offset in pixels: pixels change when
+  // the browser lays out far paragraphs later (content-visibility), the words do not.
+  const place = () =>
+    page.evaluate(() => {
+      // The first word as the app keeps it: one more than half hidden at the top counts as above the screen.
+      const words = window.__e2e.words();
+      const top = window.__e2e.scroller().getBoundingClientRect().top;
+      let index = words.indexOf(window.__e2e.firstVisible());
+      while (index < words.length - 1) {
+        const r = words[index].getBoundingClientRect();
+        if (r.top + r.height / 2 > top) break;
+        index++;
+      }
+      const word = words[index];
+      return { index, text: word?.textContent, top: Math.round(word.getBoundingClientRect().top - top) };
+    });
+  const before = await place();
   await page.reload();
   await page.waitFor(() => window.__e2e.root()?.querySelector('#larga') && !window.__e2e.busy() && window.__e2e.words().length > 25_000, { timeout: 60_000, message: 'the large section again' });
-  const after = await page.evaluate(() => window.__e2e.scroller().scrollTop);
-  assert.ok(Math.abs(after - before) < 30, `the place is kept (${Math.round(before)} before, ${Math.round(after)} after)`);
+  const after = await place();
+  assert.ok(after.index === before.index && Math.abs(after.top - before.top) < 30, `the place is kept (${JSON.stringify(before)} before, ${JSON.stringify(after)} after)`);
 }
 
 /** Phrases of the test text, many of them common, saved before the section is shown (sprint C.1: chunks). */
