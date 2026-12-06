@@ -239,6 +239,8 @@ export interface Reader {
   cycle(span: HTMLElement): Promise<void>;
   /** The first word on screen, or null when no section is shown (Settings' book card starts its text there). */
   firstWordOnScreen(): HTMLElement | null;
+  /** Keep the first word on screen at the top through a reflow about to happen (the page rewrapped narrower or wider). */
+  holdPlace(): void;
   /**
    * Every word span on screen, in reading order, with its place among the shown section's words; none while the page
    * is not laid out (the reading record notes the words passed, story SP1).
@@ -1756,6 +1758,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     firstWordOnScreen() {
       return firstVisibleWord(shownSpans());
+    },
+
+    holdPlace() {
+      holdPlace();
     },
 
     wordsOnScreen() {
