@@ -1,7 +1,10 @@
 import { useSignal } from '@preact/signals';
 import { useEffect, useId, useRef } from 'preact/hooks';
 import { changeLanguage, reader, renameOpenBook, saveReadingPosition } from '../actions';
-import { asRead, labelName, languageAssumed, type AsRead } from '../book-as-read';
+import { asRead, choosingEdge, labelName, languageAssumed, type AsRead } from '../book-as-read';
+import { readingOf, updateReading, type StoryEdge } from '../book-reading';
+import { entriesIn } from '../../reader/parts';
+import type { Book } from '../../types';
 import { titleOf } from '../book-titles';
 import { bookAsReadOpen } from '../light-surfaces';
 import { LANGUAGES, appLanguage, language, languageName, panel } from '../state';
@@ -14,8 +17,18 @@ const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label
 const TITLE = 'This book, as HiLight read it';
 const FIRST_PAGE = 'The first page';
 const STORY_START = 'Where the story starts';
+const LAST_PAGE = 'The last page';
+const FOUND_END = 'Where HiLight found it';
+const STARTS_NOTE = 'An introduction or a preface counts as the story unless you move the start.';
 const OTHER_LANGUAGE = 'Other…';
 const CHOOSE_PLACE = 'Choose…';
+
+/** Where HiLight found the story's end, named by what comes after it: 'Before “Sobre este libro”', 'Before the licence'. */
+function endName(book: Book, end: Exclude<StoryEdge, 'file'>): string {
+  const after = end.textOffset === 0 ? entriesIn(book.toc, end.sectionIndex)[0]?.label.trim() : null;
+  if (after) return `Before “${after}”`;
+  return end.textOffset > 0 ? 'Before the licence' : FOUND_END;
+}
 
 /** Why the language differs from the book's label, under the language row: "The book says English; its text is Spanish." */
 export function languageHint(read: AsRead): string | null {
@@ -38,6 +51,9 @@ export function BookAsRead() {
   const sheet = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const startAt = useSignal<'story' | 'first' | 'other'>('story');
+  const record = readingOf(book);
+  const foundEnd = record.found?.end ?? 'file';
+  const endAt: 'found' | 'last' | 'other' = record.end === undefined ? (foundEnd === 'file' ? 'last' : 'found') : record.end === 'file' ? 'last' : 'other';
 
   useEffect(() => () => void (bookAsReadOpen.value = false), []);
   // A book closed or another opened: the sheet was about the one before.
@@ -56,14 +72,21 @@ export function BookAsRead() {
   function goTo(place: 'story' | 'first'): void {
     const start = read?.start;
     startAt.value = place;
+    // How far the reader is counts from here (story RK3).
+    if (book) updateReading(book, ({ start: _was, ...entry }) => (place === 'story' ? entry : { ...entry, start: 'file' }));
     const at = place === 'story' && start ? { sectionIndex: start.sectionIndex, scrollFraction: 0, textOffset: start.textOffset } : { sectionIndex: 0, scrollFraction: 0 };
     void reader.returnTo(at).then(saveReadingPosition);
   }
 
-  function chooseInContents(): void {
-    startAt.value = 'other';
+  function chooseInContents(edge: 'start' | 'end'): void {
+    if (edge === 'start') startAt.value = 'other';
+    choosingEdge.value = edge;
     bookAsReadOpen.value = false;
     panel.value = 'toc';
+  }
+
+  function endAtLast(last: boolean): void {
+    if (book) updateReading(book, ({ end: _was, ...entry }) => (last ? { ...entry, end: 'file' } : entry));
   }
 
   const shown = open && read && book;
@@ -93,7 +116,7 @@ export function BookAsRead() {
                   <div class="joined-row">
                     {choices.map((code) => (
                       <button key={code} type="button" aria-pressed={language.value === code} onClick={() => void changeLanguage(code)}>
-                        {languageName(code)}
+                        <span class="cell-label">{languageName(code)}</span>
                       </button>
                     ))}
                   </div>
@@ -118,14 +141,35 @@ export function BookAsRead() {
                 <div class="joined-row">
                   {read.start && (
                     <button type="button" aria-pressed={startAt.value === 'story'} onClick={() => goTo('story')}>
-                      {read.start.label ?? STORY_START}
+                      <span class="cell-label">{read.start.label ?? STORY_START}</span>
                     </button>
                   )}
                   <button type="button" aria-pressed={startAt.value === 'first'} onClick={() => goTo('first')}>
-                    {FIRST_PAGE}
+                    <span class="cell-label">{FIRST_PAGE}</span>
                   </button>
                 </div>
-                <button type="button" class="btn btn-secondary" onClick={chooseInContents}>
+                <button type="button" class="btn btn-secondary" onClick={() => chooseInContents('start')}>
+                  {CHOOSE_PLACE}
+                </button>
+              </div>
+            </div>
+            <p class="as-read-hint as-read-row-note">{STARTS_NOTE}</p>
+            <div class="as-read-row" role="group" aria-label="Ends at">
+              <span class="as-read-label" aria-hidden="true">
+                Ends at
+              </span>
+              <div class="as-read-choices">
+                <div class="joined-row">
+                  {foundEnd !== 'file' && (
+                    <button type="button" aria-pressed={endAt === 'found'} onClick={() => endAtLast(false)}>
+                      {endName(book, foundEnd)}
+                    </button>
+                  )}
+                  <button type="button" aria-pressed={endAt === 'last'} onClick={() => endAtLast(true)}>
+                    {LAST_PAGE}
+                  </button>
+                </div>
+                <button type="button" class={endAt === 'other' ? 'btn btn-secondary chosen' : 'btn btn-secondary'} onClick={() => chooseInContents('end')}>
                   {CHOOSE_PLACE}
                 </button>
               </div>

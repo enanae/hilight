@@ -107,6 +107,24 @@ describe('a long press or right-click between words', () => {
     expect(onTap).not.toHaveBeenCalled();
   });
 
+  it('defines the word now at the place a finger held, when the words were split anew before it lifted', () => {
+    vi.useFakeTimers();
+    first.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'touch', pointerId: 7, clientX: 70, clientY: 10 }));
+    vi.advanceTimersByTime(600);
+    vi.useRealTimers();
+    expect(onDefine).not.toHaveBeenCalled();
+    // A language pack finishes splitting the book: the word spans are replaced while the finger is still down.
+    const again = document.createElement('span');
+    again.className = 'hl-word';
+    again.textContent = first.textContent;
+    first.replaceWith(again);
+    const point = (document as unknown as { elementFromPoint: (x: number, y: number) => Element }).elementFromPoint;
+    Object.defineProperty(document, 'elementFromPoint', { configurable: true, value: (x: number, y: number) => (point(x, y) === first ? again : point(x, y)) });
+    content.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0, pointerType: 'touch', pointerId: 7, clientX: 70, clientY: 10 }));
+    expect(onDefine).toHaveBeenCalledTimes(1);
+    expect(onDefine.mock.calls[0]![0]).toBe(again);
+  });
+
   it('does nothing farther than 12 px from any word, and a tap in the gap changes no word', () => {
     rightClick(content, 50, 40);
     expect(onDefine).not.toHaveBeenCalled();

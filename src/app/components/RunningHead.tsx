@@ -5,6 +5,9 @@
  * the shelf is the one door to other books. The book open now has an outline. A tap on the name again folds it away, and so do
  * a click outside, Escape and a tap on a word.
  */
+import { percentOf } from '../percent';
+import { shelfFinished } from '../shelf';
+import { storyProgress } from '../story-range';
 import { Icon } from './Icon';
 import { useEffect, useRef } from 'preact/hooks';
 import { formatCount } from '../format';
@@ -152,10 +155,10 @@ function StarterTile({ book }: { book: StarterBook }) {
 function ShelfTile({ book }: { book: ShelfBook }) {
   const current = reader.book.value;
   const isCurrent = current !== null && (bookKey(current) ?? '') === book.id;
-  const done = isCurrent ? (reader.progress.value ?? shelfProgress(book)) : shelfProgress(book);
-  const percent = Math.round(done * 100);
+  // How far through the story, as the bottom bar counts it (story RK3); Finished only once read to its end.
+  const done = isCurrent ? (storyProgress.value ?? shelfProgress(book)) : shelfProgress(book);
   // Placeholder text, for the writer.
-  const how = percent >= 100 ? 'Finished' : `${formatCount(percent)}%`;
+  const how = shelfFinished(book) ? 'Finished' : `${formatCount(percentOf(done))}%`;
   return (
     <li>
       <button

@@ -53,7 +53,7 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
   return [
     { name: 'Your books', demo: mouse ? 'click' : 'tap', text: `The book's name. ${press} it for your books; More books at its end goes to the start page.` },
     word,
-    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `The chapter you are in, how far through the book you are, and the book's words by level. ${press} it to open the menu.` },
+    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `The chapter you are in, how many pages are left in it (Settings can show another number here), and how much of the book's text you know. ${press} it to open the menu.` },
     { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `⋯ opens the menu: Vocabulary, Practice, Diary, Contents, Text, Settings and Help. While one is open, Close sits here.` },
   ];
 }

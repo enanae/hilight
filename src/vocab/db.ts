@@ -54,8 +54,10 @@ export interface ShelfBook {
   scrollFraction: number;
   /** How many parts the book has; absent for books kept before it was saved. */
   sectionCount?: number;
-  /** How far through the book's text the reader was, 0..1, as the footline said it; absent until measured. */
+  /** How far through the book's text the reader was, 0..1; absent until measured. */
   progress?: number;
+  /** How far through the book's story the reader was, 0..1, as the bottom bar says it (story RK3); absent until measured. */
+  story?: number;
   /** When the book was last opened, in milliseconds since 1970. */
   openedAt: number;
   /**
@@ -77,10 +79,12 @@ export interface BookStart {
 const KEPT_ON_REOPENING = ['firstOpenedAt', 'start'] as const;
 
 /**
- * How far through a shelf book the reader is, 0..1: the share of its text, as the footline says it, or for a book
- * whose text was never measured the share of its parts; 0 when neither is known.
+ * How far through a shelf book the reader is, 0..1: the share of its story, as the bottom bar says it (story RK3);
+ * for a book last read before that was kept, the share of its text, or of its parts when its text was never measured;
+ * 0 when none is known.
  */
 export function shelfProgress(book: ShelfBook): number {
+  if (book.story !== undefined) return Math.min(1, Math.max(0, book.story));
   if (book.progress !== undefined) return Math.min(1, Math.max(0, book.progress));
   return book.sectionCount ? Math.min(1, (book.sectionIndex + book.scrollFraction) / book.sectionCount) : 0;
 }
@@ -580,13 +584,16 @@ function isLegacyBook(value: unknown): value is LegacyBook {
   return typeof value === 'object' && value !== null && !Array.isArray(value) && 'name' in value;
 }
 
-/** Remember where the reader is in the open book, and how far through its text (when known); does nothing when no book is open. */
-export async function saveBookPosition(sectionIndex: number, scrollFraction: number, progress: number | null): Promise<void> {
+/**
+ * Remember where the reader is in the open book, and how far through its text and its story (when known); does
+ * nothing when no book is open.
+ */
+export async function saveBookPosition(sectionIndex: number, scrollFraction: number, progress: number | null, story: number | null = null): Promise<void> {
   const tx = (await library()).transaction('books', 'readwrite');
   const [id, shelf] = await Promise.all([tx.store.get(OPEN_BOOK), tx.store.get(SHELF)]);
   if (typeof id === 'string' && Array.isArray(shelf)) {
     void tx.store.put(
-      shelf.map((b) => (b.id === id ? { ...b, sectionIndex, scrollFraction, ...(progress === null ? {} : { progress }) } : b)),
+      shelf.map((b) => (b.id === id ? { ...b, sectionIndex, scrollFraction, ...(progress === null ? {} : { progress }), ...(story === null ? {} : { story }) } : b)),
       SHELF,
     );
   }

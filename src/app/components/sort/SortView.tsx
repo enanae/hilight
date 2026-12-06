@@ -35,7 +35,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../actions';
 import { isNameKey, joinWords } from '../../corrections';
 import { bookIdOf } from '../../diary';
-import { beforeOf, levelsFromEnd, sortTitle, tappedItems, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize, sortStraight, startReading, roundAtEnd, goOnHere, goOnFromRound } from '../../sort';
+import { beforeOf, levelsFromEnd, sortTitle, tappedItems, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize, sortStraight, startReading, roundAtEnd, goOnHere, goOnFromRound, sortedEarlier } from '../../sort';
 import { footersMoved } from '../Toasts';
 import { language } from '../../state';
 import { PracticeFrame, practiceInColumn } from '../practice/PracticeFrame';
@@ -246,7 +246,11 @@ function SortScreens(): JSX.Element | null {
               void saveOutcomes(lang, { [word]: outcome });
             }}
             more={Math.min(size, next.length)}
-            onMore={() => void begin(current.source, next.slice(0, size))}
+            earlier={sortedEarlier.value}
+            onMore={() => {
+              sortedEarlier.value += current.items.length;
+              void begin(current.source, next.slice(0, size));
+            }}
             onBack={closeSort}
             onUndoAll={() => {
               void restoreWords(

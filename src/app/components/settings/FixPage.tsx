@@ -4,6 +4,7 @@
  * definition, and, for a book whose language has it, the search for names.
  */
 import { PlacedMessage } from '../PlacedMessage';
+import { percentText } from '../../percent';
 import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
 import type { Book } from '../../../types';
@@ -208,7 +209,7 @@ function Names({ book, lang }: { book: Book; lang: string }): JSX.Element {
 
 function namesView(book: Book, lang: string, search: NameSearchState): { body: JSX.Element; said: string | null } {
   if (search.kind === 'running') {
-    return { body: <p class="try-hint">{`Looking through the book for names… ${Math.round(search.progress * 100)}%`}</p>, said: 'Looking through the book for names' };
+    return { body: <p class="try-hint">{`Looking through the book for names… ${percentText(search.progress)}`}</p>, said: 'Looking through the book for names' };
   }
   if (search.kind === 'idle') {
     const ready = canSuggestNames(lang);

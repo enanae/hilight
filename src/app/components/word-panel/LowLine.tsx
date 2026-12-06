@@ -102,7 +102,7 @@ function FormsChoice({ forms, lang }: { forms: LowForms; lang: string }) {
     <div class="joined-row word-panel-low-forms" role="group" aria-label="Looked up as, here" lang={lang} onClick={(event) => event.stopPropagation()}>
       {forms.offered.map((form) => (
         <button key={form} type="button" aria-pressed={form === forms.current} onClick={() => form !== forms.current && forms.onPick(form)}>
-          {form}
+          <span class="cell-label">{form}</span>
         </button>
       ))}
     </div>

@@ -26,7 +26,7 @@ import {
 import { colourValues } from '../../../levels/marks';
 import { offPath } from '../../level-order';
 import { formatCount } from '../../format';
-import { strongerMarks } from '../../mark-strength';
+import { chosenStrongerMarks, strongerMarks } from '../../mark-strength';
 import { fontSample, language, levels, messageAt } from '../../state';
 import { addReaderLevel, removedLevelAt, removeReaderLevel, wordsAtLevel } from '../../word-levels';
 import { PlacedMessage } from '../PlacedMessage';
@@ -104,7 +104,7 @@ export function MarksTab(): JSX.Element {
         </button>
       )}
       <p class="try-hint">Tap a card to rename it or change its mark. Drag ⋮⋮ to move it.</p>
-      <BookSwitch label="Stronger marks" hint="Bolder underlines and highlights; on when your device asks for more contrast" checked={strongerMarks.value} onChange={(on) => (strongerMarks.value = on)} />
+      <BookSwitch label="Stronger marks" hint="Bolder underlines and highlights; on when your device asks for more contrast" checked={strongerMarks.value} onChange={(on) => (chosenStrongerMarks.value = on)} />
       <p class="try-actions">
         <SmallAction label="Reset word levels to default" disabled={isDefaultLevels(config)} onClick={() => (levels.value = DEFAULT_LEVELS)}>
           Reset to the defaults

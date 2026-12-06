@@ -20,6 +20,20 @@ async function marginTap(page, side) {
 
 export const knownDefects = {};
 
+/** The first word of the page not more than half hidden at the top (the place the reader keeps), and where it stands. */
+function firstWordAtTheTop(page) {
+  return page.evaluate(() => {
+    const top = window.__e2e.scroller().getBoundingClientRect().top;
+    const words = window.__e2e.words();
+    const index = words.findIndex((w) => {
+      const r = w.getBoundingClientRect();
+      return r.height > 0 && r.top + r.height / 2 > top;
+    });
+    const r = words[index].getBoundingClientRect();
+    return { index, text: words[index].textContent, fromTop: r.top - top, height: r.height };
+  });
+}
+
 export async function reloadRestoresBookPlaceAndWords(ctx) {
   const page = await openSpanish(ctx);
   // Into the second file, then two screens down.
@@ -37,7 +51,7 @@ export async function reloadRestoresBookPlaceAndWords(ctx) {
   });
   await page.click(word.x, word.y);
   await page.waitFor((w) => window.__e2e.levelsOf(w).every((l) => l === '1'), { message: `"${word.word}" learning` }, word.word);
-  const before = await page.evaluate(() => ({ scrollTop: window.__e2e.scroller().scrollTop, first: window.__e2e.firstVisible().textContent }));
+  const before = await firstWordAtTheTop(page);
   // The level is written to IndexedDB in the background; a moment for it, as a reader would take.
   await sleep(300);
 
@@ -45,11 +59,14 @@ export async function reloadRestoresBookPlaceAndWords(ctx) {
   await page.waitForBook();
   const after = await page.evaluate((w) => ({
     chapter2: window.__e2e.root().querySelector('#cap2') !== null,
-    scrollTop: window.__e2e.scroller().scrollTop,
     levels: window.__e2e.levelsOf(w),
   }), word.word);
+  const top = await firstWordAtTheTop(page);
   assert.ok(after.chapter2, 'the second file is shown again');
-  assert.ok(Math.abs(after.scrollTop - before.scrollTop) < 30, `the scroll position is kept (${Math.round(before.scrollTop)} before, ${Math.round(after.scrollTop)} after)`);
+  // The place is its first word (reader.ts, holdPlace): that word opens at the top of the screen, even when blank room
+  // above a chapter's heading stood over it before.
+  assert.equal(top.index, before.index, `the same first word (${before.text} before, ${top.text} after)`);
+  assert.ok(top.fromTop < top.height, `that word on the top line (${Math.round(top.fromTop)} px down)`);
   assert.ok(after.levels.length > 0 && after.levels.every((l) => l === '1'), `"${word.word}" is still learning (${after.levels})`);
 }
 

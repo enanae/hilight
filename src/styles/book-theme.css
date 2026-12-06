@@ -3,6 +3,7 @@
 @import './tap-question.css';
 /* Press looks, no label selection and contained bounce, as in the app (native-touch.css). */
 @import './native-touch.css';
+@import './greyed-out.css';
 
 /* The app's theme for a book section inside a shadow root, in the reader and
    the reference pane. Books ship their own colours: the ID selector and
@@ -500,10 +501,6 @@
   color: var(--on-primary);
   font-weight: 600;
 }
-.hl-end-button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
 @media (hover: hover) {
   .hl-end-button:not(.hl-end-primary):not(:disabled):hover {
     background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
@@ -567,6 +564,11 @@
 }
 .hl-end-legend {
   font-size: var(--text-base);
+  color: var(--text-muted);
+}
+/* "With your Learning words: 82%" under "Known in Capítulo III: 64%" (RK4). */
+.hl-end-card > .hl-end-second {
+  margin-top: calc(-1 * var(--space-2));
   color: var(--text-muted);
 }
 /* Sort first (SF5): the hint under the count, then the ink "Sort the most used first" above "Mark them Known". */

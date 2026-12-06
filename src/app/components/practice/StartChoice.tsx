@@ -16,9 +16,14 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
 import { SESSION_SIZES, sessionSize } from '../../../practice/settings';
 import { formatCount, startLabel } from '../../format';
-import { languageName } from '../../state';
+import { languageName, levels } from '../../state';
+import { ReasonLine } from './ReasonLine';
 import { PracticeSentence } from '../settings/StudyPage';
-import { percentText } from '../../warm-up';
+import { knownLevelThere } from '../../warm-up';
+import { knownThere } from '../../../practice/ahead';
+import { withMiddleLabel } from '../../known-words';
+import { offPath } from '../../level-order';
+import { percentOf, percentText } from '../../percent';
 
 export type Source = 'ahead' | 'any' | 'phrases';
 
@@ -42,19 +47,21 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
   const [settingsOpen, setSettingsOpen] = useState(false);
   useEnterStarts(available > 0, onStart);
+  const withMiddle = withMiddleLabel(levels.value, offPath.value);
   return (
     <>
       <div class="joined-row joined-column practice-sources" role="group" aria-label="What to practise">
         {ahead && (
           <button type="button" class="practice-source" aria-pressed={source === 'ahead'} onClick={() => onSource('ahead')}>
-            <span class="practice-source-name">Warm up for the next pages</span>
+            <span class="practice-source-name cell-label">Warm up for the next pages</span>
             <span class="practice-source-detail">
-              {ahead.title}. You know {percentText(ahead.readiness)} of the words {ahead.scope}.
+              {ahead.title}. Known {ahead.scope}: {percentText(knownLevelThere(ahead.readiness))}.
+              {withMiddle && percentOf(knownThere(ahead.readiness)) !== percentOf(knownLevelThere(ahead.readiness)) && ` ${withMiddle}: ${percentText(knownThere(ahead.readiness))}.`}
             </span>
           </button>
         )}
         <button type="button" class="practice-source" aria-pressed={any} onClick={() => onSource('any')}>
-          <span class="practice-source-name">Any of my {languageName(lang)} words</span>
+          <span class="practice-source-name cell-label">Any of my {languageName(lang)} words</span>
           <span class="practice-source-detail">The ones that have waited longest, from every book.</span>
         </button>
       </div>
@@ -67,7 +74,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
             ] as const
           ).map(([value, label]) => (
             <button type="button" key={value} class={source === value ? 'active' : undefined} aria-pressed={source === value} onClick={() => onSource(value)}>
-              {label}
+              <span class="cell-label">{label}</span>
             </button>
           ))}
         </div>
@@ -82,7 +89,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
         <div class="joined-row" role="group" aria-labelledby="practice-size-label">
           {SESSION_SIZES.map((n) => (
             <button type="button" key={n} class={size === n ? 'active' : undefined} aria-pressed={size === n} onClick={() => (sessionSize.value = n)}>
-              {n}
+              <span class="cell-label">{n}</span>
             </button>
           ))}
         </div>
@@ -94,14 +101,11 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
           This one is shorter: not as many {unit} need practice now.
         </p>
       )}
-      {available === 0 &&
-        (source === 'ahead' && ahead ? (
-          <WarmUpEmpty reason={ahead.emptyReason} lang={lang} onAny={() => onSource('any')} />
-        ) : (
-          <p class="practice-note" role="status">
-            {source === 'phrases' ? phrases.reason : 'Nothing to practise right now.'}
-          </p>
-        ))}
+      {available === 0 && source === 'ahead' && ahead && (
+        <button type="button" class="btn-secondary practice-any" onClick={() => onSource('any')}>
+          Practise any of my {languageName(lang)} words
+        </button>
+      )}
       <button type="button" class="btn-secondary practice-settings-link" aria-expanded={settingsOpen} aria-controls="practice-settings" onClick={() => setSettingsOpen(!settingsOpen)}>
         Practice settings
         <Icon name="chevron-down" size={16} />
@@ -111,6 +115,7 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
           <PracticeSentence />
         </div>
       )}
+      <ReasonLine reason={available === 0 ? emptyReason(source, ahead?.emptyReason ?? null, phrases.reason) : null} />
       <div class="practice-actions">
         <button type="button" class="btn-primary practice-start" disabled={available === 0} onClick={onStart}>
           {startLabel(verb, Math.min(size, available), unit)}
@@ -121,22 +126,14 @@ export function StartChoice({ lang, source, onSource, ahead, phrases, available,
 }
 
 /**
- * Why the warm-up cannot start (story RT3), in words that agree with the line above it, and the way to the
- * reader's other words.
+ * Why Start is greyed out (story RT3, round B S4), in one short line that agrees with the choice above it: the
+ * warm-up's pages, My phrases, or any of the reader's words.
  */
-function WarmUpEmpty({ reason, lang, onAny }: { reason: 'none saved' | 'practised'; lang: string; onAny(): void }): JSX.Element {
-  return (
-    <div class="practice-empty" role="status">
-      <p class="practice-note">
-        {reason === 'none saved'
-          ? 'None of your saved words are on those pages yet, so there is nothing to warm up.'
-          : 'You have practised every saved word on those pages lately.'}
-      </p>
-      <button type="button" class="btn-secondary" onClick={onAny}>
-        Practise any of my {languageName(lang)} words
-      </button>
-    </div>
-  );
+function emptyReason(source: Source, warmUp: 'none saved' | 'practised' | null, phrases: string | null): string {
+  if (source === 'phrases') return phrases ?? 'No phrases to practise right now.';
+  if (source === 'ahead' && warmUp === 'none saved') return 'None of your saved words are on those pages yet.';
+  if (source === 'ahead') return 'You have practised every saved word on those pages lately.';
+  return 'Nothing to practise right now.';
 }
 
 /**

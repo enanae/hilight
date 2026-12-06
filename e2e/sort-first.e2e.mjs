@@ -93,7 +93,7 @@ export async function phoneBlockBeforePageOneOpensARound(ctx) {
   }
 
   // The end: the next page as it looks now, and the box saying the words are getting harder.
-  await onScreen(page, ['20 words sorted', 'These are getting harder', 'You were not sure of 4 of the last 6 words.', 'Your next page now', 'Sort 20 more', 'Start reading', 'Undo this sort'], 'the round end');
+  await onScreen(page, ['20 words sorted', 'These are getting harder', 'You were not sure of 4 of the last 6 words.', 'Your next page now', 'Sort 20 more', 'Start reading', 'Undo this round'], 'the round end');
   assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-next-page p').length >= 2), 'about two paragraphs of the next page');
   assert.ok(await page.evaluate(() => document.querySelectorAll('.sort-next-page .level-mark').length > 0), 'its unknown words wear their mark');
   assert.ok(!/\d+\s?%/.test(await sortText(page)), 'no percentages');
@@ -184,6 +184,15 @@ export async function phoneChapterEndSortsTheMostUsedFirst(ctx) {
   const inBook = () => window.__e2e.root().querySelector('.hl-mark-rest')?.textContent ?? '';
   assert.match(await page.evaluate(inBook), /Know most of them\? Check the ones the book uses most, then mark the rest\./);
   const before = await page.evaluate(() => Number(window.__e2e.root().querySelector('.hl-mark-rest p').textContent.match(/\d+/)[0]));
+  // One main button on the chapter end (round B, S1): Sort leads; Warm up, where there is one, is an ordinary button.
+  const mains = () => [...window.__e2e.root().querySelectorAll('.hl-chapter-end:not(.hl-part-end) .hl-end-primary')].filter((b) => b.getClientRects().length > 0).map((b) => b.textContent.trim());
+  assert.deepEqual(await page.evaluate(mains), ['Sort the most used first'], 'Sort is the chapter end\'s one main button');
+  // While Mark them Known asks, its answer is the one main button.
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark them Known asks' });
+  assert.equal((await page.evaluate(mains)).length, 1, 'one main button while Mark them Known asks');
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-keep').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-sort-first-btn.hl-end-primary'), { message: 'Sort leads again' });
   await shot(page, 'sf5-chapter-end');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-sort-first-btn').click());
   await onScreen(page, ['Know it'], 'the round, straight away');

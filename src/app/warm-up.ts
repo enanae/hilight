@@ -8,7 +8,7 @@ import { displayLevel, type LevelConfig } from '../levels/config';
 import { offPathOf } from '../levels/path';
 import { phraseStore } from '../phrases/store';
 import { entriesIn } from '../reader/parts';
-import { chapterAhead, knewLately, knownThere, mostFirst, readiness, restAhead, scanAhead, wordCount, type AheadScan, type Readiness } from '../practice/ahead';
+import { chapterAhead, knewLately, mostFirst, readiness, restAhead, scanAhead, wordCount, type AheadScan, type Readiness } from '../practice/ahead';
 import { isStep, startSteps, type StartStep } from '../practice/steps';
 import { chosenStartSteps } from '../practice/settings';
 import { PHRASE_PRACTICE_KEY, records } from '../practice/store';
@@ -153,8 +153,8 @@ export function readinessOf(ahead: PagesAhead, config: LevelConfig, now: number)
   );
 }
 
-/** The percentage shown: whole percent, rounded down so that 99.6 % is not shown as all of it. */
-export const percentText = (r: Readiness): string => `${Math.floor(knownThere(r) * 100)}%`;
+/** The share of the pages ahead at the Known level (story RK4: "known" means the Known level). */
+export const knownLevelThere = (r: Readiness): number => (r.total === 0 ? 0 : r.known / r.total);
 
 /** A warm-up asked for from a chapter's end (story P5): practice opens and starts it at once. */
 export const warmUpRequest = signal<{ ahead: PagesAhead; size: number } | null>(null);

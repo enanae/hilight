@@ -4,8 +4,11 @@
    Used for every pick-one choice: practice sources and sizes, Keep practising / Known, the chapter end's 6/12/20,
    the word list's level keys, Settings' colours and line spacing (pictures inside the cells).
 
-   A cell is a <button> with aria-pressed (or .active), or a <label> around a radio input. The chosen cell has a
-   light tint, bold text and a faint shade along its top edge (look D, theme-tokens.css --chosen and --chosen-edge).
+   A cell is a <button> with aria-pressed (or .active), or a <label> around a radio input. The chosen cell wears the
+   app's one chosen look (round B, Ane 6 Dec): a 2 px outline in the text colour, bold text and a tick. The tick sits
+   before the label, which a cell wraps in .cell-label; in a row of pictures (.icon-cells: colours, line spacing,
+   writing direction) it sits in the cell's top-right corner. The look is drawn by shape, not by a shade of grey, so
+   it reads the same in every scheme and without colour.
 
    Loaded by the app (style.css) and by the book's shadow root (book-theme.css), so the chapter end's row is the
    same row. */
@@ -84,25 +87,38 @@
 }
 
 .joined-row > :is(button[aria-pressed='true'], button.active, label:has(> input:checked)) {
-  background-color: var(--chosen);
-  box-shadow: var(--chosen-edge);
+  /* Above the next cell, so the outline is not covered by its neighbour's edge. */
+  z-index: 1;
+  box-shadow: var(--chosen-outline);
   color: var(--text);
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.joined-row > button:disabled {
-  opacity: 0.4;
-  cursor: default;
+.joined-row > :is(button[aria-pressed='true'], button.active, label:has(> input:checked)) .cell-label::before {
+  content: '✓\00a0';
+  content: '✓\00a0' / '';
 }
 
-/* Focus is drawn inside the cell, so the row's edge stays whole; on the chosen cell it takes the text colour. */
+.joined-row.icon-cells > :is(button, label)::after {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 6px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.25;
+}
+.joined-row.icon-cells > :is(button[aria-pressed='true'], label:has(> input:checked))::after {
+  content: '✓';
+  content: '✓' / '';
+}
+
+/* A cell that cannot be picked now takes the one greyed-out look (greyed-out.css). */
+
+/* Focus is drawn inside the cell, inside the chosen outline, so the row's edge stays whole. */
 .joined-row > button:focus-visible,
 .joined-row > label:has(> input:focus-visible) {
   outline: 2px solid var(--focus-ring);
-  outline-offset: -4px;
-}
-.joined-row > :is(button[aria-pressed='true'], label:has(> input:checked)):is(:focus-visible, :has(> input:focus-visible)) {
-  outline-color: currentColor;
+  outline-offset: -5px;
 }
 
 @media (pointer: coarse), (max-width: 600px) {

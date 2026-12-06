@@ -857,6 +857,15 @@ export function DefinitionPopup() {
       place();
     }
   });
+  // A sheet is placed again when its view changes under the same word (Show definition swaps Recall for Here): Here can
+  // need more room, and the sheet grows for it so that Translate the sentence stands where Show was pressed.
+  const lastSheetView = useRef<{ anchor: DOMRect; view: string } | null>(null);
+  useLayoutEffect(() => {
+    if (!surface || !placement?.sheet || !asPanel) return;
+    const last = lastSheetView.current;
+    lastSheetView.current = { anchor: surface.anchor, view };
+    if (last !== null && last.anchor === surface.anchor && last.view !== view) place();
+  });
   useLayoutEffect(settle, [popup ?? phrase]);
   // Measured again once drawn as a sheet: its padding is the sheet's, which the first measure, before placing, did not have;
   // and when the low sheet's one line gives way to the whole panel, or comes back (LP3).

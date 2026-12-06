@@ -119,8 +119,12 @@ function sortStraightAway(only: ReadonlySet<string> | null, atEnd: RoundAtEnd | 
   modal.value = 'sort';
 }
 
-/** Close Sort. A sort left half done is kept for Carry on; one at its end is over. */
+/** The words sorted in earlier rounds since Sort was opened (story RK6): a round's end says the total, then the round's own. */
+export const sortedEarlier = signal(0);
+
+/** Close Sort. A sort left half done is kept for Carry on; one at its end is over. The total starts again. */
 export function closeSort(): void {
+  sortedEarlier.value = 0;
   if (sort.peek()?.step === 'end') sort.value = null;
   if (modal.peek() === 'sort') modal.value = null;
   sortStraight.value = false;

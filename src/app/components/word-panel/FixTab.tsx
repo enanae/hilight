@@ -270,10 +270,10 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
         </p>
         <div class="joined-row fix-where" role="group" aria-labelledby={`${inputId}-where`}>
           <button type="button" aria-pressed={where === 'here'} onClick={() => setWhere('here')}>
-            Only here
+            <span class="cell-label">Only here</span>
           </button>
           <button type="button" aria-pressed={where === 'every'} onClick={() => setWhere('every')}>
-            <span>
+            <span class="cell-label">
               Every “<span lang={lang}>{printed}</span>”
             </span>
           </button>
@@ -287,7 +287,7 @@ function FormTool({ popup, entry }: { popup: DefinitionPopup; entry: DictionaryE
           <div class="joined-row fix-choices" role="group" aria-labelledby={`${inputId}-as`} lang={lang}>
             {choices.offered.map((form) => (
               <button key={form} type="button" aria-pressed={form === choices.current} onClick={() => form !== choices.current && use(form)}>
-                {form}
+                <span class="cell-label">{form}</span>
               </button>
             ))}
           </div>

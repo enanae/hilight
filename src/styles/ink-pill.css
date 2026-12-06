@@ -72,7 +72,7 @@
 .ink-menu-option {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: var(--space-4);
   width: 100%;
   min-height: var(--target-min);
@@ -86,8 +86,13 @@
   cursor: pointer;
 }
 .ink-menu-option[aria-checked='true'] {
-  background: var(--selected);
-  font-weight: 600;
+  /* The one chosen look (round B): an outline in the text colour, bold, and a tick before the label. */
+  box-shadow: var(--chosen-outline);
+  font-weight: 700;
+}
+.ink-menu-option[aria-checked='true'] .cell-label::before {
+  content: '✓\00a0';
+  content: '✓\00a0' / '';
 }
 /* Only a row that deletes is red. */
 .ink-menu-option.ink-menu-delete {
@@ -102,8 +107,4 @@
     background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
   }
 }
-.ink-menu-tick {
-  flex-shrink: 0;
-  width: 1.05em;
-  height: 1.05em;
-}
+

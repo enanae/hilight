@@ -159,6 +159,17 @@ input[type='range'] {
   outline-offset: 2px;
 }
 
+/* The ring shows only after a key press (round B, S3). When a tap or a click was last, focus that the app moves (to
+   Close at the end of a practice, to Next after a pick) wears none: the ring's colour goes clear, also inside the
+   book's shadow root, which inherits it. A field typed into keeps its ring, so the reader sees where the letters go.
+   data-input is set by input-modality.ts. */
+:root[data-input='pointer'] {
+  --focus-ring: transparent;
+}
+:root[data-input='pointer'] :is(textarea, select, [contenteditable='true'], input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'])) {
+  --focus-ring: var(--accent);
+}
+
 /* For screen readers only: announced, not shown. */
 .visually-hidden {
   position: absolute;
@@ -885,23 +896,27 @@ input[type='range'] {
   color: var(--text-muted);
 }
 
+/* "Pick the first chapter after the story." while choosing in "This book, as HiLight read it" (RK3). */
+.toc-choosing {
+  margin: 0 var(--space-4) var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
 /* A read entry: dimmed. */
 .toc-entry.read > .toc-row .toc-name {
   color: var(--text-muted);
 }
 
-/* The entry's length against the longest, filled as far as it is behind the reader. */
+/* The entry's length against the longest: one thin solid line, never a track to fill, so that it cannot look like
+   an empty progress bar (RK1: "did I lose my reading?"). */
 .toc-length {
   flex: none;
-  height: 6px;
+  height: 2px;
   border-radius: var(--radius-pill);
-  background: var(--border);
-  overflow: hidden;
-}
-.toc-length > b {
-  display: block;
-  height: 100%;
   background: var(--text-muted);
+  opacity: 0.55;
 }
 
 @media (hover: hover) {
@@ -911,11 +926,6 @@ input[type='range'] {
   }
 }
 
-/* An entry that points outside the book's reading order. */
-.toc-link:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
 
 /* === Modal === */
 /* A <dialog> opened with showModal (Modal.tsx): the browser puts it above the page, centred. */
@@ -1192,10 +1202,6 @@ label.setting-label {
   font-size: var(--text-xl);
 }
 
-.settings-stepper > button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
 
 .settings-stepper-value {
   min-width: 2.5em;
@@ -1291,7 +1297,7 @@ label.setting-label {
    A row of joined options for picking one is .joined-row (joined-row.css).
    40 px high, 44 px on a touch screen and at phone width; 8 px corners;
    14 px text, 600 for primary and secondary, 400 for quiet. Hover and press
-   lay a tint over the button's own fill. Disabled: 40 % opacity, no hover.
+   lay a tint over the button's own fill. Greyed out: greyed-out.css, no hover.
    A quiet toggle that is on (aria-pressed or aria-expanded) takes the
    selected fill. Focus is the global ring (:focus-visible, above). */
 .btn,
@@ -1460,12 +1466,6 @@ label.setting-label {
   color: var(--text);
 }
 
-:is(.btn, .btn-primary, .btn-secondary, .btn-quiet, .btn-danger, .vocab-export-btn, .vocab-import-btn, .vb-show-more, .vb-refetch-btn,
-    .hl-popup-retry, .undo-btn, .toolbar-btn, .icon-btn, .overflow-item, .toast-close, .hl-popup-close, .vocab-forget-btn,
-    .popup-link):disabled {
-  opacity: 0.4;
-  cursor: default;
-}
 
 /* The six kinds of button (CS21): 1 act and move on, ink with ›; 2 only go, white with › or ‹; 3 leave the app,
    white with the out-arrow; 4 act here, white; 5 small side action, white and 32 px (.btn-small); 6 delete, white
@@ -1642,20 +1642,23 @@ kbd,
 .status-choice > button:focus-visible {
   outline-offset: -4px;
 }
-.status-choice > .current:focus-visible {
-  outline-color: currentColor;
-}
 @media (hover: hover) {
   .status-choice > button:hover {
     background-image: linear-gradient(var(--surface-hover), var(--surface-hover));
   }
 }
-.status-choice > button:active,
-.status-choice > .current {
+.status-choice > button:active {
   background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
+/* The word's level: the one chosen look (round B), an outline in the text colour, bold, and a tick before the name. */
 .status-choice > .current {
-  font-weight: 600;
+  z-index: 1;
+  box-shadow: var(--chosen-outline);
+  font-weight: 700;
+}
+.status-choice > .current::before {
+  content: '✓\00a0';
+  content: '✓\00a0' / '';
 }
 /* The digit that marks with the option, in its corner (where a keyboard is used: see Key chips). */
 .status-choice .status-key {
@@ -1670,7 +1673,7 @@ kbd,
   font-size: var(--text-sm);
   line-height: 1;
 }
-/* On the chosen option's darker fill the muted colour falls under 4.5:1: the text colour. */
+/* The chosen option keeps its fill now; its digit stays the text colour, as before. */
 .status-choice > .current .status-key {
   color: var(--text);
 }
@@ -3023,10 +3026,7 @@ kbd,
 .word-fix-action:active:not(:disabled) {
   background-color: var(--surface-hover);
 }
-.word-fix-action:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
+
 /* "This is a name" under "No definition found": a small button (.btn-small), right under the message. */
 .hl-popup-name {
   margin-top: var(--space-2);
@@ -3605,10 +3605,14 @@ kbd,
 .level-ring:has(.level-ring-label:nth-child(5)) .level-ring-label {
   font-size: var(--text-base);
 }
-/* The word's current level: the level row's pressed shade. */
+/* The word's current level: the one chosen look (round B), an outline in the text colour, bold, and a tick. */
 .level-ring-label.current {
-  background: var(--selected);
-  font-weight: 600;
+  box-shadow: var(--chosen-outline);
+  font-weight: 700;
+}
+.level-ring-label.current:not(.hover) .level-ring-name::before {
+  content: '✓\00a0';
+  content: '✓\00a0' / '';
 }
 /* The level under the finger: the main button's ink. */
 .level-ring-label.hover {
@@ -3663,13 +3667,6 @@ kbd,
     flex-wrap: wrap;
     height: auto;
     min-height: 3rem;
-  }
-  .vocab-level-btns {
-    flex-wrap: wrap;
-  }
-  .vocab-level-btns > .vocab-lvl-btn {
-    flex: 1 1 40%;
-    white-space: normal;
   }
 }
 

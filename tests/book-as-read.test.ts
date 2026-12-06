@@ -4,7 +4,7 @@ import { assumedSlip, type AsRead } from '../src/app/book-as-read';
 import { looksLikeFileName, nameBook, titleInside, titleOf } from '../src/app/book-titles';
 import type { Book } from '../src/types';
 
-const START = { sectionIndex: 3, textOffset: 0, label: 'Capítulo I', skippedPages: 9 };
+const START = { sectionIndex: 3, textOffset: 0, share: 0, label: 'Capítulo I', skippedPages: 9 };
 const read = (more: Partial<AsRead>): AsRead => ({ language: 'es', source: 'tag', tag: 'es', start: null, ...more });
 
 describe('the slip after a first opening', () => {

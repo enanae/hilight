@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { marksAreStrong, startMarkStrength, STRONGER_MARKS_KEY, strongerMarks } from '../src/app/mark-strength';
+import { chosenStrongerMarks, marksAreStrong, startMarkStrength, STRONGER_MARKS_KEY, strongerMarks, writtenWithoutSpaces } from '../src/app/mark-strength';
+import { language } from '../src/app/state';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string, encoding: 'utf8'): string }>('node:fs');
 
@@ -28,7 +29,8 @@ const html = document.documentElement;
 let stop: (() => void) | null = null;
 
 beforeEach(() => {
-  strongerMarks.value = false;
+  chosenStrongerMarks.value = false;
+  language.value = 'es';
   delete html.dataset.marks;
 });
 
@@ -50,11 +52,35 @@ describe('stronger marks', () => {
     fakeDevice(false);
     stop = startMarkStrength();
     expect(html.dataset.marks).toBeUndefined();
-    strongerMarks.value = true;
+    chosenStrongerMarks.value = true;
     expect(html.dataset.marks).toBe('strong');
     expect(localStorage.getItem(STRONGER_MARKS_KEY)).toBe('on');
-    strongerMarks.value = false;
+    chosenStrongerMarks.value = false;
     expect(html.dataset.marks).toBeUndefined();
+  });
+
+  it('are on for Chinese and Japanese until the reader chooses, and off for languages written with spaces (round B, U2)', () => {
+    fakeDevice(false);
+    chosenStrongerMarks.value = null;
+    localStorage.removeItem(STRONGER_MARKS_KEY);
+    stop = startMarkStrength();
+    expect(html.dataset.marks).toBeUndefined();
+    for (const lang of ['zh', 'zh-TW', 'ja']) {
+      language.value = lang;
+      expect({ lang, strong: html.dataset.marks }).toEqual({ lang, strong: 'strong' });
+    }
+    // The default is not written down: it follows the book.
+    expect(localStorage.getItem(STRONGER_MARKS_KEY)).toBeNull();
+    // The reader can still turn them off, and their choice holds for every language.
+    chosenStrongerMarks.value = false;
+    expect(html.dataset.marks).toBeUndefined();
+    expect(localStorage.getItem(STRONGER_MARKS_KEY)).toBe('off');
+    expect(strongerMarks.value).toBe(false);
+  });
+
+  it('know the languages written without spaces between words', () => {
+    expect(['zh', 'zh-Hant', 'ja', 'JA'].every(writtenWithoutSpaces)).toBe(true);
+    expect(['es', 'ko', 'ar', 'nb'].some(writtenWithoutSpaces)).toBe(false);
   });
 
   it('follow the device asking for more contrast, and stop following it when stopped', () => {

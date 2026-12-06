@@ -27,6 +27,7 @@ import { clearBook, loadBook, removeShelfBook,
   shelfBookForUndo,
   putBackShelfBook, renameOpenShelfBook, saveBook, saveBookPosition, shelfBookFile, type ShelfBook } from '../vocab/db';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
+import { storyProgress } from './story-range';
 import { countSavedWords } from './home-screen-invite';
 import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
@@ -819,7 +820,7 @@ export function saveReadingPosition(): void {
     return;
   }
   const position = reader.position();
-  saveBookPosition(position.sectionIndex, position.scrollFraction, reader.progress.value).catch(() => {});
+  saveBookPosition(position.sectionIndex, position.scrollFraction, reader.progress.value, storyProgress.peek()).catch(() => {});
   const key = bookKey(book);
   if (key) rememberPosition(key, position);
 }
