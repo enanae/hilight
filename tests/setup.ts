@@ -24,3 +24,11 @@ if (typeof HTMLDialogElement !== 'undefined') {
     if (top.dispatchEvent(new Event('cancel', { cancelable: true }))) top.close();
   });
 }
+
+// Preact runs an effect's cleanup after the next paint (a frame, or 100 ms at most). A test file that ends right after
+// a render would have it run once jsdom is gone ("window is not defined", an unhandled error that fails the run):
+// each DOM test file waits for it before its environment is torn down.
+if (typeof window !== 'undefined') {
+  const { afterAll } = await import('vitest');
+  afterAll(() => new Promise((resolve) => setTimeout(resolve, 150)));
+}
