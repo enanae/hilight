@@ -169,6 +169,8 @@ export async function phonePracticeButtonsStay(ctx) {
     await settle(300);
     await page.key('Escape');
     await settle(300);
+    // The note for beginners comes after a few lookups and may cover the next word.
+    if (await page.evaluate(() => [...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Got it'))) await page.clickButton('Got it');
   }
   const result = await sweep(page, {
     within: 'dialog.modal[open]',
