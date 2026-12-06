@@ -43,6 +43,10 @@ import { labelOf } from '../warm-up';
 import { LevelMark, levelWord } from './LevelMark';
 import { Icon } from './Icon';
 import { PhraseTranslation } from './PhraseTranslation';
+import { definitionOf, NOTHING_FOUND, ownDefinition, shownOf, translationUnder, withFound, type Found, type ShownDefinition } from '../../phrases/definition';
+import type { PhraseDefinition } from '../../phrases/db';
+import { targetLanguage } from '../../translate/translator';
+import { DefinitionBox, SourceLabel, useBackFromLink, useDictionaryEntry, useLineTranslation } from './word-panel/PhraseDefinition';
 import { POPUP_NAME_ID } from './popup-ids';
 import { PanelHead } from './word-panel/PanelHead';
 import { PhraseLowLine } from './word-panel/LowLine';
@@ -79,8 +83,9 @@ export function PhraseSheet({
 }) {
   useLayoutEffect(onResize, [phrase.limit, phrase.words]);
   phrasesVersion.value;
-  // The translation shown in Here, kept with the phrase when it is saved.
-  const translation = useRef<string | null>(null);
+  // What was found while the panel is open (a translation, a dictionary entry, the reader's own), kept with the phrase
+  // when it is saved (PD2, PD4).
+  const found = useRef<Found>(NOTHING_FOUND);
   const lang = phrase.saved?.language ?? language.value;
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -94,6 +99,36 @@ export function PhraseSheet({
   // Named as printed where it was opened: a saved phrase met again in another wording ("no mostraban señales" for a
   // saved "no mostraba señales") shows the words on the page. Opened from the word list, it has none: its saved words.
   const text = phrase.words.length > 0 ? phrase.text : (row?.text ?? phrase.text);
+  const savedWords = phrase.words.length > 0 ? phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean) : (row?.words ?? []);
+  const foundFor = useRef(id);
+  if (foundFor.current !== id) {
+    foundFor.current = id;
+    found.current = NOTHING_FOUND;
+  }
+  // The phrase's own dictionary entry comes first (PD2); a saved phrase without one gets it when one is found.
+  const dictionary = useDictionaryEntry(lang, text, savedWords, ready && !single && !phrase.sentence && !row?.definition);
+  useEffect(() => {
+    if (dictionary === null || dictionary === 'looking') return;
+    found.current = { ...found.current, definition: found.current.definition ?? dictionary };
+    keepFound(lang, id, { translation: null, definition: dictionary });
+  }, [dictionary]);
+  // The reader's own definition, written before the phrase is saved: kept with it when a level is picked (PD4).
+  const [draft, setDraft] = useState<{ id: string; definition: PhraseDefinition } | null>(null);
+  const own = draft?.id === id ? draft.definition : null;
+  const shownDefinition = row ? definitionOf(row) : own ? shownOf(own) : dictionary && dictionary !== 'looking' ? shownOf(dictionary) : null;
+  /** Keep the reader's own definition: on the saved phrase, or until a level is picked. */
+  const keepOwn = (written: string) => {
+    const definition = ownDefinition(written);
+    if (!definition) return;
+    found.current = { ...found.current, definition };
+    if (row) void phraseStore.put({ ...row, definition });
+    else setDraft({ id, definition });
+  };
+  const heard = (text: string) => {
+    found.current = { ...found.current, translation: text };
+    // A phrase of the page already saved without a translation gets this one.
+    keepFound(lang, id, { translation: text, definition: null });
+  };
 
   // Recall: a Learning phrase opens with its translation covered, decided once as it opens (story R7's rule).
   const recall = useRef<{ key: string; covered: boolean } | null>(null);
@@ -113,7 +148,7 @@ export function PhraseSheet({
   async function choose(level: Level): Promise<void> {
     const before = phraseStore.get(lang, id) ?? null;
     if (before?.level === level) return;
-    const next = before ? { ...before, level } : rowFor(phrase, translation.current, level);
+    const next = before ? withFound({ ...before, level }, found.current) : rowFor(phrase, found.current, level);
     if (!next) return;
     await phraseStore.put(next);
     if (before) levelSet(level);
@@ -154,13 +189,16 @@ export function PhraseSheet({
         <PhraseLowLine
           text={text}
           lang={lang}
-          saved={row?.translation ?? null}
+          definition={shownDefinition}
+          looking={dictionary === 'looking' || !ready}
+          saved={row !== null}
           covered={covered || (definitionShown.value === 'tap' && tappedFor !== key)}
           onShow={() => {
             setTappedFor(key);
             if (covered) uncover();
           }}
-          onTranslated={(shown) => (translation.current = shown)}
+          onTranslated={heard}
+          onOwn={keepOwn}
           onOpen={low.onOpen}
           onName={phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.stop && !phrase.sentence ? namePhrase : null}
         />
@@ -190,19 +228,29 @@ export function PhraseSheet({
       {tab === 'meanings' ? (
         <PhraseWordsTab phrase={phrase} row={row} onResize={onResize} onForget={row && ready ? () => void forget() : null} />
       ) : tab === 'forms' ? (
-        <AlsoSeen phrase={phrase} row={row} lang={lang} onResize={onResize} saveFirst={() => saveUnknown(phrase, translation.current, lang, id)} />
+        <AlsoSeen phrase={phrase} row={row} lang={lang} onResize={onResize} saveFirst={() => saveUnknown(phrase, found.current, lang, id)} />
       ) : tab === 'note' ? (
         <NoteBox
           key={id}
           stored={row?.note ?? ''}
           printed={text}
           line="Saved with the phrase as you type."
-          save={(note, before) => void keepNote(phrase, translation.current, lang, id, note, before)}
+          save={(note, before) => void keepNote(phrase, found.current, lang, id, note, before)}
         />
       ) : covered ? (
         <PhraseRecall row={row!} lang={lang} onShow={uncover} />
       ) : (
-        <PhraseHere phrase={phrase} row={row} lang={lang} single={single} onResize={onResize} onTranslated={(shown) => (translation.current = shown)} />
+        <PhraseHere
+          phrase={phrase}
+          row={row}
+          lang={lang}
+          single={single}
+          definition={shownDefinition}
+          looking={dictionary === 'looking'}
+          onResize={onResize}
+          onTranslated={heard}
+          onOwn={keepOwn}
+        />
       )}
     </PopupLayout>
   );
@@ -218,8 +266,18 @@ function levelName(level: Level): string {
  * the words are another shape of a saved phrase, under it; then the words of its sentence with the phrase marked, and
  * "Translate the sentence". A sentence (the S key) is its own translation, with no window under it.
  */
-function PhraseHere(props: { phrase: Phrase; row: SavedPhrase | null; lang: string; single: boolean; onResize(): void; onTranslated(text: string): void }) {
-  const { phrase, row, lang, single, onResize, onTranslated } = props;
+function PhraseHere(props: {
+  phrase: Phrase;
+  row: SavedPhrase | null;
+  lang: string;
+  single: boolean;
+  definition: ShownDefinition | null;
+  looking: boolean;
+  onResize(): void;
+  onTranslated(text: string): void;
+  onOwn(text: string): void;
+}) {
+  const { phrase, row, lang, single, definition, looking, onResize, onTranslated, onOwn } = props;
   // The words selected are a partial match of a saved phrase: said here, as in a word's Here.
   chunksDrawn.value;
   const like = row || single ? null : selectionPartial(phrase.words, partialAround);
@@ -227,21 +285,18 @@ function PhraseHere(props: { phrase: Phrase; row: SavedPhrase | null; lang: stri
   return (
     <div class="here-view phrase-here" data-sheet-whole="">
       <div class="here-meaning phrase-meaning">
-        {row ? (
-          <SavedTranslation row={row} onResize={onResize} />
-        ) : (
-          <PhraseTranslation
-            key={phrase.text}
-            text={phrase.text}
-            noun={phrase.sentence ? 'sentence' : 'phrase'}
-            onResize={onResize}
-            onTranslated={(text) => {
-              onTranslated(text);
-              // A phrase of the page already saved without a translation gets this one.
-              keepTranslation(lang, statusId(phrase, lang), text);
-            }}
-          />
-        )}
+        <PhraseDefinitionPart
+          key={row?.id ?? phrase.text}
+          text={row?.text ?? phrase.text}
+          noun={phrase.sentence ? 'sentence' : 'phrase'}
+          definition={definition}
+          under={row ? translationUnder(row) : null}
+          looking={looking}
+          saved={row !== null}
+          onResize={onResize}
+          onTranslated={onTranslated}
+          onOwn={onOwn}
+        />
       </div>
       {phrase.limit && <p class="here-where">{limitText(phrase.limit)}</p>}
       {like && <LikePhrase match={like} />}
@@ -273,10 +328,89 @@ function PhraseRecall({ row, lang, onShow }: { row: SavedPhrase; lang: string; o
   );
 }
 
-/** A saved phrase's translation; one saved while none could be made is translated now, and kept with the phrase. */
-function SavedTranslation({ row, onResize }: { row: SavedPhrase; onResize(): void }) {
-  if (row.translation) return <p class="sentence-translation-text">{row.translation}</p>;
-  return <PhraseTranslation key={row.text} text={row.text} noun="phrase" onResize={onResize} onTranslated={(text) => keepTranslation(row.language, row.id, text)} />;
+/**
+ * The phrase's definition in Here (PD1 to PD4): the definition with its source label (a translation under a dictionary
+ * entry, labelled Translation), and Change; with none yet, the translation as today (asking about a download, or why
+ * there is none), with Add a definition beside its buttons. Change and Add a definition open the one-line box.
+ */
+function PhraseDefinitionPart(props: {
+  text: string;
+  noun: 'phrase' | 'sentence';
+  definition: ShownDefinition | null;
+  /** A saved translation to show under a dictionary entry. */
+  under: string | null;
+  looking: boolean;
+  saved: boolean;
+  onResize(): void;
+  onTranslated(text: string): void;
+  onOwn(text: string): void;
+}) {
+  const { text, noun, definition, under, looking, saved, onResize, onTranslated, onOwn } = props;
+  const lang = language.value;
+  // Under a dictionary entry, a translation this device makes without a download (PD2).
+  const made = useLineTranslation(definition?.source === 'Dictionary' && !under ? text : null, lang);
+  useEffect(() => {
+    if (made.kind === 'done') onTranslated(made.text);
+  }, [made]);
+  const translationBelow = under ?? (made.kind === 'done' ? made.text : null);
+  const [box, setBox] = useState<string | null>(null);
+  useLayoutEffect(onResize, [box !== null, definition?.shown, translationBelow]);
+  const wentAway = useBackFromLink(() => setBox(''));
+  const done = (written: string) => {
+    setBox(null);
+    onOwn(written);
+  };
+  const boxView = box !== null && <DefinitionBox initial={box} buttonClass="panel-button" onDone={done} onLeave={() => setBox(null)} />;
+  if (definition) {
+    return (
+      <div class="phrase-definition">
+        <p class="phrase-definition-text">
+          <span>{definition.shown}</span>
+          <SourceLabel source={definition.source} />
+        </p>
+        {translationBelow && (
+          <p class="phrase-definition-under" lang={targetLanguage(lang)} dir="auto">
+            <span class="definition-source-word">Translation</span>
+            {translationBelow}
+          </p>
+        )}
+        {boxView || (
+          <div class="phrase-translation-actions">
+            <button type="button" class="panel-button" onClick={() => setBox(definition.text)}>
+              Change
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+  if (looking) return <p class="hint">Looking up…</p>;
+  return (
+    <>
+      <PhraseTranslation
+        text={text}
+        noun={noun}
+        saved={saved}
+        labelled
+        onResize={onResize}
+        onTranslated={onTranslated}
+        onLink={wentAway}
+        extra={(kind) =>
+          box === null &&
+          (kind === 'done' ? (
+            <button type="button" class="panel-button" onClick={() => setBox('')}>
+              Change
+            </button>
+          ) : (
+            <button type="button" class="panel-button" onClick={() => setBox('')}>
+              Add a definition
+            </button>
+          ))
+        }
+      />
+      {boxView}
+    </>
+  );
 }
 
 /**
@@ -300,33 +434,38 @@ export function phraseNote(phrase: Phrase): { text: string | null; save(text: st
 }
 
 /** Keep a note typed in the Note tab: a phrase not saved yet is saved first, as Unknown. */
-async function keepNote(phrase: Phrase, translation: string | null, lang: string, id: string, note: string, before: string): Promise<void> {
+async function keepNote(phrase: Phrase, found: Found, lang: string, id: string, note: string, before: string): Promise<void> {
   if (!phraseStore.get(lang, id)) {
     if (!note.trim()) return;
-    if (!(await saveUnknown(phrase, translation, lang, id))) return;
+    if (!(await saveUnknown(phrase, found, lang, id))) return;
   }
   await setPhraseNote(phraseStore, lang, id, note);
   if (before.trim() && !note.trim()) offerUndo('Note removed', () => setPhraseNote(phraseStore, lang, id, before));
 }
 
 /** Save a phrase of the page not saved yet, as Unknown (a note or a shape kept with it saves it). Returns whether it is saved now. */
-async function saveUnknown(phrase: Phrase, translation: string | null, lang: string, id: string): Promise<boolean> {
+async function saveUnknown(phrase: Phrase, found: Found, lang: string, id: string): Promise<boolean> {
   if (phraseStore.get(lang, id)) return true;
-  const row = rowFor(phrase, translation, 0);
+  const row = rowFor(phrase, found, 0);
   if (!row) return false;
   await phraseStore.put(row);
   phraseSaved();
   return true;
 }
 
-/** Store a translation on a saved phrase that has none (it was saved while none could be made); a phrase not saved, or translated already, is left alone. */
-function keepTranslation(lang: string, id: string, text: string): void {
+/**
+ * Store what was found on a saved phrase where it has nothing (it was saved while nothing could be found): a
+ * dictionary entry where it has no definition, a translation where it has none (PD1). A phrase not saved is left alone.
+ */
+function keepFound(lang: string, id: string, found: Found): void {
   const row = phraseStore.get(lang, id);
-  if (row && !row.translation) void phraseStore.put({ ...row, translation: text });
+  if (!row) return;
+  const next = withFound(row, found);
+  if (next !== row) void phraseStore.put(next);
 }
 
-/** The saved row for a phrase of the page: its words' saved forms, the translation, the sentence and the book. */
-export function rowFor(phrase: Phrase, translation: string | null, level: Level): SavedPhrase | null {
+/** The saved row for a phrase of the page: its words' saved forms, what was found for it, the sentence and the book. */
+export function rowFor(phrase: Phrase, found: Found, level: Level): SavedPhrase | null {
   const lang = language.value;
   const words = phrase.words.map((w) => w.dataset.word ?? '').filter(Boolean);
   if (words.length < 2) return null;
@@ -336,7 +475,8 @@ export function rowFor(phrase: Phrase, translation: string | null, level: Level)
     id: phraseId(words),
     text: phrase.text,
     words,
-    translation,
+    translation: found.translation,
+    ...(found.definition && { definition: found.definition }),
     sentence: phrase.words[0] ? (sentenceAround(phrase.words[0], lang)?.text ?? null) : null,
     book: book || null,
     level,
@@ -361,7 +501,7 @@ export function statusId(phrase: Phrase, lang: string): string {
  */
 export async function takeOverSavedPhrase(from: SavedPhrase, to: Phrase): Promise<void> {
   const lang = from.language;
-  const next = rowFor(to, null, from.level);
+  const next = rowFor(to, NOTHING_FOUND, from.level);
   if (!next || next.id === from.id || phraseStore.get(lang, next.id)) return;
   await phraseStore.put(from.note ? { ...next, note: from.note } : next);
   await phraseStore.remove(lang, from.id);

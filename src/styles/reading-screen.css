@@ -2017,3 +2017,91 @@
   position: fixed;
   z-index: calc(var(--z-popup) + 1);
 }
+/* === A phrase's definition and where it came from (stories PD1 to PD4) ===
+   The small label beside a definition (Dictionary, Translation, Yours), as on the studies page: muted, outlined. */
+.definition-source {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text-muted);
+  font-family: var(--font-ui, system-ui, sans-serif);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+/* The low line: the definition cut with an ellipsis, its label always whole after it. */
+.word-panel-low-definition {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+.word-panel-low-definition-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.word-panel-low-definition > .definition-source {
+  flex: none;
+}
+/* Under the low line, when there is no definition: Download or Google Translate, and Add a definition (PD3, PD4). */
+.phrase-low-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+.phrase-low-actions > .btn-secondary {
+  flex: none;
+}
+/* The one-line box for the reader's own definition: the text, Paste and Done (PD4). */
+.definition-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.definition-box > input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 1px solid var(--border-control);
+  border-radius: 8px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  /* 16 px: iOS zooms into a smaller field. */
+  font-size: 16px;
+}
+.definition-box > .btn-secondary {
+  flex: none;
+}
+/* Here: the definition at the size a translation has, the translation under a dictionary entry smaller. */
+.phrase-definition-text {
+  margin: 0;
+}
+.phrase-definition-under {
+  margin: 4px 0 0;
+  font-size: var(--text-base);
+}
+.definition-source-word {
+  margin-inline-end: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.phrase-definition > .phrase-translation-actions,
+.phrase-definition > .definition-box,
+.phrase-meaning > .definition-box {
+  margin-top: var(--space-3);
+}
+/* Add a definition may wrap under the sheet's own buttons: a gap between the rows. */
+.phrase-meaning .phrase-translation-actions {
+  row-gap: 8px;
+}

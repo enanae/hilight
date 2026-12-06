@@ -16,8 +16,13 @@ export interface SavedPhrase {
   text: string;
   /** Its words' saved forms, in order. */
   words: string[];
-  /** The translation shown when it was saved, or null when there was none. */
+  /** The machine translation made for it (on saving, or later), or null when there is none yet (labelled Translation). */
   translation: string | null;
+  /**
+   * Its definition from the dictionary or written by the reader (story PD1), shown before the translation; absent when
+   * neither. Older rows have none: their translation is their definition.
+   */
+  definition?: PhraseDefinition;
   /** The sentence it came from, or null. */
   sentence: string | null;
   /** The title of the book it came from, or null. */
@@ -34,6 +39,14 @@ export interface SavedPhrase {
   aside?: number[];
   /** The reader's note on the phrase; absent when none. */
   note?: string;
+}
+
+/** A phrase's definition that is not a machine translation: the dictionary's entry for it, or the reader's own. */
+export interface PhraseDefinition {
+  text: string;
+  from: 'dictionary' | 'yours';
+  /** The dictionary entry's own form, which heads the definition ("echar de menos" for "echo de menos"); dictionary only. */
+  head?: string;
 }
 
 /** Another shape of a saved expression, kept with it: the words matched on the page. */
