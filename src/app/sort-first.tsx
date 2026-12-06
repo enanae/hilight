@@ -16,6 +16,7 @@ import { gestureScheme, keepTapChoice, setTapMarks, tapChoiceStored, tapGivesMea
 import { firstLevelName } from './level-order';
 import { shelf } from './shelf';
 import { Icon } from './components/Icon';
+import { beginnerSlipDone } from './beginner-slip';
 
 /** Under this many words with a level in a language, a book opening offers to sort first (SF4). */
 export const OFFER_BELOW = 100;
@@ -117,7 +118,15 @@ function SortFirstOffer({ lang, onRead, asksTap }: { lang: string; onRead(): voi
             Start reading
           </button>
         ) : (
-          <button type="button" class="hl-end-button" onClick={() => setNew(true)}>
+          <button
+            type="button"
+            class="hl-end-button"
+            onClick={() => {
+              // Told here that so many underlined words is normal: the slip saying it later never comes (study D2-B).
+              beginnerSlipDone(lang);
+              setNew(true);
+            }}
+          >
             New to {name}
           </button>
         )}

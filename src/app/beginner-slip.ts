@@ -1,0 +1,86 @@
+/**
+ * The slip for a reader new to a language (study D2-B, the fallback to the question before page one): a reader with
+ * almost no saved words in the language, on a book they know little of, who has looked up a few words, is told once
+ * that so many underlined words is normal at the start. A reader who already said "New to <language>" before page one
+ * heard this there, and never gets it.
+ */
+import { computed, effect } from '@preact/signals';
+import { readStored, writeStored } from '../storage';
+import { bookCoverage, knownShare } from '../vocab/coverage';
+import { vocabulary } from '../vocab/vocabulary';
+import { openBookWords } from './book-words';
+import { offPath } from './level-order';
+import { actionToast, definition, language, languageName, levels, type ActionToast } from './state';
+
+/** The languages the slip was shown in, or whose reader said they were new before page one: it never comes there. */
+export const BEGINNER_SLIP_KEY = 'hilight-beginner-slip-shown';
+/** Fewer saved words than this in the language: a beginner. */
+export const BEGINNER_BELOW = 10;
+/** Different words looked up in this visit before the slip comes: it comes once the reader has met the page. */
+export const LOOKUPS_BEFORE = 3;
+/** Knowing less of the book than this share of its running words: most of the page is underlined. */
+export const MOSTLY_NEW = 0.3;
+
+let shownSlip: ActionToast | null = null;
+/** The slip is up or waiting: a tip steps aside for it, as it does for the slip saying what was assumed. */
+export const beginnerSlipShown = computed(() => actionToast.value !== null && actionToast.value === shownSlip);
+
+export function beginnerSlipDoneIn(): string[] {
+  try {
+    const value: unknown = JSON.parse(readStored(BEGINNER_SLIP_KEY) ?? '[]');
+    return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** The slip never comes in this language (shown, or the reader said "New to" before page one). */
+export function beginnerSlipDone(lang: string): void {
+  const done = beginnerSlipDoneIn();
+  if (!done.includes(lang)) writeStored(BEGINNER_SLIP_KEY, JSON.stringify([...done, lang]));
+}
+
+/** Whether the reader is a beginner on this book, by their words in the language and what they know of the book. */
+export function isBeginnerHere(savedWords: number, knownOfBook: number | null): boolean {
+  return savedWords < BEGINNER_BELOW && knownOfBook !== null && knownOfBook < MOSTLY_NEW;
+}
+
+export function beginnerSlip(lang: string): ActionToast {
+  const dismiss = () => {
+    if (actionToast.peek() === slip) actionToast.value = null;
+  };
+  const slip: ActionToast = {
+    message: `Lots of underlined words? That is normal when you are new to ${languageName(lang)}.`,
+    detail: `Tap only the words you want to learn. A word loses its underline once you mark it ${levels.peek().at(-1)?.name ?? 'Known'}.`,
+    label: 'Got it',
+    run: dismiss,
+  };
+  return slip;
+}
+
+/**
+ * Watch the lookups: after the third different word in a language, once the definition is closed and the reader is
+ * back on the page, the slip comes if they are a beginner here. Another message with a button goes first; the slip comes
+ * once it has gone.
+ */
+export function watchForBeginners(): () => void {
+  const looked = new Map<string, Set<string>>();
+  return effect(() => {
+    const open = definition.value;
+    const lang = language.value;
+    if (!lang) return;
+    if (open) {
+      const words = looked.get(lang) ?? new Set<string>();
+      words.add(open.word);
+      looked.set(lang, words);
+      return;
+    }
+    if ((looked.get(lang)?.size ?? 0) < LOOKUPS_BEFORE || beginnerSlipDoneIn().includes(lang) || actionToast.value) return;
+    const words = openBookWords();
+    const known = words ? knownShare(bookCoverage(words, (word) => vocabulary.level(lang, word), levels.peek(), offPath.peek())) : null;
+    if (!isBeginnerHere(vocabulary.saved(lang).length, known)) return;
+    beginnerSlipDone(lang);
+    shownSlip = beginnerSlip(lang);
+    actionToast.value = shownSlip;
+  });
+}

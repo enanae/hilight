@@ -38,3 +38,35 @@ export async function landscapeCardKeepsRoomForTheDefinition(ctx) {
   // Three lines of the definition at least (about 24 px a line), not the sliver it had between the bars.
   assert.ok(body >= 72, `the definition has room: ${Math.round(body)} px`);
 }
+
+/**
+ * A reader new to the language who has looked up three words is told once that so many underlined words is normal
+ * (study D2-B); Got it puts it away and it does not come back.
+ */
+export async function aBeginnerIsToldTheUnderlinesAreNormal(ctx) {
+  const page = await openBook(ctx, {});
+  const slipText = () => page.evaluate(() => [...document.querySelectorAll('.slip')].map((s) => s.textContent).join(' '));
+  const words = await page.evaluate(() => {
+    const seen = new Set();
+    return window.__e2e
+      .words()
+      .filter((s) => window.__e2e.inView(s) && !seen.has(s.dataset.word) && seen.add(s.dataset.word))
+      .slice(0, 4)
+      .map((s) => window.__e2e.rect(s));
+  });
+  assert.ok(words.length === 4, 'four different words in view');
+  for (const [i, word] of words.entries()) {
+    await page.longPress(word.x, word.y);
+    await page.waitFor(() => window.__e2e.popup(), { message: `the panel of word ${i + 1}` });
+    await page.key('Escape');
+    await page.waitFor(() => !window.__e2e.popup(), { message: 'the panel closed' });
+    if (i === 1) {
+      await sleep(400);
+      assert.doesNotMatch(await slipText(), /Lots of underlined words/, 'not after two words');
+    }
+  }
+  await page.waitFor(() => [...document.querySelectorAll('.slip')].some((s) => s.textContent.includes('Lots of underlined words')), { message: 'the slip after three words' });
+  await page.clickButton('Got it');
+  await page.waitFor(() => ![...document.querySelectorAll('.slip')].some((s) => s.textContent.includes('Lots of underlined')), { message: 'put away' });
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-beginner-slip-shown'))), ['es']);
+}
