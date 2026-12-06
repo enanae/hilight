@@ -13,8 +13,12 @@ export interface Corrections {
   joins: string[];
   /** A printed word and the words it is made of, which join to it. */
   splits: { text: string; parts: string[] }[];
-  /** A printed word and the dictionary form it is saved and looked up under. */
-  forms: { printed: string; form: string }[];
+  /**
+   * A printed word and the dictionary form it is saved and looked up under. With `at`, only where it stands between
+   * those two words (each normalised; '' at the edge of its block of text): "fue" is "ser" in "noche fue una" only
+   * (story FX4). Without it, everywhere.
+   */
+  forms: FormCorrection[];
   /**
    * Names: a word whose key (see wordKey) or printed form is one of these is a name. A name with a capital letter
    * (marked since story NM1) matches only a word printed the same way, capital included, so that Rosa is a name and
@@ -22,6 +26,18 @@ export interface Corrections {
    * matches its words whatever their case, as before.
    */
   names: string[];
+}
+
+export interface FormCorrection {
+  printed: string;
+  form: string;
+  /** The words right before and after it, for a form that holds only there. */
+  at?: readonly [before: string, after: string];
+}
+
+/** The key of a form that holds only between two words. */
+export function placedKey(printed: string, before: string, after: string): string {
+  return `${printed}\n${before}\n${after}`;
 }
 
 const registry = new Map<string, Corrections>();
@@ -53,6 +69,8 @@ interface Index {
   joins: Map<number, string[]>;
   splits: Map<string, string[]>;
   forms: Map<string, string>;
+  /** The forms that hold only between two words, by placedKey. */
+  placed: Map<string, string>;
   names: Set<string>;
   /** The names with a capital letter, as printed (see printedName). */
   printedNames: Set<string>;
@@ -73,7 +91,8 @@ function indexOf(corrections: Corrections): Index {
     index = {
       joins,
       splits: new Map(corrections.splits.map((split) => [split.text, split.parts])),
-      forms: new Map(corrections.forms.map((form) => [form.printed, form.form])),
+      forms: new Map(corrections.forms.filter((form) => !form.at).map((form) => [form.printed, form.form])),
+      placed: new Map(corrections.forms.flatMap((form) => (form.at ? [[placedKey(form.printed, form.at[0], form.at[1]), form.form] as const] : []))),
       names: new Set(corrections.names.filter((name) => !keepsCase(name))),
       printedNames: new Set(corrections.names.filter(keepsCase)),
     };
@@ -101,9 +120,18 @@ export function applyCorrections(tokens: Token[], corrections: Corrections, norm
     });
   }
   if (index.joins.size > 0) result = join(result, index.joins, normalize);
-  if (index.forms.size > 0) {
+  if (index.forms.size > 0 || index.placed.size > 0) {
+    const words = result.filter((token) => token.isWord);
+    let at = -1;
     result = replaceEach(result, (token) => {
-      const form = token.isWord ? index.forms.get(normalize(token.text)) : undefined;
+      if (!token.isWord) return null;
+      at++;
+      const printed = normalize(token.text);
+      const placed =
+        index.placed.size > 0
+          ? index.placed.get(placedKey(printed, words[at - 1] ? normalize(words[at - 1]!.text) : '', words[at + 1] ? normalize(words[at + 1]!.text) : ''))
+          : undefined;
+      const form = placed ?? index.forms.get(printed);
       if (form === undefined) return null;
       const corrected: Token = { text: token.text, isWord: true, lemma: form };
       if (token.reading) corrected.reading = token.reading;

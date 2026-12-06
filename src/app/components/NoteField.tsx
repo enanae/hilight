@@ -2,7 +2,7 @@
  * A note on a word or a phrase. In the scrolling part of the popup or the
  * phrase's sheet: the note, if there is one (NoteShown), with "Edit note" or
  * "Add a note" where the popup offers them. Writing happens in a view of its
- * own that replaces the popup's body, as "Fix this word" does (NoteEditor,
+ * own that replaces the popup's body, as the Fix tab does (NoteEditor,
  * placed by DefinitionPopup.tsx): the field, growing with the text, with Save
  * and Cancel, and nothing else, so that a phone's keyboard leaves room for all
  * of it. Keys typed into the field reach only the field (shortcuts.ts leaves

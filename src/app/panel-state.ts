@@ -14,10 +14,10 @@ import { coverLearning, definition, language } from './state';
 import { phrase } from '../phrases/selection';
 
 /**
- * The four tab slots of a word's panel. The first is Here (or Recall, for a Learning word). A phrase's panel names
- * them Here (or Recall), Words, Also seen and Note.
+ * The tab slots of a word's panel: Here (or Recall, for a Learning word), Definitions, Forms, Note and Fix (story FX1).
+ * A phrase's panel has the first four, named Here (or Recall), Words, Also seen and Note; with Fix picked it shows Here.
  */
-export type WordTab = 'here' | 'meanings' | 'forms' | 'note';
+export type WordTab = 'here' | 'meanings' | 'forms' | 'note' | 'fix';
 
 export const wordTab = signal<WordTab>('here');
 

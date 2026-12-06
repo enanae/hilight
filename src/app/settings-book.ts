@@ -2,7 +2,7 @@
  * The settings book's pages (components/settings/): a contents page and four
  * parts, turned between with the tabs along its bottom edge. Settings opens on
  * the contents page, unless whatever opens it asks for a page first (Practice
- * asks for How you study, a word's "Fix this word" for When something looks
+ * asks for How you study, a word's the Fix tab for When something looks
  * wrong). This module holds no app state, so that state.ts can import it.
  */
 

@@ -18,9 +18,9 @@ import { sidePanelOpen } from '../../side-panel';
 import { LevelBand } from './LevelBand';
 import { readingHand } from '../../word-sheet';
 
-/** The names of a word's four tab slots after the first (Here or Recall). */
-const WORD_TABS = ['Definitions', 'Forms', 'Note'] as const;
-const SLOTS: WordTab[] = ['here', 'meanings', 'forms', 'note'];
+/** The names of a word's tab slots after the first (Here or Recall); Fix is a word's only (story FX1). */
+const WORD_TABS = ['Definitions', 'Forms', 'Note', 'Fix'] as const;
+const SLOTS: WordTab[] = ['here', 'meanings', 'forms', 'note', 'fix'];
 
 /**
  * A word's bottom band. `low`: the low sheet's (story LP1), without the tabs, and with the state line (`state`, LP5) above
@@ -72,11 +72,13 @@ export function PanelBand(props: {
 }
 
 /**
- * The four tabs; each slot keeps its place whatever its name (Here or Recall; a word's Forms is a phrase's Also seen).
+ * The tabs; each slot keeps its place whatever its name (Here or Recall; a word's Forms is a phrase's Also seen). A
+ * phrase has no Fix slot: with Fix picked, its Here is shown and pressed.
  * Real tabs (story CS22): one Tab stop, the arrow keys move between them, Home and End go to the ends.
  */
 function PanelTabs({ names }: { names: readonly string[] }) {
-  const current = wordTab.value;
+  const slots = SLOTS.slice(0, names.length);
+  const current = slots.includes(wordTab.value) ? wordTab.value : 'here';
   const onKeyDown = (event: KeyboardEvent) => {
     // The note box is above the tabs: Enter or Tab on the Note tab goes into it, where typing is written (story RT7).
     if (current === 'note' && ((event.key === 'Tab' && !event.shiftKey) || event.key === 'Enter') && focusNoteField(event.currentTarget as HTMLElement)) {
@@ -84,19 +86,19 @@ function PanelTabs({ names }: { names: readonly string[] }) {
       event.stopPropagation();
       return;
     }
-    const at = SLOTS.indexOf(current);
-    const next = tabKeyTarget(event.key, at, SLOTS.length);
+    const at = slots.indexOf(current);
+    const next = tabKeyTarget(event.key, at, slots.length);
     if (next === null) return;
     // The panel's own keys (arrows step through words) do not see it.
     event.preventDefault();
     event.stopPropagation();
-    wordTab.value = SLOTS[next] ?? current;
+    wordTab.value = slots[next] ?? current;
     const list = event.currentTarget as HTMLElement;
     list.querySelectorAll<HTMLElement>('[role="tab"]')[next]?.focus();
   };
   return (
-    <div class="word-panel-tabs" role="tablist" aria-label="Show" onKeyDown={onKeyDown}>
-      {SLOTS.map((slot, i) => (
+    <div class={names.length > 4 ? 'word-panel-tabs word-panel-tabs-five' : 'word-panel-tabs'} role="tablist" aria-label="Show" onKeyDown={onKeyDown}>
+      {slots.map((slot, i) => (
         <button key={slot} type="button" role="tab" aria-selected={slot === current} tabIndex={slot === current ? 0 : -1} onClick={() => (wordTab.value = slot)}>
           {names[i]}
         </button>

@@ -390,12 +390,12 @@ export async function lettersTypedInTheSearchFieldDoNotRunShortcuts(ctx) {
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Escape in the field closed the panel' });
 }
 
-/** Typing in the popup's "Dictionary form" field: the keys type, the word keeps its level and the popup stays on its word. */
+/** Typing in the Fix tab's "Look it up as" field: the keys type, the word keeps its level and the popup stays on its word. */
 export async function lettersTypedInTheDictionaryFormFieldDoNotRunShortcuts(ctx) {
   const page = await openApp(ctx);
   await define(page, 'casa');
-  await page.clickButton('Forms', { within: '.hl-popup' });
-  await page.clickButton('Fix this word', { within: '.hl-popup' });
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.clickButton('It is looked up as the wrong word', { within: '.hl-popup', partial: true });
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-fix-input'), { message: 'the field' });
   await page.evaluate(() => {
     const input = window.__e2e.popup().querySelector('.word-fix-input');

@@ -458,6 +458,28 @@ export class Page {
       options.within ?? null,
       options.partial ?? false,
     );
+    if (options.reveal) {
+      // In a panel whose body scrolls (the desktop card), a button below the fold is scrolled to first, as a reader would,
+      // and clicked once it stays put.
+      let last = null;
+      for (let i = 0; i < 40; i++) {
+        const now = await this.evaluate(
+          (n, w, p) => {
+            const b = window.__e2e.button(n, w ?? document, p);
+            b?.scrollIntoView({ block: 'nearest' });
+            return b ? window.__e2e.rect(b) : null;
+          },
+          name,
+          options.within ?? null,
+          options.partial ?? false,
+        );
+        if (now && last && now.x === last.x && now.y === last.y) break;
+        last = now ?? last;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      await this.click(last.x, last.y, options);
+      return;
+    }
     await this.click(rect.x, rect.y, options);
   }
 

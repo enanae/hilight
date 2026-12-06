@@ -21,9 +21,9 @@ function page(html: string): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>('.hl-word')];
 }
 
-/** Turn the panel to its Forms tab, where the corrections are; returns it. */
+/** Turn the panel to its Fix tab, where the corrections are; returns it. */
 function menu(popup: HTMLElement) {
-  fireEvent.click(within(popup).getByRole('tab', { name: 'Forms' }));
+  fireEvent.click(within(popup).getByRole('tab', { name: 'Fix' }));
   return within(popup);
 }
 
@@ -34,11 +34,17 @@ async function open(span: HTMLElement) {
   return screen.findByRole('dialog');
 }
 
-/** Define the word and open "Fix this word" from the menu, in place of the body. */
-async function fix(span: HTMLElement) {
+/** Define the word, turn to Fix and open one of its tools: the outline (cut or join) or the word it is looked up as. */
+async function fix(span: HTMLElement, tool: 'outline' | 'form' = 'outline') {
   const popup = await open(span);
-  fireEvent.click(menu(popup).getByRole('button', { name: 'Fix this word' }));
+  const row = tool === 'outline' ? /^The outline takes too much or too little/ : /^It is looked up as the wrong word/;
+  fireEvent.click(menu(popup).getByRole('button', { name: row }));
   return within(popup);
+}
+
+/** Define the word and turn to its Fix tab's list. */
+async function fixList(span: HTMLElement) {
+  return menu(await open(span));
 }
 
 /** The popup's state line. */
@@ -58,13 +64,13 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('Fix this word', () => {
+describe('The Fix tab', () => {
   it('joins a word with the next one and keeps the definition open at the same place', async () => {
     language.value = 'zh';
     const [luo] = page('<p><span class="hl-word" data-word="骆">骆</span><span class="hl-word" data-word="闻">闻</span>说</p>');
     const popup = await fix(luo!);
-    expect(popup.queryByRole('button', { name: /Join with previous/ })).toBeNull();
-    fireEvent.click(popup.getByRole('button', { name: 'Join with next word: 骆闻' }));
+    expect(popup.queryByRole('button', { name: /^‹/ })).toBeNull();
+    fireEvent.click(popup.getByRole('button', { name: '骆闻 ›' }));
     expect(corrections.value.zh?.joins).toEqual(['骆闻']);
     // The word-by-word mode stays on (no reader re-splits this page, so the same span is defined again).
     expect(definition.value?.word).toBe('骆');
@@ -72,8 +78,8 @@ describe('Fix this word', () => {
     expect(popupUndo.value?.message).toBe('骆闻 is now treated as one word');
     expect(toasts.value).toEqual([]);
     expect(stateLine()?.textContent).toBe('骆闻 is now treated as one wordUndo');
-    // The fix view closed: the word is shown again with its levels and moves.
-    expect(popup.queryByRole('group', { name: 'Fix this word' })).toBeNull();
+    // The tool closed: the word is shown again with its levels and moves.
+    expect(popup.queryByRole('button', { name: 'Split' })).toBeNull();
     fireEvent.click(popup.getByRole('button', { name: 'Undo' }));
     expect(corrections.value.zh).toBeUndefined();
     expect(popupUndo.value).toBeNull();
@@ -84,7 +90,7 @@ describe('Fix this word', () => {
     language.value = 'zh';
     const [luo] = page('<p><span class="hl-word" data-word="骆">骆</span><span class="hl-word" data-word="闻">闻</span>说</p>');
     const popup = await fix(luo!);
-    fireEvent.click(popup.getByRole('button', { name: 'Join with next word: 骆闻' }));
+    fireEvent.click(popup.getByRole('button', { name: '骆闻 ›' }));
     expect(toasts.value).toEqual([]);
     act(() => {
       definition.value = null;
@@ -99,8 +105,8 @@ describe('Fix this word', () => {
       '<p><span class="hl-word" data-word="ice">Ice</span> <span class="hl-word" data-word="cream">cream</span>, <span class="hl-word" data-word="please">please</span></p><p><span class="hl-word" data-word="next">Next</span></p>',
     );
     const popup = await fix(cream!);
-    expect(popup.getByRole('button', { name: 'Join with previous word: Ice cream' })).toBeTruthy();
-    expect(popup.queryByRole('button', { name: /Join with next/ })).toBeNull();
+    expect(popup.getByRole('button', { name: '‹ Ice cream' })).toBeTruthy();
+    expect(popup.queryByRole('button', { name: /›$/ })).toBeNull();
   });
 
   it('treats the pieces of a word cut by markup as one word', async () => {
@@ -109,16 +115,16 @@ describe('Fix this word', () => {
       '<p><span class="hl-word" data-word="once">Once</span> <b><span class="hl-word" data-word="up">U</span></b><span class="hl-word" data-word="up" data-cont="">p</span><span class="hl-word" data-word="day">day</span></p>',
     );
     const popup = await fix(day!);
-    expect(popup.getByRole('button', { name: 'Join with previous word: Upday' })).toBeTruthy();
+    expect(popup.getByRole('button', { name: '‹ Upday' })).toBeTruthy();
   });
 
   it('splits a word where the reader tapped the gaps', async () => {
     language.value = 'ko';
     const [word] = page('<p><span class="hl-word" data-word="대학생이">대학생이</span> 왔다</p>');
     const popup = await fix(word!);
-    const splitHere = popup.getByRole<HTMLButtonElement>('button', { name: 'Split here' });
+    const splitHere = popup.getByRole<HTMLButtonElement>('button', { name: 'Split' });
     expect(splitHere.disabled).toBe(true);
-    const gap = popup.getByRole('button', { name: 'Split between 생 and 이' });
+    const gap = popup.getByRole('button', { name: 'Cut between 생 and 이' });
     fireEvent.click(gap);
     expect(gap.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(splitHere);
@@ -129,9 +135,11 @@ describe('Fix this word', () => {
   it('saves the dictionary form typed in the field, and typing there neither closes the popup nor runs shortcuts', async () => {
     language.value = 'ko';
     const [word] = page('<p><span class="hl-word" data-word="팔다">팔을</span></p>');
-    const popup = await fix(word!);
-    const field = popup.getByRole<HTMLInputElement>('textbox', { name: 'Dictionary form' });
-    expect(field.value).toBe('팔다');
+    const popup = await fix(word!, 'form');
+    // "Every" keeps the form for every time the word is printed; the tool starts on "Only here".
+    expect(popup.getByRole('button', { name: 'Only here' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(popup.getByRole('button', { name: /^Every/ }));
+    const field = popup.getByRole<HTMLInputElement>('textbox', { name: /Look it up as|Or another word/ });
     document.addEventListener('keydown', handleKeydown);
     try {
       fireEvent.keyDown(field, { key: 'v' });
@@ -150,7 +158,7 @@ describe('Fix this word', () => {
     language.value = 'zh';
     joinWords('zh', '骆闻舟');
     const [name] = page('<p><span class="hl-word" data-word="骆闻舟">骆闻舟</span>说</p>');
-    const popup = await fix(name!);
+    const popup = await fixList(name!);
     fireEvent.click(popup.getByRole('button', { name: 'Undo: 骆闻舟 is treated as one word' }));
     expect(corrections.value.zh).toBeUndefined();
   });
@@ -160,10 +168,11 @@ describe('Fix this word', () => {
     const { splitWord } = await import('../src/app/corrections');
     splitWord('ko', '대학생이', ['대학생', '이']);
     const [, i] = page('<p><span class="hl-word" data-word="대학생">대학생</span><span class="hl-word" data-word="이">이</span> 왔다</p>');
-    const popup = await fix(i!);
+    const popup = await fixList(i!);
     expect(popup.getByRole('button', { name: 'Undo: 대학생이 is split into 대학생 + 이' })).toBeTruthy();
     // Joining with the part before would only undo the split: the undo above is the one offer.
-    expect(popup.queryByRole('button', { name: /Join with previous word/ })).toBeNull();
+    fireEvent.click(popup.getByRole('button', { name: /^The outline takes too much or too little/ }));
+    expect(popup.queryByRole('button', { name: /^‹ / })).toBeNull();
   });
 
   it('sets a word aside as a name, keeps the word-by-word mode on, and offers to undo it there next time', async () => {
@@ -181,8 +190,8 @@ describe('Fix this word', () => {
     const [again] = page('<p><span class="hl-word" data-word="albus" data-name="">Albus</span> said</p>');
     const next = await open(again!);
     const rows = menu(next);
-    expect(rows.queryByRole('button', { name: 'This is a name' })).toBeNull();
-    fireEvent.click(rows.getByRole('button', { name: 'Undo: Albus is a name' }));
+    expect(rows.queryByRole('button', { name: /^It is a name/ })).toBeNull();
+    fireEvent.click(rows.getByRole('button', { name: /^Undo: Albus is a name/ }));
     expect(corrections.value.en).toBeUndefined();
     expect(popupUndo.value?.message).toBe('Albus: not a name');
   });
@@ -200,7 +209,7 @@ describe('Fix this word', () => {
     expect(corrections.value.en?.names).toEqual(['Albus']);
   });
 
-  it('offers "This is a name" in the menu beside "Fix this word" when a definition was found, without opening the fix controls', async () => {
+  it('offers "It is a name" on the Fix tab when a definition was found, and nowhere else', async () => {
     language.value = 'en';
     lookupWord.mockResolvedValueOnce({ ok: true, entry: { word: 'hope', phonetic: '', definitions: [{ partOfSpeech: 'noun', text: 'a wish' }] } });
     const [hope] = page('<p><span class="hl-word" data-word="hope">Hope</span> said</p>');
@@ -211,11 +220,14 @@ describe('Fix this word', () => {
     await popup.findByText('a wish');
     expect(popup.queryByRole('button', { name: 'This is a name' })).toBeNull();
     const rows = menu(dialog);
-    const name = rows.getByRole('button', { name: 'This is a name' });
+    const name = rows.getByRole('button', { name: /^It is a name/ });
     expect(name.getAttribute('aria-keyshortcuts')).toBe('I');
-    expect(rows.getByRole('button', { name: 'Fix this word' })).toBeTruthy();
-    expect(popup.queryByRole('group', { name: 'Fix this word' })).toBeNull();
-    fireEvent.click(name);
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Forms' }));
+    expect(popup.queryByRole('button', { name: /name/ })).toBeNull();
+    fireEvent.click(within(dialog).getByRole('tab', { name: 'Fix' }));
+    const again = popup.getByRole('button', { name: /^It is a name/ });
+    expect(again.isConnected).toBe(true);
+    fireEvent.click(again);
     expect(corrections.value.en?.names).toEqual(['Hope']);
     expect(definition.value).not.toBeNull();
   });

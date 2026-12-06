@@ -75,11 +75,13 @@ export async function nameKeepsTheModeOnAndMovesOn(ctx) {
   // Tomás may lie under the card: the mode is ended first, then started again on him.
   await page.key('Escape');
   const tomas = await define(page, 'Tomás');
-  // The name button is under "No definition found", else on the Forms tab.
-  if (!(await page.buttonCenter('This is a name', { within: '.hl-popup' }))) await page.clickButton('Forms', { within: '.hl-popup' });
+  // The name button is under "No definition found", else "It is a name" on the Fix tab.
+  const direct = await page.buttonCenter('This is a name', { within: '.hl-popup' });
+  if (!direct) await page.clickButton('Fix', { within: '.hl-popup' });
+  const label = direct ? 'This is a name' : 'It is a name';
   // In a low window the card keeps clear of Tomás's sentence and its body scrolls: the button is scrolled to first.
-  await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('button')].find((b) => b.textContent.includes('This is a name'))?.scrollIntoView({ block: 'nearest' }));
-  await page.clickButton('This is a name', { within: '.hl-popup' });
+  await page.evaluate((l) => [...window.__e2e.popup().querySelectorAll('button')].find((b) => b.textContent.includes(l))?.scrollIntoView({ block: 'nearest' }), label);
+  await page.clickButton(label, { within: '.hl-popup', partial: !direct });
   const next = await movedFrom(page, tomas.index, 'the button moved on from Tomás');
   assert.ok(next.index > tomas.index && next.open, `the mode moved to ${next.text} and stays on`);
 }

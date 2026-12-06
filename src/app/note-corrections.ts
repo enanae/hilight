@@ -1,5 +1,5 @@
 /**
- * A note follows a dictionary form given by hand (Fix this word → Dictionary
+ * A note follows a dictionary form given by hand (the Fix tab → Looked up as
  * form, corrections.ts): the note kept under the printed word moves to the
  * form typed, joined to a note there. The correction's undo moves it back,
  * when it was moved this session. A note kept under a dictionary form that
@@ -25,8 +25,9 @@ effect(() => {
   before = now;
   if (previous === null) return;
   for (const language of new Set([...Object.keys(previous), ...Object.keys(now)])) {
-    const old = new Map((previous[language]?.forms ?? []).map((c) => [keyOf(c), c]));
-    const current = new Map((now[language]?.forms ?? []).map((c) => [keyOf(c), c]));
+    // A form that holds only in one place (story FX4) leaves the note where it is: the word keeps its own elsewhere.
+    const old = new Map((previous[language]?.forms ?? []).filter((c) => !c.at).map((c) => [keyOf(c), c]));
+    const current = new Map((now[language]?.forms ?? []).filter((c) => !c.at).map((c) => [keyOf(c), c]));
     let made = moved.get(language);
     for (const [key, c] of current) {
       if (old.has(key) || c.form === c.printed) continue;

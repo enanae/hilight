@@ -275,11 +275,11 @@ describe('DefinitionPopup', () => {
   it('has real tabs: one Tab stop, and the arrow keys move between them (story CS22)', () => {
     const popup = show({ word: 'casa', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'house' }] });
     const tabs = within(popup).getAllByRole('tab');
-    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false']);
-    expect(tabs.map((t) => t.tabIndex)).toEqual([0, -1, -1, -1]);
+    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false', 'false']);
+    expect(tabs.map((t) => t.tabIndex)).toEqual([0, -1, -1, -1, -1]);
     fireEvent.keyDown(tabs[0]!, { key: 'ArrowLeft' });
-    expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('Note');
-    expect(document.activeElement?.textContent).toBe('Note');
+    expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('Fix');
+    expect(document.activeElement?.textContent).toBe('Fix');
     fireEvent.keyDown(document.activeElement!, { key: 'Home' });
     expect(within(popup).getByRole('tab', { selected: true }).textContent).toBe('Here');
   });
@@ -327,7 +327,7 @@ describe('DefinitionPopup', () => {
     expect(screen.getByRole('dialog').textContent).toContain('No definition found for “Dursley”');
   });
 
-  it('says what to do before "Split here" can be pressed', () => {
+  it('says what to do before "Split" can be pressed', () => {
     render(<DefinitionPopup />);
     act(() => {
       definition.value = {
@@ -338,12 +338,12 @@ describe('DefinitionPopup', () => {
       };
     });
     const popup = screen.getByRole('dialog');
-    fireEvent.click(within(popup).getByRole('tab', { name: 'Forms' }));
-    fireEvent.click(within(popup).getByRole('button', { name: 'Fix this word' }));
-    const split = within(popup).getByRole('button', { name: 'Split here' });
+    fireEvent.click(within(popup).getByRole('tab', { name: 'Fix' }));
+    fireEvent.click(within(popup).getByRole('button', { name: /^The outline takes too much or too little/ }));
+    const split = within(popup).getByRole('button', { name: 'Split' });
     expect(split).toHaveProperty('disabled', true);
     expect(split.getAttribute('aria-describedby') && document.getElementById(split.getAttribute('aria-describedby')!)?.textContent).toBe('Tap a gap first');
-    fireEvent.click(within(popup).getByRole('button', { name: 'Split between D and u' }));
+    fireEvent.click(within(popup).getByRole('button', { name: 'Cut between D and u' }));
     expect(split).toHaveProperty('disabled', false);
     expect(popup.textContent).not.toContain('Tap a gap first');
   });

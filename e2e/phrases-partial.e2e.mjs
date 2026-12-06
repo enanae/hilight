@@ -213,11 +213,13 @@ export async function desktopEscapeInFixThisWordGoesBackToTheWord(ctx) {
   const rect = await page.wordRect('cabaña', 0, { scroll: true });
   await page.rightClick(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of cabaña', { message: 'the definition of cabaña' });
-  await page.clickButton('Forms', { within: '.hl-popup' });
-  await page.clickButton('Fix this word', { within: '.hl-popup' });
-  await page.waitFor(() => document.querySelector('.hl-popup .word-fix'), { message: 'Fix this word open' });
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.clickButton('The outline takes too much or too little', { within: '.hl-popup', partial: true });
+  await page.waitFor(() => document.querySelector('.hl-popup .fix-tool'), { message: 'the outline tool open' });
   await page.key('Escape');
-  await page.waitFor(() => window.__e2e.popup() && !document.querySelector('.hl-popup .word-fix'), { message: 'back to the definition' });
+  await page.waitFor(() => window.__e2e.popup() && document.querySelector('.hl-popup .fix-row') && !document.querySelector('.hl-popup .fix-tool'), {
+    message: 'back to the Fix list',
+  });
   assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Definition of cabaña');
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'a second Escape closes it' });

@@ -23,9 +23,9 @@ The book's language can be any of 21 languages. Japanese, Korean and Chinese can
 | chapter / section | The app calls one file of the book a "chapter", or a "section" when the book's contents list has fewer entries than a fifth of its files (`sectionNoun`, `src/reader/reader.ts:124`). Strings with `{noun}` get one of the two words. | Some strings always say "chapter" (Help, reference pane), some always say "section" (position tooltip, review notice). The contents slider counts files, not chapters. |
 | review / review mode / grade | A mode that steps through the not-yet-known words of the chapter one at a time; to grade a word is to give it a status there. | `Review`, `review mode`, `Review Mode` (shortcut heading). |
 | definition / dictionary definition | The popup with a word's dictionary entry. | `definition`, `dictionary definition`, `Definition` (review button). |
-| dictionary form | The form a word is looked up under (infinitive, singular). The reader can type one under Fix this word. | `Dictionary form` (field label), `dictionary form` (analyser texts), `looked up as` (corrections). Help says `change its dictionary form`. |
+| dictionary form | The form a word is looked up under (infinitive, singular). The reader can pick or type one on the Fix tab, only here or everywhere. | `Look it up as` (Fix tab), `dictionary form` (analyser texts), `looked up as` (corrections). Help says `change its dictionary form`. |
 | name | A word the reader has set aside as a name: not marked, not counted, not a vocabulary word. | `This is a name` (large button), `Name` (small button), `names set aside`, `Not a name`, `is a name`, `mark it as a name` (Help). |
-| Fix this word / word corrections | Controls at the bottom of the popup that join a word with its neighbour, split it, set its dictionary form, or undo one of these. Each such change is a "correction". | Popup `Fix this word`; Settings section `Word corrections`; backup texts `corrections`. |
+| Fix / word corrections | The word panel's Fix tab: join a word with its neighbour, split it, set the word it is looked up as, mark a name or Not for me, or undo one of these. Each join, split or form is a "correction". | Tab `Fix`; Settings section `Word corrections`; backup texts `corrections`. |
 | word data / word analyser / word analysis / word splitting | An optional download per language (Japanese, Korean, Chinese) that finds word boundaries and dictionary forms. | Question title `Better word splitting for {Language}`; question body `word data`; bottom bar `{Language} word data {n}%`; Settings section `Word analysis`; Settings hint `word analyser`; Help credits `word analysis`; failure notice `word data` and `basic word splitting`; Settings button `Remove data`. |
 | Contents / Table of contents | The panel listing the book's chapters. | Button `Contents`; tooltip `Table of contents (T)`; panel heading `Table of Contents` (changed to `Contents` in the working tree at 11:37); close button `Close table of contents`; shortcut help `Table of contents`. |
 | Vocab / Vocabulary | The side panel listing words. | Button `Vocab`; panel heading `Vocabulary`; tooltips `Browse and manage your vocabulary list (V)` and `Vocabulary (V)`; shortcut help `Vocabulary panel`; toast button `Open vocabulary`. |
@@ -48,7 +48,7 @@ The book's language can be any of 21 languages. Japanese, Korean and Chinese can
 - Settings section headings and the two labels in the fix controls (`Split`, `Dictionary form`) are shown in capitals by the stylesheet (`text-transform: uppercase`); the source text is in normal case.
 - `title` texts are tooltips: shown on hover with a mouse, never on a touch screen. Some are also the accessible description of a control.
 - Text marked "screen readers only" is never shown. Live regions are read aloud when they change.
-- Tests match much of this text. Renaming is possible, but the tests in `tests/` and `e2e/` that match the old wording must be updated in the same change. To find them: `grep -rn "the text" tests e2e` (for example `grep -rn "Mark known" tests e2e`). Strings matched by tests at the time of reading include: `Undo`, `Dismiss`, `This is a name`, `Fix this word`, `Forget all`, `Forget in book`, `Yes, forget`, `Cancel`, `Mark group as known`, `Find names in this book`, `Try again`, `Looking up...`, `No definition found for`, `{n} unique in book`, `Order`, `Contents`, `More`, `Mark known`, `Menu`, `Exit review`, `Show menus (F)`, `Status of casa: learning. Change`, `Dictionary for English`, `URL template`, `Save`, `Split here`, `Tap a gap first`, `Not in use`, `Remove data`, `Reload`, `Reload to update`, `Open vocabulary`, `Downloading the Japanese word data`, the restore messages, the correction messages, the Mark known messages, `Next section →`, `Previous section →`, `Section 22 of 25, 52% through the book`, `Read books in the language you are learning`, `Open an epub`, `Project Gutenberg`, `No book open`, `No vocabulary saved yet`, `No words match the current filters.`, `Re-fetch`, `Sepia`, `Off`, `Reset to default`, and the font-preview sentence in English.
+- Tests match much of this text. Renaming is possible, but the tests in `tests/` and `e2e/` that match the old wording must be updated in the same change. To find them: `grep -rn "the text" tests e2e` (for example `grep -rn "Mark known" tests e2e`). Strings matched by tests at the time of reading include: `Undo`, `Dismiss`, `This is a name`, `Fix`, `Forget all`, `Forget in book`, `Yes, forget`, `Cancel`, `Mark group as known`, `Find names in this book`, `Try again`, `Looking up...`, `No definition found for`, `{n} unique in book`, `Order`, `Contents`, `More`, `Mark known`, `Menu`, `Exit review`, `Show menus (F)`, `Status of casa: learning. Change`, `Dictionary for English`, `URL template`, `Save`, `Split`, `Tap a gap first`, `Not in use`, `Remove data`, `Reload`, `Reload to update`, `Open vocabulary`, `Downloading the Japanese word data`, the restore messages, the correction messages, the Mark known messages, `Next section →`, `Previous section →`, `Section 22 of 25, 52% through the book`, `Read books in the language you are learning`, `Open an epub`, `Project Gutenberg`, `No book open`, `No vocabulary saved yet`, `No words match the current filters.`, `Re-fetch`, `Sepia`, `Off`, `Reset to default`, and the font-preview sentence in English.
 
 ## 2. Inventory
 
@@ -676,127 +676,74 @@ The counts at the left are drawn with the marks of their status and have no visi
 - Belongs with: `popup.name`, `undo.name-added`, `vocab.names-set-aside`, `help.how.name`.
 - Known problems: none.
 
-#### `popup.name`
-- Text: `Name`; tooltip and screen-reader name `This is a name`
-- Where: `WordFix.tsx:88-89`; small text button beside `Fix this word`.
-- When: A definition was found (or the large button is not offered) and the word is not a name.
-- Job: As `popup.this-is-a-name`.
-- Limits: Small, beside another small button.
-- Belongs with: `popup.this-is-a-name`.
-- Known problems: The visible label is "Name" while the same action elsewhere is "This is a name".
-
-#### `popup.undo-name`
-- Text: `Undo: {name} is a name`
-- Example: `Undo: Albus is a name`
-- Where: `WordFix.tsx:84-85`; small button beside `Fix this word`.
-- When: The word is a name.
-- Job: Makes the word an ordinary word again. An undo toast follows.
-- Limits: `{name}` as printed or as stored. Matched by a test.
-- Belongs with: `undo.name-removed`.
-- Known problems: none.
-
 #### `popup.fix`
-- Text: `Fix this word`
-- Where: `WordFix.tsx:111-112`; small text button at the bottom of the popup.
-- When: Popup open on a word in the book.
-- Job: Opens the fix controls, for when the app cut the text into words wrongly or looks the word up under the wrong form.
+- Text: `Fix` (the fifth tab of a word's panel; key F on a computer)
+- Where: `src/app/components/word-panel/PanelControls.tsx` (`WORD_TABS`), `FixTab.tsx`.
+- When: A word's panel is open on a word in the book. A phrase has no Fix tab; its Words tab offers `phrase.one-word`.
+- Job: Lists what can look wrong with the word, in the reader's words; two rows open a tool in the tab (stories FX1, FX2).
+- Limits: Five tabs share the row at 375 px. Matched by tests.
+- Belongs with: `fix.*`, `corrections.hint`.
+- Known problems: On a desktop card placed above a word near the top, the list scrolls inside the card.
+
+### 2.10 The Fix tab
+
+#### `fix.undo`
+- Text: `Undo: {description}`, worded as Settings lists the correction (`{text} is treated as one word`, `{text} is split into {part} + {part}`, `{printed} is looked up as {form}`, with ` in “{before} {printed} {after}”` for a form kept only there)
+- Examples: `Undo: 骆闻舟 is treated as one word`; `Undo: 대학생이 is split into 대학생 + 이`
+- Where: `FixTab.tsx`, first row of the list.
+- When: The word on screen exists because of an earlier correction.
+- Job: Removes that correction. The undo of the undo is in the state line.
 - Limits: Matched by tests.
-- Belongs with: `fix.*`, `help.how.fix`, `corrections.hint`.
+- Belongs with: `corrections.item`, `undo.correction-removed`.
 - Known problems: none.
 
-### 2.10 Definition popup: fix controls
-
-#### `fix.group`
-- Text: `Fix this word` (screen readers only, name of the group)
-- Where: `WordFix.tsx:124`.
-- When: Fix controls open.
-- Job: Names the group of controls.
-- Limits: Not shown.
+#### `fix.rows`
+- Text, each a title and a line under it:
+  - `The outline takes too much or too little` / `Cut the word, or take in the word next to it` (opens `fix.outline`)
+  - `It is looked up as the wrong word` / `Now looked up as {form}` or `Give the dictionary form` (opens `fix.form`)
+  - `The definition does not fit this sentence` / `Pick another definition` (to Definitions) or `Write your own in a note` (to Note, when there is one definition)
+  - `It is a name` / `Not counted, skipped when you step` (key I); for a name `Undo: {name} is a name` / `It goes back to being a word`
+  - `It is not {Language}` / `Not counted, skipped when you step`; once set, `Undo: {word} is Not for me` / `It goes back to the levels, unknown`
+- Where: `FixTab.tsx` (`FixList`).
+- Job: Names the trouble the way a reader sees it, so the reader finds the fix without knowing the words join, split or lemma.
+- Limits: Titles fit one line at 375 px. Matched by tests.
 - Belongs with: `popup.fix`.
 - Known problems: none.
 
-#### `fix.undo`
-- Text: `Undo: {description}` where `{description}` is one of `{text} as one word`, `{text} split into {part} + {part}`, `{printed} looked up as {form}`
-- Examples: `Undo: 骆闻舟 as one word`; `Undo: 대학생이 split into 대학생 + 이`
-- Where: `WordFix.tsx:23-35`, `126-127`; first row of the fix controls.
-- When: The word on screen exists because of an earlier correction.
-- Job: Removes that correction, so the text is split as before. An undo toast follows.
+#### `fix.back`
+- Text: `‹ Fix`; screen-reader name `Back to the Fix list`. Escape does the same.
+- Where: `FixTab.tsx`, top of a tool.
+- Job: Back to the list.
+
+#### `fix.outline`
+- Text: `Cut it: tap between the letters`; gap buttons `Cut between {a} and {b}` (screen readers); preview ending `As it is now` / `After the change`; button `Split`, with `Tap a gap first` beside it while disabled; `Or take in a word next to it` (or `Take in a word next to it`) with buttons `‹ {previous + word}`, `{word + next} ›`, `{word + next two} ››`; `One letter, and nothing next to it to take in.` when there is nothing to do.
+- Where: `FixTab.tsx` (`EdgeTool`).
+- Job: Cut the word into parts, or join it with a neighbour, everywhere in this language, with the text around it shown as it will be (story FX3).
+- Limits: Joins are offered across nothing, a space, a hyphen or an apostrophe, inside one block. Matched by tests.
+- Belongs with: `undo.joined`, `undo.split`.
+- Known problems: none.
+
+#### `fix.form`
+- Text: `Where` with the pick-one row `Only here` | `Every “{printed}”`; `Look it up as` with the pick-one row of the dictionary forms the app knows; a field labelled `Or another word` (or `Look it up as` when no forms are known), placeholder `Type a word` / `Type the dictionary form`, and `Save`.
+- Where: `FixTab.tsx` (`FormTool`).
+- Job: Chooses the word it is looked up and counted as, only between these two words or every time it is printed (story FX4). Starts on Only here.
 - Limits: Matched by tests.
-- Belongs with: `corrections.item`, `undo.correction-removed`.
-- Known problems: The wording differs from the same correction's description in Settings (`is one word`, `is split into`, `is looked up as`).
+- Belongs with: `undo.form`, `line.forms`.
+- Known problems: none.
 
-#### `fix.join`
-- Text: `Join with previous: {joined}`, `Join with next: {joined}`, `Join with next two: {joined}`
-- Example: `Join with previous: señora Dursley`
-- Where: `WordFix.tsx:131-140`, `152`.
-- When: Fix controls open and a neighbouring word is separated by nothing, a space, a hyphen or an apostrophe.
-- Job: Makes the word and its neighbour(s) one word everywhere in this language, as shown after the colon. An undo toast follows. "Next two" is for three-part names in Chinese.
-- Limits: `{joined}` in the book's language.
+#### `line.forms`
+- Text: a pick-one row of two dictionary forms in the low line, screen-reader name `Looked up as, here`
+- Where: `LowLine.tsx` (`FormsChoice`), `DefinitionPopup.tsx` (`lineForms`).
+- When: The word has exactly two dictionary forms, each up to 9 characters (story FX5).
+- Job: Picks the other form for this place only, without opening the panel.
+- Belongs with: `fix.form`.
+
+#### `phrase.one-word`
+- Text: `Make it one word`, with a line saying the words become one word everywhere in this language
+- Where: `PhraseSheet.tsx`, Words tab.
+- When: A phrase of a few words with nothing but spaces, hyphens or apostrophes between them, not saved as a phrase.
+- Job: Joins the words into one word (story FX6) and opens it.
 - Belongs with: `undo.joined`.
-- Known problems: none.
-
-#### `fix.split-label`
-- Text: `Split` (shown as `SPLIT`)
-- Where: `WordFix.tsx:182-183`.
-- When: Fix controls open and the word has more than one character.
-- Job: Heads the control that cuts the word into parts.
-- Limits: Shown in capitals.
-- Belongs with: `fix.split-hint`, `fix.split-button`.
-- Known problems: none.
-
-#### `fix.split-hint`
-- Text: `Tap between the characters where the word should be cut.`
-- Where: `WordFix.tsx:185`.
-- When: With `fix.split-label`.
-- Job: Explains how to use the row of characters below: each gap is a button.
-- Limits: Two lines at 375 px.
-- Belongs with: `fix.split-gap`.
-- Known problems: none.
-
-#### `fix.split-gap`
-- Text: `Cut between {a} and {b}` (screen readers only; one per gap, a toggle)
-- Where: `WordFix.tsx:197`.
-- When: With `fix.split-label`.
-- Job: Names each gap button for screen readers.
-- Limits: `{a}`, `{b}` single characters.
-- Belongs with: `fix.split-hint`.
-- Known problems: none.
-
-#### `fix.split-button`
-- Text: `Split here`
-- Where: `WordFix.tsx:205-206`.
-- When: With `fix.split-label`; disabled until a gap is chosen.
-- Job: Applies the cuts: the word becomes several words everywhere in this language. An undo toast follows.
-- Limits: Matched by a test.
-- Belongs with: `fix.split-first`, `undo.split`.
-- Known problems: none.
-
-#### `fix.split-first`
-- Text: `Tap a gap first`
-- Where: `WordFix.tsx:209-210`; beside the disabled Split here button; also its description for screen readers.
-- When: No gap chosen.
-- Job: Says why the button is disabled.
-- Limits: Matched by a test.
-- Belongs with: `fix.split-button`.
-- Known problems: none.
-
-#### `fix.form-label`
-- Text: `Dictionary form` (shown as `DICTIONARY FORM`)
-- Where: `WordFix.tsx:234-235`; label of a text field filled with the current form.
-- When: Fix controls open.
-- Job: Lets the reader type the form the word should be saved and looked up under (an infinitive, for example). Typing the printed word itself removes an earlier choice.
-- Limits: Shown in capitals.
-- Belongs with: `fix.save`, `undo.form`.
-- Known problems: none.
-
-#### `fix.save`
-- Text: `Save`
-- Where: `WordFix.tsx:249-250`; button beside the field.
-- When: Fix controls open.
-- Job: Applies the typed dictionary form and closes the popup. An undo toast follows if anything changed.
-- Limits: Short button; at 375 px it is partly hidden at the popup's edge in the screenshot.
-- Belongs with: `fix.form-label`.
-- Known problems: none.
 
 ### 2.11 Corrections: undo messages
 
@@ -1556,7 +1503,7 @@ Confirming a name in Settings, `Find names in this book` (`corrections.ts:371`, 
 - Job: Heads the list of the reader's own corrections in this language.
 - Limits: Matched by tests.
 - Belongs with: `popup.fix`.
-- Known problems: Called "Fix this word" in the popup and "corrections" here.
+- Known problems: Called "Fix" in the word panel and "corrections" here.
 
 #### `corrections.item`
 - Text: one per correction: `{text} is one word`, `{text} is split into {part} + {part}`, `{printed} is looked up as {form}`, `{text} is a name`, `{text} is a name (one word)`
@@ -1578,7 +1525,7 @@ Confirming a name in Settings, `Find names in this book` (`corrections.ts:371`, 
 - Known problems: none.
 
 #### `corrections.hint`
-- Text: `To add one, open a word's definition and choose Fix this word.`
+- Text: `Added from a word's Fix tab when something about it looked wrong.`
 - Where: `CorrectionSettings.tsx:53`.
 - When: With `corrections.title`.
 - Job: Says where corrections are made.
@@ -1811,7 +1758,7 @@ Listed here together; also referred to above.
 | `sr.names-found` | `Found {n} likely name` / `Found {n} likely names` / `No likely names found` | `CorrectionSettings.tsx:117` | Search ends |
 | `sr.names-stopped` | `The search for names stopped` | `CorrectionSettings.tsx:122` | Search failed |
 | `sr.text-size` | `Text size {n}` | `SettingsModal.tsx:163` | Value changes |
-| `sr.*` labels | `Book language`, `Close`, `Close definition`, `Close table of contents`, `Close vocabulary`, `Close reference`, `Dismiss`, `Exit review`, `Status`, `Order`, `Search words`, `Review controls`, `Fix this word`, `Cut between {a} and {b}`, `Entries under {entry}`, `Mark the {key} group as learning/known`, `Status of {word}: {status}. Change`, `Remove: {item}`, `Name: {name}`, `Not a name: {name}`, `Smaller text`, `Larger text`, `Backup or word list to import`, `Resize the reference pane`, `Reference`, `Definition of {word}` | see the entries above | When the control is reached |
+| `sr.*` labels | `Book language`, `Close`, `Close definition`, `Close table of contents`, `Close vocabulary`, `Close reference`, `Dismiss`, `Exit review`, `Status`, `Order`, `Search words`, `Review controls`, `Back to the Fix list`, `Cut between {a} and {b}`, `Entries under {entry}`, `Mark the {key} group as learning/known`, `Status of {word}: {status}. Change`, `Remove: {item}`, `Name: {name}`, `Not a name: {name}`, `Smaller text`, `Larger text`, `Backup or word list to import`, `Resize the reference pane`, `Reference`, `Definition of {word}` | see the entries above | When the control is reached |
 
 Toolbar and focus-bar buttons have screen-reader names equal to their visible labels.
 
@@ -2245,7 +2192,7 @@ Placeholders from the build; none of this wording is final.
 | Whole sentence | Row in the popup's "⋯" menu (key S). Replaces "Translate sentence", which is removed. |
 | On / Off | Written on the "All words" row of that menu. |
 | More | Name of the "⋯" button in the popup (the toolbar's label, reused). |
-| Back | Name of the back control while "Fix this word" is open. |
+| Back | Name of the back control while "Fix this word" was open (now `Back to the Fix list`). |
 | Phrase saved as {level name as the reader wrote it} | Was "Phrase saved as learning". |
 | Back to the phrase | Was "← Back to the phrase"; now with an icon. |
 | This book has no text to read. | Message when a book with no text is chosen or dropped. |

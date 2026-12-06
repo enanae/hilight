@@ -5,7 +5,7 @@
  * the arrows. It starts from a tap, long press, right-click or Enter on a
  * word, and from Tab, which starts at the first word on screen the arrows stop at. It ends only when the
  * reader ends it: Escape, the popup's close button, or a click on the page
- * outside a word. Marking, "This is a name" and "Fix this word" keep it on;
+ * outside a word. Marking, "This is a name" and the Fix tab keep it on;
  * "Whole sentence" opens the sentence's sheet in its place.
  *
  * Two settings, kept in localStorage: whether it stops on every word or only
@@ -24,7 +24,7 @@ import { chunkWordsAround } from '../phrases/chunks';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import { movedBy, setLevelBy, type LevelSource } from './level-source';
 import { defineWord, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
-import { addName, addNameRun, removeName, storedName } from './corrections';
+import { addName, addNameRun, joinWords, removeName, storedName } from './corrections';
 import { definitionFound, guessName } from './name-guess';
 import { sentenceAround } from './sentence';
 import { definition, language, levels, showNotice } from './state';
@@ -334,7 +334,7 @@ function sayLevelInHeader(span: HTMLElement, level: Level, stored: Promise<void>
 const wordAsWritten = (span: HTMLElement): string => (span.textContent ?? '').replace(/\s+/g, ' ').trim();
 
 /**
- * Apply a correction to the word in focus ("Fix this word", "This is a
+ * Apply a correction to the word in focus (the Fix tab, "This is a
  * name"), which splits the chapter's words anew, and keep the mode on: on the
  * same place in the text, or, with `next`, on the next word after it.
  */
@@ -425,6 +425,36 @@ export function namePhrase(): void {
       const found = reader.wordBeside(span, 1, stopAtKnown.value);
       if (found) open(found.span, found.onScreen);
       else defineWord(span);
+    },
+    (undo) => async () => keepWordAfter(() => void undo()),
+  );
+}
+
+/** What may stand between the words of a phrase made one word (story FX6): a space, a hyphen or an apostrophe. */
+const JOINABLE_PHRASE = /^[\p{L}\p{M}\p{N}\s\-‐‑'’]+$/u;
+
+/** Whether the phrase on the sheet may be made one word: several words of the page, nothing but spaces, hyphens and apostrophes between them. */
+export function phraseJoinable(): boolean {
+  const shown = shownPhrase();
+  return !!shown && shown.words.length > 1 && !shown.sentence && !shown.saved && JOINABLE_PHRASE.test(shown.text);
+}
+
+/**
+ * Make it one word (story FX6): the phrase's words become one word, looked up and counted as one; the phrase's sheet
+ * closes and the word opens in its place, with the undo in its state line.
+ */
+export function joinPhrase(): void {
+  const shown = shownPhrase();
+  const first = shown?.words[0];
+  if (!shown || !first || !phraseJoinable()) return;
+  const place = placeOf(first);
+  undoInPopup(
+    () => {
+      closePhrase();
+      joinWords(language.value, shown.text);
+      reader.finishMarking();
+      const span = place ? spanAt(place) : null;
+      if (span) open(span, isOnScreen(span));
     },
     (undo) => async () => keepWordAfter(() => void undo()),
   );

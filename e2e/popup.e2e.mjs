@@ -103,15 +103,22 @@ function assertWhole(b, label) {
   }
 }
 
-/** The tabs: by mouse and keyboard on the desktop, and on a phone Forms leads to "Fix this word" in place of the body. */
+/** Open the Fix tab's outline tool (story FX3): cut the word, or take in a word next to it. */
+async function openOutlineTool(page) {
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.clickButton('The outline takes too much or too little', { within: '.hl-popup', partial: true, reveal: true });
+}
+
+/** The tabs: by mouse and keyboard on the desktop, and on a phone Fix opens its tools in the tab and goes back. */
 export async function tabsByMouseKeyboardAndTouch(ctx) {
   const desk = await openBook(ctx, DESKTOP);
   await define(desk, 'casa');
   const tabs = await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].map((b) => b.textContent));
-  assert.deepEqual(tabs, ['Here', 'Definitions', 'Forms', 'Note'], 'the four tabs');
-  await desk.clickButton('Forms', { within: '.hl-popup' });
-  await desk.waitFor(() => document.querySelector('.hl-popup .forms-view'), { message: 'the Forms tab' });
-  for (const name of ['This is a name', 'Fix this word']) assert.ok(await desk.evaluate((n) => window.__e2e.button(n, '.hl-popup') !== null, name), `Forms offers "${name}"`);
+  assert.deepEqual(tabs, ['Here', 'Definitions', 'Forms', 'Note', 'Fix'], 'the five tabs');
+  await desk.clickButton('Fix', { within: '.hl-popup' });
+  await desk.waitFor(() => document.querySelector('.hl-popup .fix-tab'), { message: 'the Fix tab' });
+  for (const name of ['The outline takes too much or too little', 'It is looked up as the wrong word', 'It is a name'])
+    assert.ok(await desk.evaluate((n) => window.__e2e.button(n, '.hl-popup', true) !== null, name), `Fix offers "${name}"`);
   // From the keyboard: Enter on a tab shows it; Escape closes the panel.
   await desk.evaluate(() => [...document.querySelectorAll('.hl-popup .word-panel-tabs button')].find((b) => b.textContent === 'Definitions').focus());
   await desk.key('Enter');
@@ -119,20 +126,19 @@ export async function tabsByMouseKeyboardAndTouch(ctx) {
   await desk.key('Escape');
   await desk.waitFor(() => window.__e2e.popup() === null, { message: 'Escape closes the panel' });
 
-  // On a touch screen on a phone: Forms, "Fix this word" in place of the body, and back.
+  // On a touch screen on a phone: Fix, a tool inside the tab with the levels still there, and back.
   const phone = await openBook(ctx, PHONE);
   await define(phone, 'casa');
-  await phone.clickButton('Forms', { within: '.hl-popup' });
-  await phone.clickButton('Fix this word', { within: '.hl-popup' });
-  await phone.waitFor(() => document.querySelector('.hl-popup .word-fix'), { message: 'Fix this word open' });
+  await openOutlineTool(phone);
+  await phone.waitFor(() => document.querySelector('.hl-popup .fix-tool'), { message: 'the outline tool open' });
   const fix = await phone.evaluate(() => ({
-    forms: document.querySelector('.hl-popup .forms-view') !== null,
+    list: document.querySelector('.hl-popup .fix-row') !== null,
     levels: document.querySelector('.hl-popup .level-band') !== null,
-    title: document.querySelector('.hl-popup .hl-popup-title')?.textContent,
+    tab: document.querySelector('.hl-popup .word-panel-tabs [aria-selected="true"]')?.textContent,
   }));
-  assert.deepEqual(fix, { forms: false, levels: false, title: 'Fix this word' }, 'the fix view replaces the body and the levels');
-  await phone.clickButton('Back', { within: '.hl-popup' });
-  await phone.waitFor(() => document.querySelector('.hl-popup .forms-view') && !document.querySelector('.hl-popup .word-fix'), { message: 'back to the panel' });
+  assert.deepEqual(fix, { list: false, levels: true, tab: 'Fix' }, 'the tool takes the place of the list, in the Fix tab');
+  await phone.clickButton('Back to the Fix list', { within: '.hl-popup' });
+  await phone.waitFor(() => document.querySelector('.hl-popup .fix-row') && !document.querySelector('.hl-popup .fix-tool'), { message: 'back to the list' });
 }
 
 /** "Whole sentence" takes a sentence of 15 words whole, with its punctuation; a sentence of one word too. */
@@ -254,9 +260,8 @@ export async function oneUndoOffer(ctx) {
   const page = await openBook(ctx, DESKTOP);
   const toasts = () => page.evaluate(() => document.querySelectorAll('.undo-toast').length);
   await define(page, 'casa');
-  await page.clickButton('Forms', { within: '.hl-popup' });
-  await page.clickButton('Fix this word', { within: '.hl-popup' });
-  await page.clickButton('Join with next word', { within: '.hl-popup', partial: true });
+  await openOutlineTool(page);
+  await page.clickButton(' ›', { within: '.fix-joins', partial: true, reveal: true });
   await page.waitFor(() => /is now treated as one word/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'the undo in the header' });
   assert.equal(await toasts(), 0, 'no undo toast beside it');
   await page.clickButton('Undo', { within: '.hl-popup .word-panel-state' });
@@ -308,9 +313,8 @@ export async function cardKeepsClearOfTheSentence(ctx) {
 export async function phoneHeaderMessageLeavesTheWordWhole(ctx) {
   const page = await openBook(ctx, PHONE);
   await define(page, 'casa');
-  await page.clickButton('Forms', { within: '.hl-popup' });
-  await page.clickButton('Fix this word', { within: '.hl-popup' });
-  await page.clickButton('Join with next word', { within: '.hl-popup', partial: true });
+  await openOutlineTool(page);
+  await page.clickButton(' ›', { within: '.fix-joins', partial: true, reveal: true });
   await page.waitFor(() => /is now treated as one word/.test(document.querySelector('.hl-popup .word-panel-state')?.textContent ?? ''), { message: 'the undo in the header' });
   const shape = await page.evaluate(() => {
     const head = document.querySelector('.hl-popup .word-panel-head');

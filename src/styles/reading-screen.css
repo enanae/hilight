@@ -1092,6 +1092,13 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+.word-panel-tabs-five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+/* Five tabs on a phone (story FX1): a little smaller, so that Definitions fits its fifth. */
+.word-panel-tabs-five > button {
+  font-size: var(--text-sm);
+}
 .word-panel-tabs > button[aria-selected='true'] {
   border-top-color: var(--text);
   color: var(--text);
@@ -1682,4 +1689,210 @@
 .word-panel-low-state .word-panel-undo {
   height: 36px;
   padding: 0 12px;
+}
+
+/* === The Fix tab (stories FX1 to FX4, FixTab.tsx) ===
+   A list of what can look wrong, each row a full-width button: its title, a muted line on what it does, and a ›
+   when it opens a tool. A tool has "‹ Fix" above it to come back. */
+.fix-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.fix-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fix-row:active {
+  background: var(--selected);
+}
+.fix-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fix-row-title {
+  overflow-wrap: anywhere;
+}
+.fix-row-line {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.fix-row-chevron {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--text-lg);
+}
+.fix-tool-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.fix-back,
+.fix-tab-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  margin-left: calc(-1 * var(--space-3));
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-2xl);
+  cursor: pointer;
+}
+.fix-tool-title {
+  font-size: var(--text-xl);
+}
+.fix-tool {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.fix-part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.fix-label {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.fix-hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+/* The letters with a wide gap between each two (FX3): each gap a 44 px tall target, a hairline until pressed. */
+.fix-chars {
+  font-family: var(--book-lang-family, var(--font-book));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: var(--text-xl);
+}
+.fix-gap {
+  position: relative;
+  width: 1.875rem;
+  height: var(--target-min);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+}
+.fix-gap::after {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--border);
+}
+.fix-gap:focus-visible {
+  background: var(--accent-tint);
+}
+@media (hover: hover) {
+  .fix-gap:hover {
+    background: var(--accent-tint);
+  }
+}
+.fix-gap[aria-pressed='true']::after {
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--accent);
+}
+/* The text around the word as it will be, the cuts marked. */
+.fix-preview {
+  font-family: var(--book-lang-family, var(--font-book));
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+.fix-preview-around {
+  color: var(--text-muted);
+}
+.fix-preview-cut {
+  padding: 0 2px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.fix-preview-says {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.fix-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.fix-split {
+  min-height: var(--target-min);
+}
+/* The dictionary forms as wide as their words, as the mockup draws them; Where keeps the full width. */
+.fix-choices {
+  align-self: flex-start;
+}
+.fix-joins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons, 8px);
+}
+.fix-join {
+  height: auto;
+  min-height: var(--target-min);
+}
+.fix-tab-none {
+  margin: 0;
+  color: var(--text-muted);
+}
+/* The low line's two dictionary forms (story FX5), at its right end where Name sits for a name. */
+.word-panel-low-forms {
+  flex: none;
+  margin-inline-start: 10px;
+}
+.word-panel-low-forms > button {
+  min-height: 34px;
+  padding: 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+/* Make it one word, under a phrase's words (story FX6). */
+.phrase-one-word {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
 }
