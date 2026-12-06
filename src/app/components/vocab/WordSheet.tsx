@@ -19,7 +19,9 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { chapterText, type ChapterName } from '../../chapter-names';
 import { formatCount } from '../../format';
 import { levelSetBy } from '../../level-source';
+import { reader } from '../../actions';
 import { showError } from '../../state';
+import { SIDE_BY_SIDE, useMediaQuery } from '../../use-media';
 import { Icon } from '../Icon';
 import { partOfSpeech, shortGloss, useLookup } from './meaning';
 import { PanelWord } from './PanelWord';
@@ -189,6 +191,7 @@ function ContextTab(props: {
   const [step, setStep] = useState({ listKey, at: 0 });
   const at = step.listKey === listKey ? step.at : 0;
   const setAt = (next: number) => setStep({ listKey, at: next });
+  const wide = useMediaQuery(SIDE_BY_SIDE);
   if (!book) return <p class="vt-word-empty">Open a book to see this word in its sentences.</p>;
   if (props.occurrences === null) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
   if (shown.length === 0) return <p class="vt-word-empty">This word is not in the book open now.</p>;
@@ -207,6 +210,16 @@ function ContextTab(props: {
             Show all
           </button>
         </p>
+      )}
+      {wide && props.chapterOf && (
+        <ChapterBars
+          shown={shown}
+          at={Math.min(at, shown.length - 1)}
+          sectionCount={book.sectionCount}
+          level={vocabulary.level(language, group.key)}
+          chapterOf={props.chapterOf}
+          onPick={setAt}
+        />
       )}
       <p class="vt-sentence book-lang" lang={language}>
         <SentenceText text={occurrence.sentence} language={language} matches={matches} />
@@ -244,6 +257,84 @@ function ContextTab(props: {
         chapterOf={props.chapterOf}
         onPick={setAt}
       />
+    </div>
+  );
+}
+
+/**
+ * Where the word's sentences are, chapter by chapter (VT10, on a wide computer): one bar per chapter, as tall as its
+ * share of the sentences, the shown sentence's chapter outlined and a mark under the chapter you are in. A click on a
+ * bar shows that chapter's first sentence.
+ */
+function ChapterBars(props: {
+  shown: readonly Occurrence[];
+  at: number;
+  sectionCount: number;
+  /** The word's level: the bars wear its colour. */
+  level: Level;
+  chapterOf(section: number): ChapterName | null;
+  onPick(index: number): void;
+}): JSX.Element | null {
+  const { shown, at, chapterOf } = props;
+  const chapters = useMemo(() => {
+    const byNumber = new Map<number, ChapterName>();
+    for (let section = 0; section < props.sectionCount; section++) {
+      const chapter = chapterOf(section);
+      if (chapter && !byNumber.has(chapter.number)) byNumber.set(chapter.number, chapter);
+    }
+    return [...byNumber.values()].sort((a, b) => a.number - b.number);
+  }, [props.sectionCount, chapterOf]);
+  const firsts = useMemo(() => {
+    const counts = new Map<number, { count: number; first: number }>();
+    shown.forEach((occurrence, index) => {
+      const number = chapterOf(occurrence.sectionIndex)?.number;
+      if (number === undefined) return;
+      const now = counts.get(number);
+      counts.set(number, now ? { count: now.count + 1, first: now.first } : { count: 1, first: index });
+    });
+    return counts;
+  }, [shown, chapterOf]);
+  if (chapters.length < 2) return null;
+  const most = Math.max(1, ...[...firsts.values()].map((c) => c.count));
+  const current = chapterOf(shown[at]?.sectionIndex ?? -1)?.number;
+  const here = chapterOf(reader.sectionIndex.value)?.number;
+  const hereAt = here === undefined ? -1 : chapters.findIndex((c) => c.number === here);
+  const met = [...firsts.keys()].length;
+  return (
+    <div class="vt-chapters">
+      <p class="vt-chapters-line">
+        {formatCount(shown.length)} {shown.length === 1 ? 'sentence' : 'sentences'} in {formatCount(met)} {met === 1 ? 'chapter' : 'chapters'}. Click
+        a chapter to go to its sentences.
+      </p>
+      <div class="vt-chapter-bars" data-level={props.level}>
+        {chapters.map((chapter) => {
+          const found = firsts.get(chapter.number);
+          const name = chapterText(chapter);
+          return found ? (
+            <button
+              key={chapter.number}
+              type="button"
+              class={'vt-chapter-bar' + (chapter.number === current ? ' current' : '')}
+              style={{ '--share': String(found.count / most) }}
+              aria-label={`${name}: ${formatCount(found.count)} ${found.count === 1 ? 'sentence' : 'sentences'}`}
+              title={name}
+              aria-pressed={chapter.number === current}
+              onClick={() => props.onPick(found.first)}
+            />
+          ) : (
+            <span key={chapter.number} class="vt-chapter-bar none" title={name} aria-hidden="true" />
+          );
+        })}
+      </div>
+      <div class="vt-chapter-ends" aria-hidden="true">
+        <span>Chapter {chapters[0]!.number}</span>
+        <span>{chapters[chapters.length - 1]!.number}</span>
+      </div>
+      {hereAt >= 0 && (
+        <p class="vt-chapter-here" style={{ '--at': String((hereAt + 0.5) / chapters.length) }}>
+          <span>▲ you are in chapter {here}</span>
+        </p>
+      )}
     </div>
   );
 }

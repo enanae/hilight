@@ -143,7 +143,9 @@ export async function pointingAtTheBookSearchesTheWordList(ctx) {
   // A left click still changes the level, and the row follows at once.
   const levelOfRow = () => page.evaluate(() => document.querySelector('#vocab-panel .vb-row[data-key="ventana"] .vb-row-word')?.dataset.level);
   const before = await levelOfRow();
-  await page.click(x, y);
+  // The word's page opened beside the list (VT10) and the book made room for the wider column: the word has moved.
+  const moved = await page.wordRect('ventana');
+  await page.click(moved.x, moved.y);
   await page.waitFor((b) => document.querySelector('#vocab-panel .vb-row[data-key="ventana"] .vb-row-word')?.dataset.level !== b, { message: 'the row takes the new level' }, before);
 
   await page.clickButton('Close', { within: '#footline' });

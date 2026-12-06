@@ -1849,3 +1849,94 @@
 .vocab-scroll:has(> .vocab-header) .vt-day-head {
   top: var(--vt-title-h, 64px);
 }
+
+/* === A wide computer (VT10): the list and the open word side by side ===
+   The panel widens to 60rem (the book keeps 22.5rem at least); the list keeps 26.25rem on the left, the word's page
+   takes the rest, the list stays in use beside it. No Back to list: a line says what the neighbours are. */
+.vt-word-nav-caption {
+  display: none;
+}
+@media (min-width: 1100px) and (min-height: 500.02px) {
+  .vocab-panel.side-by-side {
+    --vt-wide: max(var(--hl-vocab-w, 21.25rem), min(60rem, 100vw - 22.5rem));
+    box-sizing: border-box;
+    width: var(--vt-wide);
+    padding-right: calc(var(--vt-wide) - 26.25rem);
+  }
+  .vocab-panel.side-by-side > .vt-word {
+    inset: 0 0 0 26.25rem;
+    border-left: 1px solid var(--border-control);
+    border-radius: 0;
+  }
+  .vocab-panel.side-by-side .vt-word-back {
+    display: none;
+  }
+  .vocab-panel.side-by-side .vt-word-nav {
+    align-items: center;
+  }
+  .vocab-panel.side-by-side .vt-word-nav-caption {
+    display: block;
+    flex: 1;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+}
+/* Where the word's sentences are, chapter by chapter (WordSheet.tsx ChapterBars). */
+.vt-chapters {
+  margin: 0 0 12px;
+}
+.vt-chapters-line {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.vt-chapter-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 44px;
+  border-bottom: 1px solid var(--border-control);
+}
+.vt-chapter-bar {
+  flex: 1 1 0;
+  min-width: 3px;
+  height: calc(6px + 38px * var(--share, 0));
+  padding: 0;
+  border: 0;
+  border-radius: 2px 2px 0 0;
+  background: var(--level-text, var(--text-muted));
+  cursor: pointer;
+}
+.vt-chapter-bar:hover {
+  opacity: 0.75;
+}
+.vt-chapter-bar.current {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+.vt-chapter-bar.none {
+  height: 2px;
+  background: var(--border-control);
+  cursor: default;
+}
+.vt-chapter-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.vt-chapter-here {
+  position: relative;
+  height: 18px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.vt-chapter-here > span {
+  position: absolute;
+  top: 0;
+  left: clamp(0px, calc(100% * var(--at) - 6px), calc(100% - 13em));
+  white-space: nowrap;
+}

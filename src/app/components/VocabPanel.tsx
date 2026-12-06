@@ -49,7 +49,7 @@ import { FamilyTree, useFamilies } from './vocab/FamilyTree';
 import { WordSheet, type WordSteps } from './vocab/WordSheet';
 import { PhraseView } from './vocab/PhraseView';
 import { useCompactBar } from './vocab/use-fold';
-import { PHONE_UPRIGHT, useMediaQuery } from '../use-media';
+import { PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { say } from '../announce';
 import { levelSet } from '../../sound/feedback';
 import { LevelFilter } from './vocab/LevelFilter';
@@ -466,7 +466,9 @@ export function VocabPanel(): JSX.Element {
   // The open phrase as stored now, so that a level picked in its sheet shows at once; gone once forgotten.
   const openPhrase = openPhraseId === null ? null : (savedPhrases.find((p) => p.id === openPhraseId) ?? null);
   /** Something is open over the list: the list and its bars are left alone until it closes. */
-  const covered = entryGroup !== null || openPhrase !== null;
+  // On a wide computer the open word or phrase stands beside the list (VT10), which stays in use; elsewhere it covers it.
+  const sideBySide = useMediaQuery(SIDE_BY_SIDE);
+  const covered = !sideBySide && (entryGroup !== null || openPhrase !== null);
   /** Open a phrase in its sheet (VT9); the list keeps it as the row pointed at. */
   const showPhrase = (id: string) => {
     if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
@@ -875,7 +877,7 @@ export function VocabPanel(): JSX.Element {
     <div
       ref={panelElement}
       id="vocab-panel"
-      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '')}
+      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (sideBySide && (entryGroup || openPhrase) ? ' side-by-side' : '')}
       inert={!open}
       role="region"
       aria-labelledby="vocab-panel-title"

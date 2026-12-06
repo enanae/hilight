@@ -111,6 +111,10 @@ export function SheetFrame<T extends string>(props: {
           <button type="button" class="btn btn-secondary vt-word-back" onClick={props.onBack}>
             {props.backLabel}
           </button>
+          {/* Beside the list on a wide computer (VT10) there is no list to go back to: the neighbours say what they are. */}
+          <span class="vt-word-nav-caption">
+            {noun === 'word' ? 'Words' : 'Phrases'} before and after it in {steps.orderName}
+          </span>
           <StepButton target={steps.next} language={language} side="next" noun={noun} onStep={steps.onStep} />
         </div>
       </div>
