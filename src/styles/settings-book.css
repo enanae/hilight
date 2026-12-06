@@ -672,7 +672,8 @@
 }
 .level-add {
   min-height: var(--target-min);
-  border: 1px dashed var(--border-control);
+  /* A plain edge: a dashed one means "greyed out" (round B). */
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-lg);
   background: none;
   color: var(--text-muted);

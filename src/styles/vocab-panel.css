@@ -926,9 +926,11 @@
 .vb-node-centre {
   border-width: 2px;
 }
+/* A word not met yet, and "N more": a thin plain edge and lighter words. Not dashed: a dashed edge means only "greyed
+   out" (round B), and these are live. */
 .vb-node-unmet,
 .vb-node-more {
-  border-style: dashed;
+  border-width: 1px;
   border-color: var(--border-control);
   color: var(--text-muted);
 }
@@ -1105,8 +1107,8 @@
   font-family: var(--book-lang-family, var(--font-book));
   font-size: calc(var(--text-base) * var(--book-lang-scale, 1));
 }
+/* A word not met yet: lighter words on no fill; its edge stays plain, as a dashed one means "greyed out" (round B). */
 .vb-chip-unmet {
-  border-style: dashed;
   background: none;
   color: var(--text-muted);
 }
